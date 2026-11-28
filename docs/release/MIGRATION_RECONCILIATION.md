@@ -83,6 +83,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261112100000_handbook_book_update | 2026-11-12 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-12 (docs/release/RELEASE_RECORD.md, release 1.1.1); 77 rows verified |
 | 20261113100000_handbook_book_closing | 2026-11-13 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-13 (docs/release/RELEASE_RECORD.md, release 1.1.2); 77 rows verified |
 | 20261114100000_protocol_changes | 2026-11-14 through `supabase db query --linked` (history not written) | Applied 2026-11-14 (docs/release/RELEASE_RECORD.md, release 1.1.3); column and checks verified |
+| 20261129100000_game_exp | 2026-11-29 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-29 (docs/release/RELEASE_RECORD.md, release 1.1.5); 4 tables with RLS, 12 functions and grants verified |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -204,11 +205,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-11-29
+## Pending production items (0), updated 2026-11-29
 
-- 20261129100000_game_exp (owner request 2026-11-29: EXP, levels, ranks, streak, quests, weekly challenge, badges,
-  season and the opt-in friends board). Additive: four new tables and twelve functions; no existing table changes.
-  pgTAP game_exp 46/46 and the full suite 321/321 on a throwaway local stack. Owner approval needed; checklist 3.7af.
+None. 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
 
 Applied 2026-11-07 (kept for the record):
 

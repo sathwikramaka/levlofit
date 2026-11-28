@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29, for release 1.1.5. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -86,7 +86,7 @@ through the web app. People with medical conditions are told to involve a doctor
   recap (on), morning Levlofit AI check-in and meal-time nudges (off); each at most once a day and opens its screen.
 - Welcome-back card after 14 days away. No guilt wording anywhere.
 
-### Game layer (source 2026-11-29, not released)
+### Game layer (live in 1.1.5)
 - EXP, worked out on the server from what is logged (`game_sync`), never sent by the phone. Per day, once each: session
   or a planned rest day (check-in "Rest", up to 7 minus the plan's training days a week) 50; food within 10% of the
   calorie target 40 (under it earns nothing); water target 15; step goal 15 (ticked from Health Connect); check-in 10;

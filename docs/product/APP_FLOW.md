@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29, for release 1.1.5. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 

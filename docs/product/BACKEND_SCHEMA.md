@@ -1,6 +1,6 @@
 # Levlofit: Backend Schema
 
-Last updated: 2026-11-14, read from the live project. Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261129100000_game_exp` (2026-11-29, not applied to production yet: EXP ledger, Handbook reads, friends board and the game functions).
+Last updated: 2026-11-14, read from the live project. Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261129100000_game_exp` (applied 2026-11-29 for release 1.1.5: EXP ledger, Handbook reads, friends board and the game functions; 4 tables with RLS and 12 functions verified read-only).
 Keep current: see "Keeping these documents current" in `CLAUDE.md`; a test fails when a migration or table is missing here.
 Source of truth: `supabase/migrations/`. Never change the schema any other way.
 

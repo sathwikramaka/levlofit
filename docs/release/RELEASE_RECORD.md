@@ -2,6 +2,21 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-11-29: release 1.1.5, game layer: EXP, levels and ranks, daily streak, quests, weekly challenge, badges, season, friends board (owner-approved: migration, APK, website, MIN_APP_BUILD secret, GitHub release)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 21889fb plus the version bump d8905d0, built with nothing uncommitted | git log |
+| What changed | EXP worked out on the server from the logs (`game_sync`), levels and eight ranks with drawn badges, daily streak with freezes and a streak bonus, daily quests, weekly challenge, 18 badges, monthly season with trophies, opt-in friends board; Today and Profile card, game screen, level-up moment with share picture; evening streak nudge; steps goal ticks the Steps habit; finished Handbook chapters count | git log 96f3ca2..HEAD |
+| Checks before release | tools/verify.sh all green: flutter analyze clean, 691 pass + 1 skip; functions node 291/0, offline eval 87/0 strict, tsc and deno clean; website lint, tsc, build; pgTAP 321/321 (game_exp 46/46) on a throwaway local stack, plus game_sync, board_join and board_list through its REST API (stack deleted) | verify.sh, supabase test db, curl |
+| Migration | 20261129100000_game_exp (sha256 2a8a8a68...), one transaction through `supabase db query --linked`, before the app; history not written. Additive (no backup needed). Before: no game tables or functions. After: exp_ledger, handbook_reads, game_boards, friendships with RLS on; 12 functions; game_level(450) = (3,0,300); anon cannot execute game_sync; authenticated cannot execute game_award_day or insert into exp_ledger | read-only query before and after |
+| Android APK | com.levlofit.app 1.1.5, build 20, 14,068,611 bytes | size of the live file |
+| APK SHA-256 | bcb8730755b65cfdea54eb73de9ee2f856b54b0f307f453285795532db9aef36, equal on the live download, /version.json and the GitHub asset | sha256sum, gh release view |
+| Website | Cloudflare Pages deployment 1e5848f3; /version.json = 1.1.5 build 20, min_build 20 | curl |
+| Secret | MIN_APP_BUILD = 20, set by the release script | script output |
+| GitHub | Release v1.1.5 (Latest) on d8905d0, made by the release script; branch pushed without force | gh release list |
+| Not verified | Nothing on a real phone: the game card and screen, a level-up moment, the friends board between two accounts, the streak nudge, steps auto-tick | - |
+
 ## 2026-11-22: release 1.1.4, Workout animations, search as you type, AI equipment change fix (owner-approved: coach-chat deploy, APK, website, MIN_APP_BUILD secret, GitHub release)
 
 | What | Value | How checked |
