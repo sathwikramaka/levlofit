@@ -21,14 +21,15 @@ import 'diet_plan.dart';
 import 'diet_view.dart';
 import 'exercise_guide.dart' show moveGuide;
 import 'exercises.dart';
-import 'game.dart' show GameCard, bumpGame;
+import 'game.dart' show GameCard, bumpGame, syncGame;
+import 'story.dart' show StoryViewer, openWeekStory, weekStory;
 import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, supabaseDiary;
 import 'handbook.dart';
 import 'home_widget.dart';
 import 'icons.dart';
 import 'main.dart';
 import 'mark.dart';
-import 'motion_widgets.dart' show WaterLevel;
+import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
 import 'your_day.dart' show YourDayCard;
 import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'offline_cache.dart';
@@ -227,7 +228,10 @@ class _DashboardState extends State<Dashboard> {
 
   void _openFor(String? title) {
     if (title == null || !mounted) return;
-    if (title == recapTitle) _go(_Tab.progress);
+    if (title == recapTitle) {
+      openWeekStory.value = true; // Progress plays the week's story when it opens
+      _go(_Tab.progress);
+    }
     if (title == coachTitle) openCoach(context, prompt: 'What does today hold for me?');
     if (mealTitles.contains(title)) _go(_Tab.diet);
   }

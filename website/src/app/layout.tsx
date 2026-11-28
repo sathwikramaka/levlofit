@@ -15,6 +15,8 @@ const notoSerif = Noto_Serif({ variable: "--font-noto-serif", subsets: ["latin"]
 const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["700"] });
 
 export const metadata: Metadata = {
+  // Absolute addresses for share pictures (Handbook chapter images); the same host as the sitemap.
+  metadataBase: new URL("https://levlofit.pages.dev"),
   title: { default: "Levlofit: train with reasons", template: "%s · Levlofit" },
   description: "Training and nutrition that checks your answers, explains every decision and cites a source for every rule. Built for Indian kitchens.",
   // Google Search Console ownership (not a secret; removing it unverifies the property).

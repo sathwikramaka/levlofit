@@ -2354,7 +2354,10 @@ List<Widget> _progressBody(
   );
 
   return [
-    // The verdict leads, as the answer to the page's question.
+    // The week as a story leads the page: the reward for showing up, before the numbers.
+    _WeekStoryButton(report: report),
+    const SizedBox(height: 12),
+    // The verdict, as the answer to the page's question.
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('WEIGHT TREND  ·  LAST 6 WEEKS', style: monoLabel(context)),
@@ -2497,9 +2500,9 @@ List<Widget> _progressBody(
           ),
         ),
         if (photos.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Same light, pose, distance and time of day, every few weeks. Private to your account. At 4, 8 and 12 weeks, Levlofit shows the first and the latest side by side.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+          const EmptyState(
+            art: EmptyArt.photo,
+            text: 'Same light, pose, distance and time of day, every few weeks. Private to your account. At 4, 8 and 12 weeks, Levlofit shows the first and the latest side by side.',
           )
         else ...[
           const SizedBox(height: 8),
@@ -2528,10 +2531,14 @@ List<Widget> _progressBody(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Label('TRAINING, LAST 12 WEEKS', trailing: Text('TARGET $perWeek / WK', style: monoLabel(context))),
         const SizedBox(height: 16),
-        SizedBox(
-          height: 120,
-          width: double.infinity,
-          child: _Grow(builder: (g) => CustomPaint(painter: _WeeksPainter(weeks: weeks, target: perWeek, grow: g, bar: c.primary, track: c.surfaceContainerHighest, line: c.onSurfaceVariant))),
+        Semantics(
+          label: 'Sessions a week for the last 12 weeks, oldest first: ${weeks.join(', ')}. Target $perWeek a week.',
+          excludeSemantics: true,
+          child: SizedBox(
+            height: 120,
+            width: double.infinity,
+            child: _Grow(builder: (g) => CustomPaint(painter: _WeeksPainter(weeks: weeks, target: perWeek, grow: g, bar: c.primary, track: c.surfaceContainerHighest, line: c.onSurfaceVariant))),
+          ),
         ),
         const SizedBox(height: 8),
         Row(children: [Text('12 WK AGO', style: monoLabel(context)), const Spacer(), Text('THIS WEEK', style: monoLabel(context))]),
@@ -2793,10 +2800,14 @@ class _WeightChartState extends State<_WeightChart> {
       if (shown.length < 2)
         Text('One weigh-in in this range. Pick a longer range or log another.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant))
       else
-        SizedBox(
-          height: 110,
-          width: double.infinity,
-          child: CustomPaint(painter: _WeightPainter(values: [for (final w in shown) w.kg], goal: _goal, color: widget.color, goalColor: c.tertiary)),
+        Semantics(
+          label: 'Weight from ${shown.first.kg} kg to ${shown.last.kg} kg over ${shown.length} weigh-ins${_goal == null ? '' : ', goal $_goal kg'}.',
+          excludeSemantics: true,
+          child: SizedBox(
+            height: 110,
+            width: double.infinity,
+            child: CustomPaint(painter: _WeightPainter(values: [for (final w in shown) w.kg], goal: _goal, color: widget.color, goalColor: c.tertiary)),
+          ),
         ),
     ]);
   }
@@ -2886,3 +2897,89 @@ class _WeeksPainter extends CustomPainter {
   bool shouldRepaint(_WeeksPainter old) => old.grow != grow || old.weeks != weeks || old.bar != bar;
 }
 
+
+/// "Play your week": the weekly report as a story (story.dart), with the streak and level from the game. Opens by
+/// itself once when the Sunday recap notification brought the person here.
+class _WeekStoryButton extends StatefulWidget {
+  const _WeekStoryButton({required this.report});
+  final WeekReport report;
+
+  @override
+  State<_WeekStoryButton> createState() => _WeekStoryButtonState();
+}
+
+class _WeekStoryButtonState extends State<_WeekStoryButton> {
+  bool _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (openWeekStory.value) {
+      openWeekStory.value = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+    }
+  }
+
+  Future<void> _open() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    final r = widget.report;
+    final game = await syncGame();
+    int? weekExp;
+    try {
+      final rows = await supabase
+          .from('exp_ledger')
+          .select('exp')
+          .gte('day', _iso(r.monday))
+          .lte('day', _iso(r.monday.add(const Duration(days: 6))));
+      weekExp = rows.fold<int>(0, (s, e) => s + (e['exp'] as int));
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _opening = false);
+    await Navigator.push(context, MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => StoryViewer(cards: weekStory(r, game: game, weekExp: weekExp))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final r = widget.report;
+    // A graphite card, the story's own colours: the week's headline and a play button that starts it.
+    return Semantics(
+      button: true,
+      label: 'Play your week, ${r.done} of ${r.planned} sessions',
+      excludeSemantics: true,
+      child: Pressable(
+        child: Material(
+          color: graphite,
+          borderRadius: BorderRadius.circular(cardRadius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _opening ? null : _open,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('YOUR WEEK  ·  ${weekSpan(r.monday)}', style: monoLabel(context).copyWith(color: const Color(0xFFFF8A4C))),
+                    const SizedBox(height: 8),
+                    Text('${r.done} of ${r.planned} sessions', style: t.titleLarge?.copyWith(color: cloud)),
+                    const SizedBox(height: 4),
+                    Text('Play it as a story', style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.6))),
+                  ]),
+                ),
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(color: accent, shape: BoxShape.circle),
+                  child: _opening
+                      ? const Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(strokeWidth: 2, color: graphite))
+                      : const Icon(LvIcons.play, size: 22, color: graphite),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

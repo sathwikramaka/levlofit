@@ -214,7 +214,7 @@ export default function Home() {
             <div className="grid gap-4">
               {[
                 ["Allergies first", "Asked before your diet, and removed from every suggestion."],
-                ["Soya, honestly", "Studies find no hormone effects in men. We still cap chunks at 50 g dry a day, for variety."],
+                ["Hostel or PG mess", "Tell it which meals come from the mess. The plan works around them and fills the gaps."],
                 ["Veg, egg or non-veg", "Vegetarian, eggitarian, vegan or non-vegetarian: your choice shapes every meal."],
               ].map(([t, b], i) => (
                 <div key={t} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className="rounded-2xl border border-line bg-surface p-5">

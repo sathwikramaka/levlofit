@@ -24,6 +24,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Owner report 2026-11-22: Workout move list shows each move's animation; Handbook and Exercise library search as you type (library results no longer mixed from an older query); AI equipment change no longer fails to save (`equipment_items` is never null); full API check of every protocol change, account deletion and feedback on a throwaway stack | Deployed in 1.1.4, coach-chat v51 2026-11-22 |
 | Owner request 2026-11-29: game layer (server EXP ledger, levels and ranks, daily streak with freezes and bonus, quests, weekly challenge, 18 badges, monthly season, opt-in friends board, streak nudge, Today and Profile card, game screen) | Deployed in 1.1.5, migration applied 2026-11-29; not yet run on a real phone |
 | Owner request 2026-11-29, design Phase 1: motion tokens, predictive back, shared-element moves, rolling numbers and EXP chip, level-up and rank-up moments, session recap with muscles worked, drawn streak flame, quest checks, water slosh, rest ring with haptic ticks, Today led by session, level card and Your day; website: real app screens in the phone, scroll-found level bubble, plan story, rank and quest section | Source and Automated; not released, not on a phone |
+| Owner request 2026-11-29, design Phase 2 and polish: focus mode with plate calculator, week and season stories, plan-so-far in onboarding, loading blocks and empty drawings, streak and level on widgets plus a small streak widget, animated Android 12 splash, Handbook web contents list, title morphs and share images; every new screen tested at 200 % text in light and dark; charts labelled for screen readers; no coloured side stripes | Source and Automated; not released, not on a phone |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
 
 ## 2. Next, in order
@@ -39,8 +40,6 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 
 ## 3. Decisions waiting on the owner
 
-- Design Phase 2 and 3 (session focus mode, weekly story, onboarding preview, widgets, splash, Handbook web, launch film,
-  store set): pick after Phase 1 is released.
 
 
 - Handbook book: add a vitamins and minerals section to the supplements chapter (needs a book migration). The

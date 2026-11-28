@@ -76,6 +76,11 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Moments | Level up: the bubble drops into the L and settles (haptic on landing), the level rolls up, lines arrive one by one, Share and Continue. Rank up adds the shield drawing itself (outline, fill, chevrons stamping in with a tap each, bubble last). Session done: minutes count up, sets, lifted and bests land in turn, worked muscles light up on the body, then EXP. New best: heavy haptic and a short note. No confetti |
 | Streak flame | Drawn, flickers only while today counts, grows at 3, 7, 30 and 100 days (more inner tongues at 30 and 100), a thin ring per freeze held, burns low after 6 pm when nothing has counted |
 | Your day | One card of four mini rings (water, food, steps, check-in), green as each target is reached; each opens its screen |
+| Focus mode | Always dark like a gym display: move name, SET n OF m, the weight to beat in Unbounded 64, last time faint under it, one big Log set; rest as a 120 dp ring; scrolls instead of clipping at large text |
+| Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, flame, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
+| Loading and empty | Loading: blocks in the shape of the content, breathing between 45 and 100 % opacity. Empty: a 96 dp line drawing (plate, search glass, camera, speech bubble) with the orange bubble at its edge and one plain line |
+| Widgets | Today widget adds a flame, streak, level and a thin green level bar; a 1 x 1 streak widget shows the flame, days and level; graphite, 20 dp corners |
+| Launch | Android 12+: graphite, the mark scaled into the system circle, its bubble sliding in with a slight overshoot (about 1 s) |
 | Small moments | Quest checks draw themselves and finished quests fold into a "done" line; the water bar sloshes as it rises; the rest timer is a ring with a haptic tick on each of the last three seconds |
 | Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |
 | Game card | Rank badge, LEVEL n · RANK label, green EXP bar on a surface-2 track, EXP to go, flame and streak number (orange when today counts), today's EXP and the next quest |

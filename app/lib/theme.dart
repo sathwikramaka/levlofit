@@ -169,6 +169,20 @@ class CountUp extends StatelessWidget {
   }
 }
 
+/// A full-height column with Spacers that still fits when it cannot: at large text sizes (to 200 %) it scrolls
+/// instead of overflowing; otherwise it fills the screen exactly as a plain Column would.
+class FillOrScroll extends StatelessWidget {
+  const FillOrScroll({super.key, required this.child});
+  final Widget child; // a Column, usually with Spacers
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(constraints: BoxConstraints(minHeight: box.maxHeight), child: IntrinsicHeight(child: child)),
+        ),
+      );
+}
+
 /// A number that rolls like an odometer when it changes: each digit that differs slides up out of view and the new
 /// one slides in under it. Tabular figures keep the width steady. Still under reduced motion.
 class RollingNumber extends StatelessWidget {

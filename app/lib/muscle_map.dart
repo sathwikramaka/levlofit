@@ -203,7 +203,9 @@ class MuscleHeat extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final still = MediaQuery.disableAnimationsOf(context);
     final per = groups.isEmpty ? 0.0 : 1 / groups.length;
-    Widget figure(List<MuscleShape> shapes, double t) => AspectRatio(
+    // Each figure keeps its proportions inside whatever height it is given, so nothing spills past the box.
+    Widget figure(List<MuscleShape> shapes, double t) => Center(
+        child: AspectRatio(
           aspectRatio: _canvas.width / _canvas.height,
           child: CustomPaint(
             painter: _BodyPainter(
@@ -214,7 +216,7 @@ class MuscleHeat extends StatelessWidget {
               lit: {for (final (i, g) in groups.indexed) g: ((t - i * per) / per).clamp(0.0, 1.0)},
             ),
           ),
-        );
+        ));
     return Semantics(
       label: groups.isEmpty ? 'Muscles worked: none recorded' : 'Muscles worked: ${groups.join(', ')}',
       excludeSemantics: true,

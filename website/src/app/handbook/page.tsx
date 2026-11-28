@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { chapters, HANDBOOK_NOTE } from "@/lib/handbook";
 
 export const metadata: Metadata = {
@@ -29,7 +30,9 @@ export default function HandbookIndex() {
               <li key={c.slug} className="border-b border-line">
                 <Link href={`/handbook/${c.slug}`} className="group flex items-baseline gap-4 py-4">
                   <span className="flex-1">
-                    <span className="block text-[17px] font-semibold group-hover:underline group-hover:underline-offset-4">{c.title}</span>
+                    <ViewTransition name={`chapter-${c.slug}`}>
+                      <span className="block text-[17px] font-semibold group-hover:underline group-hover:underline-offset-4">{c.title}</span>
+                    </ViewTransition>
                     <span className="mt-1 block text-[15px] leading-relaxed text-muted">{c.summary}</span>
                   </span>
                   <span className="shrink-0 font-mono text-[12px] text-muted">{c.minutes} min</span>

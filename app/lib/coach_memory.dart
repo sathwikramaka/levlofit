@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'icons.dart';
+import 'motion_widgets.dart' show EmptyArt, EmptyState;
 import 'main.dart';
 import 'theme.dart';
 
@@ -195,7 +196,7 @@ class _MemorySheetState extends State<MemorySheet> {
                     if (facts.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 16),
-                        child: Text('Nothing yet. When you mention your schedule, equipment, likes or an injury, Levlofit AI will ask whether to remember it.', style: t.bodyMedium),
+                        child: const EmptyState(art: EmptyArt.chat, text: 'Nothing yet. When you mention your schedule, equipment, likes or an injury, Levlofit AI will ask whether to remember it.'),
                       ),
                     if (confirmed.isNotEmpty) section('REMEMBERED', 'Used in your chats.', confirmed),
                     if (waiting.isNotEmpty) section('WAITING FOR YOUR OK', 'Suggested by Levlofit AI. Not used until you confirm.', waiting),

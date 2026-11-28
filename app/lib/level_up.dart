@@ -133,7 +133,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // XP rank, not a curriculum level: goal Levels 0 to 5 are earned only through level checks (audit F16).
         Text('YOUR RANK', style: monoLabel(context)),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('Rank $level', style: t.headlineSmall),
           const Spacer(),
@@ -153,7 +153,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
           const Spacer(),
           Text('${overall(r)}', style: monoNumber(context, size: 22).copyWith(color: c.primary)),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         stat('Training', r.training),
         stat('Movement', r.movement),
         stat('Hydration', r.hydration),
@@ -165,7 +165,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
         if (status == null) ...[
           Text('New habits take about 66 days to feel automatic. Complete your daily goal each day and watch the run fill up.',
               style: t.bodyMedium),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           FilledButton(onPressed: _begin, child: const Text('Start the 66 days')),
         ] else ...[
           Text(
@@ -183,9 +183,9 @@ class _LevelUpCardState extends State<LevelUpCard> {
               backgroundColor: c.surfaceContainerHighest,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text('A missed day does not reset the run. Just pick it up again tomorrow.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          if (status.over) ...[const SizedBox(height: 10), OutlinedButton(onPressed: _begin, child: const Text('Start another 66 days'))],
+          if (status.over) ...[const SizedBox(height: 12), OutlinedButton(onPressed: _begin, child: const Text('Start another 66 days'))],
         ],
         const SizedBox(height: 8),
         Text('Source for 66 days: $challengeSource.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -254,22 +254,22 @@ class _LevelUpMomentState extends State<LevelUpMoment> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: FillOrScroll(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Spacer(),
             const Center(child: LevloMark(size: 72, animate: true, drop: true)),
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             Text(widget.kicker, textAlign: TextAlign.center, style: monoLabel(context).copyWith(color: c.tertiary)),
             const SizedBox(height: 8),
             Semantics(
               label: 'Level ${widget.level}',
               excludeSemantics: true,
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Level ', style: big), RollingNumber(_shown, style: big)]),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [Text('Level ', style: big), RollingNumber(_shown, style: big)])),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             _beat(i++, Text([widget.goalName, ?widget.title].join('  ·  '), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
             if (widget.emblem != null) ...[const SizedBox(height: 24), Center(child: widget.emblem!)],
             if (widget.practice.isNotEmpty) ...[
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               _beat(i++, Text(widget.emblem == null ? 'WHAT YOU TRAIN NOW' : 'WHAT IS NEW', style: monoLabel(context))),
               const SizedBox(height: 8),
               for (final p in widget.practice)
@@ -279,7 +279,7 @@ class _LevelUpMomentState extends State<LevelUpMoment> {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(padding: const EdgeInsets.only(top: 3), child: Icon(LvIcons.check, size: 16, color: progressColor(context))),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(child: Text(p, style: t.bodyMedium)),
                     ]),
                   ),
@@ -288,10 +288,10 @@ class _LevelUpMomentState extends State<LevelUpMoment> {
             const Spacer(),
             if (widget.onShare != null) ...[
               OutlinedButton.icon(onPressed: widget.onShare, icon: const Icon(LvIcons.shareNetwork, size: 18), label: const Text('Share')),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
             ],
             FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Continue')),
-          ]),
+          ])),
         ),
       ),
     );

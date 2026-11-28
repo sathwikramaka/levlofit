@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The streak flame, lit: Levlofit Orange with the inner tongue cut in graphite (as the app draws it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="28dp" android:viewportWidth="40" android:viewportHeight="48">
+    <path android:fillColor="#FF6A1A" android:pathData="M20,4 C31,18 33,34 20,46 C7,34 9,18 20,4 Z" />
+    <path android:fillColor="#0E0E10" android:fillAlpha="0.85" android:pathData="M20,22 C26,30 26,38 20,44 C14,38 14,30 20,22 Z" />
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 x 1 to 2 x 1: the streak at a glance. Redrawn with the Today widget. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/streak_widget_description"
+    android:initialLayout="@layout/streak_widget"
+    android:minWidth="57dp"
+    android:minHeight="57dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

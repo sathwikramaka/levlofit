@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'exercise_guide.dart';
 import 'icons.dart';
+import 'motion_widgets.dart' show EmptyArt, EmptyState, Skeleton;
 import 'main.dart';
 import 'move_animation.dart';
 import 'move_animations.dart';
@@ -381,9 +382,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
               const SizedBox(height: 12),
               OutlinedButton(onPressed: () => _reset(), child: const Text('Try again')),
             ] else if (_loading)
-              const LinearProgressIndicator(minHeight: 4)
+              const Skeleton(cards: 2, lines: 0, cardHeight: 180)
             else if (_items.isEmpty)
-              Text('Nothing found. Try a simpler word, or another body part.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+              const EmptyState(art: EmptyArt.search, text: 'Nothing found. Try a simpler word, or another body part.'),
             const SizedBox(height: 16),
             Text(exerciseMediaCredit, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ],

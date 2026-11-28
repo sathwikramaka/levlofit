@@ -92,7 +92,8 @@ class _SessionRecapState extends State<SessionRecap> {
     final facts = <(String, String)>[
       ('${x.sets}', x.sets == 1 ? 'SET' : 'SETS'),
       if (x.kg > 0) (_kg(x.kg), 'LIFTED') else ('${x.reps}', 'REPS'),
-      ('${x.bests}', x.bests == 1 ? 'PERSONAL BEST' : 'PERSONAL BESTS'),
+      // A personal best is news; none is not: the third fact is then the moves done.
+      if (x.bests > 0) ('${x.bests}', x.bests == 1 ? 'PERSONAL BEST' : 'PERSONAL BESTS') else ('${x.moves}', x.moves == 1 ? 'MOVE' : 'MOVES'),
     ];
     return Scaffold(
       body: SafeArea(
@@ -102,10 +103,10 @@ class _SessionRecapState extends State<SessionRecap> {
           Semantics(
             label: '${x.minutes} minutes',
             excludeSemantics: true,
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
               CountUp('${x.minutes}', style: GoogleFonts.unbounded(fontSize: 56, fontWeight: FontWeight.w700, letterSpacing: -1.5, color: c.onSurface, height: 1)),
               Padding(padding: const EdgeInsets.only(left: 8, bottom: 8), child: Text('min', style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
-            ]),
+            ])),
           ),
           const SizedBox(height: 4),
           Text(widget.title, style: t.titleMedium),
@@ -122,14 +123,11 @@ class _SessionRecapState extends State<SessionRecap> {
                 ),
               ),
           ]),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           if (x.groups.isNotEmpty) ...[
             _beat(4, Text('WORKED TODAY', style: monoLabel(context))),
             const SizedBox(height: 12),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
-              child: MuscleHeat(groups: x.groups, delay: motion(context, 1100)),
-            ),
+            SizedBox(height: 260, child: MuscleHeat(groups: x.groups, delay: motion(context, 1100))),
             const SizedBox(height: 8),
             _beat(5, Text(x.groups.join('  ·  '), textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
             const SizedBox(height: 24),
@@ -147,12 +145,12 @@ class _SessionRecapState extends State<SessionRecap> {
                         Expanded(child: Text('+${workout ?? 0} EXP from this session', style: t.titleSmall)),
                         Text('LEVEL ${g.level}  ·  ${rankName(g.rank).toUpperCase()}', style: monoLabel(context)),
                       ]),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       ExpBar(into: g.into, need: g.need, level: g.level),
                     ]),
                   ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           OutlinedButton.icon(
             icon: const Icon(LvIcons.shareNetwork, size: 18),
             label: const Text('Share'),
@@ -163,7 +161,7 @@ class _SessionRecapState extends State<SessionRecap> {
               text: '${widget.title}: ${x.minutes} min, ${x.sets} sets.',
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
         ]),
       ),

@@ -191,12 +191,16 @@ class _HydrationScreenState extends State<_HydrationScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _Label('LAST 7 DAYS', trailing: Text('TARGET ${(_target / 1000).toStringAsFixed(1)} L', style: monoLabel(context))),
             const SizedBox(height: 14),
-            SizedBox(
-              height: 100,
-              width: double.infinity,
-              child: _Grow(
-                builder: (g) => CustomPaint(
-                  painter: _WeeksPainter(weeks: [for (final ml in week) (ml / 250).round()], target: (_target / 250).round(), grow: g, bar: c.primary, track: c.surfaceContainerHighest, line: c.onSurfaceVariant),
+            Semantics(
+              label: 'Water on each of the last 7 days, oldest first: ${[for (final ml in week) '${(ml / 1000).toStringAsFixed(1)} L'].join(', ')}. Target ${(_target / 1000).toStringAsFixed(1)} L.',
+              excludeSemantics: true,
+              child: SizedBox(
+                height: 100,
+                width: double.infinity,
+                child: _Grow(
+                  builder: (g) => CustomPaint(
+                    painter: _WeeksPainter(weeks: [for (final ml in week) (ml / 250).round()], target: (_target / 250).round(), grow: g, bar: c.primary, track: c.surfaceContainerHighest, line: c.onSurfaceVariant),
+                  ),
                 ),
               ),
             ),
@@ -1336,7 +1340,10 @@ class _HabitsTile extends StatelessWidget {
           Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('of $total today', overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)))),
         ]),
         const SizedBox(height: 12),
-        SizedBox(
+        Semantics(
+          label: 'Habits done on each of the last 7 days, oldest first: ${week.join(', ')} of $total.',
+          excludeSemantics: true,
+          child: SizedBox(
           height: 44,
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             for (final (i, n) in week.indexed) ...[
@@ -1352,6 +1359,7 @@ class _HabitsTile extends StatelessWidget {
               if (i < week.length - 1) const SizedBox(width: 4),
             ],
           ]),
+        ),
         ),
         const SizedBox(height: 6),
         Text('LAST 7 DAYS', style: monoLabel(context).copyWith(fontSize: 10)),

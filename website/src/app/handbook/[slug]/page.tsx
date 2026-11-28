@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HandbookBlock } from "@/components/handbook-blocks";
+import { ViewTransition } from "react";
+import { ChapterToc } from "@/components/chapter-toc";
+import { HandbookBlock, sectionId } from "@/components/handbook-blocks";
 import { chapterBySlug, chapters, HANDBOOK_NOTE } from "@/lib/handbook";
 
 export const dynamicParams = false;
@@ -17,12 +19,17 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   if (!c) notFound();
   const i = chapters.indexOf(c);
   const prev = chapters[i - 1], next = chapters[i + 1];
+  const sections = c.blocks.filter((b) => b.t === "h2" && typeof b.text === "string").map((b) => ({ id: sectionId(b.text as string), text: b.text as string }));
   return (
-    <main id="main" className="mx-auto max-w-3xl px-4 pt-36 pb-28 sm:px-6">
+    <div className="mx-auto grid max-w-6xl gap-12 px-4 pt-36 pb-28 sm:px-6 lg:grid-cols-[minmax(0,48rem)_1fr]">
+    <main id="main" className="min-w-0">
       <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-muted">
         <Link href="/handbook" className="underline underline-offset-4">The Handbook</Link> · {c.volume ? `${c.volume} · Chapter ${c.number}` : `Part ${c.part}. ${c.partTitle}`}
       </nav>
-      <h1 className="mt-4 text-[clamp(34px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">{c.title}</h1>
+      {/* The title flies in from the chapter list (shared element), where the browser supports view transitions. */}
+      <ViewTransition name={`chapter-${c.slug}`}>
+        <h1 className="mt-4 text-[clamp(34px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">{c.title}</h1>
+      </ViewTransition>
       <p className="mt-4 text-[18px] leading-relaxed text-muted">{c.summary}</p>
       <p className="mt-3 font-mono text-[12px] text-muted">{c.minutes} min read</p>
       <div className={`mt-10 ${c.volume ? "space-y-7" : "space-y-6"}`}>
@@ -56,5 +63,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
         ) : <span className="flex-1" />}
       </nav>
     </main>
+    <aside className="hidden lg:block">
+      <ChapterToc sections={sections} />
+    </aside>
+    </div>
   );
 }

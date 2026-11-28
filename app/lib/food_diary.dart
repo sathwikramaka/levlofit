@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import 'main.dart';
+import 'motion_widgets.dart' show Skeleton;
 import 'packaged_food.dart' show addPackagedFood;
 import 'theme.dart';
 
@@ -490,7 +491,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
               Text(_error!, style: t.bodyMedium?.copyWith(color: c.error)),
               TextButton(onPressed: _load, child: const Text('Try again')),
             ] else if (totals == null)
-              const Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator(minHeight: 2))
+              const Padding(padding: EdgeInsets.only(top: 8), child: Skeleton(cards: 3, lines: 0))
             else ...[
               _TotalsCard(totals: totals, kcalTarget: widget.kcalTarget, proteinTarget: widget.proteinTarget),
               if (totals.unknownFoods > 0)

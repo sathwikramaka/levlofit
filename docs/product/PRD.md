@@ -51,6 +51,13 @@ through the web app. People with medical conditions are told to involve a doctor
   day, by training or rest day), water, habits, food targets, BMI. Customisable. From the 2026-11-29 redesign Today
   leads with the session, the level card and "Your day" (water, food, steps, check-in as four rings); after a session a
   recap shows minutes, sets, weight lifted, bests, the muscles worked and the EXP earned, with a share picture.
+- Design Phase 2 (2026-11-29): focus mode in a session (one set per screen in big type, swipe on, last time's numbers
+  faintly under, rest as a big ring, plate calculator for 20, 15 and 10 kg bars with 25 to 1.25 kg plates); "Play your
+  week" on Progress (the weekly report as full-screen story cards, each shareable; the Sunday recap opens it) and a
+  month's season as a story (first week of the next month, and from any trophy); onboarding shows "your plan so far"
+  as answers come in and counts up the plan's own numbers when it arrives; loading shows the shape of what is coming;
+  empty lists get a small line drawing; the Today widget shows the streak and level, and a new small streak widget;
+  Android 12+ launch shows the mark with its bubble settling.
 - Levlofit AI floats over Today, Workout, Diet and Progress as its robot (the one that greets you in the chat) on a round
   dark badge, bobbing and blinking, with a soft orange ring that pulses; no text, name on a long press.
 - Workout: a Monday-to-Sunday picker; each day written out as a plan sheet: warm-up list, then each move with sets,

@@ -406,6 +406,16 @@ class _OnboardingState extends State<Onboarding> {
     });
   }
 
+  /// What is known of the plan so far, in answer order: main goal, other goals, phase, time, place, food.
+  List<String> get _soFar => [
+        if (_goals.isNotEmpty) _nameOf(_goals.first),
+        if (_goals.length > 1) '+${_goals.length - 1} more',
+        if (_weightGoal != null) _phases[_weightGoal]?.$1 ?? '',
+        if (_days != null && _minutes != null) '$_days days × $_minutes min',
+        if (_gear != null) _equipment[_gear]?.$1 ?? '',
+        if (_diet != null) _diets[_diet]?.$1 ?? '',
+      ].where((p) => p.isNotEmpty).toList();
+
   /// Coach review: where you are now, and what the engine found or changed, with sources.
   List<Widget> _reviewAnswers(BuildContext context) {
     final plan = _plan ?? const <String, dynamic>{};
@@ -415,7 +425,24 @@ class _OnboardingState extends State<Onboarding> {
     final gaps = ((snap['gaps'] as List?) ?? const []).cast<String>();
     final findings = ((plan['review'] as List?) ?? const []).cast<Map<String, dynamic>>();
     String phase(Object? k) => _phases[k]?.$1 ?? '$k';
+    final food = (plan['nutrition'] as Map?) ?? const {};
     return [
+      // The plan's own numbers, counting up as they arrive from the server (never worked out on the phone).
+      if (food['energyKcal'] is num)
+        Row(children: [
+          for (final (value, label) in [
+            ('${(food['energyKcal'] as num).round()}', 'KCAL A DAY'),
+            if (food['proteinG'] is num) ('${(food['proteinG'] as num).round()}', 'G PROTEIN'),
+            if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'DAYS A WEEK'),
+          ])
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                CountUp(value, style: monoNumber(context, size: 28)),
+                Text(label, style: monoLabel(context).copyWith(fontSize: 11)),
+              ]),
+            ),
+        ]),
+      if (food['energyKcal'] is num) const SizedBox(height: 24),
       Text('WHERE YOU ARE NOW', style: monoLabel(context)),
       const SizedBox(height: 8),
       if (bmi != null) _Fact('BMI', '${bmi['value']}, ${bmi['category']}'),
@@ -592,6 +619,8 @@ class _OnboardingState extends State<Onboarding> {
                   ),
                 ),
               ),
+              // The plan taking shape as the answers come in (first run; not while editing goals).
+              if (!widget.goalsOnly && _step != _Step.review && _step != _Step.build) PlanSoFar(parts: _soFar),
               if (_step == _Step.review)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
@@ -1488,6 +1517,51 @@ class _Pill extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Your plan so far": a quiet strip under the questions where each answer lands as a chip, so the plan visibly takes
+/// shape before it is built. New chips grow in; nothing is calculated here.
+class PlanSoFar extends StatelessWidget {
+  const PlanSoFar({super.key, required this.parts});
+  final List<String> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return AnimatedSize(
+      duration: motion(context, Motion.medium),
+      curve: spring,
+      alignment: Alignment.bottomCenter,
+      child: parts.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('YOUR PLAN SO FAR', style: monoLabel(context).copyWith(fontSize: 11)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final p in parts)
+                    TweenAnimationBuilder<double>(
+                      key: ValueKey(p),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: motion(context, Motion.long),
+                      curve: spring,
+                      builder: (_, v, child) => Opacity(opacity: v, child: Transform.scale(scale: 0.85 + 0.15 * v, child: child)),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: ShapeDecoration(color: c.surfaceContainerHighest, shape: const StadiumBorder()),
+                        child: Text(p, style: t.labelLarge?.copyWith(fontSize: 13)),
+                      ),
+                    ),
+                ]),
+              ]),
+            ),
     );
   }
 }

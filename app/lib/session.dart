@@ -13,6 +13,7 @@ import 'icons.dart';
 import 'main.dart';
 import 'progression.dart';
 import 'reminders.dart';
+import 'focus_mode.dart' show FocusMode, FocusSet;
 import 'motion_widgets.dart' show RestRing;
 import 'session_recap.dart';
 import 'theme.dart';
@@ -1017,6 +1018,55 @@ class _SessionScreenState extends State<SessionScreen> {
     }
   }
 
+  /// A tap on set [s] of move [id]: a ticked set is undone (with the ones after it); otherwise the next set is logged.
+  /// Shared by the move cards and focus mode.
+  Future<void> _onSet(String id, int s) async {
+    final done = _ticked[id] ?? 0;
+    if (s <= done) return _undoSet(id, s);
+    // Sets fill in order; lifts ask for reps and load first.
+    if (isLift(id)) return _logSet(id, done + 1);
+    setState(() => _ticked[id] = done + 1);
+    // Rest after each set except the very last one of the session.
+    if (_doneSets < _totalSets) _startRest(_wp.rest ?? restFor(id));
+  }
+
+  /// Focus mode over the moves shown, in session order, one page per set.
+  Future<void> _openFocus() async {
+    final moves = await _moves;
+    if (!mounted) return;
+    final sets = <FocusSet>[
+      for (final m in moves.found)
+        if (_ids.contains(m['id']))
+          for (var n = 1; n <= setsFor(m['id'] as String, _levelOf(m['id'] as String), lighter: _light); n++)
+            (
+              id: m['id'] as String,
+              name: moveName(m),
+              setNo: n,
+              of: setsFor(m['id'] as String, _levelOf(m['id'] as String), lighter: _light),
+              dose: doseFor(m['id'] as String, _levelOf(m['id'] as String), lighter: _light),
+              lift: isLift(m['id'] as String),
+            ),
+    ];
+    if (sets.isEmpty) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => FocusMode(
+          sets: sets,
+          ticked: (id) => _ticked[id] ?? 0,
+          logged: (id) => _today[id] ?? const [],
+          last: (id) => _last[id] ?? const [],
+          onSet: _onSet,
+          restLeft: () => _restLeft,
+          restTotal: () => _restTotal,
+          demo: (id) => ExerciseGif(moves.found.firstWhere((m) => m['id'] == id, orElse: () => const {})['gif_url'] as String?, id: id),
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   /// Unticks back to [setNo] and removes those sets from today's log.
   Future<void> _undoSet(String id, int setNo) async {
     setState(() {
@@ -1171,6 +1221,8 @@ class _SessionScreenState extends State<SessionScreen> {
       appBar: AppBar(
         title: Text(widget.title, style: t.titleMedium),
         actions: [
+          // Named, not a bare play icon (which reads as "play a video").
+          if (!_done) TextButton.icon(onPressed: _openFocus, icon: const Icon(LvIcons.play, size: 18), label: const Text('Focus')),
           IconButton(tooltip: 'Timer', icon: const Icon(LvIcons.timer, size: 22), onPressed: () => showTimerSheet(context)),
           const SizedBox(width: 8),
         ],
@@ -1271,20 +1323,7 @@ class _SessionScreenState extends State<SessionScreen> {
                       care: _check.care[m['id']] == null ? null : careNote(_check.care[m['id']]!),
                       onSet: (s) {
                         HapticFeedback.selectionClick();
-                        final id = m['id'] as String;
-                        final done = _ticked[id] ?? 0;
-                        if (s <= done) {
-                          _undoSet(id, s);
-                          return;
-                        }
-                        // Sets fill in order; lifts ask for reps and load first.
-                        if (isLift(id)) {
-                          _logSet(id, done + 1);
-                          return;
-                        }
-                        setState(() => _ticked[id] = done + 1);
-                        // Rest after each set except the very last one of the session.
-                        if (_doneSets < _totalSets) _startRest(_wp.rest ?? restFor(id));
+                        _onSet(m['id'] as String, s);
                       },
                     ),
                     const SizedBox(height: 12),
@@ -1421,10 +1460,18 @@ class HowItWentSheetState extends State<HowItWentSheet> {
           const SizedBox(height: 16),
           Text('How hard was it, from 1 (very easy) to 10 (as hard as possible)?', style: t.bodyMedium),
           const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          // Two even rows of five, so 1 to 10 reads as a scale rather than a ragged run of chips.
+          LayoutBuilder(builder: (context, box) => Wrap(spacing: 8, runSpacing: 8, children: [
             for (var i = 1; i <= 10; i++)
-              ChoiceChip(label: Text('$i'), selected: _rpe == i, onSelected: (on) => setState(() => _rpe = on ? i : null)),
-          ]),
+              SizedBox(
+                width: (box.maxWidth - 4 * 8) / 5,
+                child: ChoiceChip(
+                  label: SizedBox(width: double.infinity, child: Text('$i', textAlign: TextAlign.center)),
+                  selected: _rpe == i,
+                  onSelected: (on) => setState(() => _rpe = on ? i : null),
+                ),
+              ),
+          ])),
           const SizedBox(height: 16),
           Text('Any pain?', style: t.bodyMedium),
           const SizedBox(height: 8),

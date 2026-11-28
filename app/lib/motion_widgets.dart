@@ -228,7 +228,7 @@ class RestRing extends StatelessWidget {
         tween: Tween(end: share),
         duration: motion(context, 260), // the timer ticks every 250 ms: glide between ticks
         builder: (_, v, child) => CustomPaint(painter: _RingPainter(v, color ?? accent, track ?? Colors.white24), child: child),
-        child: Center(child: FittedBox(child: Padding(padding: const EdgeInsets.all(6), child: Text(label, style: monoNumber(context, size: 16).copyWith(color: color == null ? null : cloud))))),
+        child: Center(child: FittedBox(child: Padding(padding: const EdgeInsets.all(6), child: Text(label, style: monoNumber(context, size: (size * 0.24).clamp(14, 32)).copyWith(color: color == null ? null : cloud))))),
       ),
     );
   }
@@ -255,4 +255,133 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter o) => o.v != v || o.color != color || o.track != track;
+}
+
+/// Loading placeholder: the shape of what is coming (cards or text lines) in quiet blocks that breathe, instead of a
+/// bar. Still under reduced motion. Announced once as "Loading".
+class Skeleton extends StatefulWidget {
+  const Skeleton({super.key, this.cards = 0, this.lines = 3, this.cardHeight = 76});
+  final int cards, lines;
+  final double cardHeight;
+
+  @override
+  State<Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 0.5;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final block = Theme.of(context).colorScheme.surfaceContainerHighest;
+    Widget bar(double w, double h, double r) => FractionallySizedBox(
+          widthFactor: w,
+          alignment: Alignment.centerLeft,
+          child: Container(height: h, decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(r))),
+        );
+    return Semantics(
+      label: 'Loading',
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: FadeTransition(
+          opacity: Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var i = 0; i < widget.cards; i++) ...[bar(1, widget.cardHeight, cardRadius), const SizedBox(height: 12)],
+            for (var i = 0; i < widget.lines; i++) ...[bar(i == widget.lines - 1 ? 0.6 : (i.isEven ? 1 : 0.85), 12, 6), const SizedBox(height: 12)],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// What an empty list is about, drawn in thin lines: a plate, a search glass, a camera frame or a speech bubble.
+enum EmptyArt { plate, search, photo, chat }
+
+/// An empty state: a small line drawing, one plain line and, if there is one, the next step.
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.art, required this.text, this.action});
+  final EmptyArt art;
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(children: [
+        ExcludeSemantics(child: SizedBox(width: 96, height: 72, child: CustomPaint(painter: _EmptyPainter(art, c.onSurfaceVariant, c.primary)))),
+        const SizedBox(height: 16),
+        Text(text, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+        if (action != null) ...[const SizedBox(height: 12), action!],
+      ]),
+    );
+  }
+}
+
+class _EmptyPainter extends CustomPainter {
+  _EmptyPainter(this.art, this.line, this.dot);
+  final EmptyArt art;
+  final Color line, dot;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final pen = Paint()
+      ..color = line.withValues(alpha: 0.7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final cx = s.width / 2, cy = s.height / 2;
+    switch (art) {
+      case EmptyArt.plate:
+        canvas.drawCircle(Offset(cx, cy), 28, pen);
+        canvas.drawCircle(Offset(cx, cy), 19, pen);
+        canvas.drawLine(Offset(cx - 40, cy - 20), Offset(cx - 40, cy + 26), pen); // fork
+        for (final dx in [-44.0, -40.0, -36.0]) {
+          canvas.drawLine(Offset(cx + dx, cy - 26), Offset(cx + dx, cy - 14), pen);
+        }
+        canvas.drawLine(Offset(cx + 40, cy - 26), Offset(cx + 40, cy + 26), pen); // knife
+      case EmptyArt.search:
+        canvas.drawCircle(Offset(cx - 6, cy - 6), 20, pen);
+        canvas.drawLine(Offset(cx + 9, cy + 9), Offset(cx + 26, cy + 26), pen..strokeWidth = 2.5);
+      case EmptyArt.photo:
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: 64, height: 46), const Radius.circular(8)), pen);
+        canvas.drawCircle(Offset(cx, cy + 2), 12, pen);
+        canvas.drawLine(Offset(cx - 18, cy - 23), Offset(cx - 10, cy - 30), pen);
+        canvas.drawLine(Offset(cx - 10, cy - 30), Offset(cx + 6, cy - 30), pen);
+        canvas.drawLine(Offset(cx + 6, cy - 30), Offset(cx + 12, cy - 23), pen);
+      case EmptyArt.chat:
+        canvas.drawPath(
+            Path()
+              ..addRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - 4), width: 64, height: 40), const Radius.circular(12)))
+              ..moveTo(cx - 14, cy + 16)
+              ..lineTo(cx - 20, cy + 28)
+              ..lineTo(cx - 4, cy + 16),
+            pen);
+    }
+    // The brand's one orange touch: the bubble, resting at the drawing's edge.
+    canvas.drawCircle(Offset(s.width - 8, 8), 4, Paint()..color = dot);
+  }
+
+  @override
+  bool shouldRepaint(_EmptyPainter o) => o.art != art || o.line != line || o.dot != dot;
 }

@@ -29,17 +29,21 @@ const rich = (text: unknown, sources: Record<string, string>) =>
     return part;
   });
 
-const NOTE: Record<string, string> = { evidence: "border-ink", warn: "border-accent", tip: "border-line" };
+const NOTE: Record<string, string> = { evidence: "border-ink/40", warn: "border-accent", tip: "border-line" };
+const NOTE_LABEL: Record<string, string> = { evidence: "Evidence", warn: "Take care", tip: "Tip" };
 
 type Item = Record<string, unknown>;
 const items = (v: unknown) => list(v).filter((x): x is Item => typeof x === "object" && x !== null);
 const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
 const TONE: Record<string, string> = { good: "var(--success)", bad: "var(--danger)", ok: "var(--accent)" };
 
+/** A section heading's anchor id, the same on the page and in its contents list. */
+export const sectionId = (text: string) => "s-" + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+
 /** A numbered-style figure frame: title, the drawing, and its source mark (the same figures as the app's Handbook). */
 function Figure({ title, source, sources, children }: { title?: unknown; source?: unknown; sources: Record<string, string>; children: React.ReactNode }) {
   return (
-    <figure className="rounded-2xl border border-line bg-surface p-5">
+    <figure data-reveal className="rounded-2xl border border-line bg-surface p-5">
       {s(title) && (
         <figcaption className="mb-4 font-sans text-[15px] font-bold">
           {s(title)}
@@ -54,7 +58,7 @@ function Figure({ title, source, sources, children }: { title?: unknown; source?
 export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string, string> }) {
   switch (b.t) {
     case "h2":
-      return <h2 className="border-t border-line pt-8 font-sans text-[24px] leading-tight font-bold tracking-[-0.02em]">{s(b.text)}</h2>;
+      return <h2 id={sectionId(s(b.text))} className="scroll-mt-28 border-t border-line pt-8 font-sans text-[24px] leading-tight font-bold tracking-[-0.02em]">{s(b.text)}</h2>;
     case "h3":
       return <h3 className="pt-2 font-sans text-[18px] font-bold">{s(b.text)}</h3>;
     case "p":
@@ -67,7 +71,9 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
       );
     case "note":
       return (
-        <aside className={`border-l-[3px] bg-surface p-5 ${NOTE[s(b.kind)] ?? "border-line"}`}>
+        // DESIGN.md: rule and evidence boxes take a full hairline border and a mono label, never a coloured stripe.
+        <aside className={`rounded-2xl border bg-surface p-5 ${NOTE[s(b.kind)] ?? "border-line"}`}>
+          {NOTE_LABEL[s(b.kind)] && <p className="mb-2 font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{NOTE_LABEL[s(b.kind)]}</p>}
           <p className="font-sans text-[15px] font-bold">{s(b.title)}</p>
           {list(b.paras).map((p, n) => <p key={n} className="mt-2 font-serif text-[17px] leading-[1.7]">{rich(p, sources)}</p>)}
         </aside>

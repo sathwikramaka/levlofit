@@ -112,7 +112,7 @@ void main() {
   }
 
   testWidgets('photo reveal: 8 weeks apart covers the pair and the grid until tapped; one photo shows plainly', (tester) async {
-    tester.view.physicalSize = const Size(390, 2400) * 3;
+    tester.view.physicalSize = const Size(390, 2800) * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final now = DateTime.now();

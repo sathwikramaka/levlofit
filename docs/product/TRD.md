@@ -40,6 +40,11 @@ closed on rate-limit errors, session in secure storage, secrets only in Supabase
 **Motion.** Five duration tokens (`Motion` in `theme.dart`), reduced motion respected everywhere; Android predictive back
 (`enableOnBackInvokedCallback`, `PredictiveBackPageTransitionsBuilder`). No animation package: Flutter's own widgets
 and painters; the website uses CSS (scroll-driven where supported) and one IntersectionObserver.
+**Widgets and launch.** Two widget providers (`TodayWidget`, `StreakWidget` in `TodayWidget.kt`) read the game numbers the
+app writes to shared preferences (`widget_level`, `widget_streak` and so on); Android 12+ splash from `values-v31` with an
+animated vector (`drawable-v31/splash_mark.xml`).
+**Website.** Handbook chapters have a contents list, React `ViewTransition` title morphs, and a 1200 x 630 share image
+each made at build (`opengraph-image.tsx`, served as PNG by `public/_headers`); `metadataBase` is the live host.
 **Game.** EXP lives in `exp_ledger`, written only by the security-definer `game_sync(offset)`, which recomputes today and
 yesterday (by the phone's UTC offset) from the logs; no client write path. Friends board through `board_*` functions
 only, 20 add tries a day (`rate_events` bucket `board_add`), 50 friends.

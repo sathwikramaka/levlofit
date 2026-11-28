@@ -8,11 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'home_widget.dart' show updateWidgetGame;
 import 'icons.dart';
 import 'level_up.dart' show LevelUpMoment;
-import 'motion_widgets.dart' show DrawnCheck;
+import 'motion_widgets.dart' show DrawnCheck, Skeleton;
 import 'main.dart' show prefs, supabase;
 import 'share_card.dart';
+import 'story.dart' show StoryViewer, seasonStory;
 import 'theme.dart';
 
 typedef GameJson = Map<String, dynamic>;
@@ -167,17 +169,22 @@ GameJson seenOf(GameState s) => {'level': s.level, 'rank': s.rank, 'badges': s.b
 /// A rank's badge: a shield with one to four chevrons. The four lower ranks are drawn in outline, the four upper ones
 /// filled, with the orange bubble on top. No second colour and no gradient (DESIGN.md).
 class RankBadge extends StatelessWidget {
-  const RankBadge({super.key, required this.rank, this.size = 44, this.progress = 1});
+  const RankBadge({super.key, required this.rank, this.size = 44, this.progress = 1, this.locked = false});
   final String rank;
   final double size;
   final double progress; // 0 to 1: how far the badge has drawn itself (RankReveal); 1 is the finished badge
+  final bool locked; // not reached yet: a quiet outline, no fill and no bubble
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Semantics(
-      label: '${rankName(rank)} rank',
-      child: SizedBox(width: size, height: size * 1.15, child: CustomPaint(painter: _ShieldPainter(rankIndex(rank), c.onSurface, c.surface, progress))),
+      label: '${rankName(rank)} rank${locked ? ', not reached yet' : ''}',
+      child: SizedBox(
+        width: size,
+        height: size * 1.15,
+        child: CustomPaint(painter: _ShieldPainter(rankIndex(rank), locked ? c.onSurfaceVariant.withValues(alpha: 0.45) : c.onSurface, c.surface, progress, locked)),
+      ),
     );
   }
 }
@@ -188,10 +195,11 @@ const _outlineEnd = 0.45, _fillEnd = 0.55, _chevronsEnd = 0.9;
 double _chevronAt(int i, int count) => _fillEnd + (_chevronsEnd - _fillEnd) * (i + 1) / count;
 
 class _ShieldPainter extends CustomPainter {
-  _ShieldPainter(this.tier, this.ink, this.paper, [this.p = 1]);
+  _ShieldPainter(this.tier, this.ink, this.paper, [this.p = 1, this.locked = false]);
   final int tier;
   final Color ink, paper;
   final double p;
+  final bool locked;
 
   static double _part(double p, double from, double to) => ((p - from) / (to - from)).clamp(0.0, 1.0);
 
@@ -207,7 +215,7 @@ class _ShieldPainter extends CustomPainter {
       ..quadraticBezierTo(w * 0.1, h * 0.82, w * 0.1, h * 0.5)
       ..lineTo(w * 0.1, top)
       ..close();
-    final filled = tier >= 4;
+    final filled = tier >= 4 && !locked;
     final stroke = (w * 0.05).clamp(1.5, 3.0);
     final outline = Paint()
       ..color = ink
@@ -256,7 +264,7 @@ class _ShieldPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ShieldPainter old) => old.tier != tier || old.ink != ink || old.paper != paper || old.p != p;
+  bool shouldRepaint(_ShieldPainter old) => old.tier != tier || old.ink != ink || old.paper != paper || old.p != p || old.locked != locked;
 }
 
 /// A rank badge drawing itself for the rank-up moment: the outline traces round, the upper ranks fill, the chevrons
@@ -611,6 +619,9 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
       _s = s ?? _s;
       _loading = false;
     });
+    if (s != null && widget.load == null) {
+      updateWidgetGame(level: s.level, rank: rankName(s.rank), into: s.into, need: s.need, streak: s.streak, lit: s.doneToday, day: s.raw['today'] as String? ?? '');
+    }
     if (s != null && widget.celebrate && widget.load == null) _celebrate(s);
   }
 
@@ -638,7 +649,7 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
     final s = _s;
     if (s == null) {
       // Offline or not migrated yet: a quiet line while loading, nothing at all after.
-      return _loading ? _tile(context, child: const LinearProgressIndicator(minHeight: 2)) : const SizedBox.shrink();
+      return _loading ? _tile(context, child: const Skeleton(lines: 3)) : const SizedBox.shrink();
     }
     final next = quests.where((q) => questCount(q, s.earned) == 0).firstOrNull;
     final card = _tile(
@@ -647,17 +658,17 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Hero(tag: 'game-rank-${widget.hero}', child: RankBadge(rank: s.rank)),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('LEVEL ${s.level}  ·  ${rankName(s.rank).toUpperCase()}', style: monoLabel(context)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               ExpBar(into: s.into, need: s.need, level: s.level),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text('${_n(s.need - s.into)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             ]),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           _Streak(days: s.streak, lit: s.doneToday, freezes: s.freezes),
         ]),
         const SizedBox(height: 12),
@@ -669,6 +680,21 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
         if (next != null) ...[
           const SizedBox(height: 4),
           Text('Next: ${next.label}  +${next.exp}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
+        // The first week of a month: last month's season, once, as a story.
+        if (_lastSeason(s) case final month?) ...[
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () {
+              prefs.setBool('season_seen:$month', true);
+              openSeason(context, s, month).then((_) => mounted ? setState(() {}) : null);
+            },
+            child: Row(children: [
+              Icon(LvIcons.trophy, size: 16, color: c.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Your ${monthName(month)} season is in. See it.', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
+            ]),
+          ),
         ],
         if (!s.doneToday && s.streak > 0) ...[
           const SizedBox(height: 4),
@@ -705,12 +731,31 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
   }
 }
 
+/// Last month's season while it is new (the first 7 days of a month) and not yet seen on this phone.
+String? _lastSeason(GameState s) {
+  final today = DateTime.tryParse(s.raw['today'] as String? ?? '');
+  if (today == null || today.day > 7 || s.trophies.isEmpty) return null;
+  final month = s.trophies.first['month'] as String;
+  final d = DateTime.tryParse(month);
+  final previous = DateTime(today.year, today.month - 1);
+  if (d == null || d.year != previous.year || d.month != previous.month) return null;
+  try {
+    if (prefs.getBool('season_seen:$month') == true) return null;
+  } catch (_) {} // tests without local storage
+  return month;
+}
+
+Future<void> openSeason(BuildContext context, GameState s, String month) {
+  final cards = seasonStory(s, month);
+  if (cards.isEmpty) return Future.value();
+  return Navigator.push(context, MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => StoryViewer(cards: cards)));
+}
+
 /// The level-up moment (the level check's screen, level_up.dart), with a share picture.
 Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String> newBadges) => LevelUpMoment(
       goalName: '${rankName(s.rank)} rank',
       level: s.level,
-      title: rankUp ? 'New rank' : null,
-      kicker: rankUp ? 'RANK UP' : 'LEVEL UP',
+      kicker: rankUp ? 'RANK UP' : 'LEVEL UP', // the kicker already says it is a new rank
       emblem: rankUp ? RankReveal(rank: s.rank) : null,
       practice: [
         if (rankUp) 'You reached ${rankName(s.rank)}. Next rank at level ${rankFromLevel.firstWhere((l) => l > s.level, orElse: () => s.level)}.',
@@ -780,23 +825,23 @@ class _GameScreenState extends State<GameScreen> {
                     ]),
                   ),
                 ]),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 ExpBar(into: s.into, need: s.need, level: s.level),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text('${_n(s.into)} of ${_n(s.need)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final (i, r) in rankOrder.indexed)
                     Opacity(
-                      opacity: i <= rankIndex(s.rank) ? 1 : 0.35,
+                      opacity: i <= rankIndex(s.rank) ? 1 : 0.8,
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        RankBadge(rank: r, size: 26),
+                        RankBadge(rank: r, size: 26, locked: i > rankIndex(s.rank)),
                         Text('${rankFromLevel[i]}', style: monoLabel(context).copyWith(fontSize: 10)),
                       ]),
                     ),
                 ]),
               ])),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('DAILY STREAK'),
                 Row(children: [
@@ -812,28 +857,28 @@ class _GameScreenState extends State<GameScreen> {
                 Text('Every 7 days in a row adds 10% to the day\'s EXP, up to 50%, and earns a freeze (2 at most) that covers one missed day.',
                     style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ])),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('TODAY\'S QUESTS  ·  +${s.todayExp} EXP'),
                 _QuestList(earned: s.earned),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text('EXP is counted from what you log, once a day each. Eating under your target earns nothing.',
                     style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ])),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('WEEKLY CHALLENGE  ·  +100 EXP'),
                 Text(challengeText[ch['kind']] ?? 'This week\'s challenge', style: t.titleSmall),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(value: chProgress / chTarget, minHeight: 8, color: progressColor(context), backgroundColor: c.surfaceContainerHighest),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(ch['done'] == true ? 'Done. A new challenge starts on Monday.' : '$chProgress of $chTarget  ·  ends Sunday',
                     style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ])),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('SEASON  ·  ${monthName(s.season['month'] as String? ?? '').toUpperCase()}'),
                 Row(children: [
@@ -843,24 +888,30 @@ class _GameScreenState extends State<GameScreen> {
                     child: Text('${rankName(seasonRank)}  ·  ${_n(seasonExp)} EXP this month', style: t.titleSmall),
                   ),
                 ]),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(nextSeason == null ? 'Top of the season ladder.' : '${_n(nextSeason.value - seasonExp)} EXP to ${rankName(nextSeason.key)}. The season starts again on the 1st; your level never resets.',
                     style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                 if (s.trophies.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   for (final tr in s.trophies)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(children: [
-                        Icon(LvIcons.trophy, size: 18, color: c.onSurfaceVariant),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(monthName(tr['month'] as String), style: t.bodyMedium)),
-                        Text('${rankName(tr['rank'] as String)}  ·  ${_n((tr['exp'] as num).toInt())}', style: monoLabel(context)),
-                      ]),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => openSeason(context, s, tr['month'] as String),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(children: [
+                          Icon(LvIcons.trophy, size: 18, color: c.onSurfaceVariant),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(monthName(tr['month'] as String), style: t.bodyMedium)),
+                          Text('${rankName(tr['rank'] as String)}  ·  ${_n((tr['exp'] as num).toInt())}', style: monoLabel(context)),
+                          const SizedBox(width: 8),
+                          Icon(LvIcons.play, size: 14, color: c.onSurfaceVariant),
+                        ]),
+                      ),
                     ),
                 ],
               ])),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('BADGES  ·  ${s.badgeCodes.length} OF ${badges.length}'),
                 for (final e in badges.entries)
@@ -869,7 +920,7 @@ class _GameScreenState extends State<GameScreen> {
                     child: Row(children: [
                       Icon(s.badgeCodes.contains(e.key) ? LvIcons.trophy : LvIcons.minus, size: 18,
                           color: s.badgeCodes.contains(e.key) ? c.primary : c.onSurfaceVariant),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(e.value.$1, style: t.bodyMedium?.copyWith(fontWeight: s.badgeCodes.contains(e.key) ? FontWeight.w600 : null)),
@@ -880,7 +931,7 @@ class _GameScreenState extends State<GameScreen> {
                     ]),
                   ),
               ])),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               FriendsBoard(board: s.board, onChanged: _refresh),
             ])),
           ),
@@ -910,7 +961,7 @@ class _QuestListState extends State<_QuestList> {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(children: [
         DrawnCheck(done: n > 0, size: 18, delay: Duration(milliseconds: 200 + 90 * i)),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(child: Text(q.label, style: t.bodyMedium?.copyWith(color: done ? c.onSurfaceVariant : null))),
         Text(q.most > 1 ? '$n/${q.most}  +${q.exp} each' : '+${q.exp}', style: monoLabel(context)),
       ]),
@@ -1085,7 +1136,7 @@ class _FriendsBoardState extends State<FriendsBoard> {
     final code = widget.board?['code'] as String?;
     return _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('FRIENDS BOARD', style: monoLabel(context)),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       if (!_on) ...[
         Text('Compare levels and this month\'s EXP with friends. Off unless you join. Friends see only the name you pick here, your level, rank, month EXP and streak.',
             style: t.bodyMedium),
@@ -1120,7 +1171,7 @@ class _FriendsBoardState extends State<FriendsBoard> {
               decoration: const InputDecoration(labelText: 'Friend\'s code', counterText: ''),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Padding(padding: const EdgeInsets.only(top: 4), child: OutlinedButton(onPressed: _busy ? null : _add, child: const Text('Add'))),
         ]),
         const SizedBox(height: 12),
@@ -1134,7 +1185,7 @@ class _FriendsBoardState extends State<FriendsBoard> {
                 child: Row(children: [
                   SizedBox(width: 24, child: Text('${i + 1}', style: monoLabel(context))),
                   RankBadge(rank: r['rank'] as String? ?? 'iron', size: 22),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(r['me'] == true ? '${r['name']} (you)' : r['name'] as String,
                         style: t.bodyMedium?.copyWith(fontWeight: r['me'] == true ? FontWeight.w700 : null)),
@@ -1153,7 +1204,7 @@ class _FriendsBoardState extends State<FriendsBoard> {
         const SizedBox(height: 8),
         Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _busy ? null : _leave, child: const Text('Leave the board'))),
       ],
-      if (_note != null) ...[const SizedBox(height: 6), Text(_note!, style: t.bodySmall?.copyWith(color: c.tertiary))],
+      if (_note != null) ...[const SizedBox(height: 8), Text(_note!, style: t.bodySmall?.copyWith(color: c.tertiary))],
     ]));
   }
 }

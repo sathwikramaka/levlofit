@@ -58,6 +58,10 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 |---|---|
 | Start session | Session screen ─> warm-up, sets, rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
 | Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet |
+| Session: Focus (play icon) | One set per page ─> Log set (lifts ask reps and load) ─> moves to the next set; swipe either way; calculator icon ─> plate calculator; X ─> back to the list |
+| Progress: Play your week | Story cards (sessions, lifts, check-ins, streak, level, next step); tap left or right, hold to pause, Share this; closes after the last |
+| Sunday recap notification | Progress ─> the week's story opens by itself |
+| Level card, first week of a month | "Your <month> season is in" ─> season story (EXP, season rank drawn, badges); also from any trophy on the game screen |
 | Tick the session done | Logged for today; tap again to undo |
 | Check-in | Sheet of optional answers; a second save the same day edits it |
 | Plan fit: Switch | Sets days per week, rebuilds the plan. Keep hides it for 4 weeks |

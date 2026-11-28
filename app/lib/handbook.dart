@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'game.dart' show markChapterRead;
+import 'motion_widgets.dart' show EmptyArt, EmptyState, Skeleton;
 import 'icons.dart';
 import 'main.dart';
 import 'supplement_guide.dart';
@@ -128,9 +129,9 @@ class _HandbookScreenState extends State<HandbookScreen> {
                   OutlinedButton(onPressed: () => setState(() { _chapters = _load(); }), child: const Text('Try again')),
                 ]);
               }
-              if (!snap.hasData) return const LinearProgressIndicator(minHeight: 4);
+              if (!snap.hasData) return const Skeleton(cards: 5, lines: 0, cardHeight: 92);
               final rows = searchChapters([for (final r in snap.data!) {...r, 'body_md': _text?[r['id']]}], _query);
-              if (rows.isEmpty) return Text('Nothing found for "${_query.trim()}". Try a simpler word.', style: t.bodyMedium?.copyWith(color: muted));
+              if (rows.isEmpty) return EmptyState(art: EmptyArt.search, text: 'Nothing found for "${_query.trim()}". Try a simpler word.');
               final out = <Widget>[];
               String? part;
               for (final r in rows) {
@@ -239,7 +240,7 @@ class ChapterScreen extends StatelessWidget {
           if (snap.hasError) return const Padding(padding: EdgeInsets.all(24), child: ErrorLine('Could not load this chapter. Check your connection.'));
           if (!snap.hasData) {
             final p = preview;
-            if (p == null) return const Padding(padding: EdgeInsets.all(24), child: LinearProgressIndicator(minHeight: 4));
+            if (p == null) return const Padding(padding: EdgeInsets.all(24), child: Skeleton(lines: 8));
             // The number flies in from the list (shared element) and the opener stands while the chapter loads.
             return ListView(padding: const EdgeInsets.fromLTRB(24, 11, 24, 48), children: [
               _ChapterOpener(part: p['part'] as String?, partTitle: p['part_title'] as String?, number: p['id'] as int, title: p['title'] as String, meta: '${p['minutes'] ?? 3} min'),
@@ -518,18 +519,31 @@ class _InThisChapter extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('IN THIS CHAPTER', style: monoLabel(context)),
         if (lead != null) ...[const SizedBox(height: 8), Text(lead!, style: t.titleMedium?.copyWith(height: 1.45))],
-        if (figures.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          for (final (no, title) in figures)
+        // Sections first (the chapter's outline), then the figures that have a title: an untitled "Figure 2.1" alone
+        // tells the reader nothing.
+        if (sections.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('SECTIONS', style: monoLabel(context).copyWith(fontSize: 11)),
+          const SizedBox(height: 8),
+          for (final (i, s) in sections.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(title.isEmpty ? 'Figure $no' : 'Figure $no  ·  $title', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(width: 28, child: Text('${i + 1}'.padLeft(2, '0'), style: monoLabel(context).copyWith(color: c.tertiary))),
+                Expanded(child: Text(s, style: t.bodyMedium)),
+              ]),
             ),
         ],
-        if (sections.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          for (final s in sections)
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(s, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
+        if (figures.any((f) => f.$2.isNotEmpty)) ...[
+          const SizedBox(height: 16),
+          Text('FIGURES', style: monoLabel(context).copyWith(fontSize: 11)),
+          const SizedBox(height: 8),
+          for (final (no, title) in figures)
+            if (title.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('$no  ·  $title', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ),
         ],
       ]),
     );
@@ -873,11 +887,12 @@ class _Lead extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.only(left: 16),
-        decoration: BoxDecoration(border: Border(left: BorderSide(color: Theme.of(context).colorScheme.primary, width: 3))),
-        child: Text(text, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, height: 1.35)),
-      );
+  // A short orange rule above the opening idea, editorial style (DESIGN.md: never a coloured stripe down the side).
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(width: 32, height: 3, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 12),
+        Text(text, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, height: 1.35)),
+      ]);
 }
 
 class _Note extends StatelessWidget {

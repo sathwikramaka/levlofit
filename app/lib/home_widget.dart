@@ -26,10 +26,25 @@ Future<void> updateHomeWidget(({String today, String week}) lines) async {
   await _redraw();
 }
 
+const _gameKeys = ['widget_level', 'widget_rank', 'widget_into', 'widget_need', 'widget_streak', 'widget_lit', 'widget_game_day'];
+
+/// The streak and level for both widgets (TodayWidget's bottom row and the small StreakWidget), redrawn only when they
+/// change. [day] is the server's "today", so a flame lit yesterday shows unlit until the next sync. Android only.
+Future<void> updateWidgetGame({required int level, required String rank, required int into, required int need, required int streak, required bool lit, required String day}) async {
+  if (kIsWeb || !Platform.isAndroid) return;
+  final values = <String, Object>{'widget_level': level, 'widget_rank': rank, 'widget_into': into, 'widget_need': need, 'widget_streak': streak, 'widget_lit': lit, 'widget_game_day': day};
+  if (values.entries.every((e) => prefs.get(e.key) == e.value)) return;
+  for (final e in values.entries) {
+    final v = e.value;
+    await (v is int ? prefs.setInt(e.key, v) : v is bool ? prefs.setBool(e.key, v) : prefs.setString(e.key, v as String));
+  }
+  await _redraw();
+}
+
 /// Empties the widget, on sign-out and account deletion.
 Future<void> clearHomeWidget() async {
   if (kIsWeb || !Platform.isAndroid) return;
-  for (final k in ['widget_today', 'widget_week', 'widget_day']) {
+  for (final k in ['widget_today', 'widget_week', 'widget_day', ..._gameKeys]) {
     await prefs.remove(k);
   }
   await _redraw();
