@@ -107,8 +107,17 @@ class ErrorLine extends StatelessWidget {
   }
 }
 
-/// UI motion: 150-250 ms, ease-out on enter, none under reduced motion.
-Duration motion(BuildContext context, [int ms = 220]) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : Duration(milliseconds: ms);
+/// Motion tokens (DESIGN.md 9): every animation picks one of these, so the app moves at one rhythm.
+abstract final class Motion {
+  static const short = 160; // taps, toggles, small fades
+  static const medium = 240; // cards, sheets, screen changes
+  static const long = 360; // larger moves, emphasis
+  static const reveal = 700; // bars and rings filling
+  static const moment = 900; // counts and celebrations
+}
+
+/// A duration from [Motion], or none under reduced motion.
+Duration motion(BuildContext context, [int ms = Motion.medium]) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : Duration(milliseconds: ms);
 
 /// The brand ease (DESIGN.md, logo motion): fast start, long soft settle.
 const spring = Cubic(0.32, 0.72, 0, 1);
@@ -121,7 +130,7 @@ class Reveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = motion(context, 180);
+    final d = motion(context, Motion.short);
     if (d == Duration.zero) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -148,7 +157,7 @@ class CountUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = num.tryParse(value);
-    final d = motion(context, 900);
+    final d = motion(context, Motion.moment);
     if (n == null || d == Duration.zero) return Text(value, style: style);
     final decimals = value.contains('.') ? value.split('.').last.length : 0;
     return TweenAnimationBuilder<double>(
@@ -156,6 +165,47 @@ class CountUp extends StatelessWidget {
       duration: d,
       curve: spring,
       builder: (_, v, _) => Text(v.toStringAsFixed(decimals), style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+    );
+  }
+}
+
+/// A number that rolls like an odometer when it changes: each digit that differs slides up out of view and the new
+/// one slides in under it. Tabular figures keep the width steady. Still under reduced motion.
+class RollingNumber extends StatelessWidget {
+  const RollingNumber(this.value, {super.key, required this.style, this.prefix = ''});
+  final int value;
+  final TextStyle style;
+  final String prefix; // e.g. '+', not animated
+
+  @override
+  Widget build(BuildContext context) {
+    final s = style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final d = motion(context, Motion.long);
+    final digits = value.abs().toString().split('');
+    return Semantics(
+      label: '$prefix${value < 0 ? '-' : ''}${digits.join()}',
+      excludeSemantics: true,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (prefix.isNotEmpty || value < 0) Text('$prefix${value < 0 ? '-' : ''}', style: s),
+        for (final (i, ch) in digits.indexed)
+          ClipRect(
+            key: ValueKey('place-${digits.length - i}'),
+            child: AnimatedSwitcher(
+              duration: d,
+              switchInCurve: spring,
+              switchOutCurve: Curves.easeInCubic,
+              // Keyed by place from the right, so 9 -> 10 rolls the ones and adds a tens digit.
+              transitionBuilder: (child, a) {
+                final incoming = child.key == ValueKey('${digits.length - i}:$ch');
+                return SlideTransition(
+                  position: Tween(begin: Offset(0, incoming ? 1 : -1), end: Offset.zero).animate(a),
+                  child: FadeTransition(opacity: a, child: child),
+                );
+              },
+              child: Text(ch, key: ValueKey('${digits.length - i}:$ch'), style: s),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -179,7 +229,7 @@ class _PressableState extends State<Pressable> {
     onPointerDown: (_) => _set(true),
     onPointerUp: (_) => _set(false),
     onPointerCancel: (_) => _set(false),
-    child: AnimatedScale(scale: _down ? 0.98 : 1, duration: motion(context, 140), curve: Curves.easeOutCubic, child: widget.child),
+    child: AnimatedScale(scale: _down ? 0.98 : 1, duration: motion(context, Motion.short), curve: Curves.easeOutCubic, child: widget.child),
   );
 }
 
@@ -227,7 +277,9 @@ ThemeData _build(ColorScheme c, Color bg) {
     colorScheme: c,
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: _RiseTransitions(),
+        // Android: the system back gesture previews the screen underneath (predictive back); taps and buttons use
+        // the platform's fade-forwards move.
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(), // keeps the iOS back swipe
         TargetPlatform.windows: _RiseTransitions(),
         TargetPlatform.macOS: _RiseTransitions(),

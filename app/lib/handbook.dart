@@ -184,11 +184,11 @@ class _ChapterTile extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ChapterScreen(id: row['id'] as int))),
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ChapterScreen(id: row['id'] as int, preview: row))),
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 36, child: Text((row['id'] as int).toString().padLeft(2, '0'), style: monoNumber(context, size: 18).copyWith(color: c.tertiary))),
+              SizedBox(width: 36, child: _ChapterNumber(id: row['id'] as int, size: 18, color: c.tertiary)),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(row['title'] as String, style: t.titleMedium),
@@ -209,9 +209,10 @@ class _ChapterTile extends StatelessWidget {
 
 class ChapterScreen extends StatelessWidget {
   // Opened by id from the chapter list, or by slug from an "Up next" link (slugs never change; ids follow book order).
-  const ChapterScreen({super.key, this.id, this.slug, @visibleForTesting this.load, @visibleForTesting this.neighbours}) : assert(id != null || slug != null);
+  const ChapterScreen({super.key, this.id, this.slug, this.preview, @visibleForTesting this.load, @visibleForTesting this.neighbours}) : assert(id != null || slug != null);
   final int? id;
   final String? slug;
+  final Map<String, dynamic>? preview; // the list row (title, part, minutes): the opener shows at once while the chapter loads
   final Future<Map<String, dynamic>> Function()? load; // tests only: replaces the database read
   final Future<List<Map<String, dynamic>>> Function(int chapter)? neighbours; // tests only: the chapters either side
 
@@ -236,7 +237,16 @@ class ChapterScreen extends StatelessWidget {
         future: future,
         builder: (context, snap) {
           if (snap.hasError) return const Padding(padding: EdgeInsets.all(24), child: ErrorLine('Could not load this chapter. Check your connection.'));
-          if (!snap.hasData) return const Padding(padding: EdgeInsets.all(24), child: LinearProgressIndicator(minHeight: 4));
+          if (!snap.hasData) {
+            final p = preview;
+            if (p == null) return const Padding(padding: EdgeInsets.all(24), child: LinearProgressIndicator(minHeight: 4));
+            // The number flies in from the list (shared element) and the opener stands while the chapter loads.
+            return ListView(padding: const EdgeInsets.fromLTRB(24, 11, 24, 48), children: [
+              _ChapterOpener(part: p['part'] as String?, partTitle: p['part_title'] as String?, number: p['id'] as int, title: p['title'] as String, meta: '${p['minutes'] ?? 3} min'),
+              const SizedBox(height: 22),
+              const LinearProgressIndicator(minHeight: 2),
+            ]);
+          }
           final row = snap.data!;
           final data = row['blocks'] as _Json;
           final sources = (data['sources'] as Map).cast<String, String>();
@@ -463,7 +473,7 @@ class _ChapterOpener extends StatelessWidget {
       if (partLine != null) Text(partLine, style: monoLabel(context).copyWith(color: c.tertiary)),
       const SizedBox(height: 10),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(number.toString().padLeft(2, '0'), style: monoNumber(context, size: 44).copyWith(color: c.primary, height: 1)),
+        _ChapterNumber(id: number, size: 44, color: c.primary),
         const SizedBox(width: 14),
         Expanded(child: Text(title, style: t.headlineMedium)),
       ]),
@@ -471,6 +481,24 @@ class _ChapterOpener extends StatelessWidget {
       Text(meta, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
     ]);
   }
+}
+
+/// The chapter number, shared between the list row and the opener so it flies across when a chapter opens.
+class _ChapterNumber extends StatelessWidget {
+  const _ChapterNumber({required this.id, required this.size, required this.color});
+  final int id;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Hero(
+        tag: 'chapter-$id',
+        // Text inside a hero needs its own Material, or it flies without a text style.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Text(id.toString().padLeft(2, '0'), style: monoNumber(context, size: size).copyWith(color: color, height: 1)),
+        ),
+      );
 }
 
 /// "In this chapter": the opening idea and the list of figures, like a textbook's chapter preview.

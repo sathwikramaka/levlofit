@@ -13,6 +13,8 @@ import 'icons.dart';
 import 'main.dart';
 import 'progression.dart';
 import 'reminders.dart';
+import 'motion_widgets.dart' show RestRing;
+import 'session_recap.dart';
 import 'theme.dart';
 import 'week_schedule.dart' show Json, WeekPlan, addOnMinutes;
 import 'workout_prefs.dart';
@@ -861,6 +863,7 @@ class _SessionScreenState extends State<SessionScreen> {
   Timer? _rest;
   DateTime? _restEnds;
   int _restTotal = 0;
+  int _lastTick = 0; // the last countdown second that ticked
 
   @override
   void initState() {
@@ -1039,13 +1042,20 @@ class _SessionScreenState extends State<SessionScreen> {
 
   void _startRest(int seconds) {
     _rest?.cancel();
+    _lastTick = 0;
     setState(() {
       _restTotal = seconds;
       _restEnds = DateTime.now().add(Duration(seconds: seconds));
     });
     _rest = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted) return;
+      // A light tick on each of the last three seconds, so the next set can start without looking.
+      if (_restLeft > 0 && _restLeft <= 3 && _restLeft != _lastTick) {
+        _lastTick = _restLeft;
+        HapticFeedback.selectionClick();
+      }
       if (_restLeft <= 0) {
+        _lastTick = 0;
         _stopRest();
         HapticFeedback.heavyImpact();
         if (_wp.sounds) Reminders.chime();
@@ -1110,7 +1120,8 @@ class _SessionScreenState extends State<SessionScreen> {
     setState(() => _saving = true);
     try {
       // The logging side reports its own errors; only a confirmed save marks the session done.
-      if (!await widget.onFinish!(sessionMinutesSpent(_opened, DateTime.now()))) return;
+      final minutes = sessionMinutesSpent(_opened, DateTime.now());
+      if (!await widget.onFinish!(minutes)) return;
       try {
         unawaited(prefs.remove(_startKey));
       } catch (_) {} // no local storage (tests)
@@ -1118,6 +1129,18 @@ class _SessionScreenState extends State<SessionScreen> {
       HapticFeedback.heavyImpact();
       if (mounted) setState(() => _done = true);
       if (mounted) await _askHowItWent();
+      if (mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (_) => SessionRecap(
+              title: widget.title,
+              totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, groupOf: (id) => moveGuide[id]?.group),
+            ),
+          ),
+        );
+      }
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
     } finally {
@@ -1136,7 +1159,7 @@ class _SessionScreenState extends State<SessionScreen> {
       IgnorePointer(
         child: AnimatedOpacity(
           opacity: _flash ? 0.55 : 0,
-          duration: motion(context, 180),
+          duration: motion(context, Motion.short),
           child: const ColoredBox(color: accent, child: SizedBox.expand()),
         ),
       ),
@@ -1155,7 +1178,7 @@ class _SessionScreenState extends State<SessionScreen> {
           preferredSize: const Size.fromHeight(3),
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: progress),
-            duration: motion(context, 400),
+            duration: motion(context, Motion.long),
             curve: spring,
             builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 3),
           ),
@@ -1294,7 +1317,7 @@ class _SessionScreenState extends State<SessionScreen> {
           width: 600,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             AnimatedSwitcher(
-              duration: motion(context, 300),
+              duration: motion(context, Motion.long),
               switchInCurve: spring,
               transitionBuilder: (child, a) => FadeTransition(opacity: a, child: SizeTransition(sizeFactor: a, alignment: Alignment.bottomCenter, child: child)),
               child: _restEnds == null
@@ -1309,7 +1332,7 @@ class _SessionScreenState extends State<SessionScreen> {
               SizedBox(
                 height: 56,
                 child: AnimatedSwitcher(
-                  duration: motion(context, 300),
+                  duration: motion(context, Motion.long),
                   child: _done
                       ? Container(
                           key: const ValueKey('done'),
@@ -1515,7 +1538,7 @@ class _MoveCard extends StatelessWidget {
     final sets = setsFor(id, level, lighter: lighter);
     final complete = sets > 0 && ticked >= sets;
     return AnimatedContainer(
-      duration: motion(context, 260),
+      duration: motion(context, Motion.medium),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(cardRadius),
@@ -1559,7 +1582,7 @@ class _MoveCard extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => onSet(s),
                       child: AnimatedContainer(
-                        duration: motion(context, 220),
+                        duration: motion(context, Motion.medium),
                         curve: spring,
                         width: 44,
                         height: 44,
@@ -1604,14 +1627,12 @@ class _RestBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        LinearProgressIndicator(value: total == 0 ? 0 : left / total, minHeight: 3, backgroundColor: Colors.transparent),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
           child: Row(children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('REST', style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.6), fontSize: 10)),
-              Text(_clock(left), style: monoNumber(context, size: 26).copyWith(color: onInk)),
-            ]),
+            Semantics(label: 'Rest, ${_clock(left)} left', excludeSemantics: true, child: RestRing(left: left, total: total, label: _clock(left), color: accent, track: onInk.withValues(alpha: 0.18))),
+            const SizedBox(width: 10),
+            Text('REST', style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.6), fontSize: 10)),
             const Spacer(),
             TextButton(onPressed: () => onAdjust(-15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('-15s')),
             TextButton(onPressed: () => onAdjust(15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('+15s')),

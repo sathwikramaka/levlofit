@@ -543,7 +543,7 @@ class _OnboardingState extends State<Onboarding> {
               borderRadius: BorderRadius.circular(2),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: _step == _Step.review ? 1.0 : (_index + 1) / questions),
-                duration: motion(context, 250),
+                duration: motion(context, Motion.medium),
                 curve: Curves.easeOutCubic,
                 builder: (_, v, _) => LinearProgressIndicator(value: v.clamp(0, 1), minHeight: 4),
               ),
@@ -1370,7 +1370,7 @@ class ChoiceTile extends StatelessWidget {
                       // The check pops in on the brand ease instead of appearing.
                       AnimatedScale(
                         scale: selected ? 1 : 0,
-                        duration: motion(context, 320),
+                        duration: motion(context, Motion.long),
                         curve: selected ? spring : Curves.easeInCubic,
                         child: Padding(
                           padding: const EdgeInsets.only(left: 8),

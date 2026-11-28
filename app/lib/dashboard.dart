@@ -28,6 +28,8 @@ import 'home_widget.dart';
 import 'icons.dart';
 import 'main.dart';
 import 'mark.dart';
+import 'motion_widgets.dart' show WaterLevel;
+import 'your_day.dart' show YourDayCard;
 import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'offline_cache.dart';
 import 'onboarding.dart';
@@ -156,7 +158,7 @@ class _BottomBar extends StatelessWidget {
                       },
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         AnimatedContainer(
-                          duration: motion(context, 160),
+                          duration: motion(context, Motion.short),
                           width: 52,
                           height: 28,
                           decoration: BoxDecoration(color: tab == lit ? c.primary.withValues(alpha: 0.16) : Colors.transparent, borderRadius: BorderRadius.circular(14)),
@@ -482,7 +484,7 @@ class _DashboardState extends State<Dashboard> {
               ? null
               : _BottomBar(current: _tab, onSelect: _go),
           body: AnimatedSwitcher(
-            duration: motion(context, 160),
+            duration: motion(context, Motion.short),
             transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
             child: KeyedSubtree(key: ValueKey(_tab), child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_barTabs.any((b) => b.$1 == _tab) ? null : () => _go(_Tab.home)), onBar: _barTabs.any((b) => b.$1 == _tab), child: _body(context))),
           ),
@@ -890,6 +892,14 @@ class _Bento extends StatelessWidget {
           'steps' => StepsCard(target: switch (data.profile['birth_year']) { final int y when now.year - y >= 60 => 6000, _ => 8000 }),
           'checkin' => const CheckInCard(),
           'game' => const GameCard(),
+          'day' => YourDayCard(
+              waterMl: data.water[today] ?? 0,
+              waterTarget: waterTarget(data.profile, training: isTrainingDay),
+              kcalTarget: (plan['nutrition'] as _Json?)?['energyKcal'] as num?,
+              stepsTarget: switch (data.profile['birth_year']) { final int y when now.year - y >= 60 => 6000, _ => 8000 },
+              onWater: () => onOpen(_Tab.hydration),
+              onFood: () => onOpen(_Tab.foodDiary),
+            ),
           'fuel' => _FuelTile(plan: plan, proteins: data.proteins),
           'body' => _BodyTile(plan: plan),
           _ => const SizedBox.shrink(),
@@ -926,7 +936,8 @@ class _Bento extends StatelessWidget {
             const SizedBox(height: 20),
             const UpdateBanner(),
             for (final row in layoutRows(layout)) ...[
-              if (row.length == 2) _Pair(left: card(row[0]), right: card(row[1])) else card(row.single),
+              // A half tile alone on its line (its partner hidden) still sizes to its content: tiles such as Fuel use a Spacer.
+              if (row.length == 2) _Pair(left: card(row[0]), right: card(row[1])) else if (halfCards.contains(row.single)) IntrinsicHeight(child: card(row.single)) else card(row.single),
               // Next steps and safety alerts are not customisable: they sit right under today's session.
               if (row.length == 1 && row.first == 'today') ...[
                 if (!data.assessed.contains(goals.first['goal']) && data.levels.containsKey(goals.first['goal'])) ...[
@@ -998,7 +1009,7 @@ class _Rings extends StatelessWidget {
             dimension: 116,
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: motion(context, 700),
+              duration: motion(context, Motion.reveal),
               curve: spring,
               builder: (_, v, _) => CustomPaint(
                 painter: _RingsPainter(
@@ -1131,7 +1142,7 @@ class _TodayCard extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         AnimatedSwitcher(
-          duration: motion(context, 320),
+          duration: motion(context, Motion.long),
           switchInCurve: spring,
           transitionBuilder: (child, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(a), child: child)),
           child: done
@@ -1371,7 +1382,7 @@ class _Grow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = motion(context, 900);
+    final d = motion(context, Motion.moment);
     if (d == Duration.zero) return builder(1);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -1497,7 +1508,7 @@ class _WeekStrip extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    AnimatedContainer(duration: motion(context, 300), width: isToday ? 14 : 0, height: 2, color: c.primary),
+                    AnimatedContainer(duration: motion(context, Motion.long), width: isToday ? 14 : 0, height: 2, color: c.primary),
                     const SizedBox(height: 4),
                     // One word on one line, shrunk to fit: a seventh of a phone is narrower than "Strength" at 10 pt,
                     // which broke as "Strengt / h" on a 411 dp phone (2026-10-17).
@@ -1862,7 +1873,7 @@ class _RewardsCardState extends State<_RewardsCard> {
         Row(children: [
           AnimatedScale(
             scale: widget.complete ? 1.15 : 1,
-            duration: motion(context, 420),
+            duration: motion(context, Motion.long),
             curve: spring,
             child: Icon(LvIcons.flame, size: 30, color: widget.streak > 0 ? c.primary : c.onSurfaceVariant),
           ),

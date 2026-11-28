@@ -1793,7 +1793,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
             ]),
             const SizedBox(height: 12),
             AnimatedSwitcher(
-              duration: motion(context, 360),
+              duration: motion(context, Motion.long),
               switchInCurve: spring,
               transitionBuilder: (child, a) => FadeTransition(
                 opacity: a,
@@ -1855,7 +1855,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
                   radius: 24,
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     AnimatedContainer(
-                      duration: motion(context, 260),
+                      duration: motion(context, Motion.medium),
                       width: 34,
                       height: 34,
                       alignment: Alignment.center,
@@ -2576,7 +2576,7 @@ class _PhotoRevealState extends State<_PhotoReveal> {
         const SizedBox(height: 8),
       ],
       AnimatedSwitcher(
-        duration: motion(context, 420),
+        duration: motion(context, Motion.long),
         child: _hidden
             ? SizedBox(
                 key: const ValueKey('cover'),

@@ -106,7 +106,43 @@ body::after {
 .pulse { animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 106 26 / 0.45); } 50% { box-shadow: 0 0 0 7px rgb(255 106 26 / 0); } }
 
+/* Hero phone: the two real screens take turns (Today, then Level and rank). */
+.screen-swap { opacity: 0; animation: swap 10s ease-in-out infinite 3s; }
+@keyframes swap { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Rank shields draw themselves when their section scrolls in: outline, fill, each chevron, then the bubble drops. */
+.draw .draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; transition: stroke-dashoffset 0.9s var(--spring), fill-opacity 0.4s ease 0.7s; transition-delay: calc(var(--t, 0) * 90ms + 0.15s), calc(var(--t, 0) * 90ms + 0.75s); }
+.draw .draw-chevron { opacity: 0; transform: scale(1.35); transform-box: fill-box; transform-origin: center; transition: opacity 0.35s ease, transform 0.5s var(--spring); transition-delay: calc(var(--t, 0) * 90ms + 0.8s + var(--c, 0) * 110ms); }
+.draw .draw-bubble { opacity: 0; transform: translateY(-24px); transition: opacity 0.2s ease, transform 0.7s var(--spring); transition-delay: calc(var(--t, 0) * 90ms + 1.25s); }
+.is-in .draw .draw-line { stroke-dashoffset: 0; fill-opacity: 1; }
+.is-in .draw .draw-chevron { opacity: 1; transform: none; }
+.is-in .draw .draw-bubble { opacity: 1; transform: none; }
+
+/* The streak flame flickers: two waves at unrelated speeds read as a flame, not a swing. */
+.flame { transform-origin: 50% 95%; animation: flicker 2.4s ease-in-out infinite; }
+.flame-tongue { transform-origin: 50% 95%; animation: flicker 1.7s ease-in-out infinite reverse; }
+@keyframes flicker { 0%, 100% { transform: skewX(0deg) scaleY(1); } 30% { transform: skewX(-4deg) scaleY(1.04); } 60% { transform: skewX(3deg) scaleY(0.98); } }
+
+/* Daily quests tick themselves off in turn when the list scrolls in. */
+.quest-check { transition: background-color 0.3s ease, border-color 0.3s ease; transition-delay: calc(var(--q, 0) * 160ms + 0.4s); }
+.is-in .quest:nth-child(-n + 3) .quest-check { background: var(--success); border-color: var(--success); }
+
+/* "How it works": the example plan crossfades between its three states. */
+.story-state { position: absolute; inset: 3.25rem 1.5rem auto; opacity: 0; transform: translateY(10px); transition: opacity 0.5s var(--spring), transform 0.6s var(--spring); pointer-events: none; }
+.story-state[data-on="true"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Hero level: the bubble finds the centre as the page scrolls (scroll-driven where supported, centred otherwise). */
+.level-bubble { transform: translate(-50%, -50%); }
+@supports (animation-timeline: scroll()) {
+  .level-bubble { animation: find-level linear both; animation-timeline: scroll(root); animation-range: 0 60vh; }
+  @keyframes find-level { from { transform: translate(-260%, -50%); } to { transform: translate(-50%, -50%); } }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .draw .draw-line, .draw .draw-chevron, .draw .draw-bubble { stroke-dashoffset: 0; fill-opacity: 1; opacity: 1; transform: none; }
+  .story-state { transition: none; }
+  .level-bubble { transform: translate(-50%, -50%) !important; }
+
   html { scroll-behavior: auto; }
   .intro { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -2,6 +2,7 @@
 // friends board. The phone only shows it: the server (game_sync, migration 20261129100000_game_exp) works the EXP out
 // from the logs, so nothing typed or ticked here can add EXP twice. Numbers below mirror that migration.
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'icons.dart';
 import 'level_up.dart' show LevelUpMoment;
+import 'motion_widgets.dart' show DrawnCheck;
 import 'main.dart' show prefs, supabase;
 import 'share_card.dart';
 import 'theme.dart';
@@ -165,83 +167,226 @@ GameJson seenOf(GameState s) => {'level': s.level, 'rank': s.rank, 'badges': s.b
 /// A rank's badge: a shield with one to four chevrons. The four lower ranks are drawn in outline, the four upper ones
 /// filled, with the orange bubble on top. No second colour and no gradient (DESIGN.md).
 class RankBadge extends StatelessWidget {
-  const RankBadge({super.key, required this.rank, this.size = 44});
+  const RankBadge({super.key, required this.rank, this.size = 44, this.progress = 1});
   final String rank;
   final double size;
+  final double progress; // 0 to 1: how far the badge has drawn itself (RankReveal); 1 is the finished badge
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Semantics(
       label: '${rankName(rank)} rank',
-      child: SizedBox(width: size, height: size * 1.15, child: CustomPaint(painter: _ShieldPainter(rankIndex(rank), c.onSurface, c.surface))),
+      child: SizedBox(width: size, height: size * 1.15, child: CustomPaint(painter: _ShieldPainter(rankIndex(rank), c.onSurface, c.surface, progress))),
     );
   }
 }
 
+/// Where each step of a badge's drawing ends, as a share of [RankReveal]'s run: the outline, the fill, each chevron,
+/// then the bubble.
+const _outlineEnd = 0.45, _fillEnd = 0.55, _chevronsEnd = 0.9;
+double _chevronAt(int i, int count) => _fillEnd + (_chevronsEnd - _fillEnd) * (i + 1) / count;
+
 class _ShieldPainter extends CustomPainter {
-  _ShieldPainter(this.tier, this.ink, this.paper);
+  _ShieldPainter(this.tier, this.ink, this.paper, [this.p = 1]);
   final int tier;
   final Color ink, paper;
+  final double p;
+
+  static double _part(double p, double from, double to) => ((p - from) / (to - from)).clamp(0.0, 1.0);
 
   @override
   void paint(Canvas canvas, Size s) {
     final w = s.width, h = s.height;
     final top = h * 0.12;
     final shield = Path()
-      ..moveTo(w * 0.1, top)
+      ..moveTo(w * 0.5, top)
       ..lineTo(w * 0.9, top)
       ..lineTo(w * 0.9, h * 0.5)
       ..quadraticBezierTo(w * 0.9, h * 0.82, w * 0.5, h * 0.97)
       ..quadraticBezierTo(w * 0.1, h * 0.82, w * 0.1, h * 0.5)
+      ..lineTo(w * 0.1, top)
       ..close();
     final filled = tier >= 4;
     final stroke = (w * 0.05).clamp(1.5, 3.0);
-    if (filled) canvas.drawPath(shield, Paint()..color = ink);
-    canvas.drawPath(shield, Paint()
+    final outline = Paint()
       ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeJoin = StrokeJoin.round);
-    final pen = Paint()
-      ..color = filled ? paper : ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+    // The outline traces itself from the top centre, all the way round.
+    final traced = p >= _outlineEnd
+        ? shield
+        : () {
+            final m = shield.computeMetrics().first;
+            return m.extractPath(0, m.length * _part(p, 0, _outlineEnd));
+          }();
+    if (filled && p > _outlineEnd) canvas.drawPath(shield, Paint()..color = ink.withValues(alpha: _part(p, _outlineEnd, _fillEnd)));
+    canvas.drawPath(traced, outline);
     final count = tier % 4 + 1;
     final gap = h * 0.11;
     final y0 = h * 0.5 - (count - 1) * gap / 2;
     for (var i = 0; i < count; i++) {
+      // Each chevron stamps in: it lands from a little larger and settles.
+      final k = _part(p, _chevronAt(i, count) - (_chevronsEnd - _fillEnd) / count, _chevronAt(i, count));
+      if (k == 0) continue;
       final y = y0 + i * gap;
-      canvas.drawPath(Path()
-        ..moveTo(w * 0.3, y - h * 0.06)
-        ..lineTo(w * 0.5, y + h * 0.04)
-        ..lineTo(w * 0.7, y - h * 0.06), pen);
+      final grow = 1 + 0.4 * (1 - spring.transform(k));
+      canvas.save();
+      canvas.translate(w * 0.5, y);
+      canvas.scale(grow);
+      canvas.drawPath(
+          Path()
+            ..moveTo(-w * 0.2, -h * 0.06)
+            ..lineTo(0, h * 0.04)
+            ..lineTo(w * 0.2, -h * 0.06),
+          Paint()
+            ..color = (filled ? paper : ink).withValues(alpha: k)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round);
+      canvas.restore();
     }
-    if (filled) canvas.drawCircle(Offset(w * 0.5, top), w * 0.11, Paint()..color = accent);
+    if (filled) {
+      final b = _part(p, _chevronsEnd, 1);
+      if (b > 0) canvas.drawCircle(Offset(w * 0.5, top - h * 0.25 * (1 - spring.transform(b))), w * 0.11, Paint()..color = accent.withValues(alpha: b));
+    }
   }
 
   @override
-  bool shouldRepaint(_ShieldPainter old) => old.tier != tier || old.ink != ink || old.paper != paper;
+  bool shouldRepaint(_ShieldPainter old) => old.tier != tier || old.ink != ink || old.paper != paper || old.p != p;
 }
 
-/// EXP through the current level, in the progress colour on a quiet track.
-class ExpBar extends StatelessWidget {
-  const ExpBar({super.key, required this.into, required this.need});
-  final int into, need;
+/// A rank badge drawing itself for the rank-up moment: the outline traces round, the upper ranks fill, the chevrons
+/// stamp in one by one with a tap of haptics each, then the bubble drops onto the top. Finished at once under reduced
+/// motion.
+class RankReveal extends StatefulWidget {
+  const RankReveal({super.key, required this.rank, this.size = 96, this.delay = const Duration(milliseconds: 500)});
+  final String rank;
+  final double size;
+  final Duration delay; // lets the level settle first
+
+  @override
+  State<RankReveal> createState() => _RankRevealState();
+}
+
+class _RankRevealState extends State<RankReveal> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+  int _taps = 0;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+      return;
+    }
+    final count = rankIndex(widget.rank) % 4 + 1;
+    _c.addListener(() {
+      // One light tap as each chevron lands, a firmer one for the bubble.
+      while (_taps < count && _c.value >= _chevronAt(_taps, count)) {
+        _taps++;
+        HapticFeedback.lightImpact();
+      }
+      if (_taps == count && _c.value >= 1 && rankIndex(widget.rank) >= 4) {
+        _taps++;
+        HapticFeedback.mediumImpact();
+      }
+    });
+    Future<void>.delayed(widget.delay, () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) => RankBadge(rank: widget.rank, size: widget.size, progress: _c.value),
+      );
+}
+
+/// EXP through the current level, in the progress colour on a quiet track. When the level goes up while it is on
+/// screen, the bar fills to the end, empties and fills again to the new level's share.
+class ExpBar extends StatefulWidget {
+  const ExpBar({super.key, required this.into, required this.need, this.level = 1});
+  final int into, need, level;
+
+  @override
+  State<ExpBar> createState() => _ExpBarState();
+}
+
+class _ExpBarState extends State<ExpBar> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this);
+  double _from = 0, _to = 0;
+  bool _started = false;
+
+  double get _share => (widget.into / widget.need).clamp(0.0, 1.0);
+  double get _value => _from + (_to - _from) * spring.transform(_c.value);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      _run(0, _share);
+    }
+  }
+
+  @override
+  void didUpdateWidget(ExpBar old) {
+    super.didUpdateWidget(old);
+    if (widget.level > old.level) {
+      _run(_value, 1, then: _share); // overflow into the new level
+    } else if (widget.into != old.into || widget.need != old.need) {
+      _run(_value, _share);
+    }
+  }
+
+  Future<void> _run(double from, double to, {double? then}) async {
+    final d = motion(context, Motion.reveal);
+    if (d == Duration.zero) {
+      _from = _to = then ?? to;
+      _c.value = 1;
+      if (mounted) setState(() {});
+      return;
+    }
+    _from = from;
+    _to = to;
+    _c.duration = d;
+    await _c.forward(from: 0).orCancel.catchError((_) {});
+    if (then != null && mounted) {
+      _from = 0;
+      _to = then;
+      await _c.forward(from: 0).orCancel.catchError((_) {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: '$into of $need EXP to the next level',
+        label: '${widget.into} of ${widget.need} EXP to the next level',
         child: ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: (into / need).clamp(0.0, 1.0)),
-            duration: motion(context, 700),
-            curve: spring,
-            builder: (_, v, _) => LinearProgressIndicator(
-              value: v,
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => LinearProgressIndicator(
+              value: _value,
               minHeight: 8,
               color: progressColor(context),
               backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -251,24 +396,151 @@ class ExpBar extends StatelessWidget {
       );
 }
 
-class _Streak extends StatelessWidget {
-  const _Streak({required this.days, required this.lit});
-  final int days;
+/// The streak flame, drawn: it flickers while today counts, grows at 3, 7, 30 and 100 days (a second and third tongue
+/// at 30 and 100), shows a ring for each freeze held, and burns low in the evening when nothing has counted yet.
+class StreakFlame extends StatefulWidget {
+  const StreakFlame({super.key, required this.days, required this.lit, this.freezes = 0, this.size = 26, this.now});
+  final int days, freezes;
   final bool lit; // something counted today
+  final double size;
+  final DateTime Function()? now; // tests only
+
+  static double scaleFor(int days) => days >= 100 ? 1.2 : days >= 30 ? 1.1 : days >= 7 ? 1.0 : days >= 3 ? 0.9 : 0.8;
+
+  @override
+  State<StreakFlame> createState() => _StreakFlameState();
+}
+
+class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+
+  bool get _burning => widget.lit && widget.days > 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(StreakFlame old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (_burning && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_c.isAnimating) _c.repeat();
+    } else {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final hour = (widget.now ?? DateTime.now)().hour;
+    final low = !widget.lit && widget.days > 0 && hour >= 18; // at risk tonight
+    final f = widget.freezes;
     return Semantics(
-      label: '$days-day streak${lit ? '' : ', nothing counted yet today'}',
+      label: '${widget.days}-day streak${widget.lit ? '' : ', nothing counted yet today'}${f > 0 ? ', $f ${f == 1 ? 'freeze' : 'freezes'} held' : ''}',
       excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(LvIcons.flame, size: 24, color: lit && days > 0 ? c.primary : c.onSurfaceVariant),
-        const SizedBox(width: 4),
-        Text('$days', style: monoNumber(context, size: 22)),
-      ]),
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, _) => CustomPaint(
+            painter: _FlamePainter(
+              t: _c.value,
+              scale: StreakFlame.scaleFor(widget.days),
+              tongues: widget.days >= 100 ? 3 : widget.days >= 30 ? 2 : 1,
+              fill: _burning ? c.primary : null,
+              line: low ? c.onSurfaceVariant.withValues(alpha: 0.5) : c.onSurfaceVariant,
+              paper: c.surface,
+              freezes: f.clamp(0, 2),
+            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+class _FlamePainter extends CustomPainter {
+  _FlamePainter({required this.t, required this.scale, required this.tongues, required this.fill, required this.line, required this.paper, required this.freezes});
+  final double t, scale;
+  final int tongues, freezes;
+  final Color? fill;
+  final Color line, paper;
+
+  // A teardrop flame standing on its base point, the tip swaying by [sway] (a share of the width).
+  Path _flame(Size s, double w, double h, double sway) {
+    final cx = s.width / 2, base = s.height * 0.94;
+    final tip = Offset(cx + w * sway, base - h);
+    return Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..cubicTo(cx + w * 0.55, base - h * 0.55, cx + w * 0.62, base - h * 0.1, cx, base)
+      ..cubicTo(cx - w * 0.62, base - h * 0.1, cx - w * 0.55, base - h * 0.55, tip.dx, tip.dy)
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    // Two waves at unrelated speeds read as a flicker rather than a swing.
+    final a = t * 2 * math.pi;
+    final sway = 0.08 * (0.6 * math.sin(a) + 0.4 * math.sin(a * 3 + 1));
+    final lift = 1 + 0.04 * math.sin(a * 2 + 0.5);
+    final w = s.width * 0.62 * scale, h = s.height * 0.8 * scale * lift;
+    for (var i = 0; i < freezes; i++) {
+      canvas.drawCircle(
+          Offset(s.width / 2, s.height * 0.6),
+          s.width * (0.52 + 0.1 * i),
+          Paint()
+            ..color = line.withValues(alpha: 0.45)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1);
+    }
+    final outer = _flame(s, w, h, sway);
+    if (fill == null) {
+      canvas.drawPath(
+          outer,
+          Paint()
+            ..color = line
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = (s.width * 0.06).clamp(1.2, 2.0)
+            ..strokeJoin = StrokeJoin.round);
+      return;
+    }
+    canvas.drawPath(outer, Paint()..color = fill!);
+    // Inner tongues cut in the card colour: one flame, no second colour.
+    for (var i = 0; i < tongues; i++) {
+      final k = 0.5 - i * 0.12;
+      canvas.drawPath(_flame(s, w * k, h * (k + 0.05), -sway * (1.4 + i * 0.4)), Paint()..color = paper.withValues(alpha: 0.85 - i * 0.2));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FlamePainter o) =>
+      o.t != t || o.scale != scale || o.tongues != tongues || o.fill != fill || o.line != line || o.freezes != freezes || o.paper != paper;
+}
+
+class _Streak extends StatelessWidget {
+  const _Streak({required this.days, required this.lit, this.freezes = 0});
+  final int days, freezes;
+  final bool lit; // something counted today
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        StreakFlame(days: days, lit: lit, freezes: freezes),
+        const SizedBox(width: 4),
+        ExcludeSemantics(child: RollingNumber(days, style: monoNumber(context, size: 22))),
+      ]);
 }
 
 Widget _tile(BuildContext context, {required Widget child, VoidCallback? onTap}) {
@@ -286,9 +558,10 @@ Widget _tile(BuildContext context, {required Widget child, VoidCallback? onTap})
 /// Level, rank, EXP bar, streak and the next quest. Syncs on open, when [gameRefresh] is bumped and when the app comes
 /// back to the front; plays the level-up moment and badge banners for anything new since the last look on this phone.
 class GameCard extends StatefulWidget {
-  const GameCard({super.key, this.load, this.celebrate = true});
+  const GameCard({super.key, this.load, this.celebrate = true, this.hero = 'today'});
   final Future<GameState?> Function()? load; // tests only
   final bool celebrate; // the profile copy shows the same card without playing anything
+  final String hero; // shared-element tag prefix: one card per screen
 
   @override
   State<GameCard> createState() => _GameCardState();
@@ -298,6 +571,7 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
   GameState? _s;
   bool _loading = true;
   int _run = 0;
+  int _gain = 0, _gainKey = 0; // EXP earned since the last sync on screen, shown as a chip that rises into the bar
 
   String get _seenKey => 'game_seen:${supabase.auth.currentUser?.id ?? ''}';
 
@@ -328,7 +602,12 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
     if (run != _run) return;
     final s = await (widget.load ?? syncGame)();
     if (!mounted || run != _run) return;
+    final before = _s?.todayExp;
     setState(() {
+      if (s != null && before != null && s.todayExp > before) {
+        _gain = s.todayExp - before;
+        _gainKey++;
+      }
       _s = s ?? _s;
       _loading = false;
     });
@@ -362,29 +641,31 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
       return _loading ? _tile(context, child: const LinearProgressIndicator(minHeight: 2)) : const SizedBox.shrink();
     }
     final next = quests.where((q) => questCount(q, s.earned) == 0).firstOrNull;
-    return _tile(
+    final card = _tile(
       context,
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GameScreen(initial: s))).then((_) => _sync()),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GameScreen(initial: s, hero: widget.hero))).then((_) => _sync()),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          RankBadge(rank: s.rank),
+          Hero(tag: 'game-rank-${widget.hero}', child: RankBadge(rank: s.rank)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('LEVEL ${s.level}  ·  ${rankName(s.rank).toUpperCase()}', style: monoLabel(context)),
               const SizedBox(height: 6),
-              ExpBar(into: s.into, need: s.need),
+              ExpBar(into: s.into, need: s.need, level: s.level),
               const SizedBox(height: 6),
               Text('${_n(s.need - s.into)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             ]),
           ),
           const SizedBox(width: 14),
-          _Streak(days: s.streak, lit: s.doneToday),
+          _Streak(days: s.streak, lit: s.doneToday, freezes: s.freezes),
         ]),
         const SizedBox(height: 12),
-        Text.rich(TextSpan(text: '+${s.todayExp} EXP today', style: t.titleSmall, children: [
-          if (s.bonusPct > 0) TextSpan(text: '  ·  streak bonus +${s.bonusPct}%', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        ])),
+        Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+          RollingNumber(s.todayExp, prefix: '+', style: t.titleSmall!),
+          Text(' EXP today', style: t.titleSmall),
+          if (s.bonusPct > 0) Text('  ·  streak bonus +${s.bonusPct}%', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ]),
         if (next != null) ...[
           const SizedBox(height: 4),
           Text('Next: ${next.label}  +${next.exp}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -396,6 +677,31 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
         ],
       ]),
     );
+    if (_gainKey == 0 || motion(context) == Duration.zero) return card;
+    // The chip starts over the today line and rises into the EXP bar, fading as it lands.
+    return Stack(clipBehavior: Clip.none, children: [
+      card,
+      Positioned(
+        right: 18,
+        top: 30,
+        child: IgnorePointer(
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey(_gainKey),
+            tween: Tween(begin: 0, end: 1),
+            duration: motion(context, Motion.moment),
+            builder: (_, v, child) => Opacity(
+              opacity: v < 0.15 ? v / 0.15 : (1 - (v - 0.15) / 0.85).clamp(0.0, 1.0),
+              child: Transform.translate(offset: Offset(0, 40 * (1 - spring.transform(v))), child: child),
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: ShapeDecoration(color: progressColor(context), shape: const StadiumBorder()),
+              child: Text('+$_gain EXP', style: t.labelLarge?.copyWith(color: graphite)),
+            ),
+          ),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -404,6 +710,8 @@ Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String>
       goalName: '${rankName(s.rank)} rank',
       level: s.level,
       title: rankUp ? 'New rank' : null,
+      kicker: rankUp ? 'RANK UP' : 'LEVEL UP',
+      emblem: rankUp ? RankReveal(rank: s.rank) : null,
       practice: [
         if (rankUp) 'You reached ${rankName(s.rank)}. Next rank at level ${rankFromLevel.firstWhere((l) => l > s.level, orElse: () => s.level)}.',
         for (final b in newBadges) 'Badge: ${badges[b]!.$1}',
@@ -425,8 +733,9 @@ Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String>
 // ---------------------------------------------------------------- the game screen
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.initial});
+  const GameScreen({super.key, required this.initial, this.hero = 'today'});
   final GameState initial;
+  final String hero; // the card's tag prefix, so its badge flies into this header
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -462,7 +771,7 @@ class _GameScreenState extends State<GameScreen> {
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: staggered([
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  RankBadge(rank: s.rank, size: 64),
+                  Hero(tag: 'game-rank-${widget.hero}', child: RankBadge(rank: s.rank, size: 64)),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -472,7 +781,7 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                 ]),
                 const SizedBox(height: 14),
-                ExpBar(into: s.into, need: s.need),
+                ExpBar(into: s.into, need: s.need, level: s.level),
                 const SizedBox(height: 6),
                 Text('${_n(s.into)} of ${_n(s.need)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                 const SizedBox(height: 14),
@@ -491,7 +800,7 @@ class _GameScreenState extends State<GameScreen> {
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('DAILY STREAK'),
                 Row(children: [
-                  _Streak(days: s.streak, lit: s.doneToday),
+                  _Streak(days: s.streak, lit: s.doneToday, freezes: s.freezes),
                   const SizedBox(width: 8),
                   Expanded(child: Text(s.doneToday ? 'Today counts.' : 'Do one quest today to keep it.', style: t.bodyMedium)),
                 ]),
@@ -506,20 +815,7 @@ class _GameScreenState extends State<GameScreen> {
               const SizedBox(height: 14),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 label('TODAY\'S QUESTS  ·  +${s.todayExp} EXP'),
-                for (final q in quests)
-                  Builder(builder: (context) {
-                    final n = questCount(q, s.earned);
-                    final done = n >= q.most;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Row(children: [
-                        Icon(n > 0 ? LvIcons.checkCircle : LvIcons.minus, size: 18, color: n > 0 ? progressColor(context) : c.onSurfaceVariant),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(q.label, style: t.bodyMedium?.copyWith(color: done ? c.onSurfaceVariant : null))),
-                        Text(q.most > 1 ? '$n/${q.most}  +${q.exp} each' : '+${q.exp}', style: monoLabel(context)),
-                      ]),
-                    );
-                  }),
+                _QuestList(earned: s.earned),
                 const SizedBox(height: 6),
                 Text('EXP is counted from what you log, once a day each. Eating under your target earns nothing.',
                     style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -590,6 +886,62 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Open quests first; finished ones fold into a "done" line that opens on a tap. Each check draws itself in turn.
+class _QuestList extends StatefulWidget {
+  const _QuestList({required this.earned});
+  final List<GameJson> earned;
+
+  @override
+  State<_QuestList> createState() => _QuestListState();
+}
+
+class _QuestListState extends State<_QuestList> {
+  bool _showDone = false;
+
+  Widget _row(BuildContext context, Quest q, int n, int i) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final done = n >= q.most;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(children: [
+        DrawnCheck(done: n > 0, size: 18, delay: Duration(milliseconds: 200 + 90 * i)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(q.label, style: t.bodyMedium?.copyWith(color: done ? c.onSurfaceVariant : null))),
+        Text(q.most > 1 ? '$n/${q.most}  +${q.exp} each' : '+${q.exp}', style: monoLabel(context)),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final counted = [for (final q in quests) (q, questCount(q, widget.earned))];
+    final open = [for (final x in counted) if (x.$2 < x.$1.most) x];
+    final done = [for (final x in counted) if (x.$2 >= x.$1.most) x];
+    var i = 0;
+    return AnimatedSize(
+      duration: motion(context, Motion.medium),
+      curve: spring,
+      alignment: Alignment.topCenter,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (q, n) in open) _row(context, q, n, i++),
+        if (open.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text('Every quest done today.', style: t.titleSmall)),
+        if (done.isNotEmpty) ...[
+          TextButton.icon(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 40)),
+            onPressed: () => setState(() => _showDone = !_showDone),
+            icon: AnimatedRotation(turns: _showDone ? 0.25 : 0, duration: motion(context, Motion.short), child: const Icon(LvIcons.caretRight, size: 16)),
+            label: Text('${done.length} done', style: t.labelLarge),
+          ),
+          if (_showDone)
+            for (final (q, n) in done) _row(context, q, n, i++),
+        ],
+      ]),
     );
   }
 }

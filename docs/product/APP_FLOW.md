@@ -46,17 +46,18 @@ Habits); food and body (Food diary, Food library, Water, BMI calculator); accoun
 ## 4. Today
 
 Header (date, greeting, avatar opening Profile), then cards the person can reorder or hide; the Levlofit AI button
-floats bottom right. Shown by default: weekly rings, today's session, level and rank (game card; added at the end for
-layouts saved before it), steps, daily check-in, week, Today's read, water,
-food targets. Off by default, on from
-Customise: daily goal, rank and rating, habits, body. A new plan with no session yet shows "Try a short starter" (25 minutes, one set lighter) under
+floats bottom right. Shown by default, in order (redesign 2026-11-29): today's session, level and rank (game card),
+**Your day** (water, food, steps and check-in as four rings), weekly rings, week, Today's read, food targets. Off by
+default, on from Customise: steps, daily check-in and water as their own cards, daily goal, rank and rating, habits,
+body. A card new to a saved layout is placed after the card it follows by default. A new plan with no session yet shows "Try a short starter" (25 minutes, one set lighter) under
 Start workout.
 Under today's session when they apply: level prompt, safety notes, then **welcome back** (14+ days away) or **plan fit**
 (three short weeks).
 
 | Action | Result |
 |---|---|
-| Start session | Session screen ─> warm-up, sets, rest timer ─> Finish ─> how it went (effort, pain) ─> logged |
+| Start session | Session screen ─> warm-up, sets, rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
+| Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet |
 | Tick the session done | Logged for today; tap again to undo |
 | Check-in | Sheet of optional answers; a second save the same day edits it |
 | Plan fit: Switch | Sets days per week, rebuilds the plan. Keep hides it for 4 weeks |

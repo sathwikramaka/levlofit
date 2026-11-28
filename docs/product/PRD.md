@@ -48,7 +48,9 @@ through the web app. People with medical conditions are told to involve a doctor
 ### Daily use and progress
 - Dashboard: activity arcs, today's session, steps (Health Connect, Android: today against 8,000, or 6,000 from 60, and
   the last 7 days), optional daily check-in, daily goal, rank and rating, week strip, Today's read (one Handbook chapter a
-  day, by training or rest day), water, habits, food targets, BMI. Customisable.
+  day, by training or rest day), water, habits, food targets, BMI. Customisable. From the 2026-11-29 redesign Today
+  leads with the session, the level card and "Your day" (water, food, steps, check-in as four rings); after a session a
+  recap shows minutes, sets, weight lifted, bests, the muscles worked and the EXP earned, with a share picture.
 - Levlofit AI floats over Today, Workout, Diet and Progress as its robot (the one that greets you in the chat) on a round
   dark badge, bobbing and blinking, with a soft orange ring that pulses; no text, name on a long press.
 - Workout: a Monday-to-Sunday picker; each day written out as a plan sheet: warm-up list, then each move with sets,

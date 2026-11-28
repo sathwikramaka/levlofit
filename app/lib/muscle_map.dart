@@ -121,11 +121,12 @@ class _MuscleMapState extends State<MuscleMap> {
 }
 
 class _BodyPainter extends CustomPainter {
-  _BodyPainter({required this.shapes, required this.selected, required this.scheme, required this.onGroup});
+  _BodyPainter({required this.shapes, required this.selected, required this.scheme, required this.onGroup, this.lit = const {}});
   final List<MuscleShape> shapes;
   final String? selected;
   final ColorScheme scheme;
-  final ValueChanged<String> onGroup;
+  final ValueChanged<String>? onGroup;
+  final Map<String, double> lit; // group -> 0 to 1, for the session recap: each worked group lights up in turn
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -139,7 +140,14 @@ class _BodyPainter extends CustomPainter {
       ..strokeWidth = 0.5
       ..strokeJoin = StrokeJoin.round;
     for (final s in shapes) {
-      final fill = s.group == null ? other : (s.group == selected ? on : muscle);
+      final l = lit[s.group] ?? 0;
+      final fill = s.group == null
+          ? other
+          : s.group == selected
+              ? on
+              : l > 0
+                  ? (Paint()..color = Color.lerp(muscle.color, scheme.primary, l)!)
+                  : muscle;
       for (final p in s.polygons) {
         final path = _path(p);
         canvas.drawPath(path, fill);
@@ -170,15 +178,52 @@ class _BodyPainter extends CustomPainter {
                 button: true,
                 selected: e.key == selected,
                 textDirection: ui.TextDirection.ltr,
-                onTap: () => onGroup(e.key),
+                onTap: onGroup == null ? null : () => onGroup!(e.key),
               ),
             ),
         ];
       };
 
   @override
-  bool shouldRepaint(_BodyPainter old) => old.selected != selected || old.shapes != shapes || old.scheme != scheme;
+  bool shouldRepaint(_BodyPainter old) => old.selected != selected || old.shapes != shapes || old.scheme != scheme || old.lit != lit;
 
   @override
   bool shouldRebuildSemantics(_BodyPainter old) => old.selected != selected || old.shapes != shapes;
+}
+
+/// Front and back side by side, not tappable, with [groups] lighting up one after another (the session recap).
+/// Lit at once under reduced motion.
+class MuscleHeat extends StatelessWidget {
+  const MuscleHeat({super.key, required this.groups, this.delay = Duration.zero});
+  final List<String> groups; // guide group names, in the order they light
+  final Duration delay;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final per = groups.isEmpty ? 0.0 : 1 / groups.length;
+    Widget figure(List<MuscleShape> shapes, double t) => AspectRatio(
+          aspectRatio: _canvas.width / _canvas.height,
+          child: CustomPaint(
+            painter: _BodyPainter(
+              shapes: shapes,
+              selected: null,
+              scheme: scheme,
+              onGroup: null,
+              lit: {for (final (i, g) in groups.indexed) g: ((t - i * per) / per).clamp(0.0, 1.0)},
+            ),
+          ),
+        );
+    return Semantics(
+      label: groups.isEmpty ? 'Muscles worked: none recorded' : 'Muscles worked: ${groups.join(', ')}',
+      excludeSemantics: true,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: still ? 1 : 0, end: 1),
+        duration: still ? Duration.zero : delay + Duration(milliseconds: 300 * groups.length.clamp(1, 6)),
+        curve: Interval(still ? 0 : (delay.inMilliseconds / (delay.inMilliseconds + 300 * groups.length.clamp(1, 6))), 1),
+        builder: (_, t, _) => Row(children: [Expanded(child: figure(frontMuscles, t)), const SizedBox(width: 12), Expanded(child: figure(backMuscles, t))]),
+      ),
+    );
+  }
 }

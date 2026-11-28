@@ -282,7 +282,7 @@ class _Result extends StatelessWidget {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(23)),
         child: AnimatedSwitcher(
-          duration: motion(context, 320),
+          duration: motion(context, Motion.long),
           switchInCurve: spring,
           transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
           child: value == null
@@ -305,7 +305,7 @@ class _Result extends StatelessWidget {
                       width: double.infinity,
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(end: ((s.at - s.lo) / (s.hi - s.lo)).clamp(0.0, 1.0)),
-                        duration: motion(context, 600),
+                        duration: motion(context, Motion.reveal),
                         curve: spring,
                         builder: (_, v, _) => CustomPaint(
                           painter: _ScalePainter(at: v, cuts: [for (final x in s.cuts) (x - s.lo) / (s.hi - s.lo)], track: onInk.withValues(alpha: 0.18), mark: c.primary),

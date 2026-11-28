@@ -24,7 +24,7 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
       barrierDismissible: true,
       barrierLabel: 'Close Levlofit AI',
       barrierColor: Colors.black.withValues(alpha: 0.28),
-      transitionDuration: motion(context, 420),
+      transitionDuration: motion(context, Motion.long),
       pageBuilder: (context, _, _) {
         final size = MediaQuery.sizeOf(context);
         final insets = MediaQuery.viewInsetsOf(context);
@@ -32,7 +32,7 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
         final phone = size.width < 600;
         return SafeArea(
           child: AnimatedPadding(
-            duration: motion(context, 200),
+            duration: motion(context, Motion.medium),
             padding: EdgeInsets.only(left: 12, right: phone ? 12 : 24, top: 12, bottom: (phone ? 12 : 24) + insets.bottom),
             child: Align(
               alignment: Alignment.bottomRight,
@@ -399,7 +399,7 @@ class _CoachScreenState extends State<CoachScreen> {
   void _toEnd({bool jump = false}) => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_scroll.hasClients) return;
         if (jump) return _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        _scroll.animateTo(_scroll.position.maxScrollExtent + 120, duration: motion(context, 320), curve: spring);
+        _scroll.animateTo(_scroll.position.maxScrollExtent + 120, duration: motion(context, Motion.long), curve: spring);
       });
 
   @override
@@ -646,7 +646,7 @@ class _UserBubble extends StatelessWidget {
           GestureDetector(
             onLongPress: onEdit,
             child: AnimatedContainer(
-              duration: motion(context, 200),
+              duration: motion(context, Motion.medium),
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
@@ -911,7 +911,7 @@ class _Composer extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               AnimatedSize(
-                duration: motion(context, 220),
+                duration: motion(context, Motion.medium),
                 curve: spring,
                 child: editing
                     ? Padding(
@@ -955,7 +955,7 @@ class _Composer extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: AnimatedContainer(
-                      duration: motion(context, 200),
+                      duration: motion(context, Motion.medium),
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(color: ready ? c.primary : c.surfaceContainerHighest, shape: BoxShape.circle),
@@ -988,7 +988,7 @@ class _Arrive extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: motion(context, 380),
+        duration: motion(context, Motion.long),
         curve: spring,
         builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child)),
         child: child,

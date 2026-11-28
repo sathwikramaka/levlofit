@@ -1,5 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Estimate } from "@/components/estimate";
+import { GameSection } from "@/components/game-section";
+import { PlanStory } from "@/components/plan-story";
 import { chapters } from "@/lib/handbook";
 import { DownloadButton, DownloadSection, IPhoneButton, webAppUrl } from "@/components/download";
 import { Vial } from "@/components/vial";
@@ -27,66 +30,21 @@ function Bezel({ children, className = "" }: { children: React.ReactNode; classN
   );
 }
 
+/** Two real app screens (Today and Level and rank) from a sample account on a local test stack, crossfading in a phone
+ * frame. Captured from the app's own web build; the account and its numbers are a sample, as the caption says. */
 function PhoneMock() {
   return (
-    <div className="float relative mx-auto w-[300px]">
+    <figure className="float relative mx-auto w-[300px]">
       <div className="rounded-[44px] border border-line bg-surface-2 p-2.5">
-        <div className="overflow-hidden rounded-[36px] border border-line bg-bg px-5 pt-6 pb-7">
-          <div className="flex items-center justify-between">
-            <Wordmark className="text-[15px]" />
-            <span className="font-mono text-[9px] tracking-[0.2em] text-muted">EXAMPLE PLAN</span>
-          </div>
-          <p className="mt-5 text-[20px] font-bold tracking-tight">Hi, Anand</p>
-          <div className="mt-4 rounded-2xl border border-danger/40 bg-surface p-3.5">
-            <p className="font-mono text-[9px] tracking-[0.2em] text-muted">CHANGED</p>
-            <p className="mt-1 text-[13px] leading-snug font-semibold">Cutting became Maintenance</p>
-            <p className="mt-1 text-[11px] leading-snug text-muted">Your BMI is under 18.5. Build strength first, then cut.</p>
-            <p className="mt-1.5 text-[10px] text-muted">Source: WHO BMI classification</p>
-          </div>
-          <div className="mt-3 rounded-2xl border border-line bg-surface p-3.5">
-            <p className="font-mono text-[9px] tracking-[0.2em] text-muted">THIS WEEK</p>
-            <p className="mt-1 font-mono text-[28px] leading-none">
-              4 <span className="font-sans text-[11px] text-muted">training days</span>
-            </p>
-            {[
-              ["Strength", "Level 1", "3x"],
-              ["Running", "Level 0", "1x"],
-            ].map(([g, l, n]) => (
-              <div key={g} className="mt-2.5 flex items-center border-t border-line pt-2.5 text-[12px]">
-                <span className="flex-1 font-semibold">{g}</span>
-                <span className="mr-3 text-muted">{l}</span>
-                <span className="font-mono font-bold">{n}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
-            <span className="pulse h-2 w-2 rounded-full bg-accent" />
-            <span className="text-[12px] font-semibold">Ask Levlofit AI</span>
-          </div>
+        <div className="relative aspect-[390/844] overflow-hidden rounded-[36px] border border-line bg-bg">
+          <Image src="/screens/today.png" alt="Levlofit Today screen: today's session, level 8 Bronze with a 24-day streak, and the day's water, food and check-in rings" fill sizes="280px" unoptimized priority className="object-cover" />
+          <Image src="/screens/game.png" alt="Level and rank screen: the rank ladder, the daily streak and today's quests" fill sizes="280px" unoptimized className="screen-swap object-cover" />
         </div>
       </div>
-    </div>
+      <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] text-muted">REAL SCREENS, SAMPLE ACCOUNT</figcaption>
+    </figure>
   );
 }
-
-const steps = [
-  {
-    n: "01",
-    title: "You answer",
-    body: "Goals first, then a short check of where you really are in each. Body, schedule, a health check, equipment, allergies, how you eat and what you can cook with, including a hostel or PG mess.",
-  },
-  {
-    n: "02",
-    title: "It checks",
-    body: "Before planning, every answer is tested against your numbers. Unsafe or mismatched choices are changed, and the change is shown.",
-  },
-  {
-    n: "03",
-    title: "It explains",
-    body: "Each decision carries its reason and a named source. Ask Levlofit AI anything about your plan and it answers from the plan itself.",
-  },
-];
-
 
 const sources = [
   ["WHO", "Physical activity guidelines, 2020"],
@@ -99,7 +57,7 @@ const sources = [
 const features = [
   ["Muscle map", "Tap a muscle on the body to see the moves that train it. Filter by equipment and difficulty, with an animated demo for each move."],
   ["Meals to the gram", "Planned around your region, budget, kitchen and mess meals, with pre- and post-workout meals on training days. Clear portions in pieces, millilitres and grams."],
-  ["Rank up", "XP, ranks and a 66-day challenge, all worked out from what you actually log. A missed day never resets the run. Your training levels move only with level checks."],
+  ["Rank up", "EXP from what you log, eight ranks, a daily streak with freezes, quests, a weekly challenge and a monthly season. Your training levels still move only with level checks."],
   ["Levlofit AI", "Remembers what you tell it, reads the progress you log, explains your plan in plain words, and changes it only after you say yes."],
   ["Body check, if you want it", "One photo gives posture notes and what to train more. Optional, and the photo is never saved."],
   ["Reminders that fit", "Training, water and your own reminders, at the times you choose."],
@@ -167,6 +125,15 @@ export default function Home() {
           <div data-reveal style={{ "--i": 2 } as React.CSSProperties}>
             <PhoneMock />
           </div>
+          {/* Scroll cue and the brand idea: the bubble finds its level as the page moves. */}
+          <div aria-hidden className="absolute bottom-10 left-1/2 hidden w-[220px] -translate-x-1/2 sm:block">
+            <div className="relative h-[18px] overflow-hidden rounded-full border border-line bg-surface-2">
+              <span className="absolute inset-y-0 left-1/2 w-px bg-muted/50" />
+              <span className="absolute inset-y-0 left-[38%] w-px bg-muted/25" />
+              <span className="absolute inset-y-0 left-[62%] w-px bg-muted/25" />
+              <span className="level-bubble absolute top-1/2 left-1/2 h-[10px] w-[22px] rounded-full bg-accent" />
+            </div>
+          </div>
         </section>
 
         {/* How it works */}
@@ -175,17 +142,7 @@ export default function Home() {
             <Eyebrow>How it works</Eyebrow>
             <h2 className="mt-4 max-w-[18ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">It does not just take your word for it.</h2>
           </div>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {steps.map((s, i) => (
-              <div key={s.n} data-reveal style={{ "--i": i } as React.CSSProperties}>
-                <Bezel className="h-full transition-transform duration-700 ease-spring hover:-translate-y-1">
-                  <p className="font-mono text-[13px] text-accent-text">{s.n}</p>
-                  <h3 className="mt-6 text-[24px] font-bold tracking-tight">{s.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted">{s.body}</p>
-                </Bezel>
-              </div>
-            ))}
-          </div>
+          <PlanStory />
         </section>
 
         {/* Features */}
@@ -203,6 +160,8 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <GameSection />
 
         {/* Handbook */}
         <section id="handbook" className="border-y border-line bg-surface/50">

@@ -37,6 +37,9 @@ Zero-cost rule: free tiers and open-source only. Say the price and offer the fre
 `AI_DISABLED` kill switch; optional approved fallback. Plan save is one transaction and retry-safe (`save_generated_plan`).
 **Security.** RLS on every table, column-level grants, no anon access to personal data, `verify_jwt` on all functions, fail
 closed on rate-limit errors, session in secure storage, secrets only in Supabase and GitHub secrets.
+**Motion.** Five duration tokens (`Motion` in `theme.dart`), reduced motion respected everywhere; Android predictive back
+(`enableOnBackInvokedCallback`, `PredictiveBackPageTransitionsBuilder`). No animation package: Flutter's own widgets
+and painters; the website uses CSS (scroll-driven where supported) and one IntersectionObserver.
 **Game.** EXP lives in `exp_ledger`, written only by the security-definer `game_sync(offset)`, which recomputes today and
 yesterday (by the phone's UTC offset) from the logs; no client write path. Friends board through `board_*` functions
 only, 20 add tries a day (`rate_events` bucket `board_add`), 50 friends.

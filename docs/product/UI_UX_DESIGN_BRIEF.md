@@ -51,7 +51,11 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 
 - Cards 28 px radius, hairline border, no heavy shadow. Pills for buttons and chips; inputs 18 px.
 - One soft fade, charcoal into the page, behind the AI coach header only. No other gradients.
-- Motion: gentle rise and fade, numbers count up, arcs draw in. Off under reduced motion.
+- Motion (redesign 2026-11-29): five durations only, `Motion` in `theme.dart` (short 160, medium 240, long 360 ms,
+  reveal 700, moment 900) on the brand ease. Android uses predictive back (the back gesture previews the screen below)
+  and the platform fade-forwards move otherwise. Shared elements fly between screens: rank badge (card to game screen),
+  chapter number (list to chapter), move animation (library to move). Numbers roll like an odometer; an EXP chip rises
+  into the level bar. Everything settles at once under reduced motion.
 
 ## 5. Components
 
@@ -69,7 +73,10 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Healthy plate check | Three thin bars on Diet's day totals: share by weight and the aim; green inside the aim, orange outside, with one plain fix line |
 | Plan tables | Meal and day tables: item left, numbers right in Geist tabular figures, hairline rows, a total row on a faint orange tint with orange numbers |
 | Dark panels | Water, Habits, Progress verdict: charcoal, light text |
-| Moments | Level up: full screen, mark, Unbounded level number, Share and Continue. New best: heavy haptic and a short note. No confetti |
+| Moments | Level up: the bubble drops into the L and settles (haptic on landing), the level rolls up, lines arrive one by one, Share and Continue. Rank up adds the shield drawing itself (outline, fill, chevrons stamping in with a tap each, bubble last). Session done: minutes count up, sets, lifted and bests land in turn, worked muscles light up on the body, then EXP. New best: heavy haptic and a short note. No confetti |
+| Streak flame | Drawn, flickers only while today counts, grows at 3, 7, 30 and 100 days (more inner tongues at 30 and 100), a thin ring per freeze held, burns low after 6 pm when nothing has counted |
+| Your day | One card of four mini rings (water, food, steps, check-in), green as each target is reached; each opens its screen |
+| Small moments | Quest checks draw themselves and finished quests fold into a "done" line; the water bar sloshes as it rises; the rest timer is a ring with a haptic tick on each of the last three seconds |
 | Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |
 | Game card | Rank badge, LEVEL n · RANK label, green EXP bar on a surface-2 track, EXP to go, flame and streak number (orange when today counts), today's EXP and the next quest |
 | Share card | Square, always dark, wordmark, one big line, up to three facts; never food or weight |

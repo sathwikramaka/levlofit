@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'icons.dart';
@@ -193,50 +194,100 @@ class _LevelUpCardState extends State<LevelUpCard> {
   }
 }
 
-/// A passed level check, shown as an event: the mark settles, the new level is named, and what it unlocks is listed.
-/// Only for moving up; a lower result is just saved.
-class LevelUpMoment extends StatelessWidget {
-  const LevelUpMoment({super.key, required this.goalName, required this.level, this.title, this.practice = const [], this.onShare});
+/// A passed level check, or a new level in the game, shown as an event. The bubble drops into the L and settles like
+/// a spirit level (with a haptic tap as it lands), the level number rolls up to the new one, an optional [emblem] (the
+/// rank badge drawing itself) follows, then what is new appears line by line. Only for moving up; a lower result is
+/// just saved. Everything is in place at once under reduced motion.
+class LevelUpMoment extends StatefulWidget {
+  const LevelUpMoment({super.key, required this.goalName, required this.level, this.title, this.practice = const [], this.onShare, this.emblem, this.kicker = 'LEVEL UP'});
   final String goalName;
   final int level;
-  final String? title; // the level's name on the curriculum ladder
-  final List<String> practice; // what this level trains
+  final String? title; // the level's name on the curriculum ladder, or "New rank"
+  final List<String> practice; // what this level trains, or what is new
   final VoidCallback? onShare;
+  final Widget? emblem; // e.g. RankReveal for a rank-up
+  final String kicker;
+
+  @override
+  State<LevelUpMoment> createState() => _LevelUpMomentState();
+}
+
+class _LevelUpMomentState extends State<LevelUpMoment> {
+  late int _shown = widget.level; // rolls from the level below once the bubble has landed
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started || MediaQuery.disableAnimationsOf(context)) return;
+    _started = true;
+    _shown = math.max(0, widget.level - 1);
+    HapticFeedback.heavyImpact();
+    Future<void>.delayed(const Duration(milliseconds: 520), () {
+      if (!mounted) return;
+      HapticFeedback.mediumImpact(); // the bubble lands
+      setState(() => _shown = widget.level);
+    });
+  }
+
+  // Each line after the headline fades and rises in on its own beat.
+  Widget _beat(int i, Widget child) {
+    final d = motion(context, 1400 + 120 * i);
+    if (d == Duration.zero) return child;
+    final start = (700 + 120 * i) / d.inMilliseconds;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: d,
+      curve: Interval(start.clamp(0.0, 0.95), 1, curve: spring),
+      builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: c)),
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final big = GoogleFonts.unbounded(fontSize: 44, fontWeight: FontWeight.w700, letterSpacing: -1, color: c.onSurface);
+    var i = 0;
     return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Spacer(),
-            const Center(child: LevloMark(size: 72, animate: true)),
+            const Center(child: LevloMark(size: 72, animate: true, drop: true)),
             const SizedBox(height: 28),
-            Text('LEVEL UP', textAlign: TextAlign.center, style: monoLabel(context).copyWith(color: c.tertiary)),
+            Text(widget.kicker, textAlign: TextAlign.center, style: monoLabel(context).copyWith(color: c.tertiary)),
             const SizedBox(height: 8),
-            Text('Level $level', textAlign: TextAlign.center, style: GoogleFonts.unbounded(fontSize: 44, fontWeight: FontWeight.w700, letterSpacing: -1, color: c.onSurface)),
+            Semantics(
+              label: 'Level ${widget.level}',
+              excludeSemantics: true,
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Level ', style: big), RollingNumber(_shown, style: big)]),
+            ),
             const SizedBox(height: 6),
-            Text([goalName, ?title].join('  ·  '), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: c.onSurfaceVariant)),
-            if (practice.isNotEmpty) ...[
+            _beat(i++, Text([widget.goalName, ?widget.title].join('  ·  '), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
+            if (widget.emblem != null) ...[const SizedBox(height: 24), Center(child: widget.emblem!)],
+            if (widget.practice.isNotEmpty) ...[
               const SizedBox(height: 28),
-              Text('WHAT YOU TRAIN NOW', style: monoLabel(context)),
+              _beat(i++, Text(widget.emblem == null ? 'WHAT YOU TRAIN NOW' : 'WHAT IS NEW', style: monoLabel(context))),
               const SizedBox(height: 8),
-              for (final p in practice)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(padding: const EdgeInsets.only(top: 3), child: Icon(LvIcons.check, size: 16, color: progressColor(context))),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(p, style: t.bodyMedium)),
-                  ]),
+              for (final p in widget.practice)
+                _beat(
+                  i++,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Padding(padding: const EdgeInsets.only(top: 3), child: Icon(LvIcons.check, size: 16, color: progressColor(context))),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(p, style: t.bodyMedium)),
+                    ]),
+                  ),
                 ),
             ],
             const Spacer(),
-            if (onShare != null) ...[
-              OutlinedButton.icon(onPressed: onShare, icon: const Icon(LvIcons.shareNetwork, size: 18), label: const Text('Share')),
+            if (widget.onShare != null) ...[
+              OutlinedButton.icon(onPressed: widget.onShare, icon: const Icon(LvIcons.shareNetwork, size: 18), label: const Text('Share')),
               const SizedBox(height: 10),
             ],
             FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Continue')),

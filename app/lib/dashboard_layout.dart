@@ -8,19 +8,21 @@ import 'package:flutter/services.dart';
 typedef CardPref = ({String id, bool visible});
 
 /// Every card the dashboard can show, in the default order, with its label in the customise sheet.
+/// Order (redesign 2026-11-29): the session and the game strip first, then the day's small jobs in one row.
 const dashboardCards = <String, String>{
-  'rings': 'Weekly rings',
   'today': "Today's session",
   'game': 'Level, rank and streak',
-  'steps': 'Steps',
-  'checkin': 'Daily check-in',
-  'rewards': 'Daily goal and streak',
-  'levelup': 'Level, rating and 66-day challenge',
+  'day': 'Your day: water, food, steps, check-in',
+  'rings': 'Weekly rings',
   'week': 'This week',
   'read': "Today's read",
-  'hydration': 'Water',
-  'habits': 'Habits',
   'fuel': 'Food targets',
+  'steps': 'Steps',
+  'checkin': 'Daily check-in',
+  'hydration': 'Water',
+  'rewards': 'Daily goal and streak',
+  'levelup': 'Level, rating and 66-day challenge',
+  'habits': 'Habits',
   'body': 'Body',
 };
 
@@ -30,22 +32,30 @@ const requiredCards = {'today'};
 /// Half-width cards; two in a row share a line, a lone one takes the full width.
 const halfCards = {'hydration', 'habits', 'fuel', 'body'};
 
-/// Off by default, on from Customise: Today answers "what do I do now"; rank and rating live in Progress.
-const quietCards = {'rewards', 'levelup', 'habits', 'body'};
+/// Off by default, on from Customise: Today answers "what do I do now"; rank and rating live in Progress. Steps,
+/// check-in and water have their own cards for anyone who wants them, but "Your day" covers them.
+const quietCards = {'rewards', 'levelup', 'habits', 'body', 'steps', 'checkin', 'hydration'};
 
 List<CardPref> get defaultLayout => [for (final id in dashboardCards.keys) (id: id, visible: !quietCards.contains(id))];
 
-/// Saved order first (known ids, once each), then any card the saved layout does not know yet, shown, in the
-/// default order. Required cards are always visible.
+/// Saved order (known ids, once each). A card the saved layout does not know yet is shown, placed right after the
+/// card it follows in the default order (or first, if it leads), so a new card lands where it belongs instead of at
+/// the bottom. Required cards are always visible.
 List<CardPref> mergeLayout(List<CardPref>? saved) {
   if (saved == null) return defaultLayout;
   final seen = <String>{};
-  return [
+  final out = <CardPref>[
     for (final c in saved)
       if (dashboardCards.containsKey(c.id) && seen.add(c.id)) (id: c.id, visible: c.visible || requiredCards.contains(c.id)),
-    for (final id in dashboardCards.keys)
-      if (!seen.contains(id)) (id: id, visible: true),
   ];
+  final order = dashboardCards.keys.toList();
+  for (final (i, id) in order.indexed) {
+    if (seen.contains(id)) continue;
+    final after = i == 0 ? -1 : out.indexWhere((c) => c.id == order[i - 1]);
+    out.insert(after + 1, (id: id, visible: true));
+    seen.add(id);
+  }
+  return out;
 }
 
 String encodeLayout(List<CardPref> l) => jsonEncode([for (final c in l) {'id': c.id, 'visible': c.visible}]);

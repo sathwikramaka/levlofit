@@ -80,7 +80,7 @@ void main() {
     phone(tester);
     final s = state();
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: ListView(children: [GameCard(load: () async => s)]))));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2)); // the lit flame keeps flickering, so the tree never settles
     expect(find.text('LEVEL 12  ·  SILVER'), findsOneWidget);
     expect(find.text('570 EXP to level 13'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
@@ -96,6 +96,30 @@ void main() {
     expect(find.textContaining('A freeze covers one missed day'), findsOneWidget);
   });
 
+  testWidgets('flame: still when nothing counts today, flickering when it does, bigger with the streak', (tester) async {
+    Widget flame({required bool lit, int days = 9}) => MaterialApp(theme: lightTheme, home: Center(child: StreakFlame(days: days, lit: lit, freezes: 1, now: () => DateTime(2026, 11, 29, 21))));
+    await tester.pumpWidget(flame(lit: false));
+    expect(tester.hasRunningAnimations, isFalse, reason: 'an unlit flame does not move');
+    await tester.pumpWidget(flame(lit: true));
+    expect(tester.hasRunningAnimations, isTrue);
+    expect(find.bySemanticsLabel(RegExp('9-day streak, 1 freeze held')), findsOneWidget);
+    expect(StreakFlame.scaleFor(100) > StreakFlame.scaleFor(7) && StreakFlame.scaleFor(7) > StreakFlame.scaleFor(1), isTrue);
+    await tester.pumpWidget(MediaQuery(data: const MediaQueryData(disableAnimations: true), child: flame(lit: true)));
+    expect(tester.hasRunningAnimations, isFalse, reason: 'reduced motion keeps it still');
+  });
+
+  testWidgets('rolling number: changes digit by digit, settles on the new value', (tester) async {
+    Widget n(int v) => MaterialApp(theme: lightTheme, home: Center(child: RollingNumber(v, prefix: '+', style: const TextStyle(fontSize: 20))));
+    await tester.pumpWidget(n(9));
+    await tester.pumpWidget(n(10));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('9'), findsOneWidget, reason: 'the old digit is still rolling out');
+    await tester.pumpAndSettle();
+    expect(find.text('9'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+  });
+
   testWidgets('offline: the card disappears instead of showing zeros', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: GameCard(load: () async => null))));
     await tester.pumpAndSettle();
@@ -107,7 +131,7 @@ void main() {
     phone(tester);
     for (final theme in [lightTheme, darkTheme]) {
       await tester.pumpWidget(MaterialApp(key: ValueKey(theme.brightness), theme: theme, home: GameScreen(initial: state(rank: 'legend'))));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
       expect(find.text('Level 12'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('October 2026'), 300);

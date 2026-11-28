@@ -15,12 +15,22 @@ void main() {
       (id: 'body', visible: false), // duplicate ignored
       (id: 'rings', visible: false),
     ]);
-    expect(l.map((c) => c.id).take(3), ['body', 'today', 'rings']);
+    // New cards land after the card they follow by default: game and Your day right after today's session.
+    expect(l.map((c) => c.id).take(5), ['body', 'today', 'game', 'day', 'rings']);
     expect(l.map((c) => c.id).toSet(), dashboardCards.keys.toSet());
     expect(l.firstWhere((c) => c.id == 'today').visible, isTrue);
     expect(l.firstWhere((c) => c.id == 'rings').visible, isFalse);
     expect(l.firstWhere((c) => c.id == 'week').visible, isTrue); // not in the saved layout: shown
     expect(mergeLayout(null).map((c) => c.id), dashboardCards.keys);
+  });
+
+  test('a card new to a saved layout lands after its default neighbour, or first if it leads', () {
+    final l = mergeLayout([(id: 'rings', visible: true), (id: 'today', visible: true), (id: 'week', visible: false)]);
+    final ids = l.map((c) => c.id).toList();
+    expect(ids.indexOf('game'), ids.indexOf('today') + 1);
+    expect(ids.indexOf('day'), ids.indexOf('game') + 1);
+    expect(l.firstWhere((c) => c.id == 'week').visible, isFalse, reason: 'saved choices stay');
+    expect(mergeLayout([(id: 'rings', visible: true)]).first.id, 'today', reason: 'the leading card goes first');
   });
 
   test('encode and decode round-trip; garbage falls back to the default', () {
@@ -33,8 +43,8 @@ void main() {
 
   test('half cards pair up; a lone one takes a full line', () {
     List<CardPref> only(List<String> ids) => [for (final id in dashboardCards.keys) (id: id, visible: ids.contains(id))];
-    expect(layoutRows(only(['today', 'hydration', 'habits', 'fuel', 'body'])), [['today'], ['hydration', 'habits'], ['fuel', 'body']]);
-    expect(layoutRows(only(['today', 'hydration', 'fuel', 'body'])), [['today'], ['hydration', 'fuel'], ['body']]);
+    expect(layoutRows(only(['today', 'hydration', 'habits', 'fuel', 'body'])), [['today'], ['fuel', 'hydration'], ['habits', 'body']]);
+    expect(layoutRows(only(['today', 'hydration', 'fuel', 'body'])), [['today'], ['fuel', 'hydration'], ['body']]);
     expect(layoutRows([(id: 'hydration', visible: true), (id: 'today', visible: true), (id: 'habits', visible: true)]), [['hydration'], ['today'], ['habits']]);
   });
 

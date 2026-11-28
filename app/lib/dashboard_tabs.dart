@@ -262,7 +262,7 @@ class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderState
         clipBehavior: Clip.antiAlias,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: fill),
-          duration: motion(context, 900),
+          duration: motion(context, Motion.moment),
           curve: spring,
           builder: (_, v, _) => AnimatedBuilder(
             animation: _wave,
@@ -400,7 +400,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
                 height: 88,
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: doneToday / habits.length),
-                  duration: motion(context, 900),
+                  duration: motion(context, Motion.moment),
                   curve: spring,
                   builder: (_, v, _) => CustomPaint(painter: _RingsPainter(outer: v, inner: 0, outerColor: c.primary, innerColor: Colors.transparent, track: cloud.withValues(alpha: 0.12))),
                 ),
@@ -424,7 +424,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
             child: Column(children: [
               Row(children: [
                 AnimatedContainer(
-                  duration: motion(context, 220),
+                  duration: motion(context, Motion.medium),
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(color: doneOn(today) ? c.primary : c.surface, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? c.primary : c.outline, width: 1.5)),
@@ -833,7 +833,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                   if (_timing != null && prefs.enabled) _ExactTimingRow(timing: _timing!, onAllow: Reminders.requestExactTiming),
                   AnimatedOpacity(
                     opacity: prefs.enabled ? 1 : 0.4,
-                    duration: motion(context, 200),
+                    duration: motion(context, Motion.medium),
                     child: IgnorePointer(
                       ignoring: !prefs.enabled,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1144,7 +1144,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
                   for (var l = 0; l <= 5; l++) ...[
                     Expanded(
                       child: AnimatedContainer(
-                        duration: motion(context, 300),
+                        duration: motion(context, Motion.long),
                         height: 6,
                         decoration: BoxDecoration(
                           color: l < _level || (settled && l == _level) ? c.primary : (l == _level ? c.onSurface : c.surfaceContainerHighest),
@@ -1157,7 +1157,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
                 ]),
                 const SizedBox(height: 28),
                 AnimatedSwitcher(
-                  duration: motion(context, 320),
+                  duration: motion(context, Motion.long),
                   switchInCurve: spring,
                   transitionBuilder: (child, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0.05, 0), end: Offset.zero).animate(a), child: child)),
                   child: settled ? _result(context, ladder) : _question(context, row),
@@ -1300,15 +1300,7 @@ class _HydrationTile extends StatelessWidget {
           Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('of ${(target / 1000).toStringAsFixed(1)} L', overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)))),
         ]),
         const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: fill),
-            duration: motion(context, 900),
-            curve: spring,
-            builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 8),
-          ),
-        ),
+        WaterLevel(fill: fill),
         const SizedBox(height: 10),
         SizedBox(
           width: double.infinity,
@@ -1608,7 +1600,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         _chips<String>('Food budget', 'What you can spend on food in a month. The lowest band keeps to dals, grains, eggs, milk and seasonal produce; the middle adds paneer, chicken and fish.',
             d['budget_tier'] as String?, [for (final (k, title, _) in budgetOptions) (k, title), ('custom', 'My own amount')], (v) => d['budget_tier'] = v),
         AnimatedSize(
-          duration: motion(context, 240),
+          duration: motion(context, Motion.medium),
           curve: spring,
           child: d['budget_tier'] != 'custom'
               ? const SizedBox(width: double.infinity)
@@ -1754,7 +1746,7 @@ class _ProfileScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 14),
-        const GameCard(celebrate: false),
+        const GameCard(celebrate: false, hero: 'profile'),
         const SizedBox(height: 14),
         // Earned levels, one badge per goal: the brand's "find your level", kept where the person can see it.
         Padding(
