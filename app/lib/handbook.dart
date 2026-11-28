@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'game.dart' show markChapterRead;
 import 'icons.dart';
 import 'main.dart';
 import 'supplement_guide.dart';
@@ -263,6 +264,7 @@ class ChapterScreen extends StatelessWidget {
           final sections = [for (final b in blocks) if (b['t'] == 'h2') b['text'] as String];
           final isBook = sections.isNotEmpty;
           return _ReadingProgress(
+            onEnd: load == null ? () => markChapterRead(chapter) : null,
             child: (controller) => ListView(
               controller: controller,
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 48),
@@ -401,8 +403,9 @@ const figureBlocks = {'stats', 'steps', 'compare', 'bars', 'scale', 'week', 'pla
 
 /// A thin reading-progress bar over the chapter, driven by its scroll position.
 class _ReadingProgress extends StatefulWidget {
-  const _ReadingProgress({required this.child});
+  const _ReadingProgress({required this.child, this.onEnd});
   final Widget Function(ScrollController controller) child;
+  final VoidCallback? onEnd; // once, when the reader reaches the end (a finished chapter earns EXP)
 
   @override
   State<_ReadingProgress> createState() => _ReadingProgressState();
@@ -411,6 +414,7 @@ class _ReadingProgress extends StatefulWidget {
 class _ReadingProgressState extends State<_ReadingProgress> {
   final _controller = ScrollController();
   final _progress = ValueNotifier(0.0);
+  bool _ended = false;
 
   @override
   void initState() {
@@ -418,6 +422,11 @@ class _ReadingProgressState extends State<_ReadingProgress> {
     _controller.addListener(() {
       final p = _controller.position;
       _progress.value = p.maxScrollExtent <= 0 ? 1 : (p.pixels / p.maxScrollExtent).clamp(0.0, 1.0);
+      // Scrolled through, not just opened: a chapter shorter than the screen never counts.
+      if (!_ended && p.maxScrollExtent > 0 && _progress.value >= 0.95) {
+        _ended = true;
+        widget.onEnd?.call();
+      }
     });
   }
 

@@ -42,19 +42,25 @@ String describeDays(Set<int> days) {
   return [for (final d in days.toList()..sort()) names[d - 1]].join(', ');
 }
 
-/// Nudges kept on this phone: the Sunday recap (on unless turned off), a morning Levlofit AI check-in and meal-time
-/// nudges (both off unless turned on). At most one of each kind a day.
-typedef ReminderExtras = ({bool recap, bool coach, bool meals});
-const noExtras = (recap: false, coach: false, meals: false);
-ReminderExtras loadExtras() => (recap: prefs.getBool('remind_recap') ?? true, coach: prefs.getBool('remind_coach') ?? false, meals: prefs.getBool('remind_meals') ?? false);
+/// Nudges kept on this phone: the Sunday recap and the evening streak nudge (on unless turned off), a morning Levlofit
+/// AI check-in and meal-time nudges (both off unless turned on). At most one of each kind a day.
+typedef ReminderExtras = ({bool recap, bool coach, bool meals, bool streak});
+const noExtras = (recap: false, coach: false, meals: false, streak: false);
+ReminderExtras loadExtras() => (
+      recap: prefs.getBool('remind_recap') ?? true,
+      coach: prefs.getBool('remind_coach') ?? false,
+      meals: prefs.getBool('remind_meals') ?? false,
+      streak: prefs.getBool('remind_streak') ?? true,
+    );
 Future<void> saveExtras(ReminderExtras e) async {
   await prefs.setBool('remind_recap', e.recap);
   await prefs.setBool('remind_coach', e.coach);
   await prefs.setBool('remind_meals', e.meals);
+  await prefs.setBool('remind_streak', e.streak);
 }
 
 /// Titles of the extra nudges; a tap on one opens the screen it is about.
-const recapTitle = 'Your week in Levlofit', coachTitle = 'Your plan for today', mealTitles = {'Breakfast time', 'Lunch time', 'Snack time', 'Dinner time'};
+const recapTitle = 'Your week in Levlofit', coachTitle = 'Your plan for today', streakTitle = 'Keep your streak', mealTitles = {'Breakfast time', 'Lunch time', 'Snack time', 'Dinner time'};
 
 /// The title a reminder payload carries (slotKey), or null.
 String? payloadTitle(String? payload) {
@@ -87,6 +93,8 @@ List<Slot> slotsFor(ReminderPrefs p, Map<int, String> sessions, {List<CustomRemi
     if (extras.meals)
       for (final (i, (title, hour)) in const [('Breakfast time', 8), ('Lunch time', 13), ('Snack time', 17), ('Dinner time', 20)].indexed)
         (id: 420 + i, weekday: null, hour: hour, minute: 0, title: title, body: 'Your planned meal is ready in Diet. One tap logs it.'),
+    // ponytail: fires every evening, even when today already counts; a one-off alarm cancelled by game_sync if it nags.
+    if (extras.streak) (id: 430, weekday: null, hour: 20, minute: 30, title: streakTitle, body: 'Nothing logged yet today? One glass of water or a check-in keeps it going.'),
   ];
 }
 

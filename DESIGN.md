@@ -81,6 +81,7 @@ Tabular numbers everywhere a number changes (`font-variant-numeric: tabular-nums
 - **Chips / choices:** radius 10, 52 px minimum height. Selected = `ink` fill with a check; the primary goal gets a small orange tag. Disabled = dashed border plus a text label.
 - **Cards:** `surface`, radius 16, hairline border, no shadow in the app. Marketing pages may use the double-bezel frame (outer tray + inner core).
 - **Progress:** rings and bars in orange on `surface-2` tracks. Level ladders: `ink` = passed, orange = current.
+- **Rank badges (app):** a drawn shield with one to four chevrons, Iron to Gold in `ink` outline, Platinum to Legend filled `ink` with the orange bubble on top. Ranks never get their own colours. The EXP bar is a progress bar (green in the app).
 - **Rule and evidence boxes:** full hairline border (rule) or `surface-2` fill (evidence) with an uppercase Geist Mono label. Never a coloured left stripe.
 - **Bottom nav:** 5 items maximum, icon plus label, active item `ink` and bold.
 - **Icons:** thin-stroke line icons (1.5 px, e.g. Lucide at 1.5 or Phosphor Light), 20 to 22 px. Icon-only buttons need `aria-label`. No emoji.

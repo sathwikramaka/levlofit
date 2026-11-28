@@ -21,6 +21,7 @@ import 'diet_plan.dart';
 import 'diet_view.dart';
 import 'exercise_guide.dart' show moveGuide;
 import 'exercises.dart';
+import 'game.dart' show GameCard, bumpGame;
 import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, supabaseDiary;
 import 'handbook.dart';
 import 'home_widget.dart';
@@ -431,6 +432,7 @@ class _DashboardState extends State<Dashboard> {
           });
         }
       }
+      bumpGame();
       return true;
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
@@ -616,6 +618,7 @@ class _DashboardState extends State<Dashboard> {
     HapticFeedback.mediumImpact();
     try {
       await supabase.from('water_intake').insert({'ml': 250});
+      bumpGame();
       if (mounted) setState(() { _data = _load(); });
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection.')));
@@ -886,6 +889,7 @@ class _Bento extends StatelessWidget {
             ),
           'steps' => StepsCard(target: switch (data.profile['birth_year']) { final int y when now.year - y >= 60 => 6000, _ => 8000 }),
           'checkin' => const CheckInCard(),
+          'game' => const GameCard(),
           'fuel' => _FuelTile(plan: plan, proteins: data.proteins),
           'body' => _BodyTile(plan: plan),
           _ => const SizedBox.shrink(),

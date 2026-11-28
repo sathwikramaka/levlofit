@@ -11,7 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'icons.dart';
-import 'main.dart' show prefs;
+import 'game.dart' show bumpGame;
+import 'main.dart' show prefs, supabase;
 import 'theme.dart';
 
 enum StepsAvailability { unsupported, notInstalled, updateRequired, available }
@@ -209,6 +210,20 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
         _state = _State.connected;
       });
     }
+    if (widget.api == null) _tickSteps(today, days);
+  }
+
+  /// The step goal met today ticks the Steps habit, once a day on this phone, so it counts for the daily quest
+  /// (game_sync reads habit_logs; the phone's step count itself never leaves the phone).
+  Future<void> _tickSteps(DateTime today, List<StepDay> days) async {
+    final steps = days.where((d) => d.day == today).firstOrNull?.steps;
+    final key = 'steps_ticked:${isoDate(today)}';
+    if (steps == null || steps < widget.target || prefs.getBool(key) == true) return;
+    try {
+      await supabase.from('habit_logs').upsert({'day': isoDate(today), 'habit': 'steps'}, onConflict: 'user_id,day,habit', ignoreDuplicates: true);
+      await prefs.setBool(key, true);
+      bumpGame();
+    } catch (_) {} // offline: tried again on the next read
   }
 
   Future<void> _connect() async {

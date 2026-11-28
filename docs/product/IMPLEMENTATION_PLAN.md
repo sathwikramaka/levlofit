@@ -1,6 +1,6 @@
 # Levlofit: Implementation Plan
 
-Last updated: 2026-11-22, for release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Detail: `docs/PROGRESS.md` (log), `docs/release/RELEASE_RECORD.md` (what shipped), `docs/archive/ROADMAP_AUDIT_2026-11-03.md` (roadmap).
 
 Status labels are kept apart: Source, Automated, CI, Deployed, Production verified, Real device.
@@ -22,6 +22,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Owner report 2026-11-13: long AI questions failed (Groq 8K-token limit; requests now fitted), vitamin D with breakfast, activity map since sign-up without overlapping labels, exercise animations for moves missing from the catalogue, a closing to the Handbook | Deployed in 1.1.2, migration applied and coach-chat v47 2026-11-13; context trimming coach-chat v48 2026-11-14 |
 | Owner request 2026-11-14: Levlofit AI may change any Protocol setting, protein powder kind (new column) and supplements, each confirmed on a card; Protocol shows the powder; 413 retried with context trimmed | Deployed in 1.1.3, migration applied and coach-chat v49 2026-11-14 |
 | Owner report 2026-11-22: Workout move list shows each move's animation; Handbook and Exercise library search as you type (library results no longer mixed from an older query); AI equipment change no longer fails to save (`equipment_items` is never null); full API check of every protocol change, account deletion and feedback on a throwaway stack | Deployed in 1.1.4, coach-chat v51 2026-11-22 |
+| Owner request 2026-11-29: game layer (server EXP ledger, levels and ranks, daily streak with freezes and bonus, quests, weekly challenge, 18 badges, monthly season, opt-in friends board, streak nudge, Today and Profile card, game screen) | Source and Automated (pgTAP 321/321 on a throwaway stack, Flutter tests); migration `20261129100000_game_exp` not applied, not released, not on a phone |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
 
 ## 2. Next, in order
@@ -36,6 +37,8 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | 7 | Handbook book review: 1,449 of 2,794 claims unreviewed (71 cited claims in the new chapters still need their passages checked) (the coach cannot cite them); no clinical review. The book itself is live since 2026-11-12 (migration applied, coach-chat v40, website with the 29 old addresses redirected) | Claude, clinician | Owner shipped the book before review, 2026-11-12 |
 
 ## 3. Decisions waiting on the owner
+
+- Game layer: approve applying `20261129100000_game_exp` to production, then a release with `tools/release_android.sh`.
 
 - Handbook book: add a vitamins and minerals section to the supplements chapter (needs a book migration). The
   Supplement guide already covers them in the app.

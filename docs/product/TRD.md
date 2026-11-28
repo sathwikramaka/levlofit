@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-11-22, for release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 
@@ -37,6 +37,9 @@ Zero-cost rule: free tiers and open-source only. Say the price and offer the fre
 `AI_DISABLED` kill switch; optional approved fallback. Plan save is one transaction and retry-safe (`save_generated_plan`).
 **Security.** RLS on every table, column-level grants, no anon access to personal data, `verify_jwt` on all functions, fail
 closed on rate-limit errors, session in secure storage, secrets only in Supabase and GitHub secrets.
+**Game.** EXP lives in `exp_ledger`, written only by the security-definer `game_sync(offset)`, which recomputes today and
+yesterday (by the phone's UTC offset) from the logs; no client write path. Friends board through `board_*` functions
+only, 20 add tries a day (`rate_events` bucket `board_add`), 50 friends.
 **Limits.** Per user: 30 chats an hour, 150 a day, 20 plan rebuilds a day, 3 body checks a day. App-wide (`ai_daily_caps`):
 500 chats, 100 rebuilds, 30 body checks a day. Groq's own limits: read them in the Groq console.
 **Privacy.** Logs hold no content. Allowlisted context to the AI provider, with `LLM_DATA_APPROVED` required. Daily

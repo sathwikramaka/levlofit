@@ -1,6 +1,6 @@
 # Levlofit: Backend Schema
 
-Last updated: 2026-11-14, read from the live project. Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: the same.
+Last updated: 2026-11-14, read from the live project. Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261129100000_game_exp` (2026-11-29, not applied to production yet: EXP ledger, Handbook reads, friends board and the game functions).
 Keep current: see "Keeping these documents current" in `CLAUDE.md`; a test fails when a migration or table is missing here.
 Source of truth: `supabase/migrations/`. Never change the schema any other way.
 
@@ -47,6 +47,15 @@ Source of truth: `supabase/migrations/`. Never change the schema any other way.
 | `recipes` | id, user_id, name, servings, created_at | Save through `save_recipe` |
 | `recipe_items` | id, recipe_id, user_id, food_code, grams | Raw weights |
 
+## 4a. Game (EXP, streak, board)
+
+| Table | Columns | Notes |
+|---|---|---|
+| `exp_ledger` | user_id, day, action, ref, exp, created_at | One row per action per day (key user, day, action, ref); handbook, level, challenge and badge rows once ever. Written only by `game_sync`; own rows readable |
+| `handbook_reads` | user_id, chapter_id, read_on | A chapter read to the end, dated by `game_read_chapter`; own rows readable |
+| `game_boards` | user_id, name, code, opted_in, updated_at | Opt-in friends board: chosen name (2 to 24 characters) and an 8-character code; reached only through `board_*` |
+| `friendships` | user_id, friend_id, created_at | Both directions stored; removed when either person leaves the board; reached only through `board_*` |
+
 ## 5. Coach
 
 | Table | Columns | Notes |
@@ -88,6 +97,11 @@ Source of truth: `supabase/migrations/`. Never change the schema any other way.
 | `handle_new_user()` | definer | Creates the profile on sign-up |
 | `hook_before_user_created(jsonb)`, `purge_unconfirmed_users()` | invoker | Sign-up guard; hook active only if selected in Auth settings |
 | `words(text[])` | invoker | Search helper |
+| `game_sync(int)` | definer | Recomputes today and yesterday's EXP from the logs (offset in minutes decides the day), level checks, weekly challenge and badges; returns level, rank, streak, quests, season and board |
+| `game_award_day(uuid, date, int)`, `game_streak(uuid, date, boolean)` | definer | Internals of `game_sync` and `board_list`; not callable by users |
+| `game_level(int)`, `game_rank(int)`, `game_season_rank(int)` | invoker | Level curve (200 + 50 per level), rank and season bands |
+| `game_read_chapter(int, int)` | definer | Records a finished Handbook chapter |
+| `board_join(text)`, `board_leave()`, `board_add(text)`, `board_remove(text)`, `board_list(int)` | definer | Opt-in friends board; adding limited to 20 tries a day and 50 friends |
 
 Triggers: limits on `app_errors`, `app_feedback`, `contact_messages`, `custom_reminders`, `food_log`, `packaged_foods`,
 `recipes`, `recipe_items`; `coach_facts_stamp`; `food_log_own_packaged`.

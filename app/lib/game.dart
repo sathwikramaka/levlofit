@@ -1,0 +1,807 @@
+// The game layer: EXP level, rank, daily streak, quests, weekly challenge, badges, monthly season and the opt-in
+// friends board. The phone only shows it: the server (game_sync, migration 20261129100000_game_exp) works the EXP out
+// from the logs, so nothing typed or ticked here can add EXP twice. Numbers below mirror that migration.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'icons.dart';
+import 'level_up.dart' show LevelUpMoment;
+import 'main.dart' show prefs, supabase;
+import 'share_card.dart';
+import 'theme.dart';
+
+typedef GameJson = Map<String, dynamic>;
+
+/// Bumped after anything that can earn EXP on the current screen (water, a session, a check-in, a habit), so the card
+/// syncs again. Screens opened on top rebuild the card when they close anyway.
+final gameRefresh = ValueNotifier(0);
+void bumpGame() => gameRefresh.value++;
+
+/// The phone's UTC offset in minutes: the server decides what "today" is from it.
+int get tzOffsetMinutes => DateTime.now().timeZoneOffset.inMinutes.clamp(-720, 840);
+
+/// Brings EXP up to date and returns the game state; null when offline or the server has no game yet.
+Future<GameState?> syncGame() async {
+  try {
+    final r = await supabase.rpc('game_sync', params: {'p_tz_offset_min': tzOffsetMinutes}).timeout(const Duration(seconds: 8));
+    return GameState((r as Map).cast<String, dynamic>());
+  } catch (_) {
+    return null;
+  }
+}
+
+/// A Handbook chapter read to the end. Never fails the reader.
+Future<void> markChapterRead(int chapter) async {
+  try {
+    await supabase.rpc('game_read_chapter', params: {'p_chapter': chapter, 'p_tz_offset_min': tzOffsetMinutes});
+    bumpGame();
+  } catch (_) {}
+}
+
+// ---------------------------------------------------------------- rules shown to the person
+
+const rankOrder = ['iron', 'bronze', 'silver', 'gold', 'platinum', 'diamond', 'elite', 'legend'];
+const rankFromLevel = [1, 5, 10, 20, 35, 50, 75, 100];
+String rankName(String id) => id.isEmpty ? '' : id[0].toUpperCase() + id.substring(1);
+int rankIndex(String id) => rankOrder.indexOf(id).clamp(0, rankOrder.length - 1);
+
+/// Season ranks by a month's EXP (game_season_rank): iron below 500.
+const seasonFrom = {'bronze': 500, 'silver': 1500, 'gold': 3000, 'platinum': 4500, 'diamond': 6000};
+
+typedef Quest = ({String id, String label, int exp, int most});
+
+/// What earns EXP each day (game_award_day). [most]: how many count in a day.
+const quests = <Quest>[
+  (id: 'train', label: 'Train, or check in "Rest" on a planned rest day', exp: 50, most: 1),
+  (id: 'diet', label: 'Eat within 10% of your calorie target', exp: 40, most: 1),
+  (id: 'water', label: 'Drink your water target', exp: 15, most: 1),
+  (id: 'steps', label: 'Walk your step goal', exp: 15, most: 1),
+  (id: 'checkin', label: 'Do the daily check-in', exp: 10, most: 1),
+  (id: 'habit', label: 'Tick a habit: sleep, protein, mobility, no sugary drinks', exp: 5, most: 4),
+  (id: 'read', label: 'Finish a Handbook chapter', exp: 10, most: 2),
+  (id: 'pb', label: 'Set a personal best', exp: 10, most: 3),
+];
+
+/// How many times [q] counted today, from the day's ledger rows.
+int questCount(Quest q, List<GameJson> earned) => earned.where((e) {
+      final a = e['action'], ref = e['ref'];
+      return switch (q.id) {
+        'train' => a == 'workout' || a == 'rest',
+        'steps' => a == 'habit' && ref == 'steps',
+        'habit' => a == 'habit' && ref != 'steps',
+        'read' => a == 'handbook',
+        _ => a == q.id,
+      };
+    }).length;
+
+const challengeText = {
+  'train': 'Train, or rest as planned, on 5 days',
+  'water': 'Hit your water target on 5 days',
+  'diet': 'Eat within 10% of your calories on 4 days',
+  'checkin': 'Check in on 6 days',
+  'habit': 'Tick 15 habits',
+  'read': 'Finish 3 Handbook chapters',
+};
+
+/// Badge code -> (name, how it is earned), in the order shown.
+const badges = <String, (String, String)>{
+  'first_workout': ('First session', 'Log a session'),
+  'workouts_10': ('10 sessions', 'Log 10 sessions'),
+  'workouts_50': ('50 sessions', 'Log 50 sessions'),
+  'workouts_100': ('100 sessions', 'Log 100 sessions'),
+  'streak_7': ('7-day streak', 'Earn EXP 7 days in a row'),
+  'streak_30': ('30-day streak', 'Earn EXP 30 days in a row'),
+  'streak_100': ('100-day streak', 'Earn EXP 100 days in a row'),
+  'checkins_30': ('30 check-ins', 'Check in on 30 days'),
+  'water_30': ('30 water days', 'Hit your water target on 30 days'),
+  'diet_30': ('30 days on target', 'Eat within 10% of your calories on 30 days'),
+  'pb_10': ('10 personal bests', 'Set 10 personal bests'),
+  'first_level': ('First level check', 'Pass a level check'),
+  'reader_10': ('10 chapters', 'Finish 10 Handbook chapters'),
+  'reader_all': ('The whole Handbook', 'Finish every chapter'),
+  'challenges_4': ('4 weekly challenges', 'Complete 4 weekly challenges'),
+  'rank_gold': ('Gold rank', 'Reach level 20'),
+  'rank_diamond': ('Diamond rank', 'Reach level 50'),
+  'first_friend': ('First friend', 'Add a friend on the board'),
+};
+
+const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+String monthName(String iso) {
+  final d = DateTime.tryParse(iso);
+  return d == null ? iso : '${_months[d.month - 1]} ${d.year}';
+}
+
+String _n(int v) => v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+// ---------------------------------------------------------------- state
+
+/// game_sync's answer, read safely: a missing field reads as zero or empty.
+class GameState {
+  GameState(this.raw);
+  final GameJson raw;
+
+  int _i(Object? v) => (v as num?)?.toInt() ?? 0;
+  GameJson _m(String k) => (raw[k] as Map?)?.cast<String, dynamic>() ?? const {};
+  List<GameJson> _l(String k) => [for (final e in (raw[k] as List?) ?? const []) (e as Map).cast<String, dynamic>()];
+
+  int get total => _i(raw['total']);
+  int get level => _i(raw['level']).clamp(1, 1 << 20);
+  int get into => _i(raw['into']);
+  int get need => _i(raw['need']).clamp(1, 1 << 20);
+  String get rank => raw['rank'] as String? ?? 'iron';
+  int get todayExp => _i(raw['today_exp']);
+  List<GameJson> get earned => _l('earned');
+  int get streak => _i(_m('streak')['days']);
+  int get freezes => _i(_m('streak')['freezes']);
+  int get bestStreak => _i(_m('streak')['best']);
+  bool get doneToday => _m('streak')['done_today'] == true;
+  int get bonusPct => _i(raw['bonus_pct']);
+  GameJson get challenge => _m('challenge');
+  GameJson get season => _m('season');
+  List<GameJson> get trophies => _l('trophies');
+  Set<String> get badgeCodes => {for (final b in _l('badges')) b['code'] as String};
+  GameJson? get board => raw['board'] == null ? null : _m('board');
+}
+
+/// What changed since the person last saw the game on this phone: a new level, a new rank, new badges.
+/// Null [seen] (first look on this phone) celebrates nothing.
+({bool levelUp, bool rankUp, List<String> newBadges}) gameNews(GameJson? seen, GameState now) {
+  if (seen == null) return (levelUp: false, rankUp: false, newBadges: const []);
+  final before = ((seen['badges'] as List?) ?? const []).cast<String>().toSet();
+  return (
+    levelUp: now.level > ((seen['level'] as num?)?.toInt() ?? now.level),
+    rankUp: rankIndex(now.rank) > rankIndex(seen['rank'] as String? ?? now.rank),
+    newBadges: [for (final c in badges.keys) if (now.badgeCodes.contains(c) && !before.contains(c)) c],
+  );
+}
+
+GameJson seenOf(GameState s) => {'level': s.level, 'rank': s.rank, 'badges': s.badgeCodes.toList()};
+
+// ---------------------------------------------------------------- pieces
+
+/// A rank's badge: a shield with one to four chevrons. The four lower ranks are drawn in outline, the four upper ones
+/// filled, with the orange bubble on top. No second colour and no gradient (DESIGN.md).
+class RankBadge extends StatelessWidget {
+  const RankBadge({super.key, required this.rank, this.size = 44});
+  final String rank;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Semantics(
+      label: '${rankName(rank)} rank',
+      child: SizedBox(width: size, height: size * 1.15, child: CustomPaint(painter: _ShieldPainter(rankIndex(rank), c.onSurface, c.surface))),
+    );
+  }
+}
+
+class _ShieldPainter extends CustomPainter {
+  _ShieldPainter(this.tier, this.ink, this.paper);
+  final int tier;
+  final Color ink, paper;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final w = s.width, h = s.height;
+    final top = h * 0.12;
+    final shield = Path()
+      ..moveTo(w * 0.1, top)
+      ..lineTo(w * 0.9, top)
+      ..lineTo(w * 0.9, h * 0.5)
+      ..quadraticBezierTo(w * 0.9, h * 0.82, w * 0.5, h * 0.97)
+      ..quadraticBezierTo(w * 0.1, h * 0.82, w * 0.1, h * 0.5)
+      ..close();
+    final filled = tier >= 4;
+    final stroke = (w * 0.05).clamp(1.5, 3.0);
+    if (filled) canvas.drawPath(shield, Paint()..color = ink);
+    canvas.drawPath(shield, Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeJoin = StrokeJoin.round);
+    final pen = Paint()
+      ..color = filled ? paper : ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final count = tier % 4 + 1;
+    final gap = h * 0.11;
+    final y0 = h * 0.5 - (count - 1) * gap / 2;
+    for (var i = 0; i < count; i++) {
+      final y = y0 + i * gap;
+      canvas.drawPath(Path()
+        ..moveTo(w * 0.3, y - h * 0.06)
+        ..lineTo(w * 0.5, y + h * 0.04)
+        ..lineTo(w * 0.7, y - h * 0.06), pen);
+    }
+    if (filled) canvas.drawCircle(Offset(w * 0.5, top), w * 0.11, Paint()..color = accent);
+  }
+
+  @override
+  bool shouldRepaint(_ShieldPainter old) => old.tier != tier || old.ink != ink || old.paper != paper;
+}
+
+/// EXP through the current level, in the progress colour on a quiet track.
+class ExpBar extends StatelessWidget {
+  const ExpBar({super.key, required this.into, required this.need});
+  final int into, need;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: '$into of $need EXP to the next level',
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: (into / need).clamp(0.0, 1.0)),
+            duration: motion(context, 700),
+            curve: spring,
+            builder: (_, v, _) => LinearProgressIndicator(
+              value: v,
+              minHeight: 8,
+              color: progressColor(context),
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            ),
+          ),
+        ),
+      );
+}
+
+class _Streak extends StatelessWidget {
+  const _Streak({required this.days, required this.lit});
+  final int days;
+  final bool lit; // something counted today
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Semantics(
+      label: '$days-day streak${lit ? '' : ', nothing counted yet today'}',
+      excludeSemantics: true,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(LvIcons.flame, size: 24, color: lit && days > 0 ? c.primary : c.onSurfaceVariant),
+        const SizedBox(width: 4),
+        Text('$days', style: monoNumber(context, size: 22)),
+      ]),
+    );
+  }
+}
+
+Widget _tile(BuildContext context, {required Widget child, VoidCallback? onTap}) {
+  final body = Padding(padding: const EdgeInsets.all(18), child: child);
+  return Material(
+    color: Theme.of(context).colorScheme.surface,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
+    clipBehavior: Clip.antiAlias,
+    child: onTap == null ? body : InkWell(onTap: onTap, child: body),
+  );
+}
+
+// ---------------------------------------------------------------- Today and profile card
+
+/// Level, rank, EXP bar, streak and the next quest. Syncs on open, when [gameRefresh] is bumped and when the app comes
+/// back to the front; plays the level-up moment and badge banners for anything new since the last look on this phone.
+class GameCard extends StatefulWidget {
+  const GameCard({super.key, this.load, this.celebrate = true});
+  final Future<GameState?> Function()? load; // tests only
+  final bool celebrate; // the profile copy shows the same card without playing anything
+
+  @override
+  State<GameCard> createState() => _GameCardState();
+}
+
+class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
+  GameState? _s;
+  bool _loading = true;
+  int _run = 0;
+
+  String get _seenKey => 'game_seen:${supabase.auth.currentUser?.id ?? ''}';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    gameRefresh.addListener(_sync);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    gameRefresh.removeListener(_sync);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _sync();
+  }
+
+  Future<void> _sync() async {
+    final run = ++_run;
+    // A short pause lets the log that bumped the card reach the server first, and folds bursts into one sync.
+    if (widget.load == null) await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (run != _run) return;
+    final s = await (widget.load ?? syncGame)();
+    if (!mounted || run != _run) return;
+    setState(() {
+      _s = s ?? _s;
+      _loading = false;
+    });
+    if (s != null && widget.celebrate && widget.load == null) _celebrate(s);
+  }
+
+  void _celebrate(GameState s) {
+    final raw = prefs.getString(_seenKey);
+    GameJson? seen;
+    try {
+      seen = raw == null ? null : (jsonDecode(raw) as Map).cast<String, dynamic>();
+    } catch (_) {}
+    final news = gameNews(seen, s);
+    prefs.setString(_seenKey, jsonEncode(seenOf(s)));
+    if (news.levelUp) {
+      HapticFeedback.heavyImpact();
+      Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => gameUpMoment(context, s, news.rankUp, news.newBadges)));
+    } else if (news.newBadges.isNotEmpty) {
+      HapticFeedback.mediumImpact();
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Badge unlocked: ${news.newBadges.map((b) => badges[b]!.$1).join(', ')}  ·  +${50 * news.newBadges.length} EXP')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final s = _s;
+    if (s == null) {
+      // Offline or not migrated yet: a quiet line while loading, nothing at all after.
+      return _loading ? _tile(context, child: const LinearProgressIndicator(minHeight: 2)) : const SizedBox.shrink();
+    }
+    final next = quests.where((q) => questCount(q, s.earned) == 0).firstOrNull;
+    return _tile(
+      context,
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GameScreen(initial: s))).then((_) => _sync()),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          RankBadge(rank: s.rank),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('LEVEL ${s.level}  ·  ${rankName(s.rank).toUpperCase()}', style: monoLabel(context)),
+              const SizedBox(height: 6),
+              ExpBar(into: s.into, need: s.need),
+              const SizedBox(height: 6),
+              Text('${_n(s.need - s.into)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            ]),
+          ),
+          const SizedBox(width: 14),
+          _Streak(days: s.streak, lit: s.doneToday),
+        ]),
+        const SizedBox(height: 12),
+        Text.rich(TextSpan(text: '+${s.todayExp} EXP today', style: t.titleSmall, children: [
+          if (s.bonusPct > 0) TextSpan(text: '  ·  streak bonus +${s.bonusPct}%', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ])),
+        if (next != null) ...[
+          const SizedBox(height: 4),
+          Text('Next: ${next.label}  +${next.exp}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
+        if (!s.doneToday && s.streak > 0) ...[
+          const SizedBox(height: 4),
+          Text(s.freezes > 0 ? 'Nothing counted yet today. A freeze covers one missed day.' : 'Nothing counted yet today. Do one quest to keep your ${s.streak}-day streak.',
+              style: t.bodySmall?.copyWith(color: c.tertiary)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The level-up moment (the level check's screen, level_up.dart), with a share picture.
+Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String> newBadges) => LevelUpMoment(
+      goalName: '${rankName(s.rank)} rank',
+      level: s.level,
+      title: rankUp ? 'New rank' : null,
+      practice: [
+        if (rankUp) 'You reached ${rankName(s.rank)}. Next rank at level ${rankFromLevel.firstWhere((l) => l > s.level, orElse: () => s.level)}.',
+        for (final b in newBadges) 'Badge: ${badges[b]!.$1}',
+        '${_n(s.total)} EXP in all, ${s.streak}-day streak',
+      ],
+      onShare: () => showShareSheet(
+        context,
+        ShareCard(
+          kicker: rankUp ? 'RANK UP' : 'LEVEL UP',
+          big: 'Level ${s.level}',
+          line: '${rankName(s.rank)} rank',
+          facts: [('${s.streak}', 'DAY STREAK'), ('${s.badgeCodes.length}', 'BADGES'), (_n(s.total), 'EXP')],
+        ),
+        fileName: 'level-${s.level}.png',
+        text: 'Level ${s.level}, ${rankName(s.rank)} rank.',
+      ),
+    );
+
+// ---------------------------------------------------------------- the game screen
+
+class GameScreen extends StatefulWidget {
+  const GameScreen({super.key, required this.initial});
+  final GameState initial;
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late GameState _s = widget.initial;
+
+  Future<void> _refresh() async {
+    final s = await syncGame();
+    if (s != null && mounted) setState(() => _s = s);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final s = _s;
+    final ch = s.challenge;
+    final chTarget = ((ch['target'] as num?) ?? 1).toInt().clamp(1, 1000);
+    final chProgress = ((ch['progress'] as num?) ?? 0).toInt();
+    final seasonExp = ((s.season['exp'] as num?) ?? 0).toInt();
+    final seasonRank = s.season['rank'] as String? ?? 'iron';
+    final nextSeason = seasonFrom.entries.where((e) => e.value > seasonExp).firstOrNull;
+    Widget label(String text) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(text, style: monoLabel(context)));
+    return Scaffold(
+      appBar: AppBar(title: Text('LEVEL AND RANK', style: monoLabel(context))),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: staggered([
+              _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  RankBadge(rank: s.rank, size: 64),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Level ${s.level}', style: t.headlineMedium),
+                      Text('${rankName(s.rank)} rank  ·  ${_n(s.total)} EXP', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 14),
+                ExpBar(into: s.into, need: s.need),
+                const SizedBox(height: 6),
+                Text('${_n(s.into)} of ${_n(s.need)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (i, r) in rankOrder.indexed)
+                    Opacity(
+                      opacity: i <= rankIndex(s.rank) ? 1 : 0.35,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        RankBadge(rank: r, size: 26),
+                        Text('${rankFromLevel[i]}', style: monoLabel(context).copyWith(fontSize: 10)),
+                      ]),
+                    ),
+                ]),
+              ])),
+              const SizedBox(height: 14),
+              _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                label('DAILY STREAK'),
+                Row(children: [
+                  _Streak(days: s.streak, lit: s.doneToday),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(s.doneToday ? 'Today counts.' : 'Do one quest today to keep it.', style: t.bodyMedium)),
+                ]),
+                const SizedBox(height: 8),
+                Text(
+                    'Best ${s.bestStreak} days  ·  ${s.freezes} ${s.freezes == 1 ? 'freeze' : 'freezes'} held  ·  bonus +${s.bonusPct}%',
+                    style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                const SizedBox(height: 4),
+                Text('Every 7 days in a row adds 10% to the day\'s EXP, up to 50%, and earns a freeze (2 at most) that covers one missed day.',
+                    style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ])),
+              const SizedBox(height: 14),
+              _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                label('TODAY\'S QUESTS  ·  +${s.todayExp} EXP'),
+                for (final q in quests)
+                  Builder(builder: (context) {
+                    final n = questCount(q, s.earned);
+                    final done = n >= q.most;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(children: [
+                        Icon(n > 0 ? LvIcons.checkCircle : LvIcons.minus, size: 18, color: n > 0 ? progressColor(context) : c.onSurfaceVariant),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(q.label, style: t.bodyMedium?.copyWith(color: done ? c.onSurfaceVariant : null))),
+                        Text(q.most > 1 ? '$n/${q.most}  +${q.exp} each' : '+${q.exp}', style: monoLabel(context)),
+                      ]),
+                    );
+                  }),
+                const SizedBox(height: 6),
+                Text('EXP is counted from what you log, once a day each. Eating under your target earns nothing.',
+                    style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ])),
+              const SizedBox(height: 14),
+              _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                label('WEEKLY CHALLENGE  ·  +100 EXP'),
+                Text(challengeText[ch['kind']] ?? 'This week\'s challenge', style: t.titleSmall),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(value: chProgress / chTarget, minHeight: 8, color: progressColor(context), backgroundColor: c.surfaceContainerHighest),
+                ),
+                const SizedBox(height: 6),
+                Text(ch['done'] == true ? 'Done. A new challenge starts on Monday.' : '$chProgress of $chTarget  ·  ends Sunday',
+                    style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ])),
+              const SizedBox(height: 14),
+              _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                label('SEASON  ·  ${monthName(s.season['month'] as String? ?? '').toUpperCase()}'),
+                Row(children: [
+                  RankBadge(rank: seasonRank, size: 32),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text('${rankName(seasonRank)}  ·  ${_n(seasonExp)} EXP this month', style: t.titleSmall),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                Text(nextSeason == null ? 'Top of the season ladder.' : '${_n(nextSeason.value - seasonExp)} EXP to ${rankName(nextSeason.key)}. The season starts again on the 1st; your level never resets.',
+                    style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                if (s.trophies.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  for (final tr in s.trophies)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        Icon(LvIcons.trophy, size: 18, color: c.onSurfaceVariant),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(monthName(tr['month'] as String), style: t.bodyMedium)),
+                        Text('${rankName(tr['rank'] as String)}  ·  ${_n((tr['exp'] as num).toInt())}', style: monoLabel(context)),
+                      ]),
+                    ),
+                ],
+              ])),
+              const SizedBox(height: 14),
+              _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                label('BADGES  ·  ${s.badgeCodes.length} OF ${badges.length}'),
+                for (final e in badges.entries)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(children: [
+                      Icon(s.badgeCodes.contains(e.key) ? LvIcons.trophy : LvIcons.minus, size: 18,
+                          color: s.badgeCodes.contains(e.key) ? c.primary : c.onSurfaceVariant),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(e.value.$1, style: t.bodyMedium?.copyWith(fontWeight: s.badgeCodes.contains(e.key) ? FontWeight.w600 : null)),
+                          Text(e.value.$2, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        ]),
+                      ),
+                      Text('+50', style: monoLabel(context)),
+                    ]),
+                  ),
+              ])),
+              const SizedBox(height: 14),
+              FriendsBoard(board: s.board, onChanged: _refresh),
+            ])),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- friends board
+
+/// Opt-in: off until the person joins with a name of their choosing. Friends add each other by an 8-character code.
+class FriendsBoard extends StatefulWidget {
+  const FriendsBoard({super.key, required this.board, required this.onChanged});
+  final GameJson? board; // {on, name, code} or null when never joined
+  final Future<void> Function() onChanged;
+
+  @override
+  State<FriendsBoard> createState() => _FriendsBoardState();
+}
+
+class _FriendsBoardState extends State<FriendsBoard> {
+  final _name = TextEditingController();
+  final _code = TextEditingController();
+  List<GameJson>? _rows;
+  String? _note;
+  bool _busy = false;
+
+  bool get _on => widget.board?['on'] == true;
+
+  @override
+  void initState() {
+    super.initState();
+    _name.text = widget.board?['name'] as String? ?? '';
+    if (_on) _list();
+  }
+
+  @override
+  void didUpdateWidget(FriendsBoard old) {
+    super.didUpdateWidget(old);
+    if (_on && old.board?['on'] != true) _list();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _list() async {
+    try {
+      final r = await supabase.rpc('board_list', params: {'p_tz_offset_min': tzOffsetMinutes});
+      if (mounted) setState(() => _rows = [for (final e in r as List) (e as Map).cast<String, dynamic>()]);
+    } catch (_) {
+      if (mounted) setState(() => _note = 'Could not load the board. Check your connection.');
+    }
+  }
+
+  Future<void> _do(Future<void> Function() f) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _note = null;
+    });
+    try {
+      await f();
+    } catch (_) {
+      if (mounted) setState(() => _note = 'That did not work. Check your connection and try again.');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _join() => _do(() async {
+        final name = _name.text.trim();
+        if (name.length < 2 || name.length > 24) {
+          setState(() => _note = 'Pick a name of 2 to 24 characters.');
+          return;
+        }
+        await supabase.rpc('board_join', params: {'p_name': name});
+        await widget.onChanged();
+      });
+
+  Future<void> _add() => _do(() async {
+        final r = await supabase.rpc('board_add', params: {'p_code': _code.text.trim()}) as String;
+        setState(() => _note = switch (r) {
+              'added' => 'Friend added.',
+              'already' => 'You are already friends.',
+              'self' => 'That is your own code.',
+              'limit' => 'Too many tries today. Try again tomorrow.',
+              'full' => 'A board holds 50 friends at most.',
+              _ => 'No one on the board has that code.',
+            });
+        if (r == 'added') {
+          _code.clear();
+          await _list();
+          bumpGame();
+        }
+      });
+
+  Future<void> _remove(GameJson row) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text('Remove ${row['name']}?'),
+        content: const Text('You will no longer see each other on the board. You can add them again with their code.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await _do(() async {
+        await supabase.rpc('board_remove', params: {'p_code': row['code']});
+        await _list();
+      });
+    }
+  }
+
+  Future<void> _leave() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Leave the board?'),
+        content: const Text('Your friends list is cleared and nobody sees your level any more. Your own EXP and badges stay.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(d, true), style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error), child: const Text('Leave')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await _do(() async {
+        await supabase.rpc('board_leave');
+        _rows = null;
+        await widget.onChanged();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final code = widget.board?['code'] as String?;
+    return _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('FRIENDS BOARD', style: monoLabel(context)),
+      const SizedBox(height: 10),
+      if (!_on) ...[
+        Text('Compare levels and this month\'s EXP with friends. Off unless you join. Friends see only the name you pick here, your level, rank, month EXP and streak.',
+            style: t.bodyMedium),
+        const SizedBox(height: 12),
+        TextField(controller: _name, maxLength: 24, decoration: const InputDecoration(labelText: 'Name on the board')),
+        const SizedBox(height: 8),
+        FilledButton(onPressed: _busy ? null : _join, child: const Text('Join the board')),
+      ] else ...[
+        Row(children: [
+          Expanded(child: Text('Your code  $code', style: monoNumber(context, size: 18))),
+          IconButton(
+            tooltip: 'Copy code',
+            icon: const Icon(LvIcons.copy, size: 20),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: code ?? ''));
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Code copied')));
+            },
+          ),
+          IconButton(
+            tooltip: 'Share code',
+            icon: const Icon(LvIcons.shareNetwork, size: 20),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: 'Add me on the friends board: $code')),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: TextField(
+              controller: _code,
+              textCapitalization: TextCapitalization.characters,
+              maxLength: 8,
+              decoration: const InputDecoration(labelText: 'Friend\'s code', counterText: ''),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Padding(padding: const EdgeInsets.only(top: 4), child: OutlinedButton(onPressed: _busy ? null : _add, child: const Text('Add'))),
+        ]),
+        const SizedBox(height: 12),
+        if (_rows == null)
+          const LinearProgressIndicator(minHeight: 2)
+        else ...[
+          if (_rows!.length == 1) Text('Share your code to add your first friend.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          for (final (i, r) in _rows!.indexed)
+            Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(children: [
+                  SizedBox(width: 24, child: Text('${i + 1}', style: monoLabel(context))),
+                  RankBadge(rank: r['rank'] as String? ?? 'iron', size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(r['me'] == true ? '${r['name']} (you)' : r['name'] as String,
+                        style: t.bodyMedium?.copyWith(fontWeight: r['me'] == true ? FontWeight.w700 : null)),
+                  ),
+                  Text('Lv ${r['level']}  ·  ${_n((r['season_exp'] as num).toInt())}', style: monoLabel(context)),
+                  const SizedBox(width: 8),
+                  Icon(LvIcons.flame, size: 16, color: c.onSurfaceVariant),
+                  Text('${r['streak']}', style: monoLabel(context)),
+                  if (r['me'] != true)
+                    IconButton(tooltip: 'Remove ${r['name']}', visualDensity: VisualDensity.compact, icon: const Icon(LvIcons.x, size: 16), onPressed: () => _remove(r)),
+                ]),
+            ),
+          const SizedBox(height: 4),
+          Text('Ranked by this month\'s EXP.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
+        const SizedBox(height: 8),
+        Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _busy ? null : _leave, child: const Text('Leave the board'))),
+      ],
+      if (_note != null) ...[const SizedBox(height: 6), Text(_note!, style: t.bodySmall?.copyWith(color: c.tertiary))],
+    ]));
+  }
+}

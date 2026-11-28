@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'game.dart' show bumpGame;
 import 'icons.dart';
 import 'main.dart';
 import 'theme.dart';
@@ -169,6 +170,7 @@ class _CheckInSheetState extends State<CheckInSheet> {
     });
     try {
       await widget.onSave(answers);
+      bumpGame();
       HapticFeedback.selectionClick();
       if (mounted) Navigator.pop(context, answers);
     } catch (_) {

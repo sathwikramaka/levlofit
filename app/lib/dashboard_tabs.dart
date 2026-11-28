@@ -370,6 +370,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
       } else {
         await supabase.from('habit_logs').insert({'day': _iso(key.$1), 'habit': habit});
       }
+      bumpGame();
     } catch (_) {
       if (!mounted) return;
       setState(() => _done = flip(on));
@@ -805,9 +806,10 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                   ]),
                   if (prefs.enabled)
                     for (final (label, sub, on, set) in [
-                      ('Sunday recap', 'Sunday 7 pm: your weekly report', _extras.recap, (bool v) => (recap: v, coach: _extras.coach, meals: _extras.meals)),
-                      ('Morning check-in', '7:30 am: one line from Levlofit AI on today', _extras.coach, (bool v) => (recap: _extras.recap, coach: v, meals: _extras.meals)),
-                      ('Meal nudges', 'At breakfast, lunch, snack and dinner: one tap to log', _extras.meals, (bool v) => (recap: _extras.recap, coach: _extras.coach, meals: v)),
+                      ('Sunday recap', 'Sunday 7 pm: your weekly report', _extras.recap, (bool v) => (recap: v, coach: _extras.coach, meals: _extras.meals, streak: _extras.streak)),
+                      ('Morning check-in', '7:30 am: one line from Levlofit AI on today', _extras.coach, (bool v) => (recap: _extras.recap, coach: v, meals: _extras.meals, streak: _extras.streak)),
+                      ('Meal nudges', 'At breakfast, lunch, snack and dinner: one tap to log', _extras.meals, (bool v) => (recap: _extras.recap, coach: _extras.coach, meals: v, streak: _extras.streak)),
+                      ('Streak nudge', '8:30 pm: a reminder to keep your daily streak', _extras.streak, (bool v) => (recap: _extras.recap, coach: _extras.coach, meals: _extras.meals, streak: v)),
                     ])
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
@@ -1751,6 +1753,8 @@ class _ProfileScreen extends StatelessWidget {
             ),
           ]),
         ),
+        const SizedBox(height: 14),
+        const GameCard(celebrate: false),
         const SizedBox(height: 14),
         // Earned levels, one badge per goal: the brand's "find your level", kept where the person can see it.
         Padding(

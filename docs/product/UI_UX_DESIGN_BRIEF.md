@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-11-22, for release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
@@ -70,6 +70,8 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Plan tables | Meal and day tables: item left, numbers right in Geist tabular figures, hairline rows, a total row on a faint orange tint with orange numbers |
 | Dark panels | Water, Habits, Progress verdict: charcoal, light text |
 | Moments | Level up: full screen, mark, Unbounded level number, Share and Continue. New best: heavy haptic and a short note. No confetti |
+| Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |
+| Game card | Rank badge, LEVEL n · RANK label, green EXP bar on a surface-2 track, EXP to go, flame and streak number (orange when today counts), today's EXP and the next quest |
 | Share card | Square, always dark, wordmark, one big line, up to three facts; never food or weight |
 | Home widget | Graphite, 20 dp corners, orange-text label, cloud title, muted line |
 

@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-11-22, for release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 
@@ -46,7 +46,8 @@ Habits); food and body (Food diary, Food library, Water, BMI calculator); accoun
 ## 4. Today
 
 Header (date, greeting, avatar opening Profile), then cards the person can reorder or hide; the Levlofit AI button
-floats bottom right. Shown by default: weekly rings, today's session, steps, daily check-in, week, Today's read, water,
+floats bottom right. Shown by default: weekly rings, today's session, level and rank (game card; added at the end for
+layouts saved before it), steps, daily check-in, week, Today's read, water,
 food targets. Off by default, on from
 Customise: daily goal, rank and rating, habits, body. A new plan with no session yet shows "Try a short starter" (25 minutes, one set lighter) under
 Start workout.
@@ -64,6 +65,11 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 | Pass a level check | Level-up screen ─> Share (picture) or Continue |
 | Tap a nudge | Recap ─> Progress, check-in ─> Levlofit AI, meal ─> Diet |
 | Today's read | Opens the chapter |
+| Level and rank card | Game screen: rank ladder, daily streak and freezes, today's quests, weekly challenge, season and trophies, badges, friends board. Pull to refresh |
+| Earn enough EXP for a level | Next time the card syncs: level-up screen (new rank named) ─> Share or Continue; a new badge shows a banner |
+| Friends board | Join (name) ─> own code to copy or share ─> add a friend's code ─> list by month EXP; remove a friend; Leave clears all |
+| Read a chapter to the end | Counts once for the Handbook quest |
+| Tap the streak nudge | Opens the app |
 
 ## 5. Diet
 

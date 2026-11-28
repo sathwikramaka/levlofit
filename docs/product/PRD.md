@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-11-22, for release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-29 (game layer in source, not released yet), live release 1.1.4. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -86,6 +86,24 @@ through the web app. People with medical conditions are told to involve a doctor
   recap (on), morning Levlofit AI check-in and meal-time nudges (off); each at most once a day and opens its screen.
 - Welcome-back card after 14 days away. No guilt wording anywhere.
 
+### Game layer (source 2026-11-29, not released)
+- EXP, worked out on the server from what is logged (`game_sync`), never sent by the phone. Per day, once each: session
+  or a planned rest day (check-in "Rest", up to 7 minus the plan's training days a week) 50; food within 10% of the
+  calorie target 40 (under it earns nothing); water target 15; step goal 15 (ticked from Health Connect); check-in 10;
+  each other habit 5; a finished Handbook chapter 10 (2 a day, once each); a personal best 10 (3 a day). Once ever: a
+  level check passed 100 per goal and level, each of 18 badges 50, the weekly challenge 100. Only today and yesterday
+  can change; a deleted log takes its EXP back.
+- Levels: level n needs 200 + 50 x (n - 1) EXP. Ranks by level: Iron 1, Bronze 5, Silver 10, Gold 20, Platinum 35,
+  Diamond 50, Elite 75, Legend 100.
+- Daily streak: days in a row with any EXP. Every 7th day earns a freeze (2 at most) that covers one missed day; each
+  full streak week adds 10% to the day's EXP, up to 50%. Evening streak nudge at 8:30 pm (on unless turned off).
+- Daily quests (the EXP list), one weekly challenge in a fixed six-week rotation, a monthly season with its own ranks
+  (Bronze 500 to Diamond 6,000 EXP) and past months kept as trophies; the level never resets.
+- Friends board, opt-in: a chosen name (not the profile name) and an 8-character code; friends see name, level, rank,
+  month EXP and streak only. 20 add tries a day, 50 friends. Leaving clears every friendship.
+- Level and rank card on Today and Profile; game screen with streak, quests, challenge, season, badges and the board;
+  the level-up screen and a share picture on a new level or rank; a banner for a new badge.
+
 ### Levlofit AI
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
@@ -117,6 +135,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Banned: purple gradients, fake metrics, stock or AI photos, emoji icons, em dashes, shame wording, beef or pork suggestions.
 - Do not say "free" on the website or in the app (ads or subscriptions may come later).
 - Privacy: data minimised, own-row access, deletion on request. Check-ins and own supplements never go to the AI provider.
+- Game rewards never pay for training beyond the plan or for eating less, and the friends board is off unless joined.
 
 ## 6. Out of scope for now
 

@@ -204,9 +204,11 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-11-14
+## Pending production items (1), updated 2026-11-29
 
-None.
+- 20261129100000_game_exp (owner request 2026-11-29: EXP, levels, ranks, streak, quests, weekly challenge, badges,
+  season and the opt-in friends board). Additive: four new tables and twelve functions; no existing table changes.
+  pgTAP game_exp 46/46 and the full suite 321/321 on a throwaway local stack. Owner approval needed; checklist 3.7af.
 
 Applied 2026-11-07 (kept for the record):
 
