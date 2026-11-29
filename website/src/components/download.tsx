@@ -10,7 +10,9 @@ export const apk = {
 
 // iPhone and iPad cannot install an APK, and an App Store build needs a paid Apple account, so iOS gets the same app
 // built for the web (Flutter web, app/build/web), added to the Home Screen from Safari. Hidden until the URL is set.
-export const webAppUrl = process.env.NEXT_PUBLIC_WEBAPP_URL ?? "";
+// The iPhone web app. The release build sets it (tools/build_site.sh); previews fall back to the live address, so the
+// iPhone option never disappears from a build that was made without the variable.
+export const webAppUrl = process.env.NEXT_PUBLIC_WEBAPP_URL || "https://levlofit.pages.dev/app/";
 
 const DownloadIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

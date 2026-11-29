@@ -100,6 +100,9 @@ void main() {
       phone(tester, width: w);
       await tester.pumpWidget(MaterialApp(theme: darkTheme, home: progressBodyForTest(const {'trainingDaysPerWeek': 3, 'weightGoal': 'cut'}, const [], const [])));
       await tester.pump(const Duration(seconds: 2));
+      // The week's story card leads Progress now, so the stat tiles sit further down: bring them into view.
+      await tester.scrollUntilVisible(find.text('WEEK STREAK'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.pump(const Duration(seconds: 1));
       for (final label in ['ADHERENCE %', 'SESSIONS', 'WEEK STREAK']) {
         expect(tester.renderObject<RenderParagraph>(find.text(label)).didExceedMaxLines, isFalse, reason: '$label at $w');
       }

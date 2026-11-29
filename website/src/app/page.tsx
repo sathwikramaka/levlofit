@@ -37,8 +37,8 @@ function PhoneMock() {
     <figure className="float relative mx-auto w-[300px]">
       <div className="rounded-[44px] border border-line bg-surface-2 p-2.5">
         <div className="relative aspect-[390/844] overflow-hidden rounded-[36px] border border-line bg-bg">
-          <Image src="/screens/today.png" alt="Levlofit Today screen: today's session, level 8 Bronze with a 24-day streak, and the day's water, food and check-in rings" fill sizes="280px" unoptimized priority className="object-cover" />
-          <Image src="/screens/game.png" alt="Level and rank screen: the rank ladder, the daily streak and today's quests" fill sizes="280px" unoptimized className="screen-swap object-cover" />
+          <Image src="/screens/today.png" alt="Levlofit Today screen for the sample account Anand: today's strength session, level 7 Bronze with a 24-day streak, and the day's water, food and check-in rings" fill sizes="280px" unoptimized priority className="object-cover" />
+          <Image src="/screens/game.png" alt="Level and rank screen for the sample account Anand: the rank ladder, the daily streak and today's quests" fill sizes="280px" unoptimized className="screen-swap object-cover" />
         </div>
       </div>
       <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] text-muted">REAL SCREENS, SAMPLE ACCOUNT</figcaption>

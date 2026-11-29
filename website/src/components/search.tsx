@@ -8,7 +8,7 @@ export type Entry = { title: string; hint: string; href: string; words?: string 
 const INDEX: Entry[] = [
   { title: "How it works", hint: "Home", href: "/#how", words: "answer check explain plan review" },
   { title: "The Handbook", hint: "All chapters", href: "/handbook", words: "chapters form exercise search guide" },
-  { title: "Indian food", hint: "Home", href: "/#food", words: "ifct dal paneer rajma soya allergy nutrition" },
+  { title: "Indian food", hint: "Home", href: "/#food", words: "ifct dal paneer rajma mess hostel allergy nutrition" },
   { title: "Where the rules come from", hint: "Home", href: "/#sources", words: "who acsm issn icmr nin lally science source" },
   { title: "Estimate your daily target", hint: "Home", href: "/#estimate", words: "calories tdee protein maintenance calculator kcal" },
   { title: "Download the Android app", hint: "Home", href: "/#download", words: "download apk android install app get" },

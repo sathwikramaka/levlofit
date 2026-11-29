@@ -928,6 +928,7 @@ class _Bento extends StatelessWidget {
                   ),
                 ]),
               ),
+              const SizedBox(width: 12), // the greeting never touches the avatar, however long the name
               Tooltip(
                 message: 'Profile',
                 child: InkWell(
