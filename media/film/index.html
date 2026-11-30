@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- Levlofit product film, "A morning with Anand" (STORYLINES.md). 1080 x 1920, 30 fps, 23.4 s, silent.
+     Every phone screen is a real capture of the app (assets/screens, sample account on a local test stack). -->
+<html
+  lang="en"
+  data-composition-variables='[{"id":"cta","type":"string","label":"Call to action","default":"levlofit.pages.dev"}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "Unbounded"; src: url("assets/fonts/unbounded-700.woff2") format("woff2"); font-weight: 700; }
+      :root {
+        --ground: #0e0e10;
+        --ink: #f0eee9;
+        --muted: #9a9690;
+        --accent: #ff6a1a;
+        --accent-text: #ff8a4c;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; background: var(--ground); font-family: "Geist", sans-serif; color: var(--ink); overflow: hidden; }
+
+      /* Lines above the phone */
+      .line { position: absolute; left: 130px; right: 130px; top: 300px; text-align: center; }
+      .kicker { font-family: "Geist Mono", monospace; font-size: 30px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-text); }
+      .big { margin-top: 18px; font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 54px; white-space: nowrap; line-height: 1.05; letter-spacing: -0.03em; }
+
+      /* The phone: a frame around one real screen at a time */
+      #phone { position: absolute; left: 202px; top: 480px; width: 676px; height: 1421px; border-radius: 92px; background: #2a2a2e; padding: 18px; }
+      .screen { position: absolute; left: 18px; top: 18px; width: 640px; height: 1385px; border-radius: 76px; overflow: hidden; }
+      .screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      /* Opening and end card */
+      #hook { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #hook-time { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 112px; letter-spacing: -0.04em; }
+      #hook-sub { margin-top: 24px; font-size: 44px; color: var(--muted); }
+      #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #end-mark { width: 200px; height: 200px; }
+      #end-word { margin-top: 40px; font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 96px; letter-spacing: -0.03em; }
+      #end-line { margin-top: 22px; font-size: 40px; color: var(--muted); }
+      #end-cta { margin-top: 64px; font-family: "Geist Mono", monospace; font-size: 34px; letter-spacing: 0.06em; color: #0e0e10; background: var(--accent); padding: 22px 44px; border-radius: 999px; }
+      #tap { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 6px solid var(--accent); left: 0; top: 0; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="23.4" data-width="1080" data-height="1920">
+      <!-- 0 to 2.4 s: the hook -->
+      <div id="hook" class="clip" data-start="0" data-duration="2.4" data-track-index="0">
+        <p id="hook-time">6:40 am</p>
+        <p id="hook-sub">Anand opens Levlofit.</p>
+      </div>
+
+      <!-- 2.2 to 19.2 s: one phone, its screen changing beat by beat -->
+      <div id="phonewrap" class="clip" data-start="2.2" data-duration="17" data-track-index="1">
+        <div id="phone">
+          <div class="screen" id="s-today"><img src="assets/screens/today.png" alt="" /></div>
+          <div class="screen" id="s-focus"><img src="assets/screens/focus.png" alt="" /></div>
+          <div class="screen" id="s-recap"><img src="assets/screens/recap.png" alt="" /></div>
+          <div class="screen" id="s-rankup"><img src="assets/screens/rankup.png" alt="" /></div>
+          <div class="screen" id="s-story"><img src="assets/screens/story.png" alt="" /></div>
+          <div id="tap"></div>
+        </div>
+      </div>
+
+      <div class="line clip" id="l1" data-start="2.6" data-duration="3.4" data-track-index="2"><p class="kicker">Today</p><p class="big">Your session, ready.</p></div>
+      <div class="line clip" id="l2" data-start="6.2" data-duration="3.2" data-track-index="2"><p class="kicker">Focus mode</p><p class="big">One set at a time.</p></div>
+      <div class="line clip" id="l3" data-start="9.6" data-duration="3.2" data-track-index="2"><p class="kicker">Session done</p><p class="big">See what it worked.</p></div>
+      <div class="line clip" id="l4" data-start="13" data-duration="3" data-track-index="2"><p class="kicker">Rank up</p><p class="big">Earned, never given.</p></div>
+      <div class="line clip" id="l5" data-start="16.2" data-duration="3" data-track-index="2"><p class="kicker">Sunday</p><p class="big">The week, as a story.</p></div>
+
+      <!-- 19.2 to 22 s: the mark settles, then the call to action -->
+      <div id="end" class="clip" data-start="19.2" data-duration="4.2" data-track-index="3">
+        <svg id="end-mark" viewBox="0 0 120 120" aria-hidden="true">
+          <path id="end-l" d="M26 26 V94 H94" fill="none" stroke="#F0EEE9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
+          <circle id="end-bubble" cx="70" cy="60" r="16" fill="#FF6A1A" />
+        </svg>
+        <p id="end-word">levlofit</p>
+        <p id="end-line">Train with reasons.</p>
+        <p id="end-cta" data-var-text="cta">levlofit.pages.dev</p>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const ease = "power3.out";
+
+      // Hook: the time lands, then who it is about.
+      tl.fromTo("#hook-time", { opacity: 1, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.8, ease }, 0); // on screen from the first frame (the thumbnail)
+      tl.fromTo("#hook-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease }, 0.6);
+      tl.to(["#hook-time", "#hook-sub"], { opacity: 0, y: -30, duration: 0.3, ease: "power2.in" }, 2.0);
+
+      // The phone rises in with Today on it.
+      tl.set("#phone", { y: 700, opacity: 0, scale: 1, transformOrigin: "50% 50%" }, 0); // the one baseline every later move starts from
+      tl.to("#phone", { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 2.2);
+      tl.set(["#s-focus", "#s-recap", "#s-rankup", "#s-story"], { opacity: 0 }, 0);
+
+      // Lines: each rises in and leaves before the next.
+      const lines = [["#l1", 2.6, 6.0], ["#l2", 6.2, 9.4], ["#l3", 9.6, 12.8], ["#l4", 13.0, 16.0], ["#l5", 16.2, 19.2]];
+      for (const [id, a, b] of lines) {
+        tl.fromTo(`${id} .kicker`, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease }, a + 0.05);
+        tl.fromTo(`${id} .big`, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease }, a + 0.15);
+        tl.to(`${id} .kicker, ${id} .big`, { opacity: 0, duration: 0.2 }, b - 0.25);
+      }
+
+      // Today: a closer look at the session, then a tap on Start workout (its real place on the screen).
+      tl.to("#phone", { transformOrigin: "50% 0%", scale: 1.18, duration: 1.2, ease: "power2.inOut" }, 3.4);
+      tl.to("#phone", { scale: 1, duration: 0.6, ease: "power2.inOut" }, 5.0);
+      tl.fromTo("#tap", { x: 180, y: 612, scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease }, 5.55);
+      tl.to("#tap", { scale: 1.6, opacity: 0, duration: 0.35, ease: "power2.out" }, 5.85);
+
+      // Focus mode opens from the button: the screen swaps with a short rise.
+      tl.fromTo("#s-focus", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease }, 6.1);
+      tl.to("#phone", { transformOrigin: "50% 0%", scale: 1.16, duration: 1.4, ease: "power2.inOut" }, 7.0);
+      tl.to("#phone", { scale: 1, duration: 0.5, ease: "power2.inOut" }, 8.9);
+
+      // The finished session: the recap with the muscles it worked.
+      tl.fromTo("#s-recap", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease }, 9.5);
+      tl.to("#phone", { transformOrigin: "50% 0%", scale: 1.2, duration: 1.4, ease: "power2.inOut" }, 10.3);
+      tl.to("#phone", { scale: 1, duration: 0.5, ease: "power2.inOut" }, 12.3);
+
+      // The rank-up moment.
+      tl.fromTo("#s-rankup", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.45, ease }, 12.9);
+
+      // Sunday: the week as a story, the phone a little closer.
+      tl.fromTo("#s-story", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease }, 16.1);
+      tl.to("#phone", { y: 1700, opacity: 0, duration: 0.5, ease: "power3.in" }, 18.7);
+
+      // End card: the L draws, the bubble drops into its corner and settles, then the name and the address.
+      tl.fromTo("#end-l", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out" }, 19.3);
+      tl.fromTo("#end-bubble", { y: -90, opacity: 1 }, { y: 0, duration: 0.6, ease: "bounce.out" }, 19.6);
+      tl.fromTo("#end-word", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease }, 20.1);
+      tl.fromTo("#end-line", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 20.35);
+      tl.fromTo("#end-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease }, 20.55);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
