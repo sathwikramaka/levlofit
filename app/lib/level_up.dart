@@ -199,7 +199,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
 /// rank badge drawing itself) follows, then what is new appears line by line. Only for moving up; a lower result is
 /// just saved. Everything is in place at once under reduced motion.
 class LevelUpMoment extends StatefulWidget {
-  const LevelUpMoment({super.key, required this.goalName, required this.level, this.title, this.practice = const [], this.onShare, this.emblem, this.kicker = 'LEVEL UP'});
+  const LevelUpMoment({super.key, required this.goalName, required this.level, this.title, this.practice = const [], this.onShare, this.emblem, this.kicker = 'LEVEL UP', this.practiceLabel = 'WHAT YOU TRAIN NOW'});
   final String goalName;
   final int level;
   final String? title; // the level's name on the curriculum ladder, or "New rank"
@@ -207,6 +207,7 @@ class LevelUpMoment extends StatefulWidget {
   final VoidCallback? onShare;
   final Widget? emblem; // e.g. RankReveal for a rank-up
   final String kicker;
+  final String practiceLabel; // the heading over [practice]: a level check lists what it trains, the game what is new
 
   @override
   State<LevelUpMoment> createState() => _LevelUpMomentState();
@@ -270,7 +271,7 @@ class _LevelUpMomentState extends State<LevelUpMoment> {
             if (widget.emblem != null) ...[const SizedBox(height: 24), Center(child: widget.emblem!)],
             if (widget.practice.isNotEmpty) ...[
               const SizedBox(height: 24),
-              _beat(i++, Text(widget.emblem == null ? 'WHAT YOU TRAIN NOW' : 'WHAT IS NEW', style: monoLabel(context))),
+              _beat(i++, Text(widget.practiceLabel, style: monoLabel(context))),
               const SizedBox(height: 8),
               for (final p in widget.practice)
                 _beat(

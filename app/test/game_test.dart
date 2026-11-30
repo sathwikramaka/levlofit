@@ -120,6 +120,15 @@ void main() {
     expect(find.text('0'), findsOneWidget);
   });
 
+  testWidgets('level-up moment lists what is new, with or without a new rank', (tester) async {
+    for (final rankUp in [false, true]) {
+      await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Builder(builder: (c) => gameUpMoment(c, state(), rankUp, const []))));
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('WHAT IS NEW'), findsOneWidget, reason: rankUp ? 'rank-up' : 'level-up without a new rank');
+      expect(find.text('WHAT YOU TRAIN NOW'), findsNothing);
+    }
+  });
+
   testWidgets('offline: the card disappears instead of showing zeros', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: GameCard(load: () async => null))));
     await tester.pumpAndSettle();

@@ -757,6 +757,7 @@ Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String>
       level: s.level,
       kicker: rankUp ? 'RANK UP' : 'LEVEL UP', // the kicker already says it is a new rank
       emblem: rankUp ? RankReveal(rank: s.rank) : null,
+      practiceLabel: 'WHAT IS NEW', // a game level-up lists news, not training, with or without a new rank
       practice: [
         if (rankUp) 'You reached ${rankName(s.rank)}. Next rank at level ${rankFromLevel.firstWhere((l) => l > s.level, orElse: () => s.level)}.',
         for (final b in newBadges) 'Badge: ${badges[b]!.$1}',

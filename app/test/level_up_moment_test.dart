@@ -21,6 +21,7 @@ void main() {
     expect(find.text('2'), findsOneWidget, reason: 'the number has rolled up from 1 to 2');
     expect(find.text('Muscle building  ·  Build volume'), findsOneWidget);
     expect(find.text('Direct shoulder and arm work'), findsOneWidget);
+    expect(find.text('WHAT YOU TRAIN NOW'), findsOneWidget, reason: 'a level check lists what the level trains');
     expect(find.text('Share'), findsNothing, reason: 'no share button without a share action');
     expect(tester.takeException(), isNull);
   });
