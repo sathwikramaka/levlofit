@@ -30,18 +30,28 @@ function Bezel({ children, className = "" }: { children: React.ReactNode; classN
   );
 }
 
-/** Two real app screens (Today and Level and rank) from a sample account on a local test stack, crossfading in a phone
- * frame. Captured from the app's own web build; the account and its numbers are a sample, as the caption says. */
+/** The app in use, recorded from its own web build with a sample account on a local test stack: Today, focus mode
+ * with the rest timer, the session recap, the week story, the streak and a rank-up, looping in a phone frame (15 s,
+ * silent). Its first frame sits underneath as a still, which is all that shows with reduced motion. */
 function PhoneMock() {
   return (
-    <figure className="float relative mx-auto w-[300px]">
-      <div className="rounded-[44px] border border-line bg-surface-2 p-2.5">
-        <div className="relative aspect-[390/844] overflow-hidden rounded-[36px] border border-line bg-bg">
-          <Image src="/screens/today.png" alt="Levlofit Today screen for the sample account Anand: today's strength session, level 7 Bronze with a 24-day streak, and the day's water, food and check-in rings" fill sizes="280px" unoptimized priority className="object-cover" />
-          <Image src="/screens/game.png" alt="Level and rank screen for the sample account Anand: the rank ladder, the daily streak and today's quests" fill sizes="280px" unoptimized className="screen-swap object-cover" />
+    <figure className="float relative mx-auto w-[290px] sm:w-[340px]">
+      <div className="rounded-[48px] border border-line bg-surface-2 p-2.5">
+        <div className="relative aspect-[480/1040] overflow-hidden rounded-[40px] border border-line bg-bg">
+          <Image src="/screens/app-loop-poster.jpg" alt="" fill sizes="340px" unoptimized priority className="object-cover" />
+          <video
+            className="hero-video absolute inset-0 h-full w-full object-cover"
+            src="/screens/app-loop.mp4"
+            poster="/screens/app-loop-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label="Levlofit in use with the sample account Anand: today's session, focus mode with the rest timer, the session recap with the muscles it worked, the week as a story, a 24-day streak and a rank-up to Bronze"
+          />
         </div>
       </div>
-      <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] text-muted">REAL SCREENS, SAMPLE ACCOUNT</figcaption>
+      <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] text-muted">THE REAL APP, SAMPLE ACCOUNT</figcaption>
     </figure>
   );
 }
@@ -54,12 +64,10 @@ const sources = [
   ["Lally et al.", "How long habits take to form, 2010"],
 ];
 
-const features = [
-  ["Muscle map", "Tap a muscle on the body to see the moves that train it. Filter by equipment and difficulty, with an animated demo for each move."],
-  ["Meals to the gram", "Planned around your region, budget, kitchen and mess meals, with pre- and post-workout meals on training days. Clear portions in pieces, millilitres and grams."],
-  ["Rank up", "EXP from what you log, eight ranks, a daily streak with freezes, quests, a weekly challenge and a monthly season. Your training levels still move only with level checks."],
+const also = [
   ["Levlofit AI", "Remembers what you tell it, reads the progress you log, explains your plan in plain words, and changes it only after you say yes."],
-  ["Body check, if you want it", "One photo gives posture notes and what to train more. Optional, and the photo is never saved."],
+  ["Muscle map", "Tap a muscle on the body to see the moves that train it, each with an animated demo."],
+  ["Body check, if you want it", "One photo gives posture notes and what to train more. The photo is never saved."],
   ["Reminders that fit", "Training, water and your own reminders, at the times you choose."],
 ];
 
@@ -143,25 +151,40 @@ export default function Home() {
             <h2 className="mt-4 max-w-[18ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">It does not just take your word for it.</h2>
           </div>
           <PlanStory />
-        </section>
-
-        {/* Features */}
-        <section id="features" className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pb-36">
-          <div data-reveal>
-            <Eyebrow>Inside the app</Eyebrow>
-            <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">Everything your plan needs, in one place.</h2>
-          </div>
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(([t, b], i) => (
-              <div key={t} data-reveal style={{ "--i": i % 3 } as React.CSSProperties} className="rounded-2xl border border-line bg-surface p-6">
-                <p className="text-[18px] font-bold tracking-tight">{t}</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted">{b}</p>
-              </div>
-            ))}
+          <div className="mt-20 border-t border-line pt-10">
+            <div data-reveal>
+              <Eyebrow>Where the rules come from</Eyebrow>
+            </div>
+            <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
+              {sources.map(([org, what], i) => (
+                <li key={org} data-reveal style={{ "--i": i } as React.CSSProperties}>
+                  <p className="text-[17px] font-bold">{org}</p>
+                  <p className="mt-1 text-[14px] leading-snug text-muted">{what}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
         <GameSection />
+
+        {/* Also inside: one graphite band, four columns, no cards. */}
+        <section id="also" className="bg-ink text-on-ink">
+          <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28">
+            <div data-reveal>
+              <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-60">Also inside</p>
+            </div>
+            <ul className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {also.map(([t, b], i) => (
+                <li key={t} data-reveal style={{ "--i": i } as React.CSSProperties} className="border-t border-current/20 pt-6">
+                  <p className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</p>
+                  <p className="mt-4 text-[20px] font-bold tracking-tight">{t}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed opacity-70">{b}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         {/* Handbook */}
         <section id="handbook" className="border-y border-line bg-surface/50">
@@ -223,23 +246,6 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Sources */}
-        <section id="sources" className="border-y border-line">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-            <div data-reveal>
-              <Eyebrow>Where the rules come from</Eyebrow>
-            </div>
-            <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
-              {sources.map(([org, what], i) => (
-                <li key={org} data-reveal style={{ "--i": i } as React.CSSProperties}>
-                  <p className="text-[17px] font-bold">{org}</p>
-                  <p className="mt-1 text-[14px] leading-snug text-muted">{what}</p>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 

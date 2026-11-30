@@ -6,4 +6,4 @@
   on a local test stack** (since deleted). The numbers on them are sample data, not users.
 - Regenerate: serve `media/` (launch config `media-review`, port 8095) and render
   `store/frame.html?shot=<name>&kicker=<label>&line=<headline>[&dark=1]` at 1080 x 1920 (Playwright).
-- `website/public/screens/today.png` and `game.png` are the same captures, used in the website's hero phone.
+- The website's hero phone plays `website/public/screens/app-loop.mp4`: 15 s cut from the film's app recordings (`media/film/assets/clips`), with its first frame as the still.

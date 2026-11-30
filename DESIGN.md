@@ -119,6 +119,8 @@ Don't:
 
 - Breakpoints 375, 768, 1024, 1440. Touch targets at least 44 x 44 px with 8 px spacing.
 - Motion 150 to 250 ms for UI, ease-out on enter, exits faster; animate only opacity and transform. App tokens (2026-11-29): short 160, medium 240, long 360, reveal 700 (bars, rings), moment 900 (counts, celebrations), on the brand ease; nothing else.
+- App reward moments (2026-11-30): a level-up or rank-up takes the whole screen in graphite, with one ring of short flat orange strokes bursting once as the level or badge lands; never a glow or confetti.
+- Website hero (2026-11-30): a silent 15 s loop recorded from the app's web build (sample account) plays in the phone; with reduced motion only its first frame shows.
 - Website motion (2026-11-29): the hero bubble finds its level as the page scrolls (CSS scroll-driven, centred where unsupported); "How it works" keeps an example plan beside the steps that changes with the step in view (normal scrolling, no pinning tricks); rank shields draw themselves on view.
 - Flutter: map tokens into `ColorScheme` (light + dark) and a `TextTheme`; support text scaling to 200 % without clipping.
 - Web: CSS variables on `:root` with a `[data-theme="dark"]` override plus `prefers-color-scheme`; print stylesheet hides nav, banners and floating buttons.

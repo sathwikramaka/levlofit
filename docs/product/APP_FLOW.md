@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-11-29, for release 1.1.5. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-30, for release 1.1.5 (design finish pass since, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 
@@ -46,7 +46,7 @@ Habits); food and body (Food diary, Food library, Water, BMI calculator); accoun
 ## 4. Today
 
 Header (date, greeting, avatar opening Profile), then cards the person can reorder or hide; the Levlofit AI button
-floats bottom right. Shown by default, in order (redesign 2026-11-29): today's session, level and rank (game card),
+floats bottom right and slides away while the page scrolls down. Shown by default, in order (redesign 2026-11-29): today's session, level and rank (game card),
 **Your day** (water, food, steps and check-in as four rings), weekly rings, week, Today's read, food targets. Off by
 default, on from Customise: steps, daily check-in and water as their own cards, daily goal, rank and rating, habits,
 body. A card new to a saved layout is placed after the card it follows by default. A new plan with no session yet shows "Try a short starter" (25 minutes, one set lighter) under
@@ -81,7 +81,7 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 Day chips ─> training-day or rest-day card ─> meal cards ─> Supplements card ─> plate key ─> Build my plate ─> notes ─>
 targets and protein foods ─> recipes with AI.
 
-- Each meal is a table (item, kcal, protein, carbs, fat, subtotal); a total-for-the-day table follows the meals. Tap a meal for grams. **Swap** takes that meal from another day. **Ate it** logs it to the diary (today only).
+- Each meal lists its foods with their kcal; tap a meal for the table (grams, protein, carbs, fat, subtotal). A total-for-the-day table follows the meals. **Swap** takes that meal from another day. **Ate it** logs it to the diary (today only).
 - **Build my plate** has 3 steps: budget; diet and regions; health, protein scoops, creatine and own supplements, pace.
   Saving rebuilds the plan.
 
@@ -95,7 +95,7 @@ targets and protein foods ─> recipes with AI.
 - **Handbook chapter:** figures drawn in the page (no images); ends with Previous chapter and Next chapter, each naming its chapter.
 - **Diet:** the day's totals end with the healthy plate check (three bars by weight).
 - **Session:** exercises first; warm-up and cooldown fold away.
-- **Progress:** weight verdict, weekly report (Share as a picture; on Sundays the week now ending), stats (adherence, sessions, streak, this month, hours, 30-day weight), activity map since the account was created (scrolls sideways once it is wider than the screen), strength, weight, measurements, body check, photos (a one-time reveal at 4, 8 and 12 weeks), 12-week chart, steps
+- **Progress:** the week as a story, weight verdict (once there is a trend; before that the "weigh in more" card waits after the stats), weekly report (Share as a picture; on Sundays the week now ending), stats (adherence, sessions, streak, this month, hours, 30-day weight), activity map since the account was created (scrolls sideways once it is wider than the screen), strength, weight, measurements, body check, photos (a one-time reveal at 4, 8 and 12 weeks), 12-week chart, steps
   where the phone supports them, then rank, rating and the 66-day challenge.
 - **Calendar:** tap a day to log or remove training, or edit its length, effort and pain.
 - **Protocol:** days, minutes, weekdays, time, equipment, goal, activity, water; saving rebuilds the plan.

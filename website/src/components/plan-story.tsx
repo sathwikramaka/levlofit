@@ -28,6 +28,8 @@ const answers = [
   ["Goal", "Strength, then cut"],
   ["Days a week", "4"],
   ["Diet", "Vegetarian"],
+  ["Eats at", "Hostel mess"],
+  ["Equipment", "Home, dumbbells"],
   ["BMI", "17.9"],
 ];
 
@@ -43,17 +45,24 @@ function Row({ k, v, flag }: { k: string; v: string; flag?: boolean }) {
 function Panel({ step }: { step: number }) {
   return (
     <div className="rounded-[28px] border border-line bg-surface-2/60 p-1.5">
-      <div className="relative min-h-[400px] overflow-hidden rounded-[22px] border border-line bg-surface p-6">
+      <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface p-6">
         <div className="flex items-center justify-between">
           <p className="font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{["Your answers", "Checked", "Your plan"][step]}</p>
           <p className="font-mono text-[10px] tracking-[0.2em] text-muted">EXAMPLE PLAN</p>
         </div>
-        <div className="story-state mt-4" data-on={step === 0} aria-hidden={step !== 0}>
+        {/* The three states share one grid cell: the panel takes the tallest one's height, so nothing jumps. */}
+        <div className="mt-4 grid">
+        <div className="story-state" data-on={step === 0} aria-hidden={step !== 0}>
           {answers.map(([k, v]) => (
             <Row key={k} k={k} v={v} />
           ))}
+          <div className="mt-3 rounded-2xl border border-dashed border-line p-3.5">
+            <p className="font-mono text-[10px] tracking-[0.2em] text-muted">NOT CHECKED YET</p>
+            <p className="mt-1 text-[14px] font-semibold">Nothing is planned from these yet</p>
+            <p className="mt-1 text-[13px] text-muted">Every answer is tested against your numbers first.</p>
+          </div>
         </div>
-        <div className="story-state mt-4" data-on={step === 1} aria-hidden={step !== 1}>
+        <div className="story-state" data-on={step === 1} aria-hidden={step !== 1}>
           {answers.map(([k, v]) => (
             <Row key={k} k={k} v={k === "Goal" ? "Strength, maintain" : v} flag={k === "Goal"} />
           ))}
@@ -63,14 +72,16 @@ function Panel({ step }: { step: number }) {
             <p className="mt-1 text-[13px] text-muted">A BMI under 18.5 is underweight. Build strength first, then cut. Source: WHO BMI classification.</p>
           </div>
         </div>
-        <div className="story-state mt-4" data-on={step === 2} aria-hidden={step !== 2}>
+        <div className="story-state" data-on={step === 2} aria-hidden={step !== 2}>
           <Row k="Training" v="4 days, strength" />
+          <Row k="Food" v="Mess meals, gaps filled" />
           <Row k="Protein" v="1.6 g per kg" />
           <Row k="Activity" v="150 to 300 min a week" />
           <p className="mt-3 text-[13px] leading-relaxed text-muted">Sources: ISSN protein position stand, 2017. WHO physical activity guidelines, 2020.</p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold">
             <span className="pulse h-2 w-2 rounded-full bg-accent" /> Ask Levlofit AI why
           </p>
+        </div>
         </div>
       </div>
     </div>

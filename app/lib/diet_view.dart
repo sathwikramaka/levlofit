@@ -249,8 +249,21 @@ class _PlateMealCardState extends State<PlateMealCard> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                // Item by item with its energy and macros, then the meal's subtotal (oil counted on its own row).
-                MacroTable(
+                // Closed: what to eat and its energy, one quiet line each. Open (a tap): item by item with grams and
+                // macros, then the meal's subtotal (oil counted on its own row).
+                if (!_open)
+                  for (final (k, i) in food.indexed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: k == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(child: Text(servingLabel(i), style: t.bodyMedium)),
+                        const SizedBox(width: 12),
+                        Text('${i.kcal.round()}', style: monoNumber(context, size: 13).copyWith(color: c.onSurfaceVariant)),
+                      ]),
+                    )
+                else
+                  MacroTable(
                   rows: [
                     for (final i in food) (label: servingLabel(i), detail: _open ? exactLabel(i) : null, kcal: i.kcal, protein: i.protein, carb: i.carb, fat: i.fat),
                     if (m.items.where((i) => i.unit == 'oil').toList() case final oil when oil.isNotEmpty)

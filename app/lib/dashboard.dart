@@ -198,6 +198,7 @@ class _DashboardState extends State<Dashboard> {
   _Data? _loaded; // for the menu, which can open before or after the first load
   DateTime? _offlineAt; // set while showing the saved copy because the server could not be reached
   _Tab _tab = _Tab.home;
+  final _fabUp = ValueNotifier(true); // the AI button tucks away while the page scrolls down, so it never sits on what you read
   final _back = <_Tab>[]; // pages to return to, for tabs opened from another page rather than the menu
 
   String get _uid => supabase.auth.currentUser!.id;
@@ -247,6 +248,7 @@ class _DashboardState extends State<Dashboard> {
   void dispose() {
     swapsChanged.removeListener(_reloadForSwap);
     Reminders.tapped.removeListener(_onReminderTap);
+    _fabUp.dispose();
     super.dispose();
   }
 
@@ -464,6 +466,7 @@ class _DashboardState extends State<Dashboard> {
   void _pop() => _show(_back.removeLast());
 
   void _show(_Tab tab) {
+    _fabUp.value = true; // a new page starts with the button in view
     if (tab == _tab) return setState(() {});
     setState(() {
       // Coming home picks up anything logged on the other tabs.
@@ -481,16 +484,38 @@ class _DashboardState extends State<Dashboard> {
           // Levlofit AI floats over the four main pages (More lists it instead).
           floatingActionButton: ValueListenableBuilder(
             valueListenable: coachFabShown,
-            builder: (context, shown, _) => shown && const {_Tab.home, _Tab.workout, _Tab.diet, _Tab.progress}.contains(_tab) ? const CoachFab() : const SizedBox.shrink(),
+            builder: (context, shown, _) => shown && const {_Tab.home, _Tab.workout, _Tab.diet, _Tab.progress}.contains(_tab)
+                ? ValueListenableBuilder(
+                    valueListenable: _fabUp,
+                    builder: (context, up, child) => AnimatedSlide(
+                      offset: up ? Offset.zero : const Offset(0, 1.6),
+                      duration: motion(context, Motion.medium),
+                      curve: up ? spring : Curves.easeIn,
+                      child: AnimatedOpacity(opacity: up ? 1 : 0, duration: motion(context, Motion.short), child: IgnorePointer(ignoring: !up, child: child)),
+                    ),
+                    child: const CoachFab(),
+                  )
+                : const SizedBox.shrink(),
           ),
           // Typing needs the room, so the bar steps aside while the keyboard is up.
           bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
               ? null
               : _BottomBar(current: _tab, onSelect: _go),
-          body: AnimatedSwitcher(
+          body: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (n) {
+              // Touch and mouse wheel alike: moving down the page hides it; moving up, or reaching the top or the end
+              // (where the page leaves room for it), brings it back. Sideways strips are ignored.
+              final m = n.metrics, d = n.scrollDelta ?? 0;
+              if (m.axis != Axis.vertical || d.abs() < 2) return false;
+              final edge = m.pixels <= m.minScrollExtent + 8 || m.pixels >= m.maxScrollExtent - 8;
+              _fabUp.value = edge || d < 0;
+              return false;
+            },
+            child: AnimatedSwitcher(
             duration: motion(context, Motion.short),
             transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
             child: KeyedSubtree(key: ValueKey(_tab), child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_barTabs.any((b) => b.$1 == _tab) ? null : () => _go(_Tab.home)), onBar: _barTabs.any((b) => b.$1 == _tab), child: _body(context))),
+            ),
           ),
         ),
       );
@@ -1135,14 +1160,14 @@ class _TodayCard extends StatelessWidget {
         Text(isTrainingDay ? meta : 'Sleep, walk and eat well.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         if (isTrainingDay) ...[
           const SizedBox(height: 16),
-          MoveStrip(ids: ids, level: level, tile: 112, injury: injury, lighter: lighter || medicalHold),
+          MoveStrip(ids: ids, level: level, tile: 112, injury: injury, lighter: lighter || medicalHold, dose: false),
         ],
         for (final b in blocks) ...[
           const SizedBox(height: 12),
           Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
           if (b.ids.isNotEmpty) ...[
             const SizedBox(height: 8),
-            MoveStrip(ids: b.ids, level: b.level, tile: 88, injury: injury, lighter: lighter || medicalHold),
+            MoveStrip(ids: b.ids, level: b.level, tile: 88, injury: injury, lighter: lighter || medicalHold, dose: false),
           ],
         ],
         const SizedBox(height: 14),

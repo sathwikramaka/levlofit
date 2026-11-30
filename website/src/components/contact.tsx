@@ -113,12 +113,12 @@ export function Contact() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Contact Levlofit"
-        className="no-print group fixed right-6 bottom-6 z-30 flex h-12 items-center gap-2.5 rounded-xl bg-ink pr-4 pl-3.5 text-[14px] font-semibold text-on-ink transition-transform duration-500 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
+        className="no-print group fixed right-4 bottom-4 z-30 flex h-12 w-12 items-center justify-center gap-2.5 rounded-xl bg-ink text-[14px] sm:right-6 sm:bottom-6 sm:w-auto sm:justify-start sm:pr-4 sm:pl-3.5 font-semibold text-on-ink transition-transform duration-500 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
           <path d="M4 5h16v11H8l-4 3.5V5Z" />
         </svg>
-        Contact
+        <span className="hidden sm:inline">Contact</span>
       </button>
 
       <div

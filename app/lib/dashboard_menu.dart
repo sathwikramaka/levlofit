@@ -898,7 +898,7 @@ class _DietScreenState extends State<_DietScreen> {
                 child: Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.tertiary)),
               ),
             const SizedBox(height: 6),
-            Text('Tap a meal for grams.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            Text('Tap a meal for grams and macros.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ]),
         ),
         const SizedBox(height: 10),
@@ -2314,7 +2314,8 @@ List<Widget> _progressBody(
     for (final b in body)
       if (b['weight_kg'] != null) (day: DateTime.parse(b['measured_on'] as String), kg: (b['weight_kg'] as num).toDouble()),
   ];
-  final v = verdict(plan['weightGoal'] as String?, weeklyTrendPct([for (final w in weights) if (now.difference(w.day).inDays <= 42) w]));
+  final trend = weeklyTrendPct([for (final w in weights) if (now.difference(w.day).inDays <= 42) w]);
+  final v = verdict(plan['weightGoal'] as String?, trend);
   final change = weights.length > 1 ? weights.last.kg - weights.first.kg : null;
   final lifts = liftProgress(sets);
   final fat = body.lastWhere((b) => b['body_fat_pct'] != null, orElse: () => const {})['body_fat_pct'];
@@ -2353,20 +2354,21 @@ List<Widget> _progressBody(
     sets: sets,
   );
 
+  final weightTile = _Tile(
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('WEIGHT TREND  ·  LAST 6 WEEKS', style: monoLabel(context)),
+      const SizedBox(height: 8),
+      Text(v.title, style: t.titleLarge),
+      const SizedBox(height: 4),
+      Text(v.detail, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+    ]),
+  );
+
   return [
     // The week as a story leads the page: the reward for showing up, before the numbers.
     _WeekStoryButton(report: report),
-    const SizedBox(height: 12),
-    // The verdict, as the answer to the page's question.
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('WEIGHT TREND  ·  LAST 6 WEEKS', style: monoLabel(context)),
-        const SizedBox(height: 8),
-        Text(v.title, style: t.titleLarge),
-        const SizedBox(height: 4),
-        Text(v.detail, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-      ]),
-    ),
+    // The verdict, as the answer to the page's question, right under the story once there is a trend to judge.
+    if (trend != null) ...[const SizedBox(height: 12), weightTile],
     const SizedBox(height: 12),
     WeeklyReportCard(
       report: report,
@@ -2399,6 +2401,8 @@ List<Widget> _progressBody(
         ),
       ]),
     ),
+    // No trend yet: the "weigh in more" card waits here instead of leading the page with an empty answer.
+    if (trend == null) ...[const SizedBox(height: 12), weightTile],
     const SizedBox(height: 12),
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

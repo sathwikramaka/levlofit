@@ -722,7 +722,8 @@ class SessionPlanList extends StatelessWidget {
 }
 
 class MoveStrip extends StatelessWidget {
-  const MoveStrip({super.key, required this.ids, required this.level, this.tile = 128, this.injury, this.lighter = false});
+  const MoveStrip({super.key, required this.ids, required this.level, this.tile = 128, this.injury, this.lighter = false, this.dose = true});
+  final bool dose; // false: names only (Today), the session screen shows each move's dose
   final bool lighter; // a lighter day or a medical hold: the preview shows the dose the session will ask for
   final List<String> ids;
   final int level;
@@ -736,7 +737,7 @@ class MoveStrip extends StatelessWidget {
     final check = checkInjury(ids, injury);
     final shown = check.ids;
     return SizedBox(
-      height: tile + 54,
+      height: tile + (dose ? 54 : 30),
       child: FutureBuilder(
         future: loadMoves(shown),
         builder: (context, snap) {
@@ -785,7 +786,7 @@ class MoveStrip extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(m == null ? ' ' : moveName(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.labelLarge),
                       // Flexible: with large system text the second dose line gives way instead of overflowing the strip.
-                      Flexible(
+                      if (dose) Flexible(
                         child: Text(
                           m == null ? ' ' : doseFor(m['id'] as String, level, lighter: lighter),
                           maxLines: 2,

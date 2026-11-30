@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-11-29, for release 1.1.5. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-30, for release 1.1.5 (design finish pass since, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
@@ -64,18 +64,19 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Bottom bar | Docked; five named tabs in fixed positions; current tab has a soft orange mark behind its icon and a bolder name |
 | Activity card | Grey panel with two arcs, white stats panel beside it |
 | Tiles | Label, big number, short caption; half-width tiles pair up |
-| Plate meal card | Plate picture, name and time, kcal and protein, servings; tap for grams; Swap and Ate it |
+| Plate meal card | Plate picture, name and time, kcal and protein; closed, one line per food with its kcal; a tap opens the table with grams, protein, carbs and fat; Swap and Ate it |
 | Info card | Label plus short lines: training day, supplements |
 | Coach | Your messages in charcoal, replies on white cards, pill composer |
-| Levlofit AI button | Floating, bottom right: the Levlofit AI robot (FitBotPainter) on a 62 dp charcoal disc (cloud in dark mode), bobbing and blinking, a soft orange ring pulsing out; still with reduced motion; no text, name on long press |
+| Levlofit AI button | Floating, bottom right: the Levlofit AI robot (FitBotPainter) on a 62 dp charcoal disc (cloud in dark mode), bobbing and blinking, a soft orange ring pulsing out; still with reduced motion; no text, name on long press; slides away while the page scrolls down and comes back on scrolling up or at the top or end |
 | Activity map | 53 weeks of squares, Monday on top, green in four strengths by minutes trained, today ringed in orange text colour |
 | Book figures | Drawn, never images: stat tiles, numbered steps, do (green) and avoid, bars, a donut plate, yes and no flows, ranges, scales; a short note sits at the row end, a sentence goes under it; cites as [n] in tertiary; fit a 320 dp phone |
 | Healthy plate check | Three thin bars on Diet's day totals: share by weight and the aim; green inside the aim, orange outside, with one plain fix line |
 | Plan tables | Meal and day tables: item left, numbers right in Geist tabular figures, hairline rows, a total row on a faint orange tint with orange numbers |
 | Dark panels | Water, Habits, Progress verdict: charcoal, light text |
-| Moments | Level up: the bubble drops into the L and settles (haptic on landing), the level rolls up, lines arrive one by one, Share and Continue. Rank up adds the shield drawing itself (outline, fill, chevrons stamping in with a tap each, bubble last). Session done: minutes count up, sets, lifted and bests land in turn, worked muscles light up on the body, then EXP. New best: heavy haptic and a short note. No confetti |
+| Moments | Level up, on a whole graphite screen like the week story: the bubble drops into the L and settles (haptic on landing), the level rolls up in Unbounded 56 and one ring of short orange strokes bursts out once (flat, no glow; none with reduced motion); the game's moment adds the rank ladder with an orange dot under the current rank; what is new sits on one dark card; Share and Continue. Rank up puts the shield (140 dp) in the L's place, drawing itself (outline, fill, chevrons stamping in with a tap each, bubble last), and bursts as it finishes. Session done: minutes count up, sets, lifted and bests land in turn, worked muscles light up on the body, then EXP. New best: heavy haptic and a short note. No confetti |
 | Streak flame | Drawn, flickers only while today counts, grows at 3, 7, 30 and 100 days (more inner tongues at 30 and 100), a thin ring per freeze held, burns low after 6 pm when nothing has counted |
 | Your day | One card of four mini rings (water, food, steps, check-in), green as each target is reached; each opens its screen |
+| Today's session and level cards | The session shows each move's picture and name only (doses are on the session screen); the level card keeps level, rank, EXP bar and streak, then one line: EXP today and how many quests are left |
 | Focus mode | Always dark like a gym display: move name, SET n OF m, the weight to beat in Unbounded 64, last time faint under it, one big Log set; rest as a 120 dp ring; scrolls instead of clipping at large text |
 | Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, flame, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
 | Loading and empty | Loading: blocks in the shape of the content, breathing between 45 and 100 % opacity. Empty: a 96 dp line drawing (plate, search glass, camera, speech bubble) with the orange bubble at its edge and one plain line |

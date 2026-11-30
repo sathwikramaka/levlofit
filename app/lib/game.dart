@@ -267,6 +267,28 @@ class _ShieldPainter extends CustomPainter {
   bool shouldRepaint(_ShieldPainter old) => old.tier != tier || old.ink != ink || old.paper != paper || old.p != p || old.locked != locked;
 }
 
+/// The eight ranks in a row with the level each starts at: reached ones in ink, the current one marked with an orange
+/// dot under it, the rest in quiet outline. On the level screen and the level-up moment.
+class RankLadder extends StatelessWidget {
+  const RankLadder({super.key, required this.rank, this.size = 26});
+  final String rank;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = rankIndex(rank);
+    return Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+      for (final (i, r) in rankOrder.indexed)
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          RankBadge(rank: r, size: size, locked: i > at),
+          Text('${rankFromLevel[i]}', style: monoLabel(context).copyWith(fontSize: 10)),
+          const SizedBox(height: 3),
+          Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: i == at ? accent : Colors.transparent)),
+        ]),
+    ]);
+  }
+}
+
 /// A rank badge drawing itself for the rank-up moment: the outline traces round, the upper ranks fill, the chevrons
 /// stamp in one by one with a tap of haptics each, then the bubble drops onto the top. Finished at once under reduced
 /// motion.
@@ -651,7 +673,7 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
       // Offline or not migrated yet: a quiet line while loading, nothing at all after.
       return _loading ? _tile(context, child: const Skeleton(lines: 3)) : const SizedBox.shrink();
     }
-    final next = quests.where((q) => questCount(q, s.earned) == 0).firstOrNull;
+    final left = quests.where((q) => questCount(q, s.earned) == 0).length; // the bonus and the quest list live on the game screen
     final card = _tile(
       context,
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GameScreen(initial: s, hero: widget.hero))).then((_) => _sync()),
@@ -672,15 +694,16 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
           _Streak(days: s.streak, lit: s.doneToday, freezes: s.freezes),
         ]),
         const SizedBox(height: 12),
-        Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+        // Under large text both labels wrap inside their share of the row instead of overflowing it.
+        Row(children: [
           RollingNumber(s.todayExp, prefix: '+', style: t.titleSmall!),
-          Text(' EXP today', style: t.titleSmall),
-          if (s.bonusPct > 0) Text('  ·  streak bonus +${s.bonusPct}%', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          Expanded(child: Text(' EXP today', style: t.titleSmall)),
+          Flexible(
+            child: Text(left == 0 ? 'All quests done' : '$left ${left == 1 ? 'quest' : 'quests'} left',
+                textAlign: TextAlign.end, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          ),
+          Icon(LvIcons.caretRight, size: 14, color: c.onSurfaceVariant),
         ]),
-        if (next != null) ...[
-          const SizedBox(height: 4),
-          Text('Next: ${next.label}  +${next.exp}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        ],
         // The first week of a month: last month's season, once, as a story.
         if (_lastSeason(s) case final month?) ...[
           const SizedBox(height: 8),
@@ -756,7 +779,9 @@ Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String>
       goalName: '${rankName(s.rank)} rank',
       level: s.level,
       kicker: rankUp ? 'RANK UP' : 'LEVEL UP', // the kicker already says it is a new rank
-      emblem: rankUp ? RankReveal(rank: s.rank) : null,
+      emblem: rankUp ? RankReveal(rank: s.rank, size: 140) : null,
+      burstAt: rankUp ? const Duration(milliseconds: 2100) : const Duration(milliseconds: 520), // as the badge's bubble lands
+      footer: RankLadder(rank: s.rank),
       practiceLabel: 'WHAT IS NEW', // a game level-up lists news, not training, with or without a new rank
       practice: [
         if (rankUp) 'You reached ${rankName(s.rank)}. Next rank at level ${rankFromLevel.firstWhere((l) => l > s.level, orElse: () => s.level)}.',
@@ -831,16 +856,7 @@ class _GameScreenState extends State<GameScreen> {
                 const SizedBox(height: 8),
                 Text('${_n(s.into)} of ${_n(s.need)} EXP to level ${s.level + 1}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                 const SizedBox(height: 16),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final (i, r) in rankOrder.indexed)
-                    Opacity(
-                      opacity: i <= rankIndex(s.rank) ? 1 : 0.8,
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        RankBadge(rank: r, size: 26, locked: i > rankIndex(s.rank)),
-                        Text('${rankFromLevel[i]}', style: monoLabel(context).copyWith(fontSize: 10)),
-                      ]),
-                    ),
-                ]),
+                Align(alignment: Alignment.centerLeft, child: RankLadder(rank: s.rank)),
               ])),
               const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

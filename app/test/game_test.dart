@@ -76,7 +76,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Today card: level, rank, EXP to go, streak and the next quest at phone width', (tester) async {
+  testWidgets('Today card: level, rank, EXP to go, streak and quests left at phone width', (tester) async {
     phone(tester);
     final s = state();
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: ListView(children: [GameCard(load: () async => s)]))));
@@ -84,7 +84,7 @@ void main() {
     expect(find.text('LEVEL 12  ·  SILVER'), findsOneWidget);
     expect(find.text('570 EXP to level 13'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
-    expect(find.textContaining('Next: Eat within 10%'), findsOneWidget);
+    expect(find.textContaining('quests left'), findsOneWidget, reason: 'one quiet line points to the quest list');
     expect(find.byType(RankBadge), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

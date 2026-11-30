@@ -1,6 +1,6 @@
 # Levlofit: Implementation Plan
 
-Last updated: 2026-11-29, for release 1.1.5. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-11-30, for release 1.1.5 (design finish pass since, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Detail: `docs/PROGRESS.md` (log), `docs/release/RELEASE_RECORD.md` (what shipped), `docs/archive/ROADMAP_AUDIT_2026-11-03.md` (roadmap).
 
 Status labels are kept apart: Source, Automated, CI, Deployed, Production verified, Real device.
@@ -25,6 +25,8 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Owner request 2026-11-29: game layer (server EXP ledger, levels and ranks, daily streak with freezes and bonus, quests, weekly challenge, 18 badges, monthly season, opt-in friends board, streak nudge, Today and Profile card, game screen) | Deployed in 1.1.5, migration applied 2026-11-29; not yet run on a real phone |
 | Owner request 2026-11-29, design Phase 1: motion tokens, predictive back, shared-element moves, rolling numbers and EXP chip, level-up and rank-up moments, session recap with muscles worked, drawn streak flame, quest checks, water slosh, rest ring with haptic ticks, Today led by session, level card and Your day; website: real app screens in the phone, scroll-found level bubble, plan story, rank and quest section | Source and Automated; not released, not on a phone |
 | Owner request 2026-11-29, design Phase 2 and polish: focus mode with plate calculator, week and season stories, plan-so-far in onboarding, loading blocks and empty drawings, streak and level on widgets plus a small streak widget, animated Android 12 splash, Handbook web contents list, title morphs and share images; every new screen tested at 200 % text in light and dark; charts labelled for screen readers; no coloured side stripes | Source and Automated; not released, not on a phone |
+| Design Phase 3 (part): Play Store screenshot set, 8 frames at 1080 x 1920 from real web-build captures of the sample account Anand (`media/store`); website hero uses the same captures; focus mode shows the move's demonstration; Progress leads with the week's story | Source; product film made: media/film/levlofit-film.mp4, 23.4 s vertical, silent |
+| Owner request 2026-11-30, design finish pass: level-up and rank-up moments on a graphite stage with a one-time burst and the rank ladder; game level-ups say "What is new"; Levlofit AI button slides away while scrolling down; Today's moves show names only and the level card one EXP line; Diet meals closed to food and kcal; Progress leads with the trend only when there is one; website hero plays a 15 s recording of the app, the feature grid became one graphite "Also inside" band, sources joined How it works, the example plan never shows a gap, and on phones the contact button is an icon and back-to-top is left to the header; product film v2 (media/film) | Source and Automated; checked on the web build with the sample account; not released, not on a phone |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
 
 ## 2. Next, in order
