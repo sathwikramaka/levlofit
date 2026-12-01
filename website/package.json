@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "npm run -s engine",
     "build": "next build",
+    "postbuild": "node scripts/rsc-flatten.mjs",
     "start": "next start",
     "prelint": "npm run -s engine",
     "lint": "eslint"

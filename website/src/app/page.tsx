@@ -38,11 +38,11 @@ function PhoneMock() {
     <figure className="float relative mx-auto w-[290px] sm:w-[340px]">
       <div className="rounded-[48px] border border-line bg-surface-2 p-2.5">
         <div className="relative aspect-[480/1040] overflow-hidden rounded-[40px] border border-line bg-bg">
-          <Image src="/screens/app-loop-poster.jpg" alt="" fill sizes="340px" unoptimized priority className="object-cover" />
+          <Image src="/screens/app-loop-poster.webp" alt="" fill sizes="340px" unoptimized priority className="object-cover" />
           <video
             className="hero-video absolute inset-0 h-full w-full object-cover"
             src="/screens/app-loop.mp4"
-            poster="/screens/app-loop-poster.jpg"
+            poster="/screens/app-loop-poster.webp"
             autoPlay
             muted
             loop

@@ -78,6 +78,9 @@ body::after {
 /* Scroll reveal: elements start low and soft, then settle on the brand ease. */
 [data-reveal] { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 0.9s var(--spring), transform 0.9s var(--spring), filter 0.9s var(--spring); transition-delay: calc(var(--i, 0) * 80ms); }
 [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
+/* The hero is on screen at load: it animates in by CSS alone, so its text never waits for JS (LCP on slow phones). */
+#top [data-reveal] { transition: none; animation: reveal-in 0.9s var(--spring) both; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* Hero words rise one by one out of a mask. */
 .word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; }

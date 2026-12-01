@@ -83,7 +83,7 @@ export function SiteChrome() {
       <div id="progress" aria-hidden className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left scale-x-0 bg-accent" />
       <header className="fixed inset-x-0 top-4 z-40 flex justify-center px-4">
         <nav aria-label="Main" className="flex w-full max-w-5xl items-center justify-between gap-6 rounded-2xl border border-line bg-surface/80 py-2.5 pr-2.5 pl-5 backdrop-blur-xl">
-          <Link href="/" className="shrink-0" aria-label="Levlofit home">
+          <Link href="/" className="shrink-0">
             <Wordmark />
           </Link>
           <ul className="hidden items-center gap-1 md:flex">

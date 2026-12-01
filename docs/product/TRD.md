@@ -25,7 +25,7 @@ Next.js static site on Cloudflare Pages: marketing, Handbook, APK, /version.json
 | Plan engine | TypeScript, deterministic, version 3.5.0 | `supabase/functions/_shared/plan-engine.ts` |
 | Diet planner | Dart, deterministic, runs on the phone | `app/lib/diet_plan.dart` |
 | LLM | Groq `openai/gpt-oss-120b`; `LLM_BASE_URL`, `LLM_MODEL` switch it. Each request is fitted to `LLM_TOKEN_BUDGET` (Groq default 7,600 tokens, under the free plan's 8K a minute): coach-chat first trims its context (research, extra Handbook passages, week sheet, meal sheet) when instructions and context alone leave under 1,200 reply tokens, then oldest chat turns are dropped, reply cap lowered, less reasoning when tight; eval case `big-context`; a 413 is retried once with every cut and only the newest message (eval `too-large-retry`) | `_shared/llm.ts` |
-| Website | Next.js 16, React 19, Tailwind 4, static export | `website/` |
+| Website | Next.js 16, React 19, Tailwind 4, static export; `postbuild` (`scripts/rsc-flatten.mjs`) copies Next 16.4's nested segment prefetch files to the dotted names the client requests, or client navigation 404s | `website/` |
 | CI and jobs | GitHub Actions | `.github/workflows/` |
 
 Zero-cost rule: free tiers and open-source only. Say the price and offer the free route for anything paid.

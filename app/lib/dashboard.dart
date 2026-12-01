@@ -1543,8 +1543,10 @@ class _WeekStrip extends StatelessWidget {
                     const SizedBox(height: 4),
                     // One word on one line, shrunk to fit: a seventh of a phone is narrower than "Strength" at 10 pt,
                     // which broke as "Strengt / h" on a 411 dp phone (2026-10-17).
-                    SizedBox(
+                    // 3 dp each side so two neighbouring names never touch ("StrengthStrength" at 360 dp).
+                    Container(
                       height: 28,
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: Align(
                         alignment: Alignment.topCenter,
                         child: FittedBox(
