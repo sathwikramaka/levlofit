@@ -2,6 +2,21 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-01: release 1.1.8, Levlofit's own update notification sound (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | a4820f2 plus the version bump 9020539, built with nothing uncommitted and a cleared web build folder | git log, git status |
+| What changed | The new-version notification plays Levlofit's own sound (res/raw/levlo_update.wav from tools/sounds/make_update_sound.py: the bubble drops into the L, bounces, lands, then G5, D6, G6) on a new high-importance channel levlo_updates_v2; the old default-sound channel levlo_updates_v1 is deleted. Builds up to 1.1.7 still post their own notification for this update; the sound plays from the next update | git log |
+| Checks before release | flutter analyze clean, 729 pass + 1 skip; tools/release_docs.test.mjs 2/0; the sound measured (1.5 s, peak -3 dBFS, no DC) and its spectrogram read | command output |
+| Migration | None. 20261129200000_foods_fdc_cooked still waits on the owner's approval | - |
+| Android APK | com.levlofit.app 1.1.8, build 23, 14,306,217 bytes; the update sound is inside as res/gi.wav (132,344 bytes, same size as levlo_update.wav; release builds shorten resource names) | size of the live file, unzip -l |
+| APK SHA-256 | c866d5bd41f2753401a64d9edcb9b1942fde673f8839affb9d310986c8e992f4, equal on the live download, /version.json and the GitHub asset | sha256sum, gh release view |
+| Website | Cloudflare Pages deployment da9623d1; /version.json = 1.1.8 build 23, min_build 23 | curl |
+| Secret | MIN_APP_BUILD = 23, set by the release script | script output |
+| GitHub | Release v1.1.8 (Latest) on 9020539, branch pushed without force | gh release list |
+| Not verified | The sound has not been heard on a phone; the notification itself was not triggered on a device | - |
+
 ## 2026-12-01: release 1.1.7, share formats, Material 3 Expressive buttons, cinematic motion, audit fixes (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration)
 
 | What | Value | How checked |
