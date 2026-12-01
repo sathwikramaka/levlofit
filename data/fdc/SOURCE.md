@@ -15,6 +15,12 @@
   supabase/migrations/20261025200000_foods_usda_fdc.sql. All 28 rows come from SR Legacy. Three names (cauliflower,
   cucumber, whole milk) also occur in the Foundation release, and the builder takes the SR Legacy record so that
   every value comes from one dataset.
+- 2026-11-29 (owner approval in chat): SR Legacy again (same SHA-256 as above) and FoodData_Central_survey_food_csv_2024-10-31.zip
+  (FNDDS, 3,325,692 bytes, SHA-256 5ccc25ec2777a8982fbb61378a42f415316173eb11e48c9a8ba4cb19f5a4f29c), scratch folder outside the
+  repository. Built with `python -I data/build_foods_fdc.py --cooked <sr folder> <survey folder>` into
+  supabase/migrations/20261129200000_foods_fdc_cooked.sql: 13 cooked staples from SR Legacy and 16 Indian dishes from FNDDS
+  survey recipes (map and disclosures in cooked_map.csv). Diary only (suggestible false). INDB (Indian Nutrient Databank) was
+  considered and left out: no licence found for its data or code (checked 2026-11-29).
 - Derivations, all in the builder:
   - carb_g = carbohydrate by difference (1005) minus total dietary fibre (1079). This is available carbohydrate, the
     same meaning as the IFCT column (CHOAVLDF).

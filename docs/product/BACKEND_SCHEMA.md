@@ -1,6 +1,6 @@
 # Levlofit: Backend Schema
 
-Last updated: 2026-11-14, read from the live project. Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261129100000_game_exp` (applied 2026-11-29 for release 1.1.5: EXP ledger, Handbook reads, friends board and the game functions; 4 tables with RLS and 12 functions verified read-only).
+Last updated: 2026-11-14, read from the live project. Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261129200000_foods_fdc_cooked` (2026-11-29, not applied yet: 29 cooked foods from USDA FoodData Central, diary only). Before it: `20261129100000_game_exp` (applied 2026-11-29 for release 1.1.5: EXP ledger, Handbook reads, friends board and the game functions; 4 tables with RLS and 12 functions verified read-only).
 Keep current: see "Keeping these documents current" in `CLAUDE.md`; a test fails when a migration or table is missing here.
 Source of truth: `supabase/migrations/`. Never change the schema any other way.
 
@@ -69,7 +69,7 @@ Source of truth: `supabase/migrations/`. Never change the schema any other way.
 
 | Table | Columns | Notes |
 |---|---|---|
-| `foods` | code, name, name_hi, food_group, tags, kcal, protein_g, fat_g, carb_g, fiber_g, suggestible, kcal_estimated, calcium_mg, iron_mg, zinc_mg, sodium_mg, potassium_mg, magnesium_mg, vitamin_c_mg, folate_ug, source, source_ref, source_note | Per 100 g, mostly raw or dry. Hidden unless its source is allowed |
+| `foods` | code, name, name_hi, food_group, tags, kcal, protein_g, fat_g, carb_g, fiber_g, suggestible, kcal_estimated, calcium_mg, iron_mg, zinc_mg, sodium_mg, potassium_mg, magnesium_mg, vitamin_c_mg, folate_ug, source, source_ref, source_note | Per 100 g, mostly raw or dry; 29 cooked foods and Indian dishes from USDA (`suggestible` false: diary search only, never in plans). Hidden unless its source is allowed |
 | `food_sources` | source, name, licence, url, attribution, verified_on, release_allowed, note | ifct2017, usda_fdc and others |
 | `exercises` | id, name, gif_url, body_parts, equipment, target_muscles, secondary_muscles, instructions, source, search, has_media | ExerciseDB V1 |
 | `goal_catalog` | id, name, category, kind, coach_led_from_level, curriculum, handbook_chapter, sort | |

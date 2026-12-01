@@ -39,6 +39,8 @@ through the web app. People with medical conditions are told to involve a doctor
 - Seven-day plate in household servings, within calorie and protein targets, for budget, region, kitchen, cooking time,
   mess meals, allergies and exclusions. Beef and pork are never suggested.
 - Rice in grams, cooked and raw. Solids by weight; ml only for liquids and by-the-bowl dal or curry.
+- Food diary search also finds 29 cooked foods and Indian dishes (cooked rice, dal, rajma, roti, paratha, idli, dosa,
+  upma, biryani, curries, samosa) from USDA FoodData Central, each marked as USDA's recipe (migration pending approval).
 - Every food shown at a real serving or not at all.
 - Pre- and post-workout meals named on training days; a training-day or rest-day card above the plate.
 - Supplements card: protein powder (planned into meals), creatine (dose only for strength and hybrid goals, without a

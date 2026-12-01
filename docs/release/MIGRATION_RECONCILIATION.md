@@ -205,9 +205,15 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-11-29
+## Pending production items (1), updated 2026-11-29
 
-None. 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
+- 20261129200000_foods_fdc_cooked (owner request 2026-11-29: more foods). Data only: 29 cooked staples and Indian dishes (cooked rice, dal,
+  rajma, chana, roti, paratha, naan, idli, dosa, upma, biryani, curries, samosa, pakora) from USDA FoodData Central
+  (SR Legacy and FNDDS 2024-10-31, CC0), built by data/build_foods_fdc.py --cooked. suggestible false (diary only);
+  on conflict (code) do nothing. Checked inside a rolled-back transaction on a throwaway local stack. Owner approval
+  needed; checklist 3.7ag.
+
+20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
 
 Applied 2026-11-07 (kept for the record):
 

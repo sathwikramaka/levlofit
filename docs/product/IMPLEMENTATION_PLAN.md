@@ -42,6 +42,9 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 
 ## 3. Decisions waiting on the owner
 
+- Approve applying `20261129200000_foods_fdc_cooked` (29 cooked foods, diary only). INDB needs written permission from its
+  authors before any import (no licence found).
+
 
 
 - Handbook book: add a vitamins and minerals section to the supplements chapter (needs a book migration). The
