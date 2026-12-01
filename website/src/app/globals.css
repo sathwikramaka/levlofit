@@ -30,6 +30,16 @@
   color-scheme: dark;
 }
 
+/* A dark scene inside either theme (the hero): the same dark tokens, scoped to the element. */
+.scene-dark {
+  --bg: #0e0e10; --surface: #18181b; --surface-2: #222226; --ink: #f0eee9; --on-ink: #0e0e10;
+  --muted: #9a9690; --border: #2a2a2e; --accent-text: #ff8a4c; --success: #5fb482; --danger: #f2766b;
+  color-scheme: dark; background: var(--bg); color: var(--ink);
+}
+/* The footage drifts closer, slowly, like a camera on a dolly. */
+.world-video { animation: dolly 20s ease-in-out infinite alternate; }
+@keyframes dolly { to { transform: scale(1.08); } }
+
 /* Theme toggle icon follows the active scheme without JS state. */
 .icon-sun { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .icon-sun { display: inline; } :root:not([data-theme="light"]) .icon-moon { display: none; } }

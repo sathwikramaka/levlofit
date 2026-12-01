@@ -513,9 +513,16 @@ class _DashboardState extends State<Dashboard> {
               _fabUp.value = edge || d < 0;
               return false;
             },
+            // Fade through (Material motion): the old tab is gone in the first third, then the new one fades in
+            // while settling from 94 % scale, so a tab change reads as one calm move, never two pages overlapping.
             child: AnimatedSwitcher(
-            duration: motion(context, Motion.short),
-            transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
+            duration: motion(context, Motion.long),
+            switchInCurve: const Interval(0.3, 1, curve: Curves.easeOutCubic),
+            switchOutCurve: const Interval(0.7, 1, curve: Curves.easeIn),
+            transitionBuilder: (child, a) => FadeTransition(
+              opacity: a,
+              child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(a), child: child),
+            ),
             child: KeyedSubtree(key: ValueKey(_tab), child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_barTabs.any((b) => b.$1 == _tab) ? null : () => _go(_Tab.home)), onBar: _barTabs.any((b) => b.$1 == _tab), child: _body(context))),
             ),
           ),

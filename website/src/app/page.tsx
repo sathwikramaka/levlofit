@@ -30,12 +30,11 @@ function Bezel({ children, className = "" }: { children: React.ReactNode; classN
   );
 }
 
-/** The app in use, recorded from its own web build with a sample account on a local test stack: Today, focus mode
- * with the rest timer, the session recap, the week story, the streak and a rank-up, looping in a phone frame (15 s,
- * silent). Its first frame sits underneath as a still, which is all that shows with reduced motion. */
+/** The app in use, recorded from its own web build with a sample account on a local test stack at 7 am: Today, focus
+ * mode with the rest timer, the session recap, the streak and a level-up, looping in a phone frame (13 s, silent). Its first frame sits underneath as a still, which is all that shows with reduced motion. */
 function PhoneMock() {
   return (
-    <figure className="float relative mx-auto w-[290px] sm:w-[340px]">
+    <figure className="float relative w-[220px] sm:w-[250px]">
       <div className="rounded-[48px] border border-line bg-surface-2 p-2.5">
         <div className="relative aspect-[480/1040] overflow-hidden rounded-[40px] border border-line bg-bg">
           <Image src="/screens/app-loop-poster.webp" alt="" fill sizes="340px" unoptimized priority className="object-cover" />
@@ -47,12 +46,29 @@ function PhoneMock() {
             muted
             loop
             playsInline
-            aria-label="Levlofit in use with the sample account Anand: today's session, focus mode with the rest timer, the session recap with the muscles it worked, the week as a story, a 24-day streak and a rank-up to Bronze"
+            aria-label="Levlofit in use with the sample account Anand on a weekday morning: today's session, focus mode with the rest timer, the session recap with the muscles it worked, a 24-day streak and a level-up to Level 8"
           />
         </div>
       </div>
-      <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] text-muted">THE REAL APP, SAMPLE ACCOUNT</figcaption>
+      <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] whitespace-nowrap text-muted">THE REAL APP, SAMPLE ACCOUNT</figcaption>
     </figure>
+  );
+}
+
+/** The hero's scene: a tall window onto a training morning (corridor, stairs, rooftop sun; generated footage of places,
+ * no people), with the real app in front of it. Reduced motion shows the first frame only. */
+function HeroScene() {
+  return (
+    <div className="relative mx-auto w-full max-w-[500px] pb-14 sm:pb-16">
+      <div className="relative ml-auto aspect-[9/16] w-[80%] overflow-hidden rounded-[40px] border border-line">
+        <Image src="/screens/hero-world-poster.webp" alt="" fill sizes="360px" unoptimized priority className="object-cover" />
+        <video className="hero-video world-video absolute inset-0 h-full w-full object-cover" src="/screens/hero-world.mp4" poster="/screens/hero-world-poster.webp" autoPlay muted loop playsInline aria-hidden />
+        <div className="absolute inset-0 bg-bg/25" />
+      </div>
+      <div className="absolute bottom-0 left-0">
+        <PhoneMock />
+      </div>
+    </div>
   );
 }
 
@@ -103,6 +119,8 @@ export default function Home() {
       </div>
       <main id="main" className="overflow-x-clip">
         {/* Hero */}
+        {/* The hero is a dark scene in both themes: the footage and the phone are lit like a film still. */}
+        <div className="scene-dark">
         <section id="top" className="relative mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-16 px-4 pt-36 pb-24 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <p className="inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-muted uppercase">
@@ -131,7 +149,7 @@ export default function Home() {
             </div>
           </div>
           <div data-reveal style={{ "--i": 2 } as React.CSSProperties}>
-            <PhoneMock />
+            <HeroScene />
           </div>
           {/* Scroll cue and the brand idea: the bubble finds its level as the page moves. */}
           <div aria-hidden className="absolute bottom-10 left-1/2 hidden w-[220px] -translate-x-1/2 sm:block">
@@ -143,6 +161,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        </div>
 
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-36">
