@@ -4,7 +4,60 @@ Owner approved making the film on 2026-11-30 and asked for the work without stop
 All screens are real captures of the app (sample account Anand, local test stack); nothing is drawn as product UI.
 Silent: no music source is set up (no catalog sign-in); a music bed can be added later in the HyperFrames desktop app.
 
-## Version 2 (built 2026-11-30, the current `index.html`)
+## Version 3 storylines (2026-12-01, waiting on the owner's pick)
+
+Owner on v2: "looks very normal"; the bar is Higgsfield-level cinematic. New since v2: free local generated footage
+(Wan 2.2 via Wan2GP, `.claude/skills/wan-video`) and free local music (ACE-Step 1.5 in Wan2GP). Generated shots show
+places, light and objects only: no faces and never exercise technique (the 5B model draws people poorly, and form
+must be real). The app is always the real app, recorded from the web build.
+
+Assumptions for all three: 20 to 25 s, vertical 1080 x 1920 (Reels, Shorts, WhatsApp status), instrumental music bed
+generated locally plus a few effects, no voice, nothing paid. About 7 generated shots, about 1.5 h of unattended
+generation.
+
+### A. 5:40 am, Hostel Block C (recommended: a stranger knows this morning)
+- Device and form: a moment in someone's day, as an endless zoom. We never see the person, only their morning; each
+  shot dives into a detail that becomes the next world.
+- Sees and feels: a sleeping hostel in blue pre-dawn, one phone lighting a dark room orange. The camera falls into the
+  phone, into focus mode's rest ring, out through a rooftop water tank as the sun comes up; the week plays as a story,
+  the shield draws itself. It feels like the quiet, private win of training before anyone else is up.
+- First 2 s: frame 0, a dark hostel corridor, rows of shut doors, one door edged in orange light; the line "5:40 am."
+  lands, then "Everyone's asleep."
+- Beats: corridor (hook) → push into the orange-lit door → phone face up on a steel trunk, Levlofit Today glowing
+  (real screen composited) → dive into Start workout → focus mode, rest ring counting (real) → the ring becomes the
+  rising sun over a rooftop with a water tank (generated) → recap lights the muscles (real) → "Day 24." flame →
+  shield draws, "Earned, never given." → mark and levlofit.pages.dev.
+- Look: blue-black pre-dawn grade, one practical orange light per shot (lamp, phone, sun), 35 mm grain; Unbounded
+  titles, five words at most a line.
+- Sound: low lo-fi pulse about 85 bpm, near silent in the corridor, the beat drops as the sun clears the tank; soft
+  tick under the rest ring, one riser into the shield.
+
+### B. One light (the bold one)
+- Device and form: one object across worlds, by match cuts: a single orange point of light holds the same place in
+  frame while everything around it changes.
+- Sees and feels: a streetlight on an empty Indian street at night, then the one bulb over a rack in a dark gym, then
+  the rest-timer ring, the streak flame, the rank shield's bubble, and last the dot of the Levlofit logo dropping into
+  the L. Pure style: hypnotic, and it makes the orange bubble mean something.
+- First 2 s: frame 0, black street, wet road, one sodium lamp dead centre; it does not move as the cut lands on the gym
+  bulb in the same spot. No title until 2 s: "Find your level."
+- Beats: streetlight → gym bulb → chalk dust in its beam → rest ring (real) → flame, 24 days (real) → shield bubble
+  (real) → logo bubble drops into the L → "Find your level." end card.
+- Look: near-black frames, the orange point always at the same coordinates, hard cuts; type only at the start and end.
+- Sound: one deep sustained synth note under everything, a muffled kick on each cut, the full beat only on the logo.
+
+### C. Not a guess (type carries the argument)
+- Device and form: type carries the argument, cut on the beat: giant words fill the frame over generated texture and
+  real screens, changing every half beat.
+- Sees and feels: "Your plan is a guess." in huge Unbounded over a blur of gym; then "Not anymore." and the screen
+  answers why: real Levlofit screens showing the reason behind a set, the plan checked against your answers, rules
+  from ICMR-NIN and WHO. Confident and loud, like a sports brand ad.
+- First 2 s: frame 0, "Your plan is a guess." filling the frame edge to edge over a generated gym in motion.
+- Beats: "Your plan is a guess." → "Not anymore." → real screen: the reason under a set → "Checked." → "Sourced."
+  (the sources the site and the Handbook cite, by name) → "Earned." (rank-up, real) → mark.
+- Look: graphite and cloud white type fields, orange on one word per card, hard cuts every 0.5 to 1 s.
+- Sound: driving 120 bpm beat from frame 0, a hit on every word card.
+
+## Version 2 (built 2026-11-30)
 
 Owner asked for something "more attractive and trending" and picked A with a bit of B and C:
 - **A, real motion cut to the beat.** Hook line "POV: your gym app finally explains why." on screen from frame 0; from
