@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-11-29, for release 1.1.5. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-01, for release 1.1.6. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 

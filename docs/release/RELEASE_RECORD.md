@@ -2,6 +2,21 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-01: release 1.1.6, design finish pass, icon tiles, colour and Progress fixes (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | c6a34f1 (with 6cb0c00 design finish pass, ab5e68b icon pass, 781245d food data source) plus the version bump 1590912, built with nothing uncommitted | git log, git status |
+| What changed | Level-up and rank-up on a graphite stage with a one-time burst and the rank ladder; Levlofit AI button slides away while scrolling down; calmer Today, Diet and Progress; filled Phosphor icons on hue tiles; done marks green, not orange; Progress shows the week once with its story button inside the report; session list puts the dose first; website hero plays a 15 s recording of the app | git log |
+| Checks before release | flutter analyze clean, 725 pass + 1 skip; tools/release_docs.test.mjs 2/0; website build inside the release script; screens checked on the web build with the sample account on a throwaway local stack (since deleted) | command output |
+| Migration | None applied. 20261129200000_foods_fdc_cooked is in source only and waits on the owner's approval; the app does not depend on it | - |
+| Android APK | com.levlofit.app 1.1.6, build 21, 14,166,609 bytes | size of the live file |
+| APK SHA-256 | 74efe4d0fc7180a9fd812da0dfa3dd06ff75895feff5416e5e1a778c7fe28524, equal on the live download, /version.json and the GitHub asset | sha256sum, gh release view |
+| Website | Cloudflare Pages deployment 2c9c518d; /version.json = 1.1.6 build 21, min_build 21 | curl |
+| Secret | MIN_APP_BUILD = 21. The script stopped once on its immediate version.json check (the CDN still served build 20); a minute later it served 21, and the script's remaining steps (secret, bump commit, push, GitHub release) were run unchanged | script output, curl |
+| GitHub | Release v1.1.6 (Latest) on 1590912, branch pushed without force | gh release list |
+| Not verified | Nothing on a real phone: the level-up burst, icon tiles, the hide-on-scroll AI button, the hero video on a phone browser | - |
+
 ## 2026-11-29: release 1.1.5, game layer: EXP, levels and ranks, daily streak, quests, weekly challenge, badges, season, friends board (owner-approved: migration, APK, website, MIN_APP_BUILD secret, GitHub release)
 
 | What | Value | How checked |
