@@ -8,7 +8,7 @@ Silent: no music source is set up (no catalog sign-in); a music bed can be added
 
 A is built: `media/film-v3a` (26.6 s, `levlofit-film-a.mp4`). B and C were parked by the owner the same day because
 generation is slow (about 11 min per 2 s shot on the RTX 5060). Generated so far, outside the repo: B's street and tea
-stall shots in `C:\Projects\Wan2GPilmBC\out`, C's Handbook and references recordings in `C:\Projects\Wan2GPilmBCpp_clips`.
+stall shots in `C:/Projects/Wan2GP/filmBC/out`, C's Handbook and references recordings in `C:/Projects/Wan2GP/filmBC/app_clips`.
 
 Owner on v2: "looks very normal"; the bar is Higgsfield-level cinematic. New since v2: free local generated footage
 (Wan 2.2 via Wan2GP, `.claude/skills/wan-video`) and free local music (ACE-Step 1.5 in Wan2GP). Generated shots show
