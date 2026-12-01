@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** "How it works" as a short story: the steps scroll by normally while the example plan beside them changes with
+/** "How it works" as a short story: the steps scroll by normally while the example plan stays pinned and changes with
  * the step in view (answers, then the checks, then the plan with its sources). No scroll hijacking: the page scrolls
- * at its own speed, and on small screens the panel sits above the steps. */
+ * at its own speed. On wide screens the panel is pinned beside the steps; on phones it is pinned at the top and the
+ * steps pass under it, read in the band just below it. */
 
 const steps = [
   {
@@ -93,12 +94,13 @@ export function PlanStory() {
   const refs = useRef<(HTMLLIElement | null)[]>([]);
 
   useEffect(() => {
-    // The step whose middle crosses the middle of the screen is the one shown.
+    // The step crossing the reading line is the one shown: mid-screen beside the panel, or below the pinned panel on phones.
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setStep(Number((e.target as HTMLElement).dataset.step));
       },
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: wide ? "-45% 0px -45% 0px" : "-72% 0px -18% 0px" },
     );
     refs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
@@ -106,7 +108,7 @@ export function PlanStory() {
 
   return (
     <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
-      <div className="lg:sticky lg:top-28 lg:self-start" data-reveal>
+      <div className="sticky top-20 z-10 self-start lg:top-28" data-reveal>
         <Panel step={step} />
         <div className="mt-4 flex gap-2" aria-hidden>
           {steps.map((s, i) => (
@@ -114,7 +116,7 @@ export function PlanStory() {
           ))}
         </div>
       </div>
-      <ol className="grid gap-4 lg:gap-[30vh] lg:py-[10vh]">
+      <ol className="grid gap-[34vh] pb-[18vh] lg:gap-[30vh] lg:py-[10vh]">
         {steps.map((s, i) => (
           <li
             key={s.n}

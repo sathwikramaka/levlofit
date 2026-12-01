@@ -60,12 +60,12 @@ function PhoneMock() {
 function HeroScene() {
   return (
     <div className="relative mx-auto w-full max-w-[500px] pb-14 sm:pb-16">
-      <div className="relative ml-auto aspect-[9/16] w-[80%] overflow-hidden rounded-[40px] border border-line">
+      <div className="parallax-far relative ml-auto aspect-[9/16] w-[80%] overflow-hidden rounded-[40px] border border-line">
         <Image src="/screens/hero-world-poster.webp" alt="" fill sizes="360px" unoptimized priority className="object-cover" />
         <video className="hero-video world-video absolute inset-0 h-full w-full object-cover" src="/screens/hero-world.mp4" poster="/screens/hero-world-poster.webp" autoPlay muted loop playsInline aria-hidden />
         <div className="absolute inset-0 bg-bg/25" />
       </div>
-      <div className="absolute bottom-0 left-0">
+      <div className="parallax-near absolute bottom-0 left-0">
         <PhoneMock />
       </div>
     </div>

@@ -40,6 +40,18 @@
 .world-video { animation: dolly 20s ease-in-out infinite alternate; }
 @keyframes dolly { to { transform: scale(1.08); } }
 
+/* Depth as the hero scrolls away: the footage window leaves faster than the phone in front of it. Scroll-driven
+   where supported, still elsewhere and with reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-far, .parallax-near { animation: linear both; animation-timeline: view(); animation-range: exit; }
+    .parallax-far { animation-name: drift-far; }
+    .parallax-near { animation-name: drift-near; }
+  }
+}
+@keyframes drift-far { to { transform: translateY(-18%); } }
+@keyframes drift-near { to { transform: translateY(-6%); } }
+
 /* Theme toggle icon follows the active scheme without JS state. */
 .icon-sun { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .icon-sun { display: inline; } :root:not([data-theme="light"]) .icon-moon { display: none; } }

@@ -159,34 +159,66 @@ class _MoreScreen extends StatelessWidget {
 
 // ---------------------------------------------------------------- pages
 
-/// Shared page frame: big title, content, readable width.
-class _Page extends StatelessWidget {
+/// Shared page frame: big title, content, readable width. As the page scrolls, the big title fades away and the
+/// same title settles into the top bar, so the page always says where you are (a large-title collapse).
+class _Page extends StatefulWidget {
   const _Page({required this.title, required this.children, this.subtitle});
   final String title;
   final String? subtitle;
   final List<Widget> children;
 
   @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  final _collapse = ValueNotifier(0.0); // 0 = big title in view, 1 = scrolled past it
+
+  @override
+  void dispose() {
+    _collapse.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final title = widget.title, subtitle = widget.subtitle;
     final onBar = context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBar ?? false;
     return Scaffold(
-      appBar: AppBar(leading: const _ShellMenu()),
+      appBar: AppBar(
+        leading: const _ShellMenu(),
+        title: ValueListenableBuilder(
+          valueListenable: _collapse,
+          builder: (_, p, child) => Opacity(opacity: p, child: Transform.translate(offset: Offset(0, 8 * (1 - p)), child: child)),
+          child: Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            // Room at the end for the floating Levlofit AI button on the bar's pages.
-            padding: EdgeInsets.fromLTRB(20, 0, 20, onBar && title != 'More' ? 104 : 32),
-            children: staggered([
-              Text(title, style: t.headlineMedium),
-              if (subtitle != null) ...[
-                const SizedBox(height: 6),
-                Text(subtitle!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              ],
-              const SizedBox(height: 20),
-              ...children,
-            ]),
+          child: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (n) {
+              if (n.depth == 0 && n.metrics.axis == Axis.vertical) _collapse.value = (n.metrics.pixels / 44).clamp(0.0, 1.0);
+              return false;
+            },
+            child: ListView(
+              // Room at the end for the floating Levlofit AI button on the bar's pages.
+              padding: EdgeInsets.fromLTRB(20, 0, 20, onBar && title != 'More' ? 104 : 32),
+              children: staggered([
+                ValueListenableBuilder(
+                  valueListenable: _collapse,
+                  builder: (_, p, child) => Opacity(opacity: 1 - p, child: child),
+                  child: Text(title, style: t.headlineMedium),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 6),
+                  Text(subtitle, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ],
+                const SizedBox(height: 20),
+                ...widget.children,
+              ]),
+            ),
           ),
         ),
       ),

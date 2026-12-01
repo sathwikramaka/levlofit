@@ -62,6 +62,7 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 
 | Component | Rule |
 |---|---|
+| Page titles | Big title (Geist 800, 34) fades over the first 44 dp of scroll while the same title settles into the top bar (titleMedium, 700), so the page always says where you are |
 | Tab change | Fade through (360 ms): the old tab is gone in the first third, the new one fades in from 94 % scale; none with reduced motion |
 | Bottom bar | Docked; five named tabs in fixed positions; current tab has a soft orange mark behind its icon, the icon filled, and a bolder name |
 | Icon tiles | Filled Phosphor icon on a small tile in its area's hue (water blue, food green, move teal, mind amber, sleep and reading slate blue, reward orange), shaded in that hue with a light top edge; More menu, Your day rings, quests, badges (medal; muted until earned), check-in and Today tiles (`icon_tile.dart`) |
