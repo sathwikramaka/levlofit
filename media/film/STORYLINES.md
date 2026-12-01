@@ -4,7 +4,11 @@ Owner approved making the film on 2026-11-30 and asked for the work without stop
 All screens are real captures of the app (sample account Anand, local test stack); nothing is drawn as product UI.
 Silent: no music source is set up (no catalog sign-in); a music bed can be added later in the HyperFrames desktop app.
 
-## Version 3 storylines (2026-12-01, waiting on the owner's pick)
+## Version 3 storylines (2026-12-01)
+
+A is built: `media/film-v3a` (26.6 s, `levlofit-film-a.mp4`). B and C were parked by the owner the same day because
+generation is slow (about 11 min per 2 s shot on the RTX 5060). Generated so far, outside the repo: B's street and tea
+stall shots in `C:\Projects\Wan2GPilmBC\out`, C's Handbook and references recordings in `C:\Projects\Wan2GPilmBCpp_clips`.
 
 Owner on v2: "looks very normal"; the bar is Higgsfield-level cinematic. New since v2: free local generated footage
 (Wan 2.2 via Wan2GP, `.claude/skills/wan-video`) and free local music (ACE-Step 1.5 in Wan2GP). Generated shots show
@@ -15,21 +19,21 @@ Assumptions for all three: 20 to 25 s, vertical 1080 x 1920 (Reels, Shorts, What
 generated locally plus a few effects, no voice, nothing paid. About 7 generated shots, about 1.5 h of unattended
 generation.
 
-### A. 5:40 am, Hostel Block C (recommended: a stranger knows this morning)
+### A. 7:00 am, Hostel Block C (building first; owner liked all three, 2026-12-01, and moved the time to 7)
 - Device and form: a moment in someone's day, as an endless zoom. We never see the person, only their morning; each
   shot dives into a detail that becomes the next world.
-- Sees and feels: a sleeping hostel in blue pre-dawn, one phone lighting a dark room orange. The camera falls into the
-  phone, into focus mode's rest ring, out through a rooftop water tank as the sun comes up; the week plays as a story,
-  the shield draws itself. It feels like the quiet, private win of training before anyone else is up.
-- First 2 s: frame 0, a dark hostel corridor, rows of shut doors, one door edged in orange light; the line "5:40 am."
-  lands, then "Everyone's asleep."
+- Sees and feels: a hostel in early-morning haze before the first class, one lamp lighting a room orange. The camera falls into the
+  phone, into focus mode's rest ring, out onto a rooftop with a water tank as the sun breaks the haze; the week plays as a story,
+  the shield draws itself. It feels like the quiet, private win of training before class.
+- First 2 s: frame 0, a hazy hostel corridor, rows of shut doors, one door edged in orange light; the line "7:00 am."
+  lands, then "Class at 9."
 - Beats: corridor (hook) → push into the orange-lit door → phone face up on a steel trunk, Levlofit Today glowing
   (real screen composited) → dive into Start workout → focus mode, rest ring counting (real) → the ring becomes the
   rising sun over a rooftop with a water tank (generated) → recap lights the muscles (real) → "Day 24." flame →
   shield draws, "Earned, never given." → mark and levlofit.pages.dev.
-- Look: blue-black pre-dawn grade, one practical orange light per shot (lamp, phone, sun), 35 mm grain; Unbounded
+- Look: cool early-morning haze, one practical orange light per shot (lamp, phone, sun), 35 mm grain; Unbounded
   titles, five words at most a line.
-- Sound: low lo-fi pulse about 85 bpm, near silent in the corridor, the beat drops as the sun clears the tank; soft
+- Sound: low lo-fi pulse about 85 bpm, quiet in the corridor, the beat drops as the sun clears the tank; soft
   tick under the rest ring, one riser into the shield.
 
 ### B. One light (the bold one)

@@ -32,6 +32,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Owner request 2026-12-01, viral share layer, part 1: every share picture as Square, Story (9:16) or Your photo (stats over a gallery photo, never uploaded); the site link goes with every share | Source and Automated (727 pass); not on a phone, not released |
 | Owner request 2026-12-01, expressive redesign, part 1 (Material 3 Expressive): button shape morph on press app-wide; emphasized page titles | Source and Automated (728 pass, 200 % text test included); not on a phone, not released |
 | Video tooling, owner choice 2026-12-01: Wan2GP (WanGP Community License; outputs ours, credit only if outputs are sold) with Wan 2.2 TI2V 5B (Apache-2.0), installed locally at C:\Projects\Wan2GP outside the repo, uv venv, PyTorch 2.10 CUDA 13 on the RTX 5060; project skill .claude/skills/wan-video; muapi.ai skills declined (paid) | Installed and tested: 704x1280 at 50 steps is clean (about 10.5 min per 2 s); 480p faces fail |
+| Film v3 (owner 2026-12-01): A "7:00 am, Hostel Block C" built in media/film-v3a (26.6 s vertical; five local Wan 2.2 shots, real app recorded at a mocked 7:02 including the app's own level-up, ACE-Step 1.5 music); B and C parked by the owner (generation too slow) | A rendered and checked frame by frame; not posted |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
 
 ## 2. Next, in order
