@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/app_version.dart';
@@ -99,5 +100,16 @@ void main() {
     expect(updateToNotify(body, currentBuild: 10, alreadyNotified: 10)?.build, 11);
     expect(updateToNotify(body, currentBuild: 11), isNull);
     expect(updateToNotify('not json', currentBuild: 10), isNull);
+  });
+
+  test('update notification has its own sound on its own loud channel, and the sound ships in the APK', () {
+    expect(updateNotificationDetails.channelId, 'levlo_updates_v2');
+    expect(updateNotificationDetails.importance, Importance.high);
+    expect(updateNotificationDetails.playSound, isTrue);
+    expect((updateNotificationDetails.sound! as RawResourceAndroidNotificationSound).sound, 'levlo_update');
+    final wav = File('android/app/src/main/res/raw/levlo_update.wav').readAsBytesSync();
+    expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+    expect(wav.length, greaterThan(50000)); // about 1.5 s, not an empty file
+    expect(File('android/app/src/main/res/raw/keep.xml').readAsStringSync(), contains('@raw/levlo_update'));
   });
 }

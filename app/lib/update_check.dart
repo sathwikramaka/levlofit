@@ -68,6 +68,20 @@ Future<Update?> checkForUpdate({http.Client? client}) => _check ??= () async {
 // app is closed, and notifies once per version. The timing is Android's: it can be late, and battery savers can delay it.
 
 const _notifiedKey = 'update_notified_build';
+
+/// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_update_sound.py): the logo's
+/// bubble drops into the L, bounces and lands, then three notes climb. Only update notifications use it, so the sound
+/// alone says "a new version is out". High importance, so it sounds and shows at the top of the screen.
+const updateNotificationDetails = AndroidNotificationDetails(
+  'levlo_updates_v2',
+  'App updates',
+  channelDescription: 'When a new version of Levlofit is out, with its own sound',
+  importance: Importance.high,
+  priority: Priority.high,
+  playSound: true,
+  sound: RawResourceAndroidNotificationSound('levlo_update'),
+  color: Color(0xFFFF6A1A),
+);
 const _watchTask = 'levlofit_update_watch';
 
 /// The update to notify about: only a newer version, and only once for each one.
@@ -98,13 +112,13 @@ void updateWatchDispatcher() {
     if (u == null) return true;
     final plugin = FlutterLocalNotificationsPlugin();
     await plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    // v1 used the phone's default sound; Android fixes a channel's sound when it is created, so v2 is a new channel.
+    await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.deleteNotificationChannel(channelId: 'levlo_updates_v1');
     await plugin.show(
       id: 2, // below the reminder ids, so the reminder schedule never cancels it
       title: 'Levlofit ${u.version} is ready',
       body: 'Open Levlofit to install the update.',
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails('levlo_updates_v1', 'App updates', channelDescription: 'When a new version of Levlofit is out', color: Color(0xFFFF6A1A)),
-      ),
+      notificationDetails: const NotificationDetails(android: updateNotificationDetails),
     );
     await saved.setInt(_notifiedKey, u.build);
     return true;

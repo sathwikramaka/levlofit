@@ -62,6 +62,7 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 
 | Component | Rule |
 |---|---|
+| Update sound | Only the new-version notification uses it: a falling glide (the bubble dropping into the L), a soft low thump and one smaller bounce, then G5, D6, G6 as soft bells over a quiet G4; 1.5 s, peak -3 dBFS. The reminder chime only rises, so the two never sound alike |
 | Page titles | Big title (Geist 800, 34) fades over the first 44 dp of scroll while the same title settles into the top bar (titleMedium, 700), so the page always says where you are |
 | Tab change | Fade through (360 ms): the old tab is gone in the first third, the new one fades in from 94 % scale; none with reduced motion |
 | Bottom bar | Docked; five named tabs in fixed positions; current tab has a soft orange mark behind its icon, the icon filled, and a bolder name |

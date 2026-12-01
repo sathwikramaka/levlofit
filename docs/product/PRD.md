@@ -136,7 +136,8 @@ through the web app. People with medical conditions are told to involve a doctor
   a quarter grains and a quarter protein foods (milk, oil and shakes sit beside the plate). Exercise library; glossary; BMI and
   body-fat tools.
 - Google or email sign-in, Terms and Privacy at sign-up, delete account, send feedback (saved and emailed), in-app update, and an Android
-  notification when a new version is out (checked about every 12 hours, once per version).
+  notification when a new version is out (checked about every 12 hours, once per version), with Levlofit's own update
+  sound: the logo's bubble drops into the L, bounces and lands, then three notes climb (owner request 2026-12-01).
 
 ### Website
 - Marketing pages, Handbook pages, privacy, terms, delete-account, APK download, web app at `/app/`.
