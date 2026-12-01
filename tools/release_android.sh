@@ -33,8 +33,13 @@ fi
 tools/build_site.sh
 npx --yes wrangler pages deploy website/out --project-name levlofit --branch main
 
-served=$(curl -fsS "$SITE/version.json?$(date +%s)" | python -I -c 'import json, sys; print(json.load(sys.stdin)["build"])')
-[ "$served" = "$BUILD" ] || { echo "Deployed, but $SITE/version.json still says build $served." >&2; exit 1; }
+# The CDN can take a minute to serve the new file (release 1.1.6 stopped here once), so wait up to 2 minutes.
+for try in $(seq 1 24); do
+  served=$(curl -fsS "$SITE/version.json?$(date +%s)" | python -I -c 'import json, sys; print(json.load(sys.stdin)["build"])')
+  [ "$served" = "$BUILD" ] && break
+  sleep 5
+done
+[ "$served" = "$BUILD" ] || { echo "Deployed, but $SITE/version.json still says build $served after 2 minutes." >&2; exit 1; }
 # Only now that the APK is live: older builds' coach, plan and body-check calls answer "update" (functions/_shared/rate.ts).
 supabase secrets set "MIN_APP_BUILD=${MIN_BUILD:-$BUILD}" --project-ref ndeozgxowggkljluaccz
 
