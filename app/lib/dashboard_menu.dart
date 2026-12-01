@@ -403,7 +403,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         const SizedBox(height: 6),
         Row(children: [
           Expanded(child: Text(name, style: t.titleLarge)),
-          if (done) Text('DONE', style: monoLabel(context).copyWith(color: c.tertiary)),
+          if (done) Text('DONE', style: monoLabel(context).copyWith(color: successColor(context))),
         ]),
         const SizedBox(height: 2),
         Text(meta, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -2365,21 +2365,20 @@ List<Widget> _progressBody(
   );
 
   return [
-    // The week as a story leads the page: the reward for showing up, before the numbers.
-    _WeekStoryButton(report: report),
-    // The verdict, as the answer to the page's question, right under the story once there is a trend to judge.
-    if (trend != null) ...[const SizedBox(height: 12), weightTile],
-    const SizedBox(height: 12),
+    // The week leads the page, with its story one tap away: the reward for showing up, before the numbers.
     WeeklyReportCard(
       report: report,
+      story: _WeekStoryButton(report: report),
       // Only a week with training in it is offered for sharing.
       onShare: report.done == 0 ? null : () => showShareSheet(context, weekShareCard(report, streakWeeks: weekStreak(days, monday, perWeek).weeks),
           fileName: 'levlofit-week.png', text: 'My week on Levlofit'),
     ),
+    // The verdict, as the answer to the page's question, right under the week once there is a trend to judge.
+    if (trend != null) ...[const SizedBox(height: 12), weightTile],
     const SizedBox(height: 12),
     IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: '$adherence', label: 'ADHERENCE %', accent: true)),
+        Expanded(child: _Stat(value: '$adherence', label: 'ADHERENCE %')),
         const SizedBox(width: 10),
         Expanded(child: _Stat(value: '${days.length}', label: 'SESSIONS')),
         const SizedBox(width: 10),
@@ -2854,15 +2853,14 @@ class _WeightPainter extends CustomPainter {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, this.accent = false});
+  const _Stat({required this.value, required this.label});
   final String value, label;
-  final bool accent;
 
   @override
   Widget build(BuildContext context) => _Tile(
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CountUp(value, style: monoNumber(context, size: 28).copyWith(color: accent ? Theme.of(context).colorScheme.tertiary : null)),
+          CountUp(value, style: monoNumber(context, size: 28)),
           const SizedBox(height: 4),
           FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: monoLabel(context).copyWith(fontSize: 10))),
         ]),
@@ -2946,39 +2944,33 @@ class _WeekStoryButtonState extends State<_WeekStoryButton> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
     final r = widget.report;
-    // A graphite card, the story's own colours: the week's headline and a play button that starts it.
+    // A quiet row inside the week's report: the orange play disc is the page's one action.
     return Semantics(
       button: true,
-      label: 'Play your week, ${r.done} of ${r.planned} sessions',
+      label: 'Play your week as a story, ${r.done} of ${r.planned} sessions',
       excludeSemantics: true,
       child: Pressable(
         child: Material(
-          color: graphite,
-          borderRadius: BorderRadius.circular(cardRadius),
+          color: c.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: _opening ? null : _open,
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(8),
               child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('YOUR WEEK  ·  ${weekSpan(r.monday)}', style: monoLabel(context).copyWith(color: const Color(0xFFFF8A4C))),
-                    const SizedBox(height: 8),
-                    Text('${r.done} of ${r.planned} sessions', style: t.titleLarge?.copyWith(color: cloud)),
-                    const SizedBox(height: 4),
-                    Text('Play it as a story', style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.6))),
-                  ]),
-                ),
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 40,
+                  height: 40,
                   decoration: const BoxDecoration(color: accent, shape: BoxShape.circle),
                   child: _opening
-                      ? const Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(strokeWidth: 2, color: graphite))
-                      : const Icon(LvIcons.play, size: 22, color: graphite),
+                      ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2, color: graphite))
+                      : Icon(LvIcons.filled(LvIcons.play), size: 18, color: graphite),
                 ),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Play your week as a story', style: t.titleSmall)),
               ]),
             ),
           ),

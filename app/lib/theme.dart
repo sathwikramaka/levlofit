@@ -15,6 +15,9 @@ const cardRadius = 20.0;
 /// Progress and done fills: green, the one colour beside the orange. Pair it with a number or label.
 Color progressColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF8CC67A) : const Color(0xFF7DB86A);
 
+/// Done as text or a small mark (DESIGN.md `success`): readable where the progress green is too light for text.
+Color successColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF5FB482) : const Color(0xFF2F7D4F);
+
 // Role mapping: primary = accent, secondary = ink, tertiary = accent-text,
 // surfaceContainerHighest = surface-2, onSurfaceVariant = muted, outline = border.
 const _light = ColorScheme(

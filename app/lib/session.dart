@@ -700,15 +700,16 @@ class SessionPlanList extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleSmall),
+                    // The dose first and in ink: it is what the person does; the muscles and swaps are context.
+                    Text(
+                      [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join('  ·  '),
+                      style: t.bodyMedium,
+                    ),
                     if (moveGuide[id]?.main case final m? when m.isNotEmpty)
-                      Text('Targets ${m.join(', ').toLowerCase()}', style: muted?.copyWith(color: c.tertiary)),
+                      Text('Targets ${m.map(plainMuscle).join(', ')}', style: muted),
                     // Same muscles, another way: any one of these does the job (Levlofit AI can make a swap stick).
                     if ([for (final v in moveGuide[id]?.versions ?? const <String>[]) ?moveGuide[v]?.name].take(3).toList() case final alt when alt.isNotEmpty)
                       Text('Or: ${alt.join(', ')}', style: muted),
-                    Text(
-                      [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join('  ·  '),
-                      style: muted,
-                    ),
                   ]),
                 ),
               ]),

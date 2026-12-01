@@ -431,8 +431,8 @@ class _HabitsScreenState extends State<_HabitsScreen> {
                   duration: motion(context, Motion.medium),
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(color: doneOn(today) ? c.primary : c.surface, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? c.primary : c.outline, width: 1.5)),
-                  child: Icon(doneOn(today) ? LvIcons.check : icon, size: 17, color: doneOn(today) ? c.onPrimary : c.onSurfaceVariant),
+                  decoration: BoxDecoration(color: doneOn(today) ? progressColor(context) : c.surface, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? progressColor(context) : c.outline, width: 1.5)),
+                  child: Icon(doneOn(today) ? LvIcons.check : icon, size: 17, color: doneOn(today) ? graphite : c.onSurfaceVariant),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

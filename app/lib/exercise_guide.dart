@@ -43,6 +43,12 @@ const _press = ['znQUdHY', 'A6wtbuL'];
 
 List<String> _others(List<String> family, String id) => [for (final x in family) if (x != id) x];
 
+/// "Deltoid, anterior" reads as "anterior deltoid" in a list.
+String plainMuscle(String m) => switch (m.split(', ')) {
+      [final a, final b] => '$b $a'.toLowerCase(),
+      _ => m.toLowerCase(),
+    };
+
 const _pushMain = ['Pectoralis major', 'Deltoid, anterior', 'Triceps brachii'];
 const _rowMain = ['Latissimus dorsi', 'Rhomboids', 'Trapezius, middle fibres', 'Deltoid, posterior'];
 const _squatMain = ['Quadriceps', 'Gluteus maximus'];

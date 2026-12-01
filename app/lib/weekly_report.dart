@@ -176,9 +176,10 @@ ShareCard weekShareCard(WeekReport r, {required int streakWeeks}) => ShareCard(
     );
 
 class WeeklyReportCard extends StatelessWidget {
-  const WeeklyReportCard({super.key, required this.report, this.onShare});
+  const WeeklyReportCard({super.key, required this.report, this.onShare, this.story});
   final WeekReport report;
   final VoidCallback? onShare;
+  final Widget? story; // the "play your week" button, under the headline
 
   @override
   Widget build(BuildContext context) {
@@ -205,6 +206,7 @@ class WeeklyReportCard extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         Text(r.observation, style: t.titleMedium),
+        if (story case final s?) ...[const SizedBox(height: 12), s],
         const SizedBox(height: 10),
         row('Training sessions', '${r.done} / ${r.planned}'),
         row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} / 7'),

@@ -912,7 +912,7 @@ class _Bento extends StatelessWidget {
             ),
           'levelup' => _levelCard(data, logged, minutes, dailyTasks),
           'read' => _ReadCard(slugs: readsFor(trainingDay: isTrainingDay), day: today),
-          'week' => _WeekStrip(monday: monday, today: today, dayGoal: dayGoal, logged: logged, streak: streak),
+          'week' => _WeekStrip(monday: monday, today: today, dayGoal: dayGoal, logged: logged),
           'hydration' => _HydrationTile(ml: data.water[today] ?? 0, target: waterTarget(data.profile, training: isTrainingDay), onAdd: onAddWater, onOpen: () => onOpen(_Tab.hydration)),
           'habits' => _HabitsTile(
               done: habits.where((h) => h.$5(today)).length,
@@ -1154,7 +1154,7 @@ class _TodayCard extends StatelessWidget {
           Container(width: 8, height: 8, decoration: BoxDecoration(color: isTrainingDay ? c.primary : c.onSurfaceVariant, shape: BoxShape.circle)),
           const SizedBox(width: 8),
           Expanded(child: Text(isTrainingDay ? 'TODAY\'S WORKOUT' : 'TODAY', style: monoLabel(context))),
-          if (done) Text('DONE', style: monoLabel(context).copyWith(color: c.tertiary)),
+          if (done) Text('DONE', style: monoLabel(context).copyWith(color: successColor(context))),
         ]),
         const SizedBox(height: 10),
         Text(isTrainingDay ? name : 'Rest day', style: t.titleLarge),
@@ -1182,8 +1182,8 @@ class _TodayCard extends StatelessWidget {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
-                    child: Icon(LvIcons.check, size: 18, color: c.onPrimary),
+                    decoration: BoxDecoration(color: progressColor(context), shape: BoxShape.circle),
+                    child: Icon(LvIcons.check, size: 18, color: graphite),
                   ),
                   const SizedBox(width: 10),
                   Expanded(child: Text('Done today', style: t.titleMedium)),
@@ -1489,11 +1489,10 @@ class _ReadCardState extends State<_ReadCard> {
 }
 
 class _WeekStrip extends StatelessWidget {
-  const _WeekStrip({required this.monday, required this.today, required this.dayGoal, required this.logged, required this.streak});
+  const _WeekStrip({required this.monday, required this.today, required this.dayGoal, required this.logged});
   final DateTime monday, today;
   final Map<int, _Json?> dayGoal;
   final Set<DateTime> logged;
-  final int streak;
 
   @override
   Widget build(BuildContext context) {
@@ -1503,7 +1502,7 @@ class _WeekStrip extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Label(
           'THIS WEEK',
-          trailing: Text(streak > 0 ? '$streak WEEK${streak == 1 ? '' : 'S'} ON PLAN' : 'PLANNED  ·  DONE', style: monoLabel(context).copyWith(color: streak > 0 ? c.tertiary : null)),
+          trailing: Text('PLANNED  ·  DONE', style: monoLabel(context)),
         ),
         const SizedBox(height: 14),
         Row(children: [
@@ -1529,12 +1528,12 @@ class _WeekStrip extends StatelessWidget {
                           height: 34,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: done ? c.primary : (planned ? Colors.transparent : c.surfaceContainerHighest),
+                            color: done ? progressColor(context) : (planned ? Colors.transparent : c.surfaceContainerHighest),
                             shape: BoxShape.circle,
-                            border: Border.all(color: done ? c.primary : (planned ? c.onSurface : Colors.transparent), width: 1.5),
+                            border: Border.all(color: done ? progressColor(context) : (planned ? c.onSurface : Colors.transparent), width: 1.5),
                           ),
                           child: done
-                              ? Icon(LvIcons.check, size: 16, color: c.onPrimary)
+                              ? const Icon(LvIcons.check, size: 16, color: graphite)
                               : Text('${day.day}', style: monoNumber(context, size: 12).copyWith(color: planned ? c.onSurface : c.onSurfaceVariant)),
                         ),
                       ),
@@ -1642,7 +1641,7 @@ class _BodyTile extends StatelessWidget {
     // WHO adult bands (tools.dart bmiBandWho, as the BMI calculator), drawn on a 14 to 42 scale.
     const lo = 14.0, hi = 42.0;
     double at(double v) => ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
-    final success = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF5FB482) : const Color(0xFF2F7D4F);
+    final success = successColor(context);
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const _Label('BODY  ·  BMI'),
@@ -1922,7 +1921,7 @@ class _RewardsCardState extends State<_RewardsCard> {
         Wrap(spacing: 14, runSpacing: 6, children: [
           for (final x in widget.tasks)
             Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(x.done ? LvIcons.checkCircle : LvIcons.minus, size: 16, color: x.done ? c.primary : c.onSurfaceVariant),
+              Icon(x.done ? LvIcons.checkCircle : LvIcons.minus, size: 16, color: x.done ? successColor(context) : c.onSurfaceVariant),
               const SizedBox(width: 4),
               Flexible(child: Text(x.label, style: t.bodySmall)),
             ]),

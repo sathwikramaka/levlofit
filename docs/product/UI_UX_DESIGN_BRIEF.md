@@ -40,7 +40,8 @@ number has a label or unit.
 | Bar, filled panels | `#3A3A3E` charcoal | `#2A2A2E`, panels `#18181B` |
 
 Text on orange is dark, never white. Orange marks the main action, level and rank progress, and the bubble. Green only
-for progress and done, always with a number or label. No other accents.
+for progress and done, always with a number or label: done marks (Today's "Done today", the week strip's done days, DONE labels
+in green text `#2F7D4F` / `#5FB482`) are never orange. No other accents.
 
 ## 3. Type
 
@@ -79,6 +80,8 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Your day | One card of four mini rings (water, food, steps, check-in), green as each target is reached; each opens its screen |
 | Today's session and level cards | The session shows each move's picture and name only (doses are on the session screen); the level card keeps level, rank, EXP bar and streak, then one line: EXP today and how many quests are left |
 | Focus mode | Always dark like a gym display: move name, SET n OF m, the weight to beat in Unbounded 64, last time faint under it, one big Log set; rest as a 120 dp ring; scrolls instead of clipping at large text |
+| Progress week | One card: last week's report with "Play your week as a story" (orange play disc on a quiet grey row) under the headline; no second, dark card above it |
+| Session move list | Picture, name, then the dose (sets, reps, rest) in ink; muscles ("anterior deltoid", not "deltoid, anterior") and swaps muted below |
 | Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, flame, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
 | Loading and empty | Loading: blocks in the shape of the content, breathing between 45 and 100 % opacity. Empty: a 96 dp line drawing (plate, search glass, camera, speech bubble) with the orange bubble at its edge and one plain line |
 | Widgets | Today widget adds a flame, streak, level and a thin green level bar; a 1 x 1 streak widget shows the flame, days and level; graphite, 20 dp corners |

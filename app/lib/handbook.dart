@@ -18,7 +18,7 @@ import 'theme.dart';
 typedef _Json = Map<String, dynamic>;
 
 // DESIGN.md success token; the theme has no slot for it.
-Color _success(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF5FB482) : const Color(0xFF2F7D4F);
+Color _success(BuildContext context) => successColor(context);
 
 /// Book volumes are numbered in Roman numerals (Volume I); the short chapters use Part A to E.
 String partLabel(String part) => RegExp(r'^[IVX]+$').hasMatch(part) ? 'VOLUME $part' : 'PART $part';
