@@ -271,6 +271,10 @@ class _RiseTransitions extends PageTransitionsBuilder {
   }
 }
 
+/// Pill at rest, a rounded square while pressed: the press is felt in the shape, then springs back.
+final _pressMorph = WidgetStateProperty.resolveWith<OutlinedBorder>((states) =>
+    states.contains(WidgetState.pressed) ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)) : const StadiumBorder());
+
 ThemeData _build(ColorScheme c, Color bg) {
   final r12 = BorderRadius.circular(18);
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
@@ -280,7 +284,8 @@ ThemeData _build(ColorScheme c, Color bg) {
 
   final text = GoogleFonts.geistTextTheme(ThemeData(brightness: c.brightness).textTheme)
       .copyWith(
-        headlineMedium: GoogleFonts.geist(fontSize: 30, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.75),
+        // Emphasized (Material 3 Expressive): page titles and big questions heavier and tighter than body headings.
+        headlineMedium: GoogleFonts.geist(fontSize: 34, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -1.2),
         titleLarge: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5),
         titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600),
         bodyLarge: GoogleFonts.geist(fontSize: 16, height: 1.5),
@@ -314,26 +319,23 @@ ThemeData _build(ColorScheme c, Color bg) {
         disabledBackgroundColor: c.surfaceContainerHighest,
         disabledForegroundColor: c.onSurfaceVariant,
         minimumSize: const Size(64, 52),
-        shape: const StadiumBorder(),
         textStyle: GoogleFonts.geist(fontSize: 16, fontWeight: FontWeight.w700),
-      ),
+      ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.onSurface,
         side: BorderSide(color: c.onSurface.withValues(alpha: 0.25)),
         minimumSize: const Size(64, 52),
-        shape: const StadiumBorder(),
         textStyle: GoogleFonts.geist(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
+      ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: c.onSurface,
         minimumSize: const Size(44, 44),
-        shape: const StadiumBorder(),
         textStyle: GoogleFonts.geist(fontSize: 15, fontWeight: FontWeight.w600),
-      ),
+      ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

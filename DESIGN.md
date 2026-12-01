@@ -56,7 +56,7 @@ Why this orange: Strava owns red-orange `#FC4C02` and is shown on white. Levlofi
 | Style | Size / line-height |
 |---|---|
 | Hero (web, Unbounded) | 56 to 96 / 0.95 |
-| H1 (app, Geist 700) | 28 to 34 / 1.1 |
+| H1 (app, Geist 800, emphasized, 2026-12-01) | 34 / 1.05, letter spacing -1.2 |
 | H2 | 22 to 24 / 1.2 |
 | Body | 15 to 16 / 1.5 |
 | Label | 13 to 14 / 1.3 |
@@ -120,6 +120,7 @@ Don't:
 
 - Breakpoints 375, 768, 1024, 1440. Touch targets at least 44 x 44 px with 8 px spacing.
 - Motion 150 to 250 ms for UI, ease-out on enter, exits faster; animate only opacity and transform. App tokens (2026-11-29): short 160, medium 240, long 360, reveal 700 (bars, rings), moment 900 (counts, celebrations), on the brand ease; nothing else.
+- App buttons (2026-12-01, Material 3 Expressive): pills at rest; while pressed each morphs to a rounded square (14 px) and springs back (160 ms). Shape carries the press, not a colour flash.
 - App reward moments (2026-11-30): a level-up or rank-up takes the whole screen in graphite, with one ring of short flat orange strokes bursting once as the level or badge lands; never a glow or confetti.
 - Website hero (2026-11-30): a silent 15 s loop recorded from the app's web build (sample account) plays in the phone; with reduced motion only its first frame shows.
 - Website motion (2026-11-29): the hero bubble finds its level as the page scrolls (CSS scroll-driven, centred where unsupported); "How it works" keeps an example plan beside the steps that changes with the step in view (normal scrolling, no pinning tricks); rank shields draw themselves on view.
