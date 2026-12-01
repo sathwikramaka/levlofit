@@ -1296,7 +1296,7 @@ class _HydrationTile extends StatelessWidget {
     return _Tile(
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('WATER', trailing: Icon(LvIcons.drop, size: 16, color: c.primary)),
+        const _Label('WATER', trailing: IconTile(LvIcons.drop, area: Area.water, size: 28)),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp((ml / 1000).toStringAsFixed(ml % 100 == 0 ? 1 : 2), style: monoNumber(context, size: 26)),
@@ -1332,7 +1332,7 @@ class _HabitsTile extends StatelessWidget {
     return _Tile(
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('HABITS', trailing: Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant)),
+        const _Label('HABITS', trailing: IconTile(LvIcons.moonStars, area: Area.sleep, size: 28)),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp('$done', style: monoNumber(context, size: 26)),

@@ -7,6 +7,7 @@ import 'checkin.dart' show CheckInSheet, supabaseCheckIns;
 import 'food_diary.dart' show diaryTotals, supabaseDiary;
 import 'game.dart' show bumpGame, gameRefresh;
 import 'icons.dart';
+import 'icon_tile.dart';
 import 'steps.dart' show StepsAvailability, healthConnectSteps, isoDate;
 import 'theme.dart';
 
@@ -117,6 +118,7 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
     final checked = n?.checkIn != null && n!.checkIn!.values.any((v) => v != null);
     final rings = <Widget>[
       _MiniRing(
+        area: Area.water,
         icon: LvIcons.drop,
         label: 'Water',
         value: '${(widget.waterMl / 1000).toStringAsFixed(1)} L',
@@ -124,6 +126,7 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
         onTap: widget.onWater,
       ),
       _MiniRing(
+        area: Area.food,
         icon: LvIcons.forkKnife,
         label: 'Food',
         value: kcal == null ? '-' : '${_k(kcal)} kcal',
@@ -132,12 +135,13 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
       ),
       if (n?.stepsAvailable ?? false)
         _MiniRing(
-          icon: LvIcons.personSimpleRun,
+          area: Area.move,
+          icon: LvIcons.sneakerMove,
           label: 'Steps',
           value: n!.steps == null ? 'Allow' : _k(n.steps!),
           share: n.steps == null ? 0 : n.steps! / widget.stepsTarget,
         ),
-      _MiniRing(icon: LvIcons.notePencil, label: 'Check-in', value: checked ? 'Done' : 'Add', share: checked ? 1 : 0, onTap: n == null ? null : _checkIn),
+      _MiniRing(area: Area.mind, icon: LvIcons.notePencil, label: 'Check-in', value: checked ? 'Done' : 'Add', share: checked ? 1 : 0, onTap: n == null ? null : _checkIn),
     ];
     return Material(
       color: c.surface,
@@ -154,8 +158,9 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
 }
 
 class _MiniRing extends StatelessWidget {
-  const _MiniRing({required this.icon, required this.label, required this.value, required this.share, this.onTap});
+  const _MiniRing({required this.icon, required this.label, required this.value, required this.share, required this.area, this.onTap});
   final IconData icon;
+  final Area area; // the ring and icon take this area's colour
   final String label, value;
   final double share; // 0 to 1 and over: a full ring at the target
   final VoidCallback? onTap;
@@ -181,8 +186,8 @@ class _MiniRing extends StatelessWidget {
                 tween: Tween(begin: 0, end: share.clamp(0.0, 1.0)),
                 duration: motion(context, Motion.reveal),
                 curve: spring,
-                builder: (_, v, child) => CustomPaint(painter: _RingPainter(v, progressColor(context), c.surfaceContainerHighest), child: child),
-                child: Center(child: Icon(icon, size: 20, color: done ? progressColor(context) : c.onSurface)),
+                builder: (_, v, child) => CustomPaint(painter: _RingPainter(v, area.of(context), area.of(context).withValues(alpha: 0.14)), child: child),
+                child: Center(child: Icon(LvIcons.filled(icon), size: 20, color: area.of(context))),
               ),
             ),
             const SizedBox(height: 8),

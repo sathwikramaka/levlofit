@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'home_widget.dart' show updateWidgetGame;
 import 'icons.dart';
+import 'icon_tile.dart';
 import 'level_up.dart' show LevelUpMoment;
 import 'motion_widgets.dart' show DrawnCheck, Skeleton;
 import 'main.dart' show prefs, supabase;
@@ -68,6 +69,18 @@ const quests = <Quest>[
   (id: 'read', label: 'Finish a Handbook chapter', exp: 10, most: 2),
   (id: 'pb', label: 'Set a personal best', exp: 10, most: 3),
 ];
+
+/// Each quest's icon and area colour, for its tile.
+const questLook = <String, (IconData, Area)>{
+  'train': (LvIcons.barbell, Area.move),
+  'diet': (LvIcons.forkKnife, Area.food),
+  'water': (LvIcons.drop, Area.water),
+  'steps': (LvIcons.sneakerMove, Area.move),
+  'checkin': (LvIcons.notePencil, Area.mind),
+  'habit': (LvIcons.moonStars, Area.sleep),
+  'read': (LvIcons.bookOpen, Area.sleep),
+  'pb': (LvIcons.trophy, Area.reward),
+};
 
 /// How many times [q] counted today, from the day's ledger rows.
 int questCount(Quest q, List<GameJson> earned) => earned.where((e) {
@@ -935,8 +948,11 @@ class _GameScreenState extends State<GameScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5),
                     child: Row(children: [
-                      Icon(s.badgeCodes.contains(e.key) ? LvIcons.trophy : LvIcons.minus, size: 18,
-                          color: s.badgeCodes.contains(e.key) ? c.primary : c.onSurfaceVariant),
+                      // Earned: an orange medal tile. Still to earn: the same medal, quiet.
+                      Opacity(
+                        opacity: s.badgeCodes.contains(e.key) ? 1 : 0.45,
+                        child: IconTile(LvIcons.medal, area: s.badgeCodes.contains(e.key) ? Area.reward : Area.neutral, size: 34),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -977,10 +993,16 @@ class _QuestListState extends State<_QuestList> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(children: [
-        DrawnCheck(done: n > 0, size: 18, delay: Duration(milliseconds: 200 + 90 * i)),
+        IconTile(questLook[q.id]!.$1, area: questLook[q.id]!.$2, size: 34),
         const SizedBox(width: 12),
-        Expanded(child: Text(q.label, style: t.bodyMedium?.copyWith(color: done ? c.onSurfaceVariant : null))),
-        Text(q.most > 1 ? '$n/${q.most}  +${q.exp} each' : '+${q.exp}', style: monoLabel(context)),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(q.label, style: t.bodyMedium?.copyWith(color: done ? c.onSurfaceVariant : null)),
+            Text(q.most > 1 ? '$n of ${q.most}  ·  +${q.exp} EXP each' : '+${q.exp} EXP', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        DrawnCheck(done: n > 0, size: 20, delay: Duration(milliseconds: 200 + 90 * i)),
       ]),
     );
   }

@@ -98,15 +98,15 @@ class _MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    Widget row(IconData icon, String label, VoidCallback onTap) => InkWell(
+    Widget row(IconData icon, String label, VoidCallback onTap, [Area area = Area.neutral]) => InkWell(
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(children: [
-              Icon(icon, size: 22, color: c.onSurfaceVariant),
+              IconTile(icon, area: area, size: 36),
               const SizedBox(width: 14),
               Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
               Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
@@ -123,7 +123,7 @@ class _MoreScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: Column(children: [
                 for (final (i, r) in rows.indexed) ...[
-                  if (i > 0) Divider(height: 1, indent: 52, color: c.outline),
+                  if (i > 0) Divider(height: 1, indent: 66, color: c.outline),
                   r,
                 ],
               ]),
@@ -132,21 +132,21 @@ class _MoreScreen extends StatelessWidget {
         );
     return _Page(title: 'More', children: [
       group('COACH AND LEARN', [
-        row(LvIcons.sparkle, 'Levlofit AI', () => openCoach(context)),
-        row(LvIcons.bookOpen, 'Handbook', () => onOpen(_Tab.handbook)),
-        row(LvIcons.personSimpleRun, 'Exercise library', () => onOpen(_Tab.library)),
-        row(LvIcons.lightbulb, 'Glossary', () => onOpen(_Tab.glossary)),
+        row(LvIcons.sparkle, 'Levlofit AI', () => openCoach(context), Area.reward),
+        row(LvIcons.bookOpen, 'Handbook', () => onOpen(_Tab.handbook), Area.sleep),
+        row(LvIcons.personSimpleRun, 'Exercise library', () => onOpen(_Tab.library), Area.move),
+        row(LvIcons.lightbulb, 'Glossary', () => onOpen(_Tab.glossary), Area.mind),
       ]),
       group('TRAINING', [
-        row(LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol)),
-        row(LvIcons.calendarBlank, 'Calendar', () => onOpen(_Tab.calendar)),
-        row(LvIcons.checkCircle, 'Habits', () => onOpen(_Tab.habits)),
+        row(LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), Area.move),
+        row(LvIcons.calendarBlank, 'Calendar', () => onOpen(_Tab.calendar), Area.move),
+        row(LvIcons.checkCircle, 'Habits', () => onOpen(_Tab.habits), Area.mind),
       ]),
       group('FOOD AND BODY', [
-        row(LvIcons.forkKnife, 'Food diary', () => onOpen(_Tab.foodDiary)),
-        row(LvIcons.magnifyingGlass, 'Food library', () => onOpen(_Tab.foods)),
-        row(LvIcons.drop, 'Water', () => onOpen(_Tab.hydration)),
-        row(LvIcons.scales, 'BMI calculator', () => onOpen(_Tab.bmi)),
+        row(LvIcons.forkKnife, 'Food diary', () => onOpen(_Tab.foodDiary), Area.food),
+        row(LvIcons.bowlFood, 'Food library', () => onOpen(_Tab.foods), Area.food),
+        row(LvIcons.drop, 'Water', () => onOpen(_Tab.hydration), Area.water),
+        row(LvIcons.scales, 'BMI calculator', () => onOpen(_Tab.bmi), Area.water),
       ]),
       group('ACCOUNT', [
         row(LvIcons.timer, 'Reminders', () => onOpen(_Tab.reminders)),

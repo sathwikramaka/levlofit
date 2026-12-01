@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'game.dart' show bumpGame;
+import 'icon_tile.dart';
 import 'icons.dart';
 import 'main.dart';
 import 'theme.dart';
@@ -102,12 +103,7 @@ class _CheckInCardState extends State<CheckInCard> {
     final body = Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Row(children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
-          child: Icon(summary.isEmpty ? LvIcons.notePencil : LvIcons.checkCircle, size: 20, color: summary.isEmpty ? c.onSurface : c.primary),
-        ),
+        IconTile(summary.isEmpty ? LvIcons.notePencil : LvIcons.checkCircle, area: Area.mind, size: 40),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

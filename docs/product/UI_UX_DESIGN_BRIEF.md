@@ -61,7 +61,8 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 
 | Component | Rule |
 |---|---|
-| Bottom bar | Docked; five named tabs in fixed positions; current tab has a soft orange mark behind its icon and a bolder name |
+| Bottom bar | Docked; five named tabs in fixed positions; current tab has a soft orange mark behind its icon, the icon filled, and a bolder name |
+| Icon tiles | Filled Phosphor icon on a small tile in its area's hue (water blue, food green, move teal, mind amber, sleep and reading slate blue, reward orange), shaded in that hue with a light top edge; More menu, Your day rings, quests, badges (medal; muted until earned), check-in and Today tiles (`icon_tile.dart`) |
 | Activity card | Grey panel with two arcs, white stats panel beside it |
 | Tiles | Label, big number, short caption; half-width tiles pair up |
 | Plate meal card | Plate picture, name and time, kcal and protein; closed, one line per food with its kcal; a tap opens the table with grams, protein, carbs and fat; Swap and Ate it |

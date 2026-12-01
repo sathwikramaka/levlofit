@@ -27,6 +27,7 @@ import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diary
 import 'handbook.dart';
 import 'home_widget.dart';
 import 'icons.dart';
+import 'icon_tile.dart';
 import 'main.dart';
 import 'mark.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
@@ -163,7 +164,8 @@ class _BottomBar extends StatelessWidget {
                           width: 52,
                           height: 28,
                           decoration: BoxDecoration(color: tab == lit ? c.primary.withValues(alpha: 0.16) : Colors.transparent, borderRadius: BorderRadius.circular(14)),
-                          child: Icon(icon, size: 22, color: tab == lit ? c.tertiary : c.onSurfaceVariant),
+                          // The current tab's icon fills in (Phosphor Fill), the rest stay line icons.
+                          child: Icon(tab == lit ? LvIcons.filled(icon) : icon, size: 22, color: tab == lit ? c.tertiary : c.onSurfaceVariant),
                         ),
                         const SizedBox(height: 3),
                         Text(label, maxLines: 1, style: TextStyle(fontSize: 12, height: 1.2, fontWeight: tab == lit ? FontWeight.w600 : FontWeight.w500, color: tab == lit ? c.onSurface : c.onSurfaceVariant)),
@@ -1587,7 +1589,7 @@ class _FuelTile extends StatelessWidget {
     return _Tile(
       onTap: () => _showFuel(context, plan, proteins),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('FUEL', trailing: Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant)),
+        const _Label('FUEL', trailing: IconTile(LvIcons.forkKnife, area: Area.food, size: 28)),
         const SizedBox(height: 14),
         CountUp('${food['energyKcal']}', style: monoNumber(context, size: 34)),
         Text('kcal a day', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),

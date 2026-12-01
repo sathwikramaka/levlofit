@@ -85,7 +85,8 @@ Tabular numbers everywhere a number changes (`font-variant-numeric: tabular-nums
 - **Rank badges (app):** a drawn shield with one to four chevrons, Iron to Gold in `ink` outline, Platinum to Legend filled `ink` with the orange bubble on top. Ranks never get their own colours. The EXP bar is a progress bar (green in the app).
 - **Rule and evidence boxes:** full hairline border (rule) or `surface-2` fill (evidence) with an uppercase Geist Mono label. Never a coloured left stripe.
 - **Bottom nav:** 5 items maximum, icon plus label, active item `ink` and bold.
-- **Icons:** thin-stroke line icons (1.5 px, e.g. Lucide at 1.5 or Phosphor Light), 20 to 22 px. Icon-only buttons need `aria-label`. No emoji.
+- **Icons:** Phosphor (MIT), Light weight for actions and plain rows, 20 to 22 px. Icon-only buttons need `aria-label`. No emoji.
+- **Icon tiles (app, owner request 2026-11-29):** where an icon names an area (More menu rows, Your day, quests, badges, Today tiles), it sits in Phosphor Fill on a rounded tile (radius 30 % of its size) tinted in that area's one hue, shaded top to bottom in the same hue, with a fine light edge along the top. Area hues (light / dark): water `#2F7FC1` / `#6FB2E8`, food `#3E9B5F` / `#7CCB93`, move `#1F8F99` / `#5CC9D2`, mind `#B7791F` / `#E8B455`, sleep and reading `#4F6BB8` / `#8DA2E0`, reward Levlofit Orange, neutral muted. Hues appear only on these tiles and the Your day rings, never as fills for buttons or text; the orange stays the one action colour. The current bottom-bar tab shows its icon filled.
 - **Modals:** confirmation required for destructive actions (delete account, clear logs); destructive button uses `danger`.
 
 ## 6. Layout Principles
