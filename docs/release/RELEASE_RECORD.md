@@ -2,6 +2,21 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-01: release 1.1.7, share formats, Material 3 Expressive buttons, cinematic motion, audit fixes (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 0c82590 (share layer d10c335, expressive 5b147c6, audit 7a56ce4, cinematic 1bcb94c and 34f4d43) plus the version bump 921d3c9, built with nothing uncommitted and a cleared web build folder | git log, git status |
+| What changed | App: every share as Square, Story (9:16) or Your photo, with the site link; buttons morph to a rounded square while pressed; emphasized page titles that collapse into the top bar on scroll; fade-through tab changes; week strip day names no longer touch at 360 dp. Website: hero as a dark scene with generated footage behind the real app (re-recorded at 7 am); How it works pinned on phones; hero parallax; Handbook client navigation 404s fixed (Next 16.4 export, postbuild copy); hero text no longer waits for JS; logo link name; 404 page title; WebP poster; /screens/* cached a day | git log |
+| Checks before release | flutter analyze clean, 728 pass + 1 skip; tools/release_docs.test.mjs 2/0; website lint, tsc, build; Lighthouse on the built site: accessibility 100, best practices 100, SEO 100; crawl of 84 pages, 0 broken links | command output |
+| Migration | None. 20261129200000_foods_fdc_cooked is still in source only and waits on the owner's approval | - |
+| Android APK | com.levlofit.app 1.1.7, build 22, 14,173,741 bytes | size of the live file |
+| APK SHA-256 | b26cf6b1ba99eb158ec3c4db45b676fce463be057567fcca58d09c7e297f74ee, equal on the live download, /version.json and the GitHub asset | sha256sum, gh release view |
+| Website | Cloudflare Pages deployment 6fe703da; /version.json = 1.1.7 build 22, min_build 22; /handbook/__next.handbook.__PAGE__.txt 200; /screens/* Cache-Control max-age 86400 | curl |
+| Secret | MIN_APP_BUILD = 22, set by the release script (which now waits up to 2 minutes for the CDN) | script output |
+| GitHub | Release v1.1.7 (Latest) on 921d3c9, branch pushed without force | gh release list |
+| Not verified | Nothing on a real phone: share formats and the photo picker, the button morph, the title collapse, fade-through tabs | - |
+
 ## 2026-12-01: release 1.1.6, design finish pass, icon tiles, colour and Progress fixes (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration)
 
 | What | Value | How checked |
