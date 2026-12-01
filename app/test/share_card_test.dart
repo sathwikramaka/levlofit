@@ -43,4 +43,40 @@ void main() {
     // The wordmark takes the surrounding text colour: light on the dark card, even inside a light sheet.
     expect(DefaultTextStyle.of(tester.element(find.byType(LevloWordmark))).style.color, cloud);
   });
+
+  testWidgets('story format is 9:16 with the site printed; every share carries the link', (tester) async {
+    tester.view.physicalSize = const Size(320, 640) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final card = weekShareCard(week(), streakWeeks: 5);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: SizedBox(width: 180, child: card.as(ShareFormat.story))))));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final size = tester.getSize(find.byType(ShareCard));
+    expect(size.height / size.width, closeTo(16 / 9, 0.01));
+    expect(find.text(shareSite), findsOneWidget);
+    expect(card.as(ShareFormat.story).as(ShareFormat.square).format, ShareFormat.square);
+    expect(shareText('My week on Levlofit'), 'My week on Levlofit\nhttps://levlofit.pages.dev');
+  });
+
+  testWidgets('the share sheet offers Square, Story and Your photo and switches the preview', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showShareSheet(context, weekShareCard(week(), streakWeeks: 2), fileName: 'w.png', text: 'My week'),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Square'), findsOneWidget);
+    expect(find.text('Your photo'), findsOneWidget);
+    await tester.tap(find.text('Story'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ShareCard>(find.byType(ShareCard)).format, ShareFormat.story);
+    expect(tester.takeException(), isNull);
+  });
 }

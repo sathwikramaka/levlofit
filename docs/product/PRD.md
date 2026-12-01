@@ -87,7 +87,9 @@ through the web app. People with medical conditions are told to involve a doctor
 - First win: a new plan with no session yet offers a short starter (a 25-minute setting, one set lighter).
 - Moments: a new best (heaviest, or most reps at a weight) shows while logging; passing a level check opens a level-up
   screen; Profile lists the level earned per goal. Week and level can be shared as a picture (sessions, streak, lifts,
-  check-ins, level); food and weight never appear on it.
+  check-ins, level); food and weight never appear on it. Every share picture comes as Square (feed), Story (9:16, for
+  Instagram, WhatsApp status and Reels) or Your photo (the same facts over a photo from the gallery, darkened at the
+  bottom; the photo never leaves the phone), and every share carries the link to levlofit.pages.dev.
 - Progress photos: at 4, 8 and 12 weeks between first and latest, a one-time reveal of the pair.
 - Android home screen widget: today's session and sessions this week.
 - Weekly report: sessions against plan, logged food against targets from 3 logged days, lift trend, weight change only

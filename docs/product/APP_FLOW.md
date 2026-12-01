@@ -67,6 +67,7 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 | Plan fit: Switch | Sets days per week, rebuilds the plan. Keep hides it for 4 weeks |
 | Welcome back: Got it | Hidden until the next break |
 | Log a set that beats the last best | Haptic, a "New best" note, the move card marked |
+| Any Share (week, level, recap, story card) | Sheet: Square / Story / Your photo (gallery picker; cancel keeps the last choice) ─> preview ─> Share ─> system share sheet with the picture and the site link |
 | Pass a level check | Level-up screen ─> Share (picture) or Continue |
 | Tap a nudge | Recap ─> Progress, check-in ─> Levlofit AI, meal ─> Diet |
 | Today's read | Opens the chapter |

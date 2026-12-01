@@ -82,6 +82,7 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Focus mode | Always dark like a gym display: move name, SET n OF m, the weight to beat in Unbounded 64, last time faint under it, one big Log set; rest as a 120 dp ring; scrolls instead of clipping at large text |
 | Progress week | One card: last week's report with "Play your week as a story" (orange play disc on a quiet grey row) under the headline; no second, dark card above it |
 | Session move list | Picture, name, then the dose (sets, reps, rest) in ink; muscles ("anterior deltoid", not "deltoid, anterior") and swaps muted below |
+| Share pictures | Always dark, laid out at 360 x 360 (Square) or 360 x 640 (Story, Your photo) and scaled, exported 1080 px wide; the tall ones print levlofit.pages.dev at the foot; on a photo, black at 60 % at the top and graphite at 90 % at the bottom, no box behind the text |
 | Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, flame, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
 | Loading and empty | Loading: blocks in the shape of the content, breathing between 45 and 100 % opacity. Empty: a 96 dp line drawing (plate, search glass, camera, speech bubble) with the orange bubble at its edge and one plain line |
 | Widgets | Today widget adds a flame, streak, level and a thin green level bar; a 1 x 1 streak widget shows the flame, days and level; graphite, 20 dp corners |
