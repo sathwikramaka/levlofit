@@ -2,6 +2,22 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-02: release 1.2.0, Hybrid training gaps researched, site band, README (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 28bf787 plus the version bump 1f806c7 on `levlo/handbook-book`, built from the main folder with nothing uncommitted and cleared build folders | git log, git status |
+| What changed | Hybrid training page: heat (adapt over 1 to 2 weeks, about 2% sweat loss, cooler hours, heat stroke is an emergency), air (Tainio 2016 numbers, no one-day level), fuelling for sessions over an hour, calorie target counts training days; research brief at 44 sources with the four gap searches; site "Also inside" band shows Strength and running in place of Reminders that fit; README refreshed; stale pgTAP counts in food_sources.test.sql fixed | git log v1.1.9..v1.2.0 |
+| Checks before release | tools/verify.sh all but db: flutter analyze clean, 781 pass + 1 skip; functions 300 pass, offline AI eval 91 strict pass, strict tsc; Deno check, lint, smoke 30; website lint, tsc, build; handbook checks. pgTAP on a throwaway local stack (never the dev database): 29 files, 321 tests, pass, after the stale USDA row counts were fixed | command output |
+| Migration, functions | None. coach-chat v57 and generate-plan v50 unchanged | - |
+| Android APK | com.levlofit.app 1.2.0, build 25, 14,328,905 bytes (GitHub asset size) | gh release view |
+| APK SHA-256 | 3ed009085e701e6523d85b8fe1771b4e8876e1f7b15ab840953ca439e7ef0efa on /version.json (the script builds the site with the APK it attaches to GitHub); the live download was not re-downloaded and re-hashed this time, only its headers read (200) | curl |
+| Website | Cloudflare Pages deployment 2cfa5623; /version.json = 1.2.0 build 25, min_build 25; home page shows "Strength and running"; /app/ 200 | curl |
+| Secret | MIN_APP_BUILD = 25, set by the release script | script output |
+| GitHub | Release v1.2.0 (Latest) on 1f806c7, branch pushed without force | gh release list |
+| Users | Reached by the in-app update notice (every 12 hours, once per version) and the forced update card; no email or message was sent | - |
+| Not verified | Nothing on a real phone; no coach, doctor or dietitian has reviewed the hybrid content; the heat, air and fuelling lines are sourced at abstract level only | - |
+
 ## 2026-12-02: foods migration 20261129200000_foods_fdc_cooked applied (owner-approved: this migration only)
 
 | What | Value | How checked |
