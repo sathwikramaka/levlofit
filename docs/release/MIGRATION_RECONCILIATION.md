@@ -84,6 +84,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261113100000_handbook_book_closing | 2026-11-13 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-13 (docs/release/RELEASE_RECORD.md, release 1.1.2); 77 rows verified |
 | 20261114100000_protocol_changes | 2026-11-14 through `supabase db query --linked` (history not written) | Applied 2026-11-14 (docs/release/RELEASE_RECORD.md, release 1.1.3); column and checks verified |
 | 20261129100000_game_exp | 2026-11-29 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-29 (docs/release/RELEASE_RECORD.md, release 1.1.5); 4 tables with RLS, 12 functions and grants verified |
+| 20261202100000_handbook_book_hybrid | 2026-12-02 one transaction (a single DO block: the file's statement unchanged plus in-transaction checks) through the Supabase MCP `execute_sql` (history not written; `supabase db query --linked` could not reach the pooler that day: connection timed out) | Applied 2026-12-02 (docs/release/RELEASE_RECORD.md, release 1.1.9); before: 77 chapters, ids 1 to 77, `handbook_reads` 0, chapter 67 old title, body md5 a336dce7; after: new title, minutes 7, body_md md5 c1b1f180 and blocks md5 1744f25d equal to hashes Postgres computed from the file in a scratch database, 77 chapters, other 76 rows unchanged (checked in the same transaction), `handbook_reads` still 0, full-text search finds "hybrid" at id 67 only |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -205,12 +206,7 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (2), updated 2026-12-02
-
-- 20261202100000_handbook_book_hybrid (owner request 2026-12-02: hybrid training in the Handbook). Data only: one upserted row, chapter 67
-  `combining-training`, by id with no delete (checked twice on a throwaway Postgres 17: neighbours untouched, 3 read-history rows kept, full-text
-  search finds "hybrid"). Never replace it with a delete-and-reinsert: `handbook_reads` references the table with on delete cascade. Owner
-  approval needed; checklist 3.7ah. Order: `generate-plan` 3.6.0 first (the chapter describes a beginner's easy run), then this file, then coach-chat, then the website.
+## Pending production items (1), updated 2026-12-02
 
 - 20261129200000_foods_fdc_cooked (owner request 2026-11-29: more foods). Data only: 29 cooked staples and Indian dishes (cooked rice, dal,
   rajma, chana, roti, paratha, naan, idli, dosa, upma, biryani, curries, samosa, pakora) from USDA FoodData Central
@@ -219,6 +215,8 @@ tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
   needed; checklist 3.7ag.
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
+
+20261202100000_handbook_book_hybrid applied 2026-12-02 before release 1.1.9 (checklist 3.7ah): data only, one upserted row, chapter 67 `combining-training`, by id with no delete. Never replace it with a delete-and-reinsert: `handbook_reads` references the table with on delete cascade. Rollback if ever needed: re-insert chapter 67 from `20261113100000_handbook_book_closing` with `on conflict (id) do update` (its body md5 a336dce7162319db6836c3d5a5bf05b9 equalled production's before the apply).
 
 Applied 2026-11-07 (kept for the record):
 

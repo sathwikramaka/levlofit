@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-02, for release 1.1.8 (strength plus running is source only, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-02, for release 1.1.9. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
