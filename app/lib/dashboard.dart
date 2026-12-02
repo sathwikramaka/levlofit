@@ -51,7 +51,7 @@ import 'tools.dart';
 import 'update_check.dart';
 import 'weekly_report.dart';
 import 'workout_prefs.dart' show WorkoutPrefsSection;
-import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, goalKind, hybridBalance, hybridSwitch, kindWord, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
+import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, firstWeekTarget, goalKind, hybridBalance, hybridSwitch, kindWord, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
 
 part 'dashboard_hybrid.dart';
 part 'dashboard_menu.dart';
@@ -919,7 +919,7 @@ class _Bento extends StatelessWidget {
     final tasks = {for (final h in habits) h.$1: h.$5};
 
     Widget card(String id) => switch (id) {
-          'rings' => _Rings(days: doneThisWeek, daysTarget: perWeek, minutes: minutesThisWeek, minutesTarget: moveTarget, streak: streak, forgiven: onPlan.forgiven),
+          'rings' => _Rings(days: doneThisWeek, daysTarget: firstWeekTarget(perWeek, doneThisWeek, dayGoal.keys, monday, joinedDay()), minutes: minutesThisWeek, minutesTarget: moveTarget, streak: streak, forgiven: onPlan.forgiven),
           'today' => _TodayCard(
               isTrainingDay: isTrainingDay || ownAddOn != null,
               goal: cardGoal,
@@ -1167,6 +1167,7 @@ class _TodayCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final name = (goal['name'] ?? goal['goal']) as String;
     final level = goal['startLevel'] as int;
+    final lead = liftFirstBlocks((goal['kind'] as String?) ?? 'strength', blocks); // a run day's strength add-on goes first
     final meta = ['Level $level', if (levelRow != null) levelRow!['title'] as String, if (minutes != null) '$minutes min'].join('  ·  ');
     void start({bool short = false}) => Navigator.push(
           context,
@@ -1198,10 +1199,21 @@ class _TodayCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(isTrainingDay ? meta : 'Sleep, walk and eat well.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         if (isTrainingDay) ...[
+          // A run day's strength add-on comes first: lift first, then run (liftFirstBlocks).
+          for (final b in lead) ...[
+            const SizedBox(height: 16),
+            Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+            const SizedBox(height: 8),
+            MoveStrip(ids: b.ids, level: b.level, tile: 88, injury: injury, lighter: lighter || medicalHold, dose: false),
+          ],
           const SizedBox(height: 16),
+          if (lead.isNotEmpty) ...[
+            Text('THEN  ·  ${name.toUpperCase()}', style: monoLabel(context)),
+            const SizedBox(height: 8),
+          ],
           MoveStrip(ids: ids, level: level, tile: 112, injury: injury, lighter: lighter || medicalHold, dose: false),
         ],
-        for (final b in blocks) ...[
+        for (final b in blocks.where((b) => !lead.contains(b))) ...[
           const SizedBox(height: 12),
           Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
           if (b.ids.isNotEmpty) ...[

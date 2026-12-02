@@ -57,6 +57,7 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 | Action | Result |
 |---|---|
 | Start session | Session screen ─> warm-up, sets (a lift's sets are saved one by one; ticks on other moves are kept on the phone until Finish, for the same session within 4 hours), rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
+| Run day with a strength add-on | Today card and plan sheet: the add-on first, then "Then: <run>"; session screen: "Lift first, then run" note, strength warm-up, the add-on moves, "Then: main session", the run |
 | Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet |
 | Session: Focus (play icon) | One set per page ─> Log set (lifts ask reps and load) ─> moves to the next set; swipe either way; calculator icon ─> plate calculator; X ─> back to the list |
 | Progress: Play your week | Story cards (sessions, lifts, check-ins, streak, level, next step); tap left or right, hold to pause, Share this; closes after the last |

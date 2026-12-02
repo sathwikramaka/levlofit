@@ -1,7 +1,13 @@
-# Proposal: more weekly volume for Muscle building and Aesthetic physique (draft for the owner, 2026-12-02)
+# More weekly volume for Muscle building and Aesthetic physique (drafted 2026-12-02, built 2026-12-03)
 
-**Nothing here is built.** It changes what users train, so it needs the owner's approval of the moves, the sets and the
-session time first.
+**Built 2026-12-03 as drafted**, on the owner's instruction to complete all remaining tasks. The four decisions at the end were
+taken as proposed: the four moves and two moves per session; the extra 12 minutes, with the time fit protecting short
+settings; two bodyweight moves for the no-kit tier; no new wording on the goal card. The six ids' names, muscles, equipment
+and animations were read again in the live catalogue on 2026-12-03 (read-only) and match the table below. Where: `_growthExtras`
+and `moveLoads` in `app/lib/session.dart`, the guide entries and cues in `app/lib/exercise_guide.dart`, the server's copy of the
+move list in `supabase/functions/_shared/swap.ts` (source only: `coach-chat` is not redeployed until the owner approves, so
+until then Levlofit AI does not offer swaps for the six new moves), and `app/test/muscle_volume_test.dart`. The text below is the
+proposal as it was written.
 
 ## The problem, in numbers
 

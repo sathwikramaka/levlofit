@@ -97,6 +97,11 @@ through the web app. People with medical conditions are told to involve a doctor
 - Workout: a Monday-to-Sunday picker; each day written out as a plan sheet: warm-up list, then each move with sets,
   reps, reps in reserve and rest. Diet: each meal as a table of items with kcal, protein, carbs and fat and a subtotal,
   and a total for the day against the targets (after the owner's own plan sheet, 2026-11-12).
+- Muscle building and Aesthetic physique: from Level 2 each of the two sessions carries two accessory moves (incline dumbbell
+  press and biceps curl; lateral raise and seated triceps extension; close-grip push-up or triceps dip with no kit), about
+  12 more minutes, left out first when the session-length setting is short. Levels 0 and 1 and every other goal are unchanged.
+- A run day's strength add-on is done before the run (lift first, then run). In the week an account is created, the weekly
+  targets count only the planned days from sign-up on.
 - Handbook chapters end with Previous and Next chapter buttons (app and website).
 - Supplements: a reference of 20 common supplements (what, when, reference intake and upper limit, cautions, sources:
   NIH, ICMR-NIN, ISSN, EFSA) in `assets/supplements.json`, shared with Levlofit AI. Diet shows when to take each one the

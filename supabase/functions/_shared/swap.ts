@@ -37,6 +37,13 @@ export const MOVES: Record<string, { label: string; setAside: Area[]; target: st
   '9E25EOx': { label: 'Split squat', setAside: [], target: 'quads', kit: ['body weight'] },
   'aXtJhlg': { label: 'Step-up', setAside: [], target: 'quads', kit: ['body weight'] },
   'oLrKqDH': { label: 'Run', setAside: [], target: 'cardio', kit: ['body weight'] },
+  // 2026-12-03: the muscle-building accessories (session.dart growth extras)
+  'ns0SIbU': { label: 'Dumbbell incline bench press', setAside: [], target: 'chest', kit: ['dumbbell', 'bench'] },
+  'NbVPDMW': { label: 'Dumbbell biceps curl', setAside: [], target: 'biceps', kit: ['dumbbell'] },
+  'DsgkuIt': { label: 'Dumbbell lateral raise', setAside: [], target: 'shoulders', kit: ['dumbbell'] },
+  'kont8Ut': { label: 'Dumbbell seated triceps extension', setAside: [], target: 'triceps', kit: ['dumbbell'] },
+  'x6KpKpq': { label: 'Close-grip push-up', setAside: [W], target: 'triceps', kit: ['body weight'] },
+  'X6C6i5Y': { label: 'Triceps dip', setAside: [S, W], target: 'triceps', kit: ['body weight'] },
   'bJYHBIN': { label: 'Calf raise', setAside: [], target: 'calves', kit: ['body weight'] },
   'qPEzJjA': { label: 'Loaded carry', setAside: [], target: 'grip', kit: ['dumbbell'] },
   'EIeI8Vf': { label: 'Bench press', setAside: [], target: 'chest', kit: ['barbell', 'bench'] },

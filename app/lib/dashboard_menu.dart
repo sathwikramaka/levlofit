@@ -368,7 +368,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(n, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ),
-        if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday)) case final b?) ...[
+        if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday), days: week.days, monday: monday, since: joinedDay()) case final b?) ...[
           const SizedBox(height: 12),
           _HybridCard(balance: b, onOpen: widget.onOpenHybrid),
         ] else if (widget.onOpenHybrid != null) ...[
@@ -491,6 +491,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           ),
         );
     final light = data.plan['medicalHold'] == true;
+    final lead = liftFirstBlocks(g['kind'] as String? ?? 'strength', blocks);
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: monoLabel(context)),
@@ -505,6 +506,17 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         Text(light ? medicalHoldNotice : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.',
             style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 16),
+        // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
+        for (final b in lead) ...[
+          Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+          const SizedBox(height: 6),
+          MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: data.profile['injuries'] as String?, lighter: light),
+          const SizedBox(height: 14),
+        ],
+        if (lead.isNotEmpty) ...[
+          Text('THEN  ·  ${name.toUpperCase()}', style: monoLabel(context)),
+          const SizedBox(height: 8),
+        ],
         SessionPlanList(
           ids: ids,
           level: level,
@@ -513,7 +525,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           injury: data.profile['injuries'] as String?,
           lighter: light,
         ),
-        for (final b in blocks) ...[
+        for (final b in blocks.where((b) => !lead.contains(b))) ...[
           const SizedBox(height: 10),
           Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
           if (b.ids.isNotEmpty) ...[

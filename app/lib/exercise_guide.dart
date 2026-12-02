@@ -33,7 +33,7 @@ const regionNote = 'Regions of one muscle work together. Changing the angle of a
     'but no exercise isolates one region.';
 
 // Movement families: every move in a family is listed as another version of the others.
-const _push = ['I4hDWkc', 'B1EVP9F', 'EIeI8Vf', 'SpYC0Kp'];
+const _push = ['I4hDWkc', 'B1EVP9F', 'EIeI8Vf', 'SpYC0Kp', 'ns0SIbU'];
 const _pullVertical = ['lBDjFxJ', 'RVwzP10'];
 const _rowFamily = ['fUBheHs', 'BJ0Hz5L', 'bZGHsAZ', 'wd4ds3s'];
 const _squatFamily = ['QChZi3x', 'yn8yg1r', 'qXTaZnJ'];
@@ -61,6 +61,7 @@ final moveGuide = <String, MoveGuide>{
   'B1EVP9F': (name: 'Incline push-up', group: 'Chest', main: _pushMain, assist: const ['Serratus anterior', 'Core'], equipment: 'A bench, table or wall', versions: _others(_push, 'B1EVP9F')),
   'EIeI8Vf': (name: 'Bench press', group: 'Chest', main: _pushMain, assist: const [], equipment: null, versions: _others(_push, 'EIeI8Vf')),
   'SpYC0Kp': (name: 'Dumbbell bench press', group: 'Chest', main: _pushMain, assist: const [], equipment: 'Dumbbells and a bench', versions: _others(_push, 'SpYC0Kp')),
+  'ns0SIbU': (name: 'Dumbbell incline bench press', group: 'Chest', main: _pushMain, assist: const [], equipment: 'Dumbbells and an incline bench', versions: _others(_push, 'ns0SIbU')),
   '9WTm7dq': (name: 'Dip', group: 'Chest', main: _pushMain, assist: const [], equipment: 'Dip bars', versions: const ['B1EVP9F']),
   'lBDjFxJ': (name: 'Pull-up', group: 'Back', main: const ['Latissimus dorsi'], assist: const ['Biceps brachii', 'Brachialis', 'Trapezius, lower fibres', 'Rhomboids'], equipment: 'Pull-up bar', versions: [..._others(_pullVertical, 'lBDjFxJ'), 'bZGHsAZ']),
   'RVwzP10': (name: 'Pulldown', group: 'Back', main: const ['Latissimus dorsi'], assist: const ['Biceps brachii', 'Brachialis', 'Trapezius, lower fibres', 'Rhomboids'], equipment: null, versions: _others(_pullVertical, 'RVwzP10')),
@@ -113,6 +114,12 @@ final moveGuide = <String, MoveGuide>{
   // Named "Frog pose (Mandukasana)" in the app until 2026-10-16; the catalogue row is a rocking frog stretch. The
   // catalogue lists glutes, hamstrings and quadriceps; anatomy texts usually name the hip adductors for a frog stretch:
   // the expert review should settle this list.
+  // 2026-12-03: the muscle-building accessories, each looked up in the catalogue (target and secondary muscles, equipment).
+  'NbVPDMW': (name: 'Dumbbell biceps curl', group: 'Arms', main: const ['Biceps brachii', 'Brachialis'], assist: const ['Forearm flexors (grip)'], equipment: 'Dumbbells', versions: const []),
+  'DsgkuIt': (name: 'Dumbbell lateral raise', group: 'Shoulders', main: const ['Deltoid, lateral'], assist: const ['Trapezius, upper fibres'], equipment: 'Dumbbells', versions: const []),
+  'kont8Ut': (name: 'Dumbbell seated triceps extension', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Deltoid, anterior'], equipment: 'Dumbbells and a seat', versions: const []),
+  'x6KpKpq': (name: 'Close-grip push-up', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Pectoralis major', 'Deltoid, anterior'], equipment: 'No equipment', versions: const ['I4hDWkc', 'B1EVP9F']),
+  'X6C6i5Y': (name: 'Triceps dip', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Pectoralis major', 'Deltoid, anterior'], equipment: 'A sturdy chair or bench', versions: const ['9RT8oQW']),
   '2Dk4xQV': (name: 'Rocking frog stretch', group: 'Mobility', main: const ['Gluteus maximus', 'Hamstrings', 'Quadriceps'], assist: const [], equipment: 'A mat', versions: const []),
 };
 
@@ -162,6 +169,7 @@ String equipmentKind(MoveGuide g) {
 /// skill or load a first attempt needs. Not a study claim. Unlisted moves are intermediate.
 const difficultyLevels = ['Beginner', 'Intermediate', 'Advanced'];
 const _beginnerMoves = {
+  'NbVPDMW', 'DsgkuIt', 'kont8Ut',
   'B1EVP9F', 'RVwzP10', 'fUBheHs', 'BJ0Hz5L', 'znQUdHY', 'QChZi3x', 'yn8yg1r', 'RRWFUcw', 'IZVHb27', 'aXtJhlg', 'u0cNiij',
   'iny3m5y', 'bJYHBIN', 'oLrKqDH', '9RT8oQW', 'wd4ds3s', 'ealLwvX', 'DIVyqrU', '01qpYSe', 'bWlZvXh', 'HIgYKAB', 'K5xgdvI',
   '2jl9K55', '6sYyrRX', '99rWm7w', 'DeDThfG', 'f38OEuO', 'JbC2iaV', '2Dk4xQV',
@@ -243,6 +251,12 @@ final moveCues = <String, List<String>>{
   'B1EVP9F': ['Put your hands on a sturdy bench, table or wall, a little wider than your shoulders.', ..._pushUpCues.skip(1)],
   'EIeI8Vf': _benchCues,
   'SpYC0Kp': _benchCues,
+  'ns0SIbU': ['Set the bench to a low incline and sit with a dumbbell resting on each thigh.', 'Lie back and press the dumbbells up over your chest, wrists over elbows.', 'Lower with control until your elbows are just below your shoulders, then press back up.'],
+  'NbVPDMW': ['Stand tall with a dumbbell in each hand, palms forward and elbows by your sides.', 'Curl the weights up without swinging your body.', 'Lower slowly until your arms are straight.'],
+  'DsgkuIt': ['Stand tall with a light dumbbell in each hand and a slight bend in your elbows.', 'Raise your arms out to the sides until they reach about shoulder height.', 'Lower slowly. Go light: control matters more than the weight.'],
+  'kont8Ut': ['Sit tall holding one dumbbell in both hands over your head.', 'Bend your elbows to lower it behind your head, upper arms close to your ears.', 'Straighten your arms to lift it back up.'],
+  'x6KpKpq': ['Start in a push-up position with your hands closer than shoulder-width, under your chest.', 'Lower with your elbows close to your ribs.', 'Press back up, body in one straight line. Go onto your knees, or use a bench, to make it easier.'],
+  'X6C6i5Y': ['Sit on the edge of a sturdy chair or bench with your hands beside your hips, then slide your hips forward off it.', 'Bend your elbows to lower a little, keeping your back close to the seat.', 'Press back up. Bend your knees to make it easier, and stop if your shoulders pinch.'],
   '9WTm7dq': ['Support yourself on the bars with straight arms, shoulders down.', 'Bend your elbows to lower until your upper arms are about level with the bars, or less if your shoulders complain.', 'Press back up to straight arms.'],
   'lBDjFxJ': ['Hang from the bar, hands a little wider than your shoulders.', ..._verticalPullCues.skip(1)],
   'RVwzP10': ['Sit with your thighs under the pads.', ..._verticalPullCues.skip(1)],

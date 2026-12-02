@@ -336,7 +336,9 @@ String addOnLine(AddOn a) => a.standalone
 /// 2026-12-02); null otherwise. [logs] are the week's workout logs: the goal id and, when known, the minutes.
 /// Strength planned counts the engine's extra strength sessions; a log whose goal is not in the plan counts as strength.
 typedef HybridBalance = ({int strengthDone, int strengthPlanned, int runDone, int runPlanned, int runMinutes});
-HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> logs) {
+/// [days] (the week's planned weekdays, as [weekPlan] gives them), [monday] and [since] (the day the account was created)
+/// let the first week count only the planned days from sign-up on ([firstWeekTarget]).
+HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> logs, {Map<int, Json>? days, DateTime? monday, DateTime? since}) {
   final goals = ((plan['goals'] as List?) ?? const []).cast<Json>().where((g) => g['status'] != 'queued').toList();
   int planned(String kind) => goals.where((g) => goalKind(g) == kind).fold(0, (n, g) => n + ((g['sessionsPerWeek'] as int?) ?? 0));
   final runPlanned = planned('endurance');
@@ -352,7 +354,29 @@ HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> 
       strength++;
     }
   }
+  if (days != null && monday != null) {
+    Iterable<int> daysOf(String kind) => [for (final e in days.entries) if (goalKind(e.value) == kind) e.key];
+    return (
+      strengthDone: strength,
+      strengthPlanned: firstWeekTarget(strengthPlanned, strength, daysOf('strength'), monday, since),
+      runDone: runs,
+      runPlanned: firstWeekTarget(runPlanned, runs, daysOf('endurance'), monday, since),
+      runMinutes: minutes,
+    );
+  }
   return (strengthDone: strength, strengthPlanned: strengthPlanned, runDone: runs, runPlanned: runPlanned, runMinutes: minutes);
+}
+
+/// A week's session target in the week the account was created: only the planned days from sign-up on count, so a Thursday
+/// sign-up is not shown "0 of 3" for sessions that fell on Monday to Wednesday. [target] is the weekly target, [done] what is
+/// logged this week, [plannedWeekdays] the weekdays the plan trains (1 = Monday), [monday] this week's Monday and [since]
+/// the day the account was created (null when unknown). Unchanged for any other week. Never below what is already done
+/// (a session on an unplanned day counts) and never below 1 (any day still counts).
+int firstWeekTarget(int target, int done, Iterable<int> plannedWeekdays, DateTime monday, DateTime? since) {
+  if (since == null || !since.isAfter(monday)) return target;
+  final ahead = plannedWeekdays.where((d) => !DateTime(monday.year, monday.month, monday.day + d - 1).isBefore(since)).length;
+  final capped = ahead > done ? ahead : done;
+  return (capped < target ? capped : target).clamp(1, 7);
 }
 
 /// A plan goal's session kind. Plans from before the engine stored a kind: Running is endurance, anything else strength

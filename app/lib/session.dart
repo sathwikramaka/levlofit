@@ -68,6 +68,7 @@ const kitSwaps = {
   'lBDjFxJ': (Kit.pullUpBar, 'bZGHsAZ'), // pull-up -> inverted row (a sturdy table or low bar)
   '9WTm7dq': (Kit.dipBars, 'B1EVP9F'), // dip -> incline push-up
   'SpYC0Kp': (Kit.bench, 'I4hDWkc'), // dumbbell bench press -> push-up
+  'ns0SIbU': (Kit.bench, 'B1EVP9F'), // dumbbell incline bench press -> incline push-up (a table or wall will do)
   'I3tsCnC': (Kit.pullUpBar, 'iny3m5y'), // hanging leg raise -> dead bug (core, without a bar)
 };
 
@@ -96,6 +97,25 @@ const _strength = {
   Tier.none: [
     ['QChZi3x', 'I4hDWkc', 'bZGHsAZ', 'u0cNiij', 'iny3m5y'], // squat, push-up, inverted row, glute bridge, dead bug
     ['9E25EOx', 'B1EVP9F', 'wd4ds3s', 'IZVHb27', 'RKjH6Lt'], // split squat, incline push-up, row, lunge, side bridge
+  ],
+};
+// Muscle building and Aesthetic physique add two accessory moves to each of the two sessions from Level 2 (owner-approved
+// 2026-12-03, docs/content/MUSCLE_VOLUME_PROPOSAL.md). The full-body sessions alone give chest and shoulders about 6 hard
+// sets a week at four sessions, and arms none directly; ACSM 2026 (Currier et al., Med Sci Sports Exerc 58(4):851-872)
+// found muscle growth was enhanced at 10 or more sets a week. The extras come last, so a shortened session drops them
+// before any main lift ([fitToTime]); the foundation levels 0 and 1 stay as they were.
+const _growthGoals = {'bodybuilding', 'aesthetic'};
+const growthFromLevel = 2;
+const _growthDumbbell = [
+  ['ns0SIbU', 'NbVPDMW'], // incline dumbbell press, dumbbell curl
+  ['DsgkuIt', 'kont8Ut'], // lateral raise, seated triceps extension
+];
+const _growthExtras = {
+  Tier.gym: _growthDumbbell,
+  Tier.home: _growthDumbbell,
+  Tier.none: [
+    ['x6KpKpq'], // close-grip push-up
+    ['X6C6i5Y'], // triceps dip
   ],
 };
 const _skillBasics = ['bZGHsAZ', 'B1EVP9F', '9RT8oQW', 'QChZi3x', 'iny3m5y']; // levels 0 and 1
@@ -202,6 +222,15 @@ const moveLoads = <String, (String, Set<BodyArea>, Set<BodyArea>)>{
   'fUBheHs': ('Seated row', {}, {}),
   'u0cNiij': ('Glute bridge', {}, {}),
   'iny3m5y': ('Dead bug', {}, {}),
+  // 2026-12-03: the muscle-building accessories (names, muscles and equipment read from the catalogue). The elbow is not one
+  // of the five areas this check reads, so a note naming only the elbow is reported as not checked, never as safe.
+  'ns0SIbU': ('Dumbbell incline bench press', {}, {_s, _w}),
+  'NbVPDMW': ('Dumbbell biceps curl', {}, {_w}),
+  'DsgkuIt': ('Dumbbell lateral raise', {}, {_s}),
+  'kont8Ut': ('Dumbbell seated triceps extension', {}, {_s, _w}),
+  'x6KpKpq': ('Close-grip push-up', {_w}, {_s}),
+  // Hands behind and body weight through the wrists and shoulders, like the dip on the floor above: both set aside.
+  'X6C6i5Y': ('Triceps dip', {_s, _w}, {}),
 };
 
 final _areaWords = <BodyArea, RegExp>{
@@ -284,7 +313,10 @@ List<String> sessionIds(String kind, Tier tier, int level, int index, {String? g
         'endurance' => _endurance,
         'hybrid' => tier == Tier.none ? _hybridBody : _hybridKit,
         'mobility' => _mobility,
-        _ => _strength[tier]![index % 2],
+        _ => [
+            ..._strength[tier]![index % 2],
+            if (_growthGoals.contains(goal) && level >= growthFromLevel) ..._growthExtras[tier]![index % 2],
+          ],
       },
       kit,
     );
@@ -496,6 +528,15 @@ AddOnBlock addOnBlock(Json spec, Tier tier, {Set<Kit>? kit, List<String> exclude
   }
   return (name: (spec['name'] ?? goal) as String, goal: goal, kind: kind, level: level, ids: ids, minutes: ids.isEmpty ? 0 : blockMinutes(ids, level));
 }
+
+/// The strength add-on blocks that go BEFORE a run session: lift first, then run. Eddens 2018 and Murlasits 2018 (about 10
+/// trials each): lower-body strength gains were a little larger with strength before endurance, and the order made no
+/// difference to aerobic gains. A run day's add-on used to follow the run. Empty for any other main session.
+List<AddOnBlock> liftFirstBlocks(String mainKind, List<AddOnBlock> blocks) =>
+    mainKind == 'endurance' ? [for (final b in blocks) if (b.kind == 'strength' && b.ids.isNotEmpty) b] : const [];
+
+const liftFirstNotice =
+    'Lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.';
 
 /// The block's header line on the session screen.
 String blockSummary(AddOnBlock b) => b.ids.isEmpty
@@ -879,7 +920,9 @@ class _SessionScreenState extends State<SessionScreen> {
   late DateTime _opened; // when the session was opened, for the minutes it took
   bool get _light => widget.lighter || widget.medicalHold;
   // The injury check runs over the whole day; each part (main session, each block) keeps its own moves that passed.
-  late final _check = checkInjury([...widget.ids, for (final b in widget.blocks) ...b.ids], widget.injury);
+  // A run day's strength add-on goes first (see [liftFirstBlocks]): the moves are requested, and so listed, in that order.
+  late final _lead = liftFirstBlocks(widget.kind, widget.blocks);
+  late final _check = checkInjury([for (final b in _lead) ...b.ids, ...widget.ids, for (final b in widget.blocks) if (!_lead.contains(b)) ...b.ids], widget.injury);
   late final List<AddOnBlock> _blocks = [
     for (final b in widget.blocks)
       if ([for (final id in b.ids) if (_check.ids.contains(id)) id] case final ids)
@@ -1310,6 +1353,7 @@ class _SessionScreenState extends State<SessionScreen> {
           final leftOutNames = [for (final m in loaded) if (_leftOut.contains(m['id'])) moveName(m)];
           // The first shown move of each block gets the block's header; a block with none shown gets it at the end.
           final headers = <String, AddOnBlock>{};
+          final firstMainId = moves.where((m) => widget.ids.contains(m['id'])).firstOrNull?['id'];
           final emptyBlocks = <(AddOnBlock, bool)>[]; // with whether it was planned empty (covered by the session)
           for (final (i, b) in _blocks.indexed) {
             final first = moves.where((m) => b.ids.contains(m['id'])).firstOrNull;
@@ -1363,11 +1407,22 @@ class _SessionScreenState extends State<SessionScreen> {
                     _InjuryNotice(lines: injuryNotice(_check)),
                     const SizedBox(height: 12),
                   ],
-                  _WarmUp(steps: warmUpFor(kind: widget.kind, level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
+                  if (_lead.isNotEmpty) ...[
+                    Text(liftFirstNotice, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                    const SizedBox(height: 12),
+                  ],
+                  _WarmUp(steps: warmUpFor(kind: _lead.isEmpty ? widget.kind : 'strength', level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
                   const SizedBox(height: 12),
-                  Text('MAIN SESSION', style: monoLabel(context)),
-                  const SizedBox(height: 10),
+                  if (_lead.isEmpty) ...[
+                    Text('MAIN SESSION', style: monoLabel(context)),
+                    const SizedBox(height: 10),
+                  ],
                   for (final (i, m) in moves.indexed) ...[
+                    if (_lead.isNotEmpty && m['id'] == firstMainId) ...[
+                      const SizedBox(height: 8),
+                      Text('THEN  ·  MAIN SESSION', style: monoLabel(context)),
+                      const SizedBox(height: 10),
+                    ],
                     if (headers[m['id']] case final b?) ...[
                       const SizedBox(height: 8),
                       Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),

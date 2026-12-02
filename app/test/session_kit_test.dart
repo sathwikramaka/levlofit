@@ -132,7 +132,11 @@ void main() {
     });
 
     test('every swap target is a move the sessions already use, so it has a working animation', () {
-      final known = _before.values.expand((l) => l).toSet();
+      final known = {
+        ..._before.values.expand((l) => l),
+        for (final tier in Tier.values)
+          for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, growthFromLevel, i, goal: 'bodybuilding'),
+      };
       for (final MapEntry(:key, :value) in kitSwaps.entries) {
         expect(known, contains(key));
         expect(known, contains(value.$2), reason: 'swap for $key');

@@ -25,7 +25,7 @@ class _HybridScreen extends StatelessWidget {
     final plan = data.plan;
     final monday = _monday(DateTime.now());
     final week = weekPlan(plan, sessionMinutes: data.input['sessionMinutes'] as int?, estimate: sessionEstimator(data.tier, kitOf(data.profile)));
-    final balance = hybridBalance(plan, _weekLogs(goalByDay, minutes, monday));
+    final balance = hybridBalance(plan, _weekLogs(goalByDay, minutes, monday), days: week.days, monday: monday, since: joinedDay());
     Widget group(String title, List<Widget> body) => Padding(
           padding: const EdgeInsets.only(top: 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

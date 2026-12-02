@@ -33,6 +33,10 @@ const _googleG =
 /// On the web the app lives under the website's /app/ path, so the page's own path is kept (query and hash dropped).
 String get authRedirect => kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : 'com.levlofit.app://login-callback';
 
+/// What the sign-in screen says for a failure: the server's own message for a refusal, a plain offline line for anything else.
+@visibleForTesting
+String authError(Object e) => _authError(e);
+
 String _authError(Object e) => switch (e) {
   AuthRetryableFetchException() => _offline, // never show the raw client error or endpoint
   AuthException(:final message) => message,
@@ -287,7 +291,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     SvgPicture.string(_googleG, width: 18, height: 18),
                     const SizedBox(width: 12),
-                    const Text('Continue with Google'),
+                    // Wraps instead of overflowing at 200% text on a 320 dp phone (auth_screen_test.dart).
+                    const Flexible(child: Text('Continue with Google', textAlign: TextAlign.center)),
                   ],
                 ),
               ),

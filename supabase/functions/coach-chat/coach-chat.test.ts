@@ -1187,6 +1187,20 @@ test('swap rules: the server move list matches the app session moves (session.da
   assert.deepEqual(server, app);
 });
 
+test('swap rules: the muscle-building accessories swap within their muscle, kit and injury checks', () => {
+  const none = ['QChZi3x', 'I4hDWkc', 'bZGHsAZ', 'u0cNiij', 'iny3m5y', 'x6KpKpq'];
+  assert.equal(swapRefusal('x6KpKpq', '9RT8oQW', none, rulesFor('none', [])), null, 'another bodyweight triceps move');
+  assert.equal(swapRefusal('x6KpKpq', '9RT8oQW', none, rulesFor('none', ['sore wrist'])), 'injury', 'the dip on the floor is set aside for a wrist');
+  assert.equal(swapRefusal('x6KpKpq', 'X6C6i5Y', none, rulesFor('none', ['rotator cuff'])), 'injury', 'the triceps dip is set aside for a shoulder');
+  assert.equal(swapRefusal('x6KpKpq', 'X6C6i5Y', none, rulesFor('none', ['sore knee'])), null, 'a knee note leaves the arm moves alone');
+  const home = ['yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'iny3m5y', 'ns0SIbU', 'NbVPDMW'];
+  assert.equal(swapRefusal('NbVPDMW', 'kont8Ut', home, rulesFor('home', [])), 'muscle', 'a curl (biceps) does not replace a triceps move');
+  assert.equal(swapRefusal('DsgkuIt', 'A6wtbuL', [...home, 'DsgkuIt'], rulesFor('home', [])), null, 'a lateral raise can become an overhead press');
+  assert.equal(swapRefusal('DsgkuIt', 'A6wtbuL', [...home, 'DsgkuIt'], rulesFor('home', ['shoulder impingement'])), 'injury', 'the overhead press is set aside for a shoulder');
+  assert.equal(swapRefusal('NbVPDMW', 'I4hDWkc', home, rulesFor('home', [])), 'muscle', 'a push-up does not replace a curl');
+  assert.equal(swapRefusal('ns0SIbU', 'I4hDWkc', home, rulesFor('home', [])), null, 'a push-up replaces the incline press (chest, no bench needed)');
+});
+
 test('swap rules: today from the app is checked; swap talk is recognised', () => {
   const now = Date.now();
   assert.deepEqual(parseToday({ day: todayIso(), ids: ['yn8yg1r', 'notAMove', 'yn8yg1r', 7] }, now), { day: todayIso(), ids: ['yn8yg1r'], restDays: [] });
