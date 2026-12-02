@@ -124,5 +124,5 @@ Recovery: `docs/operations/BACKUP_RECOVERY_PLAN.md`. The repository is public: l
 
 ## 8. Live versions
 
-App 1.2.0 build 25 (Hybrid training heat, air and fuelling lines; 1.1.9 added Hybrid training; Handbook migration `20261202100000_handbook_book_hybrid` applied 2026-12-02); `coach-chat` v57 and `generate-plan` v50 (engine 3.6.0) from 2026-12-02; `send-feedback` from 2026-11-03; `body-check` from
+App 1.2.1 build 26 (audit fixes; 1.2.0 added Hybrid training heat, air and fuelling lines; 1.1.9 added Hybrid training; Handbook migration `20261202100000_handbook_book_hybrid` applied 2026-12-02); `coach-chat` v57 and `generate-plan` v50 (engine 3.6.0) from 2026-12-02; `send-feedback` from 2026-11-03; `body-check` from
 2026-11-02; `delete-account` from 2026-10-27. History: `docs/release/RELEASE_RECORD.md`.

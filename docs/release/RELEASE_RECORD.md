@@ -2,6 +2,21 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-02: release 1.2.1, audit fixes: large text on a narrow phone, the easy run's dose, bodyweight progression (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | dd7c05b (trainer fixes) and f2edf83 plus the version bump a637eef on `levlo/handbook-book`, built from the main folder with nothing uncommitted and cleared build folders | git log, git status |
+| What changed | No overflow at 320 dp and 200% text on the screens the test hooks can render (water card, today's moves strip, Today's Start workout and Log as done buttons, the Your goals row, the rank card, label rows); the easy run's session dose follows the curriculum level (Level 0 run 1 minute and walk 2, 6 to 8 times; Level 1 build toward 15 to 30 minutes); a bodyweight move at 12 reps is moved to a harder version instead of told to add weight; audit notes in `docs/operations/AUDIT_2026-12-02.md` | git log v1.2.0..v1.2.1 |
+| Checks before release | `tools/verify.sh flutter`: analyze clean, 823 pass + 1 skip (the new layout sweep adds 36 tests); `tools/release_docs.test.mjs` pass | command output |
+| Migration, functions | None. coach-chat v57 and generate-plan v50 unchanged | - |
+| Android APK | com.levlofit.app 1.2.1, build 26, 14,329,393 bytes | aapt2 badging, size of the live download |
+| APK SHA-256 | 2618311ef1914cc3fc4d5fc4dd224af18df817e601b7c11603a9faf60c450290, equal on the live download and /version.json | sha256sum, curl |
+| Website | Cloudflare Pages deployment 9c2cddbd; /version.json = 1.2.1 build 26, min_build 26 | curl |
+| Secret | MIN_APP_BUILD = 26, set by the release script | script output |
+| GitHub | Release v1.2.1 (Latest) on a637eef, branch pushed without force | gh release list |
+| Not verified | Nothing on a real phone or an emulator; the layout fixes were checked with test fonts that are wider than Geist | - |
+
 ## 2026-12-02: release 1.2.0, Hybrid training gaps researched, site band, README (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
 
 | What | Value | How checked |
