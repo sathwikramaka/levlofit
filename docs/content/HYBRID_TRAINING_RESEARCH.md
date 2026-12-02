@@ -1,0 +1,262 @@
+# Hybrid training: research brief
+
+Written 2026-12-02 for the planned hybrid training feature. Status: **research only; nothing here is user-facing yet.**
+Per the owner's checked-text rule, no sentence below goes into the app or Handbook until the owner approves it and it is
+tied to a source in the Handbook claims register. Practical rules with no direct study are labelled **Levlofit tip**
+(owner decision 10, `docs/product/OWNER_DECISIONS.md`).
+
+"Hybrid training" here means concurrent training: strength work and endurance work (in Levlofit, running) in the same
+week. It is not the same as the catalogue's `hybrid` session kind, which today means HYROX and functional-fitness
+circuits.
+
+## 1. How this was checked
+
+- Every source was looked up by DOI or PMID in Europe PMC (the metadata and abstracts below come from there, read on
+  2026-12-02). Titles, authors, journals, volumes and pages match the records.
+- **Full text read:** Schumann 2022 (open access, read on PubMed Central). **Abstract only:** every other source. Europe
+  PMC's full-text service was returning errors that day and PubMed Central blocked scripted access for the other open
+  papers. A claim marked "abstract" rests on what the authors put in their abstract, not on the tables behind it.
+- Nothing was taken from memory without a lookup. Where I could not read a figure, I say so instead of quoting it.
+- Wording is my own. No passage is copied.
+
+Evidence labels used below: **Strong** = several systematic reviews agree; **Moderate** = one or two reviews, or reviews
+that mix good and weak trials; **Weak** = single trials, correlations, descriptive data or expert opinion;
+**Contested** = good sources disagree.
+
+## 2. Findings that matter for a weekly plan
+
+### 2.1 Do strength and endurance hurt each other? (the interference effect)
+
+| Question | What the sources found | Label |
+|---|---|---|
+| Origin | Hickson 1980 (the first controlled study): adding endurance to strength training stopped strength gains from about week 7, while VO2max rose as much as with endurance alone. The design was extreme (strength 5 days and endurance 6 days a week, both daily), so it says little about a recreational week. | Weak for today's use |
+| Maximal strength and muscle size, overall | Schumann 2022 (43 studies, full text): no loss in maximal strength (SMD -0.06, 95% CI -0.20 to 0.09) or in whole-muscle size (-0.01, -0.16 to 0.18). Murach and Bagley 2016 (narrative review): the evidence for interference on muscle growth is weaker than commonly taught. | Moderate |
+| Muscle fibre size | Lundberg 2022 (15 studies, abstract): a small negative effect on fibre size (SMD -0.23, 95% CI -0.46 to -0.00, p = 0.050), clearer for type I fibres when the aerobic work was running (-0.81, -1.26 to -0.36). Borderline significance, small number of studies. | Contested against Schumann |
+| Explosive strength (power) | Schumann 2022: reduced (SMD -0.28, -0.48 to -0.08). | Moderate |
+| Who is affected | Petré 2021 (27 studies, abstract): lower-body 1RM was reduced in trained people (ES -0.35), not in untrained or moderately trained people. Schumann 2022 found no moderation by training status or age (under 40 vs over 40). The two reviews define "trained" differently. | Contested |
+| Running vs cycling | Wilson 2012 (21 studies, abstract): running, not cycling, cut hypertrophy and strength. Lundberg 2022: same direction for type I fibres. Schumann 2022: no difference. Sabag 2018 (HIIT only): lower-body strength trend was worse with cycling than running, the reverse. | Contested |
+| Volume of endurance work | Wilson 2012: negative correlations between endurance frequency and duration and the gains in size, strength and power (correlations only, r about -0.26 to -0.75). | Weak (correlational, 2012) |
+| Interval work | Sabag 2018 (HIIT plus strength vs strength alone): same muscle size and upper-body strength; lower-body strength slightly lower (ES -0.248, p = 0.049). | Moderate, small effect |
+
+Reading for a plan: for a recreational person the cost of adding endurance work to a strength plan looks small for muscle
+size and maximal strength, and larger for power. Trained lifters chasing maximal leg strength are the group with the
+clearest case for protecting that work. The running-versus-cycling question is unsettled, so no rule here depends on it.
+
+### 2.2 Order within a session
+
+| Source | Finding |
+|---|---|
+| Eddens 2018 (10 studies, at least 5 weeks, abstract) | Strength before endurance gave larger lower-body dynamic strength gains (mean difference 6.91 percentage points, 95% CI 1.96 to 11.87). No difference for muscle size, static strength, aerobic capacity or body fat. |
+| Murlasits 2018 (abstract) | Strength first: lower-body 1RM about 4 kg higher (95% CI 0.81 to 7.10 kg). Aerobic capacity unaffected by order. |
+| Petré 2021 (abstract) | The strength cost in trained people looked larger when both were done in one session than in separate sessions. |
+
+Label: **Moderate** for "strength first helps lower-body strength"; **no evidence** that order matters for endurance
+gains. Small number of trials in both reviews (about 10 each).
+
+### 2.3 Spacing between sessions
+
+| Source | Finding |
+|---|---|
+| Schumann 2022 (full text) | Explosive strength fell significantly only in studies where strength and aerobic work were at most 20 minutes apart in one session (SMD -0.31, 95% CI -0.62 to -0.01, p = 0.043). Where sessions were at least 3 hours apart it was not significant. **Caution:** this compares the significance of two subgroups. The authors' stated moderator results list no significant moderators for the other variables. Study quality was medium to low (mean PEDro 4.3 of 10). |
+| Robineau 2016 (one randomised trial, 58 amateur rugby players, 7 weeks, abstract) | Strength gains were lower with no recovery between the two kinds of session (0 h) than with 6 h or 24 h. The authors advise at least 6 h. Single trial, magnitude-based statistics, athletes in a team sport. |
+| Sabag 2018 (abstract) | Longer rest between the two modes may reduce the small lower-body strength penalty (a sub-analysis, not a firm result). |
+| Fyfe 2014 (narrative review) | Cites between-mode recovery as one of several variables; lab studies of cell signalling have not shown that acute interference explains the chronic effect. |
+
+Label: **Weak to moderate**. Direction is consistent (more separation is no worse); the exact number of hours (3, 6, 24) is
+not established. Any "hours between sessions" figure that comes from acute-fatigue or signalling studies is mechanism, not
+training outcome, and is not used here.
+
+### 2.4 Intensity distribution of the endurance work
+
+| Source | Finding |
+|---|---|
+| Seiler 2010 (review, abstract) | Elite endurance athletes training 10 to 13 times a week tend to do about 80% of sessions at low intensity and about 20% at high intensity. Descriptive. |
+| Stöggl and Sperlich 2014 (one RCT, 48 well-trained athletes, 9 weeks, abstract) | Polarised training gave the largest gain in VO2peak. |
+| Rosenblat 2019 (meta-analysis of 3 RCTs, abstract) | Polarised beat threshold training for time-trial performance. Very small evidence base, PEDro 4 to 5 of 10. |
+| Silva Oliveira 2024 (17 studies, abstract) | Polarised better for VO2peak only in short interventions and highly trained athletes; no difference for time trial, time to exhaustion or threshold speed. |
+| Rosenblat 2025 (13 studies, individual-participant network meta-analysis, abstract) | No difference between polarised and pyramidal overall; recreational athletes may do better with pyramidal. 52 of 348 participants were women. |
+
+Label: **Contested.** The "80/20" picture describes elite, high-volume athletes and is not evidence that recreational
+people should copy it. For a hybrid plan the safe, supportable statement is limited to this: most running should be easy,
+and hard running should be a small share. The exact split is a **Levlofit tip**, not a cited rule.
+
+### 2.5 Strength work helps running
+
+| Source | Finding |
+|---|---|
+| Berryman 2018 (28 studies, abstract) | Adding strength training improved middle and long-distance performance (SMD 0.52, 95% CI 0.33 to 0.70) and the energy cost of moving (0.65); heavy-load strength training did best. |
+| Blagrove 2018 (24 studies, abstract) | Running economy improved 2 to 8% in most trials; the authors suggest two to three strength sessions a week for distance runners. Findings were not consistent across all trials. |
+| Rønnestad and Mujika 2014 (review, abstract) | Heavy or explosive strength work added to endurance training improves running economy. |
+
+Label: **Moderate to strong** for "include strength work in a running plan". These studies are in already-trained runners
+(at least 6 months of running in Blagrove), so benefit for a first-time runner is inferred, not shown.
+
+### 2.6 Running load and injury
+
+| Source | Finding |
+|---|---|
+| Buist 2008 (RCT, 532 novice runners, abstract) | A graded programme built on the 10% rule did not lower injury (20.8% vs 20.3%). |
+| Nielsen 2014 (cohort, 874 novice runners, abstract) | Raising weekly distance by more than 30% over two weeks vs under 10%: hazard ratio 1.59 (95% CI 0.96 to 2.66, p = 0.07), exploratory and not statistically significant. |
+| Chittenden 2026 (cohort, 89 HYROX athletes, 62% weekly response, abstract) | Injury 14.4 per 1,000 hours; 73% overuse; knee and lower leg the most affected. Previous injury had a rate ratio of 2.60 but its interval (1.00 to 6.75) includes no association. |
+| El Kayali 2026 (narrative review, evidence level V) | Hybrid racing injuries are mostly overuse and lower limb; sport-specific data are limited. |
+
+Label: **Weak.** The "10% a week" rule is not supported by the one trial that tested it, and the 30% threshold is a
+non-significant signal. Any step-up rule is a **Levlofit tip**; the app must not say 10% is safe or proven.
+
+### 2.7 Health minimums and recovery
+
+| Source | Finding | Label |
+|---|---|---|
+| WHO 2020 (Bull, abstract) | Adults: 150 to 300 min a week moderate, or 75 to 150 min vigorous, or an equivalent mix, plus regular muscle-strengthening activity. | Strong (guideline) |
+| ACSM 2011 (Garber, abstract) | Moderate cardio at least 150 min a week or vigorous at least 75 min; resistance training for each major muscle group on 2 to 3 days a week. The "about 48 hours before training the same muscles again" rule used in `week_schedule.dart` is not in the abstract; **not verified here** (full text not read). | Strong (guideline) |
+| ACSM 2026 resistance-training position stand (Currier, abstract) | Strength improves with two or more sessions a week; muscle size with higher weekly volume (10 or more sets a week); periodisation did not consistently change outcomes. | Strong (overview of 137 reviews) |
+| Watson 2015 (AASM and SRS, abstract) | Consensus: adults should regularly sleep 7 or more hours. The abstract gives no number; the 7 hour figure is the published statement already cited in the plan engine. | Strong (consensus) |
+| Fullagar 2015 (review, abstract) | Sleep loss often lowers exercise performance, but findings conflict and some maximal efforts hold up. | Contested |
+
+### 2.8 Nutrition
+
+- Protein: ISSN 2017 (Jäger) range of 1.4 to 2.0 g per kg a day is already in the plan engine. Not re-read here.
+- Fuelling and energy for combined training: the ACSM, Academy of Nutrition and Dietetics and Dietitians of Canada
+  position (Thomas 2016) says intake should be individualised and sends athletes to a registered dietitian. Its numbers
+  are in the full text, which I could not read, so **no carbohydrate or energy figure is adopted.** Levlofit's own
+  energy estimate counts training days, not running minutes (`plan-engine.ts`), which understates the cost of a heavy
+  running week. That is a known limit, to be stated, not fixed here.
+
+## 3. What this supports as plan rules
+
+Each row is a candidate rule, the evidence behind it, and how it must be labelled in the app.
+
+| # | Candidate rule | Basis | In-app label |
+|---|---|---|---|
+| H1 | A hybrid week contains at least two strength sessions and at least two easy aerobic sessions or the WHO minimum of aerobic minutes. | WHO 2020; Garber 2011; ACSM 2026 | Cited |
+| H2 | If strength and a run fall on the same day, strength goes first. | Eddens 2018; Murlasits 2018 (lower-body strength, about 10 trials each) | Cited, with "small effect" |
+| H3 | Keep hard sessions apart. A hard run (intervals or a long run) counts as a hard day for leg recovery, so it does not sit next to a heavy leg day. | Direction supported by Robineau 2016, Sabag 2018; 48 h figure unverified | Levlofit tip |
+| H4 | Prefer separate days for strength and runs; if they share a day, leave as many hours as the day allows (6 h or more where possible). | Robineau 2016 (one trial); Schumann 2022 subgroup; weak | Levlofit tip, source named, hours not stated as proven |
+| H5 | Most running is easy; at most one hard run a week for a person whose main goal is strength. | Seiler 2010 and the intensity-distribution reviews are contested and not about recreational people | Levlofit tip only |
+| H6 | Run time rises by small steps; no jump of more than about a third in a week. | Buist 2008 and Nielsen 2014 are weak and partly null | Levlofit tip; never call 10% "safe" |
+| H7 | Strength work stays in a runner's week (two to three sessions at most for a running-main plan, heavy loads). | Berryman 2018; Blagrove 2018; Rønnestad 2014 | Cited |
+| H8 | Plan a lighter week for the whole hybrid load together, running included. | Existing Handbook text; no new evidence | Practical guidance, already labelled so |
+| H9 | Remind people that sleep of 7 or more hours and protein matter more when load is high. | Watson 2015; Jäger 2017; Fullagar 2015 is mixed | Cited for the numbers, no stronger claim |
+
+## 4. Limits and gaps
+
+- Most trials are short (4 to 12 weeks), in young healthy adults, and mostly male. The only sex count I could verify is
+  Rosenblat 2025: 52 women of 348.
+- Quality of the underlying trials is medium to low (Schumann: PEDro 4.3 of 10; Rosenblat 2019: 4 to 5 of 10).
+- No study here tests a beginner who starts both strength and running together. The plan for that person is inference
+  from trained and mixed populations.
+- HYROX and similar events: the evidence is new, descriptive and partly preprint. It is not used for any rule.
+- Swimming and cycling are out of scope in the app (PRD section 6), so rules are written for running only. Where a
+  source says cycling behaves differently, the rule does not depend on it.
+- Not read in full: all open-access papers except Schumann 2022; Garber 2011 and the nutrition position are not open
+  access. Before any rule reaches users, the owner or a reviewer should check the specific number behind it in the full
+  text.
+
+## 5. Existing Handbook text this research touches
+
+Chapter 67 ("Combining different kinds of training", `data/handbook_book/67-combining-training.md`):
+
+1. The strength and size figures match Schumann 2022. They are now **contested** at fibre level (Lundberg 2022) and for
+   running specifically (Wilson 2012). Suggest adding one sentence and the Lundberg source.
+2. The sentence about explosive strength and same-session training is supported by Schumann's own text (subgroup
+   significance, not a direct comparison), but the claims register marks it `partly_supported` because an earlier check
+   quoted a different passage. The supporting passage is in the paper's abstract, so the register can be corrected
+   without new reading.
+3. `murlasits2018` is in the sources register but marked unchecked. This research read its abstract; it supports
+   "strength before endurance helps lower-body strength, no effect on aerobic capacity".
+
+Changing the book means a rebuild of the book migration (`data/handbook_book/build.py`) and an approved database
+migration, so these are listed for the owner, not changed here.
+
+## 6. References
+
+Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12-02.
+
+1. Hickson RC. Interference of strength development by simultaneously training for strength and endurance. Eur J Appl
+   Physiol Occup Physiol. 1980;45(2-3):255-263. doi:10.1007/BF00421333. PMID 7193134. *(abstract)*
+2. Wilson JM, Marin PJ, Rhea MR, Wilson SM, Loenneke JP, Anderson JC. Concurrent training: a meta-analysis examining
+   interference of aerobic and resistance exercises. J Strength Cond Res. 2012;26(8):2293-2307.
+   doi:10.1519/JSC.0b013e31823a3e2d. PMID 22002517. *(abstract)*
+3. Fyfe JJ, Bishop DJ, Stepto NK. Interference between concurrent resistance and endurance exercise: molecular bases
+   and the role of individual training variables. Sports Med. 2014;44(6):743-762. doi:10.1007/s40279-014-0162-1.
+   PMID 24728927. *(abstract)*
+4. Murach KA, Bagley JR. Skeletal muscle hypertrophy with concurrent exercise training: contrary evidence for an
+   interference effect. Sports Med. 2016;46(8):1029-1039. doi:10.1007/s40279-016-0496-y. PMID 26932769. *(abstract)*
+5. Robineau J, Babault N, Piscione J, Lacome M, Bigard AX. Specific training effects of concurrent aerobic and
+   strength exercises depend on recovery duration. J Strength Cond Res. 2016;30(3):672-683.
+   doi:10.1519/JSC.0000000000000798. PMID 25546450. *(abstract)*
+6. Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence:
+   a systematic review and meta-analysis. J Sports Sci. 2018;36(11):1212-1219. doi:10.1080/02640414.2017.1364405.
+   PMID 28783467. *(abstract)*
+7. Eddens L, van Someren K, Howatson G. The role of intra-session exercise sequence in the interference effect: a
+   systematic review with meta-analysis. Sports Med. 2018;48(1):177-188. doi:10.1007/s40279-017-0784-1.
+   PMID 28917030. *(abstract)*
+8. Sabag A, Najafi A, Michael S, Esgin T, Halaki M, Hackett D. The compatibility of concurrent high intensity interval
+   training and resistance training for muscular strength and hypertrophy: a systematic review and meta-analysis.
+   J Sports Sci. 2018;36(21):2472-2483. doi:10.1080/02640414.2018.1464636. PMID 29658408. *(abstract)*
+9. Petré H, Hemmingsson E, Rosdahl H, Psilander N. Development of maximal dynamic strength during concurrent
+   resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and
+   meta-analysis. Sports Med. 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9. PMID 33751469. *(abstract)*
+10. Schumann M, Feuerbacher JF, Sünkeler M, Freitag N, Rønnestad BR, Doma K, Lundberg TR. Compatibility of concurrent
+    aerobic and strength training for skeletal muscle size and function: an updated systematic review and
+    meta-analysis. Sports Med. 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7. PMID 34757594. *(full text)*
+11. Lundberg TR, Feuerbacher JF, Sünkeler M, Schumann M. The effects of concurrent aerobic and strength training on
+    muscle fiber hypertrophy: a systematic review and meta-analysis. Sports Med. 2022;52(10):2391-2403.
+    doi:10.1007/s40279-022-01688-x. PMID 35476184. *(abstract)*
+12. Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? Int J
+    Sports Physiol Perform. 2010;5(3):276-291. doi:10.1123/ijspp.5.3.276. PMID 20861519. *(abstract)*
+13. Stöggl T, Sperlich B. Polarized training has greater impact on key endurance variables than threshold, high
+    intensity, or high volume training. Front Physiol. 2014;5:33. doi:10.3389/fphys.2014.00033. PMID 24550842.
+    *(abstract)*
+14. Rosenblat MA, Perrotta AS, Vicenzino B. Polarized vs. threshold training intensity distribution on endurance sport
+    performance: a systematic review and meta-analysis of randomized controlled trials. J Strength Cond Res.
+    2019;33(12):3491-3500. doi:10.1519/JSC.0000000000002618. PMID 29863593. *(abstract)*
+15. Silva Oliveira P, Boppre G, Fonseca H. Comparison of polarized versus other types of endurance training intensity
+    distribution on athletes' endurance performance: a systematic review with meta-analysis. Sports Med.
+    2024;54(8):2071-2095. doi:10.1007/s40279-024-02034-z. PMID 38717713. *(abstract)*
+16. Rosenblat MA, Watt JA, Arnold JI, et al. Which training intensity distribution intervention will produce the
+    greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic
+    review and network meta-analysis of individual participant data. Sports Med. 2025;55(3):655-673.
+    doi:10.1007/s40279-024-02149-3. PMID 39888556. *(abstract)*
+17. Rønnestad BR, Mujika I. Optimizing strength training for running and cycling endurance performance: a review.
+    Scand J Med Sci Sports. 2014;24(4):603-612. doi:10.1111/sms.12104. PMID 23914932. *(abstract)*
+18. Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and
+    long-distance running performance: a systematic review. Sports Med. 2018;48(5):1117-1149.
+    doi:10.1007/s40279-017-0835-7. PMID 29249083. *(abstract)*
+19. Berryman N, Mujika I, Arvisais D, Roubeix M, Binet C, Bosquet L. Strength training for middle- and long-distance
+    performance: a meta-analysis. Int J Sports Physiol Perform. 2018;13(1):57-63. doi:10.1123/ijspp.2017-0032.
+    PMID 28459360. *(abstract)*
+20. Buist I, Bredeweg SW, van Mechelen W, Lemmink KA, Pepping GJ, Diercks RL. No effect of a graded training program on
+    the number of running-related injuries in novice runners: a randomized controlled trial. Am J Sports Med.
+    2008;36(1):33-39. doi:10.1177/0363546507307505. PMID 17940147. *(abstract)*
+21. Nielsen RØ, Parner ET, Nohr EA, Sørensen H, Lind M, Rasmussen S. Excessive progression in weekly running distance
+    and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports
+    Phys Ther. 2014;44(10):739-747. doi:10.2519/jospt.2014.5164. PMID 25155475. *(abstract)*
+22. Chittenden E, Bell A, Forbes G, et al. Prevalence, burden and risk markers of health problems in HYROX athletes: a
+    12-week prospective cohort study. Front Sports Act Living. 2026;8:1937574. doi:10.3389/fspor.2026.1937574.
+    PMID 42780891. *(abstract)*
+23. El Kayali MKD, Neumann EM, Oehme S. Musculoskeletal demands, injuries, rehabilitation, and return to sport in HYROX
+    athletes: a narrative review. Sports (Basel). 2026;14(11):528. doi:10.3390/sports14110528. PMID 43083396.
+    *(abstract)*
+24. Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and
+    sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462. doi:10.1136/bjsports-2020-102955. PMID 33239350.
+    *(abstract)*
+25. Garber CE, Blissmer B, Deschenes MR, et al. American College of Sports Medicine position stand. Quantity and quality
+    of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in
+    apparently healthy adults: guidance for prescribing exercise. Med Sci Sports Exerc. 2011;43(7):1334-1359.
+    doi:10.1249/MSS.0b013e318213fefb. PMID 21694556. *(abstract)*
+26. Currier BS, D'Souza AC, Singh MAF, et al. American College of Sports Medicine position stand. Resistance training
+    prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews.
+    Med Sci Sports Exerc. 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897. PMID 41843416. *(abstract)*
+27. Thomas DT, Erdman KA, Burke LM. Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the
+    American College of Sports Medicine: nutrition and athletic performance. J Acad Nutr Diet. 2016;116(3):501-528.
+    doi:10.1016/j.jand.2015.12.006. PMID 26920240. *(abstract)*
+28. Jäger R, Kerksick CM, Campbell BI, et al. International Society of Sports Nutrition position stand: protein and
+    exercise. J Int Soc Sports Nutr. 2017;14:20. doi:10.1186/s12970-017-0177-8. PMID 28642676. *(record confirmed;
+    figures reused from the plan engine, not re-read)*
+29. Watson NF, Badr MS, Belenky G, et al. Joint consensus statement of the American Academy of Sleep Medicine and Sleep
+    Research Society on the recommended amount of sleep for a healthy adult: methodology and discussion. Sleep.
+    2015;38(8):1161-1183. doi:10.5665/sleep.4886. PMID 26194576. *(abstract)*
+30. Fullagar HH, Skorski S, Duffield R, Hammes D, Coutts AJ, Meyer T. Sleep and athletic performance: the effects of
+    sleep loss on exercise performance, and physiological and cognitive responses to exercise. Sports Med.
+    2015;45(2):161-186. doi:10.1007/s40279-014-0260-0. PMID 25315456. *(abstract)*
