@@ -50,7 +50,7 @@ import 'tools.dart';
 import 'update_check.dart';
 import 'weekly_report.dart';
 import 'workout_prefs.dart' show WorkoutPrefsSection;
-import 'week_schedule.dart' show WeekPlan, addOnLine, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
+import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, hybridBalance, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
 
 part 'dashboard_menu.dart';
 part 'dashboard_tabs.dart';
@@ -196,6 +196,7 @@ class _DashboardState extends State<Dashboard> {
   Set<DateTime> _logged = {}; // days with a logged session, last 8 weeks
   DateTime? _planSince; // when the current plan was built; the fewer-days rule only counts weeks inside it
   Map<DateTime, int> _minutes = {}; // minutes trained on those days, when known
+  Map<DateTime, String> _goalByDay = {}; // the goal each logged day was trained for (strength and running balance)
   bool _saving = false;
   _Data? _loaded; // for the menu, which can open before or after the first load
   DateTime? _offlineAt; // set while showing the saved copy because the server could not be reached
@@ -302,7 +303,7 @@ class _DashboardState extends State<Dashboard> {
       supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when, coach_recommended, source').inFilter('goal', [for (final g in goals) g['goal']]),
       _proteinSources(latest['plan'] as _Json),
       // 7 weeks for the rings and week strip, and at least a full 66-day challenge for Level up.
-      supabase.from('workout_logs').select('performed_on, duration_min').eq('user_id', _uid).gte('performed_on', _iso(_day(now).subtract(const Duration(days: levelUpWindow + 7)))),
+      supabase.from('workout_logs').select('performed_on, duration_min, goal').eq('user_id', _uid).gte('performed_on', _iso(_day(now).subtract(const Duration(days: levelUpWindow + 7)))),
       supabase.from('goal_levels').select('goal').eq('user_id', _uid),
       supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', _day(now).subtract(const Duration(days: levelUpWindow - 1)).toUtc().toIso8601String()),
       supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(_day(now).subtract(const Duration(days: levelUpWindow - 1)))),
@@ -345,6 +346,7 @@ class _DashboardState extends State<Dashboard> {
     _logged = {for (final r in logs) DateTime.parse(r['performed_on'] as String)};
     _planSince = DateTime.tryParse((latest['created_at'] as String?) ?? '')?.toLocal(); // older offline copies lack it: no offer
     _minutes = {for (final r in logs) if (r['duration_min'] != null) DateTime.parse(r['performed_on'] as String): r['duration_min'] as int};
+    _goalByDay = {for (final r in logs) if (r['goal'] != null) DateTime.parse(r['performed_on'] as String): r['goal'] as String};
     _loaded = (
       name: profile['display_name'] as String?,
       profile: profile,
@@ -428,6 +430,7 @@ class _DashboardState extends State<Dashboard> {
           setState(() {
             _logged = {..._logged}..remove(today);
             _minutes = {..._minutes}..remove(today);
+            _goalByDay = {..._goalByDay}..remove(today);
           });
         }
       } else {
@@ -439,6 +442,7 @@ class _DashboardState extends State<Dashboard> {
           setState(() {
             _logged = {..._logged, today};
             if (minutes != null) _minutes = {..._minutes, today: minutes};
+            _goalByDay = {..._goalByDay, today: goal};
           });
         }
       }
@@ -550,6 +554,8 @@ class _DashboardState extends State<Dashboard> {
             _Tab.workout => _WorkoutScreen(
                 data: d,
                 logged: _logged,
+                minutes: _minutes,
+                goalByDay: _goalByDay,
                 onEditGoals: () => _editGoals(context, d.plan),
                 onToggleToday: _toggleToday,
                 onPlanChanged: () => setState(() { _data = _load(); }),

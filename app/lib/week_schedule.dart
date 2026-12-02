@@ -270,6 +270,12 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
     notices.add('${_dayNames[d - 1]}: the session with its add-on runs about $total min, over your $sessionMinutes-minute setting, '
         'because ${overDays[d]}. Accessory moves are left out first; the session shows what still fits.');
   }
+  // Strength and a run on one day (hybrid training): lifting first. Eddens 2018 and Murlasits 2018 (about 10 trials each):
+  // lower-body strength gains were a little larger with strength before endurance; order made no difference to aerobic gains.
+  for (final a in addOns.where((a) => !a.standalone && days[a.day] != null)) {
+    // Blocks follow the day's main session, so the order is only ever as advised when the block is the run.
+    if (a.kind == 'endurance' && (days[a.day]!['kind'] ?? 'strength') == 'strength') notices.add('${_dayNames[a.day - 1]}: lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.');
+  }
   for (final d in recoveryDays.keys.toList()..sort()) {
     notices.add('${_dayNames[d - 1]}: the ${recoveryDays[d]} add-on makes this a hard day next to another hard day, because no other day '
         'had room. Go lighter: stop every set with 3 or more reps left.');
@@ -295,3 +301,26 @@ Map<int, String> reminderSessions(WeekPlan w) => {
 String addOnLine(AddOn a) => a.standalone
     ? '${a.name}, own ${addOnMinutes + 5}-min session on ${_dayNames[a.day - 1]}'
     : '+$addOnMinutes min ${a.name} on ${_dayNames[a.day - 1]}';
+
+/// This week's strength and running against the plan, for a plan that has both (hybrid training, owner decision
+/// 2026-12-02); null otherwise. [logs] are the week's workout logs: the goal id and, when known, the minutes.
+/// Strength planned counts the engine's extra strength sessions; a log whose goal is not in the plan counts as strength.
+typedef HybridBalance = ({int strengthDone, int strengthPlanned, int runDone, int runPlanned, int runMinutes});
+HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> logs) {
+  final goals = ((plan['goals'] as List?) ?? const []).cast<Json>().where((g) => g['status'] != 'queued').toList();
+  int planned(String kind) => goals.where((g) => g['kind'] == kind).fold(0, (n, g) => n + ((g['sessionsPerWeek'] as int?) ?? 0));
+  final runPlanned = planned('endurance');
+  final strengthPlanned = planned('strength') + ((plan['extraStrengthSessions'] as int?) ?? 0);
+  if (runPlanned == 0 || strengthPlanned == 0) return null;
+  final kindOf = {for (final g in goals) g['goal']: g['kind']};
+  var strength = 0, runs = 0, minutes = 0;
+  for (final l in logs) {
+    if ((kindOf[l.goal] ?? 'strength') == 'endurance') {
+      runs++;
+      minutes += l.minutes ?? 0;
+    } else if ((kindOf[l.goal] ?? 'strength') == 'strength') {
+      strength++;
+    }
+  }
+  return (strengthDone: strength, strengthPlanned: strengthPlanned, runDone: runs, runPlanned: runPlanned, runMinutes: minutes);
+}

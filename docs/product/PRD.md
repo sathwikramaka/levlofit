@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-01, for release 1.1.8. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-02, for release 1.1.8 (strength plus running is source only, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -34,6 +34,17 @@ through the web app. People with medical conditions are told to involve a doctor
 - Double progression hints, lighter-week and pain-aware notes, start-lighter note after 14 days away.
 - Fewer-days offer after three short weeks: the person chooses, nothing changes by itself.
 - Medical hold: a health flag limits training until a doctor clears it.
+
+- **Strength + running** (source and automated tests only, 2026-12-02; owner approval of the defaults in chat): onboarding
+  offers it as a preset (Strength main, Running second, ordinary catalogue goals). A strength main goal at Level 0 or 1
+  keeps its first endurance extra at one easy session a week (engine 3.6.0; before, Running waited until Level 2); a
+  medical flag or a non-strength main goal keeps the old rule. A run block placed after a strength session gets a "lift
+  first, then run" note citing Eddens 2018 and Murlasits 2018. Workout shows a card: strength sessions and runs done
+  against plan, running minutes, ACSM's 2 to 3 strength days, and two labelled Levlofit tips. Easy runs only; no
+  interval run, no distance logging (minutes and RPE as before). Research with 36 sources and the open gaps (heat, air,
+  fuelling, no trial in Indian adults): `docs/content/HYBRID_TRAINING_RESEARCH.md`. **Not trainer-reviewed**: the review
+  package `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md` has an empty sign-off table, and no screen may say
+  "approved" or "coach-reviewed" until it is filled.
 
 ### Food
 - Seven-day plate in household servings, within calorie and protein targets, for budget, region, kitchen, cooking time,

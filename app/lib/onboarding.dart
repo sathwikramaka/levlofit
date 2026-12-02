@@ -99,6 +99,13 @@ const _supplements = {'protein_powder': ('Protein powder', 'Whey or plant protei
 
 const _minuteOptions = [20, 30, 45, 60, 75, 90];
 
+/// "Strength + running" (hybrid training, owner decision 2026-12-02): Strength as the main goal and Running as the second,
+/// both ordinary catalogue goals. The plan engine gives a beginner one easy run a week beside the strength (3.6).
+const strengthRunningGoals = ['strength', 'running'];
+
+/// True when [goals] (main goal first) already is the Strength + running pair, with nothing else asked for.
+bool isStrengthRunning(List<String> goals) => goals.length == 2 && goals[0] == 'strength' && goals[1] == 'running';
+
 enum _Step { name, primary, extras, experience, body, phase, schedule, health, equipment, restrictions, diet, assess, build, review }
 
 const _maxExtras = 5; // plan engine MAX_GOALS = 6 including the primary
@@ -713,21 +720,33 @@ class _OnboardingState extends State<Onboarding> {
         ];
 
       case _Step.primary:
-        return _goalList(
-          context,
-          header: null,
-          exclude: null,
-          tileFor: (g) => ChoiceTile(
-            title: g.name,
-            selected: _goals.isNotEmpty && _goals.first == g.id,
-            tag: _goals.isNotEmpty && _goals.first == g.id ? 'PRIMARY' : null,
-            onTap: () => setState(() {
-              if (_goals.isNotEmpty) _goals.removeAt(0); // replace the old primary
-              _goals.remove(g.id); // if it was an extra, it moves up
-              _goals.insert(0, g.id);
-            }),
+        final catalogIds = {for (final g in _catalog ?? const <_Goal>[]) g.id};
+        return [
+          if (strengthRunningGoals.every(catalogIds.contains)) ...[
+            ChoiceTile(
+              title: 'Strength + running',
+              subtitle: 'Lift and run in one week. Strength leads, with easy runs beside it.',
+              selected: isStrengthRunning(_goals),
+              onTap: () => setState(() => _goals..clear()..addAll(strengthRunningGoals)),
+            ),
+            const SizedBox(height: 10),
+          ],
+          ..._goalList(
+            context,
+            header: null,
+            exclude: null,
+            tileFor: (g) => ChoiceTile(
+              title: g.name,
+              selected: _goals.isNotEmpty && _goals.first == g.id,
+              tag: _goals.isNotEmpty && _goals.first == g.id ? 'PRIMARY' : null,
+              onTap: () => setState(() {
+                if (_goals.isNotEmpty) _goals.removeAt(0); // replace the old primary
+                _goals.remove(g.id); // if it was an extra, it moves up
+                _goals.insert(0, g.id);
+              }),
+            ),
           ),
-        );
+        ];
 
       case _Step.extras:
         final extras = _goals.skip(1).toList();

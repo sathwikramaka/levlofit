@@ -24,8 +24,12 @@
 //
 // 3.5: the energy working is stored, not only the result: estimated maintenance (TDEE), the activity factor and what
 // set it, the goal factor and any safety floor. The app shows them; Levlofit AI quotes them and never recalculates.
+//
+// 3.6: strength plus running (owner decision 2026-12-02, research in docs/content/HYBRID_TRAINING_RESEARCH.md). A strength
+// main goal at Level 0 or 1 keeps its first endurance extra active at one easy session a week, so a beginner gets the
+// aerobic half of the WHO advice instead of a queued goal. Without a medical flag only; every other extra still waits.
 
-export const ENGINE_VERSION = '3.5.0';
+export const ENGINE_VERSION = '3.6.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -269,6 +273,7 @@ const SRC = {
   bmiWho: 'WHO adult BMI classification (WHO Technical Report Series 894, 2000)',
   sleep: 'Recommended sleep for adults, 7 h or more (Watson et al., AASM/SRS consensus 2015)',
   mifflin: 'Mifflin-St Jeor equation (Mifflin et al., 1990)',
+  acsmGarber: 'ACSM Position Stand: Quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), PMID 21694556',
   acsmRt: 'ACSM Position Stand: Resistance Training Prescription (2026), PMID 41843416',
 };
 
@@ -551,15 +556,24 @@ export const MEDICAL_MAX_LEVEL = 1;
 const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy');
 const extrasAllowed = (primaryLevel: number) => (primaryLevel <= FOUNDATION_MAX_LEVEL ? 0 : primaryLevel === 2 ? 1 : RECOMMENDED_MAX_GOALS - 1);
 
+/** Index of the endurance extra that trains beside a beginner's strength (3.6), or -1. Strength main goal at Level 1 or
+ * below, no medical flag; only the first endurance extra, and only when the foundation rule would otherwise queue it. */
+function hybridRunIndex(input: PlanInput): number {
+  const primary = input.goals[0];
+  if (primary.kind !== 'strength' || levelOf(primary) > FOUNDATION_MAX_LEVEL || hasMedicalFlag(input)) return -1;
+  return input.goals.findIndex((g, i) => i > 0 && g.kind === 'endurance');
+}
+
 function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
   const primary = input.goals[0];
   const allowed = extrasAllowed(levelOf(primary));
+  const hybridRun = hybridRunIndex(input);
   const plans = input.goals.map((g, i): GoalPlan => {
     const level = levelOf(g);
-    const active = i <= allowed;
+    const active = i <= allowed || i === hybridRun;
     // Curriculum ch.8: beginners train 2-3 full-body sessions a week.
     // Ch.29: the primary goal gets the main volume, others the minimum effective dose.
-    const sessions = !active ? 0 : i === 0 ? (level <= 1 ? 3 : 4) : level <= 1 ? 1 : 2;
+    const sessions = !active ? 0 : i === 0 ? (level <= 1 ? 3 : 4) : level <= 1 || i === hybridRun ? 1 : 2;
     return {
       goal: g.goal,
       name: g.name,
@@ -666,7 +680,7 @@ export function generatePlan(raw: PlanInput): Plan {
     ? {
         id: 'foundation' as const,
         title: 'Foundation phase',
-        why: `You are at Level ${primary.startLevel} in ${primary.name}. The plan builds your basics there first, with full-body strength at least twice a week, before adding anything else.`,
+        why: `You are at Level ${primary.startLevel} in ${primary.name}. The plan builds your basics there first, with full-body strength at least twice a week, before adding anything else${hybridRunIndex(input) > 0 ? ' (one easy run a week is the only addition)' : ''}.`,
         source: `${SRC.curriculum}, p.2, ch. 2 and 8; ${SRC.who}`,
       }
     : {
@@ -675,6 +689,16 @@ export function generatePlan(raw: PlanInput): Plan {
         why: `Your basics are in place (Level ${primary.startLevel} in ${primary.name}). ${primary.name} keeps the main volume and extra goals train at the minimum that still moves them forward.`,
         source: `${SRC.curriculum}, p.2 and ch. 29`,
       };
+  if (hybridRunIndex(input) > 0) {
+    const run = goals[hybridRunIndex(input)];
+    findings.push({
+      id: 'hybrid_run',
+      level: 'info',
+      title: `One easy ${run.name} session beside your strength`,
+      why: `WHO advises aerobic activity and muscle strengthening together. Your plan keeps strength first and adds one easy ${run.name} session a week, at a pace you can talk at. No study has tested a beginner starting both at once, so the dose is deliberately small.`,
+      source: `${SRC.who}; ${SRC.acsmGarber}`,
+    });
+  }
   if (queued.length) {
     findings.push({
       id: 'goals_queued',

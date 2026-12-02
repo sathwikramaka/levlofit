@@ -1,6 +1,6 @@
 # Levlofit: Implementation Plan
 
-Last updated: 2026-12-01, for release 1.1.8. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-02, for release 1.1.8 (strength plus running is source only, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Detail: `docs/PROGRESS.md` (log), `docs/release/RELEASE_RECORD.md` (what shipped), `docs/archive/ROADMAP_AUDIT_2026-11-03.md` (roadmap).
 
 Status labels are kept apart: Source, Automated, CI, Deployed, Production verified, Real device.
@@ -36,6 +36,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Owner request 2026-12-01, "clean, motion-based, cinematic": app tab changes fade through; website hero becomes a dark scene with a footage window (generated places from film A) behind the real-app phone, whose loop is re-cut from the 7 am recordings | Source and Automated (728 pass; site lint, types, build); hero checked at 1440 and 375 wide; released in 1.1.7 (site deployed), not checked on a phone |
 | Owner request 2026-12-01, more cinematic motion: app page titles collapse into the top bar on scroll; website "How it works" pinned on phones too (state switches checked both ways at 375 wide); hero depth parallax (footage leaves faster than the phone) | Source and Automated (728 pass; site lint, types, build); released in 1.1.7 (site deployed), not checked on a phone |
 | Owner request 2026-12-01: update notifications get Levlofit's own sound (levlo_update.wav from tools/sounds/make_update_sound.py) on a new high-importance channel; the old default-sound channel is removed | Released in 1.1.8 (sound inside the APK, checked by size); not heard on a phone; plays from the update after 1.1.8 |
+| Owner request 2026-12-02, hybrid training: research brief with 36 sources (`docs/content/HYBRID_TRAINING_RESEARCH.md`, Indian fit and gaps included) and an empty-sign-off reviewer package; defaults approved by the owner: Strength + running preset, one easy run for beginners (engine 3.6.0), easy runs only, minutes and RPE logging, no migration; Workout card and run-after-lifting note | Source and Automated; engine change needs a `generate-plan` deploy (owner approval) before any plan shows it; not released; **no athlete or trainer has reviewed it**; Handbook chapter 67 fixes wait for the next book migration |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
 
 ## 2. Next, in order
@@ -50,6 +51,8 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | 7 | Handbook book review: 1,449 of 2,794 claims unreviewed (71 cited claims in the new chapters still need their passages checked) (the coach cannot cite them); no clinical review. The book itself is live since 2026-11-12 (migration applied, coach-chat v40, website with the 29 old addresses redirected) | Claude, clinician | Owner shipped the book before review, 2026-11-12 |
 
 ## 3. Decisions waiting on the owner
+
+- Hybrid training: approve the `generate-plan` deploy (engine 3.6.0) and a release when ready; find the reviewer panel in `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md`; open gaps: heat and humidity rule, air-quality rule, Indian fuelling guidance.
 
 - Approve applying `20261129200000_foods_fdc_cooked` (29 cooked foods, diary only). INDB needs written permission from its
   authors before any import (no licence found).

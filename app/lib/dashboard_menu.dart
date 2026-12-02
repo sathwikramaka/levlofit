@@ -226,10 +226,44 @@ class _PageState extends State<_Page> {
   }
 }
 
+/// Strength and running side by side for a plan that has both. The tips are Levlofit's own; the first line's range is
+/// ACSM's (Garber 2011: resistance exercise on 2 to 3 days a week). Research: docs/content/HYBRID_TRAINING_RESEARCH.md.
+class _HybridCard extends StatelessWidget {
+  const _HybridCard({required this.balance});
+  final HybridBalance balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final b = balance;
+    final run = '${b.runDone} of ${b.runPlanned} ${b.runPlanned == 1 ? 'run' : 'runs'}${b.runMinutes > 0 ? ', ${b.runMinutes} min' : ''}';
+    return _Tile(
+      child: Semantics(
+        container: true,
+        label: 'Strength and running this week. Strength ${b.strengthDone} of ${b.strengthPlanned}. Running $run.',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('STRENGTH + RUNNING', style: monoLabel(context)),
+          const SizedBox(height: 8),
+          Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleSmall),
+          const SizedBox(height: 2),
+          Text('Running: $run', style: t.titleSmall),
+          const SizedBox(height: 8),
+          Text('ACSM advises strength training on 2 to 3 days a week. Keep runs easy, at a pace you can talk at.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          const SizedBox(height: 4),
+          Text('Levlofit tips: keep hard leg days away from long runs, and raise your run time in small steps.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ]),
+      ),
+    );
+  }
+}
+
 class _WorkoutScreen extends StatefulWidget {
-  const _WorkoutScreen({required this.data, required this.logged, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
+  const _WorkoutScreen({required this.data, required this.logged, this.minutes = const {}, this.goalByDay = const {}, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
   final _Data data;
   final Set<DateTime> logged;
+  final Map<DateTime, int> minutes; // minutes trained per logged day, when known
+  final Map<DateTime, String> goalByDay; // the goal each logged day was trained for
   final VoidCallback onEditGoals;
   final Future<bool> Function(String goal, int? minutes) onToggleToday;
   final VoidCallback onPlanChanged; // a level check rebuilt the plan
@@ -291,9 +325,9 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
                         HapticFeedback.selectionClick();
                         setState(() => _sel = i);
                       },
-                      child: SizedBox(
-                        height: 60,
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 60), // grows with large text instead of overflowing
+                        child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                           Text(_days[i].substring(0, 1), style: t.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: _sel == i ? c.onSecondary : c.onSurfaceVariant)),
                           Text('${monday.add(Duration(days: i)).day}', style: t.titleSmall?.copyWith(color: _sel == i ? c.onSecondary : c.onSurface)),
                           const SizedBox(height: 3),
@@ -309,7 +343,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
                                   : Colors.transparent,
                             ),
                           ),
-                        ]),
+                        ])),
                       ),
                     ),
                   ),
@@ -330,6 +364,13 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(n, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ),
+        if (hybridBalance(plan, [
+          for (final e in widget.goalByDay.entries)
+            if (!e.key.isBefore(monday) && e.key.isBefore(monday.add(const Duration(days: 7)))) (goal: e.value, minutes: widget.minutes[e.key]),
+        ]) case final b?) ...[
+          const SizedBox(height: 12),
+          _HybridCard(balance: b),
+        ],
         const SizedBox(height: 16),
         Row(children: [
           Expanded(child: Text('YOUR GOALS', style: monoLabel(context))),

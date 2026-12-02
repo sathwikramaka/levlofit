@@ -156,7 +156,7 @@ test('3.5: the stored plan carries the energy working behind the target', async 
   useDb();
   assert.equal((await post()).status, 201);
   const stored = saveCall()?.args.p_plan;
-  assert.equal(stored.engineVersion, '3.5.0');
+  assert.equal(stored.engineVersion, '3.6.0');
   assert.equal(typeof stored.nutrition.energy.maintenanceKcal, 'number');
   assert.equal(stored.nutrition.energy.activity.from, 'training_days');
 });

@@ -117,7 +117,9 @@ test('every combination of 1 to 6 goals x every days-per-week: fits the days, ev
         assert.ok(plan.goals.filter((p) => p.status === 'active').every((p) => p.sessionsPerWeek >= 1 || p.addOnBlocksPerWeek >= 1), label);
         assert.ok(plan.goals.filter((p) => p.status === 'queued').every((p) => p.sessionsPerWeek === 0 && p.addOnBlocksPerWeek === 0 && p.unlockWhen), label);
         assert.ok(plan.goals.filter((p) => p.status === 'active').length <= 3, label);
-        if (experience === 'none') assert.equal(plan.goals.filter((p) => p.status === 'active').length, 1, label);
+        // Foundation: only the main goal, plus (3.6) the first endurance extra beside a strength main goal.
+        const hybridRun = CATALOG.find((c) => c.goal === ids[0])!.kind === 'strength' && ids.slice(1).some((id) => CATALOG.find((c) => c.goal === id)!.kind === 'endurance');
+        if (experience === 'none') assert.equal(plan.goals.filter((p) => p.status === 'active').length, hybridRun ? 2 : 1, label);
         assert.ok(plan.goals[0].sessionsPerWeek >= Math.min(2, cap), label);
         const strength = plan.goals.filter((p) => p.kind === 'strength').reduce((s, p) => s + p.sessionsPerWeek, 0);
         assert.ok(strength + plan.extraStrengthSessions + plan.strengthAddOns >= 2, label);
@@ -185,7 +187,7 @@ test('3.2 medical hold: a flag with self-rated advanced and no level check train
   assert.equal(finding(plan, 'medical_clearance')?.level, 'stop');
   assert.equal(finding(plan, 'medical_hold')?.level, 'change');
   // Energy at maintenance: the same as the identical unflagged plan asked to maintain at Level 1.
-  const maint = generatePlan({ ...base, weightGoal: 'maintain', daysPerWeek: 5, goals: [g('strength', 'beginner'), g('running', 'advanced'), g('yoga', 'intermediate')] });
+  const maint = generatePlan({ ...base, weightGoal: 'maintain', daysPerWeek: 5, goals: [g('strength', 'beginner')] });
   assert.equal(plan.nutrition.energyKcal, maint.nutrition.energyKcal);
   // An assessed level is capped too, and a bulk also becomes maintenance.
   const assessed = generatePlan({ ...base, weightGoal: 'bulk', healthFlags: ['dizziness'], goals: [{ ...g('strength', 'advanced'), currentLevel: 3 }] });
@@ -262,11 +264,46 @@ test('validateInput: 2.0 fields validated and round-tripped', () => {
 test('3.0 level first: no basics means a foundation phase with only the main goal', () => {
   const plan = generatePlan({ ...base, goals: ['strength', 'running', 'yoga'].map((id) => g(id, 'none')), daysPerWeek: 5 });
   assert.equal(plan.phase.id, 'foundation');
-  assert.deepEqual(plan.goals.map((p) => p.status), ['active', 'queued', 'queued']);
-  assert.equal(plan.goals[1].unlockWhen, 'Strength reaches Level 2');
+  // 3.6: Running, an endurance extra, trains as one easy session beside beginner strength; yoga still waits.
+  assert.deepEqual(plan.goals.map((p) => p.status), ['active', 'active', 'queued']);
+  assert.equal(plan.goals[1].sessionsPerWeek, 1);
   assert.equal(plan.goals[2].unlockWhen, 'Strength reaches Level 3');
   assert.ok(plan.review.some((f) => f.id === 'goals_queued' && f.level === 'change'));
-  assert.equal(plan.trainingDaysPerWeek, plan.goals[0].sessionsPerWeek + plan.extraStrengthSessions);
+  assert.equal(plan.trainingDaysPerWeek, plan.goals[0].sessionsPerWeek + plan.goals[1].sessionsPerWeek + plan.extraStrengthSessions);
+  // Without an endurance extra the foundation rule is unchanged: only the main goal.
+  const flat = generatePlan({ ...base, goals: ['strength', 'yoga', 'mobility'].map((id) => g(id, 'none')), daysPerWeek: 5 });
+  assert.deepEqual(flat.goals.map((p) => p.status), ['active', 'queued', 'queued']);
+  assert.equal(flat.goals[1].unlockWhen, 'Strength reaches Level 2');
+  assert.equal(finding(flat, 'hybrid_run'), undefined);
+});
+
+test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
+  const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
+  const p = run(5);
+  assert.equal(p.engineVersion, '3.6.0');
+  assert.equal(p.phase.id, 'foundation');
+  assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
+  assert.equal(p.trainingDaysPerWeek, 4);
+  const f = finding(p, 'hybrid_run');
+  assert.equal(f?.level, 'info');
+  assert.match(f!.source, /WHO/);
+  assert.match(f!.source, /21694556/);
+  assert.match(p.phase.why, /one easy run/);
+  assert.ok(!p.review.some((x) => x.id === 'goals_queued'));
+  // WHO two strength days still hold on a 3-day week: strength gives up a day, the run stays.
+  const three = run(3);
+  assert.deepEqual(three.goals.map((x) => x.sessionsPerWeek), [2, 1]);
+  assert.equal(three.trainingDaysPerWeek, 3);
+  // Running as the main goal, a non-strength main goal, or a medical flag: no bypass.
+  assert.equal(finding(generatePlan({ ...base, goals: [g('running', 'none'), g('strength', 'none')] }), 'hybrid_run'), undefined);
+  assert.equal(generatePlan({ ...base, goals: [g('yoga', 'none'), g('running', 'none')] }).goals[1].status, 'queued');
+  const held = run(5, { healthFlags: ['dizziness'] });
+  assert.equal(held.goals[1].status, 'queued');
+  assert.equal(finding(held, 'hybrid_run'), undefined);
+  // From Level 2 the rule is the usual one, with no extra finding.
+  const l2 = generatePlan({ ...base, daysPerWeek: 5, goals: [{ ...g('strength'), currentLevel: 2 }, g('running', 'none')] });
+  assert.equal(l2.goals[1].status, 'active');
+  assert.equal(finding(l2, 'hybrid_run'), undefined);
 });
 
 test('3.0 extras unlock one at a time as the main goal levels up; the assessed level wins', () => {
@@ -288,9 +325,9 @@ test('coach roadmap: assess first, main goal level by level, then waiting goals;
   const plan = generatePlan({ ...base, goals: ['strength', 'running'].map((id) => g(id, 'none')) });
   const rows = [0, 1, 2].map((level) => ({ goal: 'strength', level, title: `S${level}`, practice: [`practise ${level}`], advance_when: `pass ${level}` }));
   const fresh = buildRoadmap(plan, rows, new Set());
-  assert.deepEqual(fresh.steps.map((s) => s.title), ['Check your real level', 'Strength, Level 0: S0', 'Strength, Level 1: S1', 'Add Running']);
+  assert.deepEqual(fresh.steps.map((s) => s.title), ['Check your real level', 'Strength, Level 0: S0', 'Strength, Level 1: S1', 'Alongside: Running, Level 0']);
   assert.equal(fresh.steps[1].moveOnWhen, 'pass 0');
-  assert.match(fresh.steps[3].moveOnWhen, /Strength reaches Level 2/);
+  assert.match(fresh.steps[3].moveOnWhen, /main goal leads/);
   const checked = buildRoadmap(plan, rows, new Set(['strength']));
   assert.equal(checked.steps[0].title, 'Strength, Level 0: S0');
 });

@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-01, for release 1.1.8. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-02, for release 1.1.8 (strength plus running is source only, not released). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
@@ -94,6 +94,7 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Small moments | Quest checks draw themselves and finished quests fold into a "done" line; the water bar sloshes as it rises; the rest timer is a ring with a haptic tick on each of the last three seconds |
 | Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |
 | Game card | Rank badge, LEVEL n · RANK label, green EXP bar on a surface-2 track, EXP to go, flame and streak number (orange when today counts), today's EXP and the next quest |
+| Strength + running card | Workout, under the week's notices: label STRENGTH + RUNNING, two plain lines ("Strength: 1 of 3 sessions", "Running: 0 of 1 run"), then two small grey lines: the ACSM range, and tips marked "Levlofit tips". Soft card like the others; no colour for done or behind, no guilt wording; reads at 200% text. The day picker's cells grow with large text instead of a fixed 60 dp |
 | Share card | Square, always dark, wordmark, one big line, up to three facts; never food or weight |
 | Home widget | Graphite, 20 dp corners, orange-text label, cloud title, muted line |
 
