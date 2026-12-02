@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-02: foods migration 20261129200000_foods_fdc_cooked applied (owner-approved: this migration only)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 20261129200000_foods_fdc_cooked.sql, unchanged, on `levlo/handbook-book` at ce74506 | git |
+| Preflight | 577 foods; FDC173424 (Eggs, boiled) the only row sharing a code or an FDC id with the new rows; `source_note` column already present; usda_fdc allowed in `food_sources` | read-only queries |
+| Apply | One transaction (a DO block with the file's statements unchanged and checks that abort on any difference), through the Supabase MCP `execute_sql` after the owner's explicit yes; history not written | no error returned |
+| After | 605 foods; 63 usda_fdc rows; 28 new diary-only rows (suggestible false); their hash equals the one Postgres computed from the file in a scratch database; FDC173424 unchanged; the other 576 rows hashed before and after, equal | read-only queries |
+| Not verified | The cooked foods in the food diary search on a phone | - |
+
 ## 2026-12-02: release 1.1.9, Hybrid training (owner-approved: generate-plan and coach-chat deploys, Handbook migration, APK, website, MIN_APP_BUILD secret, GitHub release)
 
 | What | Value | How checked |

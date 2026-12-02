@@ -40,6 +40,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Owner request 2026-12-02, dedicated Hybrid training section: page under More (Training) and linked from Workout; week strip, balance, research, tips and safety lines each tagged cited, experts differ, limited evidence or Levlofit tip, six Handbook links, full citations; adds or switches goals through Edit goals; the whole-app redesign was not done (the design system stays); owner approved placing unchosen weekdays for the fewest back-to-back hard days (`_daysForQueue` in `week_schedule.dart`), which can move sessions and reminders of existing mixed plans | Released in 1.1.9; checked on a web preview with a synthetic plan, not on a phone; **not trainer-reviewed** |
 | Owner request 2026-12-02, hybrid training in the Handbook so Levlofit AI can cite it: chapter 67 rewritten as "Hybrid training: strength and cardio together" (9 new sources, 48 claims reviewed (14 against quoted abstract passages, 34 marked as Levlofit's own guidance), the contested running result and the Indian heat and air tips included); coach topic and synonyms so questions like "run before or after lifting" and "interference effect" reach it; one new eval case; migration `20261202100000_handbook_book_hybrid` upserts the one chapter and was applied twice to a throwaway Postgres 17 with read history kept | Released in 1.1.9: migration applied 2026-12-02 (verified by hash in the same transaction), coach-chat v57 and the website deployed; the two older whole-book migrations would erase read history if re-run |
 | Owner request 2026-12-02, release with everything done by Claude: version rule (each number runs 0 to 9, `tools/next_version.sh`), Handbook migration applied and verified by hash, generate-plan v50, coach-chat v57, APK, website, secret and GitHub release v1.1.9 | Released in 1.1.9 (record in `docs/release/RELEASE_RECORD.md`); not checked on a phone |
+| Owner request 2026-12-02, loose ends after release 1.1.9: `20261129200000_foods_fdc_cooked` applied (28 diary-only USDA rows, checked in the same transaction); the release branch fast-forwarded into `levlo/handbook-book`; the temporary build worktree and its copy of the signing file removed | Applied and verified read-only; the cooked foods are in the diary search of every build that reads the foods table |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
 
 ## 2. Next, in order
@@ -49,7 +50,6 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | 1 | Run the device checklist (`docs/operations/DEVICE_CHECKLIST_1_0_12.md`) on 1.1.0, plus steps on Today, screen on and a coach plan question: widget, share sheet, notification taps, update notice, the book | Owner | Nothing since 1.0.10 has run on a real phone |
 | 2 | Add `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`; run "Daily Storage backup" once | Owner | Photos are not backed up automatically; the job fails nightly |
 | 3 | Finish the 2026-11-07 redesign review (not shipped): later onboarding, Build my plate, coach replies, then a release build on a phone | Claude, owner for the phone | Main screens tested on a phone with a debug build |
-| 5 | Cooked rice and dal in the diary, from USDA values | Owner approves import | People log cooked food against raw values |
 | 6 | Enforce the website CSP after a signed-in web app check | Owner, Claude | Report-only today |
 | 7 | Handbook book review: 1,453 of 2,843 claims unreviewed (71 cited claims in the new chapters still need their passages checked) (the coach cannot cite them); no clinical review. The book itself is live since 2026-11-12 (migration applied, coach-chat v40, website with the 29 old addresses redirected) | Claude, clinician | Owner shipped the book before review, 2026-11-12 |
 
@@ -57,8 +57,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 
 - Hybrid training (released in 1.1.9): the easy run raises the energy target about 13% (it adds a training day; owner accepted 2026-12-02); find the reviewer panel in `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md`; open gaps: heat and humidity rule, air-quality rule, Indian fuelling guidance.
 
-- Approve applying `20261129200000_foods_fdc_cooked` (29 cooked foods, diary only). INDB needs written permission from its
-  authors before any import (no licence found).
+- INDB (Indian food values) needs written permission from its authors before any import (no licence found). `20261129200000_foods_fdc_cooked` is applied (2026-12-02).
 
 
 

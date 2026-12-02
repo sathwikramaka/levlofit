@@ -84,6 +84,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261113100000_handbook_book_closing | 2026-11-13 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-13 (docs/release/RELEASE_RECORD.md, release 1.1.2); 77 rows verified |
 | 20261114100000_protocol_changes | 2026-11-14 through `supabase db query --linked` (history not written) | Applied 2026-11-14 (docs/release/RELEASE_RECORD.md, release 1.1.3); column and checks verified |
 | 20261129100000_game_exp | 2026-11-29 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-29 (docs/release/RELEASE_RECORD.md, release 1.1.5); 4 tables with RLS, 12 functions and grants verified |
+| 20261129200000_foods_fdc_cooked | 2026-12-02 one transaction (a single DO block: the file's statements unchanged plus checks that abort on any difference) through the Supabase MCP `execute_sql` after the owner's explicit yes (history not written) | Applied 2026-12-02 (docs/release/RELEASE_RECORD.md); before: 577 foods, only FDC173424 present, no other row sharing an FDC id; after: 605 foods, 29 codes present, the 28 new rows hash-equal to the file as loaded by Postgres in a scratch database (md5 9e90cd6f), FDC173424 and the other 576 rows unchanged (hashed before and after in the same transaction), 28 diary-only rows, 63 usda_fdc rows |
 | 20261202100000_handbook_book_hybrid | 2026-12-02 one transaction (a single DO block: the file's statement unchanged plus in-transaction checks) through the Supabase MCP `execute_sql` (history not written; `supabase db query --linked` could not reach the pooler that day: connection timed out) | Applied 2026-12-02 (docs/release/RELEASE_RECORD.md, release 1.1.9); before: 77 chapters, ids 1 to 77, `handbook_reads` 0, chapter 67 old title, body md5 a336dce7; after: new title, minutes 7, body_md md5 c1b1f180 and blocks md5 1744f25d equal to hashes Postgres computed from the file in a scratch database, 77 chapters, other 76 rows unchanged (checked in the same transaction), `handbook_reads` still 0, full-text search finds "hybrid" at id 67 only |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
@@ -206,15 +207,13 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-12-02
+## Pending production items (0), updated 2026-12-02
 
-- 20261129200000_foods_fdc_cooked (owner request 2026-11-29: more foods). Data only: 29 cooked staples and Indian dishes (cooked rice, dal,
-  rajma, chana, roti, paratha, naan, idli, dosa, upma, biryani, curries, samosa, pakora) from USDA FoodData Central
-  (SR Legacy and FNDDS 2024-10-31, CC0), built by data/build_foods_fdc.py --cooked. suggestible false (diary only);
-  on conflict (code) do nothing. Checked inside a rolled-back transaction on a throwaway local stack. Owner approval
-  needed; checklist 3.7ag.
+None. Every migration file in `supabase/migrations/` is applied.
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
+
+20261129200000_foods_fdc_cooked applied 2026-12-02 (checklist 3.7ag): data only, 28 USDA FoodData Central rows (cooked rice, dals, roti, paratha, idli, dosa, biryani, curries, samosa, pakora and similar), diary only (`suggestible` false); the older row `FDC173424` (Eggs, boiled) shares a code and was skipped by `on conflict do nothing`; no existing row changed.
 
 20261202100000_handbook_book_hybrid applied 2026-12-02 before release 1.1.9 (checklist 3.7ah): data only, one upserted row, chapter 67 `combining-training`, by id with no delete. Never replace it with a delete-and-reinsert: `handbook_reads` references the table with on delete cascade. Rollback if ever needed: re-insert chapter 67 from `20261113100000_handbook_book_closing` with `on conflict (id) do update` (its body md5 a336dce7162319db6836c3d5a5bf05b9 equalled production's before the apply).
 
