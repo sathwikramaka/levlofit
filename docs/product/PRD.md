@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.1 (unreleased changes: see the Implementation Plan). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 

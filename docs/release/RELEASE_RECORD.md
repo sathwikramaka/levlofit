@@ -2,6 +2,22 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-03: release 1.2.2, bundled fonts, the 1.2.1 card-header regression fixed, muscle-building volume, lift first on run days, first-week targets (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | d5553d2, 9555d7b and 63eb64c plus the version bump 489446d on `levlo/handbook-book` (with 7148a9a, the fonts, and a8e2a83 before them), built from the main folder with nothing uncommitted | git log, git status |
+| What changed | Fonts (Geist, Unbounded, Noto Serif) ship inside the app. Fixes from the first emulator run: right-hand text in card headers back at the card's right edge (the 1.2.1 large-text fix had moved it to the middle), Save visible on the "How did it go?" sheet (every one of the 24 bottom sheets now uncapped), non-lift ticks kept, no "Last week" report or 0% adherence for a week before the account existed, a sign-in screen overflow at 200% text. Muscle building and Aesthetic physique: two accessory moves on each session from Level 2. A run day's strength add-on goes before the run. First-week targets count only the planned days from sign-up. `dashboard_menu.dart` split into four files (code unchanged). Audit note: `docs/operations/AUDIT_2026-12-02.md` | git log v1.2.1..v1.2.2 |
+| Checks before release | `tools/verify.sh functions deno flutter website handbook`: analyze clean, 879 Flutter tests pass + 1 skip, 301 function tests, offline eval 91, strict tsc, deno smoke 30, website lint, build and tsc, handbook checks; `tools/release_docs.test.mjs` pass after the record | command output |
+| On an emulator | Android 15 against a throwaway local backend (never the live project): Today, Workout, Hybrid training, Diet, Progress, More, Calendar, Habits, Protocol, Profile, Handbook, Exercise library, a session with logged lift sets and the how-it-went sheet, a Level 2 Muscle building session at 45 minutes (curl left out, notice shown), a run day with a strength add-on (lifts first), Today's weekly ring in a first week | screenshots, database rows |
+| Migration, functions | None deployed. coach-chat v57 and generate-plan v50 unchanged. The server's move list (`swap.ts`) gained the six new moves in source only: until the owner approves a coach-chat redeploy, Levlofit AI offers no swaps for them | - |
+| Android APK | com.levlofit.app 1.2.2, build 27, 15,351,253 bytes | size of the live download |
+| APK SHA-256 | 7ccde578c0a90533a55bfb2428fa0f86eb7278af8b4db8ae2806f6f9ad8b70b1, equal on the live download, /version.json and the GitHub asset | sha256sum, curl, gh release download |
+| Website | Cloudflare Pages deployment 0842edce; /version.json = 1.2.2 build 27, min_build 27 | curl |
+| Secret | MIN_APP_BUILD = 27, set by the release script | script output |
+| GitHub | Release v1.2.2 (Latest) on 489446d, branch pushed without force | gh release list |
+| Not verified | Nothing on a real phone (notifications, exact alarms, widgets, battery behaviour); Google sign-in; offline mode; progress photos; coach chat (the function ran without a model key on the throwaway stack). No coach, doctor or dietitian has reviewed the training content, including the six new moves | - |
+
 ## 2026-12-02: release 1.2.1, audit fixes: large text on a narrow phone, the easy run's dose, bodyweight progression (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
 
 | What | Value | How checked |
