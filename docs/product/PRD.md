@@ -31,6 +31,11 @@ through the web app. People with medical conditions are told to involve a doctor
 - Onboarding builds a plan from goals, body, schedule, health check, equipment, food settings and a level check.
 - One main goal plus up to five extras, from 12 catalogue goals. Levels L0 to L5 with curriculum checks.
 - Weekly schedule with weekdays and time; session moves with exercise animations, set and rep logging, rest timers.
+  Weekdays the person did not choose are placed so a week with a light session (an easy run, mobility) has the fewest
+  back-to-back hard days (owner decision 2026-12-02; a beginner's 3 lifting days and 1 run are Monday, Tuesday,
+  Wednesday and Friday, not Thursday and Friday together); the usual pattern stays when nothing is better, a week of
+  only hard or only light sessions keeps it, and weekdays the person chose never move. This can move sessions, and so
+  their reminders, for existing mixed plans without chosen weekdays.
 - Double progression hints, lighter-week and pain-aware notes, start-lighter note after 14 days away.
 - Fewer-days offer after three short weeks: the person chooses, nothing changes by itself.
 - Medical hold: a health flag limits training until a doctor clears it.

@@ -25,6 +25,14 @@ Json _plan(int days, List<Json> goals, {int extra = 0}) =>
 
 final beginnerHybrid = _plan(4, [_goal('strength', 'strength', 3), _goal('running', 'endurance', 1)]);
 
+int _bits(int n) {
+  var c = 0;
+  for (var m = n; m > 0; m &= m - 1) {
+    c++;
+  }
+  return c;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -41,11 +49,66 @@ void main() {
       expect(w.days.values.where((s) => s['goal'] == 'strength').length, 3);
     });
 
+    test('with no weekdays chosen the beginner week has no back-to-back hard days: lift, run, lift, rest, lift', () {
+      final w = weekPlan(beginnerHybrid);
+      expect({for (final e in w.days.entries) e.key: e.value['goal']}, {1: 'strength', 2: 'running', 3: 'strength', 5: 'strength'});
+      expect(w.notices.where((n) => n.contains('Back-to-back')), isEmpty);
+      // The usual pattern for four days would have put two lifting days side by side.
+      expect(trainingDaysFor(4, const []), [1, 2, 4, 5]);
+    });
+
+    test('weekdays the person chose are never moved, even when that leaves two hard days together', () {
+      final chosen = {...beginnerHybrid, 'schedule': {'preferredDays': [1, 2, 4, 5], 'trainingTime': 'varies'}};
+      final w = weekPlan(chosen);
+      expect(w.days.keys.toList()..sort(), [1, 2, 4, 5]);
+      expect(w.notices.where((n) => n.contains('Back-to-back')), isNotEmpty);
+    });
+
+    test('a week of only hard sessions, or only light ones, keeps the usual pattern', () {
+      final lifting = _plan(4, [_goal('strength', 'strength', 4)]);
+      expect(weekPlan(lifting).days.keys.toList()..sort(), weekPattern[4]);
+      final running = _plan(2, [_goal('running', 'endurance', 2)]);
+      expect(weekPlan(running).days.keys.toList()..sort(), weekPattern[2]);
+    });
+
+    test('for every mix of lifting and running days: never more hard pairs than the usual pattern, and the pattern when equal', () {
+      for (var n = 2; n <= 7; n++) {
+        for (var run = 1; run < n; run++) {
+          final lift = n - run;
+          final w = weekPlan(_plan(n, [_goal('strength', 'strength', lift), _goal('running', 'endurance', run)]));
+          final days = w.days.keys.toList()..sort();
+          expect(days.length, n, reason: '$lift lifting + $run running');
+          expect(days.every((d) => d >= 1 && d <= 7), isTrue);
+          final hard = {for (final e in w.days.entries) if (e.value['kind'] == 'strength') e.key};
+          int pairs(Set<int> h) => h.where((d) => h.contains(d == 7 ? 1 : d + 1)).length;
+          // Best the usual pattern can do: try every placement of the light sessions on its days.
+          final pattern = weekPattern[n]!;
+          var baseline = 99;
+          for (var mask = 0; mask < (1 << n); mask++) {
+            if (_bits(mask) != run) continue;
+            baseline = [baseline, pairs({for (var i = 0; i < n; i++) if (mask & (1 << i) == 0) pattern[i]})].reduce((a, b) => a < b ? a : b);
+          }
+          expect(pairs(hard), lessThanOrEqualTo(baseline), reason: '$lift lifting + $run running');
+          if (pairs(hard) == baseline) expect(days, pattern, reason: 'no better set: the pattern stays ($lift + $run)');
+        }
+      }
+    });
+
+    test('six different goals in a week still place quickly', () {
+      final goals = [
+        for (final (i, k) in ['strength', 'endurance', 'mobility', 'strength', 'endurance', 'mobility'].indexed) _goal('g$i', k, 1),
+      ];
+      final t = Stopwatch()..start();
+      final w = weekPlan(_plan(6, goals));
+      expect(w.days.length, 6);
+      expect(t.elapsedMilliseconds, lessThan(1500));
+    });
+
     test('the easy run is light: it is never counted as a hard day, so it can be the buffer between lifting days', () {
       final w = weekPlan(beginnerHybrid);
       final run = w.days.entries.firstWhere((e) => e.value['goal'] == 'running').key;
       expect(hardKinds.contains('endurance'), isFalse);
-      // 4 sessions in 4 days (1, 2, 4, 5): lifting days 1/2 and 4/5 share a pair each, the run takes one of them.
+      // The run sits between lifting days, so no lifting day is next to another.
       final hardNext = {for (final e in w.days.entries) if (hardKinds.contains(e.value['kind'])) e.key};
       expect(hardNext.contains(run), isFalse);
     });

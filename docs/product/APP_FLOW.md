@@ -88,7 +88,7 @@ targets and protein foods ─> recipes with AI.
 
 ## 6. Other flows
 
-- **Workout:** day picker (today first) ─> that day's plan sheet: warm-up list, moves each with its animation (tap for the move's page), sets, reps and rest, Start
+- **Workout:** the week's days come from the plan (weekdays the person chose, else the fewest back-to-back hard days; see PRD); day picker (today first) ─> that day's plan sheet: warm-up list, moves each with its animation (tap for the move's page), sets, reps and rest, Start
   (today) or View session; then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips, "Open hybrid training"), otherwise a quiet "Hybrid training" row; then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
 - **Search:** Handbook and Exercise library search as you type (no Enter needed); the Handbook searches titles, summaries and chapter text on the phone.
 - **Exercise library filters:** each matching move lists with its animation thumbnail, name, muscles, difficulty and equipment.

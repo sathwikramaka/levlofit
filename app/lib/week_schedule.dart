@@ -137,6 +137,36 @@ List<Json> _arrange(List<int> days, List<Json> queue) {
   return best;
 }
 
+/// Every way to choose [n] weekdays (1 = Monday), each list sorted, in order.
+List<List<int>> _daySets(int n, [int from = 1, List<int> picked = const []]) =>
+    picked.length == n ? [picked] : [for (var d = from; d <= 7 - (n - picked.length) + 1; d++) ..._daySets(n, d + 1, [...picked, d])];
+
+/// The weekdays for a person who chose none (owner decision 2026-12-02). A session that is not hard (an easy run,
+/// mobility) can sit between hard ones, so a mixed week can have fewer back-to-back hard days than the usual
+/// [weekPattern] gives: a beginner's three strength days and one run fell on Thursday and Friday back to back, while
+/// Monday, Tuesday, Wednesday and Friday leave none. The pattern stays unless another set of days has strictly fewer such
+/// pairs (with the best order of the sessions on each); among the better sets the one nearest the pattern wins, then the
+/// earliest, so a plan moves as little as it can. A week of only hard sessions, or only light ones, keeps the pattern
+/// (the usual Monday, Tuesday, Thursday, Friday split): no light session can break the pairs up. Weekdays the person
+/// chose are never moved (see [trainingDaysFor]).
+List<int> _daysForQueue(List<Json> queue) {
+  final n = queue.length.clamp(1, 7);
+  final pattern = weekPattern[n]!;
+  final sessions = queue.take(n).toList();
+  if (sessions.every(_isHard) || !sessions.any(_isHard)) return pattern;
+  int cost(List<int> days) => _hardPairs(days, _arrange(days, sessions));
+  int distance(List<int> days) => [for (final (i, d) in days.indexed) (d - pattern[i]).abs()].fold(0, (a, b) => a + b);
+  var best = pattern, bestCost = cost(pattern);
+  for (final days in _daySets(n)) {
+    final c = cost(days);
+    if (c < bestCost || (c == bestCost && distance(days) < distance(best))) {
+      best = days;
+      bestCost = c;
+    }
+  }
+  return best;
+}
+
 /// Builds the week from a stored plan. [sessionMinutes] is the person's session length. [estimate] gives a main
 /// session's minutes (null when it cannot be estimated, such as a run); with both, add-on blocks are placed by time:
 /// on a training day with room, else as a short session of their own on a rest day that keeps recovery spacing, else
@@ -172,7 +202,7 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
   }
   // B6: the weekdays the person can train (plan.schedule.preferredDays, plan engine 3.4), else the usual pattern.
   final preferred = ((plan['schedule'] as Map?)?['preferredDays'] as List?)?.whereType<int>().toList() ?? const <int>[];
-  final dayList = trainingDaysFor(queue.length, preferred);
+  final dayList = preferred.any((d) => d >= 1 && d <= 7) ? trainingDaysFor(queue.length, preferred) : _daysForQueue(queue);
   if (preferred.isNotEmpty && queue.length > preferred.toSet().length) {
     notices.add('Your plan has ${queue.length} sessions but you chose ${preferred.toSet().length} ${preferred.toSet().length == 1 ? 'weekday' : 'weekdays'}, so some sessions are on other days. '
         'Save your Protocol to rebuild the plan for your days.');
