@@ -36,7 +36,11 @@ through the web app. People with medical conditions are told to involve a doctor
   Wednesday and Friday, not Thursday and Friday together); the usual pattern stays when nothing is better, a week of
   only hard or only light sessions keeps it, and weekdays the person chose never move. This can move sessions, and so
   their reminders, for existing mixed plans without chosen weekdays.
-- Double progression hints, lighter-week and pain-aware notes, start-lighter note after 14 days away.
+- Double progression hints, lighter-week and pain-aware notes, start-lighter note after 14 days away. A bodyweight move that
+  hits 12 reps on every set is moved to the next harder version (the Handbook's calisthenics ladders), never told to "add
+  weight"; a very hard last session holds it too. The easy run's dose follows the curriculum level shown on the goal card
+  (Level 0: run 1 minute, walk 2, repeat 6 to 8 times; Level 1: build toward 15 to 30 minutes, walking when needed; Level 2
+  and up: a main block at a pace you can talk at), not the whole session length.
 - Fewer-days offer after three short weeks: the person chooses, nothing changes by itself.
 - Medical hold: a health flag limits training until a doctor clears it.
 

@@ -95,7 +95,8 @@ String liftHint(List<SetLog> last, List<Advice> advice) {
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   if (kinds.contains(AdviceKind.pain)) return 'Last time: $at. Pain stopped you last session, so do not add weight; skip this move if it hurts.';
   if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter and build back up.';
-  if (kinds.contains(AdviceKind.hardLast) && step.contains('add the smallest weight step')) {
+  // A step up, loaded (add the smallest weight step) or bodyweight (the next harder version), waits after a very hard session.
+  if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('harder version'))) {
     return 'Last time: $at, and the session felt very hard. Keep $at today.';
   }
   return step;

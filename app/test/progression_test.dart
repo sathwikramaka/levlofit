@@ -49,6 +49,12 @@ void main() {
       expect(kinds(sessionAdvice([s(20, rpe: 10)], today)), {AdviceKind.returning}, reason: 'a long break wins over effort');
     });
 
+    test('after a very hard session a bodyweight move holds too, instead of moving to a harder version', () {
+      final advice = sessionAdvice([s(2, rpe: 9)], today);
+      expect(liftHint(const [(reps: 12, kg: null), (reps: 12, kg: null)], advice), 'Last time: bodyweight, and the session felt very hard. Keep bodyweight today.');
+      expect(liftHint(const [(reps: 12, kg: null), (reps: 12, kg: null)], const []), contains('harder version'));
+    });
+
     test('weeks in a row count back from this week or last week, and stop at an empty week', () {
       final steady = [for (var w = 0; w < 9; w++) s(1 + 7 * w)];
       expect(trainingWeeksInARow(steady, today), 9);

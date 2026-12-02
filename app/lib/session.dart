@@ -348,7 +348,14 @@ String nextStep(List<SetLog> last) {
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   final reps = last.map((x) => x.reps).join(', ');
-  if (last.every((x) => x.reps >= 12)) return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today and aim for 8 or more.';
+  if (last.every((x) => x.reps >= 12)) {
+    // A bodyweight move has no weight step to add: the Handbook's calisthenics chapter makes it harder by changing the
+    // position (a push-up on the knees, then on the toes), which changes the work without adding weight.
+    if (kg == null || kg == 0) {
+      return 'Last time $reps at bodyweight. Every set hit 12: move to the next harder version of the move (see its page and the calisthenics ladders in the Handbook), or add weight if you have it, and aim for 8 or more.';
+    }
+    return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today and aim for 8 or more.';
+  }
   return 'Last time $reps at $at. Same weight today; beat at least one of those numbers.';
 }
 
@@ -581,11 +588,20 @@ List<WarmUpStep> cooldownFor({required String kind}) => [
 const medicalHoldNotice = 'Light training only until a doctor clears you: one set fewer on each move, 3 or more reps in reserve, '
     'and no added weight. Stop and get help for chest pain, dizziness or feeling unwell.';
 
+/// The easy run's dose by level, from the same curriculum rows the Workout goal card shows (Curriculum ch. 14: Level 0
+/// "1 min run / 2 min walk x 6-8, comfortable", Level 1 "build toward 15-30 min continuous"). Before 1.2.1 every level
+/// read "Main block at an easy pace", which on a 45 or 60 minute setting told a new runner to run most of the session.
+String runDose(int level) => level <= 0
+    ? 'Run 1 minute, walk 2 minutes, repeat 6 to 8 times, at an easy pace you can talk at'
+    : level == 1
+        ? 'Easy running you can talk through, walking whenever you need to, building toward 15 to 30 minutes without stopping'
+        : 'Main block at an easy pace you can talk at';
+
 /// How much of a move, in words. Lifting doses: Handbook "Sets, reps and progress" (ACSM 2026).
 /// Stretch holds stay under the 60 s that can blunt strength for a while (Behm 2016).
 String doseFor(String id, int level, {bool lighter = false}) {
   final sets = setsFor(id, level, lighter: lighter);
-  if (id == _run) return 'Main block at an easy pace you can talk at';
+  if (id == _run) return runDose(level);
   if (id == '2Dk4xQV') return 'Rock slowly back and forth for 5 slow breaths, within a comfortable stretch';
   if (_poseNames.containsKey(id)) return 'Hold for 5 slow breaths, each side if one-sided';
   if (_stretches.contains(id)) return 'Hold 30 s or less, each side';
