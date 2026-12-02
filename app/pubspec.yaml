@@ -98,6 +98,11 @@ flutter:
     - assets/licenses/react-native-body-highlighter-LICENSE
     - assets/licenses/zxing-cpp-LICENSE
     - assets/licenses/zint-LICENSE
+    - assets/licenses/Geist-OFL.txt
+    - assets/licenses/Unbounded-OFL.txt
+    - assets/licenses/NotoSerif-OFL.txt
+    # Fonts the app uses, bundled so the first launch needs no network (google_fonts reads assets/google_fonts first).
+    - assets/google_fonts/
     - assets/drawings/everkinetic/
     - assets/animations/cdc/
 

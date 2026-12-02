@@ -52,7 +52,7 @@ only, 20 add tries a day (`rate_events` bucket `board_add`), 50 friends.
 500 chats, 100 rebuilds, 30 body checks a day. Groq's own limits: read them in the Groq console.
 **Privacy.** Logs hold no content. Allowlisted context to the AI provider, with `LLM_DATA_APPROVED` required. Daily
 check-ins and own supplements are not sent. Deleting an account removes its files and all rows (cascade).
-**Accessibility.** 48 dp targets, text scaling tested to 2.0 at 320 dp in both themes on every screen the test hooks can render (`app/test/layout_sweep_test.dart`: Today, Workout, Hybrid training, More, Water, Habits, Foods, Reminders, Settings; scrolled to the end, any overflow fails), meaning never by colour alone, reduced-motion respected. Test fonts are wider than Geist, so a sweep failure is conservative: check the arithmetic before widening a layout.
+**Accessibility.** 48 dp targets, text scaling tested to 2.0 at 320 dp in both themes on every screen the test hooks can render (`app/test/layout_sweep_test.dart`: Today, Workout, Hybrid training, More, Water, Habits, Foods, Reminders, Settings; scrolled to the end, any overflow fails), meaning never by colour alone, reduced-motion respected. Fonts are bundled, so tests render the real Geist, Unbounded and Noto Serif (`app/test/bundled_fonts_test.dart` fails if a weight used in `lib/` has no file).
 **Devices.** Works at 320 dp and up; light and dark. Android `targetSdk 36`, `minSdk 26` from 1.1.0 (Health Connect
 steps in every build, owner approval 2026-11-12; `-Plevlofit.healthConnect=false` builds without it).
 **Offline.** Encrypted per-account copy of the last plan; read-only.

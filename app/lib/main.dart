@@ -66,6 +66,10 @@ void registerBundledLicenses() => LicenseRegistry.addLicense(() async* {
       // Barcode reading: zxing-cpp (Apache-2.0) and zint (BSD-3-Clause), compiled into flutter_zxing.
       yield LicenseEntryWithLineBreaks(['zxing-cpp'], await rootBundle.loadString('assets/licenses/zxing-cpp-LICENSE'));
       yield LicenseEntryWithLineBreaks(['zint'], await rootBundle.loadString('assets/licenses/zint-LICENSE'));
+      // Bundled fonts (assets/google_fonts), all SIL Open Font License 1.1: Geist (Vercel), Unbounded, Noto Serif.
+      yield LicenseEntryWithLineBreaks(['Geist (font)'], await rootBundle.loadString('assets/licenses/Geist-OFL.txt'));
+      yield LicenseEntryWithLineBreaks(['Unbounded (font)'], await rootBundle.loadString('assets/licenses/Unbounded-OFL.txt'));
+      yield LicenseEntryWithLineBreaks(['Noto Serif (font)'], await rootBundle.loadString('assets/licenses/NotoSerif-OFL.txt'));
       yield const LicenseEntryWithLineBreaks(['Packaged food data: Open Food Facts'],
           'Product data from Open Food Facts (https://openfoodfacts.org), made available under the Open Database License (ODbL 1.0), '
           'https://opendatacommons.org/licenses/odbl/1-0/. Individual contents under the Database Contents License.');
