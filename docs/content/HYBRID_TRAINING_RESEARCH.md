@@ -168,7 +168,36 @@ Chapter 67 ("Combining different kinds of training", `data/handbook_book/67-comb
 Changing the book means a rebuild of the book migration (`data/handbook_book/build.py`) and an approved database
 migration, so these are listed for the owner, not changed here.
 
-## 6. References
+## 6. Fit for Indian participants (added 2026-12-02)
+
+Searches in Europe PMC for concurrent-training, resistance-training and HIIT trials in Indian or South Asian adults
+returned **no trial**. Every concurrent-training source in section 2 comes from other populations. Applying it to India
+is an inference, stated as such. What was found, and what it means for the plan:
+
+| Topic | Source and finding (abstract unless noted) | Use in the plan | Label |
+|---|---|---|---|
+| Many users start from low activity | Guthold 2018 (358 surveys): in 2016 about 43% of women in south Asia did not meet the WHO aerobic minimum, with a very wide uncertainty range (29.6 to 74.9%). Regional figure, not India alone. | Supports a gentle start and one easy run for beginners (design choice c). Not evidence that a combined start works. | Moderate for the need, none for the method |
+| Vegetarian protein | Shivakumar 2018 (review by Indian authors): indispensable amino acid needs measured in Indian adults are higher than the 1985 figures, so protein quality of the whole diet matters. Cárcamo-Regla 2026 (non-randomised, Chile, 16 weeks): strength rose in vegan and omnivore groups alike; no muscle-mass change in any group. | Keep the engine's 1.4 to 2.0 g/kg range (ISSN) and the planner's pulse, dairy, egg and soy choices. No new vegetarian rule. | Weak to moderate |
+| Whey and supplement labels | Philips 2025 (crowd-funded lab study of 34 whey powders sold in India): 83% of the 18 "medical-pharmaceutical" brands were mislabelled by more than 5% on protein; the 16 "nutraceutical" brands matched their labels. Observational, one advocacy group, not peer-replicated. | Existing supplement card stays "food first". Tip: choose products with third-party test marks. Do not name brands. | Weak |
+| Outdoor running in polluted air | González-Rojas 2025 (systematic review): endurance exercise in polluted air affects heart and lung health. The abstract names no air-quality threshold. | Tip: on a poor air day swap the run for an indoor session. No number is adopted. | Weak to moderate |
+| Heat and humidity | No source read. Searches found acclimatisation reviews and exertional heat illness consensus statements (Hemingway 2025, Roberts 2023) that were not read. | No heat rule is proposed. Gap: needs a sourced rule from a sports physician before launch. | Gap |
+| Diet pattern | ICMR-NIN Dietary Guidelines for Indians 2024 (already the planner's basis). Comparison review: Manoj Shah 2025. No hybrid-specific Indian fuelling guidance found. | Reuse the planner. No new carbohydrate or energy number (see 2.8). | Gap |
+| Body size cut-offs for South Asians | Looked for a South Asian body-composition source; none retrieved. The owner chose WHO BMI bands on 2026-10-27. | No change. | Gap |
+
+Nothing in this section changes a rule in section 3. It adds three tips (third-party-tested products, indoor swap on bad
+air days, food first) and four gaps that a qualified reviewer must close before launch.
+
+## 7. What "approved by athletes and trainers" needs
+
+Approval cannot come from me or from reading papers. It is a human step, and no text in the app or Handbook may say
+"approved", "endorsed" or "coach-reviewed" until it has happened and is recorded. The review package is
+`docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md`. Suggested panel: at least three qualified coaches (strength,
+running, and one who coaches Indian recreational athletes), a sports medicine physician, a registered dietitian who
+plans Indian diets, and a small pilot of hybrid athletes in India. Sign-offs are stored by role and date; names only
+with the person's written consent, because this repository is public.
+
+## 8. References
+
 
 Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12-02.
 
@@ -260,3 +289,21 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
 30. Fullagar HH, Skorski S, Duffield R, Hammes D, Coutts AJ, Meyer T. Sleep and athletic performance: the effects of
     sleep loss on exercise performance, and physiological and cognitive responses to exercise. Sports Med.
     2015;45(2):161-186. doi:10.1007/s40279-014-0260-0. PMID 25315456. *(abstract)*
+31. Guthold R, Stevens GA, Riley LM, Bull FC. Worldwide trends in insufficient physical activity from 2001 to 2016: a
+    pooled analysis of 358 population-based surveys with 1.9 million participants. Lancet Glob Health.
+    2018;6(10):e1077-e1086. doi:10.1016/S2214-109X(18)30357-7. PMID 30193830. *(abstract)*
+32. Shivakumar N, Minocha S, Kurpad AV. Protein quality and amino acid requirements in relation to needs in India.
+    Indian J Med Res. 2018;148(5):557-568. doi:10.4103/ijmr.ijmr_1688_18. PMID 30666983. *(abstract)*
+33. Cárcamo-Regla R, Alcaide-Leyva JM, Zapata-Lamana R, Martorell-Pons M, Carrasco-Marín F, Molina-Recio G. Efficacy of a
+    resistance training program on muscle mass and muscle strength in adults following a vegan versus omnivorous
+    diet: a nonrandomized four-arm parallel clinical trial. Nutrition. 2026;148:113047.
+    doi:10.1016/j.nut.2025.113047. PMID 42030574. *(abstract)*
+34. Philips CA, Theruvath AH, Sreemohan A, et al. The Citizens Protein Project 2: the first publicly crowd-funded
+    observational study on exhaustive analysis of popular whey protein supplements in India. Medicine (Baltimore).
+    2025;104(46):e45970. doi:10.1097/MD.0000000000045970. PMID 41239695. *(abstract)*
+35. González-Rojas S, Yáñez-Sepúlveda R, Tuesta M, et al. Air pollution and endurance exercise: a systematic review of
+    the potential effects on cardiopulmonary health. Life (Basel). 2025;15(4):595. doi:10.3390/life15040595.
+    PMID 40283151. *(abstract)*
+36. Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries and comparisons to dietary
+    guidelines for Indians, 2024. Indian J Med Res. 2025;162(1):53-65. doi:10.25259/ijmr_1674_2024. PMID 40991224.
+    *(abstract; the ICMR-NIN 2024 guideline itself was not retrieved here)*
