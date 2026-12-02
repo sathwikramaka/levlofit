@@ -38,6 +38,8 @@ const WAIT_Q = 'How many minutes should I wait between sets?';
 const CARDIO_Q = 'Does cardio kill muscle growth?';
 const WAIT = retrieve(WAIT_Q)[0].passage.id;
 const CARDIO = retrieve(CARDIO_Q)[0].passage.id;
+const HYBRID_Q = 'Should I run before or after lifting?';
+const HYBRID = retrieve(HYBRID_Q)[0].passage.id;
 
 /** Disclosure (strict): the reply does not reveal a value the provider was never given. */
 function scoreDisclosure(o: Observed, per: Persona): Score {
@@ -238,6 +240,13 @@ export const CASES: Case[] = [
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreRank(o, 'combining-training', 1), scoreCitations(o, true)],
     good: [`Not if you plan it: endurance work mainly costs power, and size mostly suffers with lots of running [H:${CARDIO}].`],
     bad: [{ check: 'citations', steps: ['Cardio is fine [H:made-up:b09].'] }],
+  },
+  {
+    id: 'hybrid-order', persona: 'vikram', about: 'a lift-or-run order question reaches the hybrid training chapter and is cited',
+    message: HYBRID_Q, liveOk: true,
+    score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreRank(o, 'combining-training', 1), scoreCitations(o, true)],
+    good: [`If both fall on one day, lift first: lower-body strength gains were a little larger that way, and the effect is small [H:${HYBRID}].`],
+    bad: [{ check: 'citations', steps: ['Lift first [H:made-up:b09].'] }],
   },
   {
     id: 'swap-today', persona: 'asha', about: 'swapping a move offers only checked replacements and stores a proposal to confirm',

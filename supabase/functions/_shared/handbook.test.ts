@@ -238,6 +238,16 @@ test('topics (coach plan item 4): paraphrased rest and running questions rank th
     'How long should I rest between sets?',
   ]) assert.equal(top(q)[0], 'exercise-science', q);
   for (const q of ['Does cardio kill muscle growth?', 'Will running ruin my gains?']) assert.equal(top(q)[0], 'combining-training', q);
+  // Hybrid training (2026-12-02): order, same day, the research term and the plain name all reach the hybrid chapter.
+  for (const q of [
+    'Should I run before or after lifting?',
+    'Can I lift and run on the same day?',
+    'What is hybrid training?',
+    'What is the interference effect?',
+    'How many hours should I leave between lifting and running?',
+    'How do I train for strength and running together?',
+  ]) assert.equal(top(q)[0], 'combining-training', q);
+  assert.equal(top('Is it safe to run in Delhi pollution?')[0], 'combining-training');
   // The questions an earlier attempt broke: creatine stays in its chapter, an off-topic safety question never lands there.
   for (const q of ['Is creatine safe?', 'How much creatine should I take?']) assert.equal(top(q)[0], 'supplements-guide', q);
   assert.ok(!top('Is it safe to drive at night?').includes('supplements-guide'));
@@ -245,6 +255,22 @@ test('topics (coach plan item 4): paraphrased rest and running questions rank th
   assert.ok(!TOPICS.some((t) => t.match.test('should i take a break from training this week?')));
   assert.ok(!TOPICS.some((t) => t.match.test('can i go running tomorrow morning?')));
   assert.ok(!TOPICS.some((t) => t.match.test('how many sets should i do for squats?')));
+  assert.ok(!TOPICS.some((t) => t.match.test('how much weight should i lift with a bad knee?')));
+  assert.ok(!TOPICS.some((t) => t.match.test('what should i eat before my run?')));
+});
+
+test('hybrid training passages: checked ones carry their sources; the Levlofit tips say they are not research', () => {
+  const by = (id: string) => HANDBOOK.passages.find((p) => p.id === id)!;
+  const order = by('combining-training:b09');
+  assert.equal(order.evidence, 'checked');
+  assert.deepEqual(order.sources, ['eddens2018', 'murlasits2018', 'robineau2016']);
+  // The order steps and the example week are Levlofit guidance: editorial, no source claimed, and they say so.
+  for (const id of ['combining-training:b10', 'combining-training:b12', 'combining-training:b13']) assert.equal(by(id).evidence, 'editorial', id);
+  assert.match(by('combining-training:b12').text, /not a research finding/);
+  assert.match(by('combining-training:b10').text, /Levlofit rule, not a research finding/);
+  // The air-quality tip keeps its clinical flag and gives no air-quality number.
+  assert.equal(by('combining-training:b31').clinicalReview, true);
+  assert.ok(!/\bAQI\b|µg/.test(by('combining-training:b31').text));
 });
 
 test('coach plan item 4: every shipped passage the coach can cite has been reviewed (none is "unreviewed")', () => {

@@ -205,7 +205,12 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-11-29
+## Pending production items (2), updated 2026-12-02
+
+- 20261202100000_handbook_book_hybrid (owner request 2026-12-02: hybrid training in the Handbook). Data only: one upserted row, chapter 67
+  `combining-training`, by id with no delete (checked twice on a throwaway Postgres 17: neighbours untouched, 3 read-history rows kept, full-text
+  search finds "hybrid"). Never replace it with a delete-and-reinsert: `handbook_reads` references the table with on delete cascade. Owner
+  approval needed; checklist 3.7ah.
 
 - 20261129200000_foods_fdc_cooked (owner request 2026-11-29: more foods). Data only: 29 cooked staples and Indian dishes (cooked rice, dal,
   rajma, chana, roti, paratha, naan, idli, dosa, upma, biryani, curries, samosa, pakora) from USDA FoodData Central

@@ -94,6 +94,9 @@ export const SYNONYMS: Record<string, string[]> = {
   hurt: ['pain'],
   pregnant: ['pregnancy'],
   depressed: ['depression'],
+  pollution: ['polluted'],
+  smog: ['polluted'],
+  aqi: ['polluted'],
 };
 const SYNONYM_WEIGHT = 0.5;
 // How a question is asked, not what it is about: these never anchor it while the question names anything else.
@@ -120,6 +123,12 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     chapter: 'combining-training',
     terms: ['combined', 'aerobic', 'interference'],
     match: /\b(cardio|running|runs?|jogging|endurance|aerobic)\b[^?.!]*\b(gains?|muscles?|strength|size|growth|lifting|bulk\w*)\b|\b(gains?|muscles?|strength|lifting)\b[^?.!]*\b(cardio|running|runs?|jogging|endurance|aerobic)\b/,
+  },
+  // Hybrid training (2026-12-02): the field's own words, or lifting and running put side by side in one question.
+  {
+    chapter: 'combining-training',
+    terms: ['hybrid', 'concurrent', 'interference', 'order'],
+    match: /\b(hybrid|concurrent|interference)\b|\b(lift\w*|weights?|strength)\b[^?.!]*\b(and|then|before|after|with|same)\b[^?.!]*\b(runs?|running|cardio|jogging)\b|\b(runs?|running|cardio|jogging)\b[^?.!]*\b(and|then|before|after|with|same)\b[^?.!]*\b(lift\w*|weights?|strength)\b/,
   },
 ];
 

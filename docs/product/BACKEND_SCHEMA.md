@@ -1,6 +1,6 @@
 # Levlofit: Backend Schema
 
-Last updated: 2026-11-14, read from the live project. 2026-12-02: no schema change for strength plus running (the preset uses existing `goal_catalog` rows; logging stays on `workout_logs` minutes and RPE). Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261129200000_foods_fdc_cooked` (2026-11-29, not applied yet: 29 cooked foods from USDA FoodData Central, diary only). Before it: `20261129100000_game_exp` (applied 2026-11-29 for release 1.1.5: EXP ledger, Handbook reads, friends board and the game functions; 4 tables with RLS and 12 functions verified read-only).
+Last updated: 2026-11-14, read from the live project. 2026-12-02: no schema change for strength plus running (the preset uses existing `goal_catalog` rows; logging stays on `workout_logs` minutes and RPE). Latest applied: `20261114100000_protocol_changes` (2026-11-14: `plan_changes` takes every Protocol setting, value-format check, `dietary_profiles.protein_powder`). Latest migration: `20261202100000_handbook_book_hybrid` (2026-12-02, not applied yet: rewrites one `handbook_chapters` row, chapter 67, by id with no delete). Before it: `20261129200000_foods_fdc_cooked` (2026-11-29, not applied yet: 29 cooked foods from USDA FoodData Central, diary only). Before it: `20261129100000_game_exp` (applied 2026-11-29 for release 1.1.5: EXP ledger, Handbook reads, friends board and the game functions; 4 tables with RLS and 12 functions verified read-only).
 Keep current: see "Keeping these documents current" in `CLAUDE.md`; a test fails when a migration or table is missing here.
 Source of truth: `supabase/migrations/`. Never change the schema any other way.
 
@@ -74,7 +74,7 @@ Source of truth: `supabase/migrations/`. Never change the schema any other way.
 | `exercises` | id, name, gif_url, body_parts, equipment, target_muscles, secondary_muscles, instructions, source, search, has_media | ExerciseDB V1 |
 | `goal_catalog` | id, name, category, kind, coach_led_from_level, curriculum, handbook_chapter, sort | |
 | `curriculum_levels` | goal, level, title, practice, advance_when, coach_recommended, source | |
-| `handbook_chapters` | id, part, title, body_md, sources, search, slug, part_title, summary, minutes, blocks | |
+| `handbook_chapters` | id, part, title, body_md, sources, search, slug, part_title, summary, minutes, blocks | Never delete and reinsert: `handbook_reads` cascades from it. Book updates upsert by id |
 
 ## 7. Operations
 

@@ -136,7 +136,13 @@ through the web app. People with medical conditions are told to involve a doctor
 
 ### Learning and account
 - Handbook: a 77-chapter book in six volumes, live in the app and on the website since 2026-11-12. Not clinician-reviewed;
-  1,449 of 2,794 claims still unreviewed (the coach cites only checked passages). Chapters teach with figures (stat
+  1,453 of 2,843 claims still unreviewed (the coach cites only reviewed passages). Chapter 67 is **Hybrid training:
+  strength and cardio together** (source only until its migration is applied, owner request 2026-12-02): what lifting
+  plus running costs (Schumann 2022 against Wilson 2012 and Lundberg 2022, marked mixed), who pays most (Petré 2021),
+  lift-first order and spacing (Eddens 2018, Murlasits 2018, Robineau 2016; weak for hours), an example week, how hard
+  to run (contested), strength for runners (Berryman 2018, Blagrove 2018), Indian heat and air tips, and what nobody
+  has tested. Levlofit's own tips say so in the text. All 48 claims are reviewed against quoted abstracts (by AI, not a
+  qualified reviewer); the air-quality tip stays flagged for clinical review. Chapters teach with figures (stat
   tiles, numbered steps, do and avoid, bar charts, a plate, yes and no flows, ranges, scales). The facts of
   thefitness.wiki's pages are covered in Levlofit's own words with primary sources (its text is not licensed for reuse):
   start here, muscle map, heart rate and calories, first weeks in a gym, choosing a programme, the healthy plate
