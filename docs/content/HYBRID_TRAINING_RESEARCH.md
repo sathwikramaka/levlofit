@@ -1,6 +1,6 @@
 # Hybrid training: research brief
 
-Written 2026-12-02 for the hybrid training feature (36 and then 37 sources; section 6 added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
+Written 2026-12-02 for the hybrid training feature (38 sources; the India section and the sleep and protein line were added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
 in this brief, each line tagged cited, contested, limited evidence or Levlofit tip; a test checks every DOI against this
 file. Nothing else here is user-facing, and nothing goes into the Handbook until the next book migration.** Practical
 rules with no direct study are labelled **Levlofit tip** (owner decision 10, `docs/product/OWNER_DECISIONS.md`). Not
@@ -111,13 +111,15 @@ non-significant signal. Any step-up rule is a **Levlofit tip**; the app must not
 | WHO 2020 (Bull, abstract) | Adults: 150 to 300 min a week moderate, or 75 to 150 min vigorous, or an equivalent mix, plus regular muscle-strengthening activity. | Strong (guideline) |
 | ACSM 2011 (Garber, abstract) | Moderate cardio at least 150 min a week or vigorous at least 75 min; resistance training for each major muscle group on 2 to 3 days a week. The "about 48 hours before training the same muscles again" rule used in `week_schedule.dart` is not in the abstract; **not verified here** (full text not read). | Strong (guideline) |
 | ACSM 2026 resistance-training position stand (Currier, abstract) | Strength improves with two or more sessions a week; muscle size with higher weekly volume (10 or more sets a week); periodisation did not consistently change outcomes. | Strong (overview of 137 reviews) |
-| Watson 2015 (AASM and SRS, abstract) | Consensus: adults should regularly sleep 7 or more hours. The abstract gives no number; the 7 hour figure is the published statement already cited in the plan engine. | Strong (consensus) |
+| Watson 2015 (AASM and SRS joint consensus statement, J Clin Sleep Med, PMID 25979105; record confirmed, abstract has no figure) | Adults aged 18 to 60 should regularly sleep 7 or more hours a night. The figure and age range are the passage quoted in the Handbook claims register (`aasm2015`, checked 2026-11-07); this session did not re-read the full text, because PubMed Central blocked scripted access and the attempt was stopped. | Strong (consensus) |
 | Riebe 2015 (ACSM exercise preparticipation screening, abstract) | Exercise-related cardiovascular events are often preceded by warning signs or symptoms; the screening model weighs current activity, signs or symptoms, known disease and planned intensity. The abstract does not name chest pain or dizziness; those are the engine's health-screen flags. | Strong (consensus roundtable) |
 | Fullagar 2015 (review, abstract) | Sleep loss often lowers exercise performance, but findings conflict and some maximal efforts hold up. | Contested |
 
 ### 2.8 Nutrition
 
-- Protein: ISSN 2017 (Jäger) range of 1.4 to 2.0 g per kg a day is already in the plan engine. Not re-read here.
+- Protein: ISSN 2017 (Jäger, abstract read 2026-12-02): 1.4 to 2.0 g of protein per kg of body weight a day is sufficient for
+  most exercising people to build and keep muscle; endurance athletes should make sure they eat enough carbohydrate, and
+  protein may help offset muscle damage and support recovery. The range is the one in the plan engine.
 - Fuelling and energy for combined training: the ACSM, Academy of Nutrition and Dietetics and Dietitians of Canada
   position (Thomas 2016) says intake should be individualised and sends athletes to a registered dietitian. Its numbers
   are in the full text, which I could not read, so **no carbohydrate or energy figure is adopted.** Levlofit's own
@@ -287,8 +289,7 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
     American College of Sports Medicine: nutrition and athletic performance. J Acad Nutr Diet. 2016;116(3):501-528.
     doi:10.1016/j.jand.2015.12.006. PMID 26920240. *(abstract)*
 28. Jäger R, Kerksick CM, Campbell BI, et al. International Society of Sports Nutrition position stand: protein and
-    exercise. J Int Soc Sports Nutr. 2017;14:20. doi:10.1186/s12970-017-0177-8. PMID 28642676. *(record confirmed;
-    figures reused from the plan engine, not re-read)*
+    exercise. J Int Soc Sports Nutr. 2017;14:20. doi:10.1186/s12970-017-0177-8. PMID 28642676. *(abstract)*
 29. Watson NF, Badr MS, Belenky G, et al. Joint consensus statement of the American Academy of Sleep Medicine and Sleep
     Research Society on the recommended amount of sleep for a healthy adult: methodology and discussion. Sleep.
     2015;38(8):1161-1183. doi:10.5665/sleep.4886. PMID 26194576. *(abstract)*
@@ -316,3 +317,7 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
 37. Riebe D, Franklin BA, Thompson PD, et al. Updating ACSM's recommendations for exercise preparticipation health
     screening. Med Sci Sports Exerc. 2015;47(11):2473-2479. doi:10.1249/MSS.0000000000000664. PMID 26473759.
     *(abstract)*
+38. Watson NF, Badr MS, Belenky G, et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of
+    the American Academy of Sleep Medicine and Sleep Research Society. J Clin Sleep Med. 2015;11(6):591-592.
+    doi:10.5664/jcsm.4758. PMID 25979105. *(record confirmed; the 7-hour passage is the one quoted in the Handbook
+    claims register, not re-read here)*

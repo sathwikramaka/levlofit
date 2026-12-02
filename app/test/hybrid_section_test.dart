@@ -46,7 +46,7 @@ DateTime _monday() {
 }
 
 Future<void> _show(WidgetTester tester, Widget page, {double scale = 1, bool dark = false, double width = 360}) async {
-  tester.view.physicalSize = Size(width, 20000);
+  tester.view.physicalSize = Size(width, 40000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
@@ -181,8 +181,8 @@ void main() {
         expect(find.text(g), findsOneWidget, reason: g);
       }
       expect(find.text(hybridNotReviewed), findsOneWidget);
-      // Evidence tags: 4 cited (3 research and the safety line), 1 experts differ, 1 limited, 4 tips.
-      expect(find.text('CITED'), findsNWidgets(4));
+      // Evidence tags: 5 cited (4 research and the safety line), 1 experts differ, 1 limited, 4 tips.
+      expect(find.text('CITED'), findsNWidgets(5));
       expect(find.text('EXPERTS DIFFER'), findsOneWidget);
       expect(find.text('LIMITED EVIDENCE'), findsOneWidget);
       expect(find.text('LEVLOFIT TIP'), findsNWidgets(4));

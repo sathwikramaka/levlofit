@@ -37,6 +37,8 @@ const hybridCitations = <String, Citation>{
   'buist2008': (short: 'Buist 2008', full: 'Buist I et al. No effect of a graded training program on the number of running-related injuries in novice runners: a randomized controlled trial. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505'),
   'nielsen2014': (short: 'Nielsen 2014', full: 'Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747. doi:10.2519/jospt.2014.5164'),
   'gonzalez2025': (short: 'González-Rojas 2025', full: 'González-Rojas S et al. Air pollution and endurance exercise: a systematic review of the potential effects on cardiopulmonary health. Life (Basel) 2025;15(4):595. doi:10.3390/life15040595'),
+  'watson2015': (short: 'Watson 2015', full: 'Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. J Clin Sleep Med 2015;11(6):591-592. doi:10.5664/jcsm.4758'),
+  'jager2017': (short: 'ISSN, Jäger 2017', full: 'Jäger R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8'),
   'riebe2015': (short: 'ACSM, Riebe 2015', full: 'Riebe D et al. Updating ACSM\'s recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479. doi:10.1249/MSS.0000000000000664'),
 };
 
@@ -71,6 +73,12 @@ const hybridResearch = <HybridRule>[
     body: 'In trained runners, adding strength training improved running economy and distance performance; reviewers suggest 2 to 3 strength sessions a week. These studies did not test first-time runners.',
     evidence: Evidence.cited,
     refs: ['blagrove2018', 'berryman2018'],
+  ),
+  (
+    title: 'Sleep and food do the building',
+    body: 'Adults aged 18 to 60 should regularly sleep 7 or more hours a night. For building and keeping muscle, 1.4 to 2.0 g of protein per kg of body weight a day is enough for most people who exercise, and runners should also eat enough carbohydrate. Your protein target is in Diet.',
+    evidence: Evidence.cited,
+    refs: ['watson2015', 'jager2017'],
   ),
 ];
 

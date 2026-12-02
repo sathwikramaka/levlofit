@@ -3,12 +3,14 @@
 # and deploys to Cloudflare Pages. Every installed version is then asked to update: 1.0.2+ apps read /version.json
 # (min_build = this build, so the card cannot be dismissed), and the MIN_APP_BUILD secret makes the AI functions
 # tell any older build, including 1.0.0 and 1.0.1, to download the new version. MIN_BUILD=<n> keeps older builds allowed.
+# The version after x.y.9 is x.(y+1).0 and after x.9.9 is (x+1).0.0 (tools/next_version.sh, owner rule 2026-12-02).
 # Run from Git Bash at the repo root after the app changes are committed:  tools/release_android.sh
 # Then it commits the version bump, pushes the branch and publishes the same APK as a GitHub release vX.Y.Z (owner
 # rule 2026-11-16: every release is on GitHub too). The push is never forced: if GitHub has moved on, it stops there.
 # Needs the release keystore (app/android/key.properties), a wrangler login (npx wrangler login, once) and gh logged in.
 # APK builds stay off CI on purpose: the keystore must never leave this machine (see .github/workflows/ci.yml).
 set -euo pipefail
+source "$(dirname "$0")/next_version.sh"   # before the cd, so a relative $0 still resolves
 cd "$(dirname "$0")/.."
 
 SITE=https://levlofit.pages.dev
@@ -20,7 +22,7 @@ BUILD=${V#*+}
 if [ "$BUILD" -le "$live_build" ]; then
   # Never reuse a version: phones and caches keep the old file under the same name.
   BUILD=$((live_build + 1))
-  VERSION="${VERSION%.*}.$(( ${VERSION##*.} + 1 ))"
+  VERSION=$(next_version "$VERSION")   # each number runs 0 to 9: 1.1.9 -> 1.2.0, 1.9.9 -> 2.0.0 (owner rule 2026-12-02)
   sed -i "s/^version: .*/version: $VERSION+$BUILD/" app/pubspec.yaml
   sed -i "s/^const appVersion = .*/const appVersion = '$VERSION';/; s/^const appBuild = .*/const appBuild = $BUILD;/" \
     app/lib/app_version.dart

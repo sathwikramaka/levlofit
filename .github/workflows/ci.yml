@@ -123,7 +123,8 @@ jobs:
             supabase/functions/send-feedback/send-feedback.test.ts \
             supabase/functions/generate-plan/generate-plan.test.ts \
             supabase/functions/_eval/eval.test.ts \
-            tools/release_docs.test.mjs
+            tools/release_docs.test.mjs \
+            tools/next_version.test.mjs
       - name: AI evaluation (scripted provider, offline; exits 1 on any strict failure)
         run: node supabase/functions/_eval/run.ts
       - name: Strict typecheck of modules that run without Deno

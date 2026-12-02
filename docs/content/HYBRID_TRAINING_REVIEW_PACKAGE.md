@@ -60,7 +60,7 @@ Collect answers without names or health details; keep only counts and quotes wit
 
 ## 6. Evidence limits reviewers should know
 
-- Abstract-only for 36 of 37 sources; Schumann 2022 read in full.
+- Abstract-only for 37 of 38 sources; Schumann 2022 read in full.
 - No concurrent-training trial in Indian or South Asian adults was found.
 - No trial of a beginner starting strength and running together was found.
 - Heat, air quality, fuelling and South Asian body-size cut-offs are open gaps (research section 6).
