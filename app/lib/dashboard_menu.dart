@@ -389,8 +389,9 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        Row(children: [
-          Expanded(child: Text('YOUR GOALS', style: monoLabel(context))),
+        // A Wrap, so at large text on a narrow phone the button drops under the label instead of overflowing.
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('YOUR GOALS', style: monoLabel(context)),
           TextButton.icon(onPressed: widget.onEditGoals, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit goals')),
         ]),
         const SizedBox(height: 4),
@@ -603,7 +604,7 @@ class _GoalCard extends StatelessWidget {
         onTap: onOpen,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), style: monoLabel(context).copyWith(color: primary ? c.tertiary : null)),
+            Flexible(child: Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: primary ? c.tertiary : null))),
             const Spacer(),
             if (!queued) Text((goal['sessionsPerWeek'] as int) > 0 ? '${goal['sessionsPerWeek']}x / WK' : '+20 MIN', style: monoLabel(context)),
           ]),

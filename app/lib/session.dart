@@ -738,7 +738,7 @@ class MoveStrip extends StatelessWidget {
     final check = checkInjury(ids, injury);
     final shown = check.ids;
     return SizedBox(
-      height: tile + (dose ? 54 : 30),
+      height: tile + 8 + MediaQuery.textScalerOf(context).scale(dose ? 46 : 22), // 54 and 30 at normal text; grows with large text
       child: FutureBuilder(
         future: loadMoves(shown),
         builder: (context, snap) {

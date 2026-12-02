@@ -264,7 +264,7 @@ class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderState
     final t = Theme.of(context).textTheme;
     final fill = (widget.ml / widget.target).clamp(0.0, 1.0);
     return Container(
-        height: 220,
+        height: MediaQuery.textScalerOf(context).scale(220).clamp(220.0, 380.0), // 220 at normal text, taller for large text
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius)),
         clipBehavior: Clip.antiAlias,
         child: TweenAnimationBuilder<double>(
@@ -280,11 +280,16 @@ class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderState
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('TODAY', style: monoLabel(context)),
                   const Spacer(),
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    CountUp('${widget.ml}', style: monoNumber(context, size: 48)),
-                    const SizedBox(width: 8),
-                    Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('of ${widget.target} ml', style: t.bodySmall)),
-                  ]),
+                  // Scales down rather than overflowing at 200% text on a 320 dp phone (layout_sweep_test.dart).
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      CountUp('${widget.ml}', style: monoNumber(context, size: 48)),
+                      const SizedBox(width: 8),
+                      Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('of ${widget.target} ml', style: t.bodySmall)),
+                    ]),
+                  ),
                   Text(fill >= 1 ? 'Target reached. Keep sipping with meals.' : '${widget.target - widget.ml} ml to go', style: t.bodyMedium),
                 ]),
               ),

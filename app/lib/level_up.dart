@@ -134,9 +134,9 @@ class _LevelUpCardState extends State<LevelUpCard> {
         // XP rank, not a curriculum level: goal Levels 0 to 5 are earned only through level checks (audit F16).
         Text('YOUR RANK', style: monoLabel(context)),
         const SizedBox(height: 12),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        // Wraps at large text instead of overflowing (layout_sweep_test.dart).
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.end, children: [
           Text('Rank $level', style: t.headlineSmall),
-          const Spacer(),
           Text('${widget.xp} XP', style: monoNumber(context, size: 15)),
         ]),
         const SizedBox(height: 8),
@@ -148,9 +148,8 @@ class _LevelUpCardState extends State<LevelUpCard> {
         Text('${xpForLevel(level + 1) - widget.xp} XP to rank ${level + 1}. Sessions, complete days, water and active minutes all count; your goal levels move only with level checks.',
             style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 16),
-        Row(children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text('YOUR RATING', style: monoLabel(context)),
-          const Spacer(),
           Text('${overall(r)}', style: monoNumber(context, size: 22).copyWith(color: c.primary)),
         ]),
         const SizedBox(height: 12),

@@ -1213,13 +1213,18 @@ class _TodayCard extends StatelessWidget {
                   Expanded(child: Text('Done today', style: t.titleMedium)),
                   TextButton(onPressed: saving ? null : () => onToggle(null), child: const Text('Undo')),
                 ])
-              : Row(key: const ValueKey('start'), children: [
-                  Expanded(
-                    child: isTrainingDay ? FilledButton(onPressed: start, child: const Text('Start workout')) : OutlinedButton(onPressed: start, child: const Text('Train anyway')),
-                  ),
-                  const SizedBox(width: 10),
-                  TextButton(onPressed: saving ? null : () => onToggle(null), child: const Text('Log as done')),
-                ]),
+              : MediaQuery.textScalerOf(context).scale(14) > 21 // 150% text and up: stacked, so neither button is squeezed
+                  ? Column(key: const ValueKey('start'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      isTrainingDay ? FilledButton(onPressed: start, child: const Text('Start workout')) : OutlinedButton(onPressed: start, child: const Text('Train anyway')),
+                      TextButton(onPressed: saving ? null : () => onToggle(null), child: const Text('Log as done')),
+                    ])
+                  : Row(key: const ValueKey('start'), children: [
+                      Expanded(
+                        child: isTrainingDay ? FilledButton(onPressed: start, child: const Text('Start workout')) : OutlinedButton(onPressed: start, child: const Text('Train anyway')),
+                      ),
+                      const SizedBox(width: 10),
+                      TextButton(onPressed: saving ? null : () => onToggle(null), child: const Text('Log as done')),
+                    ]),
         ),
         if (starter && !done && isTrainingDay) ...[
           const SizedBox(height: 8),
@@ -1427,7 +1432,8 @@ class _Label extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Row(children: [Expanded(child: Text(text, style: monoLabel(context))), ?trailing]);
+  // The trailing widget may shrink, so a wide one (a button, or large text) never pushes the row past its edge.
+  Widget build(BuildContext context) => Row(children: [Expanded(child: Text(text, style: monoLabel(context))), if (trailing != null) Flexible(child: trailing!)]);
 }
 
 /// Plays once on first build: 0 to 1 on the brand ease.
