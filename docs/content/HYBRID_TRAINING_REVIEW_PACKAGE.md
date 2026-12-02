@@ -40,8 +40,8 @@ approve, approve with changes, or reject any single rule.
    (research 2.6). Is "no more than about a third" acceptable as a ceiling?
 5. Should the first version include one quality run from level 2? Evidence for intensity splits is contested
    (research 2.4).
-6. Heat and humidity: what rule would you add (time of day, pace, stop signs, hydration)? None is sourced yet.
-7. Poor air quality: what threshold would you tell people to move the run indoors? None is sourced yet.
+6. Heat and humidity: the page now says to adapt over 1 to 2 weeks (Racinais 2015), keep sweat loss under about 2% of body weight (Sawka 2007), run in the cooler hours, and treat heat stroke as an emergency (Roberts 2021). No temperature or humidity cut-off is given because no source supports one. Would you add or change a rule (pace, stop signs, hydration)?
+7. Poor air quality: the page says to swap to an indoor session when the person's air quality app rates the air poor or worse, and says no study sets a one-day level (Tainio 2016 is about long-term averages). What threshold, if any, would you give?
 8. Which of the existing injury and medical-hold notices need changing for running?
 9. Does the plan under-load or over-load Indian recreational athletes you know?
 
@@ -60,10 +60,10 @@ Collect answers without names or health details; keep only counts and quotes wit
 
 ## 6. Evidence limits reviewers should know
 
-- Abstract-only for 37 of 38 sources; Schumann 2022 read in full.
+- Abstract-only for 43 of 44 sources; Schumann 2022 read in full.
 - No concurrent-training trial in Indian or South Asian adults was found.
 - No trial of a beginner starting strength and running together was found.
-- Heat, air quality, fuelling and South Asian body-size cut-offs are open gaps (research section 6).
+- Heat, air quality, fuelling and South Asian body-size cut-offs are sourced at abstract level (research section 6a) but still need a qualified reviewer's judgement; an Indian-specific athlete fuelling figure was not found.
 
 ## 7. Sign-off record (empty)
 

@@ -51,7 +51,8 @@ are kept current with every change.
 | Area | What the person gets |
 |---|---|
 | Onboarding | Name, goals (12 in the catalogue: muscle building, strength, powerlifting, aesthetic physique, calisthenics, general fitness, functional fitness, HYROX, kettlebell training, running, mobility, yoga; one main goal plus extras), experience per goal, body numbers and body type (including skinny-fat), body goal, schedule, health screen, equipment, allergies, diet type, monthly food budget, regional food, supplements, then a **level check** chat with Levlofit AI before the plan is built |
-| Plan | Weekly sessions per goal, level-first (Level 0-1 trains the main goal only), energy and protein targets, findings that change unsafe choices (for example cutting while underweight), an AI roadmap |
+| Plan | Weekly sessions per goal, level-first (Level 0-1 trains the main goal only, plus one easy run a week when Running is a goal beside Strength), energy and protein targets, findings that change unsafe choices (for example cutting while underweight), an AI roadmap |
+| Hybrid training | A page under More: your strength and running week, a balance card, and research lines each tagged cited, experts differ, limited evidence or Levlofit tip, with full citations. One tap adds running or strength to your goals. Not reviewed by coaches or a doctor yet |
 | Workout | Today's session with exercise animations, sets, rest timer, logging, level checks to move up, swaps, lighter days, moving a session |
 | Exercise library | MuscleWiki-style front and back body map; tap a muscle to see only the moves where it is a main mover; filters by equipment and difficulty |
 | Diet | A 7-day Indian meal plan built by **Build my plate** (region, diet, budget, health conditions, protein powder, pace), meals titled as plates ("Roti + Rajma + Sabzi + Salad"), real portions, cooking oil once a day |
@@ -285,6 +286,9 @@ account.
 - **Energy**: Mifflin-St Jeor BMR times an activity factor, then a cut or surplus scaled by **pace** (easy, balanced,
   hard). Protein in g/kg by goal.
 - **Sessions**: per goal per week within the person's days, with full-body strength in the foundation phase.
+- **Strength + running** (3.6): a strength main goal at Level 0 or 1 keeps its first endurance extra at one easy session a
+  week (a medical flag keeps the old rule). Weekdays the person did not choose go where a mixed week has the fewest
+  back-to-back hard days (`week_schedule.dart`). Research and sources: `docs/content/HYBRID_TRAINING_RESEARCH.md`.
 - **Supplements**: creatine and protein powder only when the person is open to them and nothing medical is flagged.
 - **AI roadmap**: an optional model-written roadmap (steps and when to move on); the plan saves without it.
 
@@ -430,14 +434,14 @@ marked `REVIEW GATE` must stay in step with what the deployed functions do.
 
 One runner: `bash tools/verify.sh [suite ...]`. With no arguments it runs all suites.
 
-| Suite | Runs | Latest result (2026-10-28) |
+| Suite | Runs | Latest result (2026-12-02) |
 |---|---|---|
-| `flutter` | `flutter analyze`, `flutter test` | 492 pass, analyze clean |
-| `functions` | node tests (plan engine, LLM, body check, handbook, research and assessment, coach-chat, delete-account, generate-plan, eval, release docs), offline eval, strict tsc | 223 pass, eval 83/83 strict |
-| `deno` | `deno check`, `deno lint`, local smoke | 16/16 |
+| `flutter` | `flutter analyze`, `flutter test` | 781 pass, analyze clean |
+| `functions` | node tests (plan engine, LLM, body check, handbook, research and assessment, coach-chat, delete-account, generate-plan, eval, release docs), offline eval, strict tsc | 300 pass, eval 91/91 strict |
+| `deno` | `deno check`, `deno lint`, local smoke | 30/30 |
 | `handbook` | v3 register tests, freshness, migration matches builder | pass |
 | `handbook4` | v4 book tests (structure, registers, review gates) | pass |
-| `db` | `supabase test db` (pgTAP) on a local stack | needs a fresh local stack (the dev stack is behind) |
+| `db` | `supabase test db` (pgTAP) on a local stack | 321/321 on a throwaway stack (never the dev database) |
 | `website` | lint, build, tsc | pass |
 
 Phone checks used a throwaway stack and `adb`. Checklists:
@@ -447,27 +451,25 @@ Phone checks used a throwaway stack and `adb`. Checklists:
 
 ## 15. Release status and what is open
 
-**Live in production**
-- All 45 migrations, including the 43-chapter Handbook (A24) and IFCT food values (A20).
-- Edge Functions: `coach-chat` v21 (level check, honest coach, research), `generate-plan` v19, `delete-account`
-  v13, `body-check` v1. `LLM_DATA_APPROVED=groq` set.
-- Brevo SMTP for sign-up email; Google sign-in.
+Every release is written up in [docs/release/RELEASE_RECORD.md](docs/release/RELEASE_RECORD.md) and on the
+[GitHub releases page](https://github.com/sathwikramaka/levlofit/releases); the current state of the work is in
+[docs/product/IMPLEMENTATION_PLAN.md](docs/product/IMPLEMENTATION_PLAN.md).
 
-**Built**
-- Signed release APK 1.0.0+1 (`--split-per-abi`, production backend, Health Connect on), installed on the owner's
-  phone.
+**Live in production (2026-12-02)**
+- All 67 migrations in `supabase/migrations/` (history is not written, see
+  [docs/release/MIGRATION_RECONCILIATION.md](docs/release/MIGRATION_RECONCILIATION.md)).
+- Edge Functions: `coach-chat` v57, `generate-plan` v50 (plan engine 3.6.0), `body-check` v27, `send-feedback` v20,
+  `delete-account` v36, all with `verify_jwt` on.
+- The Android app, the website and the web app at `/app/` (Cloudflare Pages), with `MIN_APP_BUILD` set so older builds are
+  told to update.
 
 **Open**
-- A23 smoke test on the phone (sign-up, level check, plan, diet, coach with sources, reminders, steps, delete
-  account).
-- Google Play: developer account, store listing, Data safety form ([draft](docs/release/PLAY_DATA_SAFETY_DRAFT.md)),
-  **Health Connect declaration** before publishing a build with step counting.
-- Website deploy with the updated privacy text.
-- Coach memory of Build my plate scoops and conditions is per phone; moving it to the account needs a migration.
-- ExerciseDB is non-commercial: switch it off or buy a plan before ads or a subscription.
-- Handbook: new key points and chapters are not yet reviewed, so the coach does not cite them; legal review of
-  privacy and terms is the owner's self-review.
-- iOS (needs a Mac).
+- Nothing has been checked on a real phone since 1.0.10 (device checklists in `docs/operations/`).
+- The Hybrid training content has no coach, physician or dietitian sign-off
+  ([review package](docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md)); the Handbook is not clinician-reviewed.
+- Photo backup needs `STORAGE_S3_KEY_ID` and `STORAGE_S3_SECRET` (the nightly job fails until then).
+- Before any revenue: IFCT permission, a paid ExerciseDB plan or own media, written permission for INDB.
+- Google Play (developer account, Data safety form, Health Connect declaration) and iOS (needs a Mac).
 
 Full checklist with every approval gate: [docs/release/RELEASE_CHECKLIST.md](docs/release/RELEASE_CHECKLIST.md).
 

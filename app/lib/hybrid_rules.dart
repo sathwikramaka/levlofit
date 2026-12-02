@@ -39,6 +39,11 @@ const hybridCitations = <String, Citation>{
   'gonzalez2025': (short: 'González-Rojas 2025', full: 'González-Rojas S et al. Air pollution and endurance exercise: a systematic review of the potential effects on cardiopulmonary health. Life (Basel) 2025;15(4):595. doi:10.3390/life15040595'),
   'watson2015': (short: 'Watson 2015', full: 'Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. J Clin Sleep Med 2015;11(6):591-592. doi:10.5664/jcsm.4758'),
   'jager2017': (short: 'ISSN, Jäger 2017', full: 'Jäger R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8'),
+  'racinais2015': (short: 'Racinais 2015', full: 'Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915'),
+  'sawka2007': (short: 'ACSM, Sawka 2007', full: 'Sawka MN et al. American College of Sports Medicine position stand. Exercise and fluid replacement. Med Sci Sports Exerc 2007;39(2):377-390. doi:10.1249/MSS.0b013e31802ca597'),
+  'roberts2021': (short: 'ACSM, Roberts 2021', full: 'Roberts WO et al. ACSM expert consensus statement on exertional heat illness: recognition, management, and return to activity. Curr Sports Med Rep 2021;20(9):470-484. doi:10.1249/JSR.0000000000000878'),
+  'tainio2016': (short: 'Tainio 2016', full: 'Tainio M et al. Can air pollution negate the health benefits of cycling and walking? Prev Med 2016;87:233-236. doi:10.1016/j.ypmed.2016.02.002'),
+  'burke2011': (short: 'Burke 2011', full: 'Burke LM, Hawley JA, Wong SH, Jeukendrup AE. Carbohydrates for training and competition. J Sports Sci 2011;29(Suppl 1):S17-S27. doi:10.1080/02640414.2011.585473'),
   'riebe2015': (short: 'ACSM, Riebe 2015', full: 'Riebe D et al. Updating ACSM\'s recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479. doi:10.1249/MSS.0000000000000664'),
 };
 
@@ -80,6 +85,18 @@ const hybridResearch = <HybridRule>[
     evidence: Evidence.cited,
     refs: ['watson2015', 'jager2017'],
   ),
+  (
+    title: 'Heat: let your body adapt',
+    body: 'Repeated sessions in the heat over 1 to 2 weeks are the most important way to cope with it. Start well hydrated and try not to lose more than about 2% of your body weight as sweat. Sweat rates differ a lot, so weigh yourself before and after a run to find yours.',
+    evidence: Evidence.cited,
+    refs: ['racinais2015', 'sawka2007'],
+  ),
+  (
+    title: 'Fuel the long sessions',
+    body: 'In a session longer than about an hour, 30 to 60 g of carbohydrate an hour is an appropriate target. In a hard effort of about an hour, small amounts, even a mouth rinse, can help.',
+    evidence: Evidence.cited,
+    refs: ['burke2011'],
+  ),
 ];
 
 /// Levlofit's practical advice. Where research bears on it, the line says how far it goes.
@@ -104,9 +121,21 @@ const hybridTips = <HybridRule>[
   ),
   (
     title: 'Poor air today? Run indoors',
-    body: 'Endurance exercise in polluted air affects heart and lung health. When the air is poor, swap the run for an indoor session.',
+    body: 'Endurance exercise in polluted air affects heart and lung health. Modelling suggests the benefits of activity usually outweigh the risks: only at very high long-term pollution (about 100 \u00b5g/m3 of fine particles) did harm exceed benefit, after around 1.5 hours of cycling a day. No study sets a safe level for one day, so when your air quality app rates the air as poor or worse, swap the run for an indoor session.',
     evidence: Evidence.tip,
-    refs: ['gonzalez2025'],
+    refs: ['gonzalez2025', 'tainio2016'],
+  ),
+  (
+    title: 'Run in the cooler hours, or indoors',
+    body: 'On a very hot day, run early or late, or inside. The first hot days of the year are the ones to be most careful on.',
+    evidence: Evidence.tip,
+    refs: ['racinais2015'],
+  ),
+  (
+    title: 'Eat for the running you do',
+    body: 'Your calorie target counts training days, not running minutes, so a heavy running week can need more food than the plan shows. If you feel flat, or your weight falls faster than planned, eat a little more.',
+    evidence: Evidence.tip,
+    refs: [],
   ),
 ];
 
@@ -117,6 +146,12 @@ const hybridSafety = <HybridRule>[
     body: 'Warning signs often come before exercise-related heart events. If you get chest pain or dizziness, stop and see a doctor. A health flag on your plan keeps training light until a doctor clears you.',
     evidence: Evidence.cited,
     refs: ['riebe2015'],
+  ),
+  (
+    title: 'Heat stroke is an emergency',
+    body: 'If someone may have heat stroke, stop the activity, get emergency help and cool the whole body fast. Most heat illness can be prevented by recognising the risk factors, so go easy in the heat.',
+    evidence: Evidence.cited,
+    refs: ['roberts2021'],
   ),
 ];
 

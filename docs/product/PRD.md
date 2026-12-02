@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-02, for release 1.1.9. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-02, for release 1.2.0. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -46,7 +46,7 @@ through the web app. People with medical conditions are told to involve a doctor
   medical flag or a non-strength main goal keeps the old rule. A run block placed after a strength session gets a "lift
   first, then run" note citing Eddens 2018 and Murlasits 2018. Workout shows a card: strength sessions and runs done
   against plan, running minutes, ACSM's 2 to 3 strength days, and two labelled Levlofit tips. Easy runs only (the extra training day moves the energy target up one activity band, 1.375 to 1.55 for a beginner on 3 strength days, about 13%; owner accepted this on 2026-12-02); no
-  interval run, no distance logging (minutes and RPE as before). Research with 38 sources and the open gaps (heat, air,
+  interval run, no distance logging (minutes and RPE as before). Research with 44 sources, including the heat, air, fuelling and cut-off searches (an Indian athlete fuelling figure was not found), and the open gaps (heat, air,
   fuelling, no trial in Indian adults): `docs/content/HYBRID_TRAINING_RESEARCH.md`. **Not trainer-reviewed**: the review
   package `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md` has an empty sign-off table, and no screen may say
   "approved" or "coach-reviewed" until it is filled.
@@ -58,7 +58,10 @@ through the web app. People with medical conditions are told to involve a doctor
   EXPERTS DIFFER, LIMITED EVIDENCE or LEVLOFIT TIP with its sources; links to six Handbook chapters; the line "Coaches, a
   doctor and a dietitian have not reviewed it yet, and it is not medical advice"; and the full citations with DOIs. All
   text lives in `app/lib/hybrid_rules.dart`; tests fail if a non-tip line has no source, a DOI is missing from the
-  research notes or a linked chapter does not exist. No new table, no migration.
+  research notes or a linked chapter does not exist. No new table, no migration. From 1.2.0 it also covers heat (adapt over
+  1 to 2 weeks, keep sweat loss under about 2% of body weight, heat stroke is an emergency, cooler hours), air (Tainio 2016
+  numbers and an honest "no study sets a one-day level"), fuelling for sessions over an hour (Burke 2011) and the fact that
+  the calorie target counts training days, not running minutes.
 
 ### Food
 - Seven-day plate in household servings, within calorie and protein targets, for budget, region, kitchen, cooking time,

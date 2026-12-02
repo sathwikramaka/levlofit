@@ -181,11 +181,11 @@ void main() {
         expect(find.text(g), findsOneWidget, reason: g);
       }
       expect(find.text(hybridNotReviewed), findsOneWidget);
-      // Evidence tags: 5 cited (4 research and the safety line), 1 experts differ, 1 limited, 4 tips.
-      expect(find.text('CITED'), findsNWidgets(5));
+      // Evidence tags: 8 cited (6 research and 2 safety lines), 1 experts differ, 1 limited, 6 tips.
+      expect(find.text('CITED'), findsNWidgets(8));
       expect(find.text('EXPERTS DIFFER'), findsOneWidget);
       expect(find.text('LIMITED EVIDENCE'), findsOneWidget);
-      expect(find.text('LEVLOFIT TIP'), findsNWidgets(4));
+      expect(find.text('LEVLOFIT TIP'), findsNWidgets(6));
       // The hybrid plan offers no switch.
       expect(find.byType(FilledButton), findsNothing);
     });

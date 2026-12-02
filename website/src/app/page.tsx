@@ -84,7 +84,7 @@ const also = [
   ["Levlofit AI", "Remembers what you tell it, reads the progress you log, explains your plan in plain words, and changes it only after you say yes."],
   ["Muscle map", "Tap a muscle on the body to see the moves that train it, each with an animated demo."],
   ["Body check, if you want it", "One photo gives posture notes and what to train more. The photo is never saved."],
-  ["Reminders that fit", "Training, water and your own reminders, at the times you choose."],
+  ["Strength and running", "Lift and run in one week: easy runs, lifting first, hard days apart. Every rule shows its source and how strong the evidence is."],
 ];
 
 const faqs = [

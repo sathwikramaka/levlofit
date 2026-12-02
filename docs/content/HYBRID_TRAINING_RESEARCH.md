@@ -1,6 +1,6 @@
 # Hybrid training: research brief
 
-Written 2026-12-02 for the hybrid training feature (38 sources; the India section and the sleep and protein line were added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
+Written 2026-12-02 for the hybrid training feature (44 sources; the India section, the sleep and protein line and the four gap searches were added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
 in this brief, each line tagged cited, contested, limited evidence or Levlofit tip; a test checks every DOI against this
 file. Nothing else here is user-facing, and nothing goes into the Handbook until the next book migration.** Practical
 rules with no direct study are labelled **Levlofit tip** (owner decision 10, `docs/product/OWNER_DECISIONS.md`). Not
@@ -187,13 +187,61 @@ is an inference, stated as such. What was found, and what it means for the plan:
 | Many users start from low activity | Guthold 2018 (358 surveys): in 2016 about 43% of women in south Asia did not meet the WHO aerobic minimum, with a very wide uncertainty range (29.6 to 74.9%). Regional figure, not India alone. | Supports a gentle start and one easy run for beginners (design choice c). Not evidence that a combined start works. | Moderate for the need, none for the method |
 | Vegetarian protein | Shivakumar 2018 (review by Indian authors): indispensable amino acid needs measured in Indian adults are higher than the 1985 figures, so protein quality of the whole diet matters. Cárcamo-Regla 2026 (non-randomised, Chile, 16 weeks): strength rose in vegan and omnivore groups alike; no muscle-mass change in any group. | Keep the engine's 1.4 to 2.0 g/kg range (ISSN) and the planner's pulse, dairy, egg and soy choices. No new vegetarian rule. | Weak to moderate |
 | Whey and supplement labels | Philips 2025 (crowd-funded lab study of 34 whey powders sold in India): 83% of the 18 "medical-pharmaceutical" brands were mislabelled by more than 5% on protein; the 16 "nutraceutical" brands matched their labels. Observational, one advocacy group, not peer-replicated. | Existing supplement card stays "food first". Tip: choose products with third-party test marks. Do not name brands. | Weak |
-| Outdoor running in polluted air | González-Rojas 2025 (systematic review): endurance exercise in polluted air affects heart and lung health. The abstract names no air-quality threshold. | Tip: on a poor air day swap the run for an indoor session. No number is adopted. | Weak to moderate |
-| Heat and humidity | No source read. Searches found acclimatisation reviews and exertional heat illness consensus statements (Hemingway 2025, Roberts 2023) that were not read. | No heat rule is proposed. Gap: needs a sourced rule from a sports physician before launch. | Gap |
-| Diet pattern | ICMR-NIN Dietary Guidelines for Indians 2024 (already the planner's basis). Comparison review: Manoj Shah 2025. No hybrid-specific Indian fuelling guidance found. | Reuse the planner. No new carbohydrate or energy number (see 2.8). | Gap |
-| Body size cut-offs for South Asians | Looked for a South Asian body-composition source; none retrieved. The owner chose WHO BMI bands on 2026-10-27. | No change. | Gap |
+| Outdoor running in polluted air | González-Rojas 2025 (systematic review): endurance exercise in polluted air affects heart and lung health. Tainio 2016 (modelling): benefits usually outweigh risks. No single-day threshold exists (section 6a). | Tip with the numbers from Tainio and an honest "no study sets a safe level for one day". | Weak to moderate |
+| Heat and humidity | Racinais 2015 (consensus), Sawka 2007 (ACSM position stand), Roberts 2021 (ACSM consensus on exertional heat illness), all abstracts (section 6a). | Two cited lines (adapt over 1 to 2 weeks, 2% sweat loss), one tip (cooler hours), one safety line (heat stroke is an emergency). | Moderate (consensus) |
+| Diet pattern | ICMR-NIN Dietary Guidelines for Indians 2024 (already the planner's basis; comparison review Manoj Shah 2025). Burke 2011 (carbohydrate for training, abstract). No Indian-specific athlete fuelling figures found (section 6a). | One cited line for long sessions (30 to 60 g carbohydrate an hour over about an hour) and one tip that the calorie target counts training days, not running minutes. | Moderate; Indian-specific figure still a gap |
+| Body size cut-offs for South Asians | WHO Expert Consultation 2004 (abstract, section 6a): risk is substantial below BMI 25 in Asian populations, no single cut-off for all Asians, international WHO cut-offs retained, optional action points 23.0 and 27.5. The owner chose the WHO bands on 2026-10-27. | No change to the app. | Sourced; owner decision stands |
 
-Nothing in this section changes a rule in section 3. It adds three tips (third-party-tested products, indoor swap on bad
-air days, food first) and four gaps that a qualified reviewer must close before launch.
+Nothing in this section changes a rule in section 3. The four gaps were researched on 2026-12-02 (section 6a). They are sourced at
+abstract level; a qualified reviewer still has to judge them before anyone treats them as coach-approved.
+
+## 6a. The four gaps, researched 2026-12-02
+
+The six abstracts below (Racinais, Sawka, Roberts, Tainio, Burke, WHO 2004) were read in Europe PMC on 2026-12-02; no full text was read (PubMed Central blocks scripted access,
+and the attempt was stopped, not worked around).
+
+**Heat and humidity.**
+- Racinais 2015 (consensus statement, Br J Sports Med): the most important step is to heat-acclimatise, with repeated
+  exercise-heat exposures over 1 to 2 weeks; start training and competing hydrated and limit dehydration; organisers should
+  schedule to limit health risk, especially on the first hot days of the year and in mass-participation events.
+- Sawka 2007 (ACSM position stand, Med Sci Sports Exerc): the aim when drinking during exercise is to avoid more than 2% of body
+  weight lost as water deficit; sweat rate and sweat salt vary between people, so plans should be personal; estimate your own
+  sweat rate by weighing before and after.
+- Roberts 2021 (ACSM expert consensus, Curr Sports Med Rep): exertional heat stroke is a medical emergency; the essentials are to
+  recognise it early, stop the activity and cool the whole body fast; most exertional heat illness is preventable by recognising
+  risk factors.
+- What is **not** supported: any number of degrees, humidity or wet-bulb readings above which a run should stop. None of the three
+  abstracts gives one. The app therefore states no temperature threshold.
+- In the app (`hybrid_rules.dart`): "Heat: let your body adapt" and "Heat stroke is an emergency" (cited), "Run in the cooler
+  hours, or indoors" (Levlofit tip, with Racinais for the first-hot-days point).
+
+**Air quality.**
+- Tainio 2016 (Prev Med, a modelling study of cycling and walking, not running): at the global average urban PM2.5 of 22 µg/m3
+  the benefits of activity far outweigh the risks even at extreme levels of activity; at 100 µg/m3 harms exceed benefits after
+  about 1.5 hours of cycling a day or more than 10 hours of walking a day; results are sensitive to the assumptions used.
+- González-Rojas 2025 (already cited): outdoor endurance exercise in polluted air affects heart and lung health.
+- What is **not** supported: a daily air-quality reading above which running is unsafe. The studies are about long-term average
+  exposure. The app keeps a Levlofit tip (swap to an indoor session when your air quality app says poor or worse) and says in
+  words that no study sets a one-day level.
+
+**Fuelling.**
+- Burke 2011 (J Sports Sci): carbohydrate availability depends on total daily intake and timing; during sustained high-intensity
+  sport of about an hour, small amounts or even a mouth rinse help; 30 to 60 g an hour is an appropriate target for longer sport;
+  events over 2.5 hours may benefit from up to 90 g an hour.
+- Thomas 2016 (already read at abstract level) gives no figures in its abstract, so none is adopted from it.
+- Jäger 2017 (abstract now read): 1.4 to 2.0 g protein per kg a day is enough for most exercising people; endurance athletes
+  should make sure of enough carbohydrate.
+- What is **not** found: Indian-specific athlete energy or carbohydrate figures. The planner already rests on the ICMR-NIN 2024
+  guidelines. The gap for an Indian figure stays open and is named in the review package.
+- Levlofit's own limit, now said in the app: the calorie target counts training days, not running minutes.
+
+**South Asian body-size cut-offs.**
+- WHO Expert Consultation 2004 (Lancet): the share of Asian people at high risk of type 2 diabetes and cardiovascular disease is
+  substantial below BMI 25; the observed-risk cut-off ranges from 22 to 25 across Asian populations; no single cut-off was
+  set, the international WHO cut-offs were kept, and 23.0, 27.5, 32.5 and 37.5 were named as optional public-health action
+  points. Misra 2009 (J Assoc Physicians India) proposes Indian-specific cut-offs; its abstract was not read.
+- The owner decided on 2026-10-27 to use the WHO bands (25 and 30). This research does not change that; the app's BMI page could
+  mention that risk can start lower, which is an owner decision.
 
 ## 7. What "approved by athletes and trainers" needs
 
@@ -321,3 +369,17 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
     the American Academy of Sleep Medicine and Sleep Research Society. J Clin Sleep Med. 2015;11(6):591-592.
     doi:10.5664/jcsm.4758. PMID 25979105. *(record confirmed; the 7-hour passage is the one quoted in the Handbook
     claims register, not re-read here)*
+39. Racinais S, Alonso JM, Coutts AJ, et al. Consensus recommendations on training and competing in the heat. Br J Sports Med.
+    2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915. PMID 26069301. *(abstract)*
+40. American College of Sports Medicine, Sawka MN, Burke LM, Eichner ER, Maughan RJ, Montain SJ, Stachenfeld NS. American College
+    of Sports Medicine position stand. Exercise and fluid replacement. Med Sci Sports Exerc. 2007;39(2):377-390.
+    doi:10.1249/MSS.0b013e31802ca597. PMID 17277604. *(abstract)*
+41. Roberts WO, Armstrong LE, Sawka MN, Yeargin SW, Heled Y, O'Connor FG. ACSM expert consensus statement on exertional heat
+    illness: recognition, management, and return to activity. Curr Sports Med Rep. 2021;20(9):470-484.
+    doi:10.1249/JSR.0000000000000878. PMID 34524191. *(abstract)*
+42. Tainio M, de Nazelle AJ, Götschi T, et al. Can air pollution negate the health benefits of cycling and walking? Prev Med.
+    2016;87:233-236. doi:10.1016/j.ypmed.2016.02.002. PMID 27156248. *(abstract)*
+43. Burke LM, Hawley JA, Wong SH, Jeukendrup AE. Carbohydrates for training and competition. J Sports Sci. 2011;29(Suppl 1):S17-S27.
+    doi:10.1080/02640414.2011.585473. PMID 21660838. *(abstract)*
+44. WHO Expert Consultation. Appropriate body-mass index for Asian populations and its implications for policy and intervention
+    strategies. Lancet. 2004;363(9403):157-163. doi:10.1016/S0140-6736(03)15268-3. PMID 14726171. *(abstract)*
