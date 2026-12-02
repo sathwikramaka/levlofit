@@ -52,7 +52,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 
 ## 3. Decisions waiting on the owner
 
-- Hybrid training: approve the `generate-plan` deploy (engine 3.6.0) and a release when ready; decide whether the easy run may raise the energy target about 13% (it adds a training day; the alternative is a one-line change that leaves it out of the activity count); find the reviewer panel in `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md`; open gaps: heat and humidity rule, air-quality rule, Indian fuelling guidance.
+- Hybrid training: approve the `generate-plan` deploy (engine 3.6.0) and a release when ready; the easy run raises the energy target about 13% (it adds a training day; owner accepted 2026-12-02); find the reviewer panel in `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md`; open gaps: heat and humidity rule, air-quality rule, Indian fuelling guidance.
 
 - Approve applying `20261129200000_foods_fdc_cooked` (29 cooked foods, diary only). INDB needs written permission from its
   authors before any import (no licence found).
