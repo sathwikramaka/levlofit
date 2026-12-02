@@ -539,8 +539,9 @@ class _FoodsScreenState extends State<_FoodsScreen> {
     final energy = macros.fold<num>(0, (s, m) => s + m.$2 * m.$3);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (sheet) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('GOOD FOR ${(f['group'] as String).toUpperCase()}', style: monoLabel(context)),
@@ -1599,7 +1600,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         const SizedBox(height: 10),
         _chips<int>('Days a week', 'At least one full rest day is kept.', p['days_per_week'] as int?, [for (var i = 1; i <= 7; i++) (i, '$i')], (v) => p['days_per_week'] = v),
         _weekdays(p),
-        _chips<String>('When you can train', 'Shift work or no fixed time: pick It varies.', p['training_time'] as String? ?? 'varies',
+        _chips<String>('When you can train', 'Shift work or no fixed time: pick "It varies (shifts)".', p['training_time'] as String? ?? 'varies',
             trainingTimeOptions, (v) => p['training_time'] = v),
         _chips<int>('Minutes a session', null, p['session_minutes'] as int?, [for (final m in const [20, 30, 45, 60, 75, 90]) (m, '$m')], (v) => p['session_minutes'] = v),
         _chips<String>('Equipment', null, p['equipment'] as String?, [('none', 'None'), ('home', 'Home dumbbells'), ('gym', 'Gym'), if (p['equipment'] == 'custom') ('custom', 'My own kit')], (v) => p['equipment'] = v),

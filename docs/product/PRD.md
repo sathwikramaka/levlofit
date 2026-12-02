@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-02, for release 1.2.1. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.1 (unreleased changes: see the Implementation Plan). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -125,7 +125,8 @@ through the web app. People with medical conditions are told to involve a doctor
 - Progress photos: at 4, 8 and 12 weeks between first and latest, a one-time reveal of the pair.
 - Android home screen widget: today's session and sessions this week.
 - Weekly report: sessions against plan, logged food against targets from 3 logged days, lift trend, weight change only
-  with enough weigh-ins, one observation, one next step.
+  with enough weigh-ins, one observation, one next step. A week before the account existed is not reported, and
+  adherence counts only full weeks since joining (a dash until one has passed).
 - Weight trend, measurements, optional private progress photos, optional body check.
 - Reminders: workout, water with chosen hours, weigh-in, the person's own; opt-in, master switch. Under it: Sunday
   recap (on), morning Levlofit AI check-in and meal-time nudges (off); each at most once a day and opens its screen.

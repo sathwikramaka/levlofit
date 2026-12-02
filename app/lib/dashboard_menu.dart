@@ -254,7 +254,7 @@ class _HybridCard extends StatelessWidget {
           Text('ACSM advises strength training on 2 to 3 days a week.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 4),
           Text('Levlofit tips: keep runs easy, at a pace you can talk at, and raise your run time in small steps.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          if (onOpen != null) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: onOpen, child: const Text('Open hybrid training'))),
+          if (onOpen != null) Align(alignment: Alignment.centerLeft, child: TextButton(style: flushTextButton, onPressed: onOpen, child: const Text('Open hybrid training'))),
         ]),
       ),
     );
@@ -390,10 +390,13 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         ],
         const SizedBox(height: 16),
         // A Wrap, so at large text on a narrow phone the button drops under the label instead of overflowing.
-        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('YOUR GOALS', style: monoLabel(context)),
-          TextButton.icon(onPressed: widget.onEditGoals, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit goals')),
-        ]),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text('YOUR GOALS', style: monoLabel(context)),
+            TextButton.icon(onPressed: widget.onEditGoals, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit goals')),
+          ]),
+        ),
         const SizedBox(height: 4),
         for (final (i, g) in goals.indexed) ...[
           _GoalCard(
@@ -604,8 +607,7 @@ class _GoalCard extends StatelessWidget {
         onTap: onOpen,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Flexible(child: Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: primary ? c.tertiary : null))),
-            const Spacer(),
+            Expanded(child: Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: primary ? c.tertiary : null))),
             if (!queued) Text((goal['sessionsPerWeek'] as int) > 0 ? '${goal['sessionsPerWeek']}x / WK' : '+20 MIN', style: monoLabel(context)),
           ]),
           const SizedBox(height: 8),
@@ -646,6 +648,7 @@ class _GoalCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
+                style: flushTextButton,
                 onPressed: onCheck,
                 icon: Icon(assessed ? LvIcons.trendUp : LvIcons.checkCircle, size: 16),
                 label: Text(assessed ? 'Ready to level up? Check again' : 'Check my real level'),
@@ -1783,6 +1786,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
     final planned = _dayGoal[day.weekday];
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (sheet) => StatefulBuilder(
         builder: (sheet, setSheet) {
           final r = _records[day];
@@ -1797,7 +1801,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(_days[day.weekday - 1], style: monoLabel(context)),
                 const SizedBox(height: 4),
                 Text('${day.day} ${_monthNames[day.month - 1]} ${day.year}', style: t.titleLarge),
@@ -1820,7 +1824,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
                       child: Text(trained ? 'Remove' : 'Log it'),
                     ),
                 ]),
-                if (trained) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => _editHowItWent(day), icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit length, effort and pain'))),
+                if (trained) Align(alignment: Alignment.centerLeft, child: TextButton.icon(style: flushTextButton, onPressed: () => _editHowItWent(day), icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit length, effort and pain'))),
                 if (measures.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text('BODY', style: monoLabel(context)),
@@ -1837,7 +1841,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
                   const SizedBox(height: 12),
                   Text('${r!.photos} progress photo${r.photos == 1 ? '' : 's'}. See them on Progress.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
                 ],
-              ]),
+              ])),
             ),
           );
         },
@@ -2398,8 +2402,8 @@ List<Widget> _progressBody(
   final weeks = [
     for (var w = 11; w >= 0; w--) days.where((d) => !d.isBefore(monday.subtract(Duration(days: 7 * w))) && d.isBefore(monday.subtract(Duration(days: 7 * (w - 1))))).length,
   ];
-  // Adherence over the last 4 full weeks.
-  final adherence = (100 * weeks.sublist(7, 11).fold(0, (s, n) => s + n) / (perWeek * 4)).clamp(0, 100).round();
+  // Adherence over the last 4 full weeks since joining.
+  final adherence = adherencePct(days, monday, perWeek, joinedDay()); // null until a full week has passed since joining
 
   final weights = [
     for (final b in body)
@@ -2457,7 +2461,7 @@ List<Widget> _progressBody(
 
   return [
     // The week leads the page, with its story one tap away: the reward for showing up, before the numbers.
-    WeeklyReportCard(
+    if (!weekBeforeJoin(report.monday, joinedDay())) WeeklyReportCard(
       report: report,
       story: _WeekStoryButton(report: report),
       // Only a week with training in it is offered for sharing.
@@ -2469,7 +2473,7 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: '$adherence', label: 'ADHERENCE %')),
+        Expanded(child: _Stat(value: adherence == null ? '–' : '$adherence', label: 'ADHERENCE %')),
         const SizedBox(width: 10),
         Expanded(child: _Stat(value: '${days.length}', label: 'SESSIONS')),
         const SizedBox(width: 10),

@@ -104,6 +104,7 @@ Future<bool> pickAvatar(BuildContext context, {required String name, String? cur
 
   final picked = await showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
     builder: (sheet) {
       final t = Theme.of(sheet).textTheme;
       final c = Theme.of(sheet).colorScheme;

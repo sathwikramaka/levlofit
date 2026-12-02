@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-02, for release 1.2.1. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.1 (unreleased changes: see the Implementation Plan). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
@@ -95,7 +95,9 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |
 | Game card | Rank badge, LEVEL n · RANK label, green EXP bar on a surface-2 track, EXP to go, flame and streak number (orange when today counts), today's EXP and the next quest |
 | Fonts | Geist, Unbounded and Noto Serif ship inside the app (`app/assets/google_fonts`, 2.1 MB, OFL texts on the licence page): the first launch needs no network and no phone asks Google's servers for them. A weight used in code needs its file |
-| Large text on a narrow phone | At 150% text and up or 320 dp a row that cannot fit wraps or stacks instead of overflowing: label and action rows use a Wrap, the Today Start workout and Log as done buttons stack, the water card and the moves strip grow with the text. New screens must pass `layout_sweep_test.dart` |
+| Bottom sheets | Every sheet opens with `isScrollControlled` (Flutter caps a plain sheet at 9/16 of the screen, which hid Save on phones) and scrolls its content, so Save stays reachable at large text on a small screen. `app/test/sheet_height_test.dart` pins it for the how-it-went sheet |
+| Text buttons in cards | Use `flushTextButton` (theme.dart) so the label starts at the card's text edge, not 12 dp in; the height stays 44 dp |
+| Large text on a narrow phone | At 150% text and up or 320 dp a row that cannot fit wraps or stacks instead of overflowing: label and action rows use a Wrap inside a full-width box (never a loose `Flexible` beside an `Expanded`: it splits the row 50/50 and leaves the right-hand text at the middle), the Today Start workout and Log as done buttons stack, the water card and the moves strip grow with the text. New screens must pass `layout_sweep_test.dart` |
 | Strength + running card | Workout, under the week's notices: label STRENGTH + RUNNING, two plain lines ("Strength: 1 of 3 sessions", "Running: 0 of 1 run"), then two small grey lines: the ACSM range, and tips marked "Levlofit tips". Soft card like the others; no colour for done or behind, no guilt wording; reads at 200% text. The day picker's cells grow with large text instead of a fixed 60 dp |
 | Hybrid training page | Large title, then YOUR HYBRID WEEK: one soft card with seven equal cells (day letter, a Phosphor icon, one word: Lift, Run, Flex, Mix or Rest, a green check once logged; today has a 1.5 px ink outline; training days sit on surface-2), the plan's notices in small grey, the Strength + running card. Below, groups of rules in one card each: an evidence tag (surface-2 chip, mono label: CITED, EXPERTS DIFFER, LIMITED EVIDENCE, LEVLOFIT TIP), a 17 px semibold title, a grey body, a small grey source line. One orange action only when the plan lacks a half. Never colour alone for evidence: the tag is words. Reads at 200% text, light and dark |
 | Share card | Square, always dark, wordmark, one big line, up to three facts; never food or weight |

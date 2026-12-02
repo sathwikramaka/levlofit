@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-02, for release 1.2.1. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.1 (unreleased changes: see the Implementation Plan). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 
@@ -36,7 +36,7 @@ answer "please update".
 ## 3. Main navigation
 
 Docked bottom bar with five named tabs in fixed positions, hidden while typing: **Today, Workout, Diet, Progress, More**.
-Pages opened from another page have a back arrow; pages reached from More keep More lit.
+Pages opened from another page have a back arrow and keep the tab they were opened from lit (Hybrid training opened from Workout keeps Workout lit); pages reached only from More keep More lit.
 
 Levlofit AI: a button at the top of Today, Workout, Diet and Progress, and a row in More.
 
@@ -56,7 +56,7 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 
 | Action | Result |
 |---|---|
-| Start session | Session screen ─> warm-up, sets, rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
+| Start session | Session screen ─> warm-up, sets (a lift's sets are saved one by one; ticks on other moves are kept on the phone until Finish, for the same session within 4 hours), rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
 | Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet |
 | Session: Focus (play icon) | One set per page ─> Log set (lifts ask reps and load) ─> moves to the next set; swipe either way; calculator icon ─> plate calculator; X ─> back to the list |
 | Progress: Play your week | Story cards (sessions, lifts, check-ins, streak, level, next step); tap left or right, hold to pause, Share this; closes after the last |
@@ -96,7 +96,7 @@ targets and protein foods ─> recipes with AI.
 - **Handbook chapter:** figures drawn in the page (no images); ends with Previous chapter and Next chapter, each naming its chapter.
 - **Diet:** the day's totals end with the healthy plate check (three bars by weight).
 - **Session:** exercises first; warm-up and cooldown fold away.
-- **Progress:** the weekly report first (Share as a picture; on Sundays the week now ending), with "Play your week as a story" under its headline; weight verdict (once there is a trend; before that the "weigh in more" card waits after the stats), stats (adherence, sessions, streak, this month, hours, 30-day weight), activity map since the account was created (scrolls sideways once it is wider than the screen), strength, weight, measurements, body check, photos (a one-time reveal at 4, 8 and 12 weeks), 12-week chart, steps
+- **Progress:** the weekly report first (Share as a picture; on Sundays the week now ending; not shown for a week that ended before the account was created), with "Play your week as a story" under its headline; weight verdict (once there is a trend; before that the "weigh in more" card waits after the stats), stats (adherence over full weeks since joining, shown as a dash until one has passed; sessions, streak, this month, hours, 30-day weight), activity map since the account was created (scrolls sideways once it is wider than the screen), strength, weight, measurements, body check, photos (a one-time reveal at 4, 8 and 12 weeks), 12-week chart, steps
   where the phone supports them, then rank, rating and the 66-day challenge.
 - **Calendar:** tap a day to log or remove training, or edit its length, effort and pain.
 - **Protocol:** days, minutes, weekdays, time, equipment, goal, activity, water; saving rebuilds the plan.

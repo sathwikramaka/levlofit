@@ -2,9 +2,11 @@
 // that show them as animated GIFs. Doses follow the Handbook chapter "Sets, reps and progress" (ACSM 2026):
 // 2 to 3 sets per lift, a rep range such as 8 to 12, ending sets with 1 to 3 reps in reserve.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'exercise_guide.dart';
@@ -302,7 +304,35 @@ DateTime sessionStart(String? saved, DateTime now) {
   return sameDay && !s.isAfter(now) && now.difference(s).inHours < 4 ? s : now;
 }
 
+/// What a failed set save says. Only a network failure is about the connection; the server turning the set down (a move
+/// missing from the catalogue, say) is not, so it says to try again.
+@visibleForTesting
+String setSaveError(Object error) =>
+    error is PostgrestException ? 'Could not save the set. Try again in a moment.' : 'Could not save the set. Check your connection.';
+
 const _startKey = 'session_started';
+const _ticksKey = 'session_ticks';
+
+/// Ticks on moves that are not lifts (a lift's sets are saved to the database one by one, these are not until the
+/// session is finished), as JSON for the phone's storage; null when there is nothing to keep.
+String? packTicks(DateTime now, String title, Map<String, int> ticked) {
+  final keep = {for (final e in ticked.entries) if (e.value > 0 && !isLift(e.key)) e.key: e.value};
+  return keep.isEmpty ? null : jsonEncode({'at': now.toIso8601String(), 'title': title, 'ticks': keep});
+}
+
+/// The ticks saved by [packTicks] for this session, when it is the same session reopened: the same title, saved earlier
+/// today and under 4 hours ago (the same rule as [sessionStart]). Anything else, or anything unreadable, is none.
+Map<String, int> restoreTicks(String? saved, DateTime now, String title) {
+  try {
+    final m = jsonDecode(saved ?? '') as Map;
+    final at = DateTime.parse(m['at'] as String);
+    final fresh = at.year == now.year && at.month == now.month && at.day == now.day && !at.isAfter(now) && now.difference(at).inHours < 4;
+    if (!fresh || m['title'] != title) return const {};
+    return {for (final e in (m['ticks'] as Map).entries) if (e.value is int && (e.value as int) > 0) e.key as String: e.value as int};
+  } catch (_) {
+    return const {};
+  }
+}
 
 int sessionMinutesSpent(DateTime opened, DateTime finished) => (finished.difference(opened).inSeconds / 60).round().clamp(1, 240);
 
@@ -893,6 +923,10 @@ class _SessionScreenState extends State<SessionScreen> {
       try {
         _opened = sessionStart(prefs.getString(_startKey), _opened);
         unawaited(prefs.setString(_startKey, _opened.toIso8601String()));
+        // Ticks on non-lift moves come back too (the person pressed Back, or the phone closed the app, mid-session).
+        for (final e in restoreTicks(prefs.getString(_ticksKey), DateTime.now(), widget.title).entries) {
+          if (_check.ids.contains(e.key)) _ticked[e.key] = e.value.clamp(0, setsFor(e.key, _levelOf(e.key), lighter: _light));
+        }
       } catch (_) {} // no local storage (tests): the clock starts now
     }
     _loadLast();
@@ -1029,8 +1063,8 @@ class _SessionScreenState extends State<SessionScreen> {
         ));
       }
       if (_doneSets < _totalSets) _startRest(_wp.rest ?? restFor(id));
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save the set. Check your connection.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(setSaveError(e))));
     } finally {
       _savingSet = false;
     }
@@ -1044,6 +1078,7 @@ class _SessionScreenState extends State<SessionScreen> {
     // Sets fill in order; lifts ask for reps and load first.
     if (isLift(id)) return _logSet(id, done + 1);
     setState(() => _ticked[id] = done + 1);
+    _saveTicks();
     // Rest after each set except the very last one of the session.
     if (_doneSets < _totalSets) _startRest(_wp.rest ?? restFor(id));
   }
@@ -1085,13 +1120,22 @@ class _SessionScreenState extends State<SessionScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Keeps the non-lift ticks of today's session on the phone until it is finished (see [packTicks]).
+  void _saveTicks() {
+    if (widget.onFinish == null || widget.done) return; // only today's own session
+    try {
+      final packed = packTicks(DateTime.now(), widget.title, _ticked);
+      unawaited(packed == null ? prefs.remove(_ticksKey) : prefs.setString(_ticksKey, packed));
+    } catch (_) {} // no local storage (tests)
+  }
+
   /// Unticks back to [setNo] and removes those sets from today's log.
   Future<void> _undoSet(String id, int setNo) async {
     setState(() {
       _ticked[id] = setNo - 1;
       _today[id] = [...?_today[id]].take(setNo - 1).toList();
     });
-    if (!isLift(id)) return;
+    if (!isLift(id)) return _saveTicks();
     try {
       await supabase
           .from('set_logs')
@@ -1150,7 +1194,7 @@ class _SessionScreenState extends State<SessionScreen> {
   /// After a logged session: how hard was it (1 to 10) and was there pain. Optional; saved on today's workout_logs
   /// row (rpe, and notes as "pain: ..."), and used for the next sessions' coaching notes.
   Future<void> _askHowItWent() async {
-    final answer = await showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(context: context, builder: (_) => const HowItWentSheet());
+    final answer = await showHowItWentSheet(context);
     if (answer == null || (answer.rpe == null && answer.pain == null)) return;
     try {
       await supabase
@@ -1192,6 +1236,7 @@ class _SessionScreenState extends State<SessionScreen> {
       if (!await widget.onFinish!(minutes)) return;
       try {
         unawaited(prefs.remove(_startKey));
+        unawaited(prefs.remove(_ticksKey));
       } catch (_) {} // no local storage (tests)
       _stopRest(); // the workout is over, so no more rest countdown
       HapticFeedback.heavyImpact();
@@ -1436,6 +1481,11 @@ class _CoachNotes extends StatelessWidget {
     );
   }
 }
+
+/// Opens [HowItWentSheet]. isScrollControlled lifts Flutter's default cap of 9/16 of the screen, which left Save below the
+/// sheet's fold on phones (found on an Android 15 emulator, 2026-12-03; see test/sheet_height_test.dart).
+Future<({int? rpe, Pain? pain, int? minutes})?> showHowItWentSheet(BuildContext context) =>
+    showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(context: context, isScrollControlled: true, builder: (_) => const HowItWentSheet());
 
 /// Effort (1 to 10) and pain after a session. Both optional; "Skip" saves nothing.
 class HowItWentSheet extends StatefulWidget {
@@ -1710,7 +1760,7 @@ class _RestBar extends StatelessWidget {
 }
 
 /// A free timer for anything in a session: countdown presets or a stopwatch.
-Future<void> showTimerSheet(BuildContext context) => showModalBottomSheet<void>(context: context, builder: (_) => const SafeArea(child: _TimerSheet()));
+Future<void> showTimerSheet(BuildContext context) => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const SafeArea(child: SingleChildScrollView(child: _TimerSheet())));
 
 class _TimerSheet extends StatefulWidget {
   const _TimerSheet();

@@ -711,7 +711,7 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
         Row(children: [
           RollingNumber(s.todayExp, prefix: '+', style: t.titleSmall!),
           Expanded(child: Text(' EXP today', style: t.titleSmall)),
-          Flexible(
+          Expanded(
             child: Text(left == 0 ? 'All quests done' : '$left ${left == 1 ? 'quest' : 'quests'} left',
                 textAlign: TextAlign.end, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ),
@@ -1241,7 +1241,7 @@ class _FriendsBoardState extends State<FriendsBoard> {
           Text('Ranked by this month\'s EXP.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
         const SizedBox(height: 8),
-        Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _busy ? null : _leave, child: const Text('Leave the board'))),
+        Align(alignment: Alignment.centerLeft, child: TextButton(style: flushTextButton, onPressed: _busy ? null : _leave, child: const Text('Leave the board'))),
       ],
       if (_note != null) ...[const SizedBox(height: 8), Text(_note!, style: t.bodySmall?.copyWith(color: c.tertiary))],
     ]));

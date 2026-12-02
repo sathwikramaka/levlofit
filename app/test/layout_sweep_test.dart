@@ -86,6 +86,33 @@ void main() {
     }
   }
 
+  // Seen on an emulator, 2026-12-03: after the overflow fix a Flexible beside the label's Expanded split the row 50/50, so
+  // "3x / WK", "Change", "+ Log" started at the card's middle. The sweep only looks for overflow, so this looks at where.
+  testWidgets('a card label keeps its trailing text at the right edge, at 1x and at 2x text', (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      tester.view.physicalSize = const Size(360, 800) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: lightTheme,
+        builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
+        home: tabForTest('workout', _plan),
+      ));
+      await tester.pump(const Duration(seconds: 2));
+      final counts = find.textContaining('x / WK');
+      for (var i = 0; i < 12 && counts.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300)); // the list builds lazily
+        await tester.pump();
+      }
+      expect(counts, findsWidgets, reason: 'the goal card is on the page at ${scale}x text');
+      final trailing = counts.first;
+      await tester.ensureVisible(trailing);
+      await tester.pump();
+      expect(tester.getTopRight(trailing).dx, greaterThan(360 - 56), reason: 'the weekly count sits at the card edge at ${scale}x text');
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
       for (final tab in ['workout', 'hybrid', 'more', 'hydration', 'habits', 'foods', 'reminders', 'settings']) {

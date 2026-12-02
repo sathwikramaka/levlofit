@@ -135,10 +135,13 @@ class _LevelUpCardState extends State<LevelUpCard> {
         Text('YOUR RANK', style: monoLabel(context)),
         const SizedBox(height: 12),
         // Wraps at large text instead of overflowing (layout_sweep_test.dart).
-        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.end, children: [
-          Text('Rank $level', style: t.headlineSmall),
-          Text('${widget.xp} XP', style: monoNumber(context, size: 15)),
-        ]),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.end, children: [
+            Text('Rank $level', style: t.headlineSmall),
+            Text('${widget.xp} XP', style: monoNumber(context, size: 15)),
+          ]),
+        ),
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
@@ -148,10 +151,13 @@ class _LevelUpCardState extends State<LevelUpCard> {
         Text('${xpForLevel(level + 1) - widget.xp} XP to rank ${level + 1}. Sessions, complete days, water and active minutes all count; your goal levels move only with level checks.',
             style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 16),
-        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('YOUR RATING', style: monoLabel(context)),
-          Text('${overall(r)}', style: monoNumber(context, size: 22).copyWith(color: c.primary)),
-        ]),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text('YOUR RATING', style: monoLabel(context)),
+            Text('${overall(r)}', style: monoNumber(context, size: 22).copyWith(color: c.primary)),
+          ]),
+        ),
         const SizedBox(height: 12),
         stat('Training', r.training),
         stat('Movement', r.movement),

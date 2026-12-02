@@ -87,7 +87,6 @@ typedef _Data = ({
   List<(int, int)> moves, // this week's sessions moved with Levlofit AI, (from, to) weekday (swaps.dart)
 });
 
-/// Every place the side menu can take you. The shell swaps the body; the menu stays the same everywhere.
 /// Greeting for the dashboard header, by local time of day. One line per day from each set, so it changes day to day
 /// without flickering between rebuilds. The name follows it.
 String greetingFor(DateTime now) {
@@ -105,6 +104,7 @@ String greetingFor(DateTime now) {
   return options[dayOfYear % options.length];
 }
 
+/// Every place the side menu can take you. The shell swaps the body; the menu stays the same everywhere.
 enum _Tab { home, more, workout, hybrid, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile }
 
 /// A back arrow on every page that is not on the bottom bar; the bar's own tabs need none.
@@ -129,6 +129,19 @@ class _BackScope extends InheritedWidget {
 
 /// The bottom bar: five places, always in the same spot, always named. Pages above it never slide under it.
 const _barTabs = [(_Tab.home, 'Today', LvIcons.house), (_Tab.workout, 'Workout', LvIcons.barbell), (_Tab.diet, 'Diet', LvIcons.forkKnife), (_Tab.progress, 'Progress', LvIcons.chartLineUp), (_Tab.more, 'More', LvIcons.list)];
+
+/// The bar tab to light for [tab], given the pages the user came from ([back], oldest first): a bar page lights itself;
+/// another page lights the bar page it was opened from (Workout's link to Hybrid training keeps Workout lit), and
+/// otherwise More, where the menu lists it.
+_Tab _litBarTab(_Tab tab, List<_Tab> back) {
+  bool onBar(_Tab t) => _barTabs.any((b) => b.$1 == t);
+  if (onBar(tab)) return tab;
+  return back.isNotEmpty && onBar(back.first) ? back.first : _Tab.more;
+}
+
+/// [_litBarTab] by name, for tests (the page enum is private).
+@visibleForTesting
+String litBarTabForTest(String tab, List<String> back) => _litBarTab(_Tab.values.byName(tab), [for (final b in back) _Tab.values.byName(b)]).name;
 
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.current, required this.onSelect});
@@ -279,7 +292,7 @@ class _DashboardState extends State<Dashboard> {
     final d = _loaded;
     if (d == null) return;
     final habits = _habitList(d, _logged, d.habits, d.water);
-    final chosen = await showModalBottomSheet<Set<String>>(context: context, showDragHandle: true, builder: (_) => _DailyGoalSheet(habits: habits, chosen: _dailyTasks));
+    final chosen = await showModalBottomSheet<Set<String>>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => _DailyGoalSheet(habits: habits, chosen: _dailyTasks));
     if (chosen == null || chosen.isEmpty) return;
     prefs.setStringList('daily_goal:$_uid', chosen.toList());
     if (mounted) setState(() => _dailyTasks = chosen);
@@ -508,7 +521,7 @@ class _DashboardState extends State<Dashboard> {
           // Typing needs the room, so the bar steps aside while the keyboard is up.
           bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
               ? null
-              : _BottomBar(current: _tab, onSelect: _go),
+              : _BottomBar(current: _litBarTab(_tab, _back), onSelect: _go),
           body: NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) {
               // Touch and mouse wheel alike: moving down the page hides it; moving up, or reaching the top or the end
@@ -1432,8 +1445,19 @@ class _Label extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  // The trailing widget may shrink, so a wide one (a button, or large text) never pushes the row past its edge.
-  Widget build(BuildContext context) => Row(children: [Expanded(child: Text(text, style: monoLabel(context))), if (trailing != null) Flexible(child: trailing!)]);
+  // Label left, trailing widget at the right edge on one line; when both do not fit (large text, a narrow phone) the
+  // trailing widget drops to its own line instead of overflowing. (A Flexible beside an Expanded label split the row
+  // 50/50 and left the trailing widget starting at the middle: seen on an emulator, 2026-12-03. A LayoutBuilder is not
+  // an option: Today's tiles sit under an IntrinsicHeight.)
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
+          children: [Text(text, style: monoLabel(context)), ?trailing],
+        ),
+      );
 }
 
 /// Plays once on first build: 0 to 1 on the brand ease.
@@ -1944,9 +1968,9 @@ class _RewardsCardState extends State<_RewardsCard> {
           CountUp('${widget.streak}', style: monoNumber(context, size: 26)),
           const SizedBox(width: 6),
           Expanded(child: Text('day streak', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
-          Flexible(
+          Expanded(
             child: Text(widget.complete ? 'Done today' : '$done of ${widget.tasks.length} today',
-                overflow: TextOverflow.ellipsis, style: t.titleSmall?.copyWith(color: widget.complete ? c.primary : null)),
+                textAlign: TextAlign.end, overflow: TextOverflow.ellipsis, style: t.titleSmall?.copyWith(color: widget.complete ? c.primary : null)),
           ),
         ]),
         const SizedBox(height: 10),
@@ -1989,7 +2013,7 @@ class _DailyGoalSheetState extends State<_DailyGoalSheet> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Your daily goal', style: t.titleLarge),
           const SizedBox(height: 4),
           Text('A day counts when every task you pick is done. Pick what is realistic most days.', style: t.bodySmall),
@@ -2007,7 +2031,7 @@ class _DailyGoalSheetState extends State<_DailyGoalSheet> {
             width: double.infinity,
             child: FilledButton(onPressed: _on.isEmpty ? null : () => Navigator.pop(context, _on), child: Text(_on.isEmpty ? 'Pick at least one' : 'Save')),
           ),
-        ]),
+        ])),
       ),
     );
   }

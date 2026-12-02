@@ -59,6 +59,10 @@ const _dark = ColorScheme(
 final lightTheme = _build(_light, softGrey);
 final darkTheme = _build(_dark, graphite);
 
+/// A text button that starts at its card's text edge: the default 12 dp side padding pushed "Check my real level" and
+/// "Open hybrid training" in from the text above them (seen on an emulator, 2026-12-03). Height stays 44 dp.
+final flushTextButton = TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 8));
+
 /// Small section label in Geist, 12 px with light tracking. Pass the text already uppercased.
 TextStyle monoLabel(BuildContext context) =>
     GoogleFonts.geist(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurfaceVariant);

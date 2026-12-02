@@ -15,6 +15,7 @@ One row per check of what users actually get. Add a new dated section for every 
 | Website | Cloudflare Pages deployment 9c2cddbd; /version.json = 1.2.1 build 26, min_build 26 | curl |
 | Secret | MIN_APP_BUILD = 26, set by the release script | script output |
 | GitHub | Release v1.2.1 (Latest) on a637eef, branch pushed without force | gh release list |
+| Found afterwards | 2026-12-03, on an emulator: the 1.2.1 large-text fix moved the right-hand text of several card headers to the middle of the card (see `docs/operations/AUDIT_2026-12-02.md`, item 8). Fixed in source, not yet released | - |
 | Not verified | Nothing on a real phone or an emulator; the layout fixes were checked with test fonts that are wider than Geist | - |
 
 ## 2026-12-02: release 1.2.0, Hybrid training gaps researched, site band, README (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
