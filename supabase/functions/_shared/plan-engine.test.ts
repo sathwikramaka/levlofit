@@ -277,6 +277,18 @@ test('3.0 level first: no basics means a foundation phase with only the main goa
   assert.equal(finding(flat, 'hybrid_run'), undefined);
 });
 
+test('3.6 the easy run adds a training day, which raises the energy target through the activity factor (disclosed to the owner)', () => {
+  const only = generatePlan({ ...base, daysPerWeek: 5, goals: [g('strength', 'none')] });
+  const both = generatePlan({ ...base, daysPerWeek: 5, goals: [g('strength', 'none'), g('running', 'none')] });
+  assert.equal(only.trainingDaysPerWeek, 3);
+  assert.equal(both.trainingDaysPerWeek, 4);
+  // 3 days use the 1.375 factor, 4 days the 1.55 factor: about 13% more maintenance energy for one easy run.
+  assert.equal(only.nutrition.energy.activity.factor, 1.375);
+  assert.equal(both.nutrition.energy.activity.factor, 1.55);
+  assert.equal(only.nutrition.energyKcal, 2310);
+  assert.equal(both.nutrition.energyKcal, 2600);
+});
+
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);

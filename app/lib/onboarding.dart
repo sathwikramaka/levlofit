@@ -725,7 +725,7 @@ class _OnboardingState extends State<Onboarding> {
           if (strengthRunningGoals.every(catalogIds.contains)) ...[
             ChoiceTile(
               title: 'Strength + running',
-              subtitle: 'Lift and run in one week. Strength leads, with easy runs beside it.',
+              subtitle: 'Lift and run in one week. Strength leads, with an easy run beside it.',
               selected: isStrengthRunning(_goals),
               onTap: () => setState(() => _goals..clear()..addAll(strengthRunningGoals)),
             ),

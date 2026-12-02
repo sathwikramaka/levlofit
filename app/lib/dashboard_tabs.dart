@@ -2116,7 +2116,7 @@ const _glossary = [
   ('Compound lift', 'A move using several joints at once, like a squat, deadlift, press or row.'),
   ('Deload', 'A lighter week that lets fatigue fall so progress can continue.'),
   ('Double progression', 'Add reps at the same weight until every set reaches the top of the range, then add weight and start again.'),
-  ('Foundation phase', 'Training only your main goal and full-body basics until they are solid, before adding other goals.'),
+  ('Foundation phase', 'Training only your main goal and full-body basics until they are solid, before adding other goals. A strength main goal keeps one easy run a week if Running is one of your goals.'),
   ('Hypertrophy', 'Muscle growth.'),
   ('kcal', 'Kilocalorie, the unit of food energy on labels and in your plan.'),
   ('Level', 'Where you stand on the Levlofit ladder for a goal, from 0 to 5. You move up by passing its check.'),
