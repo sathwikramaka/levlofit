@@ -260,17 +260,42 @@ test('topics (coach plan item 4): paraphrased rest and running questions rank th
 });
 
 test('hybrid training passages: checked ones carry their sources; the Levlofit tips say they are not research', () => {
-  const by = (id: string) => HANDBOOK.passages.find((p) => p.id === id)!;
-  const order = by('combining-training:b09');
-  assert.equal(order.evidence, 'checked');
-  assert.deepEqual(order.sources, ['eddens2018', 'murlasits2018', 'robineau2016']);
+  const by = (start: string) => HANDBOOK.passages.find((p) => p.chapter === 'combining-training' && p.text.startsWith(start))!;
+  // The order question lands on the checked evidence first, not on the example week or a summary.
+  const top = retrieve('Should I run before or after lifting?')[0].passage;
+  assert.equal(top.evidence, 'checked');
+  assert.deepEqual(top.sources, ['eddens2018', 'murlasits2018']);
+  assert.equal(by('Evidence: moderate for lifting before a run or other cardio').id, top.id);
+  const hours = by('Evidence: weak for the hours between');
+  assert.equal(hours.evidence, 'checked');
+  assert.deepEqual(hours.sources, ['robineau2016']);
   // The order steps and the example week are Levlofit guidance: editorial, no source claimed, and they say so.
-  for (const id of ['combining-training:b10', 'combining-training:b12', 'combining-training:b13']) assert.equal(by(id).evidence, 'editorial', id);
-  assert.match(by('combining-training:b12').text, /not a research finding/);
-  assert.match(by('combining-training:b10').text, /Levlofit rule, not a research finding/);
+  const steps = by('Order and spacing, in practice');
+  const week = by('This is a Levlofit example');
+  for (const p of [steps, week]) assert.equal(p.evidence, 'editorial', p.id);
+  assert.match(steps.text, /Levlofit rule, not a research finding/);
+  assert.match(week.text, /not a research finding/);
+  // The running-versus-cycling disagreement is its own note, so the coach can cite it without the rest.
+  assert.deepEqual(by('Evidence: mixed, from two other reviews').sources, ['lundberg2022', 'wilson2012']);
   // The air-quality tip keeps its clinical flag and gives no air-quality number.
-  assert.equal(by('combining-training:b31').clinicalReview, true);
-  assert.ok(!/\bAQI\b|µg/.test(by('combining-training:b31').text));
+  const air = HANDBOOK.passages.find((p) => p.chapter === 'combining-training' && /polluted air/.test(p.text))!;
+  assert.equal(air.clinicalReview, true);
+  assert.ok(!/AQI|µg/.test(air.text));
+  // Every hybrid passage fits the 700 characters the prompt shows, so no cited evidence is cut off.
+  for (const p of HANDBOOK.passages.filter((x) => x.chapter === 'combining-training')) assert.ok(p.text.length <= 700, `${p.id} is ${p.text.length} characters`);
+});
+
+test('hybrid topic never crowds out safety: pregnancy, heart and pain questions keep their own chapters first', () => {
+  const top = (q: string) => retrieve(q).map((h) => h.passage.chapter);
+  const hybrid = TOPICS.filter((t) => t.terms.includes('hybrid')); // the 2026-12-02 topic; the older cardio-and-gains topic is separate
+  for (const q of ['Can I lift weights and run while pregnant?', 'Is it safe to lift and run with a heart condition?', 'Can I lift and run with a knee injury?']) {
+    assert.notEqual(top(q)[0], 'combining-training', q);
+    assert.ok(!hybrid.some((t) => t.match.test(q.toLowerCase())), q);
+  }
+  // The same words with a gap or an order still reach the hybrid chapter.
+  assert.ok(hybrid.some((t) => t.match.test('should i lift before or after my run?')));
+  // Guarded even with an order word: a safety word in the question turns the hybrid topic off.
+  assert.ok(!hybrid.some((t) => t.match.test('i feel dizzy when i run after lifting, what should i do?')));
 });
 
 test('coach plan item 4: every shipped passage the coach can cite has been reviewed (none is "unreviewed")', () => {

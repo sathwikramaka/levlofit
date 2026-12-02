@@ -141,8 +141,9 @@ through the web app. People with medical conditions are told to involve a doctor
   plus running costs (Schumann 2022 against Wilson 2012 and Lundberg 2022, marked mixed), who pays most (Petré 2021),
   lift-first order and spacing (Eddens 2018, Murlasits 2018, Robineau 2016; weak for hours), an example week, how hard
   to run (contested), strength for runners (Berryman 2018, Blagrove 2018), Indian heat and air tips, and what nobody
-  has tested. Levlofit's own tips say so in the text. All 48 claims are reviewed against quoted abstracts (by AI, not a
-  qualified reviewer); the air-quality tip stays flagged for clinical review. Chapters teach with figures (stat
+  has tested. Levlofit's own tips say so in the text. All 48 claims are reviewed (by AI, not a
+  qualified reviewer): 14 against quoted passages from the cited abstracts, and 34 marked as Levlofit's own guidance or
+  framing, which claim no evidence. The air-quality tip stays flagged for clinical review. Chapters teach with figures (stat
   tiles, numbered steps, do and avoid, bar charts, a plate, yes and no flows, ranges, scales). The facts of
   thefitness.wiki's pages are covered in Levlofit's own words with primary sources (its text is not licensed for reuse):
   start here, muscle map, heart rate and calories, first weeks in a gym, choosing a programme, the healthy plate

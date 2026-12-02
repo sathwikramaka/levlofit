@@ -13,9 +13,9 @@ circuits.
 
 - Every source was looked up by DOI or PMID in Europe PMC (the metadata and abstracts below come from there, read on
   2026-12-02). Titles, authors, journals, volumes and pages match the records.
-- **Full text read:** Schumann 2022 (open access, read on PubMed Central). **Abstract only:** every other source. Europe
-  PMC's full-text service was returning errors that day and PubMed Central blocked scripted access for the other open
-  papers. A claim marked "abstract" rests on what the authors put in their abstract, not on the tables behind it.
+- **Full text read:** Schumann 2022 (open access, read on PubMed Central) and Table 1 of Eddens 2018 (the cardio used in each of its ten studies, read through Europe PMC on 2026-12-02). **Abstract only:** every other source. Europe
+  PMC's full-text service returned errors at first and PubMed Central blocked scripted access, so the other open
+  papers were not read in full. A claim marked "abstract" rests on what the authors put in their abstract, not on the tables behind it.
 - Nothing was taken from memory without a lookup. Where I could not read a figure, I say so instead of quoting it.
 - Wording is my own. No passage is copied.
 
@@ -168,7 +168,7 @@ Chapter 67 ("Combining different kinds of training", `data/handbook_book/67-comb
 **Done 2026-12-02 (source only):** the owner asked for hybrid training in the Handbook so Levlofit AI can cite it, so chapter
 67 is rewritten as "Hybrid training: strength and cardio together" (`data/handbook_book/67-combining-training.md`). It keeps the
 Schumann 2022 note, adds the contested results (Wilson 2012, Lundberg 2022), who pays most (Petré 2021), order and spacing,
-strength for runners, and the Indian tips, and every claim is reviewed in the register against a quoted abstract. It goes live
+strength for runners, and the Indian tips, and every claim is reviewed in the register (14 against quoted abstract passages, the rest marked as Levlofit's own guidance). It goes live
 only after the migration `20261202100000_handbook_book_hybrid` is applied (owner approval), then coach-chat and the website.
 
 ## 6. Fit for Indian participants (added 2026-12-02)

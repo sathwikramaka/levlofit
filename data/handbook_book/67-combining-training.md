@@ -6,10 +6,11 @@ summary: How to lift and run in the same week, what research says it costs, how 
 Few people train only one thing forever. A runner may want strength, and a lifter may want better fitness. The old fear, which researchers call the interference effect, was that mixing strength and cardio would blunt the results of both. The current evidence is more specific, and kinder. Doing both in one week is called hybrid training, or concurrent training in research papers. Levlofit plans it when Strength and Running are both among your goals, and [[hyrox-guide|HYROX]] is a race built on the same mix.
 
 ## What it actually costs
-> evidence: Evidence: moderate, and mixed on running
+> evidence: Evidence: moderate, from one large review
 > A review of 43 studies compared combined aerobic and strength training with strength training alone. It found no meaningful loss in maximal strength (effect size -0.06, -0.20 to 0.09) or muscle growth (-0.01, -0.16 to 0.18). {schumann2022}
 > The gain that did suffer was explosive strength (-0.28, -0.48 to -0.08), more so when both were done in the same session than when sessions were at least 3 hours apart. {schumann2022}
-> Two other reviews found costs. Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power. {wilson2012}
+> evidence: Evidence: mixed, from two other reviews
+> Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power. {wilson2012}
 > Across 15 studies, single muscle fibres grew slightly less with added cardio (-0.23, -0.46 to 0.00), and in slow-twitch fibres the cost showed up for running but not for cycling. {lundberg2022}
 In the largest and newest of these reviews, strength and muscle gains held up. The costs found in the others were linked to running and to more frequent or longer endurance training, and the reviews disagree on whether running costs more than cycling, so no Levlofit rule depends on it. If explosive work matters to you, keep it apart from cardio when you can.
 
@@ -20,9 +21,10 @@ In the largest and newest of these reviews, strength and muscle gains held up. T
 This is practical guidance. If you are newer to lifting, the cost to your strength looks small or absent. The people with most to protect are trained lifters chasing maximal leg strength.
 
 ## Order and spacing
-> evidence: Evidence: moderate for order, weak for hours
-> Across 10 studies lasting at least 5 weeks, lifting before cardio in the same session gave larger lower-body strength gains than cardio first (a 6.91% difference, 95% CI 1.96 to 11.87). Muscle size and aerobic fitness did not differ. {eddens2018}
+> evidence: Evidence: moderate for lifting before a run or other cardio
+> Across 10 studies of at least 5 weeks, with running, cycling or water-based cardio, lifting before cardio in the same session gave larger lower-body strength gains than cardio first (a 6.91% difference, 95% CI 1.96 to 11.87). Muscle size and aerobic fitness did not differ. {eddens2018}
 > A second review agreed on strength: lower-body maximal strength was about 4 kg higher when lifting came first (95% CI 0.81 to 7.10 kg), and aerobic capacity did not depend on the order. {murlasits2018}
+> evidence: Evidence: weak for the hours between
 > In one 7-week trial of 58 amateur rugby players, strength gains were lower with no gap between the two kinds of session than with 6 or 24 hours between them. The authors advise leaving at least 6 hours. {robineau2016}
 :: steps Order and spacing, in practice
 Lift first | If both fall on one day, do the lifting first and the run after it. That order is the one the studies above favour for leg strength.

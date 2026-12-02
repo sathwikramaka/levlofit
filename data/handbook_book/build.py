@@ -256,7 +256,8 @@ def migration():
 -- data/handbook_book/claims_register.csv.
 -- Upsert by id, no delete: handbook_reads references these rows with on delete cascade, so deleting would erase read history.
 -- The slug is unique, so a chapter whose id no longer matches fails loudly instead of overwriting another chapter.
--- Order at release: this file, then coach-chat (new passages), then the website. The app reads the chapter from the table.
+-- Order at release: generate-plan 3.6.0 first (the chapter says a beginner's plan keeps one easy run), then this file, then
+-- coach-chat (new passages), then the website. The app reads the chapter from the table.
 insert into public.handbook_chapters (id, slug, part, part_title, title, summary, minutes, body_md, sources, blocks) values
 {NL.join(rows)}
 on conflict (id) do update set
