@@ -45,6 +45,15 @@ through the web app. People with medical conditions are told to involve a doctor
   fuelling, no trial in Indian adults): `docs/content/HYBRID_TRAINING_RESEARCH.md`. **Not trainer-reviewed**: the review
   package `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md` has an empty sign-off table, and no screen may say
   "approved" or "coach-reviewed" until it is filled.
+- **Hybrid training section** (source and automated tests only, owner request 2026-12-02): a page of its own, opened from
+  More (Training) and from Workout. Top: the person's hybrid week as a Monday-to-Sunday strip (Lift, Run, Rest, a check
+  once logged) with the plan's notices and the balance card, or, when the plan lacks one half, one action that opens
+  Edit goals with running or strength added (or the Strength + running preset when it has neither), or a note that the
+  waiting goal starts at a named level. Below: what the research says, Levlofit tips and safety, each line tagged CITED,
+  EXPERTS DIFFER, LIMITED EVIDENCE or LEVLOFIT TIP with its sources; links to six Handbook chapters; the line "Coaches, a
+  doctor and a dietitian have not reviewed it yet, and it is not medical advice"; and the full citations with DOIs. All
+  text lives in `app/lib/hybrid_rules.dart`; tests fail if a non-tip line has no source, a DOI is missing from the
+  research notes or a linked chapter does not exist. No new table, no migration.
 
 ### Food
 - Seven-day plate in household servings, within calorie and protein targets, for budget, region, kitchen, cooking time,

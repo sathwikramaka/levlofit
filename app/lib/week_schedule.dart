@@ -324,3 +324,21 @@ HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> 
   }
   return (strengthDone: strength, strengthPlanned: strengthPlanned, runDone: runs, runPlanned: runPlanned, runMinutes: minutes);
 }
+
+/// One word for a session kind, for the hybrid week strip: Lift, Run, Flex (mobility) or Mix (circuits and skill).
+String kindWord(String? kind) => switch (kind) { 'endurance' => 'Run', 'mobility' => 'Flex', 'hybrid' || 'skill' => 'Mix', _ => 'Lift' };
+
+/// What the Hybrid training section offers a plan that does not yet train strength and running together: the button's
+/// label and the goal ids to open Edit goals with (the person's goals first, main goal first, so nothing is dropped
+/// unless it is the Strength + running preset on a plan with neither). Null when the plan already has both kinds of
+/// goal, or has six goals and no room (MAX_GOALS in the plan engine).
+({String label, List<String> goals})? hybridSwitch(Json plan) {
+  final goals = ((plan['goals'] as List?) ?? const []).cast<Json>();
+  final ids = [for (final g in goals) g['goal'] as String];
+  final kinds = {for (final g in goals) g['kind']};
+  final run = kinds.contains('endurance'), lift = kinds.contains('strength');
+  if (run && lift) return null;
+  if (!run && !lift) return (label: 'Switch to Strength + running', goals: const ['strength', 'running']);
+  if (ids.length >= 6) return null;
+  return run ? (label: 'Add strength to my plan', goals: [...ids, 'strength']) : (label: 'Add running to my plan', goals: [...ids, 'running']);
+}

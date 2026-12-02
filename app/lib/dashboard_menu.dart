@@ -139,6 +139,7 @@ class _MoreScreen extends StatelessWidget {
       ]),
       group('TRAINING', [
         row(LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), Area.move),
+        row(LvIcons.barbell, 'Hybrid training', () => onOpen(_Tab.hybrid), Area.move),
         row(LvIcons.calendarBlank, 'Calendar', () => onOpen(_Tab.calendar), Area.move),
         row(LvIcons.checkCircle, 'Habits', () => onOpen(_Tab.habits), Area.mind),
       ]),
@@ -229,8 +230,9 @@ class _PageState extends State<_Page> {
 /// Strength and running side by side for a plan that has both. The tips are Levlofit's own; the first line's range is
 /// ACSM's (Garber 2011: resistance exercise on 2 to 3 days a week). Research: docs/content/HYBRID_TRAINING_RESEARCH.md.
 class _HybridCard extends StatelessWidget {
-  const _HybridCard({required this.balance});
+  const _HybridCard({required this.balance, this.onOpen});
   final HybridBalance balance;
+  final VoidCallback? onOpen; // the Hybrid training section; no link where it is already open
 
   @override
   Widget build(BuildContext context) {
@@ -245,13 +247,14 @@ class _HybridCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('STRENGTH + RUNNING', style: monoLabel(context)),
           const SizedBox(height: 8),
-          Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleSmall),
+          Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleMedium),
           const SizedBox(height: 2),
-          Text('Running: $run', style: t.titleSmall),
+          Text('Running: $run', style: t.titleMedium),
           const SizedBox(height: 8),
           Text('ACSM advises strength training on 2 to 3 days a week.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 4),
           Text('Levlofit tips: keep runs easy, at a pace you can talk at, and raise your run time in small steps.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          if (onOpen != null) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: onOpen, child: const Text('Open hybrid training'))),
         ]),
       ),
     );
@@ -259,11 +262,12 @@ class _HybridCard extends StatelessWidget {
 }
 
 class _WorkoutScreen extends StatefulWidget {
-  const _WorkoutScreen({required this.data, required this.logged, this.minutes = const {}, this.goalByDay = const {}, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
+  const _WorkoutScreen({required this.data, required this.logged, this.minutes = const {}, this.goalByDay = const {}, this.onOpenHybrid, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
   final _Data data;
   final Set<DateTime> logged;
   final Map<DateTime, int> minutes; // minutes trained per logged day, when known
   final Map<DateTime, String> goalByDay; // the goal each logged day was trained for
+  final VoidCallback? onOpenHybrid; // the Hybrid training section
   final VoidCallback onEditGoals;
   final Future<bool> Function(String goal, int? minutes) onToggleToday;
   final VoidCallback onPlanChanged; // a level check rebuilt the plan
@@ -364,12 +368,25 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(n, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ),
-        if (hybridBalance(plan, [
-          for (final e in widget.goalByDay.entries)
-            if (!e.key.isBefore(monday) && e.key.isBefore(monday.add(const Duration(days: 7)))) (goal: e.value, minutes: widget.minutes[e.key]),
-        ]) case final b?) ...[
+        if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday)) case final b?) ...[
           const SizedBox(height: 12),
-          _HybridCard(balance: b),
+          _HybridCard(balance: b, onOpen: widget.onOpenHybrid),
+        ] else if (widget.onOpenHybrid != null) ...[
+          const SizedBox(height: 12),
+          _Tile(
+            onTap: widget.onOpenHybrid,
+            child: Row(children: [
+              const IconTile(LvIcons.barbell, area: Area.move, size: 36),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Hybrid training', style: t.titleMedium),
+                  Text('Strength and running in one week', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                ]),
+              ),
+              Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
+            ]),
+          ),
         ],
         const SizedBox(height: 16),
         Row(children: [

@@ -4,10 +4,11 @@ part of 'dashboard.dart';
 
 /// Renders a tab from a plan without Supabase calls succeeding, so layouts can be tested at phone size.
 @visibleForTesting
-Widget tabForTest(String tab, Map<String, dynamic> plan, {VoidCallback? onBack, List<(int, int)> moves = const []}) =>
-    _BackScope(onBack: onBack, child: _tabForTest(tab, plan, moves));
+Widget tabForTest(String tab, Map<String, dynamic> plan,
+        {VoidCallback? onBack, List<(int, int)> moves = const [], Set<DateTime> logged = const {}, Map<DateTime, String> goalByDay = const {}, void Function(List<String> goals)? onSwitch, VoidCallback? onOpenHybrid}) =>
+    _BackScope(onBack: onBack, child: _tabForTest(tab, plan, moves, logged, goalByDay, onSwitch, onOpenHybrid));
 
-Widget _tabForTest(String tab, Map<String, dynamic> plan, List<(int, int)> moves) {
+Widget _tabForTest(String tab, Map<String, dynamic> plan, List<(int, int)> moves, Set<DateTime> logged, Map<DateTime, String> goalByDay, void Function(List<String> goals)? onSwitch, VoidCallback? onOpenHybrid) {
   final d = (
     name: 'Asha Rao',
     profile: const <String, dynamic>{'sex': 'female', 'birth_year': 1995, 'height_cm': 160, 'weight_kg': 58, 'days_per_week': 3, 'session_minutes': 45, 'equipment': 'home'},
@@ -29,7 +30,9 @@ Widget _tabForTest(String tab, Map<String, dynamic> plan, List<(int, int)> moves
     'foods' => _FoodsScreen(data: d),
     'reminders' => _SettingsScreen(onRemindersChanged: () {}),
     'settings' => _AppSettingsScreen(onOpen: (_) {}),
-    'workout' => _WorkoutScreen(data: d, logged: const {}, onEditGoals: () {}, onToggleToday: (_, _) async => true, onPlanChanged: () {}),
+    'workout' => _WorkoutScreen(data: d, logged: logged, goalByDay: goalByDay, onOpenHybrid: onOpenHybrid, onEditGoals: () {}, onToggleToday: (_, _) async => true, onPlanChanged: () {}),
+    'more' => _MoreScreen(onOpen: (_) {}),
+    'hybrid' => _HybridScreen(data: d, logged: logged, goalByDay: goalByDay, onSwitch: onSwitch ?? (_) {}),
     _ => throw ArgumentError(tab),
   };
 }

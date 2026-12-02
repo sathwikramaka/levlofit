@@ -64,6 +64,7 @@ the widget (`TodayWidget.kt`) reads them natively and is redrawn over the `levlo
 (Python standard library, no licence beyond the repository's). Android fixes a channel's sound at creation, so the old
 `levlo_updates_v1` (default sound) is deleted. The sound plays from the first update after the build that ships it: an
 older build posts the notification with its own code.
+The Hybrid training page's text is one Dart data file (`app/lib/hybrid_rules.dart`: rules with an evidence label and source keys, citations with DOIs); `hybrid_section_test.dart` fails if a non-tip line has no source, a DOI is absent from `docs/content/HYBRID_TRAINING_RESEARCH.md`, a linked Handbook slug is missing from `data/handbook_book`, or copy has an em dash or an approval word.
 `wakelock_plus` (BSD-3-Clause) keeps the screen on during a session when chosen. Supplement reference: one JSON file
 (`supabase/functions/_shared/supplements.json`, copied to `app/assets/supplements.json`, kept equal by a test). External data in use:
 USDA FoodData Central and IFCT (food values), Open Food Facts (barcodes), ExerciseDB (exercise media), Health Connect

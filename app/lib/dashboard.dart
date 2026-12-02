@@ -25,6 +25,7 @@ import 'game.dart' show GameCard, bumpGame, syncGame;
 import 'story.dart' show StoryViewer, openWeekStory, weekStory;
 import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, supabaseDiary;
 import 'handbook.dart';
+import 'hybrid_rules.dart';
 import 'home_widget.dart';
 import 'icons.dart';
 import 'icon_tile.dart';
@@ -50,8 +51,9 @@ import 'tools.dart';
 import 'update_check.dart';
 import 'weekly_report.dart';
 import 'workout_prefs.dart' show WorkoutPrefsSection;
-import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, hybridBalance, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
+import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, hybridBalance, hybridSwitch, kindWord, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
 
+part 'dashboard_hybrid.dart';
 part 'dashboard_menu.dart';
 part 'dashboard_tabs.dart';
 
@@ -103,7 +105,7 @@ String greetingFor(DateTime now) {
   return options[dayOfYear % options.length];
 }
 
-enum _Tab { home, more, workout, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile }
+enum _Tab { home, more, workout, hybrid, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile }
 
 /// A back arrow on every page that is not on the bottom bar; the bar's own tabs need none.
 class _ShellMenu extends StatelessWidget {
@@ -557,8 +559,16 @@ class _DashboardState extends State<Dashboard> {
                 minutes: _minutes,
                 goalByDay: _goalByDay,
                 onEditGoals: () => _editGoals(context, d.plan),
+                onOpenHybrid: () => _open(_Tab.hybrid),
                 onToggleToday: _toggleToday,
                 onPlanChanged: () => setState(() { _data = _load(); }),
+              ),
+            _Tab.hybrid => _HybridScreen(
+                data: d,
+                logged: _logged,
+                minutes: _minutes,
+                goalByDay: _goalByDay,
+                onSwitch: (goals) => _editGoals(context, d.plan, goals: goals),
               ),
             _Tab.diet => _DietScreen(data: d, onChanged: () => setState(() { _data = _load(); })),
             _Tab.protocol => _ProtocolScreen(data: d, onEditGoals: () => _editGoals(context, d.plan), onSaved: () => setState(() { _data = _load(); })),
@@ -712,15 +722,16 @@ class _DashboardState extends State<Dashboard> {
   }
 
   /// Reuses the onboarding goal steps, prefilled from the current plan; a new plan snapshot is saved.
-  Future<void> _editGoals(BuildContext context, _Json plan) async {
-    final goals = (plan['goals'] as List).cast<_Json>();
+  /// [goals] opens it with other goals than the plan's, such as the Hybrid training section's "Add running".
+  Future<void> _editGoals(BuildContext context, _Json plan, {List<String>? goals}) async {
+    final current = (plan['goals'] as List).cast<_Json>();
     final updated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (route) => Onboarding(
           goalsOnly: true,
-          initialGoals: [for (final g in goals) g['goal'] as String],
-          initialLevels: {for (final g in goals) g['goal'] as String: g['experience'] as String},
+          initialGoals: goals ?? [for (final g in current) g['goal'] as String],
+          initialLevels: {for (final g in current) g['goal'] as String: g['experience'] as String},
           onDone: () => Navigator.pop(route, true),
         ),
       ),

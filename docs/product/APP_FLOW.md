@@ -40,8 +40,8 @@ Pages opened from another page have a back arrow; pages reached from More keep M
 
 Levlofit AI: a button at the top of Today, Workout, Diet and Progress, and a row in More.
 
-More is a page of groups: coach and learn (Levlofit AI, Handbook, Exercise library, Glossary); training (Protocol, Calendar,
-Habits); food and body (Food diary, Food library, Water, BMI calculator); account (Reminders, Profile, Settings).
+More is a page of groups: coach and learn (Levlofit AI, Handbook, Exercise library, Glossary); training (Protocol, Hybrid training,
+Calendar, Habits); food and body (Food diary, Food library, Water, BMI calculator); account (Reminders, Profile, Settings).
 
 ## 4. Today
 
@@ -89,7 +89,7 @@ targets and protein foods ─> recipes with AI.
 ## 6. Other flows
 
 - **Workout:** day picker (today first) ─> that day's plan sheet: warm-up list, moves each with its animation (tap for the move's page), sets, reps and rest, Start
-  (today) or View session; then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips); then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
+  (today) or View session; then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips, "Open hybrid training"), otherwise a quiet "Hybrid training" row; then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
 - **Search:** Handbook and Exercise library search as you type (no Enter needed); the Handbook searches titles, summaries and chapter text on the phone.
 - **Exercise library filters:** each matching move lists with its animation thumbnail, name, muscles, difficulty and equipment.
 - **Exercise page:** the move's animation by its catalogue id even when the catalogue row is missing, then the guide.
@@ -100,6 +100,7 @@ targets and protein foods ─> recipes with AI.
   where the phone supports them, then rank, rating and the 66-day challenge.
 - **Calendar:** tap a day to log or remove training, or edit its length, effort and pain.
 - **Protocol:** days, minutes, weekdays, time, equipment, goal, activity, water; saving rebuilds the plan.
+- **Hybrid training** (More, Training; also from Workout): hybrid week strip, balance card, then "What the research says", "Levlofit tips", "Safety", "Go deeper in the Handbook" (six chapters) and "Sources". Without both kinds of goal the top is one action, "Add running to my plan", "Add strength to my plan" or "Switch to Strength + running", which opens Edit goals with those goals; nothing changes until Update my plan. A goal waiting for a level shows when it starts.
 - **Coach:** chats, memory, edit and regenerate; proposals (swap, lighter day, moved session, plan change for any Protocol setting or supplement, meal log) apply
   only after the person confirms.
 - **Food diary:** day, meal, search or barcode, grams with a raw-weight warning; edit, remove, recipes.

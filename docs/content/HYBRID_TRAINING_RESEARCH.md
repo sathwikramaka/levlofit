@@ -1,9 +1,10 @@
 # Hybrid training: research brief
 
-Written 2026-12-02 for the planned hybrid training feature. Status: **research only; nothing here is user-facing yet.**
-Per the owner's checked-text rule, no sentence below goes into the app or Handbook until the owner approves it and it is
-tied to a source in the Handbook claims register. Practical rules with no direct study are labelled **Levlofit tip**
-(owner decision 10, `docs/product/OWNER_DECISIONS.md`).
+Written 2026-12-02 for the hybrid training feature (36 and then 37 sources; section 6 added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
+in this brief, each line tagged cited, contested, limited evidence or Levlofit tip; a test checks every DOI against this
+file. Nothing else here is user-facing, and nothing goes into the Handbook until the next book migration.** Practical
+rules with no direct study are labelled **Levlofit tip** (owner decision 10, `docs/product/OWNER_DECISIONS.md`). Not
+reviewed by coaches, a physician or a dietitian (section 7).
 
 "Hybrid training" here means concurrent training: strength work and endurance work (in Levlofit, running) in the same
 week. It is not the same as the catalogue's `hybrid` session kind, which today means HYROX and functional-fitness
@@ -111,6 +112,7 @@ non-significant signal. Any step-up rule is a **Levlofit tip**; the app must not
 | ACSM 2011 (Garber, abstract) | Moderate cardio at least 150 min a week or vigorous at least 75 min; resistance training for each major muscle group on 2 to 3 days a week. The "about 48 hours before training the same muscles again" rule used in `week_schedule.dart` is not in the abstract; **not verified here** (full text not read). | Strong (guideline) |
 | ACSM 2026 resistance-training position stand (Currier, abstract) | Strength improves with two or more sessions a week; muscle size with higher weekly volume (10 or more sets a week); periodisation did not consistently change outcomes. | Strong (overview of 137 reviews) |
 | Watson 2015 (AASM and SRS, abstract) | Consensus: adults should regularly sleep 7 or more hours. The abstract gives no number; the 7 hour figure is the published statement already cited in the plan engine. | Strong (consensus) |
+| Riebe 2015 (ACSM exercise preparticipation screening, abstract) | Exercise-related cardiovascular events are often preceded by warning signs or symptoms; the screening model weighs current activity, signs or symptoms, known disease and planned intensity. The abstract does not name chest pain or dizziness; those are the engine's health-screen flags. | Strong (consensus roundtable) |
 | Fullagar 2015 (review, abstract) | Sleep loss often lowers exercise performance, but findings conflict and some maximal efforts hold up. | Contested |
 
 ### 2.8 Nutrition
@@ -140,8 +142,9 @@ Each row is a candidate rule, the evidence behind it, and how it must be labelle
 
 ## 4. Limits and gaps
 
-- Most trials are short (4 to 12 weeks), in young healthy adults, and mostly male. The only sex count I could verify is
-  Rosenblat 2025: 52 women of 348.
+- Trial length, age and sex mix were not counted across the sources (only each review's minimum length: Lundberg at least
+  4 weeks, Eddens at least 5, Blagrove at least 4 for a strength intervention). The only sex count I could verify is
+  Rosenblat 2025: 52 women of 348. Schumann 2022 split its studies by age (under and over 40) and found no difference.
 - Quality of the underlying trials is medium to low (Schumann: PEDro 4.3 of 10; Rosenblat 2019: 4 to 5 of 10).
 - No study here tests a beginner who starts both strength and running together. The plan for that person is inference
   from trained and mixed populations.
@@ -307,3 +310,6 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
 36. Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries and comparisons to dietary
     guidelines for Indians, 2024. Indian J Med Res. 2025;162(1):53-65. doi:10.25259/ijmr_1674_2024. PMID 40991224.
     *(abstract; the ICMR-NIN 2024 guideline itself was not retrieved here)*
+37. Riebe D, Franklin BA, Thompson PD, et al. Updating ACSM's recommendations for exercise preparticipation health
+    screening. Med Sci Sports Exerc. 2015;47(11):2473-2479. doi:10.1249/MSS.0000000000000664. PMID 26473759.
+    *(abstract)*
