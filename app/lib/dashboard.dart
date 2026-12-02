@@ -53,7 +53,10 @@ import 'weekly_report.dart';
 import 'workout_prefs.dart' show WorkoutPrefsSection;
 import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, firstWeekTarget, goalKind, hybridBalance, hybridSwitch, kindWord, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
 
+part 'dashboard_calendar.dart';
+part 'dashboard_diet.dart';
 part 'dashboard_hybrid.dart';
+part 'dashboard_progress.dart';
 part 'dashboard_menu.dart';
 part 'dashboard_tabs.dart';
 

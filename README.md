@@ -105,7 +105,7 @@ Main app files (entry: `main.dart` -> `auth_screen.dart` -> `onboarding.dart` on
 | `main.dart` | start-up, `prefs` (SharedPreferences), bundled licence registration, backend chosen by `--dart-define=LEVLOFIT_BACKEND` |
 | `auth_screen.dart`, `account.dart` | Google and email sign-in, sign-out, account loading errors |
 | `onboarding.dart` | onboarding steps, the AI level check, goal editing; saves profile, diet, goals and levels, then calls `generate-plan` |
-| `dashboard.dart` (+ `dashboard_menu.dart`, `dashboard_tabs.dart`, `dashboard_layout.dart`) | shell and tabs: home, workout, protocol, diet and Build my plate, hydration, habits, calendar, progress, foods, diary, BMI, handbook, library, reminders, settings, profile, privacy text |
+| `dashboard.dart` (+ `dashboard_menu.dart`, `dashboard_diet.dart`, `dashboard_calendar.dart`, `dashboard_progress.dart`, `dashboard_hybrid.dart`, `dashboard_tabs.dart`, `dashboard_layout.dart`) | shell and tabs: home, workout, protocol, diet and Build my plate, hydration, habits, calendar, progress, foods, diary, BMI, handbook, library, reminders, settings, profile, privacy text |
 | `diet_plan.dart` | the meal planner (pure Dart, section 8) |
 | `session.dart`, `week_schedule.dart`, `progression.dart`, `swaps.dart` | today's session, doses, rest timer, week view, confirmed swaps and lighter or moved sessions |
 | `level_up.dart`, `rewards.dart` | level checks against the curriculum's pass rules; celebrations |
