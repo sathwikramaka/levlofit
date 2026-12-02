@@ -94,6 +94,14 @@ Keep evidence labels apart: automated, CI, production, real device. Never claim 
 
 ## 6. Release
 
+**Handbook releases never delete.** `handbook_reads.chapter_id` references `handbook_chapters` with `on delete cascade`
+(game layer), so a delete-and-reinsert book migration, the form the 2026-11 releases used, would erase every person's
+read history (shown on a throwaway Postgres 17 on 2026-12-02). `data/handbook_book/build.py` now writes one migration
+per release that upserts only the chapters in `RELEASE_SLUGS` by id (`20261202100000_handbook_book_hybrid`: chapter 67).
+Ids are reading order, so adding or moving a chapter needs its own plan. Order: `generate-plan` 3.6.0 first (the hybrid
+chapter says a beginner's plan keeps one easy run), then the migration, then `coach-chat` (new passages and the hybrid
+topic in `_shared/handbook.ts`), then the website (`handbook_book.json`).
+
 `tools/release_android.sh` (Git Bash, repo root) bumps past the live version, builds the signed APK, deploys the site,
 checks `/version.json`, sets `MIN_APP_BUILD` so older builds are told to update (`MIN_BUILD=<n>` to allow them).
 It then commits the bump, pushes the branch (never forced) and publishes the APK as GitHub release `vX.Y.Z` with

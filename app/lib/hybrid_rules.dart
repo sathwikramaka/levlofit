@@ -114,7 +114,7 @@ const hybridSafety = <HybridRule>[
 
 /// Handbook chapters that go deeper (slug, title). All are live in the book.
 const hybridReading = <(String, String)>[
-  ('combining-training', 'Combining different kinds of training'),
+  ('combining-training', 'Hybrid training: strength and cardio together'),
   ('running-guide', 'Running'),
   ('building-a-week', 'Putting it all together'),
   ('recovery', 'Recovery'),

@@ -94,6 +94,9 @@ export const SYNONYMS: Record<string, string[]> = {
   hurt: ['pain'],
   pregnant: ['pregnancy'],
   depressed: ['depression'],
+  pollution: ['polluted'],
+  smog: ['polluted'],
+  aqi: ['polluted'],
 };
 const SYNONYM_WEIGHT = 0.5;
 // How a question is asked, not what it is about: these never anchor it while the question names anything else.
@@ -120,6 +123,14 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     chapter: 'combining-training',
     terms: ['combined', 'aerobic', 'interference'],
     match: /\b(cardio|running|runs?|jogging|endurance|aerobic)\b[^?.!]*\b(gains?|muscles?|strength|size|growth|lifting|bulk\w*)\b|\b(gains?|muscles?|strength|lifting)\b[^?.!]*\b(cardio|running|runs?|jogging|endurance|aerobic)\b/,
+  },
+  // Hybrid training (2026-12-02): the field's own words, or lifting and running put side by side with an order, a gap
+  // or "together". Not when the question names a safety matter (pregnancy, a heart condition, pain): those keep their
+  // own chapters first. "and" and "with" alone are not enough, so "can I lift and run while pregnant?" is untouched.
+  {
+    chapter: 'combining-training',
+    terms: ['hybrid', 'concurrent', 'interference', 'order', 'cardio'],
+    match: /\b(hybrid|concurrent|interference)\b|^(?![^?.!]*\b(pregnan\w*|heart|chest|dizz\w*|faint\w*|injur\w*|pain\w*|hurt\w*|surgery|doctor|diabet\w*|blood pressure|asthma|medical)\b)(?=[^?.!]*\b(lift\w*|weights?|strength)\b)(?=[^?.!]*\b(runs?|running|cardio|jogging)\b)[^?.!]*\b(before|after|same (day|session|workout)|together|order|between|apart|gap)\b/,
   },
 ];
 

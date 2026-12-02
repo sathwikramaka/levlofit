@@ -14,9 +14,9 @@ circuits.
 
 - Every source was looked up by DOI or PMID in Europe PMC (the metadata and abstracts below come from there, read on
   2026-12-02). Titles, authors, journals, volumes and pages match the records.
-- **Full text read:** Schumann 2022 (open access, read on PubMed Central). **Abstract only:** every other source. Europe
-  PMC's full-text service was returning errors that day and PubMed Central blocked scripted access for the other open
-  papers. A claim marked "abstract" rests on what the authors put in their abstract, not on the tables behind it.
+- **Full text read:** Schumann 2022 (open access, read on PubMed Central) and Table 1 of Eddens 2018 (the cardio used in each of its ten studies, read through Europe PMC on 2026-12-02). **Abstract only:** every other source. Europe
+  PMC's full-text service returned errors at first and PubMed Central blocked scripted access, so the other open
+  papers were not read in full. A claim marked "abstract" rests on what the authors put in their abstract, not on the tables behind it.
 - Nothing was taken from memory without a lookup. Where I could not read a figure, I say so instead of quoting it.
 - Wording is my own. No passage is copied.
 
@@ -49,7 +49,7 @@ clearest case for protecting that work. The running-versus-cycling question is u
 |---|---|
 | Eddens 2018 (10 studies, at least 5 weeks, abstract) | Strength before endurance gave larger lower-body dynamic strength gains (mean difference 6.91 percentage points, 95% CI 1.96 to 11.87). No difference for muscle size, static strength, aerobic capacity or body fat. |
 | Murlasits 2018 (abstract) | Strength first: lower-body 1RM about 4 kg higher (95% CI 0.81 to 7.10 kg). Aerobic capacity unaffected by order. |
-| Petré 2021 (abstract) | The strength cost in trained people looked larger when both were done in one session than in separate sessions. |
+| Petré 2021 (abstract) | The strength cost in trained people appeared only when both were done in one session (effect size -0.66, against -0.10 in separate sessions, p = 0.55 for the latter). |
 
 Label: **Moderate** for "strength first helps lower-body strength"; **no evidence** that order matters for endurance
 gains. Eddens pooled 10 trials; the Murlasits abstract gives no trial count. Both are small bodies of work.
@@ -168,8 +168,11 @@ Chapter 67 ("Combining different kinds of training", `data/handbook_book/67-comb
 3. `murlasits2018` is in the sources register but marked unchecked. This research read its abstract; it supports
    "strength before endurance helps lower-body strength, no effect on aerobic capacity".
 
-Changing the book means a rebuild of the book migration (`data/handbook_book/build.py`) and an approved database
-migration, so these are listed for the owner, not changed here.
+**Done 2026-12-02 (source only):** the owner asked for hybrid training in the Handbook so Levlofit AI can cite it, so chapter
+67 is rewritten as "Hybrid training: strength and cardio together" (`data/handbook_book/67-combining-training.md`). It keeps the
+Schumann 2022 note, adds the contested results (Wilson 2012, Lundberg 2022), who pays most (Petré 2021), order and spacing,
+strength for runners, and the Indian tips, and every claim is reviewed in the register (14 against quoted abstract passages, the rest marked as Levlofit's own guidance). It goes live
+only after the migration `20261202100000_handbook_book_hybrid` is applied (owner approval), then coach-chat and the website.
 
 ## 6. Fit for Indian participants (added 2026-12-02)
 
