@@ -308,11 +308,11 @@ String addOnLine(AddOn a) => a.standalone
 typedef HybridBalance = ({int strengthDone, int strengthPlanned, int runDone, int runPlanned, int runMinutes});
 HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> logs) {
   final goals = ((plan['goals'] as List?) ?? const []).cast<Json>().where((g) => g['status'] != 'queued').toList();
-  int planned(String kind) => goals.where((g) => g['kind'] == kind).fold(0, (n, g) => n + ((g['sessionsPerWeek'] as int?) ?? 0));
+  int planned(String kind) => goals.where((g) => goalKind(g) == kind).fold(0, (n, g) => n + ((g['sessionsPerWeek'] as int?) ?? 0));
   final runPlanned = planned('endurance');
   final strengthPlanned = planned('strength') + ((plan['extraStrengthSessions'] as int?) ?? 0);
   if (runPlanned == 0 || strengthPlanned == 0) return null;
-  final kindOf = {for (final g in goals) g['goal']: g['kind']};
+  final kindOf = {for (final g in goals) g['goal']: goalKind(g)};
   var strength = 0, runs = 0, minutes = 0;
   for (final l in logs) {
     if ((kindOf[l.goal] ?? 'strength') == 'endurance') {
@@ -325,6 +325,10 @@ HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> 
   return (strengthDone: strength, strengthPlanned: strengthPlanned, runDone: runs, runPlanned: runPlanned, runMinutes: minutes);
 }
 
+/// A plan goal's session kind. Plans from before the engine stored a kind: Running is endurance, anything else strength
+/// (strength is also what the rest of the app assumes for a missing kind).
+String goalKind(Json g) => (g['kind'] as String?) ?? (g['goal'] == 'running' ? 'endurance' : 'strength');
+
 /// One word for a session kind, for the hybrid week strip: Lift, Run, Flex (mobility) or Mix (circuits and skill).
 String kindWord(String? kind) => switch (kind) { 'endurance' => 'Run', 'mobility' => 'Flex', 'hybrid' || 'skill' => 'Mix', _ => 'Lift' };
 
@@ -335,7 +339,7 @@ String kindWord(String? kind) => switch (kind) { 'endurance' => 'Run', 'mobility
 ({String label, List<String> goals})? hybridSwitch(Json plan) {
   final goals = ((plan['goals'] as List?) ?? const []).cast<Json>();
   final ids = [for (final g in goals) g['goal'] as String];
-  final kinds = {for (final g in goals) g['kind']};
+  final kinds = {for (final g in goals) goalKind(g)};
   final run = kinds.contains('endurance'), lift = kinds.contains('strength');
   if (run && lift) return null;
   if (!run && !lift) return (label: 'Switch to Strength + running', goals: const ['strength', 'running']);

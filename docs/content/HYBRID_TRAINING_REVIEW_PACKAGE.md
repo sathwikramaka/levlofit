@@ -33,7 +33,7 @@ approve, approve with changes, or reject any single rule.
 
 1. Is a beginner (no gym or running history) safe and sensible on 3 strength days plus 1 easy run a week? What changes?
 2. Is "strength first when both share a day" a rule you would give a recreational person, or only an athlete chasing
-   leg strength? (Evidence: small effect, about 10 trials; research 2.2.)
+   leg strength? (Evidence: small effect; one review pooled 10 trials; research 2.2.)
 3. The 3 h and 6 h separation figures come from one subgroup and one rugby trial. State the figure you would print, or
    say it should not be printed (research 2.3).
 4. How large a weekly step-up in running time do you give a new runner? The "10% rule" has no trial support
@@ -60,7 +60,7 @@ Collect answers without names or health details; keep only counts and quotes wit
 
 ## 6. Evidence limits reviewers should know
 
-- Abstract-only for 35 of 36 sources; Schumann 2022 read in full.
+- Abstract-only for 36 of 37 sources; Schumann 2022 read in full.
 - No concurrent-training trial in Indian or South Asian adults was found.
 - No trial of a beginner starting strength and running together was found.
 - Heat, air quality, fuelling and South Asian body-size cut-offs are open gaps (research section 6).

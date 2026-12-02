@@ -111,13 +111,17 @@ void main() {
       }
     });
 
-    test('every Handbook chapter the section links to exists in the book', () {
-      final slugs = {
-        for (final f in Directory('../data/handbook_book').listSync().whereType<File>().where((f) => f.path.endsWith('.md')))
-          RegExp(r'^slug: (.+)$', multiLine: true).firstMatch(f.readAsStringSync())?.group(1)?.trim(),
-      };
-      for (final (slug, _) in hybridReading) {
-        expect(slugs, contains(slug));
+    test('every Handbook chapter the section links to exists in the book, under the title the link shows', () {
+      final titles = <String, String>{};
+      for (final f in Directory('../data/handbook_book').listSync().whereType<File>().where((f) => f.path.endsWith('.md'))) {
+        final text = f.readAsStringSync();
+        final slug = RegExp(r'^slug: (.+)$', multiLine: true).firstMatch(text)?.group(1)?.trim();
+        final title = RegExp(r'^title: (.+)$', multiLine: true).firstMatch(text)?.group(1)?.trim();
+        if (slug != null && title != null) titles[slug] = title;
+      }
+      for (final (slug, title) in hybridReading) {
+        expect(titles, contains(slug));
+        expect(titles[slug], title, reason: 'the chapter was renamed: update hybridReading');
       }
     });
   });
@@ -143,6 +147,17 @@ void main() {
       expect(hybridSwitch(three)!.goals, ['bodybuilding', 'yoga', 'running']);
       final six = _plan([for (final g in ['a1', 'b1', 'c1', 'd1', 'e1', 'f1']) _goal(g, 'strength', 1)]);
       expect(hybridSwitch(six), isNull);
+    });
+
+    test('plans from before the engine stored a kind: Running is endurance, anything else strength', () {
+      Json bare(String goal, int sessions) => {'goal': goal, 'name': goal, 'sessionsPerWeek': sessions, 'status': 'active'};
+      expect(goalKind(bare('running', 1)), 'endurance');
+      expect(goalKind(bare('strength', 3)), 'strength');
+      expect(goalKind(bare('yoga', 1)), 'strength');
+      final both = _plan([bare('strength', 3), bare('running', 1)]);
+      expect(hybridSwitch(both), isNull, reason: 'it already has both; no "Switch to Strength + running"');
+      expect(hybridBalance(both, const [(goal: 'running', minutes: 20)])!.runDone, 1);
+      expect(hybridSwitch(_plan([bare('strength', 3)]))!.label, 'Add running to my plan');
     });
 
     test('one word per session kind', () {
@@ -179,6 +194,7 @@ void main() {
       List<String>? asked;
       await _show(tester, tabForTest('hybrid', strengthOnly, onSwitch: (g) => asked = g));
       expect(find.text('Add running to your strength plan'), findsOneWidget);
+      expect(find.textContaining('Running is added to your goals for you.'), findsOneWidget);
       expect(find.text('YOUR HYBRID WEEK'), findsNothing);
       expect(find.byType(FilledButton), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Add running to my plan'));

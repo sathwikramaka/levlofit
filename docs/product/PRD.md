@@ -41,7 +41,7 @@ through the web app. People with medical conditions are told to involve a doctor
   medical flag or a non-strength main goal keeps the old rule. A run block placed after a strength session gets a "lift
   first, then run" note citing Eddens 2018 and Murlasits 2018. Workout shows a card: strength sessions and runs done
   against plan, running minutes, ACSM's 2 to 3 strength days, and two labelled Levlofit tips. Easy runs only (the extra training day moves the energy target up one activity band, 1.375 to 1.55 for a beginner on 3 strength days, about 13%; owner accepted this on 2026-12-02); no
-  interval run, no distance logging (minutes and RPE as before). Research with 36 sources and the open gaps (heat, air,
+  interval run, no distance logging (minutes and RPE as before). Research with 37 sources and the open gaps (heat, air,
   fuelling, no trial in Indian adults): `docs/content/HYBRID_TRAINING_RESEARCH.md`. **Not trainer-reviewed**: the review
   package `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md` has an empty sign-off table, and no screen may say
   "approved" or "coach-reviewed" until it is filled.

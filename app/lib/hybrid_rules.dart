@@ -56,7 +56,7 @@ const hybridResearch = <HybridRule>[
   ),
   (
     title: 'Lift first, then run',
-    body: 'When both fall on one day, lifting first gave slightly bigger lower-body strength gains in two reviews of about 10 trials each. Order made no difference to aerobic gains. The effect is small.',
+    body: 'When both fall on one day, lifting first gave slightly bigger lower-body strength gains in two reviews, one pooling 10 trials. Order made no difference to aerobic gains. The effect is small.',
     evidence: Evidence.cited,
     refs: ['eddens2018', 'murlasits2018'],
   ),
@@ -84,7 +84,7 @@ const hybridTips = <HybridRule>[
   ),
   (
     title: 'Raise run time in small steps',
-    body: 'Add a little each week. The old 10% rule did not prevent injuries in a trial of novice runners, and a rise of over 30% in two weeks showed a possible, not proven, rise in injuries.',
+    body: 'Add a little each week. The old 10% rule did not prevent injuries in a trial of novice runners, and a rise of over 30% in two weeks showed a possible link to some overuse injuries in new runners, not a proven one.',
     evidence: Evidence.tip,
     refs: ['buist2008', 'nielsen2014'],
   ),

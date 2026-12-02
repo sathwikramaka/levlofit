@@ -99,7 +99,7 @@ class _HybridScreen extends StatelessWidget {
         _HybridCard(balance: balance),
       ];
     }
-    final waiting = goals.where((g) => g['status'] == 'queued' && (g['kind'] == 'endurance' || g['kind'] == 'strength')).firstOrNull;
+    final waiting = goals.where((g) => g['status'] == 'queued' && (goalKind(g) == 'endurance' || goalKind(g) == 'strength')).firstOrNull;
     final sw = hybridSwitch(data.plan);
     final String title, body;
     if (waiting != null && sw == null) {
@@ -114,7 +114,11 @@ class _HybridScreen extends StatelessWidget {
         'Add strength to my plan' => 'Add strength to your running plan',
         _ => 'Train strength and running together',
       };
-      body = sw.label.startsWith('Switch') ? 'This replaces your current goals. You see them before anything changes.' : 'Pick it in your goals. You see them before anything changes, and your plan sets how many runs fit your levels.';
+      body = switch (sw.label) {
+        'Add running to my plan' => 'Running is added to your goals for you. You see them before anything changes, and your plan sets how many runs fit your levels.',
+        'Add strength to my plan' => 'Strength is added to your goals for you. You see them before anything changes, and your plan sets how many sessions fit your levels.',
+        _ => 'This replaces your current goals. You see them before anything changes.',
+      };
     }
     return [
       const SizedBox(height: 8),

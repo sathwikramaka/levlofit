@@ -31,7 +31,7 @@ that mix good and weak trials; **Weak** = single trials, correlations, descripti
 | Question | What the sources found | Label |
 |---|---|---|
 | Origin | Hickson 1980 (the first controlled study): adding endurance to strength training stopped strength gains from about week 7, while VO2max rose as much as with endurance alone. The design was extreme (strength 5 days and endurance 6 days a week, both daily), so it says little about a recreational week. | Weak for today's use |
-| Maximal strength and muscle size, overall | Schumann 2022 (43 studies, full text): no loss in maximal strength (SMD -0.06, 95% CI -0.20 to 0.09) or in whole-muscle size (-0.01, -0.16 to 0.18). Murach and Bagley 2016 (narrative review): the evidence for interference on muscle growth is weaker than commonly taught. | Moderate |
+| Maximal strength and muscle size, overall | Schumann 2022 (43 studies, 1,090 participants, full text): no loss in maximal strength (SMD -0.06, 95% CI -0.20 to 0.09) or in whole-muscle size (-0.01, -0.16 to 0.18). Murach and Bagley 2016 (narrative review): the evidence for interference on muscle growth is weaker than commonly taught. | Moderate |
 | Muscle fibre size | Lundberg 2022 (15 studies, abstract): a small negative effect on fibre size (SMD -0.23, 95% CI -0.46 to -0.00, p = 0.050), clearer for type I fibres when the aerobic work was running (-0.81, -1.26 to -0.36). Borderline significance, small number of studies. | Contested against Schumann |
 | Explosive strength (power) | Schumann 2022: reduced (SMD -0.28, -0.48 to -0.08). | Moderate |
 | Who is affected | Petré 2021 (27 studies, abstract): lower-body 1RM was reduced in trained people (ES -0.35), not in untrained or moderately trained people. Schumann 2022 found no moderation by training status or age (under 40 vs over 40). The two reviews define "trained" differently. | Contested |
@@ -52,7 +52,7 @@ clearest case for protecting that work. The running-versus-cycling question is u
 | Petré 2021 (abstract) | The strength cost in trained people looked larger when both were done in one session than in separate sessions. |
 
 Label: **Moderate** for "strength first helps lower-body strength"; **no evidence** that order matters for endurance
-gains. Small number of trials in both reviews (about 10 each).
+gains. Eddens pooled 10 trials; the Murlasits abstract gives no trial count. Both are small bodies of work.
 
 ### 2.3 Spacing between sessions
 
@@ -97,7 +97,7 @@ Label: **Moderate to strong** for "include strength work in a running plan". The
 | Source | Finding |
 |---|---|
 | Buist 2008 (RCT, 532 novice runners, abstract) | A graded programme built on the 10% rule did not lower injury (20.8% vs 20.3%). |
-| Nielsen 2014 (cohort, 874 novice runners, abstract) | Raising weekly distance by more than 30% over two weeks vs under 10%: hazard ratio 1.59 (95% CI 0.96 to 2.66, p = 0.07), exploratory and not statistically significant. |
+| Nielsen 2014 (cohort, 874 novice runners, abstract) | Raising weekly distance by more than 30% over two weeks vs under 10%: hazard ratio 1.59 (95% CI 0.96 to 2.66, p = 0.07) for distance-related injuries (knee pain, shin and tendon problems), exploratory and not statistically significant. Overall injury rates did not differ between the three groups. |
 | Chittenden 2026 (cohort, 89 HYROX athletes, 62% weekly response, abstract) | Injury 14.4 per 1,000 hours; 73% overuse; knee and lower leg the most affected. Previous injury had a rate ratio of 2.60 but its interval (1.00 to 6.75) includes no association. |
 | El Kayali 2026 (narrative review, evidence level V) | Hybrid racing injuries are mostly overuse and lower limb; sport-specific data are limited. |
 
@@ -131,7 +131,7 @@ Each row is a candidate rule, the evidence behind it, and how it must be labelle
 | # | Candidate rule | Basis | In-app label |
 |---|---|---|---|
 | H1 | A hybrid week contains at least two strength sessions and at least two easy aerobic sessions or the WHO minimum of aerobic minutes. | WHO 2020; Garber 2011; ACSM 2026 | Cited |
-| H2 | If strength and a run fall on the same day, strength goes first. | Eddens 2018; Murlasits 2018 (lower-body strength, about 10 trials each) | Cited, with "small effect" |
+| H2 | If strength and a run fall on the same day, strength goes first. | Eddens 2018 (10 trials); Murlasits 2018 (lower-body strength; trial count not in its abstract) | Cited, with "small effect" |
 | H3 | Keep hard sessions apart. A hard run (intervals or a long run) counts as a hard day for leg recovery, so it does not sit next to a heavy leg day. | Direction supported by Robineau 2016, Sabag 2018; 48 h figure unverified | Levlofit tip |
 | H4 | Prefer separate days for strength and runs; if they share a day, leave as many hours as the day allows (6 h or more where possible). | Robineau 2016 (one trial); Schumann 2022 subgroup; weak | Levlofit tip, source named, hours not stated as proven |
 | H5 | Most running is easy; at most one hard run a week for a person whose main goal is strength. | Seiler 2010 and the intensity-distribution reviews are contested and not about recreational people | Levlofit tip only |
