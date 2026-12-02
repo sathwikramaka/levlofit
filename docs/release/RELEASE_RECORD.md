@@ -2,6 +2,22 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-02: release 1.1.9, Hybrid training (owner-approved: generate-plan and coach-chat deploys, Handbook migration, APK, website, MIN_APP_BUILD secret, GitHub release)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 55b9843 plus the version bump 4af99fe, branch `levlo/hybrid-training` (cut from `levlo/handbook-book` at a2eb9f0), built from a separate worktree with nothing uncommitted and cleared build folders | git log, git status |
+| What changed | Strength + running preset in onboarding; plan engine 3.6.0 (a strength main goal at Level 0 or 1 keeps its first endurance extra at one easy session; energy target rises about 13% for a 3-day strength beginner, owner accepted); weekdays not chosen go where a mixed week has the fewest back-to-back hard days (can move sessions and reminders of existing mixed plans); "lift first, then run" note; Workout balance card; a Hybrid training page under More with cited, contested, limited and Levlofit-tip lines, 38 sources, and a sleep and protein line; Handbook chapter 67 rewritten as "Hybrid training: strength and cardio together" with coach passages; release version rule (each number runs 0 to 9; tools/next_version.sh) | git log v1.1.8..v1.1.9 |
+| Checks before release | tools/verify.sh: flutter analyze clean, 781 pass + 1 skip; functions node tests 300, offline AI eval 91 strict pass, strict tsc, Deno check, lint, smoke 30; website lint, tsc, build; handbook and handbook book checks; tools/release_docs.test.mjs and tools/next_version.test.mjs pass. pgTAP not run by this session (the dev database must not be used); the migration was checked twice on a throwaway Postgres 17 by the Handbook session and again by hash inside the apply transaction | command output |
+| Edge Functions | generate-plan v50 (engine 3.6.0) and coach-chat v57 deployed with `supabase functions deploy --use-api`, verify_jwt true; signed-out POSTs answer 401 | CLI output, function list, curl |
+| Migration | 20261202100000_handbook_book_hybrid applied by Claude with the owner's permission, in one transaction (a DO block holding the file's statement unchanged plus checks that abort on any difference), through the Supabase MCP `execute_sql` because `supabase db query --linked` timed out reaching the pooler; history not written. After: chapter 67 new title, 7 minutes, body_md and blocks hashes equal to those Postgres computed from the file in a scratch database, 77 chapters ids 1 to 77, other 76 rows unchanged, handbook_reads 0 before and after, full-text search finds "hybrid" at id 67 only. 20261129200000_foods_fdc_cooked still waits on the owner | read-only queries |
+| Android APK | com.levlofit.app 1.1.9, build 24, 14,330,625 bytes, signed with the release key | aapt2 badging, size of the live file |
+| APK SHA-256 | 88747f2ca4782e255aaa167bbd29c17c357b9f188bb95fc8ef0a739b78513c76, equal on the live download and /version.json | sha256sum, curl |
+| Website | Cloudflare Pages deployment fd3ebf05; /version.json = 1.1.9 build 24, min_build 24; /handbook/combining-training shows the new title; /app/ 200 | curl |
+| Secret | MIN_APP_BUILD = 24, set by the release script (every older build is told to update) | script output |
+| GitHub | Release v1.1.9 (Latest) on 4af99fe, branch pushed without force | gh release list |
+| Not verified | Nothing on a real phone: the preset, the Hybrid training page, the Workout card, moved weekdays and reminders; a signed-in plan rebuild on engine 3.6.0 (no test account was created on production); no coach, doctor or dietitian has reviewed the hybrid content (sign-off table empty) | - |
+
 ## 2026-12-01: release 1.1.8, Levlofit's own update notification sound (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration)
 
 | What | Value | How checked |

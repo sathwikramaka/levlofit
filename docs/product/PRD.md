@@ -40,7 +40,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Fewer-days offer after three short weeks: the person chooses, nothing changes by itself.
 - Medical hold: a health flag limits training until a doctor clears it.
 
-- **Strength + running** (source and automated tests only, 2026-12-02; owner approval of the defaults in chat): onboarding
+- **Strength + running** (released in 1.1.9, 2026-12-02; owner approval of the defaults in chat; automated tests, not run on a phone): onboarding
   offers it as a preset (Strength main, Running second, ordinary catalogue goals). A strength main goal at Level 0 or 1
   keeps its first endurance extra at one easy session a week (engine 3.6.0; before, Running waited until Level 2); a
   medical flag or a non-strength main goal keeps the old rule. A run block placed after a strength session gets a "lift
@@ -50,7 +50,7 @@ through the web app. People with medical conditions are told to involve a doctor
   fuelling, no trial in Indian adults): `docs/content/HYBRID_TRAINING_RESEARCH.md`. **Not trainer-reviewed**: the review
   package `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md` has an empty sign-off table, and no screen may say
   "approved" or "coach-reviewed" until it is filled.
-- **Hybrid training section** (source and automated tests only, owner request 2026-12-02): a page of its own, opened from
+- **Hybrid training section** (released in 1.1.9, owner request 2026-12-02; checked on a web preview with a synthetic plan, not on a phone): a page of its own, opened from
   More (Training) and from Workout. Top: the person's hybrid week as a Monday-to-Sunday strip (Lift, Run, Rest, a check
   once logged) with the plan's notices and the balance card, or, when the plan lacks one half, one action that opens
   Edit goals with running or strength added (or the Strength + running preset when it has neither), or a note that the
@@ -151,7 +151,7 @@ through the web app. People with medical conditions are told to involve a doctor
 ### Learning and account
 - Handbook: a 77-chapter book in six volumes, live in the app and on the website since 2026-11-12. Not clinician-reviewed;
   1,453 of 2,843 claims still unreviewed (the coach cites only reviewed passages). Chapter 67 is **Hybrid training:
-  strength and cardio together** (source only until its migration is applied, owner request 2026-12-02): what lifting
+  strength and cardio together** (live since 2026-12-02: migration applied, coach-chat v57 deployed; owner request 2026-12-02): what lifting
   plus running costs (Schumann 2022 against Wilson 2012 and Lundberg 2022, marked mixed), who pays most (Petré 2021),
   lift-first order and spacing (Eddens 2018, Murlasits 2018, Robineau 2016; weak for hours), an example week, how hard
   to run (contested), strength for runners (Berryman 2018, Blagrove 2018), Indian heat and air tips, and what nobody

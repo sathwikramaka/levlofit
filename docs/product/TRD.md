@@ -124,5 +124,5 @@ Recovery: `docs/operations/BACKUP_RECOVERY_PLAN.md`. The repository is public: l
 
 ## 8. Live versions
 
-App 1.1.5 build 20 (game layer, migration `20261129100000_game_exp` applied 2026-11-29); `coach-chat` v51 from 2026-11-22; `generate-plan` from 2026-11-06; `send-feedback` from 2026-11-03; `body-check` from
+App 1.1.9 build 24 (Hybrid training; Handbook migration `20261202100000_handbook_book_hybrid` applied 2026-12-02); `coach-chat` v57 and `generate-plan` v50 (engine 3.6.0) from 2026-12-02; `send-feedback` from 2026-11-03; `body-check` from
 2026-11-02; `delete-account` from 2026-10-27. History: `docs/release/RELEASE_RECORD.md`.
