@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-03: coach-chat redeployed so Levlofit AI can swap the six new moves of 1.2.2 (owner-approved in chat for this one deploy; no migration, no other function, no app or website change)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | be8dec0 on `levlo/handbook-book`. The only function source changed since the previous deploy (4af99fe) is `_shared/swap.ts` (six new entries in the move list, the same ids as `moveLoads` in `app/lib/session.dart`) and its test | `git diff 4af99fe..HEAD --stat -- supabase/functions` |
+| Checks before deploy | `tools/verify.sh functions deno`: 301 node tests pass, offline eval 91 strict pass, strict tsc clean, Deno check and lint clean, smoke 30 passed | command output |
+| Deploy | `supabase functions deploy coach-chat --use-api` to the live project; coach-chat v61 to v62, ACTIVE, verify_jwt true. generate-plan v54, body-check v31, delete-account v40 and send-feedback v24 unchanged | function list before and after |
+| After | A signed-out POST to coach-chat and to generate-plan answers 401 | curl |
+| Not verified | A signed-in swap of one of the six new moves through Levlofit AI (needs a user's token and a model key; the same code passed the node swap test and ran on the throwaway stack without a model key). Rollback: redeploy the previous commit's function source | - |
+
 ## 2026-12-03: release 1.2.2, bundled fonts, the 1.2.1 card-header regression fixed, muscle-building volume, lift first on run days, first-week targets (owner-approved: APK, website, MIN_APP_BUILD secret, GitHub release; no migration, no function deploy)
 
 | What | Value | How checked |

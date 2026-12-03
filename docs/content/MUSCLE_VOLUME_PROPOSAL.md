@@ -5,8 +5,8 @@ taken as proposed: the four moves and two moves per session; the extra 12 minute
 settings; two bodyweight moves for the no-kit tier; no new wording on the goal card. The six ids' names, muscles, equipment
 and animations were read again in the live catalogue on 2026-12-03 (read-only) and match the table below. Where: `_growthExtras`
 and `moveLoads` in `app/lib/session.dart`, the guide entries and cues in `app/lib/exercise_guide.dart`, the server's copy of the
-move list in `supabase/functions/_shared/swap.ts` (source only: `coach-chat` is not redeployed until the owner approves, so
-until then Levlofit AI does not offer swaps for the six new moves), and `app/test/muscle_volume_test.dart`. The text below is the
+move list in `supabase/functions/_shared/swap.ts` (`coach-chat` redeployed 2026-12-03 with the owner's approval, v62, so
+Levlofit AI offers swaps for the six new moves), and `app/test/muscle_volume_test.dart`. The text below is the
 proposal as it was written.
 
 ## The problem, in numbers
