@@ -92,7 +92,6 @@ tools/               verify.sh, production apply/backup scripts, converters
 docs/                plans, checklists, audits, decisions (see section 22)
 brand/               logo SVGs
 media/               exercise media provenance
-reference/            the original curriculum PDF (reference only)
 DESIGN.md            design system
 CLAUDE.md            project rules for AI assistants (production safety)
 ```
