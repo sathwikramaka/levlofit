@@ -606,13 +606,18 @@ function planCard(plan: Json, withFood: boolean): Json {
       sessionsPerWeek: g.sessionsPerWeek,
       addOnBlocksPerWeek: g.addOnBlocksPerWeek,
       unlockWhen: g.unlockWhen,
+      // Engine 3.7: the session dose at this level, from the plan generator data; quote it, never invent another.
+      ...(g.dose ? { dose: { sets: (g.dose as Json).setsPerExercise, reps: (g.dose as Json).reps, repsInReserve: (g.dose as Json).repsInReserve, restSeconds: (g.dose as Json).restSeconds } } : {}),
     })),
     roadmap: roadmap?.steps?.map((s) => ({ title: s.title, moveOnWhen: s.moveOnWhen })) ?? [],
+    // Engine 3.7: the weekly weight change the plan aims for (a range, from cited rates); null when the aim is no change.
+    ...(plan.timeline ? { weeklyWeightAim: ((plan.timeline as Json).weightChange as Json | null) ? { direction: ((plan.timeline as Json).weightChange as Json).direction, kgPerWeek: ((plan.timeline as Json).weightChange as Json).kgPerWeek } : null } : {}),
     nutrition: {
       energyKcal: nutrition.energyKcal, // the goal-adjusted target
       // Engine 3.5: maintenance (TDEE) and the factors behind the target, to explain it; never recalculate them.
       ...(nutrition.energy ? { energyWorking: nutrition.energy, bmrKcal: nutrition.bmrKcal } : {}),
       proteinG: nutrition.proteinG,
+      ...(withFood && nutrition.proteinPerMeal ? { proteinPerMealG: (nutrition.proteinPerMeal as Json).grams } : {}),
       maxSoyaChunksDryG: nutrition.maxSoyaChunksDryG,
       ...(withFood ? { supplements: ((nutrition.supplements ?? []) as Json[]).map((s) => ({ name: s.name, how: s.how })) } : {}),
     },

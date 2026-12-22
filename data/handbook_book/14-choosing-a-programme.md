@@ -28,7 +28,7 @@ Best with 2 or 3 days a week | Best with 4 to 6 days a week
 Each muscle 2 to 3 times a week | Each muscle about twice a week when well designed
 Ideal for beginners, who recover fast | Suits more sets per muscle as you advance
 ::
-For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. {schoenfeld2016f} For strength, frequency matters little once weekly sets are the same, so pick the layout that fits your week. {grgic2018f} A split that hits each muscle only once a week ("bro split") wastes a beginner's fast recovery.
+For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. {schoenfeld2016f} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week ("bro split") wastes a beginner's fast recovery.
 
 ## Well-known programmes, in plain words
 These are widely used and known to work. Levlofit does not copy them; it uses the same principles.
@@ -142,7 +142,7 @@ Light and heavy sets build similar muscle when each set ends close to failure; h
 3 | 5 | Good for heavy compound lifts while learning technique | good
 5 | 8 | Too easy to drive much growth | bad
 ::
-Sets stopped 1 to 3 reps short of failure build about as much muscle as sets to failure, with less fatigue. {refalo2023} People misjudge how close they are, so take a set to failure now and then on a safe move to calibrate. Beginners should not grind squats, deadlifts or presses to failure while learning them.
+Sets stopped 1 to 3 reps short of failure build about as much muscle as sets to failure, with less fatigue, though one later analysis found growth rising slightly as sets end closer to failure. {refalo2023} {robinson2024} People misjudge how close they are, so take a set to failure now and then on a safe move to calibrate. Beginners should not grind squats, deadlifts or presses to failure while learning them.
 
 ## Checking a programme someone gave you
 Ask these questions about any plan, from a website, a friend or a trainer:

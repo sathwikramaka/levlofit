@@ -41,7 +41,7 @@ In a test of seven popular wrist devices, heart rate was fairly accurate but non
 
 ## Cardio and lifting together
 :: steps Mixing the two well
-Cardio does not kill gains | Adding cardio to lifting does not reduce muscle growth overall; very large amounts of running may slightly reduce leg strength gains. {schumann2022}
+Cardio does not kill gains | Adding cardio to lifting did not reduce muscle growth or maximal strength on average; only explosive strength gains were blunted, mainly when both were done in the same session. {schumann2022}
 Do the priority first | Whatever you most want to improve goes first in the session, while you are fresh. {murlasits2018}
 Separate hard sessions | Hard intervals and heavy leg days are best on different days, or 6 hours or more apart.
 Eat for both | Cardio uses energy; if you are trying to gain, eat a little more to cover it.

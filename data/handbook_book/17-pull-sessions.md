@@ -48,7 +48,7 @@ This is one example, not a prescription.
 | Rear shoulder | Face pull | 3 | 12 to 15 | 60 to 90 sec |
 | Biceps | Incline dumbbell curl | 3 | 10 to 12 | 75 to 90 sec |
 | Biceps | Hammer curl | 3 | 10 to 12 | 75 to 90 sec |
-Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise. {strey2026}
+Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise. {strey2026} A full range of motion stays the default.
 Six direct biceps sets look modest until you count the nine pulling sets at half each. That makes about 10.5 biceps sets from this session.
 
 ## Common mistakes

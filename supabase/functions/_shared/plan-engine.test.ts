@@ -2,7 +2,7 @@
 // Guards every cited bound. A failure here means a plan would ship outside the science.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, EXPERIENCE, type Experience, generatePlan, type GoalInput, validateInput, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
+import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, doseFor, EXPERIENCE, type Experience, generatePlan, type GoalInput, RULES, validateInput, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
 
 // Fixture mirroring goal_catalog rows: every session kind, plus coach-led combat.
 const CATALOG: Omit<GoalInput, 'experience'>[] = [
@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.6.0');
+  assert.equal(p.engineVersion, '3.7.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -523,4 +523,124 @@ test('age from year of birth is the youngest possible age, so a 17-year-old neve
   assert.throws(() => validateInput({ ...base, ageYears: ageFromBirthYear(2008, nov2026) }));
   assert.equal(ageFromBirthYear(2007, nov2026), 18);
   assert.equal(ageFromBirthYear(2007, new Date(Date.UTC(2026, 0, 1))), 18); // turns 19 during 2026: at least 18 on 1 Jan
+});
+
+// ---- 3.7: plan generator data (Levlofit Encyclopedia 17) ------------------------------------------------------
+
+test('3.7 rules table: every number the engine used before 3.7 is unchanged and now read from RULES', () => {
+  assert.equal(RULES.r_strength_min.value, 2);
+  assert.deepEqual(RULES.r_cardio_min.value, [150, 300]);
+  assert.deepEqual(RULES.r_protein.value, [1.4, 2.0]);
+  assert.deepEqual(CUT_FLOOR_KCAL, { female: 1200, male: 1500 });
+  assert.equal(MEDICAL_MAX_LEVEL, 1);
+  assert.deepEqual(RULES.r_no_beef_pork.value, ['beef', 'pork']);
+  for (const r of Object.values(RULES)) {
+    assert.ok(r.evidence.length > 0 && r.source.length > 5, `${r.id} needs evidence and a source`);
+    assert.equal(r.id, Object.keys(RULES).find((k) => RULES[k as keyof typeof RULES] === r));
+  }
+  // The plan the engine builds still matches the 3.6 numbers for the same person.
+  const p = generatePlan({ ...base, weightGoal: 'cut', daysPerWeek: 3 });
+  assert.equal(p.activityGuideline.moderateMinutesPerWeek[0], 150);
+  assert.equal(p.nutrition.proteinPerKg, 2.0);
+  assert.equal(p.nutrition.proteinG, 144);
+  assert.ok(p.nutrition.excludedFoodTags.includes('beef') && p.nutrition.excludedFoodTags.includes('pork'));
+});
+
+test('3.7 no beef or pork for any diet, whatever else is chosen', () => {
+  for (const diet of DIETS) {
+    const tags = generatePlan({ ...base, diet, restrictions: [], otherRestrictions: [] }).nutrition.excludedFoodTags;
+    assert.ok(tags.includes('beef') && tags.includes('pork'), diet);
+  }
+});
+
+test('3.7 dose: every active goal gets the dose for its goal and level; queued goals get none', () => {
+  assert.equal(doseFor('strength', 'strength', 0)!.setsPerExercise, '2');
+  assert.equal(doseFor('strength', 'strength', 0)!.repsInReserve, '2 to 4');
+  assert.equal(doseFor('strength', 'strength', 2)!.setsPerExercise, '3');
+  assert.match(doseFor('strength', 'strength', 3)!.reps, /3 to 6 on main lifts/);
+  assert.equal(doseFor('bodybuilding', 'strength', 1)!.reps, '8 to 12', 'physique Level 0-1 uses the strength foundation dose');
+  assert.equal(doseFor('bodybuilding', 'strength', 3)!.weeklyHardSetsPerMuscle, '12 to 20');
+  assert.match(doseFor('calisthenics', 'strength', 2)!.reps, /hard variation/);
+  assert.equal(doseFor('running', 'endurance', 0)!.weeklyHardSetsPerMuscle, null);
+  assert.equal(doseFor('boxing', 'skill', 2), null, 'no dose data for skill sports');
+  const p = generatePlan({ ...base, goals: [g('strength', 'intermediate'), g('running'), g('yoga')] });
+  assert.equal(p.goals[0].dose!.setsPerExercise, '3');
+  assert.equal(p.goals[1].status, 'active');
+  assert.ok(p.goals[1].dose);
+  assert.equal(p.goals[2].status, 'queued');
+  assert.equal(p.goals[2].dose, null);
+});
+
+test('3.7 dose under a medical hold is the Level 0-1 dose, and no maximal level tests are offered', () => {
+  const p = generatePlan({ ...base, goals: [g('strength', 'advanced')], healthFlags: ['dizziness'] });
+  assert.equal(p.goals[0].dose!.setsPerExercise, '2');
+  assert.deepEqual(p.levelTests, []);
+  const pregnant = generatePlan({ ...base, sex: 'female', goals: [g('strength', 'intermediate')], healthFlags: ['pregnancy'] });
+  assert.deepEqual(pregnant.levelTests, []);
+});
+
+test('3.7 level tests: women get their own targets, older adults no heavy 5-rep tests, chair stands from 60', () => {
+  const men = generatePlan({ ...base, goals: [g('strength', 'intermediate')] }).levelTests;
+  const women = generatePlan({ ...base, sex: 'female', goals: [g('strength', 'intermediate')] }).levelTests;
+  const push = (ts: typeof men) => ts.find((t) => t.id === 'pushup_max')!.levels.map((l) => l.target);
+  assert.deepEqual(push(men), ['5 incline or knee push-ups', '10', '25', '40']);
+  assert.deepEqual(push(women), ['3 knee push-ups', '5', '15', '25']);
+  assert.ok(men.length <= 5);
+  for (const t of men) for (const l of t.levels) assert.ok(l.level >= 1 && l.level <= 4 && l.target !== '-');
+  const pl = generatePlan({ ...base, sex: 'female', goals: [{ goal: 'powerlifting', name: 'Powerlifting', kind: 'strength', coachLedFromLevel: null, experience: 'intermediate' }] }).levelTests;
+  const ratio = (id: string) => pl.find((t) => t.id === id)!.levels.map((l) => l.target);
+  assert.deepEqual(ratio('bench_5rm_ratio'), ['0.4', '0.55', '0.75'], 'bench at about 0.75 of the men\'s column');
+  assert.deepEqual(ratio('squat_5rm_ratio'), ['0.65', '0.85', '1.3'], 'squat at about 0.85 of the men\'s column');
+  const older = generatePlan({ ...base, ageYears: 67, goals: [{ goal: 'powerlifting', name: 'Powerlifting', kind: 'strength', coachLedFromLevel: null, experience: 'beginner' }] });
+  assert.ok(!older.levelTests.some((t) => t.id.endsWith('_ratio')), 'no heavy 5-rep tests from 65');
+  assert.ok(older.levelTests.some((t) => t.id === 'sit_to_stand_30s'));
+  assert.ok(!men.some((t) => t.id === 'sit_to_stand_30s'));
+});
+
+test('3.7 timeline: a cut promises 0.5-1% a week in kg, a bulk 0.25-0.5% (0.25% from Level 3), others no scale change', () => {
+  const cut = generatePlan({ ...base, weightKg: 80, weightGoal: 'cut' }).timeline.weightChange!;
+  assert.equal(cut.direction, 'loss');
+  assert.deepEqual(cut.percentPerWeek, [0.5, 1]);
+  assert.deepEqual(cut.kgPerWeek, [0.4, 0.8]);
+  const lean = generatePlan({ ...base, weightKg: 70, weightGoal: 'cut', bodyType: 'lean' }).timeline.weightChange!;
+  assert.match(lean.why, /lower end/);
+  const bulk = generatePlan({ ...base, weightKg: 60, weightGoal: 'bulk', goals: [g('strength', 'intermediate')] }).timeline.weightChange!;
+  assert.deepEqual(bulk.kgPerWeek, [0.15, 0.3]);
+  const advBulk = generatePlan({ ...base, weightGoal: 'bulk', goals: [g('strength', 'advanced')] }).timeline.weightChange!;
+  assert.deepEqual(advBulk.percentPerWeek, [0.25, 0.25]);
+  assert.equal(generatePlan({ ...base, weightGoal: 'maintain' }).timeline.weightChange, null);
+  // A medical hold turns a cut into maintenance, so the timeline promises no loss either.
+  assert.equal(generatePlan({ ...base, weightGoal: 'cut', healthFlags: ['chest_pain'] }).timeline.weightChange, null);
+  const t = generatePlan({ ...base, goals: [g('strength', 'intermediate'), g('running')] }).timeline;
+  assert.ok(t.expectations.some((e) => e.id === 'vo2max'));
+  assert.ok(t.expectations.some((e) => e.id === 'lean_mass'));
+  assert.ok(!generatePlan({ ...base, sex: 'female' }).timeline.expectations.some((e) => e.id === 'lean_mass'), 'the lean-mass range was measured in men');
+  for (const e of t.expectations) assert.ok(e.source.length > 10, e.id);
+});
+
+test('3.7 findings: older adults, hard cardio beside strength, and midday heat', () => {
+  const older = generatePlan({ ...base, ageYears: 66 });
+  assert.ok(older.review.some((f) => f.id === 'older_adults' && f.source.includes('WHO')));
+  assert.ok(!generatePlan(base).review.some((f) => f.id === 'older_adults'));
+  const both = generatePlan({ ...base, goals: [g('strength', 'intermediate'), g('running')] });
+  assert.ok(both.review.some((f) => f.id === 'concurrent_spacing'));
+  // A beginner's one easy run keeps its own 3.6 finding instead.
+  const beginner = generatePlan({ ...base, goals: [g('strength'), g('running')] });
+  assert.ok(beginner.review.some((f) => f.id === 'hybrid_run'));
+  assert.ok(!beginner.review.some((f) => f.id === 'concurrent_spacing'));
+  assert.ok(generatePlan({ ...base, trainingTime: 'midday' }).review.some((f) => f.id === 'midday_heat'));
+  assert.ok(!generatePlan({ ...base, trainingTime: 'evening' }).review.some((f) => f.id === 'midday_heat'));
+});
+
+test('3.7 protein per meal, deload and busy weeks', () => {
+  const p = generatePlan({ ...base, weightKg: 72 });
+  assert.equal(p.nutrition.proteinPerMeal.grams, 20, '0.25 g/kg is 18 g, raised to the 20 g floor');
+  assert.equal(p.nutrition.proteinPerMeal.mealsToReachTarget, Math.ceil(p.nutrition.proteinG / 20));
+  assert.equal(generatePlan({ ...base, weightKg: 200 }).nutrition.proteinPerMeal.grams, 40, 'capped at 40 g');
+  assert.equal(generatePlan({ ...base, weightKg: 120 }).nutrition.proteinPerMeal.grams, 30);
+  assert.equal(p.deload, null, 'no deload rule before Level 2');
+  assert.deepEqual(generatePlan({ ...base, goals: [g('strength', 'intermediate')] }).deload!.afterWeeks, [4, 8]);
+  assert.equal(generatePlan({ ...base, goals: [g('running', 'intermediate')] }).deload, null);
+  assert.equal(p.busyWeek.strengthSessionsPerWeek, 1);
+  assert.equal(generatePlan({ ...base, ageYears: 62 }).busyWeek.strengthSessionsPerWeek, 2);
 });

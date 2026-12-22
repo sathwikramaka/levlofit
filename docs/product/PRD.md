@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -44,6 +44,16 @@ through the web app. People with medical conditions are told to involve a doctor
 - Fewer-days offer after three short weeks: the person chooses, nothing changes by itself.
 - Medical hold: a health flag limits training until a doctor clears it.
 
+- **Plan generator data** (engine 3.7.0, in a pull request 2026-12-22, not released; owner request "make it happen" on
+  2026-12-22): the plan carries, for each active goal, a session dose by goal and level (sets, reps, reps in reserve,
+  rest, weekly hard sets per muscle), the level tests that place and advance the goal (women's targets and no heavy
+  5-rep tests from 65; none during a medical hold or pregnancy), a timeline (cut 0.5 to 1% and bulk 0.25 to 0.5% of
+  body weight a week, in kg; what to expect for fitness, lean mass, detraining and habits), protein per meal (about
+  0.25 g/kg, 20 to 40 g), a deload rule from Level 2 and a busy-week rule, and three findings (older adults, hard
+  cardio beside heavy legs, midday heat). Rules carry their evidence (research, guideline or Levlofit coaching rule)
+  in one `RULES` table (Levlofit Encyclopedia 17). Energy, protein targets, BMI bands and sessions per week are
+  unchanged. Powerlifting gets a Level 0 to 4 ladder. The app does not show the new fields yet; Levlofit AI quotes the
+  dose and the weekly weight aim.
 - **Strength + running** (released in 1.1.9, 2026-12-02; owner approval of the defaults in chat; automated tests, not run on a phone): onboarding
   offers it as a preset (Strength main, Running second, ordinary catalogue goals). A strength main goal at Level 0 or 1
   keeps its first endurance extra at one easy session a week (engine 3.6.0; before, Running waited until Level 2); a

@@ -106,6 +106,7 @@
   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
   "whocarb2023": "World Health Organization. Carbohydrate intake for adults and children: WHO guideline. Geneva: WHO, 2023.",
   "wiecha2025": "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
+  "williams2017": "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y",
   "wilson2012": "Wilson JM et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res 2012;26(8):2293-2307. doi:10.1519/JSC.0b013e31823a3e2d",
   "zourdos2016": "Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275."
  },
@@ -959,7 +960,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b03:text"
@@ -974,7 +975,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b04:text"
@@ -989,7 +990,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b06:text"
@@ -1022,7 +1023,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b09:text"
@@ -1073,7 +1074,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b12:title",
@@ -1089,7 +1090,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b14:text"
@@ -1158,7 +1159,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b19:text"
@@ -2661,7 +2662,7 @@
    "chapter": "heart-rate-calories",
    "chapterTitle": "Heart rate, sweat and calories burned",
    "blockType": "steps",
-   "text": "Mixing the two well. Cardio does not kill gains · Adding cardio to lifting does not reduce muscle growth overall; very large amounts of running may slightly reduce leg strength gains.. Do the priority first · Whatever you most want to improve goes first in the session, while you are fresh.. Separate hard sessions · Hard intervals and heavy leg days are best on different days, or 6 hours or more apart.. Eat for both · Cardio uses energy; if you are trying to gain, eat a little more to cover it.",
+   "text": "Mixing the two well. Cardio does not kill gains · Adding cardio to lifting did not reduce muscle growth or maximal strength on average; only explosive strength gains were blunted, mainly when both were done in the same session.. Do the priority first · Whatever you most want to improve goes first in the session, while you are fresh.. Separate hard sessions · Hard intervals and heavy leg days are best on different days, or 6 hours or more apart.. Eat for both · Cardio uses energy; if you are trying to gain, eat a little more to cover it.",
    "sources": [
     "murlasits2018",
     "schumann2022"
@@ -2674,7 +2675,7 @@
     "schumann2022",
     "murlasits2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "heart-rate-calories:b16:title",
@@ -3207,7 +3208,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b02:text"
@@ -3230,7 +3231,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b04:text"
@@ -3253,7 +3254,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b05:head",
@@ -3364,7 +3365,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b11:text"
@@ -3540,7 +3541,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b19:text"
@@ -3587,7 +3588,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b21:text"
@@ -3610,7 +3611,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b23:text"
@@ -3663,7 +3664,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b25:text"
@@ -3712,7 +3713,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "warmup-mobility:b27:title",
@@ -3736,7 +3737,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b29:head",
@@ -4315,9 +4316,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4335,9 +4338,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4366,9 +4371,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4388,9 +4395,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4408,9 +4417,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unsourced",
    "clinicalReview": false,
@@ -4432,19 +4443,22 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. For strength, frequency matters little once weekly sets are the same, so pick the layout that fits your week. A split that hits each muscle only once a week (\"bro split\") wastes a beginner's fast recovery.",
+   "text": "For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. A split that hits each muscle only once a week (\"bro split\") wastes a beginner's fast recovery.",
    "sources": [
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2016f"
    ],
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "choosing-a-programme:b09:text"
@@ -4460,9 +4474,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unsourced",
    "clinicalReview": false,
@@ -4480,9 +4496,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4506,9 +4524,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4526,9 +4546,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4548,9 +4570,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4573,9 +4597,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4593,9 +4619,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4613,9 +4641,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4636,9 +4666,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4656,9 +4688,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4680,9 +4714,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4704,9 +4740,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4724,9 +4762,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4748,9 +4788,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4768,9 +4810,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4792,9 +4836,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4812,9 +4858,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4838,9 +4886,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4858,9 +4908,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4882,9 +4934,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4902,9 +4956,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4925,9 +4981,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4945,9 +5003,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4965,9 +5025,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -4987,9 +5049,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -5007,9 +5071,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -5031,9 +5097,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -5053,9 +5121,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -5079,9 +5149,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -5101,9 +5173,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -5120,18 +5194,21 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "Sets stopped 1 to 3 reps short of failure build about as much muscle as sets to failure, with less fatigue. People misjudge how close they are, so take a set to failure now and then on a safe move to calibrate. Beginners should not grind squats, deadlifts or presses to failure while learning them.",
+   "text": "Sets stopped 1 to 3 reps short of failure build about as much muscle as sets to failure, with less fatigue, though one later analysis found growth rising slightly as sets end closer to failure. People misjudge how close they are, so take a set to failure now and then on a safe move to calibrate. Beginners should not grind squats, deadlifts or presses to failure while learning them.",
    "sources": [
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "choosing-a-programme:b49:text"
@@ -5147,9 +5224,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -5167,9 +5246,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unsourced",
    "clinicalReview": false,
@@ -5191,9 +5272,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -5211,9 +5294,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -5231,9 +5316,11 @@
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
+    "acsm2026",
     "grgic2018f",
     "schoenfeld2017l",
-    "refalo2023"
+    "refalo2023",
+    "robinson2024"
    ],
    "evidence": "unsourced",
    "clinicalReview": false,
@@ -5258,7 +5345,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b01:text"
@@ -5318,7 +5405,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b05:text"
@@ -5446,7 +5533,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b13:text"
@@ -5466,7 +5553,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "recovery:b14:items[0]",
@@ -5555,7 +5642,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b20:text"
@@ -5615,7 +5702,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b25:head",
@@ -5640,7 +5727,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b26:text"
@@ -5739,7 +5826,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b01:text"
@@ -5761,7 +5848,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b02:text"
@@ -5840,7 +5927,7 @@
    "chapter": "push-sessions",
    "chapterTitle": "Building a push session",
    "blockType": "note",
-   "text": "Evidence: emerging. In 30 trained people who trained each leg differently for 8 weeks, leg extensions favoured one part of the quadriceps and leg press favoured another. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result.",
+   "text": "Evidence: emerging. In 28 people who trained each leg differently for 8 weeks, leg extensions grew one part of the quadriceps more than leg press did, while another part grew about the same with either. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result.",
    "sources": [
     "burke2025"
    ],
@@ -5903,7 +5990,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b09:text"
@@ -5925,7 +6012,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b11:text"
@@ -5997,7 +6084,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b14:text"
@@ -6019,7 +6106,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b16:text"
@@ -6041,7 +6128,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b17:text"
@@ -6063,7 +6150,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b18:text"
@@ -6230,7 +6317,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b27:text"
@@ -6325,7 +6412,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b34:text"
@@ -6347,7 +6434,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b36:text"
@@ -6472,7 +6559,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b01:text"
@@ -6555,7 +6642,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b06:head",
@@ -6580,7 +6667,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b08:text"
@@ -6622,7 +6709,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b11:text"
@@ -6684,7 +6771,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b15:text"
@@ -6704,7 +6791,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b17:text"
@@ -6724,7 +6811,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b19:text"
@@ -6744,7 +6831,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b21:text"
@@ -6764,7 +6851,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b23:text"
@@ -6801,7 +6888,7 @@
    "chapter": "pull-sessions",
    "chapterTitle": "Building a pull session",
    "blockType": "p",
-   "text": "Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise.",
+   "text": "Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise. A full range of motion stays the default.",
    "sources": [
     "strey2026"
    ],
@@ -6852,7 +6939,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b28:items[0]",
@@ -6877,7 +6964,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b30:items[0]",
@@ -6900,7 +6987,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b01:text"
@@ -6919,7 +7006,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b03:text"
@@ -6930,7 +7017,7 @@
    "chapter": "leg-sessions",
    "chapterTitle": "Building a leg session",
    "blockType": "note",
-   "text": "Evidence: emerging. Thirty trained people did different exercises with each leg, twice a week for 8 weeks. Leg extension favoured the rectus femoris, part of the quadriceps. Leg press favoured the vastus lateralis, another part. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study.",
+   "text": "Evidence: emerging. Of 30 people who did different exercises with each leg, twice a week for 8 weeks, 28 finished. Leg extension grew the rectus femoris, part of the quadriceps, more than leg press did. The vastus lateralis, another part, grew about the same with either. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study.",
    "sources": [
     "burke2025"
    ],
@@ -6979,7 +7066,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b06:head",
@@ -7004,7 +7091,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b07:text"
@@ -7042,7 +7129,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b11:text"
@@ -7203,7 +7290,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b22:text"
@@ -7262,7 +7349,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b27:text"
@@ -7281,7 +7368,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b29:text"
@@ -7392,9 +7479,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b01:text"
@@ -7413,7 +7501,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -7433,9 +7522,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b04:text"
@@ -7452,7 +7542,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -7471,9 +7562,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b07:text"
@@ -7490,9 +7582,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b08:text"
@@ -7511,7 +7604,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "unreviewed",
    "clinicalReview": true,
@@ -7536,9 +7630,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b12:text"
@@ -7555,7 +7650,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -7578,7 +7674,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -7597,9 +7694,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b17:text"
@@ -7616,7 +7714,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -7642,9 +7741,10 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b19:text"
@@ -7661,7 +7761,8 @@
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
    "evidence": "unreviewed",
    "clinicalReview": false,
@@ -7678,15 +7779,19 @@
    "chapter": "push-variation",
    "chapterTitle": "Changing push exercises",
    "blockType": "list",
-   "text": "Variation is not required. Periodised plans were not found better for healthy adults.. Changing costs you your reference numbers and some practice time. Keep what is still working.. Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.. Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.. A second good selection is an alternative, not an upgrade.",
-   "sources": [],
+   "text": "Variation is not required. The ACSM found periodised plans not clearly better for healthy adults, though one meta-analysis found a modest strength advantage; for muscle, the difference is unclear.. Changing costs you your reference numbers and some practice time. Keep what is still working.. Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.. Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.. A second good selection is an alternative, not an upgrade.",
+   "sources": [
+    "acsm2026",
+    "williams2017"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "acsm2026",
     "burke2025",
-    "strey2026"
+    "strey2026",
+    "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b23:items[0]",
@@ -7756,7 +7861,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b04:text"
@@ -7776,7 +7881,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b06:text"
@@ -7809,7 +7914,7 @@
    "chapter": "pull-variation",
    "chapterTitle": "Changing pull exercises",
    "blockType": "p",
-   "text": "A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared partial ranges and is indirect here.",
+   "text": "A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared partial ranges and is indirect here, so a full range of motion stays the default.",
    "sources": [
     "strey2026"
    ],
@@ -7840,7 +7945,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b11:text"
@@ -7933,7 +8038,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b17:items[0]",
@@ -7999,7 +8104,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b04:text"
@@ -8098,7 +8203,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b10:text"
@@ -8117,7 +8222,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b12:text"
@@ -8179,7 +8284,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b17:text"
@@ -8223,7 +8328,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b19:text"
@@ -10292,7 +10397,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "protein:b17:head",
@@ -11114,6 +11219,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11136,6 +11242,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11167,6 +11274,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11189,6 +11297,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11217,6 +11326,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11239,6 +11349,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11264,6 +11375,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11278,7 +11390,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "p",
-   "text": "It happens most in beginners, people returning after a break, and people carrying more fat. Lean, experienced lifters rarely manage both. Losing slowly helps: athletes who lost about 0.7% of body weight a week gained muscle, while those losing about 1.4% a week did not.",
+   "text": "It happens most in beginners, people returning after a break, and people carrying more fat. Lean, experienced lifters rarely manage both. Losing slowly helps: athletes who lost about 0.7% of body weight a week gained muscle, while those aiming for 1.4% a week (who actually lost about 1%) kept their muscle but did not gain any.",
    "sources": [
     "barakat2020",
     "garthe2011"
@@ -11289,10 +11401,11 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "weight-change-answers:b12:text"
@@ -11305,7 +11418,7 @@
    "blockType": "band",
    "text": "Weekly weight loss and keeping muscle. 0 · 0.5 · Slow: easiest to keep or even gain muscle [% of body weight a week]. 0.5 · 1 · Steady: the usual target; keep lifting and eat enough protein [% of body weight a week]. 1 · 1.5 · Fast: more muscle at risk; fine for short phases with extra fat to lose [% of body weight a week]. 1.5 · 3 · Very fast: muscle loss, hunger and rebound more likely [% of body weight a week]",
    "sources": [
-    "garthe2011"
+    "helms2014"
    ],
    "unknownSources": [],
    "chapterSources": [
@@ -11313,10 +11426,11 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "weight-change-answers:b13:title",
@@ -11339,6 +11453,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11363,6 +11478,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11394,6 +11510,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11418,6 +11535,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11440,6 +11558,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11462,6 +11581,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11486,6 +11606,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11508,6 +11629,7 @@
     "lichtman1992",
     "barakat2020",
     "garthe2011",
+    "helms2014",
     "johnstone2005",
     "ward2019"
    ],
@@ -11967,7 +12089,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b09:text"
@@ -12006,7 +12128,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b11:text"
@@ -12044,7 +12166,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "nutrient-timing:b14:text"
@@ -12082,7 +12204,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b17:text"
@@ -12190,7 +12312,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b24:items[0]",
@@ -12237,7 +12359,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b01:text"
@@ -12292,7 +12414,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b05:title",
@@ -12311,7 +12433,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "budget-nutrition:b06:text"
@@ -12332,7 +12454,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "budget-nutrition:b08:head",
@@ -12359,7 +12481,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b09:text"
@@ -12395,7 +12517,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b13:head",
@@ -12417,7 +12539,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b14:text"
@@ -12435,7 +12557,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b16:text"
@@ -12453,7 +12575,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "budget-nutrition:b17:items[0]",
@@ -12477,7 +12599,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b18:text"
@@ -12495,7 +12617,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "budget-nutrition:b20:items[0]",
@@ -12538,7 +12660,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "budget-nutrition:b23:items[0]",
@@ -12561,7 +12683,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b25:items[0]",
@@ -13052,10 +13174,8 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "steps",
-   "text": "Keep these apart. Iron and calcium · At least 2 hours apart; calcium blocks iron absorption.. Iron and tea or coffee · 2 hours apart; tannins block iron.. Zinc and iron · Separate high doses; they compete for absorption.. Caffeine and sleep · None within about 6 hours of bed.",
-   "sources": [
-    "issncaffeine"
-   ],
+   "text": "Keep these apart. Iron and calcium · At least 2 hours apart; calcium blocks iron absorption.. Iron and tea or coffee · 2 hours apart; tannins block iron.. Zinc and iron · Separate high doses; they compete for absorption.. Caffeine and sleep · Levlofit tip: none within about 6 hours of bed.",
+   "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "issncreatine",
@@ -13070,7 +13190,7 @@
     "nihmagnesium",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": true,
    "claimIds": [
     "supplements-guide:b23:title",
@@ -13638,7 +13758,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b01:text"
@@ -13674,7 +13794,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b04:head",
@@ -13695,7 +13815,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b05:text"
@@ -13729,7 +13849,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b09:text"
@@ -13823,7 +13943,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "eating-out:b16:items[0]",
@@ -13861,7 +13981,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b19:text"
@@ -13878,7 +13998,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b20:items[0]",
@@ -13917,7 +14037,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b23:text"
@@ -13934,7 +14054,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b24:items[0]",
@@ -14249,7 +14369,7 @@
     "kenefick2018",
     "helms2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "nutrition-myths:b17:items[0]",
@@ -14834,7 +14954,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b11:text"
@@ -14854,7 +14974,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b12:head",
@@ -14878,7 +14998,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b13:text"
@@ -14898,7 +15018,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b15:text"
@@ -14974,7 +15094,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b20:items[0]",
@@ -15043,7 +15163,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b03:head",
@@ -15162,7 +15282,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b10:text"
@@ -15230,7 +15350,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b14:text"
@@ -15305,7 +15425,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b19:text"
@@ -15326,7 +15446,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b20:head",
@@ -15351,7 +15471,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b21:text"
@@ -15396,7 +15516,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "mobility-flexibility:b24:title",
@@ -15927,7 +16047,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b05:text"
@@ -16123,7 +16243,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b19:items[0]",
@@ -16194,7 +16314,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b02:text"
@@ -16265,7 +16385,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b06:text"
@@ -16311,7 +16431,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b09:title",
@@ -16334,7 +16454,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b11:text"
@@ -16487,7 +16607,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b20:text"
@@ -16538,7 +16658,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b23:items[0]",
@@ -16703,7 +16823,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b08:title",
@@ -16770,7 +16890,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b12:text"
@@ -16814,7 +16934,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b15:head",
@@ -16839,7 +16959,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b16:text"
@@ -17828,7 +17948,7 @@
     "smith2024",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery-summary:b08:items[0]",
@@ -17857,7 +17977,7 @@
     "smith2024",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "recovery-summary:b09:text"
@@ -17909,7 +18029,7 @@
     "smith2024",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "recovery-summary:b13:text"
@@ -18229,7 +18349,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "body-fat-lean:b19:text"
@@ -18352,7 +18472,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b02:text"
@@ -18374,7 +18494,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b03:head",
@@ -18521,7 +18641,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b12:text"
@@ -18679,7 +18799,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b21:text"
@@ -19035,7 +19155,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b03:head",
@@ -19103,7 +19223,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b07:title",
@@ -19181,7 +19301,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b12:head",
@@ -19252,7 +19372,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b17:items[0]",
@@ -19492,7 +19612,7 @@
     "ingram2025",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "posture:b11:title",
@@ -19778,7 +19898,7 @@
     "cinaroglu2025",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "physique-myths:b10:items[0]",
@@ -19899,7 +20019,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b05:text"
@@ -19947,7 +20067,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b09:text"
@@ -19992,7 +20112,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b12:text"
@@ -20039,7 +20159,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b14:title",
@@ -20060,7 +20180,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b16:text"
@@ -20104,7 +20224,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b18:text"
@@ -20199,7 +20319,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b25:items[0]",
@@ -20304,7 +20424,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b07:head",
@@ -20330,7 +20450,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b08:text"
@@ -20370,7 +20490,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b11:title",
@@ -20567,7 +20687,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b08:text"
@@ -20605,7 +20725,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b11:text"
@@ -20726,7 +20846,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b19:title",
@@ -20809,7 +20929,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b03:title",
@@ -20848,7 +20968,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b05:text"
@@ -20983,7 +21103,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b15:text"
@@ -21029,7 +21149,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b17:title",
@@ -21049,7 +21169,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b19:text"
@@ -21209,7 +21329,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b01:text"
@@ -21284,7 +21404,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b06:head",
@@ -21312,7 +21432,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b07:text"
@@ -21504,7 +21624,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b20:text"
@@ -21578,7 +21698,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b25:items[0]",
@@ -21606,7 +21726,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b27:items[0]",
@@ -21671,7 +21791,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b04:text"
@@ -21690,7 +21810,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b06:head",
@@ -21711,7 +21831,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b07:title",
@@ -21807,7 +21927,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b13:text"
@@ -22056,7 +22176,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b10:title",
@@ -22324,7 +22444,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b04:text"
@@ -22457,7 +22577,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b14:head",
@@ -22548,7 +22668,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b02:text"
@@ -22585,7 +22705,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b05:text"
@@ -22602,7 +22722,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b07:text"
@@ -22641,7 +22761,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "baseline-tests:b09:title",
@@ -23843,7 +23963,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b02:text"
@@ -23905,7 +24025,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b07:text"
@@ -23924,7 +24044,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b08:head",
@@ -23967,7 +24087,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b11:head",
@@ -23989,7 +24109,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b12:title",
@@ -24108,7 +24228,7 @@
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "running-guide:b05:text"
@@ -24205,7 +24325,7 @@
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "running-guide:b12:title",
@@ -24217,15 +24337,17 @@
    "chapter": "running-guide",
    "chapterTitle": "Running",
    "blockType": "list",
-   "text": "Build mostly on easy running.. Add harder sessions slowly.. No distance increase is proven safe. Over 30% a week looks less wise for novices, on uncertain evidence.. Change one thing at a time.",
-   "sources": [],
+   "text": "Build mostly on easy running.. Add harder sessions slowly.. No distance increase is proven safe. In novices, adding over 30% across two weeks was linked to more of some overuse injuries, on uncertain evidence.. Change one thing at a time.",
+   "sources": [
+    "nielsen2014"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
-   "clinicalReview": false,
+   "evidence": "partly_checked",
+   "clinicalReview": true,
    "claimIds": [
     "running-guide:b14:items[0]",
     "running-guide:b14:items[1]",
@@ -24244,7 +24366,7 @@
    "chapterSources": [
     "saez2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "athletic-power:b01:text"
@@ -24298,7 +24420,7 @@
    "chapterSources": [
     "saez2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "athletic-power:b05:text"
@@ -24315,7 +24437,7 @@
    "chapterSources": [
     "saez2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "athletic-power:b07:head",
@@ -24337,7 +24459,7 @@
    "chapterSources": [
     "saez2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "athletic-power:b09:text"
@@ -24498,7 +24620,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b08:text"
@@ -24516,7 +24638,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b10:text"
@@ -24595,7 +24717,7 @@
    "chapterSources": [
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "boxing-solo:b01:text"
@@ -24630,7 +24752,7 @@
    "chapterSources": [
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "boxing-solo:b05:head",
@@ -24651,7 +24773,7 @@
    "chapterSources": [
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "boxing-solo:b06:text"
@@ -24668,7 +24790,7 @@
    "chapterSources": [
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "boxing-solo:b07:text"
@@ -24704,7 +24826,7 @@
    "chapterSources": [
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "boxing-solo:b11:items[0]",
@@ -24830,7 +24952,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "home-training-guide:b01:text"
@@ -24868,7 +24990,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "home-training-guide:b05:head",
@@ -24891,7 +25013,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "home-training-guide:b07:text"
@@ -24909,7 +25031,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "home-training-guide:b09:text"
@@ -25416,7 +25538,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b10:do.title",
@@ -25443,7 +25565,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b11:text"
@@ -25529,7 +25651,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "building-a-week:b19:text"

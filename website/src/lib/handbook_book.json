@@ -1755,7 +1755,7 @@
     "items": [
      {
       "title": "Cardio does not kill gains",
-      "text": "Adding cardio to lifting does not reduce muscle growth overall; very large amounts of running may slightly reduce leg strength gains. {schumann2022}"
+      "text": "Adding cardio to lifting did not reduce muscle growth or maximal strength on average; only explosive strength gains were blunted, mainly when both were done in the same session. {schumann2022}"
      },
      {
       "title": "Do the priority first",
@@ -2805,9 +2805,11 @@
   "minutes": 12,
   "sources": {
    "schoenfeld2016f": "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2016;46(11):1689-1697.",
+   "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "grgic2018f": "Grgic J, Schoenfeld BJ, Davies TB, Lazinica B, Krieger JW, Pedisic Z. Effect of resistance training frequency on gains in muscular strength: a systematic review and meta-analysis. Sports Med 2018;48(5):1207-1220.",
    "schoenfeld2017l": "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res 2017;31(12):3508-3523.",
-   "refalo2023": "Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y"
+   "refalo2023": "Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y",
+   "robinson2024": "Robinson ZP et al. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med 2024;54(9):2209-2231. doi:10.1007/s40279-024-02069-2"
   },
   "blocks": [
    {
@@ -2898,7 +2900,7 @@
    },
    {
     "t": "p",
-    "text": "For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. {schoenfeld2016f} For strength, frequency matters little once weekly sets are the same, so pick the layout that fits your week. {grgic2018f} A split that hits each muscle only once a week (\"bro split\") wastes a beginner's fast recovery."
+    "text": "For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. {schoenfeld2016f} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week (\"bro split\") wastes a beginner's fast recovery."
    },
    {
     "t": "h2",
@@ -3421,7 +3423,7 @@
    },
    {
     "t": "p",
-    "text": "Sets stopped 1 to 3 reps short of failure build about as much muscle as sets to failure, with less fatigue. {refalo2023} People misjudge how close they are, so take a set to failure now and then on a safe move to calibrate. Beginners should not grind squats, deadlifts or presses to failure while learning them."
+    "text": "Sets stopped 1 to 3 reps short of failure build about as much muscle as sets to failure, with less fatigue, though one later analysis found growth rising slightly as sets end closer to failure. {refalo2023} {robinson2024} People misjudge how close they are, so take a set to failure now and then on a safe move to calibrate. Beginners should not grind squats, deadlifts or presses to failure while learning them."
    },
    {
     "t": "h2",
@@ -3756,7 +3758,7 @@
     "kind": "evidence",
     "title": "Evidence: emerging",
     "paras": [
-     "In 30 trained people who trained each leg differently for 8 weeks, leg extensions favoured one part of the quadriceps and leg press favoured another. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result. {burke2025}"
+     "In 28 people who trained each leg differently for 8 weeks, leg extensions grew one part of the quadriceps more than leg press did, while another part grew about the same with either. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result. {burke2025}"
     ]
    },
    {
@@ -4224,7 +4226,7 @@
    },
    {
     "t": "p",
-    "text": "Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise. {strey2026}"
+    "text": "Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise. {strey2026} A full range of motion stays the default."
    },
    {
     "t": "p",
@@ -4297,7 +4299,7 @@
     "kind": "evidence",
     "title": "Evidence: emerging",
     "paras": [
-     "Thirty trained people did different exercises with each leg, twice a week for 8 weeks. Leg extension favoured the rectus femoris, part of the quadriceps. Leg press favoured the vastus lateralis, another part. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study. {burke2025}"
+     "Of 30 people who did different exercises with each leg, twice a week for 8 weeks, 28 finished. Leg extension grew the rectus femoris, part of the quadriceps, more than leg press did. The vastus lateralis, another part, grew about the same with either. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study. {burke2025}"
     ]
    },
    {
@@ -4541,7 +4543,8 @@
   "sources": {
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "burke2025": "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
-   "strey2026": "Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5"
+   "strey2026": "Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5",
+   "williams2017": "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y"
   },
   "blocks": [
    {
@@ -4746,7 +4749,7 @@
    {
     "t": "list",
     "items": [
-     "Variation is not required. Periodised plans were not found better for healthy adults.",
+     "Variation is not required. The ACSM found periodised plans not clearly better for healthy adults, though one meta-analysis found a modest strength advantage; for muscle, the difference is unclear. {acsm2026} {williams2017}",
      "Changing costs you your reference numbers and some practice time. Keep what is still working.",
      "Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.",
      "Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.",
@@ -4817,7 +4820,7 @@
    },
    {
     "t": "p",
-    "text": "A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared partial ranges and is indirect here. {strey2026}"
+    "text": "A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared partial ranges and is indirect here, so a full range of motion stays the default. {strey2026}"
    },
    {
     "t": "h2",
@@ -6945,6 +6948,7 @@
    "lichtman1992": "Lichtman SW et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. N Engl J Med 1992;327(27):1893-1898.",
    "barakat2020": "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
    "garthe2011": "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
+   "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
    "johnstone2005": "Johnstone AM, Murison SD, Duncan JS, Rance KA, Speakman JR. Factors influencing variation in basal metabolic rate include fat-free mass, fat mass, age, and circulating thyroxine but not sex, circulating leptin, or triiodothyronine. Am J Clin Nutr 2005;82(5):941-948.",
    "ward2019": "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199."
   },
@@ -7059,7 +7063,7 @@
    },
    {
     "t": "p",
-    "text": "It happens most in beginners, people returning after a break, and people carrying more fat. {barakat2020} Lean, experienced lifters rarely manage both. Losing slowly helps: athletes who lost about 0.7% of body weight a week gained muscle, while those losing about 1.4% a week did not. {garthe2011}"
+    "text": "It happens most in beginners, people returning after a break, and people carrying more fat. {barakat2020} Lean, experienced lifters rarely manage both. Losing slowly helps: athletes who lost about 0.7% of body weight a week gained muscle, while those aiming for 1.4% a week (who actually lost about 1%) kept their muscle but did not gain any. {garthe2011}"
    },
    {
     "t": "band",
@@ -7091,7 +7095,7 @@
       "tone": "bad"
      }
     ],
-    "source": "garthe2011"
+    "source": "helms2014"
    },
    {
     "t": "p",
@@ -8115,7 +8119,7 @@
      },
      {
       "title": "Caffeine and sleep",
-      "text": "None within about 6 hours of bed. {issncaffeine}"
+      "text": "Levlofit tip: none within about 6 hours of bed."
      }
     ]
    },
@@ -15171,7 +15175,7 @@
     "items": [
      "Build mostly on easy running.",
      "Add harder sessions slowly.",
-     "No distance increase is proven safe. Over 30% a week looks less wise for novices, on uncertain evidence.",
+     "No distance increase is proven safe. In novices, adding over 30% across two weeks was linked to more of some overuse injuries, on uncertain evidence. {nielsen2014}",
      "Change one thing at a time."
     ]
    }

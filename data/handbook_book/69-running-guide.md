@@ -29,5 +29,5 @@ So no percentage is proven safe, including the popular "10% rule". A sensible ap
 ## Key takeaways
 - Build mostly on easy running.
 - Add harder sessions slowly.
-- No distance increase is proven safe. Over 30% a week looks less wise for novices, on uncertain evidence.
+- No distance increase is proven safe. In novices, adding over 30% across two weeks was linked to more of some overuse injuries, on uncertain evidence. {nielsen2014}
 - Change one thing at a time.
