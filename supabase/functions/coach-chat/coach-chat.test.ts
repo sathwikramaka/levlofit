@@ -2217,6 +2217,23 @@ test('token budget: with every chapter listed, questions keep a Handbook passage
   }
 });
 
+test('Docker test fixes: mixed-case labels are stripped, and the food block spells out what a vegetarian never gets', async () => {
+  const { stripLabels } = await import('../_shared/red-flags.ts');
+  assert.equal(stripLabels('Less from food [Supplement Reference].'), 'Less from food.');
+  assert.equal(stripLabels('*DUE CHECK\u2011IN:* How are you?'), '*Check-in:* How are you?');
+  assert.equal(stripLabels('See [plan](https://x.test).'), 'See [plan](https://x.test).');
+  const never = async (diet_type: string) => {
+    useDb(tables({ dietary_profiles: { data: { diet_type, restrictions: [], other_restrictions: [] } } }));
+    fakeLlm('ok');
+    await post({ message: 'Which foods give me protein?' });
+    return /"neverSuggest":(\[[^\]]*\])/.exec(systemPrompt())![1];
+  };
+  assert.match(await never('vegetarian'), /eggs/);
+  assert.doesNotMatch(await never('eggitarian'), /eggs/);
+  assert.match(await never('vegan'), /paneer/);
+  assert.doesNotMatch(await never('non_vegetarian'), /chicken/);
+});
+
 test('proposal rules are sent only with the options they are about', async () => {
   useDb(tables());
   fakeLlm('ok');

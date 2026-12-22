@@ -302,7 +302,7 @@ export function handbookBlock(hits: Hit[], corpus: Corpus = HANDBOOK): string {
 }
 
 /** Rules added to the system prompt for using the passages. */
-export const CITATION_RULES = `Handbook passages: when HANDBOOK PASSAGES are listed and you use one, cite it right after the sentence as [H:id], copying an id exactly as listed. Never cite an id that is not listed, and never invent sources, studies or numbers. A passage whose evidence is "not yet checked" is Levlofit's general guidance: do not call it proven, verified or evidence-based. A passage that "needs clinical review" must not be presented as medical advice. If no passage covers the question, say the Handbook does not cover it.`;
+export const CITATION_RULES = `Handbook passages: when HANDBOOK PASSAGES are listed and you use one, cite it right after the sentence as [H:id], copying an id exactly as listed. When a listed passage truly supports your answer, use it and cite at least one. Never cite an id that is not listed, and never invent sources, studies or numbers. A passage whose evidence is "not yet checked" is Levlofit's general guidance: do not call it proven, verified or evidence-based. A passage that "needs clinical review" must not be presented as medical advice. If no passage covers the question, say the Handbook does not cover it.`;
 
 export type Grounding = {
   text: string;

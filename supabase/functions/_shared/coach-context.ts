@@ -611,6 +611,12 @@ export function summaryTurns(summary: string | null): { role: 'user' | 'assistan
 
 // ---- the context block ------------------------------------------------------------------------------------
 
+const DIET_NEVER: Record<string, string[]> = {
+  eggitarian: ['meat', 'chicken', 'fish', 'seafood'],
+  vegetarian: ['meat', 'chicken', 'fish', 'seafood', 'eggs, not even as an option'],
+  vegan: ['meat', 'chicken', 'fish', 'seafood', 'eggs', 'milk, curd, paneer, ghee or whey', 'honey'],
+};
+
 function planCard(plan: Json, withFood: boolean): Json {
   const nutrition = (plan.nutrition ?? {}) as Json;
   const phase = (plan.phase ?? null) as Json | null;
@@ -686,7 +692,8 @@ export function buildCoachContext(i: CoachInputs): { text: string; withFood: boo
           otherExclusions: ((d.other_restrictions as string[] | undefined) ?? []).slice(0, OTHER_MAX).map((o) => String(o).slice(0, OTHER_CHARS)),
           budgetTier: d.budget_tier ?? null,
           budgetInrPerDay: d.budget_tier === 'custom' ? [d.budget_min_inr ?? null, d.budget_max_inr ?? null] : null,
-          neverSuggest: ['beef', 'pork'],
+          // Spelled out by diet: "vegetarian" alone still got "3 eggs (if you include them)" (Docker test 2026-12-23).
+          neverSuggest: ['beef', 'pork', 'gelatin', ...(DIET_NEVER[String(d.diet_type)] ?? [])],
           // Build my plate (dietary_profiles, B2): conditions the person chose to tell the meal planner, and shakes a day.
           healthConditions: ((d.health_conditions as string[] | undefined) ?? []).filter((c) => CONDITION_NAMES.includes(c)),
           proteinShakesPerDay: typeof d.whey_scoops === 'number' ? d.whey_scoops : 0,
