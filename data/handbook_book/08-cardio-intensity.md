@@ -14,7 +14,7 @@ Cardio guidelines count minutes of moderate or vigorous activity. You can judge 
 > WHO rates light activity at 2 to 4, moderate at 5 or 6 and vigorous at 7 or 8 on a 0 to 10 scale of perceived exertion, relative to each person's capacity. {who2020}
 
 ## Three ways to meet the weekly minimum
-One vigorous minute counts as two moderate ones.
+WHO treats 75 vigorous minutes as matching 150 moderate minutes, so one vigorous minute does the work of about two moderate ones. {who2020}
 | Your week | Minutes |
 | All moderate | 150 |
 | All vigorous | 75 |
@@ -28,5 +28,5 @@ Running uses a talk test for the same idea; see [[running-guide|Running]]. Lifti
 
 ## Key takeaways
 - Rate cardio effort 0 to 10: 5 or 6 is moderate, 7 or 8 is vigorous.
-- One vigorous minute counts like two moderate minutes toward the weekly target.
+- WHO treats 75 vigorous minutes as matching 150 moderate minutes.
 - Mix both to reach at least 150 moderate-equivalent minutes a week.

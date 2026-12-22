@@ -353,3 +353,16 @@ test('handbook only: quotes prose passages with citations, never a clinical one,
   assert.equal(handbookOnlyReply(hits, () => false), null);
   assert.equal(handbookOnlyReply([]), null);
 });
+
+test('A to Z round 1: everyday questions reach the chapter that answers them', () => {
+  const first = (q: string) => retrieve(q)[0]?.passage.chapter;
+  assert.equal(first('How should I train for my first 5 km run?'), 'endurance-training');
+  assert.equal(first('What is zone 2 training?'), 'endurance-training');
+  assert.equal(first('Do I need linear or undulating periodisation?'), 'periodization');
+  assert.equal(first('My bench press has not gone up in two months'), 'plateaus');
+  assert.equal(first('How many rest days do I need a week?'), 'recovery');
+  assert.equal(first('Should I train differently on my period?'), 'women');
+  assert.equal(first('I am a complete beginner, where do I start?'), 'start-here');
+  assert.equal(first('How long should I rest between sets?'), 'exercise-science', 'rest between sets keeps its own chapter');
+  assert.ok(HANDBOOK.passages.some((p) => p.chapter === 'endurance-training' && p.evidence === 'checked'));
+});

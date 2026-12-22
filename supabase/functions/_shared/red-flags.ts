@@ -75,6 +75,21 @@ export function solidsInGrams(reply: string): string {
 export const SUPPLEMENT_SAFETY_LINE =
   'Supplements are optional and food comes first. If you are pregnant or breastfeeding, have kidney or liver disease, take regular medicines or are under 18, check with your doctor or pharmacist before starting one.';
 
+/**
+ * Clinical topics (owner decision 2026-12-22, no clinician reviewer yet): pregnancy, heart, blood pressure, diabetes,
+ * thyroid, kidney or liver disease, medicines, eating disorders and similar. The Handbook's clinical passages stay
+ * hidden; the coach gives general safety only and always ends with a check-with-your-doctor line.
+ */
+export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent)\b/i;
+export const CLINICAL_LINE = 'This touches on a health condition, so please check with your doctor before you change your training or food for it.';
+export function isClinicalTalk(message: string): boolean {
+  return CLINICAL_TALK.test(message);
+}
+export function withClinicalSafety(reply: string, clinical: boolean): string {
+  if (!clinical || /\b(doctor|physician|gynaecologist|gynecologist|cardiologist|obstetrician|midwife)\b/i.test(reply)) return reply;
+  return `${reply.trimEnd()}\n\n${CLINICAL_LINE}`;
+}
+
 export function withSupplementSafety(reply: string, aboutSupplements: boolean): string {
   if (!aboutSupplements || /\b(doctor|pharmacist|physician)\b/i.test(reply)) return reply;
   return `${reply.trimEnd()}\n\n${SUPPLEMENT_SAFETY_LINE}`;

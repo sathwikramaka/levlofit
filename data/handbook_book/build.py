@@ -28,22 +28,21 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 # Each content release writes a new migration; earlier ones are applied and never rewritten.
-MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222100000_handbook_book_review_fixes.sql"
+MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222900000_handbook_a2z_round1.sql"
 # The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
-    "heart-rate-calories", "choosing-a-programme", "push-sessions", "pull-sessions", "leg-sessions", "push-variation",
-    "pull-variation", "weight-change-answers", "supplements-guide", "running-guide",
+    "welcome", "cardio-intensity", "protein", "muscle-gain", "endurance-training", "periodization",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
-RELEASE_NOTE = """review fixes of 2026-12-22: five statements that misread their source are corrected,
--- eight are reworded to match what the source found, and one new source (williams2017) is added
--- Order at release: this file and coach-chat (new passages) together, then the website. It does not depend on
--- generate-plan 3.7.0, and generate-plan 3.7.0 does not depend on it. The app reads the chapters from the table."""
+RELEASE_NOTE = """A to Z guide, round 1 (2026-12-22): new Volume VII "Reference" with Endurance training in depth (78) and
+-- Periodisation and peaking (79), inserted as new ids; Welcome names the seventh volume; claim-check fixes to Easy, moderate and hard cardio, Protein and
+-- Gaining muscle (Morton 2018's interval to 2.2 g per kg; WHO's 75 vigorous = 150 moderate minutes).
+-- Order at release: this file and coach-chat (new passages) together; the app reads the chapters from the table."""
 REDIRECTS = HERE.parents[1] / "website" / "public" / "_redirects"
-ROMAN = ["I", "II", "III", "IV", "V", "VI"]
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 # Old chapter addresses people may have saved, and the book chapter that replaces each.
 MOVED = {
     "how-training-works": "exercise-science", "effort-and-rir": "exercise-science", "warm-up": "warmup-mobility",

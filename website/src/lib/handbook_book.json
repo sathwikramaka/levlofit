@@ -6,8 +6,8 @@
   "partTitle": "Training",
   "volume": "Volume I · Training",
   "title": "Welcome to the Handbook",
-  "summary": "What this book covers, how its six volumes fit together, and the words it uses.",
-  "minutes": 2,
+  "summary": "What this book covers, how its seven volumes fit together, and the words it uses.",
+  "minutes": 3,
   "sources": {
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
   },
@@ -18,11 +18,11 @@
    },
    {
     "t": "p",
-    "text": "This book explains the why behind your Levlofit plan. Read the opening chapters in order, then come back to any chapter when a question comes up."
+    "text": "This book explains the why behind your Levlofit plan. Read the opening chapters in order, then come back to any chapter when a question comes up. [[building-a-week|Putting it all together]] closes the main book, and Volume VII holds deeper reference chapters."
    },
    {
     "t": "h2",
-    "text": "The six volumes"
+    "text": "The seven volumes"
    },
    {
     "t": "rows",
@@ -54,6 +54,10 @@
      [
       "VI. Disciplines",
       "General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40"
+     ],
+     [
+      "VII. Reference",
+      "Deeper chapters to dip into: endurance training, periodisation and peaking, with more added over time"
      ]
     ]
    },
@@ -164,7 +168,7 @@
    {
     "t": "list",
     "items": [
-     "The book has six volumes: Training, Nutrition, Recovery, Physique, Tracking and Disciplines.",
+     "The book has six main volumes, Training, Nutrition, Recovery, Physique, Tracking and Disciplines, and a seventh for reference.",
      "Evidence notes say how strong the research is. Levlofit rules are starting points, not findings.",
      "It is written for adults, and it does not replace your doctor."
     ]
@@ -1533,7 +1537,7 @@
    },
    {
     "t": "p",
-    "text": "One vigorous minute counts as two moderate ones."
+    "text": "WHO treats 75 vigorous minutes as matching 150 moderate minutes, so one vigorous minute does the work of about two moderate ones. {who2020}"
    },
    {
     "t": "rows",
@@ -1580,7 +1584,7 @@
     "t": "list",
     "items": [
      "Rate cardio effort 0 to 10: 5 or 6 is moderate, 7 or 8 is vigorous.",
-     "One vigorous minute counts like two moderate minutes toward the weekly target.",
+     "WHO treats 75 vigorous minutes as matching 150 moderate minutes.",
      "Mix both to reach at least 150 moderate-equivalent minutes a week."
     ]
    }
@@ -6246,11 +6250,12 @@
   "volume": "Volume II · Nutrition",
   "title": "Protein",
   "summary": "How much, from what, and how little the rest matters.",
-  "minutes": 4,
+  "minutes": 5,
   "sources": {
    "issnprotein": "Jager R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8",
    "icmr2020": "ICMR-National Institute of Nutrition. Nutrient Requirements for Indians (RDA and EAR), 2020.",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "morton2018": "Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384.",
    "usda174275": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
    "ifct2017": "Longvah T et al. Indian Food Composition Tables 2017. ICMR-National Institute of Nutrition, Hyderabad."
   },
@@ -6308,6 +6313,18 @@
    {
     "t": "p",
     "text": "These figures are per kg of body weight, except the last row. If you train and eat between about 1.4 and 2.0 g per kg, you are in the supported range."
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: strong, from a meta-analysis",
+    "paras": [
+     "In a meta-analysis of 49 trials, muscle gains from training levelled off at about 1.6 g of protein per kg a day, with a 95% confidence interval reaching 2.2 g per kg. {morton2018}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Levlofit sets most plans at 1.6 g per kg, and 2.2 g per kg for experienced lifters who are cutting or recomposing and for anyone on a hard cut. From a BMI of 30, it counts the weight at BMI 30 for your height."
    },
    {
     "t": "h2",
@@ -7242,7 +7259,8 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "In a meta-analysis of 49 trials, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. {morton2018}"
+     "In a meta-analysis of 49 trials, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. {morton2018}",
+     "The estimate's 95% confidence interval reached 2.2 g per kg, so up to 2.2 g per kg covers almost everyone. {morton2018}"
     ]
    },
    {
@@ -7295,7 +7313,7 @@
     "t": "list",
     "items": [
      "A small surplus, about 10% above maintenance, adds muscle with less fat.",
-     "Protein beyond about 1.6 g per kg gave no extra average muscle gain.",
+     "Protein beyond about 1.6 g per kg gave no extra average muscle gain; up to 2.2 g per kg covers almost everyone.",
      "A big surplus mostly adds fat."
     ]
    }
@@ -16138,6 +16156,403 @@
    {
     "t": "p",
     "text": "You do not need the perfect programme, diet or supplement. You need a sensible plan, done most weeks, for a long time. Train with effort, add a little over time, eat for your goal, sleep, and keep going. Everything else in this book helps, but only on top of that."
+   }
+  ]
+ },
+ {
+  "slug": "endurance-training",
+  "number": 78,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Endurance training in depth",
+  "summary": "How much easy and hard work to do, which intervals help, how to build up distance safely, how to taper and how to fuel long sessions.",
+  "minutes": 5,
+  "sources": {
+   "stoggl2015": "Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295. doi:10.3389/fphys.2015.00295",
+   "rosenblat2025": "Rosenblat MA et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55(3):655-673. doi:10.1007/s40279-024-02149-3",
+   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "milanovic2015": "Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. Sports Med 2015;45:1469-1481. doi:10.1007/s40279-015-0365-0",
+   "frandsen2025": "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
+   "blagrove2018": "Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7",
+   "bosquet2007": "Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39(8):1358-1365. doi:10.1249/mss.0b013e31806010e0",
+   "jeukendrup2014": "Jeukendrup A. A step towards personalized sports nutrition: carbohydrate intake during exercise. Sports Med 2014;44(Suppl 1):S25-S33. doi:10.1007/s40279-014-0148-z"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Endurance comes mostly from a lot of easy aerobic work, plus a smaller amount of hard intervals, built up gradually so your muscles, tendons and bones keep pace with your heart and lungs. This chapter goes deeper than [[running-guide|Running]] and [[cardio-intensity|Easy, moderate and hard cardio]]. It applies to running, cycling, swimming, rowing and walking alike."
+   },
+   {
+    "t": "h2",
+    "text": "How much easy and how much hard"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from studies of trained athletes",
+    "paras": [
+     "A review of training records found that most well-trained and elite endurance athletes train in a pyramid: a high share of high-volume, low-intensity training, with less threshold work and less hard work. {stoggl2015}",
+     "The same review reports a common model of 75 to 80% of training at low intensity, about 5% at threshold and 15 to 20% hard. {stoggl2015}"
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: no clear winner",
+    "paras": [
+     "A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised split (mostly easy, some very hard, little in between) and a pyramidal split. {rosenblat2025}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "These numbers come from trained athletes. This is a Levlofit tip, not a research finding: whatever your level, keep easy days truly easy, and make no more than one to three sessions a week hard."
+   },
+   {
+    "t": "h2",
+    "text": "Zone 2 and easy cardio"
+   },
+   {
+    "t": "p",
+    "text": "\"Zone 2\" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. Claims that it is uniquely good for burning fat are stronger on social media than in trials. Its real value is that it lets you do a lot of training without much fatigue. This is Levlofit guidance."
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: strong, for health",
+    "paras": [
+     "WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or an equivalent combination. {who2020}"
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Intervals"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate",
+    "paras": [
+     "A meta-analysis of controlled trials found that high-intensity interval training (HIT) raised maximal oxygen uptake (VO2max) a little more than continuous endurance training. {milanovic2015}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "The formats below are common coaching practice, not tested prescriptions. Pick one at a time."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Type",
+     "Example",
+     "What it trains"
+    ],
+    "rows": [
+     [
+      "Long intervals",
+      "4 x 4 minutes hard, 3 minutes easy between",
+      "Top-end aerobic fitness"
+     ],
+     [
+      "Threshold",
+      "3 x 10 minutes at \"comfortably hard\", where you can say a few words",
+      "Holding a strong pace for longer"
+     ],
+     [
+      "Short intervals",
+      "10 to 20 rounds of 30 seconds hard, 30 seconds easy",
+      "Aerobic fitness and speed, with less monotony"
+     ],
+     [
+      "Sprint intervals",
+      "4 to 6 x 30 seconds all-out, 4 minutes easy between",
+      "Large gains for little time; very demanding"
+     ],
+     [
+      "Hills",
+      "6 to 10 x 30 to 90 seconds uphill, walk or jog down",
+      "Leg strength and power with less impact"
+     ]
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Build up first",
+    "paras": [
+     "Hard intervals are for people who already have a few weeks of easy training. Stop at once for chest pain, dizziness or unusual breathlessness."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Building distance safely"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from one large cohort",
+    "paras": [
+     "In a study of more than 5,200 runners, overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link. {frandsen2025}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So watch your longest single run, not only your weekly total. This is a Levlofit tip: let your next long run be at most about 10% longer than your longest run of the past month."
+   },
+   {
+    "t": "h2",
+    "text": "Strength training for runners"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate",
+    "paras": [
+     "A review of 24 studies in runners with at least six months of experience found that adding strength training usually improved running economy by 2 to 8%, and tended to improve time-trial performance over 1.5 to 10 km, without harming body composition. It suggested two to three strength sessions a week. {blagrove2018}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Heavy lifting, explosive lifts and jumps were all used in those studies. [[combining-training|Hybrid training]] explains how to fit both into one week."
+   },
+   {
+    "t": "h2",
+    "text": "Plans for common goals"
+   },
+   {
+    "t": "p",
+    "text": "These ranges are common coaching practice, not research findings. Beginners should stay at the low end, and your Levlofit plan sets your own sessions."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Goal",
+     "Typical week",
+     "Key sessions",
+     "Plan length"
+    ],
+    "rows": [
+     [
+      "First 5 km, from walking",
+      "3 walk-run sessions",
+      "1 minute run, 2 minutes walk, building to 30 minutes of running",
+      "8 to 10 weeks"
+     ],
+     [
+      "Faster 5 km",
+      "20 to 40 km",
+      "One interval session, one tempo run, one long run",
+      "8 to 12 weeks"
+     ],
+     [
+      "10 km",
+      "30 to 50 km",
+      "Threshold intervals, a long run of up to about 15 km",
+      "10 to 12 weeks"
+     ],
+     [
+      "Half marathon",
+      "35 to 60 km",
+      "Tempo runs, a long run of up to 18 to 20 km",
+      "12 to 16 weeks"
+     ],
+     [
+      "Marathon",
+      "50 to 90 km",
+      "A long run of up to 30 to 35 km, race-pace segments",
+      "16 to 20 weeks"
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Tapering before a race"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate",
+    "paras": [
+     "A meta-analysis found that the best taper lasted about two weeks, with training volume cut by 41 to 60% and training intensity kept the same. {bosquet2007}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "In practice: in the last two weeks, run less but keep a little of your faster running, so you arrive fresh but sharp."
+   },
+   {
+    "t": "h2",
+    "text": "Fuel for long sessions"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate",
+    "paras": [
+     "A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single carbohydrate source can be used at up to about 60 g an hour, and ultra-endurance events call for about 90 g an hour, which needs a mix of carbohydrate types such as glucose with fructose. {jeukendrup2014}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Bananas, dates and jaggery snacks are easy Indian choices. This is a Levlofit tip: practise eating on long training runs before you rely on it in a race. [[hydration|Hydration and electrolytes]] covers drinks and heat."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Most endurance training should be easy; keep one to three sessions a week hard.",
+     "Intervals raise VO2max a little more than steady training, in small doses.",
+     "Keep each long run within about 10% of your longest run of the past month.",
+     "Runners gain economy from two to three strength sessions a week.",
+     "Taper for about two weeks: less volume, same intensity.",
+     "Fuel sessions over an hour with carbohydrate you have practised with."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "periodization",
+  "number": 79,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Periodisation and peaking",
+  "summary": "Linear, undulating and block plans, what the research says each one does, and how to peak for a test day.",
+  "minutes": 2,
+  "sources": {
+   "moesgaard2022": "Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1",
+   "williams2017": "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Periodisation means planning how your training changes over weeks and months, rather than repeating the same workout. It matters more for strength than for muscle size, and much less than simply training hard and consistently. [[progressive-overload|Progressive overload]] and [[deload-week|Deload week]] cover the basics this chapter builds on."
+   },
+   {
+    "t": "h2",
+    "text": "What the research shows"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate",
+    "paras": [
+     "A meta-analysis of studies that matched total training volume found that periodised training gave larger gains in one-rep max (1RM) strength than non-periodised training, but muscle growth did not differ. {moesgaard2022}",
+     "Undulating periodisation gave larger 1RM gains than linear periodisation, an advantage seen in trained participants but not in untrained ones, and muscle growth did not differ between the two. {moesgaard2022}"
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from an earlier review",
+    "paras": [
+     "An earlier meta-analysis of 18 studies also found larger 1RM gains after periodised than non-periodised training. {williams2017}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So for muscle, any sensible plan with enough hard sets works. For maximal strength, planned variation adds a little, mostly once you are past the beginner stage."
+   },
+   {
+    "t": "h2",
+    "text": "The common models"
+   },
+   {
+    "t": "p",
+    "text": "These descriptions are common coaching practice, not tested prescriptions."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Model",
+     "How it works",
+     "Often used by"
+    ],
+    "rows": [
+     [
+      "Linear",
+      "Add a little weight each session or week, for example 2.5 kg on the squat",
+      "Beginners, in their first months"
+     ],
+     [
+      "Daily undulating",
+      "Heavy, medium and light days in one week, for example 5 x 3, 4 x 6 and 3 x 10",
+      "Intermediates"
+     ],
+     [
+      "Block",
+      "Blocks of 3 to 6 weeks, from more volume, to heavier work, to a peak",
+      "Lifters preparing for a test or meet"
+     ],
+     [
+      "Effort-based",
+      "Targets such as \"3 reps with 2 in reserve\", so the load moves with how you feel that day",
+      "Anyone who judges reps in reserve well"
+     ],
+     [
+      "Waves",
+      "Loads rise over three weeks, then a lighter week",
+      "Intermediates who like a simple pattern"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Levlofit plans start with linear progression and add variation as you level up."
+   },
+   {
+    "t": "h2",
+    "text": "Peaking for a test day"
+   },
+   {
+    "t": "p",
+    "text": "This is common coaching practice, not a research finding. Use it before a maximal test, a meet or a sports trial."
+   },
+   {
+    "t": "steps",
+    "title": "Three to four weeks out",
+    "items": [
+     {
+      "title": "Cut volume",
+      "text": "Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy."
+     },
+     {
+      "title": "Last heavy single",
+      "text": "Do your last heavy single 7 to 10 days before the test."
+     },
+     {
+      "title": "Light final week",
+      "text": "In the final week do only a few light sets, around 60 to 70% of your best."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "text": "For a lifting meet, a common way to pick attempts is: a first lift you could make on a bad day, a second near your best, and a third as your record try."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Periodisation adds a little maximal strength; it did not change muscle growth when volume was matched.",
+     "Undulating plans helped trained lifters' strength more than linear ones.",
+     "Beginners progress well with simple linear progression.",
+     "Before a test, cut volume, keep intensity, and make the last week light."
+    ]
    }
   ]
  }

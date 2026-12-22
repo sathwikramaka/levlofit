@@ -16,6 +16,7 @@ Aim for a surplus of 10 to 20% above maintenance. Levlofit starts at 10%. {iraki
 ## How much protein
 > evidence: Evidence: strong
 > In a meta-analysis of 49 trials, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. {morton2018}
+> The estimate's 95% confidence interval reached 2.2 g per kg, so up to 2.2 g per kg covers almost everyone. {morton2018}
 See [[protein|Protein]] for the full picture.
 
 ## Eating more when you are never hungry
@@ -32,5 +33,5 @@ See [[protein|Protein]] for the full picture.
 
 ## Key takeaways
 - A small surplus, about 10% above maintenance, adds muscle with less fat.
-- Protein beyond about 1.6 g per kg gave no extra average muscle gain.
+- Protein beyond about 1.6 g per kg gave no extra average muscle gain; up to 2.2 g per kg covers almost everyone.
 - A big surplus mostly adds fat.
