@@ -446,7 +446,7 @@ test('3.4 schedule: chosen weekdays cap the week and are copied to the plan; non
 });
 
 test('protein for BMI 30 or more stays on body weight until a reference-weight source is approved (B6 blocker)', () => {
-  // No source in data/handbook_v4/sources_register.csv supports a reference or adjusted body weight, so the engine
+  // No source in the Handbook sources register supports a reference or adjusted body weight, so the engine
   // keeps g/kg of actual weight (ISSN). This test records today's behaviour; change it with a sourced rule only.
   const heavy = generatePlan({ ...base, heightCm: 170, weightKg: 110, weightGoal: 'cut' }); // BMI 38.1
   assert.equal(heavy.nutrition.proteinG, Math.round(110 * heavy.nutrition.proteinPerKg));

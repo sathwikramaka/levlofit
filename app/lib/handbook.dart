@@ -1,5 +1,5 @@
 // The Handbook: chapter list with search, and a reader that draws each chapter from visual blocks.
-// Content lives in handbook_chapters.blocks (built by data/build_handbook.py). Every number there is cited.
+// Content lives in handbook_chapters.blocks (built by data/handbook_book/build.py). Every number there is cited.
 // Book chapters (data/handbook_book/build.py) are long reading: h2, h3, p, list, note and rows blocks.
 import 'dart:convert';
 import 'dart:math' as math;

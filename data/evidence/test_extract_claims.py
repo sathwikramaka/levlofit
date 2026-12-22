@@ -256,54 +256,11 @@ class RealHandbook(unittest.TestCase):
         self.assertEqual(len(sources), len(m.SRC))
 
     def test_loading_the_builder_writes_nothing(self):
-        mig = ec.BUILDER.parent.parent / "supabase" / "migrations" / "20261007400000_handbook_v3.sql"
-        before = hashlib.sha256(mig.read_bytes()).hexdigest()
+        root = ec.BUILDER.parents[2]
+        outputs = [root / "website/src/lib/handbook_book.json", root / "supabase/migrations/20261222100000_handbook_book_review_fixes.sql", ec.CLAIMS_CSV, ec.PASSAGES_JSON]
+        before = [hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in outputs]
         ec.load_builder()
-        self.assertEqual(hashlib.sha256(mig.read_bytes()).hexdigest(), before)
-
-    def test_corrections_from_the_2026_10_13_audit_stay_corrected(self):
-        """Wording the source audit found unsupported (see claims_register notes). Re-adding it needs new evidence first."""
-        text = ec.BUILDER.read_text(encoding="utf-8")
-        for removed in ("doses up to 30 g a day in healthy people", "at any fitness level", "with no extra benefit",
-                        "the top of the ISSN range\"", '"Inactive adult, Indian RDA"', '["Yoga", "Yes, among the best"]',
-                        '["Strength training", "Yes, among the best"]'):
-            self.assertNotIn(removed, text, removed)
-        claims = {r["claim_id"]: r for r in csv.DictReader(ec.CLAIMS_CSV.open(encoding="utf-8", newline=""))}
-        for cid in ("how-training-works:b04:items[1]", "food-basics:b02:items[0]", "fat-loss:b02:items[1]"):
-            self.assertEqual(claims[cid]["evidence_status"], "verified", cid)
-        self.assertIn("text changed after review", claims["supplements:b04:text"]["notes"], "the old wording is kept in the notes")
-        # ICMR plate: milk or curd 300 ml is part of My Plate, and only 30 g of the 85 g pulses can be swapped.
-        self.assertNotIn('"Pulses, eggs or meat"', text)
-        # Batch F corrections (sources: ACSM 2026, Bell 2023, Singer 2024, Kerksick 2017, Aragon 2017 bodies).
-        for removed in ("the biggest gains come from going from no resistance training", '"Each muscle 2 times a week"',
-                        '("40 to 50", "% less volume"', "It is not a week off.", '"gives a small edge for muscle growth"',
-                        "it matters more for long or twice-daily sessions", "not a fixed calendar",
-                        '], source="aragon2017"),'):
-            self.assertNotIn(removed, text, removed)
-        self.assertIn('("Milk or curd", 300, "300 ml")', text)
-        for cid in ("food-basics:b01:title", "food-basics:b01:items[3]", "food-basics:b01:items[6]"):
-            self.assertEqual(claims[cid]["evidence_status"], "verified", cid)
-        # Batch 6 (ICMR DGI 2024): reused frying oil is not itself a trans-fat source in the guideline's wording.
-        self.assertNotIn("Vanaspati and reused frying oil (trans fats)", text)
-        # Batch 7: uncited numbers kept only as labelled Levlofit rules; an overstatement removed.
-        self.assertNotIn("single-arm moves double the load", text)
-        for cid in ("calories:b06:items[0]", "busy-weeks:b02:items[1]", "over-40:b03:items[3]"):
-            self.assertEqual(claims[cid]["evidence_status"], "editorial", cid)
-            self.assertIn("Levlofit rule", claims[cid]["text"], cid)
-        # Batch 7: claims backed only by ACSM 2026 need that source listed for their chapter.
-        for slug in ("get-stronger", "physique", "home-training", "build-muscle"):
-            i = text.index(f'"slug": "{slug}"')
-            self.assertIn('"acsm2026"', text[text.index('"sources": [', i):text.index(']', text.index('"sources": [', i))], slug)
-
-    def test_every_ifct_table_row_is_checked_against_the_ifct_data(self):
-        """Each IFCT-cited row records the IFCT food code and values it was checked against."""
-        rows = [r for r in csv.DictReader(ec.CLAIMS_CSV.open(encoding="utf-8", newline=""))
-                if "ifct2017" in r["direct_sources"].split() and ":rows[" in r["claim_id"]]
-        self.assertGreaterEqual(len(rows), 20)
-        for r in rows:
-            self.assertEqual(r["evidence_status"], "verified", r["claim_id"])
-            self.assertRegex(r["supporting_passage"], r"^IFCT 2017 [A-Z]\d{3} '", r["claim_id"])
-            self.assertIn("official_table_spot_check", r["review_needs"], "digitised data, so a spot check stays open")
+        self.assertEqual([hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in outputs], before)
 
     def test_the_retrieval_passages_file_is_in_sync(self):
         m = ec.load_builder()

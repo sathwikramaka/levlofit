@@ -7,9 +7,8 @@
 #              and a strict typecheck of the modules that do not depend on Deno
 #   deno       Deno 2 typecheck and lint of the Edge Function entry points, plus a runtime smoke test (no network
 #              beyond 127.0.0.1, dummy values only)
-#   handbook   evidence-register tests, register + retrieval-passage freshness, that the committed Handbook
-#              migration is exactly what data/build_handbook.py generates, the v4 draft book tests, and that the
-#              food micronutrient migration matches data/build_food_micros.py
+#   handbook   evidence-register tests, register + retrieval-passage freshness for the 77-chapter book
+#              (data/handbook_book), and that the food micronutrient migration matches data/build_food_micros.py
 #   database   local Supabase stack on the runner (Docker), every migration applied from scratch, pgTAP tests
 #
 # Not run here, on purpose:
@@ -173,14 +172,8 @@ jobs:
         run: python -I data/evidence/test_extract_claims.py -v
       - name: USDA FoodData Central builder tests (synthetic rows; the real import needs the owner-approved download)
         run: python -I data/fdc/test_build_foods_fdc.py -v
-      - name: Register and retrieval passages are in sync with the Handbook
-        run: python -I data/evidence/extract_claims.py --check
-      - name: Committed Handbook migration matches the builder
-        run: |
-          python -I data/build_handbook.py
-          git diff --exit-code -- supabase/migrations/20261007400000_handbook_v3.sql
-      - name: Handbook v4 draft book tests
-        run: python -I data/handbook_v4/test_book.py
+      - name: Register and retrieval passages are in sync with the Handbook (the 77-chapter book)
+        run: python -X utf8 -I data/evidence/extract_claims.py --check
       - name: Committed food micronutrient migration matches the builder
         run: |
           python -I data/build_food_micros.py

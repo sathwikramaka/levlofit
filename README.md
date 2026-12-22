@@ -86,8 +86,8 @@ supabase/
   tests/             pgTAP database tests
 website/             Next.js marketing site (home, privacy, terms, delete-account)
 data/                builders for foods, handbook and evidence registers (Python)
-  handbook_v4/       the 43-chapter book builder, claims and sources registers
-  evidence/          claim extraction, v3 registers
+  handbook_book/     the 77-chapter book builder, claims and sources registers
+  evidence/          claim extraction and checks
   ifct2017/ fdc/     food data sources
 tools/               verify.sh, production apply/backup scripts, converters
 docs/                plans, checklists, audits, decisions (see section 22)
@@ -372,11 +372,11 @@ A 43-chapter book in five parts (v4, live since step A24):
 | D. Train for your goal | general fitness, muscle, strength, physique, calisthenics, mobility and yoga, kettlebells, running, HYROX |
 | E. Staying with it, for life | soreness and injury, busy weeks, home training, training as a woman, after 40, mood and motivation, your first 12 weeks |
 
-- Built by `data/handbook_v4/build_handbook_v4.py` from the v3 content (`data/build_handbook.py`) into
-  `supabase/migrations/20261028200000_handbook_v4_book.sql`. Edit the builders, never the migration.
+- Built by `data/handbook_book/build.py` (77 chapters) into its migration. Edit the builder, never a migration. The
+  older v3 and v4 builders were removed on 2026-12-22; their migrations stay as history.
 - Every chapter is mostly visual blocks (stats, steps, compare, bars, scale, week, plate, cycle, table, flow, band),
   ends with key points and up next, and lists numbered references.
-- Evidence registers: `data/handbook_v4/claims_register.csv` and `sources_register.csv` record each claim's review
+- Evidence registers: `data/handbook_book/claims_register.csv` and `sources_register.csv` record each claim's review
   status; `extract_claims.py --sync` keeps them and the coach's passages file in step.
 - Not clinician-reviewed (owner decision): the app says "not medical advice and not reviewed by a clinician".
 
