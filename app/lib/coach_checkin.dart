@@ -194,6 +194,11 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
   bool get _complete => _questions.every((q) => q['optional'] != false || _answers[q['id']] != null);
 
   Future<void> _save() async {
+    final outOfRange = checkinRangeProblem(_questions, _answers);
+    if (outOfRange != null) {
+      setState(() => _error = outOfRange);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -290,4 +295,20 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
       ),
     );
   }
+}
+
+/// A message for the first number outside its question's range, or null. Shown on the card instead of saving, so a
+/// typo is never silently dropped as "No results entered" (the server checks the same ranges).
+String? checkinRangeProblem(List<Map<String, dynamic>> questions, Map<String, Object?> answers) {
+  for (final q in questions) {
+    if (q['type'] != 'number') continue;
+    final v = answers[q['id']];
+    if (v is! num) continue;
+    final lo = q['min'] as num?, hi = q['max'] as num?;
+    if ((lo != null && v < lo) || (hi != null && v > hi)) {
+      final unit = q['unit'] is String ? ' ${q['unit']}' : '';
+      return '${q['text']}: enter ${lo ?? 0} to ${hi ?? v}$unit. Check the number and try again.';
+    }
+  }
+  return null;
 }

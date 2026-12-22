@@ -4,7 +4,7 @@
 //   POST { dismissCheckin: id }                -> { dismissed: true }
 // Check-in rows and test results are written by the server only (service role), after the answers are checked here;
 // settings go through the person's own client (their row-level rights), like a save from Protocol.
-import { applyAnswers, cardFor, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, dueCheckin, type PastCheckin, DAY_MS } from './checkins.ts';
+import { applyAnswers, cardFor, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, type PastCheckin, DAY_MS } from './checkins.ts';
 import { summariseFoodLog } from './coach-context.ts';
 
 // deno-lint-ignore no-explicit-any
@@ -15,7 +15,7 @@ const isoDaysAgo = (today: string, n: number) => new Date(Date.parse(`${today}T0
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const fail = (status: number, error: string) => json({ error }, status);
 
-export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>; goals: string[]; supplements: string[] }
+export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>; goals: string[]; experience: Record<string, string>; supplements: string[] }
 
 /**
  * Everything the rules need, from the person's own rows. `lifts` reads set_logs (for the stall rule) and `weights`
@@ -26,7 +26,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
   const [plan, profile, goals, workouts, lifts, weights, food, daily, tests, past, diet] = await Promise.all([
     db.from('generated_plans').select('plan, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     db.from('profiles').select('sex, days_per_week, session_minutes, injuries, health_flags').eq('id', uid).maybeSingle(),
-    db.from('user_goals').select('goal, priority').eq('user_id', uid).order('priority', { ascending: true }),
+    db.from('user_goals').select('goal, priority, experience').eq('user_id', uid).order('priority', { ascending: true }),
     db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 180)).order('performed_on', { ascending: true }).limit(1000),
     opts.lifts
       ? db.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 120)).order('performed_on', { ascending: true }).limit(3000)
@@ -63,7 +63,8 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     tests: ((tests.data ?? []) as { test: string; tested_on: string }[]),
     past: ((past.data ?? []) as PastCheckin[]),
   };
-  return { facts, profile: pr, goals: goalIds, supplements: ((diet.data?.supplements as string[] | null) ?? []) };
+  const experience = Object.fromEntries(((goals.data ?? []) as { goal: string; experience?: string | null }[]).filter((g) => g.experience).map((g) => [g.goal, String(g.experience)]));
+  return { facts, profile: pr, goals: goalIds, experience, supplements: ((diet.data?.supplements as string[] | null) ?? []) };
 }
 
 const publicCard = (id: number, kind: CheckinKind, reason: string, facts: CheckinFacts) => ({ id, reason, ...cardFor(kind, facts) });
@@ -119,6 +120,8 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
   const loaded = await readCheckinFacts(ctx.supabase, uid, today, { lifts: false });
   if (!loaded) return fail(503, 'Could not load your details. Try again in a moment.');
   const card = cardFor(row.kind, loaded.facts);
+  const outOfRange = rangeProblem(card, body.answers);
+  if (outOfRange) return fail(400, outOfRange);
   let answers: ReturnType<typeof cleanAnswers>;
   try {
     answers = cleanAnswers(card, body.answers);
@@ -129,7 +132,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
   const effects = applyAnswers(row.kind, answers, {
     daysPerWeek: Number(pr.days_per_week ?? loaded.facts.daysPerWeek), sessionMinutes: Number(pr.session_minutes ?? 45),
     injuries: (pr.injuries as string | null) ?? null, goals: loaded.goals, sex: (pr.sex as string | null) ?? null,
-    healthFlags: (pr.health_flags as string[] | null) ?? [], supplements: loaded.supplements,
+    healthFlags: (pr.health_flags as string[] | null) ?? [], supplements: loaded.supplements, experience: loaded.experience,
   });
   if (Object.keys(effects.profile).length) {
     const w = await ctx.supabase.from('profiles').update(effects.profile).eq('id', uid);
@@ -148,7 +151,8 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     // A re-test only moves a level up: an earned level is never taken away by one test on a bad day.
     const cur = await ctx.supabase.from('goal_levels').select('goal, level').eq('user_id', uid);
     const have = new Map(((cur.data ?? []) as { goal: string; level: number }[]).map((l) => [l.goal, l.level]));
-    levels = Object.fromEntries(Object.entries(levels).filter(([g, l]) => l > (have.get(g) ?? -1)));
+    // ...and one step at a time: a re-test moves a goal up by at most one level.
+    levels = Object.fromEntries(Object.entries(levels).filter(([g, l]) => l > (have.get(g) ?? -1)).map(([g, l]) => [g, Math.min(l, (have.get(g) ?? 0) + 1)]));
   }
   if (Object.keys(levels).length) {
     const at = new Date().toISOString();

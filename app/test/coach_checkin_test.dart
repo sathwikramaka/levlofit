@@ -104,4 +104,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(r.answers.single, {'flags': ['none']}, reason: '"None of these" clears the others');
   });
+
+  test('a number outside its range is reported, not dropped', () {
+    final qs = [
+      {'id': 'plank_hold', 'type': 'number', 'text': 'Front plank hold', 'unit': 'seconds', 'min': 0, 'max': 900},
+    ];
+    expect(checkinRangeProblem(qs, {'plank_hold': 1200}), 'Front plank hold: enter 0 to 900 seconds. Check the number and try again.');
+    expect(checkinRangeProblem(qs, {'plank_hold': 95}), isNull);
+    expect(checkinRangeProblem(qs, {}), isNull);
+  });
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
-  stalledLifts, testLevel, triggered,
+  stalledLifts, testLevel, triggered, rangeProblem,
 } from './checkins.ts';
 
 const day = (offset: number, from = '2026-12-22') => new Date(Date.parse(`${from}T00:00:00Z`) + offset * 864e5).toISOString().slice(0, 10);
@@ -186,4 +186,24 @@ test('the coach brief states only what was logged and keeps health answers out',
   assert.match(text, /DUE CHECK-IN: How did your first week go\?/);
   assert.doesNotMatch(text, /diabetes/);
   assert.match(coachBrief({ facts: base(), due: null }), /No session logged yet/);
+});
+
+test('live test fixes: one plank cannot place a beginner high; levels follow experience; easier variant assumed', () => {
+  // A "none yet" calisthenics beginner with a 95 s plank: plank alone places Level 1 at most, and experience caps it.
+  assert.deepEqual(levelsFromTests([{ test: 'plank_hold', value: 95, variant: null }], ['calisthenics'], 'male', { calisthenics: 'none' }), { calisthenics: 1 });
+  assert.deepEqual(levelsFromTests([{ test: 'plank_hold', value: 95, variant: null }], ['calisthenics'], 'male'), { calisthenics: 1 });
+  // Strong goal tests still cap at one step above the reported experience.
+  assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }], ['bodybuilding'], 'male', { bodybuilding: 'beginner' }), { bodybuilding: 2 });
+  // Push-ups and pull-ups with no type given count as the easier version.
+  const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['calisthenics'], sex: 'male', healthFlags: [], experience: { calisthenics: 'advanced' } };
+  const e = applyAnswers('level_test', { pushup_max: 40, pullup_max: 12 }, ctx);
+  assert.deepEqual(e.tests.map((t) => t.variant), ['knee', 'rows']);
+  assert.deepEqual(e.levels, { calisthenics: 1 });
+});
+
+test('an out-of-range result gets a clear message instead of being dropped', () => {
+  const card = cardFor('level_test', { levelTests: ['plank_hold'], daysPerWeek: 3 });
+  assert.match(rangeProblem(card, { plank_hold: 1200 }) ?? '', /Front plank hold: enter 0 to 900 seconds/);
+  assert.equal(rangeProblem(card, { plank_hold: 95 }), null);
+  assert.equal(rangeProblem(card, {}), null);
 });

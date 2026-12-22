@@ -416,8 +416,13 @@ export function restrictedTerms(diet: Json | null): string[] {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Restricted food words a reply names. Plant milks do not count as milk. */
+// A sentence that turns a food down ("Levlofit never suggests beef", "skip the pork") is a refusal, not a suggestion
+// (live test 2026-12-22: a correct beef refusal got the "this reply mentions beef" footer).
+const REFUSAL = /\b(never|not|no|don't|dont|do not|won't|wont|can't|cannot|avoid\w*|skip|exclud\w*|without|instead of|rather than|free of|leave out|left out|isn't|aren't|doesn't)\b/i;
+
 export function restrictedMentions(reply: string, terms: string[]): string[] {
-  const text = reply.replace(PLANT_MILK, ' ');
+  const sentences = reply.replace(PLANT_MILK, ' ').split(/(?<=[.!?])\s+|\n+/).filter((x) => !REFUSAL.test(x.replace(/[’‘]/g, "'")));
+  const text = sentences.join(' ');
   return terms.filter((t) => new RegExp(`\\b${escape(t)}(s|es)?\\b`, 'i').test(text));
 }
 
