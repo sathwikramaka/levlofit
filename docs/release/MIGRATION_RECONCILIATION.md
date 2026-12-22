@@ -218,6 +218,8 @@ The three earlier files of 2026-12-22 were applied that day (history table above
 
 20261222400000_remove_beef_pork_foods: applied 2026-12-22 about 14:27 UTC by direct SQL on the owner's yes (not through apply_migration, so it is not in the history table; re-running the file is a safe no-op: the guard passes and the delete matches no rows). 49 rows deleted with the next item, after a re-check of 0 food_log and 0 recipe_items references. Data only: deletes the 33 IFCT beef and pork rows (O025 to O057). Guarded: it raises and deletes nothing if any food_log or recipe_items row uses them (none did on 2026-12-22). The rows are in the verified encrypted backup of 2026-12-22 12:01 UTC and in 20260929170000 (lines 398 to 430), which is the rollback.
 
+20261222700000_foods_home_recipes (checklist 3.7ao): not built yet in this repository. The laptop builds it from the SR Legacy download with `python -I data/build_home_recipes.py <folder>`; then add 1 to the pending count above and name it in docs/product/BACKEND_SCHEMA.md. Data only, upsert by code of the 16 dishes as Levlofit home recipes; apply only on the owner's yes.
+
 20261222500000_remove_empty_fdc_dishes: applied the same way at the same time (no history row; re-running is a no-op). Data only: deletes the 16 USDA FNDDS survey dishes that 20261129200000 loaded with every nutrient empty (any of them in a search result made the app's food search fail). Guarded the same way (no diary or recipe row used them on 2026-12-22). Rollback: re-run 20261129200000's insert for those codes; they come back with values when data/build_foods_fdc.py is re-run from the USDA download.
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
