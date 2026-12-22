@@ -196,6 +196,17 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     match: /\b(explosive\w*|jump (higher|height)|vertical jump|plyometric\w*|power cleans?|snatch\w*|olympic lift\w*|sprint\w* faster|nordic)\b/,
   },
   {
+    chapter: 'conditioning',
+    terms: ['conditioning'],
+    match: /\b(amraps?|emoms?|tabata|crossfit|wods?|metcons?|strongman|farmers? (walk|carr\w*)|yoke|circuit training|conditioning)\b/,
+  },
+  {
+    chapter: 'yoga-and-pilates',
+    terms: ['yoga', 'pilates'],
+    // Mood and back-pain questions keep their own (clinical) handling.
+    match: /^(?![^?.!]*\b(depress\w*|anxi\w*|back pain|pregnan\w*)\b)[^?.!]*\b(yoga|pilates|foam roll\w*|foam roller)\b/,
+  },
+  {
     chapter: 'start-here',
     terms: ['start'],
     match: /\b(complete|total|absolute) beginner\b|\bnever (trained|lifted|exercised|worked out)\b|\bwhere (do|should) i (start|begin)\b/,

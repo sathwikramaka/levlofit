@@ -14,7 +14,7 @@ This book explains the why behind your Levlofit plan. Read the opening chapters 
 | IV. Physique | Body fat, proportions, lagging muscles and posture |
 | V. Tracking | Photos, measurements, body weight, your workout log, reviews and goals |
 | VI. Disciplines | General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40 |
-| VII. Reference | Deeper chapters to dip into: endurance training, periodisation and peaking, with more added over time |
+| VII. Reference | Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, and yoga and Pilates |
 
 ## How to read a chapter
 - **Chapter overview.** Each chapter opens with its main idea.
