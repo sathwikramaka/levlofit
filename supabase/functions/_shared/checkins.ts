@@ -137,6 +137,14 @@ export const missedGapDays = (daysPerWeek: number) => Math.ceil((MISSED_SESSIONS
 const UNWELL = new Set(['unwell', 'ill', 'injured', 'pregnant']);
 
 /** Every check-in whose trigger holds today, in priority order, ignoring the one-a-day rule. */
+/** A cut or bulk whose weight trend has not moved toward its aim over 3 weeks of weigh-ins (4 or more in 6 weeks). */
+export function weightOffAim(f: Pick<CheckinFacts, 'weights' | 'today' | 'weightGoal'>): boolean {
+  const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
+  const span = pts.length ? daysBetween([...pts].sort((a, b) => a.day.localeCompare(b.day))[0].day, f.today) : 0;
+  const pct = pts.length >= STALL_WEIGH_INS && span >= STALL_WEIGHT_DAYS ? weeklyTrendPct(pts) : null;
+  return pct !== null && ((f.weightGoal === 'cut' && pct > -0.25) || (f.weightGoal === 'bulk' && pct < 0.1));
+}
+
 export function triggered(f: CheckinFacts): Due[] {
   const out = new Map<CheckinKind, string>();
   const workouts = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day));
@@ -210,10 +218,7 @@ export function triggered(f: CheckinFacts): Due[] {
   // Stall: a lift with no new best across its last 6 sessions, or the weight trend off its aim for 3 weeks.
   if (!f.medicalHold && cooled(f, 'stall')) {
     const stuck = stalledLifts(f.lifts, f.today);
-    const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
-    const span = pts.length ? daysBetween([...pts].sort((a, b) => a.day.localeCompare(b.day))[0].day, f.today) : 0;
-    const pct = pts.length >= STALL_WEIGH_INS && span >= STALL_WEIGHT_DAYS ? weeklyTrendPct(pts) : null;
-    const offAim = pct !== null && ((f.weightGoal === 'cut' && pct > -0.25) || (f.weightGoal === 'bulk' && pct < 0.1));
+    const offAim = weightOffAim(f);
     if (stuck.length) out.set('stall', `No new best on ${stuck.length === 1 ? 'one lift' : `${stuck.length} lifts`} across their last ${STALL_SESSIONS} sessions.`);
     else if (offAim) out.set('stall', `Your weight trend has not moved toward your ${f.weightGoal === 'cut' ? 'loss' : 'gain'} aim for 3 weeks of weigh-ins.`);
   }
@@ -344,7 +349,7 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
   ];
 }
 
-export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about'>): CheckinCard {
+export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'weights' | 'today'>): CheckinCard {
   switch (kind) {
     case 'level_test':
     case 'retest':
@@ -392,7 +397,12 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
         questions: [
           { id: 'sessions', text: 'Over the last 3 weeks, how many planned sessions did you do?', type: 'choice', options: [yes('all', 'All or nearly all'), yes('most', 'Most'), yes('few', 'Few')], optional: true },
           { id: 'food', text: 'How close was your eating to the plan?', type: 'choice', options: [yes('on', 'Close'), yes('under', 'Ate less'), yes('over', 'Ate more')], optional: true },
-          { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
+          // Proactive coach (owner request 2026-12-22): when the weight trend itself is off aim on a cut or a bulk (not a
+          // lift that stalled), the card offers one bounded food change in place of the sleep question; a medical hold
+          // never gets it. Applied only when sessions and eating were on plan.
+          f.weights && f.today && f.weightGoal && !f.medicalHold && weightOffAim({ weights: f.weights, today: f.today, weightGoal: f.weightGoal })
+            ? { id: 'adjust', text: f.weightGoal === 'cut' ? 'Should I trim your food a little?' : 'Should I add a little food?', type: 'choice', options: [yes('step', f.weightGoal === 'cut' ? 'Yes, one step less' : 'Yes, one step more'), yes('keep', 'Keep it 2 more weeks')], optional: true, help: 'One pace step, about 5% of your energy. The plan never goes below its safety floors.' }
+            : { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
         ],
       };
     case 'too_hard':
@@ -414,12 +424,13 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
         questions: [
           SLEEP_QUESTION,
           ACTIVITY_QUESTION,
+          { id: 'load', text: 'For the next few weeks', type: 'choice', options: [yes('shorter', 'Shorter sessions'), yes('keep', 'Keep my sessions')], optional: true },
         ],
       };
     case 'food_off':
       return {
         kind, title: 'Your food is under target', intro: 'Several logged days came in well under. What gets in the way?',
-        questions: [{ id: 'why', text: 'Mostly', type: 'choice', options: [yes('appetite', 'Not hungry'), yes('budget', 'Cost'), yes('hard', 'Meals are hard to follow'), yes('not_logged', 'I ate more than I logged')], optional: true }],
+        questions: [{ id: 'why', text: 'Mostly', type: 'choice', options: [yes('appetite', 'Not hungry'), yes('budget', 'Cost'), yes('hard', 'Meals are hard to follow'), yes('protein', 'Hard to reach my protein'), yes('not_logged', 'I ate more than I logged')], optional: true }],
       };
     case 'fewer_sessions':
       return {
@@ -570,10 +581,15 @@ export function levelsFromTests(results: Effects['tests'], goals: string[], sex:
 }
 
 /** What the answers change. `ctx` carries the current settings the changes are relative to. */
+/** One pace step further from maintenance (easy, balanced, hard), or null at the last step. */
+export function nextPace(pace: string | null | undefined): 'balanced' | 'hard' | null {
+  return (pace ?? 'balanced') === 'easy' ? 'balanced' : (pace ?? 'balanced') === 'balanced' ? 'hard' : null;
+}
+
 export function applyAnswers(
   kind: CheckinKind,
   a: Record<string, string | number | string[]>,
-  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[]; experience?: Record<string, string> },
+  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[]; experience?: Record<string, string>; weightGoal?: string | null; pace?: string | null },
 ): Effects {
   const e: Effects = { profile: {}, diet: {}, tests: [], levels: {}, rebuild: false, next: null, note: 'Thanks. I’ll keep this in mind.' };
   const minutes = (step: number) => {
@@ -648,13 +664,21 @@ export function applyAnswers(
     case 'low_recovery': {
       if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
       if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
-      e.note = 'Saved. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
+      if (a.load === 'shorter' && minutes(-1) < ctx.sessionMinutes) e.profile.session_minutes = minutes(-1);
+      e.note = e.profile.session_minutes
+        ? `Done: your sessions are now ${e.profile.session_minutes} minutes. Aim for 7 to 9 hours of sleep; tell me when you feel ready for more.`
+        : 'Saved. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
       break;
     }
     case 'food_off': {
       if (a.why === 'budget') e.diet.budget_tier = 'low';
       if (a.why === 'hard') e.diet.cook_time = 'short';
-      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? 'Try more frequent, smaller meals with protein in each.' : 'Saved. Your meals are rebuilt to fit.';
+      // Protein hard to reach: one shake a day planned in (the plan engine picks a powder that fits the diet), once.
+      const supps = ctx.supplements ?? [];
+      if (a.why === 'protein' && !supps.includes('protein_powder') && !ctx.healthFlags.length) e.diet.supplements = [...supps, 'protein_powder'];
+      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? 'Try more frequent, smaller meals with protein in each.'
+        : a.why === 'protein' ? (e.diet.supplements ? 'Done: one protein shake a day is now part of your meals. Dal, soya chunks, paneer, curd and eggs still come first; remove the shake in Build my plate any time.' : 'Put a protein food in every meal first: dal, soya chunks, paneer, curd, eggs or sattu. Ask me for swaps that fit your budget.')
+          : 'Saved. Your meals are rebuilt to fit.';
       break;
     }
     case 'fewer_sessions':
@@ -680,6 +704,19 @@ export function applyAnswers(
       return e;
     }
     case 'stall': {
+      // The bounded change, only when the person kept to the plan: a coach fixes consistency and eating before the numbers.
+      const adherent = a.sessions !== 'few' && a.food === 'on';
+      const next = nextPace(ctx.pace);
+      if (a.adjust === 'step' && adherent && next && (ctx.weightGoal === 'cut' || ctx.weightGoal === 'bulk')) {
+        e.diet.diet_pace = next;
+        e.note = `Done: your ${ctx.weightGoal === 'cut' ? 'deficit' : 'surplus'} is one step bigger (pace ${next}). Your new targets are on the Diet tab; weigh in 3 times a week so we can see it work.`;
+        break;
+      }
+      if (a.adjust === 'step') {
+        e.note = !adherent ? 'I kept your food as it is: when sessions or eating were off plan, fixing those comes first. Two steady weeks, then we look again.'
+          : 'You are already at the fastest safe pace, so I kept it. Two more steady weeks, with 3 weigh-ins a week, will show the trend.';
+        break;
+      }
       e.note = a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
         : a.food === 'under' ? 'Eat to your targets for 2 weeks before anything else changes.'
           : a.sleep === 'poor' ? 'Sleep is the next lever: 7 to 9 hours makes the same training work better.'

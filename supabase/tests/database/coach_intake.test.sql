@@ -22,6 +22,7 @@ select throws_ok($$ insert into public.coach_checkins (user_id, kind, reason) va
   '23514', null, 'an unknown kind is refused');
 select lives_ok($$ insert into public.coach_checkins (user_id, kind, reason) values ('00000000-0000-0000-0000-0000000000e1', 'about_you', 'first session logged') $$,
   'about_you is a kind (20261222800000)');
+delete from public.coach_checkins where kind = 'about_you'; -- keeps the counts below as they were
 select throws_ok($$ insert into public.coach_checkins (user_id, kind, reason, answered_at, dismissed_at) values ('00000000-0000-0000-0000-0000000000e1', 'pain', 'x', now(), now()) $$,
   '23514', null, 'a check-in is answered or dismissed, not both');
 insert into public.fitness_tests (user_id, test, value, variant) values ('00000000-0000-0000-0000-0000000000e1', 'pushup_max', 12, 'full');
