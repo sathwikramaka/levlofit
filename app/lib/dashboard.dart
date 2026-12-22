@@ -1866,7 +1866,7 @@ List<Widget> _fuelDetails(BuildContext context, _Json plan, List<_Json> proteins
     const SizedBox(height: 12),
     // Plan engine 3.5: the working behind the target, read from the plan (older plans show the target only).
     for (final (a, b, v) in energyWorking(food) ?? const <(String, String, String)>[]) row(a, b, v),
-    row('Protein', '${food['proteinPerKg']} g per kg', '${food['proteinG']} g'),
+    row('Protein', proteinBasis(food), '${food['proteinG']} g'),
     row('Soya chunks', 'dry weight, max', soya == 0 ? 'none' : '$soya g'),
     if ((food['customExclusions'] as List?)?.isNotEmpty ?? false)
       Padding(
