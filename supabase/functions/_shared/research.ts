@@ -19,7 +19,10 @@ const STOP = new Set(
     + 'from into about than then this that these those there their they them your yours you me my mine our ours i im ive id '
     + 'just really very much many more most some any all each every also only even still please tell explain give want need '
     + 'know think best better good bad okay ok hi hey hello thanks thank levlofit coach app plan day days week weeks today '
-    + 'tomorrow yesterday time times doing done make made get got take took have has had been being bro sir madam').split(/\s+/),
+    + 'tomorrow yesterday time times doing done make made get got take took have has had been being bro sir madam '
+    // News and research filler (live test 2026-12-22): these words matched unrelated papers and pages.
+    + 'latest news newest recent recently current currently month months year years update updates research study '
+    + 'studies science scientific paper papers article articles trend trends happening anything something').split(/\s+/),
 );
 
 /** Topic words for a search, or null when the question gives fewer than two. At most 8 words, letters only.
@@ -33,7 +36,16 @@ export function researchQuery(message: string): string | null {
     .map((w) => w.toLowerCase().replace(/[^a-z]/g, ''))
     .filter((w) => w.length >= 4 && !STOP.has(w) && w !== 'name');
   const unique = [...new Set(words)].slice(0, 8);
-  return unique.length >= 2 ? unique.join(' ') : null;
+  // One long topic word ("creatine") is a fair search on its own; one short word is too vague.
+  return unique.length >= 2 || (unique.length === 1 && unique[0].length >= 6) ? unique.join(' ') : null;
+}
+
+/** True when a result is about the question: one of its topic words (or a 5-letter stem of one) is in [where].
+ * Drops results a search engine returned for the filler around the topic (live test: a chemotherapy paper for a
+ * creatine news question). */
+export function onTopic(query: string, where: string): boolean {
+  const hay = where.toLowerCase();
+  return query.split(/\s+/).filter(Boolean).some((w) => hay.includes(w.length > 6 ? w.slice(0, 5) : w));
 }
 
 const EVIDENCE = /\b(stud(?:y|ies)|research|evidence|science|scientific|proven|proof|safe|safety|side effects?|risk|harm|healthy|myth|true|really work|does .+ work|effective|benefits?|recommend|guideline|how much|how many|best way|should i)\b/i;
@@ -110,7 +122,7 @@ export async function searchResearch(query: string, deps: { fetch: FetchLike; de
   for (const r of list.slice(0, n)) {
     const title = clean(r.title);
     const abstract = clean(r.abstractText);
-    if (!title || !abstract) continue;
+    if (!title || !abstract || !onTopic(query, title)) continue;
     const pmid = clean(r.pmid);
     const url = pmid ? `https://europepmc.org/article/MED/${pmid}` : clean(r.doi) ? `https://doi.org/${clean(r.doi)}` : '';
     if (!url) continue;
@@ -118,12 +130,12 @@ export async function searchResearch(query: string, deps: { fetch: FetchLike; de
     hits.push({ id: '', kind: 'study', title, where, url, text: cut(abstract) });
   }
   const topic = med ? medlineTopic(med) : null;
-  if (topic) hits.push({ id: '', kind: 'health', title: topic.title, where: 'MedlinePlus, US National Library of Medicine', url: topic.url, text: cut(topic.summary) });
+  if (topic && onTopic(query, `${topic.title} ${topic.summary}`)) hits.push({ id: '', kind: 'health', title: topic.title, where: 'MedlinePlus, US National Library of Medicine', url: topic.url, text: cut(topic.summary) });
   const page = ((wiki as { pages?: unknown[] } | null)?.pages ?? [])[0] as Record<string, unknown> | undefined;
   if (page?.key) {
     const summary = await getJson(deps.fetch, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(String(page.key))}`, deps.deadline) as Record<string, unknown> | null;
     const extract = clean(summary?.extract);
-    if (extract) hits.push({ id: '', kind: 'encyclopedia', title: clean(page.title), where: 'Wikipedia', url: `https://en.wikipedia.org/wiki/${encodeURIComponent(String(page.key))}`, text: cut(extract) });
+    if (extract && onTopic(query, `${clean(page.title)} ${extract}`)) hits.push({ id: '', kind: 'encyclopedia', title: clean(page.title), where: 'Wikipedia', url: `https://en.wikipedia.org/wiki/${encodeURIComponent(String(page.key))}`, text: cut(extract) });
   }
   return hits.map((h, i) => ({ ...h, id: `R${i + 1}` }));
 }

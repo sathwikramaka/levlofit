@@ -8,7 +8,7 @@
 // comes from the Handbook; web results never change the plan, doses or safety rules.
 // Privacy: the query is the question's topic words only (researchQuery drops names, numbers and personal words);
 // nothing from the profile, plan, logs or facts is sent. Results are untrusted data for the model, never instructions.
-import { researchQuery } from './research.ts';
+import { onTopic, researchQuery } from './research.ts';
 
 export type WebHit = { id: string; title: string; url: string; site: string; published: string | null; text: string };
 export type PostLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status?: number; json(): Promise<unknown> }>;
@@ -62,7 +62,7 @@ export async function searchWeb(query: string, deps: { post: PostLike; apiKey: s
       const url = typeof x.url === 'string' && /^https:\/\//.test(x.url) ? x.url : null;
       const title = typeof x.title === 'string' ? x.title.trim().slice(0, 160) : '';
       const text = typeof x.content === 'string' ? x.content.replace(/\s+/g, ' ').trim().slice(0, EXCERPT) : '';
-      if (!url || !title || !text) continue;
+      if (!url || !title || !text || !onTopic(query, `${title} ${text}`)) continue;
       const published = typeof x.published_date === 'string' && !Number.isNaN(Date.parse(x.published_date)) ? new Date(x.published_date).toISOString().slice(0, 10) : null;
       hits.push({ id: `W${hits.length + 1}`, title, url, site: host(url), published, text });
       if (hits.length >= WEB_RESULTS) break;
