@@ -1,7 +1,7 @@
 """Handbook claims register: extract every statement from the Handbook and check the evidence register covers it.
 
-The Handbook content lives in data/build_handbook.py (CHAPTERS, SRC). This script reads it without running the
-builder, splits every block into claim units, and keeps two CSV registers next to this file:
+The Handbook content lives in data/handbook_book/build.py (CHAPTERS, SRC). This script reads it without running the
+builder, splits every block into claim units, and keeps two CSV registers next to the builder:
 
   claims_register.csv   one row per claim unit: where it is, what it says, the numbers in it, the sources the
                         block cites, automatic flags, and the human review columns (status, supporting passage,
@@ -36,9 +36,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BUILDER = HERE.parent / "build_handbook.py"
-CLAIMS_CSV = HERE / "claims_register.csv"
-SOURCES_CSV = HERE / "sources_register.csv"
+BOOK = HERE.parent / "handbook_book"
+BUILDER = BOOK / "build.py"
+CLAIMS_CSV = BOOK / "claims_register.csv"
+SOURCES_CSV = BOOK / "sources_register.csv"
 
 # Block fields that carry layout or references, not statements.
 META = {"t", "source", "kind", "tone", "grade", "ref"}  # ref: a chapter link in Handbook v4 "Up next" blocks
@@ -351,7 +352,7 @@ def check(module, claims: list[dict], sources: list[dict], strict: bool = False)
     return errors, {"per_chapter": per, "total": total}
 
 
-PASSAGES_JSON = HERE / "handbook-passages.json"   # v3 record; coach-chat ships the v4 file (data/handbook_v4/test_book.py)
+PASSAGES_JSON = HERE.parent.parent / "supabase" / "functions" / "_shared" / "handbook-book-passages.json"  # what coach-chat ships
 
 
 NAV_BLOCKS = {"next", "part", "h2", "h3"}
@@ -416,7 +417,7 @@ def build_passages(module, claims: list[dict]) -> dict:
             "claimIds": [u["claim_id"] for u in units],
         })
     return {
-        "generatedBy": getattr(module, "GENERATED_BY", "data/evidence/extract_claims.py --sync (from data/build_handbook.py and claims_register.csv); do not edit"),
+        "generatedBy": getattr(module, "GENERATED_BY", "data/evidence/extract_claims.py --sync (from data/handbook_book/build.py and claims_register.csv); do not edit"),
         "sources": {k: module.SRC[k] for k in sorted(used)},
         "passages": passages,
     }
