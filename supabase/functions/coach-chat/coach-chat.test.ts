@@ -2106,3 +2106,18 @@ test('a memory line wrapped in markdown is never shown; red flags name emergency
   assert.doesNotMatch(body.reply, /NOTE/);
   assert.match(systemPrompt(), /emergency care \(call 112 in India/);
 });
+
+test('supplements: the AI gets the basics (optional, food first, doctor first), veg status and the not-worth-it list', async () => {
+  const { supplementBlock, NOT_WORTH_IT, SUPP_BASICS, SUPPLEMENTS } = await import('../_shared/coach-context.ts');
+  const b = supplementBlock([], [], 'are fat burners or testosterone boosters worth it?', [], false)!;
+  assert.match(b, /optional\. Food comes first/);
+  assert.doesNotMatch(b, /pregnan/, 'health words stay out of the context; the rules carry the doctor-first advice');
+  assert.match(b, /veg capsule/);
+  assert.match(b, /Fat burners/);
+  assert.match(b, /tribulus/);
+  assert.ok(NOT_WORTH_IT.every((n) => n.why && n.sources.length), 'each has its reason and a source');
+  assert.ok(SUPP_BASICS.length >= 3);
+  assert.ok(SUPPLEMENTS.every((s) => typeof s.veg === 'string'), 'every entry says whether it is vegetarian');
+  const fish = supplementBlock([], [], 'when should I take omega 3?', [], false)!;
+  assert.match(fish, /algal oil is the vegetarian choice/);
+});

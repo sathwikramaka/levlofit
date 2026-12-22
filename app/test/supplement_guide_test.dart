@@ -23,6 +23,17 @@ void main() {
     expect(g.items.map((s) => s.id).toSet().length, g.items.length);
   });
 
+  test('owner request 2026-12-22: optional, food first, doctor first, vegetarian status and a not-worth-it list', () {
+    expect(g.basics.first, contains('optional'));
+    expect(g.basics.join(' '), allOf(contains('under 18'), contains('kidney or liver'), contains('veg capsule')));
+    for (final s in g.items) {
+      expect(g.vegLabels.containsKey(s.veg), isTrue, reason: s.id);
+    }
+    expect(g.vegLabels[g.items.firstWhere((s) => s.id == 'omega3').veg], contains('algal oil'));
+    expect(g.notWorthIt.map((n) => n.name).join(' '), allOf(contains('Fat burners'), contains('Testosterone'), contains('BCAAs')));
+    expect(g.notWorthIt.every((n) => n.sources.isNotEmpty), isTrue);
+  });
+
   test('what people type is matched to the right entry', () {
     String? id(String typed) => matchSupp(typed, g)?.id;
     expect(id('Vitamin D'), 'vitamin_d');

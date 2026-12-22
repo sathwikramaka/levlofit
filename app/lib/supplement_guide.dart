@@ -22,9 +22,19 @@ typedef Supp = ({
   String caution,
   String who,
   List<String> sources,
+  String? veg,
 });
 
-typedef SuppGuide = ({Map<String, String> timings, List<Supp> items});
+/// Something people often buy that the evidence says is probably not worth it, with the reason and its source.
+typedef NotWorthIt = ({String name, String why, List<String> sources});
+
+typedef SuppGuide = ({
+  Map<String, String> timings,
+  List<Supp> items,
+  List<String> basics,
+  Map<String, String> vegLabels,
+  List<NotWorthIt> notWorthIt,
+});
 
 SuppGuide parseSuppGuide(String json) {
   final d = jsonDecode(json) as Map<String, dynamic>;
@@ -44,13 +54,20 @@ SuppGuide parseSuppGuide(String json) {
           caution: m['caution'] as String,
           who: m['who'] as String,
           sources: (m['sources'] as List).cast<String>(),
+          veg: m['veg'] as String?,
         ),
+    ],
+    basics: ((d['basics'] as List?) ?? const []).cast<String>(),
+    vegLabels: ((d['vegLabels'] as Map?) ?? const {}).cast<String, String>(),
+    notWorthIt: [
+      for (final m in ((d['notWorthIt'] as List?) ?? const []).cast<Map<String, dynamic>>())
+        (name: m['name'] as String, why: m['why'] as String, sources: (m['sources'] as List).cast<String>()),
     ],
   );
 }
 
 /// Loaded once at start (main.dart); empty until then, so screens and tests without it still work.
-SuppGuide suppGuide = (timings: const {}, items: const []);
+SuppGuide suppGuide = (timings: const {}, items: const [], basics: const [], vegLabels: const {}, notWorthIt: const []);
 
 Future<void> loadSuppGuide() async {
   try {
@@ -135,7 +152,14 @@ Future<void> showSuppSheet(BuildContext context, Supp s) => showModalBottomSheet
           Text(s.name, style: Theme.of(sheet).textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text(_grade[s.evidence] ?? s.evidence, style: monoLabel(sheet).copyWith(color: Theme.of(sheet).colorScheme.tertiary)),
-          for (final (label, text) in [('WHAT IT DOES', s.what), ('WHEN TO TAKE IT', s.when), ('HOW MUCH', s.reference), ('WHO IT SUITS', s.who), ('CAUTION', s.caution)]) ...[
+          for (final (label, text) in [
+            ('WHAT IT DOES', s.what),
+            ('WHEN TO TAKE IT', s.when),
+            ('HOW MUCH', s.reference),
+            ('WHO IT SUITS', s.who),
+            ('CAUTION', s.caution),
+            if (suppGuide.vegLabels[s.veg] case final v?) ('VEGETARIAN?', v),
+          ]) ...[
             const SizedBox(height: 16),
             Text(label, style: monoLabel(sheet)),
             const SizedBox(height: 4),
@@ -145,7 +169,7 @@ Future<void> showSuppSheet(BuildContext context, Supp s) => showModalBottomSheet
           Text('SOURCES', style: monoLabel(sheet)),
           for (final src in s.sources) Padding(padding: const EdgeInsets.only(top: 4), child: Text(src, style: Theme.of(sheet).textTheme.bodySmall)),
           const SizedBox(height: 14),
-          Text('General information, not a prescription. With a health condition, pregnancy or medicines, ask your doctor or pharmacist first.',
+          Text('General information, not a prescription, and always optional. If you are pregnant or breastfeeding, have kidney or liver disease, take regular medicines or are under 18, ask your doctor or pharmacist first.',
               style: Theme.of(sheet).textTheme.bodySmall?.copyWith(color: Theme.of(sheet).colorScheme.onSurfaceVariant)),
         ]),
       ),
@@ -164,6 +188,7 @@ class SuppGuideScreen extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
         Text('What each supplement does, when to take it and how much is safe, from NIH, ICMR-NIN and ISSN. None is required: food comes first.',
             style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+        for (final line in suppGuide.basics) Padding(padding: const EdgeInsets.only(top: 8), child: Text(line, style: t.bodyMedium)),
         const SizedBox(height: 12),
         for (final s in suppGuide.items)
           Card(
@@ -178,6 +203,17 @@ class SuppGuideScreen extends StatelessWidget {
               trailing: Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
             ),
           ),
+        if (suppGuide.notWorthIt.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('PROBABLY NOT WORTH IT', style: monoLabel(context)),
+          for (final n in suppGuide.notWorthIt) ...[
+            const SizedBox(height: 10),
+            Text(n.name, style: t.titleMedium),
+            const SizedBox(height: 2),
+            Text(n.why, style: t.bodyMedium),
+            Text(n.sources.first, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          ],
+        ],
       ]),
     );
   }

@@ -67,8 +67,17 @@ export const dayHeader = (day: string) => new Date(`${day}T12:00:00Z`).toUTCStri
 // The same file the app reads (app/assets/supplements.json): what each common supplement does, when to take it, the
 // official reference intake and upper limit, cautions and sources. General information; never a prescription.
 
-export type SuppItem = { id: string; name: string; aliases: string[]; what: string; evidence: string; timing: string; when: string; reference: string; caution: string; who: string; sources: string[] };
-export const SUPPLEMENTS: SuppItem[] = (suppData as unknown as { items: SuppItem[] }).items;
+export type SuppItem = { id: string; name: string; aliases: string[]; what: string; evidence: string; timing: string; when: string; reference: string; caution: string; who: string; sources: string[]; veg?: string };
+type SuppFile = { items: SuppItem[]; basics?: string[]; vegLabels?: Record<string, string>; notWorthIt?: { id: string; name: string; why: string; sources: string[] }[] };
+export const SUPPLEMENTS: SuppItem[] = (suppData as unknown as SuppFile).items;
+// Owner request 2026-12-22: supplements are optional and food comes first; vegetarian status shown; a short list of
+// products that are probably not worth buying, each with its reason and source.
+export const SUPP_BASICS: string[] = (suppData as unknown as SuppFile).basics ?? [];
+const VEG_LABELS: Record<string, string> = (suppData as unknown as SuppFile).vegLabels ?? {};
+export const NOT_WORTH_IT = (suppData as unknown as SuppFile).notWorthIt ?? [];
+// The doctor-first line names health conditions; the system rules already say it, and the context sent with a
+// person's data must not carry health words they never gave (eval privacy check), so the AI gets the other lines.
+const AI_BASICS = SUPP_BASICS.filter((b) => !/pregnan|kidney|liver/i.test(b));
 const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 
 /** The reference entry for a supplement name as the person wrote it; the longest matching alias wins. */
@@ -90,7 +99,7 @@ export function supplementsNamed(text: string): SuppItem[] {
   return SUPPLEMENTS.filter((s) => [s.name, ...s.aliases].some((a) => norm(a).trim() && t.includes(norm(a))));
 }
 
-const SUPP_TALK = /\b(supplements?|vitamins?|minerals?|capsules?|tablets?|pills?|multivitamin|dose|dosage|deficien\w*)\b/i;
+const SUPP_TALK = /\b(supplements?|vitamins?|minerals?|capsules?|tablets?|pills?|multivitamin|dose|dosage|deficien\w*|fat ?burners?|testosterone|t[- ]?boosters?|tribulus|dhea|pre[- ]?workout)\b/i;
 
 /** SUPPLEMENT REFERENCE for the context: the person's own and plan supplements with their entries, any supplement named
  * in the chat, and the names the reference covers. Null when the chat is not about food or supplements. */
@@ -98,12 +107,14 @@ export function supplementBlock(own: string[], plan: string[], question: string,
   const said = [question, ...recent.slice(0, 2)].join(' ');
   const named = supplementsNamed(said);
   if (!withFood && !named.length && !SUPP_TALK.test(said)) return null;
-  const entry = (s: SuppItem) => ({ name: s.name, evidence: s.evidence, what: s.what, when: s.when, reference: s.reference, caution: s.caution, who: s.who, source: s.sources[0] });
+  const entry = (s: SuppItem) => ({ name: s.name, evidence: s.evidence, what: s.what, when: s.when, reference: s.reference, caution: s.caution, who: s.who, vegetarian: VEG_LABELS[s.veg ?? ''] ?? null, source: s.sources[0] });
   const theirs = [...own, ...plan].map((n) => ({ theyCallIt: n, reference: matchSupplement(n) ? entry(matchSupplement(n)!) : 'not in the reference: say what is generally known, carefully, and suggest checking the label or a pharmacist' }));
   const asked = named.filter((s) => !theirs.some((x) => typeof x.reference === 'object' && x.reference.name === s.name)).map(entry);
   return `SUPPLEMENT REFERENCE (Levlofit's reference file from NIH, ICMR-NIN, ISSN and EFSA; general information, never a prescription):
 THEIR SUPPLEMENTS: ${theirs.length ? JSON.stringify(theirs) : 'none listed'}
-${asked.length ? `NAMED IN THIS CHAT: ${JSON.stringify(asked)}\n` : ''}COVERED: ${SUPPLEMENTS.map((s) => s.name).join(', ')}`;
+${asked.length ? `NAMED IN THIS CHAT: ${JSON.stringify(asked)}\n` : ''}COVERED: ${SUPPLEMENTS.map((s) => s.name).join(', ')}
+BASICS (always true; say the relevant one): ${AI_BASICS.join(' ')}
+PROBABLY NOT WORTH IT (say so plainly if asked, with the reason): ${JSON.stringify(NOT_WORTH_IT.map((n) => ({ name: n.name, why: n.why, source: n.sources[0] })))}`;
 }
 
 // ---- the plan as the app shows it -----------------------------------------------------------------------------
