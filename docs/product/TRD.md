@@ -10,7 +10,7 @@ Flutter app (Android APK, web at /app/)  ──> Supabase (Postgres + RLS, Auth,
         └── Edge Functions (Deno) ─────────────────┘
               generate-plan   rule engine, saves the plan
               coach-chat      context + Groq (LLM provider)
-              body-check      one photo, nothing stored
+              body-check      one photo, nothing stored; Groq qwen/qwen3.8-27b (BODY_CHECK_MODEL overrides)
               send-feedback   saves, emails through Brevo
               delete-account  removes files, then the account
 Next.js static site on Cloudflare Pages: marketing, Handbook, APK, /version.json
