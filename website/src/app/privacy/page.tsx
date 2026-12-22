@@ -141,6 +141,12 @@ const sections: LegalSection[] = [
             <strong>Cloudflare</strong> (Pages) hosts this website, the Android download and the iPhone web app. The website&rsquo;s fonts are served with the site itself, not loaded from Google. The app asks this
             website once per start whether a newer version exists, so the host may receive your IP address.
           </li>
+          {/* REVIEW GATE: publish with the release that turns on the sign-up check (captcha in Supabase Auth). */}
+          <li>
+            <strong>Cloudflare Turnstile</strong> checks that a real person is signing up, signing in with a password or asking for a new code, only when that check is
+            switched on. It runs on our check page and receives your IP address and technical details about your browser and device, not your email or password. Our
+            sign-in provider sends Cloudflare only the check&rsquo;s result token and your IP address to confirm it.
+          </li>
         </ul>
         {/* REVIEW GATE: the two paragraphs below (what Levlofit AI sends, and the summary and coach-action paragraph) describe the coach-chat code in this repository. Publish them only after the
             deployed coach-chat function is confirmed to match it and LLM_BASE_URL is confirmed unset or pointing at Groq. */}

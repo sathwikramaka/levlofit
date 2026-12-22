@@ -50,6 +50,10 @@ dependencies:
   workmanager: ^0.10.10
   share_plus: ^13.3.1
   wakelock_plus: ^1.8.2
+  # Sign-up bot check (lib/captcha.dart): the check page's return link on Android and iOS, and the popup message in
+  # the web app. Both were already in the lockfile through supabase_flutter; same versions.
+  app_links: ^7.2.2
+  web: ^1.1.2
 dependency_overrides:
   flutter_local_notifications:
     path: third_party/flutter_local_notifications
