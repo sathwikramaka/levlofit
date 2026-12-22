@@ -81,7 +81,7 @@ const hybridResearch = <HybridRule>[
   ),
   (
     title: 'Sleep and food do the building',
-    body: 'Adults aged 18 to 60 should regularly sleep 7 or more hours a night. For building and keeping muscle, 1.4 to 2.0 g of protein per kg of body weight a day is enough for most people who exercise, and endurance athletes are advised to eat enough carbohydrate too. Your protein target is in Diet.',
+    body: 'Adults aged 18 to 60 should regularly sleep 7 or more hours a night. For building and keeping muscle, about 1.6 g of protein per kg of body weight a day is enough for most people who exercise (up to 2.2 g for experienced lifters cutting, or on a hard cut), and endurance athletes are advised to eat enough carbohydrate too. Your protein target is in Diet.',
     evidence: Evidence.cited,
     refs: ['watson2015', 'jager2017'],
   ),

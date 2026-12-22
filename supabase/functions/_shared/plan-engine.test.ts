@@ -67,11 +67,11 @@ test('self-reported experience never starts above level 3; coach rule and name c
   assert.equal(boxing.goals[0].name, 'Boxing');
 });
 
-test('protein stays inside ISSN 1.4-2.0 g/kg and energy never drops below BMR', () => {
+test('protein stays inside 1.6-2.2 g/kg (Morton 2018) and energy never drops below BMR', () => {
   for (const weightGoal of WEIGHT_GOALS) {
     for (const sex of ['male', 'female'] as const) {
       const plan = generatePlan({ ...base, weightGoal, sex, weightKg: 45, heightCm: 150, ageYears: 70 });
-      assert.ok(plan.nutrition.proteinPerKg >= 1.4 && plan.nutrition.proteinPerKg <= 2.0);
+      assert.ok(plan.nutrition.proteinPerKg >= 1.6 && plan.nutrition.proteinPerKg <= 2.2);
       assert.ok(plan.nutrition.energyKcal >= plan.nutrition.bmrKcal - 5); // rounding to 10 kcal
     }
   }
@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.8.1');
+  assert.equal(p.engineVersion, '3.9.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -346,7 +346,7 @@ test('coach roadmap: assess first, main goal level by level, then waiting goals;
 
 // ---- property tests (coach plan item 5): the cited bounds hold for any valid answers ----------------------------
 
-test('properties: across 600 random valid inputs, energy never falls below BMR, protein stays 1.4-2.0 g/kg, exclusions hold, flags stop hard training', () => {
+test('properties: across 600 random valid inputs, energy never falls below BMR, protein stays 1.6-2.2 g/kg, exclusions hold, flags stop hard training', () => {
   // Small deterministic generator, so a failure always reproduces.
   let seed = 20261024;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -375,7 +375,8 @@ test('properties: across 600 random valid inputs, energy never falls below BMR, 
     const n = plan.nutrition;
     const at = `case ${i}: ${JSON.stringify({ age: input.ageYears, sex, h: input.heightCm, w: input.weightKg, goal: input.weightGoal })}`;
     assert.ok(n.energyKcal >= n.bmrKcal - 5, `${at}: energy ${n.energyKcal} below BMR ${n.bmrKcal}`);
-    assert.ok(n.proteinPerKg >= 1.4 && n.proteinPerKg <= 2.0, `${at}: protein ${n.proteinPerKg} g/kg`);
+    assert.ok(n.proteinPerKg >= 1.6 && n.proteinPerKg <= 2.2, `${at}: protein ${n.proteinPerKg} g/kg`);
+    assert.deepEqual(n.proteinRangeG, [Math.round((n.proteinWeightKg ?? input.weightKg) * 1.6), Math.round((n.proteinWeightKg ?? input.weightKg) * 2.2)], `${at}: protein range`);
     assert.ok(Math.abs(n.proteinG - (n.proteinWeightKg ?? input.weightKg) * n.proteinPerKg) <= 0.5, `${at}: protein grams`);
     assert.ok(n.proteinWeightKg === null ? input.weightKg / (input.heightCm / 100) ** 2 <= 30.05 : n.proteinWeightKg < input.weightKg && Math.abs(n.proteinWeightKg - 30 * (input.heightCm / 100) ** 2) <= 0.06, `${at}: protein weight`);
     for (const tag of ['beef', 'pork', ...dietEx[input.diet], ...input.restrictions.flatMap((r) => restrictionEx[r])]) {
@@ -448,23 +449,23 @@ test('3.4 schedule: chosen weekdays cap the week and are copied to the plan; non
 
 test('3.8 protein for BMI 30 or more uses the weight at BMI 30 for the height (Weijs 2025); below 30 nothing changes', () => {
   const at = (weightKg: number) => generatePlan({ ...base, heightCm: 170, weightKg, weightGoal: 'cut' });
-  // BMI 25 (72.3 kg): full weight, 2.0 g/kg, no extra finding.
+  // BMI 25 (72.3 kg): full weight, 1.6 g/kg since 3.9, no extra finding.
   const normal = at(72.3);
   assert.equal(normal.nutrition.proteinWeightKg, null, 'full body weight');
-  assert.equal(normal.nutrition.proteinG, Math.round(72.3 * 2.0));
+  assert.equal(normal.nutrition.proteinG, Math.round(72.3 * 1.6));
   assert.equal(finding(normal, 'protein_reference_weight'), undefined);
-  // BMI 35 (101 kg): 30 x 1.70^2 = 86.7 kg, 173 g instead of 202 g, explained in an info finding.
+  // BMI 35 (101 kg): 30 x 1.70^2 = 86.7 kg, 139 g (3.9: 1.6 g/kg) instead of 162 g, explained in an info finding.
   const obese = at(101);
   assert.equal(obese.nutrition.proteinWeightKg, 86.7);
-  assert.equal(obese.nutrition.proteinG, 173);
-  assert.equal(obese.nutrition.proteinPerKg, 2.0, 'the ISSN g per kg is unchanged');
+  assert.equal(obese.nutrition.proteinG, 139);
+  assert.equal(obese.nutrition.proteinPerKg, 1.6, 'the g per kg is the same as at a lower BMI');
   assert.equal(finding(obese, 'protein_reference_weight')?.level, 'info');
-  assert.match(finding(obese, 'protein_reference_weight')!.why, /173 g a day uses 86\.7 kg/);
+  assert.match(finding(obese, 'protein_reference_weight')!.why, /139 g a day uses 86\.7 kg/);
   assert.match(finding(obese, 'protein_reference_weight')!.why, /doctor or dietitian/);
-  // BMI 44 (127 kg): was 254 g on full weight; now 173 g. The doctor finding says how it was worked out.
+  // BMI 44 (127 kg): was 254 g on full weight; 173 g in 3.8; 139 g in 3.9. The doctor finding says how it was worked out.
   const severe = at(127.2);
   assert.equal(severe.nutrition.proteinWeightKg, 86.7);
-  assert.equal(severe.nutrition.proteinG, 173);
+  assert.equal(severe.nutrition.proteinG, 139);
   assert.match(finding(severe, 'very_high_bmi')!.why, /weight at BMI 30 for your height.*doctor or a dietitian/);
   assert.equal(finding(severe, 'protein_reference_weight'), undefined, 'one message at BMI 40+, inside the doctor finding');
   assert.equal(severe.nutrition.proteinPerMeal.grams, 22, 'per meal also uses the reference weight (0.25 x 86.7)');
@@ -551,7 +552,7 @@ test('age from year of birth is the youngest possible age, so a 17-year-old neve
 test('3.7 rules table: every number the engine used before 3.7 is unchanged and now read from RULES', () => {
   assert.equal(RULES.r_strength_min.value, 2);
   assert.deepEqual(RULES.r_cardio_min.value, [150, 300]);
-  assert.deepEqual(RULES.r_protein.value, [1.4, 2.0]);
+  assert.deepEqual(RULES.r_protein.value, [1.6, 2.2], '3.9: Morton 2018 (was ISSN 1.4 to 2.0)');
   assert.deepEqual(CUT_FLOOR_KCAL, { female: 1200, male: 1500 });
   assert.equal(MEDICAL_MAX_LEVEL, 1);
   assert.deepEqual(RULES.r_no_beef_pork.value, ['beef', 'pork']);
@@ -562,8 +563,8 @@ test('3.7 rules table: every number the engine used before 3.7 is unchanged and 
   // The plan the engine builds still matches the 3.6 numbers for the same person.
   const p = generatePlan({ ...base, weightGoal: 'cut', daysPerWeek: 3 });
   assert.equal(p.activityGuideline.moderateMinutesPerWeek[0], 150);
-  assert.equal(p.nutrition.proteinPerKg, 2.0);
-  assert.equal(p.nutrition.proteinG, 144);
+  assert.equal(p.nutrition.proteinPerKg, 1.6, '3.9: a beginner cut gets 1.6 (was 2.0)');
+  assert.equal(p.nutrition.proteinG, 115);
   assert.ok(p.nutrition.excludedFoodTags.includes('beef') && p.nutrition.excludedFoodTags.includes('pork'));
 });
 
@@ -707,4 +708,18 @@ test('3.8.1: level tests need the kit they use and a coach-safe start (14-day au
   assert.ok(ids({ goals: [g('strength', 'intermediate')], equipment: 'custom', equipmentItems: ['Barbell and plates'] }).includes('squat_5rm_ratio'));
   assert.ok(ids({ goals: [g('strength', 'none')], equipment: 'custom', equipmentItems: ['Pull-up bar'] }).includes('pullup_max'));
   assert.ok(ids({ goals: [g('strength', 'none')], equipment: 'home' }).includes('pullup_max'), 'a home setup can have a bar');
+});
+
+test('3.9 protein: 1.6 g/kg by default, 2.2 for an experienced lifter cutting or recomposing or anyone on a hard cut (Morton 2018)', () => {
+  const at = (x: Partial<PlanInput>) => generatePlan({ ...base, ...x }).nutrition;
+  for (const weightGoal of ['maintain', 'bulk', 'recomp', 'cut'] as const) assert.equal(at({ weightGoal, goals: [g('strength', 'beginner')] }).proteinPerKg, 1.6, weightGoal);
+  assert.equal(at({ weightGoal: 'cut', pace: 'hard', goals: [g('strength', 'beginner')] }).proteinPerKg, 2.2, 'a hard cut');
+  assert.equal(at({ weightGoal: 'cut', goals: [g('strength', 'intermediate')] }).proteinPerKg, 2.2, 'an experienced lifter cutting');
+  assert.equal(at({ weightGoal: 'recomp', goals: [g('bodybuilding', 'advanced')] }).proteinPerKg, 2.2);
+  assert.equal(at({ weightGoal: 'bulk', goals: [g('strength', 'intermediate')] }).proteinPerKg, 1.6, 'a surplus needs no more than the plateau');
+  assert.equal(at({ weightGoal: 'cut', goals: [g('running', 'advanced')] }).proteinPerKg, 1.6, 'an experienced runner is not a lifter');
+  // The BMI 35 beginner of the 14-day audit: 154 g was a third of her 1,810 kcal; now 123 g, with 2.2 g/kg as the top.
+  const her = at({ sex: 'female', ageYears: 38, heightCm: 160, weightKg: 90, weightGoal: 'cut', goals: [g('strength', 'none')] });
+  assert.equal(her.proteinG, 123);
+  assert.deepEqual(her.proteinRangeG, [123, 169]);
 });

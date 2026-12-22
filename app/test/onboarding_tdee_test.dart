@@ -51,5 +51,8 @@ void main() {
     expect(proteinBasis({'proteinPerKg': 2, 'proteinWeightKg': 86.7}), '2 g per kg of 86.7 kg (BMI 30 weight)');
     expect(proteinBasis({'proteinPerKg': 2, 'proteinWeightKg': 87.0}), '2 g per kg of 87 kg (BMI 30 weight)');
     expect(proteinBasis({'proteinPerKg': 2, 'proteinWeightKg': null}), '2 g per kg');
+    // Engine 3.9 adds the useful range; the top shows only when it is above the target.
+    expect(proteinBasis({'proteinPerKg': 1.6, 'proteinG': 123, 'proteinWeightKg': 76.8, 'proteinRangeG': [123, 169]}), '1.6 g per kg of 76.8 kg (BMI 30 weight), range 123 to 169 g');
+    expect(proteinBasis({'proteinPerKg': 2.2, 'proteinG': 176, 'proteinRangeG': [128, 176]}), '2.2 g per kg');
   });
 }

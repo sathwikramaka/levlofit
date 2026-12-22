@@ -170,8 +170,11 @@ Map<String, Food> plannerFoods(Iterable<Map<String, dynamic>> rows) {
 String proteinBasis(Map<String, dynamic> nutrition) {
   final perKg = nutrition['proteinPerKg'];
   final ref = nutrition['proteinWeightKg'] as num?;
-  if (ref == null) return '$perKg g per kg';
-  return '$perKg g per kg of ${ref % 1 == 0 ? ref.toInt() : ref} kg (BMI 30 weight)';
+  // Engine 3.9: the useful range, 1.6 to 2.2 g per kg (Morton 2018); older plans have none.
+  final range = nutrition['proteinRangeG'];
+  final upTo = range is List && range.length == 2 && (range[1] as num) > (nutrition['proteinG'] as num? ?? 0) ? ', range ${range[0]} to ${range[1]} g' : '';
+  if (ref == null) return '$perKg g per kg$upTo';
+  return '$perKg g per kg of ${ref % 1 == 0 ? ref.toInt() : ref} kg (BMI 30 weight)$upTo';
 }
 
 // ---- energy working (plan engine 3.5) ---------------------------------------------------------------------------

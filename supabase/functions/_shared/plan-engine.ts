@@ -38,7 +38,7 @@
 // (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
 // week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.8.1';
+export const ENGINE_VERSION = '3.9.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -196,6 +196,7 @@ export interface Plan {
     };
     proteinPerKg: number;
     proteinWeightKg: number | null; // 3.8: the BMI 30 weight proteinPerKg is multiplied by; null when it is full body weight
+    proteinRangeG: [number, number]; // 3.9: the useful range, 1.6 to 2.2 g per kg of the same weight (Morton 2018)
     proteinG: number;
     proteinPerMeal: { grams: number; everyHours: [number, number]; mealsToReachTarget: number; source: string }; // 3.7
     maxSoyaChunksDryG: number;
@@ -243,7 +244,7 @@ export const RULES = {
   r_strength_min: { id: 'r_strength_min', appliesWhen: 'any adult', action: 'strength sessions a week, at least', value: 2, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_cardio_min: { id: 'r_cardio_min', appliesWhen: 'any adult', action: 'moderate aerobic minutes a week', value: [150, 300] as [number, number], evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_older_multi: { id: 'r_older_multi', appliesWhen: 'age 65 or over', action: 'balance and strength work on this many days a week, at least', value: 3, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
-  r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day (cut and recomposition at the top)', value: [1.4, 2.0] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day: 1.6 for most people (where the gain in muscle from more protein levels off), up to 2.2 for an experienced lifter cutting or recomposing, or anyone in a hard cut', value: [1.6, 2.2] as [number, number], evidence: ['research'], source: 'Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384, doi:10.1136/bjsports-2017-097608 (gains plateau at 1.62 g/kg, 95% CI up to 2.2); ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_protein_ref_bmi: { id: 'r_protein_ref_bmi', appliesWhen: 'BMI 30 or more', action: 'protein is worked out from the weight at this BMI for the person\'s height, not the full body weight (the g per kg stays r_protein)', value: 30, evidence: ['research'], source: 'Protein requirement in obesity (Weijs, Curr Opin Clin Nutr Metab Care 2025;28(1):27-32), doi:10.1097/MCO.0000000000001087' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
@@ -439,8 +440,17 @@ const RECOMMENDED_MAX_GOALS = 3;
 
 // ISSN protein position stand (Jäger 2017): 1.4-2.0 g/kg/day; the top of the range is most useful
 // in an energy deficit and when trying to gain muscle while losing fat (recomposition).
-const PROTEIN_PER_KG: Record<WeightGoal, number> = { cut: 2.0, recomp: 2.0, bulk: 1.6, maintain: 1.6, general: 1.4 };
+// 3.9 (2026-12-22): 1.6 g/kg for everyone by default (Morton 2018: the gain in muscle from protein levels off at about
+// 1.6, with the upper confidence limit at 2.2). The top of the range is kept for those it helps most: an experienced
+// lifter (a strength goal at Level 2 or above) cutting or recomposing, and anyone on a hard cut. Before 3.9 every cut and
+// recomposition got 2.0, so a BMI 35 beginner on 1,810 kcal was asked for 154 g a day, a third of her energy.
 const PROTEIN_RANGE: [number, number] = RULES.r_protein.value;
+const EXPERIENCED_LIFTER_LEVEL = 2;
+export function proteinPerKgFor(weightGoal: WeightGoal, goals: GoalInput[], pace: Pace | undefined): number {
+  const lifter = goals.some((g) => g.kind === 'strength' && levelOf(g) >= EXPERIENCED_LIFTER_LEVEL);
+  const high = (weightGoal === 'cut' && (pace === 'hard' || lifter)) || (weightGoal === 'recomp' && lifter);
+  return high ? PROTEIN_RANGE[1] : PROTEIN_RANGE[0];
+}
 // 3.8 (owner request 2026-12-22: a BMI 44 person was given about 240 g). Weijs 2025 works out protein needs in obesity
 // on body weight that does not exceed BMI 30, since full weight counts fat mass that needs little protein. The engine
 // keeps ISSN's g per kg and only changes the weight it multiplies; below BMI 30 nothing changes.
@@ -1076,7 +1086,7 @@ export function generatePlan(raw: PlanInput): Plan {
   if (weightGoal === 'cut') energy = Math.max(energy, Math.min(CUT_FLOOR_KCAL[input.sex], maintenance));
   const floor = energy === maintenance * factor ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
-  const proteinPerKg = Math.min(PROTEIN_RANGE[1], Math.max(PROTEIN_RANGE[0], PROTEIN_PER_KG[weightGoal]));
+  const proteinPerKg = proteinPerKgFor(weightGoal, input.goals, input.pace);
   const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
   const proteinG = Math.round(proteinKg * proteinPerKg);
   if (proteinKg < input.weightKg && bmiValue < OBESITY_HOLD_BMI) {
@@ -1155,6 +1165,7 @@ export function generatePlan(raw: PlanInput): Plan {
       },
       proteinPerKg,
       proteinWeightKg: proteinKg < input.weightKg ? proteinKg : null,
+      proteinRangeG: [Math.round(proteinKg * PROTEIN_RANGE[0]), Math.round(proteinKg * PROTEIN_RANGE[1])],
       proteinG,
       proteinPerMeal: { grams: mealG, everyHours: [3, 4], mealsToReachTarget: Math.ceil(proteinG / mealG), source: RULES.r_protein_meal.source },
       maxSoyaChunksDryG: excluded.has('soy') ? 0 : MAX_SOYA_CHUNKS_DRY_G,
