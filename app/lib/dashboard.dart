@@ -75,6 +75,22 @@ String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.
 /// Every planned session, including the engine's extra strength sessions, gets a day (week_schedule.dart).
 Map<int, _Json?> _schedule(_Json plan) => weekPlan(plan).days;
 
+const _weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/// A rest day's line on Today, said the way a coach would (14-day audit: it read "Sleep, walk and eat well." for
+/// everyone): what to do today with their own protein figure, and which session comes next and when.
+String restDayLine({required int today, required Map<int, String> sessions, int? proteinG}) {
+  final eat = proteinG == null ? 'eat to your plan' : 'reach your $proteinG g of protein';
+  final now = 'Recovery day: walk 20 to 30 minutes, $eat and sleep 7 hours or more.';
+  for (var step = 1; step <= 7; step++) {
+    final d = (today - 1 + step) % 7 + 1;
+    final name = sessions[d];
+    if (name == null) continue;
+    return '$now Next: $name ${step == 1 ? 'tomorrow' : 'on ${_weekdayNames[d - 1]}'}.';
+  }
+  return now;
+}
+
 typedef _Data = ({
   String? name,
   _Json profile,
@@ -945,6 +961,10 @@ class _Bento extends StatelessWidget {
               saving: saving,
               // A new plan and no session yet: offer a short first one, so the first win comes on day one.
               starter: logged.isEmpty && planSince != null && now.difference(planSince!).inDays < 14,
+              restLine: restDayLine(
+                  today: now.weekday,
+                  sessions: {for (final e in dayGoal.entries) if (e.value != null) e.key: (e.value!['name'] ?? e.value!['goal']) as String},
+                  proteinG: ((plan['nutrition'] as _Json?)?['proteinG'] as num?)?.round()),
               // An add-on day logs its own length (the block and a warm-up), not the full session setting.
               // Finished in a session: the minutes it took. Ticked without one: the planned length (an add-on day, its block and a warm-up).
               onToggle: (spent) => onToggleToday(cardGoal['goal'] as String, spent ?? (ownBlock == null ? sessionMinutes : ownBlock.minutes + 5)),
@@ -1164,11 +1184,13 @@ class _TodayCard extends StatelessWidget {
     this.medicalHold = false,
     this.gym = false,
     this.starter = false,
+    this.restLine,
     required this.done,
     required this.saving,
     required this.onToggle,
   });
   final bool isTrainingDay, done, saving, lighter, medicalHold, gym, starter;
+  final String? restLine; // a rest day's coach line (restDayLine)
   final _Json goal;
   final _Json? levelRow;
   final int? minutes;
@@ -1214,7 +1236,7 @@ class _TodayCard extends StatelessWidget {
         // A session logged on a planned rest day counts: the card says so instead of still showing "Rest day".
         Text(isTrainingDay ? name : (done ? 'Extra session logged' : 'Rest day'), style: t.titleLarge),
         const SizedBox(height: 2),
-        Text(isTrainingDay ? meta : (done ? 'Today was a rest day on your plan. Good work; keep tomorrow easy if you are sore.' : 'Sleep, walk and eat well.'),
+        Text(isTrainingDay ? meta : (done ? 'Today was a rest day on your plan. Good work; keep tomorrow easy if you are sore.' : restLine ?? 'Sleep, walk and eat well.'),
             style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         if (isTrainingDay) ...[
           // A run day's strength add-on comes first: lift first, then run (liftFirstBlocks).
