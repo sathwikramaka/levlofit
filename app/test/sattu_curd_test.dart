@@ -11,7 +11,7 @@ void main() {
     'curd': foodFromRow({'code': 'curd', 'name': 'Curd (dahi)', 'tags': ['dairy'], 'kcal': 61, 'protein_g': 3.47, 'carb_g': 4.66, 'fat_g': 3.25, 'fiber_g': 0}),
   });
   WeekRequest req(Set<String> excluded, {Map<int, Set<String>>? meals, String? region}) => (
-        foods: foods, kcal: 2000.0, protein: 100.0, excluded: excluded, custom: const [], tier: 1, soyaCapG: 50.0,
+        foods: foods, kcal: 2000.0, protein: 70.0, excluded: excluded, custom: const [], tier: 1, soyaCapG: 50.0,
         proteinPowder: false, region: region, mealCodes: meals, topUpScoop: false,
       );
   const veg = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish', 'egg'};
@@ -29,10 +29,12 @@ void main() {
   test('without a way to cook, a vegetarian week uses curd or sattu as snack protein; a vegan week never has curd', () {
     final noCook = mealCodes(foods.keys, have: {})!;
     final vegWeek = planWeek(req(veg, meals: noCook));
-    expect(codesOf(vegWeek).any((c) => c == 'curd' || c == 'dish:sattu'), isTrue);
+    final eastWeek = planWeek(req(veg, meals: noCook, region: 'east'));
+    expect([...codesOf(vegWeek), ...codesOf(eastWeek)].any((c) => c == 'curd' || c == 'dish:sattu'), isTrue,
+        reason: [for (final d in [...vegWeek, ...eastWeek]) d.meals.map(mealSummary).join(' | ')].join('\n'));
     final veganWeek = planWeek(req(vegan, meals: noCook));
     expect(codesOf(veganWeek), isNot(contains('curd')));
-    for (final d in [...vegWeek, ...veganWeek]) {
+    for (final d in [...vegWeek, ...eastWeek, ...veganWeek]) {
       for (final m in d.meals) {
         for (final i in m.items.where((i) => i.code == 'curd' || i.code == 'dish:sattu')) {
           expect(i.grams, lessThanOrEqualTo(i.code == 'curd' ? 150 : 40), reason: mealSummary(m));

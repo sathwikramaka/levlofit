@@ -73,7 +73,7 @@ double dualBound({required double kcal, required int tier, required Set<String> 
     for (final (codes, floor, base, max, fixed) in _templates)
       [
         for (final c in codes)
-          if ((_tier[c] ?? 1) <= tier && !foodsForTest[c]!.tags.any(excluded.contains))
+          if (foodsForTest.containsKey(c) && (_tier[c] ?? 1) <= tier && !foodsForTest[c]!.tags.any(excluded.contains))
             // Soya may be shown below a slot floor when its limit is split, so its lower end is 0 here.
             (c, c == 'X001' ? 0.0 : floor, c == 'X001' ? math.min(max, soyaCap) : (fixed ? base : math.min(max, _foodCap[c] ?? max))),
       ],
