@@ -12,16 +12,35 @@ const URGENT: { sign: RegExp; what: string }[] = [
   { sign: /\b(dark|brown|cola|tea)[- ]colou?red urine\b|\b(dark|brown) (urine|pee)\b/i, what: 'dark urine after training' },
 ];
 
-// Words that make the match ordinary training talk or a denial, not a symptom now.
-const NOT_URGENT = /\b(no|not|never|without|don'?t have|didn'?t have|haven'?t had)\b[^.?!\n]{0,25}\b(chest|faint|pass(ed)? out|breath|palpitation|heart)|\b(sore|soreness|doms|stiff)\b[^.?!\n]{0,30}\bchest\b|\bchest\b[^.?!\n]{0,30}\b(sore|soreness|doms|stiff|pump)\b|\bchest (day|workout|exercise|press|fly|flies|muscles?|growth|size)\b/i;
+// A sign said in a denial ("I have never fainted", "no fainting or dizziness") is not a symptom now: a negation earlier
+// in the same clause cancels it (live check 2026-12-22 found denials firing the reply). Erring safe, only these words.
+const NEGATION = /\b(no|not|never|without|none|nor|neither|haven'?t|hasn'?t|hadn'?t|didn'?t|don'?t|doesn'?t|isn'?t|wasn'?t|denies|deny|denied)\b/i;
+// "Passed out" or "crashed" about sleep ("passed out on the sofa, slept 9 hours") is not fainting.
+const SLEEP = /\b(slept|sleep|sleeping|asleep|nap|napped|bed|sofa|couch|hours of sleep)\b/i;
+// Training talk about the chest muscle, not a symptom.
+const CHEST_MUSCLE = /\b(sore|soreness|doms|stiff|pump)\b[^.?!\n]{0,30}\bchest\b|\bchest\b[^.?!\n]{0,30}\b(sore|soreness|doms|stiff|pump)\b|\bchest (day|workout|exercise|press|fly|flies|muscles?|growth|size)\b/i;
+
+/** The signs a message describes now, clause by clause, leaving out denials, sleep talk and chest-muscle talk. */
+function signsIn(message: string): string[] {
+  const clauses = message.replace(/[’‘]/g, "'").split(/[.!?;\n]+|,\s*(?=but\b)|\bbut\b/i);
+  const found = new Set<string>();
+  for (const c of clauses) {
+    for (const u of URGENT) {
+      const m = u.sign.exec(c);
+      if (!m) continue;
+      if (NEGATION.test(c.slice(0, m.index))) continue;
+      if (u.what === 'fainting' && /\b(pass(ed|ing)? out|crash(ed)?)\b/i.test(m[0]) && SLEEP.test(c)) continue;
+      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*)\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
+      found.add(u.what);
+    }
+  }
+  return [...found];
+}
 
 /** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count. */
 export function urgentReply(message: string): string | null {
-  const text = message.replace(/[’‘]/g, "'");
-  const hits = URGENT.filter((u) => u.sign.test(text)).map((u) => u.what);
+  const hits = signsIn(message);
   if (!hits.length) return null;
-  // "My chest is sore after bench" or "no chest pain" alone is not urgent; any other urgent sign still is.
-  if (NOT_URGENT.test(text) && hits.every((h) => h === 'chest pain or pressure')) return null;
   return [
     '**Stop now and get emergency care: call 112 in India** (or your local emergency number), or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.',
     `You mentioned ${hits.join(' and ')}. These can be signs of a heart, lung or brain problem that needs checking today, even in fit, young people.`,

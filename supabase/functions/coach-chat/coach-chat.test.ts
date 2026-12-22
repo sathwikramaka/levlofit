@@ -2174,3 +2174,15 @@ test('research: a Wikipedia result is never shown as a citation', async () => {
   assert.doesNotMatch(out.text, /\[R2\]|wikipedia/i);
   assert.deepEqual(out.cited.map((h) => h.id), ['R1']);
 });
+
+test('red flags: denials and sleep talk never fire the emergency reply; real signs still do', async () => {
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  for (const m of ['I have never fainted', 'No fainting or dizziness when I train', 'I passed out on the sofa after dinner, slept 9 hours',
+    "I haven't had chest pain", 'I train without any breathlessness at rest', 'Crashed in bed after the session', 'My doctor said there is no irregular heartbeat']) {
+    assert.equal(urgentReply(m), null, m);
+  }
+  for (const m of ['I have chest pain', 'I fainted during squats', 'I blacked out after my set', 'No dizziness, but I fainted after my run',
+    'I passed out during deadlifts', 'Chest pain after chest day']) {
+    assert.match(urgentReply(m) ?? '', /^\*\*Stop now and get emergency care: call 112 in India\*\*/, m);
+  }
+});
