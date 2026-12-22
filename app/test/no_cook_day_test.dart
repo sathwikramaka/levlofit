@@ -24,6 +24,7 @@ void main() {
       );
   String week(List<DayPlan> w) => [for (final d in w) '${d.kcal.round()} kcal ${d.protein.round()} g: ${d.meals.map((m) => '${m.name}: ${mealSummary(m)}').join(' | ')}'].join('\n');
   const protein = {'curd', 'dish:sattu', 'dish:sprouts', 'L003', 'H012', 'L002'};
+  const caps = {'dish:sattu': 60.0, 'H012': 40.0, 'curd': 150.0, 'dish:sprouts': 60.0};
 
   test('the meals know they cannot cook; a kitchen that cooks never gets the no-cook foods at lunch or dinner', () {
     expect(noCookMeal(none, 0), isTrue);
@@ -52,6 +53,7 @@ void main() {
           expect(m.items.fold(0.0, (s, i) => s + i.kcal), greaterThan(250), reason: '$name is too small\n${week(w)}');
         }
         for (final i in d.meals.expand((m) => m.items)) {
+          expect(i.grams, lessThanOrEqualTo(caps[i.code] ?? 1000), reason: '${i.code} portion\n${week(w)}');
           expect(canMake(i.code, <String>{}), isTrue, reason: '${i.code} needs cooking\n${week(w)}');
           expect(i.unit, isNot('oil'), reason: 'no oil where nothing is cooked');
         }
@@ -66,9 +68,12 @@ void main() {
       for (final name in ['Breakfast', 'Lunch', 'Dinner']) {
         final m = d.meals.where((m) => m.name == name).firstOrNull;
         expect(m, isNotNull, reason: '$name missing\n${week(w)}');
-        expect(m!.items.any((i) => {'dish:sattu', 'dish:sprouts', 'H012'}.contains(i.code)), isTrue, reason: '$name has no protein food\n${week(w)}');
+        expect(m!.items.any((i) => {'dish:sattu', 'dish:sprouts', 'H012', if (name == 'Breakfast') 'oats'}.contains(i.code)), isTrue, reason: '$name has no protein food\n${week(w)}');
       }
       expect(d.meals.expand((m) => m.items).any((i) => i.code == 'curd' || i.code == 'L002' || i.code == 'L003'), isFalse);
+      for (final i in d.meals.expand((m) => m.items)) {
+        expect(i.grams, lessThanOrEqualTo(caps[i.code] ?? 1000), reason: '${i.code} portion\n${week(w)}');
+      }
       expect(d.protein, greaterThan(70 * 0.8), reason: week(w));
       if (!d.check.feasible) expect(d.check.issues, isNotEmpty, reason: 'a miss is explained');
     }

@@ -691,6 +691,7 @@ const _noCookOnly = <int, Set<String>>{
   3: {'dish:sattu', 'H012', 'dish:sprouts', 'curd'},
 };
 const _grainStaples = {'A015', 'A019', 'A005', 'A003'};
+final _noCookFoods = {for (final s in _noCookOnly.values) ...s};
 
 /// Whether meal [mi] is made at home with no way to cook a grain.
 bool noCookMeal(Map<int, Set<String>>? mealCodes, int mi) => mealCodes?[mi] != null && !mealCodes![mi]!.any(_grainStaples.contains);
@@ -972,6 +973,9 @@ DayPlan planDay({
       final cap = code == 'X001' ? math.max(0.0, soyaCapG - soyaElsewhere(i)) : (_maxPortion[code] ?? double.infinity);
       return math.min(picks[i].$2.max, cap);
     }
+    // Staples scale up to their slot's limit, as before. The no-cook foods in an energy slot (sattu, peanuts) keep
+    // their own portion limit, so a no-cook lunch is never six glasses of sattu.
+    double energyMax(int i) => _noCookFoods.contains(picks[i].$3.code) ? maxFor(i) : picks[i].$2.max;
 
     double totalKcal() => oilKcal + [for (final (i, p) in picks.indexed) p.$3.kcal * grams[i] / 100].fold(0.0, (s, v) => s + v);
     double totalProtein() => [for (final (i, p) in picks.indexed) p.$3.protein * grams[i] / 100].fold(0.0, (s, v) => s + v);
@@ -994,7 +998,7 @@ DayPlan planDay({
       if (fromE > 0) {
         final f = (1 + (kcal - totalKcal()) / fromE).clamp(0.5, 2.0);
         for (final i in eIdx) {
-          grams[i] = (grams[i] * f).clamp(math.max(picks[i].$2.min, _floorFor(picks[i].$3.code, picks[i].$2)), picks[i].$2.max);
+          grams[i] = (grams[i] * f).clamp(math.min(math.max(picks[i].$2.min, _floorFor(picks[i].$3.code, picks[i].$2)), energyMax(i)), energyMax(i));
         }
       }
     }
@@ -1042,7 +1046,7 @@ DayPlan planDay({
         grams[down] -= stepOf(down);
       }
       while (totalKcal() < kLo && moves-- > 0) {
-        final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && grams[i] + stepOf(i) <= picks[i].$2.max, (i) => -i.toDouble()) ??
+        final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && grams[i] + stepOf(i) <= energyMax(i), (i) => -i.toDouble()) ??
             pickBy((i) => picks[i].$2.scale == _Scale.fixed && grams[i] + stepOf(i) <= picks[i].$2.base, (i) => -i.toDouble()) ??
             pickBy((i) => picks[i].$2.scale == _Scale.protein && !picks[i].$2.dense && grams[i] + stepOf(i) <= maxFor(i), d);
         if (up == null) break;
@@ -1060,7 +1064,7 @@ DayPlan planDay({
         if (down == null) break;
         grams[down] -= stepOf(down);
         while (totalKcal() < kLo && moves-- > 0) {
-          final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && fatRatio(i) <= maxFatEnergyShare && grams[i] + stepOf(i) <= picks[i].$2.max, (i) => -fatRatio(i));
+          final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && fatRatio(i) <= maxFatEnergyShare && grams[i] + stepOf(i) <= energyMax(i), (i) => -fatRatio(i));
           if (up == null) break;
           grams[up] += stepOf(up);
         }
