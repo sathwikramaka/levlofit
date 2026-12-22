@@ -10,6 +10,9 @@ builds data/fdc/breakfast_map.csv (breakfast cereals and dish ingredients, 2026-
 builds data/fdc/cooked_map.csv (owner request 2026-11-29: cooked staples and Indian dishes, logged as eaten) into
 20261129200000_foods_fdc_cooked.sql. These rows are for the food diary only (suggestible false): the meal planner keeps
 building from raw ingredients, so plans do not change.
+    python -I data/build_foods_fdc.py --dishes <FNDDS survey folder>
+builds data/fdc/dishes_map.csv (the 16 Indian dishes again, 2026-12-22, now with values) into
+20261222600000_foods_fdc_dishes.sql. Diary only too. Every dish needs kcal, protein, fat and carbohydrate, or it stops.
 
 Rules:
 - Only rows of data/fdc/planner_map.csv with match "exact" or "close" are built; "none" rows are reported, never
@@ -35,11 +38,16 @@ MAP = ROOT / "data/fdc/planner_map.csv"
 OUT = ROOT / "supabase/migrations/20261025200000_foods_usda_fdc.sql"
 BREAKFAST = (ROOT / "data/fdc/breakfast_map.csv", ROOT / "supabase/migrations/20261103100000_foods_fdc_breakfast.sql")
 COOKED = (ROOT / "data/fdc/cooked_map.csv", ROOT / "supabase/migrations/20261129200000_foods_fdc_cooked.sql")
+DISHES = (ROOT / "data/fdc/dishes_map.csv", ROOT / "supabase/migrations/20261222600000_foods_fdc_dishes.sql")
 
 MACROS = {"protein_g": 1003, "fat_g": 1004, "carb_g": 1005, "fiber_g": 1079}
 MICROS = {"calcium_mg": 1087, "iron_mg": 1089, "zinc_mg": 1095, "sodium_mg": 1093, "potassium_mg": 1092,
           "magnesium_mg": 1090, "vitamin_c_mg": 1162, "folate_ug": 1177}
 ENERGY = (1008, 2047, 2048)
+# The FNDDS survey release writes the old nutrient numbers (208) in food_nutrient.nutrient_id, not the ids (1008) the
+# other releases use. No FDC nutrient id is below 1000, so the two never collide. Pairs from FDC nutrient.csv.
+OLD_NUMBERS = {203: 1003, 204: 1004, 205: 1005, 208: 1008, 291: 1079, 301: 1087, 303: 1089, 304: 1090, 306: 1092,
+               307: 1093, 309: 1095, 401: 1162, 417: 1177}
 
 
 def read_map(path=MAP):
@@ -67,7 +75,8 @@ def read_release(folders):
         with open(folder / "food_nutrient.csv", encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
                 if r["fdc_id"] in foods and r["amount"] not in ("", None):
-                    values.setdefault(r["fdc_id"], {})[int(r["nutrient_id"])] = float(r["amount"])
+                    n = int(r["nutrient_id"])
+                    values.setdefault(r["fdc_id"], {})[OLD_NUMBERS.get(n, n)] = float(r["amount"])
     return foods, values
 
 
@@ -110,6 +119,13 @@ def build(mapping, foods, values):
     return rows, missing
 
 
+def require_macros(rows):
+    for r in rows:
+        empty = [k for k in ("kcal", "protein_g", "fat_g", "carb_g") if r[k] is None]
+        if empty:
+            raise SystemExit(f"{r['planner_code']} {r['name']}: no {', '.join(empty)}")
+
+
 def sql_value(x):
     if x is None:
         return "null"
@@ -150,10 +166,12 @@ def to_sql(rows, missing, suggestible=True):
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    mode = {"--breakfast": BREAKFAST, "--cooked": COOKED}.get(argv[1])
+    mode = {"--breakfast": BREAKFAST, "--cooked": COOKED, "--dishes": DISHES}.get(argv[1])
     (path, out), folders = (mode, argv[2:]) if mode else ((MAP, OUT), argv[1:])
     rows, missing = build(read_map(path), *read_release(folders))
-    out.write_text(to_sql(rows, missing, suggestible=mode is not COOKED), encoding="utf-8")
+    if mode is DISHES:
+        require_macros(rows)
+    out.write_text(to_sql(rows, missing, suggestible=mode not in (COOKED, DISHES)), encoding="utf-8")
     print(f"{len(rows)} foods written to {out.name}; not covered: {', '.join(missing) or 'none'}")
 
 

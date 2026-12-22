@@ -21,6 +21,12 @@
   supabase/migrations/20261129200000_foods_fdc_cooked.sql: 13 cooked staples from SR Legacy and 16 Indian dishes from FNDDS
   survey recipes (map and disclosures in cooked_map.csv). Diary only (suggestible false). INDB (Indian Nutrient Databank) was
   considered and left out: no licence found for its data or code (checked 2026-11-29).
+- 2026-12-22 (owner request in chat): the same survey zip downloaded again (same SHA-256). The 16 dishes went live empty on
+  2026-12-02 because the survey release writes the old nutrient numbers (208) where the other releases write ids (1008);
+  the builder now reads both. Built with `python -I data/build_foods_fdc.py --dishes <survey folder>` from dishes_map.csv into
+  supabase/migrations/20261222600000_foods_fdc_dishes.sql. Tags and disclosures were checked against the recipes in
+  input_food.csv: dairy added to dal, samosa and the vegetable, lentil and fish curries; shellfish added to fish curry.
+  cooked_map.csv now holds only the 13 staples, so do not re-run `--cooked` over the applied 20261129200000.
 - Derivations, all in the builder:
   - carb_g = carbohydrate by difference (1005) minus total dietary fibre (1079). This is available carbohydrate, the
     same meaning as the IFCT column (CHOAVLDF).
