@@ -156,7 +156,7 @@ test('3.5: the stored plan carries the energy working behind the target', async 
   useDb();
   assert.equal((await post()).status, 201);
   const stored = saveCall()?.args.p_plan;
-  assert.equal(stored.engineVersion, '3.6.0');
+  assert.equal(stored.engineVersion, '3.7.0');
   assert.equal(typeof stored.nutrition.energy.maintenanceKcal, 'number');
   assert.equal(stored.nutrition.energy.activity.from, 'training_days');
 });
@@ -171,4 +171,17 @@ test('save answers the stored plan id (a retry reuses it)', async () => {
   const res = await post();
   assert.equal(res.status, 201);
   assert.equal((await res.json()).id, 'plan-1');
+});
+
+test('3.7: the stored plan carries the plan generator data (dose, level tests, timeline) and the roadmap names the tests', async () => {
+  useDb({
+    curriculum_levels: { data: [{ goal: 'strength', level: 0, title: 'Learn to move', practice: ['Box squat'], advance_when: 'Pass every pattern.' }, { goal: 'strength', level: 1, title: 'Foundation', practice: ['2–3 sessions'], advance_when: 'Measurable progress.' }] },
+  });
+  assert.equal((await post()).status, 201);
+  const stored = saveCall()?.args.p_plan;
+  assert.equal(stored.goals[0].dose.setsPerExercise, '2');
+  assert.deepEqual(stored.levelTests.map((t: { id: string }) => t.id).slice(0, 2), ['pushup_max', 'pullup_max']);
+  assert.equal(stored.timeline.weightChange, null, 'recomposition promises no weekly scale change');
+  assert.equal(stored.nutrition.proteinPerMeal.grams, 20);
+  assert.match(stored.roadmap.steps[0].focus, /Tests that help: Push-ups/);
 });

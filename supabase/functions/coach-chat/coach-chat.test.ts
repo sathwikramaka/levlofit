@@ -1946,3 +1946,16 @@ test('research: a MedlinePlus health topic is read from its XML reply; anything 
   assert.equal(medlineTopic('<nlmSearchResult><list></list></nlmSearchResult>'), null);
   assert.equal(medlineTopic(xml.replace('https://medlineplus.gov/', 'https://example.com/')), null);
 });
+
+test('3.7: the coach gets each active goal\'s dose and the weekly weight aim from the plan, not its own numbers', async () => {
+  useDb(tables({ generated_plans: { data: { plan: cutPlan, created_at: new Date().toISOString() } } }));
+  fakeLlm('ok');
+  await post({ message: 'How many sets should I do?', threadId: THREAD });
+  const system = calls[0].body.messages[0].content as string;
+  const card = JSON.parse(/PLAN \(built [^\n]*\n(.+)/.exec(system)![1]);
+  const dose = (cutPlan.goals[0] as { dose: { setsPerExercise: string; reps: string } }).dose;
+  assert.equal(card.goals[0].dose.sets, dose.setsPerExercise);
+  assert.equal(card.goals[0].dose.reps, dose.reps);
+  assert.equal(card.weeklyWeightAim.direction, 'loss');
+  assert.deepEqual(card.weeklyWeightAim.kgPerWeek, (cutPlan as unknown as { timeline: { weightChange: { kgPerWeek: number[] } } }).timeline.weightChange.kgPerWeek);
+});

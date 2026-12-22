@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 
@@ -22,7 +22,7 @@ Next.js static site on Cloudflare Pages: marketing, Handbook, APK, /version.json
 |---|---|---|
 | App | Flutter, package `levlo`, id `com.levlofit.app` | `app/` |
 | Backend | Supabase project `ndeozgxowggkljluaccz` (ap-south-1, free plan) | `supabase/` |
-| Plan engine | TypeScript, deterministic, version 3.6.0 (3.6: a strength main goal at Level 0 or 1 keeps its first endurance extra at one easy session; `hybridRunIndex`; the added day raises the activity factor 1.375 to 1.55 for a 3-day strength beginner, about 13% more energy: owner accepted 2026-12-02, pinned by a test) | `supabase/functions/_shared/plan-engine.ts` |
+| Plan engine | TypeScript, deterministic, version 3.7.0 in a pull request, 3.6.0 live (3.7: plan generator data from Levlofit Encyclopedia 17 in one `RULES` table plus dose, level-test and timeline tables inside `plan-engine.ts`, so the website's copy of the file still works; new plan fields `goals[].dose`, `levelTests`, `timeline`, `deload`, `busyWeek`, `nutrition.proteinPerMeal`; no change to energy, protein or sessions. 3.6: a strength main goal at Level 0 or 1 keeps its first endurance extra at one easy session; `hybridRunIndex`; the added day raises the activity factor 1.375 to 1.55 for a 3-day strength beginner, about 13% more energy: owner accepted 2026-12-02, pinned by a test) | `supabase/functions/_shared/plan-engine.ts` |
 | Diet planner | Dart, deterministic, runs on the phone | `app/lib/diet_plan.dart` |
 | LLM | Groq `openai/gpt-oss-120b`; `LLM_BASE_URL`, `LLM_MODEL` switch it. Each request is fitted to `LLM_TOKEN_BUDGET` (Groq default 7,600 tokens, under the free plan's 8K a minute): coach-chat first trims its context (research, extra Handbook passages, week sheet, meal sheet) when instructions and context alone leave under 1,200 reply tokens, then oldest chat turns are dropped, reply cap lowered, less reasoning when tight; eval case `big-context`; a 413 is retried once with every cut and only the newest message (eval `too-large-retry`) | `_shared/llm.ts` |
 | Website | Next.js 16, React 19, Tailwind 4, static export; `postbuild` (`scripts/rsc-flatten.mjs`) copies Next 16.4's nested segment prefetch files to the dotted names the client requests, or client navigation 404s | `website/` |

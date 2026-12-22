@@ -28,8 +28,17 @@
 // 3.6: strength plus running (owner decision 2026-12-02, research in docs/content/HYBRID_TRAINING_RESEARCH.md). A strength
 // main goal at Level 0 or 1 keeps its first endurance extra active at one easy session a week, so a beginner gets the
 // aerobic half of the WHO advice instead of a queued goal. Without a medical flag only; every other extra still waits.
+//
+// 3.7: the plan generator data (Levlofit Encyclopedia 17, owner request 2026-12-22). The rules the engine already used
+// now come from one table, RULES, each with its evidence (research, guideline or coaching rule) and source; tests pin
+// every value. New in the plan, all read from that data and none written by a language model: a training dose for each
+// active goal (sets, reps, reps in reserve, rest, weekly hard sets) by goal and level; the level tests that place and
+// advance each goal, adjusted for women and older adults and withheld during a medical hold or pregnancy; what the plan
+// can honestly promise and by when (timeline); protein per meal; a deload and a busy-week rule; and three findings
+// (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
+// week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.6.0';
+export const ENGINE_VERSION = '3.7.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -122,6 +131,7 @@ export interface GoalPlan {
   kind: SessionKind;
   status: 'active' | 'queued'; // queued goals wait for the main goal to level up
   unlockWhen: string | null;
+  dose: Dose | null; // 3.7: how hard and how much per session at this level; null while queued or for skill sports
 }
 
 export interface SupplementAdvice {
@@ -151,6 +161,12 @@ export interface Plan {
   strengthAddOns: number;
   trainingDaysPerWeek: number;
   activityGuideline: { moderateMinutesPerWeek: [number, number] };
+  // 3.7 (plan generator data): the tests that place and advance the active goals, what to expect and by when, and two
+  // standing rules for lighter weeks.
+  levelTests: LevelTest[];
+  timeline: Timeline;
+  deload: { afterWeeks: [number, number]; how: string; evidence: EvidenceKind[]; source: string } | null;
+  busyWeek: { strengthSessionsPerWeek: number; how: string; evidence: EvidenceKind[]; source: string };
   nutrition: {
     bmrKcal: number;
     energyKcal: number; // the goal-adjusted daily target
@@ -164,12 +180,193 @@ export interface Plan {
     };
     proteinPerKg: number;
     proteinG: number;
+    proteinPerMeal: { grams: number; everyHours: [number, number]; mealsToReachTarget: number; source: string }; // 3.7
     maxSoyaChunksDryG: number;
     excludedFoodTags: string[];
     customExclusions: string[];
     supplements: SupplementAdvice[];
   };
   sources: string[];
+}
+
+// ---- Plan generator data (Levlofit Encyclopedia 17, 2026-12-22) -------------------------------------------------
+// research = studies read for the encyclopedia; guideline = a position stand or public-health guideline; coaching = a
+// Levlofit rule where research gives no exact number. A coaching value is a default the coach may change, not a finding.
+export type EvidenceKind = 'research' | 'guideline' | 'coaching';
+
+const DATA_SRC = {
+  helms2014: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20',
+  iraki2019: 'Iraki J et al. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154',
+  schumann2022: 'Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612',
+  racinais2015: 'Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49:1164-1173',
+  bickel2011: 'Bickel CS, Cross JM, Bamman MM. Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 2011;43(7):1177-1187',
+  bell2023: 'Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87',
+  mujika2000: 'Mujika I, Padilla S. Detraining: loss of training-induced physiological and performance adaptations. Part I. Sports Med 2000;30(2):79-87',
+  milanovic2015: 'Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training and continuous endurance training for VO2max improvements: a systematic review and meta-analysis. Sports Med 2015;45(10):1469-1481',
+  benito2020: 'Benito PJ et al. A systematic review with meta-analysis of the effect of resistance training on whole-body muscle growth in healthy adult males. Int J Environ Res Public Health 2020;17(4):1285',
+  lally2010: 'Lally P et al. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol 2010;40(6):998-1009',
+  refalo2023: 'Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665',
+  pelland2025: 'Pelland JC et al. The resistance training dose response: meta-regressions on weekly volume and frequency. Sports Med 2025;56(2):481-505',
+  seiler2010: 'Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? Int J Sports Physiol Perform 2010;5(3):276-291',
+  encyclopedia: 'Levlofit Encyclopedia 17: structured data for the plan generator (2026-12-22)',
+} as const;
+
+export interface Rule {
+  id: string;
+  appliesWhen: string;
+  action: string;
+  evidence: EvidenceKind[];
+  source: string;
+}
+
+/** The plan rules as data (Encyclopedia 17, section 5). Numbers the engine uses are read from here, so a rule and the
+ * plan can never disagree; the tests pin each value. */
+export const RULES = {
+  r_screen_stop: { id: 'r_screen_stop', appliesWhen: 'a health flag other than pregnancy', action: 'medical hold: every goal at Level 1 or below until a doctor clears it', value: 1, evidence: ['guideline'], source: 'ACSM pre-participation health screening (Riebe et al., Med Sci Sports Exerc 2015)' },
+  r_strength_min: { id: 'r_strength_min', appliesWhen: 'any adult', action: 'strength sessions a week, at least', value: 2, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
+  r_cardio_min: { id: 'r_cardio_min', appliesWhen: 'any adult', action: 'moderate aerobic minutes a week', value: [150, 300] as [number, number], evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
+  r_older_multi: { id: 'r_older_multi', appliesWhen: 'age 65 or over', action: 'balance and strength work on this many days a week, at least', value: 3, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
+  r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day (cut and recomposition at the top)', value: [1.4, 2.0] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
+  r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
+  r_bulk_rate: { id: 'r_bulk_rate', appliesWhen: 'a bulk', action: 'target weekly gain, % of body weight (the low end at Level 3 and above)', value: [0.25, 0.5] as [number, number], evidence: ['research'], source: DATA_SRC.iraki2019 },
+  r_concurrent: { id: 'r_concurrent', appliesWhen: 'strength and endurance both active', action: 'hours between hard cardio and heavy leg work, at least, or different days', value: 3, evidence: ['research'], source: DATA_SRC.schumann2022 },
+  r_heat: { id: 'r_heat', appliesWhen: 'training at midday', action: 'move hard sessions to the cooler hours; keep sweat loss under this % of body weight', value: 2, evidence: ['guideline', 'research'], source: DATA_SRC.racinais2015 },
+  r_deload: { id: 'r_deload', appliesWhen: 'Level 2 and above in a strength, physique or hybrid goal', action: 'one lighter week after this many weeks of hard training (4 to 8), or sooner when sessions stall and sleep is poor', value: [4, 8] as [number, number], evidence: ['coaching'], source: DATA_SRC.bell2023 },
+  r_maintain: { id: 'r_maintain', appliesWhen: 'a busy period', action: 'strength sessions a week that keep strength (adults under 60, 60 and over); keep the weights, cut sets to about a third', value: [1, 2] as [number, number], evidence: ['research'], source: DATA_SRC.bickel2011 },
+  r_no_beef_pork: { id: 'r_no_beef_pork', appliesWhen: 'every diet', action: 'never offered', value: ['beef', 'pork'] as string[], evidence: ['coaching'], source: 'Levlofit product rule (owner)' },
+} as const;
+
+export interface Dose {
+  setsPerExercise: string;
+  reps: string;
+  repsInReserve: string; // how many more good reps you could have done at the end of a set
+  restSeconds: string;
+  weeklyHardSetsPerMuscle: string | null;
+  note: string | null;
+  evidence: EvidenceKind[];
+  source: string;
+}
+
+const DOSE_SRC = `ACSM Position Stand: Resistance Training Prescription (2026); ${DATA_SRC.refalo2023}; ${DATA_SRC.pelland2025}; ${DATA_SRC.encyclopedia} (numbers per row are Levlofit defaults)`;
+// Encyclopedia 17, section 6.2. Rows are tried in order; the first whose goals (or kind) and level match is used.
+interface DoseRow { goals?: string[]; kind?: SessionKind; minLevel: number; maxLevel: number; dose: Omit<Dose, 'evidence' | 'source'> & { evidence?: EvidenceKind[]; source?: string } }
+const PHYSIQUE = ['bodybuilding', 'aesthetic'];
+const DOSE_TABLE: DoseRow[] = [
+  { goals: ['calisthenics'], minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '5 to 12 per variation', repsInReserve: '2 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 10', note: 'Move to the next variation when you reach the top of the rep range with control.' } },
+  { goals: ['calisthenics'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '3 to 8 on a hard variation', repsInReserve: '1 to 2', restSeconds: '120 to 180', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
+  { goals: PHYSIQUE, minLevel: 2, maxLevel: 2, dose: { setsPerExercise: '3, plus 2 extra isolation exercises', reps: '6 to 15', repsInReserve: '1 to 3; 0 to 1 on the last isolation set', restSeconds: '60 to 120 on isolation, longer on big lifts', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
+  { goals: PHYSIQUE, minLevel: 3, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '6 to 20', repsInReserve: '0 to 2', restSeconds: '60 to 180', weeklyHardSetsPerMuscle: '12 to 20', note: 'Raise sets only while recovery keeps up.' } },
+  { kind: 'strength', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '8 to 12', repsInReserve: '2 to 4', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 8', note: 'Add load once every set reaches the top of the rep range (double progression).' } },
+  { kind: 'strength', minLevel: 2, maxLevel: 2, dose: { setsPerExercise: '3', reps: '6 to 12', repsInReserve: '1 to 3', restSeconds: '120 on compound lifts, 90 on others', weeklyHardSetsPerMuscle: '8 to 12', note: null } },
+  { kind: 'strength', minLevel: 3, maxLevel: 5, dose: { setsPerExercise: '3 to 5 on main lifts, 2 to 3 on accessories', reps: '3 to 6 on main lifts, 8 to 12 on accessories', repsInReserve: '1 to 3', restSeconds: '120 to 180 on main lifts', weeklyHardSetsPerMuscle: '10 to 15', note: 'Main lifts at about 80% of your best single or more.' } },
+  { kind: 'hybrid', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '8 to 12', repsInReserve: '2 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 10', note: 'Plus easy aerobic work you can talk through.' } },
+  { kind: 'hybrid', minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3', reps: '6 to 12', repsInReserve: '1 to 3', restSeconds: '120 on compound lifts', weeklyHardSetsPerMuscle: '8 to 12', note: 'About 80% of the running easy, 20% hard.', evidence: ['research', 'coaching'], source: `${DATA_SRC.seiler2010}; ${DATA_SRC.encyclopedia}` } },
+  { kind: 'endurance', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: 'run-walk intervals', reps: '20 to 30 minutes', repsInReserve: 'easy: you can talk in full sentences', restSeconds: 'walk breaks as needed', weeklyHardSetsPerMuscle: null, note: 'Every session easy for now.', evidence: ['coaching'], source: DATA_SRC.encyclopedia } },
+  { kind: 'endurance', minLevel: 2, maxLevel: 5, dose: { setsPerExercise: 'one quality session a week, the rest easy', reps: 'easy sessions by time', repsInReserve: 'about 80% easy, 20% hard', restSeconds: 'full recovery between hard intervals', weeklyHardSetsPerMuscle: null, note: null, evidence: ['research', 'coaching'], source: `${DATA_SRC.seiler2010}; ${DATA_SRC.encyclopedia}` } },
+  { kind: 'mobility', minLevel: 0, maxLevel: 5, dose: { setsPerExercise: '2 to 3 holds', reps: '30 to 60 seconds', repsInReserve: 'comfortable, never into pain', restSeconds: 'none needed', weeklyHardSetsPerMuscle: null, note: 'As its own session or as add-on blocks.', evidence: ['coaching'], source: DATA_SRC.encyclopedia } },
+];
+
+/** The training dose for a goal at a level, or null where the data has none (skill sports). */
+export function doseFor(goal: string, kind: SessionKind, level: number): Dose | null {
+  const row = DOSE_TABLE.find((r) => (r.goals ? r.goals.includes(goal) : r.kind === kind) && level >= r.minLevel && level <= r.maxLevel);
+  if (!row) return null;
+  return { evidence: ['research', 'guideline', 'coaching'], source: DOSE_SRC, ...row.dose } as Dose;
+}
+
+export interface LevelTest {
+  id: string;
+  name: string;
+  how: string;
+  levels: { level: number; target: string }[]; // the result that places you at each level, 1 to 4
+  evidence: EvidenceKind[];
+  source: string;
+}
+
+// Encyclopedia 17, section 3. Thresholds are Levlofit coaching estimates, to be adjusted with real user data.
+interface TestRow { id: string; name: string; how: string; forGoals?: string[]; forKinds?: SessionKind[]; heavy?: boolean; men: string[]; women?: string[] }
+const TEST_TABLE: TestRow[] = [
+  { id: 'pushup_max', name: 'Push-ups', how: 'Strict push-ups in one set, chest to a fist-high mark, body straight.', forGoals: ['strength', 'general', 'calisthenics', 'bodybuilding', 'aesthetic'], men: ['5 incline or knee push-ups', '10', '25', '40'], women: ['3 knee push-ups', '5', '15', '25'] },
+  { id: 'pullup_max', name: 'Pull-ups', how: 'Strict pull-ups from a dead hang, chin over the bar.', forGoals: ['calisthenics', 'strength'], men: ['5 inverted rows', '1 to 3', '8', '15'] },
+  { id: 'squat_bw_ctrl', name: 'Controlled squats', how: 'Squats taking 3 seconds down, to your full depth.', forKinds: ['strength'], men: ['10 bodyweight squats', '20 bodyweight squats', 'goblet squat with a quarter of your body weight, 10 times', 'back squat with your body weight, 5 times'] },
+  { id: 'squat_5rm_ratio', name: 'Squat, best 5 reps', how: 'Heaviest back squat you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '0.75', '1.0', '1.5'] },
+  { id: 'bench_5rm_ratio', name: 'Bench press, best 5 reps', how: 'Heaviest bench press you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '0.5', '0.75', '1.0'] },
+  { id: 'deadlift_5rm_ratio', name: 'Deadlift, best 5 reps', how: 'Heaviest deadlift you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '1.0', '1.25', '1.75'] },
+  { id: 'run_5k', name: '5 km', how: 'Time for 5 km, run or run-walk.', forGoals: ['running', 'hyrox', 'general'], men: ['finished, walk breaks allowed', 'under 40 min', 'under 30 min', 'under 25 min'] },
+  { id: 'sit_to_stand_30s', name: 'Chair stands', how: 'Full stands from a chair, arms crossed, in 30 seconds.', men: ['8', '12', '15', '18'] },
+  { id: 'plank_hold', name: 'Front plank', how: 'Hold with a straight line from head to heels; stop when the hips sag.', men: ['20 s', '45 s', '90 s', '-'] },
+];
+// Women: upper-body ratio targets at about 0.75 of the men's column, lower body at about 0.85 (coaching rule; relative
+// gains are similar between sexes, absolute starting strength is not).
+const WOMEN_RATIO: Record<string, number> = { squat_5rm_ratio: 0.85, bench_5rm_ratio: 0.75, deadlift_5rm_ratio: 0.85 };
+const OLDER_ADULT_AGE = 65; // WHO's older-adult band; no heavy maximal tests unsupervised (coaching rule)
+const CHAIR_STAND_AGE = 60;
+const MAX_TESTS = 5;
+
+function testTargets(t: TestRow, sex: Sex): string[] {
+  if (sex === 'female' && t.women) return t.women;
+  const f = sex === 'female' ? WOMEN_RATIO[t.id] : undefined;
+  if (!f) return t.men;
+  return t.men.map((v) => (v === '-' ? v : (Math.round((Number(v) * f) / 0.05 + 1e-9) * 0.05).toFixed(2).replace(/0$/, '')));
+}
+
+/** The level tests for the goals that train now, or none while a doctor's clearance or pregnancy rules out maximal efforts. */
+export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kind: SessionKind }[], hold: boolean): LevelTest[] {
+  const pregnant = (input.healthFlags ?? []).includes('pregnancy') || (input.conditions?.includes('pregnancy') ?? false);
+  if (hold || pregnant) return [];
+  const older = input.ageYears >= OLDER_ADULT_AGE;
+  const picked = TEST_TABLE.filter((t) => {
+    if (t.heavy && older) return false;
+    if (t.id === 'sit_to_stand_30s') return input.ageYears >= CHAIR_STAND_AGE;
+    if (t.id === 'plank_hold') return true;
+    return activeGoals.some((g) => t.forGoals?.includes(g.goal) || t.forKinds?.includes(g.kind));
+  });
+  return picked.slice(0, MAX_TESTS).map((t) => ({
+    id: t.id,
+    name: t.name,
+    how: t.how,
+    levels: testTargets(t, input.sex).map((target, i) => ({ level: i + 1, target })).filter((l) => l.target !== '-'),
+    evidence: ['coaching'],
+    source: `${DATA_SRC.encyclopedia}, level tests (coaching estimates)`,
+  }));
+}
+
+export interface Timeline {
+  weightChange: { direction: 'loss' | 'gain'; percentPerWeek: [number, number]; kgPerWeek: [number, number]; why: string; evidence: EvidenceKind[]; source: string } | null;
+  expectations: { id: string; text: string; evidence: EvidenceKind[]; source: string }[];
+}
+
+/** What the plan can honestly promise, with the evidence behind each range (Encyclopedia 17, section 7). */
+export function timelineFor(input: PlanInput, weightGoal: WeightGoal, primaryLevel: number, kinds: Set<SessionKind>, goals: Set<string>): Timeline {
+  const kg = (pct: number) => Math.round((input.weightKg * pct) / 100 * 100) / 100;
+  let weightChange: Timeline['weightChange'] = null;
+  if (weightGoal === 'cut') {
+    const [lo, hi] = RULES.r_cut_rate.value;
+    weightChange = {
+      direction: 'loss', percentPerWeek: [lo, hi], kgPerWeek: [kg(lo), kg(hi)],
+      why: `Losing ${lo}% to ${hi}% of your body weight a week keeps muscle best${input.bodyType === 'lean' ? '; you are already lean, so aim for the lower end' : ''}. Judge it on your seven-day weight average, not one weigh-in.`,
+      evidence: RULES.r_cut_rate.evidence.slice(), source: RULES.r_cut_rate.source,
+    };
+  } else if (weightGoal === 'bulk') {
+    const [lo, hi] = RULES.r_bulk_rate.value;
+    const top = primaryLevel >= 3 ? lo : hi;
+    weightChange = {
+      direction: 'gain', percentPerWeek: [lo, top], kgPerWeek: [kg(lo), kg(top)],
+      why: `Gaining ${lo === top ? `about ${lo}%` : `${lo}% to ${top}%`} of your body weight a week adds muscle without much extra fat${primaryLevel >= 3 ? '; at your level, slower gains are mostly muscle' : ''}.`,
+      evidence: RULES.r_bulk_rate.evidence.slice(), source: RULES.r_bulk_rate.source,
+    };
+  }
+  const expectations: Timeline['expectations'] = [];
+  if (kinds.has('endurance') || kinds.has('hybrid')) {
+    expectations.push({ id: 'vo2max', text: 'Aerobic fitness rises quickly in the first 6 to 12 weeks for people who were not training, with or without hard intervals.', evidence: ['research'], source: DATA_SRC.milanovic2015 });
+  }
+  if (input.sex === 'male' && input.ageYears <= 40 && ['strength', 'bodybuilding', 'aesthetic', 'calisthenics', 'powerlifting', 'general'].some((g) => goals.has(g))) {
+    expectations.push({ id: 'lean_mass', text: 'In studies of men aged 18 to 40, training programmes of weeks to months added about 1 to 2 kg of lean mass on average; individual results vary widely.', evidence: ['research'], source: DATA_SRC.benito2020 });
+  }
+  expectations.push({ id: 'strength_kept', text: 'Trained strength holds for about 4 weeks without training, so a missed week or two costs little.', evidence: ['research'], source: DATA_SRC.mujika2000 });
+  expectations.push({ id: 'habit', text: 'Training starts to feel automatic after about two months for most people, though it ranges widely.', evidence: ['research'], source: DATA_SRC.lally2010 });
+  return { weightChange, expectations };
 }
 
 // Curriculum ch.2 + ch.31: self-reported experience only sets the entry level.
@@ -181,16 +378,16 @@ const MAX_TRAINING_DAYS = 6;
 // Curriculum ch.8: 2 full sessions a week is the minimum that still progresses a skill.
 const PRIMARY_MIN_SESSIONS = 2;
 // WHO 2020 guidelines: muscle-strengthening activity on 2 or more days a week.
-const MIN_STRENGTH_DAYS = 2;
+const MIN_STRENGTH_DAYS = RULES.r_strength_min.value;
 // WHO 2020 guidelines: 150-300 min of moderate aerobic activity a week.
-const WHO_MODERATE_MINUTES: [number, number] = [150, 300];
+const WHO_MODERATE_MINUTES: [number, number] = RULES.r_cardio_min.value;
 // Curriculum p.2 and ch.29: 1 primary + 1-2 secondary goals.
 const RECOMMENDED_MAX_GOALS = 3;
 
 // ISSN protein position stand (Jäger 2017): 1.4-2.0 g/kg/day; the top of the range is most useful
 // in an energy deficit and when trying to gain muscle while losing fat (recomposition).
 const PROTEIN_PER_KG: Record<WeightGoal, number> = { cut: 2.0, recomp: 2.0, bulk: 1.6, maintain: 1.6, general: 1.4 };
-const PROTEIN_RANGE: [number, number] = [1.4, 2.0];
+const PROTEIN_RANGE: [number, number] = RULES.r_protein.value;
 
 // Levlofit settings: about 15% below estimated needs for fat loss and 10% above for lean gain. Aragon 2017 (ISSN
 // diets and body composition) supports a sustained deficit for fat loss, larger when body fat is higher, and a
@@ -203,7 +400,7 @@ const PACE_FACTOR: Record<'cut' | 'bulk', Record<Pace, number>> = {
   bulk: { easy: 1.05, balanced: 1.1, hard: 1.15 },
 };
 // Levlofit rule: a cut never goes below 1,200 kcal (women) or 1,500 kcal (men) a day, nor above maintenance.
-export const CUT_FLOOR_KCAL = { female: 1200, male: 1500 } as const;
+export const CUT_FLOOR_KCAL = { female: RULES.r_cut_floor.value[0], male: RULES.r_cut_floor.value[1] } as const;
 
 // Standard activity multipliers used with Mifflin-St Jeor. The higher of the training-based and
 // the lifestyle-based factor is used, so an active job is not ignored and nothing is counted twice.
@@ -241,7 +438,7 @@ export function tagsFromWords(words: string[]): string[] {
 }
 
 // Product rule for an India-first app: never offered, for any diet.
-const ALWAYS_EXCLUDED = ['beef', 'pork'];
+const ALWAYS_EXCLUDED: readonly string[] = RULES.r_no_beef_pork.value;
 
 const DIET_EXCLUDES: Record<Diet, string[]> = {
   vegetarian: ['meat', 'poultry', 'fish', 'shellfish', 'egg'],
@@ -552,7 +749,7 @@ export function levelOf(g: GoalInput): number {
 const FOUNDATION_MAX_LEVEL = 1;
 // Medical hold (3.2): the highest level any goal trains at until a doctor clears the person; the same cap as the
 // level check with a health flag (assess.ts).
-export const MEDICAL_MAX_LEVEL = 1;
+export const MEDICAL_MAX_LEVEL = RULES.r_screen_stop.value;
 const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy');
 const extrasAllowed = (primaryLevel: number) => (primaryLevel <= FOUNDATION_MAX_LEVEL ? 0 : primaryLevel === 2 ? 1 : RECOMMENDED_MAX_GOALS - 1);
 
@@ -584,6 +781,7 @@ function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
       addOnBlocksPerWeek: 0,
       kind: g.kind,
       status: active ? 'active' : 'queued',
+      dose: active ? doseFor(g.goal, g.kind, level) : null,
       // Extra number i unlocks when the main goal reaches Level i + 1; past the cap, a slot must free up.
       unlockWhen: active
         ? null
@@ -709,6 +907,37 @@ export function generatePlan(raw: PlanInput): Plan {
     });
   }
 
+  // 3.7 findings from the plan generator data.
+  if (input.ageYears >= OLDER_ADULT_AGE) {
+    findings.push({
+      id: 'older_adults',
+      level: 'advice',
+      title: `Balance and strength on ${RULES.r_older_multi.value} or more days`,
+      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. Add a few balance drills, such as single-leg stands, to your warm-ups.`,
+      source: RULES.r_older_multi.source,
+    });
+  }
+  const active = goals.filter((x) => x.status === 'active' && (x.sessionsPerWeek > 0 || x.addOnBlocksPerWeek > 0));
+  // A beginner's one easy run (3.6) already has its own finding; this one is for hard cardio beside strength.
+  if (hybridRunIndex(input) < 0 && active.some((x) => x.kind === 'endurance') && active.some((x) => x.kind === 'strength' || x.kind === 'hybrid')) {
+    findings.push({
+      id: 'concurrent_spacing',
+      level: 'info',
+      title: 'Keep hard cardio away from heavy legs',
+      why: `Adding cardio to lifting did not reduce muscle growth or maximal strength on average; explosive strength suffered mainly when both were in the same session. Put hard runs and heavy leg sessions on different days, or at least ${RULES.r_concurrent.value} hours apart.`,
+      source: RULES.r_concurrent.source,
+    });
+  }
+  if (input.trainingTime === 'midday') {
+    findings.push({
+      id: 'midday_heat',
+      level: 'advice',
+      title: 'Midday training in hot months',
+      why: `In the hot season, move hard sessions to the early morning or evening, ease the pace in heat, and drink enough that you lose less than ${RULES.r_heat.value}% of your body weight in sweat.`,
+      source: RULES.r_heat.source,
+    });
+  }
+
   // WHO minimum of 2 strength days: add standalone sessions while there is room,
   // otherwise attach 20-minute strength blocks to existing sessions.
   const strengthDays = goals.filter((g) => g.kind === 'strength').reduce((s, g) => s + g.sessionsPerWeek, 0);
@@ -747,6 +976,9 @@ export function generatePlan(raw: PlanInput): Plan {
 
   const proteinPerKg = Math.min(PROTEIN_RANGE[1], Math.max(PROTEIN_RANGE[0], PROTEIN_PER_KG[weightGoal]));
   const proteinG = Math.round(input.weightKg * proteinPerKg);
+  // ISSN: about 0.25 g/kg per meal, 20 to 40 g, every 3 to 4 hours.
+  const [mealMin, mealMax] = RULES.r_protein_meal.value;
+  const mealG = Math.min(mealMax, Math.max(mealMin, Math.round(input.weightKg * 0.25)));
 
   const excluded = new Set<string>([
     ...ALWAYS_EXCLUDED,
@@ -778,6 +1010,23 @@ export function generatePlan(raw: PlanInput): Plan {
     strengthAddOns,
     trainingDaysPerWeek,
     activityGuideline: { moderateMinutesPerWeek: WHO_MODERATE_MINUTES },
+    levelTests: levelTestsFor(input, active.map((x) => ({ goal: x.goal, kind: x.kind })), medicalHold),
+    timeline: timelineFor(input, weightGoal, primary.startLevel, new Set(active.map((x) => x.kind)), new Set(active.map((x) => x.goal))),
+    deload:
+      primary.startLevel >= 2 && (primary.kind === 'strength' || primary.kind === 'hybrid')
+        ? {
+            afterWeeks: RULES.r_deload.value,
+            how: 'One lighter week: half to two thirds of your usual sets, stopping 3 or more reps short of failure. Take it sooner if several sessions stall and your sleep is poor.',
+            evidence: RULES.r_deload.evidence.slice(),
+            source: RULES.r_deload.source,
+          }
+        : null,
+    busyWeek: {
+      strengthSessionsPerWeek: input.ageYears >= 60 ? RULES.r_maintain.value[1] : RULES.r_maintain.value[0],
+      how: 'In a busy stretch, keep the same weights and cut your sets to about a third. That keeps your strength until normal weeks return.',
+      evidence: RULES.r_maintain.evidence.slice(),
+      source: RULES.r_maintain.source,
+    },
     nutrition: {
       bmrKcal: Math.round(bmr),
       energyKcal: Math.round(energy / 10) * 10,
@@ -794,6 +1043,7 @@ export function generatePlan(raw: PlanInput): Plan {
       },
       proteinPerKg,
       proteinG,
+      proteinPerMeal: { grams: mealG, everyHours: [3, 4], mealsToReachTarget: Math.ceil(proteinG / mealG), source: RULES.r_protein_meal.source },
       maxSoyaChunksDryG: excluded.has('soy') ? 0 : MAX_SOYA_CHUNKS_DRY_G,
       excludedFoodTags: [...excluded].sort(),
       customExclusions: input.otherRestrictions ?? [],
@@ -836,7 +1086,7 @@ export function buildRoadmap(plan: Plan, rows: LevelRow[], assessed: Set<string>
   if (!assessed.has(primary.goal) && row(primary.goal, 0)) {
     steps.push({
       title: 'Check your real level',
-      focus: `Answer the level check for ${primary.name} so training starts exactly where you are, not where a guess put you.`,
+      focus: `Answer the level check for ${primary.name} so training starts exactly where you are, not where a guess put you.${plan.levelTests?.length ? ` Tests that help: ${plan.levelTests.map((t) => t.name).join(', ')}.` : ''}`,
       moveOnWhen: 'Done once. Repeat it whenever you believe you have moved up.',
     });
   }
