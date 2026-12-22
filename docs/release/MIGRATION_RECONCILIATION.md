@@ -212,7 +212,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-12-22
+## Pending production items (2), updated 2026-12-22
+
+20261222900000_handbook_a2z_round1 (checklist 3.7aq): not applied. Data only: upserts 5 `handbook_chapters` rows by id (78 and 79 new; 8, 27 and 31 changed), no delete, so read history is kept. Apply it with the coach-chat deploy that ships the matching passages. Rollback: delete ids 78 and 79, then re-run the earlier file that last wrote 8, 27 and 31. Owner approval needed.
 
 20261222800000_checkin_about_you (checklist 3.7ap): not applied. Schema only: the `coach_checkins` kind check gains `about_you`; existing rows stay valid. Apply it before deploying the coach-chat that raises the new card (until then that coach-chat logs checkin_save_failed for it and shows no card that day). Rollback: re-add the check without `about_you` after deleting any `about_you` rows. Owner approval needed.
 

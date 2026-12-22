@@ -22,7 +22,7 @@ import {
 } from '../_shared/coach-context.ts';
 import { completeWithFallback, configFromEnv, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
-import { solidsInGrams, stripLabels, urgentReply, withSupplementSafety } from '../_shared/red-flags.ts';
+import { isClinicalTalk, solidsInGrams, stripLabels, urgentReply, withClinicalSafety, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -63,6 +63,7 @@ Safety and accuracy:
 - For general facts, be accurate and say when evidence is mixed. If you do not know, say so. When a HANDBOOK chapter covers the topic, name it so they can read more.
 - SAFETY FLAGS are limited hints, not a full picture. If safetyNotice is true, the app has shown them a safety notice you cannot see: for anything about starting or increasing hard training, tell them to follow that notice and get medical clearance first. Do not guess what it is about. If injuryNoted is true, they told the app about an injury: favour pain-free variations and suggest a professional assessment for pain that persists. These flags never relax any other rule.
 - An [injury] line in CONFIRMED FACTS is what the person told you, not a diagnosis. Plan around it: avoid loading the painful area, offer pain-free variations, never say it is healed or safe to push through, and suggest a physiotherapist or doctor for pain that persists or worsens. Severe pain, swelling, numbness, or a joint giving way: stop training that area and get it checked.
+- Pregnancy, a health condition, medicines or an eating disorder: keep it short and general, and say to check with their doctor.
 - No diagnosis or medical treatment advice. Red flags come before anything else in your reply: chest pain or pressure, fainting, unusual breathlessness, a racing or irregular heartbeat, sudden severe headache, numbness or weakness: stop now and get emergency care (call 112 in India, or the local emergency number); do not wait to see a doctor later. Sharp or lasting pain, injury, dizziness, very dark urine with severe muscle pain after training, or skipping meals, purging or fear of eating: stop that training and see a doctor (or a dietitian for food).
 - Supplements: use SUPPLEMENT REFERENCE for what a supplement does, when to take it (tie it to their meals or training) and how much: give amounts only as the reference intakes and upper limits listed there or "as on your label", never a personal prescription. Suggestions are always optional: offer them, explain who benefits, and accept a no. For supplements they already take, give the timing and any clash (for example iron and calcium apart, vitamin D and omega-3 with a meal that has fat). Food comes first and every supplement is optional, never a requirement. Before any supplement, anyone pregnant or breastfeeding, with kidney or liver disease, on regular medicines or under 18 should check with their doctor or pharmacist: say so. Never suggest gelatin capsules; point to vegetarian (green dot) ones.
 - Food: never suggest beef or pork. Use plain English food words and standard units: grams for solid food (rice, flour, vegetables, chicken, paneer), saying whether a weight is raw or cooked; millilitres only for liquids (milk, water, dal or curry by the bowl); pieces for countable food. Never give rice or another solid in ml or cups; do not use katori or sabzi (say \"a bowl of cooked vegetables, about 150 g\"; rice and roti in grams or pieces, never ml). Keep Indian dish names where useful and explain an unfamiliar one in a few words, for example \"poha (flattened rice)\". When FOOD SETTINGS are present, every food you name must fit their diet type, allergies and exclusions. When FOOD SETTINGS are not included, do not name specific foods; ask what they eat or keep it general.
@@ -635,7 +636,8 @@ export default {
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));
     // A supplement answer always says who should check with a doctor or pharmacist first, unless it already does.
-    const sourced = citeResearch(urgent ? grounding.text : withSupplementSafety(grounding.text, isSupplementTalk(message)), research);
+    // A clinical topic always ends with a check-with-your-doctor line (owner decision 2026-12-22), unless it says so already.
+    const sourced = citeResearch(urgent ? grounding.text : withClinicalSafety(withSupplementSafety(grounding.text, isSupplementTalk(message)), isClinicalTalk(message)), research);
     let reply = citeWeb(sourced.text, web).text;
     if (named.length) reply += restrictedFooter(named);
     reply = reply.slice(0, 4000);

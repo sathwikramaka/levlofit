@@ -132,6 +132,27 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     terms: ['hybrid', 'concurrent', 'interference', 'order', 'cardio'],
     match: /\b(hybrid|concurrent|interference)\b|^(?![^?.!]*\b(pregnan\w*|heart|chest|dizz\w*|faint\w*|injur\w*|pain\w*|hurt\w*|surgery|doctor|diabet\w*|blood pressure|asthma|medical)\b)(?=[^?.!]*\b(lift\w*|weights?|strength)\b)(?=[^?.!]*\b(runs?|running|cardio|jogging)\b)[^?.!]*\b(before|after|same (day|session|workout)|together|order|between|apart|gap)\b/,
   },
+  // A to Z audit (2026-12-22): questions that reached the wrong chapter before. Each needs the topic's own phrase.
+  {
+    chapter: 'plateaus',
+    terms: ['plateau'],
+    match: /\b(plateau\w*|stall(ed|ing)?|stuck)\b|\b(not|hasn't|has not|haven't|isn't) (gone|going|moved|moving) up\b|\bno progress\b|\bstopped (improving|progressing)\b/,
+  },
+  {
+    chapter: 'recovery',
+    terms: ['recovery', 'rest'],
+    match: /\brest days?\b|\bdays? off\b|\bhow (many|much) (rest|recovery)\b(?![^?.!]*\bsets?\b)/,
+  },
+  {
+    chapter: 'women',
+    terms: ['menstrual', 'cycle'],
+    match: /\bmenstrua\w*|\b(my|her|on (my|her)|during (my|her)) periods?\b|\b(luteal|follicular)\b/,
+  },
+  {
+    chapter: 'start-here',
+    terms: ['start'],
+    match: /\b(complete|total|absolute) beginner\b|\bnever (trained|lifted|exercised|worked out)\b|\bwhere (do|should) i (start|begin)\b/,
+  },
 ];
 
 /**

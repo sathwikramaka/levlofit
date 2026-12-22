@@ -1,12 +1,12 @@
 # Training
 slug: welcome
 title: Welcome to the Handbook
-summary: What this book covers, how its six volumes fit together, and the words it uses.
+summary: What this book covers, how its seven volumes fit together, and the words it uses.
 
 ## Chapter overview
-This book explains the why behind your Levlofit plan. Read the opening chapters in order, then come back to any chapter when a question comes up.
+This book explains the why behind your Levlofit plan. Read the opening chapters in order, then come back to any chapter when a question comes up. [[building-a-week|Putting it all together]] closes the main book, and Volume VII holds deeper reference chapters.
 
-## The six volumes
+## The seven volumes
 | Volume | What you will learn |
 | I. Training | Starting safely, how your plan is built, how training works, technique, warming up, sessions, lighter weeks, plateaus and injury prevention |
 | II. Nutrition | The basics, protein, vegetarian eating, calories, gaining weight, eating too little, timing, budget, supplements, water and eating out |
@@ -14,6 +14,7 @@ This book explains the why behind your Levlofit plan. Read the opening chapters 
 | IV. Physique | Body fat, proportions, lagging muscles and posture |
 | V. Tracking | Photos, measurements, body weight, your workout log, reviews and goals |
 | VI. Disciplines | General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40 |
+| VII. Reference | Deeper chapters to dip into: endurance training, periodisation and peaking, with more added over time |
 
 ## How to read a chapter
 - **Chapter overview.** Each chapter opens with its main idea.
@@ -44,6 +45,6 @@ This book explains the why behind your Levlofit plan. Read the opening chapters 
 > Read the next chapter, [[safety-first|Safe to start]]. If any of its questions apply to you, see a doctor before you train.
 
 ## Key takeaways
-- The book has six volumes: Training, Nutrition, Recovery, Physique, Tracking and Disciplines.
+- The book has six main volumes, Training, Nutrition, Recovery, Physique, Tracking and Disciplines, and a seventh for reference.
 - Evidence notes say how strong the research is. Levlofit rules are starting points, not findings.
 - It is written for adults, and it does not replace your doctor.

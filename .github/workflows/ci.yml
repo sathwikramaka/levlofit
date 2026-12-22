@@ -7,7 +7,7 @@
 #              and a strict typecheck of the modules that do not depend on Deno
 #   deno       Deno 2 typecheck and lint of the Edge Function entry points, plus a runtime smoke test (no network
 #              beyond 127.0.0.1, dummy values only)
-#   handbook   evidence-register tests, register + retrieval-passage freshness for the 77-chapter book
+#   handbook   evidence-register tests, register + retrieval-passage freshness for the Handbook book
 #              (data/handbook_book), and that the food micronutrient migration matches data/build_food_micros.py
 #   database   local Supabase stack on the runner (Docker), every migration applied from scratch, pgTAP tests
 #
