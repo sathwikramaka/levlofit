@@ -17,7 +17,6 @@ import 'icons.dart';
 import 'main.dart';
 import 'mark.dart';
 import 'theme.dart';
-import 'week_schedule.dart' show trainingTimeOptions;
 
 typedef _Goal = ({String id, String name, String category});
 
