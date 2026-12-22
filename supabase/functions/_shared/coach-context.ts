@@ -390,7 +390,8 @@ const DIET_TERMS: Record<string, string[]> = {
   vegan: [...MEAT, ...SEAFOOD, ...RESTRICTION_TERMS.egg, ...DAIRY, 'honey'],
   non_vegetarian: [],
 };
-const ALWAYS = ['beef', 'pork', 'bacon', 'ham']; // Levlofit never suggests these
+// Levlofit never suggests these (owner rule: no beef or pork anywhere); the rest are beef or pork products by another name.
+const ALWAYS = ['beef', 'pork', 'bacon', 'ham', 'veal', 'salami', 'pepperoni', 'prosciutto', 'chorizo', 'lard', 'gelatin', 'gelatine'];
 // Build my plate conditions, as dietary_profiles allows (migration 20261029100000).
 const CONDITION_NAMES = ['diabetes', 'pcos', 'thyroid', 'hypertension', 'cholesterol', 'kidney', 'ibs', 'pregnancy'];
 const OTHER_MAX = 10, OTHER_CHARS = 40; // the user's own food exclusions: the plan engine's limits (plan-engine.ts)

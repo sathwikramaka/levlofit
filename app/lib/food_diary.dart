@@ -29,6 +29,10 @@ const diaryMicros = [
   ('vitamin_c_mg', 'Vitamin C', 'mg'),
   ('folate_ug', 'Folate', 'µg'),
 ];
+/// Food tags Levlofit never offers, in any search or plan (owner rule: no beef or pork anywhere; plan-engine.ts
+/// RULES.r_no_beef_pork). The IFCT table keeps its beef and pork rows, so every food query must leave them out.
+const neverOfferedFoodTags = ['beef', 'pork'];
+
 const _foodColumns = 'code, name, name_hi, kcal, protein_g, fat_g, carb_g, fiber_g, '
     'calcium_mg, iron_mg, zinc_mg, magnesium_mg, potassium_mg, sodium_mg, vitamin_c_mg, folate_ug';
 
@@ -286,6 +290,7 @@ final DiaryApi supabaseDiary = (
         .from('foods')
         .select(_foodColumns)
         .or('name.ilike.$q,name_hi.ilike.$q')
+        .not('tags', 'ov', '{${neverOfferedFoodTags.join(',')}}')
         .order('name')
         .limit(30);
     // The person's own packaged foods first: re-logging a product they eat often should be quick.

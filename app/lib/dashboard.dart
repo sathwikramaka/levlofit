@@ -24,7 +24,7 @@ import 'exercise_guide.dart' show moveGuide;
 import 'exercises.dart';
 import 'game.dart' show GameCard, bumpGame, syncGame;
 import 'story.dart' show StoryViewer, openWeekStory, weekStory;
-import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, supabaseDiary;
+import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, neverOfferedFoodTags, supabaseDiary;
 import 'handbook.dart';
 import 'hybrid_rules.dart';
 import 'home_widget.dart';

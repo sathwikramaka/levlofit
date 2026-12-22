@@ -235,13 +235,13 @@
     {
       "id": "collagen",
       "name": "Collagen",
-      "aliases": ["collagen", "collagen peptides", "gelatin"],
+      "aliases": ["collagen", "collagen peptides", "marine collagen", "fish collagen"],
       "what": "A protein low in some essential amino acids; studied for tendons and joints with mixed results.",
       "evidence": "limited",
       "timing": "pre",
       "when": "If used, about 30 to 60 minutes before a session that loads tendons, with some vitamin C.",
       "reference": "Studies use 10 to 15 g with about 50 mg vitamin C.",
-      "caution": "Does not count fully toward your protein target as a complete protein.",
+      "caution": "Does not count fully toward your protein target as a complete protein. Most collagen powders come from cattle or pigs, which Levlofit never suggests: if you use one, choose a fish (marine) collagen and check the label.",
       "who": "Optional, for tendon rehab under a physiotherapist.",
       "sources": ["Shaw et al., Vitamin C-enriched gelatin supplementation before intermittent activity augments collagen synthesis, Am J Clin Nutr 2017"]
     },

@@ -510,7 +510,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
     // The chosen diet's exclusions, never beef or pork, and (optionally) the user's own allergens from the plan.
     final ownDiet = _dietExcludes[(widget.data.input['diet'] as String?) ?? 'vegetarian'] ?? const <String>{};
     final allergens = {for (final t in (food['excludedFoodTags'] as List).cast<String>()) if (!ownDiet.contains(t)) t};
-    final excluded = {'beef', 'pork', ...?_dietExcludes[_diet], if (_hideAllergens) ...allergens}.toList();
+    final excluded = {...neverOfferedFoodTags, ...?_dietExcludes[_diet], if (_hideAllergens) ...allergens}.toList();
     final custom = _hideAllergens ? ((food['customExclusions'] as List?) ?? const []).cast<String>() : const <String>[];
     try {
       final rows = await supabase
