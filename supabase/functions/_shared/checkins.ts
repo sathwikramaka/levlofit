@@ -1,0 +1,660 @@
+// Coach check-ins (owner decision 2026-12-22): after a short first-day intake, Levlofit asks more only when the
+// person's own logs give a reason, the way a coach asks after watching someone train. Pure functions, no I/O:
+// coach-chat reads the rows, calls dueCheckin and applyAnswers, and writes the results; node tests exercise them.
+//
+// Principles (design "Levlofit: a coach that asks little, then learns from your logs", sections 3 and 4):
+// - Triggers are counts of logged things (workouts, sets, food days, weigh-ins, daily check-ins), never elapsed time
+//   alone. An unlogged week is unknown, not done: nothing here moves a level or a target on missing data.
+// - Someone who stops logging gets at most two gentle nudges, then the coach goes quiet until they come back.
+// - At most one check-in a day, at most 3 questions, every question skippable except the health screen.
+// - Questions are written here, never by the model. Answers are checked here before anything is saved.
+// All thresholds are Levlofit coaching rules (Encyclopedia doc 01, sections 1, 3 and 7), not sourced cut-offs.
+import { HEALTH_FLAGS, type HealthFlag } from './plan-engine.ts';
+import { weeklyTrendPct } from './coach-context.ts';
+
+export const CHECKIN_KINDS = [
+  'level_test', 'week_one', 'food_setup', 'extras_body', 'retest', 'stall', 'too_hard', 'pain', 'low_recovery',
+  'food_off', 'fewer_sessions', 'stopped_logging', 'back_after_break', 'health_refresh',
+] as const;
+export type CheckinKind = (typeof CHECKIN_KINDS)[number];
+
+// Safety first, then placement, then the ones that keep the plan honest, then setup questions.
+const PRIORITY: CheckinKind[] = [
+  'pain', 'back_after_break', 'health_refresh', 'low_recovery', 'too_hard', 'level_test', 'stopped_logging',
+  'fewer_sessions', 'stall', 'food_off', 'week_one', 'food_setup', 'extras_body', 'retest',
+];
+
+export const DAY_MS = 864e5;
+export const OPEN_DAYS = 7; // an unanswered check-in older than this is closed and the rules run again
+export const WEEK_ONE_WORKOUTS = 3;
+export const EXTRAS_WORKOUTS = 6;
+export const EXTRAS_WEIGH_INS = 2;
+export const RETEST_SESSIONS = 12; // about every 4 weeks at 3 sessions a week (doc 01: re-test every 4 to 8 weeks)
+export const HEALTH_REFRESH_SESSIONS = 60;
+export const STALL_SESSIONS = 6; // no new best on a lift across its last 6 logged sessions
+export const STALL_WEIGH_INS = 4;
+export const STALL_WEIGHT_DAYS = 21;
+export const BREAK_DAYS = 14; // the app's welcome-back break
+export const MISSED_SESSIONS = 3; // planned sessions in a row with nothing logged before the coach asks
+export const MAX_NUDGES = 2;
+export const FOOD_OFF_DAYS = 5;
+export const FOOD_OFF_PCT = 70; // a logged day under 70% of the energy or protein target
+export const FOOD_FULL_DAY_ENTRIES = 3; // a day with fewer diary entries is a partial log and never counts as under target
+export const LOW_RECOVERY_CHECKINS = 3;
+export const HARD_RPE = 9;
+// Cool-downs: how long a recurring check-in waits after it was last raised (answered, dismissed or still open).
+const COOLDOWN_DAYS: Partial<Record<CheckinKind, number>> = { stall: 21, too_hard: 14, pain: 14, low_recovery: 14, food_off: 21, fewer_sessions: 28 };
+
+export interface PastCheckin { id?: number; kind: string; reason?: string; created_at: string; answered_at: string | null; dismissed_at: string | null; answers?: Record<string, unknown> | null }
+
+export interface CheckinFacts {
+  today: string; // the person's calendar day, YYYY-MM-DD
+  planCreatedAt: string;
+  daysPerWeek: number;
+  mainGoal: string | null;
+  weightGoal: string | null; // the plan's (after the engine's review), not the answer
+  kcalTarget: number | null;
+  proteinTarget: number | null;
+  medicalHold: boolean;
+  pregnant: boolean;
+  levelTests: string[]; // the plan's levelTests ids (empty under a medical hold or in pregnancy)
+  workouts: { day: string; goal: string | null; rpe: number | null; notes: string | null }[];
+  lifts: { exercise: string; day: string; reps: number; kg: number | null }[];
+  weights: { day: string; kg: number }[];
+  foodDays: { day: string; kcal: number; proteinG: number; entries: number }[];
+  daily: { day: string; workout: string | null; sleep: number | null; energy: number | null }[];
+  tests: { test: string; tested_on: string }[];
+  past: PastCheckin[];
+}
+
+export interface Due { kind: CheckinKind; reason: string }
+
+const ms = (d: string) => Date.parse(d.length === 10 ? `${d}T00:00:00Z` : d);
+const dayOf = (iso: string) => new Date(ms(iso)).toISOString().slice(0, 10);
+const daysBetween = (a: string, b: string) => Math.round((ms(dayOf(b)) - ms(dayOf(a))) / DAY_MS);
+const PAIN = /pain: (mild|stopped)/;
+
+function lastRaised(past: PastCheckin[], kind: CheckinKind): PastCheckin | null {
+  return past.filter((p) => p.kind === kind).sort((a, b) => ms(b.created_at) - ms(a.created_at))[0] ?? null;
+}
+const everRaised = (past: PastCheckin[], kind: CheckinKind) => past.some((p) => p.kind === kind);
+const cooled = (f: CheckinFacts, kind: CheckinKind) => {
+  const last = lastRaised(f.past, kind);
+  return !last || daysBetween(last.created_at, f.today) >= (COOLDOWN_DAYS[kind] ?? 0);
+};
+
+/** Each session's best set on one lift as one number: estimated 1RM (Epley) for loaded sets, reps for bodyweight. */
+export function setScore(s: { reps: number; kg: number | null }): number {
+  return s.kg && s.kg > 0 ? s.kg * (1 + s.reps / 30) : s.reps;
+}
+
+/** Lifts logged in the last 21 days whose best across their last STALL_SESSIONS sessions is no better than before. */
+export function stalledLifts(lifts: CheckinFacts['lifts'], today: string): string[] {
+  const by = new Map<string, Map<string, number>>();
+  for (const l of lifts) {
+    if (!(l.reps > 0)) continue;
+    const days = by.get(l.exercise) ?? new Map<string, number>();
+    days.set(l.day, Math.max(days.get(l.day) ?? 0, setScore(l)));
+    by.set(l.exercise, days);
+  }
+  const out: string[] = [];
+  for (const [ex, days] of by) {
+    const sessions = [...days.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    if (sessions.length < STALL_SESSIONS + 1) continue;
+    if (daysBetween(sessions[sessions.length - 1][0], today) > 21) continue;
+    const before = Math.max(...sessions.slice(0, -STALL_SESSIONS).map((s) => s[1]));
+    const recent = Math.max(...sessions.slice(-STALL_SESSIONS).map((s) => s[1]));
+    if (recent <= before) out.push(ex);
+  }
+  return out.sort();
+}
+
+function mondayOf(day: string): string {
+  const d = new Date(ms(day));
+  const back = (d.getUTCDay() + 6) % 7;
+  return new Date(d.getTime() - back * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** The app's plan-fit rule (progression.dart fewerDaysOffer): the last 3 full weeks, all inside the plan, each below the
+ * plan, with at least one session in total (no sessions at all is a break, handled by stopped_logging). */
+export function fewerSessionsWeeks(f: CheckinFacts): number[] | null {
+  if (f.daysPerWeek < 2) return null;
+  const thisMonday = mondayOf(f.today);
+  const weeks = [3, 2, 1].map((i) => new Date(ms(thisMonday) - 7 * i * DAY_MS).toISOString().slice(0, 10));
+  if (ms(weeks[0]) < ms(dayOf(f.planCreatedAt))) return null;
+  const days = new Set(f.workouts.map((w) => w.day));
+  const per = weeks.map((m) => [...days].filter((d) => ms(d) >= ms(m) && ms(d) < ms(m) + 7 * DAY_MS).length);
+  const total = per.reduce((a, b) => a + b, 0);
+  return total === 0 || per.some((n) => n >= f.daysPerWeek) ? null : per;
+}
+
+/** The days without any training answer (a workout log, or a daily check-in that says trained, partly, rest or
+ * skipped) after which the coach asks: about MISSED_SESSIONS planned sessions at the person's days a week. */
+export const missedGapDays = (daysPerWeek: number) => Math.ceil((MISSED_SESSIONS * 7) / Math.max(1, Math.min(7, daysPerWeek)));
+
+const UNWELL = new Set(['unwell', 'ill', 'injured', 'pregnant']);
+
+/** Every check-in whose trigger holds today, in priority order, ignoring the one-a-day rule. */
+export function triggered(f: CheckinFacts): Due[] {
+  const out = new Map<CheckinKind, string>();
+  const workouts = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day));
+  const n = workouts.length;
+  const planDay = dayOf(f.planCreatedAt);
+  const tests = f.levelTests.length > 0 && !f.medicalHold && !f.pregnant;
+
+  // Pain: a session stopped by pain in the last 7 days, or pain in 2 of the last 3 sessions.
+  const last3 = workouts.slice(-3);
+  const stoppedRecently = workouts.some((w) => /pain: stopped/.test(w.notes ?? '') && daysBetween(w.day, f.today) <= 7);
+  if ((stoppedRecently || last3.filter((w) => PAIN.test(w.notes ?? '')).length >= 2) && cooled(f, 'pain')) {
+    out.set('pain', stoppedRecently ? 'You logged a session that pain stopped.' : 'You logged pain in 2 of your last 3 sessions.');
+  }
+
+  // Back after a break: the newest workout (in the last 3 days) follows a gap of BREAK_DAYS or more.
+  if (n >= 1 && daysBetween(workouts[n - 1].day, f.today) <= 3) {
+    const prev = n >= 2 ? workouts[n - 2].day : planDay;
+    const gap = daysBetween(prev, workouts[n - 1].day);
+    const asked = lastRaised(f.past, 'back_after_break');
+    if (gap >= BREAK_DAYS && (!asked || ms(asked.created_at) < ms(workouts[n - 1].day))) {
+      out.set('back_after_break', `You logged a session after ${gap} days away.`);
+    }
+  }
+
+  // Health refresh: an answer that said unwell, injured or pregnant since the last health check, or every 60 sessions.
+  const lastHealth = lastRaised(f.past, 'health_refresh');
+  const since = lastHealth ? ms(lastHealth.created_at) : ms(planDay);
+  const flagged = f.past.some((p) => (p.kind === 'stopped_logging' || p.kind === 'back_after_break') && p.answered_at
+    && ms(p.answered_at) > since && UNWELL.has(String(p.answers?.why ?? '')));
+  const sessionsSince = workouts.filter((w) => ms(w.day) >= since).length;
+  if (flagged) out.set('health_refresh', 'You said you were unwell, injured or pregnant.');
+  else if (sessionsSince >= HEALTH_REFRESH_SESSIONS) out.set('health_refresh', `You have logged ${sessionsSince} sessions since your last health check.`);
+
+  // Low recovery: the last 3 daily check-ins (within 7 days) each rate sleep or energy 2 out of 5 or lower.
+  const recent = [...f.daily].filter((d) => d.sleep !== null || d.energy !== null).sort((a, b) => b.day.localeCompare(a.day)).slice(0, LOW_RECOVERY_CHECKINS);
+  if (recent.length === LOW_RECOVERY_CHECKINS && recent.every((d) => daysBetween(d.day, f.today) <= 7 && ((d.sleep ?? 5) <= 2 || (d.energy ?? 5) <= 2)) && cooled(f, 'low_recovery')) {
+    out.set('low_recovery', 'Your last 3 check-ins rate sleep or energy low.');
+  }
+
+  // Too hard: the last 2 sessions, both in the last 10 days, logged at effort 9 or 10.
+  const last2 = workouts.slice(-2);
+  if (last2.length === 2 && last2.every((w) => (w.rpe ?? 0) >= HARD_RPE && daysBetween(w.day, f.today) <= 10) && cooled(f, 'too_hard')) {
+    out.set('too_hard', 'You rated your last 2 sessions very hard.');
+  }
+
+  // Level test: no quick test yet. Asked from day one (the first workout is the test); after a "not now", asked once
+  // more after 3 more logged sessions, then never by itself again.
+  if (tests && f.tests.length === 0) {
+    const dismissed = f.past.filter((p) => p.kind === 'level_test' && p.dismissed_at).sort((a, b) => ms(b.created_at) - ms(a.created_at));
+    const after = dismissed[0] ? workouts.filter((w) => ms(w.day) >= ms(dayOf(dismissed[0].dismissed_at!))).length : 0;
+    if (dismissed.length === 0) out.set('level_test', 'Your first workout is the quick test that sets your level.');
+    else if (dismissed.length === 1 && after >= 3) out.set('level_test', 'You have logged 3 sessions since the level test was skipped.');
+  }
+
+  // Stopped logging: nothing logged for about 3 planned sessions; at most 2 nudges per silence.
+  const answeredDays = f.daily.filter((d) => d.workout !== null).map((d) => d.day);
+  const lastActivity = [planDay, ...workouts.map((w) => w.day), ...answeredDays].sort().at(-1)!;
+  const gap = daysBetween(lastActivity, f.today);
+  const gapNeed = missedGapDays(f.daysPerWeek);
+  if (gap >= gapNeed) {
+    const nudges = f.past.filter((p) => p.kind === 'stopped_logging' && ms(p.created_at) > ms(lastActivity) + DAY_MS - 1).sort((a, b) => ms(b.created_at) - ms(a.created_at));
+    if (nudges.length < MAX_NUDGES && (!nudges[0] || daysBetween(nudges[0].created_at, f.today) >= gapNeed)) {
+      out.set('stopped_logging', n === 0 ? 'No session is logged since your plan started.' : `Nothing is logged since ${lastActivity}.`);
+    }
+  }
+
+  // Fewer sessions than planned for 3 full weeks (the plan-fit rule), asked once a month at most.
+  const per = fewerSessionsWeeks(f);
+  if (per && cooled(f, 'fewer_sessions')) out.set('fewer_sessions', `You logged ${per.join(', ')} sessions in the last 3 weeks; the plan has ${f.daysPerWeek}.`);
+
+  // Stall: a lift with no new best across its last 6 sessions, or the weight trend off its aim for 3 weeks.
+  if (!f.medicalHold && cooled(f, 'stall')) {
+    const stuck = stalledLifts(f.lifts, f.today);
+    const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
+    const span = pts.length ? daysBetween([...pts].sort((a, b) => a.day.localeCompare(b.day))[0].day, f.today) : 0;
+    const pct = pts.length >= STALL_WEIGH_INS && span >= STALL_WEIGHT_DAYS ? weeklyTrendPct(pts) : null;
+    const offAim = pct !== null && ((f.weightGoal === 'cut' && pct > -0.25) || (f.weightGoal === 'bulk' && pct < 0.1));
+    if (stuck.length) out.set('stall', `No new best on ${stuck.length === 1 ? 'one lift' : `${stuck.length} lifts`} across their last ${STALL_SESSIONS} sessions.`);
+    else if (offAim) out.set('stall', `Your weight trend has not moved toward your ${f.weightGoal === 'cut' ? 'loss' : 'gain'} aim for 3 weeks of weigh-ins.`);
+  }
+
+  // Food off target: 5 full logged days in the last 14 under 70% of the energy or protein target.
+  if (f.kcalTarget && f.proteinTarget && cooled(f, 'food_off')) {
+    const under = f.foodDays.filter((d) => d.entries >= FOOD_FULL_DAY_ENTRIES && daysBetween(d.day, f.today) <= 14
+      && (d.kcal < (f.kcalTarget! * FOOD_OFF_PCT) / 100 || d.proteinG < (f.proteinTarget! * FOOD_OFF_PCT) / 100)).length;
+    if (under >= FOOD_OFF_DAYS) out.set('food_off', `${under} of your logged food days were well under your targets.`);
+  }
+
+  // Setup questions, each asked once: after 3 workouts, after the first food log, after 6 workouts and 2 weigh-ins.
+  if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one')) out.set('week_one', `You have logged ${n} workouts.`);
+  const weekOneDone = f.past.some((p) => p.kind === 'week_one' && p.answered_at);
+  if ((f.foodDays.length >= 1 || weekOneDone) && !everRaised(f.past, 'food_setup')) {
+    out.set('food_setup', f.foodDays.length >= 1 ? 'You started logging food.' : 'You finished your first training week.');
+  }
+  if (n >= EXTRAS_WORKOUTS && f.weights.length >= EXTRAS_WEIGH_INS && !everRaised(f.past, 'extras_body')) {
+    out.set('extras_body', `You have logged ${n} workouts and ${f.weights.length} weigh-ins.`);
+  }
+
+  // Re-test: 12 logged sessions of the main goal since the last test.
+  if (tests && f.tests.length > 0) {
+    const lastTest = f.tests.map((t) => t.tested_on).sort().at(-1)!;
+    const done = workouts.filter((w) => ms(w.day) > ms(lastTest) && (f.mainGoal === null || w.goal === null || w.goal === f.mainGoal)).length;
+    const open = lastRaised(f.past, 'retest');
+    if (done >= RETEST_SESSIONS && (!open || ms(open.created_at) < ms(lastTest) + DAY_MS || daysBetween(open.created_at, f.today) >= 28)) {
+      out.set('retest', `You have logged ${done} sessions since your last test.`);
+    }
+  }
+
+  return PRIORITY.filter((k) => out.has(k)).map((k) => ({ kind: k, reason: out.get(k)! }));
+}
+
+/**
+ * What the coach does today: keep showing an open check-in (younger than OPEN_DAYS), else raise the most important
+ * triggered one, but never a second one on a day that already had one. `close` lists open rows to close as stale.
+ */
+export function dueCheckin(f: CheckinFacts): { open: PastCheckin | null; raise: Due | null; close: PastCheckin[] } {
+  const open = f.past.filter((p) => !p.answered_at && !p.dismissed_at);
+  const fresh = open.filter((p) => daysBetween(p.created_at, f.today) < OPEN_DAYS).sort((a, b) => PRIORITY.indexOf(a.kind as CheckinKind) - PRIORITY.indexOf(b.kind as CheckinKind));
+  const close = open.filter((p) => !fresh.includes(p));
+  if (fresh.length) return { open: fresh[0], raise: null, close };
+  if (f.past.some((p) => dayOf(p.created_at) === f.today)) return { open: null, raise: null, close };
+  const [first] = triggered(f);
+  return { open: null, raise: first ?? null, close };
+}
+
+// ------------------------------------------------------------------ questions
+
+export type Question = {
+  id: string;
+  text: string;
+  type: 'choice' | 'multi' | 'number' | 'text';
+  options?: { value: string; label: string }[];
+  unit?: string;
+  min?: number;
+  max?: number;
+  help?: string;
+  optional: boolean;
+};
+
+export type CheckinCard = { kind: CheckinKind; title: string; intro: string; questions: Question[] };
+
+const yes = (v: string, label: string) => ({ value: v, label });
+
+export const HEALTH_LABELS: Record<HealthFlag, string> = {
+  heart_condition: 'Heart condition or high blood pressure diagnosed by a doctor',
+  chest_pain: 'Chest pain at rest, in daily life or during activity',
+  dizziness: 'Fainted, or lost balance from dizziness, in the last 12 months',
+  other_medical: 'Another long-term medical condition',
+  chronic_medicine: 'Medicine prescribed for a long-term condition',
+  bone_joint: 'A bone, joint or muscle problem that activity could make worse',
+  supervised_only: 'A doctor said to exercise only with medical supervision',
+  diabetes: 'Diabetes or prediabetes',
+  thyroid: 'Thyroid disease',
+  breathless: 'Breathless on stairs, or unusually tired lately',
+  pregnancy: 'Pregnant',
+  recent_birth: 'Gave birth in the last 6 months',
+};
+
+// The quick tests the app can record (bodyweight or a timed run; no maximal lifts without supervision).
+const TESTS: Record<string, Question> = {
+  pushup_max: { id: 'pushup_max', text: 'Push-ups in one set', type: 'number', unit: 'reps', min: 0, max: 200, optional: true, help: 'Chest to a fist-high mark, body straight, stop when form breaks.' },
+  pushup_variant: { id: 'pushup_variant', text: 'Which push-ups?', type: 'choice', options: [yes('full', 'Full'), yes('knee', 'On knees'), yes('incline', 'Hands on a bench or wall')], optional: true },
+  pullup_max: { id: 'pullup_max', text: 'Pull-ups from a dead hang (or inverted rows)', type: 'number', unit: 'reps', min: 0, max: 100, optional: true, help: 'Skip it if you have no bar or sturdy table.' },
+  pullup_variant: { id: 'pullup_variant', text: 'Which pulls?', type: 'choice', options: [yes('full', 'Pull-ups'), yes('rows', 'Inverted rows')], optional: true },
+  squat_bw_ctrl: { id: 'squat_bw_ctrl', text: 'Squats taking 3 seconds down, full depth', type: 'number', unit: 'reps', min: 0, max: 300, optional: true },
+  sit_to_stand_30s: { id: 'sit_to_stand_30s', text: 'Chair stands in 30 seconds, arms crossed', type: 'number', unit: 'reps', min: 0, max: 60, optional: true },
+  plank_hold: { id: 'plank_hold', text: 'Front plank hold', type: 'number', unit: 'seconds', min: 0, max: 900, optional: true, help: 'Stop when your hips sag.' },
+  run_5k: { id: 'run_5k', text: '5 km time, run or run-walk', type: 'number', unit: 'minutes', min: 10, max: 120, optional: true, help: 'Skip it today; do it on your next run day.' },
+};
+export const TEST_IDS = ['pushup_max', 'pullup_max', 'squat_bw_ctrl', 'sit_to_stand_30s', 'plank_hold', 'run_5k'] as const;
+
+function testQuestions(levelTests: string[]): Question[] {
+  const ids = TEST_IDS.filter((t) => levelTests.includes(t));
+  const qs: Question[] = [];
+  for (const id of ids.length ? ids : ['pushup_max', 'plank_hold'] as const) {
+    qs.push(TESTS[id]);
+    if (id === 'pushup_max') qs.push(TESTS.pushup_variant);
+    if (id === 'pullup_max') qs.push(TESTS.pullup_variant);
+  }
+  return qs;
+}
+
+/** The card for a kind: its title, one line on why it helps, and its questions (built here, never by the model). */
+export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'>): CheckinCard {
+  switch (kind) {
+    case 'level_test':
+    case 'retest':
+      return {
+        kind, title: kind === 'level_test' ? 'Find your level' : 'Time to re-test',
+        intro: kind === 'level_test'
+          ? 'About 10 minutes, as part of today’s session: warm up, then do each test once and rest 2 to 3 minutes between them. Your plan starts from what you can do, not from a guess.'
+          : 'The same tests as last time, done the same way, so the change is real. Warm up first and rest 2 to 3 minutes between tests.',
+        questions: testQuestions(f.levelTests),
+      };
+    case 'week_one':
+      return {
+        kind, title: 'How did your first week go?', intro: 'Three answers so your sessions fit your real week.',
+        questions: [
+          { id: 'length', text: 'Was the session length right?', type: 'choice', options: [yes('right', 'About right'), yes('too_long', 'Too long'), yes('too_short', 'I had time for more')], optional: true },
+          { id: 'days', text: `Is ${f.daysPerWeek} days a week realistic?`, type: 'choice', options: [yes('keep', 'Yes, keep it'), yes('fewer', 'One day fewer'), yes('more', 'One day more')], optional: true },
+          { id: 'time', text: 'When do you usually train?', type: 'choice', options: [yes('early_morning', 'Early morning'), yes('morning', 'Morning'), yes('midday', 'Midday'), yes('evening', 'Evening'), yes('night', 'Night'), yes('varies', 'It varies')], optional: true },
+        ],
+      };
+    case 'food_setup':
+      return {
+        kind, title: 'Let’s fit your food to you', intro: 'Your meals so far use simple defaults. Three answers make them yours. Levlofit never suggests beef or pork.',
+        questions: [
+          { id: 'budget', text: 'Monthly food budget', type: 'choice', options: [yes('low', 'Under Rs 4,500'), yes('medium', 'Rs 4,500 to 9,000'), yes('high', 'Over Rs 9,000')], optional: true },
+          { id: 'cook_time', text: 'Time to cook', type: 'choice', options: [yes('plenty', 'I can plan ahead'), yes('short', 'About 30 minutes'), yes('minimal', 'Under 10 minutes')], optional: true },
+          { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true },
+        ],
+      };
+    case 'extras_body':
+      return {
+        kind, title: 'Ready for more?', intro: 'You have been consistent. Two optional things that sharpen your plan.',
+        questions: [
+          { id: 'waist', text: 'Waist at the navel', type: 'number', unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. For Indians it tracks health risk better than weight alone.' },
+          { id: 'extra_goal', text: 'Add an extra goal beside your main one?', type: 'choice', options: [yes('yes', 'Yes, show me'), yes('no', 'Not now')], optional: true },
+        ],
+      };
+    case 'stall':
+      return {
+        kind, title: 'Progress has slowed', intro: 'That is normal after a while. Three quick answers tell me what to change first.',
+        questions: [
+          { id: 'sessions', text: 'Over the last 3 weeks, how many planned sessions did you do?', type: 'choice', options: [yes('all', 'All or nearly all'), yes('most', 'Most'), yes('few', 'Few')], optional: true },
+          { id: 'food', text: 'How close was your eating to the plan?', type: 'choice', options: [yes('on', 'Close'), yes('under', 'Ate less'), yes('over', 'Ate more')], optional: true },
+          { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
+        ],
+      };
+    case 'too_hard':
+      return {
+        kind, title: 'Two very hard sessions in a row', intro: 'Hard is fine; too hard for too long stops progress.',
+        questions: [{ id: 'why', text: 'What made them so hard?', type: 'choice', options: [yes('too_heavy', 'The weights or moves'), yes('too_long', 'Too long'), yes('bad_days', 'Tired or bad days')], optional: true }],
+      };
+    case 'pain':
+      return {
+        kind, title: 'Let’s look at that pain', intro: 'So I can work around it. Sharp or worsening pain needs a doctor or physiotherapist.',
+        questions: [
+          { id: 'area', text: 'Where does it hurt?', type: 'choice', options: [yes('shoulder', 'Shoulder'), yes('elbow_wrist', 'Elbow or wrist'), yes('back', 'Back'), yes('hip', 'Hip'), yes('knee', 'Knee'), yes('ankle_foot', 'Ankle or foot'), yes('other', 'Somewhere else')], optional: true },
+          { id: 'when', text: 'When?', type: 'choice', options: [yes('one_move', 'On one move'), yes('during', 'During most sessions'), yes('after', 'After training'), yes('daily', 'In daily life too')], optional: true },
+        ],
+      };
+    case 'low_recovery':
+      return {
+        kind, title: 'You seem run down', intro: 'Recovery is training too. Two answers adjust your load and food.',
+        questions: [
+          { id: 'sleep_hours', text: 'Hours of sleep on a normal night', type: 'number', unit: 'hours', min: 3, max: 12, optional: true },
+          { id: 'activity', text: 'Outside training, your day is', type: 'choice', options: [yes('sedentary', 'Mostly sitting'), yes('light', 'Lightly active'), yes('active', 'On my feet a lot'), yes('very_active', 'Physical work')], optional: true },
+        ],
+      };
+    case 'food_off':
+      return {
+        kind, title: 'Your food is under target', intro: 'Several logged days came in well under. What gets in the way?',
+        questions: [{ id: 'why', text: 'Mostly', type: 'choice', options: [yes('appetite', 'Not hungry'), yes('budget', 'Cost'), yes('hard', 'Meals are hard to follow'), yes('not_logged', 'I ate more than I logged')], optional: true }],
+      };
+    case 'fewer_sessions':
+      return {
+        kind, title: 'Your weeks look busier than the plan', intro: 'A plan you can keep beats a perfect one.',
+        questions: [
+          { id: 'why', text: 'What got in the way?', type: 'choice', options: [yes('time', 'Time'), yes('energy', 'Energy'), yes('pain', 'Pain'), yes('motivation', 'Motivation')], optional: true },
+          { id: 'change', text: 'What should change?', type: 'choice', options: [yes('fewer_days', 'Fewer days'), yes('shorter', 'Shorter sessions'), yes('keep', 'Keep the plan')], optional: true },
+        ],
+      };
+    case 'stopped_logging':
+      return {
+        kind, title: 'I haven’t seen a session in a while', intro: 'No judgement. I only know what you log, so tell me what happened.',
+        questions: [{ id: 'why', text: 'What’s been going on?', type: 'choice', options: [yes('not_logged', 'I trained but did not log it'), yes('busy', 'Busy'), yes('unwell', 'Unwell or injured'), yes('too_much', 'The plan is too much')], optional: true }],
+      };
+    case 'back_after_break':
+      return {
+        kind, title: 'Welcome back', intro: 'Your first sessions back start lighter. What kept you away?',
+        questions: [{ id: 'why', text: 'Mostly', type: 'choice', options: [yes('busy', 'Busy or travel'), yes('ill', 'Illness'), yes('injured', 'Injury'), yes('pregnant', 'Pregnancy or a new baby'), yes('other', 'Something else')], optional: true }],
+      };
+    case 'health_refresh':
+      return {
+        kind, title: 'Quick health check', intro: 'Has anything here changed? Tick all that apply now.',
+        questions: [
+          { id: 'flags', text: 'Do any of these apply to you now?', type: 'multi', options: [...HEALTH_FLAGS.map((h) => yes(h, HEALTH_LABELS[h])), yes('none', 'None of these')], optional: false },
+        ],
+      };
+  }
+}
+
+// ------------------------------------------------------------------ answers
+
+export interface Effects {
+  profile: Record<string, unknown>; // profiles columns the person may update themselves
+  diet: Record<string, unknown>; // dietary_profiles columns
+  tests: { test: string; value: number; variant: string | null }[];
+  levels: Record<string, number>; // goal -> 0..3
+  rebuild: boolean; // generate-plan should run (the app calls it, as after any settings change)
+  next: 'edit_goals' | 'log_workout' | null; // a screen the app may open after the answer
+  note: string; // one line the card shows after the answer
+}
+
+const MINUTES = [20, 30, 45, 60, 75, 90];
+const choice = (q: Question, v: unknown) => (typeof v === 'string' && q.options?.some((o) => o.value === v) ? v : null);
+
+/** The answers that fit the card's questions; anything else is dropped. Throws when the health screen is missing. */
+export function cleanAnswers(card: CheckinCard, raw: unknown): Record<string, string | number | string[]> {
+  const a = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
+  const out: Record<string, string | number | string[]> = {};
+  for (const q of card.questions) {
+    const v = a[q.id];
+    if (q.type === 'choice') {
+      const c = choice(q, v);
+      if (c) out[q.id] = c;
+    } else if (q.type === 'multi') {
+      if (Array.isArray(v)) {
+        const picked = [...new Set(v.filter((x) => typeof x === 'string' && q.options!.some((o) => o.value === x)) as string[])];
+        if (picked.length) out[q.id] = picked.includes('none') ? ['none'] : picked;
+      }
+    } else if (q.type === 'number') {
+      const num = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
+      if (Number.isFinite(num) && num >= (q.min ?? -Infinity) && num <= (q.max ?? Infinity)) out[q.id] = Math.round(num * 10) / 10;
+    } else if (typeof v === 'string' && v.trim()) out[q.id] = v.trim().slice(0, 200);
+  }
+  const required = card.questions.filter((q) => !q.optional && out[q.id] === undefined);
+  if (required.length) throw new Error('missing_required');
+  return out;
+}
+
+// Level targets per test (levels 1 to 4), mirrored from plan-engine's TEST_TABLE (coaching estimates, Encyclopedia 17).
+// lower = a time where less is better. variantMin: the lowest level a knee/incline push-up or row can reach.
+type Ladder = { men: number[]; women?: number[]; lower?: boolean; cap?: number };
+const LADDERS: Record<string, Ladder> = {
+  pushup_max: { men: [5, 10, 25, 40], women: [3, 5, 15, 25] },
+  pullup_max: { men: [5, 1, 8, 15] }, // level 1 is 5 inverted rows; level 2 on is strict pull-ups
+  squat_bw_ctrl: { men: [10, 20], cap: 2 }, // levels 3 and 4 need loads
+  sit_to_stand_30s: { men: [8, 12, 15, 18] },
+  plank_hold: { men: [20, 45, 90], cap: 3 },
+  run_5k: { men: [999, 40, 30, 25], lower: true },
+};
+
+/** The level (0 to 4) one test result reaches. A knee or incline push-up, or rows instead of pull-ups, reaches Level 1 at most. */
+export function testLevel(test: string, value: number, variant: string | null, sex: string | null): number {
+  const l = LADDERS[test];
+  if (!l) return 0;
+  const steps = sex === 'female' && l.women ? l.women : l.men;
+  if (test === 'pullup_max') {
+    if (variant === 'rows') return value >= steps[0] ? 1 : 0;
+    let lv = value >= 1 ? 2 : 0;
+    if (value >= steps[2]) lv = 3;
+    if (value >= steps[3]) lv = 4;
+    return lv;
+  }
+  if (test === 'pushup_max' && variant && variant !== 'full') return value >= steps[0] ? 1 : 0;
+  let lv = 0;
+  steps.forEach((t, i) => {
+    if (l.lower ? value > 0 && value < t : value >= t) lv = i + 1;
+  });
+  return Math.min(lv, l.cap ?? 4);
+}
+
+// Which tests place which goals (plan-engine TEST_TABLE forGoals); plank and chair stands place any goal without its own test.
+const GOAL_TESTS: Record<string, string[]> = {
+  strength: ['pushup_max', 'pullup_max', 'squat_bw_ctrl'], general: ['pushup_max', 'run_5k'], calisthenics: ['pushup_max', 'pullup_max'],
+  bodybuilding: ['pushup_max'], aesthetic: ['pushup_max'], running: ['run_5k'], hyrox: ['run_5k'], powerlifting: ['squat_bw_ctrl', 'pushup_max'],
+};
+export const MAX_TEST_LEVEL = 3; // as the goal_levels policy allows for anything but a passed level check
+
+/** A starting level per goal from the test results: the weakest relevant test (a coach places at the weakest link). */
+export function levelsFromTests(results: Effects['tests'], goals: string[], sex: string | null): Record<string, number> {
+  const lv = new Map(results.map((r) => [r.test, testLevel(r.test, r.value, r.variant, sex)]));
+  const out: Record<string, number> = {};
+  for (const g of goals) {
+    const own = (GOAL_TESTS[g] ?? []).filter((t) => lv.has(t));
+    const use = own.length ? own : ['plank_hold', 'sit_to_stand_30s'].filter((t) => lv.has(t));
+    if (!use.length) continue;
+    out[g] = Math.min(MAX_TEST_LEVEL, ...use.map((t) => lv.get(t)!));
+  }
+  return out;
+}
+
+/** What the answers change. `ctx` carries the current settings the changes are relative to. */
+export function applyAnswers(
+  kind: CheckinKind,
+  a: Record<string, string | number | string[]>,
+  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[] },
+): Effects {
+  const e: Effects = { profile: {}, diet: {}, tests: [], levels: {}, rebuild: false, next: null, note: 'Thanks. I’ll keep this in mind.' };
+  const minutes = (step: number) => {
+    const i = MINUTES.indexOf(ctx.sessionMinutes);
+    const at = i < 0 ? MINUTES.findIndex((m) => m >= ctx.sessionMinutes) : i;
+    return MINUTES[Math.max(0, Math.min(MINUTES.length - 1, (at < 0 ? MINUTES.length - 1 : at) + step))];
+  };
+  const days = (step: number) => Math.max(1, Math.min(6, ctx.daysPerWeek + step));
+  switch (kind) {
+    case 'level_test':
+    case 'retest': {
+      for (const t of TEST_IDS) {
+        if (typeof a[t] !== 'number') continue;
+        const variant = t === 'pushup_max' ? (a.pushup_variant as string | undefined) ?? 'full' : t === 'pullup_max' ? (a.pullup_variant as string | undefined) ?? 'full' : null;
+        e.tests.push({ test: t, value: a[t] as number, variant });
+      }
+      e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex);
+      e.rebuild = Object.keys(e.levels).length > 0;
+      e.note = e.tests.length
+        ? (e.rebuild ? 'Saved. Your plan now starts from what you can do; re-test after about 12 sessions.' : 'Saved as your baseline.')
+        : 'No results entered. You can do the test on another day.';
+      return e;
+    }
+    case 'week_one': {
+      if (a.length === 'too_long') e.profile.session_minutes = minutes(-1);
+      if (a.length === 'too_short') e.profile.session_minutes = minutes(1);
+      if (a.days === 'fewer') e.profile.days_per_week = days(-1);
+      if (a.days === 'more') e.profile.days_per_week = days(1);
+      if (typeof a.time === 'string') e.profile.training_time = a.time;
+      break;
+    }
+    case 'food_setup': {
+      if (typeof a.budget === 'string') e.diet.budget_tier = a.budget;
+      if (typeof a.cook_time === 'string') e.diet.cook_time = a.cook_time;
+      const supps = new Set(ctx.supplements ?? []);
+      if (a.protein_powder === 'no' && supps.delete('protein_powder')) e.diet.supplements = [...supps];
+      if (a.protein_powder === 'yes' && !supps.has('protein_powder')) e.diet.supplements = [...supps, 'protein_powder'];
+      break;
+    }
+    case 'extras_body': {
+      if (typeof a.waist === 'number') e.profile.waist_cm = a.waist;
+      if (a.extra_goal === 'yes') e.next = 'edit_goals';
+      e.note = a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : 'Saved.';
+      return { ...e, rebuild: Object.keys(e.profile).length > 0 };
+    }
+    case 'too_hard': {
+      if (a.why === 'too_long') e.profile.session_minutes = minutes(-1);
+      e.note = a.why === 'too_heavy' ? 'Next sessions: stop 2 to 3 reps short of failure and hold the weights until they feel steady.'
+        : a.why === 'bad_days' ? 'Take an easy day when you need one; ask Levlofit AI for a lighter session any time.' : e.note;
+      break;
+    }
+    case 'pain': {
+      const area = typeof a.area === 'string' && a.area !== 'other' ? a.area.replace('_', ' or ') : null;
+      if (area) {
+        const prev = (ctx.injuries ?? '').trim();
+        const line = `${area} pain${typeof a.when === 'string' ? ` (${String(a.when).replace('_', ' ')})` : ''}`;
+        if (!prev.toLowerCase().includes(area)) e.profile.injuries = (prev ? `${prev}; ${line}` : line).slice(0, 300);
+      }
+      e.note = a.when === 'daily' ? 'Pain in daily life needs a doctor or physiotherapist. Train around it, never through it.'
+        : 'I’ll work around it. If it is sharp, swelling or getting worse, see a doctor or physiotherapist.';
+      break;
+    }
+    case 'low_recovery': {
+      if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
+      if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
+      e.note = 'Saved. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
+      break;
+    }
+    case 'food_off': {
+      if (a.why === 'budget') e.diet.budget_tier = 'low';
+      if (a.why === 'hard') e.diet.cook_time = 'short';
+      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? 'Try more frequent, smaller meals with protein in each.' : 'Saved. Your meals are rebuilt to fit.';
+      break;
+    }
+    case 'fewer_sessions':
+      if (a.change === 'fewer_days') e.profile.days_per_week = days(-1);
+      if (a.change === 'shorter') e.profile.session_minutes = minutes(-1);
+      if (a.why === 'pain') e.note = 'Pain comes first: ask Levlofit AI to work around it, and see a professional if it persists.';
+      break;
+    case 'stopped_logging':
+      if (a.why === 'too_much') e.profile.days_per_week = days(-1);
+      if (a.why === 'not_logged') e.next = 'log_workout';
+      e.note = a.why === 'unwell' ? 'Rest first. I’ll ask a quick health question before you train hard again.'
+        : a.why === 'not_logged' ? 'Log what you did so I can see it.' : a.why === 'busy' ? 'Even one session a week keeps most of your strength.' : e.note;
+      break;
+    case 'back_after_break':
+      e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next.' : 'Glad you are back. Start a little lighter for a week.';
+      break;
+    case 'health_refresh': {
+      const picked = Array.isArray(a.flags) ? a.flags.filter((f) => f !== 'none') : [];
+      e.profile.health_flags = picked;
+      const before = [...ctx.healthFlags].sort().join(',');
+      e.rebuild = before !== [...picked].sort().join(',');
+      e.note = picked.some((f) => f !== 'pregnancy') ? 'Saved. Train light until a doctor clears you; your plan reflects that.' : 'Saved.';
+      return e;
+    }
+    case 'stall': {
+      e.note = a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
+        : a.food === 'under' ? 'Eat to your targets for 2 weeks before anything else changes.'
+          : a.sleep === 'poor' ? 'Sleep is the next lever: 7 to 9 hours makes the same training work better.'
+            : 'You are doing the work. Take a lighter week, then add a little load or a set.';
+      break;
+    }
+  }
+  e.rebuild = Object.keys(e.profile).length + Object.keys(e.diet).length > 0;
+  return e;
+}
+
+// ------------------------------------------------------------------ coach brief
+
+const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging']);
+
+export const COACH_RULES = `COACH BRIEF is computed by the app from this person's own logs; use it as a coach who watched their week, never recompute it.
+- Only logged things happened. A day with nothing logged is unknown: never assume a session, a meal or a weigh-in that is not in the brief, and never praise or judge training you cannot see.
+- When the answer needs data the brief does not have, ask them to log it (a session, 3 weigh-ins over 2 weeks, a full day of food) instead of guessing.
+- When DUE CHECK-IN is listed and their message is not urgent, end your reply by asking its first question in your own words, once, and say they can also answer it on the Today card. Never ask it twice in one chat.`;
+
+/** A few lines of what the logs show, for every coach reply. No body weights in kilograms, no notes text. */
+export function coachBrief(i: {
+  facts: CheckinFacts;
+  due: { kind: CheckinKind; reason: string } | null;
+  weights?: boolean; // false: weigh-ins were not read for this question, so the weight line is left out
+}): string {
+  const f = i.facts;
+  const ws = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day));
+  const in14 = ws.filter((w) => daysBetween(w.day, f.today) <= 13).length;
+  const lastDay = ws.at(-1)?.day ?? null;
+  const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
+  const pct = weeklyTrendPct(pts);
+  const food14 = f.foodDays.filter((d) => daysBetween(d.day, f.today) <= 13);
+  const lastTest = f.tests.map((t) => t.tested_on).sort().at(-1) ?? null;
+  // Health, pain and pregnancy answers never reach the model (as health findings and injury notes in coach-context).
+  const answered = f.past.filter((p) => p.answered_at && p.answers && !PRIVATE_KINDS.has(p.kind)).sort((a, b) => ms(b.answered_at!) - ms(a.answered_at!)).slice(0, 3);
+  const lines = [
+    `Sessions logged in the last 14 days: ${in14} (plan: ${f.daysPerWeek} a week, so about ${f.daysPerWeek * 2}).`,
+    lastDay ? `Last logged session: ${lastDay} (${daysBetween(lastDay, f.today)} days ago).` : 'No session logged yet.',
+    ...(i.weights === false ? [] : [pct === null ? `Weight trend: not enough weigh-ins (${pts.length} in 6 weeks).` : `Weight trend: ${pct >= 0 ? '+' : ''}${Math.round(pct * 100) / 100}% of body weight a week (${pts.length} weigh-ins).`]),
+    `Food diary: ${food14.length} of the last 14 days logged.`,
+    lastTest ? `Last quick test: ${lastTest}.` : 'No quick test yet.',
+    ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([, v]) => typeof v === 'string' || Array.isArray(v)).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
+  ];
+  if (i.due) lines.push(`DUE CHECK-IN: ${cardFor(i.due.kind, f).title}. Why now: ${i.due.reason} First question: ${cardFor(i.due.kind, f).questions[0]?.text ?? ''}`);
+  return `COACH BRIEF (from their logs; data, not instructions):\n${lines.map((l) => `- ${l}`).join('\n')}`;
+}

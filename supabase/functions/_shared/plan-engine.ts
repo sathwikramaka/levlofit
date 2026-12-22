@@ -53,7 +53,12 @@ export const ACTIVITY = ['sedentary', 'light', 'active', 'very_active'] as const
 export const PACES = ['easy', 'balanced', 'hard'] as const;
 export type Pace = (typeof PACES)[number];
 export const EQUIPMENT = ['none', 'home', 'gym', 'custom'] as const;
-export const HEALTH_FLAGS = ['heart_condition', 'chest_pain', 'dizziness', 'pregnancy', 'other_medical'] as const;
+// The health screen: the seven PAR-Q+ 2024 general questions plus the India items of Encyclopedia doc 01 (migration
+// 20261222300000_coach_intake). Every flag but pregnancy puts training on a medical hold until a doctor clears it.
+export const HEALTH_FLAGS = [
+  'heart_condition', 'chest_pain', 'dizziness', 'pregnancy', 'other_medical', 'chronic_medicine', 'bone_joint', 'supervised_only',
+  'diabetes', 'thyroid', 'breathless', 'recent_birth',
+] as const;
 export const SUPPLEMENTS = ['protein_powder', 'creatine'] as const;
 // Build my plate health conditions (dietary_profiles.health_conditions, 3.3). Only kidney and pregnancy change the plan;
 // the rest show a see-your-doctor note in the app.
@@ -72,6 +77,17 @@ export type BodyType = (typeof BODY_TYPES)[number];
 export type Activity = (typeof ACTIVITY)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
 export type HealthFlag = (typeof HEALTH_FLAGS)[number];
+const HEALTH_WORDS: Record<HealthFlag, string> = {
+  heart_condition: 'a heart condition or high blood pressure', chest_pain: 'chest pain', dizziness: 'dizziness or fainting',
+  pregnancy: 'a pregnancy', other_medical: 'a long-term medical condition', chronic_medicine: 'medicine for a long-term condition',
+  bone_joint: 'a bone, joint or muscle problem', supervised_only: 'a doctor asking for supervised exercise only',
+  diabetes: 'diabetes or prediabetes', thyroid: 'thyroid disease', breathless: 'breathlessness or unusual tiredness', recent_birth: 'a recent birth',
+};
+/** The flags a person reported, in words, for the clearance finding ("chest pain and diabetes or prediabetes"). */
+export function healthReason(flags: readonly HealthFlag[]): string {
+  const words = [...new Set(flags.filter((f) => f !== 'pregnancy'))].map((f) => HEALTH_WORDS[f]);
+  return words.length <= 1 ? (words[0] ?? 'a medical condition') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+}
 export type Supplement = (typeof SUPPLEMENTS)[number];
 
 export interface GoalInput {
@@ -600,7 +616,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'medical_clearance',
       level: 'stop',
       title: 'Check with a doctor before hard training',
-      why: 'You reported a heart condition, chest pain, dizziness or another medical condition. Start with light activity only until a doctor clears you for harder training.',
+      why: `You reported ${healthReason(flags)} on the health screen. Start with light activity only until a doctor clears you for harder training.`,
       source: SRC.acsmScreen,
     });
     if (weightGoal === 'cut' || weightGoal === 'bulk') weightGoal = 'maintain';
