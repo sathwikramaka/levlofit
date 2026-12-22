@@ -374,3 +374,12 @@ test('A to Z round 2: older adults and menopause reach their chapters', () => {
   assert.equal(first('How should I train through menopause?'), 'womens-training');
   assert.equal(first('Should I train differently on my period?'), 'women');
 });
+
+test('A to Z round 3: splits, power and the muscle toolkit reach their chapters', () => {
+  const first = (q: string) => retrieve(q)[0]?.passage.chapter;
+  assert.equal(first('Is a bro split bad?'), 'training-splits');
+  assert.equal(first('Should I do push pull legs or upper lower?'), 'training-splits');
+  assert.equal(first('How do I get more explosive and jump higher?'), 'power-and-speed');
+  assert.equal(first('How do I prevent hamstring injuries when sprinting?'), 'power-and-speed');
+  assert.equal(first('Do drop sets build more muscle?'), 'muscle-toolkit');
+});
