@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-11-07, for release 1.0.10. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-22, for release 1.0.10. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 
@@ -82,7 +82,7 @@ Production changes need the owner's approval each time (`CLAUDE.md`). Migrations
 | `storage-backup.yml` | Daily, encrypted, 30 days. **Fails until the S3 secrets are set** | GitHub email |
 | `restore-drill.yml` | Weekly | GitHub email |
 | `ops-health.yml` | Daily, counts only | GitHub email |
-| `keep-alive.yml` | Keeps the free Supabase project and GitHub schedules from pausing | GitHub email |
+| `keep-alive.yml` | Keeps the free Supabase project and GitHub schedules from pausing; reads one `goal_catalog` row through `SUPABASE_DB_URL` | GitHub email |
 
 Recovery: `docs/operations/BACKUP_RECOVERY_PLAN.md`. The repository is public: logs print counts only, and no real metrics go in docs.
 
