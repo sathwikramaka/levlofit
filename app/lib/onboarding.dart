@@ -46,6 +46,15 @@ const _diets = {
 };
 
 const _sexes = {'male': 'Male', 'female': 'Female'};
+// Where they start, in their own words (owner request 2026-12-22, from the coach prompt he used: "skinny fat" included).
+// Optional; profiles.body_type, read by the plan engine. Never a measurement or a body-type theory.
+const buildOptions = {
+  'lean': ('Lean, little fat', null),
+  'average': ('Average', null),
+  'slim_soft': ('Slim but soft ("skinny fat")', 'Slim frame, soft middle, little muscle'),
+  'extra_fat': ('Carrying extra fat', null),
+  'muscular': ('Already muscular', null),
+};
 // Training phase; the plan engine may change it after checking your numbers (coach review).
 const _phases = {
   'cut': ('Cutting', 'Lose fat while keeping muscle'),
@@ -1125,6 +1134,12 @@ class _OnboardingState extends State<Onboarding> {
           _Grid2([
             for (final MapEntry(key: s, value: label) in _sexes.entries) ChoiceTile(title: label, selected: _sex == s, onTap: () => setState(() => _sex = s)),
           ]),
+          const SizedBox(height: 20),
+          const FieldLabel('Your build right now (optional, your own words)'),
+          for (final MapEntry(key: b, value: (title, sub)) in buildOptions.entries) ...[
+            ChoiceTile(title: title, subtitle: sub, selected: _bodyType == b, onTap: () => setState(() => _bodyType = _bodyType == b ? null : b)),
+            gap,
+          ],
         ];
 
       case _Step.phase:

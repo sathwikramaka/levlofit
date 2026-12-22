@@ -15,7 +15,7 @@ const isoDaysAgo = (today: string, n: number) => new Date(Date.parse(`${today}T0
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const fail = (status: number, error: string) => json({ error }, status);
 
-export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>; goals: string[]; experience: Record<string, string>; supplements: string[] }
+export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>; goals: string[]; experience: Record<string, string>; supplements: string[]; pace?: string | null }
 
 /**
  * Everything the rules need, from the person's own rows. `lifts` reads set_logs (for the stall rule) and `weights`
@@ -25,7 +25,7 @@ export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>;
 export async function readCheckinFacts(db: Db, uid: string, today: string, opts: { lifts: boolean; weights?: boolean }): Promise<Loaded | null> {
   const [plan, profile, goals, workouts, lifts, weights, food, daily, tests, past, diet] = await Promise.all([
     db.from('generated_plans').select('plan, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    db.from('profiles').select('sex, days_per_week, session_minutes, injuries, health_flags').eq('id', uid).maybeSingle(),
+    db.from('profiles').select('sex, days_per_week, session_minutes, injuries, health_flags, body_type, daily_activity, sleep_hours').eq('id', uid).maybeSingle(),
     db.from('user_goals').select('goal, priority, experience').eq('user_id', uid).order('priority', { ascending: true }),
     db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 180)).order('performed_on', { ascending: true }).limit(1000),
     opts.lifts
@@ -36,7 +36,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     db.from('daily_checkins').select('day, workout, sleep, energy').eq('user_id', uid).gte('day', isoDaysAgo(today, 21)).order('day', { ascending: true }),
     db.from('fitness_tests').select('test, tested_on').eq('user_id', uid).order('tested_on', { ascending: true }).limit(200),
     db.from('coach_checkins').select('id, kind, reason, created_at, answered_at, dismissed_at, answers').eq('user_id', uid).order('created_at', { ascending: false }).limit(200),
-    db.from('dietary_profiles').select('supplements').eq('user_id', uid).maybeSingle(),
+    db.from('dietary_profiles').select('supplements, diet_pace').eq('user_id', uid).maybeSingle(),
   ]);
   if ([plan, profile, goals, workouts, lifts, weights, food, daily, tests, past].some((r) => r.error) || !plan.data || !profile.data) return null;
   const p = plan.data.plan as Record<string, unknown>;
@@ -62,9 +62,10 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     daily: ((daily.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: String(d.day), workout: (d.workout as string | null) ?? null, sleep: (d.sleep as number | null) ?? null, energy: (d.energy as number | null) ?? null })),
     tests: ((tests.data ?? []) as { test: string; tested_on: string }[]),
     past: ((past.data ?? []) as PastCheckin[]),
+    about: { bodyType: (pr.body_type as string | null) ?? null, dailyActivity: (pr.daily_activity as string | null) ?? null, sleepHours: pr.sleep_hours == null ? null : Number(pr.sleep_hours) },
   };
   const experience = Object.fromEntries(((goals.data ?? []) as { goal: string; experience?: string | null }[]).filter((g) => g.experience).map((g) => [g.goal, String(g.experience)]));
-  return { facts, profile: pr, goals: goalIds, experience, supplements: ((diet.data?.supplements as string[] | null) ?? []) };
+  return { facts, profile: pr, goals: goalIds, experience, supplements: ((diet.data?.supplements as string[] | null) ?? []), pace: (diet.data?.diet_pace as string | null | undefined) ?? null };
 }
 
 const publicCard = (id: number, kind: CheckinKind, reason: string, facts: CheckinFacts) => ({ id, reason, ...cardFor(kind, facts) });
@@ -133,6 +134,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     daysPerWeek: Number(pr.days_per_week ?? loaded.facts.daysPerWeek), sessionMinutes: Number(pr.session_minutes ?? 45),
     injuries: (pr.injuries as string | null) ?? null, goals: loaded.goals, sex: (pr.sex as string | null) ?? null,
     healthFlags: (pr.health_flags as string[] | null) ?? [], supplements: loaded.supplements, experience: loaded.experience,
+    weightGoal: loaded.facts.weightGoal, pace: loaded.pace ?? null,
   });
   if (Object.keys(effects.profile).length) {
     const w = await ctx.supabase.from('profiles').update(effects.profile).eq('id', uid);

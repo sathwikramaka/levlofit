@@ -14,14 +14,14 @@ import { weeklyTrendPct } from './coach-context.ts';
 
 export const CHECKIN_KINDS = [
   'level_test', 'week_one', 'food_setup', 'extras_body', 'retest', 'stall', 'too_hard', 'pain', 'low_recovery',
-  'food_off', 'fewer_sessions', 'stopped_logging', 'back_after_break', 'health_refresh',
+  'food_off', 'fewer_sessions', 'stopped_logging', 'back_after_break', 'health_refresh', 'about_you',
 ] as const;
 export type CheckinKind = (typeof CHECKIN_KINDS)[number];
 
 // Safety first, then placement, then the ones that keep the plan honest, then setup questions.
 const PRIORITY: CheckinKind[] = [
   'pain', 'back_after_break', 'health_refresh', 'low_recovery', 'too_hard', 'level_test', 'stopped_logging',
-  'fewer_sessions', 'stall', 'food_off', 'week_one', 'food_setup', 'extras_body', 'retest',
+  'fewer_sessions', 'stall', 'food_off', 'week_one', 'about_you', 'food_setup', 'extras_body', 'retest',
 ];
 
 export const DAY_MS = 864e5;
@@ -65,6 +65,8 @@ export interface CheckinFacts {
   daily: { day: string; workout: string | null; sleep: number | null; energy: number | null }[];
   tests: { test: string; tested_on: string }[];
   past: PastCheckin[];
+  // What the person already told us about themselves (profiles), so a card never asks it again. Absent: unknown.
+  about?: { bodyType: string | null; dailyActivity: string | null; sleepHours: number | null };
 }
 
 export interface Due { kind: CheckinKind; reason: string }
@@ -135,6 +137,14 @@ export const missedGapDays = (daysPerWeek: number) => Math.ceil((MISSED_SESSIONS
 const UNWELL = new Set(['unwell', 'ill', 'injured', 'pregnant']);
 
 /** Every check-in whose trigger holds today, in priority order, ignoring the one-a-day rule. */
+/** A cut or bulk whose weight trend has not moved toward its aim over 3 weeks of weigh-ins (4 or more in 6 weeks). */
+export function weightOffAim(f: Pick<CheckinFacts, 'weights' | 'today' | 'weightGoal'>): boolean {
+  const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
+  const span = pts.length ? daysBetween([...pts].sort((a, b) => a.day.localeCompare(b.day))[0].day, f.today) : 0;
+  const pct = pts.length >= STALL_WEIGH_INS && span >= STALL_WEIGHT_DAYS ? weeklyTrendPct(pts) : null;
+  return pct !== null && ((f.weightGoal === 'cut' && pct > -0.25) || (f.weightGoal === 'bulk' && pct < 0.1));
+}
+
 export function triggered(f: CheckinFacts): Due[] {
   const out = new Map<CheckinKind, string>();
   const workouts = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day));
@@ -208,10 +218,7 @@ export function triggered(f: CheckinFacts): Due[] {
   // Stall: a lift with no new best across its last 6 sessions, or the weight trend off its aim for 3 weeks.
   if (!f.medicalHold && cooled(f, 'stall')) {
     const stuck = stalledLifts(f.lifts, f.today);
-    const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
-    const span = pts.length ? daysBetween([...pts].sort((a, b) => a.day.localeCompare(b.day))[0].day, f.today) : 0;
-    const pct = pts.length >= STALL_WEIGH_INS && span >= STALL_WEIGHT_DAYS ? weeklyTrendPct(pts) : null;
-    const offAim = pct !== null && ((f.weightGoal === 'cut' && pct > -0.25) || (f.weightGoal === 'bulk' && pct < 0.1));
+    const offAim = weightOffAim(f);
     if (stuck.length) out.set('stall', `No new best on ${stuck.length === 1 ? 'one lift' : `${stuck.length} lifts`} across their last ${STALL_SESSIONS} sessions.`);
     else if (offAim) out.set('stall', `Your weight trend has not moved toward your ${f.weightGoal === 'cut' ? 'loss' : 'gain'} aim for 3 weeks of weigh-ins.`);
   }
@@ -225,6 +232,11 @@ export function triggered(f: CheckinFacts): Due[] {
 
   // Setup questions, each asked once: after 3 workouts, after the first food log, after 6 workouts and 2 weigh-ins.
   if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one')) out.set('week_one', `You have logged ${n} workouts.`);
+  // About you (2026-12-22, the owner's own coach prompt asks these first): where they start, their day and their sleep,
+  // once, after the first logged session, only while one of them is unknown. Day one stays short.
+  if (n >= 1 && f.about && aboutQuestions(f.about).length > 0 && !everRaised(f.past, 'about_you')) {
+    out.set('about_you', 'You logged your first session. A few things about you sharpen your plan.');
+  }
   const weekOneDone = f.past.some((p) => p.kind === 'week_one' && p.answered_at);
   if ((f.foodDays.length >= 1 || weekOneDone) && !everRaised(f.past, 'food_setup')) {
     out.set('food_setup', f.foodDays.length >= 1 ? 'You started logging food.' : 'You finished your first training week.');
@@ -318,7 +330,26 @@ function testQuestions(levelTests: string[]): Question[] {
 }
 
 /** The card for a kind: its title, one line on why it helps, and its questions (built here, never by the model). */
-export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'>): CheckinCard {
+// The starting-point question (owner request 2026-12-22, from the coach prompt he used: "skinny fat" included). The
+// person's own description, never a measurement or a body-type theory; the plan engine reads it as bodyType.
+export const BUILD_OPTIONS = [
+  ['lean', 'Lean, little fat'], ['average', 'Average'], ['slim_soft', 'Slim but soft ("skinny fat")'],
+  ['extra_fat', 'Carrying extra fat'], ['muscular', 'Already muscular'],
+] as const;
+const ACTIVITY_QUESTION: Question = { id: 'activity', text: 'Outside training, your day is', type: 'choice', options: [yes('sedentary', 'Mostly sitting'), yes('light', 'Lightly active'), yes('active', 'On my feet a lot'), yes('very_active', 'Physical work')], optional: true };
+const SLEEP_QUESTION: Question = { id: 'sleep_hours', text: 'Hours of sleep on a normal night', type: 'number', unit: 'hours', min: 3, max: 12, optional: true };
+const BUILD_QUESTION: Question = { id: 'build', text: 'How would you describe your build right now?', type: 'choice', options: BUILD_OPTIONS.map(([v, l]) => yes(v, l)), optional: true, help: 'Your own words for where you start, not a measurement.' };
+
+/** The about-you questions still unknown (all three when nothing is known). */
+export function aboutQuestions(about: CheckinFacts['about']): Question[] {
+  return [
+    ...(about?.bodyType ? [] : [BUILD_QUESTION]),
+    ...(about?.dailyActivity ? [] : [ACTIVITY_QUESTION]),
+    ...(about?.sleepHours != null ? [] : [SLEEP_QUESTION]),
+  ];
+}
+
+export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'weights' | 'today'>): CheckinCard {
   switch (kind) {
     case 'level_test':
     case 'retest':
@@ -337,6 +368,11 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
           { id: 'days', text: `Is ${f.daysPerWeek} days a week realistic?`, type: 'choice', options: [yes('keep', 'Yes, keep it'), yes('fewer', 'One day fewer'), yes('more', 'One day more')], optional: true },
           { id: 'time', text: 'When do you usually train?', type: 'choice', options: [yes('early_morning', 'Early morning'), yes('morning', 'Morning'), yes('midday', 'Midday'), yes('evening', 'Evening'), yes('night', 'Night'), yes('varies', 'It varies')], optional: true },
         ],
+      };
+    case 'about_you':
+      return {
+        kind, title: 'A little about you', intro: 'One tap each, so your energy and your plan fit you. Skip any you like.',
+        questions: aboutQuestions(f.about),
       };
     case 'food_setup':
       return {
@@ -361,7 +397,12 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
         questions: [
           { id: 'sessions', text: 'Over the last 3 weeks, how many planned sessions did you do?', type: 'choice', options: [yes('all', 'All or nearly all'), yes('most', 'Most'), yes('few', 'Few')], optional: true },
           { id: 'food', text: 'How close was your eating to the plan?', type: 'choice', options: [yes('on', 'Close'), yes('under', 'Ate less'), yes('over', 'Ate more')], optional: true },
-          { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
+          // Proactive coach (owner request 2026-12-22): when the weight trend itself is off aim on a cut or a bulk (not a
+          // lift that stalled), the card offers one bounded food change in place of the sleep question; a medical hold
+          // never gets it. Applied only when sessions and eating were on plan.
+          f.weights && f.today && f.weightGoal && !f.medicalHold && weightOffAim({ weights: f.weights, today: f.today, weightGoal: f.weightGoal })
+            ? { id: 'adjust', text: f.weightGoal === 'cut' ? 'Should I trim your food a little?' : 'Should I add a little food?', type: 'choice', options: [yes('step', f.weightGoal === 'cut' ? 'Yes, one step less' : 'Yes, one step more'), yes('keep', 'Keep it 2 more weeks')], optional: true, help: 'One pace step, about 5% of your energy. The plan never goes below its safety floors.' }
+            : { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
         ],
       };
     case 'too_hard':
@@ -381,14 +422,15 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
       return {
         kind, title: 'You seem run down', intro: 'Recovery is training too. Two answers adjust your load and food.',
         questions: [
-          { id: 'sleep_hours', text: 'Hours of sleep on a normal night', type: 'number', unit: 'hours', min: 3, max: 12, optional: true },
-          { id: 'activity', text: 'Outside training, your day is', type: 'choice', options: [yes('sedentary', 'Mostly sitting'), yes('light', 'Lightly active'), yes('active', 'On my feet a lot'), yes('very_active', 'Physical work')], optional: true },
+          SLEEP_QUESTION,
+          ACTIVITY_QUESTION,
+          { id: 'load', text: 'For the next few weeks', type: 'choice', options: [yes('shorter', 'Shorter sessions'), yes('keep', 'Keep my sessions')], optional: true },
         ],
       };
     case 'food_off':
       return {
         kind, title: 'Your food is under target', intro: 'Several logged days came in well under. What gets in the way?',
-        questions: [{ id: 'why', text: 'Mostly', type: 'choice', options: [yes('appetite', 'Not hungry'), yes('budget', 'Cost'), yes('hard', 'Meals are hard to follow'), yes('not_logged', 'I ate more than I logged')], optional: true }],
+        questions: [{ id: 'why', text: 'Mostly', type: 'choice', options: [yes('appetite', 'Not hungry'), yes('budget', 'Cost'), yes('hard', 'Meals are hard to follow'), yes('protein', 'Hard to reach my protein'), yes('not_logged', 'I ate more than I logged')], optional: true }],
       };
     case 'fewer_sessions':
       return {
@@ -539,10 +581,15 @@ export function levelsFromTests(results: Effects['tests'], goals: string[], sex:
 }
 
 /** What the answers change. `ctx` carries the current settings the changes are relative to. */
+/** One pace step further from maintenance (easy, balanced, hard), or null at the last step. */
+export function nextPace(pace: string | null | undefined): 'balanced' | 'hard' | null {
+  return (pace ?? 'balanced') === 'easy' ? 'balanced' : (pace ?? 'balanced') === 'balanced' ? 'hard' : null;
+}
+
 export function applyAnswers(
   kind: CheckinKind,
   a: Record<string, string | number | string[]>,
-  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[]; experience?: Record<string, string> },
+  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[]; experience?: Record<string, string>; weightGoal?: string | null; pace?: string | null },
 ): Effects {
   const e: Effects = { profile: {}, diet: {}, tests: [], levels: {}, rebuild: false, next: null, note: 'Thanks. I’ll keep this in mind.' };
   const minutes = (step: number) => {
@@ -574,6 +621,13 @@ export function applyAnswers(
       if (a.days === 'fewer') e.profile.days_per_week = days(-1);
       if (a.days === 'more') e.profile.days_per_week = days(1);
       if (typeof a.time === 'string') e.profile.training_time = a.time;
+      break;
+    }
+    case 'about_you': {
+      if (typeof a.build === 'string') e.profile.body_type = a.build;
+      if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
+      if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
+      e.note = a.build === 'slim_soft' ? 'Saved. For a slim-but-soft start, lifting with high protein usually adds muscle and trims fat together.' : 'Saved. Your plan is rebuilt with it.';
       break;
     }
     case 'food_setup': {
@@ -610,13 +664,21 @@ export function applyAnswers(
     case 'low_recovery': {
       if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
       if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
-      e.note = 'Saved. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
+      if (a.load === 'shorter' && minutes(-1) < ctx.sessionMinutes) e.profile.session_minutes = minutes(-1);
+      e.note = e.profile.session_minutes
+        ? `Done: your sessions are now ${e.profile.session_minutes} minutes. Aim for 7 to 9 hours of sleep; tell me when you feel ready for more.`
+        : 'Saved. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
       break;
     }
     case 'food_off': {
       if (a.why === 'budget') e.diet.budget_tier = 'low';
       if (a.why === 'hard') e.diet.cook_time = 'short';
-      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? 'Try more frequent, smaller meals with protein in each.' : 'Saved. Your meals are rebuilt to fit.';
+      // Protein hard to reach: one shake a day planned in (the plan engine picks a powder that fits the diet), once.
+      const supps = ctx.supplements ?? [];
+      if (a.why === 'protein' && !supps.includes('protein_powder') && !ctx.healthFlags.length) e.diet.supplements = [...supps, 'protein_powder'];
+      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? 'Try more frequent, smaller meals with protein in each.'
+        : a.why === 'protein' ? (e.diet.supplements ? 'Done: one protein shake a day is now part of your meals. Dal, soya chunks, paneer, curd and eggs still come first; remove the shake in Build my plate any time.' : 'Put a protein food in every meal first: dal, soya chunks, paneer, curd, eggs or sattu. Ask me for swaps that fit your budget.')
+          : 'Saved. Your meals are rebuilt to fit.';
       break;
     }
     case 'fewer_sessions':
@@ -642,6 +704,19 @@ export function applyAnswers(
       return e;
     }
     case 'stall': {
+      // The bounded change, only when the person kept to the plan: a coach fixes consistency and eating before the numbers.
+      const adherent = a.sessions !== 'few' && a.food === 'on';
+      const next = nextPace(ctx.pace);
+      if (a.adjust === 'step' && adherent && next && (ctx.weightGoal === 'cut' || ctx.weightGoal === 'bulk')) {
+        e.diet.diet_pace = next;
+        e.note = `Done: your ${ctx.weightGoal === 'cut' ? 'deficit' : 'surplus'} is one step bigger (pace ${next}). Your new targets are on the Diet tab; weigh in 3 times a week so we can see it work.`;
+        break;
+      }
+      if (a.adjust === 'step') {
+        e.note = !adherent ? 'I kept your food as it is: when sessions or eating were off plan, fixing those comes first. Two steady weeks, then we look again.'
+          : 'You are already at the fastest safe pace, so I kept it. Two more steady weeks, with 3 weigh-ins a week, will show the trend.';
+        break;
+      }
       e.note = a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
         : a.food === 'under' ? 'Eat to your targets for 2 weeks before anything else changes.'
           : a.sleep === 'poor' ? 'Sleep is the next lever: 7 to 9 hours makes the same training work better.'

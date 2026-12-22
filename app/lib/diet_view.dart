@@ -210,6 +210,7 @@ class _PlateMealCardState extends State<PlateMealCard> {
     final m = widget.meal;
     final food = m.items.where((i) => i.unit != 'oil').toList(); // oil is shown once for the whole day
     final kcal = m.items.fold(0.0, (s, i) => s + i.kcal), protein = m.items.fold(0.0, (s, i) => s + i.protein);
+    final carb = m.items.fold(0.0, (s, i) => s + i.carb), fat = m.items.fold(0.0, (s, i) => s + i.fat);
     // The dashboard tile (dashboard.dart _Tile): surface, outline, 22 radius, pressable.
     return Pressable(
       child: Material(
@@ -244,6 +245,8 @@ class _PlateMealCardState extends State<PlateMealCard> {
                       children: [
                         Text('${kcal.round()} kcal', style: monoNumber(context, size: 16)),
                         Text('${protein.round()} g protein', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        // Every meal's macros at a glance (owner request 2026-12-22, as his own coach's plan sheet showed).
+                        Text('${carb.round()} g carbs · ${fat.round()} g fat', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                       ],
                     ),
                   ],

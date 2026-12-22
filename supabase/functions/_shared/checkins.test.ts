@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  nextPace,
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
   stalledLifts, testLevel, triggered, rangeProblem,
 } from './checkins.ts';
@@ -147,6 +148,73 @@ test('answers are checked against the card', () => {
   assert.deepEqual(cleanAnswers(cardFor('health_refresh', { levelTests: [], daysPerWeek: 3 }), { flags: ['diabetes', 'none'] }), { flags: ['none'] });
   const test = cardFor('level_test', { levelTests: ['pushup_max', 'plank_hold'], daysPerWeek: 3 });
   assert.deepEqual(cleanAnswers(test, { pushup_max: '12', plank_hold: 5000, pushup_variant: 'full' }), { pushup_max: 12, pushup_variant: 'full' });
+});
+
+test('about you: where they start, their day and their sleep, once, after the first session, only while unknown (2026-12-22)', () => {
+  const blank = cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: null, sleepHours: null } });
+  assert.deepEqual(blank.questions.map((q) => q.id), ['build', 'activity', 'sleep_hours']);
+  const build = blank.questions[0];
+  assert.ok(build.options!.some((o) => o.value === 'slim_soft' && /skinny fat/.test(o.label)));
+  assert.ok(!build.options!.some((o) => /ecto|meso|endo/i.test(o.label)), 'no somatotype theory');
+  assert.deepEqual(cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: 'active', sleepHours: 7 } }).questions.map((q) => q.id), ['build']);
+  assert.deepEqual(cleanAnswers(blank, { build: 'slim_soft', activity: 'sedentary', sleep_hours: '6.5' }), { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 });
+  assert.deepEqual(cleanAnswers(blank, { build: 'ectomorph' }), {}, 'only the listed builds');
+  const e = applyAnswers('about_you', { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] });
+  assert.deepEqual(e.profile, { body_type: 'slim_soft', daily_activity: 'sedentary', sleep_hours: 6.5 });
+  assert.equal(e.rebuild, true, 'the plan is rebuilt with them');
+
+  const none = { bodyType: null, dailyActivity: null, sleepHours: null };
+  const start = base({ levelTests: [], past: [], workouts: [] });
+  assert.ok(!kinds({ ...start, about: none }).includes('about_you'), 'not before a session is logged');
+  assert.ok(kinds({ ...start, about: none, workouts: sessions([-1]) }).includes('about_you'));
+  assert.ok(!kinds({ ...start, about: { bodyType: 'lean', dailyActivity: 'light', sleepHours: 8 }, workouts: sessions([-1]) }).includes('about_you'), 'all known');
+  assert.ok(!kinds({ ...start, workouts: sessions([-1]) }).includes('about_you'), 'unknown facts (older loader): never asked');
+  assert.ok(!kinds({ ...start, about: none, workouts: sessions([-1]), past: [{ kind: 'about_you', created_at: day(-5), answered_at: null, dismissed_at: day(-4) }] }).includes('about_you'), 'a "not now" is respected');
+});
+
+test('proactive coach: a stalled weight on a cut offers one bounded food step, applied only when the plan was kept (2026-12-22)', () => {
+  const weights = [-35, -28, -21, -14, -7, -1].map((d) => ({ day: day(d), kg: 80 }));
+  const stalled = { levelTests: [], daysPerWeek: 3, weightGoal: 'cut', medicalHold: false, weights, today: '2026-12-22' };
+  const card = cardFor('stall', stalled);
+  assert.equal(card.questions.length, 3, 'still at most 3 asks');
+  assert.deepEqual(card.questions.map((q) => q.id), ['sessions', 'food', 'adjust']);
+  assert.match(card.questions[2].text, /trim your food/);
+  assert.deepEqual(cardFor('stall', { ...stalled, medicalHold: true }).questions.map((q) => q.id), ['sessions', 'food', 'sleep'], 'never under a medical hold');
+  assert.deepEqual(cardFor('stall', { ...stalled, weights: weights.map((w, i) => ({ ...w, kg: 80 - i })) }).questions.map((q) => q.id), ['sessions', 'food', 'sleep'], 'a lift stall with weight moving: no food change');
+  assert.deepEqual(cardFor('stall', { levelTests: [], daysPerWeek: 3 }).questions.map((q) => q.id), ['sessions', 'food', 'sleep']);
+  assert.match(cardFor('stall', { ...stalled, weightGoal: 'bulk', weights: weights.map((w) => ({ ...w })) }).questions[2].text, /add a little food/);
+
+  const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], weightGoal: 'cut', pace: 'balanced' };
+  const kept = applyAnswers('stall', { sessions: 'all', food: 'on', adjust: 'step' }, ctx);
+  assert.deepEqual(kept.diet, { diet_pace: 'hard' });
+  assert.equal(kept.rebuild, true);
+  assert.match(kept.note, /^Done: your deficit is one step bigger/);
+  assert.deepEqual(applyAnswers('stall', { sessions: 'few', food: 'on', adjust: 'step' }, ctx).diet, {}, 'consistency first');
+  assert.deepEqual(applyAnswers('stall', { sessions: 'all', food: 'over', adjust: 'step' }, ctx).diet, {}, 'eating first');
+  const top = applyAnswers('stall', { sessions: 'all', food: 'on', adjust: 'step' }, { ...ctx, pace: 'hard' });
+  assert.deepEqual(top.diet, {}, 'never past the last pace step');
+  assert.match(top.note, /fastest safe pace/);
+  assert.deepEqual(applyAnswers('stall', { sessions: 'all', food: 'on', adjust: 'step' }, { ...ctx, pace: null }).diet, { diet_pace: 'hard' }, 'no pace saved means balanced');
+  assert.deepEqual(applyAnswers('stall', { sessions: 'all', food: 'on', adjust: 'keep' }, ctx).diet, {});
+  assert.equal(nextPace('easy'), 'balanced');
+});
+
+test('proactive coach: low protein adds one planned shake, low recovery can shorten sessions one step', () => {
+  const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] as string[], supplements: ['creatine'] };
+  assert.ok(cardFor('food_off', { levelTests: [], daysPerWeek: 3 }).questions[0].options!.some((o) => o.value === 'protein'));
+  const p = applyAnswers('food_off', { why: 'protein' }, ctx);
+  assert.deepEqual(p.diet, { supplements: ['creatine', 'protein_powder'] });
+  assert.match(p.note, /Dal, soya chunks, paneer, curd and eggs still come first/);
+  assert.deepEqual(applyAnswers('food_off', { why: 'protein' }, { ...ctx, supplements: ['protein_powder'] }).diet, {}, 'already planned');
+  const flagged = applyAnswers('food_off', { why: 'protein' }, { ...ctx, healthFlags: ['diabetes'] });
+  assert.deepEqual(flagged.diet, {}, 'a health flag gets food advice, not a powder');
+  assert.match(flagged.note, /sattu/);
+  const lr = cardFor('low_recovery', { levelTests: [], daysPerWeek: 3 });
+  assert.deepEqual(lr.questions.map((q) => q.id), ['sleep_hours', 'activity', 'load']);
+  const short = applyAnswers('low_recovery', { load: 'shorter' }, ctx);
+  assert.deepEqual(short.profile, { session_minutes: 30 });
+  assert.match(short.note, /now 30 minutes/);
+  assert.deepEqual(applyAnswers('low_recovery', { load: 'shorter' }, { ...ctx, sessionMinutes: 20 }).profile, {}, 'never below the shortest session');
 });
 
 test('test levels follow the plan engine targets; knee push-ups and rows reach Level 1 at most', () => {

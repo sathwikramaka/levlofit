@@ -34,7 +34,10 @@ through the web app. People with medical conditions are told to involve a doctor
   allergies); the rest keeps defaults until a coach check-in asks. Check-ins are raised only by logged data, at most one a
   day, at most 3 questions; someone who stops logging gets two gentle nudges, then none. The first workout is a quick
   test (push-ups, plank, chair stands, pull-ups, 5 km) that sets the starting level (0 to 3); re-tests every 12 logged
-  sessions only move a level up. See APP_FLOW section 2.
+  sessions only move a level up. See APP_FLOW section 2. 2026-12-22 (pull request, from the owner's own coach prompt):
+  day one also offers an optional build in the person's words ("slim but soft (skinny fat)" included); after the first
+  logged session an "about you" card asks only what is still unknown of build, daily activity and sleep; each meal shows
+  carbs and fat beside kcal and protein.
 - One main goal plus up to five extras, from 12 catalogue goals. Levels L0 to L5 with curriculum checks.
 - Weekly schedule with weekdays and time; session moves with exercise animations, set and rep logging, rest timers.
   Weekdays the person did not choose are placed so a week with a light session (an easy run, mobility) has the fewest
