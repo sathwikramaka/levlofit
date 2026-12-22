@@ -1,6 +1,6 @@
 # Levlofit: Implementation Plan
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (local branch, not applied): the 16 USDA Indian dishes are rebuilt with values (`20261222600000_foods_fdc_dishes`); applying it live waits for the owner. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: the 16 USDA Indian dishes are live again, with values (`20261222600000_foods_fdc_dishes`). 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Detail: `docs/PROGRESS.md` (log), `docs/release/RELEASE_RECORD.md` (what shipped), `docs/archive/ROADMAP_AUDIT_2026-11-03.md` (roadmap).
 
 Status labels are kept apart: Source, Automated, CI, Deployed, Production verified, Real device.

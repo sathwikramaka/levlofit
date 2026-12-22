@@ -91,6 +91,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261222300000_coach_intake | 2026-12-22 through the Supabase MCP `apply_migration`, file unchanged, same backup and go-ahead; the live `check_rate` was first confirmed equal to the 20261102100000 version it replaces | Applied 2026-12-22; `coach_checkins` and `fitness_tests` with RLS and two own-row policies each, no anon read and no authenticated insert, `ai_daily_caps` web_search_day 30, `check_rate` knows web_search_day, anon cannot execute it |
 | 20261222400000_remove_beef_pork_foods | 2026-12-22 about 14:27 UTC by direct SQL (execute_sql, not apply_migration: no history row) on the owner's yes, after the 12:01 UTC verified backup and a re-check of 0 food_log and 0 recipe_items references | Applied 2026-12-22; 33 IFCT beef and pork rows (O025 to O057) deleted; re-running the file is a no-op |
 | 20261222500000_remove_empty_fdc_dishes | same time, same way (no history row) | Applied 2026-12-22; 16 USDA survey dishes with every nutrient empty deleted; re-running the file is a no-op |
+| 20261222600000_foods_fdc_dishes | 2026-12-22 15:09 UTC through the Supabase MCP `apply_migration`, file unchanged (history version 20261222150948, statement md5 964e01a7 equal to the file's) | Applied 2026-12-22; 16 dishes added, all with kcal, protein, fat and carbohydrate; 0 foods with null kcal, 0 beef or pork; every other row unchanged (same hash before and after) |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -212,9 +213,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-12-22
+## Pending production items (0), updated 2026-12-22
 
-20261222600000_foods_fdc_dishes: not applied; needs the owner's yes. Data only: inserts the 16 USDA FNDDS dishes removed by 20261222500000, now with values and corrected allergen tags, `on conflict (code) do nothing`. Rollback: delete those 16 codes (no food_log or recipe_items row may use them first).
+20261222600000_foods_fdc_dishes: applied 2026-12-22 (history table above). Data only: inserts the 16 USDA FNDDS dishes removed by 20261222500000, now with values and corrected allergen tags, `on conflict (code) do nothing`. Rollback: delete those 16 codes (no food_log or recipe_items row may use them first).
 
 The three earlier files of 2026-12-22 were applied that day (history table above; checklist 3.7ai, 3.7aj and 3.7ak).
 
