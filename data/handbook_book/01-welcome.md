@@ -14,7 +14,7 @@ This book explains the why behind your Levlofit plan. Read the opening chapters 
 | IV. Physique | Body fat, proportions, lagging muscles and posture |
 | V. Tracking | Photos, measurements, body weight, your workout log, reviews and goals |
 | VI. Disciplines | General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40 |
-| VII. Reference | Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, and yoga and Pilates |
+| VII. Reference | Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, a glossary and the full list of sources |
 
 ## How to read a chapter
 - **Chapter overview.** Each chapter opens with its main idea.
@@ -24,6 +24,7 @@ This book explains the why behind your Levlofit plan. Read the opening chapters 
 - **Key takeaways.** Each chapter ends with a short summary.
 
 ## Words used in this book
+These are the words with a special meaning in this book and the app. [[glossary|Glossary, A to Z]] explains the rest.
 | Word | Meaning in this book |
 | Session | One training appointment, from warm-up to the last set |
 | Set and rep | A rep is one lift; a set is a group of reps done without rest |
