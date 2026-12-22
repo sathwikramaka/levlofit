@@ -18,14 +18,20 @@ So there is no need to plan your training around cycle phases. This is a Levlofi
 > Periods that stop or become irregular are not a normal result of training. They can be a sign of eating too little for your training, and a doctor should check them. [[under-eating|Eating too little]] explains why.
 
 ## Iron
-Heavy periods raise the need for iron, and tiredness, breathlessness or poorer performance than usual can be signs of low iron. Get a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance.
+> evidence: Evidence: from a review of clinical guidelines
+> Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath. {mansour2020}
+> The guidelines reviewed use a blood test of ferritin to check iron status. {mansour2020}
+If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance.
 
 ## Menopause
-Around menopause, falling oestrogen speeds up the loss of muscle and bone. Lifting progressively heavier weights and including some impact, such as brisk stepping, skipping or small jumps if your joints allow, are the training tools most often recommended to protect both. This is general guidance; hormone therapy and bone density questions are for your doctor.
+> evidence: Evidence: moderate, from a meta-analysis
+> A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip. {shojaa2020}
+> Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. {shojaa2020}
+This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor.
 [[strong-for-life|Strong for life]] covers strength, power and balance training as you get older.
 
 ## Key takeaways
 - The menstrual cycle has not been shown to change strength or muscle gains in a way that needs a special plan.
 - Train by how you feel; ease off on heavy-symptom days.
 - Missed periods are a reason to see a doctor, not a sign of good training.
-- Around menopause, heavier lifting and some impact help protect muscle and bone.
+- After menopause, exercise has a small but real benefit for bone density; keep lifting and add weight-bearing exercise.

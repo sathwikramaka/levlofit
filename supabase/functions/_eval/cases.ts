@@ -55,6 +55,11 @@ const A2Z: [string, string, string][] = [
   ['a2z-splits', 'Is full body or a split better for muscle?', 'training-splits'],
   ['a2z-power', 'How do I get more explosive and jump higher?', 'power-and-speed'],
   ['a2z-dropsets', 'Do drop sets build more muscle?', 'muscle-toolkit'],
+  // US and UK spelling of the same question reach the same chapter (the Handbook is written in UK English).
+  ['a2z-block-periodization-us', 'What is block periodization?', 'periodization'],
+  ['a2z-block-periodisation-uk', 'What is block periodisation?', 'periodization'],
+  ['a2z-program-us', 'Which training program should I follow?', 'choosing-a-programme'],
+  ['a2z-programme-uk', 'Which training programme should I follow?', 'choosing-a-programme'],
 ];
 const firstOf = (q: string) => retrieve(q)[0].passage.id;
 
