@@ -27,7 +27,7 @@ reset role;
 
 update public.food_sources set release_allowed = true where source = 'ifct2017';
 set local role authenticated;
-select ok((select count(*) from public.foods where source = 'ifct2017') > 500, 'with permission recorded, the rows show again');
+select ok((select count(*) from public.foods where source = 'ifct2017') > 450, 'with permission recorded, the rows show again (33 beef and pork rows removed 2026-12-22)');
 reset role;
 
 select throws_ok($$insert into public.foods (code, name, food_group, source) values ('ZZ1', 'x', 'x', 'nowhere')$$, '23503', null, 'a food needs a known source');

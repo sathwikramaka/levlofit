@@ -210,9 +210,11 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-12-22
+## Pending production items (1), updated 2026-12-22
 
-None. The three files of 2026-12-22 were applied that day (history table above; checklist 3.7ai, 3.7aj and 3.7ak).
+The three earlier files of 2026-12-22 were applied that day (history table above; checklist 3.7ai, 3.7aj and 3.7ak).
+
+20261222400000_remove_beef_pork_foods: NOT applied; waits for the owner's typed yes. Data only: deletes the 33 IFCT beef and pork rows (O025 to O057). Guarded: it raises and deletes nothing if any food_log or recipe_items row uses them (none did on 2026-12-22). The rows are in the verified encrypted backup of 2026-12-22 12:01 UTC and in 20260929170000 (lines 398 to 430), which is the rollback.
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
 
