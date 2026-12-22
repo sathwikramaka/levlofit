@@ -286,3 +286,9 @@ test('14-day audit: check-ins count the days the plan trains, not the days offer
   assert.equal(fewerSessionsWeeks(base({ daysPerWeek: plannedDays(4, 3), workouts })), null);
   assert.ok(cardFor('week_one', { levelTests: [], daysPerWeek: plannedDays(4, 3) }).questions.some((q) => q.text === 'Is 3 days a week realistic?'));
 });
+
+test('14-day audit: the coach brief expects sessions only since the plan started', () => {
+  const early = coachBrief({ facts: base({ planCreatedAt: `${day(-3)}T10:00:00Z`, workouts: [day(-3), day(-1)].map((d) => ({ day: d, goal: 'strength', rpe: 7, notes: null })) }), due: null });
+  assert.match(early, /Sessions logged in the last 14 days: 2 \(plan: 3 a week, so about 2 in the 4 days since the plan started\)/);
+  assert.match(coachBrief({ facts: base(), due: null }), /plan: 3 a week, so about 6\)/);
+});
