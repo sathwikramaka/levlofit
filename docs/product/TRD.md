@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 
@@ -75,7 +75,12 @@ USDA FoodData Central and IFCT (food values), Open Food Facts (barcodes), Exerci
 
 ## 4. Secrets (names only, never values)
 
-Supabase: `LLM_API_KEY`, `LLM_DATA_APPROVED`, `MIN_APP_BUILD`, `BREVO_API_KEY`, `FEEDBACK_FROM`.
+Supabase: `LLM_API_KEY`, `LLM_DATA_APPROVED`, `MIN_APP_BUILD`, `BREVO_API_KEY`, `FEEDBACK_FROM`. Optional, not yet set:
+`TAVILY_API_KEY` (Levlofit AI web search, Tavily free plan: 1,000 credits a month, no card; the owner creates it at
+tavily.com), and `LLM_FALLBACK_PROVIDER` with `LLM_FALLBACK_API_KEY` and `LLM_FALLBACK_MODEL` for a second free model
+when Groq's free plan (gpt-oss-120b: 100 requests and 200,000 tokens a day for the whole app) runs out; Gemini through
+Google AI Studio needs no card, but its free tier may use prompts to improve Google's products, so name it in
+`LLM_DATA_APPROVED` only after reading its terms.
 GitHub: `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`, and, **not yet set**, `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`.
 Local: `app/android/key.properties` (ignored by git); keystore in `C:\Projects\Levlofit-private\levlofit-signing\`, with production
 backups beside it, both outside this public repository. Never commit or delete the keystore: losing it means no updates

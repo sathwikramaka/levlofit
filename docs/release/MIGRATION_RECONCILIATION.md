@@ -207,12 +207,15 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (2), updated 2026-12-22
+## Pending production items (3), updated 2026-12-22
 
 - 20261222100000_handbook_book_review_fixes (checklist 3.7ai): data only, 10 `handbook_chapters` rows upserted by id with
   no delete (the Handbook review fixes of 2026-12-22). Then deploy coach-chat and the website. Owner approval needed.
 - 20261222200000_curriculum_powerlifting (checklist 3.7aj): data only, 5 `curriculum_levels` rows for powerlifting and
   `goal_catalog.curriculum = true` for it. Independent of the function deploys. Owner approval needed.
+- 20261222300000_coach_intake (checklist 3.7ak): additive, `coach_checkins`, `fitness_tests`, the wider `health_flags` check, the
+  `web_search_day` rate bucket and its app-wide cap of 30 a day. Apply before deploying coach-chat and generate-plan and
+  before the app release. Owner approval needed.
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
 

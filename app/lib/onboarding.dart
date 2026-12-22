@@ -1,5 +1,10 @@
 // Coach onboarding. Scripted questions (the LLM only adds tone later), answers saved
 // with RLS as the user, then generate-plan builds the plan and opens the dashboard.
+// Day one asks only what the first plan and safety need (owner decision 2026-12-22, a coach asks little and then
+// learns from the logs): name, main goal, experience, body numbers, weight direction, days and minutes, the health
+// screen, where you train, and how you eat. Extra goals, weekdays, daily activity, sleep, budget, region, cooking and
+// supplements keep safe defaults until a coach check-in asks for them (coach_checkin.dart); the level is set by the
+// quick test in the first workout instead of a chat.
 // Goals come from the goal_catalog table; other allowed values mirror plan-engine.ts.
 // With goalsOnly, the same screens edit goals after onboarding and rebuild the plan.
 import 'package:flutter/material.dart';
@@ -51,28 +56,22 @@ const _phases = {
   'general': ('General fitness', 'Feel better and move well, no weight target'),
 };
 
-const _bodyTypes = {
-  'lean': ('Lean', 'Slim with little body fat'),
-  'average': ('Average', 'Neither slim nor heavy'),
-  'slim_soft': ('Slim but soft', 'Slim arms and legs, but a softer belly and chest'),
-  'extra_fat': ('Carrying extra fat', 'Would like to lose some fat'),
-  'muscular': ('Muscular', 'Visible muscle from training'),
-};
-
-const _activity = {
-  'sedentary': ('Mostly sitting', 'Desk work, little walking'),
-  'light': ('Lightly active', 'Some walking or standing'),
-  'active': ('Active', 'On your feet most of the day'),
-  'very_active': ('Very active', 'Physical work'),
-};
-
-// ACSM pre-participation screen (Riebe et al., 2015): any "yes" means medical clearance first.
+// The PAR-Q+ 2024 general questions, plus the India items of Levlofit Encyclopedia doc 01 (diabetes, thyroid,
+// breathlessness, a recent birth). Any "yes" but pregnancy means light training until a doctor clears it.
+// Labels match supabase/functions/_shared/checkins.ts HEALTH_LABELS (the health check-in asks the same list).
 const _healthScreen = {
-  'heart_condition': 'Heart condition diagnosed by a doctor',
-  'chest_pain': 'Chest pain during activity or at rest',
-  'dizziness': 'Fainting or dizziness during activity',
+  'heart_condition': 'Heart condition or high blood pressure diagnosed by a doctor',
+  'chest_pain': 'Chest pain at rest, in daily life or during activity',
+  'dizziness': 'Fainted, or lost balance from dizziness, in the last 12 months',
+  'other_medical': 'Another long-term medical condition',
+  'chronic_medicine': 'Medicine prescribed for a long-term condition',
+  'bone_joint': 'A bone, joint or muscle problem that activity could make worse',
+  'supervised_only': 'A doctor said to exercise only with medical supervision',
+  'diabetes': 'Diabetes or prediabetes',
+  'thyroid': 'Thyroid disease',
+  'breathless': 'Breathless on stairs, or unusually tired lately',
   'pregnancy': 'Pregnant',
-  'other_medical': 'Another condition a doctor said limits exercise',
+  'recent_birth': 'Gave birth in the last 6 months',
 };
 
 const _equipment = {
@@ -162,7 +161,7 @@ class _OnboardingState extends State<Onboarding> {
   late final List<_Step> _steps = widget.goalsOnly
       // Editing goals runs the same level check: picking a goal is a preference, not a level (owner report 2026-10-29).
       ? const [_Step.primary, _Step.extras, _Step.experience, _Step.assess, _Step.build]
-      : _Step.values.where((s) => s != _Step.review).toList();
+      : const [_Step.name, _Step.primary, _Step.experience, _Step.body, _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.build];
   late var _step = _steps.first;
   List<_Goal>? _catalog;
   bool _catalogFailed = false;
@@ -196,7 +195,7 @@ class _OnboardingState extends State<Onboarding> {
   String _region = 'any';
   // B6 constraints, with the database defaults preselected so the steps stay quick.
   final Set<int> _trainDays = {}; // none = any day
-  String _trainTime = 'varies';
+  final String _trainTime = 'varies'; // not asked on day one: the week-one check-in asks when they train
   final Set<String> _equip = {'stove', 'pressure_cooker'}; // the database's old default kitchen, preselected
   final Set<String> _mess = {};
   final _customEquip = TextEditingController(); // optional: equipment not in the list
@@ -282,12 +281,12 @@ class _OnboardingState extends State<Onboarding> {
     _Step.primary => _goals.isNotEmpty,
     _Step.extras => true, // optional
     _Step.experience => _goals.every(_level.containsKey),
-    _Step.restrictions => _noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty,
+    _Step.restrictions => (_noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty) && (widget.goalsOnly || _diet != null),
     _Step.diet => _diet != null && _budget != null && (_budget != 'custom' || (int.tryParse(_monthly.text) ?? 0) >= 900) && (_noSupp || _supp.isNotEmpty || _ownSupp.isNotEmpty),
     _Step.assess => !_assessBusy && (_assessLevels != null || _assessSkipped),
-    _Step.body => _sex != null && _bodyType != null,
+    _Step.body => _sex != null,
     _Step.phase => _weightGoal != null,
-    _Step.schedule => _days != null && _minutes != null && _activityLevel != null,
+    _Step.schedule => _days != null && _minutes != null,
     _Step.health => _noHealth || _health.isNotEmpty,
     _Step.equipment => _gear != null && (_gear != 'custom' || _items.isNotEmpty),
     _Step.build || _Step.review => false,
@@ -301,13 +300,13 @@ class _OnboardingState extends State<Onboarding> {
           : 'Good to meet you, $_first. What is your main goal? Your plan is built around it.',
     _Step.extras => 'Anything else you want to train? You can add up to five, but the curriculum recommends one or two for real progress. Extras get fewer sessions so your main goal keeps moving.',
     _Step.experience => 'How much have you trained for each? You start where you are, and move up by passing tests.',
-    _Step.restrictions => 'Before we talk food: any allergies or intolerances? I keep these out of every meal.',
+    _Step.restrictions => 'Last one: how do you eat, and any allergies? I keep these out of every meal, and Levlofit never suggests beef or pork.',
     _Step.diet => 'How do you eat, what can you spend on food, and are you open to supplements? Levlofit never suggests beef or pork.',
     _Step.assess => "Last step. Before I build anything, let me check where you really are, not just where you rated yourself.",
     _Step.body => 'A few numbers and how you see your body today. Only you can see them.',
     _Step.phase => 'What do you want your body to do right now? I check this against your numbers before building anything.',
-    _Step.schedule => 'How much time can you give training? The plan fits your week, not the other way round.',
-    _Step.health => 'Quick safety check. Has any of these applied to you?',
+    _Step.schedule => 'How much time can you give training? After your first week I ask how it fits.',
+    _Step.health => 'Quick safety check. Does any of these apply to you now?',
     _Step.equipment => 'Where will you train?',
     _Step.build => _error == null ? 'Checking your answers and building your plan.' : 'That did not work. Your answers are safe.',
     _Step.review =>
@@ -321,7 +320,7 @@ class _OnboardingState extends State<Onboarding> {
 
   void _next() {
     if (_step == _Step.body && !_bodyForm.currentState!.validate()) return;
-    if (_step == _Step.schedule && !_scheduleForm.currentState!.validate()) return;
+    if (_step == _Step.schedule && !(_scheduleForm.currentState?.validate() ?? true)) return;
     FocusScope.of(context).unfocus();
     if (_lastQuestion) {
       _submit();
@@ -540,7 +539,7 @@ class _OnboardingState extends State<Onboarding> {
     await supabase.from('dietary_profiles').upsert({
       'user_id': uid,
       'diet_type': _diet,
-      'budget_tier': _budget,
+      if (_budget != null) 'budget_tier': _budget, // not asked on day one: the database default (medium) until food setup
       'budget_max_inr': _budget == 'custom' ? dailyFromMonthly(int.parse(_monthly.text)) : null,
       'cuisine_region': _region,
       'restrictions': _avoid.toList(),
@@ -777,6 +776,22 @@ class _OnboardingState extends State<Onboarding> {
 
       case _Step.restrictions:
         return [
+          if (!widget.goalsOnly) ...[
+            const FieldLabel('How you eat'),
+            for (final MapEntry(key: d, value: (title, sub)) in _diets.entries) ...[
+              ChoiceTile(
+                title: title,
+                subtitle: sub,
+                selected: _diet == d,
+                enabled: !(d == 'eggitarian' && _avoid.contains('egg')),
+                disabledNote: 'Not available with an egg allergy',
+                onTap: () => setState(() => _diet = d),
+              ),
+              gap,
+            ],
+            const SizedBox(height: 20),
+            const FieldLabel('Allergies or intolerances'),
+          ],
           ChoiceTile(
             title: 'None',
             subtitle: 'No allergies or intolerances',
@@ -1107,12 +1122,6 @@ class _OnboardingState extends State<Onboarding> {
           _Grid2([
             for (final MapEntry(key: s, value: label) in _sexes.entries) ChoiceTile(title: label, selected: _sex == s, onTap: () => setState(() => _sex = s)),
           ]),
-          const SizedBox(height: 20),
-          const FieldLabel('How would you describe your body today?'),
-          for (final MapEntry(key: b, value: (title, sub)) in _bodyTypes.entries) ...[
-            ChoiceTile(title: title, subtitle: sub, selected: _bodyType == b, onTap: () => setState(() => _bodyType = b)),
-            gap,
-          ],
         ];
 
       case _Step.phase:
@@ -1137,55 +1146,6 @@ class _OnboardingState extends State<Onboarding> {
             spacing: 8,
             runSpacing: 8,
             children: [for (final m in _minuteOptions) _Pill('$m min', selected: _minutes == m, onTap: () => setState(() => _minutes = m))],
-          ),
-          const SizedBox(height: 20),
-          const FieldLabel('Days you can train (optional)'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (i, name) in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed)
-                _Pill(name, selected: _trainDays.contains(i + 1), onTap: () => setState(() => _trainDays.contains(i + 1) ? _trainDays.remove(i + 1) : _trainDays.add(i + 1))),
-            ],
-          ),
-          if (_trainDays.isNotEmpty && _days != null && _trainDays.length < _days!)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('Fewer weekdays than days a week: your plan fits into these ${_trainDays.length}.', style: Theme.of(context).textTheme.bodySmall),
-            ),
-          const SizedBox(height: 20),
-          const FieldLabel('When you can usually train'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final (k, title) in trainingTimeOptions) _Pill(title, selected: _trainTime == k, onTap: () => setState(() => _trainTime = k))],
-          ),
-          const SizedBox(height: 20),
-          const FieldLabel('Outside training, your day is'),
-          for (final MapEntry(key: a, value: (title, sub)) in _activity.entries) ...[
-            ChoiceTile(title: title, subtitle: sub, selected: _activityLevel == a, onTap: () => setState(() => _activityLevel = a)),
-            gap,
-          ],
-          const SizedBox(height: 10),
-          Form(
-            key: _scheduleForm,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const FieldLabel('Sleep on a normal night (optional)'),
-                TextFormField(
-                  controller: _sleep,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                  decoration: const InputDecoration(suffixText: 'hours'),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return null;
-                    final n = num.tryParse(v);
-                    return n == null || n < 3 || n > 12 ? 'Enter hours between 3 and 12' : null;
-                  },
-                ),
-              ],
-            ),
           ),
         ];
 
