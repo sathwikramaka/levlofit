@@ -16555,5 +16555,288 @@
     ]
    }
   ]
+ },
+ {
+  "slug": "strong-for-life",
+  "number": 80,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Strong for life: training in your 50s, 60s and beyond",
+  "summary": "Why muscle and power fade with age, how strength, power and balance training slow it, and how much protein helps.",
+  "minutes": 3,
+  "sources": {
+   "cruzjentoft2019": "Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169",
+   "fragala2019": "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
+   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "sherrington2019": "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
+   "bauer2013": "Bauer J et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-559. doi:10.1016/j.jamda.2013.05.021"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Muscle, power and balance fade with age unless you train them, and that loss is what turns a stumble into a fall. Training reverses much of it at any age. This chapter goes deeper than [[over-40|Training after 40]]."
+   },
+   {
+    "t": "h2",
+    "text": "Why muscle matters with age"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: consensus statement",
+    "paras": [
+     "A European consensus describes sarcopenia, the loss of muscle strength and mass, as a muscle disease rooted in adverse muscle changes that build up across a lifetime, and says nutrition and exercise training seem to slow or reverse these changes. {cruzjentoft2019}"
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: position statement",
+    "paras": [
+     "The National Strength and Conditioning Association calls resistance training a powerful way to combat the loss of muscle strength and mass that comes with disuse and ageing. {fragala2019}"
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "How to lift"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: position statement, read in a summary",
+    "paras": [
+     "For healthy older adults, the NSCA advises resistance training on 2 to 3 days a week, building towards 2 to 3 sets per muscle group of 6 to 12 repetitions at moderate to high effort, eventually around 70 to 85% of your one-rep max. Beginners can start with one set. {fragala2019}",
+     "The same statement encourages power training: lifting a lighter load, about 40 to 60% of your one-rep max, quickly and with control. {fragala2019}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Power matters for daily life: standing up quickly, climbing stairs and catching yourself when you trip all depend on it."
+   },
+   {
+    "t": "h2",
+    "text": "Balance and falls"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: strong",
+    "paras": [
+     "WHO advises older adults to do varied activity that emphasises balance and strength on 3 or more days a week, to improve function and prevent falls. {who2020}",
+     "A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. {sherrington2019}"
+    ]
+   },
+   {
+    "t": "steps",
+    "title": "A simple balance routine, three days a week",
+    "items": [
+     {
+      "title": "Stand on one leg",
+      "text": "Hold near a wall or a sturdy chair, 20 to 30 seconds each side."
+     },
+     {
+      "title": "Heel-to-toe walk",
+      "text": "Walk 10 steps in a straight line, heel touching toe."
+     },
+     {
+      "title": "Sit to stand",
+      "text": "Stand up from a chair without using your hands, 10 times."
+     },
+     {
+      "title": "Step-ups",
+      "text": "Step onto a low step and down, 8 times each leg."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "text": "These exercises are common practice, not a tested programme. Keep a support within reach."
+   },
+   {
+    "t": "h2",
+    "text": "A first session at 60 or over"
+   },
+   {
+    "t": "p",
+    "text": "This is a Levlofit example for a beginner, two to three times a week. Start light and add weight slowly."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Exercise",
+     "Sets and reps"
+    ],
+    "rows": [
+     [
+      "Sit to stand from a chair",
+      "3 x 10"
+     ],
+     [
+      "Wall or incline push-ups",
+      "3 x 10"
+     ],
+     [
+      "Band or cable row",
+      "3 x 12"
+     ],
+     [
+      "Step-ups",
+      "2 x 8 each leg"
+     ],
+     [
+      "Carry a bag or dumbbells in each hand",
+      "3 x 20 metres"
+     ],
+     [
+      "Stand on one leg near a support",
+      "3 x 20 seconds each leg"
+     ],
+     [
+      "Brisk walk",
+      "20 to 30 minutes"
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Protein for older adults"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: expert position paper",
+    "paras": [
+     "The PROT-AGE study group recommends that older people eat at least 1.0 to 1.2 g of protein per kg of body weight a day, and 1.2 g per kg or more for those who exercise or are otherwise active. {bauer2013}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "In Indian meals, that means dal, curd, paneer, eggs or fish at each meal, not only at dinner. [[protein|Protein]] lists the amounts in common foods."
+   },
+   {
+    "t": "h2",
+    "text": "Safety first"
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Check with your doctor",
+    "paras": [
+     "If you have heart, lung, kidney or metabolic disease, low bone density, or symptoms such as chest pain or breathlessness on effort, check with your doctor before you start hard training. [[safety-first|Safe to start]] has the full list."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Muscle and power fade with age; resistance training slows and reverses much of the loss.",
+     "Lift on 2 to 3 days a week, building towards moderate to heavy loads, and include some fast, light lifts for power.",
+     "Balance and strength work on 3 or more days a week prevents falls.",
+     "Aim for at least 1.0 to 1.2 g of protein per kg a day, more if you train."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "womens-training",
+  "number": 81,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Women's training in depth: the cycle, energy and menopause",
+  "summary": "What the research says about training across the menstrual cycle, why missed periods matter, and how to train through menopause.",
+  "minutes": 2,
+  "sources": {
+   "colenso2023": "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542",
+   "mcnulty2020": "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827."
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Women gain strength and muscle from the same training as men, and most training rules apply unchanged. This chapter covers the questions that are specific to women. It goes deeper than [[women|Training as a woman]]. Pregnancy and the months after birth are medical topics: please follow your doctor's or midwife's advice for those."
+   },
+   {
+    "t": "h2",
+    "text": "Training across your cycle"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from an umbrella review",
+    "paras": [
+     "A review of the evidence concluded that, so far, short-term changes in reproductive hormones across the menstrual cycle have not been shown to affect strength performance, muscle growth or strength gains appreciably. {colenso2023}",
+     "The authors state that building resistance training plans around cyclical hormone changes is not an evidence-based approach. {colenso2023}"
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from a meta-analysis",
+    "paras": [
+     "A meta-analysis found exercise performance might be trivially lower in the early follicular phase, around your period, and recommended a personalised approach based on each woman's own response. {mcnulty2020}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms lower the load or choose a lighter session."
+   },
+   {
+    "t": "h2",
+    "text": "Missed periods are a signal"
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "See a doctor",
+    "paras": [
+     "Periods that stop or become irregular are not a normal result of training. They can be a sign of eating too little for your training, and a doctor should check them. [[under-eating|Eating too little]] explains why."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Iron"
+   },
+   {
+    "t": "p",
+    "text": "Heavy periods raise the need for iron, and tiredness, breathlessness or poorer performance than usual can be signs of low iron. Get a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance."
+   },
+   {
+    "t": "h2",
+    "text": "Menopause"
+   },
+   {
+    "t": "p",
+    "text": "Around menopause, falling oestrogen speeds up the loss of muscle and bone. Lifting progressively heavier weights and including some impact, such as brisk stepping, skipping or small jumps if your joints allow, are the training tools most often recommended to protect both. This is general guidance; hormone therapy and bone density questions are for your doctor."
+   },
+   {
+    "t": "p",
+    "text": "[[strong-for-life|Strong for life]] covers strength, power and balance training as you get older."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "The menstrual cycle has not been shown to change strength or muscle gains in a way that needs a special plan.",
+     "Train by how you feel; ease off on heavy-symptom days.",
+     "Missed periods are a reason to see a doctor, not a sign of good training.",
+     "Around menopause, heavier lifting and some impact help protect muscle and bone."
+    ]
+   }
+  ]
  }
 ]

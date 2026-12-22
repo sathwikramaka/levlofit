@@ -2,8 +2,8 @@
 begin;
 select plan(9);
 
-select is((select count(*)::int from public.handbook_chapters), 79, '79 chapters (77 plus the A to Z reference, round 1)');
-select is((select max(id)::int - min(id)::int + 1 from public.handbook_chapters), 79, 'ids run without gaps');
+select is((select count(*)::int from public.handbook_chapters), 81, '81 chapters (77 plus the A to Z reference, rounds 1 and 2)');
+select is((select max(id)::int - min(id)::int + 1 from public.handbook_chapters), 81, 'ids run without gaps');
 select is((select slug from public.handbook_chapters where id = 1), 'welcome', 'the book opens with Welcome');
 select is((select slug from public.handbook_chapters where id = 77), 'building-a-week', 'the main book closes with Putting it all together, before the reference volume');
 select is((select count(distinct part)::int from public.handbook_chapters), 7, 'seven volumes (VII is the reference)');

@@ -366,3 +366,11 @@ test('A to Z round 1: everyday questions reach the chapter that answers them', (
   assert.equal(first('How long should I rest between sets?'), 'exercise-science', 'rest between sets keeps its own chapter');
   assert.ok(HANDBOOK.passages.some((p) => p.chapter === 'endurance-training' && p.evidence === 'checked'));
 });
+
+test('A to Z round 2: older adults and menopause reach their chapters', () => {
+  const first = (q: string) => retrieve(q)[0]?.passage.chapter;
+  assert.equal(first('I am 65, how should I train to prevent muscle loss and falls?'), 'strong-for-life');
+  assert.equal(first('How much protein do seniors need?'), 'strong-for-life');
+  assert.equal(first('How should I train through menopause?'), 'womens-training');
+  assert.equal(first('Should I train differently on my period?'), 'women');
+});

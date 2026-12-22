@@ -28,19 +28,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 # Each content release writes a new migration; earlier ones are applied and never rewritten.
-MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222900000_handbook_a2z_round1.sql"
+MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222910000_handbook_a2z_round2.sql"
 # The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
-    "welcome", "cardio-intensity", "protein", "muscle-gain", "endurance-training", "periodization",
+    "strong-for-life", "womens-training",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
-RELEASE_NOTE = """A to Z guide, round 1 (2026-12-22): new Volume VII "Reference" with Endurance training in depth (78) and
--- Periodisation and peaking (79), inserted as new ids; Welcome names the seventh volume; claim-check fixes to Easy, moderate and hard cardio, Protein and
--- Gaining muscle (Morton 2018's interval to 2.2 g per kg; WHO's 75 vigorous = 150 moderate minutes).
--- Order at release: this file and coach-chat (new passages) together; the app reads the chapters from the table."""
+RELEASE_NOTE = """A to Z guide, round 2 (2026-12-22): Volume VII gains Strong for life (80, older adults: muscle loss,
+-- power, balance and falls, protein) and Women's training in depth (81: the cycle, missed periods, iron, menopause), as new
+-- ids; pregnancy and medical conditions are left to the doctor and not written up.
+-- Order at release: after 20261222900000_handbook_a2z_round1, with the coach-chat deploy that carries the same passages."""
 REDIRECTS = HERE.parents[1] / "website" / "public" / "_redirects"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 # Old chapter addresses people may have saved, and the book chapter that replaces each.
