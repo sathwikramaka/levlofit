@@ -14,14 +14,14 @@ import { weeklyTrendPct } from './coach-context.ts';
 
 export const CHECKIN_KINDS = [
   'level_test', 'week_one', 'food_setup', 'extras_body', 'retest', 'stall', 'too_hard', 'pain', 'low_recovery',
-  'food_off', 'fewer_sessions', 'stopped_logging', 'back_after_break', 'health_refresh',
+  'food_off', 'fewer_sessions', 'stopped_logging', 'back_after_break', 'health_refresh', 'about_you',
 ] as const;
 export type CheckinKind = (typeof CHECKIN_KINDS)[number];
 
 // Safety first, then placement, then the ones that keep the plan honest, then setup questions.
 const PRIORITY: CheckinKind[] = [
   'pain', 'back_after_break', 'health_refresh', 'low_recovery', 'too_hard', 'level_test', 'stopped_logging',
-  'fewer_sessions', 'stall', 'food_off', 'week_one', 'food_setup', 'extras_body', 'retest',
+  'fewer_sessions', 'stall', 'food_off', 'week_one', 'about_you', 'food_setup', 'extras_body', 'retest',
 ];
 
 export const DAY_MS = 864e5;
@@ -65,6 +65,8 @@ export interface CheckinFacts {
   daily: { day: string; workout: string | null; sleep: number | null; energy: number | null }[];
   tests: { test: string; tested_on: string }[];
   past: PastCheckin[];
+  // What the person already told us about themselves (profiles), so a card never asks it again. Absent: unknown.
+  about?: { bodyType: string | null; dailyActivity: string | null; sleepHours: number | null };
 }
 
 export interface Due { kind: CheckinKind; reason: string }
@@ -225,6 +227,11 @@ export function triggered(f: CheckinFacts): Due[] {
 
   // Setup questions, each asked once: after 3 workouts, after the first food log, after 6 workouts and 2 weigh-ins.
   if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one')) out.set('week_one', `You have logged ${n} workouts.`);
+  // About you (2026-12-22, the owner's own coach prompt asks these first): where they start, their day and their sleep,
+  // once, after the first logged session, only while one of them is unknown. Day one stays short.
+  if (n >= 1 && f.about && aboutQuestions(f.about).length > 0 && !everRaised(f.past, 'about_you')) {
+    out.set('about_you', 'You logged your first session. A few things about you sharpen your plan.');
+  }
   const weekOneDone = f.past.some((p) => p.kind === 'week_one' && p.answered_at);
   if ((f.foodDays.length >= 1 || weekOneDone) && !everRaised(f.past, 'food_setup')) {
     out.set('food_setup', f.foodDays.length >= 1 ? 'You started logging food.' : 'You finished your first training week.');
@@ -318,7 +325,26 @@ function testQuestions(levelTests: string[]): Question[] {
 }
 
 /** The card for a kind: its title, one line on why it helps, and its questions (built here, never by the model). */
-export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'>): CheckinCard {
+// The starting-point question (owner request 2026-12-22, from the coach prompt he used: "skinny fat" included). The
+// person's own description, never a measurement or a body-type theory; the plan engine reads it as bodyType.
+export const BUILD_OPTIONS = [
+  ['lean', 'Lean, little fat'], ['average', 'Average'], ['slim_soft', 'Slim but soft ("skinny fat")'],
+  ['extra_fat', 'Carrying extra fat'], ['muscular', 'Already muscular'],
+] as const;
+const ACTIVITY_QUESTION: Question = { id: 'activity', text: 'Outside training, your day is', type: 'choice', options: [yes('sedentary', 'Mostly sitting'), yes('light', 'Lightly active'), yes('active', 'On my feet a lot'), yes('very_active', 'Physical work')], optional: true };
+const SLEEP_QUESTION: Question = { id: 'sleep_hours', text: 'Hours of sleep on a normal night', type: 'number', unit: 'hours', min: 3, max: 12, optional: true };
+const BUILD_QUESTION: Question = { id: 'build', text: 'How would you describe your build right now?', type: 'choice', options: BUILD_OPTIONS.map(([v, l]) => yes(v, l)), optional: true, help: 'Your own words for where you start, not a measurement.' };
+
+/** The about-you questions still unknown (all three when nothing is known). */
+export function aboutQuestions(about: CheckinFacts['about']): Question[] {
+  return [
+    ...(about?.bodyType ? [] : [BUILD_QUESTION]),
+    ...(about?.dailyActivity ? [] : [ACTIVITY_QUESTION]),
+    ...(about?.sleepHours != null ? [] : [SLEEP_QUESTION]),
+  ];
+}
+
+export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about'>): CheckinCard {
   switch (kind) {
     case 'level_test':
     case 'retest':
@@ -337,6 +363,11 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
           { id: 'days', text: `Is ${f.daysPerWeek} days a week realistic?`, type: 'choice', options: [yes('keep', 'Yes, keep it'), yes('fewer', 'One day fewer'), yes('more', 'One day more')], optional: true },
           { id: 'time', text: 'When do you usually train?', type: 'choice', options: [yes('early_morning', 'Early morning'), yes('morning', 'Morning'), yes('midday', 'Midday'), yes('evening', 'Evening'), yes('night', 'Night'), yes('varies', 'It varies')], optional: true },
         ],
+      };
+    case 'about_you':
+      return {
+        kind, title: 'A little about you', intro: 'One tap each, so your energy and your plan fit you. Skip any you like.',
+        questions: aboutQuestions(f.about),
       };
     case 'food_setup':
       return {
@@ -381,8 +412,8 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
       return {
         kind, title: 'You seem run down', intro: 'Recovery is training too. Two answers adjust your load and food.',
         questions: [
-          { id: 'sleep_hours', text: 'Hours of sleep on a normal night', type: 'number', unit: 'hours', min: 3, max: 12, optional: true },
-          { id: 'activity', text: 'Outside training, your day is', type: 'choice', options: [yes('sedentary', 'Mostly sitting'), yes('light', 'Lightly active'), yes('active', 'On my feet a lot'), yes('very_active', 'Physical work')], optional: true },
+          SLEEP_QUESTION,
+          ACTIVITY_QUESTION,
         ],
       };
     case 'food_off':
@@ -574,6 +605,13 @@ export function applyAnswers(
       if (a.days === 'fewer') e.profile.days_per_week = days(-1);
       if (a.days === 'more') e.profile.days_per_week = days(1);
       if (typeof a.time === 'string') e.profile.training_time = a.time;
+      break;
+    }
+    case 'about_you': {
+      if (typeof a.build === 'string') e.profile.body_type = a.build;
+      if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
+      if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
+      e.note = a.build === 'slim_soft' ? 'Saved. For a slim-but-soft start, lifting with high protein usually adds muscle and trims fat together.' : 'Saved. Your plan is rebuilt with it.';
       break;
     }
     case 'food_setup': {

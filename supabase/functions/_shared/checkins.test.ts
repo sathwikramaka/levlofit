@@ -149,6 +149,28 @@ test('answers are checked against the card', () => {
   assert.deepEqual(cleanAnswers(test, { pushup_max: '12', plank_hold: 5000, pushup_variant: 'full' }), { pushup_max: 12, pushup_variant: 'full' });
 });
 
+test('about you: where they start, their day and their sleep, once, after the first session, only while unknown (2026-12-22)', () => {
+  const blank = cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: null, sleepHours: null } });
+  assert.deepEqual(blank.questions.map((q) => q.id), ['build', 'activity', 'sleep_hours']);
+  const build = blank.questions[0];
+  assert.ok(build.options!.some((o) => o.value === 'slim_soft' && /skinny fat/.test(o.label)));
+  assert.ok(!build.options!.some((o) => /ecto|meso|endo/i.test(o.label)), 'no somatotype theory');
+  assert.deepEqual(cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: 'active', sleepHours: 7 } }).questions.map((q) => q.id), ['build']);
+  assert.deepEqual(cleanAnswers(blank, { build: 'slim_soft', activity: 'sedentary', sleep_hours: '6.5' }), { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 });
+  assert.deepEqual(cleanAnswers(blank, { build: 'ectomorph' }), {}, 'only the listed builds');
+  const e = applyAnswers('about_you', { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] });
+  assert.deepEqual(e.profile, { body_type: 'slim_soft', daily_activity: 'sedentary', sleep_hours: 6.5 });
+  assert.equal(e.rebuild, true, 'the plan is rebuilt with them');
+
+  const none = { bodyType: null, dailyActivity: null, sleepHours: null };
+  const start = base({ levelTests: [], past: [], workouts: [] });
+  assert.ok(!kinds({ ...start, about: none }).includes('about_you'), 'not before a session is logged');
+  assert.ok(kinds({ ...start, about: none, workouts: sessions([-1]) }).includes('about_you'));
+  assert.ok(!kinds({ ...start, about: { bodyType: 'lean', dailyActivity: 'light', sleepHours: 8 }, workouts: sessions([-1]) }).includes('about_you'), 'all known');
+  assert.ok(!kinds({ ...start, workouts: sessions([-1]) }).includes('about_you'), 'unknown facts (older loader): never asked');
+  assert.ok(!kinds({ ...start, about: none, workouts: sessions([-1]), past: [{ kind: 'about_you', created_at: day(-5), answered_at: null, dismissed_at: day(-4) }] }).includes('about_you'), 'a "not now" is respected');
+});
+
 test('test levels follow the plan engine targets; knee push-ups and rows reach Level 1 at most', () => {
   assert.equal(testLevel('pushup_max', 12, 'full', 'male'), 2);
   assert.equal(testLevel('pushup_max', 30, 'knee', 'male'), 1);

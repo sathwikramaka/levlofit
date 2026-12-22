@@ -212,7 +212,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-12-22
+## Pending production items (1), updated 2026-12-22
+
+20261222800000_checkin_about_you (checklist 3.7ap): not applied. Schema only: the `coach_checkins` kind check gains `about_you`; existing rows stay valid. Apply it before deploying the coach-chat that raises the new card (until then that coach-chat logs checkin_save_failed for it and shows no card that day). Rollback: re-add the check without `about_you` after deleting any `about_you` rows. Owner approval needed.
 
 The three earlier files of 2026-12-22 were applied that day (history table above; checklist 3.7ai, 3.7aj and 3.7ak).
 

@@ -2,7 +2,7 @@
 -- Run locally: supabase test db (throwaway stack).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e1', 'ci1@test.local'),
@@ -20,6 +20,8 @@ select throws_ok($$ insert into public.coach_checkins (user_id, kind, reason) va
   '23505', null, 'only one open check-in of a kind');
 select throws_ok($$ insert into public.coach_checkins (user_id, kind, reason) values ('00000000-0000-0000-0000-0000000000e1', 'birthday', 'x') $$,
   '23514', null, 'an unknown kind is refused');
+select lives_ok($$ insert into public.coach_checkins (user_id, kind, reason) values ('00000000-0000-0000-0000-0000000000e1', 'about_you', 'first session logged') $$,
+  'about_you is a kind (20261222800000)');
 select throws_ok($$ insert into public.coach_checkins (user_id, kind, reason, answered_at, dismissed_at) values ('00000000-0000-0000-0000-0000000000e1', 'pain', 'x', now(), now()) $$,
   '23514', null, 'a check-in is answered or dismissed, not both');
 insert into public.fitness_tests (user_id, test, value, variant) values ('00000000-0000-0000-0000-0000000000e1', 'pushup_max', 12, 'full');
