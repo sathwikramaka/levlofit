@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  nextPace,
+  nextPace, plannedDays,
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
   stalledLifts, testLevel, triggered, rangeProblem,
 } from './checkins.ts';
@@ -274,4 +274,15 @@ test('an out-of-range result gets a clear message instead of being dropped', () 
   assert.match(rangeProblem(card, { plank_hold: 1200 }) ?? '', /Front plank hold: enter 0 to 900 seconds/);
   assert.equal(rangeProblem(card, { plank_hold: 95 }), null);
   assert.equal(rangeProblem(card, {}), null);
+});
+
+test('14-day audit: check-ins count the days the plan trains, not the days offered', () => {
+  assert.equal(plannedDays(4, 3), 3, 'a Level 0 plan trains 3 of 4 offered days');
+  assert.equal(plannedDays(3, 3), 3);
+  assert.equal(plannedDays(3, undefined), 3, 'an older plan without the field keeps the offer');
+  assert.equal(plannedDays(3, 5), 3, 'never more than offered');
+  // Three full weeks of every planned session is not "fewer sessions".
+  const workouts = [0, 2, 4, 7, 9, 11, 14, 16, 18].map((d) => ({ day: day(-20 + d), goal: 'strength', rpe: 7, notes: null }));
+  assert.equal(fewerSessionsWeeks(base({ daysPerWeek: plannedDays(4, 3), workouts })), null);
+  assert.ok(cardFor('week_one', { levelTests: [], daysPerWeek: plannedDays(4, 3) }).questions.some((q) => q.text === 'Is 3 days a week realistic?'));
 });

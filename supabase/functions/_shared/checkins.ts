@@ -132,6 +132,12 @@ export function fewerSessionsWeeks(f: CheckinFacts): number[] | null {
 
 /** The days without any training answer (a workout log, or a daily check-in that says trained, partly, rest or
  * skipped) after which the coach asks: about MISSED_SESSIONS planned sessions at the person's days a week. */
+/** The days a week the plan trains: the plan's own count when it is lower than the days offered (a level caps it). */
+export function plannedDays(offered: number, planDays: unknown): number {
+  const n = Number(planDays);
+  return Number.isFinite(n) && n >= 1 && n < offered ? n : offered;
+}
+
 export const missedGapDays = (daysPerWeek: number) => Math.ceil((MISSED_SESSIONS * 7) / Math.max(1, Math.min(7, daysPerWeek)));
 
 const UNWELL = new Set(['unwell', 'ill', 'injured', 'pregnant']);
