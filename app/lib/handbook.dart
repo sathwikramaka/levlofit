@@ -154,11 +154,34 @@ class _HandbookScreenState extends State<HandbookScreen> {
   }
 }
 
+/// The Handbook is written in UK English, so a search typed in US spelling is changed to the UK form first:
+/// "periodization" finds "Periodisation", "fiber" finds "fibre", "program" finds "programme". Same rules as the coach's
+/// search (supabase/functions/_shared/handbook.ts), minus practise/practice, which the Handbook uses both ways.
+String ukSpelling(String text) {
+  final rules = <(RegExp, String Function(Match))>[
+    (RegExp(r'\b([a-z]{3,})(i|y)z(e|es|ed|ing|ation|ations|er|ers)\b'), (m) => '${m[1]}${m[2]}s${m[3]}'),
+    (RegExp(r'\b(colo|flavo|behavio|favo|hono|labo|humo|odo|vigo|neighbo)r(s|ed|ing|ful|less|ite|ites)?\b'), (m) => '${m[1]}ur${m[2] ?? ''}'),
+    (RegExp(r'\b([a-z]*)(fib|cent|met|lit)er(s)?\b'), (m) => '${m[1]}${m[2]}re${m[3] ?? ''}'),
+    (RegExp(r'\bprogram(s)?\b'), (m) => 'programme${m[1] ?? ''}'),
+    (RegExp(r'\ban(emi\w*)\b'), (m) => 'ana${m[1]}'),
+    (RegExp(r'\bhem(oglobin)\b'), (m) => 'haem${m[1]}'),
+    (RegExp(r'\bestrogen\b'), (m) => 'oestrogen'),
+    (RegExp(r'\bpediatric(s)?\b'), (m) => 'paediatric${m[1] ?? ''}'),
+    (RegExp(r'\bedema\b'), (m) => 'oedema'),
+    (RegExp(r'\bdiarrhea\b'), (m) => 'diarrhoea'),
+    (RegExp(r'\baging\b'), (m) => 'ageing'),
+    (RegExp(r'\bgray\b'), (m) => 'grey'),
+    (RegExp(r'\byogurt(s)?\b'), (m) => 'yoghurt${m[1] ?? ''}'),
+    (RegExp(r'\btraveling\b'), (m) => 'travelling'),
+  ];
+  return rules.fold(text.toLowerCase(), (t, r) => t.replaceAllMapped(r.$1, r.$2));
+}
+
 /// Chapters matching every word of [query] in their title, summary or text, title matches first; all chapters, in
 /// order, for an empty query. Case and punctuation are ignored, and a word matches its start ("warm" finds "warm-up").
 List<Map<String, dynamic>> searchChapters(List<Map<String, dynamic>> rows, String query) {
   String norm(Object? v) => ' ${(v as String? ?? '').toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ')} ';
-  final words = norm(query).split(' ').where((w) => w.isNotEmpty).toList();
+  final words = ukSpelling(norm(query)).split(' ').where((w) => w.isNotEmpty).toList();
   if (words.isEmpty) return rows;
   bool hasAll(String text) => words.every((w) => text.contains(' $w'));
   final head = <Map<String, dynamic>>[], rest = <Map<String, dynamic>>[];

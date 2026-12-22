@@ -6319,7 +6319,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, from a meta-analysis",
     "paras": [
-     "In a meta-analysis of 49 trials, muscle gains from training levelled off at about 1.6 g of protein per kg a day, with a 95% confidence interval reaching 2.2 g per kg. {morton2018}"
+     "In a meta-analysis of 49 studies, muscle gains from training levelled off at about 1.6 g of protein per kg a day, with a 95% confidence interval reaching 2.2 g per kg. {morton2018}"
     ]
    },
    {
@@ -16756,7 +16756,9 @@
   "minutes": 2,
   "sources": {
    "colenso2023": "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542",
-   "mcnulty2020": "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827."
+   "mcnulty2020": "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.",
+   "mansour2020": "Mansour D, Hofmann A, Gemzell-Danielsson K. A review of clinical guidelines on the management of iron deficiency and iron-deficiency anemia in women with heavy menstrual bleeding. Adv Ther 2021;38(1):201-225. doi:10.1007/s12325-020-01564-y",
+   "shojaa2020": "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652"
   },
   "blocks": [
    {
@@ -16809,16 +16811,34 @@
     "text": "Iron"
    },
    {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: from a review of clinical guidelines",
+    "paras": [
+     "Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath. {mansour2020}",
+     "The guidelines reviewed use a blood test of ferritin to check iron status. {mansour2020}"
+    ]
+   },
+   {
     "t": "p",
-    "text": "Heavy periods raise the need for iron, and tiredness, breathlessness or poorer performance than usual can be signs of low iron. Get a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance."
+    "text": "If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance."
    },
    {
     "t": "h2",
     "text": "Menopause"
    },
    {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from a meta-analysis",
+    "paras": [
+     "A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip. {shojaa2020}",
+     "Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. {shojaa2020}"
+    ]
+   },
+   {
     "t": "p",
-    "text": "Around menopause, falling oestrogen speeds up the loss of muscle and bone. Lifting progressively heavier weights and including some impact, such as brisk stepping, skipping or small jumps if your joints allow, are the training tools most often recommended to protect both. This is general guidance; hormone therapy and bone density questions are for your doctor."
+    "text": "This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor."
    },
    {
     "t": "p",
@@ -16834,7 +16854,7 @@
      "The menstrual cycle has not been shown to change strength or muscle gains in a way that needs a special plan.",
      "Train by how you feel; ease off on heavy-symptom days.",
      "Missed periods are a reason to see a doctor, not a sign of good training.",
-     "Around menopause, heavier lifting and some impact help protect muscle and bone."
+     "After menopause, exercise has a small but real benefit for bone density; keep lifting and add weight-bearing exercise."
     ]
    }
   ]

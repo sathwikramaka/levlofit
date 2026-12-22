@@ -47,10 +47,37 @@ function stem(t: string): string {
   return t;
 }
 
+/**
+ * The Handbook is written in UK English. A question in US spelling is brought to the same form, so "periodization"
+ * and "periodisation", "fiber" and "fibre", "program" and "programme" find the same passages. Both the question and
+ * the Handbook text pass through this, so a word only has to map the same way on both sides.
+ */
+const US_UK: [RegExp, string][] = [
+  [/\b([a-z]{3,})(i|y)z(e|es|ed|ing|ation|ations|er|ers)\b/g, '$1$2s$3'], // periodization, optimize, analyze
+  [/\b(colo|flavo|behavio|favo|hono|labo|humo|odo|vigo|neighbo)r(s|ed|ing|ful|less|ite|ites)?\b/g, '$1ur$2'], // color, favorite
+  [/\b([a-z]*)(fib|cent|met|lit)er(s)?\b/g, '$1$2re$3'], // fiber, center, kilometer, liter
+  [/\bprogram(s)?\b/g, 'programme$1'],
+  [/\bpractis(e|es|ed|ing)\b/g, 'practic$1'], // UK practise (verb) and practice (noun) search as one word
+  [/\ban(emi\w*)\b/g, 'ana$1'], // anemia, anemic
+  [/\bhem(oglobin)\b/g, 'haem$1'],
+  [/\bestrogen\b/g, 'oestrogen'],
+  [/\bpediatric(s)?\b/g, 'paediatric$1'],
+  [/\bedema\b/g, 'oedema'],
+  [/\bdiarrhea\b/g, 'diarrhoea'],
+  [/\baging\b/g, 'ageing'],
+  [/\bgray\b/g, 'grey'],
+  [/\byogurt(s)?\b/g, 'yoghurt$1'],
+  [/\btraveling\b/g, 'travelling'],
+];
+
+/** Lower-case text with US spellings changed to the Handbook's UK ones. */
+export function ukSpelling(text: string): string {
+  return US_UK.reduce((t, [re, to]) => t.replace(re, to), text.toLowerCase());
+}
+
 /** Lower-case word stems, without stop words or very short words. Numbers are kept. */
 export function tokens(text: string): string[] {
-  return text
-    .toLowerCase()
+  return ukSpelling(text)
     .split(/[^a-z0-9]+/)
     .filter((t) => t && (/^\d/.test(t) || (t.length >= 3 && !STOP.has(t))))
     .map(stem);
@@ -189,7 +216,7 @@ export function retrieve(query: string, corpus: Corpus = HANDBOOK, opts: { k?: n
   const ix = index(corpus);
   const weights = new Map(q.map((t) => [t, 1]));
   for (const t of q) for (const s of SYNONYMS[t] ?? []) if (!weights.has(s)) weights.set(s, SYNONYM_WEIGHT);
-  const topics = TOPICS.filter((t) => t.match.test(query.toLowerCase()));
+  const topics = TOPICS.filter((t) => t.match.test(ukSpelling(query)));
   const topicChapters = new Set(topics.map((t) => t.chapter));
   for (const t of topics) for (const w of t.terms.flatMap(tokens)) weights.set(w, 1);
   // A question word the Handbook never uses stands in through its listed synonyms (e.g. "depressed" -> "depression").

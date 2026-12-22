@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  type Corpus, evidenceNote, HANDBOOK, handbookBlock, MIN_SCORE, type Passage, retrieve, SYNONYMS, tokens, TOPICS, validateCitations, handbookOnlyReply,
+  type Corpus, evidenceNote, HANDBOOK, handbookBlock, MIN_SCORE, type Passage, retrieve, SYNONYMS, tokens, TOPICS, ukSpelling, validateCitations, handbookOnlyReply,
 } from './handbook.ts';
 
 const passage = (id: string, text: string, over: Partial<Passage> = {}): Passage => ({
@@ -382,4 +382,20 @@ test('A to Z round 3: splits, power and the muscle toolkit reach their chapters'
   assert.equal(first('How do I get more explosive and jump higher?'), 'power-and-speed');
   assert.equal(first('How do I prevent hamstring injuries when sprinting?'), 'power-and-speed');
   assert.equal(first('Do drop sets build more muscle?'), 'muscle-toolkit');
+});
+
+test('US spelling: a question in US spelling finds the same chapters as the UK one', () => {
+  const first = (q: string) => retrieve(q)[0]?.passage.chapter;
+  for (const [us, uk] of [
+    ['What is block periodization?', 'What is block periodisation?'],
+    ['Which training program should I follow?', 'Which training programme should I follow?'],
+    ['How much fiber should I eat?', 'How much fibre should I eat?'],
+    ['Does estrogen change how I should train?', 'Does oestrogen change how I should train?'],
+  ]) {
+    assert.deepEqual(retrieve(us).map((h) => h.passage.id), retrieve(uk).map((h) => h.passage.id), us);
+  }
+  assert.equal(first('What is block periodization?'), 'periodization');
+  assert.equal(ukSpelling('Optimize your anemia center at 5 kilometers'), 'optimise your anaemia centre at 5 kilometres');
+  assert.equal(ukSpelling('size citizen prize vigorous'), 'size citizen prize vigorous', 'short -ize words and other z words stay');
+  assert.deepEqual(tokens('periodization color'), tokens('periodisation colour'));
 });

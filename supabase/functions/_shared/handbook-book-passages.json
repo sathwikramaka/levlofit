@@ -64,6 +64,7 @@
   "mahmoud2019": "Mahmoud NF et al. The relationship between forward head posture and neck pain: a systematic review and meta-analysis. Curr Rev Musculoskelet Med 2019;12(4):562-577. doi:10.1007/s12178-019-09594-y",
   "malta2021": "Malta ES et al. The effects of regular cold-water immersion use on training-induced changes in strength and endurance performance: a systematic review with meta-analysis. Sports Med 2021;51(1):161-174. doi:10.1007/s40279-020-01362-0",
   "mandsager2018": "Mandsager K et al. Association of cardiorespiratory fitness with long-term mortality among adults undergoing exercise treadmill testing. JAMA Netw Open 2018;1(6):e183605.",
+  "mansour2020": "Mansour D, Hofmann A, Gemzell-Danielsson K. A review of clinical guidelines on the management of iron deficiency and iron-deficiency anemia in women with heavy menstrual bleeding. Adv Ther 2021;38(1):201-225. doi:10.1007/s12325-020-01564-y",
   "mcnulty2020": "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.",
   "meigh2019": "Meigh NJ et al. Kettlebell training in clinical practice: a scoping review. BMC Sports Sci Med Rehabil 2019;11:19.",
   "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
@@ -102,6 +103,7 @@
   "schumann2022": "Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7",
   "shcherbina2017": "Shcherbina A et al. Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. J Pers Med 2017;7(2):3.",
   "sherrington2019": "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
+  "shojaa2020": "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652",
   "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
   "sodal2023": "Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open 2023;9:66. doi:10.1186/s40798-023-00620-5",
   "soy2021": "Reed KE et al. Neither soy nor isoflavone intake affects male reproductive hormones: an expanded and updated meta-analysis of clinical studies. Reprod Toxicol 2021;100:60-67.",
@@ -10212,7 +10214,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "partly_checked",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "protein:b05:head",
@@ -10248,7 +10250,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "note",
-   "text": "Evidence: strong, from a meta-analysis. In a meta-analysis of 49 trials, muscle gains from training levelled off at about 1.6 g of protein per kg a day, with a 95% confidence interval reaching 2.2 g per kg.",
+   "text": "Evidence: strong, from a meta-analysis. In a meta-analysis of 49 studies, muscle gains from training levelled off at about 1.6 g of protein per kg a day, with a 95% confidence interval reaching 2.2 g per kg.",
    "sources": [
     "morton2018"
    ],
@@ -26840,7 +26842,9 @@
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "unsourced",
    "clinicalReview": true,
@@ -26860,7 +26864,9 @@
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "checked",
    "clinicalReview": false,
@@ -26882,7 +26888,9 @@
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "checked",
    "clinicalReview": false,
@@ -26901,7 +26909,9 @@
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -26919,7 +26929,9 @@
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -26932,40 +26944,92 @@
    "id": "womens-training:b09",
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
-   "blockType": "p",
-   "text": "Heavy periods raise the need for iron, and tiredness, breathlessness or poorer performance than usual can be signs of low iron. Get a blood test rather than taking iron on your own; Supplements explains why. This is Levlofit guidance.",
-   "sources": [],
+   "blockType": "note",
+   "text": "Evidence: from a review of clinical guidelines. Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath.. The guidelines reviewed use a blood test of ferritin to check iron status.",
+   "sources": [
+    "mansour2020"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
-   "evidence": "unsourced",
-   "clinicalReview": true,
+   "evidence": "checked",
+   "clinicalReview": false,
    "claimIds": [
-    "womens-training:b09:text"
+    "womens-training:b09:title",
+    "womens-training:b09:paras[0]",
+    "womens-training:b09:paras[1]"
    ]
   },
   {
-   "id": "womens-training:b11",
+   "id": "womens-training:b10",
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "p",
-   "text": "Around menopause, falling oestrogen speeds up the loss of muscle and bone. Lifting progressively heavier weights and including some impact, such as brisk stepping, skipping or small jumps if your joints allow, are the training tools most often recommended to protect both. This is general guidance; hormone therapy and bone density questions are for your doctor.",
+   "text": "If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; Supplements explains why. This is Levlofit guidance.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
-   "evidence": "unsourced",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
-    "womens-training:b11:text"
+    "womens-training:b10:text"
    ]
   },
   {
    "id": "womens-training:b12",
+   "chapter": "womens-training",
+   "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
+   "blockType": "note",
+   "text": "Evidence: moderate, from a meta-analysis. A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip.. Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both.",
+   "sources": [
+    "shojaa2020"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "colenso2023",
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "womens-training:b12:title",
+    "womens-training:b12:paras[0]",
+    "womens-training:b12:paras[1]"
+   ]
+  },
+  {
+   "id": "womens-training:b13",
+   "chapter": "womens-training",
+   "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
+   "blockType": "p",
+   "text": "This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "colenso2023",
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": true,
+   "claimIds": [
+    "womens-training:b13:text"
+   ]
+  },
+  {
+   "id": "womens-training:b14",
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "p",
@@ -26974,33 +27038,37 @@
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
-    "womens-training:b12:text"
+    "womens-training:b14:text"
    ]
   },
   {
-   "id": "womens-training:b14",
+   "id": "womens-training:b16",
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "list",
-   "text": "The menstrual cycle has not been shown to change strength or muscle gains in a way that needs a special plan.. Train by how you feel; ease off on heavy-symptom days.. Missed periods are a reason to see a doctor, not a sign of good training.. Around menopause, heavier lifting and some impact help protect muscle and bone.",
+   "text": "The menstrual cycle has not been shown to change strength or muscle gains in a way that needs a special plan.. Train by how you feel; ease off on heavy-symptom days.. Missed periods are a reason to see a doctor, not a sign of good training.. After menopause, exercise has a small but real benefit for bone density; keep lifting and add weight-bearing exercise.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "colenso2023",
-    "mcnulty2020"
+    "mcnulty2020",
+    "mansour2020",
+    "shojaa2020"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
-    "womens-training:b14:items[0]",
-    "womens-training:b14:items[1]",
-    "womens-training:b14:items[2]",
-    "womens-training:b14:items[3]"
+    "womens-training:b16:items[0]",
+    "womens-training:b16:items[1]",
+    "womens-training:b16:items[2]",
+    "womens-training:b16:items[3]"
    ]
   },
   {
