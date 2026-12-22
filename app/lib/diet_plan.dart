@@ -691,7 +691,6 @@ const _noCookOnly = <int, Set<String>>{
   3: {'dish:sattu', 'H012', 'dish:sprouts', 'curd'},
 };
 const _grainStaples = {'A015', 'A019', 'A005', 'A003'};
-final _noCookFoods = {for (final s in _noCookOnly.values) ...s};
 
 /// Whether meal [mi] is made at home with no way to cook a grain.
 bool noCookMeal(Map<int, Set<String>>? mealCodes, int mi) => mealCodes?[mi] != null && !mealCodes![mi]!.any(_grainStaples.contains);
