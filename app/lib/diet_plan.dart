@@ -130,7 +130,7 @@ Map<String, Food> withDishes(Map<String, Food> foods) => {
 
 /// Most a single portion of a food should reach in one meal, so the solver never asks for a bowl of peanuts; dals,
 /// rajma and chana stop at 2 katoris a meal.
-const _maxPortion = {'dish:sprouts': 60.0, 'dish:sattu': 40.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
+const _maxPortion = {'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
 
 /// Planner food -> its USDA FoodData Central row (CC0; data/fdc/planner_map.csv, built by data/build_foods_fdc.py into
 /// 20261025200000_foods_usda_fdc.sql; a test keeps the two in step). The planner uses these first. A food without a
@@ -291,7 +291,8 @@ const _makeWith = <String, List<Set<String>>>{
   'dish:sprouts': _noCook, // sprouted at home over a day; nothing is cooked
   'curd': _noCook, 'dish:sattu': _noCook, // curd as bought or set at home; sattu stirred into water or milk
   'cornflakes': _noCook, 'muesli': _noCook, // a bowl with milk
-  'oats': [{'stove'}, {'induction'}, {'microwave'}, {'kettle'}, {'multi_kettle'}], // oats soften in just-boiled water or milk
+  // Oats soften in just-boiled water or milk, or soaked overnight with nothing at all (2026-12-22, the no-cook day).
+  'oats': [{'stove'}, {'induction'}, {'microwave'}, {'kettle'}, {'multi_kettle'}, <String>{}],
   'B021': _pressure, 'B020': _pressure, 'B002': _pressure, // toor dal, kidney beans, black chickpeas
   'A015': [{'stove'}, {'induction'}, {'microwave'}, {'multi_kettle'}], // rice
   'B010': [{'stove'}, {'induction'}, {'multi_kettle'}], 'B013': [{'stove'}, {'induction'}, {'multi_kettle'}], // moong, masoor dal
@@ -384,6 +385,8 @@ String? prepNote(PlanMeal m, Set<String> have) {
       if (codes.contains('oats')) 'Oats: stir into just-boiled water or hot milk, cover for 3 to 4 minutes.',
     if (have.contains('kettle') || have.contains('multi_kettle') || have.contains('microwave'))
       if (codes.contains('X001')) 'Soya chunks: soak in boiling water for 10 minutes, squeeze out the water, then season.',
+    if (!have.contains('kettle') && !have.contains('multi_kettle') && !have.contains('microwave'))
+      if (codes.contains('oats')) 'Oats: soak overnight in milk, curd or water in a covered bowl, then eat cold with the fruit.',
     if (codes.contains('dish:sattu')) 'Sattu: stir into a glass of water with lemon and a pinch of salt and roasted jeera, or into milk. No cooking.',
     if (have.contains('multi_kettle') && codes.intersection({'A015', 'B010', 'B013', 'M004'}).isNotEmpty)
       'Rice, dal and eggs cook in the multi-purpose kettle: follow its manual for water and time.',
@@ -500,15 +503,15 @@ final _meals = <(String, String, List<_Slot>, double)>[
     _s(['dish:poha', 'oats', 'dish:idli', 'dish:besan-chilla', 'cornflakes', 'dish:upma', 'dish:dosa', 'muesli', 'dish:moong-chilla',
         'dish:daliya', 'dish:thepla', 'dish:ragi-dosa', 'dish:vermicelli', ..._breakfastFallback], 60, 30, 150, _Scale.energy, floor: 20),
     // Eggs or paneer bhurji only when the day needs the protein; the breakfast dish and milk come first.
-    _s(['M004', 'L003'], 0, 0, 150, _Scale.protein, floor: 0, dense: true),
+    _s(['M004', 'L003', 'curd', 'dish:sattu'], 0, 0, 150, _Scale.protein, floor: 0, dense: true),
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 200),
     _s(['E012', 'E049', 'E028', 'E001'], 120, 120, 120, _Scale.fixed, floor: 120),
   ], 0.2),
   ('Lunch', '1 pm', [
     // One grain at lunch, rice or roti or bhakri, as the region eats it (owner request 2026-10-28: not both).
-    _s(['A015', 'A019', 'A005'], 100, 50, 200, _Scale.energy, floor: 20),
-    _s(['B021', 'B010', 'B013', 'B020', 'B002'], 40, 30, 90, _Scale.protein),
-    _s(['D036', 'D056', 'C015', 'F002', 'C033'], 150, 150, 150, _Scale.fixed),
+    _s(['A015', 'A019', 'A005', 'dish:sattu'], 100, 50, 200, _Scale.energy, floor: 20),
+    _s(['B021', 'B010', 'B013', 'B020', 'B002', 'dish:sprouts'], 40, 30, 90, _Scale.protein),
+    _s(['D036', 'D056', 'C015', 'F002', 'C033', 'curd'], 150, 150, 150, _Scale.fixed),
     _s(['D043'], 100, 100, 100, _Scale.fixed),
   ], 0.4),
   ('Evening snack', '5 pm', [
@@ -518,9 +521,9 @@ final _meals = <(String, String, List<_Slot>, double)>[
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 0), // a glass of milk or chaas for those who take dairy; left out, never halved, on a tight day
   ], 0.0),
   ('Dinner', '8 pm', [
-    _s(['A019', 'A005', 'A003'], 60, 30, 180, _Scale.energy, floor: 20),
-    _s(['N003', 'S006', 'L003', 'M004', 'X001', 'B020', 'B013'], 100, 25, 220, _Scale.protein, prefer: 4),
-    _s(['C033', 'D076', 'C015', 'D036', 'D056'], 150, 150, 150, _Scale.fixed),
+    _s(['A019', 'A005', 'A003', 'dish:sattu', 'H012'], 60, 30, 180, _Scale.energy, floor: 20),
+    _s(['N003', 'S006', 'L003', 'M004', 'X001', 'B020', 'B013', 'dish:sprouts'], 100, 25, 220, _Scale.protein, prefer: 4),
+    _s(['C033', 'D076', 'C015', 'D036', 'D056', 'curd'], 150, 150, 150, _Scale.fixed),
     // Used only when the day is still short of protein: the densest food the person can eat, within its caps, as a
     // second dinner dish (a katori of dal or soya curry), never as a 5 pm curry.
     _s(['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true),
@@ -678,10 +681,24 @@ double _capFor(String code, _Slot s) => s.scale == _Scale.fixed ? s.base : math.
 /// kettle): sprouted mung or roasted peanuts with the milk and fruit, so breakfast is never fruit alone.
 const _breakfastFallback = ['dish:sprouts', 'H012'];
 
-/// The planner's per-meal check: [ok] (diet, allergies, budget), the meal's kitchen or mess limits, and the breakfast
-/// fallback only when no breakfast dish passes.
+/// No-cook meals (owner request 2026-12-22): foods added to a meal's slots that are used only when that meal is made
+/// at home with no way to cook a grain (no stove, induction, microwave or multi-purpose kettle), so a day without
+/// cooking still has real meals: overnight oats with curd or sattu at breakfast; sattu, sprouts and curd at lunch;
+/// sattu or peanuts, sprouts and curd at dinner. Kitchens that can cook plan exactly as before.
+const _noCookOnly = <int, Set<String>>{
+  0: {'curd', 'dish:sattu'},
+  1: {'dish:sattu', 'dish:sprouts', 'curd'},
+  3: {'dish:sattu', 'H012', 'dish:sprouts', 'curd'},
+};
+const _grainStaples = {'A015', 'A019', 'A005', 'A003'};
+
+/// Whether meal [mi] is made at home with no way to cook a grain.
+bool noCookMeal(Map<int, Set<String>>? mealCodes, int mi) => mealCodes?[mi] != null && !mealCodes![mi]!.any(_grainStaples.contains);
+
+/// The planner's per-meal check: [ok] (diet, allergies, budget), the meal's kitchen or mess limits, the breakfast
+/// fallback only when no breakfast dish passes, and the no-cook foods only in meals that cannot cook.
 bool Function(int, String) _mealCheck(bool Function(String) ok, Map<int, Set<String>>? mealCodes) {
-  bool base(int mi, String c) => ok(c) && (mealCodes?[mi]?.contains(c) ?? true);
+  bool base(int mi, String c) => ok(c) && (mealCodes?[mi]?.contains(c) ?? true) && (!(_noCookOnly[mi]?.contains(c) ?? false) || noCookMeal(mealCodes, mi));
   // Only when the kitchen limits breakfast (mealCodes[0]); an unlimited kitchen plans exactly as before.
   final dishOk = mealCodes?[0] == null || _meals[0].$3[0].codes.where((c) => !_breakfastFallback.contains(c)).any((c) => base(0, c));
   return (mi, c) => mi == 0 && _breakfastFallback.contains(c) ? !dishOk && base(0, c) : base(mi, c);
@@ -1113,9 +1130,11 @@ DayPlan planDay({
     // wins; the fully free search above is the last resort. The top-up slot is always free.
     String? weekdayFood(_Layer l) {
       final si = _meals[l.meal].$3.indexOf(l.slot);
-      final all = l.slot.codes.where(ok).toList();
+      // No-cook foods count only in a meal that cannot cook, so a cooking kitchen rotates exactly as before.
+      bool fits(String c) => ok(c) && (!(_noCookOnly[l.meal]?.contains(c) ?? false) || noCookMeal(mealCodes, l.meal));
+      final all = l.slot.codes.where(fits).toList();
       if (all.isEmpty) return null;
-      final preferred = l.slot.codes.take(l.slot.prefer).where(ok).toList();
+      final preferred = l.slot.codes.take(l.slot.prefer).where(fits).toList();
       final pool = preferred.isEmpty ? all : preferred;
       return pool[(day + si + l.meal) % pool.length];
     }
