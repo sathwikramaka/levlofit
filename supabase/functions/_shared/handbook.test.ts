@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  type Corpus, evidenceNote, HANDBOOK, handbookBlock, MIN_SCORE, type Passage, retrieve, SYNONYMS, tokens, TOPICS, validateCitations,
+  type Corpus, evidenceNote, HANDBOOK, handbookBlock, MIN_SCORE, type Passage, retrieve, SYNONYMS, tokens, TOPICS, validateCitations, handbookOnlyReply,
 } from './handbook.ts';
 
 const passage = (id: string, text: string, over: Partial<Passage> = {}): Passage => ({
@@ -339,4 +339,17 @@ test('citations: with nothing retrieved every Handbook citation is invalid; othe
   assert.equal(g.text, 'Do 3 sets [1] (see notes).');
   assert.deepEqual(g.invalid, ['sets-reps-progress:b01']);
   assert.deepEqual(g.cited, []);
+});
+
+test('handbook only: quotes prose passages with citations, never a clinical one, and honours the food check', () => {
+  const hits = retrieve('how long should I rest between sets', HANDBOOK, { k: 5 });
+  assert.ok(hits.length > 0);
+  const reply = handbookOnlyReply(hits);
+  assert.ok(reply);
+  assert.match(reply!, /free limit/);
+  assert.match(reply!, /\[H:[a-z0-9-]+:b\d+\]/);
+  const clinical = { passage: { ...hits[0].passage, clinicalReview: true }, score: 9 };
+  assert.equal(handbookOnlyReply([clinical]), null);
+  assert.equal(handbookOnlyReply(hits, () => false), null);
+  assert.equal(handbookOnlyReply([]), null);
 });

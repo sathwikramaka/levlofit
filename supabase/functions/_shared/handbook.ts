@@ -240,3 +240,32 @@ export function validateCitations(reply: string, hits: Hit[]): Grounding {
   });
   return { text: text.replace(/[ \t]+\n/g, '\n').trim(), cited, invalid };
 }
+
+const FALLBACK_BLOCKS = new Set(['p', 'note', 'list']);
+const FALLBACK_CHARS = 450;
+
+function trimToSentence(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.. '));
+  return end > max / 3 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+}
+
+/**
+ * The answer when every AI provider is out (free daily limit reached, provider down): the best matching Handbook
+ * passages, quoted and cited, with no model in between. Only prose passages are used, never one that needs clinical
+ * review, and never one that [allowed] rejects (for example a food this person must not eat). Null when nothing fits,
+ * so the caller keeps its normal "busy" answer.
+ */
+export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2): string | null {
+  const use = hits
+    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && allowed(p.text))
+    .slice(0, max);
+  if (!use.length) return null;
+  const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);
+  return [
+    "Levlofit AI has reached its free limit for now, so I can't fit an answer to your plan and logs yet. Here is what the Levlofit Handbook says:",
+    ...parts,
+    'Ask me again in a while for advice built on your own plan and logs.',
+  ].join('\n\n');
+}
