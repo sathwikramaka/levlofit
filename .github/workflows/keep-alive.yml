@@ -1,6 +1,6 @@
 # Keeps the free-tier Supabase project awake: free projects pause after 7 days without database activity, and the app
-# then stops working for everyone. Every 3 days this reads one row of the public goal catalogue (the same read the app
-# does at sign-up, no user data). Repository secrets: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (the app's public key).
+# then stops working for everyone. Every 3 days this reads one row of the public goal catalogue (no user data).
+# Secret: SUPABASE_DB_URL (same as the daily backup and the health check), so no extra secret is needed.
 name: Keep Supabase awake
 
 on:
@@ -17,11 +17,10 @@ jobs:
     steps:
       - name: Read one public row
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "Set the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY secrets"; exit 1; }
-          curl --fail --silent --show-error --max-time 30 \
-            "$SUPABASE_URL/rest/v1/goal_catalog?select=goal&limit=1" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" > /dev/null
+          set -euo pipefail
+          [ -n "$DB_URL" ] || { echo "Set the SUPABASE_DB_URL secret."; exit 1; }
+          rows=$(psql "$DB_URL" -v ON_ERROR_STOP=1 -At -c "select count(*) from (select id from public.goal_catalog limit 1) t")
+          [ "$rows" = "1" ] || { echo "goal_catalog returned no row"; exit 1; }
           echo "Supabase answered"
