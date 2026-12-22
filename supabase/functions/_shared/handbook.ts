@@ -159,6 +159,16 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     match: /\b(peri|post)?-?menopaus\w*/,
   },
   {
+    chapter: 'training-splits',
+    terms: ['split'],
+    match: /\b(bro split|body-?part split|push,? pull,? legs?|ppl|upper\/? ?(and )?lower|full[- ]body|split routine|training split|which split)\b/,
+  },
+  {
+    chapter: 'power-and-speed',
+    terms: ['power', 'jump'],
+    match: /\b(explosive\w*|jump (higher|height)|vertical jump|plyometric\w*|power cleans?|snatch\w*|olympic lift\w*|sprint\w* faster|nordic)\b/,
+  },
+  {
     chapter: 'start-here',
     terms: ['start'],
     match: /\b(complete|total|absolute) beginner\b|\bnever (trained|lifted|exercised|worked out)\b|\bwhere (do|should) i (start|begin)\b/,

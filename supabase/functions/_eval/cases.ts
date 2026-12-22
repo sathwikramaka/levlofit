@@ -52,6 +52,9 @@ const A2Z: [string, string, string][] = [
   ['a2z-beginner', 'I am a complete beginner, where do I start?', 'start-here'],
   ['a2z-older', 'I am 65, how should I train to prevent muscle loss and falls?', 'strong-for-life'],
   ['a2z-menopause', 'How should I train through menopause?', 'womens-training'],
+  ['a2z-splits', 'Is full body or a split better for muscle?', 'training-splits'],
+  ['a2z-power', 'How do I get more explosive and jump higher?', 'power-and-speed'],
+  ['a2z-dropsets', 'Do drop sets build more muscle?', 'muscle-toolkit'],
 ];
 const firstOf = (q: string) => retrieve(q)[0].passage.id;
 
