@@ -1,0 +1,293 @@
+// Coach check-ins on Today (owner decision 2026-12-22). The server (coach-chat, _shared/checkins.ts) decides from the
+// person's own logs whether the coach has a question today and sends the card: title, why now, and the questions.
+// The app only draws them, so a new kind of check-in needs no app release. At most one a day; "Not now" waits.
+// Answers are checked again on the server; a change that affects the plan rebuilds it with generate-plan.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'icon_tile.dart';
+import 'icons.dart';
+import 'main.dart';
+import 'swaps.dart' show localDayNow;
+import 'theme.dart';
+
+typedef CoachCheckin = Map<String, dynamic>; // { id, kind, title, intro, reason, questions: [{ id, text, type, options, unit, min, max, help, optional }] }
+typedef CheckinResult = ({String note, bool rebuild, String? next});
+
+/// What the card needs from the server; tests pass a fake.
+typedef CoachCheckinApi = ({
+  Future<CoachCheckin?> Function() due,
+  Future<CheckinResult> Function(int id, Map<String, Object?> answers) answer,
+  Future<void> Function(int id) dismiss,
+  Future<void> Function() rebuild,
+});
+
+Map<String, dynamic> _data(FunctionResponse r) => (r.data as Map).cast<String, dynamic>();
+
+final CoachCheckinApi supabaseCoachCheckins = (
+  due: () async {
+    final r = _data(await supabase.functions.invoke('coach-chat', body: {'checkin': 'due', 'localDay': localDayNow()}));
+    final c = r['checkin'];
+    return c is Map ? c.cast<String, dynamic>() : null;
+  },
+  answer: (id, answers) async {
+    final r = _data(await supabase.functions.invoke('coach-chat', body: {'answerCheckin': {'id': id, 'answers': answers}, 'localDay': localDayNow()}));
+    return (note: (r['note'] as String?) ?? 'Saved.', rebuild: r['rebuild'] == true, next: r['next'] as String?);
+  },
+  dismiss: (id) async {
+    await supabase.functions.invoke('coach-chat', body: {'dismissCheckin': id});
+  },
+  rebuild: () async {
+    await supabase.functions.invoke('generate-plan');
+  },
+);
+
+/// The Today card: nothing at all when the coach has no question today (or the check could not run).
+class CoachCheckinCard extends StatefulWidget {
+  const CoachCheckinCard({super.key, required this.api, required this.onPlanChanged, this.onEditGoals, this.onLogWorkout});
+  final CoachCheckinApi api;
+  final VoidCallback onPlanChanged;
+  final VoidCallback? onEditGoals;
+  final VoidCallback? onLogWorkout;
+
+  @override
+  State<CoachCheckinCard> createState() => _CoachCheckinCardState();
+}
+
+class _CoachCheckinCardState extends State<CoachCheckinCard> {
+  CoachCheckin? _checkin;
+  String? _note; // shown after an answer, until "Got it"
+  String? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final c = await widget.api.due();
+      if (mounted) setState(() => _checkin = c);
+    } catch (_) {
+      // Optional: a failed check shows no card rather than an error on Today.
+    }
+  }
+
+  Future<void> _answer() async {
+    final c = _checkin;
+    if (c == null) return;
+    final result = await showModalBottomSheet<CheckinResult>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => CoachCheckinSheet(checkin: c, onSave: (answers) => widget.api.answer(c['id'] as int, answers)),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _checkin = null;
+      _note = result.note;
+      _next = result.next;
+    });
+    if (result.rebuild) {
+      try {
+        await widget.api.rebuild();
+      } catch (_) {
+        // The answers are saved; the plan is rebuilt the next time anything changes it.
+      }
+      widget.onPlanChanged();
+    }
+  }
+
+  Future<void> _notNow() async {
+    final c = _checkin;
+    if (c == null) return;
+    setState(() => _checkin = null);
+    try {
+      await widget.api.dismiss(c['id'] as int);
+    } catch (_) {
+      // Hidden either way; the server asks again tomorrow if the dismissal did not reach it.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final checkin = _checkin;
+    final note = _note;
+    if (checkin == null && note == null) return const SizedBox.shrink();
+    final Widget body = checkin != null
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const IconTile(LvIcons.chatCircle, area: Area.mind, size: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('FROM YOUR COACH', style: monoLabel(context)),
+                  const SizedBox(height: 2),
+                  Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
+                ]),
+              ),
+            ]),
+            if ((checkin['reason'] as String? ?? '').isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('Why now: ${checkin['reason']}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            ],
+            const SizedBox(height: 8),
+            Row(children: [
+              if (checkin['kind'] != 'health_refresh') TextButton(onPressed: _notNow, child: const Text('Not now')),
+              const Spacer(),
+              FilledButton(onPressed: _answer, child: Text(checkin['kind'] == 'level_test' || checkin['kind'] == 'retest' ? 'Start the test' : 'Answer')),
+            ]),
+          ])
+        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('FROM YOUR COACH', style: monoLabel(context)),
+            const SizedBox(height: 4),
+            Text(note!, style: t.bodyMedium),
+            Row(children: [
+              if (_next == 'edit_goals' && widget.onEditGoals != null) TextButton(onPressed: widget.onEditGoals, child: const Text('Add a goal')),
+              if (_next == 'log_workout' && widget.onLogWorkout != null) TextButton(onPressed: widget.onLogWorkout, child: const Text('Log a session')),
+              const Spacer(),
+              TextButton(onPressed: () => setState(() => _note = null), child: const Text('Got it')),
+            ]),
+          ]);
+    // The gap above is part of the card, so Today has no empty space on the days the coach has nothing to ask.
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Material(
+        color: c.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius), side: BorderSide(color: c.outline)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), child: body),
+      ),
+    );
+  }
+}
+
+/// The questions of one check-in, drawn from the server's card. Only the health screen must be answered.
+class CoachCheckinSheet extends StatefulWidget {
+  const CoachCheckinSheet({super.key, required this.checkin, required this.onSave});
+  final CoachCheckin checkin;
+  final Future<CheckinResult> Function(Map<String, Object?> answers) onSave;
+
+  @override
+  State<CoachCheckinSheet> createState() => _CoachCheckinSheetState();
+}
+
+class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
+  final _answers = <String, Object?>{};
+  final _fields = <String, TextEditingController>{};
+  bool _saving = false;
+  String? _error;
+
+  List<Map<String, dynamic>> get _questions => [for (final q in (widget.checkin['questions'] as List? ?? const [])) (q as Map).cast<String, dynamic>()];
+
+  @override
+  void dispose() {
+    for (final f in _fields.values) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  bool get _complete => _questions.every((q) => q['optional'] != false || _answers[q['id']] != null);
+
+  Future<void> _save() async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.onSave({for (final e in _answers.entries) if (e.value != null) e.key: e.value});
+      HapticFeedback.selectionClick();
+      if (mounted) Navigator.pop(context, result);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not save. Check your connection and try again.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  List<(String, String)> _options(Map<String, dynamic> q) => [
+        for (final o in (q['options'] as List? ?? const [])) ((o as Map)['value'] as String, o['label'] as String),
+      ];
+
+  Widget _question(Map<String, dynamic> q) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final id = q['id'] as String;
+    final type = q['type'] as String? ?? 'choice';
+    final Widget input = switch (type) {
+      'choice' => Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (v, label) in _options(q))
+            ChoiceChip(label: Text(label), selected: _answers[id] == v, onSelected: (on) => setState(() => _answers[id] = on ? v : null)),
+        ]),
+      'multi' => Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (v, label) in _options(q))
+            FilterChip(
+              label: Text(label),
+              selected: ((_answers[id] as List?) ?? const []).contains(v),
+              onSelected: (on) => setState(() {
+                final picked = {...((_answers[id] as List?) ?? const []).cast<String>()};
+                if (on) {
+                  if (v == 'none') picked.clear();
+                  picked.remove('none');
+                  picked.add(v);
+                } else {
+                  picked.remove(v);
+                }
+                _answers[id] = picked.isEmpty ? null : picked.toList();
+              }),
+            ),
+        ]),
+      'number' => TextField(
+          controller: _fields.putIfAbsent(id, TextEditingController.new),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+          decoration: InputDecoration(suffixText: q['unit'] as String?, hintText: 'Leave empty to skip'),
+          onChanged: (v) => setState(() => _answers[id] = num.tryParse(v)),
+        ),
+      _ => TextField(
+          controller: _fields.putIfAbsent(id, TextEditingController.new),
+          maxLength: 200,
+          onChanged: (v) => setState(() => _answers[id] = v.trim().isEmpty ? null : v.trim()),
+        ),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(q['text'] as String? ?? '', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+        if (q['help'] is String) ...[
+          const SizedBox(height: 2),
+          Text(q['help'] as String, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
+        const SizedBox(height: 8),
+        input,
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(widget.checkin['title'] as String? ?? 'A quick question', style: t.titleLarge),
+          const SizedBox(height: 4),
+          Text(widget.checkin['intro'] as String? ?? '', style: t.bodySmall),
+          for (final q in _questions) _question(q),
+          if (_error != null) ErrorLine(_error!),
+          const SizedBox(height: 12),
+          Row(children: [
+            TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+            const Spacer(),
+            FilledButton(onPressed: _saving || !_complete ? null : _save, child: Text(_saving ? 'Saving…' : 'Save')),
+          ]),
+        ]),
+      ),
+    );
+  }
+}

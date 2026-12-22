@@ -1,0 +1,189 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
+  stalledLifts, testLevel, triggered,
+} from './checkins.ts';
+
+const day = (offset: number, from = '2026-12-22') => new Date(Date.parse(`${from}T00:00:00Z`) + offset * 864e5).toISOString().slice(0, 10);
+const base = (over: Partial<CheckinFacts> = {}): CheckinFacts => ({
+  today: '2026-12-22', planCreatedAt: `${day(-60)}T10:00:00Z`, daysPerWeek: 3, mainGoal: 'strength', weightGoal: 'maintain',
+  kcalTarget: 2400, proteinTarget: 120, medicalHold: false, pregnant: false, levelTests: ['pushup_max', 'plank_hold'],
+  workouts: [], lifts: [], weights: [], foodDays: [], daily: [], tests: [{ test: 'pushup_max', tested_on: day(-59) }],
+  past: [{ kind: 'week_one', created_at: day(-50), answered_at: day(-50), dismissed_at: null }, { kind: 'food_setup', created_at: day(-49), answered_at: day(-49), dismissed_at: null }, { kind: 'extras_body', created_at: day(-40), answered_at: day(-40), dismissed_at: null }],
+  ...over,
+});
+const sessions = (days: number[], extra: Partial<CheckinFacts['workouts'][number]> = {}) => days.map((d) => ({ day: day(d), goal: 'strength', rpe: 7, notes: 'pain: none', ...extra }));
+const kinds = (f: CheckinFacts) => triggered(f).map((d) => d.kind);
+
+test('a new person gets the level test on day one, and nothing else', () => {
+  const f = base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [] });
+  assert.deepEqual(kinds(f), ['level_test']);
+  assert.equal(dueCheckin(f).raise?.kind, 'level_test');
+});
+
+test('no level test under a medical hold or in pregnancy', () => {
+  assert.deepEqual(kinds(base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [], medicalHold: true })), []);
+  assert.deepEqual(kinds(base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [], pregnant: true })), []);
+});
+
+test('a skipped level test is asked once more only after 3 more logged sessions', () => {
+  const past = [{ kind: 'level_test', created_at: day(-10), answered_at: null, dismissed_at: `${day(-10)}T12:00:00Z` }];
+  const f = base({ planCreatedAt: `${day(-10)}T08:00:00Z`, tests: [], past, workouts: sessions([-8, -5]) });
+  assert.ok(!kinds(f).includes('level_test'));
+  assert.ok(kinds({ ...f, workouts: sessions([-8, -5, -2]) }).includes('level_test'));
+  const twice = [...past, { kind: 'level_test', created_at: day(-1), answered_at: null, dismissed_at: `${day(-1)}T12:00:00Z` }];
+  assert.ok(!kinds({ ...f, past: twice, workouts: sessions([-8, -5, -2, -1, 0]) }).includes('level_test'), 'never a third time by itself');
+});
+
+test('setup questions follow logs, not the calendar', () => {
+  const fresh = base({ planCreatedAt: `${day(-30)}T08:00:00Z`, past: [], workouts: [] });
+  assert.ok(!kinds(fresh).includes('week_one'), '30 days with nothing logged is not a finished first week');
+  assert.ok(kinds({ ...fresh, workouts: sessions([-3, -2, -1]) }).includes('week_one'));
+  assert.ok(kinds({ ...fresh, foodDays: [{ day: day(-1), kcal: 2000, proteinG: 90, entries: 4 }] }).includes('food_setup'));
+  assert.ok(!kinds({ ...fresh, workouts: sessions([-6, -5, -4, -3, -2, -1]) }).includes('extras_body'), 'needs weigh-ins too');
+  assert.ok(kinds({ ...fresh, workouts: sessions([-6, -5, -4, -3, -2, -1]), weights: [{ day: day(-5), kg: 70 }, { day: day(-1), kg: 70 }] }).includes('extras_body'));
+});
+
+test('stopped logging: after about 3 planned sessions with nothing logged, at most 2 nudges', () => {
+  assert.equal(missedGapDays(3), 7);
+  assert.equal(missedGapDays(6), 4);
+  const f = base({ workouts: sessions([-30, -20, -8]) });
+  assert.ok(kinds(f).includes('stopped_logging'));
+  assert.ok(!kinds({ ...f, daily: [{ day: day(-1), workout: 'rest', sleep: null, energy: null }] }).includes('stopped_logging'), 'a check-in that says rest counts as an answer');
+  const one = [...f.past, { kind: 'stopped_logging', created_at: `${day(-3)}T09:00:00Z`, answered_at: null, dismissed_at: `${day(-3)}T10:00:00Z` }];
+  assert.ok(!kinds({ ...f, past: one }).includes('stopped_logging'), 'the second nudge waits another gap');
+  const later = base({ today: day(5), workouts: sessions([-30, -20, -8]), past: one });
+  assert.ok(kinds(later).includes('stopped_logging'));
+  const two = [...one, { kind: 'stopped_logging', created_at: `${day(4)}T09:00:00Z`, answered_at: null, dismissed_at: `${day(4)}T10:00:00Z` }];
+  assert.ok(!kinds(base({ today: day(30), workouts: sessions([-30, -20, -8]), past: two })).includes('stopped_logging'), 'then the coach goes quiet');
+});
+
+test('back after a break of 14 days or more, asked once per break', () => {
+  const f = base({ workouts: sessions([-40, -20, -1]) });
+  assert.equal(kinds(f)[0], 'back_after_break');
+  const asked = [...f.past, { kind: 'back_after_break', created_at: `${day(0)}T09:00:00Z`, answered_at: `${day(0)}T09:01:00Z`, dismissed_at: null, answers: { why: 'busy' } }];
+  assert.ok(!kinds({ ...f, past: asked }).includes('back_after_break'));
+});
+
+test('an answer that says unwell brings the health check next', () => {
+  const past = [...base().past, { kind: 'stopped_logging', created_at: `${day(-2)}T09:00:00Z`, answered_at: `${day(-2)}T09:01:00Z`, dismissed_at: null, answers: { why: 'unwell' } }];
+  assert.ok(kinds(base({ past, workouts: sessions([-3]) })).includes('health_refresh'));
+});
+
+test('pain: a stopped session in the last week, or pain in 2 of the last 3', () => {
+  assert.equal(kinds(base({ workouts: [...sessions([-6, -4]), ...sessions([-2], { notes: 'pain: stopped' })] }))[0], 'pain');
+  assert.equal(kinds(base({ workouts: [...sessions([-6]), ...sessions([-4, -2], { notes: 'pain: mild' })] }))[0], 'pain');
+  assert.ok(!kinds(base({ workouts: [...sessions([-6], { notes: 'pain: mild' }), ...sessions([-4, -2])] })).includes('pain'));
+});
+
+test('too hard: the last 2 sessions at effort 9 or more', () => {
+  assert.ok(kinds(base({ workouts: [...sessions([-6]), ...sessions([-4, -2], { rpe: 9 })] })).includes('too_hard'));
+  assert.ok(!kinds(base({ workouts: [...sessions([-4], { rpe: 9 }), ...sessions([-2])] })).includes('too_hard'));
+});
+
+test('low recovery from 3 daily check-ins in a row', () => {
+  const daily = [-3, -2, -1].map((d) => ({ day: day(d), workout: null, sleep: 2, energy: 4 }));
+  assert.ok(kinds(base({ workouts: sessions([-2]), daily })).includes('low_recovery'));
+  assert.ok(!kinds(base({ workouts: sessions([-2]), daily: [...daily.slice(0, 2), { day: day(-1), workout: null, sleep: 4, energy: 4 }] })).includes('low_recovery'));
+});
+
+test('a stalled lift needs 7 sessions and no better best in the last 6', () => {
+  const lifts = [-30, -27, -24, -21, -18, -15, -12].map((d) => ({ exercise: 'squat', day: day(d), reps: 5, kg: 60 }));
+  assert.deepEqual(stalledLifts(lifts, day(0)), ['squat']);
+  assert.deepEqual(stalledLifts([...lifts.slice(0, -1), { exercise: 'squat', day: day(-12), reps: 6, kg: 60 }], day(0)), []);
+  assert.deepEqual(stalledLifts(lifts.slice(1), day(0)), [], '6 sessions are not enough');
+  assert.ok(kinds(base({ workouts: sessions([-12, -2]), lifts })).includes('stall'));
+});
+
+test('a weight stall needs 4 weigh-ins over 3 weeks', () => {
+  const flat = [-24, -16, -8, -1].map((d) => ({ day: day(d), kg: 80 }));
+  assert.ok(kinds(base({ weightGoal: 'cut', workouts: sessions([-2]), weights: flat })).includes('stall'));
+  assert.ok(!kinds(base({ weightGoal: 'cut', workouts: sessions([-2]), weights: flat.slice(1) })).includes('stall'));
+  assert.ok(!kinds(base({ weightGoal: 'maintain', workouts: sessions([-2]), weights: flat })).includes('stall'));
+});
+
+test('food off target counts only full logged days', () => {
+  const low = [-9, -7, -5, -3, -1].map((d) => ({ day: day(d), kcal: 1200, proteinG: 50, entries: 4 }));
+  assert.ok(kinds(base({ workouts: sessions([-2]), foodDays: low })).includes('food_off'));
+  assert.ok(!kinds(base({ workouts: sessions([-2]), foodDays: low.map((d) => ({ ...d, entries: 2 })) })).includes('food_off'), 'partial days never count as under');
+});
+
+test('fewer sessions than planned for 3 full weeks', () => {
+  const f = base({ today: '2026-12-23', daysPerWeek: 4, workouts: sessions([-22, -15, -14, -8], { day: undefined }).map((w, i) => ({ ...w, day: ['2026-12-01', '2026-12-08', '2026-12-09', '2026-12-15'][i] })) });
+  assert.deepEqual(fewerSessionsWeeks(f), [1, 2, 1]);
+  assert.ok(kinds(f).includes('fewer_sessions'));
+});
+
+test('re-test after 12 logged sessions of the main goal since the last test', () => {
+  const twelve = sessions(Array.from({ length: 12 }, (_, i) => -40 + i * 3));
+  assert.ok(kinds(base({ tests: [{ test: 'pushup_max', tested_on: day(-45) }], workouts: twelve })).includes('retest'));
+  assert.ok(!kinds(base({ tests: [{ test: 'pushup_max', tested_on: day(-45) }], workouts: twelve.slice(1) })).includes('retest'));
+});
+
+test('one check-in a day; an open one keeps showing for a week, then closes', () => {
+  const f = base({ workouts: sessions([-6, -4]), past: [...base().past, { kind: 'pain', created_at: `${day(-2)}T09:00:00Z`, answered_at: null, dismissed_at: null }] });
+  assert.equal(dueCheckin(f).open?.kind, 'pain');
+  const stale = base({ workouts: sessions([-6, -4]), past: [...base().past, { kind: 'pain', created_at: `${day(-8)}T09:00:00Z`, answered_at: null, dismissed_at: null }] });
+  assert.equal(dueCheckin(stale).close.length, 1);
+  const today = base({ workouts: sessions([-3, -2, -1]), past: [{ kind: 'food_setup', created_at: `${day(0)}T07:00:00Z`, answered_at: `${day(0)}T07:01:00Z`, dismissed_at: null }] });
+  assert.equal(dueCheckin(today).raise, null, 'a second check-in waits for tomorrow');
+});
+
+test('every kind has a card with at most 3 asks and only the health screen required', () => {
+  for (const k of CHECKIN_KINDS) {
+    const c = cardFor(k, { levelTests: ['pushup_max', 'pullup_max', 'plank_hold', 'sit_to_stand_30s', 'run_5k'], daysPerWeek: 3 });
+    assert.ok(c.title && c.intro && c.questions.length > 0, k);
+    if (k !== 'level_test' && k !== 'retest') assert.ok(c.questions.length <= 3, k);
+    assert.equal(c.questions.some((q) => !q.optional), k === 'health_refresh', k);
+    assert.ok(!/beef|pork/i.test(JSON.stringify(c).replace(/never suggests beef or pork/, '')), `${k} names no beef or pork`);
+  }
+});
+
+test('answers are checked against the card', () => {
+  const card = cardFor('week_one', { levelTests: [], daysPerWeek: 3 });
+  assert.deepEqual(cleanAnswers(card, { length: 'too_long', days: 'drop table', time: 'evening', extra: 1 }), { length: 'too_long', time: 'evening' });
+  assert.throws(() => cleanAnswers(cardFor('health_refresh', { levelTests: [], daysPerWeek: 3 }), {}), /missing_required/);
+  assert.deepEqual(cleanAnswers(cardFor('health_refresh', { levelTests: [], daysPerWeek: 3 }), { flags: ['diabetes', 'none'] }), { flags: ['none'] });
+  const test = cardFor('level_test', { levelTests: ['pushup_max', 'plank_hold'], daysPerWeek: 3 });
+  assert.deepEqual(cleanAnswers(test, { pushup_max: '12', plank_hold: 5000, pushup_variant: 'full' }), { pushup_max: 12, pushup_variant: 'full' });
+});
+
+test('test levels follow the plan engine targets; knee push-ups and rows reach Level 1 at most', () => {
+  assert.equal(testLevel('pushup_max', 12, 'full', 'male'), 2);
+  assert.equal(testLevel('pushup_max', 30, 'knee', 'male'), 1);
+  assert.equal(testLevel('pushup_max', 16, 'full', 'female'), 3);
+  assert.equal(testLevel('pullup_max', 8, 'rows', 'male'), 1);
+  assert.equal(testLevel('pullup_max', 2, 'full', 'male'), 2);
+  assert.equal(testLevel('run_5k', 28, null, 'male'), 3);
+  assert.equal(testLevel('plank_hold', 300, null, 'male'), 3);
+  assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }, { test: 'pullup_max', value: 0, variant: 'full' }], ['strength', 'running'], 'male'), { strength: 0 },
+    'the weakest relevant test places a goal; a goal without a result keeps its own level');
+  assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }], ['bodybuilding'], 'male'), { bodybuilding: 3 }, 'capped at 3');
+});
+
+test('answers turn into setting changes the engine already understands', () => {
+  const ctx = { daysPerWeek: 4, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] };
+  const w = applyAnswers('week_one', { length: 'too_long', days: 'fewer', time: 'evening' }, ctx);
+  assert.deepEqual(w.profile, { session_minutes: 30, days_per_week: 3, training_time: 'evening' });
+  assert.equal(w.rebuild, true);
+  assert.equal(applyAnswers('stall', { sessions: 'all', food: 'on', sleep: 'good' }, ctx).rebuild, false);
+  const t = applyAnswers('level_test', { pushup_max: 12, pushup_variant: 'full', plank_hold: 50 }, ctx);
+  assert.deepEqual(t.levels, { strength: 2 });
+  assert.equal(t.tests.length, 2);
+  const h = applyAnswers('health_refresh', { flags: ['none'] }, { ...ctx, healthFlags: ['diabetes'] });
+  assert.deepEqual(h.profile, { health_flags: [] });
+  assert.equal(h.rebuild, true);
+  const p = applyAnswers('pain', { area: 'knee', when: 'one_move' }, ctx);
+  assert.equal(p.profile.injuries, 'knee pain (one move)');
+  assert.equal(applyAnswers('stopped_logging', { why: 'not_logged' }, ctx).next, 'log_workout');
+});
+
+test('the coach brief states only what was logged and keeps health answers out', () => {
+  const f = base({ workouts: sessions([-10, -3]), past: [...base().past, { kind: 'health_refresh', created_at: day(-5), answered_at: day(-5), dismissed_at: null, answers: { flags: ['diabetes'] } }] });
+  const text = coachBrief({ facts: f, due: { kind: 'week_one', reason: 'You have logged 3 workouts.' } });
+  assert.match(text, /Sessions logged in the last 14 days: 2/);
+  assert.match(text, /DUE CHECK-IN: How did your first week go\?/);
+  assert.doesNotMatch(text, /diabetes/);
+  assert.match(coachBrief({ facts: base(), due: null }), /No session logged yet/);
+});

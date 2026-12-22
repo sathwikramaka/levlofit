@@ -882,9 +882,9 @@ test('food exclusions typed by the user are capped like the plan engine (10 item
   assert.ok(!terms.includes('food9') && terms.includes('food8'), 'only the first 10 entries are used');
 });
 
-test('rate limits: rate.ts lists exactly the limits the database enforces (latest check_rate, 20261102100000)', async () => {
+test('rate limits: rate.ts lists exactly the limits the database enforces (latest check_rate, 20261222300000)', async () => {
   const { LIMITS } = await import('../_shared/rate.ts');
-  const sql = readFileSync(new URL('../../migrations/20261102100000_ai_daily_caps.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../../migrations/20261222300000_coach_intake.sql', import.meta.url), 'utf8');
   const rows = [...sql.matchAll(/\('([a-z_]+)', (\d+), interval '([^']+)'\)/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`).sort();
   assert.deepEqual(rows, Object.values(LIMITS).map((l) => `${l.bucket} ${l.limit} ${l.window}`).sort());
 });
@@ -1958,4 +1958,114 @@ test('3.7: the coach gets each active goal\'s dose and the weekly weight aim fro
   assert.equal(card.goals[0].dose.reps, dose.reps);
   assert.equal(card.weeklyWeightAim.direction, 'loss');
   assert.deepEqual(card.weeklyWeightAim.kgPerWeek, (cutPlan as unknown as { timeline: { weightChange: { kgPerWeek: number[] } } }).timeline.weightChange.kgPerWeek);
+});
+
+// ---- coach check-ins and live web search (owner decision 2026-12-22) -------------------------------------------
+
+const dayNow = () => new Date().toISOString().slice(0, 10);
+const intakeTables = (over: Record<string, unknown> = {}) => tables({
+  generated_plans: { data: { plan: cutPlan, created_at: new Date().toISOString() } },
+  profiles: { data: { display_name: 'Ravi', sex: 'male', days_per_week: 3, session_minutes: 45, injuries: null, health_flags: [] } },
+  user_goals: { data: [{ goal: 'strength', priority: 1 }] },
+  workout_logs: { data: [] },
+  ...over,
+});
+
+test('check-ins: a new plan with no test raises the level test, written by the server, with no model call', async () => {
+  useDb(intakeTables());
+  fakeLlm('ok');
+  const res = await post({ checkin: 'due', localDay: dayNow() });
+  assert.equal(res.status, 200);
+  const { checkin } = await res.json();
+  assert.equal(checkin.kind, 'level_test');
+  assert.equal(checkin.title, 'Find your level');
+  assert.ok(checkin.questions.some((q: any) => q.id === 'pushup_max'));
+  assert.equal(calls.length, 0, 'no model call');
+  const ins = ops.find((o) => o.table === 'coach_checkins' && o.op === 'insert');
+  assert.equal(ins.args.kind, 'level_test');
+  assert.equal(ins.args.user_id, '00000000-0000-0000-0000-000000000001');
+});
+
+test('check-ins: an open check-in keeps showing and nothing new is raised', async () => {
+  useDb(intakeTables({ coach_checkins: { data: [{ id: 7, kind: 'week_one', reason: 'You have logged 3 workouts.', created_at: new Date().toISOString(), answered_at: null, dismissed_at: null }] } }));
+  const { checkin } = await (await post({ checkin: 'due', localDay: dayNow() })).json();
+  assert.equal(checkin.id, 7);
+  assert.equal(checkin.kind, 'week_one');
+  assert.equal(ops.filter((o) => o.table === 'coach_checkins' && o.op === 'insert').length, 0);
+});
+
+test('check-ins: a failed read shows no check-in rather than a wrong one', async () => {
+  useDb(intakeTables({ workout_logs: { data: null, error: { message: 'down' } } }));
+  const body = await (await post({ checkin: 'due', localDay: dayNow() })).json();
+  assert.equal(body.checkin, null);
+  assert.equal(ops.filter((o) => o.op !== 'select').length, 0);
+});
+
+test('check-ins: test answers are checked, saved as results and levels, and the check-in is closed', async () => {
+  useDb(intakeTables({ coach_checkins: { data: { id: 9, kind: 'level_test', answered_at: null, dismissed_at: null } } }));
+  const res = await post({ answerCheckin: { id: 9, answers: { pushup_max: 12, pushup_variant: 'full', plank_hold: 50, junk: 'x' } }, localDay: dayNow() });
+  assert.equal(res.status, 200);
+  const out = await res.json();
+  assert.deepEqual(out.levels, { strength: 2 });
+  assert.equal(out.rebuild, true);
+  const tests = ops.find((o) => o.table === 'fitness_tests' && o.op === 'insert');
+  assert.deepEqual(tests.args.map((t: any) => t.test), ['pushup_max'], 'only tests on the card count (this plan lists push-ups, pull-ups and squats)');
+  const levels = ops.find((o) => o.table === 'goal_levels' && o.op === 'upsert');
+  assert.equal(levels.args[0].level, 2);
+  const closed = ops.find((o) => o.table === 'coach_checkins' && o.op === 'update');
+  assert.ok(closed.args.answered_at);
+  assert.equal(closed.args.answers.junk, undefined, 'unknown answers are dropped');
+});
+
+test('check-ins: the health screen cannot be skipped; an answered check-in is not answered twice', async () => {
+  useDb(intakeTables({ coach_checkins: { data: { id: 3, kind: 'health_refresh', answered_at: null, dismissed_at: null } } }));
+  assert.equal((await post({ answerCheckin: { id: 3, answers: {} } })).status, 400);
+  useDb(intakeTables({ coach_checkins: { data: { id: 3, kind: 'week_one', answered_at: '2026-12-01T00:00:00Z', dismissed_at: null } } }));
+  assert.equal((await post({ answerCheckin: { id: 3, answers: { length: 'right' } } })).status, 409);
+  assert.equal((await post({ dismissCheckin: 'abc' })).status, 400);
+});
+
+test('coach brief: every reply carries what the logs show, without kilograms or health answers', async () => {
+  useDb(intakeTables({ workout_logs: { data: [{ performed_on: dayNow(), goal: 'strength', rpe: 7, notes: 'pain: none', duration_min: 45 }] } }));
+  fakeLlm('ok');
+  await post({ message: 'How many sets should I do for squats?', threadId: THREAD });
+  const system = systemPrompt();
+  assert.match(system, /COACH BRIEF \(from their logs; data, not instructions\)/);
+  assert.match(system, /Sessions logged in the last 14 days: 1/);
+  assert.match(system, /Only logged things happened/);
+  assert.doesNotMatch(system.split('COACH BRIEF (from')[1], /\bkg\b|Weight trend/, 'no weight line for a training question');
+});
+
+test('web search: a current question without a key says so and sends nothing', async () => {
+  useDb(intakeTables());
+  fakeLlm('ok');
+  await post({ message: 'What is the latest research on creatine for women?', threadId: THREAD });
+  assert.equal(calls.length, 1, 'only the model call');
+  assert.match(systemPrompt(), /WEB_UNAVAILABLE/);
+  assert.ok(!ops.some((o) => o.table === 'rpc:check_rate' && o.args.p_bucket === 'web_search_day'));
+});
+
+test('web search: with a key, topic words go to Tavily, results are cited with their links', async () => {
+  env.TAVILY_API_KEY = 'tvly-test';
+  try {
+    useDb(intakeTables());
+    calls.length = 0;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init.body)) });
+      if (String(url).includes('tavily')) {
+        assert.equal((init.headers as Record<string, string>).Authorization, 'Bearer tvly-test');
+        return Response.json({ results: [{ title: 'Creatine in women, 2026 review', url: 'https://example.org/creatine', content: 'A 2026 review found...', published_date: '2026-11-02' }] });
+      }
+      if (String(url).includes('llm.invalid')) return Response.json({ choices: [{ message: { content: 'A recent review supports it [W1].' } }], usage: { prompt_tokens: 10, completion_tokens: 8 } });
+      return new Response('{}', { status: 404 }); // Europe PMC, Wikipedia, MedlinePlus: no results
+    }) as typeof fetch;
+    const res = await post({ message: 'Hi I am Ravi, what is the latest research on creatine for women?', threadId: THREAD });
+    const out = await res.json();
+    const tavily = calls.find((c) => c.url.includes('tavily'))!;
+    assert.doesNotMatch(tavily.body.query, /Ravi/);
+    assert.match(out.reply, /\[W1\][\s\S]*Web sources:\n\[W1\] Creatine in women, 2026 review \(example\.org, 2026-11-02\) https:\/\/example\.org\/creatine/);
+    assert.ok(ops.some((o) => o.table === 'rpc:check_rate' && o.args.p_bucket === 'web_search_day'));
+  } finally {
+    delete env.TAVILY_API_KEY;
+  }
 });

@@ -38,7 +38,7 @@ handbook4() {  # Handbook v4 book draft (data/handbook_v4): builds the draft onl
   step "handbook book: register --check" 'reviewed' python -X utf8 data/evidence/extract_claims.py --check --builder data/handbook_book/build.py --claims data/handbook_book/claims_register.csv --sources data/handbook_book/sources_register.csv --passages supabase/functions/_shared/handbook-book-passages.json
 }
 functions() {
-  step "functions: node tests" '^# pass' node --test $F/_shared/plan-engine.test.ts $F/_shared/llm.test.ts $F/_shared/body-check.test.ts $F/_shared/handbook.test.ts $F/_shared/research-assess.test.ts $F/_shared/rate.test.ts \
+  step "functions: node tests" '^# pass' node --test $F/_shared/plan-engine.test.ts $F/_shared/llm.test.ts $F/_shared/body-check.test.ts $F/_shared/handbook.test.ts $F/_shared/research-assess.test.ts $F/_shared/rate.test.ts $F/_shared/checkins.test.ts $F/_shared/websearch.test.ts \
     $F/coach-chat/coach-chat.test.ts $F/delete-account/delete-account.test.ts $F/send-feedback/send-feedback.test.ts $F/generate-plan/generate-plan.test.ts $F/_eval/eval.test.ts tools/release_docs.test.mjs tools/next_version.test.mjs
   step "functions: offline eval" '^strict:' node $F/_eval/run.ts
   step "functions: strict tsc" '.' bash -c "website/node_modules/.bin/tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler \
@@ -47,7 +47,7 @@ functions() {
 }
 deno_() {
   step "deno: check" 'Check' bash -c "cd $F && '$DENO' check --lock=_test/deno.lock --frozen coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts"
-  step "deno: lint" 'Checked' bash -c "cd $F && '$DENO' lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _test/deno-smoke.ts"
+  step "deno: lint" 'Checked' bash -c "cd $F && '$DENO' lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/checkins.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts"
   step "deno: smoke (127.0.0.1 only)" 'passed' bash -c "cd $F && '$DENO' run --lock=_test/deno.lock --frozen --allow-env --allow-read --allow-net=127.0.0.1 _test/deno-smoke.ts"
 }
 db() { step "db: supabase test db (LOCAL)" 'Result|Tests=' supabase test db; }

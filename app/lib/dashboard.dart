@@ -17,6 +17,7 @@ import 'avatar.dart';
 import 'body_check.dart';
 import 'checkin.dart';
 import 'coach_chat.dart';
+import 'coach_checkin.dart';
 import 'diet_plan.dart';
 import 'diet_view.dart';
 import 'exercise_guide.dart' show moveGuide;
@@ -657,6 +658,8 @@ class _DashboardState extends State<Dashboard> {
               onCelebrated: _onCelebrated,
               planSince: _offlineAt == null ? _planSince : null, // no plan changes from a read-only offline copy
               onPlanChanged: () => setState(() { _data = _load(); }),
+              checkins: _offlineAt == null ? supabaseCoachCheckins : null,
+              onEditGoals: () => _editGoals(context, snap.data!.plan),
             );
             final at = _offlineAt;
             if (at == null) return bento;
@@ -847,9 +850,13 @@ class _Bento extends StatelessWidget {
     required this.onCelebrated,
     this.planSince,
     this.onPlanChanged,
+    this.checkins,
+    this.onEditGoals,
   });
   final DateTime? planSince;
   final VoidCallback? onPlanChanged;
+  final CoachCheckinApi? checkins; // null: no coach check-ins (tests, and the read-only offline copy)
+  final VoidCallback? onEditGoals;
   final List<CardPref> layout;
   final Set<String> dailyTasks;
   final String? lastCelebrated; // day the daily-goal celebration last played on this device
@@ -1016,6 +1023,9 @@ class _Bento extends StatelessWidget {
                   const SizedBox(height: 12),
                   _LevelPrompt(goalName: (goals.first['name'] ?? goals.first['goal']) as String, onTap: onCheckLevel),
                 ],
+                // The coach's question for today, when the person's logs give one (coach_checkin.dart).
+                if (checkins case final api?)
+                  CoachCheckinCard(api: api, onPlanChanged: onPlanChanged ?? () {}, onEditGoals: onEditGoals, onLogWorkout: () => onOpen(_Tab.calendar)),
                 if (important.isNotEmpty) ...[const SizedBox(height: 12), _ReviewRow(review: review, important: important)],
                 if (welcomeBack(logged: logged, planSince: planSince, today: now) case final back?) ...[
                   if (!_WelcomeBackCard.dismissed(logged)) ...[const SizedBox(height: 12), _WelcomeBackCard(days: back.days, logged: logged)],

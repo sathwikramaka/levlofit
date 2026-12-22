@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -29,6 +29,12 @@ through the web app. People with medical conditions are told to involve a doctor
 
 ### Plan and training
 - Onboarding builds a plan from goals, body, schedule, health check, equipment, food settings and a level check.
+  2026-12-22 (pull request, owner decision "behave like a real coach"): day one asks 9 questions (name, main goal,
+  experience, body numbers, phase, days and minutes, the PAR-Q+ and India health screen, equipment, diet type and
+  allergies); the rest keeps defaults until a coach check-in asks. Check-ins are raised only by logged data, at most one a
+  day, at most 3 questions; someone who stops logging gets two gentle nudges, then none. The first workout is a quick
+  test (push-ups, plank, chair stands, pull-ups, 5 km) that sets the starting level (0 to 3); re-tests every 12 logged
+  sessions only move a level up. See APP_FLOW section 2.
 - One main goal plus up to five extras, from 12 catalogue goals. Levels L0 to L5 with curriculum checks.
 - Weekly schedule with weekdays and time; session moves with exercise animations, set and rep logging, rest timers.
   Weekdays the person did not choose are placed so a week with a light session (an easy run, mobility) has the fewest
@@ -169,6 +175,12 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
+- 2026-12-22 (pull request): a coach brief from the person's own logs in every reply (sessions against plan, last
+  session, food days logged, last test, recent check-in answers; weight trend only for progress questions; never health,
+  pain or pregnancy answers), with the rule that only logged things happened. Live web search for current questions
+  (news, products, events, new studies) through Tavily's free plan, 5 a day per person and 30 across the app, cited as
+  [W1]; the Handbook stays the source for training and food advice, and without the key the coach says it cannot check
+  the latest news.
 - Works without AI: every core feature runs when the provider is down.
 
 ### Learning and account

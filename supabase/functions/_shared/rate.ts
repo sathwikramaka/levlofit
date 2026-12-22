@@ -18,6 +18,7 @@ export const LIMITS = {
   chatDay: { bucket: 'coach_chat_day', limit: 150, window: '1 day' },
   planDay: { bucket: 'generate_plan_day', limit: 20, window: '1 day' },
   bodyCheckDay: { bucket: 'body_check_day', limit: 3, window: '1 day' },
+  webSearchDay: { bucket: 'web_search_day', limit: 5, window: '1 day' }, // Levlofit AI live search (migration 20261222300000)
 } satisfies Record<string, Limit>;
 
 /** 'ok' to continue, 'limited' when the caller (or the whole app) is over a limit, 'unavailable' when the database

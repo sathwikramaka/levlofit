@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 
@@ -18,20 +18,47 @@ answer "please update".
 
 ## 2. Onboarding (`onboarding.dart`)
 
+Day one asks only what the first plan and safety need (2026-12-22, pull request): 9 questions, then the plan.
+
 1. Name
-2. Main goal, from 12, or the "Strength + running" preset (Strength main, Running extra; the next step shows Running already added)
-3. Extra goals, up to 5
-4. Experience per goal
-5. Body: year of birth (18 to 80), sex, height, weight, body type
-6. Phase: cut, bulk, recomp, maintain, general
-7. Schedule: days, minutes, weekdays, time ("It varies" allowed), daily activity, sleep
-8. Health check: flags, injuries
-9. Equipment
-10. Allergies and foods to avoid
-11. Diet: type, budget, region, kitchen, cooking time, supplements, own supplements
-12. Level check with Levlofit AI
-13. Build: `generate-plan` saves the plan in one transaction
-14. Review: what the plan changed and why, with sources
+2. Main goal, from 12, or the "Strength + running" preset (Strength main, Running extra)
+3. Experience in each goal
+4. Body: year of birth (18 to 80), sex, height, weight
+5. Phase: cut, bulk, recomp, maintain, general
+6. Schedule: days a week, minutes
+7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; optional pain line
+8. Equipment
+9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), allergies and foods to avoid
+10. Build: `generate-plan` saves the plan in one transaction
+11. Review: what the plan changed and why, with sources
+
+Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, daily
+activity, sleep, budget (medium), region (any), kitchen and cooking time, supplements (food only). The level-check chat
+is replaced by the quick test in the first workout. Edit goals keeps its own steps (goals, extras, experience, level
+check).
+
+### Coach check-ins (`coach_checkin.dart`, coach-chat `_shared/checkins.ts`)
+
+A card on Today under today's session, only when the person's logs give the coach a reason; at most one a day.
+Answer opens a sheet of at most 3 questions (the quick test lists its tests); Not now hides it (the health check has
+none). An answer that changes the plan rebuilds it, then the card says what changed.
+
+| Check-in | Raised when |
+|---|---|
+| Find your level (quick test) | A plan with no test yet; asked once more after 3 logged sessions if skipped |
+| First week | 3 workouts logged |
+| Food setup | First food logged, or the first week answered |
+| Ready for more | 6 workouts and 2 weigh-ins logged |
+| Re-test | 12 logged sessions of the main goal since the last test |
+| Progress has slowed | A lift with no new best across its last 6 sessions, or 4 weigh-ins over 3 weeks off the aim |
+| Too hard | The last 2 sessions rated 9 or 10 |
+| Pain | A session stopped by pain in the last week, or pain in 2 of the last 3 |
+| Run down | Sleep or energy 2 of 5 or lower on the last 3 daily check-ins |
+| Food under target | 5 full logged days in 14 under 70% of the energy or protein target |
+| Busier than the plan | The plan-fit rule: 3 full weeks below the plan |
+| Nothing logged | About 3 planned sessions with nothing logged; at most 2 nudges, then quiet |
+| Welcome back | A session logged after 14 or more days away |
+| Health check | An answer that said unwell, injured or pregnant, or every 60 sessions |
 
 ## 3. Main navigation
 
