@@ -48,3 +48,11 @@
   sunflower oil unless the dish uses mustard oil or ghee.
 - Test preview with rounded SR values (data/fdc/test_build_home_recipes.py): roti 272 kcal, 2.0 g fat per 100 g;
   chicken curry 117 kcal, 14.0 g protein; samosa 267 kcal, 15.9 g fat; dal 71 kcal, 3.7 g protein.
+
+## Curd and sattu in the meal planner (2026-12-22)
+
+- Curd: the planner code `curd` reads FDC 171284 (Yogurt, plain, whole milk), already in
+  20261129200000_foods_fdc_cooked.sql. No new data.
+- Sattu: USDA has no sattu record. The planner's `dish:sattu` takes the values of USDA chickpea flour (besan, FDC 174288),
+  the same seed milled; roasting mostly removes water, so real sattu is slightly richer per gram. Disclosed in
+  app/lib/diet_plan.dart (dishRecipes). No new data.
