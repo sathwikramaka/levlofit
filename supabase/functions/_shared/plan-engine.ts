@@ -38,7 +38,7 @@
 // (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
 // week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.8.0';
+export const ENGINE_VERSION = '3.8.1';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -357,10 +357,20 @@ export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kin
   // squats or pull-ups on day one (live test 2026-12-22: a 78-year-old beginner was given a timed 5 km).
   const olderBeginner = older && input.goals.length > 0 && levelOf(input.goals[0]) <= FOUNDATION_MAX_LEVEL;
   const hurt = injuredTests(input.injuries);
+  // 3.8.1 (14-day audit): a test needs the kit it uses and a coach-safe starting point. A home or no-equipment
+  // beginner was given "heaviest bench press for 5 reps" and pull-ups from a bar they did not have. Barbell 5-rep tests
+  // now need a gym (or a barbell they listed) and a goal already at Level 2, where those tests start to place anyone;
+  // pull-ups need a bar. Unknown equipment keeps the old behaviour.
+  const items = (input.equipmentItems ?? []).join(' ').toLowerCase();
+  const kit = input.equipment;
+  const hasBarbell = kit === undefined || kit === 'gym' || /barbell/.test(items);
+  const hasBar = kit === undefined || kit === 'gym' || kit === 'home' || /pull-?up bar/.test(items);
   const picked = TEST_TABLE.filter((t) => {
     if (hurt.has(t.id)) return false;
     if (olderBeginner && OLDER_BEGINNER_SKIP.has(t.id)) return false;
     if (t.heavy && older) return false;
+    if (t.heavy && (!hasBarbell || !input.goals.some((g) => t.forGoals?.includes(g.goal) && levelOf(g) >= 2))) return false;
+    if (t.id === 'pullup_max' && !hasBar) return false;
     if (t.id === 'sit_to_stand_30s') return input.ageYears >= CHAIR_STAND_AGE;
     if (t.id === 'plank_hold') return true;
     return activeGoals.some((g) => t.forGoals?.includes(g.goal) || t.forKinds?.includes(g.kind));

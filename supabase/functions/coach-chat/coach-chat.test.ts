@@ -2035,7 +2035,8 @@ test('check-ins: test answers are checked, saved as results and levels, and the 
   assert.deepEqual(out.levels, { strength: 2 });
   assert.equal(out.rebuild, true);
   const tests = ops.find((o) => o.table === 'fitness_tests' && o.op === 'insert');
-  assert.deepEqual(tests.args.map((t: any) => t.test), ['pushup_max'], 'only tests on the card count (this plan lists push-ups, pull-ups and squats)');
+  // Engine 3.8.1: a home setup has no barbell, so the 5-rep barbell tests left the list and the plank fits on it.
+  assert.deepEqual(tests.args.map((t: any) => t.test), ['pushup_max', 'plank_hold'], 'only tests on the card count (this plan lists push-ups, pull-ups, squats and the plank)');
   const levels = ops.find((o) => o.table === 'goal_levels' && o.op === 'upsert');
   assert.equal(levels.args[0].level, 2);
   const closed = ops.find((o) => o.table === 'coach_checkins' && o.op === 'update');
