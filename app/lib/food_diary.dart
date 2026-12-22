@@ -55,6 +55,10 @@ FoodRow foodFromRow(Map<String, dynamic> r) => (
       micros: {for (final (k, _, _) in diaryMicros) if (r[k] case final num v) k: v.toDouble()},
     );
 
+/// Food rows that can be logged: a row without an energy value (16 survey dishes loaded without values on 2026-12-02)
+/// is left out, never counted as 0, and never breaks the whole search (on-screen test 2026-12-22).
+List<FoodRow> diaryFoods(Iterable<Map<String, dynamic>> rows) => [for (final r in rows) if (r['kcal'] is num) foodFromRow(r)];
+
 /// A packaged food (barcode.dart) is keyed `pkg:<packaged_foods.id>` so totals and editing treat it like any food.
 DiaryEntry entryFromRow(Map<String, dynamic> r) => (
       id: r['id'] as String,
@@ -278,7 +282,7 @@ final DiaryApi supabaseDiary = (
     final own = {for (final c in codes) if (c.startsWith(packagedPrefix)) c.substring(packagedPrefix.length)}.toList();
     return {
       if (list.isNotEmpty)
-        for (final r in await supabase.from('foods').select(_foodColumns).inFilter('code', list)) r['code'] as String: foodFromRow(r),
+        for (final f in diaryFoods(await supabase.from('foods').select(_foodColumns).inFilter('code', list))) f.code: f,
       if (own.isNotEmpty)
         for (final r in await supabase.from('packaged_foods').select().inFilter('id', own)) '$packagedPrefix${r['id']}': foodFromPackaged(r),
     };
@@ -291,11 +295,12 @@ final DiaryApi supabaseDiary = (
         .select(_foodColumns)
         .or('name.ilike.$q,name_hi.ilike.$q')
         .not('tags', 'ov', '{${neverOfferedFoodTags.join(',')}}')
+        .not('kcal', 'is', null)
         .order('name')
         .limit(30);
     // The person's own packaged foods first: re-logging a product they eat often should be quick.
     final own = await supabase.from('packaged_foods').select().or('name.ilike.$q,brand.ilike.$q').order('name').limit(10);
-    return [for (final r in own) foodFromPackaged(r), for (final r in rows) foodFromRow(r)];
+    return [for (final r in own) foodFromPackaged(r), ...diaryFoods(rows)];
   },
   add: (day, meal, code, grams) => supabase.from('food_log').insert({
         'day': isoDay(day),

@@ -2096,3 +2096,13 @@ test('food check: a reply that turns beef down is not flagged; one that suggests
   assert.deepEqual(restrictedMentions('I can’t suggest pork, so here is a chicken curry.', terms), []);
   assert.deepEqual(restrictedMentions('Have a beef stir-fry tonight for protein.', terms), ['beef']);
 });
+
+test('a memory line wrapped in markdown is never shown; red flags name emergency care', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  fakeLlm(['Stop training now and get emergency care.\n\n**NOTE: other: had chest pain during squats**']);
+  const res = await post({ message: 'I had chest pain during squats', threadId: THREAD });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.doesNotMatch(body.reply, /NOTE/);
+  assert.match(systemPrompt(), /emergency care \(call 112 in India/);
+});

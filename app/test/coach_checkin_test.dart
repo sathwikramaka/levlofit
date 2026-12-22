@@ -64,7 +64,9 @@ void main() {
     expect(r.answers.single, {'length': 'too_long', 'waist': 84});
     expect(r.rebuilt, [true]);
     expect(r.changed, [true]);
-    expect(find.text('Saved. Your sessions are now 30 minutes.'), findsOneWidget);
+    // On the card and, because the plan is rebuilt, in the message bar too (a reload can replace the card).
+    expect(find.text('Saved. Your sessions are now 30 minutes.'), findsNWidgets(2));
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.text('Saved. Your sessions are now 30 minutes.')), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
     expect(find.text('FROM YOUR COACH'), findsNothing);

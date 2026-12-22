@@ -265,4 +265,12 @@ void main() {
     expect(rawWeightHint('FDC173424', 'Eggs (boiled)'), isNull);
     expect(rawWeightHint('pkg:1', 'Raw oats (Brand)'), isNull);
   });
+
+  test('a food row without an energy value is left out, and does not break the list', () {
+    final foods = diaryFoods([
+      {'code': 'A', 'name': 'Roti', 'kcal': null},
+      {'code': 'B', 'name': 'Rice, cooked', 'kcal': 130, 'protein_g': 2.7},
+    ]);
+    expect(foods.map((f) => f.code), ['B']);
+  });
 }

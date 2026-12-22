@@ -81,7 +81,7 @@ void main() {
     final s = state();
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: ListView(children: [GameCard(load: () async => s)]))));
     await tester.pump(const Duration(seconds: 2)); // the lit flame keeps flickering, so the tree never settles
-    expect(find.text('LEVEL 12  ·  SILVER'), findsOneWidget);
+    expect(find.text('EXP LEVEL 12  ·  SILVER'), findsOneWidget);
     expect(find.text('570 EXP to level 13'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
     expect(find.textContaining('quests left'), findsOneWidget, reason: 'one quiet line points to the quest list');
