@@ -2,6 +2,8 @@
 // person's own logs whether the coach has a question today and sends the card: title, why now, and the questions.
 // The app only draws them, so a new kind of check-in needs no app release. At most one a day; "Not now" waits.
 // Answers are checked again on the server; a change that affects the plan rebuilds it with generate-plan.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -90,6 +92,9 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
       _next = result.next;
     });
     if (result.rebuild) {
+      // Rebuilding the plan reloads Today, which can replace this card before its note is seen (on-screen test
+      // 2026-12-22): the note also goes to the screen's message bar, which outlives the reload.
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(result.note), duration: const Duration(seconds: 6)));
       try {
         await widget.api.rebuild();
       } catch (_) {
@@ -194,6 +199,11 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
   bool get _complete => _questions.every((q) => q['optional'] != false || _answers[q['id']] != null);
 
   Future<void> _save() async {
+    final outOfRange = checkinRangeProblem(_questions, _answers);
+    if (outOfRange != null) {
+      setState(() => _error = outOfRange);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -264,6 +274,16 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
         ],
         const SizedBox(height: 8),
         input,
+        // A timed test gets its own timer, so the person can do it on this screen (on-screen test 2026-12-22).
+        if (q['type'] == 'number' && (q['unit'] == 'seconds' || q['id'] == 'sit_to_stand_30s'))
+          TestTimer(
+            countdown: q['id'] == 'sit_to_stand_30s' ? 30 : null,
+            onStop: (seconds) {
+              if (q['unit'] != 'seconds') return;
+              final f = _fields.putIfAbsent(id, TextEditingController.new)..text = '$seconds';
+              setState(() => _answers[id] = num.tryParse(f.text));
+            },
+          ),
       ]),
     );
   }
@@ -288,6 +308,80 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
           ]),
         ]),
       ),
+    );
+  }
+}
+
+/// A message for the first number outside its question's range, or null. Shown on the card instead of saving, so a
+/// typo is never silently dropped as "No results entered" (the server checks the same ranges).
+String? checkinRangeProblem(List<Map<String, dynamic>> questions, Map<String, Object?> answers) {
+  for (final q in questions) {
+    if (q['type'] != 'number') continue;
+    final v = answers[q['id']];
+    if (v is! num) continue;
+    final lo = q['min'] as num?, hi = q['max'] as num?;
+    if ((lo != null && v < lo) || (hi != null && v > hi)) {
+      final unit = q['unit'] is String ? ' ${q['unit']}' : '';
+      return '${q['text']}: enter ${lo ?? 0} to ${hi ?? v}$unit. Check the number and try again.';
+    }
+  }
+  return null;
+}
+
+/// A stopwatch for a hold (fills the seconds in when stopped), or a countdown for a test done in a fixed time.
+class TestTimer extends StatefulWidget {
+  const TestTimer({super.key, this.countdown, required this.onStop});
+  final int? countdown;
+  final void Function(int seconds) onStop;
+
+  @override
+  State<TestTimer> createState() => _TestTimerState();
+}
+
+class _TestTimerState extends State<TestTimer> {
+  Timer? _timer;
+  int _seconds = 0;
+
+  bool get _running => _timer != null;
+
+  void _start() {
+    setState(() => _seconds = widget.countdown ?? 0);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => _seconds += widget.countdown == null ? 1 : -1);
+      if (widget.countdown != null && _seconds <= 0) _stop();
+    });
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    setState(() => _timer = null);
+    HapticFeedback.mediumImpact();
+    widget.onStop(widget.countdown == null ? _seconds : widget.countdown!);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final label = widget.countdown == null ? (_running ? 'Stop at $_seconds s' : 'Start timer') : (_running ? '$_seconds s left' : 'Start 30-second timer');
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(children: [
+        OutlinedButton.icon(
+          onPressed: _running ? (widget.countdown == null ? _stop : null) : _start,
+          icon: Icon(_running ? Icons.stop : Icons.timer_outlined, size: 18),
+          label: Text(label),
+        ),
+        if (!_running && _seconds > 0 && widget.countdown == null) ...[
+          const SizedBox(width: 8),
+          Text('$_seconds s', style: t.bodyMedium),
+        ],
+      ]),
     );
   }
 }

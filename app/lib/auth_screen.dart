@@ -73,10 +73,13 @@ Widget _passwordField({
 );
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, this.captchaCheck = askCaptchaToken});
+  const AuthScreen({super.key, this.captchaCheck = askCaptchaToken, this.startWithSignUp = false});
 
   /// Shows the bot check and returns its token (captcha.dart); tests pass their own.
   final Future<String?> Function(BuildContext context) captchaCheck;
+
+  /// Opens on "Create your account": main.dart passes true on a phone that has never been signed in.
+  final bool startWithSignUp;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -87,7 +90,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
-  bool _signUp = false;
+  late bool _signUp = widget.startWithSignUp;
   bool _hidden = true;
   bool _busy = false;
   String? _error;

@@ -299,9 +299,9 @@ const TESTS: Record<string, Question> = {
   pushup_variant: { id: 'pushup_variant', text: 'Which push-ups?', type: 'choice', options: [yes('full', 'Full'), yes('knee', 'On knees'), yes('incline', 'Hands on a bench or wall')], optional: true },
   pullup_max: { id: 'pullup_max', text: 'Pull-ups from a dead hang (or inverted rows)', type: 'number', unit: 'reps', min: 0, max: 100, optional: true, help: 'Skip it if you have no bar or sturdy table.' },
   pullup_variant: { id: 'pullup_variant', text: 'Which pulls?', type: 'choice', options: [yes('full', 'Pull-ups'), yes('rows', 'Inverted rows')], optional: true },
-  squat_bw_ctrl: { id: 'squat_bw_ctrl', text: 'Squats taking 3 seconds down, full depth', type: 'number', unit: 'reps', min: 0, max: 300, optional: true },
-  sit_to_stand_30s: { id: 'sit_to_stand_30s', text: 'Chair stands in 30 seconds, arms crossed', type: 'number', unit: 'reps', min: 0, max: 60, optional: true },
-  plank_hold: { id: 'plank_hold', text: 'Front plank hold', type: 'number', unit: 'seconds', min: 0, max: 900, optional: true, help: 'Stop when your hips sag.' },
+  squat_bw_ctrl: { id: 'squat_bw_ctrl', text: 'Squats taking 3 seconds down, full depth', type: 'number', unit: 'reps', min: 0, max: 300, optional: true, help: 'Feet shoulder-width, count 3 seconds down, stand up. Stop when depth or control goes, or if anything hurts.' },
+  sit_to_stand_30s: { id: 'sit_to_stand_30s', text: 'Chair stands in 30 seconds, arms crossed', type: 'number', unit: 'reps', min: 0, max: 60, optional: true, help: 'Use a steady chair against a wall. Stand up fully and sit back down; count the full stands. Use the timer below.' },
+  plank_hold: { id: 'plank_hold', text: 'Front plank hold', type: 'number', unit: 'seconds', min: 0, max: 900, optional: true, help: 'Forearms on the floor, body straight from head to heels. Use the timer below and stop when your hips sag.' },
   run_5k: { id: 'run_5k', text: '5 km time, run or run-walk', type: 'number', unit: 'minutes', min: 10, max: 120, optional: true, help: 'Skip it today; do it on your next run day.' },
 };
 export const TEST_IDS = ['pushup_max', 'pullup_max', 'squat_bw_ctrl', 'sit_to_stand_30s', 'plank_hold', 'run_5k'] as const;
@@ -433,6 +433,22 @@ export interface Effects {
 const MINUTES = [20, 30, 45, 60, 75, 90];
 const choice = (q: Question, v: unknown) => (typeof v === 'string' && q.options?.some((o) => o.value === v) ? v : null);
 
+/** A message for the first number answer outside its question's range, or null. The card shows it instead of
+ * silently dropping the result (live test 2026-12-22: a typo gave "No results entered"). */
+export function rangeProblem(card: CheckinCard, raw: unknown): string | null {
+  const a = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
+  for (const q of card.questions) {
+    if (q.type !== 'number') continue;
+    const v = a[q.id];
+    if (v === undefined || v === null || (typeof v === 'string' && !v.trim())) continue;
+    const num = typeof v === 'number' ? v : Number(v);
+    const lo = q.min ?? -Infinity, hi = q.max ?? Infinity;
+    if (!Number.isFinite(num)) return `${q.text}: enter a number.`;
+    if (num < lo || num > hi) return `${q.text}: enter ${lo} to ${hi}${q.unit ? ` ${q.unit}` : ''}. Check the number and try again.`;
+  }
+  return null;
+}
+
 /** The answers that fit the card's questions; anything else is dropped. Throws when the health screen is missing. */
 export function cleanAnswers(card: CheckinCard, raw: unknown): Record<string, string | number | string[]> {
   const a = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
@@ -496,15 +512,28 @@ const GOAL_TESTS: Record<string, string[]> = {
 };
 export const MAX_TEST_LEVEL = 3; // as the goal_levels policy allows for anything but a passed level check
 
-/** A starting level per goal from the test results: the weakest relevant test (a coach places at the weakest link). */
-export function levelsFromTests(results: Effects['tests'], goals: string[], sex: string | null): Record<string, number> {
+// One test day is a snapshot, not a history: the level it gives is capped at one step above the experience the person
+// reported (live test 2026-12-22: a "none yet" calisthenics beginner holding a 95 s plank jumped to Level 3). Higher
+// levels come from re-tests and the goal's level check. Plank and chair stands measure general fitness, not a goal's
+// skill, so on their own they place a goal at Level 1 at most.
+const EXPERIENCE_LEVEL: Record<string, number> = { none: 0, beginner: 1, intermediate: 2, advanced: 3 };
+const GENERAL_TEST_MAX = 1;
+
+/** A starting level per goal from the test results: the weakest relevant test (a coach places at the weakest link),
+ * capped by the experience the person reported for that goal, when known. */
+export function levelsFromTests(results: Effects['tests'], goals: string[], sex: string | null, experience: Record<string, string> = {}): Record<string, number> {
   const lv = new Map(results.map((r) => [r.test, testLevel(r.test, r.value, r.variant, sex)]));
   const out: Record<string, number> = {};
   for (const g of goals) {
     const own = (GOAL_TESTS[g] ?? []).filter((t) => lv.has(t));
-    const use = own.length ? own : ['plank_hold', 'sit_to_stand_30s'].filter((t) => lv.has(t));
+    const general = !own.length;
+    const use = general ? ['plank_hold', 'sit_to_stand_30s'].filter((t) => lv.has(t)) : own;
     if (!use.length) continue;
-    out[g] = Math.min(MAX_TEST_LEVEL, ...use.map((t) => lv.get(t)!));
+    let level = Math.min(MAX_TEST_LEVEL, ...use.map((t) => lv.get(t)!));
+    if (general) level = Math.min(level, GENERAL_TEST_MAX);
+    const exp = EXPERIENCE_LEVEL[experience[g] ?? ''];
+    if (exp !== undefined) level = Math.min(level, exp + 1);
+    out[g] = level;
   }
   return out;
 }
@@ -513,7 +542,7 @@ export function levelsFromTests(results: Effects['tests'], goals: string[], sex:
 export function applyAnswers(
   kind: CheckinKind,
   a: Record<string, string | number | string[]>,
-  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[] },
+  ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[]; experience?: Record<string, string> },
 ): Effects {
   const e: Effects = { profile: {}, diet: {}, tests: [], levels: {}, rebuild: false, next: null, note: 'Thanks. I’ll keep this in mind.' };
   const minutes = (step: number) => {
@@ -527,10 +556,12 @@ export function applyAnswers(
     case 'retest': {
       for (const t of TEST_IDS) {
         if (typeof a[t] !== 'number') continue;
-        const variant = t === 'pushup_max' ? (a.pushup_variant as string | undefined) ?? 'full' : t === 'pullup_max' ? (a.pullup_variant as string | undefined) ?? 'full' : null;
+        // Type not given: assume the easier version (knee push-ups, inverted rows), so a result never over-places.
+        const variant = t === 'pushup_max' ? (a.pushup_variant as string | undefined) ?? 'knee' : t === 'pullup_max' ? (a.pullup_variant as string | undefined) ?? 'rows' : null;
         e.tests.push({ test: t, value: a[t] as number, variant });
       }
-      e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex);
+      // A first test is capped by reported experience; a re-test moves on from the current level (checkin-io).
+      e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex, kind === 'level_test' ? ctx.experience : {});
       e.rebuild = Object.keys(e.levels).length > 0;
       e.note = e.tests.length
         ? (e.rebuild ? 'Saved. Your plan now starts from what you can do; re-test after about 12 sessions.' : 'Saved as your baseline.')

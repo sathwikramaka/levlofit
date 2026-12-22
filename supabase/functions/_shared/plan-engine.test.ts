@@ -446,7 +446,7 @@ test('3.4 schedule: chosen weekdays cap the week and are copied to the plan; non
 });
 
 test('protein for BMI 30 or more stays on body weight until a reference-weight source is approved (B6 blocker)', () => {
-  // No source in data/handbook_v4/sources_register.csv supports a reference or adjusted body weight, so the engine
+  // No source in the Handbook sources register supports a reference or adjusted body weight, so the engine
   // keeps g/kg of actual weight (ISSN). This test records today's behaviour; change it with a sourced rule only.
   const heavy = generatePlan({ ...base, heightCm: 170, weightKg: 110, weightGoal: 'cut' }); // BMI 38.1
   assert.equal(heavy.nutrition.proteinG, Math.round(110 * heavy.nutrition.proteinPerKg));
@@ -643,4 +643,32 @@ test('3.7 protein per meal, deload and busy weeks', () => {
   assert.equal(generatePlan({ ...base, goals: [g('running', 'intermediate')] }).deload, null);
   assert.equal(p.busyWeek.strengthSessionsPerWeek, 1);
   assert.equal(generatePlan({ ...base, ageYears: 62 }).busyWeek.strengthSessionsPerWeek, 2);
+});
+
+test('live test fixes: very low or very high BMI sends the person to a doctor with a light plan', () => {
+  const thin = generatePlan({ ...base, weightKg: 45, heightCm: 175, weightGoal: 'bulk' }); // BMI 14.7
+  assert.equal(thin.medicalHold, true);
+  assert.equal(finding(thin, 'very_underweight')?.level, 'stop');
+  assert.ok(finding(thin, 'medical_hold'));
+  assert.equal(thin.weightGoal, 'maintain', 'below BMI 16 a surplus waits for a doctor');
+  assert.deepEqual(thin.levelTests, [], 'no maximal tests under a medical hold');
+  assert.ok(thin.goals.every((g) => g.startLevel <= MEDICAL_MAX_LEVEL));
+  const big = generatePlan({ ...base, weightKg: 125, heightCm: 170, weightGoal: 'cut' }); // BMI 43.3
+  assert.equal(big.medicalHold, true);
+  assert.equal(finding(big, 'very_high_bmi')?.level, 'stop');
+  assert.equal(big.weightGoal, 'cut', 'steady fat loss stays the aim');
+  const normal = generatePlan(base);
+  assert.equal(normal.medicalHold, false);
+});
+
+test('live test fixes: an older beginner gets gentle tests; an injury removes the tests that load it', () => {
+  const older = generatePlan({ ...base, ageYears: 78, goals: [{ ...base.goals[0], goal: 'general', name: 'General fitness', kind: 'general' as never, experience: 'none' }] });
+  const ids = older.levelTests.map((t) => t.id);
+  assert.ok(!ids.includes('run_5k') && !ids.includes('squat_bw_ctrl') && !ids.includes('pullup_max'), ids.join());
+  assert.ok(ids.includes('sit_to_stand_30s'));
+  const knee = generatePlan({ ...base, injuries: 'left knee ACL tear, squats and stairs hurt' });
+  const kneeIds = knee.levelTests.map((t) => t.id);
+  assert.ok(!kneeIds.includes('squat_bw_ctrl') && !kneeIds.includes('run_5k') && !kneeIds.includes('sit_to_stand_30s'), kneeIds.join());
+  const shoulder = generatePlan({ ...base, injuries: 'right shoulder impingement' });
+  assert.ok(!shoulder.levelTests.some((t) => t.id === 'pushup_max' || t.id === 'pullup_max'));
 });

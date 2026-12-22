@@ -64,7 +64,9 @@ void main() {
     expect(r.answers.single, {'length': 'too_long', 'waist': 84});
     expect(r.rebuilt, [true]);
     expect(r.changed, [true]);
-    expect(find.text('Saved. Your sessions are now 30 minutes.'), findsOneWidget);
+    // On the card and, because the plan is rebuilt, in the message bar too (a reload can replace the card).
+    expect(find.text('Saved. Your sessions are now 30 minutes.'), findsNWidgets(2));
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.text('Saved. Your sessions are now 30 minutes.')), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
     expect(find.text('FROM YOUR COACH'), findsNothing);
@@ -103,5 +105,14 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(r.answers.single, {'flags': ['none']}, reason: '"None of these" clears the others');
+  });
+
+  test('a number outside its range is reported, not dropped', () {
+    final qs = [
+      {'id': 'plank_hold', 'type': 'number', 'text': 'Front plank hold', 'unit': 'seconds', 'min': 0, 'max': 900},
+    ];
+    expect(checkinRangeProblem(qs, {'plank_hold': 1200}), 'Front plank hold: enter 0 to 900 seconds. Check the number and try again.');
+    expect(checkinRangeProblem(qs, {'plank_hold': 95}), isNull);
+    expect(checkinRangeProblem(qs, {}), isNull);
   });
 }

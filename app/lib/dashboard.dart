@@ -987,7 +987,7 @@ class _Bento extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 104), // room for the floating Levlofit AI button
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 136), // room for the floating Levlofit AI button
           children: staggered([
             Row(children: [
               Expanded(
@@ -1019,7 +1019,10 @@ class _Bento extends StatelessWidget {
               if (row.length == 2) _Pair(left: card(row[0]), right: card(row[1])) else if (halfCards.contains(row.single)) IntrinsicHeight(child: card(row.single)) else card(row.single),
               // Next steps and safety alerts are not customisable: they sit right under today's session.
               if (row.length == 1 && row.first == 'today') ...[
-                if (!data.assessed.contains(goals.first['goal']) && data.levels.containsKey(goals.first['goal'])) ...[
+                // One way to find the level at a time: when the plan has level tests, the coach's test card below asks
+                // (on-screen test 2026-12-22 showed "Find your real level" and "Find your level" together).
+                if (!data.assessed.contains(goals.first['goal']) && data.levels.containsKey(goals.first['goal']) &&
+                    (checkins == null || ((plan['levelTests'] as List?) ?? const []).isEmpty)) ...[
                   const SizedBox(height: 12),
                   _LevelPrompt(goalName: (goals.first['name'] ?? goals.first['goal']) as String, onTap: onCheckLevel),
                 ],
@@ -1208,9 +1211,11 @@ class _TodayCard extends StatelessWidget {
           if (done) Text('DONE', style: monoLabel(context).copyWith(color: successColor(context))),
         ]),
         const SizedBox(height: 10),
-        Text(isTrainingDay ? name : 'Rest day', style: t.titleLarge),
+        // A session logged on a planned rest day counts: the card says so instead of still showing "Rest day".
+        Text(isTrainingDay ? name : (done ? 'Extra session logged' : 'Rest day'), style: t.titleLarge),
         const SizedBox(height: 2),
-        Text(isTrainingDay ? meta : 'Sleep, walk and eat well.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+        Text(isTrainingDay ? meta : (done ? 'Today was a rest day on your plan. Good work; keep tomorrow easy if you are sore.' : 'Sleep, walk and eat well.'),
+            style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         if (isTrainingDay) ...[
           // A run day's strength add-on comes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) ...[

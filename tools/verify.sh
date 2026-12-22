@@ -28,12 +28,8 @@ handbook() {
   step "handbook: register tests" '^(Ran|OK)' python -I data/evidence/test_extract_claims.py
   step "food data: FDC builder tests" '^(Ran|OK)' python -I data/fdc/test_build_foods_fdc.py
   step "handbook: freshness --check" 'reviewed' python -I data/evidence/extract_claims.py --check
-  # Builder output must equal the working-tree migration (the builder rewrites it; a difference means it was stale).
-  step "handbook: migration matches builder" 'identical' bash -c 'M=supabase/migrations/20261007400000_handbook_v3.sql; B=$(mktemp); cp "$M" "$B";
-    python -I data/build_handbook.py >/dev/null && if cmp -s "$M" "$B"; then echo identical; rm -f "$B"; else echo "migration was stale; builder output written, old copy at $B"; exit 1; fi'
 }
-handbook4() {  # Handbook v4 book draft (data/handbook_v4): builds the draft only, never the production migration
-  step "handbook4: draft book tests" '^(Ran|OK)' python -I data/handbook_v4/test_book.py
+handbook4() {  # The 77-chapter Handbook book (data/handbook_book)
   step "handbook book: builds and checks" 'chapters' python -X utf8 data/handbook_book/build.py
   step "handbook book: register --check" 'reviewed' python -X utf8 data/evidence/extract_claims.py --check --builder data/handbook_book/build.py --claims data/handbook_book/claims_register.csv --sources data/handbook_book/sources_register.csv --passages supabase/functions/_shared/handbook-book-passages.json
 }

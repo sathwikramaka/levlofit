@@ -327,12 +327,37 @@ function testTargets(t: TestRow, sex: Sex): string[] {
   return t.men.map((v) => (v === '-' ? v : (Math.round((Number(v) * f) / 0.05 + 1e-9) * 0.05).toFixed(2).replace(/0$/, '')));
 }
 
+const OLDER_BEGINNER_SKIP = new Set(['run_5k', 'squat_bw_ctrl', 'pullup_max']);
+// Tests that load an injured area are left out (live test 2026-12-22: "left knee ACL tear, squats and stairs hurt"
+// still got the full-depth squat test). Keyword match on the person's own words; anything unclear keeps the test out.
+const INJURY_TESTS: { match: RegExp; tests: string[] }[] = [
+  { match: /\b(knee|knees|acl|mcl|pcl|menisc\w*|patell\w*|hip|hips|ankle|ankles|foot|feet|achilles|shin|shins|calf|calves|hamstring\w*|quad\w*|groin|stairs?)\b/i,
+    tests: ['squat_bw_ctrl', 'sit_to_stand_30s', 'run_5k', 'squat_5rm_ratio', 'deadlift_5rm_ratio'] },
+  { match: /\b(back|spine|spinal|disc|discs|sciatica|lumbar|slipped)\b/i, tests: ['squat_bw_ctrl', 'run_5k', 'squat_5rm_ratio', 'deadlift_5rm_ratio', 'pullup_max'] },
+  { match: /\b(shoulder|shoulders|rotator|elbow|elbows|wrist|wrists|hand|hands|chest|pec|pecs|neck)\b/i,
+    tests: ['pushup_max', 'pullup_max', 'plank_hold', 'bench_5rm_ratio'] },
+];
+
+/** The test ids an injury note rules out. */
+export function injuredTests(injuries: string | undefined | null): Set<string> {
+  const out = new Set<string>();
+  if (!injuries) return out;
+  for (const r of INJURY_TESTS) if (r.match.test(injuries)) r.tests.forEach((t) => out.add(t));
+  return out;
+}
+
 /** The level tests for the goals that train now, or none while a doctor's clearance or pregnancy rules out maximal efforts. */
 export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kind: SessionKind }[], hold: boolean): LevelTest[] {
   const pregnant = (input.healthFlags ?? []).includes('pregnancy') || (input.conditions?.includes('pregnancy') ?? false);
   if (hold || pregnant) return [];
   const older = input.ageYears >= OLDER_ADULT_AGE;
+  // An older beginner gets the gentle tests only (chair stands, push-ups to a bench, plank), never a timed 5 km, deep
+  // squats or pull-ups on day one (live test 2026-12-22: a 78-year-old beginner was given a timed 5 km).
+  const olderBeginner = older && input.goals.length > 0 && levelOf(input.goals[0]) <= FOUNDATION_MAX_LEVEL;
+  const hurt = injuredTests(input.injuries);
   const picked = TEST_TABLE.filter((t) => {
+    if (hurt.has(t.id)) return false;
+    if (olderBeginner && OLDER_BEGINNER_SKIP.has(t.id)) return false;
     if (t.heavy && older) return false;
     if (t.id === 'sit_to_stand_30s') return input.ageYears >= CHAIR_STAND_AGE;
     if (t.id === 'plank_hold') return true;
@@ -628,6 +653,35 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       source: SRC.acsmScreen,
     });
   }
+  if (bmi < THIN_HOLD_BMI) {
+    findings.push({
+      id: 'very_underweight',
+      level: 'stop',
+      title: 'See a doctor before you train hard',
+      why: `Your BMI is ${bmi}, well below the healthy range (18.5 and above). A weight this low can come from an illness or from not eating enough, and it raises the risk of injury and of low energy. Please see a doctor first. Until then the plan keeps training light${bmi < SEVERE_THIN_BMI ? ', and weight gain should be guided by a doctor or dietitian' : ' and focuses on eating enough'}.`,
+      source: SRC.bmiWho,
+    });
+    // A cut is moved to maintenance below (cut_underweight); below 16 a surplus waits for a doctor too.
+    if (bmi < SEVERE_THIN_BMI && weightGoal === 'bulk') weightGoal = 'maintain';
+  }
+  if (bmi >= OBESITY_HOLD_BMI) {
+    findings.push({
+      id: 'very_high_bmi',
+      level: 'stop',
+      title: 'Check with a doctor before hard training',
+      why: `Your BMI is ${bmi}. At this size a doctor's check before harder training keeps your heart and joints safe. Until then the plan keeps training light and joint-friendly; steady fat loss is still the aim. Your protein target is worked out from your full body weight, which at this size gives a high number: ask the doctor or a dietitian to confirm it.`,
+      source: `${SRC.bmiWho}; ${SRC.acsmScreen}`,
+    });
+  }
+  if (bodyHold(input) && !findings.some((f) => f.id === 'medical_hold')) {
+    findings.push({
+      id: 'medical_hold',
+      level: 'change',
+      title: 'Light training until a doctor clears you',
+      why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose.`,
+      source: SRC.bmiWho,
+    });
+  }
   if (flags.includes('pregnancy')) {
     findings.push({
       id: 'pregnancy',
@@ -766,7 +820,17 @@ const FOUNDATION_MAX_LEVEL = 1;
 // Medical hold (3.2): the highest level any goal trains at until a doctor clears the person; the same cap as the
 // level check with a health flag (assess.ts).
 export const MEDICAL_MAX_LEVEL = RULES.r_screen_stop.value;
-const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy');
+// Body size outside the range a self-guided plan should start from: a doctor first, light training until then (live
+// test 2026-12-22: BMI 14.7 got a normal training plan). WHO: below 17 is moderate, below 16 severe thinness; 40 and
+// above is class III obesity.
+const THIN_HOLD_BMI = 17;
+const SEVERE_THIN_BMI = 16;
+const OBESITY_HOLD_BMI = 40;
+const bodyHold = (input: PlanInput) => {
+  const b = bmiOf(input);
+  return b < THIN_HOLD_BMI || b >= OBESITY_HOLD_BMI;
+};
+const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy') || bodyHold(input);
 const extrasAllowed = (primaryLevel: number) => (primaryLevel <= FOUNDATION_MAX_LEVEL ? 0 : primaryLevel === 2 ? 1 : RECOMMENDED_MAX_GOALS - 1);
 
 /** Index of the endurance extra that trains beside a beginner's strength (3.6), or -1. Strength main goal at Level 1 or

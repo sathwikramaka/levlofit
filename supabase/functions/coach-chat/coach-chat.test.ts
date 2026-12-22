@@ -7,7 +7,7 @@ import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { generatePlan, validateInput } from '../_shared/plan-engine.ts';
 import { evidenceNote, retrieve } from '../_shared/handbook.ts';
-import { acceptSummary, firstSentences, isSmallTalk, newSuggestions, PENDING_MAX, summaryDue, SUMMARY_LABEL, SUMMARY_MAX, SUMMARY_READ, SUMMARY_RULES } from '../_shared/coach-context.ts';
+import { acceptSummary, firstSentences, isSmallTalk, newSuggestions, PENDING_MAX, summaryDue, SUMMARY_LABEL, SUMMARY_MAX, SUMMARY_READ, SUMMARY_RULES, restrictedMentions } from '../_shared/coach-context.ts';
 // @ts-ignore: plain JS test double
 import { fakeClient } from '../_test/supabase-server-mock.mjs';
 
@@ -2088,4 +2088,21 @@ test('web search: with a key, topic words go to Tavily, results are cited with t
   } finally {
     delete env.TAVILY_API_KEY;
   }
+});
+
+test('food check: a reply that turns beef down is not flagged; one that suggests it is', () => {
+  const terms = ['beef', 'pork'];
+  assert.deepEqual(restrictedMentions('Levlofit never suggests beef. Try grilled chicken or paneer instead.', terms), []);
+  assert.deepEqual(restrictedMentions('I can’t suggest pork, so here is a chicken curry.', terms), []);
+  assert.deepEqual(restrictedMentions('Have a beef stir-fry tonight for protein.', terms), ['beef']);
+});
+
+test('a memory line wrapped in markdown is never shown; red flags name emergency care', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  fakeLlm(['Stop training now and get emergency care.\n\n**NOTE: other: had chest pain during squats**']);
+  const res = await post({ message: 'I had chest pain during squats', threadId: THREAD });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.doesNotMatch(body.reply, /NOTE/);
+  assert.match(systemPrompt(), /emergency care \(call 112 in India/);
 });
