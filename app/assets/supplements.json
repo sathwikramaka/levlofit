@@ -22,7 +22,8 @@
       "reference": "Reference intake 600 IU (15 mcg) a day for adults to 70 (ICMR-NIN 2020, NIH). Upper limit 4,000 IU (100 mcg) a day unless a doctor prescribes more for a measured deficiency.",
       "caution": "Get a blood test (25-OH vitamin D) before high doses. Too much over months raises blood calcium. Check with a doctor if you have kidney disease, kidney stones or take heart or diuretic medicines.",
       "who": "People with little midday sun on bare skin, a measured low level, older adults.",
-      "sources": ["NIH Office of Dietary Supplements, Vitamin D fact sheet for health professionals", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Vitamin D fact sheet for health professionals", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "check_capsule"
     },
     {
       "id": "b12",
@@ -35,7 +36,8 @@
       "reference": "Reference intake 2.2 to 2.5 mcg a day for adults (ICMR-NIN 2020; NIH 2.4 mcg). No upper limit set; supplements often carry 500 to 1,000 mcg because only a small share is absorbed.",
       "caution": "Metformin and acid-reducing medicines (PPIs) lower B12 over time: tell your doctor. Tingling, numbness or tiredness need a blood test, not just a supplement.",
       "who": "Vegetarians and vegans, people over 50, people on metformin or long-term acid reducers.",
-      "sources": ["NIH Office of Dietary Supplements, Vitamin B12 fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Vitamin B12 fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "veg"
     },
     {
       "id": "omega3",
@@ -48,7 +50,8 @@
       "reference": "Most capsules give 250 to 1,000 mg EPA plus DHA. Up to 5 g a day of EPA plus DHA from supplements is considered safe (US FDA, EFSA). Flaxseed oil gives ALA, which the body turns into very little EPA or DHA.",
       "caution": "Talk to your doctor first if you take blood thinners or have a bleeding disorder or surgery coming up.",
       "who": "People who eat oily fish less than twice a week, including vegetarians (algal oil).",
-      "sources": ["NIH Office of Dietary Supplements, Omega-3 fatty acids fact sheet", "EFSA Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA, 2012"]
+      "sources": ["NIH Office of Dietary Supplements, Omega-3 fatty acids fact sheet", "EFSA Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA, 2012"],
+      "veg": "fish_or_algal"
     },
     {
       "id": "creatine",
@@ -61,7 +64,8 @@
       "reference": "3 to 5 g a day; a loading phase is optional (ISSN 2017). Water weight of 1 to 2 kg in the first weeks is normal.",
       "caution": "Not with kidney disease unless your doctor agrees. Buy plain creatine monohydrate from a tested brand.",
       "who": "Anyone training for strength, muscle or power; vegetarians often respond well.",
-      "sources": ["Kreider et al., ISSN position stand: creatine, J Int Soc Sports Nutr 2017"]
+      "sources": ["Kreider et al., ISSN position stand: creatine, J Int Soc Sports Nutr 2017"],
+      "veg": "veg"
     },
     {
       "id": "whey",
@@ -74,7 +78,8 @@
       "reference": "One scoop is usually 20 to 30 g protein; your plan counts it in the day's protein (ISSN 2017: 1.4 to 2.0 g protein per kg a day for most people who train).",
       "caution": "With kidney disease, ask your doctor. Choose third-party tested products; check the label for added sugar.",
       "who": "People who cannot reach their protein target from food.",
-      "sources": ["Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017"]
+      "sources": ["Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017"],
+      "veg": "veg"
     },
     {
       "id": "caffeine",
@@ -87,7 +92,8 @@
       "reference": "3 to 6 mg per kg body weight works for most (ISSN 2021). Healthy adults: up to 400 mg a day in total from all sources (EFSA). A cup of filter coffee has roughly 80 to 120 mg.",
       "caution": "Not in pregnancy above 200 mg a day, or with heart rhythm problems, high blood pressure or anxiety without a doctor's advice. Pre-workout powders may stack several stimulants; read the label.",
       "who": "People who tolerate caffeine and train hard or long.",
-      "sources": ["Guest et al., ISSN position stand: caffeine and exercise performance, J Int Soc Sports Nutr 2021", "EFSA Scientific Opinion on the safety of caffeine, 2015"]
+      "sources": ["Guest et al., ISSN position stand: caffeine and exercise performance, J Int Soc Sports Nutr 2021", "EFSA Scientific Opinion on the safety of caffeine, 2015"],
+      "veg": "veg"
     },
     {
       "id": "magnesium",
@@ -100,7 +106,8 @@
       "reference": "Reference intake about 400 to 420 mg for men and 310 to 320 mg for women a day from all sources (NIH). Upper limit from supplements 350 mg a day; more causes loose stools.",
       "caution": "Not with kidney disease unless a doctor agrees. Keep 2 hours away from some antibiotics and thyroid medicine.",
       "who": "People who eat few whole grains, nuts or greens.",
-      "sources": ["NIH Office of Dietary Supplements, Magnesium fact sheet"]
+      "sources": ["NIH Office of Dietary Supplements, Magnesium fact sheet"],
+      "veg": "check_capsule"
     },
     {
       "id": "zinc",
@@ -113,7 +120,8 @@
       "reference": "Reference intake 11 mg (men) and 8 mg (women) a day (NIH; ICMR-NIN 2020 gives 17 and 13 mg for Indian diets high in phytate). Upper limit 40 mg a day.",
       "caution": "Long use above the upper limit causes copper deficiency.",
       "who": "Vegetarians and vegans with low intake; only if your diet or a doctor says so.",
-      "sources": ["NIH Office of Dietary Supplements, Zinc fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Zinc fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "check_capsule"
     },
     {
       "id": "iron",
@@ -126,7 +134,8 @@
       "reference": "Reference intake about 19 mg (men) and 29 mg (women) a day for Indian diets (ICMR-NIN 2020). Upper limit 45 mg a day without medical advice (NIH).",
       "caution": "Take iron only after a blood test or on a doctor's advice: too much is harmful. Keep away from children.",
       "who": "People with a measured low iron or anaemia; often women with heavy periods.",
-      "sources": ["NIH Office of Dietary Supplements, Iron fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Iron fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "check_capsule"
     },
     {
       "id": "calcium",
@@ -139,7 +148,8 @@
       "reference": "Reference intake 1,000 mg a day for adults (ICMR-NIN 2020; NIH 1,000 to 1,200 mg). Upper limit 2,500 mg a day for adults to 50 from food and supplements.",
       "caution": "Count dairy first; many people do not need a tablet. Too much raises the risk of kidney stones.",
       "who": "People who eat little dairy, ragi or other calcium foods.",
-      "sources": ["NIH Office of Dietary Supplements, Calcium fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Calcium fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "check_capsule"
     },
     {
       "id": "multivitamin",
@@ -152,7 +162,8 @@
       "reference": "Choose one near 100% of reference intakes, not megadoses.",
       "caution": "Add up vitamin D, iron and zinc with any single supplements you take so you stay under the upper limits.",
       "who": "People with a very limited diet.",
-      "sources": ["NIH Office of Dietary Supplements, Multivitamin/mineral supplements fact sheet"]
+      "sources": ["NIH Office of Dietary Supplements, Multivitamin/mineral supplements fact sheet"],
+      "veg": "check_capsule"
     },
     {
       "id": "electrolytes",
@@ -165,7 +176,8 @@
       "reference": "Sweat losses vary widely; ORS sachets are made to WHO's formula. Sports drinks also carry sugar.",
       "caution": "With high blood pressure, heart or kidney disease, ask your doctor before adding salt.",
       "who": "People training long or in Indian summer heat, heavy sweaters.",
-      "sources": ["Sawka et al., ACSM position stand: exercise and fluid replacement, Med Sci Sports Exerc 2007"]
+      "sources": ["Sawka et al., ACSM position stand: exercise and fluid replacement, Med Sci Sports Exerc 2007"],
+      "veg": "veg"
     },
     {
       "id": "beta_alanine",
@@ -178,7 +190,8 @@
       "reference": "4 to 6 g a day for at least 2 to 4 weeks (ISSN 2015).",
       "caution": "Tingling skin (paraesthesia) is common and harmless; smaller split doses reduce it.",
       "who": "People doing intervals, HYROX, combat sports or high-rep work.",
-      "sources": ["Trexler et al., ISSN position stand: beta-alanine, J Int Soc Sports Nutr 2015"]
+      "sources": ["Trexler et al., ISSN position stand: beta-alanine, J Int Soc Sports Nutr 2015"],
+      "veg": "veg"
     },
     {
       "id": "citrulline",
@@ -191,7 +204,8 @@
       "reference": "Studies use 6 to 8 g citrulline malate.",
       "caution": "Usually well tolerated; can upset the stomach.",
       "who": "Optional; not needed.",
-      "sources": ["Trexler et al., Effects of citrulline supplementation on exercise performance: a meta-analysis, Sports Med 2019"]
+      "sources": ["Trexler et al., Effects of citrulline supplementation on exercise performance: a meta-analysis, Sports Med 2019"],
+      "veg": "veg"
     },
     {
       "id": "bcaa",
@@ -204,7 +218,8 @@
       "reference": "No reference intake; protein foods supply them.",
       "caution": "Money is better spent on food protein.",
       "who": "Rarely useful when protein intake is adequate.",
-      "sources": ["Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017"]
+      "sources": ["Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017"],
+      "veg": "check_capsule"
     },
     {
       "id": "ashwagandha",
@@ -217,7 +232,8 @@
       "reference": "Studies commonly use 300 to 600 mg of root extract a day for up to 8 to 12 weeks.",
       "caution": "Not in pregnancy or breastfeeding. Avoid with thyroid disease, autoimmune disease or sedatives unless a doctor agrees; rare liver injury has been reported.",
       "who": "Optional; ask your doctor if you take any medicine.",
-      "sources": ["NIH Office of Dietary Supplements, Ashwagandha fact sheet for health professionals"]
+      "sources": ["NIH Office of Dietary Supplements, Ashwagandha fact sheet for health professionals"],
+      "veg": "check_capsule"
     },
     {
       "id": "vitamin_c",
@@ -230,7 +246,8 @@
       "reference": "Reference intake 80 mg (men) and 65 mg (women) a day (ICMR-NIN 2020). Upper limit 2,000 mg a day (NIH).",
       "caution": "Very high doses cause stomach upset and, in some people, kidney stones.",
       "who": "People eating little fruit or vegetables.",
-      "sources": ["NIH Office of Dietary Supplements, Vitamin C fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Vitamin C fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "veg"
     },
     {
       "id": "collagen",
@@ -243,7 +260,8 @@
       "reference": "Studies use 10 to 15 g with about 50 mg vitamin C.",
       "caution": "Does not count fully toward your protein target as a complete protein. Most collagen powders come from cattle or pigs, which Levlofit never suggests: if you use one, choose a fish (marine) collagen and check the label.",
       "who": "Optional, for tendon rehab under a physiotherapist.",
-      "sources": ["Shaw et al., Vitamin C-enriched gelatin supplementation before intermittent activity augments collagen synthesis, Am J Clin Nutr 2017"]
+      "sources": ["Shaw et al., Vitamin C-enriched gelatin supplementation before intermittent activity augments collagen synthesis, Am J Clin Nutr 2017"],
+      "veg": "fish"
     },
     {
       "id": "probiotic",
@@ -256,7 +274,8 @@
       "reference": "Doses are counted in CFU and differ by product.",
       "caution": "Ask a doctor if you have a weakened immune system.",
       "who": "Optional; a specific reason (for example after antibiotics) matters.",
-      "sources": ["NIH Office of Dietary Supplements, Probiotics fact sheet"]
+      "sources": ["NIH Office of Dietary Supplements, Probiotics fact sheet"],
+      "veg": "check_capsule"
     },
     {
       "id": "folate",
@@ -269,7 +288,35 @@
       "reference": "Reference intake about 300 mcg a day for adults, 570 mcg in pregnancy (ICMR-NIN 2020). Upper limit 1,000 mcg a day from supplements and fortified food (NIH).",
       "caution": "High folic acid can hide a B12 deficiency: check B12 too.",
       "who": "Anyone planning pregnancy or pregnant (on medical advice), very limited diets.",
-      "sources": ["NIH Office of Dietary Supplements, Folate fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"]
+      "sources": ["NIH Office of Dietary Supplements, Folate fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
+      "veg": "check_capsule"
+    }
+  ],
+  "vegLabels": {
+    "veg": "Vegetarian as usually sold (tablet or powder). Check the green dot.",
+    "check_capsule": "Often sold as capsules or softgels: choose ones marked vegetarian (green dot, or \"veg capsule\").",
+    "fish_or_algal": "Fish oil is not vegetarian; algal oil is the vegetarian choice.",
+    "fish": "Choose a fish (marine) source; Levlofit never suggests beef or pork sources."
+  },
+  "basics": ["Every supplement is optional. Food comes first, and your plan works without any of them.", "Capsules and softgels are often made of gelatin, which usually comes from beef or pork. Choose ones marked vegetarian (green dot, or \"veg capsule\").", "Ask a doctor or pharmacist before starting any supplement if you are pregnant or breastfeeding, have kidney or liver disease, take regular medicines, or are under 18.", "Choose third-party tested products, and add up the same vitamin or mineral across products so you stay under its upper limit."],
+  "notWorthIt": [
+    {
+      "id": "fat_burners",
+      "name": "Fat burners and weight-loss pills",
+      "why": "Little is known about whether weight-loss supplements work, and some have been linked to physical harm. Fat loss comes from eating a little less, with protein and training.",
+      "sources": ["NIH Office of Dietary Supplements, Dietary supplements for weight loss fact sheet for health professionals (citing the US Government Accountability Office)"]
+    },
+    {
+      "id": "testosterone_boosters",
+      "name": "Testosterone boosters (tribulus, DHEA)",
+      "why": "Studies of tribulus found no effect on strength, lean body mass or sex hormone levels, and the research does not support DHEA for exercise or performance.",
+      "sources": ["NIH Office of Dietary Supplements, Dietary supplements for exercise and athletic performance fact sheet for health professionals"]
+    },
+    {
+      "id": "bcaa",
+      "name": "BCAAs when you already eat enough protein",
+      "why": "Studies have not consistently shown that BCAAs improve performance, build muscle or help recovery. Whole protein from food or a protein powder already contains them.",
+      "sources": ["NIH Office of Dietary Supplements, Dietary supplements for exercise and athletic performance fact sheet for health professionals", "Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017"]
     }
   ]
 }
