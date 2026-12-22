@@ -45,6 +45,8 @@ const _catalogue = <String, (String, int, String)>{
   'X001': ('Soya chunks', 1, 'dry'),
   'H012': ('Peanuts', 1, 'raw'),
   'L002': ('Cow milk', 1, 'ml'),
+  // Owner request 2026-12-22 (his own coach prompt): curd and sattu as cheap no-cook protein.
+  'curd': ('Curd (dahi)', 1, 'raw'),
   'M004': ('Eggs, boiled', 1, 'egg'),
   'L003': ('Paneer (Indian cottage cheese)', 2, 'raw'),
   'N003': ('Chicken breast', 2, 'raw'),
@@ -79,6 +81,7 @@ const _catalogue = <String, (String, int, String)>{
   'dish:thepla': ('Thepla (spiced flatbread)', 1, 'dry'),
   'dish:sprouts': ('Sprouted mung salad', 1, 'dry'),
   'dish:daliya': ('Daliya (broken wheat porridge)', 1, 'dry'),
+  'dish:sattu': ('Sattu drink (roasted gram flour)', 1, 'dry'),
 };
 
 /// Breakfast and snack dishes (owner request 2026-10-28: plans people actually eat; nobody wants roti and sabzi at
@@ -97,6 +100,10 @@ const dishRecipes = <String, (String, List<(String, double)>)>{
   'dish:thepla': ('Thepla (spiced flatbread)', [('A019', 0.85), ('B001', 0.15)]),
   'dish:sprouts': ('Sprouted mung salad', [('B011', 1.0)]),
   'dish:daliya': ('Daliya (broken wheat porridge)', [('A021', 1.0)]),
+  // Sattu is roasted Bengal gram (chana) flour, stirred into water or milk. USDA has no sattu record, so it takes the
+  // values of USDA chickpea flour (besan, FDC 174288): the same seed, milled; roasting mostly removes water, so per
+  // gram sattu is a little richer than these values. A Levlofit convention, disclosed here.
+  'dish:sattu': ('Sattu drink (roasted gram flour)', [('B001', 1.0)]),
 };
 
 /// Ingredients only dishes use, read with the planner's foods.
@@ -123,7 +130,7 @@ Map<String, Food> withDishes(Map<String, Food> foods) => {
 
 /// Most a single portion of a food should reach in one meal, so the solver never asks for a bowl of peanuts; dals,
 /// rajma and chana stop at 2 katoris a meal.
-const _maxPortion = {'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
+const _maxPortion = {'dish:sprouts': 60.0, 'dish:sattu': 40.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
 
 /// Planner food -> its USDA FoodData Central row (CC0; data/fdc/planner_map.csv, built by data/build_foods_fdc.py into
 /// 20261025200000_foods_usda_fdc.sql; a test keeps the two in step). The planner uses these first. A food without a
@@ -132,7 +139,7 @@ const _maxPortion = {'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 4
 const plannerFdcCodes = {
   'A015': 'FDC169756', 'A019': 'FDC168893', 'A005': 'FDC168943', 'A003': 'FDC169702', 'B013': 'FDC174284', 'B021': 'FDC172436',
   'B010': 'FDC174256', 'B020': 'FDC173744', 'B002': 'FDC173756', 'X001': 'FDC174275', 'H012': 'FDC172430', 'L002': 'FDC171265',
-  'M004': 'FDC173424', 'N003': 'FDC171077', 'E012': 'FDC173944', 'E049': 'FDC169926', 'E028': 'FDC173044', 'E001': 'FDC171688',
+  'M004': 'FDC173424', 'N003': 'FDC171077', 'curd': 'FDC171284', 'E012': 'FDC173944', 'E049': 'FDC169926', 'E028': 'FDC173044', 'E001': 'FDC171688',
   'E047': 'FDC169097', 'D036': 'FDC169986', 'D056': 'FDC169260', 'C015': 'FDC169975', 'C033': 'FDC168462', 'F002': 'FDC170393',
   'D043': 'FDC168409', 'D076': 'FDC170457', 'T012': 'FDC171025', 'T006': 'FDC172337',
   // 20261103100000_foods_fdc_breakfast.sql (data/fdc/breakfast_map.csv): cereals, and dish ingredients that had only
@@ -282,6 +289,7 @@ const _makeWith = <String, List<Set<String>>>{
   'L002': _noCook, 'H012': _noCook, 'L003': _noCook, 'D043': _noCook, // milk, peanuts, paneer, cucumber salad
   'E012': _noCook, 'E049': _noCook, 'E028': _noCook, 'E001': _noCook, 'E047': _noCook, // fruit
   'dish:sprouts': _noCook, // sprouted at home over a day; nothing is cooked
+  'curd': _noCook, 'dish:sattu': _noCook, // curd as bought or set at home; sattu stirred into water or milk
   'cornflakes': _noCook, 'muesli': _noCook, // a bowl with milk
   'oats': [{'stove'}, {'induction'}, {'microwave'}, {'kettle'}, {'multi_kettle'}], // oats soften in just-boiled water or milk
   'B021': _pressure, 'B020': _pressure, 'B002': _pressure, // toor dal, kidney beans, black chickpeas
@@ -376,6 +384,7 @@ String? prepNote(PlanMeal m, Set<String> have) {
       if (codes.contains('oats')) 'Oats: stir into just-boiled water or hot milk, cover for 3 to 4 minutes.',
     if (have.contains('kettle') || have.contains('multi_kettle') || have.contains('microwave'))
       if (codes.contains('X001')) 'Soya chunks: soak in boiling water for 10 minutes, squeeze out the water, then season.',
+    if (codes.contains('dish:sattu')) 'Sattu: stir into a glass of water with lemon and a pinch of salt and roasted jeera, or into milk. No cooking.',
     if (have.contains('multi_kettle') && codes.intersection({'A015', 'B010', 'B013', 'M004'}).isNotEmpty)
       'Rice, dal and eggs cook in the multi-purpose kettle: follow its manual for water and time.',
     if (have.contains('microwave') && codes.intersection({'A015', 'D036', 'D056', 'C015', 'C033', 'F002', 'D076'}).isNotEmpty)
@@ -467,9 +476,9 @@ String toggleRegion(String? value, String region) {
 
 bool regionSelected(String? value, String region) => region == 'any' ? regionsOf(value).isEmpty : regionsOf(value).contains(region);
 const regionStaples = <String, Set<String>>{
-  'north': {'A019', 'A003', 'B020', 'B002', 'L003', 'dish:besan-chilla', 'dish:moong-chilla', 'dish:poha', 'dish:thepla'},
-  'south': {'A015', 'A010', 'B021', 'B010', 'dish:idli', 'dish:dosa', 'dish:ragi-dosa', 'dish:upma'},
-  'east': {'A015', 'A011', 'B013', 'S006', 'dish:poha', 'dish:vermicelli', 'dish:upma'},
+  'north': {'A019', 'A003', 'B020', 'B002', 'L003', 'dish:besan-chilla', 'dish:moong-chilla', 'dish:poha', 'dish:thepla', 'dish:sattu'},
+  'south': {'A015', 'A010', 'B021', 'B010', 'dish:idli', 'dish:dosa', 'dish:ragi-dosa', 'dish:upma', 'curd'},
+  'east': {'A015', 'A011', 'B013', 'S006', 'dish:poha', 'dish:vermicelli', 'dish:upma', 'dish:sattu'},
   'west': {'A005', 'A003', 'A011', 'B010', 'B021', 'dish:poha', 'dish:thepla', 'dish:besan-chilla', 'dish:upma'},
 };
 
@@ -503,7 +512,8 @@ final _meals = <(String, String, List<_Slot>, double)>[
     _s(['D043'], 100, 100, 100, _Scale.fixed),
   ], 0.4),
   ('Evening snack', '5 pm', [
-    _s(['dish:sprouts', 'B002', 'H012'], 30, 20, 60, _Scale.protein),
+    // Slot max 150 g for a bowl of curd; every other snack keeps its own cap (_maxPortion: 60 g sprouts as before).
+    _s(['dish:sprouts', 'B002', 'H012', 'dish:sattu', 'curd'], 30, 20, 150, _Scale.protein),
     _s(['E028', 'E047', 'E012', 'E049'], 120, 120, 120, _Scale.fixed, floor: 120),
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 0), // a glass of milk or chaas for those who take dairy; left out, never halved, on a tight day
   ], 0.0),
@@ -638,7 +648,7 @@ typedef _Pick = (int, _Slot, Food); // meal index, slot, food
 double _stepFor(String code, _Slot s) => code == 'M004' ? 50 : (_wholePieces.contains(code) ? _servings[code]!.$1 : (_stepOf[code] ?? s.step));
 
 /// Kitchen steps: 25 g raw rice (about 75 g cooked), half a bowl of dal.
-const _stepOf = {'oats': 10.0, 'cornflakes': 10.0, 'muesli': 10.0, 'dish:daliya': 20.0, 'A015': 25.0, 'B021': 15.0, 'B010': 15.0, 'B013': 15.0, 'B020': 17.5, 'B002': 17.5, 'dish:poha': 30.0, 'dish:upma': 25.0, 'dish:vermicelli': 25.0, 'dish:sprouts': 20.0};
+const _stepOf = {'oats': 10.0, 'cornflakes': 10.0, 'muesli': 10.0, 'dish:daliya': 20.0, 'A015': 25.0, 'B021': 15.0, 'B010': 15.0, 'B013': 15.0, 'B020': 17.5, 'B002': 17.5, 'dish:poha': 30.0, 'dish:upma': 25.0, 'dish:vermicelli': 25.0, 'dish:sprouts': 20.0, 'dish:sattu': 10.0, 'curd': 50.0};
 
 /// The smallest portion a plate shows of a food (owner request 2026-10-28: nobody eats 20 g of rice): 50 g raw
 /// rice, two rotis or bhakris, one katori of dal, a plate of poha, two idlis, 50 g paneer, 75 g chicken or fish. Slots that start empty
@@ -646,6 +656,7 @@ const _stepOf = {'oats': 10.0, 'cornflakes': 10.0, 'muesli': 10.0, 'dish:daliya'
 const _minServing = {
   'A015': 50.0, 'A019': 60.0, 'A005': 80.0, 'A003': 80.0, 'B021': 30.0, 'B010': 30.0, 'B013': 30.0, 'B020': 35.0, 'B002': 35.0, 'H012': 20.0,
   'oats': 30.0, 'cornflakes': 30.0, 'muesli': 40.0, 'dish:daliya': 40.0, 'dish:poha': 60.0, 'dish:upma': 50.0, 'dish:vermicelli': 50.0, 'dish:idli': 30.0, 'dish:sprouts': 40.0,
+  'dish:sattu': 20.0, 'curd': 100.0,
   'L003': 50.0, 'N003': 75.0, 'S006': 75.0,
 };
 
@@ -1249,6 +1260,8 @@ const _servings = <String, _Serving>{
   'dish:thepla': (30, 'thepla (spiced flatbread)', 'theplas (spiced flatbreads)'),
   'dish:sprouts': (40, 'serving sprouted mung salad (40 g dry)', 'servings sprouted mung salad (40 g dry each)'),
   'dish:daliya': (40, 'bowl daliya, broken wheat porridge (40 g dry)', 'bowls daliya, broken wheat porridge (40 g dry each)'),
+  'dish:sattu': (30, 'glass sattu drink (30 g sattu)', 'glasses sattu drink (30 g sattu each)'),
+  'curd': (100, 'katori curd (100 g)', 'katoris curd (100 g each)'),
   'oats': (40, 'bowl oats porridge (40 g dry)', 'bowls oats porridge (40 g dry each)'),
   'cornflakes': (30, 'bowl corn flakes (30 g)', 'bowls corn flakes (30 g each)'),
   'muesli': (45, 'bowl muesli (45 g)', 'bowls muesli (45 g each)'),
@@ -1299,7 +1312,7 @@ String servingLabel(PlanItem i) {
 String exactLabel(PlanItem i) => i.unit == 'scoop'
     ? '${i.grams.round()} g powder'
     : i.code.startsWith('dish:')
-    ? '${i.grams.round()} g dry ${switch (i.code) { 'dish:sprouts' => 'moong', 'dish:daliya' => 'broken wheat', _ => 'mix' }}'
+    ? '${i.grams.round()} g dry ${switch (i.code) { 'dish:sprouts' => 'moong', 'dish:daliya' => 'broken wheat', 'dish:sattu' => 'sattu', _ => 'mix' }}'
     : i.code == riceCode
     ? '${i.grams.round()} g raw rice'
     : switch (i.unit) {
@@ -1318,13 +1331,13 @@ String exactLabel(PlanItem i) => i.unit == 'scoop'
 /// What a plate item is for, shown as a small label: grain, dal, protein, vegetable, salad, fruit, dairy, snack, shake.
 String itemRole(PlanItem i) => switch (i.code) {
       _ when i.unit == 'scoop' => 'SHAKE',
-      _ when i.code.startsWith('dish:') => i.code == 'dish:sprouts' ? 'PROTEIN' : 'BREAKFAST DISH',
+      _ when i.code.startsWith('dish:') => i.code == 'dish:sprouts' || i.code == 'dish:sattu' ? 'PROTEIN' : 'BREAKFAST DISH',
       'A015' || 'A019' || 'A005' || 'A003' || 'A010' || 'A011' => 'GRAIN',
       'oats' || 'cornflakes' || 'muesli' => 'BREAKFAST CEREAL',
       'B021' || 'B010' || 'B013' || 'B020' || 'B002' => 'DAL',
       'X001' || 'L003' || 'N003' || 'S006' || 'M004' => 'PROTEIN',
       'D043' || 'D076' => 'SALAD',
-      'L002' => 'DAIRY',
+      'L002' || 'curd' => 'DAIRY',
       'H012' => 'SNACK',
       'T012' || 'T006' => 'OIL',
       _ when i.code.startsWith('E') => 'FRUIT',

@@ -12,9 +12,11 @@ List<Map<String, dynamic>> _fdcRows() {
     for (final f in ['20261025200000_foods_usda_fdc.sql', '20261103100000_foods_fdc_breakfast.sql']) File('../supabase/migrations/$f').readAsStringSync(),
   ].join('\n');
   double? n(String v) => v == 'null' ? null : double.parse(v);
+  // Curd (FDC 171284) comes from 20261129200000_foods_fdc_cooked.sql, the only row of that file the planner uses (2026-12-22).
+  final cooked = File('../supabase/migrations/20261129200000_foods_fdc_cooked.sql').readAsLinesSync().where((l) => l.startsWith("('FDC171284',")).join('\n');
   return [
     for (final m in RegExp(r"^\('(FDC\d+)', '([^']*)', '[^']*', array\[([^\]]*)\]::text\[\], (\S+), (\S+), (\S+), (\S+), (\S+),", multiLine: true)
-        .allMatches(sql))
+        .allMatches('$sql\n$cooked'))
       {
         'code': m[1],
         'name': m[2],
@@ -32,7 +34,7 @@ void main() {
   final rows = _fdcRows();
 
   test('the planner map matches the generated USDA rows, one for one', () {
-    expect(rows, hasLength(34));
+    expect(rows, hasLength(35));
     expect(plannerFdcCodes.values.toSet(), {for (final r in rows) r['code']});
     expect(plannerCodes, containsAll(plannerFdcCodes.values));
   });
@@ -41,7 +43,7 @@ void main() {
     final foods = plannerFoods(rows);
     expect(foods.keys.where((k) => !k.startsWith('dish:')).toSet(), plannerFdcCodes.keys.toSet());
     expect(foods.keys.where((k) => k.startsWith('dish:')).toSet(),
-        {'dish:moong-chilla', 'dish:upma', 'dish:besan-chilla', 'dish:thepla', 'dish:sprouts', 'dish:daliya'},
+        {'dish:moong-chilla', 'dish:upma', 'dish:besan-chilla', 'dish:thepla', 'dish:sprouts', 'dish:daliya', 'dish:sattu'},
         reason: 'the dishes made wholly of USDA foods; poha, idli, dosa, ragi dosa and vermicelli still need IFCT');
     expect(foods['oats']!.kcal, 379, reason: 'rolled oats, FDC 173904');
     expect(foods['B011']!.kcal, foods['B010']!.kcal, reason: 'whole moong for sprouts is the same USDA record as moong');
