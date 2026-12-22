@@ -13,6 +13,19 @@ One row per check of what users actually get. Add a new dated section for every 
 | After | Signed-out POST 401; OPTIONS 204 | curl |
 | Not verified | A signed-in reply on the live app; the short food correction on a real rate limit (unit test only); body check on a photo of a person. The website shows the new chapters only after a site deploy | - |
 
+## 2026-12-23: A to Z Handbook round 1, chapters 78 and 79 (owner-approved: this migration and the coach-chat deploy; no app, website or other function)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | db231f8 on `levlo/handbook-book` | git log |
+| Checks before deploy | `tools/verify.sh` handbook, handbook4, functions, deno, flutter, website: 0 failed steps (374 node tests, offline eval 127 strict, 910 Flutter tests, smoke 30). Local database tests not run | command output |
+| Migration | 20261222900000_handbook_a2z_round1 (sha256 c192faf4...), a single upsert statement through `supabase db query --linked --project-ref`; history not written, no backup taken. Before: 77 rows, 0 handbook_reads. After: 79 rows, ids 1 to 79, every row has blocks; chapters 1, 8, 27, 31, 78 and 79 have the file's body_md md5; the other 73 rows' combined hash is unchanged | read-only query before and after |
+| Deploy | coach-chat v72 to v73, ACTIVE, verify_jwt true. generate-plan v60, body-check v33, send-feedback v25 and delete-account v41 unchanged | function list before and after |
+| Passages | The Handbook search corpus is bundled in the function, not in a table. The downloaded live bundle's passages file equals the commit's; 21 searchable passages for chapter 78 and 11 for chapter 79; `retrieve` returns them for taper and periodisation questions | function download, node |
+| After | A signed-out POST to coach-chat answers 401 | curl |
+| Known gap | The American spelling "periodization" matches chapter 79 poorly or not at all ("What is block periodization?" finds other chapters); "periodisation" works | node |
+| Not verified | A signed-in coach reply; the new chapters on a phone (the 1.2.2 renderer handles every block type used, by reading the code). The website's Handbook is built from a file and shows the new chapters only after a site deploy | - |
+
 ## 2026-12-03: coach-chat redeployed so Levlofit AI can swap the six new moves of 1.2.2 (owner-approved in chat for this one deploy; no migration, no other function, no app or website change)
 
 | What | Value | How checked |

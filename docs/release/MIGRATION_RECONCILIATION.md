@@ -224,7 +224,7 @@ tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
 20261222910000_handbook_a2z_round2 (checklist 3.7ar): applied 2026-12-23 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: inserts chapters 80 and 81 by id, no delete. Apply after 20261222900000_handbook_a2z_round1, with the coach-chat deploy that ships the matching passages. Rollback: delete ids 80 and 81. Owner approval needed.
 
-20261222900000_handbook_a2z_round1 (checklist 3.7aq): not applied. Data only: upserts 5 `handbook_chapters` rows by id (78 and 79 new; 8, 27 and 31 changed), no delete, so read history is kept. Apply it with the coach-chat deploy that ships the matching passages. Rollback: delete ids 78 and 79, then re-run the earlier file that last wrote 8, 27 and 31. Owner approval needed.
+20261222900000_handbook_a2z_round1 (checklist 3.7aq): applied 2026-12-23 through `supabase db query --linked --project-ref` (no link made, history not written; docs/release/RELEASE_RECORD.md). Data only: upserts 6 `handbook_chapters` rows by id (78 and 79 new; 1, 8, 27 and 31 changed), no delete, so read history is kept. coach-chat v73 ships the matching passages. Rollback: delete ids 78 and 79, then re-run the earlier file that last wrote 1, 8, 27 and 31.
 
 20261222800000_checkin_about_you (checklist 3.7ap): not applied. Schema only: the `coach_checkins` kind check gains `about_you`; existing rows stay valid. Apply it before deploying the coach-chat that raises the new card (until then that coach-chat logs checkin_save_failed for it and shows no card that day). Rollback: re-add the check without `about_you` after deleting any `about_you` rows. Owner approval needed.
 
