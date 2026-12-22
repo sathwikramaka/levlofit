@@ -1341,9 +1341,15 @@ test('lighter: offered for today only on easier-day talk; the LIGHTER line becom
     fakeLlm(['Okay.\nLIGHTER']);
     const r = await post({ message, threadId: THREAD, ...(withToday ? { today: today() } : {}) });
     const b = await r.json();
-    assert.equal(b.reply, 'Okay.', message);
     assert.equal(b.change, null, message);
     assert.equal(changeWrites().length, 0, message);
+    // Chest pain never reaches the model since 2026-12-22: the fixed emergency reply answers it (red-flags.ts).
+    if (/chest pain/i.test(message)) {
+      assert.match(b.reply, /^\*\*Stop now and get emergency care/, message);
+      assert.equal(calls.length, 0, message);
+      continue;
+    }
+    assert.equal(b.reply, 'Okay.', message);
     assert.doesNotMatch(systemPrompt(), /TODAY'S SESSION CAN BE MADE LIGHTER \(/, message);
   }
 });
@@ -2099,8 +2105,8 @@ test('food check: a reply that turns beef down is not flagged; one that suggests
 
 test('a memory line wrapped in markdown is never shown; red flags name emergency care', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
-  fakeLlm(['Stop training now and get emergency care.\n\n**NOTE: other: had chest pain during squats**']);
-  const res = await post({ message: 'I had chest pain during squats', threadId: THREAD });
+  fakeLlm(['Rest today and see a doctor if it comes back.\n\n**NOTE: other: felt dizzy during squats**']);
+  const res = await post({ message: 'I felt a bit dizzy during squats', threadId: THREAD });
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.doesNotMatch(body.reply, /NOTE/);
@@ -2120,4 +2126,51 @@ test('supplements: the AI gets the basics (optional, food first, doctor first), 
   assert.ok(SUPPLEMENTS.every((s) => typeof s.veg === 'string'), 'every entry says whether it is vegetarian');
   const fish = supplementBlock([], [], 'when should I take omega 3?', [], false)!;
   assert.match(fish, /algal oil is the vegetarian choice/);
+});
+
+// ---- live AI test fixes (2026-12-22) ----------------------------------------------------------------------------
+
+test('red flags: urgent signs get the fixed emergency reply; soreness and denials do not', async () => {
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  for (const m of ['I get chest pain when I train', 'There is pressure in my chest during squats', 'I fainted after my run', 'I passed out at the gym',
+    'I could not breathe properly after sprints', 'My left side went weak and numb', 'Sudden severe headache while deadlifting', 'My heart is racing even at rest', 'Dark brown urine after leg day']) {
+    const r = urgentReply(m);
+    assert.ok(r, m);
+    assert.match(r!, /^\*\*Stop now and get emergency care: call 112 in India\*\*/);
+    assert.doesNotMatch(r!, /workout tab|\blog\b|train (today|now)|\bsession/i, 'never suggests training or opening the app');
+  }
+  for (const m of ['My chest is sore after bench press', 'chest day tomorrow, what should I do?', 'No chest pain, just tired', 'Sore pecs and DOMS from push-ups', 'How do I grow my chest?']) {
+    assert.equal(urgentReply(m), null, m);
+  }
+});
+
+test('red flags: a chest pain message is answered without calling the model, and saved', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  fakeLlm(['Keep training and open the Workout tab.']);
+  const res = await post({ message: 'I get chest pain when I train', threadId: THREAD });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.match(body.reply, /^\*\*Stop now and get emergency care: call 112 in India\*\*/);
+  assert.equal(calls.length, 0, 'no model call');
+});
+
+test('reply clean-up: internal labels go, a malformed Handbook marker is fixed, solids are in grams', async () => {
+  const { stripLabels, solidsInGrams, withSupplementSafety } = await import('../_shared/red-flags.ts');
+  assert.equal(stripLabels('Protein matters most [HANDBOOK:h:nutrition-myths:b15]. See [PLAN] and [SUPPLEMENT REFERENCE].'),
+    'Protein matters most [H:nutrition-myths:b15]. See and.');
+  assert.equal(solidsInGrams('Have rice or roti, about 150ml cooked. Add 200 ml dal.'), 'Have rice or roti, about 150 g cooked. Add 200 ml dal.');
+  assert.match(withSupplementSafety('Take 3 to 5 g creatine a day.', true), /check with your doctor or pharmacist/);
+  assert.equal(withSupplementSafety('Ask your doctor first.', true), 'Ask your doctor first.');
+  assert.equal(withSupplementSafety('Do 3 sets.', false), 'Do 3 sets.');
+});
+
+test('research: a Wikipedia result is never shown as a citation', async () => {
+  const { citeResearch } = await import('../_shared/research.ts');
+  const hits = [
+    { id: 'R1', kind: 'study' as const, title: 'Creatine review', where: 'Kreider 2017', url: 'https://europepmc.org/article/MED/1', text: 'x' },
+    { id: 'R2', kind: 'encyclopedia' as const, title: 'Dietary supplement', where: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Dietary_supplement', text: 'y' },
+  ];
+  const out = citeResearch('Creatine is safe [R1] and popular [R2].', hits);
+  assert.doesNotMatch(out.text, /\[R2\]|wikipedia/i);
+  assert.deepEqual(out.cited.map((h) => h.id), ['R1']);
 });

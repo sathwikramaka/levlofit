@@ -99,6 +99,11 @@ export function supplementsNamed(text: string): SuppItem[] {
   return SUPPLEMENTS.filter((s) => [s.name, ...s.aliases].some((a) => norm(a).trim() && t.includes(norm(a))));
 }
 
+/** True when a message is about supplements (named, or the word itself). */
+export const isSupplementTalk = (text: string) => SUPP_TALK.test(text) || SUPP_PRODUCT.test(text);
+// Products, not nutrients: "how much protein or iron do I need" is a food question, not a supplement one.
+const SUPP_PRODUCT = /\b(creatine|whey|protein powder|plant protein|ashwagandha|omega[- ]?3|fish oil|algal oil|bcaas?|beta[- ]alanine|citrulline|collagen|probiotics?|pre[- ]?workout|mass gainer|electrolyte (drink|tablet|powder)s?)\b/i;
+
 const SUPP_TALK = /\b(supplements?|vitamins?|minerals?|capsules?|tablets?|pills?|multivitamin|dose|dosage|deficien\w*|fat ?burners?|testosterone|t[- ]?boosters?|tribulus|dhea|pre[- ]?workout)\b/i;
 
 /** SUPPLEMENT REFERENCE for the context: the person's own and plan supplements with their entries, any supplement named
