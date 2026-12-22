@@ -61,6 +61,11 @@ class Build(unittest.TestCase):
         self.assertEqual((rows[0]["kcal"], rows[0]["kcal_estimated"]), (129, True))
         self.assertIsNone(rows[1]["kcal"], "no energy and incomplete macros: missing, not zero")
 
+    def test_a_record_without_any_values_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.run_build([(1, "sr_legacy_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Pigeon peas")],
+                           [(1, 1003, 10)])
+
     def test_a_description_must_match_exactly_once(self):
         with self.assertRaises(SystemExit):
             self.run_build([(1, "sr_legacy_food", "Lentils, raw")], [])
@@ -70,7 +75,7 @@ class Build(unittest.TestCase):
 
     def test_the_same_name_in_both_releases_takes_sr_legacy(self):
         rows, _ = self.run_build([(1, "foundation_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Lentils, pink or red, raw"),
-                                  (3, "sr_legacy_food", "Pigeon peas")], [(2, 1008, 358)])
+                                  (3, "sr_legacy_food", "Pigeon peas")], [(2, 1008, 358), (3, 1008, 343)])
         self.assertEqual((rows[0]["code"], rows[0]["kcal"]), ("FDC2", 358))
 
     def test_the_real_map_is_well_formed(self):
