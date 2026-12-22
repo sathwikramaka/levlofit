@@ -210,13 +210,13 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (2), updated 2026-12-22
+## Pending production items (0), updated 2026-12-22
 
 The three earlier files of 2026-12-22 were applied that day (history table above; checklist 3.7ai, 3.7aj and 3.7ak).
 
-20261222400000_remove_beef_pork_foods: NOT applied; waits for the owner's typed yes. Data only: deletes the 33 IFCT beef and pork rows (O025 to O057). Guarded: it raises and deletes nothing if any food_log or recipe_items row uses them (none did on 2026-12-22). The rows are in the verified encrypted backup of 2026-12-22 12:01 UTC and in 20260929170000 (lines 398 to 430), which is the rollback.
+20261222400000_remove_beef_pork_foods: applied 2026-12-22 about 14:27 UTC by direct SQL on the owner's yes (not through apply_migration, so it is not in the history table; re-running the file is a safe no-op: the guard passes and the delete matches no rows). 49 rows deleted with the next item, after a re-check of 0 food_log and 0 recipe_items references. Data only: deletes the 33 IFCT beef and pork rows (O025 to O057). Guarded: it raises and deletes nothing if any food_log or recipe_items row uses them (none did on 2026-12-22). The rows are in the verified encrypted backup of 2026-12-22 12:01 UTC and in 20260929170000 (lines 398 to 430), which is the rollback.
 
-20261222500000_remove_empty_fdc_dishes: NOT applied; waits for the owner's typed yes. Data only: deletes the 16 USDA FNDDS survey dishes that 20261129200000 loaded with every nutrient empty (any of them in a search result made the app's food search fail). Guarded the same way (no diary or recipe row used them on 2026-12-22). Rollback: re-run 20261129200000's insert for those codes; they come back with values when data/build_foods_fdc.py is re-run from the USDA download.
+20261222500000_remove_empty_fdc_dishes: applied the same way at the same time (no history row; re-running is a no-op). Data only: deletes the 16 USDA FNDDS survey dishes that 20261129200000 loaded with every nutrient empty (any of them in a search result made the app's food search fail). Guarded the same way (no diary or recipe row used them on 2026-12-22). Rollback: re-run 20261129200000's insert for those codes; they come back with values when data/build_foods_fdc.py is re-run from the USDA download.
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
 

@@ -88,6 +88,10 @@ def build(mapping, foods, values):
             raise SystemExit(f"{m['planner_code']}: {len(hits)} FDC records named {m['fdc_description']!r} (need exactly 1)")
         fid = hits[0][0]
         v = values.get(fid, {})
+        if not v:
+            # A record with no nutrient values at all means the release was read wrongly (16 FNDDS dishes went live
+            # this way on 2026-12-02 and broke the diary search): stop instead of writing an empty food.
+            raise SystemExit(f"{m['planner_code']}: FDC {fid} ({m['fdc_description']!r}) has no nutrient values in the release")
         row = {k: v.get(n) for k, n in MACROS.items()}
         row.update({k: v.get(n) for k, n in MICROS.items()})
         by_difference = row["carb_g"]
