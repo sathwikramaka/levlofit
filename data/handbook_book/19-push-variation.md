@@ -53,7 +53,7 @@ This is a second good selection, not an upgrade. Running the first example for a
 - **Using variety instead of overload.** Something new is not the same as something harder.
 
 ## Key takeaways
-- Variation is not required. Periodised plans were not found better for healthy adults.
+- Variation is not required. The ACSM found periodised plans not clearly better for healthy adults, though one meta-analysis found a modest strength advantage; for muscle, the difference is unclear. {acsm2026} {williams2017}
 - Changing costs you your reference numbers and some practice time. Keep what is still working.
 - Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.
 - Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.

@@ -62,7 +62,7 @@ These are the official reference intakes and upper limits for healthy adults, no
 Iron and calcium | At least 2 hours apart; calcium blocks iron absorption.
 Iron and tea or coffee | 2 hours apart; tannins block iron.
 Zinc and iron | Separate high doses; they compete for absorption.
-Caffeine and sleep | None within about 6 hours of bed. {issncaffeine}
+Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
 ::
 
 ## Not worth your money

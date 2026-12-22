@@ -33,8 +33,8 @@ Normal weight but soft and not strong ("skinny fat")? | Build muscle at a small 
 If your goal is performance, avoid hard cuts. Neither choice is permanent: you can gain then lose, or lose then gain. Long-term body change asks you to accept a few months of looking a little fatter or a little smaller than you would like.
 
 ## Losing fat and gaining muscle at once
-It happens most in beginners, people returning after a break, and people carrying more fat. {barakat2020} Lean, experienced lifters rarely manage both. Losing slowly helps: athletes who lost about 0.7% of body weight a week gained muscle, while those losing about 1.4% a week did not. {garthe2011}
-:: band Weekly weight loss and keeping muscle | % of body weight a week | {garthe2011}
+It happens most in beginners, people returning after a break, and people carrying more fat. {barakat2020} Lean, experienced lifters rarely manage both. Losing slowly helps: athletes who lost about 0.7% of body weight a week gained muscle, while those aiming for 1.4% a week (who actually lost about 1%) kept their muscle but did not gain any. {garthe2011}
+:: band Weekly weight loss and keeping muscle | % of body weight a week | {helms2014}
 0 | 0.5 | Slow: easiest to keep or even gain muscle | good
 0.5 | 1 | Steady: the usual target; keep lifting and eat enough protein | good
 1 | 1.5 | Fast: more muscle at risk; fine for short phases with extra fat to lose | ok
