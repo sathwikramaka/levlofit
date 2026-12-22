@@ -55,6 +55,12 @@ const A2Z: [string, string, string][] = [
   ['a2z-splits', 'Is full body or a split better for muscle?', 'training-splits'],
   ['a2z-power', 'How do I get more explosive and jump higher?', 'power-and-speed'],
   ['a2z-dropsets', 'Do drop sets build more muscle?', 'muscle-toolkit'],
+  ['a2z-amrap', 'What is an AMRAP or EMOM workout?', 'conditioning'],
+  ['a2z-tabata', 'Is a 4 minute Tabata workout enough?', 'conditioning'],
+  ['a2z-crossfit', 'Is CrossFit bad for beginners?', 'conditioning'],
+  ['a2z-yoga', 'Can yoga replace weight training?', 'yoga-and-pilates'],
+  ['a2z-pilates', 'Is Pilates better than other exercise?', 'yoga-and-pilates'],
+  ['a2z-foam', 'Should I foam roll before my workout?', 'yoga-and-pilates'],
   // US and UK spelling of the same question reach the same chapter (the Handbook is written in UK English).
   ['a2z-block-periodization-us', 'What is block periodization?', 'periodization'],
   ['a2z-block-periodisation-uk', 'What is block periodisation?', 'periodization'],

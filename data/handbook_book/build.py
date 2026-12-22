@@ -28,18 +28,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 # Each content release writes a new migration; earlier ones are applied and never rewritten.
-MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222930000_handbook_a2z_fixes.sql"
+MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222940000_handbook_a2z_round4.sql"
 # The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
-    "protein", "womens-training",
+    "welcome", "conditioning", "yoga-and-pilates",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
-RELEASE_NOTE = """A to Z guide, claim check (2026-12-22): Women's training in depth (81) now cites open reviews for its iron
--- and menopause advice (Mansour 2020, Shojaa 2020), and Protein (27) says "49 studies", as Morton 2018 does.
--- Order at release: after the round 1, 2 and 3 files, with the coach-chat deploy that carries the same passages."""
+RELEASE_NOTE = """A to Z guide, round 4 (2026-12-22): Volume VII gains Conditioning: circuits, CrossFit-style and strongman (85)
+-- and Yoga, Pilates and foam rolling (86), as new ids; Welcome (1) lists the Reference chapters.
+-- Order at release: after the round 1, 2, 3 and claim-check files, with the coach-chat deploy that carries the same passages."""
 REDIRECTS = HERE.parents[1] / "website" / "public" / "_redirects"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 # Old chapter addresses people may have saved, and the book chapter that replaces each.

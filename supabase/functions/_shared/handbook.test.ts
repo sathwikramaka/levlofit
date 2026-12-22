@@ -399,3 +399,14 @@ test('US spelling: a question in US spelling finds the same chapters as the UK o
   assert.equal(ukSpelling('size citizen prize vigorous'), 'size citizen prize vigorous', 'short -ize words and other z words stay');
   assert.deepEqual(tokens('periodization color'), tokens('periodisation colour'));
 });
+
+test('A to Z round 4: conditioning, yoga, Pilates and foam rolling reach their chapters', () => {
+  const first = (q: string) => retrieve(q)[0]?.passage.chapter;
+  assert.equal(first('What is an AMRAP or EMOM workout?'), 'conditioning');
+  assert.equal(first('Is CrossFit bad for beginners?'), 'conditioning');
+  assert.equal(first('How do I train for strongman?'), 'conditioning');
+  assert.equal(first('Can yoga replace weight training?'), 'yoga-and-pilates');
+  assert.equal(first('Is Pilates better than other exercise?'), 'yoga-and-pilates');
+  assert.equal(first('Should I foam roll before my workout?'), 'yoga-and-pilates');
+  assert.notEqual(first('Does yoga help with depression?'), 'yoga-and-pilates', 'mood questions keep their own handling');
+});
