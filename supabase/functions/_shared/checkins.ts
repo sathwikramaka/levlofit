@@ -132,6 +132,12 @@ export function fewerSessionsWeeks(f: CheckinFacts): number[] | null {
 
 /** The days without any training answer (a workout log, or a daily check-in that says trained, partly, rest or
  * skipped) after which the coach asks: about MISSED_SESSIONS planned sessions at the person's days a week. */
+/** The days a week the plan trains: the plan's own count when it is lower than the days offered (a level caps it). */
+export function plannedDays(offered: number, planDays: unknown): number {
+  const n = Number(planDays);
+  return Number.isFinite(n) && n >= 1 && n < offered ? n : offered;
+}
+
 export const missedGapDays = (daysPerWeek: number) => Math.ceil((MISSED_SESSIONS * 7) / Math.max(1, Math.min(7, daysPerWeek)));
 
 const UNWELL = new Set(['unwell', 'ill', 'injured', 'pregnant']);
@@ -746,6 +752,7 @@ export function coachBrief(i: {
   const f = i.facts;
   const ws = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day));
   const in14 = ws.filter((w) => daysBetween(w.day, f.today) <= 13).length;
+  const planDays14 = Math.max(1, Math.min(14, daysBetween(dayOf(f.planCreatedAt), f.today) + 1));
   const lastDay = ws.at(-1)?.day ?? null;
   const pts = f.weights.filter((w) => daysBetween(w.day, f.today) <= 42);
   const pct = weeklyTrendPct(pts);
@@ -754,7 +761,9 @@ export function coachBrief(i: {
   // Health, pain and pregnancy answers never reach the model (as health findings and injury notes in coach-context).
   const answered = f.past.filter((p) => p.answered_at && p.answers && !PRIVATE_KINDS.has(p.kind)).sort((a, b) => ms(b.answered_at!) - ms(a.answered_at!)).slice(0, 3);
   const lines = [
-    `Sessions logged in the last 14 days: ${in14} (plan: ${f.daysPerWeek} a week, so about ${f.daysPerWeek * 2}).`,
+    // 14-day audit: in a plan's first two weeks the expected count covers only the days since it started, so a coach
+    // reading "3 of about 8" on day 4 does not treat a perfect start as missed sessions.
+    `Sessions logged in the last 14 days: ${in14} (plan: ${f.daysPerWeek} a week, so about ${Math.round((f.daysPerWeek * planDays14) / 7)}${planDays14 < 14 ? ` in the ${planDays14} days since the plan started` : ''}).`,
     lastDay ? `Last logged session: ${lastDay} (${daysBetween(lastDay, f.today)} days ago).` : 'No session logged yet.',
     ...(i.weights === false ? [] : [pct === null ? `Weight trend: not enough weigh-ins (${pts.length} in 6 weeks).` : `Weight trend: ${pct >= 0 ? '+' : ''}${Math.round(pct * 100) / 100}% of body weight a week (${pts.length} weigh-ins).`]),
     `Food diary: ${food14.length} of the last 14 days logged.`,

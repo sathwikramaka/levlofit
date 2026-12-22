@@ -4,7 +4,7 @@
 //   POST { dismissCheckin: id }                -> { dismissed: true }
 // Check-in rows and test results are written by the server only (service role), after the answers are checked here;
 // settings go through the person's own client (their row-level rights), like a save from Protocol.
-import { applyAnswers, cardFor, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, type PastCheckin, DAY_MS } from './checkins.ts';
+import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, type PastCheckin, DAY_MS } from './checkins.ts';
 import { summariseFoodLog } from './coach-context.ts';
 
 // deno-lint-ignore no-explicit-any
@@ -47,7 +47,9 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
   const facts: CheckinFacts = {
     today,
     planCreatedAt: String(plan.data.created_at),
-    daysPerWeek: Number(pr.days_per_week ?? (p.schedule as Record<string, unknown> | undefined)?.daysPerWeek ?? 3) || 3,
+    // 14-day audit: the days the plan trains, not the days offered. A Level 0 lifter who offered 4 days trains 3, and
+    // was asked "is 4 days realistic?", told the plan "has 4" after three full weeks and nudged as if they missed one.
+    daysPerWeek: plannedDays(Number(pr.days_per_week ?? (p.schedule as Record<string, unknown> | undefined)?.daysPerWeek ?? 3) || 3, p.trainingDaysPerWeek),
     mainGoal: goalIds[0] ?? null,
     weightGoal: typeof p.weightGoal === 'string' ? p.weightGoal : null,
     kcalTarget: typeof n.energyKcal === 'number' ? n.energyKcal : null,
@@ -131,7 +133,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
   }
   const pr = loaded.profile;
   const effects = applyAnswers(row.kind, answers, {
-    daysPerWeek: Number(pr.days_per_week ?? loaded.facts.daysPerWeek), sessionMinutes: Number(pr.session_minutes ?? 45),
+    daysPerWeek: loaded.facts.daysPerWeek, sessionMinutes: Number(pr.session_minutes ?? 45),
     injuries: (pr.injuries as string | null) ?? null, goals: loaded.goals, sex: (pr.sex as string | null) ?? null,
     healthFlags: (pr.health_flags as string[] | null) ?? [], supplements: loaded.supplements, experience: loaded.experience,
     weightGoal: loaded.facts.weightGoal, pace: loaded.pace ?? null,

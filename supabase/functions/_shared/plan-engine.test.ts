@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.8.0');
+  assert.equal(p.engineVersion, '3.8.1');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -693,4 +693,18 @@ test('live test fixes: an older beginner gets gentle tests; an injury removes th
   assert.ok(!kneeIds.includes('squat_bw_ctrl') && !kneeIds.includes('run_5k') && !kneeIds.includes('sit_to_stand_30s'), kneeIds.join());
   const shoulder = generatePlan({ ...base, injuries: 'right shoulder impingement' });
   assert.ok(!shoulder.levelTests.some((t) => t.id === 'pushup_max' || t.id === 'pullup_max'));
+});
+
+test('3.8.1: level tests need the kit they use and a coach-safe start (14-day audit)', () => {
+  const ids = (x: Partial<Parameters<typeof generatePlan>[0]>) => generatePlan({ ...base, ...x }).levelTests.map((t) => t.id);
+  const home0 = ids({ goals: [g('strength', 'none')], equipment: 'none' });
+  assert.ok(!home0.some((id) => /_5rm_ratio$/.test(id)), 'no barbell tests with no equipment');
+  assert.ok(!home0.includes('pullup_max'), 'no pull-up test without a bar');
+  assert.ok(home0.includes('pushup_max') && home0.includes('plank_hold'));
+  assert.ok(!ids({ goals: [g('strength', 'none')], equipment: 'gym' }).some((id) => /_5rm_ratio$/.test(id)), 'no 5-rep max on day one for a new lifter, even in a gym');
+  assert.ok(ids({ goals: [g('strength', 'intermediate')], equipment: 'gym' }).includes('bench_5rm_ratio'), 'an intermediate in a gym keeps them');
+  assert.ok(!ids({ goals: [g('strength', 'intermediate')], equipment: 'home' }).some((id) => /_5rm_ratio$/.test(id)), 'home dumbbells are not a barbell');
+  assert.ok(ids({ goals: [g('strength', 'intermediate')], equipment: 'custom', equipmentItems: ['Barbell and plates'] }).includes('squat_5rm_ratio'));
+  assert.ok(ids({ goals: [g('strength', 'none')], equipment: 'custom', equipmentItems: ['Pull-up bar'] }).includes('pullup_max'));
+  assert.ok(ids({ goals: [g('strength', 'none')], equipment: 'home' }).includes('pullup_max'), 'a home setup can have a bar');
 });
