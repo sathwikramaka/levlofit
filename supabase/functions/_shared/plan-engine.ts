@@ -669,7 +669,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'very_high_bmi',
       level: 'stop',
       title: 'Check with a doctor before hard training',
-      why: `Your BMI is ${bmi}. At this size a doctor's check before harder training keeps your heart and joints safe. Until then the plan keeps training light and joint-friendly; steady fat loss is still the aim.`,
+      why: `Your BMI is ${bmi}. At this size a doctor's check before harder training keeps your heart and joints safe. Until then the plan keeps training light and joint-friendly; steady fat loss is still the aim. Your protein target is worked out from your full body weight, which at this size gives a high number: ask the doctor or a dietitian to confirm it.`,
       source: `${SRC.bmiWho}; ${SRC.acsmScreen}`,
     });
   }

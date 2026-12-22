@@ -299,9 +299,9 @@ const TESTS: Record<string, Question> = {
   pushup_variant: { id: 'pushup_variant', text: 'Which push-ups?', type: 'choice', options: [yes('full', 'Full'), yes('knee', 'On knees'), yes('incline', 'Hands on a bench or wall')], optional: true },
   pullup_max: { id: 'pullup_max', text: 'Pull-ups from a dead hang (or inverted rows)', type: 'number', unit: 'reps', min: 0, max: 100, optional: true, help: 'Skip it if you have no bar or sturdy table.' },
   pullup_variant: { id: 'pullup_variant', text: 'Which pulls?', type: 'choice', options: [yes('full', 'Pull-ups'), yes('rows', 'Inverted rows')], optional: true },
-  squat_bw_ctrl: { id: 'squat_bw_ctrl', text: 'Squats taking 3 seconds down, full depth', type: 'number', unit: 'reps', min: 0, max: 300, optional: true },
-  sit_to_stand_30s: { id: 'sit_to_stand_30s', text: 'Chair stands in 30 seconds, arms crossed', type: 'number', unit: 'reps', min: 0, max: 60, optional: true },
-  plank_hold: { id: 'plank_hold', text: 'Front plank hold', type: 'number', unit: 'seconds', min: 0, max: 900, optional: true, help: 'Stop when your hips sag.' },
+  squat_bw_ctrl: { id: 'squat_bw_ctrl', text: 'Squats taking 3 seconds down, full depth', type: 'number', unit: 'reps', min: 0, max: 300, optional: true, help: 'Feet shoulder-width, count 3 seconds down, stand up. Stop when depth or control goes, or if anything hurts.' },
+  sit_to_stand_30s: { id: 'sit_to_stand_30s', text: 'Chair stands in 30 seconds, arms crossed', type: 'number', unit: 'reps', min: 0, max: 60, optional: true, help: 'Use a steady chair against a wall. Stand up fully and sit back down; count the full stands. Use the timer below.' },
+  plank_hold: { id: 'plank_hold', text: 'Front plank hold', type: 'number', unit: 'seconds', min: 0, max: 900, optional: true, help: 'Forearms on the floor, body straight from head to heels. Use the timer below and stop when your hips sag.' },
   run_5k: { id: 'run_5k', text: '5 km time, run or run-walk', type: 'number', unit: 'minutes', min: 10, max: 120, optional: true, help: 'Skip it today; do it on your next run day.' },
 };
 export const TEST_IDS = ['pushup_max', 'pullup_max', 'squat_bw_ctrl', 'sit_to_stand_30s', 'plank_hold', 'run_5k'] as const;

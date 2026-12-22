@@ -696,7 +696,7 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
           const SizedBox(width: 16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('LEVEL ${s.level}  ·  ${rankName(s.rank).toUpperCase()}', style: monoLabel(context)),
+              Text('EXP LEVEL ${s.level}  ·  ${rankName(s.rank).toUpperCase()}', style: monoLabel(context)),
               const SizedBox(height: 8),
               ExpBar(into: s.into, need: s.need, level: s.level),
               const SizedBox(height: 8),

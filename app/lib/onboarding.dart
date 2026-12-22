@@ -73,6 +73,8 @@ const _healthScreen = {
   'recent_birth': 'Gave birth in the last 6 months',
 };
 
+const _femaleOnlyHealth = {'pregnancy', 'recent_birth'};
+
 const _equipment = {
   'none': ('No equipment', 'Bodyweight, anywhere'),
   'home': ('Home setup', 'Dumbbells, bands or a bar'),
@@ -298,11 +300,13 @@ class _OnboardingState extends State<Onboarding> {
           ? 'What is your main goal now? Your plan is rebuilt around it.'
           : 'Good to meet you, $_first. What is your main goal? Your plan is built around it.',
     _Step.extras => 'Anything else you want to train? You can add up to five, but the curriculum recommends one or two for real progress. Extras get fewer sessions so your main goal keeps moving.',
-    _Step.experience => 'How much have you trained for each? You start where you are, and move up by passing tests.',
+    _Step.experience => _goals.length <= 1
+        ? 'How much have you trained for this goal? You start where you are, and move up by passing tests.'
+        : 'How much have you trained for each goal? You start where you are, and move up by passing tests.',
     _Step.restrictions => 'Last one: how do you eat, and any allergies? I keep these out of every meal, and Levlofit never suggests beef or pork.',
     _Step.diet => 'How do you eat, what can you spend on food, and are you open to supplements? Levlofit never suggests beef or pork.',
     _Step.assess => "Last step. Before I build anything, let me check where you really are, not just where you rated yourself.",
-    _Step.body => 'A few numbers and how you see your body today. Only you can see them.',
+    _Step.body => 'Your age, height, weight and sex, for your energy and protein numbers. Only you can see them.',
     _Step.phase => 'What do you want your body to do right now? I check this against your numbers before building anything.',
     _Step.schedule => 'How much time can you give training? After your first week I ask how it fits.',
     _Step.health => 'Quick safety check. Does any of these apply to you now?',
@@ -530,7 +534,7 @@ class _OnboardingState extends State<Onboarding> {
           'session_minutes': _minutes,
           'daily_activity': _activityLevel,
           'sleep_hours': double.tryParse(_sleep.text),
-          'health_flags': _health.toList(),
+          'health_flags': _health.where((h) => _sex != 'male' || !_femaleOnlyHealth.contains(h)).toList(),
           'injuries': _injuries.text.trim().isEmpty ? null : _injuries.text.trim(),
           ...extra.profile,
         })
@@ -1151,7 +1155,8 @@ class _OnboardingState extends State<Onboarding> {
       case _Step.health:
         return [
           ChoiceTile(
-            title: 'None of these',
+            title: 'None of these conditions',
+            subtitle: 'An injury or pain goes in the box below.',
             selected: _noHealth,
             onTap: () => setState(() {
               _noHealth = !_noHealth;
@@ -1159,7 +1164,9 @@ class _OnboardingState extends State<Onboarding> {
             }),
           ),
           const SizedBox(height: 16),
-          for (final MapEntry(key: h, value: label) in _healthScreen.entries) ...[
+          // Pregnancy and a recent birth are asked only of women (on-screen test 2026-12-22 showed them to men).
+          for (final MapEntry(key: h, value: label) in _healthScreen.entries)
+            if (_sex != 'male' || !_femaleOnlyHealth.contains(h)) ...[
             ChoiceTile(
               title: label,
               selected: _health.contains(h),

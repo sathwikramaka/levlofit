@@ -104,6 +104,7 @@ Future<void> main() async {
 
 /// Device settings: theme choice and which one-time screens were seen.
 late final SharedPreferences prefs;
+const signedInBeforeKey = 'signed_in_before';
 
 /// Which figure demonstrates moves: chosen on a move page, else from the profile's sex (dashboard), on this device.
 const demoFigureKey = 'demo_figure';
@@ -369,6 +370,7 @@ class _GateState extends State<Gate> {
       forgetSteps().catchError((Object _) {});
       // The offline copy holds this account's health data: drop it on sign-out, session loss or a switch of account.
       clearOfflineRows();
+      if (id != null) prefs.setBool(signedInBeforeKey, true).catchError((Object _) => false);
       setState(() {
         _userId = id;
         _onboarded = id == null ? null : _loadOnboarded();
@@ -397,7 +399,9 @@ class _GateState extends State<Gate> {
   @override
   Widget build(BuildContext context) {
     if (_recovering) return SetPasswordScreen(onDone: () => setState(() => _recovering = false));
-    if (_userId == null) return const AuthScreen();
+    if (_userId != null && prefs.getBool(signedInBeforeKey) != true) prefs.setBool(signedInBeforeKey, true).catchError((Object _) => false);
+    // A new install opens on sign-up; a phone that has signed in before opens on sign-in (on-screen test 2026-12-22).
+    if (_userId == null) return AuthScreen(startWithSignUp: prefs.getBool(signedInBeforeKey) != true && supabase.auth.currentUser == null);
     return FutureBuilder<bool>(
       key: ValueKey(_userId),
       future: _onboarded,
