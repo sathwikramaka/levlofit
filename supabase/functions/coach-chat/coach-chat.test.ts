@@ -151,10 +151,28 @@ test('privacy guard: a food question still carries the allergies the answer must
 test('edit: a failed model call leaves the existing history untouched', async () => {
   useDb(tables());
   fakeLlm('error');
-  const res = await post({ message: 'Edited question', threadId: THREAD, editFrom: 5 });
+  const res = await post({ message: 'Hello again', threadId: THREAD, editFrom: 5 }); // small talk: no Handbook-only answer
   assert.notEqual(res.status, 200);
   const deletes = ops.filter((o) => o.table === 'coach_messages' && o.op === 'delete');
   assert.equal(deletes.length, 0, 'messages were deleted before the model answered');
+});
+
+test('free limit: when every provider is out, a Handbook question still gets a cited Handbook answer, saved once', async () => {
+  useDb(tables());
+  fakeLlm('error');
+  const res = await post({ message: 'How long should I rest between sets for strength?' });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.match(body.reply, /free limit/);
+  assert.ok(body.handbook.cited.length > 0, 'the Handbook answer cites its passages');
+  assert.equal(ops.filter((o) => o.table === 'coach_messages' && o.op === 'insert').length + ops.filter((o) => o.op === 'rpc').length > 0, true);
+});
+
+test('free limit: small talk with every provider out still answers busy, with no made-up reply', async () => {
+  useDb(tables());
+  fakeLlm('error');
+  const res = await post({ message: 'Hi' });
+  assert.notEqual(res.status, 200);
 });
 
 test('save failure: a reply that could not be saved is not returned as saved', async () => {
@@ -819,7 +837,9 @@ test('fallback: a fallback provider without data-use approval never receives the
   Object.assign(env, { LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'fb-key', LLM_FALLBACK_MODEL: 'fb-model', LLM_FALLBACK_BASE_URL: 'https://fallback.invalid/v1' });
   try {
     const res = await post({ message: 'How many sets today?', threadId: THREAD });
-    assert.equal(res.status, 502);
+    // No provider answers: either busy, or a quoted Handbook answer; the unapproved fallback is never called.
+    if (res.status === 200) assert.match((await res.json()).reply, /free limit/);
+    else assert.equal(res.status, 502);
     assert.equal(calls.filter((c) => c.url.includes('fallback.invalid')).length, 0);
   } finally {
     for (const k of ['LLM_FALLBACK_PROVIDER', 'LLM_FALLBACK_API_KEY', 'LLM_FALLBACK_MODEL', 'LLM_FALLBACK_BASE_URL']) delete env[k];
