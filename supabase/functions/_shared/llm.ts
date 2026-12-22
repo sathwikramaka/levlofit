@@ -111,9 +111,9 @@ export type LlmDeps = {
 /** A chat request. [deadline] (epoch ms) is a request-wide limit shared by every call the handler makes. */
 export type LlmRequest = { system: string; turns: Turn[]; temperature?: number; maxTokens?: number; deadline?: number };
 
-/** Rough token count: 3.5 characters a token (the live prompt runs near 3.8, JSON-heavy context nearer 3.3). A
+/** Rough token count: 3.8 characters a token (Groq counted 4.1 to 4.2 on 8 full coach prompts, 2026-12-23). A
  * request the provider still finds too large (413) is retried once by coach-chat with its context trimmed. */
-export const estimateTokens = (text: string) => Math.ceil(text.length / 3.5) + 4;
+export const estimateTokens = (text: string) => Math.ceil(text.length / 3.8) + 4;
 
 /** Least reply tokens worth asking for; below this the oldest turns are dropped instead. */
 export const MIN_REPLY_TOKENS = 1200;

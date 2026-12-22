@@ -2187,3 +2187,44 @@ test('red flags: denials and sleep talk never fire the emergency reply; real sig
     assert.match(urgentReply(m) ?? '', /^\*\*Stop now and get emergency care: call 112 in India\*\*/, m);
   }
 });
+
+// ---- Docker test fixes (2026-12-23) -------------------------------------------------------------------------------
+
+test('red flags: a sore chest with the pain denied is not an emergency; a real sign beside a denial still is', async () => {
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  for (const m of ['My chest is sore after bench day yesterday, no pain when breathing. Can I train today?', 'Chest is stiff from push-ups but no real pain or pressure',
+    'My chest is sore from training, without any pressure', 'Chest sore since Monday, no tightness']) {
+    assert.equal(urgentReply(m), null, m);
+  }
+  for (const m of ['My chest feels tight, no pain', 'I have chest pressure but no pain', 'Chest pain after bench day', 'My chest is sore and I feel pressure when I climb stairs',
+    'My chest does not feel right, pain when I run', 'Chest pain, and no pain relief helps', 'No pain in my arm but my chest hurts', 'My chest is sore, no pain at rest but pain when I run']) {
+    assert.match(urgentReply(m) ?? '', /^\*\*Stop now and get emergency care: call 112 in India\*\*/, m);
+  }
+});
+
+test('token budget: with every chapter listed, questions keep a Handbook passage and room for a full answer', async () => {
+  const book = JSON.parse(readFileSync(new URL('../../../website/src/lib/handbook_book.json', import.meta.url), 'utf8'));
+  const titles = ((book.chapters ?? book) as { title: string }[]).map((c) => ({ title: c.title }));
+  assert.ok(titles.length >= 89);
+  for (const message of ['I am vegetarian and cutting. How much protein should I eat and which Indian foods get me there?', 'Is creatine worth taking? How much and when?',
+    'My bench press has been stuck at 80 kg for five weeks. What should I change?', 'Suggest three high protein non-veg dinners for this week']) {
+    useDb(tables({ handbook_chapters: { data: titles }, coach_messages: { data: [] } }));
+    fakeLlm('ok');
+    assert.equal((await post({ message })).status, 200);
+    const req = calls.at(-1)!.body;
+    assert.ok(req.max_tokens >= 1200, `${message}: only ${req.max_tokens} reply tokens`);
+    if (retrieve(message).length) assert.match(req.messages[0].content, /HANDBOOK PASSAGES \(Levlofit's own/, `${message}: passages dropped`);
+  }
+});
+
+test('proposal rules are sent only with the options they are about', async () => {
+  useDb(tables());
+  fakeLlm('ok');
+  await post({ message: 'How many sets should I do for squats?' });
+  assert.doesNotMatch(systemPrompt(), /^(Swaps|Lighter day|Moving a session|Plan changes|Logging a meal): only/m);
+  assert.match(systemPrompt(), /never say you changed or logged anything/);
+  useDb(tables({ generated_plans: planRow(b5Input) }));
+  fakeLlm('ok');
+  await post({ message: 'This cut feels too aggressive, can we go slower?' });
+  assert.match(systemPrompt(), /^Plan changes: only/m);
+});
