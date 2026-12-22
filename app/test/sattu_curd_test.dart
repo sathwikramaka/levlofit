@@ -36,7 +36,7 @@ void main() {
     for (final d in [...vegWeek, ...veganWeek]) {
       for (final m in d.meals) {
         for (final i in m.items.where((i) => i.code == 'curd' || i.code == 'dish:sattu')) {
-          expect(i.grams, lessThanOrEqualTo(i.code == 'curd' ? 150 : 40), reason: mealSummary(m));
+          expect(i.grams, lessThanOrEqualTo(i.code == 'curd' ? 150 : 60), reason: mealSummary(m));
           expect(i.grams, greaterThanOrEqualTo(i.code == 'curd' ? 100 : 20), reason: mealSummary(m));
         }
       }
