@@ -639,6 +639,8 @@ function planCard(plan: Json, withFood: boolean): Json {
       // Engine 3.5: maintenance (TDEE) and the factors behind the target, to explain it; never recalculate them.
       ...(nutrition.energy ? { energyWorking: nutrition.energy, bmrKcal: nutrition.bmrKcal } : {}),
       proteinG: nutrition.proteinG,
+      // Engine 3.9: the useful range (1.6 to 2.2 g per kg of the same weight); the target is what to aim for.
+      ...(Array.isArray(nutrition.proteinRangeG) ? { proteinRangeG: nutrition.proteinRangeG } : {}),
       // 14-day audit: the engine's per-meal figure is the least that counts as a protein meal (0.25 g/kg), not the
       // split. Alone it read as "20 g a meal" beside a 160 g day; the app's Fuel card shows the day over 4 meals.
       ...(withFood && nutrition.proteinPerMeal ? { proteinPerMeal: { eachOf4MealsG: Math.round(Number(nutrition.proteinG) / 4), leastPerMealG: (nutrition.proteinPerMeal as Json).grams } } : {}),
