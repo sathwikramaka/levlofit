@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach-chat token budget fix (not deployed). Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach-chat token budget fix, live as v74. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 

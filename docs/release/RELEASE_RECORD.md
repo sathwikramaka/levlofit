@@ -2,6 +2,17 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: Handbook chapters 80 to 89 and the coach token fix (owner-approved: these five migrations and the coach-chat deploy; no website, app or other function)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 34e04ba on `levlo/coach-token-fix`, not yet merged into `levlo/handbook-book` | git |
+| Checks before deploy | 386 function tests, offline eval 207 strict, Deno 30, website lint, build and tsc, 348 local database tests; Flutter (911) and Handbook checks on 59b7299, same app and book files. Signed-in run on a throwaway local stack with Groq: 10 model replies complete, each with 3 Handbook passages (4 cited one), 3 chest-pain messages got the 112 reply | command output |
+| Migrations | 20261222910000, 20261222920000, 20261222930000, 20261222940000, 20261222950000 in order through `supabase db query --linked --project-ref`; history not written. Chapters 79 to 89, ids 1 to 89 without gaps, every row has blocks; only the ids each file names changed (80 to 89, plus 1 and 27). Backup of the 79 rows kept outside the repository | read-only query before and after each |
+| Deploy | coach-chat v73 to v74, ACTIVE, verify_jwt true; generate-plan v60, body-check v33, send-feedback v25 and delete-account v41 unchanged; six downloaded files, passages included, equal the commit | function list, download |
+| After | Signed-out POST 401; OPTIONS 204 | curl |
+| Not verified | A signed-in reply on the live app; the short food correction on a real rate limit (unit test only); body check on a photo of a person. The website shows the new chapters only after a site deploy | - |
+
 ## 2026-12-03: coach-chat redeployed so Levlofit AI can swap the six new moves of 1.2.2 (owner-approved in chat for this one deploy; no migration, no other function, no app or website change)
 
 | What | Value | How checked |
