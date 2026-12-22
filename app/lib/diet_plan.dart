@@ -157,6 +157,16 @@ Map<String, Food> plannerFoods(Iterable<Map<String, dynamic>> rows) {
 
 /// Everyday staples by region (owner request 2026-10-27): Levlofit's own grouping of the planner's grains, dals and
 /// fish, used as a preference in the weekday rotation, never as a rule. 'any' (or null) mixes all regions.
+/// How the protein target was worked out, for the Fuel card. Plan engine 3.8 counts protein on the weight at BMI 30
+/// for the person's height when their BMI is 30 or more (Weijs 2025), and stores that weight as proteinWeightKg (null on
+/// full body weight); older plans and anyone under BMI 30 show plain g per kg.
+String proteinBasis(Map<String, dynamic> nutrition) {
+  final perKg = nutrition['proteinPerKg'];
+  final ref = nutrition['proteinWeightKg'] as num?;
+  if (ref == null) return '$perKg g per kg';
+  return '$perKg g per kg of ${ref % 1 == 0 ? ref.toInt() : ref} kg (BMI 30 weight)';
+}
+
 // ---- energy working (plan engine 3.5) ---------------------------------------------------------------------------
 
 const _activityNames = {'sedentary': 'mostly sitting', 'light': 'light', 'active': 'on your feet', 'very_active': 'very active'};

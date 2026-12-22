@@ -44,4 +44,12 @@ void main() {
     expect(floored.last.$2, 'raised to the minimum for a cut');
     expect(energyWorking({'energyKcal': 2000, 'bmrKcal': 1500}), isNull);
   });
+
+  test('protein basis: plain g per kg, or the BMI 30 weight from plan engine 3.8', () {
+    expect(proteinBasis({'proteinPerKg': 2.0}), '2.0 g per kg');
+    expect(proteinBasis({'proteinPerKg': 1.6, 'proteinWeightKg': 72.3}), '1.6 g per kg of 72.3 kg (BMI 30 weight)');
+    expect(proteinBasis({'proteinPerKg': 2, 'proteinWeightKg': 86.7}), '2 g per kg of 86.7 kg (BMI 30 weight)');
+    expect(proteinBasis({'proteinPerKg': 2, 'proteinWeightKg': 87.0}), '2 g per kg of 87 kg (BMI 30 weight)');
+    expect(proteinBasis({'proteinPerKg': 2, 'proteinWeightKg': null}), '2 g per kg');
+  });
 }

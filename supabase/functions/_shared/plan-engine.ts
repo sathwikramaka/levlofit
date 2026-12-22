@@ -38,7 +38,7 @@
 // (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
 // week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.7.0';
+export const ENGINE_VERSION = '3.8.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -195,6 +195,7 @@ export interface Plan {
       floor: 'bmr' | 'cut_minimum' | null; // which safety floor raised the target, if any
     };
     proteinPerKg: number;
+    proteinWeightKg: number | null; // 3.8: the BMI 30 weight proteinPerKg is multiplied by; null when it is full body weight
     proteinG: number;
     proteinPerMeal: { grams: number; everyHours: [number, number]; mealsToReachTarget: number; source: string }; // 3.7
     maxSoyaChunksDryG: number;
@@ -243,6 +244,7 @@ export const RULES = {
   r_cardio_min: { id: 'r_cardio_min', appliesWhen: 'any adult', action: 'moderate aerobic minutes a week', value: [150, 300] as [number, number], evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_older_multi: { id: 'r_older_multi', appliesWhen: 'age 65 or over', action: 'balance and strength work on this many days a week, at least', value: 3, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day (cut and recomposition at the top)', value: [1.4, 2.0] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_protein_ref_bmi: { id: 'r_protein_ref_bmi', appliesWhen: 'BMI 30 or more', action: 'protein is worked out from the weight at this BMI for the person\'s height, not the full body weight (the g per kg stays r_protein)', value: 30, evidence: ['research'], source: 'Protein requirement in obesity (Weijs, Curr Opin Clin Nutr Metab Care 2025;28(1):27-32), doi:10.1097/MCO.0000000000001087' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
   r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
@@ -429,6 +431,15 @@ const RECOMMENDED_MAX_GOALS = 3;
 // in an energy deficit and when trying to gain muscle while losing fat (recomposition).
 const PROTEIN_PER_KG: Record<WeightGoal, number> = { cut: 2.0, recomp: 2.0, bulk: 1.6, maintain: 1.6, general: 1.4 };
 const PROTEIN_RANGE: [number, number] = RULES.r_protein.value;
+// 3.8 (owner request 2026-12-22: a BMI 44 person was given about 240 g). Weijs 2025 works out protein needs in obesity
+// on body weight that does not exceed BMI 30, since full weight counts fat mass that needs little protein. The engine
+// keeps ISSN's g per kg and only changes the weight it multiplies; below BMI 30 nothing changes.
+const PROTEIN_REF_BMI = RULES.r_protein_ref_bmi.value;
+/** The weight protein is counted on: full weight below BMI 30, the weight at BMI 30 for this height from 30 up. */
+export function proteinWeightKg(weightKg: number, heightCm: number): number {
+  const ref = Math.round(PROTEIN_REF_BMI * (heightCm / 100) ** 2 * 10) / 10;
+  return Math.min(weightKg, ref);
+}
 
 // Levlofit settings: about 15% below estimated needs for fat loss and 10% above for lean gain. Aragon 2017 (ISSN
 // diets and body composition) supports a sustained deficit for fat loss, larger when body fat is higher, and a
@@ -513,6 +524,7 @@ const SRC = {
   mifflin: 'Mifflin-St Jeor equation (Mifflin et al., 1990)',
   acsmGarber: 'ACSM Position Stand: Quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), PMID 21694556',
   acsmRt: 'ACSM Position Stand: Resistance Training Prescription (2026), PMID 41843416',
+  proteinObesity: RULES.r_protein_ref_bmi.source,
 };
 
 /** Age from the year of birth alone (no full date of birth is stored, by design): the youngest age the person can be
@@ -669,8 +681,8 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'very_high_bmi',
       level: 'stop',
       title: 'Check with a doctor before hard training',
-      why: `Your BMI is ${bmi}. At this size a doctor's check before harder training keeps your heart and joints safe. Until then the plan keeps training light and joint-friendly; steady fat loss is still the aim. Your protein target is worked out from your full body weight, which at this size gives a high number: ask the doctor or a dietitian to confirm it.`,
-      source: `${SRC.bmiWho}; ${SRC.acsmScreen}`,
+      why: `Your BMI is ${bmi}. At this size a doctor's check before harder training keeps your heart and joints safe. Until then the plan keeps training light and joint-friendly; steady fat loss is still the aim. Your protein target is worked out from the weight at BMI 30 for your height, not your full weight: ask the doctor or a dietitian to confirm it.`,
+      source: `${SRC.bmiWho}; ${SRC.acsmScreen}; ${SRC.proteinObesity}`,
     });
   }
   if (bodyHold(input) && !findings.some((f) => f.id === 'medical_hold')) {
@@ -1055,10 +1067,20 @@ export function generatePlan(raw: PlanInput): Plan {
   const floor = energy === maintenance * factor ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
   const proteinPerKg = Math.min(PROTEIN_RANGE[1], Math.max(PROTEIN_RANGE[0], PROTEIN_PER_KG[weightGoal]));
-  const proteinG = Math.round(input.weightKg * proteinPerKg);
+  const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
+  const proteinG = Math.round(proteinKg * proteinPerKg);
+  if (proteinKg < input.weightKg && bmiValue < OBESITY_HOLD_BMI) {
+    findings.push({
+      id: 'protein_reference_weight',
+      level: 'info',
+      title: 'Protein is set from a lighter reference weight',
+      why: `At a BMI of ${bmiValue}, a target from your full ${input.weightKg} kg would count weight that needs little protein. Your ${proteinG} g a day uses ${proteinKg} kg, the weight at BMI 30 for your height. A doctor or dietitian can confirm it.`,
+      source: `${SRC.proteinObesity}; ${SRC.issnProtein}`,
+    });
+  }
   // ISSN: about 0.25 g/kg per meal, 20 to 40 g, every 3 to 4 hours.
   const [mealMin, mealMax] = RULES.r_protein_meal.value;
-  const mealG = Math.min(mealMax, Math.max(mealMin, Math.round(input.weightKg * 0.25)));
+  const mealG = Math.min(mealMax, Math.max(mealMin, Math.round(proteinKg * 0.25)));
 
   const excluded = new Set<string>([
     ...ALWAYS_EXCLUDED,
@@ -1122,6 +1144,7 @@ export function generatePlan(raw: PlanInput): Plan {
         floor,
       },
       proteinPerKg,
+      proteinWeightKg: proteinKg < input.weightKg ? proteinKg : null,
       proteinG,
       proteinPerMeal: { grams: mealG, everyHours: [3, 4], mealsToReachTarget: Math.ceil(proteinG / mealG), source: RULES.r_protein_meal.source },
       maxSoyaChunksDryG: excluded.has('soy') ? 0 : MAX_SOYA_CHUNKS_DRY_G,

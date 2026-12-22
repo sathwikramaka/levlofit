@@ -2,7 +2,7 @@
 // Guards every cited bound. A failure here means a plan would ship outside the science.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, doseFor, EXPERIENCE, type Experience, generatePlan, type GoalInput, RULES, validateInput, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
+import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, doseFor, EXPERIENCE, type Experience, generatePlan, type GoalInput, proteinWeightKg, RULES, validateInput, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
 
 // Fixture mirroring goal_catalog rows: every session kind, plus coach-led combat.
 const CATALOG: Omit<GoalInput, 'experience'>[] = [
@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.7.0');
+  assert.equal(p.engineVersion, '3.8.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -376,7 +376,8 @@ test('properties: across 600 random valid inputs, energy never falls below BMR, 
     const at = `case ${i}: ${JSON.stringify({ age: input.ageYears, sex, h: input.heightCm, w: input.weightKg, goal: input.weightGoal })}`;
     assert.ok(n.energyKcal >= n.bmrKcal - 5, `${at}: energy ${n.energyKcal} below BMR ${n.bmrKcal}`);
     assert.ok(n.proteinPerKg >= 1.4 && n.proteinPerKg <= 2.0, `${at}: protein ${n.proteinPerKg} g/kg`);
-    assert.ok(Math.abs(n.proteinG - input.weightKg * n.proteinPerKg) <= 0.5, `${at}: protein grams`);
+    assert.ok(Math.abs(n.proteinG - (n.proteinWeightKg ?? input.weightKg) * n.proteinPerKg) <= 0.5, `${at}: protein grams`);
+    assert.ok(n.proteinWeightKg === null ? input.weightKg / (input.heightCm / 100) ** 2 <= 30.05 : n.proteinWeightKg < input.weightKg && Math.abs(n.proteinWeightKg - 30 * (input.heightCm / 100) ** 2) <= 0.06, `${at}: protein weight`);
     for (const tag of ['beef', 'pork', ...dietEx[input.diet], ...input.restrictions.flatMap((r) => restrictionEx[r])]) {
       assert.ok(n.excludedFoodTags.includes(tag), `${at}: ${tag} not excluded`);
     }
@@ -445,11 +446,31 @@ test('3.4 schedule: chosen weekdays cap the week and are copied to the plan; non
   assert.deepEqual(validateInput({ ...base, trainingDays: [5, 5, 2] }).trainingDays, [2, 5]);
 });
 
-test('protein for BMI 30 or more stays on body weight until a reference-weight source is approved (B6 blocker)', () => {
-  // No source in the Handbook sources register supports a reference or adjusted body weight, so the engine
-  // keeps g/kg of actual weight (ISSN). This test records today's behaviour; change it with a sourced rule only.
-  const heavy = generatePlan({ ...base, heightCm: 170, weightKg: 110, weightGoal: 'cut' }); // BMI 38.1
-  assert.equal(heavy.nutrition.proteinG, Math.round(110 * heavy.nutrition.proteinPerKg));
+test('3.8 protein for BMI 30 or more uses the weight at BMI 30 for the height (Weijs 2025); below 30 nothing changes', () => {
+  const at = (weightKg: number) => generatePlan({ ...base, heightCm: 170, weightKg, weightGoal: 'cut' });
+  // BMI 25 (72.3 kg): full weight, 2.0 g/kg, no extra finding.
+  const normal = at(72.3);
+  assert.equal(normal.nutrition.proteinWeightKg, null, 'full body weight');
+  assert.equal(normal.nutrition.proteinG, Math.round(72.3 * 2.0));
+  assert.equal(finding(normal, 'protein_reference_weight'), undefined);
+  // BMI 35 (101 kg): 30 x 1.70^2 = 86.7 kg, 173 g instead of 202 g, explained in an info finding.
+  const obese = at(101);
+  assert.equal(obese.nutrition.proteinWeightKg, 86.7);
+  assert.equal(obese.nutrition.proteinG, 173);
+  assert.equal(obese.nutrition.proteinPerKg, 2.0, 'the ISSN g per kg is unchanged');
+  assert.equal(finding(obese, 'protein_reference_weight')?.level, 'info');
+  assert.match(finding(obese, 'protein_reference_weight')!.why, /173 g a day uses 86\.7 kg/);
+  assert.match(finding(obese, 'protein_reference_weight')!.why, /doctor or dietitian/);
+  // BMI 44 (127 kg): was 254 g on full weight; now 173 g. The doctor finding says how it was worked out.
+  const severe = at(127.2);
+  assert.equal(severe.nutrition.proteinWeightKg, 86.7);
+  assert.equal(severe.nutrition.proteinG, 173);
+  assert.match(finding(severe, 'very_high_bmi')!.why, /weight at BMI 30 for your height.*doctor or a dietitian/);
+  assert.equal(finding(severe, 'protein_reference_weight'), undefined, 'one message at BMI 40+, inside the doctor finding');
+  assert.equal(severe.nutrition.proteinPerMeal.grams, 22, 'per meal also uses the reference weight (0.25 x 86.7)');
+  assert.ok(severe.sources.some((x) => x.includes('Weijs')));
+  assert.equal(proteinWeightKg(80, 170), 80);
+  assert.equal(RULES.r_protein_ref_bmi.value, 30);
 });
 
 test('3.5 energy working: maintenance, activity factor and goal factor are stored and match the target', () => {
@@ -636,8 +657,9 @@ test('3.7 protein per meal, deload and busy weeks', () => {
   const p = generatePlan({ ...base, weightKg: 72 });
   assert.equal(p.nutrition.proteinPerMeal.grams, 20, '0.25 g/kg is 18 g, raised to the 20 g floor');
   assert.equal(p.nutrition.proteinPerMeal.mealsToReachTarget, Math.ceil(p.nutrition.proteinG / 20));
-  assert.equal(generatePlan({ ...base, weightKg: 200 }).nutrition.proteinPerMeal.grams, 40, 'capped at 40 g');
-  assert.equal(generatePlan({ ...base, weightKg: 120 }).nutrition.proteinPerMeal.grams, 30);
+  assert.equal(generatePlan({ ...base, heightCm: 230, weightKg: 158 }).nutrition.proteinPerMeal.grams, 40, 'capped at 40 g');
+  assert.equal(generatePlan({ ...base, weightKg: 91 }).nutrition.proteinPerMeal.grams, 23);
+  assert.equal(generatePlan({ ...base, weightKg: 120 }).nutrition.proteinPerMeal.grams, 23, '3.8: BMI 39 counts the BMI 30 weight, 91.9 kg');
   assert.equal(p.deload, null, 'no deload rule before Level 2');
   assert.deepEqual(generatePlan({ ...base, goals: [g('strength', 'intermediate')] }).deload!.afterWeeks, [4, 8]);
   assert.equal(generatePlan({ ...base, goals: [g('running', 'intermediate')] }).deload, null);
