@@ -2234,6 +2234,34 @@ test('Docker test fixes: mixed-case labels are stripped, and the food block spel
   assert.doesNotMatch(await never('non_vegetarian'), /chicken/);
 });
 
+test('the full supplement reference goes only with supplement questions, not every food question', async () => {
+  const { supplementBlock } = await import('../_shared/coach-context.ts');
+  const food = 'How much protein should I eat and which Indian foods get me there?';
+  assert.equal(supplementBlock([], [], food, [], true), null);
+  const own = supplementBlock(['creatine'], [], food, [], true)!;
+  assert.match(own, /THEIR SUPPLEMENTS/);
+  assert.doesNotMatch(own, /PROBABLY NOT WORTH IT/);
+  assert.match(supplementBlock([], [], 'Which supplements are worth taking?', [], true)!, /PROBABLY NOT WORTH IT/);
+});
+
+test('food check: when the full rewrite is rate limited, a short one corrects the draft', async () => {
+  useDb(tables({ dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [] } } }));
+  const seen: any[] = [];
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    seen.push(body);
+    const short = body.messages[0].content.startsWith("Correct a fitness coach's reply");
+    if (seen.length > 1 && !short) return new Response('{}', { status: 429 });
+    return Response.json({ choices: [{ message: { content: short ? 'Have paneer and dal at breakfast.' : 'Have 3 eggs and dal at breakfast.' } }], usage: {} });
+  }) as typeof fetch;
+  const out = await (await post({ message: 'What should I eat for breakfast?' })).json();
+  assert.match(out.reply, /paneer and dal/);
+  assert.doesNotMatch(out.reply, /egg/i);
+  const last = seen.at(-1);
+  assert.match(last.messages[0].content, /never be offered/);
+  assert.ok(JSON.stringify(last.messages).length < 3000, 'no context block in the short request');
+});
+
 test('proposal rules are sent only with the options they are about', async () => {
   useDb(tables());
   fakeLlm('ok');

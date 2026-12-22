@@ -599,6 +599,13 @@ export default {
       const again = buildCoachContext({ ...ctxIn, forceDiet: true });
       const fix = `\n\nYOUR DRAFT named ${named.join(', ')}, which this person must not eat. Answer again without naming or recommending any food outside FOOD SETTINGS.`;
       llm = await completeWithFallback(cfg, fallback, { system: `${head}\n\n${again.text}${swapText}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+      if (!llm.ok && llm.kind === 'rate_limit') {
+        // Two full requests rarely fit one minute of Groq's free plan (a vegetarian was left with eggs, Docker test
+        // 2026-12-23): correct the draft alone, without the context, which is about a quarter of the size.
+        const system = `Correct a fitness coach's reply for someone who must never be offered any of these: ${terms.join(', ')}. Replace every mention of ${named.join(', ')} with a suitable food and fix the totals, or drop it. Do not mention the change or name the removed food. Keep everything else, the format, and any [H:...] markers exactly. Reply with the corrected reply only.`;
+        llm = await completeWithFallback(cfg, fallback, { system, turns: [{ role: 'user', content: raw }], deadline, maxTokens: Math.min(REPLY_TOKENS, estimateTokens(raw) + 400) });
+        console.log(JSON.stringify({ event: 'food_fix_short', ok: llm.ok }));
+      }
       if (llm.ok && !replyProblem(llm.text, NOTE)) raw = llm.text;
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }

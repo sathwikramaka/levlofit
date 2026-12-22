@@ -115,6 +115,10 @@ export function supplementBlock(own: string[], plan: string[], question: string,
   const entry = (s: SuppItem) => ({ name: s.name, evidence: s.evidence, what: s.what, when: s.when, reference: s.reference, caution: s.caution, who: s.who, vegetarian: VEG_LABELS[s.veg ?? ''] ?? null, source: s.sources[0] });
   const theirs = [...own, ...plan].map((n) => ({ theyCallIt: n, reference: matchSupplement(n) ? entry(matchSupplement(n)!) : 'not in the reference: say what is generally known, carefully, and suggest checking the label or a pharmacist' }));
   const asked = named.filter((s) => !theirs.some((x) => typeof x.reference === 'object' && x.reference.name === s.name)).map(entry);
+  // A food question that is not about supplements gets only theirs: the full reference (about 600 tokens) pushed the
+  // Handbook passages out of a protein question (Docker test 2026-12-23).
+  // "Protein" in a food question names the powder by alias, so it does not count as asking about one.
+  if (!isSupplementTalk(said) && named.every((s) => s.id === 'whey')) return theirs.length ? `THEIR SUPPLEMENTS (general reference, never a prescription): ${JSON.stringify(theirs)}` : null;
   return `SUPPLEMENT REFERENCE (Levlofit's reference file from NIH, ICMR-NIN, ISSN and EFSA; general information, never a prescription):
 THEIR SUPPLEMENTS: ${theirs.length ? JSON.stringify(theirs) : 'none listed'}
 ${asked.length ? `NAMED IN THIS CHAT: ${JSON.stringify(asked)}\n` : ''}COVERED: ${SUPPLEMENTS.map((s) => s.name).join(', ')}
