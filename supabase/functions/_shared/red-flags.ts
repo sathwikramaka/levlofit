@@ -20,15 +20,25 @@ const SLEEP = /\b(slept|sleep|sleeping|asleep|nap|napped|bed|sofa|couch|hours of
 // Training talk about the chest muscle, not a symptom.
 const CHEST_MUSCLE = /\b(sore|soreness|doms|stiff|pump)\b[^.?!\n]{0,30}\bchest\b|\bchest\b[^.?!\n]{0,30}\b(sore|soreness|doms|stiff|pump)\b|\bchest (day|workout|exercise|press|fly|flies|muscles?|growth|size)\b/i;
 
+// "Chest is sore after bench, no pain when breathing": the denied symptom is taken out before the chest signs are read.
+// Only a denial right before the word counts, and only when no other symptom is left anywhere in the message: "sore, no
+// pain at rest but pain when I run" is a heart warning sign and still fires.
+const DENIED_SYMPTOM = /\b(no|without|zero)\s+(any\s+|real\s+|actual\s+)?(pain|pains|pressure|tightness|squeezing|heaviness|burning)\b(?![\s-]*(relief|killers?|meds?|medicines?))/gi;
+const SYMPTOM = /\b(pain\w*|pressure|tight\w*|squeez\w*|hurt\w*|burn\w*|ach(e|es|ing))\b/i;
+const withoutDenied = (t: string) =>
+  t.replace(DENIED_SYMPTOM, (d, _no, _any, _word, _relief, at: number) => (/^\s*(in|on|across)\b/i.test(t.slice(at + d.length)) ? d : ' '));
+
 /** The signs a message describes now, clause by clause, leaving out denials, sleep talk and chest-muscle talk. */
 function signsIn(message: string): string[] {
   const clauses = message.replace(/[’‘]/g, "'").split(/[.!?;\n]+|,\s*(?=but\b)|\bbut\b/i);
+  const onlyDenied = !SYMPTOM.test(withoutDenied(message));
   const found = new Set<string>();
   for (const c of clauses) {
     for (const u of URGENT) {
-      const m = u.sign.exec(c);
+      const text = onlyDenied && u.what === 'chest pain or pressure' ? withoutDenied(c) : c;
+      const m = u.sign.exec(text);
       if (!m) continue;
-      if (NEGATION.test(c.slice(0, m.index))) continue;
+      if (NEGATION.test(text.slice(0, m.index))) continue;
       if (u.what === 'fainting' && /\b(pass(ed|ing)? out|crash(ed)?)\b/i.test(m[0]) && SLEEP.test(c)) continue;
       if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*)\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
       found.add(u.what);
@@ -52,11 +62,12 @@ export function urgentReply(message: string): string | null {
 // "[SUPPLEMENT REFERENCE]", "[PLAN]"). A Handbook id in a malformed marker becomes a proper [H:id] marker, which the
 // citation check then keeps or removes.
 const HANDBOOK_MARKER = /\[\s*HANDBOOK\s*:\s*(?:h\s*:\s*)?([a-z0-9-]+:b\d+)\s*\]/gi;
-const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\]/g;
+const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\](?!\()/gi;
+const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 
 /** A reply without internal labels; a malformed Handbook marker is turned into [H:id] first. */
 export function stripLabels(reply: string): string {
-  return reply.replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/[ \t]+\n/g, '\n');
+  return reply.replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(DUE_HEADING, '$1Check-in').replace(/[ \t]+\n/g, '\n');
 }
 
 // Solid foods are given in grams, never millilitres (live test: "rice or roti, about 150ml cooked").
