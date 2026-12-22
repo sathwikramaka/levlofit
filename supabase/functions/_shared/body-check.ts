@@ -86,10 +86,25 @@ export function base64Bytes(b64: string): number {
   return Math.floor((b64.length * 3) / 4) - pad;
 }
 
+/**
+ * The default vision model (2026-12-22, owner approved): Groq shut down meta-llama/llama-4-scout-17b-16e-instruct on
+ * 2026-07-17 and lists qwen/qwen3.8-27b (preview) as its vision model: text and images in, up to 3 images, each counted as
+ * 2,048 input tokens, JSON object mode supported. BODY_CHECK_MODEL still overrides it.
+ */
+export const DEFAULT_BODY_CHECK_MODEL = 'qwen/qwen3.8-27b';
+
+/**
+ * Qwen 3.8 on Groq thinks only when asked: reasoning_effort "none" keeps it in instruct mode, and JSON mode needs
+ * reasoning_format "parsed" or "hidden" (raw puts <think> text in the reply and is refused with JSON mode). Hidden
+ * returns only the answer. Other models get neither field, since a model without reasoning can refuse them.
+ */
+const reasoningOff = (model: string) => (/qwen3\.8/i.test(model) ? { reasoning_effort: 'none', reasoning_format: 'hidden' } : {});
+
 /** The request body for an OpenAI-compatible vision chat call. */
 export function visionRequest(model: string, mime: string, b64: string) {
   return {
     model,
+    ...reasoningOff(model),
     temperature: 0.2,
     max_tokens: 500,
     response_format: { type: 'json_object' },
@@ -104,4 +119,49 @@ export function visionRequest(model: string, mime: string, b64: string) {
       },
     ],
   };
+}
+
+export type BodyCheckOutcome = { status: number; body: BodyCheck | { error: string }; providerCode: string | null };
+
+/** The provider's own error code (for example model_not_found), kept only when it is a short plain word. */
+async function providerCode(res: Response): Promise<string | null> {
+  try {
+    const j = await res.json();
+    const code = j?.error?.code ?? j?.error?.type;
+    return typeof code === 'string' && /^[a-z_]{1,40}$/.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One body check against the provider: [send] posts the request body and returns the response. Every failure becomes a
+ * calm message for the person, never a crash: a model the provider no longer offers (404, or a model_not_found or
+ * model_decommissioned code) says the check is unavailable for now; other errors ask them to try again later; a reply
+ * that breaks the content rules asks for another photo; a timeout or network failure says it took too long.
+ */
+export async function runBodyCheck(send: (body: unknown) => Promise<Response>, model: string, mime: string, image: string): Promise<BodyCheckOutcome> {
+  let res: Response;
+  try {
+    res = await send(visionRequest(model, mime, image));
+  } catch {
+    return { status: 504, body: { error: 'The body check took too long. Try again later.' }, providerCode: null };
+  }
+  if (!res.ok) {
+    const code = await providerCode(res);
+    const gone = res.status === 404 || code === 'model_not_found' || code === 'model_decommissioned';
+    return gone
+      ? { status: 503, body: { error: 'The body check is not available right now. Try again later.' }, providerCode: code ?? String(res.status) }
+      : { status: 502, body: { error: 'The body check could not finish. Try again later.' }, providerCode: code };
+  }
+  let content = '';
+  try {
+    const json = await res.json();
+    content = String(json?.choices?.[0]?.message?.content ?? '');
+  } catch {
+    content = '';
+  }
+  const result = parseBodyCheck(content);
+  if (!result) return { status: 502, body: { error: 'The body check could not give a safe answer for this photo. Try another one.' }, providerCode: null };
+  return { status: 200, body: result, providerCode: null };
 }
