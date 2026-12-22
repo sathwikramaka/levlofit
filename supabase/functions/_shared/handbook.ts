@@ -149,6 +149,16 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     match: /\bmenstrua\w*|\b(my|her|on (my|her)|during (my|her)) periods?\b|\b(luteal|follicular)\b/,
   },
   {
+    chapter: 'strong-for-life',
+    terms: ['older', 'age'],
+    match: /\b(sarcopenia|elderly|older adults?|senior citizens?|seniors|old age)\b|\b(i am|i'm|aged?) (6\d|7\d|8\d)\b|\bprevent\w* falls?\b|\bfalls? prevention\b/,
+  },
+  {
+    chapter: 'womens-training',
+    terms: ['menopause'],
+    match: /\b(peri|post)?-?menopaus\w*/,
+  },
+  {
     chapter: 'start-here',
     terms: ['start'],
     match: /\b(complete|total|absolute) beginner\b|\bnever (trained|lifted|exercised|worked out)\b|\bwhere (do|should) i (start|begin)\b/,

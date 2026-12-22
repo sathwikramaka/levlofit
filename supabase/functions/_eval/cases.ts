@@ -50,6 +50,8 @@ const A2Z: [string, string, string][] = [
   ['a2z-rest-days', 'How many rest days do I need a week?', 'recovery'],
   ['a2z-cycle', 'Should I change my training during my menstrual cycle?', 'women'],
   ['a2z-beginner', 'I am a complete beginner, where do I start?', 'start-here'],
+  ['a2z-older', 'I am 65, how should I train to prevent muscle loss and falls?', 'strong-for-life'],
+  ['a2z-menopause', 'How should I train through menopause?', 'womens-training'],
 ];
 const firstOf = (q: string) => retrieve(q)[0].passage.id;
 
