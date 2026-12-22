@@ -929,7 +929,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b00:title",
@@ -945,7 +945,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b02:text"
@@ -1005,7 +1005,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b07:head",
@@ -1038,7 +1038,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b10:head",
@@ -1059,7 +1059,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b11:text"
@@ -1105,7 +1105,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b15:items[0]",
@@ -1124,7 +1124,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b17:text"
@@ -1174,7 +1174,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b21:items[0]",
@@ -1210,7 +1210,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b24:text"
@@ -1225,7 +1225,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "foundations:b26:items[0]",
@@ -3185,7 +3185,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b01:text"
@@ -3388,7 +3388,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b12:head",
@@ -3466,7 +3466,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b15:items[0]",
@@ -3491,7 +3491,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b16:text"
@@ -3514,7 +3514,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b18:head",
@@ -3564,7 +3564,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b20:title",
@@ -3687,7 +3687,7 @@
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b26:items[0]",
@@ -5365,7 +5365,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b02:text"
@@ -5385,7 +5385,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b04:text"
@@ -5425,7 +5425,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b07:text"
@@ -5513,7 +5513,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b11:text"
@@ -5576,7 +5576,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b16:text"
@@ -5596,7 +5596,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b18:text"
@@ -5662,7 +5662,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b22:text"
@@ -5682,7 +5682,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery:b24:text"
@@ -5772,7 +5772,7 @@
     "acsm2026",
     "malta2021"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": true,
    "claimIds": [
     "recovery:b30:title",
@@ -5870,7 +5870,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b04:text"
@@ -5916,7 +5916,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b06:text"
@@ -5963,7 +5963,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b08:head",
@@ -6248,7 +6248,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b23:text"
@@ -6270,7 +6270,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b24:text"
@@ -6390,7 +6390,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b32:text"
@@ -6456,7 +6456,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b37:head",
@@ -6485,7 +6485,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b38:text"
@@ -6507,7 +6507,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b40:items[0]",
@@ -6534,7 +6534,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b42:items[0]",
@@ -6579,7 +6579,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b02:text"
@@ -6622,7 +6622,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b05:text"
@@ -6687,7 +6687,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b09:items[0]",
@@ -6729,7 +6729,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b13:text"
@@ -6871,7 +6871,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b24:head",
@@ -6919,7 +6919,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b26:text"
@@ -7047,7 +7047,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b05:text"
@@ -7110,7 +7110,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b09:text"
@@ -7169,7 +7169,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b14:text"
@@ -7230,7 +7230,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b17:items[0]",
@@ -7252,7 +7252,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b19:text"
@@ -7271,7 +7271,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b20:text"
@@ -7330,7 +7330,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b25:text"
@@ -7387,7 +7387,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b30:head",
@@ -7433,7 +7433,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b33:items[0]",
@@ -7457,7 +7457,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b35:items[0]",
@@ -7545,7 +7545,7 @@
     "strey2026",
     "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b05:text"
@@ -7653,7 +7653,7 @@
     "strey2026",
     "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b14:items[0]",
@@ -7717,7 +7717,7 @@
     "strey2026",
     "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b18:head",
@@ -7764,7 +7764,7 @@
     "strey2026",
     "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b21:items[0]",
@@ -7901,7 +7901,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b08:items[0]",
@@ -7965,7 +7965,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b12:head",
@@ -8013,7 +8013,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b15:items[0]",
@@ -8123,7 +8123,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b06:text"
@@ -8165,7 +8165,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b08:text"
@@ -8184,7 +8184,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b09:text"
@@ -8265,7 +8265,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b15:text"
@@ -8303,7 +8303,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b18:head",
@@ -8347,7 +8347,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b21:items[0]",
@@ -8371,7 +8371,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b23:items[0]",
@@ -11978,7 +11978,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b01:text"
@@ -12027,7 +12027,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b05:text"
@@ -12070,7 +12070,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b07:text"
@@ -12108,7 +12108,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b10:items[0]",
@@ -12147,7 +12147,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b12:text"
@@ -12185,7 +12185,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b16:text"
@@ -12268,7 +12268,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b21:head",
@@ -12336,7 +12336,7 @@
     "issnprotein",
     "kerksick2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrient-timing:b26:items[0]",
@@ -12377,7 +12377,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b02:title",
@@ -12396,7 +12396,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b04:text"
@@ -12499,7 +12499,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b11:text"
@@ -12640,7 +12640,7 @@
     "usda174275",
     "ifct2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "budget-nutrition:b21:title",
@@ -13832,7 +13832,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b07:text"
@@ -13888,7 +13888,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b11:title",
@@ -13906,7 +13906,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b13:items[0]",
@@ -13964,7 +13964,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b17:text"
@@ -14018,7 +14018,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b21:title",
@@ -14075,7 +14075,7 @@
    "chapterSources": [
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b26:items[0]",
@@ -14126,7 +14126,7 @@
     "kenefick2018",
     "helms2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrition-myths:b01:text"
@@ -14396,7 +14396,7 @@
     "kenefick2018",
     "helms2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "nutrition-myths:b19:items[0]",
@@ -14819,7 +14819,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b01:text"
@@ -14863,7 +14863,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b04:title",
@@ -14884,7 +14884,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b06:text"
@@ -15038,7 +15038,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b16:items[0]",
@@ -15142,7 +15142,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b01:text"
@@ -15234,7 +15234,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b07:title",
@@ -15329,7 +15329,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b13:text"
@@ -15982,7 +15982,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b01:text"
@@ -16025,7 +16025,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b04:title",
@@ -16152,7 +16152,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b12:items[0]",
@@ -16174,7 +16174,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b13:title",
@@ -16266,7 +16266,7 @@
     "craven2022",
     "li2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-tools:b21:items[0]",
@@ -16292,7 +16292,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b01:text"
@@ -16336,7 +16336,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b04:text"
@@ -16505,7 +16505,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b13:text"
@@ -16709,7 +16709,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b01:text"
@@ -16756,7 +16756,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b04:text"
@@ -16777,7 +16777,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b06:text"
@@ -16869,7 +16869,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b11:text"
@@ -17055,7 +17055,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b23:items[0]",
@@ -17081,7 +17081,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b25:items[0]",
@@ -17207,7 +17207,7 @@
     "bell2023",
     "craven2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-myths:b01:text"
@@ -17394,7 +17394,7 @@
     "bell2023",
     "craven2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-myths:b11:items[0]",
@@ -17426,7 +17426,7 @@
     "bell2023",
     "craven2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-myths:b13:items[0]",
@@ -17817,7 +17817,7 @@
     "smith2024",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-summary:b01:text"
@@ -17842,7 +17842,7 @@
     "smith2024",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "recovery-summary:b02:text"
@@ -18144,7 +18144,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-fat-lean:b06:text"
@@ -18187,7 +18187,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-fat-lean:b09:text"
@@ -18252,7 +18252,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-fat-lean:b14:text"
@@ -18272,7 +18272,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-fat-lean:b15:head",
@@ -18396,7 +18396,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-fat-lean:b23:items[0]",
@@ -18449,7 +18449,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b00:title",
@@ -18595,7 +18595,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b09:text"
@@ -18663,7 +18663,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b13:head",
@@ -18771,7 +18771,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b20:head",
@@ -18821,7 +18821,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b23:items[0]",
@@ -18848,7 +18848,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b25:items[0]",
@@ -18888,7 +18888,7 @@
     "pelland2025",
     "burke2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "v-taper:b02:text"
@@ -18929,7 +18929,7 @@
     "pelland2025",
     "burke2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "v-taper:b05:text"
@@ -18987,7 +18987,7 @@
     "pelland2025",
     "burke2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "v-taper:b10:head",
@@ -19068,7 +19068,7 @@
     "pelland2025",
     "burke2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "v-taper:b16:text"
@@ -19134,7 +19134,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b01:text"
@@ -19178,7 +19178,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b04:text"
@@ -19327,7 +19327,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b13:title",
@@ -19397,7 +19397,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b19:items[0]",
@@ -19422,7 +19422,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b21:items[0]",
@@ -19446,7 +19446,7 @@
     "ingram2025",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "posture:b00:title",
@@ -19715,7 +19715,7 @@
     "cinaroglu2025",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "physique-myths:b01:text"
@@ -19742,7 +19742,7 @@
     "cinaroglu2025",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "physique-myths:b02:text"
@@ -19932,7 +19932,7 @@
     "cinaroglu2025",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "physique-myths:b12:items[0]",
@@ -19955,7 +19955,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b01:text"
@@ -19975,7 +19975,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b03:text"
@@ -20294,7 +20294,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b23:items[0]",
@@ -20342,7 +20342,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b01:text"
@@ -20361,7 +20361,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b02:text"
@@ -20404,7 +20404,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b05:title",
@@ -20469,7 +20469,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b10:head",
@@ -20563,7 +20563,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b17:items[0]",
@@ -20588,7 +20588,7 @@
     "teixeira2012",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "progress-photos:b19:items[0]",
@@ -20609,7 +20609,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b01:text"
@@ -20787,7 +20787,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b15:text"
@@ -20804,7 +20804,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b16:head",
@@ -20864,7 +20864,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b21:items[0]",
@@ -20887,7 +20887,7 @@
    "chapterSources": [
     "barrios2016"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-measurements:b23:items[0]",
@@ -20910,7 +20910,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b01:text"
@@ -20949,7 +20949,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b04:text"
@@ -21013,7 +21013,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b08:text"
@@ -21188,7 +21188,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b20:head",
@@ -21214,7 +21214,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b21:text"
@@ -21254,7 +21254,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b24:title",
@@ -21279,7 +21279,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b26:items[0]",
@@ -21303,7 +21303,7 @@
     "madigan2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "body-weight:b28:items[0]",
@@ -21454,7 +21454,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b09:text"
@@ -21476,7 +21476,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b10:head",
@@ -21500,7 +21500,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b11:text"
@@ -21551,7 +21551,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b15:text"
@@ -21750,7 +21750,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b01:text"
@@ -21880,7 +21880,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b10:title",
@@ -22021,7 +22021,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b01:text"
@@ -22045,7 +22045,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b03:text"
@@ -22125,7 +22125,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b07:title",
@@ -22150,7 +22150,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b09:head",
@@ -22320,7 +22320,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b18:text"
@@ -22376,7 +22376,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b22:items[0]",
@@ -22401,7 +22401,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b01:text"
@@ -22530,7 +22530,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b11:text"
@@ -22629,7 +22629,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b18:items[0]",
@@ -22651,7 +22651,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b01:text"
@@ -22739,7 +22739,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b08:items[0]",
@@ -22779,7 +22779,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b11:text"
@@ -22796,7 +22796,7 @@
    "chapterSources": [
     "pate1993"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "baseline-tests:b13:items[0]",
@@ -23944,7 +23944,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b01:text"
@@ -24068,7 +24068,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b10:text"
@@ -24150,7 +24150,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "calisthenics-ladders:b16:items[0]",
@@ -24171,7 +24171,7 @@
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "running-guide:b01:text"
@@ -24189,7 +24189,7 @@
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "running-guide:b03:text"
@@ -24207,7 +24207,7 @@
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "running-guide:b04:head",
@@ -24267,7 +24267,7 @@
     "who2020",
     "nielsen2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "running-guide:b08:text"
@@ -24403,7 +24403,7 @@
    "chapterSources": [
     "saez2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "athletic-power:b04:text"
@@ -24494,7 +24494,7 @@
    "chapterSources": [
     "saez2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "athletic-power:b12:items[0]",
@@ -24556,7 +24556,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b04:head",
@@ -24602,7 +24602,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b07:text"
@@ -24656,7 +24656,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b11:items[0]",
@@ -24696,7 +24696,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b14:items[0]",
@@ -25071,7 +25071,7 @@
     "acsm2026",
     "alizadeh2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "home-training-guide:b13:items[0]",
@@ -25438,7 +25438,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b01:text"
@@ -25456,7 +25456,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b03:items[0]",
@@ -25498,7 +25498,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b06:text"
@@ -25610,7 +25610,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b15:items[0]",
@@ -25631,7 +25631,7 @@
     "who2020",
     "stults2014"
    ],
-   "evidence": "unreviewed",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "building-a-week:b17:items[0]",
