@@ -21,6 +21,7 @@ Chapter file format:
     band Title | unit | {key}           from | to | label | good, ok or bad
     scale Title | {key}                 mark | label | text
 """
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -28,18 +29,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 # Each content release writes a new migration; earlier ones are applied and never rewritten.
-MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222940000_handbook_a2z_round4.sql"
+MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261222950000_handbook_a2z_round5.sql"
 # The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
-    "welcome", "conditioning", "yoga-and-pilates",
+    "welcome", "fitness-benchmarks", "glossary", "sources",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
-RELEASE_NOTE = """A to Z guide, round 4 (2026-12-22): Volume VII gains Conditioning: circuits, CrossFit-style and strongman (85)
--- and Yoga, Pilates and foam rolling (86), as new ids; Welcome (1) lists the Reference chapters.
--- Order at release: after the round 1, 2, 3 and claim-check files, with the coach-chat deploy that carries the same passages."""
+RELEASE_NOTE = """A to Z guide, round 5 (2026-12-22): the book closes with Fitness benchmarks (87), Glossary, A to Z (88) and
+-- Sources (89), as new ids; Welcome (1) points to the glossary.
+-- Order at release: after the round 4 file, with the coach-chat deploy that carries the same passages."""
 REDIRECTS = HERE.parents[1] / "website" / "public" / "_redirects"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 # Old chapter addresses people may have saved, and the book chapter that replaces each.
@@ -215,6 +216,13 @@ def build():
             "sources": {k: sources[k] for k in keys},
             "blocks": blocks,
         })
+    back = HERE / "89-sources.md"
+    if back.exists():
+        spec = importlib.util.spec_from_file_location("make_sources_chapter", HERE / "make_sources_chapter.py")
+        maker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(maker)
+        assert back.read_text(encoding="utf-8") == maker.chapter_text(), (
+            "89-sources.md is out of step with sources.json: run python3 -I data/handbook_book/make_sources_chapter.py")
     slugs = {c["slug"] for c in chapters}
     link = re.compile(r"\[\[([a-z0-9-]+)\|([^\]]+)\]\]")
     def resolve(s):

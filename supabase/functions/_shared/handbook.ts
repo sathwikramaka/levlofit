@@ -27,6 +27,9 @@ export type Passage = {
   claimIds: string[];
 };
 export type Corpus = { sources: Record<string, string>; passages: Passage[] };
+/** Training words that begin like a restricted food word but are not food. */
+const NOT_FOOD = /\b(hamstrings?|hammer\w*)\b/gi;
+
 export type Hit = { passage: Passage; score: number };
 
 // Only reviewed passages are citable: v4's new key points and chapters wait in the register until reviewed.
@@ -207,6 +210,16 @@ export const TOPICS: { chapter: string; terms: string[]; match: RegExp }[] = [
     match: /^(?![^?.!]*\b(depress\w*|anxi\w*|back pain|pregnan\w*)\b)[^?.!]*\b(yoga|pilates|foam roll\w*|foam roller)\b/,
   },
   {
+    chapter: 'fitness-benchmarks',
+    terms: ['test', 'targets'],
+    match: /\b(benchmarks?|fitness tests?|test my fitness|how fit am i|how strong should i be|good (squat|bench|deadlift|5 ?km)|strength standards?|senior fitness test|chair stand|how many [a-z -]+ should i be able to do)\b/,
+  },
+  {
+    chapter: 'glossary',
+    terms: ['meaning'],
+    match: /\b(what does [a-z0-9-]+( [a-z0-9-]+)? (mean|stand for)|meaning of|definition of|define)\b/,
+  },
+  {
     chapter: 'start-here',
     terms: ['start'],
     match: /\b(complete|total|absolute) beginner\b|\bnever (trained|lifted|exercised|worked out)\b|\bwhere (do|should) i (start|begin)\b/,
@@ -235,7 +248,10 @@ export function retrieve(query: string, corpus: Corpus = HANDBOOK, opts: { k?: n
   const known = [...new Set((specific.length ? specific : q).flatMap((t) => (ix.df.has(t) ? [t] : (SYNONYMS[t] ?? []).filter((s) => ix.df.has(s)))))];
   const fewest = Math.min(...known.map((t) => ix.df.get(t)!));
   const anchors = new Set(known.filter((t) => ix.df.get(t) === fewest));
+  // A word that starts a restricted food rules a passage out ("soy" catches soybean, "milk" milkshake), except the few
+  // training words that only look like one: "ham" must not drop every hamstring and hammer-curl passage.
   const banned = exclude.filter(Boolean).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i'));
+  const notFood = (text: string) => text.replace(NOT_FOOD, ' ');
   const n = ix.docs.length;
   const hits: (Hit & { anchored: boolean; topic: boolean })[] = [];
   ix.docs.forEach((d, i) => {
@@ -248,7 +264,7 @@ export function retrieve(query: string, corpus: Corpus = HANDBOOK, opts: { k?: n
       score += w * idf * ((f * 2.2) / (f + 1.2 * (0.25 + 0.75 * (d.len / ix.avg))));
     }
     const p = ix.usable[i];
-    if (score >= minScore && !banned.some((re) => re.test(p.text))) {
+    if (score >= minScore && !banned.some((re) => re.test(notFood(p.text)))) {
       hits.push({ passage: p, score: Math.round(score * 1000) / 1000, anchored: [...anchors].some((t) => d.tf.has(t)), topic: topicChapters.has(p.chapter) });
     }
   });

@@ -212,7 +212,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (6), updated 2026-12-22
+## Pending production items (7), updated 2026-12-22
+
+20261222950000_handbook_a2z_round5 (checklist 3.7av): not applied. Data only: inserts chapters 87 to 89 by id and updates chapter 1, no delete. Apply after 20261222940000_handbook_a2z_round4, with the coach-chat deploy that ships the matching passages. Rollback: delete ids 87 to 89, re-apply the earlier chapter 1 row. Owner approval needed.
 
 20261222940000_handbook_a2z_round4 (checklist 3.7au): not applied. Data only: inserts chapters 85 and 86 by id and updates chapter 1, no delete. Apply after 20261222930000_handbook_a2z_fixes, with the coach-chat deploy that ships the matching passages. Rollback: delete ids 85 and 86, re-apply the earlier chapter 1 row. Owner approval needed.
 

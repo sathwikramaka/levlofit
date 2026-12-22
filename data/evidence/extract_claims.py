@@ -356,6 +356,8 @@ PASSAGES_JSON = HERE.parent.parent / "supabase" / "functions" / "_shared" / "han
 
 
 NAV_BLOCKS = {"next", "part", "h2", "h3"}
+# The book's closing list of sources is a bibliography, not knowledge for the coach to retrieve and quote.
+NOT_RETRIEVED_CHAPTERS = {"sources"}
 
 
 def build_passages(module, claims: list[dict]) -> dict:
@@ -369,7 +371,7 @@ def build_passages(module, claims: list[dict]) -> dict:
     titles = {c["slug"]: c["title"] for c in module.CHAPTERS}
     passages, used = [], set()
     for pid, units in blocks.items():
-        if units[0]["block_type"] in NAV_BLOCKS:
+        if units[0]["block_type"] in NAV_BLOCKS or units[0]["chapter"] in NOT_RETRIEVED_CHAPTERS:
             continue  # navigation (Handbook v4 "Up next", part openers) is not knowledge to retrieve
         chapter = units[0]["chapter"]
         claims_ = [u for u in units if u["auto_kind"] != "label"]

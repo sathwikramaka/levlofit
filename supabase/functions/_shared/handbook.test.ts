@@ -410,3 +410,24 @@ test('A to Z round 4: conditioning, yoga, Pilates and foam rolling reach their c
   assert.equal(first('Should I foam roll before my workout?'), 'yoga-and-pilates');
   assert.notEqual(first('Does yoga help with depression?'), 'yoga-and-pilates', 'mood questions keep their own handling');
 });
+
+test('A to Z round 5: benchmarks and the glossary are reached; the source list is never quoted', () => {
+  const first = (q: string) => retrieve(q)[0]?.passage.chapter;
+  assert.equal(first('How strong should I be? What is a good squat for my weight?'), 'fitness-benchmarks');
+  assert.equal(first('Which fitness tests should I do to check my progress?'), 'fitness-benchmarks');
+  assert.equal(first('What does RIR mean?'), 'glossary');
+  assert.equal(first('What does TDEE stand for?'), 'glossary');
+  assert.equal(first('How many push-ups should I be able to do?'), 'fitness-benchmarks');
+  assert.equal(first('What does AMRAP stand for?'), 'conditioning', 'a chapter that explains the term in depth comes before the glossary');
+  assert.ok(!HANDBOOK.passages.some((p) => p.chapter === 'sources'), 'the bibliography is not retrieval material');
+});
+
+test('food exclusions: "ham" (never offered to anyone) does not drop hamstring or hammer-curl passages', () => {
+  const ids = (q: string, exclude: string[]) => retrieve(q, HANDBOOK, { exclude }).map((h) => h.passage.chapter);
+  assert.ok(ids('How do I prevent hamstring injuries when sprinting?', ['beef', 'pork', 'ham']).includes('power-and-speed'));
+  const soy: Corpus = { ...HANDBOOK, passages: [
+    passage('fx:b01', 'Roasted soybeans give protein for vegans.'), passage('fx:b02', 'Hamstring curls and lentils give protein for vegans.'),
+  ] };
+  const got = retrieve('protein for vegans', soy, { exclude: ['soy', 'ham'], minScore: 0 }).map((h) => h.passage.id);
+  assert.deepEqual(got, ['fx:b02'], 'a word starting with a restricted food still rules a passage out; hamstring does not');
+});

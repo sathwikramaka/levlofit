@@ -93,6 +93,7 @@
   "refalo2023": "Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y",
   "refalo2025": "Refalo MC et al. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ 2025;13:e19042.",
   "riebe2015": "Riebe D et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479.",
+  "rikli2013": "Rikli RE, Jones CJ. Development and validation of criterion-referenced clinically relevant fitness standards for maintaining physical independence in later years. Gerontologist 2013;53(2):255. PubMed 22613940",
   "robineau2016": "Robineau J et al. Specific training effects of concurrent aerobic and strength exercises depend on recovery duration. J Strength Cond Res 2016;30(3):672-683. doi:10.1519/JSC.0000000000000798",
   "robinson2024": "Robinson ZP et al. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med 2024;54(9):2209-2231. doi:10.1007/s40279-024-02069-2",
   "rodrigues2022": "Rodrigues P et al. Potential role of passively increased muscle temperature on contractile function. Eur J Appl Physiol 2022;122:2153-2162. doi:10.1007/s00421-022-04991-7",
@@ -156,7 +157,7 @@
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
    "blockType": "rows",
-   "text": "Volume | What you will learn. Volume: I. Training; What you will learn: Starting safely, how your plan is built, how training works, technique, warming up, sessions, lighter weeks, plateaus and injury prevention. Volume: II. Nutrition; What you will learn: The basics, protein, vegetarian eating, calories, gaining weight, eating too little, timing, budget, supplements, water and eating out. Volume: III. Recovery; What you will learn: Sleep, stress, mobility, soreness, motivation, habits and daily steps. Volume: IV. Physique; What you will learn: Body fat, proportions, lagging muscles and posture. Volume: V. Tracking; What you will learn: Photos, measurements, body weight, your workout log, reviews and goals. Volume: VI. Disciplines; What you will learn: General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40. Volume: VII. Reference; What you will learn: Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, and yoga and Pilates",
+   "text": "Volume | What you will learn. Volume: I. Training; What you will learn: Starting safely, how your plan is built, how training works, technique, warming up, sessions, lighter weeks, plateaus and injury prevention. Volume: II. Nutrition; What you will learn: The basics, protein, vegetarian eating, calories, gaining weight, eating too little, timing, budget, supplements, water and eating out. Volume: III. Recovery; What you will learn: Sleep, stress, mobility, soreness, motivation, habits and daily steps. Volume: IV. Physique; What you will learn: Body fat, proportions, lagging muscles and posture. Volume: V. Tracking; What you will learn: Photos, measurements, body weight, your workout log, reviews and goals. Volume: VI. Disciplines; What you will learn: General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40. Volume: VII. Reference; What you will learn: Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, a glossary and the full list of sources",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -200,6 +201,23 @@
    "id": "welcome:b07",
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
+   "blockType": "p",
+   "text": "These are the words with a special meaning in this book and the app. Glossary, A to Z explains the rest.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "welcome:b07:text"
+   ]
+  },
+  {
+   "id": "welcome:b08",
+   "chapter": "welcome",
+   "chapterTitle": "Welcome to the Handbook",
    "blockType": "rows",
    "text": "Word | Meaning in this book. Word: Session; Meaning in this book: One training appointment, from warm-up to the last set. Word: Set and rep; Meaning in this book: A rep is one lift; a set is a group of reps done without rest. Word: RIR; Meaning in this book: Reps in reserve: how many more good reps you could have done. Word: Deload; Meaning in this book: A planned lighter week to shed fatigue. Word: Maintenance; Meaning in this book: Eating about as much energy as you burn. Word: Level; Meaning in this book: Your stage, 0 to 5, in each goal; levels are earned with a level check. Word: Protocol; Meaning in this book: The app screen where you change your goals, training days and diet. Word: Workout; Meaning in this book: The app tab with your sessions and level checks",
    "sources": [],
@@ -210,19 +228,19 @@
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
-    "welcome:b07:head",
-    "welcome:b07:rows[0]",
-    "welcome:b07:rows[1]",
-    "welcome:b07:rows[2]",
-    "welcome:b07:rows[3]",
-    "welcome:b07:rows[4]",
-    "welcome:b07:rows[5]",
-    "welcome:b07:rows[6]",
-    "welcome:b07:rows[7]"
+    "welcome:b08:head",
+    "welcome:b08:rows[0]",
+    "welcome:b08:rows[1]",
+    "welcome:b08:rows[2]",
+    "welcome:b08:rows[3]",
+    "welcome:b08:rows[4]",
+    "welcome:b08:rows[5]",
+    "welcome:b08:rows[6]",
+    "welcome:b08:rows[7]"
    ]
   },
   {
-   "id": "welcome:b09",
+   "id": "welcome:b10",
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
    "blockType": "rows",
@@ -235,14 +253,14 @@
    "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
-    "welcome:b09:head",
-    "welcome:b09:rows[0]",
-    "welcome:b09:rows[1]",
-    "welcome:b09:rows[2]"
+    "welcome:b10:head",
+    "welcome:b10:rows[0]",
+    "welcome:b10:rows[1]",
+    "welcome:b10:rows[2]"
    ]
   },
   {
-   "id": "welcome:b10",
+   "id": "welcome:b11",
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
    "blockType": "note",
@@ -257,12 +275,12 @@
    "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
-    "welcome:b10:title",
-    "welcome:b10:paras[0]"
+    "welcome:b11:title",
+    "welcome:b11:paras[0]"
    ]
   },
   {
-   "id": "welcome:b11",
+   "id": "welcome:b12",
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
    "blockType": "note",
@@ -275,12 +293,12 @@
    "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
-    "welcome:b11:title",
-    "welcome:b11:paras[0]"
+    "welcome:b12:title",
+    "welcome:b12:paras[0]"
    ]
   },
   {
-   "id": "welcome:b13",
+   "id": "welcome:b14",
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
    "blockType": "list",
@@ -293,9 +311,9 @@
    "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
-    "welcome:b13:items[0]",
-    "welcome:b13:items[1]",
-    "welcome:b13:items[2]"
+    "welcome:b14:items[0]",
+    "welcome:b14:items[1]",
+    "welcome:b14:items[2]"
    ]
   },
   {
@@ -28423,6 +28441,313 @@
     "yoga-and-pilates:b16:items[1]",
     "yoga-and-pilates:b16:items[2]",
     "yoga-and-pilates:b16:items[3]"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b01",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "p",
+   "text": "A good coach tests before planning and retests to see what is working. Baseline tests gives six simple tests to start with. This chapter widens them to one test for each fitness quality, adds targets to aim for, and covers the tests used for older adults.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b01:text"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b03",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "p",
+   "text": "This is Levlofit guidance. Test every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b03:text"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b04",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "note",
+   "text": "Hard tests are maximal efforts. Skip any test that a joint, tendon or heart condition makes unwise, and ask your doctor first. Stop at once if you feel chest pain, dizziness or unusual breathlessness.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": true,
+   "claimIds": [
+    "fitness-benchmarks:b04:title",
+    "fitness-benchmarks:b04:paras[0]"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b06",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "rows",
+   "text": "Quality | Test | How. Quality: Maximal strength; Test: Estimated one-rep max (1RM) for squat, bench press and deadlift, from a 3 to 5 rep max; How: Use safety pins or a spotter. Quality: Strength endurance; Test: Maximum strict push-ups and pull-ups; How: Full range, no pause longer than 2 seconds. Quality: Power; Test: Vertical jump or standing broad jump; How: Best of three. Quality: Speed; Test: 20 or 40 m sprint; How: Best of two, full rest between. Quality: Aerobic endurance; Test: 5 km run, 12-minute run for distance, or 2,000 m row; How: Flat course, same conditions each time. Quality: Short hard effort; Test: 400 m run or 500 m row; How: All-out. Quality: Trunk; Test: Plank hold; How: Stop when the position breaks. Quality: Mobility; Test: Deep squat hold, toe touch, arms overhead against a wall; How: Pass, or work on it. Quality: Grip; Test: Dead hang time; How: Best of two. Quality: Body shape; Test: Waist, waist-to-height ratio, weekly average weight; How: Same time of day",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": true,
+   "claimIds": [
+    "fitness-benchmarks:b06:head",
+    "fitness-benchmarks:b06:rows[0]",
+    "fitness-benchmarks:b06:rows[1]",
+    "fitness-benchmarks:b06:rows[2]",
+    "fitness-benchmarks:b06:rows[3]",
+    "fitness-benchmarks:b06:rows[4]",
+    "fitness-benchmarks:b06:rows[5]",
+    "fitness-benchmarks:b06:rows[6]",
+    "fitness-benchmarks:b06:rows[7]",
+    "fitness-benchmarks:b06:rows[8]",
+    "fitness-benchmarks:b06:rows[9]"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b08",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "p",
+   "text": "These are Levlofit coaching targets for healthy adults under about 40, built from common strength standards and fitness-test tables. They are not research norms. Adjust them for your age, body size and training history, and compare yourself mainly with your own last test.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b08:text"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b09",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "rows",
+   "text": "Test | Solid (men / women) | Strong (men / women) | Excellent (men / women). Test: Squat 1RM, times body weight; Solid (men / women): 1.25 / 1.0; Strong (men / women): 1.75 / 1.25; Excellent (men / women): 2.25 / 1.75. Test: Bench press 1RM, times body weight; Solid (men / women): 1.0 / 0.6; Strong (men / women): 1.25 / 0.8; Excellent (men / women): 1.5 / 1.0. Test: Deadlift 1RM, times body weight; Solid (men / women): 1.5 / 1.25; Strong (men / women): 2.0 / 1.5; Excellent (men / women): 2.5 / 2.0. Test: Strict pull-ups; Solid (men / women): 8 / 3; Strong (men / women): 15 / 8; Excellent (men / women): 20 / 12 or more. Test: Push-ups; Solid (men / women): 30 / 15; Strong (men / women): 50 / 30; Excellent (men / women): 70 / 45 or more. Test: 5 km run, minutes; Solid (men / women): 27 / 30; Strong (men / women): 22 / 25; Excellent (men / women): 19 / 21.5. Test: 2,000 m row, minutes; Solid (men / women): 8 / 9; Strong (men / women): 7.25 / 8.25; Excellent (men / women): 6.75 / 7.7. Test: Plank; Solid (men / women): 1 minute; Strong (men / women): 2 minutes; Excellent (men / women): 3 minutes. Test: Dead hang; Solid (men / women): 60 seconds; Strong (men / women): 90 seconds; Excellent (men / women): 120 seconds",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b09:head",
+    "fitness-benchmarks:b09:rows[0]",
+    "fitness-benchmarks:b09:rows[1]",
+    "fitness-benchmarks:b09:rows[2]",
+    "fitness-benchmarks:b09:rows[3]",
+    "fitness-benchmarks:b09:rows[4]",
+    "fitness-benchmarks:b09:rows[5]",
+    "fitness-benchmarks:b09:rows[6]",
+    "fitness-benchmarks:b09:rows[7]",
+    "fitness-benchmarks:b09:rows[8]"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b11",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "p",
+   "text": "The Senior Fitness Test is a set of simple tests built for older adults.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "unsourced",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b11:text"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b12",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "note",
+   "text": "Evidence: validation study. Its authors published performance standards for men and women aged 60 to 94, meant to show the fitness needed to stay physically independent into later life, with reliability and validity indicators between .79 and .97.",
+   "sources": [
+    "rikli2013"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b12:title",
+    "fitness-benchmarks:b12:paras[0]"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b13",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "rows",
+   "text": "Test | What it shows. Test: 30-second chair stand; What it shows: Leg strength. Test: 30-second arm curl; What it shows: Arm strength. Test: 6-minute walk; What it shows: Aerobic endurance. Test: 8-foot up-and-go; What it shows: Agility and balance. Test: Back scratch and chair sit-and-reach; What it shows: Flexibility",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "unsourced",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b13:head",
+    "fitness-benchmarks:b13:rows[0]",
+    "fitness-benchmarks:b13:rows[1]",
+    "fitness-benchmarks:b13:rows[2]",
+    "fitness-benchmarks:b13:rows[3]",
+    "fitness-benchmarks:b13:rows[4]"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b14",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "p",
+   "text": "A trained tester can compare your results with the standards for your age. This is Levlofit guidance: retest every few months, and use the weakest result to choose what to train, with Strong for life as your guide.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b14:text"
+   ]
+  },
+  {
+   "id": "fitness-benchmarks:b16",
+   "chapter": "fitness-benchmarks",
+   "chapterTitle": "Fitness benchmarks: a full test battery and targets",
+   "blockType": "list",
+   "text": "Test each quality every 8 to 12 weeks, the same way each time.. Train the quality that lags furthest behind.. The adult targets are coaching goals, not research norms; compare yourself with yourself first.. After 60, the Senior Fitness Test checks the strength, endurance, balance and flexibility that keep you independent.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "rikli2013"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "fitness-benchmarks:b16:items[0]",
+    "fitness-benchmarks:b16:items[1]",
+    "fitness-benchmarks:b16:items[2]",
+    "fitness-benchmarks:b16:items[3]"
+   ]
+  },
+  {
+   "id": "glossary:b01",
+   "chapter": "glossary",
+   "chapterTitle": "Glossary, A to Z",
+   "blockType": "p",
+   "text": "This glossary explains the words used across the Handbook, in plain language. Welcome lists the few words that have a special meaning inside the Levlofit app.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "glossary:b01:text"
+   ]
+  },
+  {
+   "id": "glossary:b03",
+   "chapter": "glossary",
+   "chapterTitle": "Glossary, A to Z",
+   "blockType": "rows",
+   "text": "Term | Meaning. Term: 1RM; Meaning: One-rep max: the most you can lift once with good form. Term: Accessory exercise; Meaning: A supporting exercise that strengthens a weak point of a main lift. Term: Aerobic; Meaning: Using oxygen; steady effort you can keep up for a long time. Term: AMRAP; Meaning: As many reps or rounds as possible in a set time. Term: Anaerobic; Meaning: Hard efforts that rely partly on energy made without oxygen, lasting seconds to about two minutes. Term: Autoregulation; Meaning: Adjusting the load to how ready you are that day, often using RIR or RPE. Term: Block periodisation; Meaning: Training in blocks of a few weeks, each focused on one quality, such as volume, then strength, then peaking. Term: Bracing; Meaning: Breathing in and tightening your trunk before and during a heavy lift. Term: Bro split; Meaning: Training one body part a day, each once a week. Term: Calisthenics; Meaning: Strength training and skills using your own body weight. Term: Compound exercise; Meaning: An exercise that moves several joints, such as a squat, row or press. Term: Concurrent training; Meaning: Training strength and endurance in the same programme. Term: Deload; Meaning: A planned lighter week to shed fatigue. Term: DOMS; Meaning: Delayed-onset muscle soreness, felt about one to three days after hard or new training. Term: Double progression; Meaning: Add reps within a range first, then add weight and start again at the bottom of the range. Term: Drop set; Meaning: A set taken close to failure, then continued straight away with a lighter weight. Term: Eccentric; Meaning: The lowering part of a lift. Term: EMOM; Meaning: Every minute, on the minute: do a set at the start of each minute and rest for the rest of it. Term: Energy availability; Meaning: The food energy left for your body's needs after the energy used in exercise. Term: Farmer's walk; Meaning: Walking while holding a heavy weight in each hand. Term: Ferritin; Meaning: A blood marker of the body's iron stores. Term: Foam rolling; Meaning: Rolling a muscle over a firm foam cylinder, as a form of self-massage. Term: Hinge; Meaning: A movement led by the hips, such as a deadlift or kettlebell swing. Term: HIIT; Meaning: High-intensity interval training: hard efforts with easier recovery between. Term: Hybrid athlete; Meaning: Someone who trains strength and endurance seriously at the same time. Term: Hypertrophy; Meaning: Growth in muscle size. Term: Isolation exercise; Meaning: An exercise that moves one joint, such as a curl or leg extension. Term: Isometric; Meaning: Muscle effort without movement, such as a plank or wall sit. Term: Lactate threshold; Meaning: The effort above which lactate builds up quickly in the blood. Term: Linear periodisation; Meaning: Moving steadily from lighter, higher-rep training to heavier, lower-rep training over weeks. Term: Linear progression; Meaning: Adding a small amount of weight every session or week. Term: Mobility; Meaning: How far you can move a joint actively, with control. Term: Muscle-up; Meaning: A pull-up that continues into a dip above the bar or rings. Term: NEAT; Meaning: Energy used in daily movement that is not exercise, such as walking, standing and chores. Term: Nordic hamstring curl; Meaning: A kneeling exercise in which you lower your body forward slowly, using your hamstrings as brakes. Term: Olympic lifts; Meaning: The snatch and the clean and jerk, which move a bar from the floor to overhead fast. Term: Overreaching; Meaning: A short-term overload that lowers performance before you recover. Term: Periodisation; Meaning: Planned changes in training over time. Term: Pilates; Meaning: An exercise method of controlled mat or machine movements focused on the trunk, posture and control. Term: Plyometrics; Meaning: Jump and bound training that uses a quick stretch before each push. Term: Polarised training; Meaning: An endurance plan with mostly easy work, some very hard work and little in between. Term: PPL; Meaning: A push, pull and legs split. Term: Progressive overload; Meaning: Gradually increasing what your training asks of you. Term: Pyramidal training; Meaning: An endurance plan with mostly easy work, less threshold work and the least hard work. Term: RED-S; Meaning: Relative energy deficiency in sport: harm to health and performance from eating too little for your training. Term: RIR; Meaning: Reps in reserve: how many more good reps you could have done. Term: RPE; Meaning: Rating of perceived exertion, usually on a 1 to 10 scale. Term: Running economy; Meaning: How much oxygen you use to run at a given speed; better economy means less effort. Term: Sarcopenia; Meaning: The loss of muscle strength and mass with age. Term: SIT; Meaning: Sprint interval training: very short, all-out sprints with long recovery. Term: Superset; Meaning: Two exercises done back to back with little rest. Term: Tabata; Meaning: 20 seconds of very hard work and 10 seconds' rest, repeated about eight times. Term: Taper; Meaning: A planned cut in training before a test or race. Term: TDEE; Meaning: Total daily energy expenditure: all the energy you use in a day. Term: Tempo run; Meaning: A steady, comfortably hard run near your threshold. Term: Undulating periodisation; Meaning: Changing reps and load within the week, for example heavy, light and medium days. Term: VO2max; Meaning: The most oxygen your body can use per minute, a key marker of aerobic fitness. Term: Volume; Meaning: How much training you do, usually counted as hard sets per muscle a week, or distance. Term: Zone 2; Meaning: Easy, conversational aerobic effort, just below the first threshold",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [],
+   "evidence": "editorial",
+   "clinicalReview": false,
+   "claimIds": [
+    "glossary:b03:head",
+    "glossary:b03:rows[0]",
+    "glossary:b03:rows[1]",
+    "glossary:b03:rows[2]",
+    "glossary:b03:rows[3]",
+    "glossary:b03:rows[4]",
+    "glossary:b03:rows[5]",
+    "glossary:b03:rows[6]",
+    "glossary:b03:rows[7]",
+    "glossary:b03:rows[8]",
+    "glossary:b03:rows[9]",
+    "glossary:b03:rows[10]",
+    "glossary:b03:rows[11]",
+    "glossary:b03:rows[12]",
+    "glossary:b03:rows[13]",
+    "glossary:b03:rows[14]",
+    "glossary:b03:rows[15]",
+    "glossary:b03:rows[16]",
+    "glossary:b03:rows[17]",
+    "glossary:b03:rows[18]",
+    "glossary:b03:rows[19]",
+    "glossary:b03:rows[20]",
+    "glossary:b03:rows[21]",
+    "glossary:b03:rows[22]",
+    "glossary:b03:rows[23]",
+    "glossary:b03:rows[24]",
+    "glossary:b03:rows[25]",
+    "glossary:b03:rows[26]",
+    "glossary:b03:rows[27]",
+    "glossary:b03:rows[28]",
+    "glossary:b03:rows[29]",
+    "glossary:b03:rows[30]",
+    "glossary:b03:rows[31]",
+    "glossary:b03:rows[32]",
+    "glossary:b03:rows[33]",
+    "glossary:b03:rows[34]",
+    "glossary:b03:rows[35]",
+    "glossary:b03:rows[36]",
+    "glossary:b03:rows[37]",
+    "glossary:b03:rows[38]",
+    "glossary:b03:rows[39]",
+    "glossary:b03:rows[40]",
+    "glossary:b03:rows[41]",
+    "glossary:b03:rows[42]",
+    "glossary:b03:rows[43]",
+    "glossary:b03:rows[44]",
+    "glossary:b03:rows[45]",
+    "glossary:b03:rows[46]",
+    "glossary:b03:rows[47]",
+    "glossary:b03:rows[48]",
+    "glossary:b03:rows[49]",
+    "glossary:b03:rows[50]",
+    "glossary:b03:rows[51]",
+    "glossary:b03:rows[52]",
+    "glossary:b03:rows[53]",
+    "glossary:b03:rows[54]",
+    "glossary:b03:rows[55]",
+    "glossary:b03:rows[56]",
+    "glossary:b03:rows[57]",
+    "glossary:b03:rows[58]"
    ]
   }
  ]
