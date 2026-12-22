@@ -30,3 +30,21 @@
 - Known effect: USDA lists more energy per 100 g for dry pulses than IFCT (chickpeas 378 vs 287 kcal). With IFCT
   hidden, a 1760 kcal, 140 g protein, lactose-free eggitarian profile no longer meets its targets: 0 of 7 days, against
   7 of 7 on IFCT. The planner reports those days as not meeting target and does not alter values.
+
+## Levlofit home recipes for the 16 Indian dishes (2026-12-22)
+
+- Owner request 2026-12-22: the FNDDS survey recipes are American versions (a shop roti with 9 g fat, curries low in
+  protein). INDB was checked again and left out: its GitHub data has no licence file, most of its values are IFCT 2017
+  (hidden in Levlofit, ICMR-NIN reserves all rights), and it does not correct for cooking (potato samosa 577 kcal and
+  59 g fat per 100 g, pakoras about 670 kcal).
+- Each dish is now a Levlofit home recipe: `home_recipes.csv` (name, tags, cooked weight, serving, note) and
+  `home_recipe_ingredients.csv` (SR Legacy description and grams). `data/build_home_recipes.py <SR Legacy folder>`
+  sums the ingredient values per 100 g of the cooked dish into
+  `supabase/migrations/20261222700000_foods_home_recipes.sql`, source `levlofit_recipe` (already in food_sources,
+  release allowed). The rows keep their FDC codes so diary entries still link.
+- Choices (Levlofit defaults, change the CSVs to adjust): roti with no ghee; paratha 15 g oil per 100 g atta; dal 8 g
+  oil per 100 g dry toor; curries 25 g oil per 500 g chicken or fish; fried snacks count only the oil they take up
+  (samosa 60 g per 480 g batch, pakora 40 g per 300 g); rohu as SR Legacy carp; salt included, spices left out;
+  sunflower oil unless the dish uses mustard oil or ghee.
+- Test preview with rounded SR values (data/fdc/test_build_home_recipes.py): roti 272 kcal, 2.0 g fat per 100 g;
+  chicken curry 117 kcal, 14.0 g protein; samosa 267 kcal, 15.9 g fat; dal 71 kcal, 3.7 g protein.

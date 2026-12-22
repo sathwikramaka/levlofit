@@ -27,6 +27,7 @@ F=supabase/functions
 handbook() {
   step "handbook: register tests" '^(Ran|OK)' python -I data/evidence/test_extract_claims.py
   step "food data: FDC builder tests" '^(Ran|OK)' python -I data/fdc/test_build_foods_fdc.py
+  step "food data: home-recipe builder tests" '^(Ran|OK)' python -I data/fdc/test_build_home_recipes.py
   step "handbook: freshness --check" 'reviewed' python -I data/evidence/extract_claims.py --check
 }
 handbook4() {  # The 77-chapter Handbook book (data/handbook_book)
