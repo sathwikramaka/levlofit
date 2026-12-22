@@ -86,6 +86,9 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261129100000_game_exp | 2026-11-29 one transaction through `supabase db query --linked` (history not written) | Applied 2026-11-29 (docs/release/RELEASE_RECORD.md, release 1.1.5); 4 tables with RLS, 12 functions and grants verified |
 | 20261129200000_foods_fdc_cooked | 2026-12-02 one transaction (a single DO block: the file's statements unchanged plus checks that abort on any difference) through the Supabase MCP `execute_sql` after the owner's explicit yes (history not written) | Applied 2026-12-02 (docs/release/RELEASE_RECORD.md); before: 577 foods, only FDC173424 present, no other row sharing an FDC id; after: 605 foods, 29 codes present, the 28 new rows hash-equal to the file as loaded by Postgres in a scratch database (md5 9e90cd6f), FDC173424 and the other 576 rows unchanged (hashed before and after in the same transaction), 28 diary-only rows, 63 usda_fdc rows |
 | 20261202100000_handbook_book_hybrid | 2026-12-02 one transaction (a single DO block: the file's statement unchanged plus in-transaction checks) through the Supabase MCP `execute_sql` (history not written; `supabase db query --linked` could not reach the pooler that day: connection timed out) | Applied 2026-12-02 (docs/release/RELEASE_RECORD.md, release 1.1.9); before: 77 chapters, ids 1 to 77, `handbook_reads` 0, chapter 67 old title, body md5 a336dce7; after: new title, minutes 7, body_md md5 c1b1f180 and blocks md5 1744f25d equal to hashes Postgres computed from the file in a scratch database, 77 chapters, other 76 rows unchanged (checked in the same transaction), `handbook_reads` still 0, full-text search finds "hybrid" at id 67 only |
+| 20261222100000_handbook_book_review_fixes | 2026-12-22 through the Supabase MCP `apply_migration`, one chapter per record (`handbook_book_review_fixes_<slug>`, ten records), each the file's own row and upsert clause unchanged; after a verified backup (db-backup run of 12:01 UTC, all five dumps non-empty, decrypt round trip passed) and the owner's go-ahead | Applied 2026-12-22; before: 77 chapters, `handbook_reads` 0, heart-rate-calories lacked "only explosive strength gains were blunted"; after: for each of the 10 rows, md5 of the metadata, `body_md`, `sources` and `blocks` equal to the file's values (computed from the file's literals), 77 chapters, `handbook_reads` 0, both checklist phrases present |
+| 20261222200000_curriculum_powerlifting | 2026-12-22 through the Supabase MCP `apply_migration`, file unchanged, same backup and go-ahead | Applied 2026-12-22; 5 powerlifting rows, Levels 0 to 4, `goal_catalog.curriculum` true for powerlifting |
+| 20261222300000_coach_intake | 2026-12-22 through the Supabase MCP `apply_migration`, file unchanged, same backup and go-ahead; the live `check_rate` was first confirmed equal to the 20261102100000 version it replaces | Applied 2026-12-22; `coach_checkins` and `fitness_tests` with RLS and two own-row policies each, no anon read and no authenticated insert, `ai_daily_caps` web_search_day 30, `check_rate` knows web_search_day, anon cannot execute it |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -207,15 +210,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (3), updated 2026-12-22
+## Pending production items (0), updated 2026-12-22
 
-- 20261222100000_handbook_book_review_fixes (checklist 3.7ai): data only, 10 `handbook_chapters` rows upserted by id with
-  no delete (the Handbook review fixes of 2026-12-22). Then deploy coach-chat and the website. Owner approval needed.
-- 20261222200000_curriculum_powerlifting (checklist 3.7aj): data only, 5 `curriculum_levels` rows for powerlifting and
-  `goal_catalog.curriculum = true` for it. Independent of the function deploys. Owner approval needed.
-- 20261222300000_coach_intake (checklist 3.7ak): additive, `coach_checkins`, `fitness_tests`, the wider `health_flags` check, the
-  `web_search_day` rate bucket and its app-wide cap of 30 a day. Apply before deploying coach-chat and generate-plan and
-  before the app release. Owner approval needed.
+None. The three files of 2026-12-22 were applied that day (history table above; checklist 3.7ai, 3.7aj and 3.7ak).
 
 20261129100000_game_exp applied 2026-11-29 before release 1.1.5 (checklist 3.7af).
 

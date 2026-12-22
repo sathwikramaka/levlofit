@@ -82,6 +82,9 @@ when Groq's free plan (gpt-oss-120b: 100 requests and 200,000 tokens a day for t
 Google AI Studio needs no card, but its free tier may use prompts to improve Google's products, so name it in
 `LLM_DATA_APPROVED` only after reading its terms.
 GitHub: `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`, and, **not yet set**, `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`.
+Sign-up bot check (checklist 3.9a): the Cloudflare Turnstile secret key goes only in Supabase Dashboard > Authentication >
+Attack Protection (captcha, provider Turnstile); the public site key is a build variable, `TURNSTILE_SITE_KEY`, for
+tools/build_site.sh. Neither is set yet.
 Local: `app/android/key.properties` (ignored by git); keystore in `C:\Projects\Levlofit-private\levlofit-signing\`, with production
 backups beside it, both outside this public repository. Never commit or delete the keystore: losing it means no updates
 for installed apps. If it moves, update `storeFile` in `key.properties`.

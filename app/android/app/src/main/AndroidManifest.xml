@@ -65,6 +65,8 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="${authScheme}" android:host="login-callback"/>
+                <!-- Sign-up bot check returns here (lib/captcha_link_io.dart). -->
+                <data android:scheme="${authScheme}" android:host="captcha-callback"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

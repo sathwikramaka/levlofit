@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import 'captcha.dart';
 import 'dashboard.dart' show showPrivacyPolicy;
 import 'icons.dart';
 import 'main.dart';
@@ -72,7 +73,10 @@ Widget _passwordField({
 );
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.captchaCheck = askCaptchaToken});
+
+  /// Shows the bot check and returns its token (captcha.dart); tests pass their own.
+  final Future<String?> Function(BuildContext context) captchaCheck;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -92,6 +96,11 @@ class _AuthScreenState extends State<AuthScreen> {
   // The Google button is always shown. The settings check records whether the server has the provider on
   // (null = unknown, e.g. offline); when it is off, a tap explains instead of opening a raw error page.
   bool? _googleOn;
+  // Bot check (captcha.dart): only once Supabase asks for it.
+  final _captcha = CaptchaGuard();
+
+  /// Runs a protected auth request through the bot check.
+  Future<T> _checked<T>(Future<T> Function(String? token) call) => _captcha.run(call, () => widget.captchaCheck(context));
 
   @override
   void initState() {
@@ -142,17 +151,17 @@ class _AuthScreenState extends State<AuthScreen> {
     final email = _email.text.trim();
     await _run(() async {
       if (_signUp) {
-        final res = await supabase.auth.signUp(email: email, password: _password.text, emailRedirectTo: authRedirect);
+        final res = await _checked((t) => supabase.auth.signUp(email: email, password: _password.text, emailRedirectTo: authRedirect, captchaToken: t));
         // No session means the project requires email confirmation first.
         if (res.session == null) _awaitCode(OtpType.signup);
         return;
       }
       try {
-        await supabase.auth.signInWithPassword(email: email, password: _password.text);
+        await _checked((t) => supabase.auth.signInWithPassword(email: email, password: _password.text, captchaToken: t));
       } on AuthException catch (e) {
         if (e.code != ErrorCode.emailNotConfirmed.code) rethrow;
         // Signed up earlier but never confirmed: send a fresh code.
-        await supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect);
+        await _checked((t) => supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect, captchaToken: t));
         _awaitCode(OtpType.signup);
       }
     });
@@ -175,7 +184,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
     await _run(() async {
-      await supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect);
+      await _checked((t) => supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect, captchaToken: t));
       _awaitCode(OtpType.recovery);
     });
   }
@@ -198,9 +207,9 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _resend() => _run(() async {
     final email = _email.text.trim();
     if (_awaiting == OtpType.recovery) {
-      await supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect);
+      await _checked((t) => supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect, captchaToken: t));
     } else {
-      await supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect);
+      await _checked((t) => supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect, captchaToken: t));
     }
     _notice = 'New code sent. Codes expire after an hour.';
   });
