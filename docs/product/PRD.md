@@ -257,7 +257,8 @@ through the web app. People with medical conditions are told to involve a doctor
 - 2026-12-23 (live in coach-chat v84): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
 - 2026-12-23 (pull request, not live): in an answer from the AI, a gram or calorie number that is not a food's amount, a stated target or
-  guidance (per kg, fibre, creatine) counts as worked out by the AI and is removed, however the sentence puts it. Names the app uses
+  guidance (per kg, fibre, creatine) counts as worked out by the AI and is removed. This is a filter on words: it removes most such
+  sentences, not provably every one. Names the app uses
   inside its prompt (such as "Coach Brief"), exercise ids and lines meant for the server are put in plain words or removed.
 - 2026-12-22 (pull request): a coach brief from the person's own logs in every reply (sessions against plan, last
   session, food days logged, last test, recent check-in answers; weight trend only for progress questions; never health,

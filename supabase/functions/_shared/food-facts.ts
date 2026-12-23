@@ -701,7 +701,7 @@ const SHARE = /(?:\b\d+(?:\.\d+)?\s*(?:%|percent)|\b(?:half(?:way)?|(?:an?|one|t
 // "149 of your 172", "30 + 40 + 55 = 125" in talk of protein or calories.
 const UNITLESS = /\b\d[\d,]*(?:\s*[+×x*−-]\s*\d[\d,]*)+\s*=\s*\d[\d,]*|\b\d{2,}\s+(?:out\s+)?of\s+(?:your|the)\s+\d{2,}\b(?!\s*(?:min|days?|sessions?|reps?|sets?))/g;
 const GRAMS = /[≈~+]?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?)\b/gi;
-const GIVES = /(?:^\W*(?:counting|including)\b[^,]*,|\b(?:gives?|giving|you (?:now|already) have|push(?:es)? you (?:past|over|to)|(?:hits?|hitting|reach(?:es|ed|ing)?|covers?|meets?)(?: your| the)?|(?:bumps?|raises?|lifts?|takes?|push(?:es)?|brings?|gets?) (?:\w+ ){1,4}?(?:up )?to|brings?|makes?|becomes?|leaves?|saves?|carr(?:y|ies)(?: another)?|(?:jumps?|rises?|goes|climbs?|drops?)(?: from| to)|stands? at|lands? (?:at|on)|(?:you(?:['’]re| are)|puts? you|gets? you|ends?(?: the day)?|finish(?:es)?(?: the day)?) (?:to|at|on|with|close to)|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|sum is|equals?|adds)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
+const GIVES = /(?:^\W*(?:counting|including)\b[^,]*,|\b(?:gives?|giving|you (?:now|already) have|you (?!eat|have|use|take|add|cook|buy)\w+ up to|push(?:es)? you (?:past|over|to)|(?:hits?|hitting|reach(?:es|ed|ing)?|covers?|meets?)(?: your| the)?|(?:bumps?|raises?|lifts?|takes?|push(?:es)?|brings?|gets?) (?:\w+ ){1,4}?(?:up )?to|brings?|makes?|becomes?|leaves?|saves?|carr(?:y|ies)(?: another)?|(?:jumps?|rises?|goes|climbs?|drops?)(?: from| to)|stands? at|lands? (?:at|on)|(?:you(?:['’]re| are)|puts? you|gets? you|ends?(?: the day)?|finish(?:es)?(?: the day)?) (?:to|at|on|with|close to)|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|sum is|equals?|adds)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
 const PROTEIN_TALK = /\b(protein|calories?|macros?|targets?|goals?|totals?|short|gap|to (?:hit|reach|get to)|end(?:s|ing)? the day|you(?:['’]ll| will) (?:be|end|land|get|have))\b/i;
 const OTHER_STUFF = /\b(creatine|salt|sodium|sugar|water|oil|ghee|fib(?:re|er)|flour|servings?|portions?|weigh\w*|caffeine|spices?)\b/i;
 
@@ -717,7 +717,7 @@ function inSource(t: string, f: Figure, own: Own): boolean {
   const amounts = (x: string) => [...x.matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|\u2013|to|and)\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?|k?cal\w*|calories)\b/gi)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, v: valuesOf(m), kcal: /cal\w*$/i.test(m[0]), rest: x.slice(m.index! + m[0].length) }));
   const said = amounts(t).find((a) => a.at < f.end && f.at < a.end);
   if (!said) return false;
-  const named = [...t.matchAll(CITES)].map((m) => sourceId(m[1]));
+  const named = [...t.matchAll(CITES)].flatMap((m) => m[1].split(/[,;]/)).map(sourceId);
   const word = f.kind === 'kcal' ? /k?cal/i : f.kind === 'protein_g' ? /protein/i : f.kind === 'carb_g' ? /carb/i : f.kind === 'fat_g' ? /fat/i : /fib/i;
   // The nutrient is named in the source's sentence, or the source is about it and the amount is no food's ("or 20 to 40 g.").
   return own.sources.filter((x) => named.includes(sourceId(x.id)) && word.test(x.text)).some((x) => plainText(x.text).split(/(?<=[.!?])\s+|\n/).some((y) =>
@@ -725,6 +725,17 @@ function inSource(t: string, f: Figure, own: Own): boolean {
 }
 
 /** The nutrition figures of a sentence: with their nutrient, or grams that are no food's amount ("give ~14 g"). */
+// Grams that are plainly how much food: "raise the paneer to 150 g", "your portion of rajma can go to 150 g", "a scoop is
+// usually 30 g", "150 g once soaked".
+const RAISE = /(?:^|[,;:]|\b(?:and|then|or)\b)\W*(?:raise|bring|take|increase|push|lift|lower|cut|reduce|bump|move|get)\s+((?:[\w'’-]+\s+){1,4}?)(?:back )?(?:up |down )?(?:from \d+\s*g(?:rams?)? )?to\s*(?:about |around |roughly )?$/i;
+const MEASURE_IS = /^\W*(?:an?|one|your|each|the)\s+(?:[\w-]+\s+){0,2}?(?:scoop|katori|bowl|cup|glass|handful|piece|roti|slice|ladle|\w*spoon)\b[^,;.]*\b(?:is|weighs?|holds?)(?:\s+(?:usually|about|around|roughly|close to|nearly|often|typically))*\s*$/i;
+function isPortion(t: string, before: string, after: string, grams: number): boolean {
+  if (/^\s*(?:once|when|after)\s+(?:it(?:['’]s| is)\s+)?(?:soaked|cooked|boiled|drained|soaking|cooking|boiling)\b/i.test(after)) return true;
+  if (namesFood(RAISE.exec(before)?.[1] ?? '')) return true;
+  // ponytail: 28 g parts a scoop's weight from its protein; a scoop with more protein than that would pass.
+  return !PROTEIN_TALK.test(t) && (/\b(?:portion|serving|helping) of\b/i.test(before) && namesFood(before) && /\b(?:from|to)\s*$/.test(before) || MEASURE_IS.test(before) && grams >= 28);
+}
+
 function figuresOf(t: string): Figure[] {
   const perKg = (end: number) => /^[*\s]*(?:of protein |protein )?(?:per|\/|a|for (?:each|every))\s*(?:kg|kilo|lb|pound)/i.test(t.slice(end)); // guidance, not a food's figure
   const named = [...t.matchAll(FIGURE)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: macroOf(m[0]) ?? 'fiber', values: valuesOf(m) }));
@@ -734,7 +745,8 @@ function figuresOf(t: string): Figure[] {
   const bare = [...rest.matchAll(GRAMS)].filter((m) => {
     const before = rest.slice(0, m.index), after = rest.slice(m.index! + m[0].length), around = before.slice(-30) + after.slice(0, 20);
     if (!BARE_GRAMS.test(rest.slice(m.index!)) || BARE_GRAMS.exec(rest.slice(m.index!))!.index > m[0].length || OTHER_STUFF.test(around)) return false;
-    if (/\b(?:los(?:e|es|ing|t)|gain(?:s|ed|ing)?|scale)\b[^.]{0,12}$/i.test(before) && !/protein/i.test(around)) return false; // body weight
+    if (/\b(?:los(?:e|es|ing|t)|gain(?:s|ed|ing)?|scale)\b[^.]{0,25}$/i.test(before) && !/protein/i.test(around)) return false; // body weight
+    if (isPortion(t, before, after, Number(m[1].replace(/,/g, '')))) return false;
     if (GIVES.test(before) || /^\s*(?:(?:can|could|will|would) )?comes? from\b/i.test(after)) return true;
     if (NOT_MACROS.test(t) && !/\b(?:protein|k?cal\w*|carbs?|fat)\b/i.test(t)) return false; // "25 g a day of natural fibre", "creatine: 3 to 5 g a day"
     const food = FOODS.find((f) => f.re.test(before.slice(-30)));

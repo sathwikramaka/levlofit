@@ -2507,6 +2507,13 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   assert.equal(built(cited, src('Studies used 20 to 40 g of protein per meal.')), cited);
   assert.doesNotMatch(built(cited, src('Studies used 20 to 40 g of protein per meal.', 'H:sleep:b01')), /20 to 40/, 'another source says it');
   assert.doesNotMatch(built(cited, src('Eat 20 g of protein at breakfast. Lunch had 40 g of protein.')), /20 to 40/, 'the two numbers stand apart');
+  for (const id of ['R1', 'W1', 'H:a:b1, H:protein:b02']) {
+    const s = `Studies used 22 to 33 g of protein a meal [${id}].`, real = id.split(', ').at(-1)!;
+    assert.equal(built(s, src('Trials used 22 to 33 g of protein per meal.', real)), s);
+    assert.doesNotMatch(built(s, src('Trials used 25 g of protein per meal.', real)), /22/, id);
+  }
+  for (const s of ['Raise the paneer to 150 g at dinner.', 'Bring your curd up to 200 g.', '50 g of dry soya becomes about 150 g once soaked.', 'A scoop is usually 30 g.', 'One katori of cooked dal is about 150 g.', 'A medium roti uses about 30 g of flour.', 'Your portion of rajma can go from 100 g to 150 g.']) assert.ok(built(s).startsWith(s), `portion: ${s}`);
+  for (const s of ['Raise lunch to 45 g.', 'Take your day up to 140 g.', 'With curd you creep up to 128 g.', 'Your protein per meal should be 58 g.']) assert.ok(!built(s).startsWith(s), `total: ${s}`);
   assert.doesNotMatch(built(cited, src('Have 20 to 40 g of oats.')), /20 to 40/, 'not about protein');
   assert.doesNotMatch(built(cited, src('Studies in 2020 used 25 g of protein in 40 people, score 20.')), /20 to 40/);
   // The diary is quoted by code; a diary that could not be read is never called empty.
@@ -3285,7 +3292,7 @@ test('after a bad day the coach offers a lighter session itself; the check-in ne
   assert.doesNotMatch(sent(), /From your check-in|very sore/);
 });
 
-test('a total or sum the AI worked out never reaches the person, however it is phrased; targets, amounts and guidance stay', () => {
+test('totals and sums the AI worked out are removed in many phrasings; targets, amounts and guidance stay', () => {
   // Live test 2026-12-23: "A final 20 g almonds gives 125 g exactly" under a day of 149 g.
   const app = /^(?:Your plan's targets are|From the app's food data|I only give protein and calorie figures)/;
   for (const s of [
@@ -3433,7 +3440,8 @@ test('no internal heading, id or server line reaches the person, also outside br
   const files = ['coach-chat/index.ts', ...['checkins', 'coach-context', 'swap', 'plan-change', 'food-facts', 'handbook', 'research', 'websearch', 'assess'].map((f) => `_shared/${f}.ts`)];
   const headings = new Set(files.flatMap((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').split('\n').filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).flatMap((l) => l.match(/\b[A-Z][A-Z'’]+(?: [A-Z][A-Z'’-]+)+\b/g) ?? [])));
   assert.ok(headings.size > 15, String(headings.size));
-  for (const h of headings) assert.ok(!stripLabels(`Log it so the ${h} can track it.`).includes(h), h);
+  const title = (h: string) => h.toLowerCase().replace(/(^|[ -])[a-z]/g, (m) => m.toUpperCase());
+  for (const h of headings) for (const x of [h, title(h)]) assert.ok(!stripLabels(`Log it so the ${x} can track it.`).includes(x), x);
   for (const [said, shown] of [
     ['Log today’s session, so the Coach Brief can track your volume.', 'Log today’s session, so your training log can track your volume.'],
     ['COACH BRIEF says you trained twice.', 'Your training log says you trained twice.'],

@@ -124,6 +124,8 @@ const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 // The same labels written as words ("so the Coach Brief can track your volume", live test 2026-12-23), in words the person
 // knows. A new heading in the prompt needs a line here: the test reads the headings out of the source files.
 const OF = String.raw`(?:\b(?:[Tt]he|[Yy]our|[Mm]y|[Tt]heir|[Tt]his) )?`;
+// "FOOD FIGURES" also as "Food Figures", the way "Coach Brief" got out; one word only in capitals.
+const titled = (re: string) => /^[A-Z].* /.test(re) && !/\|.*[a-z]/.test(re) ? `|${re.replace(/[A-Z]{2,}/g, (w) => w[0] + w.slice(1).toLowerCase()).replace(/\]S/g, ']s').replace(/-In\b/g, '-[Ii]n')}` : '';
 const SPOKEN: [RegExp, string][] = ([
   // Names nobody would write by chance, in any case.
   ['[Cc]oach [Bb]rief|COACH BRIEF', 'your training log'],
@@ -132,7 +134,7 @@ const SPOKEN: [RegExp, string][] = ([
   ['[Ss]upplement [Rr]eference|SUPPLEMENT REFERENCE', 'the supplement notes'],
   ['(?:[Rr]etrieved |[Pp]rovided |[Mm]atched )?[Hh]andbook [Pp]assages?(?: provided| above)?|HANDBOOK PASSAGES?', 'the Handbook'],
   ['[Ss]ystem [Pp]rompt|[Cc]ontext [Bb]lock|(?:[Cc]ontext|[Dd]ata|[Pp]assages?) (?:provided|given|supplied)(?: above| to me)?|(?:[Pp]rovided|[Gg]iven|[Ss]upplied) (?:context|passages?)', 'what I know about you'],
-  // Plain words in lower case, so only in capitals.
+  // Plain words in lower case, so only in capitals or Title Case.
   ["PLAN CHANGES THAT PASS THE APP['’]S CHECKS", 'the plan changes you can make'], ["TODAY['’]S SWAP OPTIONS", "today's swap options"],
   ["TODAY['’]S SESSION CAN MOVE TO", "today's session can move to"], ["TODAY['’]S SESSION CAN BE MADE LIGHTER", "today's session can be made lighter"],
   ['PLANNED MEALS(?: TABLE| IN THE APP)?', 'your planned meals'], ['THIS WEEK IN THE APP', 'your week in the app'], ['FOOD SETTINGS', 'your food settings'],
@@ -141,10 +143,12 @@ const SPOKEN: [RegExp, string][] = ([
   ['THEIR SUPPLEMENTS', 'your supplements'], ['SUMMARY OF EARLIER MESSAGES(?: IN THIS CHAT)?|PREVIOUS SUMMARY', 'our earlier chat'], ['EARLIER IN THIS CHAT', 'earlier in this chat'],
   ['NAMED IN THIS CHAT', 'named in this chat'], ['FROM THEIR RECORDS', 'from your records'], ['STEPS PER DAY', 'steps per day'], ['SORE MUSCLE', 'your sore muscle'],
   ['REPLY LENGTH', 'reply length'], ['NEW MESSAGES', 'new messages'], ['LEVEL LADDER', 'the level steps'], ['PROBABLY NOT WORTH IT', 'probably not worth it'],
+  ['DUE CHECK-IN', 'your check-in'],
+  ['HANDBOOK', 'the Handbook'], ['RESEARCH', 'the studies'], ['WEB', 'the web'], ['GOALS', 'your goals'], ['BASICS', 'your details'],
   // One word, never as part of a heading in capitals ("MEAL PLAN FOR TODAY").
   ['(?<![A-Z][ *_])PLAN(?![ *_]+[A-Z]{2})', 'your plan'], ['(?<![A-Z][ *_])PROFILE(?![ *_]+[A-Z]{2})', 'your profile'], ['(?<![A-Z][ *_])PROGRESS(?![ *_]+[A-Z]{2})', 'your progress'],
   ['(?<![A-Z][ *_])MEMORY(?![ *_]+[A-Z]{2})', 'what you told me'],
-] as [string, string][]).map(([re, to]) => [new RegExp(`${OF}(?<![\\w-])(?:${re})(?![\\w-])`, 'g'), to]);
+] as [string, string][]).map(([re, to]) => [new RegExp(`${OF}(?<![\\w-])(?:${re}${titled(re)})(?![\\w-])`, 'g'), to]);
 
 // Lines for the server, not the person (SWAP: a -> b, LIGHTER, MOVE: date, PLAN: field = value, MEAL: ...). In bold or
 // in a list they were neither read nor removed.
@@ -164,7 +168,7 @@ export function stripLabels(reply: string): string {
   for (const [re, to] of SPOKEN) {
     out = out.replace(re, (_m: string, ...rest: unknown[]) => {
       const before = out.slice(0, rest.find((x) => typeof x === 'number') as number);
-      return /(?:^|\n|[.!?]\s)[\s*_#>"“(-]*$/.test(before) ? to[0].toUpperCase() + to.slice(1) : to;
+      return /(?:^|\n|\||[.!?]\s)[\s*_#>"“(-]*$/.test(before) ? to[0].toUpperCase() + to.slice(1) : to;
     });
   }
   // Exercise and food ids: "Push-up (I4hDWkc)" keeps its name, a bare id becomes one. Then names like "muscle_building".
