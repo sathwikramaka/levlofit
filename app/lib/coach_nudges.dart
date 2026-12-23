@@ -192,11 +192,11 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
       add(
           NudgeKind.morning,
           session != null ? hi('${session.name} today') : hi(f.noTraining || f.sessions.isEmpty ? 'your plan for today' : 'rest day today'),
-          '${session != null ? [plan, ?eat].join(' ') : eat ?? f.noTraining || f.sessions.isEmpty ? 'Protein in every meal and your water. That is the whole job today.' : pick([
+          '${session != null ? [plan, ?eat].join(' ') : eat ?? (f.noTraining || f.sessions.isEmpty ? 'Protein in every meal and your water. That is the whole job today.' : pick([
                   'Muscle is built today. Eat your planned meals and sleep on time.',
                   'Nothing to lift. A walk, your planned meals, an early night.',
                   'Rest is part of the plan. Keep your protein up.',
-                ])}$weigh');
+                ]))}$weigh');
     }
     if (wd == DateTime.sunday) {
       final monday = _plus(day, -6);
