@@ -3062,20 +3062,29 @@ test('a yes or no to powder is read only from their own words', async () => {
   for (const s of ['no', 'No thanks', 'Nope, food only', 'nahi', 'just food please', 'not really']) assert.equal(powderAnswer(s, true), 'no', s);
   for (const s of ['yes', 'Sure', 'yeah why not', "I'm open to it", 'haan']) assert.equal(powderAnswer(s, true), 'yes', s);
   for (const s of ['ok', 'What should I eat for lunch?', 'no problem', 'Plan my day']) assert.equal(powderAnswer(s, true), null, s);
-  for (const s of ['no', 'yes', 'Should I take whey?', 'I wonder if whey is good']) assert.equal(powderAnswer(s, false), null, s);
+  for (const s of ['no', 'yes', 'Should I take whey?', 'I wonder if whey is good', "I don't take whey, should I start?", "I can't digest whey, is plant powder better?", 'I eat only home food', 'Plan my day, vegetarian food only', 'no whey today please', 'Plan my day without whey', "I don't want whey, but is a plant protein powder okay?"]) assert.equal(powderAnswer(s, false), null, s);
   for (const s of ['I take whey daily', "I'm okay with protein powder", 'I started whey last week']) assert.equal(powderAnswer(s, false), 'yes', s);
-  assert.equal(powderAnswer("I don't want any protein powder", false), 'no');
+  for (const s of ["I don't want any protein powder", "I am vegetarian and always short of protein. I don't want whey or any protein powder. What should I change?", 'No powder please', 'Protein powder is not for me', 'No whey, but is creatine safe?']) assert.equal(powderAnswer(s, false), 'no', s);
 });
 
 test('a target food cannot reach is said plainly, with one they can keep; on a cut, extra food is no daily habit', () => {
   const small = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g oats + 200 ml milk |\n| Lunch | 150 g rice + 150 ml cooked dal |\n| Dinner | 2 rotis + 100 g paneer |';
   const cut = built(small, { person: { powder: 'no' }, from: 150, kcal: 1500, weightGoal: 'cut' });
-  const end = Number(/the day has about (\d+) g of protein/.exec(cut)![1]);
-  assert.ok(end < 150);
-  assert.ok(cut.includes(`So a realistic target for now is about ${end} g a day from food; 150 g, where your plan's useful range starts, is the next step.`), cut);
-  assert.doesNotMatch(cut, /Aim for 150|If you are fine with going over/);
+  assert.match(cut, /Aim for 150 g first, where your plan's useful range starts\./, 'one day of the AI is no measure of what food can reach');
+  const stepped = built(small, { person: { powder: 'no' }, from: 150, kcal: 1500, weightGoal: 'cut', reachNote: 'Inside your 1,500 kcal, a day of vegetarian food with protein in every meal reaches about 90 g. Take 90 g as your target for now, spread over the day.' });
+  assert.match(stepped, /So take 90 g as your target for now: [^.]*\. 150 g, where your plan's useful range starts, is the next step\./);
+  assert.doesNotMatch(stepped, /Aim for 150/);
+  // A weak day with room in the plan: the plan's own first step, whatever this day reaches.
+  const weak = built('| Meal | Foods |\n|---|---|\n| Breakfast | 1 banana |\n| Lunch | 150 g rice |\n| Dinner | 2 rotis |', { person: { powder: 'no' }, from: 125, reachNote: 'Inside your 2,300 kcal, a day of vegetarian food with protein in every meal reaches about 135 g. Aim for 125 g first: from there on it supports muscle, and more is a bonus.' });
+  assert.match(weak, /Aim for 125 g first/);
+  assert.doesNotMatch(weak, /as your target for now/);
+  assert.doesNotMatch(cut, /If you are fine with going over/);
   assert.match(cut, /On a hard training day you can add [\s\S]*Not every day, or your fat loss slows\. An easier pace leaves more room/);
   assert.doesNotMatch(built(small, { person: { powder: 'no' }, from: 150, kcal: 1500, weightGoal: 'cut', easyPace: true }), /easier pace/);
+  // An absurd amount the AI wrote is not repeated beside the app's figures; the person's own amount is.
+  const heap = 'Eating 1200 g paneer a day gives 226 g of protein. Put protein in every meal.';
+  assert.doesNotMatch(built(heap, { person: { powder: 'no' }, message: 'I am always short of protein' }), /1200|3,?096/);
+  assert.match(built(heap, { person: { powder: 'no' }, message: 'How much protein is in 1200 g paneer?' }), /1200 g paneer/);
   // The local AI's answer to the owner's own question: the target was called reachable from food, the plan's note says it is not.
   const reachNote = 'Inside your 2,300 kcal, a day of vegetarian food with protein in every meal reaches about 135 g. Aim for 125 g first: from there on it supports muscle, and more is a bonus.';
   const claim = 'You do not need protein powder. Your daily target of 172 g protein can be met entirely with whole food sources like milk, paneer and dal.\n- Add 200 ml milk at breakfast.';
@@ -3083,9 +3092,24 @@ test('a target food cannot reach is said plainly, with one they can keep; on a c
   assert.doesNotMatch(honest, /met entirely/);
   assert.match(honest, /Add 200 ml milk at breakfast[\s\S]*reaches about 135 g\. Aim for 125 g first/);
   assert.match(built(claim, { person: { powder: 'no' } }), /met entirely/, 'only when the plan says otherwise');
-  assert.match(built('Your protein target is hard to reach with food alone.', { person: {}, reachNote }), /hard to reach/);
+  for (const x of ['Your protein target is hard to reach with food alone.', "You can't reach 172 g with food alone.", 'Reaching 172 g with whole foods is a stretch.']) assert.ok(built(x, { person: {}, reachNote }).includes(x.slice(5)), x);
+  assert.doesNotMatch(built("You don't need powder: you can hit your 172 g target with whole foods. Sleep well.", { person: {}, reachNote }), /can hit/);
   assert.match(built('You can reach the gym by 7. Dal is a good food.', { person: {}, reachNote }), /reach the gym by 7\./);
   assert.match(built(small, { person: { powder: 'no' }, from: 150, kcal: 1500, weightGoal: 'bulk' }), /If you are fine with going over/);
+});
+
+test('an answer that was only the claim that food covers it all becomes the plan\'s own note, never an empty reply', async () => {
+  const why = 'Inside your 2,300 kcal, a day of vegetarian food with protein in every meal reaches about 135 g. Aim for 125 g first: from there on it supports muscle, and more is a bonus. Ask Levlofit AI how to close the gap with food.';
+  useDb(tables({ generated_plans: { data: { plan: { ...plan, medicalHold: false, review: [{ id: 'protein_from_food', level: 'advice', title: 'x', why, source: 's' }], nutrition: { ...plan.nutrition, proteinG: 172, proteinRangeG: [125, 172], energyKcal: 2300 } }, created_at: '2026-10-01T00:00:00Z' } }, 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS } }));
+  for (const claim of ['Yes, you can reach your 172 g target with whole foods.', "You don't need powder: you can hit your 172 g target with whole foods."]) {
+    fakeLlm([claim, claim]);
+    const res = await post({ message: 'Can I get all my protein from food?', threadId: THREAD });
+    const { reply } = await res.json();
+    assert.equal(res.status, 200);
+    assert.match(reply, /reaches about 135 g\. Aim for 125 g first/);
+    assert.doesNotMatch(reply, /you can (?:hit|reach)|Ask Levlofit AI/);
+    assert.match(systemPrompt(), /Protein from food, from their plan: Inside your 2,300 kcal/);
+  }
 });
 
 test('turning powder down refuses only the powder, and the last word counts', async () => {

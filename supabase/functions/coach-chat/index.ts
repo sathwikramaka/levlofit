@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -544,6 +544,9 @@ export default {
     const powderAsked = past[past.length - 1]?.role === 'assistant' && past[past.length - 1].content.includes(POWDER_ASK);
     const powderSays = loadedCheckins ? powderAnswer(message, powderAsked) : null;
     let brief = loadedCheckins ? coachBrief({ facts: loadedCheckins.facts, due: openDue(loadedCheckins.facts), weights: isProgressTalk(message) }) : null;
+    // The plan's own note when food alone will hardly reach its protein target, for food talk only.
+    const reachNote = ((plan.data.plan as { review?: { id: string; why: string }[] }).review ?? []).find((f) => f.id === 'protein_from_food')?.why.replace(/ Ask Levlofit AI[^.]*\.$/, '');
+    if (brief && reachNote && isFoodTalk(message, inputs.recentUserMessages)) brief += `\n- Protein from food, from their plan: ${reachNote} Encourage them; never say they will fail or must take a powder.`;
     if (brief && powderAsked && powderSays) brief += `\n- They just answered your protein powder question: ${powderSays === 'no' ? 'food only' : 'yes'}. Do not ask it again or ask for their diary; say in one or two sentences how you go on${powderSays === 'no' ? ' with food' : ''}.`;
 
     // Swap talk with today's session sent: the moves and the replacements that pass every check go to the model,
@@ -743,7 +746,7 @@ export default {
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no',
-        reachNote: ((plan.data.plan as { review?: { id: string; why: string }[] }).review ?? []).find((f) => f.id === 'protein_from_food')?.why.replace(/ Ask Levlofit AI[^.]*\.$/, '') };
+        reachNote };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => h.passage.text), ...research.map((r) => r.text), ...web.map((w) => w.text)].join('\n'), diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);

@@ -216,10 +216,11 @@ through the web app. People with medical conditions are told to involve a doctor
     can eat more of come first in its advice.
   - "Too much for now" starts the target at the low end of the useful range (1.6 g per kg), never below it; the next food talk asks
     whether they are ready for the full amount.
-  - In chat the coach asks once whether they are open to a protein powder, before it offers any, and keeps the answer. "No" also counts when they
-    just say it. "Hard to reach my protein" never adds a powder without a yes.
-  - When a plan is built and food alone will hardly reach its protein target, the plan says so with a first step; the coach repeats it and drops an
-    AI claim that food covers the whole target. A day whose changes still end under the useful range gets a realistic target for now. On a cut,
+  - In chat the coach asks once whether they are open to a protein powder, before it offers any, and keeps the answer. "I don't want
+    whey" is kept too; a question or a passing "not today" is not. "Hard to reach my protein" never adds a powder without a yes.
+  - When a plan is built and food alone will hardly reach its protein target, its review says so with a first step (seen at the end of plan setup; from Today
+    only when the review row shows for another reason). The coach repeats it when they are short of protein and replaces an AI claim that food covers the
+    whole target with it. Plans built before this have no such note until they are rebuilt. On a cut,
     food over the calories is for hard training days only, with an easier pace as the other way.
 - Live in coach-chat v83 (owner request 2026-12-23): a sentence that gives a total for a meal or day is never taken for a target,
   even when its figure equals a share of the target ("Total protein 34 g" with a 172 g target). A heading whose text was all removed goes too.
