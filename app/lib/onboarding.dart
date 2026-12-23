@@ -208,7 +208,6 @@ class _OnboardingState extends State<Onboarding> {
   final Set<int> _trainDays = {}; // none = any day
   final String _trainTime = 'varies'; // not asked on day one: the week-one check-in asks when they train
   final Set<String> _equip = {'stove', 'pressure_cooker'}; // the database's old default kitchen, preselected
-  bool _equipPicked = false; // they touched the equipment themselves, so it is their answer and no longer the preset
   final Set<String> _mess = {};
   final _customEquip = TextEditingController(); // optional: equipment not in the list
   String _cookTime = 'plenty';
@@ -530,6 +529,8 @@ class _OnboardingState extends State<Onboarding> {
 
   Future<void> _saveProfileAndDiet(String uid) async {
     final extra = constraintFields(trainingDays: _trainDays, trainingTime: _trainTime, equipment: _equip, cookTime: _cookTime, messMeals: _mess.toList(), customEquipment: _customEquip.text);
+    // The kitchen is not asked on day one, so no answer is saved: a saved "stove" would be taken for theirs in a hostel room.
+    if (!_steps.contains(_Step.diet)) extra.diet.remove('kitchen_equipment');
     await supabase
         .from('profiles')
         .update({
@@ -982,14 +983,8 @@ class _OnboardingState extends State<Onboarding> {
           const FieldLabel('What you can cook with'),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final (k, title) in kitchenEquipmentOptions)
-              _Pill(title, selected: _equip.contains(k), onTap: () => setState(() {
-                _equipPicked = true;
-                _equip.contains(k) ? _equip.remove(k) : _equip.add(k);
-              })),
-            _Pill('No cooking equipment', selected: _equip.isEmpty, onTap: () => setState(() {
-              _equipPicked = true;
-              _equip.clear();
-            })),
+              _Pill(title, selected: _equip.contains(k), onTap: () => setState(() => _equip.contains(k) ? _equip.remove(k) : _equip.add(k))),
+            _Pill('No cooking equipment', selected: _equip.isEmpty, onTap: () => setState(_equip.clear)),
           ]),
           const SizedBox(height: 10),
           TextField(
@@ -1007,16 +1002,8 @@ class _OnboardingState extends State<Onboarding> {
           const FieldLabel('Meals from a hostel or PG mess (optional)'),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final (k, title) in messMealOptions)
-              _Pill(title, selected: _mess.contains(k), onTap: () => setState(() {
-                _mess.contains(k) ? _mess.remove(k) : _mess.add(k);
-                if (_mess.isNotEmpty && !_equipPicked) _equip.clear(); // a mess meal: never assume a stove in the room
-              })),
+              _Pill(title, selected: _mess.contains(k), onTap: () => setState(() => _mess.contains(k) ? _mess.remove(k) : _mess.add(k))),
           ]),
-          if (_mess.isNotEmpty && _equip.isEmpty) ...[
-            const SizedBox(height: 8),
-            Text('No stove is assumed for your room. Pick what you have under "What you can cook with", such as a kettle or a blender.',
-                style: Theme.of(context).textTheme.bodySmall),
-          ],
           const SizedBox(height: 16),
           const FieldLabel('Time to cook'),
           for (final (k, title, sub) in cookTimeOptions) ...[

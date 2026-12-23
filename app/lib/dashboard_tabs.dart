@@ -1394,6 +1394,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
   Map<String, dynamic>? _p; // profile fields being edited
   Map<String, dynamic>? _d; // diet fields being edited
   final _max = TextEditingController(), _water = TextEditingController(), _kitchenOther = TextEditingController();
+  bool _equipPicked = false; // they touched the equipment on this screen, so it is their own answer
   bool _saving = false;
   String? _error;
 
@@ -1486,6 +1487,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
     final have = equipmentOf(d['kitchen'] as String?, d['kitchen_equipment'] as List?, null, d['mess_meals'] as List?);
     final mess = {...((d['mess_meals'] as List?) ?? const []).cast<String>()};
     void setHave(Set<String> next) => setState(() {
+          _equipPicked = true;
           d['kitchen_equipment'] = equipmentList(next);
           d['kitchen'] = legacyKitchen(next);
         });
@@ -1509,9 +1511,20 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
             FilterChip(
               label: Text(title),
               selected: mess.contains(k),
-              onSelected: (on) => setState(() => d['mess_meals'] = [for (final (m, _) in messMealOptions) if (m == k ? on : mess.contains(m)) m]),
+              onSelected: (on) => setState(() {
+                d['mess_meals'] = [for (final (m, _) in messMealOptions) if (m == k ? on : mess.contains(m)) m];
+                // Onboarding used to save stove and pressure cooker without asking: no stove is assumed in a hostel room.
+                if (on && !_equipPicked && have.length == 2 && have.containsAll(const ['stove', 'pressure_cooker'])) {
+                  d['kitchen_equipment'] = equipmentList(const {});
+                  d['kitchen'] = legacyKitchen(const {});
+                }
+              }),
             ),
         ]),
+        if (mess.isNotEmpty && have.isEmpty) ...[
+          const SizedBox(height: 8),
+          Text('No stove is assumed for your room. Pick what you have under "What you can cook with", such as a kettle or a blender.', style: t.bodySmall),
+        ],
         const SizedBox(height: 14),
         TextField(
           controller: _kitchenOther,
