@@ -236,6 +236,32 @@ const TO_THE_LIMIT = /\b(to|until|till|near) (technical )?(failure|fatigue|exhau
 const TURNED_DOWN = /\b(no|not|never|avoid\w*|skip|without|don'?t|short of|instead of|rather than|leave out)\b/i;
 const SORE_MOVES = 2;
 
+// A line that only opens what follows it: "## Tips", "**Why it works**", "Common mistakes:". Its level, or 0.
+const headingLevel = (line: string) => /^\s*(#+)\s/.exec(line)?.[1].length ?? (/^\s*\*\*[^*]+\*\*:?\s*$/.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
+const ITEM = /^\s*(?:[-*•|]\s|\|)|^\s*\d+[.)]\s/;
+// Lines the app adds after the answer are no content of the heading above them.
+const ADDED = /^\s*(\*Food figures|\*Planned meals|From the app's food data:|Your plan's |I have no checked|\*\*(Check|Keep the sore)\b|This touches on a health condition)/;
+/**
+ * [after] without the headings that lost everything under them when text was taken out of [before] (live test
+ * 2026-12-23). A title the model put straight above another heading stays, as long as that one stays. A heading over a
+ * list goes with the list: a closing sentence further down is not its content.
+ */
+export function withoutEmptyHeadings(before: string[], after: string[]): string[] {
+  const text = (l: string) => l.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  const below = (lines: string[], i: number) => lines.slice(i + 1).find((l) => text(l)) ?? '';
+  const out = [...after];
+  for (let i = out.length - 1; i >= 0; i--) {
+    const level = headingLevel(out[i]), next = below(out, i);
+    if (!level) continue;
+    const was = before.findIndex((l) => text(l) === text(out[i])), first = was < 0 ? '' : below(before, was);
+    if (was >= 0 && text(first) === text(next)) continue;
+    const listGone = ITEM.test(first) && !ITEM.test(next) && !headingLevel(next);
+    if (next && !listGone && !ADDED.test(next) && !(headingLevel(next) && headingLevel(next) <= level)) continue;
+    out.splice(i, 1);
+  }
+  return out;
+}
+
 /** The reply without work to the limit for a sore muscle, and with at most [SORE_MOVES] of its moves. */
 export function easeSore(reply: string, muscles: string[]): string {
   const sore = MUSCLES.filter((m) => muscles.includes(m.name));
@@ -267,7 +293,7 @@ export function easeSore(reply: string, muscles: string[]): string {
     return kept.join(' ');
   }).join('\n');
   if (!dropped) return reply;
-  return `${text.trimEnd()}\n\n**Keep the sore ${muscles.join(' and ')} light today:** one or two easy moves, nothing to failure. For a full session, train ${sore[0].instead} instead.`;
+  return `${withoutEmptyHeadings(reply.split('\n'), text.split('\n')).join('\n').trimEnd()}\n\n**Keep the sore ${muscles.join(' and ')} light today:** one or two easy moves, nothing to failure. For a full session, train ${sore[0].instead} instead.`;
 }
 
 // Solid foods are given in grams, never millilitres (live test: "rice or roti, about 150ml cooked").
@@ -343,7 +369,7 @@ export function withoutMedicalTips(reply: string): string {
     // A label left with nothing after it ("**Why:**") goes too.
     if (kept === text || kept.replace(/[*_]+[^*_]*:[*_]*/g, '').trim()) out.push(mark + kept);
   }
-  const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const text = withoutEmptyHeadings(reply.split('\n'), out).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return text === reply.trim() ? reply : [text, /\bcheck with your doctor\b/i.test(text) ? '' : CLINICAL_LINE].filter(Boolean).join('\n\n');
 }
 

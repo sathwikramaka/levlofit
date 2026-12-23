@@ -2920,3 +2920,32 @@ test('v81 live: paneer bhurji stays a paneer dish, egg bhurji is still caught, a
   assert.match(reply, /paneer bhurji/);
   assert.doesNotMatch(reply, /\*\*Check:\*\*|20.25 g/);
 });
+
+// Live test 2026-12-23 (v82): 34 g is a fifth of the 172 g target, so "Total protein ≈ 34 g" passed for a target.
+test('a total is never taken for a target, and a target keeps its figures', () => {
+  const V82 = '| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n|---|---|---|---|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats + 30 g peanuts | 1 | 1 | 1 | 1 |\n\n*Total protein ≈ 34\u202fg; add a small scoop of whey‑free plant protein shake (if you ever decide to use one) to reach the 43\u202fg per‑meal target.*\n\nEat slowly.';
+  const v82 = built(V82, { message: 'What should I eat for breakfast?' });
+  assert.doesNotMatch(v82, /34\s*g|Total protein/);
+  assert.match(v82, /This meal has about [\d,]+ kcal and \d+ g of protein\.[\s\S]*Eat slowly\./);
+  for (const s of ['Total protein ≈ 34 g, near your 43 g per-meal target.', 'Total for the day: 172 g protein, right on your target.', 'Breakfast total 43 g; your per-meal target is 43 g.', 'Overall 172 g protein, your daily goal.', 'Protein: 34 g (target 43 g).']) {
+    assert.ok(!built(`${s}\n\nEat slowly.`, { message: 'What should I eat?' }).includes(s), s);
+  }
+  for (const s of ['Your total daily target is 172 g of protein.', 'Total protein target: 172 g.', 'Aim for a total of 172 g a day.', 'Overall you need 172 g protein a day.', 'Your target is 172 g protein (43 g per meal).', 'Aim for 43 g at breakfast, 43 g at lunch and 43 g at dinner.']) {
+    assert.ok(built(`${s}\n\nEat slowly.`, { message: 'What should I eat?' }).includes(s), s);
+  }
+});
+
+test('a heading goes when everything under it was removed, and only then', async () => {
+  const { withoutEmptyHeadings, withoutMedicalTips } = await import('../_shared/red-flags.ts');
+  const cut = (before: string, after: string) => withoutEmptyHeadings(before.split('\n'), after.split('\n')).filter((l) => l.trim()).join('|');
+  assert.equal(cut('**Why it works**\n- a\n**Common mistakes**\n- b\n\nSee you.', '**Why it works**\n**Common mistakes**\n\nSee you.'), 'See you.');
+  assert.equal(cut('## Food\n### Why\n- a\n### Tips\n- b', '## Food\n### Why\n### Tips\n- b'), '## Food|### Tips|- b');
+  assert.equal(cut('## Food\n### Why\n- a', '## Food\n### Why'), '');
+  assert.equal(cut('## Food\n### Why\n- a\n- b', '## Food\n### Why\n- b'), '## Food|### Why|- b');
+  assert.equal(cut('**Tips**\nEat dal.', "**Tips**\n*Food figures are from the app's food data.*"), "*Food figures are from the app's food data.*");
+  // Nothing was removed: the answer stays as the model wrote it.
+  assert.equal(cut('**Your day**\n**Breakfast**\nOats.', '**Your day**\n**Breakfast**\nOats.'), '**Your day**|**Breakfast**|Oats.');
+  const tips = withoutMedicalTips('Eat dal.\n\n**Why it works**\n- It keeps your blood sugar steady.\n\n**Next**\n- Log it.');
+  assert.doesNotMatch(tips, /Why it works/);
+  assert.match(tips, /\*\*Next\*\*\n- Log it\./);
+});
