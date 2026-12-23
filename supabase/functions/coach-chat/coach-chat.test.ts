@@ -3010,6 +3010,11 @@ test('a short day is told how to close the gap: every change is real, adds up an
   }
 });
 
+test('sprouts are counted by their dry moong, so no table row holds them', async () => {
+  const L = await import('../_eval/live-replies.ts') as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(L)) if (typeof v === 'string' && k.startsWith('LIVE')) for (const l of built(v, { person: {} }).split('\n')) if (/^\|/.test(l)) assert.doesNotMatch(l, /g moong sprouts/, k);
+});
+
 test('gap coaching: who gets none, powder only for someone who has not said no', () => {
   const how = /How to close the gap/;
   assert.match(built(SHORT_DAY, { person: { powder: 'offer' }, from: 125 }), /One more option, never a must: a protein powder, a serving as its label says\. Supplements are optional and food comes first\./);

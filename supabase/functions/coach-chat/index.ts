@@ -22,7 +22,7 @@ import {
 } from '../_shared/coach-context.ts';
 import { completeWithFallback, configFromEnv, endCleanly, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
-import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, ownNumbers, powderSaid } from '../_shared/food-facts.ts';
+import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, powderSaid } from '../_shared/food-facts.ts';
 import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -755,7 +755,7 @@ export default {
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
       const text = saved.conditions.length ? withoutMedicalTips(answer) : answer;
-      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message)), research);
+      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && text.includes(GAP_TITLE))), research);
       return citeWeb(sourced.text, web).text + (named.length ? restrictedFooter(named) : '');
     };
     let reply = finish(grounding.text);

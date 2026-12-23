@@ -363,10 +363,11 @@ function closeGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
     changes.push(c);
   }
   const end = { protein: total('protein_g'), kcal: total('kcal') };
-  const over = end.protein < l.proteinG! ? next(end.kcal + 250) : undefined;
+  const over = end.protein < l.proteinG! && !unknown ? next(end.kcal + 250) : undefined;
   return { changes, end, over, labels };
 }
 
+export const GAP_TITLE = '**How to close the gap with food:**';
 /** [closeGap] in words. Every figure is worked out from the food data. */
 function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, fixed: (i: Item) => boolean, unknown: number): { lines: string[]; used: Food[] } {
   const p = l.person!, { changes, end, over, labels } = closeGap(day, names, facts, l, fixed, unknown);
@@ -376,14 +377,15 @@ function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
   const cost = (k: number) => (Math.abs(k) <= 25 ? 'about the same calories' : `${Math.abs(k)} kcal ${k > 0 ? 'more' : 'less'}`);
   const lines: string[] = [];
   if (changes.length) {
-    lines.push('', `**How to close the gap with food:**`, ...changes.map((c) => {
+    lines.push('', GAP_TITLE, ...changes.map((c) => {
       const what = !c.less ? `Add ${spoken(c.item)} ${at(c.meal)}` : c.less.meal === c.meal ? `${at(c.meal).replace(/^[a-z]/, (x) => x.toUpperCase())}, have ${spoken(c.item)} in place of ${less(c.less)}` : `Add ${spoken(c.item)} ${at(c.meal)}, and have ${less(c.less)} less ${at(c.less.meal)}`;
       return `- ${what}: ${c.protein} g more protein, ${cost(c.kcal)}.`;
     }), '', `With ${['', 'that change', 'both', 'all three'][changes.length]}, the day has about ${end.protein} g of protein and ${end.kcal.toLocaleString('en-US')} kcal.`);
   }
   const left = l.proteinG! - end.protein, more: string[] = [];
   if (left > 0) {
-    more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : 'Your calories leave no room for more protein from the foods that fit you.');
+    if (unknown) more.push(`${changes.length ? `About ${left} g is still missing. ` : ''}Some foods in this day have no checked figures, so I kept room for their calories, and the real gap may be smaller.`);
+    else more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : 'Your calories leave no room for more protein from the foods that fit you.');
   }
   if (l.proteinFrom) more.push(now >= l.proteinFrom ? `Your plan's useful range starts at ${l.proteinFrom} g, so this day is already inside it.`
     : end.protein >= l.proteinFrom ? `That takes the day into your plan's useful range, which starts at ${l.proteinFrom} g.` : `Aim for ${l.proteinFrom} g first, where your plan's useful range starts.`);
@@ -455,8 +457,8 @@ function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, 
     const p = l.person, items = meals.flat(), before = protein(), after = items.map((i) => i.amount);
     const set = (amounts: number[]) => items.forEach((i, n) => (i.amount = amounts[n]));
     const tries: { item: Item; meal: number; amount: number; amounts: number[]; gain: number; saved: boolean }[] = [];
-    for (const food of addable(items, facts, p)) {
-      const where = /^milk$/.test(food.name) ? /breakfast|snack|morning|evening|bed/i : /^(roasted|moong sprouts)/.test(food.name) ? /snack/i : /curd|egg/.test(food.name) ? /breakfast|lunch|dinner|supper|snack/i : /lunch|dinner|supper/i;
+    for (const food of addable(items, facts, p).filter((f) => f !== SPROUTS)) { // a table shows eaten weights, sprouts are counted dry
+      const where = /^milk$/.test(food.name) ? /breakfast|snack|morning|evening|bed/i : /^roasted/.test(food.name) ? /snack/i : /curd|egg/.test(food.name) ? /breakfast|lunch|dinner|supper|snack/i : /lunch|dinner|supper/i;
       const has = (n: number) => meals[n].reduce((k, i) => k + value(facts, i, 'protein_g'), 0);
       const meal = labels.flatMap((x, n) => (where.test(x) ? [n] : [])).sort((a, b) => has(a) - has(b))[0];
       if (meal === undefined) continue;
