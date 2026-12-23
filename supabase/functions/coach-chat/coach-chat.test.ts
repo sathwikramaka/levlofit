@@ -2360,12 +2360,12 @@ const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await impor
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
 const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: string; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string } = {}) =>
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string } = {}) =>
   buildFood(t, o.facts ?? FACTS, {
     soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote,
     ...(o.from ? { proteinFrom: o.from } : {}),
     ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
-  }, ownNumbers(OWN, { sources: o.sources ?? '', diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
+  }, ownNumbers(OWN, { sources: o.sources ?? [], diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
 const cells = (out: string, first: string) => out.split('\n').find((l) => l.toLowerCase().replace(/[*| ]/g, '').startsWith(first.toLowerCase()))?.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').trim()) ?? [];
 const sumsUp = (out: string) => {
   const all = out.split('\n');
@@ -2503,8 +2503,19 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   assert.match(built('| Meal | Foods |\n|---|---|\n| Lunch (~600 kcal) | 100 g paneer |'), /\| Lunch \| 100 g paneer/);
   // A cited figure stays only when the source sent with the question holds it.
   const cited = 'Most studies used 20 to 40 g of protein a meal [H:protein:b02].';
-  assert.equal(built(cited, { sources: 'Studies used 20 to 40 g per meal.' }), cited);
-  assert.doesNotMatch(built(cited, { sources: 'Studies in 2020 used 25 g in 40 people, score 20.' }), /20 to 40/);
+  const src = (text: string, id = 'H:protein:b02') => ({ sources: [{ id, text }] });
+  assert.equal(built(cited, src('Studies used 20 to 40 g of protein per meal.')), cited);
+  assert.doesNotMatch(built(cited, src('Studies used 20 to 40 g of protein per meal.', 'H:sleep:b01')), /20 to 40/, 'another source says it');
+  assert.doesNotMatch(built(cited, src('Eat 20 g of protein at breakfast. Lunch had 40 g of protein.')), /20 to 40/, 'the two numbers stand apart');
+  for (const id of ['R1', 'W1', 'H:a:b1, H:protein:b02']) {
+    const s = `Studies used 22 to 33 g of protein a meal [${id}].`, real = id.split(', ').at(-1)!;
+    assert.equal(built(s, src('Trials used 22 to 33 g of protein per meal.', real)), s);
+    assert.doesNotMatch(built(s, src('Trials used 25 g of protein per meal.', real)), /22/, id);
+  }
+  for (const s of ['Raise the paneer to 150 g at dinner.', 'Bring your curd up to 200 g.', '50 g of dry soya becomes about 150 g once soaked.', 'A scoop is usually 30 g.', 'One katori of cooked dal is about 150 g.', 'A medium roti uses about 30 g of flour.', 'Your portion of rajma can go from 100 g to 150 g.']) assert.ok(built(s).startsWith(s), `portion: ${s}`);
+  for (const s of ['Raise lunch to 45 g.', 'Take your day up to 140 g.', 'With curd you creep up to 128 g.', 'Your protein per meal should be 58 g.']) assert.ok(!built(s).startsWith(s), `total: ${s}`);
+  assert.doesNotMatch(built(cited, src('Have 20 to 40 g of oats.')), /20 to 40/, 'not about protein');
+  assert.doesNotMatch(built(cited, src('Studies in 2020 used 25 g of protein in 40 people, score 20.')), /20 to 40/);
   // The diary is quoted by code; a diary that could not be read is never called empty.
   const diary = [{ day: '2026-12-22', kcal: 1800, proteinG: 90 }, { day: '2026-12-23', kcal: 700, proteinG: 40.4 }];
   assert.match(built('You logged 95 g protein so far.', { diary, message: 'How much protein have I had today?' }), /Logged today: 700 kcal and 40 g of protein\. 132 g of protein is left to your target\./);
@@ -3279,4 +3290,177 @@ test('after a bad day the coach offers a lighter session itself; the check-in ne
   await ask({ coach_messages: { data: long }, coach_threads: { data: { summary: null, summary_upto: null } } });
   assert.equal(calls.length, 2, 'summary, then reply');
   assert.doesNotMatch(sent(), /From your check-in|very sore/);
+});
+
+test('totals and sums the AI worked out are removed in many phrasings; targets, amounts and guidance stay', () => {
+  // Live test 2026-12-23: "A final 20 g almonds gives 125 g exactly" under a day of 149 g.
+  const app = /^(?:Your plan's targets are|From the app's food data|I only give protein and calorie figures)/;
+  for (const s of [
+    "A final 20 g almonds gives **125 g** exactly.",
+    "The 25 g above keeps you safely within that.",
+    "That gives you 125 g easily.",
+    "This gets you to 125 g without powder.",
+    "Together these make 140 g in one day.",
+    "That puts you at 130 g by dinner.",
+    "You land at 128 g overall.",
+    "You end the day on 131 g.",
+    "These add up to roughly 95 g by evening.",
+    "Now you are at 110 g already.",
+    "That leaves 47 g for dinner.",
+    "That brings the day to 150 g comfortably.",
+    "You will have eaten 118 g by then.",
+    "Breakfast and lunch make 60 g together.",
+    "With curd it becomes 34 g.",
+    "All in all, 149 g from food alone.",
+    "The sum is 142 g.",
+    "Result: 125 g exactly.",
+    "In total 125 g.",
+    "125 g done!",
+    "So that is 72 g before dinner.",
+    "Add 20 g almonds to reach 125 g exactly.",
+    "Add 100 g curd and you are at 125 g sharp.",
+    "Add a glass of milk for 8 g extra protein.",
+    "That covers 80% of your target.",
+    "You are already halfway to your protein target with lunch.",
+    "Lunch is a third of your protein.",
+    "This day comes to 2,250 calories.",
+    "The day is roughly 2250 cal.",
+    "That saves 300 kcal.",
+    "You will burn it off: 2,300 minus 500 is 1,800 kcal.",
+    "3 x 30 g = 90 g.",
+    "30 + 40 + 55 = 125 g",
+    "30 g + 40 g + 55 g makes 125 g for the day.",
+    "Two bowls of dal hit your 125 g exactly.",
+    "Four meals of 31 g make 124 g.",
+    "That is 25 g per meal across five meals.",
+    "You are 23 g away from the target.",
+    "Only 16 g to go.",
+    "You would still need 50 g more after lunch.",
+    "This totals 149g.",
+    "Milk twice a day alone is 16 g a day.",
+    "The day now stands at 149 g.",
+    "Your protein climbs to 156 g.",
+    "It bumps lunch up to 41 g.",
+    "Paneer brings 19 g to the plate.",
+    "Your logged meals come to 96 g so far.",
+    "That is one hundred and twenty-five grams.",
+    "Weekly that is 875 g of protein.",
+    "Weekly that is 16,100 kcal.",
+    "Do this and 125 g is in the bag.",
+    "Your count so far: 88 g.",
+    "From these three foods alone you collect 61 g.",
+    "Swap rice for soya and dinner jumps from 14 g to 40 g.",
+    "You're looking at 132 g here.",
+    "Net result, 119 g.",
+    "By bedtime the tally reads 127 g.",
+    "Roughly 90 g comes from dal and paneer.",
+    "A bowl of rajma is worth 13 g.",
+    "Expect 26 g from the soya.",
+    "Lunch alone accounts for 48 g.",
+    "This menu clocks in at 2,180 kcal.",
+    "Dinner takes care of the last 35 g.",
+    "You need 47 g more by dinner.",
+    "That's 125 g sorted.",
+    "Dal contributes around 7 g.",
+    "The snack carries another 12 g.",
+    "We are at 104 g after lunch.",
+    "Three rotis and dal: 19 g.",
+    "The remaining 30 g can come from curd.",
+    "Double it and you get 38 grams.",
+    "Paneer (19 g), dal (7 g) and curd (3 g) = 29 g.",
+    "You will comfortably pass 125 g with this.",
+    "Total so far 73g, so 99g left.",
+    "Milk plus oats is 11 g in one bowl.",
+    "Honestly 140 g is easy with this.",
+    "Between them, 52 g.",
+    "Rajma at lunch pushes you past 125 g.",
+    "Your lunch now holds 45 g.",
+    "Tofu and dal, that's 28 grams.",
+    "It works out to 133 g for the day.",
+    "Counting the milk, 121 g.",
+    "Which means 40 g is still open.",
+    "Dinner: 45 g, lunch: 40 g, breakfast: 25 g.",
+    "With this you beat 125 g by 10 g.",
+    "Subtract that and 37 g remain.",
+    "You now have 96 g on the board.",
+    "You would be only 5 g under.",
+    "Soya does the heavy lifting with 26 g.",
+    "Your day adds to 2,340 kcal, just over plan.",
+    "The plate above is about 600 calories.",
+    "So 60% of your protein is done.",
+    "You have eaten 90 of your 172 g protein.",
+  ]) {
+    const first = built(s).split('\n')[0].replace(/\*\*/g, '');
+    assert.ok(app.test(first) || !/\d ?g(?:rams)?\b|\bk?cal|%|halfway|a third|hundred/i.test(first.replace(/20 g almonds|100 g curd/g, '')), `${s} => ${first}`);
+  }
+  for (const s of [
+    "Aim for 125 g of protein daily first.",
+    "Your target is 172 g of protein a day.",
+    "Add 100 g paneer at lunch.",
+    "Have 50 g dry soya chunks at dinner.",
+    "Have up to 50 g dry soya chunks a day.",
+    "Start with 40 g oats and 250 ml milk.",
+    "Your plan sets 2,300 kcal and 172 g of protein.",
+    "Weigh 30 g flour for one roti.",
+    "Take 3 to 5 g creatine a day.",
+    "Mix 200 g curd with 20 g almonds.",
+    "Give each meal 100 g of paneer or dal.",
+    "Log 100 g cooked rice as one portion.",
+    "Cook 200 g rajma and keep half for tomorrow.",
+    "Drink 250 ml milk before bed.",
+    "It gives you 20 g almonds for the evening.",
+    "That leaves 100 g paneer for dinner.",
+    "Do 3 sets of 10 reps with 20 kg.",
+    "Aim for 7 to 9 hours of sleep.",
+    "Aim for 1.6 g per kg of body weight.",
+    "Buy 500 g paneer for the week.",
+    "Split 125 g into four meals.",
+    "Lose about 0.5 kg a week.",
+    "Make 200 g curd the base of breakfast.",
+    "Keep salt under 5 g a day.",
+    "Add 20 g peanuts for crunch.",
+    "Eat 100 g curd at breakfast and 100 g at dinner.",
+    "You need chickpeas, paneer and rajma to reach 125 g without filling up on carbs.",
+    "Dal at every meal helps you reach your 125 g target.",
+    "You can't reach 172 g with food alone.",
+    "Adjust portions if the app shows you are above or below 125 g.",
+    "Reduce it to 50 g now.",
+    "Cut down to 40–50 g per day.",
+    "WHO recommends at least 25 g a day of naturally occurring fibre from food.",
+    "Creatine is the one most worth considering: 3 to 5 g a day.",
+    "Lose about 500 g a week.",
+    "Dry chana doubles when soaked, so start with 50 g.",
+    "The minimum you must hit is 125 g.",
+  ]) assert.ok(built(s).startsWith(s), `${s} => ${built(s)}`);
+});
+
+test('no internal heading, id or server line reaches the person, also outside brackets', async () => {
+  const { bareCommands, stripLabels } = await import('../_shared/red-flags.ts');
+  // Every heading in capitals that the model is sent: a new one without a line in SPOKEN (red-flags.ts) fails here.
+  const files = ['coach-chat/index.ts', ...['checkins', 'coach-context', 'swap', 'plan-change', 'food-facts', 'handbook', 'research', 'websearch', 'assess'].map((f) => `_shared/${f}.ts`)];
+  const headings = new Set(files.flatMap((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').split('\n').filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).flatMap((l) => l.match(/\b[A-Z][A-Z'’]+(?: [A-Z][A-Z'’-]+)+\b/g) ?? [])));
+  assert.ok(headings.size > 15, String(headings.size));
+  const title = (h: string) => h.toLowerCase().replace(/(^|[ -])[a-z]/g, (m) => m.toUpperCase());
+  for (const h of headings) for (const x of [h, title(h)]) assert.ok(!stripLabels(`Log it so the ${x} can track it.`).includes(x), x);
+  for (const [said, shown] of [
+    ['Log today’s session, so the Coach Brief can track your volume.', 'Log today’s session, so your training log can track your volume.'],
+    ['COACH BRIEF says you trained twice.', 'Your training log says you trained twice.'],
+    ['Your PLAN shows 4 days.', 'Your plan shows 4 days.'],
+    ['Do Push-up (I4hDWkc), then dK9394r.', 'Do Push-up, then Burpee.'],
+    ['Your goal is `muscle_building`.', 'Your goal is muscle building.'],
+    ['Eat dal 【H:food:b3】 daily 【4†source】.', 'Eat dal [H:food:b3] daily.'],
+    ['MEAL PLAN FOR TODAY', 'MEAL PLAN FOR TODAY'],
+    ['See https://x.test/a_b_c and mail a_b@x.test.', 'See https://x.test/a_b_c and mail a_b@x.test.'],
+    ['Your plan makes progress a habit.', 'Your plan makes progress a habit.'],
+  ]) assert.equal(stripLabels(said), shown);
+  for (const line of ['**LIGHTER**', '`LIGHTER`', '- LIGHTER.', '**SWAP: abc -> def**', 'MOVE: 2026-12-25', 'PLAN: diet_pace = easy', '**MEAL: lunch A015 200 g**']) {
+    assert.equal(stripLabels(bareCommands(`Take it easy.\n${line}`)).trim(), 'Take it easy.', line);
+  }
+  assert.equal(personalNote('goal: per the Coach Brief, trains twice', '', '{}'), false, 'no label in a saved memory');
+  // In bold the line is read too: the card appears.
+  useDb(tables({ session_changes: { nextId: 7 } }));
+  fakeLlm(['Take it a notch easier today. **LIGHTER**']);
+  const b = await (await post({ message: 'Slept badly, can we take it easy today?', threadId: THREAD, today: today() })).json();
+  assert.equal(b.reply, 'Take it a notch easier today.');
+  assert.equal(b.change?.kind, 'lighter');
 });

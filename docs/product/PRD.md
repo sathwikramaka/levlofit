@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (in a pull request, not deployed): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (pull request, not live): made-up totals and internal names no longer reach an answer.
 
 ## 1. Summary
 
@@ -198,7 +198,7 @@ through the web app. People with medical conditions are told to involve a doctor
   have yet, allowed by diet, allergies, exclusions, dislikes and kitchen, never beef or pork; one from the diary or planned meals goes first when
   it brings at least half as much as the best one. The answer says what was added and how much is still missing, and no sentence then claims the
   target is reached. With a saved kidney condition protein is neither raised nor added: that is the doctor's call.
-- In a pull request, not deployed (owner request 2026-12-23): a planned day that stays 5 g or more short of protein is coached, never only told
+- Live in coach-chat v84 and generate-plan v61 (owner request 2026-12-23): a planned day that stays 5 g or more short of protein is coached, never only told
   "X g short". Code lists up to three changes with amounts from the app's food data (a protein snack such as sprouts, roasted chana, curd or milk; some
   grain or nuts swapped for dal, rajma, chana or paneer), each on top of the one before, inside the plan's calories, normal servings, the soya limit, diet,
   allergies, dislikes and kitchen. It says what the day then reaches, what is still missing, where the plan's useful protein range starts, one food
@@ -206,7 +206,7 @@ through the web app. People with medical conditions are told to involve a doctor
   they have not said no in chat, in confirmed facts, in exclusions or in the "Food only" check-in answer, and never with a saved condition, pregnancy or a medical hold; after a no,
   or with a condition and no question about powder, the AI's own powder tips are removed too. With a saved kidney condition there is no gap advice. "I can't reach my protein" without a table gets a list of protein foods per serving.
   Roasted chana is counted as dry chana and sprouts by the dry moong they come from, because the data has no rows for them.
-- In the same pull request, not deployed (owner request 2026-12-23, "behave like a real dietitian"; questions "in the beginning as well as in the middle"):
+- Live in coach-chat v84 and generate-plan v61 (owner request 2026-12-23, "behave like a real dietitian"; questions "in the beginning as well as in the middle"):
   - Food talk, four skippable questions: open to a protein powder, which protein foods they could eat more of, which they will
     not eat, and how the protein target feels. Asked first on day one (it does not use up the day's one check-in) and again about
     every 4 weeks for someone who logs, showing what they said last time. Only foods their diet and allergies allow are listed.
@@ -247,15 +247,19 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
-- 2026-12-23 (pull request, not live): guidance the day after a daily check-in, written by code, so the answers never go to the AI provider.
+- 2026-12-23 (live in coach-chat v84): guidance the day after a daily check-in, written by code, so the answers never go to the AI provider.
   - Very sore, sleep and energy both 2 of 5 or lower, or either at 1, or low three check-ins in a row (chat only): a lighter session is offered (one set fewer on each move, 3 or
     more reps left); it changes only after they confirm. Not with recent pain, pain or illness said in the chat,
     a medical hold or pregnancy, which have their own rules, and not next to a card for a move, a swap or a plan change.
   - A missed session is not doubled up; after a food day that slipped they go back to the planned meals, never eat less.
   - One bad day never changes calorie or protein targets; those move on trends (stall, food under target, food talk).
   - In chat once per check-in; on Today under "Your day" from the next app release.
-- 2026-12-23 (pull request, not live): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
+- 2026-12-23 (live in coach-chat v84): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
+- 2026-12-23 (pull request, not live): in an answer from the AI, a gram or calorie number that is not a food's amount, a stated target or
+  guidance (per kg, fibre, creatine) counts as worked out by the AI and is removed. This is a filter on words: it removes most such
+  sentences, not provably every one. Names the app uses
+  inside its prompt (such as "Coach Brief"), exercise ids and lines meant for the server are put in plain words or removed.
 - 2026-12-22 (pull request): a coach brief from the person's own logs in every reply (sessions against plan, last
   session, food days logged, last test, recent check-in answers; weight trend only for progress questions; never health,
   pain or pregnancy answers), with the rule that only logged things happened. Live web search for current questions

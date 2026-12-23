@@ -675,8 +675,8 @@ const hasFigure = (s: string) => new RegExp(FIGURE.source, 'i').test(plainText(s
  * What the words may state: the person's targets by nutrient, the text of the sources sent with the question (a cited
  * figure must be in it), and their diary, which only code quotes.
  */
-export type Own = { targets: Map<string, number[]>; sources: string; diary: { day: string; kcal: number; proteinG: number }[] | null; today: string }; // diary null: it could not be read
-const NOTHING: Own = { targets: new Map(), sources: '', diary: null, today: '' };
+export type Own = { targets: Map<string, number[]>; sources: { id: string; text: string }[]; diary: { day: string; kcal: number; proteinG: number }[] | null; today: string }; // diary null: it could not be read
+const NOTHING: Own = { targets: new Map(), sources: [], diary: null, today: '' };
 const valuesOf = (m: RegExpMatchArray) => m.slice(1).filter((x) => x !== undefined).map((x) => Number(x.replace(/[, ]/g, '')));
 
 /** [nutrition]: the plan's targets. A number the person typed is no target ("I eat 1200 kcal a day"). */
@@ -696,36 +696,76 @@ const near = (a: number, b: number) => Math.abs(a - b) < 0.6;
 type Figure = { at: number; end: number; kind: string; values: number[] };
 // Other ways to write one: "19% protein", "forty grams of protein", "28 grams per meal of protein". They state nothing the code can match, so they go.
 const LOOSE_FIGURE = /\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:of\s+)?protein\b|\bprotein\b[^.\d]{0,20}\d+(?:\.\d+)?\s*(?:%|percent)|\b(?:ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:[- ]\w+)?|(?:a|one|two|three|four|five|six|seven|eight|nine) (?:hundred|thousand)(?: \w+){0,3}?)\s+(?:g|grams?|k?cal\w*|calories)\b|\d+\s*g(?:rams?)?\s+(?:(?:per|a|each|every)\s+\w+\s+)of\s+protein\b|\d+(?:\.\d+)?\s*g\s*P\b|\d[\d,]*[- ]calories?\b|\b(?:calories|kcal|energy)\s*[:=]\s*(?:about |around |roughly |[≈~])?\d[\d,]*/gi;
+// A share worked out by the model: "80% of your target", "halfway to your protein goal", "a third of your calories".
+const SHARE = /(?:\b\d+(?:\.\d+)?\s*(?:%|percent)|\b(?:half(?:way)?|(?:an?|one|two|three)[ -](?:thirds?|quarters?|fifths?)))\s+(?:of|to|towards?)\s+(?:(?:the|your|day['’]s|daily|full|total|whole)\s+)*(?:(?:protein|calories?|kcal|energy)\b|targets?\b)/gi;
+// "149 of your 172", "30 + 40 + 55 = 125" in talk of protein or calories.
+const UNITLESS = /\b\d[\d,]*(?:\s*[+×x*−-]\s*\d[\d,]*)+\s*=\s*\d[\d,]*|\b\d{2,}\s+(?:out\s+)?of\s+(?:your|the)\s+\d{2,}\b(?!\s*(?:min|days?|sessions?|reps?|sets?))/g;
 const GRAMS = /[≈~+]?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?)\b/gi;
-const GIVES = /(?:\b(?:gives?|giving|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|equals?|adds)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
+const GIVES = /(?:^\W*(?:counting|including)\b[^,]*,|\b(?:gives?|giving|you (?:now|already) have|you (?!eat|have|use|take|add|cook|buy)\w+ up to|push(?:es)? you (?:past|over|to)|(?:hits?|hitting|reach(?:es|ed|ing)?|covers?|meets?)(?: your| the)?|(?:bumps?|raises?|lifts?|takes?|push(?:es)?|brings?|gets?) (?:\w+ ){1,4}?(?:up )?to|brings?|makes?|becomes?|leaves?|saves?|carr(?:y|ies)(?: another)?|(?:jumps?|rises?|goes|climbs?|drops?)(?: from| to)|stands? at|lands? (?:at|on)|(?:you(?:['’]re| are)|puts? you|gets? you|ends?(?: the day)?|finish(?:es)?(?: the day)?) (?:to|at|on|with|close to)|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|sum is|equals?|adds)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
 const PROTEIN_TALK = /\b(protein|calories?|macros?|targets?|goals?|totals?|short|gap|to (?:hit|reach|get to)|end(?:s|ing)? the day|you(?:['’]ll| will) (?:be|end|land|get|have))\b/i;
 const OTHER_STUFF = /\b(creatine|salt|sodium|sugar|water|oil|ghee|fib(?:re|er)|flour|servings?|portions?|weigh\w*|caffeine|spices?)\b/i;
 
-/** Amounts in g or kcal in a source's text: a year or an id vouches for nothing. */
-const cited = (text: string) => [...plainText(text).matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|\u2013|to|and)\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?|k?cal\w*|calories)\b/gi)].flatMap(valuesOf);
+const NOT_MACROS = /\b(creatine|salt|sodium|sugar|fib(?:re|er)|caffeine|omega|electrolytes?)\b/i;
+
+const CITES = /\[((?:H:\s*|[RW])[^\]\n]{1,80})\]/gi;
+const sourceId = (id: string) => id.replace(/\s/g, '').toLowerCase();
+/**
+ * Whether the source the sentence names gives this very figure: the same amount or range, in a sentence on that nutrient.
+ * "9-13 g per serving [H:...]" passed while 9 and 13 only stood somewhere in the passages (Docker test 2026-12-23).
+ */
+function inSource(t: string, f: Figure, own: Own): boolean {
+  const amounts = (x: string) => [...x.matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|\u2013|to|and)\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?|k?cal\w*|calories)\b/gi)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, v: valuesOf(m), kcal: /cal\w*$/i.test(m[0]), rest: x.slice(m.index! + m[0].length) }));
+  const said = amounts(t).find((a) => a.at < f.end && f.at < a.end);
+  if (!said) return false;
+  const named = [...t.matchAll(CITES)].flatMap((m) => m[1].split(/[,;]/)).map(sourceId);
+  const word = f.kind === 'kcal' ? /k?cal/i : f.kind === 'protein_g' ? /protein/i : f.kind === 'carb_g' ? /carb/i : f.kind === 'fat_g' ? /fat/i : /fib/i;
+  // The nutrient is named in the source's sentence, or the source is about it and the amount is no food's ("or 20 to 40 g.").
+  return own.sources.filter((x) => named.includes(sourceId(x.id)) && word.test(x.text)).some((x) => plainText(x.text).split(/(?<=[.!?])\s+|\n/).some((y) =>
+    amounts(y).some((a) => a.kcal === said.kcal && a.v.length === said.v.length && a.v.every((n, k) => near(n, said.v[k])) && (word.test(y) || /^\s*(?:$|[.,;)]|(?:per|a|each) (?:meal|day)\b)/i.test(a.rest)))));
+}
 
 /** The nutrition figures of a sentence: with their nutrient, or grams that are no food's amount ("give ~14 g"). */
+// Grams that are plainly how much food: "raise the paneer to 150 g", "your portion of rajma can go to 150 g", "a scoop is
+// usually 30 g", "150 g once soaked".
+const RAISE = /(?:^|[,;:]|\b(?:and|then|or)\b)\W*(?:raise|bring|take|increase|push|lift|lower|cut|reduce|bump|move|get)\s+((?:[\w'’-]+\s+){1,4}?)(?:back )?(?:up |down )?(?:from \d+\s*g(?:rams?)? )?to\s*(?:about |around |roughly )?$/i;
+const MEASURE_IS = /^\W*(?:an?|one|your|each|the)\s+(?:[\w-]+\s+){0,2}?(?:scoop|katori|bowl|cup|glass|handful|piece|roti|slice|ladle|\w*spoon)\b[^,;.]*\b(?:is|weighs?|holds?)(?:\s+(?:usually|about|around|roughly|close to|nearly|often|typically))*\s*$/i;
+function isPortion(t: string, before: string, after: string, grams: number): boolean {
+  if (/^\s*(?:once|when|after)\s+(?:it(?:['’]s| is)\s+)?(?:soaked|cooked|boiled|drained|soaking|cooking|boiling)\b/i.test(after)) return true;
+  if (namesFood(RAISE.exec(before)?.[1] ?? '')) return true;
+  // ponytail: 28 g parts a scoop's weight from its protein; a scoop with more protein than that would pass.
+  return !PROTEIN_TALK.test(t) && (/\b(?:portion|serving|helping) of\b/i.test(before) && namesFood(before) && /\b(?:from|to)\s*$/.test(before) || MEASURE_IS.test(before) && grams >= 28);
+}
+
 function figuresOf(t: string): Figure[] {
   const perKg = (end: number) => /^[*\s]*(?:of protein |protein )?(?:per|\/|a|for (?:each|every))\s*(?:kg|kilo|lb|pound)/i.test(t.slice(end)); // guidance, not a food's figure
   const named = [...t.matchAll(FIGURE)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: macroOf(m[0]) ?? 'fiber', values: valuesOf(m) }));
-  const loose = [...t.matchAll(LOOSE_FIGURE)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: 'protein_g', values: numbers(m[0]).length && !/%|percent/.test(m[0]) ? numbers(m[0]) : [NaN] }));
+  const mine = new RegExp(String.raw`^\W*(?:aim|get|${DO})\b`, 'i').test(t); // "Eat a third of your protein at breakfast"
+  const loose = [...t.matchAll(LOOSE_FIGURE), ...(mine ? [] : t.matchAll(SHARE)), ...(/protein|calorie|kcal/i.test(t) ? t.matchAll(UNITLESS) : [])].map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: 'protein_g', values: numbers(m[0]).length && !/%|percent|\bof\b|=/.test(m[0]) ? numbers(m[0]) : [NaN] }));
   const rest = t.replace(FIGURE, (m) => ' '.repeat(m.length)).replace(LOOSE_FIGURE, (m) => ' '.repeat(m.length));
   const bare = [...rest.matchAll(GRAMS)].filter((m) => {
     const before = rest.slice(0, m.index), after = rest.slice(m.index! + m[0].length), around = before.slice(-30) + after.slice(0, 20);
     if (!BARE_GRAMS.test(rest.slice(m.index!)) || BARE_GRAMS.exec(rest.slice(m.index!))!.index > m[0].length || OTHER_STUFF.test(around)) return false;
-    if (GIVES.test(before)) return true;
+    if (/\b(?:los(?:e|es|ing|t)|gain(?:s|ed|ing)?|scale)\b[^.]{0,25}$/i.test(before) && !/protein/i.test(around)) return false; // body weight
+    if (isPortion(t, before, after, Number(m[1].replace(/,/g, '')))) return false;
+    if (GIVES.test(before) || /^\s*(?:(?:can|could|will|would) )?comes? from\b/i.test(after)) return true;
+    if (NOT_MACROS.test(t) && !/\b(?:protein|k?cal\w*|carbs?|fat)\b/i.test(t)) return false; // "25 g a day of natural fibre", "creatine: 3 to 5 g a day"
     const food = FOODS.find((f) => f.re.test(before.slice(-30)));
     // "100 g paneer (≈19 g)" has its amount already; "oats (5 g)" is too little to be one.
     if (food && /^ at (?:breakfast|lunch|dinner)\b/i.test(after)) return false; // "40 g oats at breakfast and 100 g at lunch"
     if (food) return AMOUNT.test(before.slice(-40)) || Number(m[1].replace(/,/g, '')) < food.portion / 2 && food.portion >= 20 && food.unit !== 'pc' || food.unit === 'pc' && Number(m[1]) < food.per / 3;
-    return PROTEIN_TALK.test(t) || /^ at (?:breakfast|lunch|dinner)\b/i.test(after) && !namesFood(t);
+    if (/\(\s*$/.test(before) && /^\s*\)/.test(after) && !/[≈~]/.test(m[0])) return PROTEIN_TALK.test(t); // "Chicken with vegetables (100 g)"
+    // Grams that are no food's amount are a figure, however the sentence puts it ("Only 16 g to go"), unless it tells them
+    // to have or weigh that much.
+    return PROTEIN_TALK.test(t) || !MEASURED.test(before) || /^ at (?:breakfast|lunch|dinner)\b/i.test(after) && !namesFood(t);
   }).map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: 'protein_g', values: valuesOf(m) }));
   return [...named, ...loose, ...bare].filter((f) => !perKg(f.end)).sort((a, b) => a.at - b.at);
 }
 
+const DO = '(?:add|have|eat|try|swap|include|choose|pick|use|drink|take|start|cook|mix|go|snack|top|pair|finish|combine|keep|make|increase|replace|spread|split|log|prepare|serve|stir|boil|soak)';
+const MEASURED = new RegExp(String.raw`\b(?:${DO.slice(3, -1)}|having|eating|weigh|measure|buy|limit|roast|soak|pour|portions?|reduce|cut|lower|stick|drop|cap)\b(?! up to\b)[^.;:]{0,25}$`, 'i');
 const WANTED = /\b(targets?|goals?|aim\w*|needs?|should|minimum|upper|lower|limit\w*|at least|recommend\w*|try|range|daily|deficit|spread|split|divide|(?:a|per|each|every) (?:day|meal)|plan(?:['’]s)? (?:sets|asks|calls)|your (?:full )?[≈~]?\d[\d,]*|at \d+ kg)\b/i;
 // The food reaches it: a claim, unless it is the aim ("to reach 172 g").
-const REACHED = /(?<!\bto |\b(?:minimum|target|least|goal|amount) (?:that )?(?:you|you['’]ll|you must|you should|you need to|to) )\b(hits?|hitting|reach(?:es|ed|ing)?|meets?|meeting|cover(?:s|ed|ing)?|match(?:es|ing)?|total(?:s|ling|ing)|lands?|gives?|giving|provid(?:es?|ing)|suppl(?:y|ies)|delivers?|contains?|adds? up|brings?|gets? you|you get)\b/i;
+const REACHED = /(?<!\bto |\b(?:minimum|target|least|goal|amount) (?:that )?(?:you|you['’]ll|you must|you should|you need to|to) )\b(hits?|hitting|reach(?:es|ed|ing)?|meets?|meeting|cover(?:s|ed|ing)?|match(?:es|ing)?|total(?:s|ling|ing)|lands?|gives?|giving|provid(?:es?|ing)|suppl(?:y|ies)|delivers?|contains?|adds? up|brings?|gets? you|puts? you|makes|done|sorted|you get)\b/i;
 const HAS = /\b(this|these|that|it|they|meals?|menu|day|breakfast|lunch|dinner|snacks?|mix|plate|options?|ideas?|choices?|combos?)\b(?!['’]s)\s+(?:\w+\s+){0,2}?(?:has|have|is|are|comes?|sits)\b[^.\d]{0,20}\d/i;
 
 const AIM = /\b(targets?|goals?|aim\w*|needs?|should|must|try|minimum|at least|limit\w*|recommend\w*|spread|split|divide|plan(?:['’]s)? (?:sets|asks|calls))\b/i;
@@ -752,8 +792,15 @@ function eachIsTarget(t: string, figures: Figure[]): boolean {
   });
 }
 
+// The target as the goal of a sentence, with no amount of food said to get there: "legumes to reach 125 g", "you can't
+// reach 172 g with food alone", "if you are above or below 125 g".
+const PURPOSE = /(?:\b(?:to|help(?:s|ing)?(?: you)?(?: to)?|cannot|can['’]?t|won['’]t|not|hardly) (?:reach|hit|meet|get to|cover)|\b(?:if|whether|when)\b.*\b(?:above|below|under|over)|\bstarts? at|^\W*(?:reaching|hitting|meeting|getting to))(?: (?:your|the))?(?: (?:full|daily))?[\s≈~]*$/i;
+const asPurpose = (t: string, figures: Figure[], own: Own) => !ADVICE.test(t) && figures.every((f) => PURPOSE.test(t.slice(0, f.at)) && !AMOUNT.test(t.slice(0, f.at)) && !MEASURE.test(t.slice(0, f.at)) &&
+  f.values.every((v) => (own.targets.get(f.kind) ?? []).some((x) => near(x, v))));
+
 /** "Your target is 172 g of protein a day": every figure is a target of theirs and nothing is said to reach it. */
 function statesTarget(t: string, figures: Figure[], own: Own): boolean {
+  if (asPurpose(t, figures, own)) return true;
   if (!WANTED.test(t) || REACHED.test(t) || (!/\bat \d+ kg\b/i.test(t) && !eachIsTarget(t, figures))) return false;
   const has = HAS.exec(t);
   if (has && !/\bat \d+ kg\b/i.test(t) && !/\b(targets?|goals?|aim\w*|needs?|should|why|best|split|spread)\b/i.test(t.slice(0, has.index + has[0].length).split(/[,;:]\s/).pop()!)) return false;
@@ -765,7 +812,6 @@ function statesTarget(t: string, figures: Figure[], own: Own): boolean {
   });
 }
 
-const DO = '(?:add|have|eat|try|swap|include|choose|pick|use|drink|take|start|cook|mix|go|snack|top|pair|finish|combine|keep|make|increase|replace|spread|split|log|prepare|serve|stir|boil|soak)';
 const HITS = /(?<!\b(?:to|not) )\b(?:hits?|hitting|reach(?:es|ing)?|meets?|meeting|covers?|covering|match(?:es|ing)?)\b[^.]{0,40}\b(?:targets?|goals?)\b/i;
 const BURN = /\b(burn\w*|walk\w*|run\w*|train\w*|workouts?|exercise|deficit|maintenance|bmr|tdee)\b/i;
 const ADVICE = new RegExp(String.raw`^\W*(?:(?:at|for|before|after|in|with) [^,]{2,30},\s*|(?:so|and|or|then|also|you can|you could) )?${DO}\b`, 'i');
@@ -786,7 +832,7 @@ function wordsOnly(s: string, own: Own): { text: string; cut: boolean } {
   };
   const t = plainText(s), figures = read(s);
   if (!figures.length || statesTarget(t, figures, own)) return { text: s, cut: false };
-  if (/\[(H|R|W)\d*:?/i.test(t) && figures.every((f) => f.values.every((v) => cited(own.sources).some((x) => near(x, v))))) return { text: s, cut: false };
+  if (/\[(H|R|W)\d*:?/i.test(t) && figures.every((f) => inSource(t, f, own))) return { text: s, cut: false };
   const end = /[.!?][*_)]*$/.exec(s)?.[0] ?? '';
   let x = s.replace(/[\u00a0\u202f]/g, ' ')
     .replace(/\s*\([^()]*\)/g, (b, at: number, whole: string) => {
@@ -836,7 +882,7 @@ const ADD_SOYA = /\b(add|adding|include|including)\b(?! the\b)[^.;:]{0,40}\bsoya
 const NOT_MORE = /\b(don'?t|do not|never|no|not|avoid|without|instead of|limit\w*)\b[^.;:]{0,30}\b(second|another|extra|more|additional|double|increas\w*)\b/i;
 // Grams with no food after them, in a sentence that sums: "Total ≈ 111 g", "brings you to the 125-172 g range". The
 // table above has the total, and the line under it the gap.
-const BARE_GRAMS = /\d\s*g\b\s*(?:$|[^\sa-z(]|of (?:your|the|a) [≈~]?\d|\b(?:by|range|goals?|targets?|more|extra|total|in|so|from|and|or|if|with|short|left|a|at|each|per|mark|today)\b)/i;
+const BARE_GRAMS = /\d\s*g(?:rams?)?\b\s*(?:$|[^\sa-z(]|of (?:your|the|a) [≈~]?\d|\b(?:by|range|goals?|targets?|more|extra|total|in|on|to|up|so|from|and|or|if|with|without|within|short|left|away|a|at|as|each|every|per|for|across|between|mark|today|tonight|tomorrow|now|already|again|still|just|only|even|too|then|than|that|which|this|these|is|are|was|has|have|makes?|gives?|adds?|leaves?|sharp|flat|done|sorted|covered|comes?|can|could|will|would|should|goes|counts?|remain\w*|needed|missing|alone|together|altogether|overall|when|while|once|before|after|until|here|there|but|because|since|over|under|above|below|instead|(?!jelly\b|family\b)[a-z]+ly)\b)/i;
 const LIMIT_TALK = /\b(limit\w*|max\w*|cap|over|more than|at most|up to|never|not|don'?t|avoid|instead of|above|too much|less than|under|per 100)\b|\b(you|you've|you have) (just |already )?(had|ate|eaten|logged)\b/i;
 
 const MEAL = String.raw`(?:early |late )?(?:breakfast|lunch|dinner|supper|snacks?|mid[\s-]?(?:morning|afternoon)|morning|afternoon|evening|(?:pre|post)[\s-]?workout|bedtime|before bed)(?: snack| meal| milk| tea| drink| shake)?(?: ?\d)?(?:\s*\([^)]*\))?`;

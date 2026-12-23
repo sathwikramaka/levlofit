@@ -3,6 +3,7 @@
 // caught here, before any model call, with a fixed reply. Pure functions; coach-chat does the I/O.
 
 import { type Help, helpFor } from './health.ts';
+import { MOVES } from './swap.ts';
 
 // Signs that need emergency care now (WHO/ACSM pre-participation warning signs; the same list as coach-chat's rules).
 // Each in English, in Hindi typed in English letters, and in Devanagari (no \b there: JavaScript's \b is ASCII only).
@@ -120,9 +121,59 @@ const HANDBOOK_MARKER = /\[\s*HANDBOOK\s*:\s*(?:h\s*:\s*)?([a-z0-9-]+:b\d+)\s*\]
 const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|FOOD FIGURES|SORE MUSCLE|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\](?!\()/gi;
 const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 
-/** A reply without internal labels; a malformed Handbook marker is turned into [H:id] first. */
+// The same labels written as words ("so the Coach Brief can track your volume", live test 2026-12-23), in words the person
+// knows. A new heading in the prompt needs a line here: the test reads the headings out of the source files.
+const OF = String.raw`(?:\b(?:[Tt]he|[Yy]our|[Mm]y|[Tt]heir|[Tt]his) )?`;
+// "FOOD FIGURES" also as "Food Figures", the way "Coach Brief" got out; one word only in capitals.
+const titled = (re: string) => /^[A-Z].* /.test(re) && !/\|.*[a-z]/.test(re) ? `|${re.replace(/[A-Z]{2,}/g, (w) => w[0] + w.slice(1).toLowerCase()).replace(/\]S/g, ']s').replace(/-In\b/g, '-[Ii]n')}` : '';
+const SPOKEN: [RegExp, string][] = ([
+  // Names nobody would write by chance, in any case.
+  ['[Cc]oach [Bb]rief|COACH BRIEF', 'your training log'],
+  ['[Cc]onfirmed [Ff]acts?|CONFIRMED FACTS?', 'what you told me'],
+  ['[Ss]afety [Ff]lags?|SAFETY FLAGS?', 'your health answers'],
+  ['[Ss]upplement [Rr]eference|SUPPLEMENT REFERENCE', 'the supplement notes'],
+  ['(?:[Rr]etrieved |[Pp]rovided |[Mm]atched )?[Hh]andbook [Pp]assages?(?: provided| above)?|HANDBOOK PASSAGES?', 'the Handbook'],
+  ['[Ss]ystem [Pp]rompt|[Cc]ontext [Bb]lock|(?:[Cc]ontext|[Dd]ata|[Pp]assages?) (?:provided|given|supplied)(?: above| to me)?|(?:[Pp]rovided|[Gg]iven|[Ss]upplied) (?:context|passages?)', 'what I know about you'],
+  // Plain words in lower case, so only in capitals or Title Case.
+  ["PLAN CHANGES THAT PASS THE APP['’]S CHECKS", 'the plan changes you can make'], ["TODAY['’]S SWAP OPTIONS", "today's swap options"],
+  ["TODAY['’]S SESSION CAN MOVE TO", "today's session can move to"], ["TODAY['’]S SESSION CAN BE MADE LIGHTER", "today's session can be made lighter"],
+  ['PLANNED MEALS(?: TABLE| IN THE APP)?', 'your planned meals'], ['THIS WEEK IN THE APP', 'your week in the app'], ['FOOD SETTINGS', 'your food settings'],
+  ['FOOD FIGURES', "the app's food data"], ['FOODS THEY CAN LOG', 'the foods in your diary'], ['FOOD LOGGED', 'your food diary'],
+  ['TRAINING LOGGED(?: \\(LAST 14 DAYS\\))?', 'your training log'], ['LIFTS LOGGED', 'your lifts'], ['LAST 14 DAYS', 'the last 14 days'], ['ABOUT YOU', 'your profile'],
+  ['THEIR SUPPLEMENTS', 'your supplements'], ['SUMMARY OF EARLIER MESSAGES(?: IN THIS CHAT)?|PREVIOUS SUMMARY', 'our earlier chat'], ['EARLIER IN THIS CHAT', 'earlier in this chat'],
+  ['NAMED IN THIS CHAT', 'named in this chat'], ['FROM THEIR RECORDS', 'from your records'], ['STEPS PER DAY', 'steps per day'], ['SORE MUSCLE', 'your sore muscle'],
+  ['REPLY LENGTH', 'reply length'], ['NEW MESSAGES', 'new messages'], ['LEVEL LADDER', 'the level steps'], ['PROBABLY NOT WORTH IT', 'probably not worth it'],
+  ['DUE CHECK-IN', 'your check-in'],
+  ['HANDBOOK', 'the Handbook'], ['RESEARCH', 'the studies'], ['WEB', 'the web'], ['GOALS', 'your goals'], ['BASICS', 'your details'],
+  // One word, never as part of a heading in capitals ("MEAL PLAN FOR TODAY").
+  ['(?<![A-Z][ *_])PLAN(?![ *_]+[A-Z]{2})', 'your plan'], ['(?<![A-Z][ *_])PROFILE(?![ *_]+[A-Z]{2})', 'your profile'], ['(?<![A-Z][ *_])PROGRESS(?![ *_]+[A-Z]{2})', 'your progress'],
+  ['(?<![A-Z][ *_])MEMORY(?![ *_]+[A-Z]{2})', 'what you told me'],
+] as [string, string][]).map(([re, to]) => [new RegExp(`${OF}(?<![\\w-])(?:${re}${titled(re)})(?![\\w-])`, 'g'), to]);
+
+// Lines for the server, not the person (SWAP: a -> b, LIGHTER, MOVE: date, PLAN: field = value, MEAL: ...). In bold or
+// in a list they were neither read nor removed.
+const COMMAND = String.raw`(?:LIGHTER\b(?=[\s.*_\`]*$)|(?:SWAP|MOVE|PLAN|MEAL):)`;
+const COMMAND_LINE = new RegExp(String.raw`^[ \t>*_\`-]*(${COMMAND})[*_\`]*([^\n]*?)[ \t*_\`]*$`, 'gm');
+/** The server lines without bold, code or list marks, so they are read. "Take it easy. LIGHTER" gets its own line. */
+export const bareCommands = (reply: string) => reply.replace(/(?<=[.!?][*_]*)[ \t]+(\**LIGHTER\**\.?)[ \t]*$/gm, '\n$1').replace(COMMAND_LINE, '$1$2');
+// What is left of them after reading: not offered, or not well formed.
+const LEFT_COMMAND = /^[ \t]*(?:LIGHTER[ \t.:]*(?:yes|true)?[ \t.]*|SWAP:[^\n]*|MOVE:[^\n]*\d{4}-\d{2}-\d{2}[^\n]*|PLAN:[ \t]*[a-z_]+[ \t]*=[^\n]*|MEAL:[ \t]*(?:breakfast|lunch|dinner|snack)[ \t]+\w+[ \t]+\d[^\n]*)$\n?/gm;
+
+const MOVE_ID = new RegExp(String.raw`(\s*[(\[]\s*(?:id:?\s*)?)?\b(${Object.keys(MOVES).join('|')})\b(\s*[)\]])?`, 'g');
+
+/** A reply without internal labels, ids or server lines; a malformed Handbook marker is turned into [H:id] first. */
 export function stripLabels(reply: string): string {
-  return reply.replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(DUE_HEADING, '$1Check-in').replace(/[ \t]+\n/g, '\n');
+  let out = reply.replace(/【\s*(H:[^】\n]*?)\s*】/g, '[$1]').replace(/\s*【[^】\n]*】/g, '').replace(/\(\s*(H:[a-z0-9-]+:b\d+)\s*\)/gi, '[$1]').replace(/\(\s*((?:\[H:[^\]\n]+\]\s*)+)\)/g, '$1')
+    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '');
+  for (const [re, to] of SPOKEN) {
+    out = out.replace(re, (_m: string, ...rest: unknown[]) => {
+      const before = out.slice(0, rest.find((x) => typeof x === 'number') as number);
+      return /(?:^|\n|\||[.!?]\s)[\s*_#>"“(-]*$/.test(before) ? to[0].toUpperCase() + to.slice(1) : to;
+    });
+  }
+  // Exercise and food ids: "Push-up (I4hDWkc)" keeps its name, a bare id becomes one. Then names like "muscle_building".
+  return out.replace(MOVE_ID, (_m, open: string | undefined, id: string) => (open ? '' : MOVES[id].label)).replace(/\s*[([]?\bFDC ?\d{5,}\b[)\]]?/g, '')
+    .replace(/(?<![\w/@#.:=&?-])`?([a-z]+(?:_[a-z0-9]+)+)`?(?![\w/@=-])/g, (_m, x: string) => x.replaceAll('_', ' ')).replace(/[ \t]+\n/g, '\n');
 }
 
 /**
@@ -152,7 +203,7 @@ export function plainNames(reply: string, context: string): string {
  * figure that they did not write themselves in [theirs].
  */
 export function personalNote(note: string, theirs: string, context: string): boolean {
-  if (plainNames(note, context) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b|\bassum\w+/i.test(note)) return false;
+  if (plainNames(note, context) !== note || stripLabels(note) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b|\bassum\w+/i.test(note)) return false;
   if (!/\b(protein|k?cal(ories)?|carbs?|fat|fib(re|er)|soya?|macros?)\b/i.test(note)) return true;
   const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []);
   return (note.match(/\d+(?:\.\d+)?/g) ?? []).every((n) => said.has(n));
