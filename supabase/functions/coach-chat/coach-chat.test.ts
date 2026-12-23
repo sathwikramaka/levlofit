@@ -538,7 +538,7 @@ test('memory: with no confirmed facts the model is told there are none', async (
 test('memory: known facts are not suggested again, and one reply suggests at most three', async () => {
   useDb(tables());
   fakeLlm(['Okay.\nNOTE: schedule: prefers mornings\nNOTE: preference: Hates burpees\nNOTE: goal: run 5 km\nNOTE: equipment: has a pull-up bar\nNOTE: preference: likes short answers\nNOTE: other: walks the dog daily']);
-  await post({ message: 'Some things about me.', threadId: THREAD });
+  await post({ message: 'I like mornings, hate burpees, want to run 5 km, have a pull-up bar, like short answers and walk the dog.', threadId: THREAD });
   assert.deepEqual(factInserts()[0].args.map((f: any) => f.fact), ['run 5 km', 'has a pull-up bar', 'likes short answers']);
 });
 
@@ -1374,7 +1374,8 @@ test('lighter: offered for today only on easier-day talk; the LIGHTER line becom
       assert.equal(calls.length, 0, message);
       continue;
     }
-    assert.equal(b.reply, 'Okay.', message);
+    if (withToday) assert.equal(b.reply, 'Okay.', message);
+    else assert.match(b.reply, /^Yes, take it easier today\. Open your session in the Workout tab/, message);
     assert.doesNotMatch(systemPrompt(), /TODAY'S SESSION CAN BE MADE LIGHTER \(/, message);
   }
 });
@@ -1433,7 +1434,7 @@ test('move: offered rest days only; a MOVE line becomes a proposal, never a chan
   fakeLlm([`Move it to then.\nMOVE: ${later[0]}`]);
   const res = await post({ message: 'No time today, can I move my session?', threadId: THREAD, today: { ...today(), restDays: [later[0], '2020-01-01'] } });
   const body = await res.json();
-  assert.equal(body.reply, 'Move it to then.', 'the MOVE line is never shown');
+  assert.match(body.reply, /^\w+day is free, so today's session can go there and today becomes a rest day\. Tap \*\*Move\*\* below/, 'the MOVE line is never shown');
   assert.deepEqual(body.change, { id: 9, kind: 'move', day: todayIso(), toDay: later[0] });
   assert.match(systemPrompt(), new RegExp(`TODAY'S SESSION CAN MOVE TO \\([^)]*\\): \\w+ \\[${later[0]}\\]$`, 'm'), 'only the valid rest day is offered');
   const w = changeWrites();
@@ -1444,7 +1445,8 @@ test('move: offered rest days only; a MOVE line becomes a proposal, never a chan
     useDb(tables());
     fakeLlm([`Okay.\nMOVE: ${to}`]);
     const b = await (await post({ message, threadId: THREAD, today: { ...today(), restDays: [later[0]] } })).json();
-    assert.equal(b.reply, 'Okay.', message);
+    if (/move/.test(message)) assert.match(b.reply, /^Yes, you can do today's session on another day\. Your only free day[^]*Which day suits you\?$/);
+    else assert.equal(b.reply, 'Okay.', message);
     assert.equal(b.change, null, message);
     assert.equal(changeWrites().length, 0, message);
   }
@@ -2555,7 +2557,8 @@ test('memory suggestions are facts about the person, never plan advice or field 
   assert.equal(personalNote(LIVE_V76_NOTE.replace('NOTE: ', ''), 'How much protein should I eat?', sent), false);
   assert.equal(personalNote('goal: eat 172 g protein a day', 'How much protein?', sent), false);
   assert.equal(personalNote('goal: eat 150 g protein a day', 'I want to eat 150 g protein', sent), true);
-  assert.equal(personalNote('schedule: trains before work, 30 minutes on weekdays', '', sent), true);
+  assert.equal(personalNote('schedule: trains before work, 30 minutes on weekdays', 'I can train 30 minutes before work', sent), true);
+  assert.equal(personalNote('schedule: trains before work at 6:30', 'I live in a hostel, mess food only', sent), false, 'the example of our own prompt');
   assert.equal(inPlain('target (protein G = 172), protein Per Meal, vitamin G', sent), 'target (protein = 172), protein per meal, vitamin G');
 });
 
@@ -3281,7 +3284,7 @@ test('after a bad day the coach offers a lighter session itself; the check-in ne
   for (const m of ['My knee hurts, should I do my workout today?', 'I have no time today, can I move my workout?']) {
     const b = await ask({}, m);
     const said = b.reply ?? b.error; // the fixed doctor reply goes out as the error text when it cannot be saved
-    assert.match(said, m.startsWith('My knee') ? /see a doctor/ : /^Start with your warm-up/, m);
+    assert.match(said, m.startsWith('My knee') ? /see a doctor/ : /^You have no free day left this week/, m);
     assert.doesNotMatch(said, /From your check-in/, m);
     assert.equal(b.change ?? null, null, m);
   }
@@ -3741,12 +3744,12 @@ test('protein goals per meal with ideas in brackets are no food table: the ideas
 
 test('health warnings stay under a total; one invented move a line goes, and so does the title of an invented table', async () => {
   const say = (t: string) => built(t, { message: 'If I add 20 g almonds to that, how much protein in total?', day: 'This day has about 2,064 kcal and 119 g of protein; x.' });
-  for (const s of ["I can't recommend these foods with your thyroid problem.", 'I do not know if these foods suit your intolerance.']) assert.ok(say(s).includes(s), s);
+  for (const s of ["I can't recommend these foods with your thyroid problem.", 'I do not know if these foods suit your intolerance.', "I can't say whether these foods are safe with your thyroid medicine, so ask your doctor.", 'Tell me which foods you are allergic to.']) assert.ok(say(s).includes(s), s);
   for (const s of ['I cannot calculate the total without the meals.', "I'm unable to work out the amount."]) assert.ok(!say(s).includes(s), s);
   const { ownSession } = await import('../_shared/session-table.ts');
   const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
   const ask = 'What should I do in my workout today?', invented = 'Do this:\n1. **Bench press** – 10 reps at 60 kg\n   - Keep your elbows in\n2. **Squat** – 12 reps\n   - Go deep';
   for (const [m, w] of [[ask, WEEK_SHEET], [ask, null], ['My knee hurts, what should I do in my workout today?', WEEK_SHEET]] as const) assert.doesNotMatch(ownSession(invented, m, w, '2026-12-22'), /60 kg|12 reps$|Bench/m, m);
   assert.doesNotMatch(ownSession("**Today's session: Chest and triceps**\n| Exercise | Sets |\n|---|---|\n| Cable fly | 3 x 8 |\n- Keep good form", ask, WEEK_SHEET, '2026-12-22'), /Chest and triceps/);
-  assert.match(ownSession('Cues:\n1. Cable fly: 3 x 8\n2. First\n   1. in\n   2. in too\n3. Last', ask, null, '2026-12-22'), /1\. First\n {3}1\. in\n {3}2\. in too\n2\. Last/);
+  assert.match(ownSession('Cues:\n1. Cable fly: 3 x 8\n2. First\n   1. in\n   2. in too\n3. Last', ask, WEEK_SHEET, '2026-12-22'), /1\. First\n {3}1\. in\n {3}2\. in too\n2\. Last/);
 });

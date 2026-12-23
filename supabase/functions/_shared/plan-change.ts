@@ -77,6 +77,17 @@ export function isPlanChangeTalk(question: string, recentUserMessages: string[] 
   return [question, ...recentUserMessages.slice(0, 2)].some((t) => PLAN_TALK.test(t));
 }
 
+const NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+/** "I can only train 3 days a week now, change my plan": the setting they name themselves, so the card does not wait for the AI's line. */
+export function askedPlanChange(message: string): { field: 'days' | 'minutes'; value: string } | null {
+  const m = message.toLowerCase();
+  if (/\bhow (?:many|much|long)\b|\b(?:should|is|are|was|did|does|why|enough|if|this week|next week|today)\b/.test(m) || !/\b(?:change|switch|make|set|update|reduce|increase|can only|only (?:train|have|do|manage)|i want to train)\b/.test(m)) return null;
+  const all = [...m.matchAll(/\b([1-7]|one|two|three|four|five|six|seven)\s*(?:training |workout |gym )?(?:days?|times|sessions|workouts)\s*(?:a|per|each|every|in a)\s*week\b/g)].map((x) => x[1]), n = all.at(-1);
+  if (n && new Set(all).size === 1) return { field: 'days', value: String(NUMBERS.indexOf(n) + 1 || Number(n)) };
+  const min = /\b(20|30|45|60|75|90)[- ]?(?:min(?:ute)?s?)\b/.exec(m)?.[1];
+  return min && /\b(?:sessions?|workouts?|train)\b/.test(m) ? { field: 'minutes', value: min } : null;
+}
+
 // Supplements a diet rules out: collagen comes from animals or fish, whey from milk. Omega-3 stays: algal oil exists.
 const SUPP_CONFLICT: Record<string, (i: PlanInput) => boolean> = {
   whey: (i) => i.diet === 'vegan' || i.restrictions.includes('lactose'),

@@ -219,6 +219,31 @@ export function isMoveTalk(message: string): boolean {
   return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today)\b/i.test(message);
 }
 
+// "Is this move safe?" is about an exercise.
+const ASKS_MOVE = /\b(?:move|reschedule|shift|postpone|push)\b(?= (?:it|this|that|today|tonight|my|the|to|today['’]?s)\b)|\b(?:another day|tomorrow instead|can'?t train today|no time today|skip today|later (?:this|in the) week)\b/i;
+/** Put at the end of every question for a day, so the answer to it is read as one. */
+export const WHICH_DAY = 'Which day suits you?';
+
+/**
+ * Moving today's session, answered by code: the days, the card and what it does are the app's, and the AI sent people
+ * to a reschedule button there is not (test bank 2026-12-23). [asked]: the last answer put the question. Null: not
+ * about a move.
+ */
+export function moveAnswer(message: string, session: { day: string; restDays: string[] } | null, asked: boolean, pick: string | null = null): { text: string; to: string | null } | null {
+  const m = message.replace(/’/g, "'"), wants = ASKS_MOVE.test(m) && !UNWELL.test(m);
+  const name = /\b(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs|ur)?(?:day)?\b/i.exec(m)?.[1].toLowerCase() ?? null, next = /\b(?:tomorrow|kal)\b/i.test(m);
+  if (!wants && !(asked && (name || next) && m.length < 80)) return null;
+  if (!session) return wants ? { text: 'I can move a session on the day it is planned. Open the Workout tab on that day, then ask me here, and I will offer your free days that week.', to: null } : null;
+  const at = (n: number) => new Date(Date.parse(`${session.day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), weekday = (d: string) => WEEKDAYS[new Date(`${d}T12:00:00Z`).getUTCDay()];
+  const free = session.restDays.filter((d) => isLaterThisWeek(session.day, d)), named = free.map(weekday), days = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0];
+  if (!free.length) return { text: 'You have no free day left this week. Leave this session out and do the next one as planned. Do not add the missed sets on top: one missed session costs you nothing.', to: null };
+  const day = next ? at(1) : name ? [1, 2, 3, 4, 5, 6].map(at).find((d) => weekday(d).toLowerCase().startsWith(name)) ?? null : pick && free.includes(pick) ? pick : null;
+  const other = named.filter((d) => !day || d !== weekday(day));
+  if (day && free.includes(day)) return { text: `${weekday(day)} is free, so today's session can go there and today becomes a rest day. Tap **Move** below and your week changes; until then nothing does.${other.length && !name && !next ? ` ${other.length > 1 ? `${other.slice(0, -1).join(', ')} and ${other.at(-1)} are` : `${other[0]} is`} free too. ${WHICH_DAY}` : ''}`, to: day };
+  const ask = `${free.length > 1 ? `Your free days later this week are ${days}. ${WHICH_DAY}` : `Your only free day later this week is ${days}. Shall I move it to ${days}? ${WHICH_DAY}`}`;
+  return { text: day ? `${weekday(day)} ${isLaterThisWeek(session.day, day) ? 'already has a session' : 'is next week, and a session can move only within this week'}. ${ask}` : `Yes, you can do today's session on another day. ${ask}`, to: null };
+}
+
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** The context block listing the rest days today's session may move to; dates in brackets for the MOVE line. */

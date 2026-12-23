@@ -16,26 +16,26 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, withoutFalseAppClaims, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, withoutBeef, withoutFalseAppClaims, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { isOwnSession, ownSession, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { isOwnSession, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
+import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
-  allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
+  allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
   swapBlock, swapOptions, swapRefusal, SWAP_LINE,
   type SwapRules,
 } from '../_shared/swap.ts';
 import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LINE } from '../_shared/meal.ts';
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
-import { checkPlanChange, isPlanChangeTalk, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
+import { checkPlanChange, isPlanChangeTalk, askedPlanChange, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, withoutDayLines } from '../_shared/checkins.ts';
+import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, sessionShare, withoutDayLines } from '../_shared/checkins.ts';
 import { doctorReply, healthFollowUp, healthTopic, helpFor } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -572,7 +572,7 @@ export default {
     const smallTalk = isSmallTalk(message);
     let ctxIn = inputs;
     const figures = foodFacts(foodRows.error ? null : (foodRows.data ?? []) as FoodRow[]);
-    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; energyKcal?: unknown };
+    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; bmrKcal?: unknown; energy?: { maintenanceKcal?: unknown; floor?: unknown }; energyKcal?: unknown };
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
     let figuresText = foodFiguresBlock(figures, terms, soyaCap);
     const sore = soreMuscles(message);
@@ -702,9 +702,12 @@ export default {
     raw = raw.replace(LIGHTER_LINE, '').trim();
     if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null && !changedToday }));
     // And a move line: kept only for a rest day that was offered.
-    const moveTo = [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null;
+    // The days and the card come from code; the AI's own words stay only for what else they asked.
+    const moving = handbookOnly || smallTalk ? null : moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null);
+    const moveTo = moving?.to ?? [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null;
     raw = raw.replace(MOVE_LINE, '').trim();
-    const moveOk = moveTo !== null && moveFrom !== null && moveFrom.restDays.includes(moveTo) && isLaterThisWeek(moveFrom.day, moveTo);
+    const moveOk = moveTo !== null && session !== null && (moving ? moving.to === moveTo : moveFrom !== null && moveFrom.restDays.includes(moveTo) && isLaterThisWeek(session.day, moveTo));
+    if (moving) raw = [moving.text, ...(isFoodTalk(message) ? raw.split('\n').map((l) => l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !/\b(?:mov(?:e|ed|ing)|reschedul\w*|shift\w*|postpon\w*)\b/i.test(s)).join(' ')) : [])].join('\n\n').trim();
     if (moveTo) console.log(JSON.stringify({ event: 'move', ok: moveOk }));
     // Meal lines: checked against the offered diary foods, grams and diet; returned for the app to log on Log it.
     const mealLines = [...raw.matchAll(MEAL_LINE)];
@@ -716,9 +719,10 @@ export default {
       : null;
 
     // A plan line: kept only when options were listed, and checked again with the engine.
-    const planAsk = [...raw.matchAll(PLAN_LINE)][0];
+    const setTo = handbookOnly || !planOffer ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
     raw = raw.replace(PLAN_LINE, '').trim();
     const planCheck = planAsk ? (planOffer ? checkPlanChange(plan.data.input, planAsk[1], planAsk[2], settings) : null) : null;
+    if (setTo && planCheck?.ok) raw = `Yes. Tap **Change plan** below and your plan is built again for ${setTo.field === 'days' ? `${setTo.value} training ${setTo.value === '1' ? 'day' : 'days'} a week` : `${setTo.value}-minute sessions`}. The card shows what else changes with it. Until you tap it, everything stays as it is.${setTo.field === 'days' ? '\n\nFewer days still work: train the big moves on each of them, and keep the days apart where you can.'.repeat(Number(setTo.value) < Number(planCheck.from ?? 0) ? 1 : 0) : ''}`;
     if (planAsk) console.log(JSON.stringify({ event: 'plan_change', ok: planCheck?.ok === true, reason: planCheck && !planCheck.ok ? planCheck.reason : planOffer ? null : 'not_offered' }));
 
     // What the person wrote, for telling their numbers from the model's.
@@ -730,7 +734,7 @@ export default {
     // Handbook citations: retrieved ids become readable references that state their evidence status; any other
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22).
-    if (!handbookOnly) raw = withoutFalseAppClaims(raw);
+    if (!handbookOnly) raw = appHelp(message) ?? withoutFalseAppClaims(sessionShare(raw));
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
     raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there
@@ -741,7 +745,7 @@ export default {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
           ...raw.split('\n').filter((l) => !/\blighter\b|\b(?:fewer|less) sets?\b|\bsets? (?:fewer|less)\b/i.test(l))].join('\n');
       }
-      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes);
+      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null);
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
       const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
@@ -765,12 +769,13 @@ export default {
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
-        reachNote };
+        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote,
+        energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });
       const checked = easeSore(withoutWaterRates(buildFood(raw, figures, limits, own, sheet.meals)), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
-      raw = checked;
+      raw = withoutBeef(checked, theirs);
       // The question is put once over all their chats; after that the offer stays a plain line.
       if (raw.includes(POWDER_ASK)) {
         const before = await ctx.supabase.from('coach_messages').select('id').eq('role', 'assistant').like('content', `%${POWDER_ASK}%`).limit(1);
@@ -798,7 +803,7 @@ export default {
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
       const text = saved.conditions.length ? withoutMedicalTips(answer) : answer;
-      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && text.includes(GAP_TITLE))), research);
+      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || asksIfOk(message)))), research);
       return citeWeb(sourced.text, web).text + (named.length ? restrictedFooter(named) : '');
     };
     let reply = finish(grounding.text);
@@ -898,8 +903,8 @@ export default {
     }
     // A lighter day, stored and confirmed the same way (session_changes, confirmChange).
     let change: { id: number; kind: 'lighter' | 'move'; day: string; toDay?: string } | null = null;
-    const proposed = moveOk && moveFrom && moveTo
-      ? { day: moveFrom.day, kind: 'move' as const, to_day: moveTo }
+    const proposed = moveOk && session && moveTo
+      ? { day: session.day, kind: 'move' as const, to_day: moveTo }
       : wantsLighter && lighterDay && !changedToday ? { day: lighterDay, kind: 'lighter' as const }
       : advice?.lighter && session ? { day: session.day, kind: 'lighter' as const } : null;
     if (proposed) {

@@ -863,11 +863,14 @@ export function dayAdvice(f: CheckinFacts, about: { message: string; before?: st
   const said = [
     lighter ? `${why}. Take today's session lighter: one set fewer on each move, and stop each set with 3 or more reps left. Or train as planned if you feel fine.`
       : training && d.workout === 'skipped' ? 'you missed that session. Do the next one as planned; do not add the missed sets on top.' : null,
-    about.food && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
+    about.food && !/\bhow (?:much|many)\b.*\b(?:in|does|do|has|have)\b|^\s*(?:and|why|how did)\b/i.test(about.message) && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
   ].filter(Boolean);
   const date = new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   return said.length ? { text: `${DAY_LINE}${date}: ${said.join(' Also, ')}`, lighter } : null;
 }
+
+/** "You logged 25% of your planned sessions (4 out of ~8)": the share worked out here from the two counts beside it; without them it goes. */
+export const sessionShare = (reply: string) => reply.split('\n').map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
 
 export const COACH_RULES = `COACH BRIEF is computed by the app from this person's own logs; use it as a coach who watched their week, never recompute it.
 - Only logged things happened. A day with nothing logged is unknown: never assume a session, a meal or a weigh-in that is not in the brief, and never praise or judge training you cannot see.

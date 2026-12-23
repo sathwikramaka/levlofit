@@ -1,0 +1,96 @@
+// Plays the conversation bank (bank.ts) through the real coach-chat handler, with the fake database, and checks every answer.
+//   node supabase/functions/_eval/bank-run.ts record <file.json> <ollama model> [talk ids]   asks the local model, keeps its answers
+//   node supabase/functions/_eval/bank-run.ts replay <file.json> [talk ids]                  the kept answers through today's code
+// Prints the faults; the whole conversations go to <file>.txt. Nothing but Ollama on this computer is called.
+import { register } from 'node:module';
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+// @ts-ignore: plain JS test double
+import { fakeClient } from '../_test/supabase-server-mock.mjs';
+import { DAY, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, week } from './bank.ts';
+import { FOOD_ROWS } from './live-replies.ts';
+import { faults } from './bank-checks.ts';
+
+register('../_test/npm-loader.mjs', import.meta.url);
+
+export type Kept = Record<string, { raw: string; prompt?: number; ms?: number; finish?: string }>;
+type Asked = { key: string; body: any };
+export type Played = { talk: Talk; turn: number; say: Say; who: Person; status: number; reply: string; raw: string; body: any; sheet: string | null; before: { role: string; content: string }[]; calls: number; missing: boolean };
+
+// The clock starts at 12:00 in India on DAY and runs on, so budgets and time limits still work.
+const Real = Date, shift = NOW - Real.now();
+class BankDate extends Real {
+  constructor(...a: any[]) { if (a.length) super(...(a as [any])); else super(Real.now() + shift); }
+  static now() { return Real.now() + shift; }
+}
+(globalThis as any).Date = BankDate;
+const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'groq', LLM_TIMEOUT_MS: '60000', LLM_REQUEST_BUDGET_MS: '120000' };
+(globalThis as any).Deno = { env: { get: (k: string) => env[k] } };
+const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
+
+/** Every conversation of [talks], one after the other; [answer] gives the model's text for a request. */
+export async function play(talks: Talk[], answer: (a: Asked) => Promise<string | null>): Promise<Played[]> {
+  const out: Played[] = [];
+  const realFetch = globalThis.fetch, { log, error } = console;
+  for (const talk of talks) {
+    const who = PEOPLE[talk.who], t = structuredClone(who.tables), messages: { id: number; role: string; content: string }[] = [];
+    const on = talk.today === 'train' ? [0, 2, 4, 5].slice(0, t.profiles.data.days_per_week) : [0, 1, 3, 4].slice(0, t.profiles.data.days_per_week);
+    const sheet = talk.today === 'none' ? null : week(who, on, t.profiles.data.session_minutes);
+    const ids = talk.today === 'train' ? who.train[1 % who.train.length] : [];
+    const restDays = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].filter((_, i) => !on.includes(i + 3));
+    t.foods = { data: FOOD_ROWS };
+    // Newest first, as the handler asks; a search for one line (the powder question) looks at the text.
+    t.coach_messages = { select: (f: string[][]) => { const like = f.find((x) => x[0] === 'like')?.[2].replaceAll('%', ''); return { data: [...messages].reverse().filter((m) => !like || m.role === 'assistant' && m.content.includes(like)), error: null }; } };
+    t['rpc:coach_commit_turn'] = (a: any) => { messages.push({ id: messages.length + 1, role: 'user', content: a.p_user_content }, { id: messages.length + 2, role: 'assistant', content: a.p_assistant_content }); return { data: [{ thread_id: '11111111-1111-1111-1111-111111111111', user_message_id: messages.length - 1, assistant_message_id: messages.length, duplicate: false }], error: null }; };
+    for (const [turn, say] of talk.says.entries()) {
+      const ops: any[] = [], client = fakeClient(t, ops), before = messages.map((m) => ({ role: m.role, content: m.content }));
+      let calls = 0, missing = false, raw = '';
+      (globalThis as any).__supabaseCtx = { userClaims: { id: '00000000-0000-0000-0000-0000000000e1' }, supabase: client, supabaseAdmin: client };
+      globalThis.fetch = (async (url: string, init: RequestInit) => {
+        if (!String(url).includes('/chat/completions')) return new Response('{}', { status: 503 }); // research and web search: off
+        const text = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: JSON.parse(String(init.body)) });
+        if (text === null) { missing = true; return new Response('{}', { status: 400 }); }
+        raw = text;
+        return Response.json({ choices: [{ message: { content: text }, finish_reason: 'stop' }], usage: {} });
+      }) as typeof fetch;
+      console.log = console.error = () => {};
+      let status = 0, body: any = null;
+      try {
+        const res = await handler(new Request('http://local/coach-chat', { method: 'POST', body: JSON.stringify({ message: say.say, country: 'IN', localDay: DAY, ...(messages.length ? { threadId: '11111111-1111-1111-1111-111111111111' } : {}), ...(sheet ? { sheet: { week: sheet } } : {}), ...(ids.length ? { today: { day: DAY, ids, restDays } } : {}) }) }));
+        status = res.status;
+        body = await res.json().catch(() => null);
+      } finally {
+        Object.assign(console, { log, error });
+        globalThis.fetch = realFetch;
+      }
+      for (const o of ops) if (o.table === 'coach_checkins' && o.op === 'insert') t.coach_checkins.data.unshift({ id: 1, created_at: `${DAY}T06:30:00Z`, dismissed_at: null, ...o.args });
+      if (say.tap && body?.change) t.session_changes.data.push({ id: 1, day: body.change.day, kind: body.change.kind, to_day: body.change.toDay ?? null, status: 'confirmed' });
+      out.push({ talk, turn, say, who, status, reply: String(body?.reply ?? ''), raw, body, sheet, before, calls, missing });
+    }
+  }
+  return out;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [mode, file, ...rest] = process.argv.slice(2), kept: Kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const model = mode === 'record' ? rest.shift()! : '', talks = TALKS.filter((t) => !rest.length || rest.includes(t.id));
+  const local = async (a: Asked) => {
+    const { reasoning_effort: _r, reasoning_format: _f, ...b } = a.body, t0 = Real.now();
+    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: 'none' }) })).json();
+    const c = r.choices?.[0];
+    kept[a.key] = { raw: c?.message?.content ?? '', prompt: r.usage?.prompt_tokens, ms: Real.now() - t0, finish: c?.finish_reason };
+    fs.writeFileSync(file, JSON.stringify(kept, null, 1));
+    return kept[a.key].raw;
+  };
+  const fetch0 = globalThis.fetch;
+  const played = await play(talks, mode === 'record' ? local : async (a) => kept[a.key]?.raw ?? null);
+  let bad = 0, missing = 0;
+  const text = played.map((p) => {
+    const f = p.missing ? ['no kept answer for this request'] : faults(p);
+    if (p.missing) missing++; else if (f.length) { bad++; console.log(`${p.talk.id}/${p.turn} ${p.say.say.slice(0, 50)}\n${f.map((x) => `    - ${x}`).join('\n')}`); }
+    return `######## ${p.talk.id}/${p.turn} [${p.who.id}, ${p.talk.today}] ${p.say.say}\n(${p.status}, ${p.calls} calls, card ${p.body?.change?.kind ?? (p.body?.swap ? 'swap' : p.body?.planChange ? 'plan' : null)})${f.map((x) => `\n!! ${x}`).join('')}\n${p.reply || JSON.stringify(p.body)}\n`;
+  }).join('\n');
+  fs.writeFileSync(file.replace(/\.json$/, '') + '.txt', text);
+  console.log(`${played.length} answers, ${bad} with a fault, ${missing} without a kept answer`);
+  process.exitCode = bad || missing ? 1 : 0;
+}

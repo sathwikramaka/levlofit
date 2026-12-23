@@ -118,7 +118,7 @@ export function urgentReply(message: string, country?: unknown): string | null {
 // "[SUPPLEMENT REFERENCE]", "[PLAN]"). A Handbook id in a malformed marker becomes a proper [H:id] marker, which the
 // citation check then keeps or removes.
 const HANDBOOK_MARKER = /\[\s*HANDBOOK\s*:\s*(?:h\s*:\s*)?([a-z0-9-]+:b\d+)\s*\]/gi;
-const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|FOOD FIGURES|SORE MUSCLE|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\](?!\()/gi;
+const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|FOOD FIGURES|SORE MUSCLE|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*[:.][^\]\n]*)?\s*\](?!\()/gi;
 const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 
 // The same labels written as words ("so the Coach Brief can track your volume", live test 2026-12-23), in words the person
@@ -171,6 +171,10 @@ export function stripLabels(reply: string): string {
       return /(?:^|\n|\||[.!?]\s)[\s*_#>"“(-]*$/.test(before) ? to[0].toUpperCase() + to.slice(1) : to;
     });
   }
+  // "on every set [today's session can be made lighter]": a note to itself. Links and citations keep their brackets.
+  out = out.replace(/\s*\[(?!H:|R:|W\d|PLANNED MEALS)[a-z][^\]\n|]{8,120}\](?!\()/gi, '');
+  // "in the **FOOD FIGURES**" => "in **the app's food data**" (live test of v87).
+  out = out.replace(/\b(?:the|your|an?)(\s+[*_"“]*)(?=(?:the|your)\s)/gi, (_m, gap: string) => gap.replace(/^\s+/, ''));
   // Exercise and food ids: "Push-up (I4hDWkc)" keeps its name, a bare id becomes one. Then names like "muscle_building".
   return out.replace(MOVE_ID, (_m, open: string | undefined, id: string) => (open ? '' : MOVES[id].label)).replace(/\s*[([]?\bFDC ?\d{5,}\b[)\]]?/g, '')
     .replace(/(?<![\w/@#.:=&?-])`?([a-z]+(?:_[a-z0-9]+)+)`?(?![\w/@=-])/g, (_m, x: string) => x.replaceAll('_', ' ')).replace(/[ \t]+\n/g, '\n');
@@ -204,8 +208,10 @@ export function plainNames(reply: string, context: string): string {
  */
 export function personalNote(note: string, theirs: string, context: string): boolean {
   if (plainNames(note, context) !== note || stripLabels(note) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b|\bassum\w+/i.test(note)) return false;
-  if (!/\b(protein|k?cal(ories)?|carbs?|fat|fib(re|er)|soya?|macros?)\b/i.test(note)) return true;
-  const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []);
+  // In their words, not the model's: "trains before work at 6:30" came from the example in our own prompt (test bank 2026-12-23).
+  const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []), heard = theirs.toLowerCase();
+  const words = (note.toLowerCase().replace(/^\W*\w+\W*:/, '').match(/[a-z]{3,}/g) ?? []).filter((w) => !/^(?:the$|and$|for$|has$|had$|are$|per$|not$|get|can$|but$|out$|one$|all$|train|prefer|usual|like|dislike|does|want|need|avoid|have|user|only|with|this|that|week|days?$|minute|session|workout|schedule|currently|each|every|from|before|after)/.test(w));
+  if (words.length ? words.filter((w) => heard.includes(w.slice(0, 4))).length * 2 < words.length : !/\d/.test(note)) return false;
   return (note.match(/\d+(?:\.\d+)?/g) ?? []).every((n) => said.has(n));
 }
 
@@ -387,6 +393,8 @@ export const SUPPLEMENT_SAFETY_LINE =
  * hidden; the coach gives general safety only and always ends with a check-with-your-doctor line.
  */
 export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent)\b/i;
+/** "Is rice ok for me at night?" from someone with a saved condition: whether a food or drink suits them is the doctor's part. */
+export const asksIfOk = (message: string) => /\b(?:is|are|can i|could i|may i)\b[^.?!]*\b(?:ok(?:ay)?|safe|fine|good|bad|allowed|harmful)\b[^.?!]*\b(?:for me|i (?:eat|have|drink))\b/i.test(message);
 export const CLINICAL_LINE = 'This touches on a health condition, so please check with your doctor before you change your training or food for it.';
 export function isClinicalTalk(message: string): boolean {
   return CLINICAL_TALK.test(message);
@@ -434,7 +442,7 @@ export function withoutMedicalTips(reply: string): string {
     }
     const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(line)![0];
     const text = line.slice(mark.length);
-    const kept = text.split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+/i).map(trimmed).filter(Boolean).join(' ');
+    const kept = text.split(/(?<=[.!?][*_)]*)(?<!\b(?:[Aa]pprox|[Ee]\.g|i\.e|vs)\.)\s+(?![a-z])/).map(trimmed).filter(Boolean).join(' ');
     // A label left with nothing after it ("**Why:**") goes too.
     if (kept === text || kept.replace(/[*_]+[^*_]*:[*_]*/g, '').trim()) out.push(mark + kept);
   }
