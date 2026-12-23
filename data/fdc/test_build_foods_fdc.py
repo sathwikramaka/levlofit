@@ -1,5 +1,6 @@
 """Run: python -I data/fdc/test_build_foods_fdc.py  (synthetic FDC rows only; no real data needed)"""
 import csv
+import re
 import sys
 import tempfile
 import unittest
@@ -65,6 +66,25 @@ class Build(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_build([(1, "sr_legacy_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Pigeon peas")],
                            [(1, 1003, 10)])
+
+    def test_old_nutrient_numbers_in_the_survey_release_are_read(self):
+        rows, _ = self.run_build([(1, "survey_fndds_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Pigeon peas")],
+                                 [(1, 208, 299), (1, 203, 7.85), (1, 204, 9.2), (1, 205, 46.13), (1, 291, 9.7), (1, 303, 2.2), (2, 1008, 343)])
+        r = rows[0]
+        self.assertEqual((r["kcal"], r["protein_g"], r["fat_g"], round(r["carb_g"], 2), r["iron_mg"]), (299, 7.85, 9.2, 36.43, 2.2))
+        b.require_macros(rows[:1])
+        with self.assertRaises(SystemExit):
+            b.require_macros(rows)
+
+    def test_the_dishes_come_back_complete_and_without_beef_or_pork(self):
+        rows = b.read_map(b.DISHES[0])
+        self.assertEqual(len(rows), 16)
+        self.assertFalse({r["planner_code"] for r in rows} & {r["planner_code"] for r in b.read_map(b.COOKED[0])})
+        for r in rows:
+            self.assertFalse({"beef", "pork", "meat"} & set(r["tags"].split(";")), r["planner_code"])
+        root = Path(__file__).resolve().parents[2] / "supabase/migrations"
+        codes = lambda f: set(re.findall(r"'(FDC\d+)'", (root / f).read_text(encoding="utf-8")))
+        self.assertEqual(codes("20261222600000_foods_fdc_dishes.sql"), codes("20261222500000_remove_empty_fdc_dishes.sql"))
 
     def test_a_description_must_match_exactly_once(self):
         with self.assertRaises(SystemExit):
