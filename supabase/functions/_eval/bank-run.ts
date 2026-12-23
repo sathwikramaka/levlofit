@@ -76,7 +76,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const model = mode === 'record' ? rest.shift()! : '', talks = TALKS.filter((t) => !rest.length || rest.includes(t.id));
   const local = async (a: Asked) => {
     const { reasoning_effort: _r, reasoning_format: _f, ...b } = a.body, t0 = Real.now();
-    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: 'none' }) })).json();
+    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: /gpt-?oss/.test(model) ? 'medium' : 'none' }) }) // gpt-oss as the live service asks it
+    ).json();
     const c = r.choices?.[0];
     kept[a.key] = { raw: c?.message?.content ?? '', prompt: r.usage?.prompt_tokens, ms: Real.now() - t0, finish: c?.finish_reason };
     fs.writeFileSync(file, JSON.stringify(kept, null, 1));

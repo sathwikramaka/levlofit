@@ -16,7 +16,7 @@ Source of truth: `supabase/migrations/`. Never change the schema any other way.
 | Table | Columns | Notes |
 |---|---|---|
 | `profiles` | id, display_name, birth_year, sex, height_cm, weight_kg, weight_goal, equipment, equipment_items, onboarding_complete, created_at, body_type, waist_cm, days_per_week, session_minutes, daily_activity, sleep_hours, health_flags, injuries, water_target_ml, avatar, training_days, training_time | Own row. `onboarding_complete` only through `save_generated_plan` |
-| `dietary_profiles` | user_id, diet_type, restrictions, other_restrictions, supplements, other_supplements, protein_powder, budget_tier, budget_min_inr, budget_max_inr, diet_pace, cuisine_region, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals | Own row. `supplements` is protein_powder or creatine; `other_supplements` is free text, 10 at most |
+| `dietary_profiles` | user_id, diet_type, restrictions, other_restrictions, supplements, other_supplements, protein_powder, budget_tier, budget_min_inr, budget_max_inr, diet_pace, cuisine_region, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals | Own row. `supplements` is protein_powder or creatine; `other_supplements` is free text, 10 at most. `kitchen_equipment`, `kitchen_other` and `mess_meals` also decide what the coach may suggest cooking |
 | `user_goals` | user_id, goal, experience, priority | Own rows, 1 to 6. Replace through `replace_user_goals` |
 | `goal_levels` | user_id, goal, level, assessed_at | Own rows |
 | `reminder_prefs` | user_id, enabled, workout_at, water_every_h, water_from, water_to, weigh_in_weekday, updated_at | Own row |
