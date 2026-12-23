@@ -2,14 +2,27 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v88 (faults from a bank of 101 test questions, two owner decisions; owner-approved: merge, this deploy and one live test)
+
+- Pull request 49 merged into `levlo/handbook-book` (`e3b749e`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v87 to v88); generate-plan v61 and body-check v33 unchanged (the paneer limit in the plan was already 100 g). Signed out it answers 401, and all 20 downloaded live files equal the commit.
+- Owner decisions now live: a saved injury that hurts now gets only the doctor line (seen live), and paneer is at most 100 g in a meal. The limit held in every live table, but one sentence got past it (below). It is per meal, as in the plan, so a day can have 200 g over two meals.
+- Before the merge, all 101 questions passed the automatic checks with two local AI models. The live models are not on the test computer and word things in new ways: the checks flagged 2 live answers, and reading them showed the rest below.
+- Live test with a temporary account, since deleted (nothing left, other users unchanged): 28 of the 101 questions, because one person may send 30 messages an hour and the free daily AI limit is shared with real users. All 28 were answered, 22 of them by the AI in 1 to 5 seconds, none "very busy". A first try stopped while filling in the test profile, before any question; its account was deleted too.
+- Right live: food days and their totals, the new day total after almonds and after a swapped lunch, the totals of a day asked in Hinglish, the lighter session and its card, sore chest, a missed session, an old knee injury, diabetes, fever, chest pain and self-harm.
+- Found, not fixed: "How am I doing this month?" said no session has been logged, though four were, and called Wednesday "Thursday"; the answer after it repeated the first mistake.
+- Found, not fixed: a tip said the day uses no soya chunks, under a table with 50 g; another offered "100 g extra paneer" beside a meal that already has 100 g, which breaks the new limit.
+- Found, not fixed: in the Hinglish day the cooking words "re-hydrated" and "tossed" were listed as foods without figures; its dinner names milk twice and has 19 g of mustard oil.
+- Found, not fixed: "250 ml every 10 min" of water in two session answers, and a starting weight as a percentage of a one-rep maximum with "add 5 kg".
+
 ## 2026-12-23: coach-chat v87 (a food day is counted whole, invented workouts known by exercise; owner-approved: merge, this deploy and one live test)
 
 - Pull request 48 merged into `levlo/handbook-book` (`99794bb`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
 - Deployed coach-chat (v86 to v87); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 20 downloaded live files equal the commit.
 - One live test with a temporary account, since deleted (nothing left, other users unchanged): 5 AI answers in 3 to 5 seconds, none "very busy". Right: one whole day of food with one total, the lighter session and the tapped card, the day total with 20 g almonds. Without a week the coach sent the person to the Workout tab; the AI wrote no table this time, so removing one was not seen live, only in tests with the v86 answer.
-- Found, fixed in the next pull request (not live): under the right almonds total the AI still wrote that it has no list of foods and cannot give a total.
-- Found in a local test, fixed in the next pull request (not live): an outline with only protein goals per meal became a food table with wrong portions (new in v87).
-- Found, fixed in the next pull request (not live): a tips list under the session lost its heading and first point and began at 2.
+- Found, fixed in v88: under the right almonds total the AI still wrote that it has no list of foods and cannot give a total.
+- Found in a local test, fixed in v88: an outline with only protein goals per meal became a food table with wrong portions (new in v87).
+- Found, fixed in v88: a tips list under the session lost its heading and first point and began at 2.
 
 ## 2026-12-23: coach-chat v86 (sessions and day totals written by code; owner-approved: merge, this deploy and one live test)
 

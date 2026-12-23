@@ -21,6 +21,8 @@ void main() {
       expect(equipmentOf('no_stove'), isEmpty);
       expect(equipmentOf('full', ['kettle', 'blender']), {'kettle', 'blender'});
       expect(equipmentOf('full', ['none']), isEmpty);
+      expect(equipmentOf(null, [], null, ['lunch']), isEmpty, reason: 'a hostel room has no stove unless they say so');
+      expect(equipmentOf('full', ['stove'], null, ['lunch']), {'stove'}, reason: 'they said so');
       expect(legacyKitchen({'induction', 'pressure_cooker'}), 'full');
       expect(equipmentList({}), ['none']);
     });
@@ -63,6 +65,24 @@ void main() {
       }
       expect(week.any((d) => d.meals.any((m) => m.name == 'Lunch' && codesOf(m).intersection({'A015', 'A019', 'A005'}).isNotEmpty)), isTrue,
           reason: 'mess lunches still have rice or roti');
+    });
+
+    test('every hostel kitchen gets a whole week that it can make, for each diet', () {
+      const diets = {'vegetarian': veg, 'eggs too': {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish'}, 'vegan': {...veg, 'dairy'}};
+      for (final have in <Set<String>>[{}, {'blender'}, {'kettle'}, {'kettle', 'blender'}, {'multi_kettle'}, {'microwave'}]) {
+        for (final diet in diets.entries) {
+          final week = planWeek(req(meals: mealCodes(foodsForTest.keys, have: have), excluded: diet.value));
+          for (final d in week) {
+            expect(d.meals.where((m) => m.items.isNotEmpty).length, greaterThanOrEqualTo(3), reason: '$have ${diet.key}: real meals');
+            for (final m in d.meals) {
+              for (final c in codesOf(m)) {
+                expect(canMake(c, have), isTrue, reason: '$have ${diet.key}: ${m.name} has $c');
+              }
+              expect(m.items.any((i) => i.unit == 'oil'), isFalse, reason: '$have: no oil where nothing is fried');
+            }
+          }
+        }
+      }
     });
 
     test('notes and prep tips say what the kitchen means', () {

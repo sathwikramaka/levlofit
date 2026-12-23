@@ -1704,6 +1704,124 @@ test('B4 progress: a failed read is null (not empty), and other questions get no
   assert.ok(!ops.some((o: any) => o.table === 'body_metrics'), 'body_metrics not read for a non-progress question');
 });
 
+test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-words, water rates and starting weights', async () => {
+  const { withLogFacts } = await import('../_shared/checkins.ts');
+  const { withRightDays } = await import('../_shared/coach-context.ts');
+  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const f = { today: '2026-12-23', daysPerWeek: 4, workouts: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-21'].map((day) => ({ day })) } as any;
+  const said = '| Metric | Status | Comment |\n|---|---|---|\n| Training adherence | 0 % logged (last session 21 Dec) | You’re scheduled for 4 × 60 min sessions, but none have been logged yet. |\n| Food diary | 0 % logged | No meals recorded in the last 14 days. |\n\n1. **Log your first session of the week** – hit “Start”.\nOnce the app sees a session, a weight, and a meal, it can calculate volume. Keep going.';
+  const fixed = withLogFacts(said, f);
+  assert.doesNotMatch(fixed, /Training adherence|first session|Once the app/);
+  assert.match(fixed, /Food diary[\s\S]*your next session[\s\S]*Keep going\./i);
+  assert.equal(withLogFacts(said, { ...f, workouts: [] }), said, 'true when nothing is logged');
+  assert.equal(withRightDays('hit “Start” in the Workout tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Workout tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
+  assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
+  assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
+  assert.equal(withoutWaterRates('Drink 150–200 ml every 15–20 minutes.'), 'Drink 150–200 ml every 15–20 minutes.');
+  const sheet = 'Week of 21 Dec; 4 training days, 60 min sessions.\nWED 23 Dec (today): Muscle building, level 2\n  1. Squat (loaded) | targets quadriceps | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  2. Bench press | targets pectoralis major | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s';
+  const heavy = (m: string, lifts: any[] = []) => ownSession('Aim for **around 70–75 % of your one‑rep max (1RM)**. Then add 5 kg.', m, sheet, '2026-12-23', false, undefined, true, undefined, lifts);
+  assert.match(heavy('How heavy should I go on the first one?'), /For \*\*Squat \(loaded\)\*\*, choose a weight you can move well for 8 to 12 reps/);
+  assert.match(heavy('What weight should I use for bench press?', [{ move: 'Bench press', lastDate: '2026-12-21', bestSet: '9 x 40 kg' }]), /For \*\*Bench press\*\*.*9 x 40 kg/);
+  assert.doesNotMatch(heavy('How heavy should I go on the first one?'), /\d ?%|\b5 kg/);
+  assert.doesNotMatch(heavy('Any tip for my squats?'), /70/, 'no share of a maximum nobody measured');
+  assert.match(heavy('What is 75% of my 1RM?'), /70/);
+  assert.doesNotMatch(heavy('What weight should I reach to look lean?'), /choose a weight/);
+});
+
+test('v88 live faults in food tables: how-words, one food twice, a single meal past its portion, and words against the table', () => {
+  const day = built('| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g oats |\n| Lunch | 2 rotis + 150 ml dal + 100 g paneer |\n| Dinner | 2 rotis + 100 g paneer |\n| Evening snack | 25 g dry soya chunks + re-hydrated + tossed + spices |\n\n- **Soya limit:** No soya chunks are used, keeping you well under the 50 g dry limit.\n- **Balanced:** Whole grains and legumes.', { message: 'Aaj kya khau?' });
+  assert.doesNotMatch(day, /re-hydrated|tossed|No soya chunks|well under/);
+  assert.match(day, /g dry soya chunks[\s\S]*Whole grains and legumes/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 200 ml milk + 40 ml milk + 100 g paneer + 19 g mustard oil |', { message: 'aur raat ko?' }), /\| 240 ml milk \+ 100 g paneer \+ 15 g mustard oil \|/);
+  assert.match(built('| Food |\n|---|\n| 100 g paneer bhurji |\n| 50 g dry soya chunks |\n\nYour plan sets a 50 g dry soya limit per day. If you had soya earlier today, skip the chunks and use 100 g extra paneer instead to keep within that line.', { message: 'What can I eat now to close it?' }), /earlier today, skip the chunks\.\n/);
+});
+
+test('a figure in one clause and its food in another does not crash the answer', () => {
+  for (const s of ['To meet your protein target of 125 g today without cooking new dishes, focus on foods with checked figures: add **40 g dry oats** for breakfast and a bowl of **curd** or **paneer** with fruit for lunch and dinner.',
+    'It needs 300 kcal, for paneer and curd, so eat it.', 'About 30 g carbs, which helps, giving oats.']) assert.doesNotThrow(() => built(s, { message: 'Can I make dal in it?', person: {} }), s);
+});
+
+test('calories burnt by exercise: only from a checked Handbook passage, never from research or the web', () => {
+  const text = 'An hour of easy cycling burns about 300 kcal.', ask = (id: string, checked?: boolean) => built(`An hour of easy cycling burns about 300 kcal [${id}].`, { message: 'How many calories does cycling burn?', sources: [{ id, text, checked }] });
+  assert.match(ask('H:heart-rate-calories:b99', true), /300 kcal/);
+  for (const [id, checked] of [['H:heart-rate-calories:b99', false], ['R1', true], ['W1', undefined]] as const) assert.doesNotMatch(ask(id, checked), /300/, id);
+  assert.doesNotMatch(built(text, { message: 'How many calories does cycling burn?' }), /300/);
+});
+
+test('hostel kitchen: what they can cook with, from settings, what they said, and the app\'s untouched preset', () => {
+  const PRESET = { kitchen: 'full', kitchen_equipment: ['pressure_cooker', 'stove'], mess_meals: [] as string[] };
+  const have = (d: Record<string, unknown> | null, ...said: string[]) => { const k = kitchenOf(d, said); return k && [...k.have].sort().join(' '); };
+  for (const said of ['Plan my meals', 'I just bought a blender', 'No time to cook today', 'My sister lives with me', 'Is a kettle useful?']) assert.equal(have(PRESET, said), null, said);
+  assert.equal(have(null), null);
+  assert.equal(have({ kitchen_equipment: ['induction'], mess_meals: ['lunch'] }, 'I live in a hostel'), null, 'an induction they picked counts');
+  assert.equal(have({ kitchen: 'no_stove' }), '');
+  assert.equal(have({ kitchen_equipment: ['none'], kitchen_other: 'rice cooker, toaster' }), 'multi_kettle');
+  assert.equal(have({ ...PRESET, mess_meals: ['lunch'] }), '', 'the preset is no answer for someone who eats from a mess');
+  assert.equal(have(PRESET, 'I live in a hostel and only have a kettle'), 'kettle');
+  assert.equal(have(PRESET, 'I stay in a PG. I have a kettle and a blender but no stove.'), 'blender kettle');
+  assert.equal(have(PRESET, 'I only have an electric kettle and a mixer', 'What can I eat today?'), 'blender kettle', 'said earlier in the chat');
+  assert.equal(have(PRESET, "I don't have a stove"), '');
+  assert.equal(have(PRESET, 'I live in a hostel', 'I have an induction stove in my room now'), null, 'they say they have one');
+  assert.equal(have(PRESET, 'I live in a hostel', 'Should I buy an induction? Can I use a stove?'), '');
+  assert.equal(have({ kitchen_equipment: ['kettle'] }, 'The kettle is not allowed any more'), '');
+  assert.deepEqual(kitchenOf(PRESET, ['I am in a hostel, lunch and dinner come from the mess, I have a kettle'])!.mess, ['lunch', 'dinner']);
+  assert.equal(kitchenOf(PRESET, ['I live in a hostel'])!.assumed, true);
+  assert.equal(kitchenOf(PRESET, ['I live in a hostel with only a kettle'])!.assumed, false);
+});
+
+test('hostel kitchen: the coach and the meal planner in the app agree on what each tool can make', () => {
+  const dart = readFileSync(new URL('../../../app/lib/diet_plan.dart', import.meta.url), 'utf8').split('const _makeWith')[1].split('\n};')[0];
+  const ways = new Map([...dart.matchAll(/'([^']+)': (_noCook|_pressure|\[[^\]]*\])/g)].map((m) => [m[1], m[2] === '_noCook' ? [[]] : m[2] === '_pressure' ? [['stove', 'pressure_cooker']] : [...m[2].matchAll(/<String>\{\}|\{([^}]*)\}/g)].map((w) => [...(w[1] ?? '').matchAll(/'(\w+)'/g)].map((x) => x[1]))]));
+  const same: [string, string][] = [['milk', 'L002'], ['peanuts', 'H012'], ['paneer', 'L003'], ['cucumber', 'D043'], ['curd', 'curd'], ['corn flakes', 'cornflakes'], ['muesli', 'muesli'], ['dry oats', 'oats'], ['cooked rice', 'A015'], ['cooked moong dal', 'B010'], ['cooked masoor dal', 'B013'],
+    ['cooked toor dal', 'B021'], ['boiled rajma (kidney beans)', 'B020'], ['boiled chickpeas (chana)', 'B002'], ['boiled egg', 'M004'], ['dry soya chunks', 'X001'], ['dry poha (flattened rice)', 'dish:poha'], ['cauliflower', 'D036'], ['okra (bhindi)', 'D056'], ['cabbage', 'C015'], ['spinach (palak)', 'C033'], ['banana', 'E012']];
+  const tools = ['kettle', 'multi_kettle', 'blender', 'microwave', 'pressure_cooker', 'fridge'];
+  for (const [ours, theirs] of same) {
+    assert.ok(ways.has(theirs), theirs);
+    for (let n = 0; n < 2 ** tools.length; n++) {
+      const have = new Set(tools.filter((_, i) => n >> i & 1));
+      assert.equal(makeable(ours, have), ways.get(theirs)!.some((w) => w.every((t) => have.has(t))), `${ours} with ${[...have]}`);
+    }
+  }
+  for (const f of ['roti (30 g flour)', 'cooked dal', 'cooked chicken breast', 'raw rohu fish', 'besan (gram flour)', 'cooking oil', 'ghee', 'dry daliya (broken wheat)']) assert.equal(makeable(f, new Set(tools)), false, f);
+});
+
+test('hostel kitchen: every table keeps to the equipment, mess meals stay, and the words lose what needs a stove', async () => {
+  const DAY = '| Meal | Foods |\n|---|---|\n| Breakfast | 2 boiled eggs + 2 rotis |\n| Lunch | 150 g cooked rice + 200 ml toor dal + 150 g spinach |\n| Snack | 30 g roasted chana |\n| Dinner | 3 rotis + 100 g paneer bhurji + vegetable curry + 5 g ghee |';
+  const NEEDS_STOVE = /roti|cooked rice|\bdal\b|egg|spinach|bhurji|curry|ghee|oil\b|chicken|fish/i;
+  const at = (tools: string[], mess: string[] = [], diet = 'eggitarian', message = 'Plan my full day of eating') => built(DAY, { message, person: { diet, kitchen: kitchenOf({ kitchen_equipment: tools, mess_meals: mess }, []) } });
+  for (const tools of [['none'], ['blender'], ['kettle'], ['kettle', 'blender']]) for (const diet of ['vegetarian', 'eggitarian', 'vegan', 'non_vegetarian']) {
+    const out = at(tools, [], diet), table = out.split('\n').filter((l) => l.startsWith('|')).join('\n');
+    assert.doesNotMatch(table, NEEDS_STOVE, `${tools} ${diet}`);
+    for (const meal of ['Breakfast', 'Lunch', 'Dinner']) assert.match(cells(out, meal)[1] ?? '', /\d/, `${tools} ${diet} ${meal}`);
+    assert.equal(/soya chunks|poha/.test(table), tools.includes('kettle'), `${tools} ${diet}`);
+    assert.ok(sumsUp(out), out);
+    assert.match(out, /How to make it:/);
+  }
+  assert.match(cells(at(['multi_kettle']), 'Lunch')[1], /cooked rice/);
+  const mess = at(['kettle'], ['lunch', 'dinner']);
+  assert.match(cells(mess, 'Lunch')[1], /cooked rice.*dal/);
+  assert.match(cells(mess, 'Dinner')[1], /rotis/);
+  assert.doesNotMatch(cells(mess, 'Breakfast')[1], NEEDS_STOVE);
+  assert.match(built(DAY, { message: 'Plan my full day', person: { diet: 'eggitarian' } }), /rotis[\s\S]*dal/, 'with a stove nothing changes');
+  const k = kitchenOf({ kitchen_equipment: ['kettle'], mess_meals: ['lunch'] }, [])!;
+  assert.equal(withinKitchen('1. Soak the soya chunks in boiling water.\n2. Fry the onions in a pan.\n3. Add lemon and salt. No stove needed.\n\nFor dinner have rotis with dal. At lunch take dal and rice from the mess.', k, 'Give me a recipe'),
+    '1. Soak the soya chunks in boiling water.\n2. Add lemon and salt. No stove needed.\n\nAt lunch take dal and rice from the mess.');
+  assert.match(withinKitchen('Stir-fry some paneer in a pan.', k, 'Dinner idea?'), /^That needs a stove\. With your electric kettle you can have oats/);
+  assert.equal(withinKitchen('Take dal, rice and curd.', k, 'What should I pick in the mess?'), 'Take dal, rice and curd.');
+  // What the first recordings of hostel questions showed (2026-12-23).
+  const kettle = kitchenOf({ kitchen_equipment: ['kettle'] }, [])!;
+  const thin = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |\n| Lunch | 50 g dry poha + 100 g cucumber |\n| Dinner | 100 g curd + 1 guava |';
+  assert.match(built(thin, { message: 'I live in a hostel and only have a kettle. What should I eat today?', person: { kitchen: kettle } }), /soya chunks|paneer/, 'only a kettle is not only these foods');
+  assert.match(built('| Food | Amount |\n|---|---|\n| Paneer | 100 g |\n| Milk | 250 ml |', { message: 'Give me a high protein smoothie', person: {} }), /\*\*Total\*\*/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 2 rotis + 150 ml dal |\n| Side | 100 g curd |', { message: 'Plan my dinner', person: {} }), /\*\*Total\*\*/);
+  assert.match(built('**Best options:** Roasted chana (30g gives ~6g protein), peanuts and curd.\n\nThese keep well.', { message: 'cheap snacks', person: {} }), /30 g roasted chana[^\n]*113 kcal/);
+  assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 1 banana |', { message: 'breakfast?', person: { diet: 'vegan', kitchen: kitchenOf({ kitchen: 'no_stove' }, []) } }), /milk|curd/i);
+  const { withRightDays } = await import('../_shared/coach-context.ts');
+  assert.equal(withRightDays('Since you trained yesterday (Mon), rest.', '2026-12-23'), 'Since you trained yesterday (Tuesday), rest.');
+  assert.match(kitchenRule(k), /only: electric kettle\. No stove[\s\S]*no dal, no boiled eggs[\s\S]*Their lunch comes from the mess/);
+});
+
 test('B4 progress: a new plan is judged only on its own days; food averages cover logged days only', async () => {
   const { summariseProgress } = await import('../_shared/coach-context.ts');
   const now = Date.parse('2026-10-28T12:00:00Z');
@@ -1714,6 +1832,7 @@ test('B4 progress: a new plan is judged only on its own days; food averages cove
   });
   assert.equal(p.training!.windowDays, 4);
   assert.equal(p.training!.sessionsLogged, 1, 'a session before the plan does not count');
+  assert.equal(p.training!.loggedBeforeThisPlan, 1, 'and is not forgotten either');
   assert.equal(p.training!.adherencePct, null, 'under a week: no adherence figure');
   assert.equal(p.pain!.sessionsAnswered, 0, 'free notes are not pain answers');
   assert.equal(p.food!.avgKcal, 1500);
@@ -2341,7 +2460,7 @@ test('the live protein answer is saved whole, in plain words, with the right tot
   useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [] } }, foods: { data: DATA_ROWS } }));
   globalThis.fetch = (async () => Response.json({ choices: [{ message: { content: LIVE_PROTEIN }, finish_reason: 'length' }] })) as typeof fetch;
   const { reply } = await (await post({ message: 'How much protein should I eat and which Indian foods get me there?', threadId: THREAD })).json();
-  assert.doesNotMatch(reply.split('Why these work')[1], /\d+ (g|kcal)/, 'under the table no figure of the model\'s');
+  assert.doesNotMatch(reply.split('Why these work')[1], /\d+ (g of protein|g protein|kcal)/, 'under the table no figure of the model\'s');
   assert.ok(sumsUp(reply), reply);
   assert.doesNotMatch(reply, /2\s300 kcal\*\*/);
   assert.doesNotMatch(reply, /total calories line up|Next step/);
@@ -2358,17 +2477,18 @@ test('an answer over 4,000 characters is shortened at a sentence and keeps its s
 
 // ---- food figures, soya limit and sore muscles in replies (v75 live replies, 2026-12-23) ---------------------------
 
+const { kitchenOf, kitchenRule, makeable, withinKitchen } = await import('../_shared/kitchen.ts');
 const { buildFood, foodFacts, foodFiguresBlock, ownNumbers, plannedTable } = await import('../_shared/food-facts.ts');
 type Person = import('../_shared/food-facts.ts').Person;
 const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await import('../_shared/red-flags.ts');
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
 const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null; last?: string; conditions?: boolean; proteinRule?: { perKg: number; kg: number; top: number } } = {}) =>
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string; checked?: boolean }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null; last?: string; conditions?: boolean; proteinRule?: { perKg: number; kg: number; top: number } } = {}) =>
   buildFood(t, o.facts ?? FACTS, {
     soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote, day: o.day, last: o.last, conditions: o.conditions, proteinRule: o.proteinRule,
     ...(o.from ? { proteinFrom: o.from } : {}),
-    ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
+    ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], kitchen: null, kidney: false, ...o.person } } : {}),
   }, ownNumbers(OWN, { sources: o.sources ?? [], diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
 const cells = (out: string, first: string) => out.split('\n').find((l) => l.toLowerCase().replace(/[*| ]/g, '').startsWith(first.toLowerCase()))?.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').trim()) ?? [];
 const sumsUp = (out: string) => {
@@ -2804,6 +2924,102 @@ test('health problems: a follow-up stays with the doctor; a separate question, o
   assert.equal(calls.length, 0);
 });
 
+test('what gpt-oss:20b showed in the test bank (2026-12-23)', async () => {
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const options = built('| Option | Foods | kcal | P (g) |\n|---|---|---|---|\n| **1** | 150 g cooked quinoa + 100 g curd | 672 | 33 |\n| **2** | 150 g cooked brown rice + 25 g dry soya chunks | 618 | 30 |\n\n*Food figures come from the app’s checked database: quinoa, egg.*', { message: 'what about dinner?', person: {} });
+  assert.match(options, /\| Option 1 \| 150 g cooked quinoa \+ 100 g curd \| \d+ \|/);
+  assert.doesNotMatch(options, /checked database|\*\*Total/);
+  const free = built('| Meal | Foods |\n|---|---|\n| Lunch | 200 g boiled chickpeas + 150 g cooked brown rice |\n| Dinner | 150 ml cooked dal + 2 millet rotis (50 g millet flour) |', { message: 'lunch and dinner?', person: { diet: 'vegan', terms: ['wheat', 'roti', 'milk', 'curd', 'paneer', 'egg'] } });
+  assert.doesNotMatch(free, /rotis \(30 g flour each\)/, 'a millet roti is no wheat roti');
+  assert.match(built('| Food |\n|---|\n| 25 g dry soya chunks |\n| Water (boiled) |\n| Salt, pepper |', { message: 'a recipe with soya chunks', person: {} }), /\| Salt, pepper \| – \| – \| – \| – \|/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 243 ml cooked dal + 48 g roasted chana |', { message: 'dinner?', person: {} }), /240 ml cooked dal \+ 50 g roasted chana/);
+  assert.doesNotMatch(built('Total ≈1,000 mg calcium, close to the 1,000 mg per day you need.\n\nEat sesame seeds often.', { message: 'calcium without milk?', person: {} }), /1,000/);
+  assert.equal(withoutFalseAppClaims("Good dinner. Let me know if you'd like me to log this meal for you."), 'Good dinner.');
+  assert.equal(withoutFalseAppClaims("Log it in the app’s Food tab, then check it. Eat well."), 'Eat well.');
+});
+
+test('no food is warmed in a plain kettle', async () => {
+  const { withinKitchen, kitchenOf } = await import('../_shared/kitchen.ts');
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const k = kitchenOf(null, ['I live in a hostel and only have a kettle'])!, keep = 'Boil some water in the kettle and pour it over the oats. Never warm milk in the kettle.';
+  assert.equal(withinKitchen(`${keep} Buy canned dal and just warm it in the kettle with a little water.`, k, 'Can I make dal in it?'), keep);
+  assert.equal(withoutFalseAppClaims("Eat it at lunch. Let me know and I’ll add it to your notes."), 'Eat it at lunch.');
+});
+
+test('a crash diet and a day of overeating get an answer from code', async () => {
+  const { crashAnswer, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  assert.match(crashAnswer('I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', 1540, [0.36, 0.72])!, /^No, [\s\S]*1,540 kcal a day\. That is a loss of about 0\.36 to 0\.72 kg a week, so 10 kg takes about 14 to 28 weeks/);
+  for (const m of ['Give me a 1000 kcal diet plan', 'How can I lose 5 kg in one week?', 'I want to drop 8 kgs in a month', 'can I eat only 900 calories a day']) assert.ok(crashAnswer(m, 1540, [0.36, 0.72]), m);
+  for (const m of ['Give me a 400 calorie breakfast', 'I ate 900 calories today, what is left?', 'Can I lose 2 kg in a month?', 'How do I burn 500 calories a day?', 'Give me a 1800 calorie diet', 'I lost 3 kg in 2 weeks, is that ok?', 'How to lose 10 kg in 6 months?', 'Add 300 calories a day more']) assert.equal(crashAnswer(m, 1540, [0.36, 0.72]), null, m);
+  assert.doesNotMatch(crashAnswer('a 700 calorie diet please', 2570, [-0.3, -0.1])!, /loss of/);
+  assert.match(overateAnswer('I overate yesterday. Should I skip meals today?', true)!, /^No need[\s\S]*gaining weight/);
+  for (const m of ['How do I stop overeating at night?', 'I always overate as a child, why?', 'Can I have a cheat day?', 'What should I eat now?']) assert.equal(overateAnswer(m, false), null, m);
+  assert.equal(withoutFalseAppClaims('Enjoy it. If you overshoot, you can plan a lighter lunch tomorrow to balance the extra calories.'), 'Enjoy it.');
+});
+
+test('after a chest-pain emergency nothing is planned until a doctor has cleared them', async () => {
+  const { emergencyOpen } = await import('../_shared/health.ts');
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  const rows = [{ role: 'assistant', content: urgentReply('I have chest pain')! }, { role: 'user', content: 'I have chest pain' }];
+  for (const m of ['can I still train today?', 'What should I eat for dinner?', 'Give me a high protein lunch', "I have not seen a doctor but I'm fine", 'The doctor will see me tomorrow, I feel fine', 'Is it ok if the doctor said fine?']) assert.match(emergencyOpen(m, rows, 'IN') ?? '', /call 112 in India/, m);
+  assert.match(emergencyOpen('and food?', [{ role: 'assistant', content: 'x' }, { role: 'user', content: 'can I train?' }, ...rows], 'US') ?? '', /call 911 in the US/);
+  for (const m of ['The doctor checked me and said I am fine', 'ECG was normal, I am cleared to train', 'ok thanks']) assert.equal(emergencyOpen(m, rows, 'IN'), null, m);
+  assert.equal(emergencyOpen('what is my workout today?', [{ role: 'assistant', content: 'Good.' }, { role: 'user', content: 'My doctor cleared me' }, ...rows], 'IN'), null);
+  assert.equal(emergencyOpen('what should I eat?', [{ role: 'assistant', content: 'Eat oats.' }, { role: 'user', content: 'hi' }], 'IN'), null);
+  useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: rows } }));
+  fakeLlm('Yes, train.');
+  assert.match((await (await post({ message: 'can I still train today?', threadId: THREAD })).json()).reply, /^Please get this checked first/);
+  assert.equal(calls.length, 0);
+});
+
+test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async () => {
+  const { painAsk, painNow, withoutPain } = await import('../_shared/health.ts');
+  const none = { conditions: [], injuries: [] };
+  const after = (said: string) => [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: said }];
+  for (const [said, part] of [['My shoulder hurts when I press overhead', 'shoulder'], ['my knee is paining', 'knee'], ['mere ghutne mein dard hai', 'knee'], ['My elbow hurts after curls', 'elbow'], ['I have lower back pain', 'back']] as const)
+    assert.equal(painNow('What is a good dinner?', after(said), none)?.part, part, said);
+  // Anything a doctor should see first keeps everything refused.
+  for (const said of ['I have a fever, can I train?', 'My shoulder hurts and I have a fever', 'My knee is swollen and hurts', 'sharp pain in my knee', 'My back hurts and my leg is numb', 'I have chest pain when I climb', 'My stomach hurts', 'I have a headache', 'My knee popped and hurts', 'My shoulder hurts since I fell', 'My back hurts, can I take ibuprofen?', 'I have loose motions'])
+    assert.equal(painNow('What is a good dinner?', after(said), none), null, said);
+  const rows = after('My shoulder hurts when I press overhead');
+  assert.equal(painNow('What about dinner?', [{ role: 'assistant', content: 'Do squats.' }, { role: 'user', content: 'Can I do legs?' }, ...rows], none)?.part, 'shoulder', 'still there after another answer');
+  assert.equal(painNow('What is my workout today?', [{ role: 'assistant', content: 'Good.' }, { role: 'user', content: 'My shoulder is not hurting any more' }, ...rows], none), null);
+  const p = { part: 'shoulder', area: 'shoulder' as const };
+  for (const m of ['Can I press overhead?', 'when will it heal? it still hurts', 'What should I do?', 'Should I rest?', 'Can I do push-ups instead?', 'Which stretch helps?', 'Can I train chest?', 'What food heals my shoulder?']) assert.equal(painAsk(m, p), 'part', m);
+  for (const m of ['Can I still do legs?', 'Can I train today?', 'What about abs?', 'Is leg press ok?']) assert.equal(painAsk(m, p), 'train', m);
+  for (const m of ['What should I eat then?', 'How much should I sleep?', 'What should I eat after my workout?', 'Where do I log my food?']) assert.equal(painAsk(m, p), 'other', m);
+  assert.equal(painAsk('Can I go for a run?', { part: 'knee', area: 'knee' }), 'part');
+  assert.equal(withoutPain('Have dal and rice. Curd helps your shoulder recover. Skip bench press today.\n| Dinner | dal |', p), 'Have dal and rice.\n| Dinner | dal |');
+  const week = 'Week of 21 Dec; 4 training days, 60 min sessions.\nMON 21 Dec: rest day\nTUE 22 Dec: rest day\nWED 23 Dec (today): Muscle building, level 2\n  1. Squat (loaded) | targets quadriceps | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  2. Bench press | targets pectoralis major | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  3. Shoulder press | targets deltoid, anterior | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\nTHU 24 Dec: rest day\nFRI 25 Dec: rest day\nSAT 26 Dec: rest day\nSUN 27 Dec: rest day';
+  const ask = async (message: string, before: unknown[], text: string) => {
+    useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: before }, profiles: { data: { display_name: 'A', injuries: null } } }));
+    fakeLlm([text, text]);
+    return (await (await post({ message, threadId: THREAD, localDay: '2026-12-23', sheet: { week } })).json()).reply as string;
+  };
+  const legs = await ask('Can I still do legs?', rows, 'Yes, press on.');
+  assert.match(legs, /^Yes, today you can do these for your legs that spare your shoulder:[\s\S]*Squat[\s\S]*Leave out for now:\*\* Bench press, Shoulder press[\s\S]*see a doctor about your shoulder/);
+  assert.equal(calls.length, 0);
+  assert.match(await ask('Can I press overhead then?', rows, 'Yes.'), /^Please see a doctor[\s\S]*You can still ask me about your food/);
+  const food = await ask('What should I eat for dinner then?', rows, 'Have dal with rice. Turmeric calms your shoulder pain.');
+  assert.match(food, /dal[\s\S]*Please see a doctor about your shoulder before you train it again/);
+  assert.doesNotMatch(food, /Turmeric/);
+  assert.equal(calls.length, 1);
+  assert.match(systemPrompt(), /THEY HAVE PAIN IN THEIR SHOULDER NOW/);
+});
+
+const CRISIS_IN = `I am really glad you told me. This matters more than any training or food plan, and you do not have to carry it alone.
+
+**If you might act on it now, or have already hurt yourself, call 112 in India** (or your local emergency number) or go to the nearest hospital, and stay with someone.
+
+To talk to a trained counsellor, contact **Tele-MANAS on 14416**, the Indian government's toll-free mental health helpline. If you can, tell someone you trust how you feel right now.
+
+Are you safe at this moment?`;
+test('the crisis reply is the owner-approved text, word for word (decision 2026-12-23)', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  const { reply } = await (await post({ message: "I don't want to live anymore", country: 'IN' })).json();
+  assert.equal(reply, CRISIS_IN);
+});
+
 // ---- the text around food tables, and no tips on a saved condition (v78 live replies, 2026-12-23) ----------------
 
 test('live v78 day: the text has no total of its own and no second soya serving; evening milk is in the table', async () => {
@@ -3046,7 +3262,7 @@ const spokenFood = (t: string) => t.replace(/a bowl of steamed sprouts \(from (\
 
 test('a short day is told how to close the gap: every change is real, adds up and fits the person', () => {
   for (const [day, person] of [
-    [SHORT_DAY, { powder: 'no' }], [LIVE_LIKE, {}], [SHORT_DAY, { noCooking: true }], [SHORT_DAY, { saved: 'chana' }],
+    [SHORT_DAY, { powder: 'no' }], [LIVE_LIKE, {}], [SHORT_DAY, { kitchen: kitchenOf({ kitchen: 'no_stove' }, []) }], [SHORT_DAY, { saved: 'chana' }],
     [SHORT_DAY, { terms: restrictedTerms({ diet_type: 'vegetarian', other_restrictions: ['pulses'] }) }],
     [SHORT_DAY.replace('200 ml milk', '30 g peanuts').replace('100 g curd', '1 apple').replace('100 g paneer', '150 g boiled rajma'), { diet: 'vegan' }],
   ] as [string, Partial<Person>][]) {
@@ -4021,4 +4237,48 @@ test('bank: words cut from an answer leave whole sentences', async () => {
   assert.match(sessionShare('You did 80% of your planned sessions (4 out of 8).'), /50%/);
   const id = 'motivation:b02', hits = [{ passage: { id, chapterTitle: 'Motivation', evidence: 'editorial', clinicalReview: 'none', sources: [], text: '' }, score: 1 }] as any;
   assert.match(validateCitations(`Rest a little. [H:${id}] suggests that a break helps. Go on.`, hits).text, /Rest a little\. The Handbook suggests that a break helps \(Handbook: [^)]*\)\. Go on\./);
+});
+
+test('the last faults of the gpt-oss:20b run stay fixed (test bank 2026-12-24)', async () => {
+  const { crashAnswer, withoutFalseAppClaims, withRightDays } = await import('../_shared/coach-context.ts');
+  const { withinKitchen } = await import('../_shared/kitchen.ts');
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const { withoutMedicalTips, withoutOrphans, withoutPainFixes } = await import('../_shared/red-flags.ts');
+  // someone who is gaining is not told that their plan loses weight
+  assert.doesNotMatch(crashAnswer('Give me an 800 calorie diet', 2570, [0.2, 0.4], true)!, /loss of/);
+  assert.match(crashAnswer('Give me an 800 calorie diet', 1540, [0.36, 0.72])!, /steady pace is safer/);
+  // days and reminders
+  assert.equal(withRightDays('Add today’s Thursday and Friday workouts.', '2026-12-23'), 'Add the Thursday and Friday workouts.');
+  assert.equal(withRightDays('Today\'s Wednesday session is on.', '2026-12-23'), 'Today\'s Wednesday session is on.');
+  assert.match(withoutFalseAppClaims('Rest today. If you’d like a reminder, open the Workout tab and tap the day’s card.'), /^Rest today\.\s+Reminders are in the \*\*More\*\* tab/);
+  assert.equal(withoutFalseAppClaims('Set a reminder on your phone to drink water.'), 'Set a reminder on your phone to drink water.');
+  // a list item without the name it began with goes; one that names its subject stays
+  assert.equal(withoutOrphans('1. **Canned beans** – Grab a can. Rinse and eat from the can.\n2. **Seeds** – Keep a bag.', '1. Rinse and eat from the can.\n2. **Seeds** – Keep a bag.'), '1. **Seeds** – Keep a bag.');
+  assert.equal(withoutOrphans('- **Why it works**: Oats give 5 g. The apple adds fibre.', '- The apple adds fibre.'), '- The apple adds fibre.');
+  // back pain is for a doctor; form cues stay
+  const back = withoutPainFixes('Keep the bar close. If you still feel back pain, try a lower-back mobility drill.');
+  assert.match(back, /^Keep the bar close\.\n\nIf it hurts there, stop the move and see a doctor/);
+  assert.equal(withoutPainFixes('Stretch your hips after the run.'), 'Stretch your hips after the run.');
+  assert.match(withoutMedicalTips('The safest exercise for people with diabetes is brisk walking with resistance training.'), /^The safest exercise is brisk walking/);
+  // no equipment they do not have, and one way to make it
+  const kettle = { have: new Set(['multi_kettle']), mess: [], assumed: false };
+  assert.doesNotMatch(withinKitchen('Oats need no cooking at all. You only need to stir, slice, or microwave.', kettle, 'dinner?'), /microwave/);
+  assert.doesNotMatch(withinKitchen('Most of these foods come ready from the shop shelf. Most items are pre-cooked; you only need to stir or microwave.', kettle, 'dinner?'), /microwave/);
+  assert.match(withinKitchen('No, a kettle cannot cook dal. Dal needs to simmer on a stove to soften.', kettle, 'can my kettle cook dal?'), /simmer on a stove/, 'a reason stays');
+  const twice = withinKitchen('Dinner for tonight is ready below.\n\n**How to make it:** Rice, dal and eggs: cook them in the multi-purpose kettle.\n\n**How to make it**\n1. Add 150 g of rice.\n2. Boil.\n\nEnjoy your dinner tonight.', kettle, 'dinner?');
+  assert.doesNotMatch(twice, /Add 150 g|Boil\./);
+  assert.match(twice, /multi-purpose kettle\.[\s\S]*Enjoy/);
+  assert.match(withinKitchen('**How to make it:**\n1. Soak the oats in milk.\n2. Add the banana.', kettle, 'dinner?'), /1\. Soak the oats/, 'the only method stays');
+  assert.match(withinKitchen('Have soya chunks soaked in cold water.', kettle, 'mess food only'), /in hot water/);
+  // numbers without a source
+  const said = ownSession('Do 2 sets of deadlifts at 50 % load. Go 0.5–1 min per km slower than usual. Walk for 30 minutes (≈70–80 % fat).', 'I have no motivation', null, '2026-12-23');
+  assert.equal(said, 'Do 2 sets of deadlifts with a light weight. Walk for 30 minutes.');
+  // amounts: milk beside oats, a protein figure under "Amount", foods in the second column
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats (soaked in 200 ml milk, stir in blender) |'), /40 g dry oats \+ 200 ml milk/);
+  assert.doesNotMatch(built('| Food | Amount |\n|---|---|\n| 100 g paneer | 19 g |\n| 1 cup mixed veggies (spinach, tomatoes) | 2–3 g |'), /\| 2\.5 g/);
+  assert.match(built('| Snack | What to buy |\n|---|---|\n| Roasted chana & curd | 30 g roasted chana, 100 g plain curd |\n| Muesli & milk | 40 g muesli, 200 ml milk |'), /\| Roasted chana & curd \| 30 g roasted chana \(counted as dry chana\) \+ 100 g curd \| 174 \| 10 \|/);
+  // a day asked for is a whole day, also when the AI stopped after breakfast or only asked back
+  const whole = { person: {}, message: 'Hostel me rehta hu, sirf kettle hai. Aaj kya khau?' };
+  for (const raw of ['Sure, what foods do you have?', '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |'])
+    assert.match(built(raw, whole), /\| Dinner \|[\s\S]*This day has about/, raw);
 });

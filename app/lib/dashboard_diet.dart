@@ -129,7 +129,7 @@ class _DietScreenState extends State<_DietScreen> {
     final conditions = ((_choices['health_conditions'] as List?) ?? const []).cast<String>();
     final scoops = effectiveScoops(saved: _choices['whey_scoops'] as int? ?? 0, supplements: chosenSupps, conditions: conditions);
     // Kitchen and mess: meals made at home use only what the equipment and time allow; mess meals are not limited.
-    final have = equipmentOf(_choices['kitchen'] as String?, _choices['kitchen_equipment'] as List?, _choices['kitchen_other'] as String?);
+    final have = equipmentOf(_choices['kitchen'] as String?, _choices['kitchen_equipment'] as List?, _choices['kitchen_other'] as String?, _choices['mess_meals'] as List?);
     final messMeals = ((_choices['mess_meals'] as List?) ?? const []).cast<String>();
     final cookTime = _choices['cook_time'] as String?;
     final powderAdvised = supps.any((x) => x['name'] == 'Protein powder');

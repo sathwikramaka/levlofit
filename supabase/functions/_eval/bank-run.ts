@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 // @ts-ignore: plain JS test double
 import { fakeClient } from '../_test/supabase-server-mock.mjs';
-import { DAY, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, week } from './bank.ts';
+import { DAY, daysOf, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, TODAY, week } from './bank.ts';
 import { FOOD_ROWS } from './live-replies.ts';
 import { faults } from './bank-checks.ts';
 
@@ -29,15 +29,15 @@ const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'g
 const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
 
 /** Every conversation of [talks], one after the other; [answer] gives the model's text for a request. */
-export async function play(talks: Talk[], answer: (a: Asked) => Promise<string | null>): Promise<Played[]> {
+export async function play(talks: Talk[], answer: (a: Asked) => Promise<{ raw: string; finish?: string } | null>): Promise<Played[]> {
   const out: Played[] = [];
   const realFetch = globalThis.fetch, { log, error } = console;
   for (const talk of talks) {
     const who = PEOPLE[talk.who], t = structuredClone(who.tables), messages: { id: number; role: string; content: string }[] = [];
-    const on = talk.today === 'train' ? [0, 2, 4, 5].slice(0, t.profiles.data.days_per_week) : [0, 1, 3, 4].slice(0, t.profiles.data.days_per_week);
+    const { on, restDays } = daysOf(talk.today, t.profiles.data.days_per_week);
+    Object.assign(t.dietary_profiles.data, talk.food);
     const sheet = talk.today === 'none' ? null : week(who, on, t.profiles.data.session_minutes);
-    const ids = talk.today === 'train' ? who.train[1 % who.train.length] : [];
-    const restDays = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].filter((_, i) => !on.includes(i + 3));
+    const ids = talk.today === 'train' ? who.train[on.indexOf(TODAY) % who.train.length] : [];
     t.foods = { data: FOOD_ROWS };
     // Newest first, as the handler asks; a search for one line (the powder question) looks at the text.
     t.coach_messages = { select: (f: string[][]) => { const like = f.find((x) => x[0] === 'like')?.[2].replaceAll('%', ''); return { data: [...messages].reverse().filter((m) => !like || m.role === 'assistant' && m.content.includes(like)), error: null }; } };
@@ -48,10 +48,10 @@ export async function play(talks: Talk[], answer: (a: Asked) => Promise<string |
       (globalThis as any).__supabaseCtx = { userClaims: { id: '00000000-0000-0000-0000-0000000000e1' }, supabase: client, supabaseAdmin: client };
       globalThis.fetch = (async (url: string, init: RequestInit) => {
         if (!String(url).includes('/chat/completions')) return new Response('{}', { status: 503 }); // research and web search: off
-        const text = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: JSON.parse(String(init.body)) });
-        if (text === null) { missing = true; return new Response('{}', { status: 400 }); }
-        raw = text;
-        return Response.json({ choices: [{ message: { content: text }, finish_reason: 'stop' }], usage: {} });
+        const said = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: JSON.parse(String(init.body)) });
+        if (!said) { missing = true; return new Response('{}', { status: 400 }); }
+        raw = said.raw;
+        return Response.json({ choices: [{ message: { content: raw }, finish_reason: said.finish ?? 'stop' }], usage: {} });
       }) as typeof fetch;
       console.log = console.error = () => {};
       let status = 0, body: any = null;
@@ -76,14 +76,15 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const model = mode === 'record' ? rest.shift()! : '', talks = TALKS.filter((t) => !rest.length || rest.includes(t.id));
   const local = async (a: Asked) => {
     const { reasoning_effort: _r, reasoning_format: _f, ...b } = a.body, t0 = Real.now();
-    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: 'none' }) })).json();
+    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: /gpt-?oss/.test(model) ? 'medium' : 'none' }) }) // gpt-oss as the live service asks it
+    ).json();
     const c = r.choices?.[0];
     kept[a.key] = { raw: c?.message?.content ?? '', prompt: r.usage?.prompt_tokens, ms: Real.now() - t0, finish: c?.finish_reason };
     fs.writeFileSync(file, JSON.stringify(kept, null, 1));
-    return kept[a.key].raw;
+    return kept[a.key];
   };
   const fetch0 = globalThis.fetch;
-  const played = await play(talks, mode === 'record' ? local : async (a) => kept[a.key]?.raw ?? null);
+  const played = await play(talks, mode === 'record' ? local : async (a) => kept[a.key] ?? null);
   let bad = 0, missing = 0;
   const text = played.map((p) => {
     const f = p.missing ? ['no kept answer for this request'] : faults(p);

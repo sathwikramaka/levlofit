@@ -90,6 +90,8 @@ export const isOwnSession = (message: string) => !isSwapTalk(message) && !PAST.t
 const LIFT = /\b(?:bench(?: press)?|squats?|deadlifts?|rows?|fl(?:y|ye|yes|ies)|curls?|push-?downs?|pull-?downs?|pull-?ups?|chin-?ups?|push-?ups?|lunges?|leg (?:press|extensions?|curls?)|hip thrusts?|(?:overhead|shoulder|chest|incline|dumbbell) (?:press|extensions?)|(?:lateral|front|calf) raises?|planks?|crunch(?:es)?|dips?|farmer['’]?s? (?:walk|carry)|(?:loaded )?carry|triceps extensions?|skull ?crushers?|burpees?)\b/gi;
 const DOSE = /\d\s*[×x]\s*\d|\b\d+\s*(?:-|–|to)?\s*\d*\s*(?:sets?|reps?)\b/i;
 const LOAD = /\d\s*%\s*(?:of\s+)?(?:your\s+)?(?:1\s?-?RM|one[- ]rep max|max\b)/i;
+// "0.5-1 min per km slower than your 5 km pace": no source gives it for them.
+const PACE = /\d\s*(?:min(?:ute)?s?|s|sec(?:ond)?s?)\s*(?:per|a|\/)\s*(?:km|kilomet\w+|mile)\b/i;
 const SPLIT = /\b(?:push|pull|legs?|upper(?: body)?|lower(?: body)?)[- ](?:day|session)\b|\bpush\/pull\b/i;
 const plain = (s: string) => s.replace(/^(\s*)\*(?=\s)/, '$1-').replace(/[*_`]/g, '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f\u2009]/g, ' ');
 const isItem = (l: string | undefined) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l ?? '');
@@ -227,6 +229,28 @@ function stuckAnswer(message: string, sheet: string | null, changes: SessionChan
     + 'If only this lift is stuck after that, tell me the weight and reps of your last three sessions of it, and we choose the next step.';
 }
 
+/**
+ * "How heavy should I go on the first one?": found by the reps, never by a percentage of a maximum nobody measured or a jump
+ * in kilograms (live test 2026-12-23). [lifts]: what they logged for their moves in the last 14 days.
+ */
+function loadAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges, lifts: readonly { move: string; lastDate: string; bestSet: string }[]): string | null {
+  if (!/\bhow heavy\b|\b(?:what|which|how much|kitna|kitne)\s+(?:weights?|loads?|kgs?|wazan|vajan)\b[^.?!]*\b(?:should|do|can|must|to|for|use|lift|start\w*|uthau\w*)\b/i.test(message) || unwell(message) || SORE_JOINT.test(message)
+    || /\b(?:los(?:e|ing)|gain\w*|weigh|body ?weight|scale|goal|target|reach|ideal|healthy|eat|food|protein|bag|backpack)\b/i.test(message)) return null;
+  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5));
+  const order = [...days.slice(Math.max(at, 0)), ...days.slice(0, Math.max(at, 0))].flatMap((d) => d.moves);
+  const words = new Set((message.toLowerCase().match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/s$/, '')));
+  const own = (n: string) => (listName(n).match(/[a-z]{3,}/g) ?? []).filter((w) => !/^(?:press|dumbbell|barbell|seated|incline|cable|machine|and|biceps|triceps)$/.test(w));
+  const named = order.filter((m) => own(m.name).length > 0 && own(m.name).every((w) => words.has(w.replace(/s$/, '')))).sort((a, b) => a.name.length - b.name.length)[0];
+  if (!named && new RegExp(LIFT.source, 'i').test(message)) return null; // a lift their week does not have
+  const move = named ?? order.find((m) => /\d+\s*[–-]\s*\d+ reps/.test(m.dose)), reps = /(\d+)\s*[–-]\s*(\d+) reps/.exec(move?.dose ?? '');
+  const lo = reps ? Number(reps[1]) : 8, hi = reps ? Number(reps[2]) : 12, last = move && lifts.find((x) => listName(x.move) === listName(move.name) && /kg/.test(x.bestSet));
+  return [`${move ? `For **${move.name}**` : 'For any lift'}, choose a weight you can move well for ${lo} to ${hi} reps, and stop while you could still do 1 to 3 more.${last ? ` Your best logged set in the last two weeks is ${last.bestSet}, so start around there.` : ''}`, '',
+    '1. **Warm up with the same move:** one or two light sets, easy enough to talk through.',
+    `2. **First working set:** ${last ? 'your last weight' : 'if you have no weight from last time, start lighter than you think'}. If you could have done many more than ${hi}, go one small step up for the next set. If you cannot reach ${lo} with clean form, go down.`,
+    '3. **Log the weight and reps.** Next time you start from that, and take the smallest step up only when every set reaches the top of the range.', '',
+    'I give no number in kilograms for a lift I have not seen you do. Tell me what you lifted and for how many reps, and I can say if it was right.'].join('\n');
+}
+
 /** "My chest is sore, can I train today?": which of today's own moves to do and which to ease. The AI listed moves of other days. */
 function soreAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
   const sore = soreMuscles(message);
@@ -278,12 +302,29 @@ function injuredAnswer(message: string, sheet: string | null, today: string, cha
     ...(care.length ? [`**Take care with ${care.join(' and ')}:** ${care.length > 1 ? 'they load' : 'it loads'} your ${where}. Use a pain-free range, or skip ${care.length > 1 ? 'them' : 'it'}.`, ''] : []), stop].join('\n');
 }
 
+/**
+ * "Can I still do legs?" while a joint hurts now (owner decision 2026-12-23): only moves of their own week that the app
+ * neither sets aside nor marks for care for that joint. [loads]: the words for what loads it. Null: nothing safe to name.
+ */
+export function aroundPain(message: string, sheet: string | null, today: string, area: Area, part: string, loads: RegExp): string | null {
+  const days = parseWeek(sheet), at = days.findIndex((d) => d.date === today.slice(5));
+  if (at < 0) return null;
+  const spares = (m: Move) => !loads.test(m.name) && !CARE[area].some((c) => c.toLowerCase() === listName(m.name)) && !Object.values(MOVES).some((x) => x.label.toLowerCase() === listName(m.name) && x.setAside.includes(area));
+  const muscle = MUSCLE.find(([said]) => said.test(message)), hits = (m: Move) => spares(m) && (!muscle || muscle[1].test(m.targets) || muscle[1].test(m.name));
+  const ahead = days.slice(at), day = ahead.find((d) => d.moves.some(hits));
+  if (!day) return null;
+  const moves = day.moves.filter(hits), left = day.moves.filter((m) => !spares(m)).map((m) => m.name), isToday = day.date === today.slice(5);
+  return [`${isToday ? 'Yes, today' : `Today has none in your plan. On ${day.label}`} you can do ${muscle ? `these for your ${muscle[2]}` : 'the moves of your session'} that spare your ${part}:`, '',
+    '| Exercise | Targets | Sets × reps | Rest |', '|---|---|---|---|', ...moves.map((m) => `| ${m.name} | ${m.targets || '-'} | ${m.dose} | ${m.rest || '-'} |`), '',
+    ...(left.length ? [`**Leave out for now:** ${left.join(', ')}.`, ''] : []), `Go light on the first set, and stop any move that you feel in your ${part}.`].join('\n');
+}
+
 const NO_GYM = /\b(?:hotel|travel\w*|no (?:gym|equipment|weights)|without (?:an? |any )?(?:gym|equipment|weights)|in my room|hostel room|bodyweight only)\b/i;
 const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
 const ROOM_DOSE: Record<string, string> = { QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
 /** A session for a room without equipment, from the moves the app itself uses: the AI had them row 250 m in a hotel room. */
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
-  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|food|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message))) return null;
+  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message))) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
   const ids = ROOM.map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
   return `**${min}-minute session, no equipment**
@@ -321,7 +362,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
   return lines.flatMap((l) => {
     if (/^\s*\|/.test(l)) return [l];
     if (level) l = l.replace(/\b(level )\d\b/gi, `$1${level}`); // the table's own level
-    if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
+    if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?:\([^)]*\)\W*)?(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
       || isItem(l) && plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim().length > 9 && nums(plain(/Warm-up: .*/.exec(ours)![0])).includes(nums(plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())))) return []; // the table brings it
     // "High knees | targets heart and lungs | 3 sets x 8-12 | rest 90 s": the row the table has, once more as text.
     if (/\|[^|]*\btargets\b|\|\s*rest \d/i.test(l) && ours.includes('| Sets')) return [];
@@ -351,11 +392,24 @@ function planDoses(reply: string, sheet: string | null): string {
   }).join('\n');
 }
 
-export function ownSession(reply: string, typed: string, sheet: string | null, today: string, lighter = false, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }, known = false, injured: ReadonlySet<Area> = new Set()): string {
+export function ownSession(reply: string, typed: string, sheet: string | null, today: string, lighter = false, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }, known = false, injured: ReadonlySet<Area> = new Set(), lifts: readonly { move: string; lastDate: string; bestSet: string }[] = []): string {
   const message = spelled(typed), missed = missedAnswer(message, sheet, today, changes);
   if (missed) return missed;
-  const written = comebackAnswer(message, sheet, today, changes) ?? soreAnswer(message, sheet, today, changes) ?? injuredAnswer(message, sheet, today, changes, injured) ?? roomWorkout(message, injured) ?? setsAnswer(message, sheet, changes) ?? stuckAnswer(message, sheet, changes);
+  const written = comebackAnswer(message, sheet, today, changes) ?? soreAnswer(message, sheet, today, changes) ?? injuredAnswer(message, sheet, today, changes, injured) ?? roomWorkout(message, injured) ?? setsAnswer(message, sheet, changes) ?? stuckAnswer(message, sheet, changes) ?? loadAnswer(message, sheet, today, changes, lifts);
   if (written) return written;
+  // "70-75 % of your 1RM": a maximum nobody measured, unless they asked about it.
+  if (!/\b(?:1 ?rm|one[- ]rep|max\w*|percent\w*)\b|%/i.test(message)) reply = reply.split('\n').flatMap((l) => {
+    const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = l.includes('|') ? all : all.filter((s) => !LOAD.test(plain(s)));
+    return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('')) ? [kept.join(' ')] : [];
+  }).join('\n');
+  if (!/\d ?(?:km|k|miles?)\b/i.test(message)) reply = reply.split('\n').flatMap((l) => {
+    const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = l.includes('|') || /\[[HRW]/.test(l) ? all : all.filter((s) => !PACE.test(plain(s)));
+    return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('')) ? [kept.join(' ')] : [];
+  }).join('\n');
+  // "Deadlifts at 50 % load": of what, nobody set.
+  reply = reply.replace(/\b(?:at|with|using) (?:about |around )?[≈~]?\d+(?:\s*[-–]\s*\d+)?\s*% (?:of (?:your )?)?(?:usual |working |normal )?(?:load|weight)\b/gi, 'with a light weight');
+  // "2 x 30-minute easy walks (≈70-80 % fat)": the share of fat burnt is a guess.
+  reply = reply.replace(/\s*\([≈~]?\s*\d+(?:\s*[-–]\s*\d+)?\s*%\s*(?:of (?:the )?energy from )?fat\)/gi, '');
   if (!sheet && !known && !unwell(message) && (asksLighter(message) || isLighterTalk(message) && EASIER.test(message))) return LIGHTER_RULE;
   // "Here's your plan for today" over exercises of the AI's own, to "my chest is sore, can I train?".
   const calledTheirs = sheet !== null && !TO_ORDER.test(message) && !isSwapTalk(message) && !PAST.test(message) && /\b(?:plan|session|workout) for today\b|\btoday['’]s (?:plan|session|workout)\b/i.test(plain(reply)) && reply.split('\n').some((l, i, all) => l.includes('|') && isRule(all[i + 1]) && doses(all[i + 2] ?? ''));
@@ -371,7 +425,8 @@ export function ownSession(reply: string, typed: string, sheet: string | null, t
   const isWorkout = (at: number) => {
     let n = 0;
     for (let k = at + 2; k < lines.length && lines[k].includes('|'); k++) if (doses(lines[k])) n++;
-    return n >= 2 || /\b(?:exercises?|moves?|movements?|lifts?)\b/i.test(plain(lines[at]));
+    // "| Warm-up | 3 min easy cardio |" over the session: our table brings both.
+    return n >= 2 || /^\W*warm-?up\b/i.test(plain(lines[at])) || /\b(?:exercises?|moves?|movements?|lifts?)\b/i.test(plain(lines[at]));
   };
   for (let i = 0; i < lines.length; i++) {
     let end = i;

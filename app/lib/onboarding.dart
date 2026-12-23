@@ -529,6 +529,8 @@ class _OnboardingState extends State<Onboarding> {
 
   Future<void> _saveProfileAndDiet(String uid) async {
     final extra = constraintFields(trainingDays: _trainDays, trainingTime: _trainTime, equipment: _equip, cookTime: _cookTime, messMeals: _mess.toList(), customEquipment: _customEquip.text);
+    // The kitchen is not asked on day one, so no answer is saved: a saved "stove" would be taken for theirs in a hostel room.
+    if (!_steps.contains(_Step.diet)) extra.diet.remove('kitchen_equipment');
     await supabase
         .from('profiles')
         .update({
