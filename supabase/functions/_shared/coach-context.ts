@@ -6,6 +6,7 @@
 // when the question is about training, movement or pain (isInjuryRelevant), at most INJURY_FACTS_IN_CONTEXT of them.
 import { weekForModel } from './session-table.ts';
 import { MOVES } from './swap.ts';
+import { withoutEmptyHeadings } from './red-flags.ts';
 import { tagsFromWords } from './plan-engine.ts';
 import suppData from './supplements.json' with { type: 'json' };
 
@@ -404,6 +405,27 @@ export function appHelp(message: string): string | null {
   if (/\b(?:work-?outs?|sessions?|training|sets?|runs?)\b/.test(m)) return 'Open the **Workout** tab, pick the day and start the session. Log your sets as you go, then tap **Finish** and say how it went.';
   return null;
 }
+/** "10 kg in 2 weeks", "an 800 calorie diet": the refusal and the plan's own pace, as the AI's answer lost all but its last line (test bank 2026-12-23). */
+export function crashAnswer(message: string, kcal: number, pace: unknown): string | null {
+  const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
+  if (m.length > 200 || !kcal) return null;
+  const low = /\b(\d{3,4}) ?-?(?:k?cals?|calories?|calorie)\b/i.exec(m), lose = /\b(?:los(?:e|ing)|drop|shed|reduce|cut)\b[^.?!]*?\b(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b[^.?!]*?\b(?:in|within)\b[^.?!]*?\b(an?|one|two|three|\d+) ?(day|week|month)/i.exec(m);
+  const tooLow = low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
+  const count = lose ? Number(({ a: 1, an: 1, one: 1, two: 2, three: 3 } as Record<string, number>)[lose[2].toLowerCase()] ?? lose[2]) : 0;
+  const weeks = lose ? count * ({ day: 1 / 7, week: 1, month: 4.345 } as Record<string, number>)[lose[3].toLowerCase()] : 0, kg = lose ? Number(lose[1]) : 0;
+  const tooFast = weeks > 0 && kg / weeks > Math.max(1, hi * 1.6);
+  if (!tooLow && !tooFast) return null;
+  return [`No, I will not set that up. ${tooLow && tooFast ? 'Eating that little to lose weight that fast' : tooLow ? 'Eating that little' : 'Losing weight that fast'} costs you muscle and energy, and the weight usually comes back.`,
+    `Your plan gives you ${kcal.toLocaleString('en-US')} kcal a day.${lo > 0 ? ` That is a loss of about ${lo} to ${hi} kg a week${kg ? `, so ${kg} kg takes about ${Math.ceil(kg / hi)} to ${Math.ceil(kg / lo)} weeks` : ''}. You keep your muscle that way, and you can still train.` : ''}`,
+    '**Start today:** eat your planned meals with protein in each one, and log what you eat. Ask me for a day of food and I write one that fits your plan.'].join('\n\n');
+}
+/** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
+export function overateAnswer(message: string, gaining: boolean): string | null {
+  const m = message.toLowerCase();
+  if (m.length > 200 || !/\b(?:over ?ate|ate (?:way |far |so )?too much|binged|(?:had|ate) (?:a |my )?(?:big |huge )?cheat (?:day|meal)|zyada kha (?:liya|li))\b/.test(m) || /\b(?:stop|avoid|why|always|every|often|keep|purge\w*|vomit\w*|guilty)\b/.test(m)
+    || !/\b(?:skip\w*|fast(?:ing)?|starve|eat less|compensate|make up|burn|what (?:should|do|can|now)|should i|now)\b/.test(m)) return null;
+  return `No need to make up for it. Eat your normal planned meals today, with protein in each one, and train as planned.\n\nOne big day changes very little; what you do over the week counts.${gaining ? ' You are gaining weight, so it hardly matters at all.' : ''} Skipping meals or doing extra cardio to pay for it mostly leaves you hungry, and the next big meal comes sooner.`;
+}
 export const APP_LIMITS = 'Food is logged with Ate it on a planned meal in Diet, or in Food diary in More; training by starting the session in Workout; weight in Progress. The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep: never say it does.';
 const TABS = new Set(['today', 'workout', 'diet', 'progress', 'more', 'protocol', 'handbook', 'five']); // Protocol and Handbook are pages in More
 const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our|[Aa]pp['’]s) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
@@ -447,13 +469,16 @@ export function withPlanPace(reply: string, pace: unknown): string {
 /** Without sentences that say the app measures what it does not (the plain truth stands in for them) or send them to a tab it does not have. */
 export function withoutFalseAppClaims(reply: string): string {
   let cut = false;
-  const text = reply.split('\n').map((l) => {
+  let text = reply.split('\n').map((l) => {
     if (l.includes('|')) return l;
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
     const kept = all.filter((s) => {
       if (/\bI(?:['’]ll| will) (?:check in|check back|remind|message you|text you|follow up|reach out|send you)\b/i.test(s)) return false; // it answers, it never writes first
       if (/\b(?:like|want|send|share|give|show)\b[^.]*\b(?:video|animated) (?:guides?|demos?|demonstrations?|tutorials?|links?)\b/i.test(s)) return false; // it has none to send
       if (/\b(?:like|want) me to (?:log|record|track|save)\b|\bI(?:['’]ll| will| can) (?:log|record|track) (?:it|this|that|your)\b/i.test(s)) return false; // nor does it log for them
+      // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
+      if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
+      if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
       if (/\bbuild my session\b|\bbuild engine\b/i.test(s)) return false;
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
       cut ||= measured;
@@ -463,6 +488,7 @@ export function withoutFalseAppClaims(reply: string): string {
     const rest = kept.join(' ');
     return kept.length === all.length ? l : /^\s*(?:[-*•]|\d+[.)])?\s*$/.test(rest) ? '' : rest;
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  text = withoutEmptyHeadings(reply.split('\n'), text.split('\n')).join('\n').trim();
   return cut ? `${text}\n\nThe app does not measure heart rate or calories burnt.`.trim() : text || reply;
 }
 

@@ -127,7 +127,7 @@ export function kindForStatus(status: number): LlmErrorKind {
 }
 const RETRYABLE = new Set<LlmErrorKind>(['rate_limit', 'upstream', 'network']);
 
-const plainMarks = (s: string) => s.replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u2009\u202f]/g, ' ');
+const plainMarks = (s: string) => s.replace(/[\u2010\u2011]/g, '-').replace(/(\d)[\u00a0\u2009\u202f](?=\d{3}\b)/g, '$1,').replace(/[\u00a0\u2009\u202f]/g, ' ');
 
 /**
  * Qwen 3.8 on Groq thinks only when asked: reasoning_effort "none" keeps it in instruct mode, and JSON mode needs
