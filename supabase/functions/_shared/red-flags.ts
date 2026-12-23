@@ -339,6 +339,9 @@ export function cookedNotDry(text: string): string {
   return text.split('\n').map((l) => (/^\s*\|/.test(l) ? l : cooked.reduce((s, [g, name]) => s.replace(new RegExp(`\\b${g} ?g (?:of )?(?:dry |raw |uncooked )?${name}\\b(?! \\(cooked)`, 'gi'), `${name} (${g} g once cooked)`), l))).join('\n');
 }
 
+/** "Keep it lighter, 1-2 reps in reserve" is harder than the plan's own 1 to 3: a lighter session leaves 3 or more (test bank 2026-12-24). */
+export const lighterMeansLighter = (reply: string) => reply.split('\n').map((l) => (/\blight(?:er)?\b/i.test(l) && !/^\s*\|/.test(l) ? l.replace(/\b[01]\s*(?:[-\u2010-\u2014]|to)\s*[23](?=\s*(?:(?:good )?reps? (?:left )?in (?:reserve|the tank)|(?:good )?reps? left|RIR))/gi, '3 or more') : l)).join('\n');
+
 /** A list whose line went counts on (1, 3 becomes 1, 2), and no answer ends in a bare "---" (test bank 2026-12-24). */
 export function tidyLists(text: string): string {
   let last = 0;

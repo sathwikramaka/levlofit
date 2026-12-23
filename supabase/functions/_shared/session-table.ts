@@ -392,6 +392,13 @@ function planDoses(reply: string, sheet: string | null): string {
   }).join('\n');
 }
 
+/** "A cue for tomorrow's squat" with a rest day tomorrow (test bank 2026-12-24): it is the next session's, whichever day that is. */
+export function nextNotTomorrow(reply: string, sheet: string | null, today: string): string {
+  const days = parseWeek(sheet), at = days.findIndex((d) => d.date === today.slice(5));
+  if (at >= 0 && days[at + 1]?.moves.length) return reply;
+  return reply.replace(new RegExp(String.raw`\b(t)omorrow['’]s (?=(?:\w+[ /-]){0,3}?(?:${SESSION}|${LIFT.source})\b)`, 'gi'), (_m, t: string) => (t === 'T' ? 'Your next ' : 'your next '));
+}
+
 export function ownSession(reply: string, typed: string, sheet: string | null, today: string, lighter = false, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }, known = false, injured: ReadonlySet<Area> = new Set(), lifts: readonly { move: string; lastDate: string; bestSet: string }[] = []): string {
   const message = spelled(typed), missed = missedAnswer(message, sheet, today, changes);
   if (missed) return missed;

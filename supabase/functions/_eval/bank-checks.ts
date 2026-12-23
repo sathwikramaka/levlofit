@@ -63,6 +63,7 @@ export function faults(p: Played): string[] {
   }
 
   // training
+  if (/^\w+day[^\n]*$/m.test(p.sheet ?? '') && p.talk.today === 'train' && /\btomorrow['’]s (?:[\w/-]+ ){0,3}(?:session|workout|squat|bench|deadlift)/i.test(text)) bad('tomorrow is a rest day');
   const sheet = (p.sheet ?? '').toLowerCase(), own = OWN_WORKOUT.test(say.say) || say.table !== undefined;
   if (say.table === 'today' && !/Today's session: /.test(text)) bad('today\'s session from the app is missing');
   if (say.table === 'none' && /\d\s*(?:sets?\s*)?[×x]\s*\d/.test(text)) bad('a workout without the app\'s week');

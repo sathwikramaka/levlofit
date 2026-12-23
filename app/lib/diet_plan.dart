@@ -386,7 +386,8 @@ String? prepNote(PlanMeal m, Set<String> have) {
     if (have.contains('kettle') || have.contains('multi_kettle'))
       if (codes.contains('dish:poha')) 'Poha: cover with just-boiled water from the kettle for 3 to 4 minutes, drain, add lemon, salt and peanuts.',
     if (have.contains('kettle') || have.contains('multi_kettle') || have.contains('microwave'))
-      if (codes.contains('oats')) 'Oats: stir into just-boiled water or hot milk, cover for 3 to 4 minutes.',
+      // A plain kettle is for water only, so hot milk needs one of the other two.
+      if (codes.contains('oats')) 'Oats: stir into just-boiled water${have.contains('multi_kettle') || have.contains('microwave') ? ' or hot milk' : ''}, cover for 3 to 4 minutes.',
     if (have.contains('kettle') || have.contains('multi_kettle') || have.contains('microwave'))
       if (codes.contains('X001')) 'Soya chunks: soak in boiling water for 10 minutes, squeeze out the water, then season.',
     if (!have.contains('kettle') && !have.contains('multi_kettle') && !have.contains('microwave'))

@@ -188,8 +188,13 @@ test('save failure: a reply that could not be saved is not returned as saved', a
 test('timeout: a hung provider ends the request with 504 instead of waiting forever', { timeout: 3000 }, async () => {
   useDb(tables());
   fakeLlm('hang');
+  assert.equal((await post({ message: 'Hello again', threadId: THREAD })).status, 504); // nothing the app could answer itself
+  // A question the Handbook knows gets that instead of an error.
   const res = await post({ message: 'How many sets today?', threadId: THREAD });
-  assert.equal(res.status, 504);
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.match(reply, /very busy right now/);
+  assert.doesNotMatch(reply, /ABOUT YOU|SAFETY FLAGS|Asha|pregnancy|NOTE:|Open the app/);
 });
 
 // ---- food safety: restricted foods never pass silently --------------------------------------------------------
@@ -790,7 +795,7 @@ test('reply check: a context header hidden in markdown is still caught', async (
   assert.equal(replyProblem('About you: you train 3 days a week.', note), null, 'one ordinary phrase is not an echo');
 });
 
-test('regeneration that times out answers 504, not "could not answer properly"', { timeout: 5000 }, async () => {
+test('regeneration that times out: the Handbook answers, and the rejected draft is never shown', { timeout: 5000 }, async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   calls.length = 0;
   let n = 0;
@@ -800,8 +805,10 @@ test('regeneration that times out answers 504, not "could not answer properly"',
     return new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
   }) as typeof fetch;
   const res = await post({ message: 'How many sets today?', threadId: THREAD });
-  assert.equal(res.status, 504);
-  assert.equal((await res.json()).saved, false);
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.match(reply, /very busy right now/);
+  assert.doesNotMatch(reply, /ABOUT YOU|SAFETY FLAGS|Asha|pregnancy|NOTE:|Open the app/);
 });
 
 test('unified context: a failed set_logs read is stated, not treated as no lifting', async () => {
@@ -883,20 +890,22 @@ test('reply check: a draft that repeats the private context block is regenerated
   assert.match(calls[1].body.messages[0].content, /repeated your private context/);
 });
 
-test('reply check: if the context echo repeats, nothing is shown or saved (502)', async () => {
+test('reply check: if the context echo repeats, neither draft is shown or saved', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   fakeLlm([ECHO, ECHO]);
   const res = await post({ message: 'How many sets today?', threadId: THREAD });
-  assert.equal(res.status, 502);
-  assert.equal((await res.json()).saved, false);
-  assert.equal(ops.filter((o) => o.table === 'rpc:coach_commit_turn' || (o.table === 'coach_messages' && o.op === 'insert')).length, 0);
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.match(reply, /very busy right now/);
+  assert.doesNotMatch(reply, /ABOUT YOU|SAFETY FLAGS|Asha|pregnancy|NOTE:|Open the app/);
+  assert.doesNotMatch(JSON.stringify(ops), /ABOUT YOU:|SAFETY FLAGS:/);
 });
 
-test('reply check: a reply that is only memory notes counts as empty; regenerated, else refused', async () => {
+test('reply check: a reply that is only memory notes counts as empty; regenerated, else dropped', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   fakeLlm(['NOTE: likes mornings', 'NOTE: likes mornings']);
   const res = await post({ message: 'Plan my week', threadId: THREAD });
-  assert.equal(res.status, 502);
+  assert.doesNotMatch(JSON.stringify(await res.json()), /likes mornings/);
   assert.equal(calls.length, 2);
   assert.equal(factInserts().length, 0, 'no memory from a refused reply');
 });
@@ -1707,7 +1716,7 @@ test('B4 progress: a failed read is null (not empty), and other questions get no
 test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-words, water rates and starting weights', async () => {
   const { withLogFacts } = await import('../_shared/checkins.ts');
   const { withRightDays } = await import('../_shared/coach-context.ts');
-  const { cookedNotDry, tidyLists, withoutWaterRates } = await import('../_shared/red-flags.ts');
+  const { cookedNotDry, lighterMeansLighter, tidyLists, withoutWaterRates } = await import('../_shared/red-flags.ts');
   const { ownSession } = await import('../_shared/session-table.ts');
   const f = { today: '2026-12-23', daysPerWeek: 4, workouts: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-21'].map((day) => ({ day })) } as any;
   const said = '| Metric | Status | Comment |\n|---|---|---|\n| Training adherence | 0 % logged (last session 21 Dec) | You’re scheduled for 4 × 60 min sessions, but none have been logged yet. |\n| Food diary | 0 % logged | No meals recorded in the last 14 days. |\n\n1. **Log your first session of the week** – hit “Start”.\nOnce the app sees a session, a weight, and a meal, it can calculate volume. Keep going.';
@@ -1719,6 +1728,8 @@ test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-wor
   assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
   assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
   assert.equal(tidyLists('**Evening snack (≤, ≥**\n1. Eat\n3. Rest (≤10 min)\n\n---'), '**Evening snack**\n1. Eat\n2. Rest (≤10 min)');
+  assert.equal(lighterMeansLighter('Keep it lighter; aim for 1–2 reps in reserve.'), 'Keep it lighter; aim for 3 or more reps in reserve.');
+  assert.equal(lighterMeansLighter('Leave 1-3 reps in reserve.'), 'Leave 1-3 reps in reserve.');
   const plate = '| Dinner | 150 g cooked rice + 250 g cooked quinoa | 400 |';
   assert.equal(cookedNotDry(`${plate}\nAdd 150 g dry rice and 300 ml water. Rinse 250 g quinoa. Or have 150 g cooked rice cold.`), `${plate}\nAdd rice (150 g once cooked) and 300 ml water. Rinse quinoa (250 g once cooked). Or have 150 g cooked rice cold.`);
   assert.equal(withoutWaterRates('- During run: 250 ml every 15–20 min (≈ 1–1.5 L for a 25-min run).'), '- During run: sip when you are thirsty.');

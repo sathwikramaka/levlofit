@@ -16,6 +16,11 @@ test('no AI: days of food, sessions, swaps, moves and food figures come from the
   assert.match(by('today-week').reply, /Today's session: /);
   assert.match(by('swap').reply, /Tap \*\*Swap\*\*/);
   assert.match(by('move').reply, /Which day suits you\?/);
+  // A model that thinks until its tokens are gone gives no text at all: the same answers (local run 2026-12-24).
+  const empty = await play(TALKS.filter((t) => ['room-kettle', 'room-said', 'today-week'].includes(t.id)), async () => ({ raw: '', finish: 'length' }));
+  for (const id of ['room-kettle', 'room-said']) assert.match(empty.find((p) => p.talk.id === id)!.reply, /This day has about/, id);
+  assert.match(empty.find((p) => p.talk.id === 'today-week')!.reply, /Today's session: /);
+  assert.equal(empty[0].body.busy, true);
   // Fixed answers never ask the AI: that leaves the free limit to other questions.
   for (const id of ['festival', 'journey', 'exams', 'app-help', 'crash']) assert.equal(by(id).calls, 0, id);
   // Without the AI the lighter offer is words and a card; the table comes once they confirm.
