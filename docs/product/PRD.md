@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app in a pull request, not deployed. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -179,7 +179,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach food answers keep dry soya chunks within the plan's daily limit (the only daily food limit a plan holds) and take
   protein figures for common foods from the app's food data; a food, amount or raw/cooked state that is unclear stays as
   written (live since 2026-12-23, coach-chat v76).
-- Coach food numbers are written by the app, not the AI (owner decision 2026-12-23; in a pull request, not deployed):
+- Coach food numbers are written by the app, not the AI (owner decision 2026-12-23; live as coach-chat v77):
   the AI picks the foods and writes the words; code sets portions, kcal, protein, carbs, fat, totals, the soya limit and
   the gap to the plan's targets from the app's food data, and names the true source (USDA or IFCT). A food without a
   checked figure gets none, and the answer says so. Portions are fitted to the plan only for a day the coach plans; one

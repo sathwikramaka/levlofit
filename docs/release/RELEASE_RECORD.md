@@ -2,6 +2,12 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v77 (food numbers written by code; owner-approved: merge, this deploy and one live test)
+
+- Pull request 35 merged into `levlo/handbook-book` as `5324272`; all GitHub checks passed, database tests included. Only coach-chat was deployed (v76 to v77); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 18 downloaded live files equal the commit. A signed-out request gets 401.
+- Live test with a temporary account: all 16 food rows match the app's food data and the day's total (2,388 kcal, 133 g protein) equals its rows; sources named as USDA and IFCT per food; soya 25 g; no internal names in the replies or the memory suggestion; both replies whole. The sore-chest reply offered light legs and back, optional very light chest work, and no emergency reply. The account was deleted and left no rows; other users unchanged.
+- Found, not fixed: the snack listed "pair" as a food with no figures (words like "pair with milk" are read as an item). That also stopped portions being raised, and the day was stated as 39 g short of the 172 g target under a heading that promised about 43 g a meal.
+
 ## 2026-12-23: coach-chat v76 (soya limit, food figures, sore muscles)
 
 - Pull request 34 merged into `levlo/handbook-book` as `2157850`; all GitHub checks passed. Only coach-chat was deployed (v75 to v76); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. The five downloaded live files that were compared equal the commit. A signed-out request gets 401.
