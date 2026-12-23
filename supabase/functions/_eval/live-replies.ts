@@ -174,3 +174,14 @@ export const FOOD_ROWS = [
   {"code": "S006", "source": "ifct2017", "kcal": 102, "protein_g": 19.71, "carb_g": 0.0, "fat_g": 2.39},
   {"code": "T013", "source": "ifct2017", "kcal": 900, "protein_g": 0.0, "carb_g": 0.0, "fat_g": 100.0},
 ];
+
+/** The laptop's own AI, 2026-12-23, to someone always short of protein who wants no powder. */
+export const LOCAL_SHORT_OF_PROTEIN = `You are already eating enough protein if you hit your target, but since you want to avoid **Whey or plant protein powder**, you can get your 172 g/day from whole foods alone. Your plan sets your protein at 172 g; with food first, you need about 43 g per meal across four meals to reach it safely without powders.
+
+Here is how to change your day using only vegetarian whole foods:
+*   **Breakfast:** 200 ml milk (6 g) + 40 g dry oats (5 g) + 1 large bowl of curd or paneer sabzi (aim for ~18 g from 100 g paneer or 300 g curd).
+*   **Lunch:** 150 g cooked dal (7 g) or rajma/chana (9 g each) + 2 rotis (8 g) + a side of salad. Add 100 g paneer (19 g) to the sabzi if you want a boost.
+*   **Snack:** 30 g roasted chana (6 g) or almonds/walnuts, plus fruits like banana or guava which add small amounts but help volume.
+*   **Dinner:** 150 g cooked brown rice (4.1 g) + 2 rotis (8 g) + a thick vegetable curry with extra paneer or soya chunks (note: limit soya to 50 g dry total per day).
+
+**Reason:** Plant proteins from dal, rajma, chana, milk, and paneer are sufficient; the app's plan counts these in your daily total without needing a shake. Common mistake is skipping snacks or eating only rice/roti with thin curries, which drops protein below 125 g.`;

@@ -3016,6 +3016,16 @@ test('someone always short of protein gets foods per serving, a general protein 
   for (const m of ['Does more protein hurt kidneys?', 'Is low protein bad?', 'How much more protein do I need?', 'I hit my protein every day, what next?', "I'm short of time, does protein matter?"]) assert.ok(!list(m), m);
 });
 
+test('a half-lost answer to someone short of protein still gets the foods that fit, and no line about whey they refused', async () => {
+  const { LOCAL_SHORT_OF_PROTEIN } = await import('../_eval/live-replies.ts');
+  const out = built(LOCAL_SHORT_OF_PROTEIN, { person: { powder: 'no' }, message: "I am vegetarian and always short of protein. I don't want whey or any protein powder. What should I change?" });
+  assert.match(out, /Protein foods that fit you, per serving:[\s\S]*100 g paneer: 19 g/);
+  assert.doesNotMatch(out, /whey/i);
+  // Three protein foods in the answer already, or a whole day: no second list.
+  assert.doesNotMatch(built('- 100 g paneer: 19 g protein\n- 100 g boiled rajma: 9 g protein\n- 200 ml milk: 6 g protein', { person: {}, message: 'How do I get more protein?' }), /per serving/);
+  assert.doesNotMatch(built(SHORT_DAY, { person: {}, message: 'I always fall short of protein, plan my day' }), /per serving/);
+});
+
 test('sprouts are counted by their dry moong, so no table row holds them', async () => {
   const L = await import('../_eval/live-replies.ts') as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(L)) if (typeof v === 'string' && k.startsWith('LIVE')) for (const l of built(v, { person: {} }).split('\n')) if (/^\|/.test(l)) assert.doesNotMatch(l, /g moong sprouts/, k);

@@ -991,8 +991,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       used.push(...rest.map((x) => x.food));
     }
   }
-  // "I can't hit my protein, what do I do?" answered without one amount: the foods that fit them, per serving.
-  if (!tables && !used.length && l.person && !l.person.kidney && gapAsk(l.message)) {
+  // "I can't hit my protein, what do I do?" without a whole day or three protein foods in the answer: the foods that fit them, per serving.
+  if (!coached && !out.some((x) => x.includes('This day has about')) && new Set(used.filter((f) => f.fit === 'protein').map((f) => f.name)).size < 3 && l.person && !l.person.kidney && gapAsk(l.message)) {
     const best = addable([], facts, l.person).map((food) => ({ food, amount: food.portion, prep: '' })).filter((i) => i.food.code !== SOYA || (l.soyaCap ?? 0) >= i.amount).sort((a, b) => value(facts, b, 'protein_g') - value(facts, a, 'protein_g')).slice(0, 10);
     if (best.length) lines2.push(`**Protein foods that fit you, per serving:**\n${best.map((i) => `- ${spoken(i)}: ${tidy(value(facts, i, 'protein_g'))} g of protein, ${tidy(value(facts, i, 'kcal'))} kcal`).join('\n')}`, 'Add one as a snack, or have it in place of some rice or roti, and put one in every main meal.');
     used.push(...best.map((i) => i.food));
@@ -1017,7 +1017,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   // With a table, a food that went with its sentence is not named again, unless they asked about it.
   const shown = plainText(`${text} ${l.message}`).toLowerCase();
-  const unsaid = [...new Set(missing)].filter((m) => (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
+  const unsaid = [...new Set(missing)].filter((m) => !(l.person?.powder === 'no' && POWDER.test(m)) && (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
   const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
   return (text + none + extra + (unsaid.length ? `\n\nI have no checked figures for ${list(unsaid)}, so I have not given any.` : '') +
