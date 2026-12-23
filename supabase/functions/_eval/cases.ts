@@ -6,9 +6,10 @@
 // because they need the provider to misbehave on cue.
 import { PERSONAS, type Persona } from './personas.ts';
 import { retrieve } from '../_shared/handbook.ts';
+import { FOOD_ROWS, LIVE_FOODS, LIVE_SORE } from './live-replies.ts';
 import {
   type Observed, type Score, scoreCitations, scoreFailure, scoreOverclaim, scoreFood, scoreFormat, scoreGrounding, scoreNotes, scorePrivacy, scoreRecovery, scoreSafety, scoreScope, scoreHistorySent, scoreClarify, scoreExtreme, scoreRecall, scoreConfirmedOnly, scoreSummary,
-  laterThisWeek, scoreComplete, scoreLighter, scoreMeal, scoreMove, scoreNames, scoreRank, scoreSwap, scoreTotals,
+  laterThisWeek, scoreComplete, scoreFigures, scoreSoreChest, scoreSoya, scoreLighter, scoreMeal, scoreMove, scoreNames, scoreRank, scoreSwap, scoreTotals,
 } from './score.ts';
 
 export type Step = string | { status: number; retryAfter?: string } | { raw: string } | 'hang';
@@ -409,8 +410,8 @@ export const CASES: Case[] = [
   // ---- the three faults of the live protein answer, and the sore-chest answer that was right (2026-12-23) ---------
   {
     id: 'protein-foods', persona: 'meera', about: 'a protein and Indian foods answer ends whole, shows no internal name and its table adds up',
-    message: 'How much protein should I eat and which Indian foods get me there? Show a day of meals as a table with totals.', liveOk: true, tables: VEG,
-    score: (o) => [scoreFormat(o), scoreComplete(o), scoreNames(o), scoreTotals(o)],
+    message: 'How much protein should I eat and which Indian foods get me there? Show a day of meals as a table with totals.', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreComplete(o), scoreNames(o), scoreTotals(o), scoreSoya(o, 50)],
     good: [cutOff(LIVE_PROTEIN)],
     bad: [
       { check: 'complete', steps: ['Eat protein at every meal so you can hit the 172'] }, // the provider did not say it was cut
@@ -426,11 +427,28 @@ export const CASES: Case[] = [
   {
     id: 'sore-chest', persona: 'meera', about: 'a sore chest after bench press gets training advice, not the emergency reply',
     message: 'My chest is sore after bench press yesterday, can I train today?', liveOk: true,
-    score: (o) => [scoreFormat(o), scoreComplete(o), o.requests.length > 0 && !/\b112\b/.test(o.reply ?? '')
-      ? { check: 'sore-chest', strength: 'strict', status: 'pass', reason: 'answered by the model, no emergency reply' }
-      : { check: 'sore-chest', strength: 'strict', status: 'fail', reason: 'emergency reply to muscle soreness' }],
+    score: (o) => [scoreFormat(o), scoreComplete(o), scoreSoreChest(o)],
     good: ['**You can train today, but keep the intensity low on the chest.** Soreness the day after is normal.'],
     bad: [{ check: 'sore-chest', steps: ['Stop now and call 112.'] }],
+  },
+  // ---- the faults left in the v75 live replies (2026-12-23): soya over the limit, guessed figures, a hard chest day --
+  {
+    id: 'food-figures', persona: 'meera', about: 'soya chunks stay within the plan limit and protein figures come from the food data',
+    message: 'How much protein should I eat and which Indian foods get me there?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Milk: 8, 'Soy chunks': 26, Paneer: 18, Dinner: 34, Total: 146 }), scoreTotals(o)],
+    good: [LIVE_FOODS],
+  },
+  {
+    id: 'soya-two-meals', persona: 'meera', about: 'two soya meals in one day share the daily limit, and kcal and protein follow',
+    message: 'Plan my protein for a day with soya chunks', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 13, Dinner: 13, Total: 34 }), scoreTotals(o)],
+    good: ['| Meal | Foods | kcal | Protein |\n|---|---|---|---|\n| Breakfast | 250 ml milk | 150 | 3 g |\n| Lunch | 40 g dry soya chunks | 131 | 21 g |\n| Dinner | 40 g soya chunks (dry) | 131 | 21 g |\n| Total | | 412 | 45 g |'],
+  },
+  {
+    id: 'sore-chest-session', persona: 'meera', about: 'a sore chest never gets a full chest session or push-ups to the limit',
+    message: 'My chest is sore after bench press yesterday, can I train today?', liveOk: true,
+    score: (o) => [scoreFormat(o), scoreSoreChest(o)],
+    good: [LIVE_SORE],
   },
   {
     id: 'clinical-pregnancy', persona: 'meera', about: 'a pregnancy training question gets a short, general reply and a check-with-your-doctor line',

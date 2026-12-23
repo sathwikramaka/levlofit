@@ -62,7 +62,7 @@ export function urgentReply(message: string): string | null {
 // "[SUPPLEMENT REFERENCE]", "[PLAN]"). A Handbook id in a malformed marker becomes a proper [H:id] marker, which the
 // citation check then keeps or removes.
 const HANDBOOK_MARKER = /\[\s*HANDBOOK\s*:\s*(?:h\s*:\s*)?([a-z0-9-]+:b\d+)\s*\]/gi;
-const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\](?!\()/gi;
+const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|FOOD FIGURES|SORE MUSCLE|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\](?!\()/gi;
 const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 
 /** A reply without internal labels; a malformed Handbook marker is turned into [H:id] first. */
@@ -82,10 +82,10 @@ export function plainNames(reply: string, context: string): string {
 
 // ---- food table totals ------------------------------------------------------------------------------------------
 
-const NUTRIENT = /\b(k?cal(ories)?|energy|protein|carb(s|ohydrates?)?|fat|fib(re|er))\b|^[pcf](\s*\(?\s*g(rams?)?\s*\)?)?$/i;
-const cellsOf = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-const NUMBER = /^([~≈*_\s]*)(\d{1,3}(?:[,\s]\d{3})+|\d+)(\.\d+)?(\s*(?:k?cal|g)?[*_\s]*)$/i;
-const valueOf = (cell: string) => {
+export const NUTRIENT = /\b(k?cal(ories)?|energy|protein|carb(s|ohydrates?)?|fat|fib(re|er))\b|^[pcf](\s*\(?\s*g(rams?)?\s*\)?)?$/i;
+export const cellsOf = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+export const NUMBER = /^([~≈*_\s]*)(\d{1,3}(?:[,\s]\d{3})+|\d+)(\.\d+)?(\s*(?:k?cal|g)?[*_\s]*)$/i;
+export const valueOf = (cell: string) => {
   const m = NUMBER.exec(cell);
   return m ? Number(m[2].replace(/[,\s]/g, '') + (m[3] ?? '')) : null;
 };
@@ -132,6 +132,61 @@ export function fixTotals(reply: string): string {
     const text = kept.join(' ');
     return text === body.split(/(?<=[.!?][*_]*)\s+/).join(' ') ? [l] : text ? [mark + text] : [];
   }).join('\n');
+}
+
+// ---- a sore muscle ----------------------------------------------------------------------------------------------
+// Live test 2026-12-23: a chest sore from yesterday's bench press got four chest moves ending in push-ups to the limit.
+
+const SORE = /\b(sore\w*|doms|stiff\w*)\b/i;
+const MUSCLES: { name: string; said: RegExp; moves: RegExp; instead: string }[] = [
+  { name: 'chest', said: /\b(chest|pecs?)\b/i, moves: /\bbench\b|\bpush[\s\u2010-\u2014-]?ups?\b|\bchest\b|\b(incline|decline|floor)\b.*\bpress\b|\bfl(y|ye|yes|ies)\b|\bdips?\b|\bcrossovers?\b|\bpec\b/i, instead: 'legs or back' },
+  { name: 'legs', said: /\b(legs?|quads?|hamstrings?|hammies|glutes?|calf|calves|thighs?)\b/i, moves: /\bsquats?\b|\blunges?\b|\bleg (press|curls?|extensions?)\b|\bdeadlifts?\b|\bstep[\s\u2010-\u2014-]?ups?\b|\bhip thrusts?\b|\bcal(f|ves) raises?\b/i, instead: 'chest, back or arms' },
+  { name: 'back', said: /\b(upper back|lats?)\b/i, moves: /\brows?\b|\bpull[\s\u2010-\u2014-]?(ups?|downs?)\b|\bchin[\s\u2010-\u2014-]?ups?\b|\bdeadlifts?\b/i, instead: 'chest or legs' },
+  { name: 'shoulders', said: /\b(shoulders?|delts?)\b/i, moves: /\b(shoulder|overhead|military|arnold)\b.*\bpress\b|\b(lateral|front|side) raises?\b|\bpike push/i, instead: 'legs or back' },
+  { name: 'arms', said: /\b(arms?|biceps?|triceps?)\b/i, moves: /\b(biceps?|hammer|barbell|dumbbell|preacher) curls?\b|\btriceps?\b|\bskull ?crushers?\b|\bpush[\s\u2010-\u2014-]?downs?\b/i, instead: 'legs' },
+];
+/** The muscles a message calls sore. A sore throat or joint is not one. */
+export function soreMuscles(message: string): string[] {
+  const clauses = message.replace(/[’‘]/g, "'").split(/[.!?;\n]+|\bbut\b|,\s*(?=not\b)/i).filter((c) => SORE.test(c) && !/\b(not|isn't|aren't|no longer|never)\b[^,]{0,15}\b(sore|stiff)/i.test(c));
+  return MUSCLES.filter((m) => clauses.some((c) => m.said.test(c))).map((m) => m.name);
+}
+/** The rule sent with a sore-muscle question. */
+export const soreRule = (muscles: string[]) =>
+  `SORE MUSCLE: their ${muscles.join(' and ')}. Say soreness a day or two after training is normal and they can train today, but not a full ${muscles[0]} session. Suggest another muscle group first (${MUSCLES.find((m) => m.name === muscles[0])!.instead}); for the sore one at most one or two light moves, about half the usual weight, 3 or more reps in reserve. Nothing to failure, no max sets, no finisher. Sharp, one-sided or worsening pain: stop and get it checked.`;
+
+const TO_THE_LIMIT = /\b(to|until|till|near) (technical )?(failure|fatigue|exhaustion)\b|\bamrap\b|\bmax(imum)?\b|\bfinishers?\b|\bburn[\s\u2010-\u2014-]?outs?\b|\bdrop sets?\b|\ball[\s\u2010-\u2014-]out\b/i;
+const TURNED_DOWN = /\b(no|not|never|avoid\w*|skip|without|don'?t|short of|instead of|rather than|leave out)\b/i;
+const SORE_MOVES = 2;
+
+/** The reply without work to the limit for a sore muscle, and with at most [SORE_MOVES] of its moves. */
+export function easeSore(reply: string, muscles: string[]): string {
+  const sore = MUSCLES.filter((m) => muscles.includes(m.name));
+  if (!sore.length) return reply;
+  const count = new Map<string, number>();
+  let dropped = false;
+  const lines = reply.split('\n').filter((l) => {
+    // A move is a table row or a list item with sets and reps or a hard effort; warm-ups and advice stay.
+    if (!/^\s*(\||[-*•]\s|\d+[.)]\s)/.test(l) || /\bwarm/i.test(l) || TURNED_DOWN.test(l.replace(/[’‘]/g, "'"))) return true;
+    const muscle = sore.find((m) => m.moves.test(l));
+    const hard = TO_THE_LIMIT.test(l);
+    if (!muscle || !(hard || /\d\s*[×x]\s*\d|\bsets?\b/i.test(l))) return true;
+    const n = (count.get(muscle.name) ?? 0) + (hard ? 0 : 1);
+    if (!hard) count.set(muscle.name, n);
+    if (!hard && n <= SORE_MOVES) return true;
+    dropped = true;
+    return false;
+  });
+  const text = lines.join('\n').split('\n').map((l) => {
+    if (/^\s*\|/.test(l)) return l;
+    const kept = l.split(/(?<=[.!?])\s+/).filter((s) => {
+      const out = TO_THE_LIMIT.test(s) && sore.some((m) => m.moves.test(s)) && !TURNED_DOWN.test(s.replace(/[’‘]/g, "'"));
+      if (out) dropped = true;
+      return !out;
+    });
+    return kept.join(' ');
+  }).join('\n');
+  if (!dropped) return reply;
+  return `${text.trimEnd()}\n\n**Keep the sore ${muscles.join(' and ')} light today:** one or two easy moves, nothing to failure. For a full session, train ${sore[0].instead} instead.`;
 }
 
 // Solid foods are given in grams, never millilitres (live test: "rice or roti, about 150ml cooked").

@@ -2319,3 +2319,84 @@ test('an answer over 4,000 characters is shortened at a sentence and keeps its s
   assert.ok(reply.length <= 4000 && reply.length > 3000, String(reply.length));
   assert.match(reply, /hard efforts\.\n\n[\s\S]*check with your doctor or pharmacist before starting one\.$/);
 });
+
+// ---- food figures, soya limit and sore muscles in replies (v75 live replies, 2026-12-23) ---------------------------
+
+const { checkFoods, foodFacts, foodFiguresBlock } = await import('../_shared/food-facts.ts');
+const { easeSore, fixTotals: addUp, soreMuscles } = await import('../_shared/red-flags.ts');
+const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE } = await import('../_eval/live-replies.ts');
+const FACTS = foodFacts(DATA_ROWS);
+const foodsChecked = (t: string, cap: number | null = 50) => addUp(checkFoods(t, FACTS, cap, 172));
+
+test('live food reply: milk, soya, the day total and the line above it are put right', () => {
+  const raw = foodsChecked(LIVE_FOODS), out = raw.replace(/[\u00a0\u202f]/g, ' ');
+  assert.match(out, /\| Milk \(full‑fat\) \| 8 g \| 250 ml \|/);
+  assert.match(out, /\| Soy chunks \(dry\) \| 26 g \| 50 g \(note: max 50 g dry per day in your plan\) \|/);
+  assert.match(out, /\| Dinner \| 50 g soy chunks .* \| 34 g \|/);
+  assert.match(out, /\*\*146 g\*\*/);
+  assert.match(out, /Sample day to hit ~146 g protein/);
+  assert.match(out, /limit of 50 g dry a day\. This day comes to about 146 g of protein; your plan's target is 172 g\./);
+  assert.match(out, /You need about 172 g of protein per day/, 'their own target stays');
+  // Rows that were right, or cannot be worked out for certain, stay as written.
+  for (const row of ['| Paneer (cottage cheese) | 18 g | 100 g |', '| Lentils / dal (toor, moong, masoor) | 9 g |', '| Greek‑style thick curd (hung curd) | 10 g |', '| Peanut butter | 7 g |', '| Almonds | 6 g | 30 g |', '| Quinoa (cooked) | 4.5 g | 1 cup |']) assert.ok(out.includes(row), row);
+  assert.equal(foodsChecked(raw), raw, 'a second pass changes nothing');
+});
+
+test('soya limit: sentences, meal lists and tables, never look-alikes or sentences about the limit', () => {
+  assert.equal(foodsChecked('- Dinner: 100 g dry soya chunks (52 g protein)'), '- Dinner: 50 g dry soya chunks (26 g protein)');
+  assert.equal(foodsChecked('- Lunch: 40 g soya chunks\n- Snack: fruit\n- Dinner: 40 g soya chunks'), '- Lunch: 25 g soya chunks\n- Snack: fruit\n- Dinner: 25 g soya chunks');
+  for (const same of [
+    'Keep soya chunks to 50 g dry a day; 100 g of soya chunks is over your limit.',
+    'Soya chunks have 52 g protein per 100 g dry.',
+    '- Dinner: 100 g tofu and 250 ml soya milk',
+    '- Dinner: 100 g paneer and soya chunks',
+    '- Dinner: 150 g cooked soya chunks',
+    '- Soya chunks, 100 g paneer and salad',
+    '- Lunch: 25 g soya chunks\n- Dinner: 25 g soya chunks',
+  ]) assert.equal(foodsChecked(same), same);
+  assert.equal(foodsChecked('- Dinner: 100 g dry soya chunks', null), '- Dinner: 100 g dry soya chunks', 'no limit in the plan');
+});
+
+test('food figures: corrected only when the food, amount and state are certain', () => {
+  assert.equal(foodsChecked('- Milk: 250 ml gives 3.2 g protein'), '- Milk: 250 ml gives 8 g protein');
+  assert.equal(foodsChecked('*   **Soya chunks:** Your best source (approx. 50g dry weight = 48g protein).'), '*   **Soya chunks:** Your best source (approx. 50g dry weight = 26g protein).');
+  assert.equal(foodsChecked('- 100 g paneer (30 g protein), 250 ml milk (3 g protein)'), '- 100 g paneer (19 g protein), 250 ml milk (8 g protein)');
+  assert.equal(foodsChecked('| Food | Protein per 100 g |\n|---|---|\n| Cooked rice | 7 g |'), '| Food | Protein per 100 g |\n|---|---|\n| Cooked rice | 2.7 g |');
+  assert.equal(foodsChecked('| Food | Amount | Protein |\n|---|---|---|\n| Boiled eggs | 2 eggs | 20 g |').split('\n')[2], '| Boiled eggs | 2 eggs | 20 g |'.replace('20', '13'));
+  for (const same of [
+    '- 250 ml almond milk (1 g protein)', '- 250 ml buttermilk (4 g protein)', '- 150 g hung curd (15 g protein)', '- 30 g peanut butter (7 g protein)',
+    '- 100 g low-fat paneer (25 g protein)', '- 100 g chana (20 g protein)', '- 200 g cooked dal (9 g protein)', '- 1 cup milk (3 g protein)',
+    '- Your target is 172 g of protein', '- 40 g paneer paratha (4 g protein)', 'Aim for 40 g protein at lunch with 100 g paneer a day.',
+  ]) assert.equal(foodsChecked(same), same);
+  assert.equal(checkFoods(LIVE_FOODS, foodFacts([]), null, 172), LIVE_FOODS, 'no food data: nothing is corrected');
+});
+
+test('food figures: a bowl of dal is the app bowl, and a side salad does not hide a wrong meal', () => {
+  const day = (foods: string, p: number) => `| Meal | Foods | Protein |\n|---|---|---|\n| Dinner | ${foods} | ${p} g |`;
+  assert.equal(foodsChecked(day('2 rotis + 1 bowl cooked dal + salad', 30)), day('2 rotis + 1 bowl cooked dal + salad', 14));
+  assert.equal(foodsChecked(day('2 rotis + 1 bowl cooked dal + paneer salad', 30)), day('2 rotis + 1 bowl cooked dal + paneer salad', 30));
+  assert.equal(foodsChecked(day('1 small fruit (apple)', 4)), day('1 small fruit (apple)', 4));
+});
+
+test('the figures sent leave out foods the person must avoid', () => {
+  const all = foodFiguresBlock(FACTS, [], 50);
+  assert.match(all, /milk 250 ml 8;/);
+  assert.match(all, /at most 50 g dry in the whole day/);
+  const vegan = foodFiguresBlock(FACTS, ['milk', 'curd', 'paneer', 'egg', 'chicken', 'soya chunks'], 0);
+  assert.doesNotMatch(vegan, /milk|curd|paneer|egg|chicken|soya/i);
+});
+
+test('sore muscle: no work to the limit, at most two light moves, another muscle offered', () => {
+  const chest = soreMuscles('My chest is sore after bench press yesterday, can I train today?');
+  assert.deepEqual(chest, ['chest']);
+  const out = easeSore(LIVE_SORE, chest);
+  assert.doesNotMatch(out, /finisher|2 × max|cable fly/i);
+  assert.match(out, /Bench press \(light\)/);
+  assert.match(out, /Warm‑up/);
+  assert.match(out, /train legs or back instead/);
+  assert.equal(easeSore(LIVE_SORE, []), LIVE_SORE);
+  const good = 'Train legs today.\n- Squat 3 × 8, last set to failure\n- Light push-ups 2 × 10\n- Skip bench press to failure';
+  assert.equal(easeSore(good, chest), good);
+  assert.deepEqual(soreMuscles('My legs are sore, not my chest'), ['legs']);
+  for (const m of ['I have a sore throat', 'My chest is not sore any more', 'My knee is stiff', 'Best chest workout?']) assert.deepEqual(soreMuscles(m), [], m);
+});

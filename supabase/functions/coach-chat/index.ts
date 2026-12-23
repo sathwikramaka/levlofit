@@ -22,7 +22,8 @@ import {
 } from '../_shared/coach-context.ts';
 import { completeWithFallback, configFromEnv, endCleanly, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
-import { fixTotals, isClinicalTalk, plainNames, solidsInGrams, stripLabels, urgentReply, withClinicalSafety, withSupplementSafety } from '../_shared/red-flags.ts';
+import { checkFoods, FOOD_CODES, foodFacts, foodFiguresBlock, type FoodRow } from '../_shared/food-facts.ts';
+import { easeSore, fixTotals, isClinicalTalk, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, urgentReply, withClinicalSafety, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -409,7 +410,7 @@ export default {
         ctx.supabase.from('body_metrics').select('measured_on, weight_kg').eq('user_id', uid).gte('measured_on', weightSince).order('measured_on', { ascending: true }).limit(200),
       ])
       : Promise.resolve(null);
-    const [profile, plan, history, thread, facts, diet, logs, handbook, food, sets, progressRows] = await Promise.all([
+    const [profile, plan, history, thread, facts, diet, logs, handbook, food, sets, progressRows, foodRows] = await Promise.all([
       ctx.supabase.from('profiles').select('display_name, equipment, equipment_items, days_per_week, session_minutes, daily_activity, sleep_hours, injuries, water_target_ml, training_days, training_time').eq('id', uid).maybeSingle(),
       ctx.supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
       // Newest first: the recent window plus older messages the summary does not cover yet.
@@ -429,6 +430,8 @@ export default {
       ctx.supabase.from('food_log').select('day, grams, foods(kcal, protein_g, fat_g, carb_g, fiber_g), packaged_foods(kcal, protein_g, fat_g, carb_g, fiber_g)').eq('user_id', uid).gte('day', foodSince).order('day', { ascending: true }),
       liftRead,
       progressReads,
+      // The app's own food data for the foods the coach names most. Optional: without it no figure is sent or corrected.
+      ctx.supabase.from('foods').select('code, kcal, protein_g, carb_g, fat_g, fiber_g').in('code', FOOD_CODES),
     ]);
     // A failed read must not look like missing data: without the diet the food check would allow everything, and
     // without the facts, known ones could be suggested again. History, logs and Handbook titles
@@ -514,9 +517,16 @@ export default {
     // Small talk gets an explicit length instruction; a draft that is still long is regenerated once, then cut.
     const smallTalk = isSmallTalk(message);
     let ctxIn = inputs;
+    const figures = foodFacts(foodRows.error ? null : (foodRows.data ?? []) as FoodRow[]);
+    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown };
+    const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
+    let figuresText = foodFiguresBlock(figures, terms, soyaCap);
+    const sore = soreMuscles(message);
     const assemble = () => {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
+      if (f.withFood && figuresText) f.text += `\n\n${figuresText}`;
+      if (sore.length) f.text += `\n\n${soreRule(sore)}`;
       f.text += swapText;
       if (smallTalk) f.text += `\n\n${SMALL_TALK_BLOCK}`;
       const webPart = web.length ? `\n\n${webBlock(web)}` : currentTalk ? `\n\n${WEB_UNAVAILABLE}` : '';
@@ -537,6 +547,7 @@ export default {
       () => (ctxIn = { ...ctxIn, sheet: { week: null, meals: sheet.meals } }),
       () => (ctxIn = { ...ctxIn, sheet: { week: null, meals: null } }),
       () => (hits = []),
+      () => (figuresText = ''),
     ];
     let cut = 0;
     while (cut < cuts.length && estimateTokens(`${head}\n\n${first.text}`) > room) {
@@ -649,7 +660,15 @@ export default {
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22); a fixed red-flag reply is left as it is.
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
-    if (!urgent) raw = fixTotals(solidsInGrams(plainNames(stripLabels(raw), sentKeys)));
+    if (!urgent) raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
+    // Soya chunks within the plan's limit, protein figures from the app's food data, no hard work for a sore muscle
+    // (live test 2026-12-23). What they already ate is theirs to report, and Handbook text is never rewritten.
+    if (!urgent && !handbookOnly) {
+      const checked = easeSore(checkFoods(raw, figures, isMealLogTalk(message) ? null : soyaCap, typeof nutrition.proteinG === 'number' ? nutrition.proteinG : null), sore);
+      if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
+      raw = checked;
+    }
+    if (!urgent) raw = fixTotals(raw);
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));
     // A supplement answer always says who should check with a doctor or pharmacist first, unless it already does.
