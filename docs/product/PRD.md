@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit, in a pull request, not released): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (in a pull request, not released): food text beside tables, no tips on a saved condition. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -187,19 +187,22 @@ through the web app. People with medical conditions are told to involve a doctor
   suggestion is dropped when it holds a field name, plan advice or a nutrition figure the person never wrote.
 - A sore muscle gets another muscle group, or at most two light moves, never work to failure; chest pain still gets the
   fixed 112 reply (live since 2026-12-23, coach-chat v76).
-- Full audit fixes (2026-12-23, not deployed): the 112 reply catches plain English, Hinglish and Hindi wording and comes before
+- Full audit fixes (2026-12-23, live in coach-chat v78; app parts wait for the next app release): the 112 reply catches plain English, Hinglish and Hindi wording and comes before
   every limit, missing plan or AI fault, in the level check too. Thoughts of self-harm and making oneself vomit get their own
   reply with 112 and Tele-MANAS 14416 (number checked on telemanas.mohfw.gov.in). The wording is not clinician-reviewed.
-- Emergency and mental health numbers follow the country (owner decision 2026-12-23, not deployed): India 112 and 14416, the US 911
+- Emergency and mental health numbers follow the country (owner decision 2026-12-23, live in coach-chat v78): India 112 and 14416, the US 911
   and 988, also Canada, the UK, Ireland, Australia, New Zealand and Singapore, and the UAE's ambulance number, each read on an
   official site; any other country gets "your local emergency number". The app reads the country from the mobile network, without a
   location permission. Until it reports one (older app, web, no SIM) people see India's numbers "or your local emergency number".
-- Health problems that are not emergencies, and follow-up questions about them, get only "please see a doctor", with no advice (owner decision 2026-12-23, not deployed).
+- Health problems that are not emergencies, and follow-up questions about them, get only "please see a doctor", with no advice (owner decision 2026-12-23, live in coach-chat v78).
   Ordinary soreness is still answered, and training and food are still planned around a condition or injury saved in the app, with a
   check-with-your-doctor line.
+- The text around a food table holds no total of its own and never suggests soya over the daily limit; two foods named together
+  get the sum of both. Someone with a saved condition gets food and training for it but no tips on the condition itself, only the
+  check-with-your-doctor line (2026-12-23, in a pull request, not deployed).
 - The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,
   hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
-  collagen or whey is not offered to a person whose diet rules it out (2026-12-23, not deployed).
+  collagen or whey is not offered to a person whose diet rules it out (2026-12-23, live in coach-chat v78).
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.

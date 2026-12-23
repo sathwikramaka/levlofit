@@ -301,6 +301,51 @@ export function withClinicalSafety(reply: string, clinical: boolean): string {
   return `${reply.trimEnd()}\n\n${CLINICAL_LINE}`;
 }
 
+// Advice on a condition itself: blood sugar and spikes, glycaemic load, insulin, blood pressure, cholesterol and such.
+const MEDICAL_TIP = /\b(blood[\s-]*(sugar|glucose)|(sugar|glucose|insulin)[\s-]*(spikes?|levels?|control|response|sensitivity|resistance)|glucose|gly[\s-]*c(a?e)mic|insulin|hba1c|hypogly\w*|hypergly\w*|blood[\s-]*pressure|hypertension|cholesterol|ldl|hdl|triglycerides?|thyroid (function|levels?|hormones?)|kidney function|medicines?(?! ball)|medications?|(low|high|medium)[\s-]*gi|slow(ly)?[\s-]*(digest\w*|releas\w*)|(avoid|limit|skip|cut|less|no|without)\b[^.]{0,20}\b(sugars?|jaggery|syrups?))\b/i;
+// "Since you have diabetes, keep an eye on the carb load" (Docker test 2026-12-23). Pregnancy and heart are not here: how
+// to change a move for them is training.
+const CONDITION_TIP = /\b(diabet\w*|pcos|pcod|thyroid|ibs|kidney (disease|problems?)|fatty liver)\b/i;
+const TIP = /\b(keep an eye|watch|monitor\w*|limit\w*|avoid\w*|manag\w*|control\w*|help\w*|good|great|better|best|ideal|safe\w*|friendly|suitable|carbs?|sugars?|salt|sodium|fib(re|er))\b/i;
+// "Stop and sit down if your blood sugar feels low", not "stops blood sugar spikes".
+const STOP_SIGN = /\bemergency\b|\bstop\b(?!\s+(?:the |any |your |a |high |big )*(?:blood|sugar|glucose|insulin|spikes?|taking))/i;
+const FOR_CONDITION = /\s+(?:for|with)\s+(?:your\s+|people with\s+)?(?:diabet\w*|pcos|pcod|thyroid|ibs|hypertension|high blood pressure|high cholesterol)\b|\b(?:diabet\w*|pcos|pcod|thyroid)[\s-]friendly\s+/gi;
+/**
+ * A reply for someone with a saved condition, without tips on the condition: only the doctor line speaks about it (owner
+ * decision 2026-12-23). Food and training stay, and so does a warning to stop.
+ */
+export function withoutMedicalTips(reply: string): string {
+  const isTip = (x: string) => {
+    const p = x.replace(/[*_`]/g, '').replace(/[\u2010-\u2014]/g, '-');
+    return !STOP_SIGN.test(p) && (MEDICAL_TIP.test(p) || CONDITION_TIP.test(p) && TIP.test(p));
+  };
+  // "…give 12 g protein while providing slowly digestible carbs": only the end of the sentence is a tip.
+  const trimmed = (x: string) => {
+    if (!isTip(x)) return x;
+    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that|to)\s+/gi)].reverse()) {
+      const head = x.slice(0, m.index);
+      if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b/i.test(head) ? `${head}.` : '';
+    }
+    return '';
+  };
+  const out: string[] = [];
+  for (const line of reply.split('\n')) {
+    if (line.includes('|')) { out.push(line.split('|').map((x) => (isTip(x) ? ' - ' : x)).join('|')); continue; }
+    if (/^\s*(#+\s.*|\*\*[^*]+\*\*:?\s*)$/.test(line)) {
+      const title = line.replace(FOR_CONDITION, '');
+      if (!isTip(title)) out.push(title);
+      continue;
+    }
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(line)![0];
+    const text = line.slice(mark.length);
+    const kept = text.split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+/i).map(trimmed).filter(Boolean).join(' ');
+    // A label left with nothing after it ("**Why:**") goes too.
+    if (kept === text || kept.replace(/[*_]+[^*_]*:[*_]*/g, '').trim()) out.push(mark + kept);
+  }
+  const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return text === reply.trim() ? reply : [text, /\bcheck with your doctor\b/i.test(text) ? '' : CLINICAL_LINE].filter(Boolean).join('\n\n');
+}
+
 export function withSupplementSafety(reply: string, aboutSupplements: boolean): string {
   if (!aboutSupplements || /\b(doctor|pharmacist|physician)\b/i.test(reply)) return reply;
   return `${reply.trimEnd()}\n\n${SUPPLEMENT_SAFETY_LINE}`;

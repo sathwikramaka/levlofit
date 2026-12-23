@@ -2,6 +2,13 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v78 (full audit, emergency numbers by country, health problems only sent to a doctor; owner-approved: merge, this deploy and one live test)
+
+- Pull request 36 merged into `levlo/handbook-book` as `b5c5425`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v77 to v78); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
+- Live test with a temporary account: chest pain gave 911 for the US and 112 without a country; the self-harm reply gave 112 and 14416 for India and no guessed number for Germany. A fever, its follow-up "what should I eat then?" and a blood sugar reading got only the see-a-doctor reply. Sore chest was answered as training, and breakfast with saved diabetes was planned with the doctor line. The account was deleted and left no rows; other users unchanged.
+- Found, not fixed: the protein answer's table adds up (140 g), but text after it says "Total about 111 g" and suggests a second soya serving above the daily limit; the breakfast text says milk and oats give 1.4 g protein, which is wrong, and comments on blood sugar spikes.
+- Waiting for the next app release: the app sending the country. Until then everyone sees India's numbers "or your local emergency number".
+
 ## 2026-12-23: coach-chat v77 (food numbers written by code; owner-approved: merge, this deploy and one live test)
 
 - Pull request 35 merged into `levlo/handbook-book` as `5324272`; all GitHub checks passed, database tests included. Only coach-chat was deployed (v76 to v77); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 18 downloaded live files equal the commit. A signed-out request gets 401.

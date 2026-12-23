@@ -2711,3 +2711,53 @@ test('health problems: a follow-up stays with the doctor; a separate question, o
   assert.match((await res.json()).reply, /^Please see a doctor[\s\S]*start a new chat/);
   assert.equal(calls.length, 0);
 });
+
+// ---- the text around food tables, and no tips on a saved condition (v78 live replies, 2026-12-23) ----------------
+
+test('live v78 day: the text has no total of its own and no second soya serving; evening milk is in the table', async () => {
+  const { LIVE_V78_DAY } = await import('../_eval/live-replies.ts');
+  const out = built(LIVE_V78_DAY, { message: 'How much protein should I eat and which Indian foods get me there?' });
+  assert.doesNotMatch(out, /111 g|second serving|125.172 g range/);
+  assert.match(out, /\| Evening milk \| 200 ml milk \|/);
+  assert.match(out, /Log today’s meals in the Diet tab/, 'the rest stays');
+  assert.ok(sumsUp(out));
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats |\n| Lunch | 50 g dry soya chunks |\n| Dinner | 2 rotis |\n\n';
+  const focus = built(`${day.replace('Foods', 'Foods (High-Protein Focus)')}This distribution hits your 172g target.`);
+  assert.match(focus, /\*\*Total\*\*/, 'a food column that mentions protein still gets figures');
+  assert.doesNotMatch(focus, /This distribution/);
+  const hits = built(`${day}This day hits your 172 g target. Log your meals in the Diet tab.\n\n- Drink water with meals\n- Sleep 8 hours`);
+  assert.doesNotMatch(hits, /hits/);
+  assert.match(hits, /Log your meals[\s\S]*Sleep 8 hours/, 'only the claim goes');
+  for (const extra of ['Add 50 g soya chunks at dinner.', 'Adding soya chunks to lunch helps.', 'Have another 50 g dry soya chunks.']) assert.ok(!built(day + extra).includes(extra), extra);
+  assert.match(built('Add 50 g soya chunks at dinner.'), /Add 50 g soya chunks/, 'no other soya that day');
+  assert.doesNotMatch(built(`${day}You could also have another serving of soya chunks.`), /another serving/);
+  for (const keep of ['Do not add more soya chunks than that.', 'Your target is 172 g of protein a day.', 'To reach your target, add 100 g paneer at lunch.']) assert.ok(built(day + keep).includes(keep), keep);
+});
+
+test('two foods together get the sum of both; a neighbour never hides a food', () => {
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
+  assert.match(built(`${day}The milk + oats give ~14 g protein.`), /The milk \+ oats give ~12 g protein/);
+  assert.match(built('100 g paneer and 200 ml milk give 40 g protein.'), /give 25 g protein/);
+  assert.doesNotMatch(built('The milk and peanuts give 14 g of protein.'), /\d g/, 'no amounts, no figure');
+});
+
+test('a saved condition: food and training stay, tips on the condition go, the doctor line is there', async () => {
+  const { withoutMedicalTips } = await import('../_shared/red-flags.ts');
+  const { LIVE_V78_DIABETES } = await import('../_eval/live-replies.ts');
+  assert.equal(withoutMedicalTips('Eat oats with milk. Walk after dinner.'), 'Eat oats with milk. Walk after dinner.');
+  for (const m of ['**Keep your blood sugar steady with fibre.**', 'This helps stop blood sugar spikes.', 'Avoid adding sugar, jaggery, or fruit syrups to these meals.', 'Oats are a low GI food.']) assert.match(withoutMedicalTips(m), /^This touches on/, m);
+  for (const m of ['Do 3 sets of medicine ball slams.', 'Drink sugar-free coffee before training.', 'Stop training and get emergency care if you faint.']) assert.equal(withoutMedicalTips(m), m);
+  assert.match(withoutMedicalTips('**Breakfast for diabetes (vegetarian)**\n\n| Breakfast | oats | keeps blood sugar steady |'), /^\*\*Breakfast \(vegetarian\)\*\*\n\n\| Breakfast \| oats \| - \|/);
+  assert.doesNotMatch(withoutMedicalTips('Paneer has 19 g. Since you have diabetes listed in your food settings, keep an eye on the carb load.'), /carb load/);
+  assert.match(withoutMedicalTips('In pregnancy, swap the bench press for an incline press.'), /^In pregnancy, swap/, 'changing a move is training');
+  assert.match(withoutMedicalTips('Stop and sit down if your blood sugar feels low.'), /^Stop/, 'a warning to stop stays');
+  assert.match(withoutMedicalTips('This keeps your blood sugar steady.'), /^This touches on a health condition/, 'never an empty reply');
+  const saved = { 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [], health_conditions: ['diabetes'] } } };
+  for (const message of ['I have diabetes, what should I eat for breakfast?', 'What should I eat for breakfast?']) {
+    useDb(tables(saved));
+    fakeLlm([LIVE_V78_DIABETES]);
+    const { reply } = await (await post({ message, threadId: THREAD })).json();
+    assert.doesNotMatch(reply, /spike|glycaemic|1\.4 g/, message);
+    assert.match(reply, /give ~12 g protein[\s\S]*check with your doctor/, message);
+  }
+});

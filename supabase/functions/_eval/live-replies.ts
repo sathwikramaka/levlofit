@@ -95,6 +95,11 @@ export const LIVE_V76 = [
 ].join('\n');
 export const LIVE_V76_NOTE = "NOTE: schedule: ** aim to spread protein ≈ 43 g across four meals (your plan’s “proteinPerMeal” guideline) to support muscle‑protein synthesis throughout the day.";
 
+// Two v78 answers of 2026-12-23: the text around the tables is word for word; the tables are as the model most likely
+// sent them, before the app wrote the figures.
+export const LIVE_V78_DAY = "**How to hit the target with a vegetarian kitchen**\n\n1. **Breakfast:** 200 ml milk + 40 g dry oats + 30 g peanuts\n2. **Mid-morning snack:** 100 g paneer\n3. **Lunch:** 150 ml cooked dal + 2 rotis + 100 g boiled chickpeas\n4. **Afternoon snack:** 50 g dry soya chunks + 20 g almonds\n5. **Dinner:** 150 g cooked quinoa + 100 g boiled rajma + 1 roti\n6. **Evening milk:** 200 ml milk: 6 g protein.\n\nTotal ≈ 111 g; add another 25 g by increasing paneer to 150 g or adding a second serving of soy‑chunks (still ≤ 50 g dry). This brings you to the 125‑172 g range, and you can push toward the 172 g goal by modestly enlarging the paneer or dal portions.\n\n**Next step:** Log today’s meals in the Diet tab.";
+export const LIVE_V78_DIABETES = "**Breakfast for diabetes (vegetarian, protein‑rich, balanced carbs)**\n\n| Meal | Foods |\n| --- | --- |\n| Breakfast | 200 ml milk + 40 g dry oats + 1 apple + 10 g almonds |\n\n*Why it works*: The milk + oats give ~14 g protein, helping meet the ~43 g per meal target while providing slowly digestible carbs. Adding a fruit supplies fiber and a modest glycaemic load, and almonds add healthy fat and a bit more protein to blunt post‑meal glucose spikes.\n\n**Next step**: Prepare the oats with milk on the stove (about 5 min), stir in chopped almonds, and serve with the apple on the side.\n\n*Note*: This breakfast follows your vegetarian diet and stays within the daily limit of 50 g dry soya chunks (none used). If you notice any blood‑sugar spikes, adjust the fruit portion or add a bit more protein (e.g., extra paneer cubes).";
+
 export const FOOD_ROWS = [
   {"code": "A010", "source": "ifct2017", "kcal": 321, "protein_g": 7.16, "carb_g": 66.82, "fat_g": 1.92},
   {"code": "A011", "source": "ifct2017", "kcal": 354, "protein_g": 7.44, "carb_g": 76.75, "fat_g": 1.14},
