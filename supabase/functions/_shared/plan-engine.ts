@@ -38,7 +38,7 @@
 // (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
 // week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.9.0';
+export const ENGINE_VERSION = '3.10.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -124,6 +124,8 @@ export interface PlanInput {
   conditions?: Condition[]; // Build my plate health conditions (3.3)
   trainingDays?: number[]; // weekdays the person can train, 1 = Monday (3.4); absent or empty = any day
   trainingTime?: TrainingTime; // when they usually can train (3.4)
+  dislikes?: string[]; // 3.10: foods they said they will not eat in a food check-in; kept out by name, never a whole food group
+  proteinStep?: 'low'; // 3.10: they said the full protein target is too much for now
 }
 
 export type FindingLevel = 'stop' | 'change' | 'advice' | 'info';
@@ -196,6 +198,7 @@ export interface Plan {
     };
     proteinPerKg: number;
     proteinWeightKg: number | null; // 3.8: the BMI 30 weight proteinPerKg is multiplied by; null when it is full body weight
+    proteinFullG?: number; // 3.10: the full target, only while a lower first step is in use
     proteinRangeG: [number, number]; // 3.9: the useful range, 1.6 to 2.2 g per kg of the same weight (Morton 2018)
     proteinG: number;
     proteinPerMeal: { grams: number; everyHours: [number, number]; mealsToReachTarget: number; source: string }; // 3.7
@@ -246,6 +249,9 @@ export const RULES = {
   r_older_multi: { id: 'r_older_multi', appliesWhen: 'age 65 or over', action: 'balance and strength work on this many days a week, at least', value: 3, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day: 1.6 for most people (where the gain in muscle from more protein levels off), up to 2.2 for an experienced lifter cutting or recomposing, or anyone in a hard cut', value: [1.6, 2.2] as [number, number], evidence: ['research'], source: 'Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384, doi:10.1136/bjsports-2017-097608 (gains plateau at 1.62 g/kg, 95% CI up to 2.2); ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_protein_ref_bmi: { id: 'r_protein_ref_bmi', appliesWhen: 'BMI 30 or more', action: 'protein is worked out from the weight at this BMI for the person\'s height, not the full body weight (the g per kg stays r_protein)', value: 30, evidence: ['research'], source: 'Protein requirement in obesity (Weijs, Curr Opin Clin Nutr Metab Care 2025;28(1):27-32), doi:10.1097/MCO.0000000000001087' },
+  // The best days the coach's own gap advice builds from the app's food data (2026-12-23), as a share of the day's
+  // energy and the most in grams: the low end of what 1,400 to 2,700 kcal days reached, also without soya.
+  r_protein_food_reach: { id: 'r_protein_food_reach', appliesWhen: 'vegetarian, eggitarian or vegan without protein powder', action: 'the share of the day\'s energy that protein reaches from food alone, and the most in grams; a target above it gets a note, never a silent miss', value: { vegetarian: { share: 0.24, most: 145 }, eggitarian: { share: 0.27, most: 155 }, vegan: { share: 0.22, most: 130 } }, evidence: ['coaching'], source: 'Levlofit estimate from days built with the app\'s food data' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
   r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
@@ -642,6 +648,8 @@ export function validateInput(raw: unknown): PlanInput {
     conditions: x.conditions == null ? undefined : listOf('conditions', CONDITIONS),
     trainingDays: x.trainingDays == null ? undefined : weekdays(x.trainingDays),
     trainingTime: optOneOf('trainingTime', TRAINING_TIMES),
+    dislikes: x.dislikes == null ? undefined : textList('dislikes', 20, 40),
+    proteinStep: optOneOf('proteinStep', ['low'] as const),
   };
   for (const [k, v] of Object.entries(optional)) if (v !== undefined) (input as unknown as Record<string, unknown>)[k] = v;
   return input;
@@ -1086,7 +1094,8 @@ export function generatePlan(raw: PlanInput): Plan {
   if (weightGoal === 'cut') energy = Math.max(energy, Math.min(CUT_FLOOR_KCAL[input.sex], maintenance));
   const floor = energy === maintenance * factor ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
-  const proteinPerKg = proteinPerKgFor(weightGoal, input.goals, input.pace);
+  const fullPerKg = proteinPerKgFor(weightGoal, input.goals, input.pace);
+  const proteinPerKg = input.proteinStep === 'low' ? PROTEIN_RANGE[0] : fullPerKg;
   const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
   const proteinG = Math.round(proteinKg * proteinPerKg);
   if (proteinKg < input.weightKg && bmiValue < OBESITY_HOLD_BMI) {
@@ -1096,6 +1105,13 @@ export function generatePlan(raw: PlanInput): Plan {
       title: 'Protein is set from a lighter reference weight',
       why: `At a BMI of ${bmiValue}, a target from your full ${input.weightKg} kg would count weight that needs little protein. Your ${proteinG} g a day uses ${proteinKg} kg, the weight at BMI 30 for your height. A doctor or dietitian can confirm it.`,
       source: `${SRC.proteinObesity}; ${SRC.issnProtein}`,
+    });
+  }
+  if (proteinPerKg < fullPerKg) {
+    findings.push({
+      id: 'protein_step', level: 'change', title: `Protein starts at ${proteinG} g a day`,
+      why: `You said ${Math.round(proteinKg * fullPerKg)} g was too much for now. ${proteinG} g is the low end of the range that supports muscle, so it is a sound first step. The next food check-in asks whether you are ready to move up.`,
+      source: RULES.r_protein.source,
     });
   }
   // ISSN: about 0.25 g/kg per meal, 20 to 40 g, every 3 to 4 hours.
@@ -1108,6 +1124,21 @@ export function generatePlan(raw: PlanInput): Plan {
     ...input.restrictions.flatMap((r) => RESTRICTION_EXCLUDES[r]),
     ...tagsFromWords(input.otherRestrictions ?? []),
   ]);
+  // 3.10 (owner request 2026-12-23): a target that food alone will hardly reach is said when the plan is built, not found
+  // out at dinner. Not for a condition where the amount of protein is the doctor's call.
+  const eats = input.diet === 'vegetarian' && excluded.has('dairy') ? 'vegan' : input.diet;
+  const reachRule = eats === 'non_vegetarian' ? null : RULES.r_protein_food_reach.value[eats];
+  const reach = reachRule && Math.floor(Math.min((reachRule.share * energy) / 4, reachRule.most) / 5) * 5;
+  if (reach && proteinG > reach && !input.supplements?.includes('protein_powder') && !medicalHold && !input.healthFlags?.includes('pregnancy') && !input.conditions?.some((c) => c === 'kidney' || c === 'pregnancy')) {
+    const low = Math.round(proteinKg * PROTEIN_RANGE[0]);
+    findings.push({
+      id: 'protein_from_food', level: 'advice', title: `${proteinG} g of protein is a stretch from food alone`,
+      why: `Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, a day of ${input.diet} food with protein in every meal reaches about ${reach} g. ` +
+        (reach >= low ? `Aim for ${low} g first: from there on it supports muscle, and more is a bonus.` : `Take ${reach} g as your target for now, spread over the day.`) +
+        (weightGoal === 'cut' && (input.pace ?? 'balanced') !== 'easy' ? ' An easier pace leaves more room for food.' : '') + ' Ask Levlofit AI how to close the gap with food.',
+      source: `${RULES.r_protein.source}; ${RULES.r_protein_food_reach.source}`,
+    });
+  }
 
   const levels = input.goals.map((g) => ({ name: g.name, level: levelOf(g) }));
   const bmi = { value: bmiValue, category: bmiCategory(bmiValue) };
@@ -1166,11 +1197,12 @@ export function generatePlan(raw: PlanInput): Plan {
       proteinPerKg,
       proteinWeightKg: proteinKg < input.weightKg ? proteinKg : null,
       proteinRangeG: [Math.round(proteinKg * PROTEIN_RANGE[0]), Math.round(proteinKg * PROTEIN_RANGE[1])],
+      ...(proteinPerKg < fullPerKg ? { proteinFullG: Math.round(proteinKg * fullPerKg) } : {}),
       proteinG,
       proteinPerMeal: { grams: mealG, everyHours: [3, 4], mealsToReachTarget: Math.ceil(proteinG / mealG), source: RULES.r_protein_meal.source },
       maxSoyaChunksDryG: excluded.has('soy') ? 0 : MAX_SOYA_CHUNKS_DRY_G,
       excludedFoodTags: [...excluded].sort(),
-      customExclusions: input.otherRestrictions ?? [],
+      customExclusions: [...new Set([...(input.otherRestrictions ?? []), ...(input.dislikes ?? [])])],
       supplements: supplementAdvice(input, proteinG, excluded),
     },
     sources: [

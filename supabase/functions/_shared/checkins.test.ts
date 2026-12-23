@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
   nextPace, plannedDays,
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
-  stalledLifts, testLevel, triggered, rangeProblem,
+  stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, foodAnswers,
 } from './checkins.ts';
+import { readFileSync } from 'node:fs';
 
 const day = (offset: number, from = '2026-12-22') => new Date(Date.parse(`${from}T00:00:00Z`) + offset * 864e5).toISOString().slice(0, 10);
 const base = (over: Partial<CheckinFacts> = {}): CheckinFacts => ({
@@ -17,15 +18,88 @@ const base = (over: Partial<CheckinFacts> = {}): CheckinFacts => ({
 const sessions = (days: number[], extra: Partial<CheckinFacts['workouts'][number]> = {}) => days.map((d) => ({ day: day(d), goal: 'strength', rpe: 7, notes: 'pain: none', ...extra }));
 const kinds = (f: CheckinFacts) => triggered(f).map((d) => d.kind);
 
-test('a new person gets the level test on day one, and nothing else', () => {
+test('a new person gets the food talk and then the level test on day one, and nothing else', () => {
   const f = base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [] });
-  assert.deepEqual(kinds(f), ['level_test']);
-  assert.equal(dueCheckin(f).raise?.kind, 'level_test');
+  assert.deepEqual(kinds(f), ['level_test', 'food_setup']);
+  assert.deepEqual(dueCheckin(f).raise, { kind: 'food_setup', reason: FOOD_START });
+  const start = { id: 1, kind: 'food_setup', reason: FOOD_START, created_at: '2026-12-22T09:00:00Z', answered_at: null as string | null, dismissed_at: null };
+  assert.equal(dueCheckin({ ...f, past: [start] }).open?.id, 1, 'open: it stays that day');
+  const closed = { ...start, answered_at: '2026-12-22T09:02:00Z' };
+  assert.equal(dueCheckin({ ...f, past: [closed] }).raise?.kind, 'level_test', 'the food talk is part of the intake and does not use up the day');
+  const both = { ...f, past: [{ id: 2, kind: 'level_test', reason: 'x', created_at: '2026-12-22T10:00:00Z', answered_at: '2026-12-22T10:05:00Z', dismissed_at: null }, closed], foodDays: [{ day: '2026-12-22', kcal: 900, proteinG: 30, entries: 2 }] };
+  assert.equal(dueCheckin(both).raise, null, 'then the day is done, also after food is logged');
+  // Left open: the next day the test comes, and an open test or pain question shows before the food talk.
+  const next = { ...f, today: '2026-12-23', past: [start] };
+  assert.equal(dueCheckin(next).raise?.kind, 'level_test');
+  const two = { ...next, past: [start, { id: 3, kind: 'pain', reason: 'x', created_at: '2026-12-23T08:00:00Z', answered_at: null, dismissed_at: null }] };
+  assert.equal(dueCheckin(two).open?.kind, 'pain', 'read again with both open, the safety question still shows');
+  assert.equal(dueCheckin({ ...two, past: [...two.past].reverse() }).open?.kind, 'pain');
+});
+
+const veg = (over: Partial<NonNullable<CheckinFacts['food']>> = {}) => ({ diet: { diet_type: 'vegetarian' }, conditions: [], proteinFrom: 125, ...over });
+const talk = (answers: Record<string, unknown>, ago = 0, kind = 'food_setup') => ({ kind, reason: FOOD_START, created_at: day(-ago), answered_at: day(-ago), dismissed_at: null, answers });
+const ids = (f: Partial<CheckinFacts>, reason = FOOD_START) => cardFor('food_setup', { ...base({ proteinTarget: 172, past: [], food: veg() }), ...f }, reason).questions.map((q) => q.id);
+
+test('the food talk asks what a dietitian asks, only about foods they may eat, and never a target or powder with a health condition', () => {
+  assert.deepEqual(ids({}), ['protein_powder', 'eat_more', 'avoid', 'target']);
+  const card = cardFor('food_setup', { ...base({ proteinTarget: 172, past: [], food: veg({ diet: { diet_type: 'vegetarian', restrictions: ['lactose'] } }) }) }, FOOD_START);
+  assert.deepEqual(card.questions[1].options!.map((o) => o.value), ['dal', 'chana_rajma', 'soya', 'sprouts', 'none']);
+  assert.match(card.questions[3].text, /172 g a day/);
+  assert.deepEqual(ids({ food: veg({ conditions: ['diabetes'] }) }), ['eat_more', 'avoid']);
+  assert.deepEqual(ids({ medicalHold: true }), ['eat_more', 'avoid'], 'a health screen flag is a hold');
+  assert.deepEqual(ids({ pregnant: true }), ['eat_more', 'avoid']);
+  assert.deepEqual(ids({ food: veg({ conditions: ['kidney'] }) }), ['avoid'], 'no push to more protein foods with a kidney condition');
+});
+
+test('the food talk comes again about every 4 weeks, only for someone who logs, with what they said last time', () => {
+  const past = [talk({ protein_powder: 'no', avoid: ['soya'], target: 'too_much' }, 29), { kind: 'food_setup', reason: 'You started logging food.', created_at: day(-28), answered_at: day(-28), dismissed_at: null }];
+  const f = base({ past, workouts: sessions([-9, -6, -2]), food: veg({ proteinFull: 172 }), proteinTarget: 125 });
+  const due = triggered(f).find((d) => d.kind === 'food_setup')!;
+  assert.match(due.reason, /^It has been 28 days since we last talked/);
+  assert.ok(!kinds({ ...f, workouts: [] }).includes('food_setup'), 'not for someone who is away');
+  assert.ok(!kinds({ ...f, today: day(-3) }).includes('food_setup'), 'not before 4 weeks');
+  const card = cardFor('food_setup', f, due.reason);
+  assert.match(card.questions[0].help!, /food only/);
+  assert.match(card.questions[2].help!, /soya chunks/);
+  // On the lower step the question is about moving up: "doable" must not bring back the amount that was too much.
+  assert.match(card.questions[3].text, /on 125 g .*full 172 g/);
+  assert.deepEqual(card.questions[3].options!.map((o) => o.value), ['ok', 'too_much']);
+});
+
+test('food answers: the newest answer to each question counts, and they change the plan only when something changed', () => {
+  const had = foodAnswers([talk({ protein_powder: 'no', avoid: ['curd'], eat_more: ['dal', 'curd'], target: 'too_much' }, 40), talk({ avoid: ['milk'], target: 'stretch' }, 5)]);
+  assert.deepEqual(had, { powder: 'no', powderInChat: false, more: ['dal', 'curd'], avoid: ['milk'], lowTarget: true });
+  assert.equal(foodAnswers([talk({ target: 'too_much' }, 40), talk({ target: 'ok' }, 5)]).lowTarget, false);
+  const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] as string[], supplements: [] as string[], proteinTarget: 172, proteinFrom: 125 };
+  const low = applyAnswers('food_setup', { target: 'too_much' }, ctx);
+  assert.ok(low.rebuild && /start with 125 g/.test(low.note));
+  const kept = applyAnswers('food_setup', { target: 'too_much', eat_more: ['dal', 'curd'], avoid: ['dal'] }, { ...ctx, proteinTarget: 125 });
+  assert.match(kept.note, /I kept 125 g.*starting with curd/);
+  const up = applyAnswers('food_setup', { target: 'ok' }, { ...ctx, proteinTarget: 125, proteinFull: 172 });
+  assert.ok(up.rebuild && /up to 172 g/.test(up.note));
+  assert.equal(applyAnswers('food_setup', { target: 'too_much' }, { ...ctx, proteinTarget: 125, proteinFull: 172 }).rebuild, false, 'staying changes nothing');
+  assert.equal(applyAnswers('food_setup', { target: 'ok' }, ctx).rebuild, false);
+  assert.ok(applyAnswers('food_setup', { avoid: ['curd'] }, ctx).rebuild);
+  assert.equal(applyAnswers('food_setup', { budget: 'low' }, ctx).diet.budget_tier, 'low');
+  assert.match(coachBrief({ facts: base({ past: [talk({ protein_powder: 'no', avoid: ['milk'], eat_more: ['dal'] }, 60)] }), due: null }) ?? '', /can eat more dal; will not eat milk \(never suggest it\); wants protein from food only/);
+});
+
+test('a food they will not eat leaves every meal the app plans, and nothing else goes with it', () => {
+  const src = readFileSync(new URL('../../../app/lib/diet_plan.dart', import.meta.url), 'utf8');
+  const all = [...src.slice(src.indexOf('_catalogue ='), src.indexOf('const dishRecipes')).matchAll(/^  '([^']+)': \('([^']+)', \d/gm)].map((m) => m[2].toLowerCase());
+  assert.ok(all.length > 40);
+  const out = (k: string) => all.filter((n) => FOOD_PICKS[k].keepOut.some((w) => n.includes(w)));
+  assert.deepEqual(Object.fromEntries(Object.keys(FOOD_PICKS).map((k) => [k, out(k)])), {
+    curd: ['curd (dahi)'], milk: ['cow milk', 'corn flakes', 'muesli'], paneer: ['paneer (indian cottage cheese)'],
+    dal: ['toor dal (split pigeon peas)', 'moong dal (split mung beans)', 'masoor dal (red lentils)', 'moong dal chilla (lentil pancake)'],
+    chana_rajma: ['kidney beans (rajma)', 'black chickpeas (kala chana)'], soya: ['soya chunks'], sprouts: ['sprouted mung salad'],
+    eggs: ['eggs, boiled'], chicken: ['chicken breast'], fish: ['rohu fish'],
+  });
 });
 
 test('no level test under a medical hold or in pregnancy', () => {
-  assert.deepEqual(kinds(base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [], medicalHold: true })), []);
-  assert.deepEqual(kinds(base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [], pregnant: true })), []);
+  assert.deepEqual(kinds(base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [], medicalHold: true })), ['food_setup']);
+  assert.deepEqual(kinds(base({ planCreatedAt: '2026-12-22T08:00:00Z', tests: [], past: [], pregnant: true })), ['food_setup']);
 });
 
 test('a skipped level test is asked once more only after 3 more logged sessions', () => {
@@ -202,13 +276,18 @@ test('proactive coach: a stalled weight on a cut offers one bounded food step, a
 test('proactive coach: low protein adds one planned shake, low recovery can shorten sessions one step', () => {
   const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] as string[], supplements: ['creatine'] };
   assert.ok(cardFor('food_off', { levelTests: [], daysPerWeek: 3 }).questions[0].options!.some((o) => o.value === 'protein'));
-  const p = applyAnswers('food_off', { why: 'protein' }, ctx);
+  const p = applyAnswers('food_off', { why: 'protein', protein_powder: 'yes' }, ctx);
   assert.deepEqual(p.diet, { supplements: ['creatine', 'protein_powder'] });
-  assert.match(p.note, /Dal, soya chunks, paneer, curd and eggs still come first/);
+  assert.match(p.note, /Food still comes first/);
+  // Never a powder for someone who did not say yes, and only foods they eat (owner request 2026-12-23).
+  const foodOnly = applyAnswers('food_off', { why: 'protein' }, { ...ctx, diet: { diet_type: 'vegetarian' }, food: foodAnswers([talk({ protein_powder: 'no', avoid: ['soya'] })]) });
+  assert.deepEqual(foodOnly.diet, {});
+  assert.match(foodOnly.note, /dal, chana or rajma, sprouts, paneer, curd/);
+  assert.doesNotMatch(foodOnly.note, /egg|soya|powder|shake/);
   assert.deepEqual(applyAnswers('food_off', { why: 'protein' }, { ...ctx, supplements: ['protein_powder'] }).diet, {}, 'already planned');
   const flagged = applyAnswers('food_off', { why: 'protein' }, { ...ctx, healthFlags: ['diabetes'] });
   assert.deepEqual(flagged.diet, {}, 'a health flag gets food advice, not a powder');
-  assert.match(flagged.note, /sattu/);
+  assert.match(flagged.note, /^Food first/);
   const lr = cardFor('low_recovery', { levelTests: [], daysPerWeek: 3 });
   assert.deepEqual(lr.questions.map((q) => q.id), ['sleep_hours', 'activity', 'load']);
   const short = applyAnswers('low_recovery', { load: 'shorter' }, ctx);

@@ -221,10 +221,13 @@ export type Limits = {
   soyaCap: number | null; proteinG: number | null; kcal: number | null; message: string;
   person?: Person; // without it no food is added
   proteinFrom?: number | null; // the low end of the plan's useful protein range
+  foodOnly?: boolean; // they just answered "food only": the foods that do it come next
+  reachNote?: string | null; // the plan's own note that food alone will hardly reach the protein target
+  weightGoal?: string | null; easyPace?: boolean; // on a cut, going over the energy is no daily habit
 };
 /** Who the day is for. [terms]: food words they must not be offered (restrictedTerms). [saved]: foods in their diary and planned meals. */
 export type Person = { diet: string | null; terms: string[]; saved: string; savedCodes: string[]; said: string[]; noCooking: boolean; kidney: boolean;
-  noSoaking?: boolean; powder?: 'no' | 'offer' | 'plant' | null; shakes?: number }; // powder null: said nothing we can rely on, so none is offered
+  noSoaking?: boolean; powder?: 'no' | 'offer' | 'plant' | null; askPowder?: boolean; shakes?: number }; // powder null: said nothing we can rely on, so none is offered
 
 const NOT_LIKED = /\b(dislikes?|hates?|don'?t (?:like|eat|want|have|use|add|include|give|put|suggest)|doesn'?t (?:like|eat|want)|do not (?:like|eat|want|use|add|include|give|put|suggest)|does not (?:like|eat)|can'?t (?:eat|have|stand)|cannot eat|avoids?|allerg\w*|intoleran\w*|no|not|without|never|sick of|bored of|tired of)\b/i;
 /** The parts of what they said that turn food down: "I don't want whey, suggest paneer, curd or milk" refuses whey only. */
@@ -244,6 +247,23 @@ export function powderSaid(newestFirst: string[]): 'no' | 'ok' | null {
   }
   return null;
 }
+/** Asked once, when a day falls short and nobody has asked them yet (owner request 2026-12-23). */
+export const POWDER_ASK = 'Would you be open to a protein powder, or do you want food only?';
+export const powderOffer = (plant: boolean) => `One more option, never a must: a ${plant ? 'plant ' : ''}protein powder, a serving as its label says. ${SUPPLEMENT_SAFETY_LINE}`;
+const powderLine = (p: Person): string[] => (p.powder !== 'offer' && p.powder !== 'plant' ? [] : [p.askPowder ? POWDER_ASK : powderOffer(p.powder === 'plant')]);
+/** Their own yes or no to protein powder in this message; [asked]: the coach's last message put the question. Asking about powder is neither. */
+export function powderAnswer(message: string, asked: boolean): 'yes' | 'no' | null {
+  const t = plainText(message.replace(/’/g, "'")).trim();
+  if (powderSaid([t]) === 'no') return 'no';
+  if (POWDER.test(t) && !t.includes('?') && /^(?:yes\W+)?i(?:'m| am| can| could| do|'ve| have)?(?: \w+)? (?:take|taking|drink|use|using|started|start|okay|ok|fine|open|happy|bought|want)\b/i.test(t)) return 'yes';
+  if (!asked || t.length > 80) return null;
+  if (/^(?:no|nope|nah|nahi|nahin|not (?:really|now|for me)|never|(?:just |only )?food|neither)\b(?! problem| issue| worries)/i.test(t)) return 'no';
+  return /^(?:yes|yeah|yep|yup|sure|haan|i(?:'m| am) (?:open|ok|okay|fine)|open to it|powder|either)\b/i.test(t) ? 'yes' : null;
+}
+/** "Your target of 172 g can be met entirely with whole foods": wrong for a plan whose note says food will hardly reach it. */
+const ALL_FROM_FOOD = /\b(?:protein|targets?|goals?|\d+ ?g)\b[^.!?\n]*\b(?:can|could|will|is|are|easily)\b[^.!?\n]*\b(?:met|reach\w*|hit|cover\w*|achiev\w*|possible|doable|enough)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b|\byou can\b[^.!?\n]*\b(?:meet|reach|hit|cover|get|achieve)\b[^.!?\n]*\b(?:targets?|goals?|all (?:of )?(?:your|the) protein|\d+ ?g)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b/i;
+const overclaims = (s: string) => ALL_FROM_FOOD.test(plainText(s)) && !/\b(?:hard\w*|difficult|not|cannot|tough|stretch|without a powder is)\b|n['’]t\b/i.test(s);
+const withoutOverclaim = (reply: string) => reply.split('\n').map((l) => (l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)\s+/).filter((s) => !overclaims(s)).join(' '))).join('\n');
 /** The model's answer without the powder it offers someone who said no; "without whey" may stay. */
 function withoutPowder(reply: string): string {
   const offers = (x: string) => POWDER.test(plainText(x)) && !/\b(no|not|without|never|skip|instead of|rather than|don['’]?t|need(?:ing)? no)\b/i.test(x);
@@ -388,15 +408,18 @@ function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
     if (unknown) more.push(`${changes.length ? `About ${left} g is still missing. ` : ''}Some foods in this day have no checked figures, so I kept room for their calories, and the real gap may be smaller.`);
     else more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : 'Your calories leave no room for more protein from the foods that fit you.');
   }
+  // A target food cannot reach is said plainly, with the one they can keep for now (owner request 2026-12-23).
   if (l.proteinFrom && !(changes.length && end.protein >= l.proteinFrom)) more.push(now >= l.proteinFrom ? `Your plan's useful range starts at ${l.proteinFrom} g, so this day is already inside it.`
-    : `Aim for ${l.proteinFrom} g first, where your plan's useful range starts.`);
-  if (over) more.push(`If you are fine with going over your calories, add ${spoken(over.item)} ${at(over.meal)}: ${over.protein} g more protein and ${over.kcal} kcal more.`);
+    : unknown ? `Aim for ${l.proteinFrom} g first, where your plan's useful range starts.`
+    : `So a realistic target for now is about ${end.protein} g a day from food; ${l.proteinFrom} g, where your plan's useful range starts, is the next step.`);
+  if (over && l.weightGoal === 'cut') more.push(`On a hard training day you can add ${spoken(over.item)} ${at(over.meal)}: ${over.protein} g more protein and ${over.kcal} kcal more. Not every day, or your fat loss slows.${l.easyPace ? '' : ' An easier pace leaves more room for food; ask me to change it.'}`);
+  else if (over) more.push(`If you are fine with going over your calories, add ${spoken(over.item)} ${at(over.meal)}: ${over.protein} g more protein and ${over.kcal} kcal more.`);
   if (more.length) lines.push('', more.join(' '));
   // Spreading is a habit of its own and adds nothing to the total.
   const main = labels.flatMap((x, n) => (/breakfast|lunch|dinner|supper/i.test(x) && n < day.length ? [{ x: at(n).replace(/^at /, ''), g: protein[n] }] : [])).sort((a, b) => a.g - b.g), top = main[main.length - 1];
   if (main.length > 1 && main[0].g < 20 && top.g >= 2 * main[0].g && !changes.some((c) => at(c.meal) === `at ${main[0].x}`)) lines.push('', `Spread it out too: ${main[0].x} has ${main[0].g} g and ${top.x} ${top.g} g. Move a protein food from ${top.x} to ${main[0].x}; the total stays the same, but every meal then has its share.`);
   if (p.shakes && p.powder !== 'no') lines.push('', `The ${p.shakes > 1 ? `${p.shakes} protein shakes` : 'protein shake'} a day in your plan ${p.shakes > 1 ? 'are' : 'is'} not in this table.`);
-  else if (p.powder === 'offer' || p.powder === 'plant') lines.push('', `One more option, never a must: a ${p.powder === 'plant' ? 'plant ' : ''}protein powder, a serving as its label says. ${SUPPLEMENT_SAFETY_LINE}`);
+  else lines.push(...powderLine(p).flatMap((x) => ['', x]));
   return { lines, used: [...changes.map((c) => c.item.food), ...(over ? [over.item.food] : [])] };
 }
 
@@ -854,7 +877,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const theirSoya = theirDay(limits.message) || /\bhow (much|many)\b[^?]*\b(in|does|do)\b/i.test(limits.message) ? Math.max(0, ...[...plainText(limits.message).matchAll(SOYA_AMOUNT)].map((m) => Number(m[1]))) : 0;
   const over = limits.soyaCap !== null && theirSoya > limits.soyaCap;
   const l = over ? { ...limits, soyaCap: theirSoya } : limits;
-  const lines = (limits.person?.powder === 'no' ? withoutPowder(reply) : reply).split('\n');
+  const claimed = limits.reachNote ? withoutOverclaim(reply) : reply;
+  const lines = (limits.person?.powder === 'no' || limits.person?.askPowder ? withoutPowder(claimed) : claimed).split('\n');
   const out: string[] = [], used: Food[] = [], missing: string[] = [];
   const askedSource = /\b(IFCT|USDA|database)\b|\b(source|where)\b[^?]*\b(numbers?|figures?|values?|data)\b|\b(numbers?|figures?|values?|data)\b[^?]*\b(source|from)\b/i.test(l.message);
   const planned = plannedTable(sheet);
@@ -995,11 +1019,13 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
   }
   // "I can't hit my protein, what do I do?" without a whole day or three protein foods in the answer: the foods that fit them, per serving.
-  if (!coached && !out.some((x) => x.includes('This day has about')) && new Set(used.filter((f) => f.fit === 'protein').map((f) => f.name)).size < 3 && l.person && !l.person.kidney && gapAsk(l.message)) {
+  if (!coached && !out.some((x) => x.includes('This day has about')) && new Set(used.filter((f) => f.fit === 'protein').map((f) => f.name)).size < 3 && l.person && !l.person.kidney && (gapAsk(l.message) || l.foodOnly)) {
     const best = addable([], facts, l.person).map((food) => ({ food, amount: food.portion, prep: '' })).filter((i) => i.food.code !== SOYA || (l.soyaCap ?? 0) >= i.amount).sort((a, b) => value(facts, b, 'protein_g') - value(facts, a, 'protein_g')).slice(0, 10);
-    if (best.length) lines2.push(`**Protein foods that fit you, per serving:**\n${best.map((i) => `- ${spoken(i)}: ${tidy(value(facts, i, 'protein_g'))} g of protein, ${tidy(value(facts, i, 'kcal'))} kcal`).join('\n')}`, 'Add one as a snack, or have it in place of some rice or roti, and put one in every main meal.');
+    if (best.length) lines2.push(`**Protein foods that fit you, per serving:**\n${best.map((i) => `- ${spoken(i)}: ${tidy(value(facts, i, 'protein_g'))} g of protein, ${tidy(value(facts, i, 'kcal'))} kcal`).join('\n')}`, 'Add one as a snack, or have it in place of some rice or roti, and put one in every main meal.', ...(l.person.askPowder ? powderLine(l.person) : []));
     used.push(...best.map((i) => i.food));
   }
+  // Someone short of protein hears what food can reach, from the plan's own note, never that food covers it all.
+  if (!coached && l.reachNote && l.person && !l.person.kidney && !out.some((x) => x.includes('This day has about')) && (gapAsk(l.message) || l.foodOnly)) lines2.push(l.reachNote);
   const body = out.join(' ');
   if (cutText && l.proteinG && l.kcal && (/\b(how (?:much|many)|what)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b[^.?!]*\b(should|need|targets?|goals?|aim|a day|per day|daily)\b|\b(should|need|targets?|goals?|aim)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(l.message) || /\b(your|daily) (?:\w+ )?(?:targets?|goals?)\b/i.test(cutText)) && !numbers(body).some((n) => near(n, l.proteinG!)))
     lines2.push(`Your plan's targets are ${l.kcal.toLocaleString('en-US')} kcal and ${l.proteinG} g of protein a day.`);

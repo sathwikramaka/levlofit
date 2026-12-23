@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (in a pull request, not deployed; the cards wait for the next app release): the food talk on day one and about every 4 weeks. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 
@@ -40,14 +40,15 @@ check).
 ### Coach check-ins (`coach_checkin.dart`, coach-chat `_shared/checkins.ts`)
 
 A card on Today under today's session, only when the person's logs give the coach a reason; at most one a day.
-Answer opens a sheet of at most 3 questions (the quick test lists its tests); Not now hides it (the health check has
+Answer opens a sheet of at most 3 questions (the food talk has 4, the quick test lists its tests); Not now hides it (the health check has
 none). An answer that changes the plan rebuilds it, then the card says what changed.
 
 | Check-in | Raised when |
 |---|---|
 | Find your level (quick test) | A plan with no test yet; asked once more after 3 logged sessions if skipped |
 | First week | 3 workouts logged |
-| Food setup | First food logged, or the first week answered |
+| Food talk (powder, foods to eat more of, foods they will not eat, how the protein target feels) | Day one, before the quick test and beside the day's one check-in; then about every 4 weeks for someone with 3 logged sessions in 14 days or 3 logged food days |
+| Food setup (budget, cooking time) | First food logged, or the first week answered, at least 3 days after the food talk |
 | Ready for more | 6 workouts and 2 weigh-ins logged |
 | Re-test | 12 logged sessions of the main goal since the last test |
 | Progress has slowed | A lift with no new best across its last 6 sessions, or 4 weigh-ins over 3 weeks off the aim |
