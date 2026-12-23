@@ -25,7 +25,7 @@ import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCit
 import { kitchenOf, kitchenRule, withinKitchen } from '../_shared/kitchen.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -673,7 +673,7 @@ export default {
       if (retry.ok && !replyProblem(retry.text, NOTE)) raw = retry.text;
       if (wordCount(raw.replace(NOTE, '')) > SMALL_TALK_MAX_WORDS) raw = firstSentences(raw.replace(NOTE, ''));
     }
-    let sentKeys = first.text;
+    let sentKeys = first.text, wrote = raw; // wrote: the answer as the AI gave it
     let named = restrictedMentions(raw.replace(NOTE, ''), terms);
     if (named.length) {
       const again = buildCoachContext({ ...ctxIn, forceDiet: true });
@@ -688,6 +688,7 @@ export default {
         console.log(JSON.stringify({ event: 'food_fix_short', ok: llm.ok }));
       }
       if (llm.ok && !replyProblem(llm.text, NOTE)) raw = llm.text;
+      wrote = raw;
       raw = withoutAvoided(raw, terms); // told once and still there: the food goes, not only a warning under it
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
@@ -742,7 +743,7 @@ export default {
     const wantKcal = handbookOnly ? null : askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
     // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
-    const fixed = handbookOnly || byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek) ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk');
+    const fixed = handbookOnly || byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk');
     if (byPace) raw = byPace.reply + (byPace.pace ? `\nPLAN: pace=${byPace.pace}` : '');
     const setTo = handbookOnly || !plan.data.input ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
     raw = raw.replace(PLAN_LINE, '').trim();
@@ -824,7 +825,7 @@ export default {
       const seen = raw.replace(NOTE, '');
       named = [...new Set([...named.filter((n) => seen.toLowerCase().includes(n.toLowerCase())), ...restrictedMentions(seen, terms)])];
     }
-    raw = fixTotals(pain ? withoutPain(raw, pain) : raw);
+    raw = withoutOrphans(wrote, fixTotals(pain ? withoutPain(raw, pain) : raw));
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));
     // A supplement answer always says who should check with a doctor or pharmacist first, unless it already does.
@@ -833,7 +834,7 @@ export default {
     // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
-      const text = withoutJumps(withoutInjuryTips(saved.conditions.length ? withoutMedicalTips(answer) : answer), message);
+      const text = withoutJumps(withoutPainFixes(withoutInjuryTips(saved.conditions.length ? withoutMedicalTips(answer) : answer)), message);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       return citeWeb(sourced.text, web).text + (pain ? `\n\n${painLine(pain)}` : '') + (named.length ? restrictedFooter(named) : '');
     };

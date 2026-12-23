@@ -90,6 +90,8 @@ export const isOwnSession = (message: string) => !isSwapTalk(message) && !PAST.t
 const LIFT = /\b(?:bench(?: press)?|squats?|deadlifts?|rows?|fl(?:y|ye|yes|ies)|curls?|push-?downs?|pull-?downs?|pull-?ups?|chin-?ups?|push-?ups?|lunges?|leg (?:press|extensions?|curls?)|hip thrusts?|(?:overhead|shoulder|chest|incline|dumbbell) (?:press|extensions?)|(?:lateral|front|calf) raises?|planks?|crunch(?:es)?|dips?|farmer['’]?s? (?:walk|carry)|(?:loaded )?carry|triceps extensions?|skull ?crushers?|burpees?)\b/gi;
 const DOSE = /\d\s*[×x]\s*\d|\b\d+\s*(?:-|–|to)?\s*\d*\s*(?:sets?|reps?)\b/i;
 const LOAD = /\d\s*%\s*(?:of\s+)?(?:your\s+)?(?:1\s?-?RM|one[- ]rep max|max\b)/i;
+// "0.5-1 min per km slower than your 5 km pace": no source gives it for them.
+const PACE = /\d\s*(?:min(?:ute)?s?|s|sec(?:ond)?s?)\s*(?:per|a|\/)\s*(?:km|kilomet\w+|mile)\b/i;
 const SPLIT = /\b(?:push|pull|legs?|upper(?: body)?|lower(?: body)?)[- ](?:day|session)\b|\bpush\/pull\b/i;
 const plain = (s: string) => s.replace(/^(\s*)\*(?=\s)/, '$1-').replace(/[*_`]/g, '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f\u2009]/g, ' ');
 const isItem = (l: string | undefined) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l ?? '');
@@ -360,7 +362,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
   return lines.flatMap((l) => {
     if (/^\s*\|/.test(l)) return [l];
     if (level) l = l.replace(/\b(level )\d\b/gi, `$1${level}`); // the table's own level
-    if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
+    if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?:\([^)]*\)\W*)?(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
       || isItem(l) && plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim().length > 9 && nums(plain(/Warm-up: .*/.exec(ours)![0])).includes(nums(plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())))) return []; // the table brings it
     // "High knees | targets heart and lungs | 3 sets x 8-12 | rest 90 s": the row the table has, once more as text.
     if (/\|[^|]*\btargets\b|\|\s*rest \d/i.test(l) && ours.includes('| Sets')) return [];
@@ -400,6 +402,14 @@ export function ownSession(reply: string, typed: string, sheet: string | null, t
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = l.includes('|') ? all : all.filter((s) => !LOAD.test(plain(s)));
     return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('')) ? [kept.join(' ')] : [];
   }).join('\n');
+  if (!/\d ?(?:km|k|miles?)\b/i.test(message)) reply = reply.split('\n').flatMap((l) => {
+    const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = l.includes('|') || /\[[HRW]/.test(l) ? all : all.filter((s) => !PACE.test(plain(s)));
+    return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('')) ? [kept.join(' ')] : [];
+  }).join('\n');
+  // "Deadlifts at 50 % load": of what, nobody set.
+  reply = reply.replace(/\b(?:at|with|using) (?:about |around )?[≈~]?\d+(?:\s*[-–]\s*\d+)?\s*% (?:of (?:your )?)?(?:usual |working |normal )?(?:load|weight)\b/gi, 'with a light weight');
+  // "2 x 30-minute easy walks (≈70-80 % fat)": the share of fat burnt is a guess.
+  reply = reply.replace(/\s*\([≈~]?\s*\d+(?:\s*[-–]\s*\d+)?\s*%\s*(?:of (?:the )?energy from )?fat\)/gi, '');
   if (!sheet && !known && !unwell(message) && (asksLighter(message) || isLighterTalk(message) && EASIER.test(message))) return LIGHTER_RULE;
   // "Here's your plan for today" over exercises of the AI's own, to "my chest is sore, can I train?".
   const calledTheirs = sheet !== null && !TO_ORDER.test(message) && !isSwapTalk(message) && !PAST.test(message) && /\b(?:plan|session|workout) for today\b|\btoday['’]s (?:plan|session|workout)\b/i.test(plain(reply)) && reply.split('\n').some((l, i, all) => l.includes('|') && isRule(all[i + 1]) && doses(all[i + 2] ?? ''));
@@ -415,7 +425,8 @@ export function ownSession(reply: string, typed: string, sheet: string | null, t
   const isWorkout = (at: number) => {
     let n = 0;
     for (let k = at + 2; k < lines.length && lines[k].includes('|'); k++) if (doses(lines[k])) n++;
-    return n >= 2 || /\b(?:exercises?|moves?|movements?|lifts?)\b/i.test(plain(lines[at]));
+    // "| Warm-up | 3 min easy cardio |" over the session: our table brings both.
+    return n >= 2 || /^\W*warm-?up\b/i.test(plain(lines[at])) || /\b(?:exercises?|moves?|movements?|lifts?)\b/i.test(plain(lines[at]));
   };
   for (let i = 0; i < lines.length; i++) {
     let end = i;

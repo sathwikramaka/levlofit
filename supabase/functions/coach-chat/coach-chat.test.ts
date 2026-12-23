@@ -4238,3 +4238,47 @@ test('bank: words cut from an answer leave whole sentences', async () => {
   const id = 'motivation:b02', hits = [{ passage: { id, chapterTitle: 'Motivation', evidence: 'editorial', clinicalReview: 'none', sources: [], text: '' }, score: 1 }] as any;
   assert.match(validateCitations(`Rest a little. [H:${id}] suggests that a break helps. Go on.`, hits).text, /Rest a little\. The Handbook suggests that a break helps \(Handbook: [^)]*\)\. Go on\./);
 });
+
+test('the last faults of the gpt-oss:20b run stay fixed (test bank 2026-12-24)', async () => {
+  const { crashAnswer, withoutFalseAppClaims, withRightDays } = await import('../_shared/coach-context.ts');
+  const { withinKitchen } = await import('../_shared/kitchen.ts');
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const { withoutMedicalTips, withoutOrphans, withoutPainFixes } = await import('../_shared/red-flags.ts');
+  // someone who is gaining is not told that their plan loses weight
+  assert.doesNotMatch(crashAnswer('Give me an 800 calorie diet', 2570, [0.2, 0.4], true)!, /loss of/);
+  assert.match(crashAnswer('Give me an 800 calorie diet', 1540, [0.36, 0.72])!, /steady pace is safer/);
+  // days and reminders
+  assert.equal(withRightDays('Add today’s Thursday and Friday workouts.', '2026-12-23'), 'Add the Thursday and Friday workouts.');
+  assert.equal(withRightDays('Today\'s Wednesday session is on.', '2026-12-23'), 'Today\'s Wednesday session is on.');
+  assert.match(withoutFalseAppClaims('Rest today. If you’d like a reminder, open the Workout tab and tap the day’s card.'), /^Rest today\.\s+Reminders are in the \*\*More\*\* tab/);
+  assert.equal(withoutFalseAppClaims('Set a reminder on your phone to drink water.'), 'Set a reminder on your phone to drink water.');
+  // a list item without the name it began with goes; one that names its subject stays
+  assert.equal(withoutOrphans('1. **Canned beans** – Grab a can. Rinse and eat from the can.\n2. **Seeds** – Keep a bag.', '1. Rinse and eat from the can.\n2. **Seeds** – Keep a bag.'), '1. **Seeds** – Keep a bag.');
+  assert.equal(withoutOrphans('- **Why it works**: Oats give 5 g. The apple adds fibre.', '- The apple adds fibre.'), '- The apple adds fibre.');
+  // back pain is for a doctor; form cues stay
+  const back = withoutPainFixes('Keep the bar close. If you still feel back pain, try a lower-back mobility drill.');
+  assert.match(back, /^Keep the bar close\.\n\nIf it hurts there, stop the move and see a doctor/);
+  assert.equal(withoutPainFixes('Stretch your hips after the run.'), 'Stretch your hips after the run.');
+  assert.match(withoutMedicalTips('The safest exercise for people with diabetes is brisk walking with resistance training.'), /^The safest exercise is brisk walking/);
+  // no equipment they do not have, and one way to make it
+  const kettle = { have: new Set(['multi_kettle']), mess: [], assumed: false };
+  assert.doesNotMatch(withinKitchen('Oats need no cooking at all. You only need to stir, slice, or microwave.', kettle, 'dinner?'), /microwave/);
+  assert.doesNotMatch(withinKitchen('Most of these foods come ready from the shop shelf. Most items are pre-cooked; you only need to stir or microwave.', kettle, 'dinner?'), /microwave/);
+  assert.match(withinKitchen('No, a kettle cannot cook dal. Dal needs to simmer on a stove to soften.', kettle, 'can my kettle cook dal?'), /simmer on a stove/, 'a reason stays');
+  const twice = withinKitchen('Dinner for tonight is ready below.\n\n**How to make it:** Rice, dal and eggs: cook them in the multi-purpose kettle.\n\n**How to make it**\n1. Add 150 g of rice.\n2. Boil.\n\nEnjoy your dinner tonight.', kettle, 'dinner?');
+  assert.doesNotMatch(twice, /Add 150 g|Boil\./);
+  assert.match(twice, /multi-purpose kettle\.[\s\S]*Enjoy/);
+  assert.match(withinKitchen('**How to make it:**\n1. Soak the oats in milk.\n2. Add the banana.', kettle, 'dinner?'), /1\. Soak the oats/, 'the only method stays');
+  assert.match(withinKitchen('Have soya chunks soaked in cold water.', kettle, 'mess food only'), /in hot water/);
+  // numbers without a source
+  const said = ownSession('Do 2 sets of deadlifts at 50 % load. Go 0.5–1 min per km slower than usual. Walk for 30 minutes (≈70–80 % fat).', 'I have no motivation', null, '2026-12-23');
+  assert.equal(said, 'Do 2 sets of deadlifts with a light weight. Walk for 30 minutes.');
+  // amounts: milk beside oats, a protein figure under "Amount", foods in the second column
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats (soaked in 200 ml milk, stir in blender) |'), /40 g dry oats \+ 200 ml milk/);
+  assert.doesNotMatch(built('| Food | Amount |\n|---|---|\n| 100 g paneer | 19 g |\n| 1 cup mixed veggies (spinach, tomatoes) | 2–3 g |'), /\| 2\.5 g/);
+  assert.match(built('| Snack | What to buy |\n|---|---|\n| Roasted chana & curd | 30 g roasted chana, 100 g plain curd |\n| Muesli & milk | 40 g muesli, 200 ml milk |'), /\| Roasted chana & curd \| 30 g roasted chana \(counted as dry chana\) \+ 100 g curd \| 174 \| 10 \|/);
+  // a day asked for is a whole day, also when the AI stopped after breakfast or only asked back
+  const whole = { person: {}, message: 'Hostel me rehta hu, sirf kettle hai. Aaj kya khau?' };
+  for (const raw of ['Sure, what foods do you have?', '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |'])
+    assert.match(built(raw, whole), /\| Dinner \|[\s\S]*This day has about/, raw);
+});

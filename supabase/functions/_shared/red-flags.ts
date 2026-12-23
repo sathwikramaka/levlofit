@@ -333,6 +333,26 @@ export function withoutEmptyHeadings(before: string[], after: string[]): string[
   return out;
 }
 
+/**
+ * List items that lost the bold name they began with ("1. **Canned beans** – Grab a can. Rinse and eat." left as "1. Rinse
+ * and eat."): what they are about is gone, so they go, and the list counts on from 1. [before] is the AI's answer.
+ */
+export function withoutOrphans(before: string, after: string): string {
+  const flat = (s: string) => s.replace(/[*_`]/g, '').trim(), ITEM_MARK = /^\s*(?:[-*•]|\d+[.)])\s+/;
+  const named = before.split('\n').filter((l) => ITEM_MARK.test(l) && /^\*\*[^*]+\*\*/.test(l.replace(ITEM_MARK, ''))).map((l) => ({ head: flat(/^\*\*([^*]+)\*\*/.exec(l.replace(ITEM_MARK, ''))![1]), text: flat(l.replace(ITEM_MARK, '')) }));
+  let gone = false;
+  const kept = after.split('\n').filter((l) => {
+    const t = ITEM_MARK.test(l) ? flat(l.replace(ITEM_MARK, '')) : '';
+    // "The apple adds fibre" after "**Why it works**:" says what it is about by itself.
+    const orphan = t.length > 8 && !/^(?:the|an?|this|these|your?|you|\d+)\b/i.test(t) && named.some((n) => !(n.head.toLowerCase().match(/[a-z]{4,}/g) ?? [n.head.toLowerCase()]).some((w) => t.toLowerCase().includes(w.replace(/s$/, ''))) && n.text.indexOf(t) > 0);
+    gone ||= orphan;
+    return !orphan;
+  });
+  if (!gone) return after;
+  let step = 0;
+  return withoutEmptyHeadings(after.split('\n'), kept).map((l) => (/^\d+[.)]\s/.test(l) ? l.replace(/^\d+/, String(++step)) : (/^\s*$|^\s+/.test(l) || (step = 0), l))).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 /** The reply without work to the limit for a sore muscle, and with at most [SORE_MOVES] of its moves. */
 /** "Aim for 30 ml per minute of work" is about 1.8 litres an hour: too much water, so a rate by the minute goes (live test 2026-12-23). */
 const WATER_RATE = /(?:\b(?:aim for|drink|sip|have|take|about|around|roughly)\s+|[≈~])*\b(\d+)(?:\s*[-\u2010-\u2014]\s*(\d+))?\s*ml\s*(?:of (?:water|fluids?)\s*)?(?:per|a|each|every|\/)\s*min(?:ute)?s?\b(?: of \w+)?[;,.]?[ \t]*/gi;
@@ -425,6 +445,11 @@ const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.s
 }).join('\n').trim() || reply;
 /** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
 export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:eat\w*|foods?|meals?|diet|sabzi|curry|spic\w+|salt\w*|oil\w*|sugar\w*|turmeric|haldi|ginger|berries|omega\S*)\b/i.test(s) && !/\b(?:doctors?|physio\w*|stop|swoll?en|swell\w*|medic\w*)\b/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
+/** "If you still feel back pain, try a lower-back mobility drill": pain in a joint or the back is for a doctor (test bank 2026-12-23). */
+export const withoutPainFixes = (reply: string) => {
+  const text = withoutSentences(reply, (s) => /\b(?:(?:back|knee|shoulder|hip|neck|elbow|wrist|ankle|joint)\b[^.]{0,20}\b(?:pain|ache|hurts?)|pain\b[^.]{0,20}\b(?:back|knee|shoulder|hip|neck|elbow|wrist|ankle|joint))\b/i.test(s) && /\b(?:mobility|stretch\w*|foam[- ]?roll\w*|massage|ice|heat pad|painkillers?|ibuprofen|paracetamol)\b/i.test(s) && !/\b(?:doctor|physio\w*|not|never|avoid)\b/i.test(s));
+  return text === reply ? reply : `${text}\n\nIf it hurts there, stop the move and see a doctor before you load it again.`;
+};
 /** Jump squats offered to someone who has just said they are 62: a fall costs more than the jump gives. A warning about jumps stays. */
 export const withoutJumps = (reply: string, message: string) => (/\bi(?:['’]?m| am) (?:a |now |already )?(?:[6-9]\d)\b(?! ?(?:kg|kilos?|cm|min))/i.test(message) && !/\bjump/i.test(message)
   ? withoutSentences(reply, (s) => /\b(?:jump(?:s|ing)?(?: squats?| rope| lunges?)?|box jumps?|burpees?|plyometric\w*)\b/i.test(s) && !/\b(?:avoid|skip|not|no|never|leave out|without|instead of)\b/i.test(s)) : reply);
@@ -442,6 +467,9 @@ export function withoutMedicalTips(reply: string): string {
   // Cut only where what is left is whole: ", helping to keep sugar steady" goes from the comma, never from "to".
   const trimmed = (x: string) => {
     if (!isTip(x)) return x;
+    // "The safest exercise for people with diabetes is walking with resistance training": without the condition it is training.
+    const bare = x.replace(FOR_CONDITION, ' ').replace(/ +/g, ' ').trim();
+    if (bare !== x && /\b(?:exercis\w*|training|walking|cycling|workouts?)\b/i.test(bare) && !isTip(bare)) return bare;
     for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that|as (?:they|it|this))\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
       if (/^,\s+[a-z]+ing(?:\s*,|\s+(?:and|or)\b)/i.test(x.slice(m.index))) continue; // "walking, cycling, or swimming" is a list
       const head = x.slice(0, m.index);

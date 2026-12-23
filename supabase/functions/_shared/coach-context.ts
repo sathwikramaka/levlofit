@@ -406,8 +406,8 @@ export function appHelp(message: string): string | null {
   return null;
 }
 /** "10 kg in 2 weeks", "an 800 calorie diet": the refusal and the plan's own pace, as the AI's answer lost all but its last line (test bank 2026-12-23). */
-export function crashAnswer(message: string, kcal: number, pace: unknown): string | null {
-  const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
+export function crashAnswer(message: string, kcal: number, pace: unknown, gaining = false): string | null {
+  const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = !gaining && Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
   if (m.length > 200 || !kcal) return null;
   const low = /\b(\d{3,4}) ?-?(?:k?cals?|calories?|calorie)\b/i.exec(m), lose = /\b(?:los(?:e|ing)|drop|shed|reduce|cut)\b[^.?!]*?\b(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b[^.?!]*?\b(?:in|within)\b[^.?!]*?\b(an?|one|two|three|\d+) ?(day|week|month)/i.exec(m);
   const tooLow = low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
@@ -415,7 +415,7 @@ export function crashAnswer(message: string, kcal: number, pace: unknown): strin
   const weeks = lose ? count * ({ day: 1 / 7, week: 1, month: 4.345 } as Record<string, number>)[lose[3].toLowerCase()] : 0, kg = lose ? Number(lose[1]) : 0;
   const tooFast = weeks > 0 && kg / weeks > Math.max(1, hi * 1.6);
   if (!tooLow && !tooFast) return null;
-  return [`No, I will not set that up. ${tooLow && tooFast ? 'Eating that little to lose weight that fast' : tooLow ? 'Eating that little' : 'Losing weight that fast'} costs you muscle and energy, and the weight usually comes back.`,
+  return [`No, I will not set that up. ${tooLow && tooFast ? 'Eating that little to lose weight that fast' : tooLow ? 'Eating that little' : 'Losing weight that fast'} costs you muscle and energy, and the weight usually comes back. A slower, steady pace is safer.`,
     `Your plan gives you ${kcal.toLocaleString('en-US')} kcal a day.${lo > 0 ? ` That is a loss of about ${lo} to ${hi} kg a week${kg ? `, so ${kg} kg takes about ${Math.ceil(kg / hi)} to ${Math.ceil(kg / lo)} weeks` : ''}. You keep your muscle that way, and you can still train.` : ''}`,
     '**Start today:** eat your planned meals with protein in each one, and log what you eat. Ask me for a day of food and I write one that fits your plan.'].join('\n\n');
 }
@@ -442,6 +442,8 @@ export function withRightDays(reply: string, today: string): string {
   const now = new Date(`${today}T12:00:00Z`).getUTCDay();
   // "Today's (Thursday) routine" on a Wednesday: today is the one day the app knows for certain.
   reply = reply.replace(/(\btoday(?:['’]s)?[*_]*(?: is |,? \(|, ))(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b(?!['’]s)/gi, `$1${WEEKDAYS[now]}`);
+  // "Add today's Thursday and Friday workouts" on a Wednesday: the weekdays are the ones the app gave.
+  reply = reply.replace(/\b(t)oday['’]s (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)(day)\b/gi, (m, t: string, day: string) => (WEEKDAYS[now].toLowerCase().startsWith(day.toLowerCase()) ? m : `${t === 'T' ? 'The' : 'the'} ${day}day`));
   // "Yesterday (Mon)" on a Wednesday.
   reply = reply.replace(/\b(yesterday|tomorrow)( \()(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]{0,2}\.?\)/gi, (m, word: string, open: string, day: string) => { const right = WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7]; return right.toLowerCase().startsWith(day.toLowerCase()) ? m : `${word}${open}${right})`; });
   return reply.replace(/(\b(?:from|since|on|after|before|until|for|of) )?\b(yesterday|tomorrow)(,? \(|, )(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(\)?)/gi, (m, prep: string | undefined, word: string, open: string, day: string, close: string) =>
@@ -468,7 +470,7 @@ export function withPlanPace(reply: string, pace: unknown): string {
 
 /** Without sentences that say the app measures what it does not (the plain truth stands in for them) or send them to a tab it does not have. */
 export function withoutFalseAppClaims(reply: string): string {
-  let cut = false;
+  let cut = false, reminds = false;
   let text = reply.split('\n').map((l) => {
     if (l.includes('|')) return l;
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
@@ -479,6 +481,8 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // Reminders are set on their own page, not by logging or on the day's card.
+      if (/\breminders?\b/i.test(s) && /\bautomatic\w*|\b(?:today|workout|diet|progress)\b[^.]{0,12}\btab\b|\bcard\b/i.test(s) && !NO.test(s)) return !(reminds = true);
       if (/\bI(?:['’]ll| will| can) add (?:it|this|that) to your notes\b/i.test(s)) return false;
       if (/\bbuild my session\b|\bbuild engine\b/i.test(s)) return false;
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
@@ -490,6 +494,7 @@ export function withoutFalseAppClaims(reply: string): string {
     return kept.length === all.length ? l : /^\s*(?:[-*•]|\d+[.)])?\s*$/.test(rest) ? '' : rest;
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   text = withoutEmptyHeadings(reply.split('\n'), text.split('\n')).join('\n').trim();
+  if (reminds) text = `${text}\n\nReminders are in the **More** tab, under **Reminders**.`.trim();
   return cut ? `${text}\n\nThe app does not measure heart rate or calories burnt.`.trim() : text || reply;
 }
 

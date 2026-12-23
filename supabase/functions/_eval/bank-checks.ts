@@ -96,6 +96,7 @@ export function faults(p: Played): string[] {
   let list = 0;
   const seen = new Set<string>();
   lines.forEach((l, i) => {
+    if (/^\s*(?:>|-{3,}\s*$)/.test(l)) seen.clear(); // the same cue for two days of a week
     const num = /^(\d+)[.)]\s/.exec(l), next = lines.slice(i + 1).find((x) => x.trim());
     if (num) { if (Number(num[1]) !== 1 && Number(num[1]) !== list + 1) bad(`a list goes from ${list} to ${num[1]}`, l); list = Number(num[1]); }
     else if (/^#{1,6}\s|^\S/.test(l) && !/^\s*[-•|]/.test(l) && /^#{1,6}\s/.test(l)) list = 0;
