@@ -2734,10 +2734,17 @@ test('live v78 day: the text has no total of its own and no second soya serving;
   for (const keep of ['Do not add more soya chunks than that.', 'Your target is 172 g of protein a day.', 'To reach your target, add 100 g paneer at lunch.']) assert.ok(built(day + keep).includes(keep), keep);
 });
 
-test('two foods together get the sum of both; a neighbour never hides a food', () => {
+test('two foods together: under a table the sentence goes, without one it gets the sum of both', () => {
   const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
-  assert.match(built(`${day}The milk + oats give ~14 g protein.`), /The milk \+ oats give ~12 g protein/);
   assert.match(built('100 g paneer and 200 ml milk give 40 g protein.'), /give 25 g protein/);
+  // Under a table with figures, a sentence that adds foods up goes, whatever its numbers (v79 live test).
+  for (const m of ['Milk + oats (5 g) + soya chunks (13 g) give ~14 g protein right away.', 'The milk + oats give ~14 g protein.', 'Oats, milk and an apple provide about 300 kcal.', 'Together, paneer and dal total 40 g.', 'You get 14 g of protein from milk and oats.', 'Milk and oats = 14 g.']) {
+    const out = built(`${day}Stir well. ${m} Serve hot.`);
+    assert.ok(!out.includes(m.slice(0, 12)), m);
+    assert.match(out, /Stir well\. Serve hot\./, m);
+  }
+  for (const m of ['Cook the rice and dal, then add 100 g paneer.', 'Milk and oats are cheap and easy to cook.', 'Paneer and dal provide protein.', 'Have 200 ml milk and 40 g dry oats before 9 am.']) assert.ok(built(day + m).includes(m), m);
+  assert.match(built(`${day}100 g paneer has 19 g protein and 200 ml milk has 6 g protein.`), /paneer has 19 g[\s\S]*milk has 6 g/, 'one food at a time stays');
   assert.doesNotMatch(built('The milk and peanuts give 14 g of protein.'), /\d g/, 'no amounts, no figure');
 });
 
@@ -2758,6 +2765,27 @@ test('a saved condition: food and training stay, tips on the condition go, the d
     fakeLlm([LIVE_V78_DIABETES]);
     const { reply } = await (await post({ message, threadId: THREAD })).json();
     assert.doesNotMatch(reply, /spike|glycaemic|1\.4 g/, message);
-    assert.match(reply, /give ~12 g protein[\s\S]*check with your doctor/, message);
+    assert.doesNotMatch(reply, /milk \+ oats give|Why it works/, message);
+    assert.match(reply, /\| 14 \|[\s\S]*Prepare the oats[\s\S]*check with your doctor/, message);
   }
+});
+
+test('v79 live breakfast: no sum under the table, no loose end, and a hidden character never hides a food or an allergen', async () => {
+  const { visible } = await import('../_shared/llm.ts');
+  const { withoutMedicalTips } = await import('../_shared/red-flags.ts');
+  assert.equal(visible('Cur\u200bd, pea\u200dnuts, \ufeffmilk'), 'Curd, peanuts, milk');
+  assert.equal(visible('क्\u200dष 👨\u200d👩'), 'क्\u200dष 👨\u200d👩', 'Hindi letters and emoji keep their joiners');
+  assert.equal(withoutMedicalTips('The apple adds fibre and a modest carb portion, helping to keep blood sugar steady.').split('\n')[0], 'The apple adds fibre and a modest carb portion.');
+  assert.doesNotMatch(withoutMedicalTips('Eat it slowly to keep blood sugar steady. Add almonds, helping to blunt glucose spikes.'), /helping|slowly to|\bto\./);
+  const { LIVE_V79_BREAKFAST } = await import('../_eval/live-replies.ts');
+  const diet = (restrictions: string[]) => ({ 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions, other_restrictions: [], health_conditions: ['diabetes'] } } });
+  useDb(tables(diet([])));
+  fakeLlm([`${LIVE_V79_BREAKFAST}\n\n| Food | Amount |\n|---|---|\n| Cur\u200bd | 100 g |`]);
+  const { reply } = await (await post({ message: 'I have diabetes, what should I eat for breakfast?', threadId: THREAD })).json();
+  assert.doesNotMatch(reply, /14 g protein|helping|not known|blood sugar/);
+  assert.match(reply, /\| 433 \| 25 \|[\s\S]*The apple adds fibre and a modest carb load\.[\s\S]*\| 100 g curd \| 61 \| 3 \|/);
+  useDb(tables(diet(['peanut'])));
+  fakeLlm(['Snack on roasted pea\u200bnuts.', 'Snack on roasted chana.']);
+  await post({ message: 'Give me a snack idea', threadId: THREAD });
+  assert.ok(calls.length > 1, 'the allergen is seen, so the reply is asked again');
 });

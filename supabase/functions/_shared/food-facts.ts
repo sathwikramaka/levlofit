@@ -451,21 +451,42 @@ const isGoal = (m: RegExpMatchArray, t: string) => {
 // the oats were not seen, and milk alone was "corrected" to 1.4 g (live test 2026-12-23).
 const foodsIn = (x: string) => FOODS.filter((f) => f.state !== 'dry' && f.re.test(x) && !f.not?.test(x));
 const ADDS_UP = /\b(gives?|have|provides?|contains?|adds?|packs?|delivers?|suppl(?:y|ies)|gets? you)\b[^.,;:]*$/i;
-/** "The milk + oats give 14 g protein": the foods' own sum, from amounts in the sentence or [shown] in the table. */
-function together(bare: string, before: string, facts: FoodFacts, shown: Item[]): Item[] | null {
+/** "The milk + oats give 14 g protein": the foods' own sum, from the amounts in the sentence. */
+function together(bare: string, before: string, facts: FoodFacts): Item[] | null {
   if (!ADDS_UP.test(before) || /\b(or|than|instead|swap\w*|replac\w*|without|more|extra)\b/i.test(before)) return null;
   const pieces = itemsOf(before).filter((x) => namesFood(x));
   const items = pieces.map((x) => {
     const r = foodsIn(x).length === 1 ? readItem(x, facts) : null;
-    if (!r || r.said) return r;
-    const same = shown.filter((i) => i.food.code === r.food.code);
-    return same.length && same.every((i) => i.amount === same[0].amount) ? same[0] : null;
+    return r?.said ? r : null;
   });
   return items.length > 1 && items.every((x) => x !== null) && !UNCHECKED.test(bare) ? items as Item[] : null;
 }
 
+const SUM_VERB = /\b(?:gives?|giving|ha(?:s|ve)|provid(?:es?|ing)|contains?|adds?|packs?|delivers?|suppl(?:y|ies)|totals?|makes?|yields?|gets? (?:you|to)|comes? to|bring(?:s|ing)?|is|are)\b|=/gi;
+/**
+ * A sentence that adds foods up: "Milk + oats (5 g) + soya chunks (13 g) give ~14 g". Under a table it always goes, right
+ * or wrong: the table has the numbers (owner decision 2026-12-23). One food at a time ("paneer has 19 g and milk has 6 g")
+ * and amounts to cook ("add 100 g paneer") are not sums.
+ */
+function addsFoods(t: string): boolean {
+  const foods = (x: string) => new Set(itemsOf(x).flatMap(foodsIn)).size;
+  // The first number is a nutrient or bare grams, not the amount of a food.
+  const figure = (x: string) => {
+    const n = /^[^\d]{0,40}?\d[\d,.]*(?:\s*[-\u2010-\u2014]\s*\d+)?\s*(?:(k?cal)|g)\b/i.exec(x);
+    return n !== null && (Boolean(n[1]) || !foodsIn(x.slice(n[0].length).split(/\s+/).slice(0, 4).join(' ')).length) && !foods(n[0]);
+  };
+  let from = 0;
+  for (const m of t.matchAll(SUM_VERB)) {
+    if (foods(t.slice(from, m.index)) > 1 && figure(t.slice(m.index + m[0].length))) return true;
+    from = m.index + m[0].length;
+  }
+  // "You get 14 g of protein from milk and oats".
+  const back = /\d\s*(?:g|k?cal)\b(?: of)?(?: protein| carbs?| fat| energy)?[^.\d]{0,15}\bfrom\b(.*)$/i.exec(t);
+  return back !== null && foods(back[1]) > 1 && !GOAL.test(t.slice(0, back.index)) && !/\bor\b/i.test(back[1]);
+}
+
 /** One sentence (or cell) with its food figures confirmed, corrected or taken out. Null text: the sentence goes. */
-function gate(s: string, facts: FoodFacts, own: Own, used: Food[], missing: string[] = [], l: Limits = NO_LIMITS, shown: Item[] = []): { text: string; gone: boolean } {
+function gate(s: string, facts: FoodFacts, own: Own, used: Food[], missing: string[] = [], l: Limits = NO_LIMITS): { text: string; gone: boolean } {
   const t = plainText(s);
   const said = [...t.matchAll(FIGURE)];
   const written = /\d\s*g?\s*\+\s*\d[^=]*=\s*[≈~]?\d+\s*(g|k?cal)\b/.test(t);
@@ -488,7 +509,7 @@ function gate(s: string, facts: FoodFacts, own: Own, used: Food[], missing: stri
   // No food named: a claim about a meal ("dinner adds 20 g of protein") goes, a target or energy burnt stays.
   if (!namesFood(bare) && !FOODS.some((f) => f.re.test(bare))) return { text: s, gone: SUMS.test(t) || (MEAL_CLAIM.test(bare) && !goals && !/\b(deficit|surplus|burn\w*|maintenance)\b/i.test(bare)) };
   const several = new Set([bare, ...itemsOf(bare)].flatMap(foodsIn)).size > 1;
-  const sum = several && said.length === 1 && macroOf(said[0][0]) && !SUMS.test(t) ? together(bare, t.slice(0, said[0].index), facts, shown) : null;
+  const sum = several && said.length === 1 && macroOf(said[0][0]) && !SUMS.test(t) ? together(bare, t.slice(0, said[0].index), facts) : null;
   if (sum) {
     used.push(...sum.map((i) => i.food));
     const v = tidy(sum.reduce((n, i) => n + value(facts, i, macroOf(said[0][0])!), 0));
@@ -530,7 +551,7 @@ function gate(s: string, facts: FoodFacts, own: Own, used: Food[], missing: stri
     const p = plainText(x), all = [...p.matchAll(FIGURE)];
     return all.length > 0 && (SUMS.test(x) || !namesFood(p.replace(FIGURE, ' '))) && !all.every((m) => theirOwn(m, p, own, l) || isGoal(m, p));
   };
-  const read = clauses.map((x) => (loose(x) ? { text: '', gone: true } : gate(x, facts, own, used, missing, l, shown)));
+  const read = clauses.map((x) => (loose(x) ? { text: '', gone: true } : gate(x, facts, own, used, missing, l)));
   // "…, helping meet the target": it hung on the clause that went.
   const kept = read.filter((x, k) => !x.gone && x.text && !(k && read[k - 1].gone && /^\w+ing\b/.test(clauses[k]))).map((x) => x.text);
   let text = kept.join(' ').replace(/[:;,\s]+$/, '');
@@ -611,12 +632,12 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const mealName = (x: string) => x.replace(/[*_]/g, '').replace(/\s*\(.*/, '').trim().toLowerCase();
   const isPlanned = (names: string[]) => planned !== null && asksPlanned && names.every((n) => TOTAL_ROW.test(mealName(n)) || planned.slice(2).some((p) => mealName(cellsOf(p)[0]) === mealName(n)));
   let skipList = false, tables = 0, soya = 0;
-  let shown: Item[] = [];
+  let shown = false; // a table with figures stands above
   const add = (b: Built) => {
     tables++;
     out.push(...b.lines);
     used.push(...b.used);
-    if (b.items?.length) shown = b.items;
+    if (b.items?.length) shown = true;
     soya = Math.max(soya, (b.items ?? []).reduce((n, i) => n + (i.food.code === SOYA ? i.amount : 0), 0));
   };
   for (let i = 0; i < lines.length; i++) {
@@ -667,13 +688,14 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
         const grams = Number(/(\d+)\s*g\b/.exec(more[0])?.[1] ?? 25);
         if ((soya || (ADD_SOYA.test(more[0]) ? 0 : 25)) + grams > l.soyaCap!) { dropped = true; continue; }
       }
-      if (shown.length && /\b(this|that|it|these)\b[^.]*\b(hits?|meets?|reach(es)?|covers?)\b/i.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; continue; }
-      if (shown.length && SUMS.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
+      if (shown && addsFoods(plain)) { dropped = true; continue; }
+      if (shown && /\b(this|that|it|these)\b[^.]*\b(hits?|meets?|reach(es)?|covers?)\b/i.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; continue; }
+      if (shown && SUMS.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
       const capped = l.soyaCap && !LIMIT_TALK.test(s) ? capSoyaText(s, l.soyaCap) : s;
       // "Add roughly 43 g more protein tonight": the advice stays, the model's number goes.
       const vague = tables ? capped : capped.replace(/(?:\b(?:roughly|about|around|another|an extra|approximately)\s+)?[≈~]?\d+(?:\s*[-–]\s*\d+)?\s*g (?:more|extra)(?= (?:of )?protein\b)/gi, (m) =>
         (own.by.get('protein_g') ?? []).some((v) => near(v, numbers(m)[0])) ? m : 'more');
-      const r = gate(vague, facts, own, used, missing, l, shown);
+      const r = gate(vague, facts, own, used, missing, l);
       if (r.gone) {
         dropped = true;
         if (SUMS.test(plainText(s)) && tables) { skipList = true; break; } // the rest of the line explains the gap
