@@ -1346,7 +1346,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(line)![0];
     const kept: string[] = [];
     let dropped = false;
-    for (const s of line.slice(mark.length).split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+/i)) {
+    // "…2 rotis provides 7 g of protein; add 1 egg if you want more": the option is a sentence of its own.
+    for (const s of line.slice(mark.length).split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+|(?<=;)\s+(?=add\b[^.;]*\bif you (?:want|need|like)\b)/i)) {
       // "It then adjusts this down" hangs on the sentence that went before it.
       if (dropped && !kept.length && /^\W*(?:it|this|that|they|these|those)\s+(?:also|then|will|would|adds?|gives?|makes?|is (?:a|an|the|your)|are (?:a|the|your)|provides?|supports?|helps?|aids?|keeps?)\b/i.test(s) && !/\b(?:doctor|avoid|limit|not|never|pain|stop|unsafe|careful)\b/i.test(s)) continue;
       if (SOURCE.test(plainText(s)) && !/\[(H|R|W)/.test(s)) { dropped = true; continue; }
@@ -1396,7 +1397,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
         if (GAP.test(plain) && tables) { skipList = true; break; } // the rest of the line explains the gap
         continue;
       }
-      kept.push(text);
+      kept.push(/[.!?]$/.test(kept.at(-1) ?? '') ? text.replace(/^add\b/, 'Add') : text);
     }
     let text = kept.join(' ');
     // A bracket whose first or last sentence went.
