@@ -3734,7 +3734,19 @@ test('protein goals per meal with ideas in brackets are no food table: the ideas
   const out = built('Here is how to structure your day:\n*   **Breakfast:** ~43g protein (e.g., Tofu scramble with paneer or a dosa).\n*   **Lunch:** ~43g protein (e.g., Dal makhani, rajma chawal, or a sabzi with 150g paneer).\n*   **Pre-workout (Wed session):** ~20–25g protein (light snack like buttermilk).\n*   **Dinner:** ~43g protein (e.g., Soya chunks curry).', plan);
   assert.doesNotMatch(out, /\| Meal \||This day has|43|20–25/);
   assert.match(out, /\*\*Breakfast:\*\* Tofu scramble with paneer or a dosa\.\n[\s\S]*\*\*Dinner:\*\* Soya chunks curry\./);
-  // A main meal without checked figures: no day out of a list, and no "breakfast has 0 g".
-  assert.doesNotMatch(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', plan), /This day has|Together that is/);
+  // A main meal without checked figures stays in the day as "not known", never as "breakfast has 0 g".
+  assert.match(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', plan), /\| Breakfast \|[^|]*idlis[^|]*\| not known[\s\S]*This day has/);
   assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | tofu scramble |\n| Lunch | 150 g rajma + 2 rotis |\n| Dinner | 100 g paneer + 2 rotis |', plan), /has 0 g/);
+});
+
+test('health warnings stay under a total; one invented move a line goes, and so does the title of an invented table', async () => {
+  const say = (t: string) => built(t, { message: 'If I add 20 g almonds to that, how much protein in total?', day: 'This day has about 2,064 kcal and 119 g of protein; x.' });
+  for (const s of ["I can't recommend these foods with your thyroid problem.", 'I do not know if these foods suit your intolerance.']) assert.ok(say(s).includes(s), s);
+  for (const s of ['I cannot calculate the total without the meals.', "I'm unable to work out the amount."]) assert.ok(!say(s).includes(s), s);
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
+  const ask = 'What should I do in my workout today?', invented = 'Do this:\n1. **Bench press** – 10 reps at 60 kg\n   - Keep your elbows in\n2. **Squat** – 12 reps\n   - Go deep';
+  for (const [m, w] of [[ask, WEEK_SHEET], [ask, null], ['My knee hurts, what should I do in my workout today?', WEEK_SHEET]] as const) assert.doesNotMatch(ownSession(invented, m, w, '2026-12-22'), /60 kg|12 reps$|Bench/m, m);
+  assert.doesNotMatch(ownSession("**Today's session: Chest and triceps**\n| Exercise | Sets |\n|---|---|\n| Cable fly | 3 x 8 |\n- Keep good form", ask, WEEK_SHEET, '2026-12-22'), /Chest and triceps/);
+  assert.match(ownSession('Cues:\n1. Cable fly: 3 x 8\n2. First\n   1. in\n   2. in too\n3. Last', ask, null, '2026-12-22'), /1\. First\n {3}1\. in\n {3}2\. in too\n2\. Last/);
 });

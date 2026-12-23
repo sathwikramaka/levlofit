@@ -155,12 +155,13 @@ export function ownSession(reply: string, message: string, sheet: string | null,
       while (end < lines.length && (isMoveLine(lines[end]) || !lines[end].trim() && isMoveLine(lines[end + 1] ?? ''))) end++;
     }
     const after = lines.slice(end).find((l) => l.trim()), before = lines.slice(0, i).filter((l) => l.trim()).at(-1);
-    // "1. **Deadlift** – stop with 3 reps in reserve" among tips is a tip: one line, and no sets.
-    if (end === i + 1 && !/\d\s*[×x]\s*\d|\bsets?\b/i.test(plain(lines[i])) && (isItem(after) || isItem(before))) end = i;
+    const table = end > i && lines[i].includes('|');
+    // "1. **Deadlift** – stop with 3 reps in reserve" among tips is a tip: words follow the name, no dose and no sets.
+    if (end === i + 1 && !table && /^\s*(?:[-*•]|\d+[.)])\s+[^:–—]{3,45}?\s*(?::|–|—|\s-\s)\s*(?!\d|about|for \d|do \d)[a-z]/i.test(plain(lines[i])) && !/\d\s*[×x]\s*\d|\bsets?\b|\d\s*(?:kg|lbs?)\b/i.test(plain(lines[i])) && (isItem(after) || isItem(before))) end = i;
     if (end > i) {
       theirs.push(...lines.slice(i, end));
       while (out.length && (!out.at(-1)!.trim() || /^\W*warm-?up\b[^:]{0,20}:/i.test(out.at(-1)!))) out.pop(); // our table brings the warm-up
-      if (HEADING.test(out.at(-1) ?? '') && !isItem(after)) out.pop(); // the title of the table that went
+      if (HEADING.test(out.at(-1) ?? '') && (table || !isItem(after))) out.pop(); // the title of the table that went
       if (spot < 0) spot = out.length;
       changed = true;
       i = end - 1;
@@ -188,13 +189,13 @@ export function ownSession(reply: string, message: string, sheet: string | null,
   };
   // A numbered list that lost a line counts on from 1.
   const renumber = () => {
-    let was = 0, now = 0;
+    const lists = new Map<string, { was: number; now: number }>(); // by indent
     out.forEach((l, i) => {
       const m = /^(\s*)(\d+)([.)]\s)/.exec(l);
       if (!m) return;
-      const n = Number(m[2]);
-      now = n <= was ? 1 : now + 1;
-      was = n;
+      for (const k of lists.keys()) if (k.length > m[1].length) lists.delete(k);
+      const n = Number(m[2]), last = lists.get(m[1]), now = !last || n <= last.was ? 1 : last.now + 1;
+      lists.set(m[1], { was: n, now });
       if (n > now) out[i] = `${m[1]}${now}${m[3]}${l.slice(m[0].length)}`;
     });
   };

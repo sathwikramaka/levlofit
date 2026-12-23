@@ -925,8 +925,7 @@ function mealList(lines: string[], at: number, facts: FoodFacts, message: string
     while (m[2].trim() && /^\s+[-*•]\s+\W*(?:why|tips?|notes?|reason|benefits?)\b/i.test(lines[i] ?? '')) notes.push(where + plainText(lines[i++]).replace(/^\s*[-•]?\s*/, '').replace(/^(?:why|tips?|notes?|reason|benefits?)\b[^:]{0,20}:\s*/i, ''));
     const text = foods.join(' + ').replace(/\s*\([^()]*\)/g, (b) => (new RegExp(FIGURE).test(plainText(b)) ? '' : b)).replace(new RegExp(String.raw`\s*(?:[:=→]|\s[-–—]\s)\s*${FIGURE.source}.*$`, 'i'), '').replace(/[.\s]+$/, '');
     const cells = readCell(text, facts, '');
-    // "A bowl of sprouts", food without checked figures, may be a snack; a day without its breakfast is no whole day.
-    if (!cells.some(isItem) && (!namesFood(text) || /breakfast|lunch|dinner|supper/i.test(m[1]))) return null;
+    if (!cells.some(isItem) && !namesFood(text)) return null; // "a bowl of sprouts": food without checked figures
     if (cells.some((p) => isItem(p) && p.said)) amounts++;
     rows.push({ label: rowLabel(m[1]).trim().replace(/^./, (c) => c.toUpperCase()), cells: [cells], rest: [] });
     end = i;
@@ -967,7 +966,7 @@ const foodAsked = (message: string) => plainText(message).replace(/\b(?:protein|
 const PLUS = /\b(?:add|adding|plus|include|including|on top of|along with|(?:also|then) (?:have|eat))\b/i;
 export const DAY_SUM = /(This day has|Together that is) about ([\d,]+) kcal and ([\d,]+) g of protein/g;
 // "I don't have the list of foods, so I can't give an exact total", under the total; "I can't recommend almonds with your allergy" stays.
-const NO_TOTAL = /^(?!.*\b(?:allerg|doctor|safe|medic|condition|diabet|kidney))(?:.*\bI(?:['’]m| am)?\s+(?:can(?:['’]t|not| not)|could(?:n['’]t| not)|do(?:n['’]t| not) (?:have|know|see)|need|unable|not able|not sure)\b.*\b(?:totals?|list|meals?|foods?|amounts?|details?|which)\b|.*\b(?:tell|send|give|share with) me\b.*\b(?:foods?|meals?|amounts?|list|portions?)\b)/i;
+const NO_TOTAL = /\bI(?:['’]m| am)?\s+(?:can(?:['’]t|not| not)|could(?:n['’]t| not)|(?:am )?(?:unable|not able) to)\s+(?:\w+\s+){0,2}?(?:give|calculate|work out|add up|add (?:it|them)|tell|compute|say|provide|total)\b|\bI (?:don['’]t|do not) have (?:the|your|a|an|any) (?:\w+ ){0,2}(?:lists?|foods?|meals?|menu|table|amounts?)\b|\b(?:tell|send|give) me (?:the|which|what|your)\b.*\b(?:foods?|meals?|amounts?|list|portions?)\b|\bshare (?:the|your)\b.*\b(?:foods?|meals?|amounts?|list|portions?)\b.*\bwith me\b/i;
 function dayPlus(l: Limits, facts: FoodFacts): string | null {
   const m = plainText(l.message), sums = [...(l.day ?? '').matchAll(DAY_SUM)].map((x) => x.slice(1)), last = sums.filter((x) => x[0] === 'This day has').at(-1) ?? sums.at(-1);
   if (!last || !PLUS.test(m) || !/\b(?:total|altogether|(?:whole|full|the|my) day|then|now|protein|k?cal(?:ories)?)\b/i.test(m) || /\b(?:remove|skip|without|instead|swap|replace|less|drop|per 100)\b/i.test(m)) return null;
