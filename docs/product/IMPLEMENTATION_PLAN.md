@@ -62,7 +62,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | 2 | Add `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`; run "Daily Storage backup" once | Owner | Photos are not backed up automatically; the job fails nightly |
 | 3 | Finish the 2026-11-07 redesign review (not shipped): later onboarding, Build my plate, coach replies, then a release build on a phone | Claude, owner for the phone | Main screens tested on a phone with a debug build |
 | 6 | Enforce the website CSP after a signed-in web app check | Owner, Claude | Report-only today |
-| 7 | Handbook book review: 1,453 of 2,843 claims unreviewed (71 cited claims in the new chapters still need their passages checked) (the coach cannot cite them); no clinical review. The book itself is live since 2026-11-12 (migration applied, coach-chat v40, website with the 29 old addresses redirected) | Claude, clinician | Owner shipped the book before review, 2026-11-12 |
+| 7 | Handbook book review: 542 of 3,311 claims unreviewed (2026-12-23) (the coach cannot cite them); no clinical review. The book itself is live since 2026-11-12 (migration applied, coach-chat v40, website with the 29 old addresses redirected) | Claude, clinician | Owner shipped the book before review, 2026-11-12 |
 
 ## 3. Decisions waiting on the owner
 

@@ -2553,7 +2553,7 @@ test('red flags: plain, Hinglish and Hindi wording of an emergency is caught; a 
     assert.match(urgentReply(m) ?? '', EMERGENCY, m);
   }
   for (const m of ["my chest doesn't hurt", 'seene me dard nahi hai', 'saans ki koi dikkat nahi hai', 'No fainting, chest pain, or dizziness', 'can creatine cause chest pain?', 'does cardio prevent a heart attack',
-    'chest day tight schedule', 'I collapsed on the bed after work', 'had a seizure as a child', 'my heart rate stays at 150 when running', 'can I hold a stroke rate of 30 on the rower']) {
+    'chest day tight schedule', 'I collapsed on the bed after work', 'had a seizure as a child', 'seizure history, can I lift', 'I have a history of seizures, what can I do', 'this workout is killing me', 'my heart rate stays at 150 when running', 'can I hold a stroke rate of 30 on the rower']) {
     assert.equal(urgentReply(m), null, m);
   }
 });

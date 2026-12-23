@@ -205,7 +205,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Works without AI: every core feature runs when the provider is down.
 
 ### Learning and account
-- Handbook: a 77-chapter book in six volumes, live in the app and on the website since 2026-11-12. Not clinician-reviewed;
+- Handbook: an 89-chapter book, live in the app since 2026-12-23 (77 chapters since 2026-11-12). Not clinician-reviewed;
   1,453 of 2,843 claims still unreviewed (the coach cites only reviewed passages). Chapter 67 is **Hybrid training:
   strength and cardio together** (live since 2026-12-02: migration applied, coach-chat v57 deployed; owner request 2026-12-02): what lifting
   plus running costs (Schumann 2022 against Wilson 2012 and Lundberg 2022, marked mixed), who pays most (Petré 2021),
