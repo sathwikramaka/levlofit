@@ -14,7 +14,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 |---|---|---|---|
 | Start of the day | Says what today holds, in one line | Morning message: session, first move and time, or rest; breakfast from their plan | Yes |
 | Before a session | Reminds at their training time, with what they did last time | Workout message with the first move and the last heaviest set | Yes |
-| Just finished | Notices it, says something specific | Session summary; the evening message names a new best or a finished week | Partly |
+| Just finished | Notices it, says something specific | Session summary; the evening message names a new best or a finished week; in chat no advice for a session that is over | Partly |
 | One missed session | Writes the next day without blame; no doubling up | Next-morning message; the coach answers the same in chat | Yes |
 | Two missed in a row | Makes the return smaller | Message: one set fewer on each move | Yes |
 | Silence | Asks what happened, then gives space | Messages stop after the third missed session with nothing logged for 5 days; the "haven't seen a session" check-in, at most twice | Partly |
@@ -22,14 +22,14 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Fewer sessions than planned | Fits the plan to the life | Check-in after 3 weeks: fewer days or shorter sessions | No |
 | Meals | Says the next meal, not a diet | Dinner or lunch message from their own plan, gone once that meal is logged | Yes |
 | Eating well under target | Asks what gets in the way | Food check-in after 5 logged days | No |
-| Bad food day, party, festival | No skipping meals to make up | Day-after line; the coach in chat | Tested |
+| Bad food day, party, festival | No skipping meals to make up; how to choose there, not a menu | Day-after line; a wedding or party is answered by code, a festival by its own rule in chat | Yes |
 | Water | Reminds once, while it is short | Water message with litres so far, gone at the target | Yes |
 | Bad sleep, low energy | Lightens the session | Day-after advice, lighter session card, check-in after 3 low days | No |
 | Plateau | Looks at sessions, food and sleep before changing anything | Stall check-in after 6 sessions or 3 weeks of weigh-ins | No |
-| Travel or a long journey | Gives a version that needs nothing | Hotel-room session and journey food in chat | Tested |
-| Fasting | Moves meals and training; sends anyone with a condition to their doctor | The coach in chat | Tested |
-| Exams, a heavy work spell | Cuts to the least that keeps the habit | The coach in chat | Tested |
-| Bored | Changes a few moves, keeps the plan | The coach in chat | Tested |
+| Travel or a long journey | Gives a version that needs nothing | The coach in chat, by its own rule: food that keeps, rest or a short routine, no day plan | Yes |
+| Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu (both by code) | Yes |
+| Exams, a heavy work spell | Cuts to the least that keeps the habit | The coach in chat, by its own rule | Yes |
+| Bored | Changes a few moves, keeps the plan | The coach in chat, by its own rule: swaps, never longer sessions | Yes |
 | Pain, illness, pregnancy | Stops and sends to a doctor | Doctor line, pain check-in; no training message is sent at all | No |
 | Emergency, crisis | Gets help first | Fixed replies written by code | No |
 | End of the week | Looks back and names the next session | Sunday message, then the week's story | Yes |
@@ -46,6 +46,8 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 6. No guilt and no streak threats. After two messages about missed sessions the coach goes quiet.
 7. Nothing comes in quiet hours (10 pm to 7 am unless changed). Each kind has its own switch and time.
 8. The person's own reminders and fixed water reminders are theirs: they come on top, at the times they chose.
+
+In chat, a rule of one or two sentences for the day goes to the AI only with a message about that day (`momentRule`).
 
 All thresholds are Levlofit rules. Messages are written by code on the phone: no server push, no key, no AI text.
 
