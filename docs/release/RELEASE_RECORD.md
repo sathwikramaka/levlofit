@@ -2,6 +2,13 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v82 (food numbers only from code, whole dish names, one protein food added to a short day; owner-approved: merge, this deploy and one live test)
+
+- Pull request 40 merged into `levlo/handbook-book` as `f46efe2`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v81 to v82); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
+- Live test with a temporary account: each table had one summary line from code that matched its rows; a planned day got 50 g dry soya chunks added, reached 138 g of 172 g and said it was about 34 g short; another reached 148 g and said 24 g short. No false diet warning. Sore chest was answered as training; the emergency, self-harm, fever, follow-up and blood sugar reading replies were right. The account was deleted and left no rows; other users unchanged.
+- Not shown live: the words "paneer bhurji" (the AI wrote paneer scramble) and the reply about energy burnt (the free AI limit was reached, so the Handbook reply was sent).
+- Found, not fixed: "Total protein 34 g" stayed under a breakfast table that says 30 g, because 34 is a fifth of the 172 g target and the sentence names the per-meal target; two headings in that reply had no text left under them.
+
 ## 2026-12-23: coach-chat v81 (planned days raised to the protein target, no meal totals in the text; owner-approved: merge, this deploy and one live test)
 
 - Pull request 39 merged into `levlo/handbook-book` as `2475734`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v80 to v81); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.

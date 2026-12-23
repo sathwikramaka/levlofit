@@ -323,6 +323,8 @@ test('a cut-off reply ends at its last whole line or sentence, and the cut is lo
     ['Eat dal.\n\n| Food | P |\n|---|---|\n| Da', 'Eat dal.'],
     ['**Eat dal. Then', '**Eat dal.**'],
     ['one unfinished thought', 'one unfinished thought'],
+    ['Eat dal.\n\n**Why it works**', 'Eat dal.'],
+    ['Eat dal.\n\n**Eat slowly.**', 'Eat dal.\n\n**Eat slowly.**'],
   ]) assert.equal(endCleanly(cut), whole, cut);
   const lines: string[] = [];
   const reply = (finish_reason: string) => scripted(Response.json({ choices: [{ message: { content: 'Eat dal. Then ha' }, finish_reason }] })).fetch;

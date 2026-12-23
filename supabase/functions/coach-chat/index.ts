@@ -731,7 +731,9 @@ export default {
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;
-      if (!named.length) named = restrictedMentions(raw.replace(NOTE, ''), terms);
+      // The warning names what the person sees: not a food whose sentence was removed, and any food the code added.
+      const seen = raw.replace(NOTE, '');
+      named = [...new Set([...named.filter((n) => seen.toLowerCase().includes(n.toLowerCase())), ...restrictedMentions(seen, terms)])];
     }
     raw = fixTotals(raw);
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
