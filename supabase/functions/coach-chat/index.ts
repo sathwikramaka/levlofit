@@ -727,7 +727,7 @@ export default {
       };
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person };
       // The words may state their targets and what a cited source says; every other figure is written by code.
-      const own = ownNumbers(nutrition, theirs, { sources: JSON.stringify([hits, research, web]), diary: inputs.foodLog, today: localDay });
+      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => h.passage.text), ...research.map((r) => r.text), ...web.map((w) => w.text)].join('\n'), diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;

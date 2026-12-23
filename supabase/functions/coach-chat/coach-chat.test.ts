@@ -2337,7 +2337,7 @@ const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; messag
   buildFood(t, o.facts ?? FACTS, {
     soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: 2300, message: o.message ?? '',
     ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
-  }, ownNumbers(OWN, o.message ?? '', { sources: o.sources ?? '', diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
+  }, ownNumbers(OWN, { sources: o.sources ?? '', diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
 const cells = (out: string, first: string) => out.split('\n').find((l) => l.toLowerCase().replace(/[*| ]/g, '').startsWith(first.toLowerCase()))?.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').trim()) ?? [];
 const sumsUp = (out: string) => {
   const all = out.split('\n');
@@ -2466,10 +2466,16 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   for (const same of ['Per meal, target 40-45 g protein.', 'At 78 kg, that is 172 g.', 'Have 40 g oats at breakfast and 100 g at lunch.', 'Have 2 rotis (30 g each).', 'Sattu: 30 g with water.', 'Do 3 sets of 10 at 60 kg.', 'Weigh 100 g of paneer, which is 5 cubes.']) assert.equal(built(same), same);
   assert.match(built('Swap rice for 100 g quinoa to gain 4 g protein.'), /^Swap rice for 100 g quinoa\.\n/);
   assert.match(built('| Meal | Foods |\n|---|---|\n| Lunch | 2 rotis (30 g flour each) |'), /\| 2 rotis \(30 g flour each\) \|/, 'the app\'s own wording is read back whole');
+  assert.doesNotMatch(built('Your target is 1,200 kcal a day.', { message: 'I eat 1200 kcal a day, is that ok?' }), /1,200/, 'what they typed is no target');
+  assert.doesNotMatch(built('Instead of 2 eggs (13 g protein), have 100 g paneer (19 g protein).', { person: {} }), /boiled eggs/, 'a food they must not eat is not quoted');
+  assert.equal(built('Walking burns about 250 kcal an hour.'), "I only give protein and calorie figures from the app's own data, and it has none for that answer.");
+  const labels = built('**Breakfast (450 kcal, 25 g protein):** 40 g oats + 200 ml milk\n**Lunch (600 kcal):** 100 g paneer + 2 rotis\n**Dinner (~30 g protein):** 150 ml dal + 150 g rice');
+  assert.match(labels, /\| Breakfast \|[\s\S]*\| Lunch \|[\s\S]*\| Dinner \|/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Lunch (~600 kcal) | 100 g paneer |'), /\| Lunch \| 100 g paneer/);
   // A cited figure stays only when the source sent with the question holds it.
   const cited = 'Most studies used 20 to 40 g of protein a meal [H:protein:b02].';
   assert.equal(built(cited, { sources: 'Studies used 20 to 40 g per meal.' }), cited);
-  assert.doesNotMatch(built(cited, { sources: 'Studies used 25 g.' }), /20 to 40/);
+  assert.doesNotMatch(built(cited, { sources: 'Studies in 2020 used 25 g in 40 people, score 20.' }), /20 to 40/);
   // The diary is quoted by code; a diary that could not be read is never called empty.
   const diary = [{ day: '2026-12-22', kcal: 1800, proteinG: 90 }, { day: '2026-12-23', kcal: 700, proteinG: 40.4 }];
   assert.match(built('You logged 95 g protein so far.', { diary, message: 'How much protein have I had today?' }), /Logged today: 700 kcal and 40 g of protein\. 132 g of protein is left to your target\./);
@@ -2857,6 +2863,16 @@ test('a planned day is raised to the protein target within its limits, or says e
   const one = built(thin, { person: {} });
   assert.ok(sumsUp(one), one);
   assert.match(one, new RegExp(`I added 150 g paneer[^.]*\\.[\\s\\S]*It is about ${172 - total(one)[1]} g of protein short`));
+  // Excluded by another name, and a food they already eat goes first when it brings enough.
+  for (const [term, food] of [['lentils', /dal|chickpeas|rajma|soya/], ['chole', /chickpeas/], ['kabuli chana', /chickpeas/], ['beans', /rajma/]] as const)
+    assert.doesNotMatch(extra({ diet: 'vegan', terms: [...restrictedTerms({ diet_type: 'vegan', restrictions: ['soy'] }), term] }) ?? '', food, term);
+  assert.equal(extra({ saved: 'Rajma' }), 'boiled rajma (kidney beans)');
+  assert.equal(extra({ saved: 'Curd' }), 'paneer', 'curd brings too little');
+  // Short days: no words above or below say the target is reached.
+  const claim = built(`Here is a menu that fits your kitchen, hitting that target.\n\n${thin}\n\nIt meets your protein goal. Log it in the Diet tab to reach your target.`, { person: {} });
+  assert.match(claim, /^Here is a menu that fits your kitchen\.\n/);
+  assert.match(claim, /short[\s\S]*\nLog it in the Diet tab to reach your target\./);
+  assert.doesNotMatch(claim, /hitting|meets/);
   // Any mix of foods: totals add up, limits hold, and what is missing is stated.
   const max: [RegExp, number][] = [[/(\d+) ml milk/g, 300], [/(\d+) g curd/g, 150], [/(\d+) g raw rohu/g, 200], [/(\d+) g besan/g, 60], [/(\d+) g dry chickpeas/g, 70], [/(\d+) g paneer/g, 150], [/(\d+) g dry soya/g, 50], [/(\d+) ml cooked dal/g, 300], [/(\d+) g dry oats/g, 80], [/(\d+) g cooked rice/g, 300], [/(\d+) rotis?/g, 4], [/(\d+) boiled eggs?/g, 4], [/(\d+) g cooked chicken/g, 200]];
   const pool = ['200 ml milk', '100 g curd', '100 g paneer', '25 g dry soya chunks', '150 ml dal', '40 g dry oats', '150 g cooked rice', '2 rotis', '2 eggs', '100 g cooked chicken breast', '1 banana', 'besan chilla', '125 g fish', '30 g besan', '35 g dry chickpeas'];
