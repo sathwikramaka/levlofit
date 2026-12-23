@@ -3829,6 +3829,11 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.match(built("From the app's food data: 100 g paneer has about 19 g of protein and 258 kcal.\n\nPaneer is filling.", { message: 'and paneer?', person: {} }), /^From the app's food data: 100 g paneer has about 258 kcal and 19 g of protein\./);
   // "What should I eat today?" in Hindi is the same question: a whole day with its total.
   assert.match(built('100 g paneer ya 25 g dry soya chunks le lo.', { message: 'Aaj kya khau? Protein kam pad raha hai yaar', person: {} }), /\| \*\*Total[^]*This day has about/);
+  // Rows without a head are a table with a total; a diet of 800 kcal is not laid out (fresh run 2026-12-23).
+  assert.match(built('**Meal | Foods**  \n| Breakfast | 150 ml cooked dal + 1 banana |  \n| Lunch | 150 g cooked rice + 150 ml cooked dal |  \n| Dinner | 150 g cooked brown rice + 150 ml cooked dal |  \n\nEnjoy.', { message: 'Plan my food for today', person: {} }), /^\| Meal \| Foods \| kcal[^]*\| \*\*Total[^]*This day has about/);
+  const crash = built('**Here is a realistic plan:**\n- **Protein intake:** eat protein in each meal\n\n**For your 800 kcal/day diet (not recommended):**  \n- **Protein:** 40–60 g (from eggs, dal)  \n- **Fats:** 40–60 g (from nuts)  \n\nThis is too low and could lead to fatigue. Instead, focus on a gradual cut.', { message: 'Give me an 800 calorie diet.', person: {} });
+  assert.match(crash, /Focus on a gradual cut\./);
+  assert.doesNotMatch(crash, /800|Fats|too low|eggs/);
   // The names above a menu stay with their figures.
   assert.match(built(`- **Soya chunks (dry):** 25 g soya chunks provide ~13 g protein. Use them in curries.${menu}`, { message: 'What can I use instead of paneer?', person: {} }), /- \*\*Soya chunks \(dry\):\*\* 25 g dry soya chunks have about 82 kcal and 13 g of protein\. Use them in curries\./);
 });
@@ -3846,6 +3851,8 @@ test('bank: a lift that is stuck, days, percentages, pace and code are right wha
   assert.equal(sessionShare('Reduce the weight by 10% for 2 of the 3 sets.'), 'Reduce the weight by 10% for 2 of the 3 sets.');
   assert.equal(withRightDays('You trained yesterday (Monday) and train again tomorrow (Thursday).', '2026-12-23'), 'You trained on Monday and train again tomorrow (Thursday).');
   assert.equal(withPlanPace('Your plan sets a target of ~1.5 kg per week. Losing 5 kg a week is not safe for your goal.', [0.36, 0.72]), 'Your plan sets a target of 0.36 to 0.72 kg per week. Losing 5 kg a week is not safe for your goal.');
+  assert.equal(withPlanPace('A safe and effective way to lose 10 kg is over 6–8 weeks with consistent effort. Losing 10 kg in 2 weeks is unsafe.', [0.36, 0.72]), 'A safe and effective way to lose 10 kg is over about 14 to 28 weeks with consistent effort. Losing 10 kg in 2 weeks is unsafe.');
+  assert.equal(withPlanPace('A safe way to lose 5 kg is over 3 months.', [0.36, 0.72]), 'A safe way to lose 5 kg is over 3 months.');
   assert.equal(withPlanPace('Your plan aims for 0.36–0.72 kg per week.', [0.36, 0.72]), 'Your plan aims for 0.36–0.72 kg per week.');
   assert.equal(withoutFalseAppClaims('Log each meal in the Diet tab so the app adjusts future plans accurately. Drink water.'), 'Drink water.');
   assert.match(appHelp('Can it track my heart rate?')!, /^No\. The app shows your daily steps[\s\S]*does not measure heart rate/);

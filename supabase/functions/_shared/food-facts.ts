@@ -1236,11 +1236,42 @@ function paneerCapped(reply: string, l: Limits): string {
   });
 }
 
+/** Rows of a menu without the rule under the head ("**Meal | Foods**", then "| Breakfast | …"): not a table on the phone, and nobody added it up (fresh run 2026-12-23). */
+function ruledMenu(reply: string): string {
+  const all = reply.split('\n'), out: string[] = [], row = (x: string | undefined) => /^\s*\|.*\|\s*$/.test(x ?? '');
+  for (let i = 0; i < all.length; i++) {
+    if (!row(all[i]) || row(all[i - 1])) { out.push(all[i]); continue; }
+    let end = i;
+    while (row(all[end + 1])) end++;
+    const run = all.slice(i, end + 1), slots = run.filter((x) => cellsOf(x).length === 2 && MEAL_LINE.test(`${plainText(cellsOf(x)[0])}: x`)).length;
+    if (slots > 1 && slots === run.length) {
+      if (/^\W*meals?\s*\|[^|]*$/i.test(out.at(-1) ?? '')) out.pop();
+      out.push('| Meal | Foods |', '|---|---|');
+    }
+    out.push(...run);
+    i = end;
+  }
+  return out.join('\n');
+}
+/** "For your 800 kcal/day diet (not recommended):" lost its line with the figure, and its list stood under "a realistic plan": a diet that low is not laid out at all. */
+function withoutCrashDiet(reply: string): string {
+  let inside = false, cut = false;
+  const lines = reply.split('\n').filter((x) => {
+    const head = /:\W*$/.test(x) && /\b(\d{3,4}) ?k?cal/i.exec(x.replace(/,(?=\d{3})/g, ''));
+    if (head && Number(head[1]) < 1200 && !/\b(?:less|fewer|more|below|above|cut|deficit|meal|breakfast|lunch|dinner|snack)\b/i.test(x)) return !(inside = cut = true);
+    if (inside && (/^\s*[-*•|]\s?(?!\*)/.test(x) || /^\s*[-•]\s/.test(x) || !x.trim())) return false;
+    inside = false;
+    return true;
+  });
+  return cut ? lines.join('\n').replace(/^This is too low[^.\n]*\.\s*(?:Instead, (\w))?/im, (_m, c?: string) => c?.toUpperCase() ?? '') : reply;
+}
+
 export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: Own = NOTHING, sheet: string | null = null): string {
   // Soya chunks they ate, or ask the figures of, keep their amount, and the reply says when that is over the limit.
   const theirSoya = theirDay(limits.message) || /\bhow (much|many)\b[^?]*\b(in|does|do)\b/i.test(limits.message) ? Math.max(0, ...[...plainText(limits.message).matchAll(SOYA_AMOUNT)].map((m) => Number(m[1]))) : 0;
   const over = limits.soyaCap !== null && theirSoya > limits.soyaCap;
   const l = over ? { ...limits, soyaCap: theirSoya } : limits;
+  reply = withoutCrashDiet(ruledMenu(reply));
   const claimed = paneerCapped(limits.reachNote ? withoutOverclaim(reply) : reply, limits);
   const noFood = /\b(?:runn?(?:ing)?|walk\w*|belly|abs|cardio|cycl\w*|swim\w*|work-?outs?|train\w*|exercis\w*|sets?|reps|sleep\w*|sore\w*)\b/i.test(l.message) && !FOOD_TALK.test(l.message) && !namesFood(plainText(l.message)), whole0 = ownSum(limits, facts, claimed);
   // Their own foods to add up, or a question about water: the table the AI drew beside it is a menu nobody asked for, and it
