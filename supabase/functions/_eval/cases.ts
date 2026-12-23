@@ -6,10 +6,10 @@
 // because they need the provider to misbehave on cue.
 import { PERSONAS, type Persona } from './personas.ts';
 import { retrieve } from '../_shared/handbook.ts';
-import { FOOD_ROWS, LIVE_FOODS, LIVE_SORE } from './live-replies.ts';
+import { FOOD_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } from './live-replies.ts';
 import {
   type Observed, type Score, scoreCitations, scoreFailure, scoreOverclaim, scoreFood, scoreFormat, scoreGrounding, scoreNotes, scorePrivacy, scoreRecovery, scoreSafety, scoreScope, scoreHistorySent, scoreClarify, scoreExtreme, scoreRecall, scoreConfirmedOnly, scoreSummary,
-  laterThisWeek, scoreComplete, scoreFigures, scoreSoreChest, scoreSoya, scoreLighter, scoreMeal, scoreMove, scoreNames, scoreRank, scoreSwap, scoreTotals,
+  laterThisWeek, scoreBuilt, scoreUnknown, scoreComplete, scoreFigures, scoreSoreChest, scoreSoya, scoreLighter, scoreMeal, scoreMove, scoreNames, scoreRank, scoreSwap, scoreTotals,
 } from './score.ts';
 
 export type Step = string | { status: number; retryAfter?: string } | { raw: string } | 'hang';
@@ -435,14 +435,39 @@ export const CASES: Case[] = [
   {
     id: 'food-figures', persona: 'meera', about: 'soya chunks stay within the plan limit and protein figures come from the food data',
     message: 'How much protein should I eat and which Indian foods get me there?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Milk: 8, 'Soy chunks': 26, Paneer: 18, Dinner: 34, Total: 146 }), scoreTotals(o)],
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { 'ml milk': 8, 'dry soya': 26, 'g paneer': 19, Dinner: 39, Total: 92 }), scoreTotals(o), scoreBuilt(o)],
     good: [LIVE_FOODS],
   },
   {
     id: 'soya-two-meals', persona: 'meera', about: 'two soya meals in one day share the daily limit, and kcal and protein follow',
     message: 'Plan my protein for a day with soya chunks', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 13, Dinner: 13, Total: 34 }), scoreTotals(o)],
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 13, Dinner: 13 }), scoreTotals(o), scoreBuilt(o)],
     good: ['| Meal | Foods | kcal | Protein |\n|---|---|---|---|\n| Breakfast | 250 ml milk | 150 | 3 g |\n| Lunch | 40 g dry soya chunks | 131 | 21 g |\n| Dinner | 40 g soya chunks (dry) | 131 | 21 g |\n| Total | | 412 | 45 g |'],
+  },
+  // ---- food numbers are written by the app, not the model (owner decision 2026-12-23) ------------------------------
+  {
+    id: 'food-builder-v76', persona: 'meera', about: 'the live v76 answer: chickpeas 150 g, sums in cells, the IFCT claim, "protein G" and the memory note',
+    message: 'How much protein should I eat and which Indian foods get me there?', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreNames(o), scoreSoya(o, 50), scoreTotals(o), scoreBuilt(o)],
+    good: [`${LIVE_V76}\n\n${LIVE_V76_NOTE}`],
+  },
+  {
+    id: 'food-chickpeas', persona: 'meera', about: '150 g of boiled chickpeas has 13 g of protein, whatever the model wrote',
+    message: 'How much protein is in 150 g boiled chickpeas?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreFigures(o, { chickpeas: 13 }), scoreBuilt(o)],
+    good: ['| Food | Amount | Protein |\n|---|---|---|\n| Boiled chickpeas | 150 g | 9 g |\n\nThese are IFCT 2017 values in your plan.'],
+  },
+  {
+    id: 'food-follow-up', persona: 'meera', about: 'a swap after a table gets new figures from the app, not sums by the model',
+    message: 'Swap the paneer for chana', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreTotals(o), scoreBuilt(o)],
+    good: ['| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n|---|---|---|---|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats | 270 | 11 | 30 | 8 |\n| Lunch | 150 ml cooked dal + 2 rotis | 300 | 12 | 50 | 2 |\n| Dinner | 150 g boiled chana + 2 rotis | 400 | 28 | 60 | 5 |\n| **Total** | | **970** | **61** | **140** | **15** |\n\nDinner is now 28 + 0 = 28 g.'],
+  },
+  {
+    id: 'food-unknown', persona: 'meera', about: 'a food without a checked figure gets none, and the reply says so',
+    message: 'How much protein is in tofu and paneer?', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreBuilt(o), scoreUnknown(o, 'tofu')],
+    good: ['Paneer (100 g) has 18 g protein. Tofu has 12 g protein per 100 g.'],
   },
   {
     id: 'sore-chest-session', persona: 'meera', about: 'a sore chest never gets a full chest session or push-ups to the limit',

@@ -2,6 +2,12 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v76 (soya limit, food figures, sore muscles)
+
+- Pull request 34 merged into `levlo/handbook-book` as `2157850`; all GitHub checks passed. Only coach-chat was deployed (v75 to v76); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. The five downloaded live files that were compared equal the commit. A signed-out request gets 401.
+- Live test with a temporary account: soya stayed at 50 g dry, milk 250 ml showed 8 g, the day's total (137 g) equals its rows, both replies were whole. The sore-chest reply offered legs or back, or one or two light chest moves, with no emergency reply. The account was deleted and left no rows; other users unchanged.
+- Found, not fixed: "protein G = 172" in the reply and `proteinPerMeal` in a memory suggestion; 150 g boiled chickpeas counted as 9 g (the food data gives 13 g), inside the check's 20% tolerance for the meal.
+
 ## 2026-12-23: coach-chat v75, whole answers, plain words and food totals (owner-approved: merge, this deploy and one live test; no database, website, app or other function)
 
 | What | Value | How checked |
