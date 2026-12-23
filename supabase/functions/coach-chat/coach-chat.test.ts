@@ -1737,6 +1737,81 @@ test('v88 live faults in food tables: how-words, one food twice, a single meal p
   assert.match(built('| Food |\n|---|\n| 100 g paneer bhurji |\n| 50 g dry soya chunks |\n\nYour plan sets a 50 g dry soya limit per day. If you had soya earlier today, skip the chunks and use 100 g extra paneer instead to keep within that line.', { message: 'What can I eat now to close it?' }), /earlier today, skip the chunks\.\n/);
 });
 
+test('a figure in one clause and its food in another does not crash the answer', () => {
+  for (const s of ['To meet your protein target of 125 g today without cooking new dishes, focus on foods with checked figures: add **40 g dry oats** for breakfast and a bowl of **curd** or **paneer** with fruit for lunch and dinner.',
+    'It needs 300 kcal, for paneer and curd, so eat it.', 'About 30 g carbs, which helps, giving oats.']) assert.doesNotThrow(() => built(s, { message: 'Can I make dal in it?', person: {} }), s);
+});
+
+test('calories burnt by exercise: only from a checked Handbook passage, never from research or the web', () => {
+  const text = 'An hour of easy cycling burns about 300 kcal.', ask = (id: string, checked?: boolean) => built(`An hour of easy cycling burns about 300 kcal [${id}].`, { message: 'How many calories does cycling burn?', sources: [{ id, text, checked }] });
+  assert.match(ask('H:heart-rate-calories:b99', true), /300 kcal/);
+  for (const [id, checked] of [['H:heart-rate-calories:b99', false], ['R1', true], ['W1', undefined]] as const) assert.doesNotMatch(ask(id, checked), /300/, id);
+  assert.doesNotMatch(built(text, { message: 'How many calories does cycling burn?' }), /300/);
+});
+
+test('hostel kitchen: what they can cook with, from settings, what they said, and the app\'s untouched preset', () => {
+  const PRESET = { kitchen: 'full', kitchen_equipment: ['pressure_cooker', 'stove'], mess_meals: [] as string[] };
+  const have = (d: Record<string, unknown> | null, ...said: string[]) => { const k = kitchenOf(d, said); return k && [...k.have].sort().join(' '); };
+  for (const said of ['Plan my meals', 'I just bought a blender', 'No time to cook today', 'My sister lives with me', 'Is a kettle useful?']) assert.equal(have(PRESET, said), null, said);
+  assert.equal(have(null), null);
+  assert.equal(have({ kitchen_equipment: ['induction'], mess_meals: ['lunch'] }, 'I live in a hostel'), null, 'an induction they picked counts');
+  assert.equal(have({ kitchen: 'no_stove' }), '');
+  assert.equal(have({ kitchen_equipment: ['none'], kitchen_other: 'rice cooker, toaster' }), 'multi_kettle');
+  assert.equal(have({ ...PRESET, mess_meals: ['lunch'] }), '', 'the preset is no answer for someone who eats from a mess');
+  assert.equal(have(PRESET, 'I live in a hostel and only have a kettle'), 'kettle');
+  assert.equal(have(PRESET, 'I stay in a PG. I have a kettle and a blender but no stove.'), 'blender kettle');
+  assert.equal(have(PRESET, 'I only have an electric kettle and a mixer', 'What can I eat today?'), 'blender kettle', 'said earlier in the chat');
+  assert.equal(have(PRESET, "I don't have a stove"), '');
+  assert.equal(have(PRESET, 'I live in a hostel', 'I have an induction stove in my room now'), null, 'they say they have one');
+  assert.equal(have(PRESET, 'I live in a hostel', 'Should I buy an induction? Can I use a stove?'), '');
+  assert.equal(have({ kitchen_equipment: ['kettle'] }, 'The kettle is not allowed any more'), '');
+  assert.deepEqual(kitchenOf(PRESET, ['I am in a hostel, lunch and dinner come from the mess, I have a kettle'])!.mess, ['lunch', 'dinner']);
+  assert.equal(kitchenOf(PRESET, ['I live in a hostel'])!.assumed, true);
+  assert.equal(kitchenOf(PRESET, ['I live in a hostel with only a kettle'])!.assumed, false);
+});
+
+test('hostel kitchen: the coach and the meal planner in the app agree on what each tool can make', () => {
+  const dart = readFileSync(new URL('../../../app/lib/diet_plan.dart', import.meta.url), 'utf8').split('const _makeWith')[1].split('\n};')[0];
+  const ways = new Map([...dart.matchAll(/'([^']+)': (_noCook|_pressure|\[[^\]]*\])/g)].map((m) => [m[1], m[2] === '_noCook' ? [[]] : m[2] === '_pressure' ? [['stove', 'pressure_cooker']] : [...m[2].matchAll(/<String>\{\}|\{([^}]*)\}/g)].map((w) => [...(w[1] ?? '').matchAll(/'(\w+)'/g)].map((x) => x[1]))]));
+  const same: [string, string][] = [['milk', 'L002'], ['peanuts', 'H012'], ['paneer', 'L003'], ['cucumber', 'D043'], ['curd', 'curd'], ['corn flakes', 'cornflakes'], ['muesli', 'muesli'], ['dry oats', 'oats'], ['cooked rice', 'A015'], ['cooked moong dal', 'B010'], ['cooked masoor dal', 'B013'],
+    ['cooked toor dal', 'B021'], ['boiled rajma (kidney beans)', 'B020'], ['boiled chickpeas (chana)', 'B002'], ['boiled egg', 'M004'], ['dry soya chunks', 'X001'], ['dry poha (flattened rice)', 'dish:poha'], ['cauliflower', 'D036'], ['okra (bhindi)', 'D056'], ['cabbage', 'C015'], ['spinach (palak)', 'C033'], ['banana', 'E012']];
+  const tools = ['kettle', 'multi_kettle', 'blender', 'microwave', 'pressure_cooker', 'fridge'];
+  for (const [ours, theirs] of same) {
+    assert.ok(ways.has(theirs), theirs);
+    for (let n = 0; n < 2 ** tools.length; n++) {
+      const have = new Set(tools.filter((_, i) => n >> i & 1));
+      assert.equal(makeable(ours, have), ways.get(theirs)!.some((w) => w.every((t) => have.has(t))), `${ours} with ${[...have]}`);
+    }
+  }
+  for (const f of ['roti (30 g flour)', 'cooked dal', 'cooked chicken breast', 'raw rohu fish', 'besan (gram flour)', 'cooking oil', 'ghee', 'dry daliya (broken wheat)']) assert.equal(makeable(f, new Set(tools)), false, f);
+});
+
+test('hostel kitchen: every table keeps to the equipment, mess meals stay, and the words lose what needs a stove', () => {
+  const DAY = '| Meal | Foods |\n|---|---|\n| Breakfast | 2 boiled eggs + 2 rotis |\n| Lunch | 150 g cooked rice + 200 ml toor dal + 150 g spinach |\n| Snack | 30 g roasted chana |\n| Dinner | 3 rotis + 100 g paneer bhurji + vegetable curry + 5 g ghee |';
+  const NEEDS_STOVE = /roti|cooked rice|\bdal\b|egg|spinach|bhurji|curry|ghee|oil\b|chicken|fish/i;
+  const at = (tools: string[], mess: string[] = [], diet = 'eggitarian', message = 'Plan my full day of eating') => built(DAY, { message, person: { diet, kitchen: kitchenOf({ kitchen_equipment: tools, mess_meals: mess }, []) } });
+  for (const tools of [['none'], ['blender'], ['kettle'], ['kettle', 'blender']]) for (const diet of ['vegetarian', 'eggitarian', 'vegan', 'non_vegetarian']) {
+    const out = at(tools, [], diet), table = out.split('\n').filter((l) => l.startsWith('|')).join('\n');
+    assert.doesNotMatch(table, NEEDS_STOVE, `${tools} ${diet}`);
+    for (const meal of ['Breakfast', 'Lunch', 'Dinner']) assert.match(cells(out, meal)[1] ?? '', /\d/, `${tools} ${diet} ${meal}`);
+    assert.equal(/soya chunks|poha/.test(table), tools.includes('kettle'), `${tools} ${diet}`);
+    assert.ok(sumsUp(out), out);
+    assert.match(out, /How to make it:/);
+  }
+  assert.match(cells(at(['multi_kettle']), 'Lunch')[1], /cooked rice/);
+  const mess = at(['kettle'], ['lunch', 'dinner']);
+  assert.match(cells(mess, 'Lunch')[1], /cooked rice.*dal/);
+  assert.match(cells(mess, 'Dinner')[1], /rotis/);
+  assert.doesNotMatch(cells(mess, 'Breakfast')[1], NEEDS_STOVE);
+  assert.match(built(DAY, { message: 'Plan my full day', person: { diet: 'eggitarian' } }), /rotis[\s\S]*dal/, 'with a stove nothing changes');
+  const k = kitchenOf({ kitchen_equipment: ['kettle'], mess_meals: ['lunch'] }, [])!;
+  assert.equal(withinKitchen('1. Soak the soya chunks in boiling water.\n2. Fry the onions in a pan.\n3. Add lemon and salt. No stove needed.\n\nFor dinner have rotis with dal. At lunch take dal and rice from the mess.', k, 'Give me a recipe'),
+    '1. Soak the soya chunks in boiling water.\n2. Add lemon and salt. No stove needed.\n\nAt lunch take dal and rice from the mess.');
+  assert.match(withinKitchen('Stir-fry some paneer in a pan.', k, 'Dinner idea?'), /^That needs a stove\. With your electric kettle you can have oats/);
+  assert.equal(withinKitchen('Take dal, rice and curd.', k, 'What should I pick in the mess?'), 'Take dal, rice and curd.');
+  assert.match(kitchenRule(k), /only: electric kettle\. No stove[\s\S]*no dal, no boiled eggs[\s\S]*Their lunch comes from the mess/);
+});
+
 test('B4 progress: a new plan is judged only on its own days; food averages cover logged days only', async () => {
   const { summariseProgress } = await import('../_shared/coach-context.ts');
   const now = Date.parse('2026-10-28T12:00:00Z');
@@ -2392,17 +2467,18 @@ test('an answer over 4,000 characters is shortened at a sentence and keeps its s
 
 // ---- food figures, soya limit and sore muscles in replies (v75 live replies, 2026-12-23) ---------------------------
 
+const { kitchenOf, kitchenRule, makeable, withinKitchen } = await import('../_shared/kitchen.ts');
 const { buildFood, foodFacts, foodFiguresBlock, ownNumbers, plannedTable } = await import('../_shared/food-facts.ts');
 type Person = import('../_shared/food-facts.ts').Person;
 const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await import('../_shared/red-flags.ts');
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
 const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null; last?: string; conditions?: boolean; proteinRule?: { perKg: number; kg: number; top: number } } = {}) =>
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string; checked?: boolean }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null; last?: string; conditions?: boolean; proteinRule?: { perKg: number; kg: number; top: number } } = {}) =>
   buildFood(t, o.facts ?? FACTS, {
     soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote, day: o.day, last: o.last, conditions: o.conditions, proteinRule: o.proteinRule,
     ...(o.from ? { proteinFrom: o.from } : {}),
-    ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
+    ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], kitchen: null, kidney: false, ...o.person } } : {}),
   }, ownNumbers(OWN, { sources: o.sources ?? [], diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
 const cells = (out: string, first: string) => out.split('\n').find((l) => l.toLowerCase().replace(/[*| ]/g, '').startsWith(first.toLowerCase()))?.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').trim()) ?? [];
 const sumsUp = (out: string) => {
@@ -3128,7 +3204,7 @@ const spokenFood = (t: string) => t.replace(/a bowl of steamed sprouts \(from (\
 
 test('a short day is told how to close the gap: every change is real, adds up and fits the person', () => {
   for (const [day, person] of [
-    [SHORT_DAY, { powder: 'no' }], [LIVE_LIKE, {}], [SHORT_DAY, { noCooking: true }], [SHORT_DAY, { saved: 'chana' }],
+    [SHORT_DAY, { powder: 'no' }], [LIVE_LIKE, {}], [SHORT_DAY, { kitchen: kitchenOf({ kitchen: 'no_stove' }, []) }], [SHORT_DAY, { saved: 'chana' }],
     [SHORT_DAY, { terms: restrictedTerms({ diet_type: 'vegetarian', other_restrictions: ['pulses'] }) }],
     [SHORT_DAY.replace('200 ml milk', '30 g peanuts').replace('100 g curd', '1 apple').replace('100 g paneer', '150 g boiled rajma'), { diet: 'vegan' }],
   ] as [string, Partial<Person>][]) {

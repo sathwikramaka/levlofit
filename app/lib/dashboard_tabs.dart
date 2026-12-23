@@ -1483,7 +1483,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
   Widget _kitchen(Map<String, dynamic> d) {
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final have = equipmentOf(d['kitchen'] as String?, d['kitchen_equipment'] as List?);
+    final have = equipmentOf(d['kitchen'] as String?, d['kitchen_equipment'] as List?, null, d['mess_meals'] as List?);
     final mess = {...((d['mess_meals'] as List?) ?? const []).cast<String>()};
     void setHave(Set<String> next) => setState(() {
           d['kitchen_equipment'] = equipmentList(next);

@@ -234,12 +234,13 @@ const cookTimeOptions = [
 
 /// The equipment a person has. The saved list when they answered it; otherwise their older kitchen answer
 /// (full = stove and pressure cooker, stove_only = stove, no_stove = nothing), so an unchanged account plans as before.
-/// 'none' means no personal cooking equipment.
-Set<String> equipmentOf(String? kitchen, [List<Object?>? saved, String? custom]) {
+/// 'none' means no personal cooking equipment. Someone who eats from a mess ([mess]) and never answered has none either:
+/// a hostel room has no stove unless they say so (owner decision 2026-12-23).
+Set<String> equipmentOf(String? kitchen, [List<Object?>? saved, String? custom, List<Object?>? mess]) {
   final list = {...?saved?.whereType<String>()};
   final base = list.isNotEmpty
       ? (list..remove('none'))
-      : switch (kitchen) { 'no_stove' => <String>{}, 'stove_only' => {'stove'}, _ => {'stove', 'pressure_cooker'} };
+      : switch (kitchen) { 'no_stove' => <String>{}, 'stove_only' => {'stove'}, _ => (mess ?? const []).isNotEmpty ? <String>{} : {'stove', 'pressure_cooker'} };
   return {...base, ...customEquipment(custom).used.values};
 }
 

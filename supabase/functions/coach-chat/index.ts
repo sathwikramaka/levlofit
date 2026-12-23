@@ -22,6 +22,7 @@ import {
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
+import { kitchenOf, kitchenRule, withinKitchen } from '../_shared/kitchen.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
 import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
@@ -516,9 +517,11 @@ export default {
       })
       : undefined;
     if (progress) console.log(JSON.stringify({ event: 'progress', training: progress.training !== null, weight: progress.weight !== null, food: progress.food !== null }));
+    // Without a stove or induction (hostel rooms) the coach keeps to what their equipment can make; null for everyone else.
+    const kitchen = kitchenOf(diet.data as Record<string, unknown> | null, [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), ...past.filter((m) => m.role === 'user').map((m) => m.content), message]);
     const inputs = {
       profile: profile.data ?? null,
-      diet: diet.data ?? null,
+      diet: kitchen ? { ...diet.data, kitchen: 'no_stove', kitchen_equipment: kitchen.have.size ? [...kitchen.have] : ['none'], mess_meals: kitchen.mess } : diet.data ?? null,
       plan: plan.data.plan as Record<string, unknown>,
       planCreatedAt: plan.data.created_at as string,
       logs: (logs.data ?? []) as Record<string, unknown>[],
@@ -582,7 +585,7 @@ export default {
     const figures = foodFacts(foodRows.error ? null : (foodRows.data ?? []) as FoodRow[]);
     const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; proteinPerKg?: unknown; bmrKcal?: unknown; energy?: { maintenanceKcal?: unknown; floor?: unknown }; energyKcal?: unknown };
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
-    let figuresText = foodFiguresBlock(figures, terms, soyaCap);
+    let figuresText = foodFiguresBlock(figures, terms, soyaCap, kitchen);
     const sore = soreMuscles(message);
     // Outside India the model names no number of its own; the fixed emergency reply has the country's.
     const rulesText = helpFor(body.country)?.call === '112' ? RULES : RULES.replace('call 112 in India, or the local emergency number', 'call the local emergency number');
@@ -590,6 +593,7 @@ export default {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
       if (f.withFood) f.text += `\n\n${FOOD_NUMBER_RULES}${figuresText ? `\n${figuresText}` : ''}`;
+      if (f.withFood && kitchen) f.text += `\n\n${kitchenRule(kitchen)}`;
       if (sore.length) f.text += `\n\n${soreRule(sore)}`;
       if (pain) f.text += `\n\n${painRule(pain)}`;
       f.text += swapText;
@@ -782,7 +786,7 @@ export default {
       const person = {
         diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
         savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
-        noCooking: d?.kitchen === 'no_stove' || listOf(d?.kitchen_equipment).includes('none'),
+        kitchen,
         kidney: saved.conditions.includes('kidney'),
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
@@ -792,8 +796,9 @@ export default {
         proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
         energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
       // The words may state their targets and what a cited source says; every other figure is written by code.
-      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });
-      const checked = easeSore(withoutWaterRates(buildFood(raw, figures, limits, own, sheet.meals)), sore);
+      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text, checked: h.passage.evidence === 'checked' })), ...research, ...web], diary: inputs.foodLog, today: localDay });
+      const written = buildFood(raw, figures, limits, own, sheet.meals);
+      const checked = easeSore(withoutWaterRates(kitchen && first.withFood ? withinKitchen(written, kitchen, message) : written), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = byPace ? byPace.reply : withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
       // The question is put once over all their chats; after that the offer stays a plain line.

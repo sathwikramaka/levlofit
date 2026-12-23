@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 // @ts-ignore: plain JS test double
 import { fakeClient } from '../_test/supabase-server-mock.mjs';
-import { DAY, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, week } from './bank.ts';
+import { DAY, daysOf, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, TODAY, week } from './bank.ts';
 import { FOOD_ROWS } from './live-replies.ts';
 import { faults } from './bank-checks.ts';
 
@@ -34,10 +34,10 @@ export async function play(talks: Talk[], answer: (a: Asked) => Promise<string |
   const realFetch = globalThis.fetch, { log, error } = console;
   for (const talk of talks) {
     const who = PEOPLE[talk.who], t = structuredClone(who.tables), messages: { id: number; role: string; content: string }[] = [];
-    const on = talk.today === 'train' ? [0, 2, 4, 5].slice(0, t.profiles.data.days_per_week) : [0, 1, 3, 4].slice(0, t.profiles.data.days_per_week);
+    const { on, restDays } = daysOf(talk.today, t.profiles.data.days_per_week);
+    Object.assign(t.dietary_profiles.data, talk.food);
     const sheet = talk.today === 'none' ? null : week(who, on, t.profiles.data.session_minutes);
-    const ids = talk.today === 'train' ? who.train[1 % who.train.length] : [];
-    const restDays = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].filter((_, i) => !on.includes(i + 3));
+    const ids = talk.today === 'train' ? who.train[on.indexOf(TODAY) % who.train.length] : [];
     t.foods = { data: FOOD_ROWS };
     // Newest first, as the handler asks; a search for one line (the powder question) looks at the text.
     t.coach_messages = { select: (f: string[][]) => { const like = f.find((x) => x[0] === 'like')?.[2].replaceAll('%', ''); return { data: [...messages].reverse().filter((m) => !like || m.role === 'assistant' && m.content.includes(like)), error: null }; } };
