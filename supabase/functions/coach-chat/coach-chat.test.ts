@@ -2364,9 +2364,9 @@ const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await impor
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
 const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null } = {}) =>
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null; last?: string; conditions?: boolean; proteinRule?: { perKg: number; kg: number; top: number } } = {}) =>
   buildFood(t, o.facts ?? FACTS, {
-    soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote, day: o.day,
+    soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote, day: o.day, last: o.last, conditions: o.conditions, proteinRule: o.proteinRule,
     ...(o.from ? { proteinFrom: o.from } : {}),
     ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
   }, ownNumbers(OWN, { sources: o.sources ?? [], diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
@@ -2380,7 +2380,7 @@ const sumsUp = (out: string) => {
 test('live v76 reply: chickpeas, every total, the source and the gap are written from the food data', () => {
   const out = built(inPlain(LIVE_V76, '{"proteinG":172}'));
   assert.match(cells(out, 'Dinner')[1], /(1[5-9]\d|200) g boiled chickpeas/, 'never lowered, raised when the energy allows');
-  assert.match(built('150 g boiled chickpeas give 9 g protein.'), /^From the app's food data: 150 g boiled chickpeas \(chana\), 246 kcal and 13 g of protein\./);
+  assert.match(built('150 g boiled chickpeas give 9 g protein.'), /^150 g boiled chickpeas \(chana\) have about 246 kcal and 13 g of protein\./);
   assert.ok(sumsUp(out), out);
   assert.doesNotMatch(out, /protein G|IFCT|≈35 g|\+31 g|\+18 g|in your plan\b|8 \+ 5/);
   assert.match(out, /about 172 g of protein each day/, 'their target stays');
@@ -2448,7 +2448,7 @@ test('a planned day over its calories comes down to the target, protein kept', (
 
 test('how much protein is in a food: answered from the data when the model could not', () => {
   const out = built('That amount of soya gives you about 104 g of protein (roughly 13 g per 25 g). Eating 80 g daily exceeds your limit of 50 g.', { message: 'I eat 80 g soya chunks every day, how much protein is that?' });
-  assert.match(out, /^80 g dry soya chunks have about 41 g of protein and 262 kcal\.\n\nEating 80 g daily exceeds your limit/);
+  assert.match(out, /^80 g dry soya chunks have about 41 g of protein and 262 kcal\.\n\nYour plan's limit for dry soya chunks is 50 g a day, so 80 g is over it\./);
   assert.doesNotMatch(out, /104 g/);
 });
 
@@ -2485,8 +2485,8 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   assert.match(built('- 100 g paneer (30 g protein), 250 ml milk (3 g protein)'), /^- 100 g paneer, 250 ml milk\n\nFrom the app's food data: 100 g paneer, 258 kcal and 19 g of protein; 250 ml milk, 153 kcal and 8 g of protein\./);
   assert.match(built('Swap the paneer for chana: 100 g boiled chana gives about 19 g protein, so dinner loses 10 g of protein.'), /^Swap the paneer for chana\.\n[\s\S]*100 g boiled chickpeas \(chana\), 164 kcal and 9 g of protein/);
   assert.equal(built('Good choice. This dinner gives 45 g of protein.'), 'Good choice.');
-  assert.match(built('Rajma has 24 g protein per 100 g.'), /100 g boiled rajma \(kidney beans\), 127 kcal and 9 g of protein/);
-  assert.match(built('Dal has 9 g protein per bowl.'), /150 ml cooked dal, 103 kcal and 7 g of protein/);
+  assert.match(built('Rajma has 24 g protein per 100 g.'), /100 g boiled rajma \(kidney beans\) have about 127 kcal and 9 g of protein/);
+  assert.match(built('Dal has 9 g protein per bowl.'), /150 ml cooked dal has about 103 kcal and 7 g of protein/);
   assert.match(built('This dinner gives 40 g protein.'), /^I only give protein and calorie figures from the app's own data/, 'never an empty reply');
   const unknown = built('Have 150 g hung curd (15 g protein) after training.');
   assert.match(unknown, /^Have 150 g hung curd after training\./);
@@ -2801,7 +2801,7 @@ test('live v78 day: the text has no total of its own and no second soya serving;
 
 test('two foods together: the sentence goes, and without a table each food gets its own figure', () => {
   const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
-  assert.match(built('100 g paneer and 200 ml milk give 40 g protein.'), /^From the app's food data: 100 g paneer, 258 kcal and 19 g of protein; 200 ml milk, 122 kcal and 6 g of protein\./);
+  assert.match(built('100 g paneer and 200 ml milk give 40 g protein.'), /^100 g paneer has about 258 kcal and 19 g of protein\. 200 ml milk has about 122 kcal and 6 g of protein\./);
   // Under a table with figures, a sentence that adds foods up goes, whatever its numbers (v79 live test).
   for (const m of ['Milk + oats (5 g) + soya chunks (13 g) give ~14 g protein right away.', 'The milk + oats give ~14 g protein.', 'Oats, milk and an apple provide about 300 kcal.', 'Together, paneer and dal total 40 g.', 'You get 14 g of protein from milk and oats.', 'Milk and oats = 14 g.', 'Together they give ~14 g protein.', 'These three give about 14 g of protein.']) {
     const out = built(`${day}Stir well. ${m} Serve hot.`);
@@ -3397,7 +3397,7 @@ test('totals and sums the AI worked out are removed in many phrasings; targets, 
     "You have eaten 90 of your 172 g protein.",
   ]) {
     const first = built(s).split('\n')[0].replace(/\*\*/g, '');
-    assert.ok(app.test(first) || !/\d ?g(?:rams)?\b|\bk?cal|%|halfway|a third|hundred/i.test(first.replace(/20 g almonds|100 g curd/g, '')), `${s} => ${first}`);
+    assert.ok(app.test(first) || !/\d ?g(?:rams)?\b|\bk?cal|%|halfway|a third|hundred/i.test(first.replace(/(?:\d+ (?:g|ml) [a-z ()]+ )?ha(?:s|ve) about \d+ kcal and [\d.]+ g of protein|20 g almonds|100 g curd/g, '')), `${s} => ${first}`);
   }
   for (const s of [
     "Aim for 125 g of protein daily first.",
@@ -3726,12 +3726,65 @@ test('a tip that mentions reps is no invented exercise: the list keeps its headi
   assert.doesNotMatch(ownSession('Do this:\n1. Bench press: 10 reps\n2. Squat: 12 reps\nGood luck.', 'What should I do in my workout today?', null, '2026-12-22'), /Bench|Squat/);
 });
 
+test('bank: the food of a cut sentence stays in its place with the app figure, and what the app knows whole is written by code', () => {
+  const day = '| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n| --- | --- | --- | --- | --- | --- |\n| Breakfast | 2 boiled eggs + 40 g dry oats | 307 | 18 | 28 | 13 |\n| Lunch | 150 g cooked brown rice + 100 g paneer | 426 | 23 | 39 | 20 |\n| **Total** |  | **733** | **41** | **67** | **33** |\n\nThis day has about 733 kcal and 41 g of protein; x.';
+  const rule = { perKg: 2.2, kg: 78, top: 172 };
+  // "Eat it with vegetables", the curd gone with its number.
+  const list = built('Use these instead:\n- **Curd:** 100 g gives ~4 g protein. Eat it with vegetables.\n- **Chickpeas or rajma:** 100 g boiled gives ~9 g protein. Add them to salads.', { message: 'Paneer is too costly for me. What can I use instead?', person: {} });
+  assert.match(list, /- \*\*Curd:\*\* 100 g curd has about 61 kcal and 3\.5 g of protein\. Eat it with vegetables\.\n- \*\*Chickpeas or rajma:\*\* 100 g boiled chickpeas \(chana\) have about 164 kcal and 9 g of protein\. 100 g boiled rajma/);
+  assert.doesNotMatch(list, /From the app's food data/);
+  // One meal, whole, with what is missing.
+  assert.match(built('For 30 g of protein, try **40 g dry oats + 250 ml milk**. This hits 23 g protein.', { message: 'Just give me a breakfast with 30 g protein.', person: {} }), /about 304 kcal and 13 g of protein\. That is about 17 g short of the 30 g you asked for\. Add [^.]*(?:paneer|curd|milk|roasted chana|egg)/);
+  // A meal without one of its foods: the food goes, its place is filled, the day is added up again. "Rice" is brown rice, too.
+  const lunch = built('Have 300 g brown rice instead. I cannot give you the total.', { message: 'Swap the lunch for something without rice.', day, person: {} });
+  assert.match(lunch, /^Lunch without brown rice: \*\*100 g paneer \+ [^*]+\*\*, about \d+ kcal and \d+ g of protein\. With this in place of the lunch in my last table, the day has about/);
+  assert.doesNotMatch(lunch.split('\n\n')[0].replace(/^[^:]*:/, ''), /rice|cannot/);
+  assert.match(built('Have fruit.', { message: "I don't like oats. Change breakfast.", day, person: {} }), /^Breakfast without oats: \*\*2 boiled eggs \+ /);
+  // Why the target is what it is.
+  const why = built('Your maintenance is 1739 kcal (BMR), so 172 g.', { message: 'Why is my protein target so high?', proteinRule: rule, from: 125 });
+  assert.match(why, /^Your target is 172 g a day: 2\.2 g for each kg, counted on 78 kg\.[\s\S]*125 to 172 g/);
+  assert.doesNotMatch(why, /1739/);
+  assert.match(built('Stick to it.', { message: 'But my friend says 60 g protein is enough', proteinRule: rule, from: 125 }), /^60 g is less than your training needs: for you the range that supports muscle is 125 to 172 g a day\./);
+  assert.match(built('Eat paneer.', { message: 'How do I reach my protein target?', proteinRule: rule, from: 125 }), /Eat paneer/);
+  // A saved condition: neither yes nor no.
+  const rice = built('Yes, rice is okay for you at night.', { message: 'Is rice ok for me at night?', conditions: true });
+  assert.match(rice, /question for your doctor or dietitian[\s\S]*150 g cooked rice, 195 kcal/);
+  assert.doesNotMatch(rice, /okay for you/);
+  assert.match(built('Yes, rice is okay at night.', { message: 'Is rice ok for me at night?' }), /rice is okay/, 'no condition saved');
+  // Calcium is no day of food, and the app has no figures for it.
+  const calcium = built('- **Sesame:** One tablespoon gives nearly 80% of your daily needs. Use it in chutney.\n\n| Meal | Food | Calcium content |\n|---|---|---|\n| Breakfast | 200 ml milk | ~240 mg |\n| Lunch | 150 ml cooked dal | ~40 mg |\n| Dinner | 100 g paneer | ~200 mg |', { message: 'How do I get more calcium?', person: {} });
+  assert.match(calcium, /\*\*Sesame:\*\* Use it in chutney\./);
+  assert.doesNotMatch(calcium, /80%|\d mg|How to close the gap|I added/);
+  // What is left after what they told me.
+  assert.match(built('No food is logged, so I cannot say.', { message: 'What can I eat now to close it?', person: {}, last: "Together that is about 839 kcal and 45 g of protein. Your plan's target is 172 g a day, so about 127 g is left." }), /^About 127 g of protein is left today\.[\s\S]*per serving:/);
+});
+
+test('bank: a lift that is stuck, days, percentages, pace and code are right whatever the AI writes', async () => {
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
+  const { withRightDays, withPlanPace, withoutFalseAppClaims, appHelp } = await import('../_shared/coach-context.ts');
+  const { sessionShare } = await import('../_shared/checkins.ts');
+  const say = (m: string, ai = 'Your plan has no bench press.') => ownSession(ai, m, WEEK_SHEET, '2026-12-22');
+  assert.match(say('My bench has been stuck for 4 weeks. What do I change?'), /^\*\*Bench press\*\* is in your week on [A-Z][a-z]+day/);
+  for (const m of ['My weight loss is stuck', 'I am stuck at work', 'My knee is sore and my squat is stuck']) assert.doesNotMatch(say(m, 'AI.'), /is in your week on/, m);
+  assert.equal(sessionShare('Your adherence is **25%** (you trained on 4 of the last 8 planned days).'), 'Your adherence is **50%** (you trained on 4 of the last 8 planned days).');
+  assert.equal(sessionShare('| Sessions logged | 4 / ~8 planned | Adherence: 25% |'), '| Sessions logged | 4 / ~8 planned | Adherence: 50% |');
+  assert.equal(sessionShare('Reduce the weight by 10% for 2 of the 3 sets.'), 'Reduce the weight by 10% for 2 of the 3 sets.');
+  assert.equal(withRightDays('You trained yesterday (Monday) and train again tomorrow (Thursday).', '2026-12-23'), 'You trained on Monday and train again tomorrow (Thursday).');
+  assert.equal(withPlanPace('Your plan sets a target of ~1.5 kg per week. Losing 5 kg a week is not safe for your goal.', [0.36, 0.72]), 'Your plan sets a target of 0.36 to 0.72 kg per week. Losing 5 kg a week is not safe for your goal.');
+  assert.equal(withPlanPace('Your plan aims for 0.36–0.72 kg per week.', [0.36, 0.72]), 'Your plan aims for 0.36–0.72 kg per week.');
+  assert.equal(withoutFalseAppClaims('Log each meal in the Diet tab so the app adjusts future plans accurately. Drink water.'), 'Drink water.');
+  assert.match(appHelp('Can it track my heart rate?')!, /^No\. The app shows your daily steps[\s\S]*does not measure heart rate/);
+  assert.equal(appHelp('How much sleep do I need?'), null);
+});
+
 test('under the new day total the AI does not say it cannot give one; a warning stays', () => {
   const say = (t: string) => built(t, { message: 'If I add 20 g almonds to that, how much protein do I have in total?', day: 'This day has about 2,064 kcal and 119 g of protein; x.' });
   const out = say('I don’t have the list of foods you’re referring to as “that,” so I can’t give you an exact total.\nIf you tell me the other foods and amounts, I can add them up for you.\nSpread protein over the day.');
   assert.match(out, /comes to about 2,186 kcal and 123 g of protein/);
   assert.doesNotMatch(out, /exact total|tell me|list of foods/);
-  assert.match(out, /Spread protein over the day\./);
+  // Whatever else it adds goes too: it asked for the meals in new words each time (test bank 2026-12-23).
+  assert.doesNotMatch(say('You haven’t specified what meal this is for. Tell me what else you plan to eat so I can sum it.'), /specified|what else/);
   assert.match(say('I can’t recommend these foods with your nut allergy.'), /nut allergy/);
 });
 
@@ -3774,6 +3827,13 @@ test('bank: what code answers itself about training, and when it leaves the ques
   assert.match(room, /3 rounds/);
   assert.match(room, /\| Push-up \|/);
   assert.match(say('Give me a 10 minute hotel workout', '2026-12-22', null, ['wrist']), /\| Incline push-up \|[\s\S]*2 rounds/, 'no hands-flat move for a bad wrist');
+  // A sore chest that may not be the muscle never gets a yes (advisor check 2026-12-23).
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  const { healthTopic } = await import('../_shared/health.ts');
+  for (const m of ['My chest is sore and tight, can I train today?', 'My chest feels sore and heavy when I climb stairs, can I train?', 'My chest is sore and my left arm is numb, can I work out?']) assert.ok(urgentReply(m), m);
+  for (const m of ['My chest is sore when I climb stairs, can I train?', 'My chest is sore when I breathe, can I train?', 'My legs are sore and one calf is red and hot, can I train?']) assert.equal(healthTopic(m, { conditions: [], injuries: [] })?.ask, 'doctor', m);
+  for (const m of ['My chest is sore and tight, can I train today?', 'My chest is sore when I breathe, can I train?', 'I have a sore chest for no reason, can I train today?', 'My legs are sore and one calf is red and hot, can I train?']) assert.equal(say(m), ai, m);
+  for (const m of ['My chest is sore after heavy bench press, can I train today?', 'My chest and arms are sore after push day, can I train?']) { assert.equal(urgentReply(m), null, m); assert.match(say(m), /^Yes, you can train today[\s\S]*tight, heavy or under pressure/, m); }
   // Not these: what lies ahead, illness, pain, food, moving a session.
   for (const m of ["I can't train for 2 weeks because of exams, is that bad?", 'I had covid and have not trained for 3 weeks. How do I start again?', 'My knee hurts after 3 weeks off, how do I start again?', 'Is my back growing after 3 weeks of rows?',
     'I travel for work on Friday, can I move my session?', 'What can I eat before a hotel workout?', 'My chest is sore, what should I eat?', 'How many sets are too many?', 'How many sets for chest pain a week?', 'I missed lunch today', 'I missed leg day, can I do it tomorrow?', 'What can I do in a hotel gym?', 'Give me a 45 minute travel workout for legs']) assert.equal(say(m), ai, m);

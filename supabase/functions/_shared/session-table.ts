@@ -80,8 +80,10 @@ const WEEK = /\b(?:week|weekly|schedule|every day|all (?:my )?(?:days|sessions|w
 
 // What they logged before is in their log, not in the week.
 const PAST = /\b(?:last|previous|logged|history|did i|have i (?:already |ever )?(?:done|logged|trained|finished|lifted))\b/i;
+// A sore chest is a muscle only when training explains it and nothing else is wrong; everything else stays a warning sign.
+const MUSCLE_SORE = /^(?!.*\b(?:tight\w*|heaviness|pressure|numb\w*|tingl\w*|jaw|stairs|climb\w*|breath\w*|sweat\w*|heart|no reason|strange|weird)\b).*\b(?:bench\w*|press\w*|push|push-?ups?|dips?|fl(?:y|yes|ies)|train\w*|work-?out|gym|session|chest day|exercis\w*|(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday)\b/is;
 // "My chest workout" is about the muscle, not about pain in the chest.
-const unwell = (message: string) => UNWELL.test(message.replace(/\bchest\b(?=[^.?!]{0,15}\b(?:sore|stiff)\b)|(?<=\b(?:sore|stiff) )chest\b/gi, ' ').replace(/\bchest(?= (?:and \w+ )?(?:work-?out|day|session|training|exercises?|press|fly|muscles?)\b)/gi, ' '));
+const unwell = (message: string) => UNWELL.test((MUSCLE_SORE.test(message) ? message.replace(/\bchest\b(?=[^.?!]{0,15}\b(?:sore|stiff)\b)|(?<=\b(?:sore|stiff) )chest\b/gi, ' ') : message).replace(/\bchest(?= (?:and \w+ )?(?:work-?out|day|session|training|exercises?|press|fly|muscles?)\b)/gi, ' '));
 /** Whether the message is about a session of their own plan. */
 export const isOwnSession = (message: string) => !isSwapTalk(message) && !PAST.test(message) && !TO_ORDER.test(message.replace(/\b(?:give|make) me an? (?=(?:easier|lighter)\b)/i, '')) && (OWN.test(message) || EASIER.test(message) || isLighterTalk(message) && new RegExp(String.raw`\b${SESSION}\b|\btoday\b`, 'i').test(message));
 
@@ -144,6 +146,8 @@ export const LIGHTER_RULE = 'Yes, take it easier today. Open your session in the
 
 const COUNT: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const JOINT = '(?:knees?|shoulders?|elbows?|wrists?|ankles?|hips?|lower back|neck)';
+// "Isolation moves can go closer, 0 to 1 RIR" under a table that says 1-3 for each of them.
+const CLOSER = /\b0\s*(?:[-–]|to|or)\s*1\b[^.?!]{0,25}\b(?:RIR|reps?|left|reserve|tank)\b/i;
 const SORE_JOINT = new RegExp(`\\b${JOINT}\\b[^.?!]{0,25}\\b(?:sore|stiff|ach\\w+|uncomfortable)\\b|\\b(?:sore|stiff|aching) (?:\\w+ )?${JOINT}\\b`, 'i');
 const EASIER = /\b(?:give|make|do|want|have) (?:me |it )?(?:an? )?(?:easier|lighter|easy) (?:one|session|workout|day|version)\b/i;
 const MISSED = /\b(?:missed|skipped|couldn['’]?t (?:do|go|make|train)|did ?n['’]?o?t (?:do|go|make|train))\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|train|leg day)\b/i;
@@ -189,15 +193,31 @@ function setsAnswer(message: string, sheet: string | null, changes: SessionChang
   return n ? `Your week in the app has **${n} sets for ${m[2]}**: ${found.map((x) => `${x.name} on ${x.day}, ${x.sets} sets`).join('; ')}.\n\n${guide} Moves for other muscles often train it a little too, so do not add much at once.` : `Your week in the app has no move that trains ${m[2]} directly.\n\n${guide}`;
 }
 
+/** "My bench has been stuck for 4 weeks": the move as their week has it, and the Handbook's order of checks. The AI said the plan has no bench press. */
+function stuckAnswer(message: string, sheet: string | null, changes: SessionChanges): string | null {
+  if (!/\b(?:stuck|plateau\w*|stall\w*|(?:not|isn['’]t|n['’]t|stopped) (?:going up|mov\w+|improv\w+|increas\w+|progress\w+)|no (?:progress|improvement))\b/i.test(message) || unwell(message) || SORE_JOINT.test(message) || /\b(?:weight loss|losing|lose|scale|kcal|calories|fat|body ?weight)\b/i.test(message)) return null;
+  const days = withChanges(parseWeek(sheet), changes), words = new Set((message.toLowerCase().match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/s$/, '')));
+  const own = (n: string) => (n.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((w) => !/^(?:press|dumbbell|barbell|seated|incline|cable|machine|and|biceps|triceps)$/.test(w));
+  const names = [...new Set(days.flatMap((d) => d.moves.map((m) => m.name)))].filter((n) => own(n).length > 0 && own(n).every((w) => words.has(w.replace(/s$/, '')))).sort((a, b) => a.length - b.length);
+  if (!names.length) return null;
+  const on = days.filter((d) => d.moves.some((m) => m.name === names[0])), dose = on[0].moves.find((m) => m.name === names[0])!.dose;
+  return `**${names[0]}** is in your week on ${on.map((d) => d.label).join(' and ')}: ${dose}. Do not change the plan yet; go through these in order.\n\n`
+    + '1. **Is it really stuck?** The same weight with more reps than before is progress. When every set reaches the top of the range, take the smallest step up and start again at the bottom of it.\n'
+    + '2. **Effort and range:** the last reps should be hard with 1 to 3 left, over the full movement. If the range has become smaller, go lighter and do it fully.\n'
+    + '3. **Sleep and food:** short sleep, or eating well under your energy, holds strength back. While you lose fat, keeping a lift where it is counts as a good result.\n'
+    + '4. **Other lifts:** if most of them are down too, you need recovery, not more work: one set fewer on each move for a week or two, then look again.\n\n'
+    + 'If only this lift is stuck after that, tell me the weight and reps of your last three sessions of it, and we choose the next step.';
+}
+
 /** "My chest is sore, can I train today?": which of today's own moves to do and which to ease. The AI listed moves of other days. */
 function soreAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
   const sore = soreMuscles(message);
-  if (!sore.length || unwell(message) || SORE_JOINT.test(message) || !/\b(?:can|should|may|ok(?:ay)?|safe)\b[^.?!]{0,20}\b(?:train|work ?-?out|exercise|gym|session)\b/i.test(message) || /\b(?:tomorrow|eat|food|protein|why|severe|sharp|dark|swoll?en)\b/i.test(message)) return null;
+  if (!sore.length || unwell(message) || SORE_JOINT.test(message) || !/\b(?:can|should|may|ok(?:ay)?|safe)\b[^.?!]{0,20}\b(?:train|work ?-?out|exercise|gym|session)\b/i.test(message) || /\b(?:tomorrow|eat|food|protein|why|severe|sharp|dark|swoll?en|red|hot|numb\w*|tingl\w*|one side|weeks?|worse)\b/i.test(message)) return null;
   const day = withChanges(parseWeek(sheet), changes).find((d) => d.date === today.slice(5));
   if (!day) return null;
   const name = sore.join(' and '), hits = (m: { name: string }) => MUSCLES.some((x) => sore.includes(x.name) && x.moves.test(m.name));
   const ease = day.moves.filter(hits).map((m) => m.name), rest = day.moves.filter((m) => !hits(m)).map((m) => m.name);
-  const lead = 'Soreness a day or two after training is normal, and it is no reason to stop.', stop = `If the pain is sharp, only on one side, or no better after a week, stop and have a doctor look at it.`;
+  const lead = 'Soreness a day or two after training is normal, and it is no reason to stop.', stop = `If the pain is sharp, only on one side, or no better after a week, stop and have a doctor look at it.${sore.includes('chest') ? ' **Do not train, and get medical help at once, if your chest feels tight, heavy or under pressure, or you are short of breath.**' : ''}`;
   if (!day.moves.length) return `${lead} Today is a rest day in your plan, so use it: an easy walk helps more than another session.\n\n${stop}`;
   return [`Yes, you can train today. ${lead}`, '',
     ...(rest.length ? [`- **Do as planned:** ${rest.join(', ')}.`] : []),
@@ -263,7 +283,7 @@ function planDoses(reply: string, sheet: string | null): string {
     if (l.includes('|')) return [l];
     // "Aim for 0-1 rep in reserve", "train to failure", "90-120 seconds of rest": theirs is 1-3 and 90 s.
     const mine = (s: string) => /\bplan\b/i.test(s) || /\b(?:RIR|in reserve|in the tank)\b/i.test(s);
-    const wrong = (s: string) => /\b(?:train|go|take|push)\w*\b[^.?!]{0,30}\bto (?:complete )?failure\b/i.test(plain(s)) && !/\b(?:not|n['’]t|avoid|never|without|instead|before|rather)\b/i.test(s)
+    const wrong = (s: string) => CLOSER.test(plain(s)) && /1[-–]3 left/.test(table) || /\b(?:train|go|take|push)\w*\b[^.?!]{0,30}\bto (?:complete )?failure\b/i.test(plain(s)) && !/\b(?:not|n['’]t|avoid|never|without|instead|before|rather)\b/i.test(s)
       || /\bplan\b/i.test(s) && /\brest\b/i.test(s) && [...plain(s).matchAll(/\b(\d+)(?:\s*[-–]\s*(\d+))? ?(?:s|sec|seconds)\b/g)].some((m) => [m[1], m[2]].some((x) => x && rests.length && !rests.includes(x)));
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !wrong(s) && (!mine(s) || withoutOtherDoses([s.replace(/\b\d+(?:[-–]\d+)? (?:\w+ )?sets?\b/gi, '')], `| Sets\n${table}`).length > 0));
     return kept.length === all.length ? [l] : kept.length ? [kept.join(' ').replace(/^((?:\s*[-*•]\s+)?)However, ([a-z])/, (_m, a: string, b: string) => a + b.toUpperCase())] : [];
@@ -273,7 +293,7 @@ function planDoses(reply: string, sheet: string | null): string {
 export function ownSession(reply: string, typed: string, sheet: string | null, today: string, lighter = false, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }, known = false, injured: ReadonlySet<Area> = new Set()): string {
   const message = spelled(typed), missed = missedAnswer(message, sheet, today, changes);
   if (missed) return missed;
-  const written = comebackAnswer(message, sheet, today, changes) ?? soreAnswer(message, sheet, today, changes) ?? roomWorkout(message, injured) ?? setsAnswer(message, sheet, changes);
+  const written = comebackAnswer(message, sheet, today, changes) ?? soreAnswer(message, sheet, today, changes) ?? roomWorkout(message, injured) ?? setsAnswer(message, sheet, changes) ?? stuckAnswer(message, sheet, changes);
   if (written) return written;
   if (!sheet && !known && !unwell(message) && (asksLighter(message) || isLighterTalk(message) && EASIER.test(message))) return LIGHTER_RULE;
   // "Here's your plan for today" over exercises of the AI's own, to "my chest is sore, can I train?".
@@ -314,7 +334,9 @@ export function ownSession(reply: string, typed: string, sheet: string | null, t
       continue;
     }
     if (/^\s*\|/.test(lines[i])) { out.push(lines[i]); continue; }
-    const kept = lines[i].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !(LOAD.test(plain(s)) || SPLIT.test(plain(s))));
+    const kept = lines[i].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !(LOAD.test(plain(s)) || SPLIT.test(plain(s)) || CLOSER.test(plain(s))
+      // "Replace the squat with a leg curl and the bench press with push-ups" for a sore knee, over the session with both in it.
+      || SORE_JOINT.test(message) && /\b(?:replac\w*|swap\w*|substitut\w*|in place of|instead of)\b/i.test(plain(s)) && plain(s).search(LIFT) >= 0));
     const text = kept.join(' ');
     if (text === lines[i] || kept.length === lines[i].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).length) { out.push(lines[i]); continue; }
     changed = true;
@@ -367,6 +389,8 @@ export function ownSession(reply: string, typed: string, sheet: string | null, t
     ours = `${free ? `${when} has no session in your plan.${next ? ' The next one:\n\n' : ''}` : ''}${next ?? ''}`;
   } else ours = changed && spot < 0 ? '' : OPEN_WORKOUT;
   if (!ours) return out.join('\n').trim();
+  // "If you want the standard plan as written:" over the lighter one they took.
+  if (ours.includes('lighter version') && spot > 0) out[spot - 1] = out[spot - 1].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !/\b(?:standard|original|normal|full|regular|usual) (?:plan|session|version|work-?out)\b[^.?!]*:\W*$/i.test(s)).join(' ');
   dropTips(ours);
   if (theirs.length) renumber();
   const head = withoutOtherDoses(out.slice(0, spot < 0 ? out.length : spot), ours), tail = spot < 0 ? [] : withoutOtherDoses(out.slice(spot), ours);

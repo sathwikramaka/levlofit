@@ -11,6 +11,8 @@ const URGENT: { sign: RegExp; what: string }[] = [
   { sign: /\bchest\b[^.?!\n]{0,40}?\b(pain|pains|pressure|tight(ness|ening|ened)?(?! (schedule|budget|shirt|timing))|squeez\w*|heav\w*|hurts?|hurting|burning|ach(es?|ing)|discomfort)\b|\b(pain|pressure|tight\w*|squeez\w*|heav\w*|hurts?|hurting|ach(es?|ing)|discomfort)\b[^.?!\n]{0,20}\b(in|on|across) (my |the )?chest\b|\bchest (is )?(hurting|hurts)\b/i, what: 'chest pain or pressure' },
   { sign: /\b(seen[ae]|chh?aa?th?i|chest|dil)\b[^.?!\n]{0,25}\b(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jakd\w*|jalan)\b|\bdard\b[^.?!\n]{0,15}\b(seen[ae]|chh?aa?th?i|chest)\b|(सीने|सीना|छाती|दिल)[^।.?!\n]{0,25}(दर्द|दबाव|भारी|जकड़|जलन|दुख)/i, what: 'chest pain or pressure' },
   { sign: /\b(having|have|getting|like|this is|is this|it'?s) (a |an )?(mini[- ]?)?(heart attack|stroke)\b(?! (rate|length|play|technique))|\b(heart attack|stroke) (aa?|ho) (raha|gaya)\b/i, what: 'a possible heart attack or stroke' },
+  // "My chest is sore and my left arm is numb" (test bank 2026-12-23)
+  { sign: /\bchest\b[^.?!\n]{0,60}\b(arms?|jaw)\b[^.?!\n]{0,20}\b(numb\w*|tingl\w*)\b|\b(numb\w*|tingl\w*)\b[^.?!\n]{0,20}\b(arms?|jaw)\b[^.?!\n]{0,40}\bchest\b/i, what: 'numbness in an arm or the jaw' },
   { sign: /\bpain\b[^.?!\n]{0,30}\barm\b[^.?!\n]{0,20}\bjaw\b|\bjaw\b[^.?!\n]{0,20}\barm\b[^.?!\n]{0,20}\b(pain|hurts?|ach(es?|ing))\b/i, what: 'pain in the arm and jaw' },
   { sign: /\b(faint(ed|ing)?|pass(ed|ing)? out|black(ed|ing)? out|blacked out|lost consciousness|collaps(ed|ing))\b|\bbe-?hosh\w*|\bhosh (kho|ud)\w*|\bchakkar\b[^.?!\n]{0,25}\bgir\w*|बेहोश|चक्कर[^।.?!\n]{0,25}गिर/i, what: 'fainting' },
   { sign: /\b(can'?t|can not|cannot|could not|couldn'?t|unable to|struggl\w* to|hard to) (breathe|catch my breath)\b|\b(severe|extreme|sudden) (breathless\w*|shortness of breath)\b|\b(breathless\w*|short(ness)? of breath|out of breath)\b[^.?!\n]{0,20}\b(at rest|resting|lying down|sitting|doing nothing|talking|walking (to|around|across|in) (the|my))\b|\bsaa?ns\b[^.?!\n]{0,25}?\b(nahi|nahin|nhi|nai|dikkat|taklee?f|mushkil|ruk\w*)\b|(साँस|सांस)[^।.?!\n]{0,25}(नहीं|नही|दिक्कत|तकलीफ|मुश्किल|रुक)/i, what: 'trouble breathing' },
@@ -73,7 +75,7 @@ function signsIn(message: string): string[] {
       if (denied(text, m) && !(u.what === 'chest pain or pressure' && painLater(message, m))) continue;
       if (GENERAL.test(text.slice(0, m.index)) && !OWN.test(text)) continue;
       if (u.what === 'fainting' && /\b(pass(ed|ing)? out|crash(ed)?|collaps\w+)\b/i.test(m[0]) && SLEEP.test(c)) continue;
-      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*|dard|dukh\w*)\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
+      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*|dard|dukh\w*|heaviness|heavy(?! (?:bench\w*|press\w*|push\w*|sets?|lift\w*|weights?|day|chest|session|work-?out|dumbbells?|barbell|load\w*|training|volume|singles?|doubles?|triples?|fl(?:y|yes|ies))))\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
       found.add(u.what);
     }
   }

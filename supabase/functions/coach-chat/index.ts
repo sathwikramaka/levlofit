@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, withoutAvoided, withoutBeef, withoutFalseAppClaims, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -572,7 +572,7 @@ export default {
     const smallTalk = isSmallTalk(message);
     let ctxIn = inputs;
     const figures = foodFacts(foodRows.error ? null : (foodRows.data ?? []) as FoodRow[]);
-    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; bmrKcal?: unknown; energy?: { maintenanceKcal?: unknown; floor?: unknown }; energyKcal?: unknown };
+    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; proteinPerKg?: unknown; bmrKcal?: unknown; energy?: { maintenanceKcal?: unknown; floor?: unknown }; energyKcal?: unknown };
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
     let figuresText = foodFiguresBlock(figures, terms, soyaCap);
     const sore = soreMuscles(message);
@@ -738,11 +738,13 @@ export default {
     // A memory suggestion is a fact about the person: one with a data field name, their plan, or a nutrition figure
     // they never wrote is plan advice, and is dropped (live test 2026-12-23).
     const learned = [...raw.matchAll(NOTE)].map((m) => m[1].replace(/\*\*/g, '').trim()).filter((n) => n && personalNote(n, theirs, sentKeys));
-    raw = raw.replace(NOTE, '').trim();
+    raw = raw.replace(NOTE, '').replace(/\n#+ heading\b[^\n]*(?:\n[^\n]{0,40})?\s*$/i, '').trim(); // a piece of a template after the note
+    // Code in answer to "write python code", after saying it only helps with training.
+    if (/^\s*```/m.test(raw)) raw = 'I can only help with training, food, sleep, recovery and the Levlofit app. What would you like to work on: today\'s session, your meals, or something else?';
     // Handbook citations: retrieved ids become readable references that state their evidence status; any other
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22).
-    if (!handbookOnly) raw = appHelp(message) ?? withoutFalseAppClaims(sessionShare(raw));
+    if (!handbookOnly) raw = appHelp(message) ?? withPlanPace(withRightDays(withoutFalseAppClaims(sessionShare(raw)), localDay), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
     raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there
@@ -777,7 +779,8 @@ export default {
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
-        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote,
+        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0,
+        proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
         energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });

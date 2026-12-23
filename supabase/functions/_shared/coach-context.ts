@@ -393,6 +393,7 @@ const FOOD =
 /** Where things are logged: the app's own steps (docs/product/APP_FLOW.md), as the AI made up icons and options. */
 export function appHelp(message: string): string | null {
   const m = message.toLowerCase();
+  if (m.length <= 140 && /\b(?:it|app|levlofit|you)\b[^.?!]*\b(?:track|measure|show|count|monitor|record|read)\b[^.?!]*\b(?:heart ?rate|pulse|calories (?:i )?burn\w*|distance|sleep|steps)\b/.test(m) && !/\bhow (?:much|many|do|can)\b/.test(m)) return `${/\bsteps\b/.test(m) ? 'Yes, your steps.' : 'No.'} The app shows your daily steps from Health Connect once you allow it. It does not measure heart rate, calories burnt, distance or sleep. In a session go by effort: how many good reps you had left, or whether you could still talk on a run.`;
   if (m.length > 140 || !/\b(?:where|how)\b[^.?!]*\b(?:log|add|enter|record|track|save|put|note)\b/.test(m) || /\bhow (?:much|many|often)\b|\bnot in the app\b|\b(?:can['’]?t|cannot|can not) find\b|\bput on\b|\b(?:more|some|extra) weight\b|\badd weight\b/.test(m)) return null;
   if (/\b(?:food|meals?|breakfast|lunch|dinner|snacks?|calories|protein|what i (?:eat|ate))\b/.test(m)) return 'For a meal from your plan, open the **Diet** tab and tap **Ate it** on that meal. For anything else, open **More**, then **Food diary**: pick the meal, search the food or scan its barcode, and enter the grams.';
   if (/\b(?:weight|weigh)\b/.test(m)) return /\b(?:lift\w*|sets?|bar|dumbbells?|exercise)\b/.test(m) ? null : 'Open the **Progress** tab, go to Body weight and tap **Log**. Once a week at the same time of day is enough to see a trend.';
@@ -406,8 +407,24 @@ const APP_NAMED = /\b(?:the|this|your) app\b|\blevlofit\b(?! (?:ai|handbook))|\b
 const NOT_MEASURED = /\bheart[- ]?rate\b|\bpulse\b|\bbpm\b|\bcalories? (?:you(?:['’]ve| have)? )?(?:burn\w*|spent)\b|\bburn\w* (?:\w+ )?calories\b|\b(?:calorie|energy)[- ]burn\b|\b(?:smart ?watch|wearable|gps)\b/i;
 const MEASURES = /\b(?:show|give|count|track|measure|record|calculate|estimate|use|log|read|provide|display|monitor|sync|tell|see|check|find|get|based)\w*\b/i;
 // Things the app does not do by itself or have: "the app will adjust your targets", "select the option to reschedule".
-const NOT_IN_APP = /\b(?:helps?|lets?|allows?) (?:the|this|your) app (?:to )?(?:build|adjust|update|change|tailor|recalculate)\b|\bafter logging\b[^.]*\bmenu\b|\bapp\b[^.]{0,30}\b(?:will|can|to) (?:then |also |automatically |now )*(?:adjust|updat|recalculat|rebuild|re-?balanc|chang|remind|notif|alert|sync)\w*\b|\b(?:unlock\w*|queue[ds]?|penalt\w*|injury (?:status|flag)|safety checks?)\b|\b(?:option|button|menu|icon) to (?:reschedule|move|skip|swap|mark)\b|\bmark(?:ed)? (?:it |this |that )?as (?:modified|done|complete\w*|skipped|rest)\b|\b(?:log|record) (?:this|the|your|a) (?:\w+ )?(?:rest day|session as|adjustment|change)\b/i;
+const NOT_IN_APP = /\bapp (?:then |also |automatically |can )*(?:adjusts?|updates?|recalculates?|rebuilds?|rebalances?|changes?|tailors?) (?:your |the |any |future |upcoming |next )*(?:plans?|menus?|weeks?|sessions?|workouts?|targets?)\b|\b(?:helps?|lets?|allows?) (?:the|this|your) app (?:to )?(?:build|adjust|update|change|tailor|recalculate)\b|\bafter logging\b[^.]*\bmenu\b|\bapp\b[^.]{0,30}\b(?:will|can|to) (?:then |also |automatically |now )*(?:adjust|updat|recalculat|rebuild|re-?balanc|chang|remind|notif|alert|sync)\w*\b|\b(?:unlock\w*|queue[ds]?|penalt\w*|injury (?:status|flag)|safety checks?)\b|\b(?:option|button|menu|icon) to (?:reschedule|move|skip|swap|mark)\b|\bmark(?:ed)? (?:it |this |that )?as (?:modified|done|complete\w*|skipped|rest)\b|\b(?:log|record) (?:this|the|your|a|today['’]s) (?:\w+ )?(?:rest day|session as|adjustment|change)\b|\blog (?:it|this|that) as ["“'‘]?skipped\b/i;
 const NO = /\b(?:not|no|never|cannot|without)\b|n['’]t\b/i;
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** "Yesterday (Monday)" on a Wednesday is "on Monday" (test bank 2026-12-23): the weekday is what the AI read, the word beside it a guess. */
+export function withRightDays(reply: string, today: string): string {
+  const now = new Date(`${today}T12:00:00Z`).getUTCDay();
+  return reply.replace(/(\b(?:from|since|on|after|before|until|for|of) )?\b(yesterday|tomorrow)(,? \(|, )(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(\)?)/gi, (m, prep: string | undefined, word: string, open: string, day: string, close: string) =>
+    WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7].toLowerCase() === day.toLowerCase() || open.includes('(') !== (close === ')') ? m : `${prep ?? (/^[A-Z]/.test(word) ? 'On ' : 'on ')}${day}`);
+}
+
+/** "Your plan sets about 1.5 kg a week" when it sets 0.36 to 0.72: a pace with the plan's name on it is the plan's (test bank 2026-12-23). */
+export function withPlanPace(reply: string, pace: unknown): string {
+  if (!Array.isArray(pace) || !pace.every((x) => typeof x === 'number')) return reply;
+  const [lo, hi] = pace as number[];
+  return reply.split(/(?<=[.!?\n])(?!\d)/).map((s) => !/\b(?:plan|target|goal|aim)\w*\b/i.test(s) || /\b(?:not|unsafe|never|too (?:fast|much)|instead of|rather than)\b/i.test(s) ? s
+    : s.replace(/(?:(?:about|around|roughly) |[~≈])?(\d+(?:\.\d+)?)(?:\s*(?:[-–]|to)\s*(\d+(?:\.\d+)?))?( ?kg)(?= (?:per|a|each|every) week\b)/gi, (m, a: string, b: string | undefined, kg: string) => (Number(a) >= lo * 0.85 && Number(b ?? a) <= hi * 1.15 ? m : `${lo} to ${hi}${kg}`))).join('');
+}
 
 /** Without sentences that say the app measures what it does not (the plain truth stands in for them) or send them to a tab it does not have. */
 export function withoutFalseAppClaims(reply: string): string {
@@ -417,6 +434,7 @@ export function withoutFalseAppClaims(reply: string): string {
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
     const kept = all.filter((s) => {
       if (/\bI(?:['’]ll| will) (?:check in|check back|remind|message you|text you|follow up|reach out|send you)\b/i.test(s)) return false; // it answers, it never writes first
+      if (/\bbuild my session\b|\bbuild engine\b/i.test(s)) return false;
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
       cut ||= measured;
       if (!/\b(?:not|no|never|cannot)\b|n['’]t\b/i.test(s) && NOT_IN_APP.test(s) && (APP_NAMED.test(s) || /\b(?:log|record|mark(?:ed)?)\b/i.test(s))) return false;

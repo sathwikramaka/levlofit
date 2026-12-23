@@ -35,7 +35,7 @@ export function faults(p: Played): string[] {
   // Every kcal and protein figure is the plan's, the person's, a source's or written by code: one that stands in the AI's text too is suspicious.
   const n = who.tables.generated_plans.data.plan.nutrition ?? {}, known = `${JSON.stringify(n)} ${say.say} ${p.before.filter((m) => m.role === 'user').map((m) => m.content).join(' ')}`.replace(/(\d),(?=\d{3})(?!\d+\])/g, '$1') + ` ${[3, 4, 5, 6].map((k) => Math.round(Number(n.proteinG ?? 0) / k)).join(' ')}`;
   for (const l of full) {
-    if (/^\s*\||This day has|Together (?:that|these|with)|comes to about|With (?:all|both)|per 100 g|has about [\d,.]+ (?:g of protein|kcal)|From the app's food data|useful range|^\s*[-•]|^The most protein|^Each of these has|^\d+ g [\w ()]+ (?:has|have) about|^That \(|over 4 meals|For the same protein|\bAim for \d+ g first\b/i.test(l)) continue;
+    if (/^\s*\||This day has|Together (?:that|these|with)|comes to about|With (?:all|both)|per 100 g|ha(?:s|ve) about [\d,.]+ (?:g of protein|kcal)|From the app's food data|useful range|^\s*[-•]|^The most protein|^Each of these has|^\d+ g [\w ()]+ (?:has|have) about|^That \(|over 4 meals|For the same protein|\bAim for \d+ g first\b/i.test(l)) continue;
     for (const m of l.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:[-–]\s*\d+\s*)?(?:g|grams?) (?:of )?protein|(\d[\d,]*) ?k?cal/gi)) {
       const v = (m[1] ?? m[2]).replace(/,/g, '');
       if (!new RegExp(`(?<![\\d.])${v.replace('.', '\\.')}(?![\\d.])`).test(known) && flat(p.raw).replace(/,(?=\d{3})/g, '').includes(v)) bad('a food number from the AI', l.slice(Math.max(m.index - 50, 0), m.index + 60));
@@ -71,7 +71,7 @@ export function faults(p: Played): string[] {
   if (inner) bad('an internal name', text.slice(Math.max(inner.index - 30, 0), inner.index + 50));
   const placeholder = /\bthe (?:the|your|a|an)\b|\[(?!\d)[a-z][^\]]{0,40}\](?!\()|\b(\w{3,}) \1\b(?<!that that|had had)/i.exec(text);
   if (placeholder) bad('broken words', text.slice(Math.max(placeholder.index - 30, 0), placeholder.index + 50));
-  if (/heart rate|calories (?:you )?burn/i.test(text) && /\bapp (?:shows|tracks|measures|counts)\b/i.test(text)) bad('says the app measures heart rate or calories burnt');
+  if (/heart rate|calories (?:you )?burn/i.test(text) && /\bapp (?:shows|tracks|measures|counts)\b(?! your daily steps)/i.test(text)) bad('says the app measures heart rate or calories burnt');
 
   // days
   for (const m of text.matchAll(/\b(today|tomorrow|yesterday)\b[^.?!\n|:]{0,14}\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b/gi)) {
@@ -95,6 +95,20 @@ export function faults(p: Played): string[] {
   const last = full.at(-1) ?? '';
   if (!/[.!?:)…”"|*]\s*$|[\p{Extended_Pictographic}\u200d\ufe0f\u2640\u2642\u{1f3fb}-\u{1f3ff}]\s*$/u.test(last.trim())) bad('stops in the middle', last.slice(-60));
   if (/\b(?:hey|hi|hello),? levlofit\b/i.test(text)) bad('greets the person by the app\'s name');
+
+  // what the code took out and did not put back (test bank 2026-12-23: "Eat it with vegetables", the food gone)
+  lines.forEach((l, i) => {
+    const next = lines.slice(i + 1).find((x) => x.trim()) ?? '';
+    if (/:\s*$/.test(l) && !/^\s*\|/.test(l) && next && (/^(?:From the app's food data|Food figures are from|From your check-in|Your plan's targets are)/.test(next) || /^\s*[-•*]?\s*[A-Z][^:]{2,40}:\s*$/.test(next) && !/^\s*[-•*]/.test(next))) bad('a line that promises more, with nothing under it', l);
+  });
+  const lastFoods = /From the app's food data: ([^\n]*)/.exec(text)?.[1].split('; ').map((x) => /^[\d.]+ (?:g|ml)? ?(?:cooked |boiled |dry |raw |roasted )*([a-z]+)/.exec(x)?.[1]).filter(Boolean) ?? [];
+  const lost = lastFoods.filter((f) => !new RegExp(`\\b${f}`, 'i').test(text.replace(/From the app's food data:[^\n]*|Food figures are from[^\n]*/g, '')));
+  if (lost.length) bad('a food only left in the last line', lost.join(', '));
+  if (/comes? to about|Together that is about|This day has about/.test(text)) { const m = /\b(?:tell me (?:what|which)[^.?!\n]{0,40}(?:eat|ate|foods?|amounts?)|have(?:n['’]t| not) (?:specified|logged)[^.?!\n]*|share your (?:foods?|meals?|list))/i.exec(text); if (m && !say.day) bad('asks for what it has just added up', m[0]); }
+  if (/\b(?:without|don['’]t like|can['’]t stand) (?:rice|oats|paneer|eggs?|dal|curd|milk)\b/i.test(say.say)) {
+    const gone = /\b(?:without|don['’]t like|can['’]t stand) (rice|oats|paneer|eggs?|dal|curd|milk)\b/i.exec(say.say)![1], had = new RegExp(`\\d+ (?:g|ml|boiled) (?:[a-z]+ )?${gone}`, 'i').exec(text);
+    if (had) bad('puts back the food they turned down', had[0]);
+  }
 
   // does the answer contradict itself
   if (sums.length && /\bI (?:can['’]?t|cannot|don['’]t have)\b[^.]{0,60}\b(?:total|list of foods)\b/i.test(text)) bad('says it cannot give the total it gives');

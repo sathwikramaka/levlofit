@@ -36,6 +36,9 @@ const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
   /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b/i,
+  // A sore chest that no training explains, and a limb that is red, hot or swollen, are not muscle soreness.
+  /\bchest\b[^.?!\n]{0,50}\b(?:when(?:ever)?|while|if|as) i (?:climb|walk|breathe|cough|lie|rest|sit|(?:take|go up) (?:the )?stairs)|\b(?:sore chest|chest\b[^.?!\n]{0,15}\bsore)\b[^.?!\n]{0,30}\b(?:no reason|out of nowhere|without (?:training|exercis\w*|a reason)|(?:did ?n['’]?t|have ?n['’]?t|did not|have not) (?:train\w*|exercis\w*|work))/i,
+  /\b(?:calf|calves|legs?|thighs?|arms?)\b[^.?!\n]{0,30}\b(?:red|hot|warm to (?:the )?touch|purple|swollen)\b(?! (?:day|shower|bath|yoga|chil))/i,
   /\bchest\b[^.?!\n]{0,12}\bfeels? (strange|weird|funny|odd|off)\b/i,
   /\b(fever\w*|flu|covid|dengue|malaria|typhoid|jaundice|pneumonia|diarrh\w*|loose motions?|constipat\w*|vomit\w*|threw up|throw(ing)? up|pukes?|puking|nause\w*|food poisoning|headaches?|migraines?|dizz\w*|light-?headed\w*|vertigo|rash(es)?|infect\w*|hives|ulcers?|acidity|acid reflux|heartburn|gastritis|piles|bleeding(?! edge)|blood in|swollen|swelling|sprain\w*|fractur\w*|dislocat\w*|ligament|tend[io]n\w*|sciatica|slipped disc|hernia|period (pain|cramps)|missed (my )?periods?|depress(ed|ion)|panic attacks?|anxiety)\b/i,
   /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,

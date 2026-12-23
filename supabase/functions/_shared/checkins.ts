@@ -870,7 +870,12 @@ export function dayAdvice(f: CheckinFacts, about: { message: string; before?: st
 }
 
 /** "You logged 25% of your planned sessions (4 out of ~8)": the share worked out here from the two counts beside it; without them it goes. */
-export const sessionShare = (reply: string) => reply.split('\n').map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
+const shareOf = (n: string, all: string) => String(Math.round((Number(n) / Math.max(Number(all), 1)) * 100));
+/** The same for "25% (you trained on 4 of the last 8 planned days)" and "4 / ~8 planned | 25%" (test bank 2026-12-23: it is 50%). */
+const dayShare = (l: string) => (!/\d\*{0,2}\s*%/.test(l) || !/\b(?:sessions?|workouts?|planned|training) ?(?:days?)?\b/i.test(l) ? l : l
+  .replace(/(\d+)(\*{0,2}\s*%)([^.!?\n|%]*?\b(?:train|session|workout|complet|finish|did)\w*[^.!?\n|%]*?)(\d+)(\*{0,2} (?:out )?of (?:the |your )?(?:last |past )?(?:about |around |roughly |[~≈])?)(\d+)(?=[^.!?\n|]{0,20}\b(?:sessions?|days|workouts?)\b)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${shareOf(n, all)}${sign}${mid}${n}${of}${all}`)
+  .replace(/(\d+)( ?\/ ?[~≈]?)(\d+)( [^%\n]*?)(\d+)(\*{0,2}\s*%)/g, (_m, n: string, of: string, all: string, mid: string, _p, sign: string) => `${n}${of}${all}${mid}${shareOf(n, all)}${sign}`));
+export const sessionShare = (reply: string) => reply.split('\n').map(dayShare).map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
 
 export const COACH_RULES = `COACH BRIEF is computed by the app from this person's own logs; use it as a coach who watched their week, never recompute it.
 - Only logged things happened. A day with nothing logged is unknown: never assume a session, a meal or a weigh-in that is not in the brief, and never praise or judge training you cannot see.
