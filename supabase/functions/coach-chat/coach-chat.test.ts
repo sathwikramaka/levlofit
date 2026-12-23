@@ -2398,6 +2398,26 @@ test('titles lose a promised figure, short figures are worked out', () => {
   assert.match(built('- 100 g paneer (≈25 g)\n- 40 g dry oats → 9 g'), /^- 100 g paneer \(19 g protein\)\n- 40 g dry oats \(5 g protein\)/);
 });
 
+test('a planned day over its calories comes down to the target, protein kept', () => {
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 60 g dry oats + 2 boiled eggs |\n| Lunch | 100 g paneer + 2 rotis + dal |\n| Snack | 40 g oats + 200 g cooked chicken breast |\n| Dinner | 200 g cooked chicken breast + 150 g cooked quinoa |';
+  const out = buildFood(day, FACTS, { soyaCap: 50, proteinG: 120, kcal: 2000, message: 'Give me a high protein day' });
+  const total = cells(out, 'Total').map((x) => Number(x.replace(',', '')));
+  assert.ok(total[2] <= 2100 && total[3] >= 120, String(total));
+});
+
+test('how much protein is in a food: answered from the data when the model could not', () => {
+  const out = built('That amount of soya gives you about 104 g of protein (roughly 13 g per 25 g). Eating 80 g daily exceeds your limit of 50 g.', { message: 'I eat 80 g soya chunks every day, how much protein is that?' });
+  assert.match(out, /^80 g dry soya chunks have about 41 g of protein and 262 kcal\.\n\nEating 80 g daily exceeds your limit/);
+  assert.doesNotMatch(out, /104 g/);
+});
+
+test('their planned meals keep the app figures when the model only names the foods', () => {
+  const sheet = 'Wed (today), rest day; target 2000 kcal, 120 g protein; planned 1010 kcal, 52 g protein.\nBreakfast (8 am): 350 kcal, P 14 C 45 F 12\n  Oats (60 g): 350 kcal, P 14 C 45 F 12\nLunch (1 pm): 660 kcal, P 38 C 80 F 20\n  Paneer (100 g): 660 kcal, P 38 C 12 F 20';
+  const out = built('| Meal | Foods |\n|:---|:---|\n| **Breakfast (8 am)** | 60 g dry oats |\n| **Lunch (1 pm)** | 100 g paneer |', { sheet, message: 'Show me my meals for today' });
+  assert.match(out, /\| 350 \| 14 \|[^]*\*\*1,010\*\* \| \*\*52\*\*[^]*from your Diet tab/);
+  assert.doesNotMatch(built('For firm tofu (about 12–14 g protein per 100 g), that is less than 100 g paneer.', { sheet: sheet }), /12/, 'the paneer line does not vouch for tofu');
+});
+
 test('one meal has no total row, and salt or spices are not listed as uncounted', () => {
   const out = built('| Meal | Foods |\n|---|---|\n| Snack | 100 g boiled chana + pinch of salt + spices |');
   assert.doesNotMatch(out, /Total|Not counted/);

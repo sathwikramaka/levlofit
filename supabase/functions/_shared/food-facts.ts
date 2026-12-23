@@ -246,6 +246,12 @@ function fitDay(items: Item[], facts: FoodFacts, l: Limits, wholeDay: boolean) {
     if (!pick) break;
     pick.amount -= pick.food.step;
   }
+  // Still over, with protein to spare: the least lean protein food comes down, the target kept.
+  for (let n = 0; n < 200 && sum('kcal') > l.kcal * 1.05; n++) {
+    const pick = free.filter((i) => i.food.fit === 'protein' && i.amount - i.food.step >= i.food.portion / 2 && sum('protein_g') - step(i, 'protein_g') >= l.proteinG!).sort((a, b) => lean(a) - lean(b))[0];
+    if (!pick) break;
+    pick.amount -= pick.food.step;
+  }
   grow('protein', () => sum('protein_g') >= l.proteinG! * 0.97, (a, b) => lean(b) - lean(a));
   grow('energy', () => sum('kcal') >= l.kcal! * 0.93, (a, b) => a.amount / a.food.portion - b.amount / b.food.portion);
 }
@@ -412,9 +418,17 @@ const GIVES = /\b(gives?|giving|has|have|having|with|adds?|adding|contains?|cont
 /** Whether one figure is the person's: beside the same food or meal in their data, or their target or diary number. */
 function theirOwn(m: RegExpMatchArray, t: string, own: Own, l: Limits): boolean {
   const n = amountOf(m), bare = t.replace(FIGURE, ' ');
-  const beside = (re: RegExp) => own.lines.some((x) => re.test(x) && numbers(x).some((v) => near(v, n)));
-  const unknown = UNCHECKED.exec(bare)?.[0];
-  const names = [...FOODS.filter((f) => f.re.test(bare)).map((f) => f.re), ...(unknown ? [new RegExp(`\\b${unknown.replace(/[^\w\s]/g, '.')}`, 'i')] : [])];
+  // The same nutrient on a line about the same food: the sheet's "P 12", or "24 g protein" in their plan or words.
+  const inLine = (x: string) => {
+    const row = /([\d,]+) kcal, P ([\d.]+) C ([\d.]+) F ([\d.]+)/.exec(x), at = MACROS.indexOf(nutrientOf(m[0]) as Macro);
+    return row ? (at < 0 ? [] : [Number(row[at + 1].replace(',', ''))]) : [...plainText(x).matchAll(FIGURE)].filter((y) => nutrientOf(y[0]) === nutrientOf(m[0])).map(amountOf);
+  };
+  const beside = (re: RegExp) => own.lines.some((x) => re.test(x) && inLine(x).some((v) => near(v, n)));
+  // The food the figure belongs to: the last one named before it, else the first after it.
+  const named = [...FOODS.filter((f) => !f.not?.test(bare)).map((f) => f.re), UNCHECKED]
+    .flatMap((re) => [...t.matchAll(new RegExp(re.source, 'gi'))].map((x) => ({ re: re === UNCHECKED ? new RegExp(`\\b${x[0].replace(/[^\w\s]/g, '.')}`, 'i') : re, at: x.index! })));
+  const prior = named.filter((x) => x.at < m.index!), last = prior.length ? Math.max(...prior.map((x) => x.at)) : Math.min(...named.map((x) => x.at));
+  const names = named.filter((x) => x.at === last).map((x) => x.re);
   if (names.some(beside)) return true;
   const meal = MEAL_WORD.exec(bare)?.[0];
   if (!names.length && meal && beside(new RegExp(`^\\s*${meal}`, 'i'))) return true;
@@ -554,7 +568,11 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       while (end < lines.length && lines[end].includes('|')) end++;
       const table = lines.slice(i, end);
       // The app's planned meals copied out: their own figures, printed by code.
-      const copied = planned && table.slice(2).filter((r) => { const n = numbers(r), name = cellsOf(r)[0]?.toLowerCase().replace(/[*_]/g, ''); return planned.some((p) => name && cellsOf(p)[0].toLowerCase().startsWith(name) && cellsOf(p).slice(2, 4).every((v) => n.includes(Number(v)))); }).length * 2 >= table.length - 2;
+      // They asked for their own meals and the rows are the planned ones, or the figures are the app's.
+      const asksPlanned = /\b(my|today['’]?s|planned)\b[^.?!]*\b(meals?|diet|menu)\b/i.test(l.message) && !/\b(change|swap|instead|replace|new|idea)\b/i.test(l.message);
+      const label = (r: string) => (cellsOf(r)[0] ?? '').replace(/[*_]/g, '').replace(/\s*\(.*/, '').trim().toLowerCase();
+      const same = planned && asksPlanned && table.slice(2).every((r) => TOTAL_ROW.test(label(r)) || planned.slice(2).some((p) => label(p) === label(r)));
+      const copied = same || planned && table.slice(2).filter((r) => { const n = numbers(r), name = cellsOf(r)[0]?.toLowerCase().replace(/[*_]/g, ''); return planned.some((p) => name && cellsOf(p)[0].toLowerCase().startsWith(name) && cellsOf(p).slice(2, 4).every((v) => n.includes(Number(v)))); }).length * 2 >= table.length - 2;
       const built = copied ? { lines: [...planned!, '', DIET_TAB], used: [] } : rebuildTable(table, facts, l);
       if (built) add(built);
       else out.push(...table);
@@ -613,6 +631,15 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
     if (dropped && !text.replace(/[\s*_()]/g, '')) continue;
     out.push(mark + text);
+  }
+  // "How much protein is in 80 g soya chunks?": answered from the data when the reply is left without the figure.
+  const asks = /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
+  const items = asks ? itemsOf(plainText(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
+  const has = (n: number) => numbers(out.join(' ')).some((v) => near(v, n));
+  const open = items.filter((x) => !has(tidy(value(facts, x, 'protein_g'))));
+  if (open.length) {
+    out.unshift(`${list(open.map((x) => `${label(x)} ${x.food.unit === 'pc' && x.amount > 1 ? 'have' : 'has'} about ${tidy(value(facts, x, 'protein_g'))} g of protein and ${tidy(value(facts, x, 'kcal'))} kcal`))}.`.replace(/^(\d+ g [^,.]*?(?:chunks|chickpeas[^,.]*|oats|peanuts|almonds)) has /, '$1 have '), '');
+    used.push(...open.map((x) => x.food));
   }
   const extra = over && !/\blimit\b/i.test(out.join(' ')) ? `\n\nYour plan's limit for dry soya chunks is ${limits.soyaCap} g a day, so ${theirSoya} g is over it.` : '';
   const names = (source: string) => [...new Set(used.filter((f) => facts.get(f.code)?.source === source).map((f) => f.name.replace(/^(cooked|dry|raw|boiled) | \(.*\)/g, '')))];

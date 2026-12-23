@@ -91,7 +91,7 @@ export function plainNames(reply: string, context: string): string {
  * figure that they did not write themselves in [theirs].
  */
 export function personalNote(note: string, theirs: string, context: string): boolean {
-  if (plainNames(note, context) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b/i.test(note)) return false;
+  if (plainNames(note, context) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b|\bassum\w+/i.test(note)) return false;
   if (!/\b(protein|k?cal(ories)?|carbs?|fat|fib(re|er)|soya?|macros?)\b/i.test(note)) return true;
   const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []);
   return (note.match(/\d+(?:\.\d+)?/g) ?? []).every((n) => said.has(n));
