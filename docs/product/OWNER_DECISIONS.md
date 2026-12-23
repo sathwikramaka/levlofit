@@ -1,4 +1,10 @@
-# Owner decisions (updated 2026-10-18)
+# Owner decisions (updated 2026-12-23)
+
+## Decided by the owner on 2026-12-23
+
+- Saved injury that hurts now: the coach gives only the doctor line, no workout advice for that body part.
+- Paneer: at most 100 g in a meal everywhere; the coach's 150 g became 100 g to match the plan.
+- Unchanged for now: crisis wording, clinical Handbook passages, food database updates, exercise-calorie figures.
 
 ## Decided by the owner on 2026-10-18
 

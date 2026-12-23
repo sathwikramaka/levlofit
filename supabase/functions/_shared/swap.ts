@@ -189,6 +189,31 @@ export function swapOptions(today: string[], r: SwapRules, max = 4): Map<string,
   return out;
 }
 
+const KIT_WORDS: [RegExp, string][] = [[/\bbar(?:bell)?s?\b/, 'barbell'], [/\bdumb-?bells?\b/, 'dumbbell'], [/\bbench(?:es)?\b(?! press)/, 'bench'], [/\b(?:cables?|machines?|pulldown machine)\b/, 'cable'], [/\bkettle-?bells?\b/, 'kettlebell']];
+/**
+ * "I can't do deadlifts today, the bar is taken": the exchange and its words from code, as the AI offered the same move
+ * back under a card for another one (test bank 2026-12-23). [pick]: the AI's own exchange when it passed the checks.
+ * Null when they name no move of today's, are in pain, or ask for more than this.
+ */
+export function swapAnswer(message: string, today: string[], r: SwapRules, pick: [string, string] | null): { from: string; to: string; text: string } | null {
+  const m = message.toLowerCase().replace(/’/g, "'").replace(/\b(push|pull|step) ?ups?\b/g, '$1-up');
+  if (UNWELL.test(m.replace(/\bchest press\b/g, '')) || /\b(?:eat|food|meals?|why|knees?|shoulders?|back|wrists?|sore|week|always|forever|plan|permanent\w*)\b/.test(m.replace(/\bshoulder press\b/g, '')) || m.length > 200) return null;
+  const words = (id: string) => MOVES[id].label.toLowerCase().split(' '), has = (w: string) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(m);
+  const named = today.map((id) => ({ id, n: words(id).filter(has).length })).filter((x) => x.n > 0 && has(words(x.id).at(-1)!)).sort((a, b) => b.n - a.n)[0]?.id;
+  const from = named ?? pick?.[0];
+  if (!from) return null;
+  const gone = /\b(?:taken|busy|occupied|in use|broken|missing|not free|no|without|don't have|isn't)\b/.test(m) ? KIT_WORDS.filter(([re]) => re.test(m)).map(([, k]) => k) : [];
+  const options = (swapOptions(today, r, 20).get(from) ?? []).filter((id) => !MOVES[id].kit.some((k) => gone.includes(k)) && MOVES[id].label !== MOVES[from].label).sort((a, b) => Number(/jump/i.test(MOVES[a].label)) - Number(/jump/i.test(MOVES[b].label)));
+  // "Can I do push-ups instead of bench press?": the one they ask for, when it is allowed.
+  const others = m.replace(new RegExp(`\\b(?:${words(from).join('|')})(?:s|es)?\\b`, 'g'), ' '), fresh = (id: string) => words(id).filter((w) => !words(from).includes(w)), wish = options.find((id) => fresh(id).length && fresh(id).every((w) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(others)));
+  // They name a move that may not take its place (another muscle, set aside, already today): the AI says why.
+  if (!wish && Object.keys(MOVES).some((id) => new RegExp(`\\b${MOVES[id].label.toLowerCase().replace(/^dumbbell (?=.* )/, '')}(?:s|es)?\\b`).test(others))) return null;
+  const to = wish ?? (pick && pick[0] === from && options.includes(pick[1]) ? pick[1] : options[0]), next = options.find((x) => x !== to);
+  if (!to) return null;
+  const kit = MOVES[to].kit.filter((k) => k !== 'body weight');
+  return { from, to, text: `Do **${MOVES[to].label}** in place of **${MOVES[from].label}** today, with the same sets, reps and rest. It trains the same muscles (${MOVES[to].target})${kit.length ? ` and needs ${kit.map((k) => (k === 'dip bars' ? k : k === 'dumbbell' ? 'dumbbells' : k === 'cable' ? 'a cable machine' : `a ${k}`)).join(' and ')}` : ' and needs no equipment'}. Tap **Swap** below and your session changes; until then it stays as it is.\n\nStart with a lighter weight than you think you need: the first set of a new move is for finding it.${next ? ` If that does not work either, ${MOVES[next].label.toLowerCase()} is your next choice.` : ''}` };
+}
+
 // ---- whole-session changes (session_changes) --------------------------------------------------------------------
 
 /** The model asks to make today's session lighter, as the last line of its reply: "LIGHTER". */
@@ -217,6 +242,31 @@ export const MOVE_LINE = /^\s*MOVE:\s*(\d{4}-\d{2}-\d{2})\s*\.?\s*$/gim;
 /** Asking to train on another day instead of today. */
 export function isMoveTalk(message: string): boolean {
   return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today)\b/i.test(message);
+}
+
+// "Is this move safe?" is about an exercise.
+const ASKS_MOVE = /\b(?:move|reschedule|shift|postpone|push)\b(?= (?:it|this|that|today|tonight|my|the|to|today['’]?s)\b)|\b(?:another day|tomorrow instead|can'?t train today|no time today|skip today|later (?:this|in the) week)\b/i;
+/** Put at the end of every question for a day, so the answer to it is read as one. */
+export const WHICH_DAY = 'Which day suits you?';
+
+/**
+ * Moving today's session, answered by code: the days, the card and what it does are the app's, and the AI sent people
+ * to a reschedule button there is not (test bank 2026-12-23). [asked]: the last answer put the question. Null: not
+ * about a move.
+ */
+export function moveAnswer(message: string, session: { day: string; restDays: string[] } | null, asked: boolean, pick: string | null = null): { text: string; to: string | null } | null {
+  const m = message.replace(/’/g, "'"), wants = ASKS_MOVE.test(m) && !UNWELL.test(m);
+  const name = /\b(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs|ur)?(?:day)?\b/i.exec(m)?.[1].toLowerCase() ?? null, next = /\b(?:tomorrow|kal)\b/i.test(m);
+  if (!wants && !(asked && (name || next) && m.length < 80)) return null;
+  if (!session) return wants ? { text: 'I can move a session on the day it is planned. Open the Workout tab on that day, then ask me here, and I will offer your free days that week.', to: null } : null;
+  const at = (n: number) => new Date(Date.parse(`${session.day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), weekday = (d: string) => WEEKDAYS[new Date(`${d}T12:00:00Z`).getUTCDay()];
+  const free = session.restDays.filter((d) => isLaterThisWeek(session.day, d)), named = free.map(weekday), days = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0];
+  if (!free.length) return { text: 'You have no free day left this week. Leave this session out and do the next one as planned. Do not add the missed sets on top: one missed session costs you nothing.', to: null };
+  const day = next ? at(1) : name ? [1, 2, 3, 4, 5, 6].map(at).find((d) => weekday(d).toLowerCase().startsWith(name)) ?? null : pick && free.includes(pick) ? pick : null;
+  const other = named.filter((d) => !day || d !== weekday(day));
+  if (day && free.includes(day)) return { text: `${weekday(day)} is free, so today's session can go there and today becomes a rest day. Tap **Move** below and your week changes; until then nothing does.${other.length && !name && !next ? ` ${other.length > 1 ? `${other.slice(0, -1).join(', ')} and ${other.at(-1)} are` : `${other[0]} is`} free too. ${WHICH_DAY}` : ''}`, to: day };
+  const ask = `${free.length > 1 ? `Your free days later this week are ${days}. ${WHICH_DAY}` : `Your only free day later this week is ${days}. Shall I move it to ${days}? ${WHICH_DAY}`}`;
+  return { text: day ? `${weekday(day)} ${isLaterThisWeek(session.day, day) ? 'already has a session' : 'is next week, and a session can move only within this week'}. ${ask}` : `Yes, you can do today's session on another day. ${ask}`, to: null };
 }
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

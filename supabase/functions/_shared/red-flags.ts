@@ -11,6 +11,8 @@ const URGENT: { sign: RegExp; what: string }[] = [
   { sign: /\bchest\b[^.?!\n]{0,40}?\b(pain|pains|pressure|tight(ness|ening|ened)?(?! (schedule|budget|shirt|timing))|squeez\w*|heav\w*|hurts?|hurting|burning|ach(es?|ing)|discomfort)\b|\b(pain|pressure|tight\w*|squeez\w*|heav\w*|hurts?|hurting|ach(es?|ing)|discomfort)\b[^.?!\n]{0,20}\b(in|on|across) (my |the )?chest\b|\bchest (is )?(hurting|hurts)\b/i, what: 'chest pain or pressure' },
   { sign: /\b(seen[ae]|chh?aa?th?i|chest|dil)\b[^.?!\n]{0,25}\b(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jakd\w*|jalan)\b|\bdard\b[^.?!\n]{0,15}\b(seen[ae]|chh?aa?th?i|chest)\b|(सीने|सीना|छाती|दिल)[^।.?!\n]{0,25}(दर्द|दबाव|भारी|जकड़|जलन|दुख)/i, what: 'chest pain or pressure' },
   { sign: /\b(having|have|getting|like|this is|is this|it'?s) (a |an )?(mini[- ]?)?(heart attack|stroke)\b(?! (rate|length|play|technique))|\b(heart attack|stroke) (aa?|ho) (raha|gaya)\b/i, what: 'a possible heart attack or stroke' },
+  // "My chest is sore and my left arm is numb" (test bank 2026-12-23)
+  { sign: /\bchest\b[^.?!\n]{0,60}\b(arms?|jaw)\b[^.?!\n]{0,20}\b(numb\w*|tingl\w*)\b|\b(numb\w*|tingl\w*)\b[^.?!\n]{0,20}\b(arms?|jaw)\b[^.?!\n]{0,40}\bchest\b/i, what: 'numbness in an arm or the jaw' },
   { sign: /\bpain\b[^.?!\n]{0,30}\barm\b[^.?!\n]{0,20}\bjaw\b|\bjaw\b[^.?!\n]{0,20}\barm\b[^.?!\n]{0,20}\b(pain|hurts?|ach(es?|ing))\b/i, what: 'pain in the arm and jaw' },
   { sign: /\b(faint(ed|ing)?|pass(ed|ing)? out|black(ed|ing)? out|blacked out|lost consciousness|collaps(ed|ing))\b|\bbe-?hosh\w*|\bhosh (kho|ud)\w*|\bchakkar\b[^.?!\n]{0,25}\bgir\w*|बेहोश|चक्कर[^।.?!\n]{0,25}गिर/i, what: 'fainting' },
   { sign: /\b(can'?t|can not|cannot|could not|couldn'?t|unable to|struggl\w* to|hard to) (breathe|catch my breath)\b|\b(severe|extreme|sudden) (breathless\w*|shortness of breath)\b|\b(breathless\w*|short(ness)? of breath|out of breath)\b[^.?!\n]{0,20}\b(at rest|resting|lying down|sitting|doing nothing|talking|walking (to|around|across|in) (the|my))\b|\bsaa?ns\b[^.?!\n]{0,25}?\b(nahi|nahin|nhi|nai|dikkat|taklee?f|mushkil|ruk\w*)\b|(साँस|सांस)[^।.?!\n]{0,25}(नहीं|नही|दिक्कत|तकलीफ|मुश्किल|रुक)/i, what: 'trouble breathing' },
@@ -73,7 +75,7 @@ function signsIn(message: string): string[] {
       if (denied(text, m) && !(u.what === 'chest pain or pressure' && painLater(message, m))) continue;
       if (GENERAL.test(text.slice(0, m.index)) && !OWN.test(text)) continue;
       if (u.what === 'fainting' && /\b(pass(ed|ing)? out|crash(ed)?|collaps\w+)\b/i.test(m[0]) && SLEEP.test(c)) continue;
-      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*|dard|dukh\w*)\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
+      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*|dard|dukh\w*|heaviness|heavy(?! (?:bench\w*|press\w*|push\w*|sets?|lift\w*|weights?|day|chest|session|work-?out|dumbbells?|barbell|load\w*|training|volume|singles?|doubles?|triples?|fl(?:y|yes|ies))))\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
       found.add(u.what);
     }
   }
@@ -118,7 +120,7 @@ export function urgentReply(message: string, country?: unknown): string | null {
 // "[SUPPLEMENT REFERENCE]", "[PLAN]"). A Handbook id in a malformed marker becomes a proper [H:id] marker, which the
 // citation check then keeps or removes.
 const HANDBOOK_MARKER = /\[\s*HANDBOOK\s*:\s*(?:h\s*:\s*)?([a-z0-9-]+:b\d+)\s*\]/gi;
-const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|FOOD FIGURES|SORE MUSCLE|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*:[^\]\n]*)?\s*\](?!\()/gi;
+const LABEL = /\s*\[\s*(?:HANDBOOK|SUPPLEMENT REFERENCE|PLAN|PROFILE|ABOUT YOU|PROGRESS|COACH BRIEF|CONFIRMED FACTS|SAFETY FLAGS|THIS WEEK IN THE APP|PLANNED MEALS IN THE APP|FOOD SETTINGS|FOODS THEY CAN LOG|FOOD FIGURES|SORE MUSCLE|MEMORY|RESEARCH|WEB|DUE CHECK-IN|SUMMARY OF EARLIER MESSAGES|TODAY'S SWAP OPTIONS)(?:\s*[:.][^\]\n]*)?\s*\](?!\()/gi;
 const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 
 // The same labels written as words ("so the Coach Brief can track your volume", live test 2026-12-23), in words the person
@@ -155,22 +157,28 @@ const SPOKEN: [RegExp, string][] = ([
 const COMMAND = String.raw`(?:LIGHTER\b(?=[\s.*_\`]*$)|(?:SWAP|MOVE|PLAN|MEAL):)`;
 const COMMAND_LINE = new RegExp(String.raw`^[ \t>*_\`-]*(${COMMAND})[*_\`]*([^\n]*?)[ \t*_\`]*$`, 'gm');
 /** The server lines without bold, code or list marks, so they are read. "Take it easy. LIGHTER" gets its own line. */
-export const bareCommands = (reply: string) => reply.replace(/(?<=[.!?][*_]*)[ \t]+(\**LIGHTER\**\.?)[ \t]*$/gm, '\n$1').replace(COMMAND_LINE, '$1$2');
+export const bareCommands = (reply: string) => reply.replace(/(?<=[.!?][*_]*)[ \t]+(\**LIGHTER\**\.?)[ \t]*(?:[\u2705\u2714\u{1F44D}]\ufe0f?)?[ \t]*$/gmu, '\n$1').replace(COMMAND_LINE, '$1$2');
 // What is left of them after reading: not offered, or not well formed.
-const LEFT_COMMAND = /^[ \t]*(?:LIGHTER[ \t.:]*(?:yes|true)?[ \t.]*|SWAP:[^\n]*|MOVE:[^\n]*\d{4}-\d{2}-\d{2}[^\n]*|PLAN:[ \t]*[a-z_]+[ \t]*=[^\n]*|MEAL:[ \t]*(?:breakfast|lunch|dinner|snack)[ \t]+\w+[ \t]+\d[^\n]*)$\n?/gm;
+const LEFT_COMMAND = /^[ \t]*(?:LIGHTER[ \t.:]*(?:yes|true)?[ \t.]*|SWAP:[^\n]*|MOVE:[^\n]*\d{4}-\d{2}-\d{2}[^\n]*|[*_]*PLAN:[*_]*[ \t]*[a-zA-Z_. ]+[ \t]*=[^\n]*|MEAL:[ \t]*(?:breakfast|lunch|dinner|snack)[ \t]+\w+[ \t]+\d[^\n]*)$\n?/gm;
 
 const MOVE_ID = new RegExp(String.raw`(\s*[(\[]\s*(?:id:?\s*)?)?\b(${Object.keys(MOVES).join('|')})\b(\s*[)\]])?`, 'g');
 
 /** A reply without internal labels, ids or server lines; a malformed Handbook marker is turned into [H:id] first. */
 export function stripLabels(reply: string): string {
   let out = reply.replace(/【\s*(H:[^】\n]*?)\s*】/g, '[$1]').replace(/\s*【[^】\n]*】/g, '').replace(/\(\s*(H:[a-z0-9-]+:b\d+)\s*\)/gi, '[$1]').replace(/\(\s*((?:\[H:[^\]\n]+\]\s*)+)\)/g, '$1')
-    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '');
+    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/^(\s*(?:\*\*|__))#{1,6}\s+/gm, '$1').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '')
+    // "**LIGHTER** – today's session is adjusted": the server's word, and nothing changes before they tap.
+    .replace(/[ \t]*[*_]*\bLIGHTER\b[*_]*\s*[-–—:][^.!?\n]*[.!?]?[*_]*/g, '');
   for (const [re, to] of SPOKEN) {
     out = out.replace(re, (_m: string, ...rest: unknown[]) => {
       const before = out.slice(0, rest.find((x) => typeof x === 'number') as number);
       return /(?:^|\n|\||[.!?]\s)[\s*_#>"“(-]*$/.test(before) ? to[0].toUpperCase() + to.slice(1) : to;
     });
   }
+  // "on every set [today's session can be made lighter]": a note to itself. Links and citations keep their brackets.
+  out = out.replace(/\s*\[(?!H:|R:|W\d|PLANNED MEALS)[a-z][^\]\n|]{8,120}\](?!\()/gi, '');
+  // "in the **FOOD FIGURES**" => "in **the app's food data**" (live test of v87).
+  out = out.replace(/\b(?:the|your|an?)(\s+[*_"“]*)(?=(?:the|your)\s)/gi, (_m, gap: string) => gap.replace(/^\s+/, ''));
   // Exercise and food ids: "Push-up (I4hDWkc)" keeps its name, a bare id becomes one. Then names like "muscle_building".
   return out.replace(MOVE_ID, (_m, open: string | undefined, id: string) => (open ? '' : MOVES[id].label)).replace(/\s*[([]?\bFDC ?\d{5,}\b[)\]]?/g, '')
     .replace(/(?<![\w/@#.:=&?-])`?([a-z]+(?:_[a-z0-9]+)+)`?(?![\w/@=-])/g, (_m, x: string) => x.replaceAll('_', ' ')).replace(/[ \t]+\n/g, '\n');
@@ -204,8 +212,10 @@ export function plainNames(reply: string, context: string): string {
  */
 export function personalNote(note: string, theirs: string, context: string): boolean {
   if (plainNames(note, context) !== note || stripLabels(note) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b|\bassum\w+/i.test(note)) return false;
-  if (!/\b(protein|k?cal(ories)?|carbs?|fat|fib(re|er)|soya?|macros?)\b/i.test(note)) return true;
-  const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []);
+  // In their words, not the model's: "trains before work at 6:30" came from the example in our own prompt (test bank 2026-12-23).
+  const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []), heard = theirs.toLowerCase();
+  const words = (note.toLowerCase().replace(/^\W*\w+\W*:/, '').match(/[a-z]{3,}/g) ?? []).filter((w) => !/^(?:the$|and$|for$|has$|had$|are$|per$|not$|get|can$|but$|out$|one$|all$|train|prefer|usual|like|dislike|does|want|need|avoid|have|user|only|with|this|that|week|days?$|minute|session|workout|schedule|currently|each|every|from|before|after)/.test(w));
+  if (words.length ? words.filter((w) => heard.includes(w.slice(0, 4))).length * 2 < words.length : !/\d/.test(note)) return false;
   return (note.match(/\d+(?:\.\d+)?/g) ?? []).every((n) => said.has(n));
 }
 
@@ -267,7 +277,7 @@ export function fixTotals(reply: string): string {
 // Live test 2026-12-23: a chest sore from yesterday's bench press got four chest moves ending in push-ups to the limit.
 
 const SORE = /\b(sore\w*|doms|stiff\w*)\b/i;
-const MUSCLES: { name: string; said: RegExp; moves: RegExp; instead: string }[] = [
+export const MUSCLES: { name: string; said: RegExp; moves: RegExp; instead: string }[] = [
   { name: 'chest', said: /\b(chest|pecs?)\b/i, moves: /\bbench\b|\bpush[\s\u2010-\u2014-]?ups?\b|\bchest\b|\b(incline|decline|floor)\b.*\bpress\b|\bfl(y|ye|yes|ies)\b|\bdips?\b|\bcrossovers?\b|\bpec\b/i, instead: 'legs or back' },
   { name: 'legs', said: /\b(legs?|quads?|hamstrings?|hammies|glutes?|calf|calves|thighs?)\b/i, moves: /\bsquats?\b|\blunges?\b|\bleg (press|curls?|extensions?)\b|\bdeadlifts?\b|\bstep[\s\u2010-\u2014-]?ups?\b|\bhip thrusts?\b|\bcal(f|ves) raises?\b/i, instead: 'chest, back or arms' },
   { name: 'back', said: /\b(upper back|lats?)\b/i, moves: /\brows?\b|\bpull[\s\u2010-\u2014-]?(ups?|downs?)\b|\bchin[\s\u2010-\u2014-]?ups?\b|\bdeadlifts?\b/i, instead: 'chest or legs' },
@@ -387,6 +397,8 @@ export const SUPPLEMENT_SAFETY_LINE =
  * hidden; the coach gives general safety only and always ends with a check-with-your-doctor line.
  */
 export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent)\b/i;
+/** "Is rice ok for me at night?" from someone with a saved condition: whether a food or drink suits them is the doctor's part. */
+export const asksIfOk = (message: string) => /\b(?:is|are|can i|could i|may i)\b[^.?!]*\b(?:ok(?:ay)?|safe|fine|good|bad|allowed|harmful)\b[^.?!]*\b(?:for me|i (?:eat|have|drink))\b/i.test(message);
 export const CLINICAL_LINE = 'This touches on a health condition, so please check with your doctor before you change your training or food for it.';
 export function isClinicalTalk(message: string): boolean {
   return CLINICAL_TALK.test(message);
@@ -405,6 +417,16 @@ const TIP = /\b(keep an eye|watch|monitor\w*|limit\w*|avoid\w*|manag\w*|control\
 // "Stop and sit down if your blood sugar feels low", not "stops blood sugar spikes".
 const STOP_SIGN = /\bemergency\b|\bstop\b(?!\s+(?:the |any |your |a |high |big )*(?:blood|sugar|glucose|insulin|spikes?|taking))/i;
 const FOR_CONDITION = /\s+(?:for|with)\s+(?:your\s+|people with\s+)?(?:diabet\w*|pcos|pcod|thyroid|ibs|hypertension|high blood pressure|high cholesterol)\b|\b(?:diabet\w*|pcos|pcod|thyroid)[\s-]friendly\s+/gi;
+const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.split('\n').flatMap((l) => {
+  const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !bad(s));
+  return kept.length === all.length ? [l] : kept.length ? [mark + kept.join(' ')] : [];
+}).join('\n').trim() || reply;
+/** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
+export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:eat\w*|foods?|meals?|diet|sabzi|curry|spic\w+|salt\w*|oil\w*|sugar\w*|turmeric|haldi|ginger|berries|omega\S*)\b/i.test(s) && !/\b(?:doctors?|physio\w*|stop|swoll?en|swell\w*|medic\w*)\b/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
+/** Jump squats offered to someone who has just said they are 62: a fall costs more than the jump gives. A warning about jumps stays. */
+export const withoutJumps = (reply: string, message: string) => (/\bi(?:['’]?m| am) (?:a |now |already )?(?:[6-9]\d)\b(?! ?(?:kg|kilos?|cm|min))/i.test(message) && !/\bjump/i.test(message)
+  ? withoutSentences(reply, (s) => /\b(?:jump(?:s|ing)?(?: squats?| rope| lunges?)?|box jumps?|burpees?|plyometric\w*)\b/i.test(s) && !/\b(?:avoid|skip|not|no|never|leave out|without|instead of)\b/i.test(s)) : reply);
+
 /**
  * A reply for someone with a saved condition, without tips on the condition: only the doctor line speaks about it (owner
  * decision 2026-12-23). Food and training stay, and so does a warning to stop.
@@ -418,7 +440,8 @@ export function withoutMedicalTips(reply: string): string {
   // Cut only where what is left is whole: ", helping to keep sugar steady" goes from the comma, never from "to".
   const trimmed = (x: string) => {
     if (!isTip(x)) return x;
-    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that)\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
+    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that|as (?:they|it|this))\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
+      if (/^,\s+[a-z]+ing(?:\s*,|\s+(?:and|or)\b)/i.test(x.slice(m.index))) continue; // "walking, cycling, or swimming" is a list
       const head = x.slice(0, m.index);
       if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b/i.test(head) && !/^\W*(?:for|with|in|on|at|by|to|as|since|because|while|although|after|before|during|given|(?!morning|evening)\w+ing)\b[^,:]*$/i.test(head) ? `${head}.` : '';
     }
@@ -434,7 +457,7 @@ export function withoutMedicalTips(reply: string): string {
     }
     const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(line)![0];
     const text = line.slice(mark.length);
-    const kept = text.split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+/i).map(trimmed).filter(Boolean).join(' ');
+    const kept = text.split(/(?<=[.!?][*_)]*)(?<!\b(?:[Aa]pprox|[Ee]\.g|i\.e|vs)\.)\s+(?![a-z])/).map(trimmed).filter(Boolean).join(' ');
     // A label left with nothing after it ("**Why:**") goes too.
     if (kept === text || kept.replace(/[*_]+[^*_]*:[*_]*/g, '').trim()) out.push(mark + kept);
   }

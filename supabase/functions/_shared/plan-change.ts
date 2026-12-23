@@ -77,6 +77,35 @@ export function isPlanChangeTalk(question: string, recentUserMessages: string[] 
   return [question, ...recentUserMessages.slice(0, 2)].some((t) => PLAN_TALK.test(t));
 }
 
+const NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+/** "I can only train 3 days a week now, change my plan": the setting they name themselves, so the card does not wait for the AI's line. */
+export function askedPlanChange(message: string): { field: 'days' | 'minutes'; value: string } | null {
+  const m = message.toLowerCase();
+  if (/\bhow (?:many|much|long)\b|\b(?:should|is|are|was|did|does|why|enough|if|this week|next week|today)\b/.test(m) || !/\b(?:change|switch|make|set|update|reduce|increase|can only|only (?:train|have|do|manage)|i want to train)\b/.test(m)) return null;
+  const all = [...m.matchAll(/\b([1-7]|one|two|three|four|five|six|seven)\s*(?:training |workout |gym )?(?:days?|times|sessions|workouts)\s*(?:a|per|each|every|in a)\s*week\b/g)].map((x) => x[1]), n = all.at(-1);
+  if (n && new Set(all).size === 1) return { field: 'days', value: String(NUMBERS.indexOf(n) + 1 || Number(n)) };
+  const min = /\b(20|30|45|60|75|90)[- ]?(?:min(?:ute)?s?)\b/.exec(m)?.[1];
+  return min && /\b(?:sessions?|workouts?|train)\b/.test(m) ? { field: 'minutes', value: min } : null;
+}
+
+/** "Set them to 1500 please": the calories they want. The plan works its own out, so the nearest is another pace. */
+export function askedKcal(message: string, before: string[]): number | null {
+  const m = message.replace(/,(?=\d{3})/g, ''), n = Number(/\b(\d{3,4})\b/.exec(m)?.[1] ?? 0);
+  if (n < 500 || n > 5000 || m.length > 160 || !/\b(?:set|change|make|put|lower|raise|reduce|increase|drop|cut|bring)\b/i.test(m) || /\b(?:meals?|breakfast|lunch|dinner|snack|diet plan|menu|ml|water|steps)\b/i.test(m)) return null;
+  return /\b(?:k?cal(?:ories?)?|energy)\b/i.test(m) || /\b(?:it|them|that|target)\b/i.test(m) && /\b(?:k?cal(?:ories?)?|energy)\b/i.test(before[0] ?? '') ? n : null;
+}
+/** The answer to it, and the pace that comes nearest when that is a real step. */
+export function kcalAnswer(stored: unknown, now: number, want: number): { reply: string; pace: string | null } {
+  const n = (x: number) => `${x.toLocaleString('en-US')} kcal`;
+  const paces = planOptions(stored).filter((o) => o.field === 'pace'), best = [...paces].sort((a, b) => Math.abs(a.preview.energyKcal - want) - Math.abs(b.preview.energyKcal - want))[0];
+  const step = best && Math.abs(best.preview.energyKcal - want) < Math.abs(now - want) - 20 ? best : null;
+  const far = step && Math.abs(step.preview.energyKcal - want) > 100;
+  return {
+    pace: step?.value ?? null,
+    reply: `I cannot type in a calorie number. Your plan works it out from your body, activity and goal, and that gives ${n(now)} a day.${step ? ` ${far ? 'The nearest it goes is' : 'You can get there with'} the ${step.value} pace, about ${n(step.preview.energyKcal)}. Tap **Change plan** below to take it; until then everything stays as it is.` : want < now ? ' This is already the lowest it goes for you.' : ''}${want < now && (!step || far) ? `\n\nEating ${n(want)} would cost you muscle and energy to train, and it is hard to keep up. If your weight has not moved for two or three weeks, tell me, and we look at the plan again.` : ''}`,
+  };
+}
+
 // Supplements a diet rules out: collagen comes from animals or fish, whey from milk. Omega-3 stays: algal oil exists.
 const SUPP_CONFLICT: Record<string, (i: PlanInput) => boolean> = {
   whey: (i) => i.diet === 'vegan' || i.restrictions.includes('lactose'),

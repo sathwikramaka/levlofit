@@ -500,7 +500,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
       };
     case 'pain':
       return {
-        kind, title: 'Let’s look at that pain', intro: 'So I can work around it. Sharp or worsening pain needs a doctor or physiotherapist.',
+        kind, title: 'Let’s look at that pain', intro: 'So I can note it for your plan. The pain itself is for a doctor or physiotherapist.',
         questions: [
           { id: 'area', text: 'Where does it hurt?', type: 'choice', options: [yes('shoulder', 'Shoulder'), yes('elbow_wrist', 'Elbow or wrist'), yes('back', 'Back'), yes('hip', 'Hip'), yes('knee', 'Knee'), yes('ankle_foot', 'Ankle or foot'), yes('other', 'Somewhere else')], optional: true },
           { id: 'when', text: 'When?', type: 'choice', options: [yes('one_move', 'On one move'), yes('during', 'During most sessions'), yes('after', 'After training'), yes('daily', 'In daily life too')], optional: true },
@@ -759,8 +759,7 @@ export function applyAnswers(
         const line = `${area} pain${typeof a.when === 'string' ? ` (${String(a.when).replace('_', ' ')})` : ''}`;
         if (!prev.toLowerCase().includes(area)) e.profile.injuries = (prev ? `${prev}; ${line}` : line).slice(0, 300);
       }
-      e.note = a.when === 'daily' ? 'Pain in daily life needs a doctor or physiotherapist. Train around it, never through it.'
-        : 'I’ll work around it. If it is sharp, swelling or getting worse, see a doctor or physiotherapist.';
+      e.note = 'Noted. Please see a doctor or physiotherapist about it before you train that area again.';
       break;
     }
     case 'low_recovery': {
@@ -789,7 +788,7 @@ export function applyAnswers(
     case 'fewer_sessions':
       if (a.change === 'fewer_days') e.profile.days_per_week = days(-1);
       if (a.change === 'shorter') e.profile.session_minutes = minutes(-1);
-      if (a.why === 'pain') e.note = 'Pain comes first: ask Levlofit AI to work around it, and see a professional if it persists.';
+      if (a.why === 'pain') e.note = 'Pain comes first: please see a doctor or physiotherapist about it before you train that area again.';
       break;
     case 'stopped_logging':
       if (a.why === 'too_much') e.profile.days_per_week = days(-1);
@@ -863,10 +862,45 @@ export function dayAdvice(f: CheckinFacts, about: { message: string; before?: st
   const said = [
     lighter ? `${why}. Take today's session lighter: one set fewer on each move, and stop each set with 3 or more reps left. Or train as planned if you feel fine.`
       : training && d.workout === 'skipped' ? 'you missed that session. Do the next one as planned; do not add the missed sets on top.' : null,
-    about.food && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
+    about.food && !/\bhow (?:much|many)\b.*\b(?:in|does|do|has|have)\b|^\s*(?:and|why|how did)\b/i.test(about.message) && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
   ].filter(Boolean);
   const date = new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   return said.length ? { text: `${DAY_LINE}${date}: ${said.join(' Also, ')}`, lighter } : null;
+}
+
+/** "You logged 25% of your planned sessions (4 out of ~8)": the share worked out here from the two counts beside it; without them it goes. */
+const shareOf = (n: string, all: string) => String(Math.round((Number(n) / Math.max(Number(all), 1)) * 100));
+/** The same for "25% (you trained on 4 of the last 8 planned days)" and "4 / ~8 planned | 25%" (test bank 2026-12-23: it is 50%). */
+const dayShare = (l: string) => (!/\d\*{0,2}\s*%/.test(l) || !/\b(?:sessions?|workouts?|planned|training) ?(?:days?)?\b/i.test(l) ? l : l
+  .replace(/(\d+)(\*{0,2}\s*%)([^.!?\n|%]*?\b(?:train|session|workout|complet|finish|did)\w*[^.!?\n|%]*?)(\d+)(\*{0,2} (?:out )?of (?:the |your )?(?:last |past )?(?:about |around |roughly |[~≈])?)(\d+)(?=[^.!?\n|]{0,20}\b(?:sessions?|days|workouts?)\b)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${shareOf(n, all)}${sign}${mid}${n}${of}${all}`)
+  .replace(/(\d+)( ?\/ ?[~≈]?)(\d+)( [^%\n]*?)(\d+)(\*{0,2}\s*%)/g, (_m, n: string, of: string, all: string, mid: string, _p, sign: string) => `${n}${of}${all}${mid}${shareOf(n, all)}${sign}`));
+const COUNTS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+const COUNT = `(\\d+|${COUNTS.join('|')})`, countOf = (x: string) => (/\d/.test(x) ? x : String(COUNTS.indexOf(x.toLowerCase())));
+// "Your adherence is 25%, as you only logged four sessions instead of the planned eight".
+const INSTEAD = new RegExp(`(\\d+)(\\*{0,2}\\s*%[^.!?\\n|%]*?\\b(?:logged|trained|completed|finished|did)\\b(?: only| just)?(?: on)? )${COUNT}(\\b[^.!?\\n|%]*?\\b(?:instead of|out of|of)\\b(?: the| your)?(?: planned)? )${COUNT}\\b`, 'gi');
+export const sessionShare = (reply: string) => reply.split('\n').map((l) => l.replace(INSTEAD, (_m, _p, mid: string, n: string, of: string, all: string) => `${shareOf(countOf(n), countOf(all))}${mid}${n}${of}${all}`)).map(dayShare).map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
+
+const TRAINED_ON = /\b(?:you (?:already )?(?:trained|worked out|exercised|ran|lifted)(?: hard)? on|recover(?:ing|y)? from(?: your| the)?|sore(?:ness)? from(?: your| the)?) (?:(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:['’]s)?(?:,? and |, )?)+(?! (?:to|through)\b)/i;
+/** What the log and the plan know, where the AI wrote something else (test bank 2026-12-23): "4 out of 4 sessions this week" after one, "RPE (Reps in Reserve)", "train every weekday" on a plan of 4 days. */
+export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'daysPerWeek' | 'workouts'>): string {
+  const monday = (new Date(`${f.today}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const done = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= monday; })).size;
+  // "You trained on Monday and Tuesday" and "recovering from Monday's session" with neither in the log.
+  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], today = new Date(`${f.today}T12:00:00Z`).getUTCDay();
+  const logged = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= 7; }).map((d) => new Date(`${d}T12:00:00Z`).getUTCDay()));
+  const untrue = (s: string) => { const m = TRAINED_ON.exec(s); return !!m && [...m[0].toLowerCase().matchAll(new RegExp(days.join('|'), 'g'))].some((d) => days.indexOf(d[0]) !== today && !logged.has(days.indexOf(d[0]))); };
+  const kept = reply.split('\n').flatMap((l) => {
+    if (l.includes('|') || !TRAINED_ON.test(l)) return [l];
+    const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?(?:\*\*[^*]{2,40}[:?]\*\*:?\s+)?/.exec(l)![0], left = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !untrue(s)).join(' ');
+    return left ? [mark + left] : [];
+  }).join('\n').trim();
+  return (kept || reply)
+    .replace(/\b\d(\*{0,2}(?: out)? of \*{0,2}(?:your |the )?)\d(\*{0,2} (?:planned |scheduled )?(?:training )?(?:sessions?|workouts?)\*{0,2} (?:so far )?this week)(, (?:which|and that) is (?:great|excellent|perfect|amazing|fantastic)\b)?/gi, (_m, of: string, rest: string, praise: string | undefined) => `${done}${of}${f.daysPerWeek}${rest}${done >= f.daysPerWeek ? praise ?? '' : ''}`)
+    // "You've trained 4 days this week (out of 4 planned)", and the 25% of four weeks read as "1 day out of every 4 weeks" (fresh run 2026-12-23).
+    .replace(/\b(trained (?:on )?\*{0,2})\d( days?\*{0,2} this week \((?:out )?of )\d( planned\))/gi, (_m, a: string, b: string, c: string) => `${a}${done}${done === 1 ? b.replace('days', 'day') : b}${f.daysPerWeek}${c}`)
+    .replace(/ *\bThat means you(?:['’]ve| have) trained [^.\n]*\bout of every \d+ weeks?\b[^.\n]*\./gi, '')
+    .replace(/\bRPE\b( ?\()(?:reps in reserve|RIR)\)/gi, 'RPE$1effort out of 10)')
+    .replace(/\b(train|training|work out|exercise)( \*{0,2})every (?:single )?(?:week)?day\b/gi, (m, verb: string, gap: string) => (f.daysPerWeek > 0 && f.daysPerWeek < 5 ? `${verb}${gap}on your ${f.daysPerWeek} planned days a week` : m));
 }
 
 export const COACH_RULES = `COACH BRIEF is computed by the app from this person's own logs; use it as a coach who watched their week, never recompute it.
