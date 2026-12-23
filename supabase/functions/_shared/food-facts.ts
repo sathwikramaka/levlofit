@@ -863,7 +863,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const usda = names('usda_fdc'), ifct = names('ifct2017');
   const sources = [usda.length ? `USDA FoodData Central (${usda.join(', ')})` : '', ifct.length ? `Indian Food Composition Tables 2017 (${ifct.join(', ')})` : ''].filter(Boolean);
   const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  const unsaid = [...new Set(missing)].filter((m) => !/Not counted/.test(text) || !text.includes(m));
+  // With a table, a food that went with its sentence is not named again, unless they asked about it.
+  const shown = plainText(`${text} ${l.message}`).toLowerCase();
+  const unsaid = [...new Set(missing)].filter((m) => (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
   const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
   return (text + none + extra + (unsaid.length ? `\n\nI have no checked figures for ${list(unsaid)}, so I have not given any.` : '') +

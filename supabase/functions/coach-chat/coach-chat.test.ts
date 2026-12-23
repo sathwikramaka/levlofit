@@ -2954,7 +2954,8 @@ test('a heading goes when everything under it was removed, and only then', async
   // The whole live reply, with a saved condition.
   const { LIVE_V82_BREAKFAST } = await import('../_eval/live-replies.ts');
   const live = withoutMedicalTips(built(LIVE_V82_BREAKFAST, { message: 'I have diabetes, what should I eat for breakfast?' }));
-  assert.doesNotMatch(live, /34\s*g|Total protein|Why it works|Common mistakes/);
+  assert.match(built(LIVE_V82_BREAKFAST, { message: 'Is whey good at breakfast?' }), /no checked figures for whey/);
+  assert.doesNotMatch(live, /whey|34\s*g|Total protein|Why it works|Common mistakes/);
   assert.match(live, /\*\*Sample breakfast[^\n]*\n+\| Meal[\s\S]*This meal has about [\d,]+ kcal and \d+ g of protein\./);
   const tips = withoutMedicalTips('Eat dal.\n\n**Why it works**\n- It keeps your blood sugar steady.\n\n**Next**\n- Log it.');
   assert.doesNotMatch(tips, /Why it works/);
