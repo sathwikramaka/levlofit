@@ -137,7 +137,7 @@ export function foodFiguresBlock(facts: FoodFacts, terms: string[], soyaCap: num
 // ---- reading what the model wrote ----------------------------------------------------------------------------------
 
 // Foods and dishes made from a listed food whose figures are not the plain food's, and foods the app has no row for.
-const UNCHECKED = /\b(tofu|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:hung|greek|strained|thick)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:peanut|almond|nut) butter|butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|bread|toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg whites?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
+const UNCHECKED = /\b(tofu|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:hung|greek|strained|thick)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:peanut|almond|nut) butter|butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|bread|toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|palak[\s-]paneer|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg whites?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
 const PREP = /\b(curry|masala|bhurji|tikka|stir[\s\u2010-\u2014-]?fr(?:y|ied)|grilled|roasted|saut[ée]+d|porridge|salad|bhaji|tandoori|steamed|soaked|scrambled)\b/i;
 const DISH = /\b([a-z]{3,})\s+(curry|masala|bhurji|tikka|bhaji|salad|porridge)\b/i;
 const DRY = /\b(dry|raw|uncooked)\b/i;
@@ -929,7 +929,7 @@ function mealList(lines: string[], at: number, facts: FoodFacts, message: string
     end = i;
   }
   // Asked for a day and given foods without amounts: the usual servings, so the day still adds up.
-  const asked = /\b(?:plan|menu|full day|whole day|day of|today|tomorrow)\b/i.test(message) && oneDay(rows.map((r) => r.label));
+  const asked = /\b(?:plan|menu|full day|whole day|day of|what (?:should|can|do) i eat)\b/i.test(message) && !theirDay(message) && oneDay(rows.map((r) => r.label));
   return rows.length >= 2 && (asked || amounts * 2 >= rows.length && prose * 2 < rows.length) ? { rows, end, notes } : null;
 }
 
@@ -994,6 +994,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     if (b.tips && !coached) (coached = true, out.push(...b.tips.lines, ''), used.push(...b.tips.used)); // once per answer
     soya = Math.max(soya, (b.items ?? []).reduce((n, i) => n + (i.food.code === SOYA ? i.amount : 0), 0));
   };
+  let refused = false; // a list of meals that is no table
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (PLANNED_MARK.test(line)) {
@@ -1024,8 +1025,12 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     // "Breakfast: milk (6 g) + oats (5 g) = 11 g" under a day's table explains that table; it is no second one.
     if (tables && MEAL_LINE.test(plainText(line)) && /\+[^|]*=\s*[≈~]?\s*\d/.test(plainText(line))) continue;
     // A list is read whole or not at all: refused at breakfast, it is not tried again from lunch, as a part of the day.
-    const before = lines.slice(0, i).filter((x) => x.trim()).at(-1);
-    const meals = MEAL_LINE.test(plainText(line)) && !(before && MEAL_LINE.test(plainText(before))) ? mealList(lines, i, facts, l.message) : null;
+    const isMeal = MEAL_LINE.test(plainText(line)), before = plainText(lines.slice(0, i).filter((x) => x.trim()).at(-1) ?? '');
+    if (line.trim() && !isMeal && !/^\s*(?:[-*•]|\d+[.)])\s/.test(line)) refused = false;
+    // Under a day's table the same meals once more are remarks on it, unless they are named as another choice.
+    if (isMeal && !refused && out.some((x) => x.startsWith('This day has') || / This day has about/.test(x)) && !/\b(?:or|options?|another|alternatives?|different|version|instead|day \d|(?:rest|training|tomorrow|mon|tues|wednes|thurs|fri|satur|sun)[a-z' ]*day)\b/i.test(before)) refused = true;
+    const meals = isMeal && !refused ? mealList(lines, i, facts, l.message) : null;
+    if (isMeal && !meals) refused = true;
     if (meals) {
       if (isPlanned(meals.rows.map((r) => r.label))) add({ lines: [...planned!, '', DIET_TAB], used: [], planned: true });
       else add(build(meals.rows, ['Meal', 'Foods'], [], false, facts, l, new Set(meals.rows.map((r) => r.label.toLowerCase())).size === meals.rows.length));
@@ -1107,8 +1112,11 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const items = asks ? itemsOf(foodAsked(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
   const open = tables ? [] : items;
   if (open.length) {
-    // Nothing else was asked: the AI's "which meal do you mean?" goes, the total is the answer.
-    if (onDay && limits.message.split(/[.?!\n]+/).filter((x) => /[a-z]/i.test(x)).length === 1) out.splice(0);
+    // The total is the answer: the AI's "which meal do you mean?" goes, whatever else it says stays.
+    if (onDay) out.splice(0, out.length, ...out.flatMap((x) => {
+      const kept = x.split(/(?<=[.!?][*_)]*)\s+/).filter((s) => !/\b(?:which (?:meal|day)|(?:one )?more detail|base meal|could mean|quick reference)\b/i.test(plainText(s)) && !/^\W*\d+ g [a-z ]+\W*$/i.test(plainText(s)));
+      return kept.length || !x.trim() ? [kept.join(' ')] : [];
+    }));
     out.unshift(`${list(open.map((x) => `${label(x)} ${x.food.unit === 'pc' && x.amount > 1 ? 'have' : 'has'} about ${tidy(value(facts, x, 'protein_g'))} g of protein and ${tidy(value(facts, x, 'kcal'))} kcal`))}.`.replace(/^(\d+ g [^,.]*?(?:chunks|chickpeas[^,.]*|oats|peanuts|almonds)) has /, '$1 have '), '');
     if (onDay) out.splice(1, 0, onDay);
     used.push(...open.map((x) => x.food));

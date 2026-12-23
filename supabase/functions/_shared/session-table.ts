@@ -169,6 +169,19 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     const whole = (text.replace(/\*\*/g, '').match(/\*/g) ?? []).length % 2 ? text.replace(/(?<!\*)\*(?!\*)/, '') : text;
     if (/[a-z]{2}/i.test(whole)) out.push(whole);
   }
+  // Tips on the invented exercises go with them: "1. **Bench press** – elbows at 45°" for a day without bench press.
+  const dropTips = (ours: string) => {
+    if (!theirs.length) return;
+    const shown = key(ours), tip = (l: string) => { const name = /^\s*(?:[-*•]|\d+[.)])\s+([^:–—]{3,45}?)\s*(?::|–|—|\s-\s)/.exec(plain(l))?.[1]; return name !== undefined && name.search(LIFT) >= 0 && !shown.includes(key(name)); };
+    for (let i = out.length - 1; i >= 0; i--) {
+      if (!tip(out[i])) continue;
+      out.splice(i, 1);
+      if (i < spot) spot--;
+      const next = out.slice(i).find((l) => l.trim());
+      if (/^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/.test(out[i - 1] ?? '') && !/^\s*(?:[-*•]|\d+[.)])\s/.test(next ?? '')) { out.splice(i - 1, 1); if (i - 1 < spot) spot--; i--; }
+    }
+  };
+  if (unwell(message)) dropTips('');
   if (unwell(message)) return changed ? [...out, '', REST_FIRST].join('\n').replace(/\n{3,}/g, '\n\n').trim() : reply;
   if (!changed && !(SHOW.test(message) && days.length)) return reply;
   // The day they ask about: a named one, else the one the model's own rows fit best, else today or the next session.
@@ -190,17 +203,7 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     ours = `${free ? `${when} has no session in your plan.${next ? ' The next one:\n\n' : ''}` : ''}${next ?? ''}`;
   } else ours = changed && spot < 0 ? '' : OPEN_WORKOUT;
   if (!ours) return out.join('\n').trim();
-  // Tips on the invented exercises go with them: "1. **Bench press** – elbows at 45°" for a day without bench press.
-  if (theirs.length) {
-    const shown = key(ours), tip = (l: string) => { const name = /^\s*(?:[-*•]|\d+[.)])\s+([^:–—]{3,45}?)\s*(?::|–|—|\s-\s)/.exec(plain(l))?.[1]; return name !== undefined && name.search(LIFT) >= 0 && !shown.includes(key(name)); };
-    for (let i = out.length - 1; i >= 0; i--) {
-      if (!tip(out[i])) continue;
-      out.splice(i, 1);
-      if (i < spot) spot--;
-      const next = out.slice(i).find((l) => l.trim());
-      if (/^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/.test(out[i - 1] ?? '') && !/^\s*(?:[-*•]|\d+[.)])\s/.test(next ?? '')) { out.splice(i - 1, 1); if (i - 1 < spot) spot--; i--; }
-    }
-  }
+  dropTips(ours);
   out.splice(spot < 0 ? out.length : spot, 0, ...(spot === 0 ? [] : ['']), ours, '');
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }

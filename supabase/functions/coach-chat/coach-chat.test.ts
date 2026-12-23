@@ -3677,3 +3677,31 @@ test('an invented workout is known by its exercises, whatever the table is heade
   const food = 'Eat first.\n| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk |\n| Lunch | 2 rotis |';
   assert.ok(ownSession(food, 'What should I eat and do in my workout today?', null, '2026-12-23').includes('| Lunch | 2 rotis |'));
 });
+
+test('one day, one total: remarks on a day are no second day, a refused list stays refused, eaten food gets no invented portions', async () => {
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n| Lunch | 2 rotis (30 g flour each) + 100 g paneer |\n| Dinner | 150 g cooked rice + 150 ml cooked dal |';
+  const days = (s: string) => s.match(/This day has about/g)?.length ?? 0, plan = { message: 'Plan my food for today' };
+  const why = built(`${day}\n\n**Why this works:**\n- Breakfast: Milk and oats give slow protein.\n- Lunch: Paneer and roti keep you full.\n- Dinner: Dal and rice go well together.`, plan);
+  assert.equal(days(why), 1);
+  assert.match(why, /slow protein/);
+  assert.equal(days(built(`${day}\n\nAnother option:\n- Breakfast: 40 g dry oats + 200 ml milk\n- Lunch: 150 g cooked rice + 150 g boiled rajma\n- Dinner: 2 rotis + 100 g paneer`, plan)), 2);
+  assert.equal(days(built('- Breakfast: oats\n- Lunch: rajma rice\n- Dinner: paneer roti', { message: 'I had oats, rajma rice and paneer roti today, how did I do?' })), 0);
+  assert.doesNotMatch(built('- Breakfast: Increase milk to 250 ml.\n    * Why: more protein.\n- Lunch: 2 rotis + 150 ml cooked dal\n- Dinner: 100 g paneer + 2 rotis', plan), /has about|Together that is/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Lunch | 150 g curd |\n| Dinner | palak paneer + 2 rotis |'), /\| palak paneer \+ 2 rotis[\s\S]*no checked figures for palak paneer/, 'no spinach in its place');
+});
+
+test('an added food keeps the warnings in the answer, and pain drops the tips on invented exercises', async () => {
+  const day = 'This day has about 1,900 kcal and 110 g of protein; x.';
+  const out = built('You saved a nut allergy, so leave almonds out. Which meal do you mean?', { message: 'If I add 20 g almonds to that, how much protein in total?', day });
+  assert.match(out, /nut allergy/);
+  assert.doesNotMatch(out, /Which meal/);
+  const { ownSession, REST_FIRST } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET, LIVE_INVENTED_V86 } = await import('../_eval/week-sheet.ts');
+  for (const w of [WEEK_SHEET, null]) {
+    const hurt = ownSession(LIVE_INVENTED_V86, 'My knee hurts, what should I do in my workout today?', w, '2026-12-22');
+    assert.ok(hurt.includes(REST_FIRST));
+    assert.doesNotMatch(hurt, /bench|overhead press/i);
+  }
+  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutWaterRates('1. Warm up.\n4. **Stay hydrated** – aim for 30 ml per minute.\nDone.'), '1. Warm up.\nDone.');
+});

@@ -812,7 +812,7 @@ export default {
     const otherCard = isMoveTalk(message) || (asked && refusal === null) || planCheck?.ok === true;
     let advice = smallTalk || !loadedCheckins ? null
       : dayAdvice(loadedCheckins.facts, { message, before: inputs.recentUserMessages, food: foodTalk, session: session !== null && !otherCard });
-    if (advice?.lighter && wantsLighter) advice = null; // the answer is about the lighter session already
+    if (advice?.lighter && wantsLighter && lighterDay) advice = null; // the answer is about the lighter session already
     if (advice && told(advice.text.split(':')[0])) advice = null;
     if (advice?.lighter) {
       const set = await ctx.supabase.from('session_changes').select('id').eq('user_id', uid).eq('day', session!.day).eq('status', 'confirmed').limit(1);
