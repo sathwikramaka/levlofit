@@ -116,7 +116,7 @@ export type LlmRequest = { system: string; turns: Turn[]; temperature?: number; 
  * request the provider still finds too large (413) is retried once by coach-chat with its context trimmed. */
 /** Text without characters nobody sees: "cur\u200bd" matched no food and no allergy word (live test 2026-12-23). The two
  * joiners stay outside English words, because Hindi letters and emoji need them. */
-export const visible = (text: string) => text.replace(/[\u00ad\u200b\u200e\u200f\u2060\ufeff]|(?<=[a-z])[\u200c\u200d]+(?=[a-z])/gi, '');
+export const visible = (text: string) => text.replace(/[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|(?<=[a-z])[\u200c\u200d]+(?=[a-z])/gi, '');
 
 export const estimateTokens = (text: string) => Math.ceil(text.length / 3.5) + 4;
 

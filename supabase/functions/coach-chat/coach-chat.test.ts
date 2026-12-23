@@ -2738,12 +2738,12 @@ test('two foods together: under a table the sentence goes, without one it gets t
   const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
   assert.match(built('100 g paneer and 200 ml milk give 40 g protein.'), /give 25 g protein/);
   // Under a table with figures, a sentence that adds foods up goes, whatever its numbers (v79 live test).
-  for (const m of ['Milk + oats (5 g) + soya chunks (13 g) give ~14 g protein right away.', 'The milk + oats give ~14 g protein.', 'Oats, milk and an apple provide about 300 kcal.', 'Together, paneer and dal total 40 g.', 'You get 14 g of protein from milk and oats.', 'Milk and oats = 14 g.']) {
+  for (const m of ['Milk + oats (5 g) + soya chunks (13 g) give ~14 g protein right away.', 'The milk + oats give ~14 g protein.', 'Oats, milk and an apple provide about 300 kcal.', 'Together, paneer and dal total 40 g.', 'You get 14 g of protein from milk and oats.', 'Milk and oats = 14 g.', 'Together they give ~14 g protein.', 'These three give about 14 g of protein.']) {
     const out = built(`${day}Stir well. ${m} Serve hot.`);
     assert.ok(!out.includes(m.slice(0, 12)), m);
     assert.match(out, /Stir well\. Serve hot\./, m);
   }
-  for (const m of ['Cook the rice and dal, then add 100 g paneer.', 'Milk and oats are cheap and easy to cook.', 'Paneer and dal provide protein.', 'Have 200 ml milk and 40 g dry oats before 9 am.']) assert.ok(built(day + m).includes(m), m);
+  for (const m of ['Cook the rice and dal, then add 100 g paneer.', 'Milk and oats are cheap and easy to cook.', 'Paneer and dal provide protein.', 'Paneer and soya chunks are good picks, but stay within 50 g dry a day.', 'Dal and paneer are easy ways to reach 43 g per meal.', 'With the dal and rice, have 100 g tofu.', 'Have 200 ml milk and 40 g dry oats before 9 am.']) assert.ok(built(day + m).includes(m), m);
   assert.match(built(`${day}100 g paneer has 19 g protein and 200 ml milk has 6 g protein.`), /paneer has 19 g[\s\S]*milk has 6 g/, 'one food at a time stays');
   assert.doesNotMatch(built('The milk and peanuts give 14 g of protein.'), /\d g/, 'no amounts, no figure');
 });
@@ -2774,11 +2774,18 @@ test('v79 live breakfast: no sum under the table, no loose end, and a hidden cha
   const { visible } = await import('../_shared/llm.ts');
   const { withoutMedicalTips } = await import('../_shared/red-flags.ts');
   assert.equal(visible('Cur\u200bd, pea\u200dnuts, \ufeffmilk'), 'Curd, peanuts, milk');
+  assert.equal(visible('Cu\u202drd pea\u2066nuts mi\u2063lk'), 'Curd peanuts milk');
   assert.equal(visible('क्\u200dष 👨\u200d👩'), 'क्\u200dष 👨\u200d👩', 'Hindi letters and emoji keep their joiners');
   assert.equal(withoutMedicalTips('The apple adds fibre and a modest carb portion, helping to keep blood sugar steady.').split('\n')[0], 'The apple adds fibre and a modest carb portion.');
   assert.doesNotMatch(withoutMedicalTips('Eat it slowly to keep blood sugar steady. Add almonds, helping to blunt glucose spikes.'), /helping|slowly to|\bto\./);
+  for (const [m, want] of [['- Evening snack: 100 g curd, which keeps blood sugar steady.', '- Evening snack: 100 g curd.'], ['After training, have 200 ml milk, which keeps blood sugar steady.', 'After training, have 200 ml milk.']])
+    assert.equal(withoutMedicalTips(m).split('\n')[0], want);
+  assert.doesNotMatch(built('PLANNED MEALS TABLE\n\nMilk + oats (5 g) + soya chunks (13 g) give ~14 g protein.', { sheet: 'Target 2300 kcal\nBreakfast: 300 kcal, P 12 C 40 F 8\n  Poha: 300 kcal, P 12 C 40 F 8' }), /14 g/, 'also under the planned meals');
   for (const m of ['For people with diabetes, focusing on low GI foods is a good approach.', 'Since you have diabetes listed, keeping blood sugar steady matters.', 'Eating oats every morning, helping to steady blood sugar, is fine.'])
     assert.match(withoutMedicalTips(m), /^This touches on/, `no fragment: ${m}`);
+  const cell = built('| Meal | Foods |\n|---|---|\n| Snack | 20 g almonds + 1 fruit of choice = ~4 g protein |\n| Lunch | 150 g cooked rice + 100 g paneer = ~30 g protein |');
+  assert.doesNotMatch(cell, /=|~30/, 'no sum inside a cell');
+  assert.match(cell, /20 g almonds \+ 1 fruit of choice \|/);
   const { LIVE_V79_BREAKFAST } = await import('../_eval/live-replies.ts');
   const diet = (restrictions: string[]) => ({ 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions, other_restrictions: [], health_conditions: ['diabetes'] } } });
   useDb(tables(diet([])));

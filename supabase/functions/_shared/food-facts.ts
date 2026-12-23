@@ -260,7 +260,7 @@ function fitDay(items: Item[], facts: FoodFacts, l: Limits, wholeDay: boolean) {
 // ---- tables --------------------------------------------------------------------------------------------------------
 
 type Row = { label: string; cells: Part[][]; rest: string[] };
-type Built = { lines: string[]; used: Food[]; items?: Item[] };
+type Built = { lines: string[]; used: Food[]; items?: Item[]; planned?: boolean };
 const HEAD = ['kcal', 'P (g)', 'C (g)', 'F (g)'];
 const join = (cells: (string | number)[]) => `| ${cells.join(' | ')} |`;
 const isItem = (p: Part): p is { item: Item; said: boolean } => 'item' in p;
@@ -303,7 +303,8 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   const head = cellsOf(lines[0]).map(clean);
   const macro = head.map((h) => NUTRIENT.test(h) && !/\bfoods?\b/i.test(h)); // "Foods (High-Protein Focus)" holds foods
   const hasMacro = macro.some(Boolean);
-  const body = lines.slice(2).map(cellsOf);
+  // "paneer + rice = ~30 g protein": the row's own figures come from the food data.
+  const body = lines.slice(2).map((r) => cellsOf(r).map((c) => (/[a-z]/i.test(c.split('=')[0]) ? c.replace(/\s*=\s*[≈~*\s]*\d[\d,.]*\s*(?:g|k?cal)\b[^+]*$/i, '') : c)));
   const total = body.some((r) => TOTAL_ROW.test(r[0] ?? ''));
   const rows = body.filter((r) => !TOTAL_ROW.test(r[0] ?? '') && r.some(Boolean));
   const words = head.map((_, c) => c).filter((c) => !macro[c]);
@@ -470,10 +471,13 @@ const SUM_VERB = /\b(?:gives?|giving|ha(?:s|ve)|provid(?:es?|ing)|contains?|adds
  */
 function addsFoods(t: string): boolean {
   const foods = (x: string) => new Set(itemsOf(x).flatMap(foodsIn)).size;
-  // The first number is a nutrient or bare grams, not the amount of a food.
+  const each = /\beach\b|\beither\b/i.test(t); // one food at a time
+  // "Together they give ~14 g", "these three give 14 g": the foods are the ones above.
+  if (/\b(together|combined|all (?:of )?(?:them|these|three|four)|these (?:two|three|four|foods)|they|both)\b[^.\d]{0,40}[≈~]?\d+\s*(?:g|k?cal)\b(?!\s+(?:dry|cooked|boiled|raw))/i.test(t) && !each && !GOAL.test(t) && !foods(t)) return true;
+  // The first number is a nutrient or bare grams, not the amount of a food, a goal or a limit.
   const figure = (x: string) => {
     const n = /^[^\d]{0,40}?\d[\d,.]*(?:\s*[-\u2010-\u2014]\s*\d+)?\s*(?:(k?cal)|g)\b/i.exec(x);
-    return n !== null && (Boolean(n[1]) || !foodsIn(x.slice(n[0].length).split(/\s+/).slice(0, 4).join(' ')).length) && !foods(n[0]);
+    return n !== null && !each && !/\b(reach|hit|within|under|limit|up to|at most|max\w*|aim|target|goal|stay)\b/i.test(n[0]) && (Boolean(n[1]) || !namesFood(x.slice(n[0].length).split(/\s+/).slice(0, 4).join(' '))) && !foods(n[0]);
   };
   let from = 0;
   for (const m of t.matchAll(SUM_VERB)) {
@@ -637,13 +641,13 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     tables++;
     out.push(...b.lines);
     used.push(...b.used);
-    if (b.items?.length) shown = true;
+    if (b.items?.length || b.planned) shown = true;
     soya = Math.max(soya, (b.items ?? []).reduce((n, i) => n + (i.food.code === SOYA ? i.amount : 0), 0));
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (PLANNED_MARK.test(line)) {
-      if (planned) add({ lines: [...planned, '', DIET_TAB], used: [] });
+      if (planned) add({ lines: [...planned, '', DIET_TAB], used: [], planned: true });
       else out.push('Open the Diet tab once so I can see your planned meals.');
       continue;
     }
@@ -654,7 +658,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       // The app's planned meals copied out: their own figures, printed by code.
       const same = isPlanned(table.slice(2).map((r) => cellsOf(r)[0] ?? ''));
       const copied = same || planned && table.slice(2).filter((r) => { const n = numbers(r), name = cellsOf(r)[0]?.toLowerCase().replace(/[*_]/g, ''); return planned.some((p) => name && cellsOf(p)[0].toLowerCase().startsWith(name) && cellsOf(p).slice(2, 4).every((v) => n.includes(Number(v)))); }).length * 2 >= table.length - 2;
-      const built = copied ? { lines: [...planned!, '', DIET_TAB], used: [] } : rebuildTable(table, facts, l);
+      const built = copied ? { lines: [...planned!, '', DIET_TAB], used: [], planned: true } : rebuildTable(table, facts, l);
       if (built) add(built);
       else out.push(...table);
       skipList = false;
@@ -663,7 +667,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
     const meals = MEAL_LINE.test(plainText(line)) ? mealList(lines, i, facts) : null;
     if (meals) {
-      if (isPlanned(meals.rows.map((r) => r.label))) add({ lines: [...planned!, '', DIET_TAB], used: [] });
+      if (isPlanned(meals.rows.map((r) => r.label))) add({ lines: [...planned!, '', DIET_TAB], used: [], planned: true });
       else add(build(meals.rows, ['Meal', 'Foods'], [], false, facts, l, new Set(meals.rows.map((r) => r.label.toLowerCase())).size === meals.rows.length));
       out.push('');
       i = meals.end - 1;

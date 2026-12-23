@@ -198,7 +198,7 @@ through the web app. People with medical conditions are told to involve a doctor
   Ordinary soreness is still answered, and training and food are still planned around a condition or injury saved in the app, with a
   check-with-your-doctor line.
 - The text around a food table holds no total of its own and never suggests soya over the daily limit; two foods named together
-  get the sum of both. Someone with a saved condition gets food and training for it but no tips on the condition itself, only the
+  with their amounts, where there is no table, get the sum of both. Someone with a saved condition gets food and training for it but no tips on the condition itself, only the
   check-with-your-doctor line (2026-12-23, live in coach-chat v79).
 - Under a table with figures, a sentence that adds foods up is dropped, right or wrong: the table has the numbers. Hidden characters
   in a reply are removed, so they never hide a food or an allergen (2026-12-23, in a pull request, not deployed).
