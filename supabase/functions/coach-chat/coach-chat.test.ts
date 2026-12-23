@@ -3057,7 +3057,7 @@ test('someone always short of protein gets foods per serving, a general protein 
 test('a half-lost answer to someone short of protein still gets the foods that fit, and no line about whey they refused', async () => {
   const { LOCAL_SHORT_OF_PROTEIN, LOCAL_ADDS_GRAMS } = await import('../_eval/live-replies.ts');
   const out = built(LOCAL_SHORT_OF_PROTEIN, { person: { powder: 'no' }, message: "I am vegetarian and always short of protein. I don't want whey or any protein powder. What should I change?" });
-  assert.match(out, /Protein foods that fit you, per serving:[\s\S]*100 g paneer: 19 g/);
+  assert.match(out, /\| Breakfast \|[\s\S]*\| Dinner \|[\s\S]*This day has about[\s\S]*How to close the gap with food/, 'an "Add ..." after a meal no longer loses the day');
   assert.doesNotMatch(out, /whey/i);
   const adds = built(LOCAL_ADDS_GRAMS, { person: { powder: 'no' }, message: "I am always short of protein. What should I change?" });
   assert.doesNotMatch(adds, /\badds [~\d]|Aim\./, 'the AI writes no protein amounts');
@@ -3590,4 +3590,19 @@ test('a session already made lighter, or a day that is not today, gets no new li
   const copied = ownSession("Hi.\n\n**Today's session: Muscle building**\n\nWarm-up: Easy cardio.\n\n| Exercise | Sets |\n|---|---|\n| Deadlift | 3 x 8 |", 'What is my workout today?', WEEK_SHEET, '2026-12-22');
   assert.equal(copied.match(/Warm-up:/g)?.length, 1);
   assert.equal(copied.match(/Today's session/g)?.length, 1);
+});
+
+test('grams in brackets that are the protein are no portion, and an option after a meal keeps the meal in the day', () => {
+  const out = built([
+    '* **Breakfast:** 40 g dry oats + 200 ml milk (approx. 11 g protein). Add 30 g peanuts or roasted chana for an extra 8 g if needed.',
+    '* **Lunch:** 150 g cooked rice + 150 g boiled rajma (~13 g) + 100 g paneer (~19 g)',
+    '* **Snack:** A bowl of curd (100–150 g, ~3.5–5 g) + 20 almonds (3.7 g)',
+    '* **Dinner:** 2 rotis (8 g) + a bowl of dal (7 g)',
+  ].join('\n'));
+  // The day is fitted to the plan's energy, so the portions may be larger than written, never the protein read as grams.
+  assert.match(out, /\| Breakfast \| \d{2} g dry oats \+ \d{3} ml milk \|/);
+  assert.match(out, /\| Snack \| 125 g curd \+ [2-4]\d g almonds \|/);
+  assert.match(out, /\| Dinner \| [2-4] rotis \(30 g flour each\) \+ \d{3} ml cooked dal/);
+  assert.match(out, /This day has about/);
+  assert.match(built('- Breakfast: paneer (50 g) + milk (200 ml)\n- Lunch: 2 rotis (60 g) + dal (150 g)'), /50 g paneer \+ 200 ml milk[\s\S]*2 rotis/, 'a real weight in brackets stays');
 });

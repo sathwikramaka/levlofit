@@ -261,6 +261,7 @@ through the web app. People with medical conditions are told to involve a doctor
   Asked outright for a lighter session today, the card is offered whenever the app sent today's session and it is not already lighter or
   moved. A session they already made lighter, moved or swapped with the coach is shown that way. "If I add 20 g almonds, what is my
   total?" gets the day from the last food table plus that food. A workout made to order ("a 10-minute hotel workout") stays the AI's.
+  Grams in brackets that are the food's protein ("20 almonds (3.7 g)") are no longer read as its portion.
 - 2026-12-23 (live in coach-chat v85): in an answer from the AI, a gram or calorie number that is not a food's amount, a stated target or
   guidance (per kg, fibre, creatine) counts as worked out by the AI and is removed. This is a filter on words: it removes most such
   sentences, not provably every one. Names the app uses

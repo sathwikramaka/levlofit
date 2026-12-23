@@ -162,6 +162,12 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
   const hits = FOODS.filter((f) => !f.not?.test(t)).flatMap((f) => { const m = f.re.exec(t); return m ? [{ f, at: m.index }] : []; });
   if (!hits.length) return null;
   const a = AMOUNT.exec(t);
+  // "20 almonds (3.7 g)", "2 rotis (8 g)": grams in brackets that match the food's protein are its protein, no portion.
+  if (a && /g|gm|grams?/i.test(a[3]) && !/kg/i.test(a[3]) && /\([^()]*$/.test(t.slice(0, a.index))) {
+    const bare = readItem(t.replace(/\([^()]*\)?/g, ' '), facts, `${context} ${t}`), x = Number(a[2] ?? a[1]);
+    const protein = bare ? value(facts, bare, 'protein_g') : 0;
+    if (bare && x >= protein * 0.6 && x <= protein * 1.3) return bare;
+  }
   const near = a ? t.slice(a.index + a[0].length).split(/\d/)[0] : '';
   const state = [near, t, context].map((s) => (DRY.test(s) ? 'dry' : WET.test(s) ? 'cooked' : null)).find(Boolean) ?? 'cooked';
   const first = Math.min(...hits.map((h) => h.at));
@@ -179,6 +185,7 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
     if (m && /^(tbsp|table)/i.test(m[2])) amount = /oil|ghee/.test(food.name) ? count(m[1]) * 15 : null;
     else if (m && /^(tsp|tea)/i.test(m[2])) amount = /oil|ghee/.test(food.name) ? count(m[1]) * 5 : null;
     else if (m && !/^(scoop|slice)/i.test(m[2])) amount = food.unit === 'pc' ? null : count(m[1]) * food.portion;
+    else if (food.name === 'almonds' && /\b\d+\s+(?:[a-z]+\s+)?almonds\b/i.test(t)) amount = Math.round(Number(/(\d+)\s+(?:[a-z]+\s+)?almonds/i.exec(t)![1]) * 1.2); // one is about 1.2 g
     else if (food.unit === 'pc') {
       const p = new RegExp(String.raw`(?:^|[^\d.])${N}\s*(?:x\s+)?(?:[a-z-]+\s+){0,3}?$`, 'i').exec(t.slice(0, first));
       const after = /^[a-z]+\s*(?:\|\s*|[x×(:-]\s*|\s)(\d{1,2})\b/i.exec(t.slice(first));
@@ -898,6 +905,8 @@ function mealList(lines: string[], at: number, facts: FoodFacts): { rows: Row[];
     if (!lines[i].trim()) { i++; continue; }
     const m = MEAL_LINE.exec(plainText(lines[i]));
     if (!m) break;
+    // "40 g oats + milk. Add 30 g peanuts if needed.": the option is not part of the meal.
+    m[2] = m[2].replace(/([a-z)]{2,}(?<!approx)[.!?])\s+(?:Add|Optional(?:ly)?|Or|If)\b.*$/, '$1');
     if (/[a-z)]{3,}(?<!approx)[.!?]\s+[A-Z]/.test(m[2])) return null; // a paragraph about a meal, not its foods
     const foods = m[2].trim() ? [m[2]] : [];
     i++;
