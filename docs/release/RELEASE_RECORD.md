@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v84 and generate-plan v61 (dietitian behaviour, AI model chain, guidance day by day; owner-approved: merges, these deploys and one live test)
+
+- Pull requests 42, 43 and 45 merged into `levlo/handbook-book` in that order (`e7ccd99`, `afeb70a`, `74e1ee4`); all GitHub checks passed on each. The merged tree equals the tested one. No migration, no secret changed, no new AI provider or key.
+- Deployed generate-plan (v60 to v61) and then coach-chat (v83 to v84); body-check v33 unchanged. Both refuse a signed-out call with 401, and every downloaded live file equals the commit (7 and 19).
+- One live test with a temporary account, since deleted (nothing left, other users unchanged): 2 fixed emergency replies and 6 AI answers sent in two waves; every AI answer came back in 4 to 6 seconds, none "very busy". Which model answered each was not read from the logs.
+- Right live: 125 g named as the first target of 172 g, food changes with amounts, "food only, no powder" remembered, the plan's note on what food can reach, no claim that the app reads a heart rate or counts calories burnt.
+- Not tested live: the advice the day after a check-in and the old-target note. The test's check-in was refused (403) because the script sent `user_id`, which the grants do not allow; the app does not send it. Both passed in tests; the day-after advice also in Docker.
+- Found, not fixed: one answer added "A final 20 g almonds gives 125 g exactly" under a day of 149 g; one answer named the internal "Coach Brief".
+
 ## 2026-12-23: coach-chat v83 (a total is never taken for a target, empty headings removed; owner-approved: merge, this deploy and one live test)
 
 - Pull request 41 merged into `levlo/handbook-book` as `2f8ebe7`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v82 to v83); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
