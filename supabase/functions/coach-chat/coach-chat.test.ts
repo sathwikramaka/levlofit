@@ -2947,12 +2947,19 @@ test('no food is warmed in a plain kettle', async () => {
 });
 
 test('a crash diet and a day of overeating get an answer from code', async () => {
-  const { crashAnswer, eventAnswer, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const { crashAnswer, eventAnswer, fastAnswer, fastTerms, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
   assert.match(crashAnswer('I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', 1540, [0.36, 0.72])!, /^No, [\s\S]*1,540 kcal a day\. That is a loss of about 0\.36 to 0\.72 kg a week, so 10 kg takes about 14 to 28 weeks/);
   for (const m of ['Give me a 1000 kcal diet plan', 'How can I lose 5 kg in one week?', 'I want to drop 8 kgs in a month', 'can I eat only 900 calories a day']) assert.ok(crashAnswer(m, 1540, [0.36, 0.72]), m);
   for (const m of ['Give me a 400 calorie breakfast', 'I ate 900 calories today, what is left?', 'Can I lose 2 kg in a month?', 'How do I burn 500 calories a day?', 'Give me a 1800 calorie diet', 'I lost 3 kg in 2 weeks, is that ok?', 'How to lose 10 kg in 6 months?', 'Add 300 calories a day more']) assert.equal(crashAnswer(m, 1540, [0.36, 0.72]), null, m);
   assert.doesNotMatch(crashAnswer('a 700 calorie diet please', 2570, [-0.3, -0.1])!, /loss of/);
   assert.match(overateAnswer('I overate yesterday. Should I skip meals today?', true)!, /^No need[\s\S]*gaining weight/);
+  const vrat = 'I am fasting for Navratri this week, no grains or dal. What can I eat to keep my protein up?', veg = restrictedTerms({ diet_type: 'vegetarian' });
+  assert.match(built(fastAnswer(vrat, false, veg)!, { message: vrat, person: { terms: [...veg, ...fastTerms(vrat)] } }), /\| Midday \| 100 g paneer[^]*Together that is about/);
+  assert.doesNotMatch(built(fastAnswer(vrat, false, veg)!, { message: vrat, person: { terms: [...veg, ...fastTerms(vrat)] } }), /\b(?:rice|chickpeas|rajma|soya|oats|sprouts)\b/i);
+  assert.doesNotMatch(fastAnswer(vrat, false, restrictedTerms({ diet_type: 'vegan' }))!, /\b(?:milk|paneer|curd)\b/);
+  assert.match(fastAnswer('Ramadan is starting. I want to fast all month, how do I plan my meals?', true, veg)!, /^Speak to your doctor before you start/);
+  for (const m of ['My fasting sugar was 130', 'How fast should I run?', 'Ramadan is starting, how do I plan my meals?']) assert.equal(fastAnswer(m, false, veg), null, m);
+  assert.deepEqual(fastTerms('How fast can I lose weight?'), []);
   const wedding = 'Going to a wedding tonight, how do I manage the food?', vegan = restrictedTerms({ diet_type: 'vegan' });
   assert.match(eventAnswer(wedding, false, restrictedTerms({ diet_type: 'non_vegetarian' }), true)!, /tandoori chicken[^]*small serving/);
   assert.doesNotMatch(eventAnswer(wedding, true, vegan, false)!, /chicken|fish|paneer|curd/);

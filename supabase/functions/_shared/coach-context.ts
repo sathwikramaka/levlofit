@@ -436,6 +436,25 @@ export function eventAnswer(message: string, gaining: boolean, terms: string[], 
       '- **Tomorrow:** back to your planned meals. No skipped meals and no extra cardio.'].join('\n'),
     'Not sure what a dish is made of? Ask before you take it.'].join('\n\n');
 }
+const FAST = /\b(?:fast(?:s|ing)|(?:keep|keeping|on|my|a) (?:\w+ )?fast|ramadan|ramzan|roza|navratri|navaratri|ekadashi|vrat|upwas|upvas)\b/i;
+const VRAT = /\b(?:navratri|navaratri|ekadashi|vrat|upwas|upvas|falahar|phalahar)\b/i;
+/** What a vrat leaves out: grains and pulses (local test 2026-12-24: chickpeas, rajma and soya for "no grains or dal"). */
+export const fastTerms = (message: string) => (VRAT.test(message) || FAST.test(message) && /\bno (?:grains?|dals?|cereals?|pulses)\b/i.test(message)
+  ? ['grains', 'pulses', 'lentils', 'dal', 'chickpeas', 'chana', 'rajma', 'beans', 'sprouts', 'soya', 'tofu', 'rice', 'wheat', 'roti', 'bread', 'oats', 'poha', 'quinoa', 'besan', 'rava', 'suji', 'semolina', 'daliya', 'muesli', 'corn flakes', 'jowar', 'bajra', 'ragi'] : []);
+/** A religious fast. With a saved condition the doctor comes before any menu; a vrat gets a menu its rules allow. */
+export function fastAnswer(message: string, condition: boolean, terms: string[]): string | null {
+  if (message.length > 250 || !FAST.test(message) || /\bfasting (?:blood|sugar|glucose|insulin)\b|\b(?:broke|ended|finished|over|yesterday)\b/i.test(message)) return null;
+  if (condition) return ['Speak to your doctor before you start this fast. With a health condition, long hours without food or water can be risky, and I cannot tell you whether it is safe for you.',
+    '**Ask your doctor:**\n- Is this fast safe for me, and for how many days?\n- Do my medicines need another time or dose? Never change that yourself.\n- How much should I drink, and what should I check at home?',
+    '**If they say yes:** keep training light and close to a meal, and put a protein food in every meal you do eat. Tell me the hours you can eat, and I will plan the meals around them.',
+    '**Stop the fast and get medical help** if you feel shaky, sweaty, confused, faint or very unwell. Your health comes first.'].join('\n\n');
+  if (!fastTerms(message).length || !/\b(?:eat\w*|foods?|meals?|diet|protein|menu|kha\w*)\b/i.test(message)) return null;
+  const rows = [['Morning', '300 ml milk', '20 g almonds', '1 banana'], ['Midday', '100 g paneer', '200 g boiled potato', '100 g cucumber'], ['Afternoon', '30 g peanuts', '1 apple'], ['Night', '150 g curd', '150 g sweet potato', '20 g walnuts']]
+    .map(([meal, ...foods]) => [meal, foods.filter((f) => !restrictedMentions(f, terms).length)] as const).filter(([, foods]) => foods.length);
+  return ['Here is a day without grains or dal. Fasting rules differ from family to family, so leave out what yours does not allow.',
+    ['| When | Foods |', '|---|---|', ...rows.map(([meal, foods]) => `| ${meal} | ${foods.join(' + ')} |`), '| **Total** | |'].join('\n'),
+    `- **Protein:** ${restrictedMentions('milk', terms).length ? 'nuts and peanuts carry most of it here' : 'milk, curd and paneer carry most of it, so have one of them in every meal'}. You may end below your usual target for these days; that is fine.\n- **For energy:** sabudana, makhana, or rotis from kuttu or singhara flour, if your fast allows them.\n- **Water:** keep drinking through the day unless your fast leaves it out.`].join('\n\n');
+}
 /** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();
