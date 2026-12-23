@@ -526,7 +526,7 @@ function addsFoods(t: string): boolean {
 }
 
 const GIVEN = String.raw`(?:gives?|giving|has|contains?|provides?|providing|packs?|delivers?|suppl(?:y|ies)|offers?|yields?|adds(?: up)?(?: to)?|add up to|totals?|totall?ing|comes? (?:in )?(?:to|at|out)|brings?|gets? you|lands?|hits?|reach(?:es)?|meets?|covers?|makes?|is|are|equals?|will (?:give|be|have|hit|reach|provide)|sums?)`;
-const A_MEAL = String.raw`(?:breakfast|lunch|dinner|supper|snacks?|menu|meals?|day|combo|combination|spread|layout|split|total|(?:this|that|the|above|sample|example) plan)`;
+const A_MEAL = String.raw`(?:breakfast|lunch|dinner|supper|snacks?|menu|meals?|day|combo|combination|spread|layout|split|total|(?:this|that|the|above|sample|example) plan|the above)`;
 const THE_MEAL = String.raw`(?:(?:this|that|these|the|your|whole|full)\s+(?:\w+\s+)?)?${A_MEAL}`;
 const MEAL_GIVES = new RegExp(String.raw`(?<!\b(?:per|a|target|goal)\s)\b(${THE_MEAL}|this|that|it|these|they|together)\b(?!['’]s (?:target|goal))([^.]*?)\b(${GIVEN})\b(.*)$`, 'i');
 const WANTED = /\b(targets?|goals?|aim\w*|needs?|should|must|try|limit|recommend\w*|burn\w*|deficit|surplus|maintenance)\b/i;
@@ -543,7 +543,8 @@ function mealGives(t: string): boolean {
     const goal = WANTED.test(before) || /^\s*(?:an?|the|your)?\s*(?:daily |protein )*(?:targets?|goals?)\b/i.test(m[4]) && /^(is|are|has)$/i.test(m[3]) || /\b(deficit|surplus|maintenance)\b/i.test(m[4]) || (/^(is|are)$/i.test(m[3]) && pronoun && (WANTED.test(m[4]) || /\b(why|how|best|split|spread|a day|(?:per|each|every) (?:day|meal)|daily)\b/i.test(m[4])));
     // "100 g paneer at lunch has 19 g": one food's figure, checked against the food data.
     // Foods the meal is made of ("this menu with paneer", "with the paneer, this day") do not make it one food's figure.
-    const oneFood = pronoun ? namesFood(before) || namesFood(m[4])
+    // "This mix hits 172 g" is a meal too; only a bare "this gives 19 g from paneer" can be one food's.
+    const oneFood = pronoun ? namesFood(before) || (!m[2].trim() && namesFood(m[4]))
       : (namesFood(opening) && !/^\W*(?:with|by|using|thanks|adding|from|between)\b.*,\s*$/i.test(opening)) || (namesFood(m[2]) && !/^\s*(?:with|of|from|\()/i.test(m[2]));
     if (!goal && !oneFood) return true;
   }
