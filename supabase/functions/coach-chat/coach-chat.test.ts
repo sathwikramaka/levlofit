@@ -3807,9 +3807,18 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   const full = built(withoutAvoided('| Meal | Foods |\n|---|---|\n| Breakfast | Oats |\n| Lunch | 150 g boiled chickpeas + 100 g cooked rice |\n| Evening | 150 g tofu |', vegan), { message: 'What should I eat today?', person: { diet: 'vegan', terms: vegan } });
   assert.match(full, /\| Breakfast \| \d+ g [^|]+\|[^]*\| Dinner \| \d+ [^|]+\|[^]*This day has about/);
   assert.equal(restrictedMentions(full, vegan).length, 0);
+  // "Oatmeal" is oats by another name (fresh run 2026-12-23: it became "80 g dry oats" in a gluten-free menu).
+  const porridge = built(withoutAvoided('| Meal | Foods |\n|---|---|\n| Breakfast | Oatmeal made with water + 1 banana |\n| Lunch | 150 g boiled rajma + 100 g cooked rice |\n| Dinner | 300 ml cooked dal + 150 g cooked rice |', vegan), { message: 'What should I eat today?', person: { diet: 'vegan', terms: vegan } });
+  assert.match(porridge, /\| Breakfast \| [^|]*banana/);
+  assert.doesNotMatch(porridge, /\boat/i);
   // No menu at all to "a diet for one day": one from the food data.
   assert.match(built('Open the **Diet** tab once to see your menu.', { message: 'Tell me a simple vegetarian diet for one day', person: {} }), /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/);
   assert.doesNotMatch(built('Your protein intake for the day is already covered. Drink water.', { message: 'Going to a wedding tonight, how do I manage the food?' }), /already covered/);
+  // A day as lines with the AI's sums in brackets is one table with one total; what it claims for it goes (fresh run 2026-12-23).
+  const lines = built('**Breakfast:** 200 ml milk + 40 g dry oats (6g protein)\n**Mid-Morning:** 20 almonds (3.7g) + 1 fruit\n**Lunch:** 150 g cooked rice + 150 g cooked dal + 2 rotis (8g protein from roti, ~49g total)\n**Evening Snack:** 30 g roasted chana (6g) or 1 cup curd (3.5g per 100g; aim for 200g)\n**Dinner:** 150 g cooked quinoa + 2 rotis (~55g total protein from these staples)\n\nIf you eat the curd and dal, you are well above your minimum 125 g goal. This sequence hits your protein target.', { message: 'What should I eat today?', person: {} });
+  assert.match(lines, /\| \*\*Total[^]*This day has about/);
+  assert.doesNotMatch(lines, /55|well above|sequence/);
+  assert.match(built('Your app has sent no plan.', { message: 'Swap the lunch for something without rice.', person: {}, day: '| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n| --- | --- | --- | --- | --- | --- |\n| Lunch | 4 rotis (30 g flour each) + 300 ml cooked dal | 614 | 29 | 102 | 4 |\n| **Total** |  | **2,000** | **120** | **1** | **1** |\n\nThis day has about 2,000 kcal and 120 g of protein; x.' }), /^Your lunch in my last table has no rice already: \*\*4 rotis/);
   // The names above a menu stay with their figures.
   assert.match(built(`- **Soya chunks (dry):** 25 g soya chunks provide ~13 g protein. Use them in curries.${menu}`, { message: 'What can I use instead of paneer?', person: {} }), /- \*\*Soya chunks \(dry\):\*\* 25 g dry soya chunks have about 82 kcal and 13 g of protein\. Use them in curries\./);
 });
@@ -3834,6 +3843,12 @@ test('bank: a lift that is stuck, days, percentages, pace and code are right wha
   const { withLogFacts } = await import('../_shared/checkins.ts');
   const facts = { today: '2026-12-23', daysPerWeek: 4, workouts: [{ day: '2026-12-21', goal: null, rpe: 8, notes: null }, { day: '2026-12-18', goal: null, rpe: 8, notes: null }] };
   assert.equal(withLogFacts("You trained **4 out of 4 planned sessions** this week, which is great. Your average **RPE (Reps in Reserve)** is 7.5. Train every weekday.", facts), 'You trained **1 out of 4 planned sessions** this week. Your average **RPE (effort out of 10)** is 7.5. Train on your 4 planned days a week.');
+  // Sessions the log does not have, and a share said in words (fresh run 2026-12-23).
+  assert.equal(withLogFacts('Rest today. You trained on Monday and Tuesday; resting now lets you grow. Drink water.', facts), 'Rest today. Drink water.');
+  assert.equal(withLogFacts('You trained on Monday, so rest. Your next session is Thursday.', facts), 'You trained on Monday, so rest. Your next session is Thursday.');
+  assert.equal(sessionShare('Your adherence is low (**25%**), as you only logged four sessions over the last two weeks instead of the planned eight.'), 'Your adherence is low (**50%**), as you only logged four sessions over the last two weeks instead of the planned eight.');
+  const { withoutInjuryTips } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutInjuryTips('Have 2 eggs. Since you have a sore knee, keep the curry mild to avoid inflammation. Log it.'), 'Have 2 eggs. Log it.');
   assert.equal(withoutFalseAppClaims('Sleep 7 hours. Log your sleep hours in the app under *More > Sleep*. Let me know if you want a video guide!'), 'Sleep 7 hours.');
 });
 

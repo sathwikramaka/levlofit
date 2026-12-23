@@ -24,7 +24,7 @@ import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimat
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { isOwnSession, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -813,7 +813,7 @@ export default {
     // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
-      const text = saved.conditions.length ? withoutMedicalTips(answer) : answer;
+      const text = withoutInjuryTips(saved.conditions.length ? withoutMedicalTips(answer) : answer);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       return citeWeb(sourced.text, web).text + (named.length ? restrictedFooter(named) : '');
     };

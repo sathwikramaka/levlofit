@@ -415,6 +415,12 @@ const TIP = /\b(keep an eye|watch|monitor\w*|limit\w*|avoid\w*|manag\w*|control\
 // "Stop and sit down if your blood sugar feels low", not "stops blood sugar spikes".
 const STOP_SIGN = /\bemergency\b|\bstop\b(?!\s+(?:the |any |your |a |high |big )*(?:blood|sugar|glucose|insulin|spikes?|taking))/i;
 const FOR_CONDITION = /\s+(?:for|with)\s+(?:your\s+|people with\s+)?(?:diabet\w*|pcos|pcod|thyroid|ibs|hypertension|high blood pressure|high cholesterol)\b|\b(?:diabet\w*|pcos|pcod|thyroid)[\s-]friendly\s+/gi;
+/** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
+export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? reply.split('\n').flatMap((l) => {
+  const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !(/\binflam\w*/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)));
+  return kept.length === all.length ? [l] : kept.length ? [mark + kept.join(' ')] : [];
+}).join('\n').trim() : reply) || reply;
+
 /**
  * A reply for someone with a saved condition, without tips on the condition: only the doctor line speaks about it (owner
  * decision 2026-12-23). Food and training stay, and so does a warning to stop.

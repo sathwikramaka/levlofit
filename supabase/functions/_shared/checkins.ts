@@ -874,13 +874,27 @@ const shareOf = (n: string, all: string) => String(Math.round((Number(n) / Math.
 const dayShare = (l: string) => (!/\d\*{0,2}\s*%/.test(l) || !/\b(?:sessions?|workouts?|planned|training) ?(?:days?)?\b/i.test(l) ? l : l
   .replace(/(\d+)(\*{0,2}\s*%)([^.!?\n|%]*?\b(?:train|session|workout|complet|finish|did)\w*[^.!?\n|%]*?)(\d+)(\*{0,2} (?:out )?of (?:the |your )?(?:last |past )?(?:about |around |roughly |[~≈])?)(\d+)(?=[^.!?\n|]{0,20}\b(?:sessions?|days|workouts?)\b)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${shareOf(n, all)}${sign}${mid}${n}${of}${all}`)
   .replace(/(\d+)( ?\/ ?[~≈]?)(\d+)( [^%\n]*?)(\d+)(\*{0,2}\s*%)/g, (_m, n: string, of: string, all: string, mid: string, _p, sign: string) => `${n}${of}${all}${mid}${shareOf(n, all)}${sign}`));
-export const sessionShare = (reply: string) => reply.split('\n').map(dayShare).map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
+const COUNTS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+const COUNT = `(\\d+|${COUNTS.join('|')})`, countOf = (x: string) => (/\d/.test(x) ? x : String(COUNTS.indexOf(x.toLowerCase())));
+// "Your adherence is 25%, as you only logged four sessions instead of the planned eight".
+const INSTEAD = new RegExp(`(\\d+)(\\*{0,2}\\s*%[^.!?\\n|%]*?\\b(?:logged|trained|completed|finished|did)\\b(?: only| just)?(?: on)? )${COUNT}(\\b[^.!?\\n|%]*?\\b(?:instead of|out of|of)\\b(?: the| your)?(?: planned)? )${COUNT}\\b`, 'gi');
+export const sessionShare = (reply: string) => reply.split('\n').map((l) => l.replace(INSTEAD, (_m, _p, mid: string, n: string, of: string, all: string) => `${shareOf(countOf(n), countOf(all))}${mid}${n}${of}${all}`)).map(dayShare).map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
 
+const TRAINED_ON = /\b(?:you (?:already )?(?:trained|worked out|exercised|ran|lifted)(?: hard)? on|recover(?:ing|y)? from(?: your| the)?|sore(?:ness)? from(?: your| the)?) (?:(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:['’]s)?(?:,? and |, )?)+(?! (?:to|through)\b)/i;
 /** What the log and the plan know, where the AI wrote something else (test bank 2026-12-23): "4 out of 4 sessions this week" after one, "RPE (Reps in Reserve)", "train every weekday" on a plan of 4 days. */
 export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'daysPerWeek' | 'workouts'>): string {
   const monday = (new Date(`${f.today}T12:00:00Z`).getUTCDay() + 6) % 7;
   const done = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= monday; })).size;
-  return reply
+  // "You trained on Monday and Tuesday" and "recovering from Monday's session" with neither in the log.
+  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], today = new Date(`${f.today}T12:00:00Z`).getUTCDay();
+  const logged = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= 7; }).map((d) => new Date(`${d}T12:00:00Z`).getUTCDay()));
+  const untrue = (s: string) => { const m = TRAINED_ON.exec(s); return !!m && [...m[0].toLowerCase().matchAll(new RegExp(days.join('|'), 'g'))].some((d) => days.indexOf(d[0]) !== today && !logged.has(days.indexOf(d[0]))); };
+  const kept = reply.split('\n').flatMap((l) => {
+    if (l.includes('|') || !TRAINED_ON.test(l)) return [l];
+    const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?(?:\*\*[^*]{2,40}[:?]\*\*:?\s+)?/.exec(l)![0], left = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !untrue(s)).join(' ');
+    return left ? [mark + left] : [];
+  }).join('\n').trim();
+  return (kept || reply)
     .replace(/\b\d(\*{0,2}(?: out)? of \*{0,2}(?:your |the )?)\d(\*{0,2} (?:planned |scheduled )?(?:training )?(?:sessions?|workouts?)\*{0,2} (?:so far )?this week)(, (?:which|and that) is (?:great|excellent|perfect|amazing|fantastic)\b)?/gi, (_m, of: string, rest: string, praise: string | undefined) => `${done}${of}${f.daysPerWeek}${rest}${done >= f.daysPerWeek ? praise ?? '' : ''}`)
     .replace(/\bRPE\b( ?\()(?:reps in reserve|RIR)\)/gi, 'RPE$1effort out of 10)')
     .replace(/\b(train|training|work out|exercise)( \*{0,2})every (?:single )?(?:week)?day\b/gi, (m, verb: string, gap: string) => (f.daysPerWeek > 0 && f.daysPerWeek < 5 ? `${verb}${gap}on your ${f.daysPerWeek} planned days a week` : m));
