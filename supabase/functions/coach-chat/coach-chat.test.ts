@@ -2288,6 +2288,8 @@ test('food table totals are added up in code; ranges, rounding, targets and othe
   const t = (rows: string, head = '| Meal | kcal | Protein (g) |') => `${head}\n|---|---|---|\n${rows}`;
   assert.equal(fixTotals(t('| A | 1,000 | 40 |\n| B | 1 200 kcal | 30.5 g |\n| **Total** | **~2,300 kcal** | **80 g** |\n| Target | 2300 | 80 |')),
     t('| A | 1,000 | 40 |\n| B | 1 200 kcal | 30.5 g |\n| **Total** | **~2,200 kcal** | **70.5 g** |\n| Target | 2300 | 80 |'));
+  const short = (total: string) => `| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n|---|---|---|---|---|---|\n| A | dal | 500 | 20 | 60 | 9 |\n| B | rice | 400 | 10 | 80 | 4 |\n| Total | | ${total} |`;
+  assert.match(fixTotals(short('1000 | 40 | 160 | 20')), /\| Total \|\s+\| 900 \| 30 \| 140 \| 13 \|$/);
   for (const same of [
     t('| A | 500 | 40 |\n| B | 501 | 30 |\n| Total | 1000 | 70 |'), // rounding
     t('| A | 400-500 | about 40 |\n| B | 500 | 30 |\n| Total | 1300 | 99 |'), // not plain numbers

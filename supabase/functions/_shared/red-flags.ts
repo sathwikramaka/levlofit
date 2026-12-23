@@ -82,7 +82,7 @@ export function plainNames(reply: string, context: string): string {
 
 // ---- food table totals ------------------------------------------------------------------------------------------
 
-const NUTRIENT = /\b(k?cal(ories)?|energy|protein|carb(s|ohydrates?)?|fat|fib(re|er))\b|^[pcf]$/i;
+const NUTRIENT = /\b(k?cal(ories)?|energy|protein|carb(s|ohydrates?)?|fat|fib(re|er))\b|^[pcf](\s*\(?\s*g(rams?)?\s*\)?)?$/i;
 const cellsOf = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 const NUMBER = /^([~≈*_\s]*)(\d{1,3}(?:[,\s]\d{3})+|\d+)(\.\d+)?(\s*(?:k?cal|g)?[*_\s]*)$/i;
 const valueOf = (cell: string) => {
