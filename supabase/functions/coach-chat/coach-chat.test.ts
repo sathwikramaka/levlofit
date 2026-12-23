@@ -2343,7 +2343,7 @@ const sumsUp = (out: string) => {
 
 test('live v76 reply: chickpeas, every total, the source and the gap are written from the food data', () => {
   const out = built(inPlain(LIVE_V76, '{"proteinG":172}'));
-  assert.match(cells(out, 'Dinner')[1], /150 g boiled chickpeas/);
+  assert.match(cells(out, 'Dinner')[1], /175 g boiled chickpeas/, 'raised towards the protein target');
   assert.equal(built('150 g boiled chickpeas give 9 g protein.').split('\n')[0], '150 g boiled chickpeas give 13 g protein.');
   assert.ok(sumsUp(out), out);
   assert.doesNotMatch(out, /protein G|IFCT|≈35 g|\+31 g|\+18 g|in your plan\b|8 \+ 5/);
@@ -2718,7 +2718,7 @@ test('live v78 day: the text has no total of its own and no second soya serving;
   const { LIVE_V78_DAY } = await import('../_eval/live-replies.ts');
   const out = built(LIVE_V78_DAY, { message: 'How much protein should I eat and which Indian foods get me there?' });
   assert.doesNotMatch(out, /111 g|second serving|125.172 g range/);
-  assert.match(out, /\| Evening milk \| 200 ml milk \|/);
+  assert.match(out, /\| Evening milk \| \d+ ml milk \|/);
   assert.match(out, /Log today’s meals in the Diet tab/, 'the rest stays');
   assert.ok(sumsUp(out));
   const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats |\n| Lunch | 50 g dry soya chunks |\n| Dinner | 2 rotis |\n\n';
@@ -2797,4 +2797,46 @@ test('v79 live breakfast: no sum under the table, no loose end, and a hidden cha
   fakeLlm(['Snack on roasted pea\u200bnuts.', 'Snack on roasted chana.']);
   await post({ message: 'Give me a snack idea', threadId: THREAD });
   assert.ok(calls.length > 1, 'the allergen is seen, so the reply is asked again');
+});
+
+test('v80 live: under a table no sentence says what a meal, menu or day gives, even when it is their target', async () => {
+  const { LIVE_V80_DAY, LIVE_V80_BREAKFAST } = await import('../_eval/live-replies.ts');
+  const day = built(LIVE_V80_DAY), breakfast = built(LIVE_V80_BREAKFAST);
+  assert.doesNotMatch(day, /This menu totals/);
+  assert.match(day, /^\*\*Your daily protein target is 172 g\*\*[\s\S]*against the 172 g target/, 'the target stays');
+  assert.doesNotMatch(breakfast, /43 g|supplies/);
+  assert.match(breakfast, /\| 32 \|[\s\S]*light-headed/);
+  const table = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
+  for (const m of ['This day hits your 172 g target.', 'This meal meets your target of 43 g protein.', 'It gives you 172 g of protein.', 'Each meal has about 43 g protein.', 'The whole day comes to 2,300 kcal.', 'This menu (≈172 g protein) fits your plan.', 'You get 172 g of protein with this menu.', 'With this menu you will reach 172 g protein.'])
+    assert.ok(!built(table + m).includes(m.slice(0, 12)), m);
+  for (const m of ['Your target is 172 g of protein a day.', 'Aim for about 43 g of protein at each meal.', 'Each meal should have about 43 g of protein.', 'The day’s target is 172 g protein.', 'Your target for the day is 172 g of protein.', '100 g paneer at lunch has 19 g protein.', 'This is a normal serving of 100 g.', 'This breakfast is quick to cook.'])
+    assert.ok(built(table + m).includes(m), m);
+});
+
+test('a planned day is raised to the protein target within its limits, or says exactly what is missing', () => {
+  const day = (...m: string[]) => `| Meal | Foods |\n|---|---|\n${m.map((x, i) => `| ${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Evening'][i]} | ${x} |`).join('\n')}`;
+  const total = (out: string) => cells(out, 'Total').slice(2, 4).map((c) => Number(c.replace(',', '')));
+  // Rice and nuts use up the energy: they come down so that chicken, dal and curd can go up.
+  const room = built(day('100 g curd + 40 g almonds + 80 g dry oats', '300 g cooked rice + 100 g cooked chicken breast + 150 ml dal', '300 g cooked rice + 100 g cooked chicken breast', '40 g peanuts'));
+  assert.ok(total(room)[1] >= 172 && total(room)[0] <= 2300 * 1.03, room);
+  assert.doesNotMatch(room, /short/);
+  // A dish without figures no longer stops the rest from going up, and grains rise when protein foods are at their limit.
+  const unknown = built(day('moong dal chilla', '100 g rajma + 2 rotis', '100 g paneer', '25 g dry soya chunks'));
+  assert.match(unknown, /200 g boiled rajma[\s\S]*4 rotis[\s\S]*150 g paneer[\s\S]*50 g dry soya chunks/);
+  assert.match(unknown, new RegExp(`It is about ${172 - total(unknown)[1]} g of protein short[\\s\\S]*Not counted[^.]*moong dal chilla`));
+  // Any mix of foods: totals add up, limits hold, and what is missing is stated.
+  const max: [RegExp, number][] = [[/(\d+) ml milk/g, 300], [/(\d+) g curd/g, 200], [/(\d+) g paneer/g, 150], [/(\d+) g dry soya/g, 50], [/(\d+) ml cooked dal/g, 300], [/(\d+) g dry oats/g, 80], [/(\d+) g cooked rice/g, 300], [/(\d+) rotis?/g, 4], [/(\d+) boiled eggs?/g, 4], [/(\d+) g cooked chicken/g, 200]];
+  const pool = ['200 ml milk', '100 g curd', '100 g paneer', '25 g dry soya chunks', '150 ml dal', '40 g dry oats', '150 g cooked rice', '2 rotis', '2 eggs', '100 g cooked chicken breast', '1 banana', 'besan chilla'];
+  let seed = 7;
+  const next = () => (seed = (seed * 48271) % 2147483647) % pool.length;
+  for (let n = 0; n < 200; n++) {
+    const text = day(...[0, 1, 2, 3, 4].map(() => [...new Set([pool[next()], pool[next()], pool[next()]])].join(' + '))), out = built(text);
+    assert.ok(sumsUp(out), out);
+    const [kcal, protein] = total(out);
+    for (const [re, most] of max) for (const m of out.matchAll(re)) assert.ok(Number(m[1]) <= most, `${m[0]}\n${out}`);
+    assert.ok([...out.split('This day')[0].matchAll(/(\d+) g dry soya/g)].reduce((k, m) => k + Number(m[1]), 0) <= 50, out);
+    assert.equal(/It is about (\d+) g of protein short/.exec(out)?.[1], protein < 172 ? String(172 - protein) : undefined, out);
+    if (protein < 172) assert.ok(kcal <= 2300 * 1.05 + 3, out);
+    assert.doesNotMatch(out, /beef|pork/i);
+  }
 });

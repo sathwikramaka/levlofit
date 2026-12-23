@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (in a pull request, not released): portions raised to the protein target, no meal or day totals in the text. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -182,7 +182,12 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach food numbers are written by the app, not the AI (owner decision 2026-12-23; live as coach-chat v77):
   the AI picks the foods and writes the words; code sets portions, kcal, protein, carbs, fat, totals, the soya limit and
   the gap to the plan's targets from the app's food data, and names the true source (USDA or IFCT). A food without a
-  checked figure gets none, and the answer says so. Portions are fitted to the plan only for a day the coach plans; one
+  checked figure gets none, and the answer says so. Portions are fitted to the plan only for a day the coach plans. Protein foods already in that
+  day go up until it reaches the protein target; when the day's energy is used up, grains, nuts and oats come down (never
+  below half a serving) to make room. Limits: one meal's most per food (oats 80 g, cooked rice 300 g, 4 rotis), twice that
+  over a day, the soya limit and the plan's kcal plus 3%. Still short: the answer says by how many grams. Text under a table
+  never says what a meal, menu or day gives, even when the number is their target (owner request 2026-12-23, in a pull
+  request, not deployed); one
   meal, choices and what the person says they eat are worked out as written. Planned meals are printed with the app's own figures. A memory
   suggestion is dropped when it holds a field name, plan advice or a nutrition figure the person never wrote.
 - A sore muscle gets another muscle group, or at most two light moves, never work to failure; chest pain still gets the
