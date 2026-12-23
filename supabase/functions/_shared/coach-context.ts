@@ -390,7 +390,7 @@ export function summariseFoodLog(rows: Json[]): FoodDay[] {
 // ---- food talk ---------------------------------------------------------------------------------------------
 
 const FOOD =
-  /\b(eat|eats|eating|ate|food|foods|meal|meals|breakfast|lunch|dinner|snack|snacks|recipe|recipes|cook|cooking|diet|nutrition|protein|calorie|calories|kcal|macro|macros|carb|carbs|fat|fats|fibre|fiber|sugar|veg|vegetarian|vegan|nonveg|supplement|supplements|creatine|whey|shake|smoothie|drink|milk|egg|eggs|paneer|dal|rice|roti|chapati|bread|fruit|fruits|nuts?|soya|tofu|chicken|fish|mutton|hungry|craving|cravings|fasting|grocery|groceries|restaurant|order|cheat)\b/i;
+  /\b(eat|eats|eating|ate|food|foods|meal|meals|breakfast|lunch|dinner|snack|snacks|recipe|recipes|cook|cooking|diet|nutrition|protein|calorie|calories|kcal|macro|macros|carb|carbs|fat|fats|fibre|fiber|sugar|veg|vegetarian|vegan|nonveg|supplement|supplements|creatine|whey|shake|smoothie|drink|milk|egg|eggs|paneer|dal|rice|roti|chapati|bread|fruit|fruits|nuts?|soya|tofu|chicken|fish|mutton|hungry|craving|cravings|fasting|grocery|groceries|restaurant|order|cheat|kha(?:u|oo|na|ana|aana|oon|un)|khana)\b/i;
 
 // ---- what the app cannot do ----------------------------------------------------------------------------------
 

@@ -1707,7 +1707,7 @@ test('B4 progress: a failed read is null (not empty), and other questions get no
 test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-words, water rates and starting weights', async () => {
   const { withLogFacts } = await import('../_shared/checkins.ts');
   const { withRightDays } = await import('../_shared/coach-context.ts');
-  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  const { cookedNotDry, withoutWaterRates } = await import('../_shared/red-flags.ts');
   const { ownSession } = await import('../_shared/session-table.ts');
   const f = { today: '2026-12-23', daysPerWeek: 4, workouts: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-21'].map((day) => ({ day })) } as any;
   const said = '| Metric | Status | Comment |\n|---|---|---|\n| Training adherence | 0 % logged (last session 21 Dec) | You’re scheduled for 4 × 60 min sessions, but none have been logged yet. |\n| Food diary | 0 % logged | No meals recorded in the last 14 days. |\n\n1. **Log your first session of the week** – hit “Start”.\nOnce the app sees a session, a weight, and a meal, it can calculate volume. Keep going.';
@@ -1718,6 +1718,9 @@ test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-wor
   assert.equal(withRightDays('hit “Start” in the Workout tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Workout tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
   assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
   assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
+  const plate = '| Dinner | 150 g cooked rice + 250 g cooked quinoa | 400 |';
+  assert.equal(cookedNotDry(`${plate}\nAdd 150 g dry rice and 300 ml water. Rinse 250 g quinoa. Or have 150 g cooked rice cold.`), `${plate}\nAdd rice (150 g once cooked) and 300 ml water. Rinse quinoa (250 g once cooked). Or have 150 g cooked rice cold.`);
+  assert.equal(withoutWaterRates('- During run: 250 ml every 15–20 min (≈ 1–1.5 L for a 25-min run).'), '- During run: sip when you are thirsty.');
   assert.equal(withoutWaterRates('Drink 150–200 ml every 15–20 minutes.'), 'Drink 150–200 ml every 15–20 minutes.');
   const sheet = 'Week of 21 Dec; 4 training days, 60 min sessions.\nWED 23 Dec (today): Muscle building, level 2\n  1. Squat (loaded) | targets quadriceps | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  2. Bench press | targets pectoralis major | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s';
   const heavy = (m: string, lifts: any[] = []) => ownSession('Aim for **around 70–75 % of your one‑rep max (1RM)**. Then add 5 kg.', m, sheet, '2026-12-23', false, undefined, true, undefined, lifts);
@@ -4060,6 +4063,8 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.match(bulk, whole);
   assert.match(bulk, /\| Breakfast \| [^|]*eggs?\b[^]*chicken breast/);
   assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | sabudana khichdi |\n| Lunch | fruit bowl |', { message: 'What should I eat today? I am fasting for Navratri.', person: {} }), /Here is a simple day|rice|dal\b/);
+  // The food column has the amounts; the one called "Amount" held the protein, never 6 ml of milk (test bank 2026-12-24).
+  assert.match(built('| Meal | Food | Amount |\n|---|---|---|\n| **Breakfast** | 200 ml milk | 6 g protein |\n| | 40 g dry oats | 5 g |\n| **Lunch** | 150 g cooked rice | 4 g |\n| | 100 g paneer | 19 g |\n| **Dinner** | 150 g cooked quinoa | 7 g |\n| | 100 g paneer | 19 g |', { message: 'Is this a good menu?', person: {} }), /\| [23]00 ml milk \+ [48]0 g dry oats \|/);
   // Without a stove or dairy: nuts and a fruit join the day, and no "calories leave no room" with a third of them free (live test 2026-12-24).
   const room = built('Open the Diet tab.', { message: 'Give me a full day of eating', person: { kitchen: { have: new Set<string>(), mess: [], assumed: false } as unknown as Person['kitchen'], terms: [...restrictedTerms({ diet_type: 'vegetarian' }), 'milk', 'curd', 'paneer', 'whey'] }, kcal: 1520 });
   assert.match(room, /\| Snack \| \d+ g peanuts \+ 1 banana/);

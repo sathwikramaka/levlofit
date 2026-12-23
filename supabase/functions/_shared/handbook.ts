@@ -358,7 +358,7 @@ function trimToSentence(text: string, max: number): string {
  */
 export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2): string | null {
   const use = hits
-    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && allowed(p.text))
+    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text))
     .slice(0, max);
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);

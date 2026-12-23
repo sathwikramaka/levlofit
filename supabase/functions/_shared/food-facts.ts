@@ -802,7 +802,9 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   const read = (r: string[]): Row => ({
     label: rowLabel(r[0] ?? ''),
     cells: foodCols.map((c) => {
-      const cell = r[c] ?? '', amount = amountAt === undefined ? '' : r[amountAt] ?? '';
+      const cell = r[c] ?? '';
+      // "| 200 ml milk | 6 g protein |": the food has its amount, so the other column is its protein, never 6 ml of milk (test bank 2026-12-24).
+      const amount = amountAt === undefined || itemsOf(cell).every((x) => readItem(x, facts)?.said && AMOUNT.test(plainText(x))) ? '' : r[amountAt] ?? '';
       if (isList) {
         const one = readCell(`${cell.replace(/[+;,]|\band\b/g, ' ')} | ${amount.replace(/[+;,]/g, ' ')}`, facts, context)[0];
         return [one && isItem(one) ? one : { other: cell }];

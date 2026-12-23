@@ -55,7 +55,7 @@ export function faults(p: Played): string[] {
   const room = p.talk.room;
   if (room) {
     const stove = /\b(?:rotis?|chapat\w+|parathas?|dosas?|idlis?|upma|khichdi|cooked rice|rice|quinoa|(?:boiled )?eggs?|dal|lentils|rajma|chole|boiled chickpeas|chicken|fish|omelett?e|bhurji|curry|sabzi|(?:cooking|mustard) oil|ghee|stir[- ]?fr\w+|fry|fried|grill\w*|bak(?:e|ed|ing)|saut\S+|simmer\w*|tawa|pan|oven|pressure[- ]cook\w*)\b/i;
-    const fromMess = (x: string) => /\b(?:mess|canteen)\b/i.test(x) || (room.mess ?? []).some((m) => new RegExp(m, 'i').test(x));
+    const fromMess = (x: string) => (room.mess ?? []).length > 0 && /\bmess\b/i.test(say.say) && !/\broom\b/i.test(say.say) || /\b(?:mess|canteen)\b/i.test(x) || (room.mess ?? []).some((m) => new RegExp(m, 'i').test(x));
     for (const l of full.flatMap((x) => (/^\s*\|/.test(x) ? [x] : x.split(/(?<=[.!?;])\s+/)))) {
       const rest = l.replace(/multi-purpose kettle|flattened rice|rice flakes|soya nuggets/gi, '').replace(room.fine ? new RegExp(room.fine.source, 'gi') : /(?!)/g, ''), m = stove.exec(rest);
       if (m && !fromMess(l) && !/^From the app|^Food figures/.test(l) && !/\b(?:no|not|never|without|cannot|instead of|needs?|avoid|skip|if you (?:do )?have|you (?:ate|had|logged))\b|n['’]t\b/i.test(l)) bad(`needs a stove (${m[0]})`, l);

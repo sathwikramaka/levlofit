@@ -126,6 +126,7 @@ jobs:
             supabase/functions/generate-plan/generate-plan.test.ts \
             supabase/functions/_eval/eval.test.ts \
             supabase/functions/_eval/history.test.ts \
+            supabase/functions/_eval/bank-off.test.ts \
             tools/release_docs.test.mjs \
             tools/next_version.test.mjs
       - name: AI evaluation (scripted provider, offline; exits 1 on any strict failure)

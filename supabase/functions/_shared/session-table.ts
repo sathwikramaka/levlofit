@@ -353,7 +353,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
     if (!lighter && ours.includes('Today\'s session') && /\btoday(?:['’]s (?:session|workout))?\b[^.]{0,12}\b(?:is|should be|will be)\b[^.]{0,8}\blighter\b|^\W*lighter day\W+yes\b/i.test(t)) return true;
     // "Go to failure only on your last move" beside 1-3 left in every set (local server talk 2026-12-23).
     if (tanks.length && tanks.every(([lo]) => lo > 0) && /\b(?:train|go|take|push)\w*\b[^.?!]{0,30}\bto (?:complete )?failure\b/i.test(t) && !/\b(?:not|n['’]t|avoid|never|without|instead|before|rather)\b/i.test(t)) return true;
-    const left = [...t.matchAll(/(\d(?:-\d)?)(?: or more)?\+?\s*(?:reps? )?(?:RIR|(?:reps? )?(?:left )?in (?:the tank|reserve)|reps? left)/gi)].map((m) => m[1]);
+    const left = [...t.matchAll(/(\d(?:-\d)?)(?: or more)?\+?\s*(?:reps? )?(?:RIR|(?:reps? )?(?:left )?in (?:the tank|reserve)|reps? left)|\b(?:RIR|reps? in reserve) (?:of |at |is |to )?\**(\d(?:-\d)?)/gi)].map((m) => m[1] ?? m[2]);
     const sets = [...t.matchAll(/\b(\d)(?:-\d)? (?:working |hard |total )?sets?\b/gi)].map((m) => m[0]);
     const days = week ? [...t.matchAll(/\b(\d|one|two|three|four|five|six)\b (?:\w+ )?(rest|training|workout|gym|lifting) days?\b/gi)] : [];
     return ours.includes('| Sets') && (tanks.length > 0 && left.some((x) => { const [lo, hi = lo] = x.split('-').map(Number); return !tanks.some(([a, b]) => lo >= a && hi <= b); }) || sets.some((x) => !table.includes(`${x[0]} set`)) || lighter && /\b(?:drop to|reduce|cut|one set (?:fewer|less)|fewer sets|less sets)\b/i.test(t))

@@ -333,6 +333,24 @@ export function withoutEmptyHeadings(before: string[], after: string[]): string[
   return out;
 }
 
+/** "Add 150 g dry rice" under a table of 150 g cooked rice is three times the food (test bank 2026-12-24). */
+export function cookedNotDry(text: string): string {
+  const cooked = [...new Set(text.split('\n').filter((l) => /^\s*\|/.test(l)).flatMap((l) => [...l.matchAll(/(\d+) g cooked ((?:brown )?rice|quinoa)\b/g)].map((m) => `${m[1]}|${m[2]}`)))].map((x) => x.split('|'));
+  return text.split('\n').map((l) => (/^\s*\|/.test(l) ? l : cooked.reduce((s, [g, name]) => s.replace(new RegExp(`\\b${g} ?g (?:of )?(?:dry |raw |uncooked )?${name}\\b(?! \\(cooked)`, 'gi'), `${name} (${g} g once cooked)`), l))).join('\n');
+}
+
+/** A list whose line went counts on (1, 3 becomes 1, 2), and no answer ends in a bare "---" (test bank 2026-12-24). */
+export function tidyLists(text: string): string {
+  let last = 0;
+  return text.replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((l) => {
+    const m = /^(\d+)([.)]\s)/.exec(l);
+    if (!m) return l;
+    const n = Number(m[1]);
+    last = last && n > last + 1 ? last + 1 : n;
+    return `${last}${m[2]}${l.slice(m[0].length)}`;
+  }).join('\n');
+}
+
 /**
  * List items that lost the bold name they began with ("1. **Canned beans** – Grab a can. Rinse and eat." left as "1. Rinse
  * and eat."): what they are about is gone, so they go, and the list counts on from 1. [before] is the AI's answer.
@@ -348,7 +366,7 @@ export function withoutOrphans(before: string, after: string): string {
     gone ||= orphan;
     return !orphan;
   });
-  if (!gone) return after;
+  if (!gone) return tidyLists(after);
   let step = 0;
   return withoutEmptyHeadings(after.split('\n'), kept).map((l) => (/^\d+[.)]\s/.test(l) ? l.replace(/^\d+/, String(++step)) : (/^\s*$|^\s+/.test(l) || (step = 0), l))).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
@@ -359,7 +377,7 @@ const WATER_RATE = /(?:\b(?:aim for|drink|sip|have|take|about|around|roughly)\s+
 // "250 ml every 10 min" is 1.5 litres an hour (live test 2026-12-23); 200 ml every 15 minutes, 800 ml an hour, may stay.
 const WATER_EVERY = /(?:\b(?:aim for|drink(?:ing)?|sip(?:ping)?|have|take|about|around|roughly)\s+|[≈~])*\b(\d+)(?:\s*(?:[-\u2010-\u2014]|to)\s*(\d+))?\s*ml\s*(?:of (?:water|fluids?)\s*)?(?:per|each|every|\/)\s*(\d+)(?:\s*(?:[-\u2010-\u2014]|to)\s*\d+)?\s*min(?:ute)?s?\b/gi;
 export const withoutWaterRates = (reply: string) => reply.split('\n').flatMap((l) => {
-  const left = l.replace(WATER_EVERY, (m, a: string, b: string | undefined, min: string) => (Number(b ?? a) * 60 / Number(min) > 800 ? 'sip when you are thirsty' : m)).replace(WATER_RATE, '');
+  const left = l.replace(WATER_EVERY, (m, a: string, b: string | undefined, min: string) => (Number(b ?? a) * 60 / Number(min) > 800 ? 'sip when you are thirsty' : m)).replace(/(sip when you are thirsty) \([^)]*\)/g, '$1').replace(WATER_RATE, '');
   // "4. **Stay hydrated** –" says nothing any more.
   return left === l ? [l] : /[a-z]{3}/i.test(left.replace(/\*\*[^*]*\*\*/, '')) && !/[–—:-]\s*$/.test(left) ? [left] : [];
 }).join('\n');

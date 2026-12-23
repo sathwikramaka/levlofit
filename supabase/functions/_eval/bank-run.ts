@@ -24,7 +24,7 @@ class BankDate extends Real {
   static now() { return Real.now() + shift; }
 }
 (globalThis as any).Date = BankDate;
-const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'groq', LLM_TIMEOUT_MS: '60000', LLM_REQUEST_BUDGET_MS: '120000' };
+const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'groq', LLM_MAX_RETRIES: '0', LLM_TIMEOUT_MS: '60000', LLM_REQUEST_BUDGET_MS: '120000' };
 (globalThis as any).Deno = { env: { get: (k: string) => env[k] } };
 const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
 
@@ -75,8 +75,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [mode, file, ...rest] = process.argv.slice(2), kept: Kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   const model = mode === 'record' ? rest.shift()! : '', talks = TALKS.filter((t) => !rest.length || rest.includes(t.id));
   const local = async (a: Asked) => {
-    const { reasoning_effort: _r, reasoning_format: _f, ...b } = a.body, t0 = Real.now();
-    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: /gpt-?oss/.test(model) ? 'medium' : 'none' }) }) // gpt-oss as the live service asks it
+    const { reasoning_effort: effort, reasoning_format: _f, ...b } = a.body, t0 = Real.now();
+    const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: /gpt-?oss/.test(model) ? (effort === 'low' ? 'low' : 'medium') : 'none' }) }) // gpt-oss as the live service asks it
     ).json();
     const c = r.choices?.[0];
     kept[a.key] = { raw: c?.message?.content ?? '', prompt: r.usage?.prompt_tokens, ms: Real.now() - t0, finish: c?.finish_reason };
