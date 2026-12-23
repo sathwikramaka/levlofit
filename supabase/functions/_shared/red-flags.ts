@@ -325,7 +325,7 @@ export function withoutMedicalTips(reply: string): string {
     if (!isTip(x)) return x;
     for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that)\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
       const head = x.slice(0, m.index);
-      if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b/i.test(head) ? `${head}.` : '';
+      if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b|^\W*(?:for|with|in|on|at|by|to|as|since|because|while|although|after|before|during|given|\w+ing)\b/i.test(head) ? `${head}.` : '';
     }
     return '';
   };

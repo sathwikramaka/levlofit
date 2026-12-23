@@ -2777,6 +2777,8 @@ test('v79 live breakfast: no sum under the table, no loose end, and a hidden cha
   assert.equal(visible('क्\u200dष 👨\u200d👩'), 'क्\u200dष 👨\u200d👩', 'Hindi letters and emoji keep their joiners');
   assert.equal(withoutMedicalTips('The apple adds fibre and a modest carb portion, helping to keep blood sugar steady.').split('\n')[0], 'The apple adds fibre and a modest carb portion.');
   assert.doesNotMatch(withoutMedicalTips('Eat it slowly to keep blood sugar steady. Add almonds, helping to blunt glucose spikes.'), /helping|slowly to|\bto\./);
+  for (const m of ['For people with diabetes, focusing on low GI foods is a good approach.', 'Since you have diabetes listed, keeping blood sugar steady matters.', 'Eating oats every morning, helping to steady blood sugar, is fine.'])
+    assert.match(withoutMedicalTips(m), /^This touches on/, `no fragment: ${m}`);
   const { LIVE_V79_BREAKFAST } = await import('../_eval/live-replies.ts');
   const diet = (restrictions: string[]) => ({ 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions, other_restrictions: [], health_conditions: ['diabetes'] } } });
   useDb(tables(diet([])));
