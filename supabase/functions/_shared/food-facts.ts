@@ -571,6 +571,7 @@ function statesTarget(t: string, figures: Figure[], own: Own): boolean {
 
 const DO = '(?:add|have|eat|try|swap|include|choose|pick|use|drink|take|start|cook|mix|go|snack|top|pair|finish|combine|keep|make|increase|replace|spread|split|log|prepare|serve|stir|boil|soak)';
 const HITS = /(?<!\b(?:to|not) )\b(?:hits?|hitting|reach(?:es|ing)?|meets?|meeting|covers?|covering|match(?:es|ing)?)\b[^.]{0,40}\b(?:targets?|goals?)\b/i;
+const BURN = /\b(burn\w*|walk\w*|run\w*|train\w*|workouts?|exercise|deficit|maintenance|bmr|tdee)\b/i;
 const ADVICE = new RegExp(String.raw`^\W*(?:(?:at|for|before|after|in|with) [^,]{2,30},\s*|(?:so|and|or|then|also|you can|you could) )?${DO}\b`, 'i');
 const LOOSE_END = /(?:\b(?:of|with|for|to|and|or|about|around|roughly|approximately|is|are|has|have|gives?|the|an?|at|by|your|which|that|from|get|only|just|than|as)|[=:→(,–—-])[\s*_]*$/i;
 
@@ -806,6 +807,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     out.unshift(`${list(open.map((x) => `${label(x)} ${x.food.unit === 'pc' && x.amount > 1 ? 'have' : 'has'} about ${tidy(value(facts, x, 'protein_g'))} g of protein and ${tidy(value(facts, x, 'kcal'))} kcal`))}.`.replace(/^(\d+ g [^,.]*?(?:chunks|chickpeas[^,.]*|oats|peanuts|almonds)) has /, '$1 have '), '');
     used.push(...open.map((x) => x.food));
   }
+  else if (asks && cutText && BURN.test(limits.message)) out.unshift('I have no checked figure for how much energy that burns, so I have not given one.', '');
   // Figures the words lost, said by code: foods from the food data, their targets, their diary, their planned meals.
   const says = (re: RegExp) => re.test(cutText) || re.test(plainText(l.message));
   const lines2: string[] = [];
@@ -838,7 +840,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const unsaid = [...new Set(missing)].filter((m) => !/Not counted/.test(text) || !text.includes(m));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
-  const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (/\b(burn\w*|walk\w*|run\w*|train\w*|workouts?|exercise|deficit|maintenance|bmr|tdee)\b/i.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
+  const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
   return (text + none + extra + (unsaid.length ? `\n\nI have no checked figures for ${list(unsaid)}, so I have not given any.` : '') +
     (sources.length ? `\n\n*Food figures are from the app's food data: ${sources.join('; ')}.*`
       : askedSource ? "\n\n*Food figures in the app come from USDA FoodData Central and the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition).*" : '')).trim();

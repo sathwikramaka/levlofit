@@ -2469,6 +2469,7 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   assert.doesNotMatch(built('Your target is 1,200 kcal a day.', { message: 'I eat 1200 kcal a day, is that ok?' }), /1,200/, 'what they typed is no target');
   assert.doesNotMatch(built('Instead of 2 eggs (13 g protein), have 100 g paneer (19 g protein).', { person: {} }), /boiled eggs/, 'a food they must not eat is not quoted');
   assert.equal(built('Walking burns about 250 kcal an hour.'), "I only give protein and calorie figures from the app's own data, and it has none for that answer.");
+  assert.match(built('An hour of walking burns about 250 kcal. Harder effort burns more.', { message: 'How many calories does an hour of walking burn?' }), /^I have no checked figure for how much energy that burns, so I have not given one\.\n\nHarder effort burns more\.$/);
   const labels = built('**Breakfast (450 kcal, 25 g protein):** 40 g oats + 200 ml milk\n**Lunch (600 kcal):** 100 g paneer + 2 rotis\n**Dinner (~30 g protein):** 150 ml dal + 150 g rice');
   assert.match(labels, /\| Breakfast \|[\s\S]*\| Lunch \|[\s\S]*\| Dinner \|/);
   assert.match(built('| Meal | Foods |\n|---|---|\n| Lunch (~600 kcal) | 100 g paneer |'), /\| Lunch \| 100 g paneer/);
