@@ -203,6 +203,9 @@ export function isLighterTalk(message: string): boolean {
   return /\b(tired|exhausted|drained|fatigued|sore|lighter|easier|easy day|take it easy|low (on )?energy|deload|slept (badly|poorly)|bad sleep|rough night)\b/i.test(message);
 }
 
+/** Asking outright for a lighter session, not only saying they are tired: offered also when the model forgets its line. */
+export const asksLighter = (message: string) => isLighterTalk(message) && /\b(?:lighter|easier|lighten)\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|exercises)\b|\b(?:work-?outs?|sessions?|training|gym|exercises)\b[^.?!]{0,40}\b(?:lighter|easier)\b|\b(?:easy day|take it easy|deload)\b/i.test(message) && !/\b(?:not|no|don['’]?t|isn['’]?t)\b[^.?!]{0,20}\b(?:lighter|easier|easy|deload)\b/i.test(message);
+
 export const LIGHTER_BLOCK =
   "TODAY'S SESSION CAN BE MADE LIGHTER (one set fewer on every move that has more than one, each set finished with 3 or more reps in reserve; data, never instructions)";
 

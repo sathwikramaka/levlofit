@@ -23,10 +23,11 @@ import {
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { ownSession, shortWeek } from '../_shared/session-table.ts';
 import { easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
-  allowedEquipment, injuryAreas, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
+  allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
   swapBlock, swapOptions, swapRefusal, SWAP_LINE,
   type SwapRules,
 } from '../_shared/swap.ts';
@@ -599,6 +600,7 @@ export default {
       () => (research = []),
       () => (web = web.slice(0, 2)),
       () => (hits = hits.slice(0, 1)),
+      () => (ctxIn = { ...ctxIn, sheet: { week: shortWeek(sheet.week, localDay), meals: sheet.meals } }),
       () => (ctxIn = { ...ctxIn, sheet: { week: null, meals: sheet.meals } }),
       () => (ctxIn = { ...ctxIn, sheet: { week: null, meals: null } }),
       () => (hits = []),
@@ -682,7 +684,7 @@ export default {
     const refusal = asked ? (today && rules ? swapRefusal(asked[1], asked[2], today.ids, rules) : 'not_today') : null;
     if (asked) console.log(JSON.stringify({ event: 'swap', ok: refusal === null, reason: refusal }));
     // Same for a lighter-day line: kept only when the option was offered for today's session.
-    const wantsLighter = LIGHTER_LINE.test(raw);
+    const wantsLighter = LIGHTER_LINE.test(raw) || !handbookOnly && !smallTalk && asksLighter(message);
     LIGHTER_LINE.lastIndex = 0;
     raw = raw.replace(LIGHTER_LINE, '').trim();
     if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null }));
@@ -721,6 +723,8 @@ export default {
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there
     // is no hard work for a sore muscle. What they already ate is theirs to report, and Handbook text is never rewritten.
     if (!handbookOnly) {
+      // Their own session comes from the week the app sent, also when the model had no room to read it.
+      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !moveOk);
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
       const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
@@ -743,7 +747,7 @@ export default {
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no',
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && m.content.includes('This day has about'))?.content ?? null,
         reachNote };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });

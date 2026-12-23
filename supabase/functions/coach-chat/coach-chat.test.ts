@@ -1957,7 +1957,7 @@ test('app sheets: the week and the day\'s meals reach the coach as data, cleaned
   const { buildCoachContext, parseSheet, SHEET_WEEK_MAX } = await import('../_shared/coach-context.ts');
   assert.deepEqual(parseSheet(undefined), { week: null, meals: null });
   assert.deepEqual(parseSheet({ week: 42, meals: '  ' }), { week: null, meals: null });
-  const s = parseSheet({ week: `MON: Squat 3 x 8-12\u0007 rest 2 min\nTUE: rest${'x'.repeat(5000)}`, meals: 'Breakfast: oats 60 g, 233 kcal' });
+  const s = parseSheet({ week: `MON: Squat 3 x 8-12\u0007 rest 2 min\nTUE: rest${'x'.repeat(12000)}`, meals: 'Breakfast: oats 60 g, 233 kcal' });
   assert.ok(s.week!.startsWith('MON: Squat 3 x 8-12  rest 2 min\nTUE'), 'control characters out, line breaks kept');
   assert.equal(s.week!.length, SHEET_WEEK_MAX);
   const plan = generatePlan(validateInput({ ageYears: 30, sex: 'female', heightCm: 160, weightKg: 60, weightGoal: 'maintain', goals: [{ goal: 'strength', name: 'Strength', kind: 'strength', coachLedFromLevel: null, experience: 'beginner' }], diet: 'vegetarian', restrictions: [] })) as unknown as Record<string, unknown>;
@@ -2360,9 +2360,9 @@ const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await impor
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
 const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string } = {}) =>
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: { id: string; text: string }[]; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number; kcal?: number; weightGoal?: string; easyPace?: boolean; reachNote?: string; day?: string | null } = {}) =>
   buildFood(t, o.facts ?? FACTS, {
-    soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote,
+    soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: o.kcal ?? 2300, message: o.message ?? '', weightGoal: o.weightGoal, easyPace: o.easyPace, reachNote: o.reachNote, day: o.day,
     ...(o.from ? { proteinFrom: o.from } : {}),
     ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
   }, ownNumbers(OWN, { sources: o.sources ?? [], diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
@@ -3463,4 +3463,97 @@ test('no internal heading, id or server line reaches the person, also outside br
   const b = await (await post({ message: 'Slept badly, can we take it easy today?', threadId: THREAD, today: today() })).json();
   assert.equal(b.reply, 'Take it a notch easier today.');
   assert.equal(b.change?.kind, 'lighter');
+});
+
+test("their own session is written by code from the app's week, never made up by the AI", async () => {
+  // Live test 2026-12-23: an invented push day at "60 % 1RM, roughly 1-2 kg lighter than the usual plan".
+  const { isOwnSession, ownSession, parseWeek, shortWeek, weekForModel, OPEN_WORKOUT } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET, LIVE_INVENTED } = await import('../_eval/week-sheet.ts');
+  const EASY = "I slept badly and feel tired. Can we make today's workout easier?";
+  const tue = ownSession(LIVE_INVENTED, EASY, WEEK_SHEET, '2026-12-22', true);
+  assert.match(tue, /\*\*Today's session: Muscle building, level 2, lighter version\*\*[\s\S]*\| Deadlift \| [^|]+ \| 2 sets × 8–12 reps, 3 or more left in the tank \| 2 min \|/);
+  assert.match(tue, /\| Loaded carry \|[^|]*\| 3 walks/, 'a dose without sets stays');
+  assert.doesNotMatch(tue, /Cable fly|1RM|push.day|Triceps push/i);
+  assert.match(tue, /if you feel any sharp pain, stop/);
+  const wed = ownSession(LIVE_INVENTED, EASY, WEEK_SHEET, '2026-12-23');
+  assert.match(wed, /Today has no session in your plan\. The next one:\n\n\*\*Thursday's session[\s\S]*\| Bench press \|[^|]*\| 3 sets/);
+  // No week, or a week that has passed: no exercises at all.
+  for (const w of [null, WEEK_SHEET]) {
+    const out = ownSession(LIVE_INVENTED, 'What should I do in my workout today?', w, '2026-12-30');
+    assert.ok(out.includes(OPEN_WORKOUT));
+    assert.doesNotMatch(out, /\||1RM|fly/i);
+  }
+  assert.match(ownSession('Rest well.', 'What do I train on Friday?', WEEK_SHEET, '2026-12-23'), /Friday's session[\s\S]*\| Deadlift/, 'added when the answer lists none');
+  assert.match(ownSession('Here:\n- Bench press: 3 x 10\n- Leg press: 3 x 12', 'What do I train tomorrow?', WEEK_SHEET, '2026-12-23'), /Thursday's session/);
+  const week = ownSession('Week:\n| Day | Exercise |\n|---|---|\n| Mon | Bench 3 x 8 |', 'Show me my training week', WEEK_SHEET, '2026-12-23');
+  assert.match(week, /\| Wednesday \| Rest day \| - \|/);
+  assert.equal(week.split('\n').filter((l) => /^\| \w+day \|/.test(l)).length, 7);
+  // Workouts made to order, and questions that only touch training, are left as they are.
+  const other = 'Try this.\n| Exercise | Sets |\n|---|---|\n| Bench | 3 x 8 |';
+  for (const m of ['Give me a 10 minute hotel workout', 'Create a new workout for me', 'How do I get bigger arms?', "Swap bench press in today's workout", 'How much protein today?']) assert.equal(ownSession(other, m, WEEK_SHEET, '2026-12-22'), other, m);
+  assert.ok(isOwnSession('aaj ka workout kya hai'));
+  assert.equal(ownSession('Eat before you train.', 'Should I eat before my workout today?', WEEK_SHEET, '2026-12-22'), 'Eat before you train.');
+  // The app's real sheet: every day whole, also in what the model gets.
+  assert.deepEqual(parseWeek(WEEK_SHEET).map((d) => d.moves.length), [7, 7, 0, 7, 7, 0, 0]);
+  const cut = weekForModel(WEEK_SHEET, 4000);
+  assert.ok(cut.length <= 4000 && /SUN 27 Dec/.test(cut) && cut.match(/Warm-up/g)!.length === 1);
+  assert.deepEqual(parseWeek(weekForModel(WEEK_SHEET, 2500)).map((d) => d.moves.length), [7, 7, 0], 'whole days go, never half a session');
+  assert.deepEqual(parseWeek(shortWeek(WEEK_SHEET, '2026-12-23')).map((d) => d.label), ['Wednesday', 'Thursday']);
+});
+
+test('chat: the session table reaches the reply, also with a sore muscle rule and when the model invents one', async () => {
+  const { WEEK_SHEET, LIVE_INVENTED } = await import('../_eval/week-sheet.ts');
+  const day = new Date().toISOString().slice(0, 10), [, m, d] = day.split('-').map(Number);
+  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const sheet = { week: WEEK_SHEET.replace('TUE 22 Dec', `TUE ${d} ${names[m - 1]}`).replace(/^MON 21/m, 'MON 40').replace(/^THU 24/m, 'THU 41').replace(/^FRI 25/m, 'FRI 42') };
+  useDb(tables({ session_changes: { nextId: 7 } }));
+  fakeLlm([LIVE_INVENTED]);
+  const b = await (await post({ message: 'What should I do in my workout today?', threadId: THREAD, sheet, localDay: day })).json();
+  assert.match(b.reply, /\| Deadlift \|/);
+  assert.doesNotMatch(b.reply, /Cable fly|1RM/);
+});
+
+test('a food added to the day: the new total is added up by code', () => {
+  const day = '| Snack | 50 g dry soya chunks |\n\nThis day has about 2,354 kcal and 154 g of protein; your plan\'s targets are 2,300 kcal and 172 g.';
+  const say = (message: string, d: string | null = day) => built('That gives 170 g in total.', { message, day: d });
+  assert.match(say('If I add 20 g almonds to that, how much protein do I have in total?'), /^20 g almonds have about 3\.7 g of protein and 122 kcal\.\nThe day in my last food table \(2,354 kcal and 154 g of protein\) then comes to about 2,476 kcal and 158 g of protein\./);
+  assert.match(say('What is my total if I add 100 g curd and 1 banana?'), /comes to about 2,5\d\d kcal and 159 g/);
+  assert.match(say('If I add 25 g dry soya chunks, what is the total protein?'), /already has soya chunks, and your plan's limit is/);
+  for (const m of ['How much protein do I get if I remove the paneer?', 'How much protein is in 100 g paneer?', 'Add milk instead of curd, how much protein?']) assert.doesNotMatch(say(m), /last food table/, m);
+  assert.doesNotMatch(say('If I add 20 g almonds to that, how much protein in total?', null), /last food table/);
+  assert.match(say('How much protein is in 100 g curd?', null), /^100 g curd has about 3\.5 g of protein/);
+  assert.match(say('How much protein powder should I add?'), /^(?!.*last food table)/);
+});
+
+test('a title or sentence that loses its number still reads whole', () => {
+  const T = '\n\n| Meal | Foods |\n|---|---|\n| Lunch | 100 g paneer |';
+  for (const [said, shown] of [
+    ['**Here’s a simple vegetarian menu that hits 172 g of protein using foods you can prepare.**', '**Here’s a simple vegetarian menu using foods you can prepare.**'],
+    ['**A day that gives you about 170 g protein with foods you cook**', '**A day with foods you cook**'],
+    ['**Sample day to hit ~170 g protein**', '**Sample day**'],
+    ['**Menu providing 2,300 kcal for a cut**', '**Menu for a cut**'],
+  ]) assert.equal(built(said + T).split('\n')[0], shown);
+  assert.doesNotMatch(built('- Paneer (100 g) adds ~19 g; two servings give ~38 g.' + T), /38 g/, 'live test v85');
+  assert.ok(built('Have two servings of 100 g curd.').startsWith('Have two servings of 100 g curd.'));
+});
+
+test('asking outright for a lighter session offers the card and the lighter table, also when the model forgets its line', async () => {
+  const { asksLighter } = await import('../_shared/swap.ts');
+  for (const m of ["Can we make today's workout easier?", 'I am tired, give me a lighter session', 'Can I take it easy today?']) assert.ok(asksLighter(m), m);
+  for (const m of ['I am tired', 'An easier dinner for today?', "My knee hurts, make today's workout easier", "Don't make my workout easier"]) assert.ok(!asksLighter(m), m);
+  useDb(tables({ session_changes: { nextId: 7 } }));
+  fakeLlm(['Yes, take it down a notch today.']);
+  const b = await (await post({ message: "I slept badly. Can we make today's workout easier?", threadId: THREAD, today: today() })).json();
+  assert.equal(b.change?.kind, 'lighter');
+});
+
+test('scraps after a removed number: no broken start, no invented portion, no wrong article', async () => {
+  const { stripLabels } = await import('../_shared/red-flags.ts');
+  const out = built('**3.5 g of protein per 100 g** of curd.**\nCooked dal (~7 g) and 100 g paneer (19 g protein) are other options.', { message: 'How much protein is in 100 g curd?' });
+  assert.doesNotMatch(out, /\*\* of curd|7 ml/);
+  for (const s of ['**100 g of curd contains about 3.5 g of protein.**', '**3.5 g of protein per 100 g of curd.**']) assert.match(built(`${s}\n\nIt fits your plan.`, { message: 'How much protein is in 100 g curd?' }), /^100 g curd has about 3\.5 g of protein and 61 kcal\.\n\nIt fits your plan\./, s);
+  assert.match(out, /^100 g curd has about 3\.5 g/);
+  assert.doesNotMatch(built('This combination hits the lower end of your protein range (roughly 130–140 g depending on portion sizes), which is safe.'), /130/);
+  assert.equal(stripLabels('Sharp pain is not a cue but a safety flag.'), 'Sharp pain is not a cue but a safety flag.');
+  assert.equal(stripLabels('This is a COACH BRIEF.'), 'This is your training log.');
 });
