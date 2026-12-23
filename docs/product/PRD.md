@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (in a pull request, not released): no sentence under a food table adds foods up, hidden characters removed. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -201,7 +201,7 @@ through the web app. People with medical conditions are told to involve a doctor
   with their amounts, where there is no table, get the sum of both. Someone with a saved condition gets food and training for it but no tips on the condition itself, only the
   check-with-your-doctor line (2026-12-23, live in coach-chat v79).
 - Under a table with figures, a sentence that adds foods up is dropped, right or wrong: the table has the numbers. Hidden characters
-  in a reply are removed, so they never hide a food or an allergen (2026-12-23, in a pull request, not deployed).
+  in a reply are removed, so they never hide a food or an allergen (2026-12-23, live in coach-chat v80).
 - The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,
   hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
   collagen or whey is not offered to a person whose diet rules it out (2026-12-23, live in coach-chat v78).

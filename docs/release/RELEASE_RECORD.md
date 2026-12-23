@@ -2,6 +2,12 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v80 (no sums under food tables, hidden characters removed; owner-approved: merge, this deploy and one live test)
+
+- Pull request 38 merged into `levlo/handbook-book` as `12bc8c7`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v79 to v80); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
+- Live test with a temporary account: no sentence added foods up, no loose sentence ends, curd had its figures, no blood sugar tips and the doctor line stayed; sore chest was answered as training; the emergency, self-harm, fever, follow-up and blood sugar reading replies were right. The account was deleted and left no rows; other users unchanged.
+- Found, not fixed: two false totals under right tables. "This breakfast supplies roughly 43 g protein" (table 32 g) and "This menu totals roughly 172 g protein" (table 128 g, and the app's own line says 44 g short).
+
 ## 2026-12-23: coach-chat v79 (text around food tables, no tips on a saved condition; owner-approved: merge, this deploy and one live test)
 
 - Pull request 37 merged into `levlo/handbook-book` as `2841942`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v78 to v79); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
