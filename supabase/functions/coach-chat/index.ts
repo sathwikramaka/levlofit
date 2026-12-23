@@ -22,7 +22,7 @@ import {
 } from '../_shared/coach-context.ts';
 import { completeWithFallback, configFromEnv, endCleanly, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
-import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow } from '../_shared/food-facts.ts';
+import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, ownNumbers } from '../_shared/food-facts.ts';
 import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, urgentReply, withClinicalSafety, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -524,8 +524,6 @@ export default {
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
     let figuresText = foodFiguresBlock(figures, terms, soyaCap);
     const sore = soreMuscles(message);
-    // "I ate 100 g soya chunks, how much protein is that?": their record, not a plan to limit.
-    const ateSoya = /\b(i|we|i've|i have) (just |already )?(ate|had|eaten)\b[^.?!]*\b(soya?|meal[\s-]?maker)\b/i.test(message);
     const assemble = () => {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
@@ -674,10 +672,10 @@ export default {
     // is no hard work for a sore muscle. What they already ate is theirs to report, and Handbook text is never rewritten.
     if (!urgent && !handbookOnly) {
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
-      const limits = { soyaCap: ateSoya ? null : soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message };
       // Their own numbers, and what is left to the target on each diary day, worked out here.
-      const left = (inputs.foodLog ?? []).flatMap((d) => [Math.round((limits.proteinG ?? 0) - d.proteinG), Math.round((limits.kcal ?? 0) - d.kcal)]).filter((n) => n > 0);
-      const own = [JSON.stringify(nutrition), JSON.stringify(inputs.foodLog ?? ''), JSON.stringify(progress ?? ''), left.join(' '), sheet.meals ?? '', theirs].join('\n');
+      const rest = (to: number | null, had: (d: NonNullable<typeof inputs.foodLog>[number]) => number) => (to === null ? [] : (inputs.foodLog ?? []).map((d) => Math.round(to - had(d))).filter((n) => n > 0));
+      const own = ownNumbers([nutrition, inputs.foodLog, progress], { protein: rest(limits.proteinG, (d) => d.proteinG), kcal: rest(limits.kcal, (d) => d.kcal) }, sheet.meals, theirs);
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;

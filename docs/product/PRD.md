@@ -182,7 +182,8 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach food numbers are written by the app, not the AI (owner decision 2026-12-23; in a pull request, not deployed):
   the AI picks the foods and writes the words; code sets portions, kcal, protein, carbs, fat, totals, the soya limit and
   the gap to the plan's targets from the app's food data, and names the true source (USDA or IFCT). A food without a
-  checked figure gets none, and the answer says so. Planned meals are printed with the app's own figures. A memory
+  checked figure gets none, and the answer says so. Portions are fitted to the plan only for a day the coach plans; one
+  meal, choices and what the person says they eat are worked out as written. Planned meals are printed with the app's own figures. A memory
   suggestion is dropped when it holds a field name, plan advice or a nutrition figure the person never wrote.
 - A sore muscle gets another muscle group, or at most two light moves, never work to failure; chest pain still gets the
   fixed 112 reply (live since 2026-12-23, coach-chat v76).

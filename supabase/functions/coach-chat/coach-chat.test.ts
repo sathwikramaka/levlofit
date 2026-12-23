@@ -2323,13 +2323,13 @@ test('an answer over 4,000 characters is shortened at a sentence and keeps its s
 
 // ---- food figures, soya limit and sore muscles in replies (v75 live replies, 2026-12-23) ---------------------------
 
-const { buildFood, foodFacts, foodFiguresBlock, plannedTable } = await import('../_shared/food-facts.ts');
+const { buildFood, foodFacts, foodFiguresBlock, ownNumbers, plannedTable } = await import('../_shared/food-facts.ts');
 const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await import('../_shared/red-flags.ts');
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
-const OWN = '{"proteinG":172,"proteinMinG":125,"energyKcal":2300}';
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; own?: string; sheet?: string } = {}) =>
-  buildFood(t, o.facts ?? FACTS, { soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: 2300, message: o.message ?? '' }, o.own ?? OWN, o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
+const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; own?: unknown[]; left?: number[]; sheet?: string } = {}) =>
+  buildFood(t, o.facts ?? FACTS, { soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: 2300, message: o.message ?? '' }, ownNumbers([OWN, ...(o.own ?? [])], { protein: o.left ?? [], kcal: [] }, o.sheet ?? null, o.message ?? ''), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
 const cells = (out: string, first: string) => out.split('\n').find((l) => l.toLowerCase().replace(/[*| ]/g, '').startsWith(first.toLowerCase()))?.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').trim()) ?? [];
 const sumsUp = (out: string) => {
   const all = out.split('\n');
@@ -2366,6 +2366,38 @@ test('a table of foods only gets its figures, its portions and the comparison fr
   assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 300 g paneer |', { message: 'I will eat 300 g paneer' }), /300 g paneer/, 'an amount they stated is kept');
 });
 
+test('only a day the coach plans gets its portions fitted; a meal, choices and what they eat are worked out as written', () => {
+  const dinner = built('| Food | Amount |\n|---|---|\n| Paneer | 100 g |\n| Roti | 2 |\n| Dal | 1 bowl |\n| Total | |');
+  assert.match(dinner, /\| 100 g paneer \| 258 \| 19 \|[^]*\| 2 rotis[^]*\| 150 ml cooked dal[^]*\*\*34\*\*/);
+  assert.doesNotMatch(dinner, /This day/);
+  const choices = built('| Meal | Foods |\n|---|---|\n| Dinner 1 | 100 g paneer + 2 rotis |\n| Dinner 2 | 150 ml dal + 150 g rice |\n| Dinner 3 | 3 eggs + 2 rotis |');
+  assert.doesNotMatch(choices, /Total|This day|4 rotis/);
+  const theirs = built('| Meal | Foods |\n|---|---|\n| Breakfast | 2 eggs |\n| Lunch | 2 rotis + 1 bowl dal |\n| Dinner | 150 g rice + 100 g chicken |', { message: 'I eat 2 eggs, 2 rotis and dal, then rice and chicken. Is that enough protein?' });
+  assert.match(theirs, /\| 2 boiled eggs \|[^]*150 g cooked rice \+ 100 g cooked chicken breast[^]*62 g of protein; [^]*110 g of protein short/);
+  const own = built('80 g dry soya chunks give about 60 g protein.', { message: 'I eat 80 g soya chunks, how much protein?' });
+  assert.match(own, /^80 g dry soya chunks give about 41 g protein\.\n\nYour plan's limit for dry soya chunks is 50 g a day, so 80 g is over it\./);
+  assert.match(built('Have 100 g dry soya chunks at dinner.', { message: 'Plan my dinner with 100 g soya chunks' }), /^Have 50 g dry soya chunks/);
+});
+
+test('a number elsewhere in their data never vouches for a food figure', () => {
+  const sheet = 'Mon (today), rest day; target 2300 kcal, 172 g protein.\nBreakfast (8 am): 45 kcal, P 12 C 30 F 15\n  Milk 250 ml: 45 kcal, P 12 C 30 F 15';
+  for (const t of ['Tofu has 12 g protein per 100 g.', 'You should eat 100 g tofu, which has 15 g protein.', 'Stir well. This dinner gives 45 g of protein.'])
+    assert.doesNotMatch(built(t, { sheet }), /\d+ g (of )?protein/, t);
+  assert.equal(built('Add roughly 43 g more protein tonight via paneer or chickpeas.'), 'Add more protein tonight via paneer or chickpeas.');
+  const powder = 'One scoop of whey protein powder gives 24 g protein.';
+  assert.equal(built(powder, { own: [{ supplements: [{ name: 'Whey protein powder', dose: '1 scoop, 24 g protein' }] }] }), powder, 'beside the same food in their plan');
+});
+
+test('the source is never the model\'s, and a question about it is answered by the app', () => {
+  assert.equal(built('Paneer is the best source. These are IFCT 2017 values in your plan.', { message: "What's the best source of protein?" }), 'Paneer is the best source.');
+  assert.match(built('They are from IFCT.', { message: 'Where do your protein numbers come from?' }), /^\*Food figures in the app come from USDA FoodData Central and the Indian Food Composition Tables 2017/);
+});
+
+test('titles lose a promised figure, short figures are worked out', () => {
+  assert.match(built('**A simple day to reach 120 g:**\n| Meal | Foods |\n|---|---|\n| Snack | 100 g paneer |'), /^\*\*A simple day:\*\*/);
+  assert.match(built('- 100 g paneer (≈25 g)\n- 40 g dry oats → 9 g'), /^- 100 g paneer \(19 g protein\)\n- 40 g dry oats \(5 g protein\)/);
+});
+
 test('one meal has no total row, and salt or spices are not listed as uncounted', () => {
   const out = built('| Meal | Foods |\n|---|---|\n| Snack | 100 g boiled chana + pinch of salt + spices |');
   assert.doesNotMatch(out, /Total|Not counted/);
@@ -2394,7 +2426,7 @@ test('sentences: a food figure is worked out or taken out; their own and Handboo
   assert.match(unknown, /^Have 150 g hung curd after training\./);
   assert.match(unknown, /no checked figures for hung curd/);
   for (const same of ['Your target is 172 g of protein', 'Eat 1.6 g protein per kg [H:protein:b02].', 'Aim for 40 g protein at lunch with 100 g paneer a day.', 'A 500 kcal deficit is modest, and an hour of walking burns about 250 kcal.', 'You logged 90 g protein yesterday, so 82 g protein is left.'])
-    assert.equal(built(same, { own: `${OWN} 90 82` }), same);
+    assert.equal(built(same, { own: [{ foodLog: [{ proteinG: 90 }] }], left: [82] }), same);
   assert.equal(built('| Exercise | Sets × reps |\n|---|---|\n| Squat | 3 × 8 |'), '| Exercise | Sets × reps |\n|---|---|\n| Squat | 3 × 8 |');
   assert.equal(built('| Meal | Protein |\n|---|---|\n| Breakfast | 43 g |'), '| Meal | Protein |\n|---|---|\n| Breakfast | 43 g |', 'a split of the target is not a food table');
 });
