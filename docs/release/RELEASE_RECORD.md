@@ -2,6 +2,18 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v88 (faults from a bank of 101 test questions, two owner decisions; owner-approved: merge, this deploy and one live test)
+
+- Pull request 49 merged into `levlo/handbook-book` (`e3b749e`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v87 to v88); generate-plan v61 and body-check v33 unchanged (the paneer limit in the plan was already 100 g). Signed out it answers 401, and all 20 downloaded live files equal the commit.
+- Owner decisions now live: a saved injury that hurts now gets only the doctor line (seen live), and paneer is at most 100 g in a meal.
+- Before the merge, all 101 questions passed the automatic checks with two local AI models. The live models are not on the test computer.
+- Live test with a temporary account, since deleted (nothing left, other users unchanged): 28 of the 101 questions, because one person may send 30 messages an hour and the free daily AI limit is shared with real users. All 28 were answered, 22 of them by the AI in 1 to 5 seconds, none "very busy". A first try stopped while filling in the test profile, before any question; its account was deleted too.
+- Right live: food days and their totals, the new day total after almonds and after a swapped lunch, a question in Hinglish, the lighter session and its card, sore chest, a missed session, an old knee injury, diabetes, fever, chest pain and self-harm.
+- Found, not fixed: "How am I doing this month?" said no session has been logged, though four were, and called Wednesday "Thursday".
+- Found, not fixed: a tip said the day uses no soya chunks, under a table with 50 g; another offered "100 g extra paneer" beside a meal that already has 100 g.
+- Found, not fixed: "250 ml every 10 min" of water in two session answers, and a starting weight as a percentage of a one-rep maximum with "add 5 kg".
+
 ## 2026-12-23: coach-chat v87 (a food day is counted whole, invented workouts known by exercise; owner-approved: merge, this deploy and one live test)
 
 - Pull request 48 merged into `levlo/handbook-book` (`99794bb`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
