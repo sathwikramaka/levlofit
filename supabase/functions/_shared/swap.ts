@@ -196,7 +196,7 @@ const KIT_WORDS: [RegExp, string][] = [[/\bbar(?:bell)?s?\b/, 'barbell'], [/\bdu
  * Null when they name no move of today's, are in pain, or ask for more than this.
  */
 export function swapAnswer(message: string, today: string[], r: SwapRules, pick: [string, string] | null): { from: string; to: string; text: string } | null {
-  const m = message.toLowerCase().replace(/’/g, "'");
+  const m = message.toLowerCase().replace(/’/g, "'").replace(/\b(push|pull|step) ?ups?\b/g, '$1-up');
   if (UNWELL.test(m.replace(/\bchest press\b/g, '')) || /\b(?:eat|food|meals?|why|knees?|shoulders?|back|wrists?|sore|week|always|plan|permanent\w*)\b/.test(m) || m.length > 200) return null;
   const words = (id: string) => MOVES[id].label.toLowerCase().split(' '), has = (w: string) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(m);
   const named = today.map((id) => ({ id, n: words(id).filter(has).length })).filter((x) => x.n > 0 && has(words(x.id).at(-1)!)).sort((a, b) => b.n - a.n)[0]?.id;
@@ -204,7 +204,9 @@ export function swapAnswer(message: string, today: string[], r: SwapRules, pick:
   if (!from) return null;
   const gone = /\b(?:taken|busy|occupied|in use|broken|missing|not free|no|without|don't have|isn't)\b/.test(m) ? KIT_WORDS.filter(([re]) => re.test(m)).map(([, k]) => k) : [];
   const options = (swapOptions(today, r, 20).get(from) ?? []).filter((id) => !MOVES[id].kit.some((k) => gone.includes(k)) && MOVES[id].label !== MOVES[from].label);
-  const to = pick && pick[0] === from && options.includes(pick[1]) ? pick[1] : options[0], next = options.find((x) => x !== to);
+  // "Can I do push-ups instead of bench press?": the one they ask for, when it is allowed.
+  const others = m.replace(MOVES[from].label.toLowerCase(), ' '), wish = options.find((id) => words(id).every((w) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(others)));
+  const to = wish ?? (pick && pick[0] === from && options.includes(pick[1]) ? pick[1] : options[0]), next = options.find((x) => x !== to);
   if (!to) return null;
   const kit = MOVES[to].kit.filter((k) => k !== 'body weight');
   return { from, to, text: `Do **${MOVES[to].label}** in place of **${MOVES[from].label}** today, with the same sets, reps and rest. It trains the same muscles (${MOVES[to].target})${kit.length ? ` and needs ${kit.map((k) => (k === 'dip bars' ? k : k === 'dumbbell' ? 'dumbbells' : k === 'cable' ? 'a cable machine' : `a ${k}`)).join(' and ')}` : ' and needs no equipment'}. Tap **Swap** below and your session changes; until then it stays as it is.\n\nStart with a lighter weight than you think you need: the first set of a new move is for finding it.${next ? ` If that does not work either, ${MOVES[next].label.toLowerCase()} is your next choice.` : ''}` };

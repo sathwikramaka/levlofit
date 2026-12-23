@@ -1093,7 +1093,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const add = (b: Built) => {
     tables++;
     // The AI's own menu under "Your planned meals" is not the app's.
-    const over = out.findLastIndex((x) => x.trim());
+    let over = out.length - 1;
+    while (over >= 0 && !out[over].trim()) over--;
     if (!b.planned && over >= 0 && /^\W*(?:(?:your|the|today['’]s) )*planned meals(?: table)?\W*$/i.test(out[over])) out[over] = '**A menu for you:**';
     if (over >= 0 && /^\W*[\w ]+ \| [\w ]+\W*$/.test(out[over])) out.splice(over, 1);
     // "Based on your ~125 g protein target" over a day measured against 172 g: the line that leads in gives no second target.

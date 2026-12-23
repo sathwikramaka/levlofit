@@ -3,7 +3,7 @@
 // (live test 2026-12-23): the app had not sent it, or the server had left it out to fit the request limit.
 // Pure functions, no I/O.
 import { MUSCLES, soreMuscles } from './red-flags.ts';
-import { type Area, asksLighter, isLighterTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
+import { type Area, asksLighter, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
 
 type Move = { name: string; targets: string; dose: string; rest: string };
 type Day = { label: string; date: string; title: string | null; free: string; warmUp: string; moves: Move[]; addOns: string[] }; // title null: no session
@@ -157,10 +157,11 @@ function missedAnswer(message: string, sheet: string | null, today: string, chan
   return `Leave it and go on: one missed session costs you almost nothing.\n\n${when} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\nWhat got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`;
 }
 
-const AWAY = /\b(?:not|n['’]t|no|never)\b[^.?!]{0,25}\b(?:train\w*|work(?:ed|ing)?[ -]?outs?|exercis\w*|gym|lift\w*)\b[^.?!]{0,30}\b(?:\d+|an?|two|three|four|five|six|few|some|many|couple(?: of)?) (?:weeks?|months?|years?)\b|\b(?:back|return\w*|restart\w*|start\w* again)\b[^.?!]{0,40}\b(?:after|from)\b[^.?!]{0,30}\b(?:weeks?|months?|break|holidays?|gap)\b/i;
+// "I can't train for 3 weeks" lies ahead; only what is behind them counts.
+const AWAY = /(?:\b(?:not|never|no)|(?:have|had|did)n['’]?t)\b[^.?!]{0,20}\b(?:trained|worked out|exercised|lifted|been to (?:the )?gym|gone to (?:the )?gym|(?<=did ?n['’]?o?t )(?:train|work ?out|exercise|go to (?:the )?gym))\b[^.?!]{0,30}\b(?:\d+|an?|two|three|four|five|six|few|some|many|couple(?: of)?) (?:weeks?|months?|years?)\b|\b(?:(?:i['’]?m|am|get|getting|come|coming|got|came) back|return\w*|restart\w*|start\w* again)\b[^.?!]{0,40}\b(?:after|from)\b[^.?!]{0,30}\b(?:weeks?|months?|break|holidays?|gap)\b/i;
 /** Back after weeks away: their own sessions, lighter for a while. The AI made up a week of its own (test bank 2026-12-23). */
 function comebackAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
-  if (!AWAY.test(message) || unwell(message) || /\b(?:eat|food|protein|weigh|surgery|operation|pregnan\w*|baby|why|lose|lost)\b/i.test(message)) return null;
+  if (!AWAY.test(message) || unwell(message) || /\b(?:eat|food|protein|weigh|surgery|operation|fracture\w*|covid|dengue|typhoid|malaria|hospital\w*|pregnan\w*|baby|why|lose|lost)\b/i.test(message)) return null;
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = at < 0 ? -1 : days.findIndex((d, i) => i >= at && d.moves.length > 0);
   return `Welcome back. Keep your plan and make the first two weeks lighter: strength returns fast, but muscles and joints need a few sessions to get used to it.
 
@@ -209,7 +210,7 @@ const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
 const ROOM_DOSE: Record<string, string> = { QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
 /** A session for a room without equipment, from the moves the app itself uses: the AI had them row 250 m in a hotel room. */
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
-  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || /\b(?:eat|food|protein|why|week|days)\b/i.test(message)) return null;
+  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|food|protein|why|week|days|skip|my plan)\b/i.test(message)) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
   const ids = ROOM.map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
   return `**${min}-minute session, no equipment**

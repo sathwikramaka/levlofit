@@ -3757,3 +3757,87 @@ test('health warnings stay under a total; one invented move a line goes, and so 
   assert.doesNotMatch(ownSession("**Today's session: Chest and triceps**\n| Exercise | Sets |\n|---|---|\n| Cable fly | 3 x 8 |\n- Keep good form", ask, WEEK_SHEET, '2026-12-22'), /Chest and triceps/);
   assert.match(ownSession('Cues:\n1. Cable fly: 3 x 8\n2. First\n   1. in\n   2. in too\n3. Last', ask, WEEK_SHEET, '2026-12-22'), /1\. First\n {3}1\. in\n {3}2\. in too\n2\. Last/);
 });
+
+// ---- the test bank (owner request 2026-12-23): one test for each kind of fault it showed ----------------------------
+
+test('bank: what code answers itself about training, and when it leaves the question alone', async () => {
+  const { ownSession, spelled } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
+  const ai = 'An answer of the AI.', say = (m: string, day = '2026-12-22', w: string | null = WEEK_SHEET, hurt: string[] = []) => ownSession(ai, m, w, day, false, undefined, false, new Set(hurt) as any);
+  // a missed session, weeks away, a sore muscle, a room without a gym, sets a week
+  assert.match(say("I missed yesterday's workout. What now?", '2026-12-23'), /one missed session costs you almost nothing[\s\S]*Today is a rest day[\s\S]*Thursday/);
+  assert.match(say('I have not trained for 3 weeks. How do I start again?'), /one set fewer[\s\S]*Start today with this:[\s\S]*lighter version[\s\S]*3 or more left/);
+  assert.match(say('My chest is sore from bench press on Monday. Can I train today?'), /^Yes, you can train today/);
+  assert.match(say('My legs are sore. Can I train today?', '2026-12-23'), /Today is a rest day in your plan/);
+  assert.match(say('How many sets for chest a week?'), /Your week in the app has/);
+  const room = say('I am travelling. Give me a 20 minute hotel room workout.', '2026-12-22', null);
+  assert.match(room, /3 rounds/);
+  assert.match(room, /\| Push-up \|/);
+  assert.match(say('Give me a 10 minute hotel workout', '2026-12-22', null, ['wrist']), /\| Incline push-up \|[\s\S]*2 rounds/, 'no hands-flat move for a bad wrist');
+  // Not these: what lies ahead, illness, pain, food, moving a session.
+  for (const m of ["I can't train for 2 weeks because of exams, is that bad?", 'I had covid and have not trained for 3 weeks. How do I start again?', 'My knee hurts after 3 weeks off, how do I start again?', 'Is my back growing after 3 weeks of rows?',
+    'I travel for work on Friday, can I move my session?', 'What can I eat before a hotel workout?', 'My chest is sore, what should I eat?', 'How many sets are too many?', 'How many sets for chest pain a week?', 'I missed lunch today']) assert.equal(say(m), ai, m);
+  assert.equal(spelled('wat shud i do in gym tody'), 'what should i do in gym today');
+});
+
+test('bank: a swap is worded by code: the move they name, the kit that is free, the one they ask for', async () => {
+  const { swapAnswer } = await import('../_shared/swap.ts');
+  const id = (label: string) => Object.keys(MOVES).find((k) => MOVES[k].label === label)!, gym = { equipment: null, injury: injuryAreas([]) };
+  const today = [id('Romanian deadlift'), id('Bench press'), id('Seated row') ?? id('Dumbbell row')];
+  const a = swapAnswer("I can't do deadlifts today, the bar is taken. What can I do instead?", today, gym, null)!;
+  assert.equal(a.from, id('Romanian deadlift'));
+  assert.ok(!MOVES[a.to].kit.includes('barbell') && MOVES[a.to].label !== 'Romanian deadlift');
+  assert.ok(a.text.startsWith(`Do **${MOVES[a.to].label}** in place of **Romanian deadlift**`));
+  assert.equal(swapAnswer('Can I do push ups instead of bench press today?', today, gym, null)!.to, id('Push-up'), 'the one they ask for');
+  assert.equal(swapAnswer('Can I do push ups instead of bench press today?', today, { equipment: null, injury: injuryAreas(['wrist pain']) }, null)!.to === id('Push-up'), false, 'unless it is set aside for them');
+  for (const m of ['My shoulder hurts on bench press, what instead?', 'What can I eat instead of eggs?', 'Can I swap hip thrusts?']) assert.equal(swapAnswer(m, today, gym, null), null, m);
+});
+
+test('bank: settings and places in the app are answered by code', async () => {
+  const { askedPlanChange, askedKcal, kcalAnswer } = await import('../_shared/plan-change.ts');
+  const { appHelp } = await import('../_shared/coach-context.ts');
+  assert.deepEqual(askedPlanChange('I can only train 3 days a week now. Can you change my plan?'), { field: 'days', value: '3' });
+  assert.deepEqual(askedPlanChange('Make my sessions 30 minutes'), { field: 'minutes', value: '30' });
+  for (const m of ['Should I train 5 days a week?', 'How many days a week should I train?', 'Is 3 days a week enough to change my body?']) assert.equal(askedPlanChange(m), null, m);
+  assert.equal(askedKcal('Set them to 1500 please', ['Why are my calories so high?']), 1500);
+  assert.equal(askedKcal('Set my water to 3000 ml', ['calories']), null);
+  assert.equal(askedKcal('Make me a 500 kcal breakfast', []), null);
+  const input = validateInput({ ageYears: 26, sex: 'male', heightCm: 178, weightKg: 78, weightGoal: 'cut', diet: 'vegetarian', restrictions: [], otherRestrictions: [], goals: [{ goal: 'muscle_building', name: 'Muscle building', kind: 'strength', experience: 'intermediate', coachLedFromLevel: null }], daysPerWeek: 4, sessionMinutes: 60, dailyActivity: 'light', sleepHours: 7, healthFlags: [], conditions: [], injuries: null, equipment: 'gym', equipmentItems: [] });
+  const now = (generatePlan(input) as any).nutrition.energyKcal, a = kcalAnswer(input, now, 1500);
+  assert.match(a.reply, /^I cannot type in a calorie number\. Your plan works it out/);
+  assert.ok(a.reply.includes(`${now.toLocaleString('en-US')} kcal`));
+  assert.match(appHelp('Where do I log my food in the app?')!, /Food diary/);
+  assert.equal(appHelp('How much weight should I put on the bar?'), null);
+  // The coach answers; it does not write first.
+  assert.equal(withoutFalseAppClaims('Keep going. I’ll check in next week to see how you’re doing!'), 'Keep going.');
+});
+
+test('bank: food they avoid or turn down leaves the menu, and a menu far over the target is trimmed', async () => {
+  const { withoutAvoided } = await import('../_shared/coach-context.ts');
+  const eggs = ['egg', 'eggs'];
+  assert.equal(withoutAvoided('| Meal | Foods |\n|---|---|\n| Breakfast | 2 eggs + 60 g oats |\n| Lunch | 150 g rajma |', eggs).includes('egg'), false);
+  assert.match(withoutAvoided('| Meal | Foods |\n|---|---|\n| Breakfast | 2 eggs + 60 g oats |', eggs), /\| Breakfast \| 60 g oats \|/);
+  assert.equal(withoutAvoided('Have paneer or eggs.', eggs), 'Have paneer.');
+  assert.equal(withoutAvoided('- Eggs\n- Paneer', eggs), '- Paneer');
+  assert.equal(withoutAvoided('Eggs.', eggs), 'Eggs.', 'never an empty answer');
+  const day = '- Breakfast: 60 g dry oats + 200 ml milk\n- Lunch: 150 g cooked rice + 150 g boiled rajma\n- Dinner: 2 rotis + 100 g paneer';
+  assert.doesNotMatch(built(day, { message: 'Plan my day, but I do not like oats' }), /oats/i);
+  const kcal = (s: string) => Number(/This day has about ([\d,]+) kcal/.exec(s)![1].replace(',', ''));
+  const big = built('- Breakfast: 100 g dry oats + 500 ml milk + 2 bananas\n- Lunch: 300 g cooked rice + 200 g paneer + 2 rotis\n- Dinner: 4 rotis + 200 g paneer + 300 g cooked rice', { message: 'Plan my food for today', kcal: 1800 });
+  assert.ok(kcal(big) <= 1800 * 1.1 || /kcal over/.test(big), big);
+  // Several rows for one meal are one meal, and choices are never added up as if all were eaten.
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk |\n| | 40 g dry oats |\n| Lunch | 150 g boiled rajma + 2 rotis |\n| Dinner | 100 g paneer + 2 rotis |', { message: 'Plan my food for today' }), /This day has about/);
+  assert.doesNotMatch(built('**Snack options**\n| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk |\n| Lunch | 150 g boiled rajma |', { message: 'What should I eat before my workout?' }), /Together these/);
+});
+
+test('bank: words cut from an answer leave whole sentences', async () => {
+  const { withoutMedicalTips, asksIfOk } = await import('../_shared/red-flags.ts');
+  const { sessionShare } = await import('../_shared/checkins.ts');
+  const { validateCitations } = await import('../_shared/handbook.ts');
+  assert.match(withoutMedicalTips('Steady exercises like walking, cycling, or swimming are best as they help manage blood sugar levels.'), /^Steady exercises like walking, cycling, or swimming are best\.\n/);
+  assert.ok(asksIfOk('Is rice ok for me at night?'));
+  assert.ok(!asksIfOk('What is a good dinner?'));
+  assert.match(sessionShare('You did 80% of your planned sessions (4 out of 8).'), /50%/);
+  const id = 'motivation:b02', hits = [{ passage: { id, chapterTitle: 'Motivation', evidence: 'editorial', clinicalReview: 'none', sources: [], text: '' }, score: 1 }] as any;
+  assert.match(validateCitations(`Rest a little. [H:${id}] suggests that a break helps. Go on.`, hits).text, /Rest a little\. The Handbook suggests that a break helps \(Handbook: [^)]*\)\. Go on\./);
+});
