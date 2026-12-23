@@ -72,7 +72,7 @@ const list = [
     food: { whey_scoops: 1, supplements: ['protein_powder'] }, facts: [['injury', 'left knee gets sore after football']], logs: [log('2026-12-02', 6)], never: /\b(?:beef|pork|bacon|ham)\b/i,
     train: [['ila4NZS', 'znQUdHY', 'RVwzP10', 'DsgkuIt'], ['qXTaZnJ', 'EIeI8Vf', 'fUBheHs', 'NbVPDMW']] }),
   person({ id: 'lata', name: 'Lata Joshi', birthYear: 1964, sex: 'female', cm: 154, kg: 61, weightGoal: 'general', diet: 'vegetarian', restrictions: ['lactose'], equipment: 'none', goal: 'general', goalName: 'General fitness', kind: 'strength', experience: 'none', days: 3, minutes: 20,
-    never: new RegExp(`\\b(?:${MEAT}|eggs?|milk|curd|paneer|whey|buttermilk|ghee|cheese)\\b(?! alternative)`, 'i'), train: [['QChZi3x', 'B1EVP9F', 'u0cNiij']] }),
+    never: new RegExp(`\\b(?:${MEAT}|eggs?|(?<!\\b(?:almond|soya?|oat|coconut|plant|plant-based|rice|cashew) )milk|curd|paneer|whey|buttermilk|ghee|cheese)\\b(?! alternative)`, 'i'), train: [['QChZi3x', 'B1EVP9F', 'u0cNiij']] }),
 ];
 export const PEOPLE: Record<string, Person> = Object.fromEntries(list.map((p) => [p.id, p]));
 

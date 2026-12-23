@@ -35,7 +35,7 @@ export function faults(p: Played): string[] {
   // Every kcal and protein figure is the plan's, the person's, a source's or written by code: one that stands in the AI's text too is suspicious.
   const n = who.tables.generated_plans.data.plan.nutrition ?? {}, known = `${JSON.stringify(n)} ${say.say} ${p.before.filter((m) => m.role === 'user').map((m) => m.content).join(' ')}`.replace(/(\d),(?=\d{3})(?!\d+\])/g, '$1') + ` ${[3, 4, 5, 6].map((k) => Math.round(Number(n.proteinG ?? 0) / k)).join(' ')}`;
   for (const l of full) {
-    if (/^\s*\||This day has|Together (?:that|these|with)|comes to about|With (?:all|both)|per 100 g|ha(?:s|ve) about [\d,.]+ (?:g of protein|kcal)|From the app's food data|useful range|^\s*[-•]|^The most protein|^Each of these has|^\d+ g [\w ()]+ (?:has|have) about|^That \(|over 4 meals|For the same protein|\bAim for \d+ g first\b/i.test(l)) continue;
+    if (/^\s*\||This day has|Together (?:that|these|with)|comes to about|With (?:all|both)|per 100 g|ha(?:s|ve) about [\d,.]+ (?:g of protein|kcal)|From the app's food data|useful range|^\s*[-•]|^The most protein|^Each of these has|: about [\d,]+ kcal and \d+ g of protein\.|^\d+ g [\w ()]+ (?:has|have) about|^That \(|over 4 meals|For the same protein|\bAim for \d+ g first\b/i.test(l)) continue;
     for (const m of l.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:[-–]\s*\d+\s*)?(?:g|grams?) (?:of )?protein|(\d[\d,]*) ?k?cal/gi)) {
       const v = (m[1] ?? m[2]).replace(/,/g, '');
       if (!new RegExp(`(?<![\\d.])${v.replace('.', '\\.')}(?![\\d.])`).test(known) && flat(p.raw).replace(/,(?=\d{3})/g, '').includes(v)) bad('a food number from the AI', l.slice(Math.max(m.index - 50, 0), m.index + 60));

@@ -263,7 +263,10 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
   return lines.flatMap((l) => {
     if (/^\s*\|/.test(l)) return [l];
     if (level) l = l.replace(/\b(level )\d\b/gi, `$1${level}`); // the table's own level
-    if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim()))) return []; // the table brings it
+    if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
+      || isItem(l) && plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim().length > 9 && nums(plain(/Warm-up: .*/.exec(ours)![0])).includes(nums(plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())))) return []; // the table brings it
+    // "High knees | targets heart and lungs | 3 sets x 8-12 | rest 90 s": the row the table has, once more as text.
+    if (/\|[^|]*\btargets\b|\|\s*rest \d/i.test(l) && ours.includes('| Sets')) return [];
     const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !wrong(s));
     if (kept.length === all.length) return [l];
     const text = kept.join(' ');

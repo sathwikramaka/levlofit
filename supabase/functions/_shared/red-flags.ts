@@ -157,7 +157,7 @@ const SPOKEN: [RegExp, string][] = ([
 const COMMAND = String.raw`(?:LIGHTER\b(?=[\s.*_\`]*$)|(?:SWAP|MOVE|PLAN|MEAL):)`;
 const COMMAND_LINE = new RegExp(String.raw`^[ \t>*_\`-]*(${COMMAND})[*_\`]*([^\n]*?)[ \t*_\`]*$`, 'gm');
 /** The server lines without bold, code or list marks, so they are read. "Take it easy. LIGHTER" gets its own line. */
-export const bareCommands = (reply: string) => reply.replace(/(?<=[.!?][*_]*)[ \t]+(\**LIGHTER\**\.?)[ \t]*$/gm, '\n$1').replace(COMMAND_LINE, '$1$2');
+export const bareCommands = (reply: string) => reply.replace(/(?<=[.!?][*_]*)[ \t]+(\**LIGHTER\**\.?)[ \t]*(?:[\u2705\u2714\u{1F44D}]\ufe0f?)?[ \t]*$/gmu, '\n$1').replace(COMMAND_LINE, '$1$2');
 // What is left of them after reading: not offered, or not well formed.
 const LEFT_COMMAND = /^[ \t]*(?:LIGHTER[ \t.:]*(?:yes|true)?[ \t.]*|SWAP:[^\n]*|MOVE:[^\n]*\d{4}-\d{2}-\d{2}[^\n]*|[*_]*PLAN:[*_]*[ \t]*[a-zA-Z_. ]+[ \t]*=[^\n]*|MEAL:[ \t]*(?:breakfast|lunch|dinner|snack)[ \t]+\w+[ \t]+\d[^\n]*)$\n?/gm;
 

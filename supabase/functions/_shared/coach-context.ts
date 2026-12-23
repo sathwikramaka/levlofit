@@ -580,7 +580,8 @@ export function withoutAvoided(reply: string, terms: string[]): string {
       if (bad(cells[0])) return []; // a list of foods: this one goes whole
       const cut = cells.map((c, k) => !k || !bad(c) ? c : /\+/.test(c) ? c.split(/\s*\+\s*/).filter((x) => !bad(x)).join(' + ') : sentences(c));
       // "Breakfast | Oats", with more of breakfast in the unnamed rows under it: the name stays for them.
-      return cut[1] || !cells[1] || cells[0] && /^\s*\|\s*\|/.test(all[at + 1] ?? '') ? [`| ${cut.join(' | ')} |`] : [];
+      // A main meal of the day stays as an empty row, and the food code fills it: a day without breakfast is no day.
+      return cut[1] || !cells[1] || /^\W*(?:breakfast|lunch|dinner|supper|evening)\W*$/i.test(cells[0]) || cells[0] && /^\s*\|\s*\|/.test(all[at + 1] ?? '') ? [`| ${cut.join(' | ')} |`] : [];
     }
     const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(l)![0], text = sentences(l.slice(mark.length));
     return /[a-z]{3}/i.test(text.replace(/^[*_\s]*[^:]{0,40}:[*_\s]*$/, '')) ? [mark + text] : [];
