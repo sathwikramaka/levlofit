@@ -1,6 +1,6 @@
 # Levlofit: Implementation Plan
 
-Last updated: 2026-12-04, for release 1.0.10. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-23, for release 1.0.10. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Detail: `docs/PROGRESS.md` (log), `docs/release/RELEASE_RECORD.md` (what shipped), `docs/archive/ROADMAP_AUDIT_2026-11-03.md` (roadmap).
 
 Status labels are kept apart: Source, Automated, CI, Deployed, Production verified, Real device.
@@ -17,6 +17,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | Soft card look, floating bottom bar | Deployed in 1.0.10 (CI green) |
 | Repository tidy: original curriculum PDF removed from `reference/` | Source |
 | Encrypted Storage backup job and restore drill | Source and drill only: **inactive, see below** |
+| Keep-alive job: schedule turned off, run by hand only (it failed every run on two secrets that were never set) | Source |
 
 ## 2. Next, in order
 

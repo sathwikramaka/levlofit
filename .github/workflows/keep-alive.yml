@@ -3,9 +3,9 @@
 # does at sign-up, no user data). Repository secrets: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (the app's public key).
 name: Keep Supabase awake
 
+# Schedule turned off on 2026-12-23 at the owner's request: the secrets below were never set, so every run failed, and
+# the nightly database backup already reads the database every day. Run it by hand from the Actions tab if needed.
 on:
-  schedule:
-    - cron: "17 6 */3 * *"
   workflow_dispatch:
 
 permissions: {}
