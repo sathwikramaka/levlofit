@@ -393,7 +393,7 @@ const FOOD =
 /** Where things are logged: the app's own steps (docs/product/APP_FLOW.md), as the AI made up icons and options. */
 export function appHelp(message: string): string | null {
   const m = message.toLowerCase();
-  if (m.length > 140 || !/\b(?:where|how)\b[^.?!]*\b(?:log|add|enter|record|track|save|put|note)\b/.test(m) || /\bhow (?:much|many|often)\b/.test(m)) return null;
+  if (m.length > 140 || !/\b(?:where|how)\b[^.?!]*\b(?:log|add|enter|record|track|save|put|note)\b/.test(m) || /\bhow (?:much|many|often)\b|\bnot in the app\b|\b(?:can['’]?t|cannot|can not) find\b|\bput on\b|\b(?:more|some|extra) weight\b|\badd weight\b/.test(m)) return null;
   if (/\b(?:food|meals?|breakfast|lunch|dinner|snacks?|calories|protein|what i (?:eat|ate))\b/.test(m)) return 'For a meal from your plan, open the **Diet** tab and tap **Ate it** on that meal. For anything else, open **More**, then **Food diary**: pick the meal, search the food or scan its barcode, and enter the grams.';
   if (/\b(?:weight|weigh)\b/.test(m)) return /\b(?:lift\w*|sets?|bar|dumbbells?|exercise)\b/.test(m) ? null : 'Open the **Progress** tab, go to Body weight and tap **Log**. Once a week at the same time of day is enough to see a trend.';
   if (/\b(?:work-?outs?|sessions?|training|sets?|runs?)\b/.test(m)) return 'Open the **Workout** tab, pick the day and start the session. Log your sets as you go, then tap **Finish** and say how it went.';

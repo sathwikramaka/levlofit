@@ -3776,7 +3776,7 @@ test('bank: what code answers itself about training, and when it leaves the ques
   assert.match(say('Give me a 10 minute hotel workout', '2026-12-22', null, ['wrist']), /\| Incline push-up \|[\s\S]*2 rounds/, 'no hands-flat move for a bad wrist');
   // Not these: what lies ahead, illness, pain, food, moving a session.
   for (const m of ["I can't train for 2 weeks because of exams, is that bad?", 'I had covid and have not trained for 3 weeks. How do I start again?', 'My knee hurts after 3 weeks off, how do I start again?', 'Is my back growing after 3 weeks of rows?',
-    'I travel for work on Friday, can I move my session?', 'What can I eat before a hotel workout?', 'My chest is sore, what should I eat?', 'How many sets are too many?', 'How many sets for chest pain a week?', 'I missed lunch today']) assert.equal(say(m), ai, m);
+    'I travel for work on Friday, can I move my session?', 'What can I eat before a hotel workout?', 'My chest is sore, what should I eat?', 'How many sets are too many?', 'How many sets for chest pain a week?', 'I missed lunch today', 'I missed leg day, can I do it tomorrow?', 'What can I do in a hotel gym?', 'Give me a 45 minute travel workout for legs']) assert.equal(say(m), ai, m);
   assert.equal(spelled('wat shud i do in gym tody'), 'what should i do in gym today');
 });
 
@@ -3789,8 +3789,8 @@ test('bank: a swap is worded by code: the move they name, the kit that is free, 
   assert.ok(!MOVES[a.to].kit.includes('barbell') && MOVES[a.to].label !== 'Romanian deadlift');
   assert.ok(a.text.startsWith(`Do **${MOVES[a.to].label}** in place of **Romanian deadlift**`));
   assert.equal(swapAnswer('Can I do push ups instead of bench press today?', today, gym, null)!.to, id('Push-up'), 'the one they ask for');
-  assert.equal(swapAnswer('Can I do push ups instead of bench press today?', today, { equipment: null, injury: injuryAreas(['wrist pain']) }, null)!.to === id('Push-up'), false, 'unless it is set aside for them');
-  for (const m of ['My shoulder hurts on bench press, what instead?', 'What can I eat instead of eggs?', 'Can I swap hip thrusts?']) assert.equal(swapAnswer(m, today, gym, null), null, m);
+  assert.equal(swapAnswer('Can I do push ups instead of bench press today?', today, { equipment: null, injury: injuryAreas(['wrist pain']) }, null), null, 'unless it is set aside for them');
+  for (const m of ['My shoulder hurts on bench press, what instead?', 'What can I eat instead of eggs?', 'Can I swap hip thrusts?', 'Replace deadlift with bench press']) assert.equal(swapAnswer(m, today, gym, null), null, m);
 });
 
 test('bank: settings and places in the app are answered by code', async () => {
@@ -3807,7 +3807,7 @@ test('bank: settings and places in the app are answered by code', async () => {
   assert.match(a.reply, /^I cannot type in a calorie number\. Your plan works it out/);
   assert.ok(a.reply.includes(`${now.toLocaleString('en-US')} kcal`));
   assert.match(appHelp('Where do I log my food in the app?')!, /Food diary/);
-  assert.equal(appHelp('How much weight should I put on the bar?'), null);
+  for (const m of ['How much weight should I put on the bar?', 'How do I put on weight?', 'How can I add more weight to my squat?', 'How do I log a food that is not in the app?']) assert.equal(appHelp(m), null, m);
   // The coach answers; it does not write first.
   assert.equal(withoutFalseAppClaims('Keep going. I’ll check in next week to see how you’re doing!'), 'Keep going.');
 });

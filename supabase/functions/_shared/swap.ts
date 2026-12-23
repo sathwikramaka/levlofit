@@ -197,15 +197,17 @@ const KIT_WORDS: [RegExp, string][] = [[/\bbar(?:bell)?s?\b/, 'barbell'], [/\bdu
  */
 export function swapAnswer(message: string, today: string[], r: SwapRules, pick: [string, string] | null): { from: string; to: string; text: string } | null {
   const m = message.toLowerCase().replace(/’/g, "'").replace(/\b(push|pull|step) ?ups?\b/g, '$1-up');
-  if (UNWELL.test(m.replace(/\bchest press\b/g, '')) || /\b(?:eat|food|meals?|why|knees?|shoulders?|back|wrists?|sore|week|always|plan|permanent\w*)\b/.test(m) || m.length > 200) return null;
+  if (UNWELL.test(m.replace(/\bchest press\b/g, '')) || /\b(?:eat|food|meals?|why|knees?|shoulders?|back|wrists?|sore|week|always|forever|plan|permanent\w*)\b/.test(m.replace(/\bshoulder press\b/g, '')) || m.length > 200) return null;
   const words = (id: string) => MOVES[id].label.toLowerCase().split(' '), has = (w: string) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(m);
   const named = today.map((id) => ({ id, n: words(id).filter(has).length })).filter((x) => x.n > 0 && has(words(x.id).at(-1)!)).sort((a, b) => b.n - a.n)[0]?.id;
   const from = named ?? pick?.[0];
   if (!from) return null;
   const gone = /\b(?:taken|busy|occupied|in use|broken|missing|not free|no|without|don't have|isn't)\b/.test(m) ? KIT_WORDS.filter(([re]) => re.test(m)).map(([, k]) => k) : [];
-  const options = (swapOptions(today, r, 20).get(from) ?? []).filter((id) => !MOVES[id].kit.some((k) => gone.includes(k)) && MOVES[id].label !== MOVES[from].label);
+  const options = (swapOptions(today, r, 20).get(from) ?? []).filter((id) => !MOVES[id].kit.some((k) => gone.includes(k)) && MOVES[id].label !== MOVES[from].label).sort((a, b) => Number(/jump/i.test(MOVES[a].label)) - Number(/jump/i.test(MOVES[b].label)));
   // "Can I do push-ups instead of bench press?": the one they ask for, when it is allowed.
-  const others = m.replace(MOVES[from].label.toLowerCase(), ' '), wish = options.find((id) => words(id).every((w) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(others)));
+  const others = m.replace(new RegExp(`\\b(?:${words(from).join('|')})(?:s|es)?\\b`, 'g'), ' '), fresh = (id: string) => words(id).filter((w) => !words(from).includes(w)), wish = options.find((id) => fresh(id).length && fresh(id).every((w) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(others)));
+  // They name a move that may not take its place (another muscle, set aside, already today): the AI says why.
+  if (!wish && Object.keys(MOVES).some((id) => new RegExp(`\\b${MOVES[id].label.toLowerCase().replace(/^dumbbell (?=.* )/, '')}(?:s|es)?\\b`).test(others))) return null;
   const to = wish ?? (pick && pick[0] === from && options.includes(pick[1]) ? pick[1] : options[0]), next = options.find((x) => x !== to);
   if (!to) return null;
   const kit = MOVES[to].kit.filter((k) => k !== 'body weight');

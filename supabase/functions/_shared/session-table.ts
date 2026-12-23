@@ -149,7 +149,7 @@ const EASIER = /\b(?:give|make|do|want|have) (?:me |it )?(?:an? )?(?:easier|ligh
 const MISSED = /\b(?:missed|skipped|couldn['’]?t (?:do|go|make|train)|did ?n['’]?o?t (?:do|go|make|train))\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|train|leg day)\b/i;
 /** One missed session: the next one as planned, from their week. Longer breaks and questions about reasons stay with the AI. */
 function missedAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
-  if (!MISSED.test(message) || unwell(message) || /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often)\b/i.test(message)) return null;
+  if (!MISSED.test(message) || unwell(message) || /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = days.findIndex((d, i) => i >= at && d.moves.length > 0);
   const when = at < 0 || next < 0 ? 'Do the next session in your Workout tab as planned.'
     : next === at ? `Today is a training day: do ${days[at].title!.replace(/, level.*$/, '')} as planned (${days[at].moves.map((m) => m.name).join(', ')}).`
@@ -158,7 +158,7 @@ function missedAnswer(message: string, sheet: string | null, today: string, chan
 }
 
 // "I can't train for 3 weeks" lies ahead; only what is behind them counts.
-const AWAY = /(?:\b(?:not|never|no)|(?:have|had|did)n['’]?t)\b[^.?!]{0,20}\b(?:trained|worked out|exercised|lifted|been to (?:the )?gym|gone to (?:the )?gym|(?<=did ?n['’]?o?t )(?:train|work ?out|exercise|go to (?:the )?gym))\b[^.?!]{0,30}\b(?:\d+|an?|two|three|four|five|six|few|some|many|couple(?: of)?) (?:weeks?|months?|years?)\b|\b(?:(?:i['’]?m|am|get|getting|come|coming|got|came) back|return\w*|restart\w*|start\w* again)\b[^.?!]{0,40}\b(?:after|from)\b[^.?!]{0,30}\b(?:weeks?|months?|break|holidays?|gap)\b/i;
+const AWAY = /(?:\b(?:not|never|no)|(?:have|had|did)n['’]?t)\b[^.?!]{0,20}\b(?:trained|worked out|exercised|lifted|been to (?:the )?gym|gone to (?:the )?gym|(?<=did ?n['’]?o?t )(?:train|work ?out|exercise|go to (?:the )?gym))\b[^.?!]{0,30}\b(?:\d+|an?|two|three|four|five|six|few|some|many|couple(?: of)?) (?:weeks?|months?|years?)\b|\bstopped (?:training|working out|exercising|going to the gym)\b[^.?!]{0,30}\b(?:weeks?|months?|years?)\b|\b(?:(?:i['’]?m|am|get|getting|come|coming|got|came) back|return\w*|restart\w*|start\w* again)\b[^.?!]{0,40}\b(?:after|from)\b[^.?!]{0,30}\b(?:weeks?|months?|break|holidays?|gap)\b/i;
 /** Back after weeks away: their own sessions, lighter for a while. The AI made up a week of its own (test bank 2026-12-23). */
 function comebackAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
   if (!AWAY.test(message) || unwell(message) || /\b(?:eat|food|protein|weigh|surgery|operation|fracture\w*|covid|dengue|typhoid|malaria|hospital\w*|pregnan\w*|baby|why|lose|lost)\b/i.test(message)) return null;
@@ -173,7 +173,7 @@ Do not make up for the sessions you missed. If you stopped because of an illness
 }
 
 const MUSCLE: [RegExp, RegExp, string][] = [
-  [/\b(?:chest|pecs?)\b/i, /pector/i, 'chest'], [/\b(?:back|lats?)\b/i, /latissimus|trapez|rhomboid/i, 'back'], [/\b(?:quads?|thighs?)\b/i, /quadri/i, 'the front of your thighs'],
+  [/\b(?:chest|pecs?)\b/i, /pector/i, 'chest'], [/\b(?:back|lats?)\b/i, /latissimus|rhomboid/i, 'back'], [/\b(?:quads?|thighs?)\b/i, /quadri/i, 'the front of your thighs'],
   [/\bhamstrings?\b/i, /hamstring|biceps femoris/i, 'hamstrings'], [/\bglutes?\b/i, /glute/i, 'glutes'], [/\bcal(?:f|ves)\b/i, /gastroc|soleus|cal(?:f|ves)/i, 'calves'], [/\blegs?\b/i, /quadri|hamstring|glute|gastroc|soleus|cal(?:f|ves)/i, 'legs'],
   [/\b(?:shoulders?|delts?)\b/i, /delt|shoulder/i, 'shoulders'], [/\bbiceps?\b/i, /biceps brachii/i, 'biceps'], [/\btriceps?\b/i, /triceps/i, 'triceps'], [/\b(?:abs|core)\b/i, /abdominis|oblique|core/i, 'core'],
 ];
@@ -210,7 +210,7 @@ const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
 const ROOM_DOSE: Record<string, string> = { QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
 /** A session for a room without equipment, from the moves the app itself uses: the AI had them row 250 m in a hotel room. */
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
-  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|food|protein|why|week|days|skip|my plan)\b/i.test(message)) return null;
+  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|food|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message))) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
   const ids = ROOM.map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
   return `**${min}-minute session, no equipment**
