@@ -307,6 +307,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
   const lighter = ours.includes('lighter version'), level = /Today's session: [^\n]*level (\d)/i.exec(ours)?.[1];
   const wrong = (s: string) => {
     const t = nums(plain(s));
+    if (/\bis already lighter in the app\b/.test(t)) return false; // the app's own line above the lighter table
     // "Today is a lighter day" beside the session as it stands.
     if (!lighter && ours.includes('Today\'s session') && /\btoday(?:['’]s (?:session|workout))?\b[^.]{0,12}\b(?:is|should be|will be)\b[^.]{0,8}\blighter\b|^\W*lighter day\W+yes\b/i.test(t)) return true;
     // "Go to failure only on your last move" beside 1-3 left in every set (local server talk 2026-12-23).

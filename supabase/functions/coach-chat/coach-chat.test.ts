@@ -3934,6 +3934,8 @@ test('bank: what code answers itself about training, and when it leaves the ques
   // the Workout tab's own names: "Squat (loaded)"
   assert.match(say('With my knee injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['knee']), /\| Squat \(loaded\) \|[^]*\*\*Take care with Squat \(loaded\):\*\*/);
   assert.doesNotMatch(ownSession('Go:\n\n- **RIR:** Leave 1–3 reps in the tank, but go to failure (0 left) only on your last move.\n- **Form:** Brace first.', 'What is my workout today?', WEEK_SHEET, '2026-12-22', false, undefined, false, new Set() as any), /failure/);
+  // a session already made lighter keeps the line that says so above its table (local server talk 2026-12-23)
+  assert.match(ownSession("Today's session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.\n\n| Exercise | Sets |\n|---|---|\n| Squat | 2 x 8 |\n| Row | 2 x 8 |", "Can we make today's workout easier?", WEEK_SHEET, '2026-12-22', false, { lighter: ['2026-12-22'], moved: [], swaps: [] }, false, new Set() as any), /^Today's session is already lighter in the app[^]*rest today\.[^]*lighter version/);
   // every move the app names is one of the lists
   const guide = [...readApp('exercise_guide.dart').matchAll(/^ {2}'(\w{7})': \(name: (['"])(.+?)\2,/gm)], { MOVES } = await import('../_shared/swap.ts'), { listName } = await import('../_shared/session-table.ts');
   assert.ok(guide.length > 40);
