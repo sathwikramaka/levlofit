@@ -2,6 +2,17 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: coach-chat v89 (hostel kitchens, the faults of v88, three owner decisions; owner-approved: merge, this deploy and live questions)
+
+- Pull request 50 merged into `levlo/handbook-book` (`947af88`) after all 12 GitHub checks passed. No migration, no secret changed.
+- Deployed coach-chat (v88 to v89); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and the downloaded live files equal the commit. Hostel meal plans and the app parts wait for the next app release.
+- Owner decisions now live: the crisis reply is unchanged; after a doctor reply for a sore joint or muscle other questions are answered with the doctor line; calories burnt only from a checked Handbook passage (none exists, so none is given).
+- Before the merge all bank questions passed the automatic checks on the free local model gpt-oss:20b.
+- Live questions with temporary accounts, each deleted afterwards (nothing left, other users unchanged). Batch 1, 00:31: 28 asked, all answered, 2 flagged by the checks. Batch 2, 01:33: stopped after 4 because the AI answered "very busy", so that real users keep the coach. The cause is not proven: the free limit per minute, or the first model's daily allowance after batch 1, which leaves two models a minute. The next questions go out one a minute, with one wait and retry.
+- Not asked live: about 60 of the bank's questions, most hostel ones among them. The one hostel day that was asked live kept to food without a stove.
+- Found, fixed on `levlo/coach-moments`, not live: a follow-up reached the AI without the last question and answer; a full day that could not be counted or landed far below the target (941 of 1,520 kcal; 971 without a stove); a home-cooked menu for a wedding; a breakfast "with 30 g protein" with 19 g; a swap that gained 3 g.
+- Found, not fixed: a recipe's protein line counts the rotis and not the dal; two claims without a source (curd and sleep, turmeric).
+
 ## 2026-12-23: coach-chat v88 (faults from a bank of 101 test questions, two owner decisions; owner-approved: merge, this deploy and one live test)
 
 - Pull request 49 merged into `levlo/handbook-book` (`e3b749e`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.

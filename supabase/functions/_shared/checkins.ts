@@ -849,12 +849,14 @@ const TRAINING_TALK = /\b(workouts?|sessions?|train\w*|gym|exercises?|lift\w*|ru
  * never changes calorie or protein targets; trends do (stall, food_off, food_setup). Pain, a medical hold and pregnancy have
  * their own rules and come first, also when they only say it in this chat ([before]: their last messages). Written by code: the answers never reach the model.
  */
+const FASTING = /\b(?:fasting|ramadan|ramzan|roza|navratri|ekadashi|vrat|upwas|upvas)\b/i;
 export function dayAdvice(f: CheckinFacts, about: { message: string; before?: string[]; food: boolean; session: boolean }): { text: string; lighter: boolean } | null {
   const d = [...f.daily].filter((x) => { const ago = daysBetween(x.day, f.today); return ago === 0 || ago === 1; }).sort((a, b) => b.day.localeCompare(a.day))[0];
   if (!d) return null;
   const pain = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day)).slice(-3).some((w) => PAIN.test(w.notes ?? '') && daysBetween(w.day, f.today) <= 7);
   const trained = f.workouts.some((w) => w.day === f.today); // today's session is behind them
-  const training = about.session && !trained && (TRAINING_TALK.test(about.message) || (!about.food && /\b(today|tonight)\b/i.test(about.message))) && !pain && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => UNWELL_TALK.test(t)) && !f.medicalHold && !f.pregnant;
+  const over = /\b(?:finished|completed|done with) (?:my |the |today'?s )?(?:work-?out|session|training|gym)\b/i.test(about.message);
+  const training = about.session && !trained && !over && (TRAINING_TALK.test(about.message) || (!about.food && /\b(today|tonight)\b/i.test(about.message))) && !pain && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => UNWELL_TALK.test(t)) && !f.medicalHold && !f.pregnant;
   const poor = (v: number | null) => v !== null && v <= 2;
   const why = d.soreness === 3 ? 'you were very sore' : poor(d.sleep) && poor(d.energy) ? 'sleep and energy were low' : d.sleep === 1 ? 'you slept very badly' : d.energy === 1 ? 'you had very little energy'
     : lowRecovery(f) ? 'your last 3 check-ins had low sleep or energy' : null;
@@ -862,7 +864,7 @@ export function dayAdvice(f: CheckinFacts, about: { message: string; before?: st
   const said = [
     lighter ? `${why}. Take today's session lighter: one set fewer on each move, and stop each set with 3 or more reps left. Or train as planned if you feel fine.`
       : training && d.workout === 'skipped' ? 'you missed that session. Do the next one as planned; do not add the missed sets on top.' : null,
-    about.food && !/\bhow (?:much|many)\b.*\b(?:in|does|do|has|have)\b|^\s*(?:and|why|how did)\b/i.test(about.message) && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
+    about.food && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => FASTING.test(t)) && !/\bhow (?:much|many)\b.*\b(?:in|does|do|has|have)\b|^\s*(?:and|why|how did)\b/i.test(about.message) && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
   ].filter(Boolean);
   const date = new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   return said.length ? { text: `${DAY_LINE}${date}: ${said.join(' Also, ')}`, lighter } : null;

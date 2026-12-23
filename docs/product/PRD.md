@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (live in coach-chat v85): made-up totals and internal names no longer reach an answer. 2026-12-23 (live in coach-chat v86): sessions and day totals written by code. 2026-12-23 (live in coach-chat v88): faults from a test bank of coach conversations. 2026-12-23 (pull request, not live): hostel kitchens, food questions after a sore joint, the faults of the v88 live test.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (live in coach-chat v85): made-up totals and internal names no longer reach an answer. 2026-12-23 (live in coach-chat v86): sessions and day totals written by code. 2026-12-23 (live in coach-chat v88): faults from a test bank of coach conversations. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test.
 
 ## 1. Summary
 
@@ -152,8 +152,13 @@ through the web app. People with medical conditions are told to involve a doctor
   with enough weigh-ins, one observation, one next step. A week before the account existed is not reported, and
   adherence counts only full weeks since joining (a dash until one has passed).
 - Weight trend, measurements, optional private progress photos, optional body check.
-- Reminders: workout, water with chosen hours, weigh-in, the person's own; opt-in, master switch. Under it: Sunday
-  recap (on), morning Levlofit AI check-in and meal-time nudges (off); each at most once a day and opens its screen.
+- Reminders, one master switch. The coach writes first (`COACH_MOMENTS.md`, next app release): messages from the person's
+  own plan and logs (morning plan, workout, after a missed session, lunch, dinner, water, weekly check-in, progress),
+  two a day by default and one to four by choice, each kind with its own switch and time, quiet hours, and a tap that
+  opens its screen. What is done cancels its message; three missed sessions in silence end them. Nothing about body
+  weight, health, injury or pregnancy is ever shown, and there is no training message under a medical hold, in pregnancy
+  or after pain. On top, only if chosen: water at fixed hours, and the person's own reminders. The weigh-in day is asked
+  in that morning's message. They replace the fixed workout, water, recap, meal and streak nudges.
 - Welcome-back card after 14 days away. No guilt wording anywhere.
 
 ### Game layer (live in 1.1.5)
@@ -166,7 +171,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Levels: level n needs 200 + 50 x (n - 1) EXP. Ranks by level: Iron 1, Bronze 5, Silver 10, Gold 20, Platinum 35,
   Diamond 50, Elite 75, Legend 100.
 - Daily streak: days in a row with any EXP. Every 7th day earns a freeze (2 at most) that covers one missed day; each
-  full streak week adds 10% to the day's EXP, up to 50%. Evening streak nudge at 8:30 pm (on unless turned off).
+  full streak week adds 10% to the day's EXP, up to 50%.
 - Daily quests (the EXP list), one weekly challenge in a fixed six-week rotation, a monthly season with its own ranks
   (Bronze 500 to Diamond 6,000 EXP) and past months kept as trophies; the level never resets.
 - Friends board, opt-in: a chosen name (not the profile name) and an 8-character code; friends see name, level, rank,
@@ -259,7 +264,13 @@ through the web app. People with medical conditions are told to involve a doctor
   - In chat once per check-in; on Today under "Your day" from the next app release.
 - 2026-12-23 (live in coach-chat v84): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
-- 2026-12-23 (pull request, not live): hostel kitchens and the faults of the v88 live test.
+- 2026-12-24 (on `levlo/coach-moments`, not live): when the free AI limit is used up, the coach still gives a day of food, today's workout, a swap, a move or a food figure from the app's own data.
+- 2026-12-24 (on `levlo/coach-moments`, not live): days people write to a coach about.
+  - A religious fast: with a saved health condition the doctor comes before any menu; a vrat gets a day without grains or pulses.
+  - A wedding or party gets how to choose there, not a home-cooked menu. Festivals, travel, exams, boredom, a missed week and a
+    finished session each have a short rule (`COACH_MOMENTS.md`).
+  - A full day of food always has three main meals that add up; one far below the target is replaced from the food data.
+- 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens and the faults of the v88 live test.
   - Food for a hostel or PG room keeps to what the person can cook with: the "What you can cook with" setting, or what they say in the chat
     ("only a kettle", "I have an induction"). Tables, swaps, added foods and tips need no stove or oven unless they have one; meals from the
     mess stay as they are. A short "How to make it" line gives the kettle or no-cook steps. With mess meals and an untouched stove

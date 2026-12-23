@@ -15,6 +15,21 @@ class _DietScreen extends StatefulWidget {
 /// the result (diet_plan.dart weekKey), so a rebuild or a day switch never repeats the search.
 final _weekCache = WeekCache();
 
+/// The week's meals by name, for the coach messages: written here when Diet has built them, read by [_nudgeMeals].
+String get _nudgeMealsKey => 'nudge_meals:${supabase.auth.currentUser?.id}';
+final _nudgeMealsChanged = ValueNotifier(0);
+
+/// Weekday -> meal -> foods as Diet last showed them, or nothing when they belong to another plan.
+Map<int, Map<String, String>> _nudgeMeals(_Json plan) {
+  try {
+    final j = jsonDecode(prefs.getString(_nudgeMealsKey) ?? '{}') as _Json;
+    if (j['plan'] != jsonEncode(plan['nutrition'])) return const {};
+    return {for (final e in (j['meals'] as _Json).entries) int.parse(e.key): (e.value as Map).cast<String, String>()};
+  } catch (_) {
+    return const {};
+  }
+}
+
 class _DietScreenState extends State<_DietScreen> {
   Map<String, Food>? _foods;
   int _day = DateTime.now().weekday - 1;
@@ -160,6 +175,7 @@ class _DietScreenState extends State<_DietScreen> {
       ]);
     }
     final days = [for (final d in week) addShake(d, scoops, kcal: kcal, protein: protein, plant: excluded.contains('dairy'), powder: _choices['protein_powder'] as String?)];
+    _keepForNudges(days, key, messMeals);
     final plan = days[_day];
     final swaps = _swapsFor(key, _day);
     // A swapped meal is the same meal from another day of this week: same templates, diet, budget and kitchen rules.
@@ -520,6 +536,27 @@ class _DietScreenState extends State<_DietScreen> {
     }
   }
 
+  /// The week's lunches and so on, with swaps, for the coach messages (coach_nudges.dart). Kept with the plan they belong
+  /// to: after a new plan nothing old is named. Mess meals are left out: the mess decides those.
+  void _keepForNudges(List<DayPlan> days, String week, List<String> messMeals) {
+    try {
+      final text = jsonEncode({
+        'plan': jsonEncode(widget.data.plan['nutrition']),
+        'meals': {
+          for (var d = 0; d < 7; d++)
+            '${d + 1}': {
+              for (final (mi, m) in days[d].meals.indexed)
+                if (!messMeals.contains(_messKeyOf(m.name))) m.name: mealSummary(days[_swapsFor(week, d)[mi] ?? d].meals.elementAtOrNull(mi) ?? m),
+            },
+        },
+      });
+      if (prefs.getString(_nudgeMealsKey) != text) {
+        prefs.setString(_nudgeMealsKey, text);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _nudgeMealsChanged.value++);
+      }
+    } catch (_) {} // the messages then name no meal
+  }
+
   /// Meal names logged with Ate it today.
   Set<String> _loggedToday() {
     final prefix = '${isoDay(DateTime.now())}|';
@@ -534,6 +571,7 @@ class _DietScreenState extends State<_DietScreen> {
     try {
       final day = isoDay(DateTime.now());
       await supabase.from('food_log').insert([for (final (code, grams) in rows) {'day': day, 'meal': meal, 'food_code': code, 'grams': grams}]);
+      bumpGame();
       HapticFeedback.lightImpact();
       final kept = (prefs.getStringList(_loggedKey) ?? const <String>[]).where((s) => s.startsWith('$day|'));
       await prefs.setStringList(_loggedKey, [...kept, '$day|${m.name}']);

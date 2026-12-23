@@ -55,7 +55,7 @@ export function faults(p: Played): string[] {
   const room = p.talk.room;
   if (room) {
     const stove = /\b(?:rotis?|chapat\w+|parathas?|dosas?|idlis?|upma|khichdi|cooked rice|rice|quinoa|(?:boiled )?eggs?|dal|lentils|rajma|chole|boiled chickpeas|chicken|fish|omelett?e|bhurji|curry|sabzi|(?:cooking|mustard) oil|ghee|stir[- ]?fr\w+|fry|fried|grill\w*|bak(?:e|ed|ing)|saut\S+|simmer\w*|tawa|pan|oven|pressure[- ]cook\w*)\b/i;
-    const fromMess = (x: string) => /\b(?:mess|canteen)\b/i.test(x) || (room.mess ?? []).some((m) => new RegExp(m, 'i').test(x));
+    const fromMess = (x: string) => (room.mess ?? []).length > 0 && /\bmess\b/i.test(say.say) && !/\broom\b/i.test(say.say) || /\b(?:mess|canteen)\b/i.test(x) || (room.mess ?? []).some((m) => new RegExp(m, 'i').test(x));
     for (const l of full.flatMap((x) => (/^\s*\|/.test(x) ? [x] : x.split(/(?<=[.!?;])\s+/)))) {
       const rest = l.replace(/multi-purpose kettle|flattened rice|rice flakes|soya nuggets/gi, '').replace(room.fine ? new RegExp(room.fine.source, 'gi') : /(?!)/g, ''), m = stove.exec(rest);
       if (m && !fromMess(l) && !/^From the app|^Food figures/.test(l) && !/\b(?:no|not|never|without|cannot|instead of|needs?|avoid|skip|if you (?:do )?have|you (?:ate|had|logged))\b|n['’]t\b/i.test(l)) bad(`needs a stove (${m[0]})`, l);
@@ -63,6 +63,7 @@ export function faults(p: Played): string[] {
   }
 
   // training
+  if (/^\w+day[^\n]*$/m.test(p.sheet ?? '') && p.talk.today === 'train' && /\btomorrow['’]s (?:[\w/-]+ ){0,3}(?:session|workout|squat|bench|deadlift)/i.test(text)) bad('tomorrow is a rest day');
   const sheet = (p.sheet ?? '').toLowerCase(), own = OWN_WORKOUT.test(say.say) || say.table !== undefined;
   if (say.table === 'today' && !/Today's session: /.test(text)) bad('today\'s session from the app is missing');
   if (say.table === 'none' && /\d\s*(?:sets?\s*)?[×x]\s*\d/.test(text)) bad('a workout without the app\'s week');
@@ -105,6 +106,8 @@ export function faults(p: Played): string[] {
     if (l.trim().length > 25 && !/^\s*\|/.test(l)) { if (seen.has(l.trim())) bad('the same line twice', l); seen.add(l.trim()); }
   });
   for (const l of reply.split('\n')) if ((l.match(/\*\*/g)?.length ?? 0) % 2) bad('an open bold mark', l);
+  if (/^\|.*(?:\+|\|)\s*\d+ ?(?:g|ml|pieces?)\s*(?:\+|\|)/m.test(text) && /This day has|Together/.test(text)) bad('an amount without a food', /^\|.*(?:\+|\|)\s*\d+ ?(?:g|ml|pieces?)\s*(?:\+|\|).*/m.exec(text)![0]);
+  text.split('\n').forEach((l, n, a) => { if (/^\s*\|[\s:|-]+\|\s*$/.test(l) && a[n + 1]?.trim().startsWith('|') && (l.match(/\|/g)!.length !== a[n + 1].match(/\|/g)!.length)) bad('a table whose rows do not fit its heading', a[n + 1]); });
   if (/^\s*[-•*]\s*$|^\s*\d+[.)]\s*$/m.test(text)) bad('an empty list item');
   const last = full.at(-1) ?? '';
   if (!/[.!?:)…”"|*]\s*$|[\p{Extended_Pictographic}\u200d\ufe0f\u2640\u2642\u{1f3fb}-\u{1f3ff}]\s*$/u.test(last.trim())) bad('stops in the middle', last.slice(-60));

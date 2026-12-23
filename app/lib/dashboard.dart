@@ -1,6 +1,7 @@
 // Dashboard v2: a bento of real numbers. Today first (one action), then the week, then fuel, body and coach,
 // then goals and learning. Nothing here is decorative: every figure comes from the plan or the user's own logs.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 
@@ -22,7 +23,8 @@ import 'diet_plan.dart';
 import 'diet_view.dart';
 import 'exercise_guide.dart' show moveGuide;
 import 'exercises.dart';
-import 'game.dart' show GameCard, bumpGame, syncGame;
+import 'coach_nudges.dart';
+import 'game.dart' show GameCard, bumpGame, gameRefresh, syncGame;
 import 'story.dart' show StoryViewer, openWeekStory, weekStory;
 import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, neverOfferedFoodTags, supabaseDiary;
 import 'handbook.dart';
@@ -52,7 +54,7 @@ import 'tools.dart';
 import 'update_check.dart';
 import 'weekly_report.dart';
 import 'workout_prefs.dart' show WorkoutPrefsSection;
-import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, firstWeekTarget, goalKind, hybridBalance, hybridSwitch, kindWord, reminderSessions, trainingTimeLabel, trainingTimeOptions, weekPlan;
+import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, firstWeekTarget, goalKind, hybridBalance, hybridSwitch, kindWord, trainingTimeLabel, trainingTimeOptions, weekPlan;
 
 part 'dashboard_calendar.dart';
 part 'dashboard_diet.dart';
@@ -255,6 +257,9 @@ class _DashboardState extends State<Dashboard> {
       if (mounted) showPrivacyPolicy(context);
     });
     swapsChanged.addListener(_reloadForSwap);
+    gameRefresh.addListener(_replanNudges);
+    _nudgeMealsChanged.addListener(_replanNudges);
+    _resumed; // start listening
   }
 
   // A swap confirmed in Levlofit AI changes today's session: load it again.
@@ -267,12 +272,33 @@ class _DashboardState extends State<Dashboard> {
 
   void _openFor(String? title) {
     if (title == null || !mounted) return;
-    if (title == recapTitle) {
+    // A coach message: "coach:<kind>" (reminders.dart).
+    switch (title) {
+      case 'coach:morning' || 'coach:workout' || 'coach:missed':
+        _go(_Tab.workout);
+      case 'coach:lunch' || 'coach:dinner':
+        _go(_Tab.diet);
+      case 'coach:water':
+        _go(_Tab.hydration);
+      case 'coach:progress':
+        _go(_Tab.progress);
+    }
+    if (title == recapTitle || title == 'coach:weekly') {
       openWeekStory.value = true; // Progress plays the week's story when it opens
       _go(_Tab.progress);
     }
     if (title == coachTitle) openCoach(context, prompt: 'What does today hold for me?');
     if (mealTitles.contains(title)) _go(_Tab.diet);
+  }
+
+  // A log, a new week of meals or coming back to the app: the coach messages are written again.
+  late final _resumed = AppLifecycleListener(onResume: _replanNudges);
+  Timer? _replan;
+  void _replanNudges() {
+    _replan?.cancel();
+    _replan = Timer(const Duration(seconds: 2), () {
+      if (_loaded case final d? when mounted) _scheduleReminders(d);
+    });
   }
 
   void _reloadForSwap() {
@@ -285,6 +311,10 @@ class _DashboardState extends State<Dashboard> {
   @override
   void dispose() {
     swapsChanged.removeListener(_reloadForSwap);
+    gameRefresh.removeListener(_replanNudges);
+    _nudgeMealsChanged.removeListener(_replanNudges);
+    _resumed.dispose();
+    _replan?.cancel();
     Reminders.tapped.removeListener(_onReminderTap);
     _fabUp.dispose();
     super.dispose();
@@ -413,14 +443,59 @@ class _DashboardState extends State<Dashboard> {
   /// Re-arms reminders for the current plan. Never blocks or breaks the dashboard.
   Future<void> _scheduleReminders(_Data d) async {
     try {
-      // Training days, plus a rest day that carries an add-on session of its own (week_schedule.dart).
-      final sessions = reminderSessions(
-          weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile))));
       // The user's own reminders are optional: a failed read (or the table not there yet) applies the built-in ones
       // and leaves any scheduled custom ones as they are (null), never cancelling them as if they were deleted.
       final custom = await loadCustomReminders().then<List<CustomReminder>?>((l) => l, onError: (Object _) => null);
-      await Reminders.apply(await loadReminderPrefs(), sessions, custom: custom, inApp: _inApp);
+      final settings = await loadReminderPrefs();
+      // Offline or a failed read: the messages already on the phone stay as they are (null).
+      final facts = _offlineAt != null || !settings.enabled ? null : await _nudgeFacts(d, settings).then<NudgeFacts?>((f) => f, onError: (Object _) => null);
+      List<Nudge>? nudges;
+      if (facts != null) {
+        final now = DateTime.now(), key = 'nudges_today:$_uid', saved = prefs.getStringList(key) ?? const <String>[];
+        final sent = sentToday(saved, now);
+        nudges = planNudges(facts, loadNudgePrefs(), now, sent: sent);
+        await prefs.setStringList(key, todaysNudges(sent, nudges, saved, now));
+      }
+      await Reminders.apply(settings, custom: custom, nudges: nudges, inApp: _inApp);
     } catch (_) {}
+  }
+
+  /// What the coach messages may use (coach_nudges.dart): last week, this one and the next, and what is logged so far.
+  Future<NudgeFacts> _nudgeFacts(_Data d, ReminderPrefs settings) async {
+    final now = DateTime.now(), today = _day(now), monday = _monday(now);
+    final [sets as List, food as List, water as List] = await Future.wait<dynamic>([
+      supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', _uid).order('performed_on', ascending: false).limit(300),
+      supabase.from('food_log').select('day, meal').eq('user_id', _uid).order('day', ascending: false).limit(30),
+      supabase.from('water_intake').select('ml').eq('user_id', _uid).gte('taken_at', today.toUtc().toIso8601String()),
+    ]);
+    final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
+    final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile)));
+    final sessions = <DateTime, NudgeSession>{};
+    for (var i = -7; i < 14; i++) {
+      final day = DateTime(monday.year, monday.month, monday.day + i);
+      final s = _sessionOn(d, week, day.weekday, i >= 0 && i < 7 ? d.moves : const []);
+      if (s == null) continue;
+      final ids = checkInjury(s.ids, d.profile['injuries'] as String?).ids;
+      final first = ids.isEmpty ? null : (day == today ? d.swaps[ids.first] : null) ?? ids.first;
+      sessions[day] = (name: (s.goal['name'] ?? s.goal['goal'] ?? 'Your session') as String, first: moveGuide[first]?.name, last: lifts.last[first]);
+    }
+    final active = [..._logged, ...d.water.keys, for (final h in d.habits) h.$1, for (final f in food) DateTime.parse(f['day'] as String), if (water.isNotEmpty) today]..sort();
+    return (
+      name: d.name,
+      sessions: sessions,
+      logged: _logged,
+      active: active.lastOrNull,
+      since: _planSince,
+      best: lifts.best == null ? null : '${moveGuide[lifts.best!.id]?.name ?? 'Your lift'}, ${lifts.best!.kg}',
+      workoutAt: settings.workout,
+      weighIn: settings.weighInWeekday,
+      meals: _nudgeMeals(d.plan),
+      eaten: {for (final f in food) if (f['day'] == _iso(today)) f['meal'] as String},
+      waterMl: water.fold(0, (n, r) => n + (r['ml'] as int)),
+      // Fixed water reminders chosen: the coach adds none.
+      waterTarget: settings.waterEveryH != null ? 0 : waterTarget(d.profile),
+      noTraining: d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy'),
+    );
   }
 
   /// In-app reminder banner: drops in from the top with the Levlofit chime, then leaves on its own.

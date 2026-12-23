@@ -390,7 +390,7 @@ export function summariseFoodLog(rows: Json[]): FoodDay[] {
 // ---- food talk ---------------------------------------------------------------------------------------------
 
 const FOOD =
-  /\b(eat|eats|eating|ate|food|foods|meal|meals|breakfast|lunch|dinner|snack|snacks|recipe|recipes|cook|cooking|diet|nutrition|protein|calorie|calories|kcal|macro|macros|carb|carbs|fat|fats|fibre|fiber|sugar|veg|vegetarian|vegan|nonveg|supplement|supplements|creatine|whey|shake|smoothie|drink|milk|egg|eggs|paneer|dal|rice|roti|chapati|bread|fruit|fruits|nuts?|soya|tofu|chicken|fish|mutton|hungry|craving|cravings|fasting|grocery|groceries|restaurant|order|cheat)\b/i;
+  /\b(eat|eats|eating|ate|food|foods|meal|meals|breakfast|lunch|dinner|snack|snacks|recipe|recipes|cook|cooking|diet|nutrition|protein|calorie|calories|kcal|macro|macros|carb|carbs|fat|fats|fibre|fiber|sugar|veg|vegetarian|vegan|nonveg|supplement|supplements|creatine|whey|shake|smoothie|drink|milk|egg|eggs|paneer|dal|rice|roti|chapati|bread|fruit|fruits|nuts?|soya|tofu|chicken|fish|mutton|hungry|craving|cravings|fasting|grocery|groceries|restaurant|order|cheat|kha(?:u|oo|na|ana|aana|oon|un)|khana)\b/i;
 
 // ---- what the app cannot do ----------------------------------------------------------------------------------
 
@@ -419,6 +419,75 @@ export function crashAnswer(message: string, kcal: number, pace: unknown, gainin
     `Your plan gives you ${kcal.toLocaleString('en-US')} kcal a day.${lo > 0 ? ` That is a loss of about ${lo} to ${hi} kg a week${kg ? `, so ${kg} kg takes about ${Math.ceil(kg / hi)} to ${Math.ceil(kg / lo)} weeks` : ''}. You keep your muscle that way, and you can still train.` : ''}`,
     '**Start today:** eat your planned meals with protein in each one, and log what you eat. Ask me for a day of food and I write one that fits your plan.'].join('\n\n');
 }
+/**
+ * "Going to a wedding tonight, how do I manage the food?" (live test 2026-12-24: the AI drew a menu of home-cooked chicken
+ * and brown rice for it). Nobody chooses the menu there, so the answer is how to pick from it. [terms]: what they do not eat.
+ */
+export function eventAnswer(message: string, gaining: boolean, terms: string[], eatsMeat: boolean): string | null {
+  const m = message.toLowerCase(), festival = !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet)\b/.test(m);
+  if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|diwali|deepavali|holi|eid|christmas|onam|pongal|festival)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|everywhere|is here|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|sweets?|manage|handle)\b/.test(m)
+    || /\b(?:work-?out|train\w*|alcohol|drink\w*|beer|wine|yesterday|ate|overate|recipe|cook|host\w*|pain|sugar|diabet\w*|insulin|medicine|allerg\w*)\b/.test(m)) return null;
+  const foods = [...(eatsMeat ? ['tandoori chicken', 'grilled fish'] : []), 'paneer tikka', 'dal', 'chana', 'rajma', 'curd'].filter((f) => !restrictedMentions(f, terms).length).slice(0, 4);
+  if (festival) return ['Enjoy the festival. A few sweets do not undo your plan, so there is nothing to pay back after them.',
+    ['- **Choose:** the one or two sweets you like most, and leave the ones you only eat because they are there.', '- **When:** after a normal meal with a protein food, not on an empty stomach.', '- **How much:** a small serving, eaten slowly. Put the box away after it.', '- **Your day:** eat your planned meals as usual. Do not skip one to make room, and do not train extra for it.', '- **Gifts:** share them, so they are not in the kitchen for weeks.'].join('\n'),
+    'Jaggery and "sugar-free" sweets still have calories, so the same small serving goes for them.'].join('\n\n');
+  return ['Go and enjoy it. One meal does not undo your plan, so there is nothing to earn before it or pay back after it.',
+    ['- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
+      `- **First plate:** ${foods.length ? `a protein food (${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}), ` : ''}salad or a vegetable dish, then rice or bread.`,
+      '- **Look first:** see the whole buffet, then take what you really like and leave the rest.',
+      `- **Sweets and fried snacks:** ${gaining ? 'they fit while you are gaining weight; have them after the protein.' : 'pick the one or two you like most, in a small serving.'}`,
+      '- **Tomorrow:** back to your planned meals. No skipped meals and no extra cardio.'].join('\n'),
+    'Not sure what a dish is made of? Ask before you take it.'].join('\n\n');
+}
+/**
+ * A journey, or weeks with no time, in words from code: with a rule alone the smaller AI model still packed chicken and
+ * fish for two days on a train, and called one move a day a full-body session (local test 2026-12-24).
+ */
+export function busyAnswer(message: string, terms: string[], injured: boolean, eatsEggs: boolean): string | null {
+  if (message.length > 250 || /\b(?:pain\w*|hurts?|sick|fever|ill|injur\w*|pregnan\w*|diabet\w*|insulin|medicine)\b/i.test(message)) return null;
+  const fits = (foods: string[]) => foods.filter((f) => !restrictedMentions(f, terms).length), or = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0]);
+  if (MOMENTS[0][0].test(message) && /\b(?:eat\w*|foods?|meals?|diet|protein)\b/i.test(message)) {
+    const pack = fits(['roasted chana', 'peanuts', 'almonds', 'bananas or apples', 'plain roti or thepla']), buy = fits(['dal and rice', 'sealed curd', 'packed milk', ...(eatsEggs ? ['freshly cooked eggs'] : [])]);
+    return ['A journey needs a simple version of your plan, not the whole plan.',
+      [...(pack.length ? [`- **Pack:** ${pack.join(', ')}. They keep without a fridge.`] : []), ...(buy.length ? [`- **Buy on the way:** ${or(buy)}, hot or sealed. Have one protein food at each meal.`] : []),
+        '- **Leave out:** cooked food, meat, fish or dairy that has stood in the heat for hours.', '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
+      `**Training:** a couple of days off costs you nothing. ${injured ? 'Walk a little and stretch when you can, only as far as nothing hurts.' : 'Walk a little when you can. If you have a room, do 10 minutes of squats, push-ups against a table and planks.'} When you are back, go on with your next planned session; after more than a week away, start a little lighter.`].join('\n\n');
+  }
+  if (/\b(?:exams?|deadlines?|very little time|no time|too busy|hardly any time)\b/i.test(message) && /\b(?:least|minimum|enough|how do i (?:keep|stay|manage|train)|what (?:can|should|do) i do)\b/i.test(message) && !/\b(?:eat\w*|foods?|cook\w*|meals?|today|tonight)\b/i.test(message))
+    return ['The least that keeps your habit is one or two short sessions a week. You lose very little in a few weeks, and your plan waits for you.',
+      ['- **Each short session:** open your next session in the **Workout** tab, warm up, and do only its first three moves, two sets each.', '- **No time even for that:** take a 10 minute walk between study or work blocks.', '- **Food:** keep your planned meals, with a protein food in each one.', '- **Sleep:** protect it before extra training.'].join('\n'),
+      'When this is over, go back to your full sessions and start the first one a little lighter. If the busy time lasts longer, ask me for fewer days a week and I will change the plan.'].join('\n\n');
+  return null;
+}
+const FAST = /\b(?:fast(?:s|ing)|(?:keep|keeping|on|my|a) (?:\w+ )?fast|ramadan|ramzan|roza|navratri|navaratri|ekadashi|vrat|upwas|upvas)\b/i;
+const VRAT = /\b(?:navratri|navaratri|ekadashi|vrat|upwas|upvas|falahar|phalahar)\b/i;
+/** What a vrat leaves out: grains and pulses (local test 2026-12-24: chickpeas, rajma and soya for "no grains or dal"). */
+export const fastTerms = (message: string) => (VRAT.test(message) || FAST.test(message) && /\bno (?:grains?|dals?|cereals?|pulses)\b/i.test(message)
+  ? ['grains', 'pulses', 'lentils', 'dal', 'chickpeas', 'chana', 'rajma', 'beans', 'sprouts', 'soya', 'tofu', 'rice', 'wheat', 'roti', 'bread', 'oats', 'poha', 'quinoa', 'besan', 'rava', 'suji', 'semolina', 'daliya', 'muesli', 'corn flakes', 'jowar', 'bajra', 'ragi'] : []);
+/** A religious fast. With a saved condition the doctor comes before any menu; a vrat gets a menu its rules allow. */
+export function fastAnswer(message: string, condition: boolean, terms: string[]): string | null {
+  if (message.length > 250 || !FAST.test(message) || /\bfasting (?:blood|sugar|glucose|insulin)\b|\b(?:broke|ended|finished|over|yesterday)\b/i.test(message)) return null;
+  if (condition) return ['Speak to your doctor before you start this fast. With a health condition, long hours without food or water can be risky, and I cannot tell you whether it is safe for you.',
+    '**Ask your doctor:**\n- Is this fast safe for me, and for how many days?\n- What do I do about my medicines on fasting days? Never change them yourself.\n- How much should I drink, and what should I check at home?',
+    '**If they say yes:** keep training light and close to a meal, and put a protein food in every meal you do eat. Tell me the hours you can eat, and I will plan the meals around them.',
+    '**Stop the fast and get medical help** if you feel shaky, sweaty, confused, faint or very unwell. Your health comes first.'].join('\n\n');
+  if (!fastTerms(message).length || !/\b(?:eat\w*|foods?|meals?|diet|protein|menu|kha\w*)\b/i.test(message)) return null;
+  const rows = [['Morning', '300 ml milk', '20 g almonds', '1 banana'], ['Midday', '100 g paneer', '200 g boiled potato', '100 g cucumber'], ['Afternoon', '30 g peanuts', '1 apple'], ['Night', '150 g curd', '150 g sweet potato', '20 g walnuts']]
+    .map(([meal, ...foods]) => [meal, foods.filter((f) => !restrictedMentions(f, terms).length)] as const).filter(([, foods]) => foods.length);
+  return ['Here is a day without grains or dal. Fasting rules differ from family to family, so leave out what yours does not allow.',
+    ['| When | Foods |', '|---|---|', ...rows.map(([meal, foods]) => `| ${meal} | ${foods.join(' + ')} |`), '| **Total** | |'].join('\n'),
+    `- **Protein:** ${restrictedMentions('milk', terms).length ? 'nuts and peanuts carry most of it here' : 'milk, curd and paneer carry most of it, so have one of them in every meal'}. You may end below your usual target for these days; that is fine.\n- **For energy:** sabudana, makhana, or kuttu or singhara flour, if your fast allows them.\n- **Water:** keep drinking through the day unless your fast leaves it out.`].join('\n\n');
+}
+/** What a good coach does on the days people write about (docs/product/COACH_MOMENTS.md): one short rule, sent only with a message about that day. */
+const MOMENTS: [RegExp, string][] = [
+  [/\b(?:on|by|in) (?:a|the) (?:train|bus|flight|plane|car)\b|\btravel(?:l?ing)?\b|\bjourney\b|\bhotel\b|\btrip\b|\bflight\b/i, 'They are travelling. Food: name 4 or 5 things that fit their diet and keep without a fridge, and what to pick at a station or stop; no food table and no plan for a whole day. Training: a couple of days off costs nothing, so name rest or a 10 minute walk or bodyweight routine that respects their injuries, in one line; no gym moves, no exercise table. Then the next planned session as usual.'],
+  [/\b(?:diwali|deepavali|holi|eid|christmas|onam|pongal|sankranti|rakhi|raksha bandhan|durga puja|festival|mithai|sweets everywhere)\b/i, 'It is a festival. Let them enjoy it: choose the one or two sweets they like most, after a normal meal with protein, in a small serving. No food table, no plan for the day, no lighter meals, no walk or workout to pay for a sweet, no claim that jaggery, nuts or water make sugar harmless.'],
+  [/\b(?:exams?|deadline|very little time|no time|too busy|least i can do|hardly any time)\b/i, 'They have very little time for a while. Give the least that keeps the habit: one or two short full-body sessions a week from their own plan, first moves first, and planned meals kept simple. Moves as a bullet list, not a table. Say that a lighter spell loses little and the plan is there afterwards.'],
+  [/\b(?:bored|boring|same (?:old )?(?:workouts?|exercises?|routine)|monotonous)\b/i, 'They are bored. Keep the plan and its big moves, and change one or two smaller moves for others that train the same muscle. Ask which move bores them most; on a training day they can write "swap" and that move here, and you offer replacements. No longer sessions, no other pace or calories, and name no menu or setting.'],
+  [/\bmissed (?:the |a |my )?(?:whole |entire |full )?(?:last )?(?:week|month|few|two|three)\b|\bstart (?:over|again)\b|\b(?:back|return\w*) (?:after|from) (?:a |two |three |\d+ )?(?:weeks?|months?|break)\b/i, 'They missed some time. No blame and no starting over. Go on with the next planned session at a manageable load, a little under the last one, and do not add the missed sessions. One short answer: no food targets, nothing about logs they did not ask for.'],
+  [/\b(?:just |have |i )?(?:finished|completed|done with) (?:my |the |today'?s )?(?:work-?out|session|training|gym)\b/i, 'They have finished a session. Be glad with them in two or three sentences: one real fact from their log if there is one, never moves or numbers you cannot see; then food with protein at the next meal and rest. No advice for a session that is over.'],
+];
+export const momentRule = (message: string): string => { const m = message.length <= 300 ? MOMENTS.find(([re]) => re.test(message)) : undefined; return m ? `THIS MOMENT: ${m[1]}` : ''; };
 /** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();

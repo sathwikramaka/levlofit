@@ -83,7 +83,7 @@ export const kitchenRule = (k: Kitchen) => `KITCHEN (this goes before every othe
 export function howTo(names: string[], k: Kitchen, dairy = true, before = ''): string {
   const has = (re: RegExp) => names.some((n) => re.test(n)), hot = k.have.has('kettle') || k.have.has('multi_kettle');
   const tips = [
-    has(/^dry oats/) && (hot || k.have.has('microwave') ? `Oats: stir into just-boiled water${dairy ? ' or hot milk' : ''} and cover for 3 to 4 minutes.` : `Oats: soak overnight in ${dairy ? 'milk, curd or ' : ''}water in a covered bowl and eat them cold.`),
+    has(/^dry oats/) && (hot || k.have.has('microwave') ? `Oats: stir into just-boiled water${dairy && (k.have.has('multi_kettle') || k.have.has('microwave')) ? ' or hot milk' : ''} and cover for 3 to 4 minutes.` : `Oats: soak overnight in ${dairy ? 'milk, curd or ' : ''}water in a covered bowl and eat them cold.`),
     has(/^dry soya chunks/) && 'Soya chunks: soak in boiling water for 10 minutes, squeeze the water out, then add salt, lemon and masala.',
     has(/^dry poha/) && (hot ? 'Poha: cover with just-boiled water for 3 to 4 minutes, drain, then add lemon, salt and onion.' : 'Poha: rinse, add a little water and microwave covered for about 2 minutes.'),
     has(/^(?:cooked (?:brown )?rice|cooked (?:moong|masoor) dal|boiled egg)/) && k.have.has('multi_kettle') && 'Rice, dal and eggs: cook them in the multi-purpose kettle; its manual gives the water and time.',
@@ -111,9 +111,13 @@ export function withinKitchen(reply: string, k: Kitchen, message: string): strin
   const h = k.have, mess = k.mess.length ? new RegExp(`\\b(?:${k.mess.join('|')})\\b`, 'i') : null;
   // A plain kettle is for water only: "just warm the dal in the kettle" (test bank 2026-12-23).
   const inKettle = (s: string) => !h.has('multi_kettle') && /\b(?:warm|heat|reheat|cook|boil|simmer|make)\b(?! (?:\w+ ){0,3}water\b)[^.]*\b(?:in|inside) (?:the|your|a|an) (?:electric )?kettle\b/i.test(s) && !/\b(?:not|never|no|cannot)\b|n['’]t\b/i.test(s);
-  const wrong = (s: string) => inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
+  // Boiling water softens soya chunks and poha; it does not cook dried pulses, and half-cooked beans make people ill (test bank 2026-12-24).
+  const soaked = (s: string) => /\b(?:chickpeas?|rajma|(?:kidney |black |dried )?beans?|lentils?|(?<!roasted )chana)\b/i.test(s) && /\b(?:soak\w*|steep\w*|cover\w*|pour\w*)\b[^.]*\b(?:boil(?:ing|ed)|hot) water\b/i.test(s) && !/\b(?:not|never|cannot|canned|tinned)\b|n['’]t\b/i.test(s);
+  const wrong = (s: string) => soaked(s) || inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
     || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
     && !(NOT_THIS.test(s) && !/\bavoid suggesting\b/i.test(s)) && !EATS_OUT.test(!h.has('microwave') && /microwav/i.test(s) ? s.replace(/\b(?:ready|pre)[- ]?(?:made|cooked)\b/gi, '') : s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
+  if (!h.has('multi_kettle') && !h.has('microwave')) reply = reply.replace(/\bhot milk\b/gi, 'milk');
+  if (!h.has('multi_kettle')) reply = reply.split('\n').map((line) => (/^\s*\|.*\bmilk\b/i.test(line) ? line.replace(/\| *(?:boil|heat|warm)\w*(?: it| the milk| milk)? in (?:the |a |your )?(?:electric )?kettle\b[^|]*/i, '| Cold, or warmed outside the kettle: it is for water only ') : line)).join('\n');
   let cut = false;
   const lines = reply.split('\n').flatMap((line) => {
     if (/^\s*\|/.test(line)) return [line];

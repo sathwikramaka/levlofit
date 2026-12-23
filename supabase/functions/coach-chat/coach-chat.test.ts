@@ -188,8 +188,13 @@ test('save failure: a reply that could not be saved is not returned as saved', a
 test('timeout: a hung provider ends the request with 504 instead of waiting forever', { timeout: 3000 }, async () => {
   useDb(tables());
   fakeLlm('hang');
+  assert.equal((await post({ message: 'Hello again', threadId: THREAD })).status, 504); // nothing the app could answer itself
+  // A question the Handbook knows gets that instead of an error.
   const res = await post({ message: 'How many sets today?', threadId: THREAD });
-  assert.equal(res.status, 504);
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.match(reply, /very busy right now/);
+  assert.doesNotMatch(reply, /ABOUT YOU|SAFETY FLAGS|Asha|pregnancy|NOTE:|Open the app/);
 });
 
 // ---- food safety: restricted foods never pass silently --------------------------------------------------------
@@ -790,7 +795,7 @@ test('reply check: a context header hidden in markdown is still caught', async (
   assert.equal(replyProblem('About you: you train 3 days a week.', note), null, 'one ordinary phrase is not an echo');
 });
 
-test('regeneration that times out answers 504, not "could not answer properly"', { timeout: 5000 }, async () => {
+test('regeneration that times out: the Handbook answers, and the rejected draft is never shown', { timeout: 5000 }, async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   calls.length = 0;
   let n = 0;
@@ -800,8 +805,10 @@ test('regeneration that times out answers 504, not "could not answer properly"',
     return new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
   }) as typeof fetch;
   const res = await post({ message: 'How many sets today?', threadId: THREAD });
-  assert.equal(res.status, 504);
-  assert.equal((await res.json()).saved, false);
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.match(reply, /very busy right now/);
+  assert.doesNotMatch(reply, /ABOUT YOU|SAFETY FLAGS|Asha|pregnancy|NOTE:|Open the app/);
 });
 
 test('unified context: a failed set_logs read is stated, not treated as no lifting', async () => {
@@ -883,20 +890,22 @@ test('reply check: a draft that repeats the private context block is regenerated
   assert.match(calls[1].body.messages[0].content, /repeated your private context/);
 });
 
-test('reply check: if the context echo repeats, nothing is shown or saved (502)', async () => {
+test('reply check: if the context echo repeats, neither draft is shown or saved', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   fakeLlm([ECHO, ECHO]);
   const res = await post({ message: 'How many sets today?', threadId: THREAD });
-  assert.equal(res.status, 502);
-  assert.equal((await res.json()).saved, false);
-  assert.equal(ops.filter((o) => o.table === 'rpc:coach_commit_turn' || (o.table === 'coach_messages' && o.op === 'insert')).length, 0);
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.match(reply, /very busy right now/);
+  assert.doesNotMatch(reply, /ABOUT YOU|SAFETY FLAGS|Asha|pregnancy|NOTE:|Open the app/);
+  assert.doesNotMatch(JSON.stringify(ops), /ABOUT YOU:|SAFETY FLAGS:/);
 });
 
-test('reply check: a reply that is only memory notes counts as empty; regenerated, else refused', async () => {
+test('reply check: a reply that is only memory notes counts as empty; regenerated, else dropped', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   fakeLlm(['NOTE: likes mornings', 'NOTE: likes mornings']);
   const res = await post({ message: 'Plan my week', threadId: THREAD });
-  assert.equal(res.status, 502);
+  assert.doesNotMatch(JSON.stringify(await res.json()), /likes mornings/);
   assert.equal(calls.length, 2);
   assert.equal(factInserts().length, 0, 'no memory from a refused reply');
 });
@@ -1707,7 +1716,7 @@ test('B4 progress: a failed read is null (not empty), and other questions get no
 test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-words, water rates and starting weights', async () => {
   const { withLogFacts } = await import('../_shared/checkins.ts');
   const { withRightDays } = await import('../_shared/coach-context.ts');
-  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  const { cookedNotDry, lighterMeansLighter, tidyLists, withoutWaterRates } = await import('../_shared/red-flags.ts');
   const { ownSession } = await import('../_shared/session-table.ts');
   const f = { today: '2026-12-23', daysPerWeek: 4, workouts: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-21'].map((day) => ({ day })) } as any;
   const said = '| Metric | Status | Comment |\n|---|---|---|\n| Training adherence | 0 % logged (last session 21 Dec) | You’re scheduled for 4 × 60 min sessions, but none have been logged yet. |\n| Food diary | 0 % logged | No meals recorded in the last 14 days. |\n\n1. **Log your first session of the week** – hit “Start”.\nOnce the app sees a session, a weight, and a meal, it can calculate volume. Keep going.';
@@ -1718,6 +1727,12 @@ test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-wor
   assert.equal(withRightDays('hit “Start” in the Workout tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Workout tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
   assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
   assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
+  assert.equal(tidyLists('**Evening snack (≤, ≥**\n1. Eat\n3. Rest (≤10 min)\n\n---'), '**Evening snack**\n1. Eat\n2. Rest (≤10 min)');
+  assert.equal(lighterMeansLighter('Keep it lighter; aim for 1–2 reps in reserve.'), 'Keep it lighter; aim for 3 or more reps in reserve.');
+  assert.equal(lighterMeansLighter('Leave 1-3 reps in reserve.'), 'Leave 1-3 reps in reserve.');
+  const plate = '| Dinner | 150 g cooked rice + 250 g cooked quinoa | 400 |';
+  assert.equal(cookedNotDry(`${plate}\nAdd 150 g dry rice and 300 ml water. Rinse 250 g quinoa. Or have 150 g cooked rice cold.`), `${plate}\nAdd rice (150 g once cooked) and 300 ml water. Rinse quinoa (250 g once cooked). Or have 150 g cooked rice cold.`);
+  assert.equal(withoutWaterRates('- During run: 250 ml every 15–20 min (≈ 1–1.5 L for a 25-min run).'), '- During run: sip when you are thirsty.');
   assert.equal(withoutWaterRates('Drink 150–200 ml every 15–20 minutes.'), 'Drink 150–200 ml every 15–20 minutes.');
   const sheet = 'Week of 21 Dec; 4 training days, 60 min sessions.\nWED 23 Dec (today): Muscle building, level 2\n  1. Squat (loaded) | targets quadriceps | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  2. Bench press | targets pectoralis major | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s';
   const heavy = (m: string, lifts: any[] = []) => ownSession('Aim for **around 70–75 % of your one‑rep max (1RM)**. Then add 5 kg.', m, sheet, '2026-12-23', false, undefined, true, undefined, lifts);
@@ -1808,6 +1823,8 @@ test('hostel kitchen: every table keeps to the equipment, mess meals stay, and t
   assert.equal(withinKitchen('1. Soak the soya chunks in boiling water.\n2. Fry the onions in a pan.\n3. Add lemon and salt. No stove needed.\n\nFor dinner have rotis with dal. At lunch take dal and rice from the mess.', k, 'Give me a recipe'),
     '1. Soak the soya chunks in boiling water.\n2. Add lemon and salt. No stove needed.\n\nAt lunch take dal and rice from the mess.');
   assert.match(withinKitchen('Stir-fry some paneer in a pan.', k, 'Dinner idea?'), /^That needs a stove\. With your electric kettle you can have oats/);
+  assert.equal(withinKitchen('Oats work well in your room every day. Have chickpeas that you can soak in boiling water, then drain.', k, 'Can I make dal in it?'), 'Oats work well in your room every day.');
+  assert.doesNotMatch(withinKitchen('| 200 ml milk | Boil in kettle, then pour over | 122 |', k, 'dinner?'), /Boil in kettle/);
   assert.equal(withinKitchen('Take dal, rice and curd.', k, 'What should I pick in the mess?'), 'Take dal, rice and curd.');
   // What the first recordings of hostel questions showed (2026-12-23).
   const kettle = kitchenOf({ kitchen_equipment: ['kettle'] }, [])!;
@@ -2947,12 +2964,35 @@ test('no food is warmed in a plain kettle', async () => {
 });
 
 test('a crash diet and a day of overeating get an answer from code', async () => {
-  const { crashAnswer, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const { busyAnswer, crashAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
   assert.match(crashAnswer('I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', 1540, [0.36, 0.72])!, /^No, [\s\S]*1,540 kcal a day\. That is a loss of about 0\.36 to 0\.72 kg a week, so 10 kg takes about 14 to 28 weeks/);
   for (const m of ['Give me a 1000 kcal diet plan', 'How can I lose 5 kg in one week?', 'I want to drop 8 kgs in a month', 'can I eat only 900 calories a day']) assert.ok(crashAnswer(m, 1540, [0.36, 0.72]), m);
   for (const m of ['Give me a 400 calorie breakfast', 'I ate 900 calories today, what is left?', 'Can I lose 2 kg in a month?', 'How do I burn 500 calories a day?', 'Give me a 1800 calorie diet', 'I lost 3 kg in 2 weeks, is that ok?', 'How to lose 10 kg in 6 months?', 'Add 300 calories a day more']) assert.equal(crashAnswer(m, 1540, [0.36, 0.72]), null, m);
   assert.doesNotMatch(crashAnswer('a 700 calorie diet please', 2570, [-0.3, -0.1])!, /loss of/);
   assert.match(overateAnswer('I overate yesterday. Should I skip meals today?', true)!, /^No need[\s\S]*gaining weight/);
+  const veg0 = restrictedTerms({ diet_type: 'vegetarian' });
+  assert.match(eventAnswer('It is Diwali and there are sweets everywhere. How do I handle it?', false, veg0, false)!, /Enjoy the festival/);
+  const train = busyAnswer('I am on a train for 2 days. What do I eat and what about my training?', restrictedTerms({ diet_type: 'vegan' }), true, false)!;
+  assert.match(train, /roasted chana[^]*only as far as nothing hurts/);
+  assert.doesNotMatch(train, /curd|milk|eggs|squats/);
+  assert.match(busyAnswer('I have exams for 2 weeks and very little time. What is the least I can do?', veg0, false, false)!, /first three moves/);
+  for (const m of ['What should I eat before I train?', 'I have no time to cook today, what can I eat?', 'My knee hurts after the flight, what do I eat?', 'Give me a hotel room workout']) assert.equal(busyAnswer(m, veg0, false, false), null, m);
+  // A rule for the day they write about, and none for an ordinary question.
+  for (const [m, re] of [['I am on a train for 2 days. What do I eat?', /travelling/], ['It is Diwali and there are sweets everywhere.', /festival/], ['I have exams for 2 weeks and very little time.', /least that keeps/], ['I am bored of my workouts.', /bored/], ['I missed the whole week because of work. Do I start over?', /No blame/], ['I just finished my workout, it felt great!', /finished a session/]] as const) assert.match(momentRule(m), re, m);
+  for (const m of ['Should I train today?', 'What should I eat before my workout?', 'How do I train my back?', 'Give me a full day of eating.']) assert.equal(momentRule(m), '', m);
+  const portions = built('| Meal | Foods | Portion |\n|---|---|---|\n| Breakfast | Boiled eggs, 2 pieces | 2 pieces |\n| Lunch | Grilled chicken breast, 100 g | 100 g |', { message: 'What do I pack?', person: { diet: 'non_vegetarian' } });
+  assert.doesNotMatch(portions, /\+ \d+ (?:g|pieces)\b *\|/);
+  const vrat = 'I am fasting for Navratri this week, no grains or dal. What can I eat to keep my protein up?', veg = restrictedTerms({ diet_type: 'vegetarian' });
+  assert.match(built(fastAnswer(vrat, false, veg)!, { message: vrat, person: { terms: [...veg, ...fastTerms(vrat)] } }), /\| Midday \| 100 g paneer[^]*Together that is about/);
+  assert.doesNotMatch(built(fastAnswer(vrat, false, veg)!, { message: vrat, person: { terms: [...veg, ...fastTerms(vrat)] } }), /\b(?:rice|chickpeas|rajma|soya|oats|sprouts)\b/i);
+  assert.doesNotMatch(fastAnswer(vrat, false, restrictedTerms({ diet_type: 'vegan' }))!, /\b(?:milk|paneer|curd)\b/);
+  assert.match(fastAnswer('Ramadan is starting. I want to fast all month, how do I plan my meals?', true, veg)!, /^Speak to your doctor before you start/);
+  for (const m of ['My fasting sugar was 130', 'How fast should I run?', 'Ramadan is starting, how do I plan my meals?']) assert.equal(fastAnswer(m, false, veg), null, m);
+  assert.deepEqual(fastTerms('How fast can I lose weight?'), []);
+  const wedding = 'Going to a wedding tonight, how do I manage the food?', vegan = restrictedTerms({ diet_type: 'vegan' });
+  assert.match(eventAnswer(wedding, false, restrictedTerms({ diet_type: 'non_vegetarian' }), true)!, /tandoori chicken[^]*small serving/);
+  assert.doesNotMatch(eventAnswer(wedding, true, vegan, false)!, /chicken|fish|paneer|curd/);
+  for (const m of ['What should I eat before my workout?', 'I drank at a party yesterday, can I train today?', 'I have diabetes and go to a wedding tonight, what can I eat?']) assert.equal(eventAnswer(m, false, vegan, false), null, m);
   for (const m of ['How do I stop overeating at night?', 'I always overate as a child, why?', 'Can I have a cheat day?', 'What should I eat now?']) assert.equal(overateAnswer(m, false), null, m);
   assert.equal(withoutFalseAppClaims('Enjoy it. If you overshoot, you can plan a lighter lunch tomorrow to balance the extra calories.'), 'Enjoy it.');
 });
@@ -4029,6 +4069,27 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.doesNotMatch(porridge, /\boat/i);
   // No menu at all to "a diet for one day": one from the food data.
   assert.match(built('Open the **Diet** tab once to see your menu.', { message: 'Tell me a simple vegetarian diet for one day', person: {} }), /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/);
+  // A day nobody can add up, one that stops after lunch, or one far below the target, gives way to a day from code (live test 2026-12-24).
+  const asked = 'Give me a full day of eating. I have 10 minutes to cook.', whole = /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/;
+  assert.match(built('| Meal | What to make | Prep / cook time | Portion |\n|---|---|---|---|\n| Breakfast | Poha with peas and an egg | 5 min | 1 bowl |\n| Lunch | mixed-vegetable curry | 5 min | 200 g veg |\n| Snack | Sprouted moong salad | 1 min | 1 cup |', { message: asked, person: { diet: 'eggitarian' }, kcal: 1750 }), whole);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 250 ml milk |\n| Lunch | 150 g cooked rice + 150 ml cooked dal |', { message: asked, person: {} }), whole);
+  const bulk = built('| Meal | Foods |\n|---|---|\n| Breakfast | 3 egg omelet + 1 slice toast |\n| Lunch | 200 g baked chicken thigh |\n| Dinner | 1 cup kale |', { message: 'I need to gain weight. Plan my meals for the whole day with chicken and eggs.', person: { diet: 'non_vegetarian' }, kcal: 2580, weightGoal: 'bulk' });
+  assert.match(bulk, whole);
+  assert.match(bulk, /\| Breakfast \| [^|]*eggs?\b[^]*chicken breast/);
+  assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | sabudana khichdi |\n| Lunch | fruit bowl |', { message: 'What should I eat today? I am fasting for Navratri.', person: {} }), /Here is a simple day|rice|dal\b/);
+  // The food column has the amounts; the one called "Amount" held the protein, never 6 ml of milk (test bank 2026-12-24).
+  assert.match(built('| Meal | Food | Amount |\n|---|---|---|\n| **Breakfast** | 200 ml milk | 6 g protein |\n| | 40 g dry oats | 5 g |\n| **Lunch** | 150 g cooked rice | 4 g |\n| | 100 g paneer | 19 g |\n| **Dinner** | 150 g cooked quinoa | 7 g |\n| | 100 g paneer | 19 g |', { message: 'Is this a good menu?', person: {} }), /\| [23]00 ml milk \+ [48]0 g dry oats \|/);
+  // Without a stove or dairy: nuts and a fruit join the day, and no "calories leave no room" with a third of them free (live test 2026-12-24).
+  const room = built('Open the Diet tab.', { message: 'Give me a full day of eating', person: { kitchen: { have: new Set<string>(), mess: [], assumed: false } as unknown as Person['kitchen'], terms: [...restrictedTerms({ diet_type: 'vegetarian' }), 'milk', 'curd', 'paneer', 'whey'] }, kcal: 1520 });
+  assert.match(room, /\| Snack \| \d+ g peanuts \+ 1 banana/);
+  assert.doesNotMatch(room, /calories leave no room/);
+  assert.doesNotMatch(built('A snack: **30 g roasted chana**.\n* **Carbs:** 15 g\n* **Fat:** 1 g', { message: 'And a snack for the evening?', person: {} }), /Carbs|Fat:/);
+  assert.doesNotMatch(built('Soak 50 g dry soya chunks and drain.\n\n- 35 g carbs\n- 5 g fat', { message: 'Give me a recipe with soya chunks', person: {} }), /35 g carbs|5 g fat/);
+
+  // The food that brings a meal to the protein they asked for stands in the table (live test 2026-12-24).
+  const thirty = built('| Meal | Foods |\n|---|---|\n| Breakfast | 100 g paneer |', { message: 'Just give me a breakfast with 30 g protein.', person: {} });
+  assert.match(thirty, /\| Breakfast \| 100 g paneer \+ (?!.*sprouts)[^]*for the 30 g of protein you asked for\. This meal has about [\d,]+ kcal and (?:29|3\d) g of protein\./);
+  assert.doesNotMatch(thirty, /short of/);
   assert.doesNotMatch(built('Your protein intake for the day is already covered. Drink water.', { message: 'Going to a wedding tonight, how do I manage the food?' }), /already covered/);
   // A day as lines with the AI's sums in brackets is one table with one total; what it claims for it goes (fresh run 2026-12-23).
   const lines = built('**Breakfast:** 200 ml milk + 40 g dry oats (6g protein)\n**Mid-Morning:** 20 almonds (3.7g) + 1 fruit\n**Lunch:** 150 g cooked rice + 150 g cooked dal + 2 rotis (8g protein from roti, ~49g total)\n**Evening Snack:** 30 g roasted chana (6g) or 1 cup curd (3.5g per 100g; aim for 200g)\n**Dinner:** 150 g cooked quinoa + 2 rotis (~55g total protein from these staples)\n\nIf you eat the curd and dal, you are well above your minimum 125 g goal. This sequence hits your protein target.', { message: 'What should I eat today?', person: {} });
@@ -4046,7 +4107,7 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   // "What should I eat today?" in Hindi is the same question: a whole day with its total.
   assert.match(built('100 g paneer ya 25 g dry soya chunks le lo.', { message: 'Aaj kya khau? Protein kam pad raha hai yaar', person: {} }), /\| \*\*Total[^]*This day has about/);
   // Rows without a head are a table with a total; a diet of 800 kcal is not laid out (fresh run 2026-12-23).
-  assert.match(built('**Meal | Foods**  \n| Breakfast | 150 ml cooked dal + 1 banana |  \n| Lunch | 150 g cooked rice + 150 ml cooked dal |  \n| Dinner | 150 g cooked brown rice + 150 ml cooked dal |  \n\nEnjoy.', { message: 'Plan my food for today', person: {} }), /^\| Meal \| Foods \| kcal[^]*\| \*\*Total[^]*This day has about/);
+  assert.match(built('**Meal | Foods**  \n| Breakfast | 150 ml cooked dal + 1 banana |  \n| Lunch | 150 g cooked rice + 150 ml cooked dal |  \n| Dinner | 150 g cooked brown rice + 150 ml cooked dal |  \n\nEnjoy.', { message: 'Is this a good menu?', person: {} }), /^\| Meal \| Foods \| kcal[^]*\| \*\*Total[^]*This day has about/);
   const crash = built('**Here is a realistic plan:**\n- **Protein intake:** eat protein in each meal\n\n**For your 800 kcal/day diet (not recommended):**  \n- **Protein:** 40–60 g (from eggs, dal)  \n- **Fats:** 40–60 g (from nuts)  \n\nThis is too low and could lead to fatigue. Instead, focus on a gradual cut.', { message: 'Give me an 800 calorie diet.', person: {} });
   assert.match(crash, /The diet you ask for is too low and could lead to fatigue\. Instead, focus on a gradual cut\./);
   assert.doesNotMatch(crash, /800|Fats|eggs/);
@@ -4112,7 +4173,7 @@ test('protein goals per meal with ideas in brackets are no food table: the ideas
   assert.doesNotMatch(out, /\| Meal \||This day has|43|20–25/);
   assert.match(out, /\*\*Breakfast:\*\* Tofu scramble with paneer or a dosa\.\n[\s\S]*\*\*Dinner:\*\* Soya chunks curry\./);
   // A main meal without checked figures stays in the day as "not known", never as "breakfast has 0 g".
-  assert.match(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', plan), /\| Breakfast \|[^|]*idlis[^|]*\| not known[\s\S]*This day has/);
+  assert.match(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', { ...plan, message: 'Plan a full day of South Indian food' }), /\| Breakfast \|[^|]*idlis[^|]*\| not known[\s\S]*This day has/);
   assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | tofu scramble |\n| Lunch | 150 g rajma + 2 rotis |\n| Dinner | 100 g paneer + 2 rotis |', plan), /has 0 g/);
 });
 

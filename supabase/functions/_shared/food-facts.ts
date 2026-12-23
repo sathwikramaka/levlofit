@@ -215,7 +215,7 @@ const itemsOf = (cell: string) =>
   cell.replace(/\(\s*(?:soaked|cooked|mixed|stirred|made|boiled)\s+(?:in|with)\s+(\d+\s*(?:ml|g)\s[^(),;]*)[^()]*\)/gi, '+ $1').split(/\s*\+\s*(?![^()\d]*\))|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^\d+ ?ml (?:of )?(?:hot |boiling |warm |cold )water$/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s) && !HOW_ONLY.test(plainText(s))); // "pair with milk": the verb is not a food
 // Next to no protein or energy: not counted, but no reason to leave the day's portions unfitted.
 const SIDE = /^(?:[\d.½¼/]+|salads?|green|side|mixed|fresh|small|large|medium|vegetables?|veg|veggies|sabzi|onions?|lemon|lime|salt|cinnamon|spices?|herbs?|coriander|chutney|pickle|water|tea|coffee|green|black|jeera|cumin|haldi|turmeric|pinch|bowl|cup|plate|glass|of|or|a|and|in|g|ml|fruit|seasonal|\W)+$/i;
-const TRACE = /^(?:pinch|[\d¼½¾./]+|tsp|tbsp|cardamom|elaichi|ginger|garlic|masala|chaat|garam|chill?i|flakes|mustard seeds|curry leaves|powder|mint|salt|pepper|spices?|herbs?|water|lemon|lime|coriander|turmeric|haldi|cumin|jeera|cinnamon|tea|of|and|a|or|juice|seasonal|seeds?|leaves|fresh|chopped|minced|slit|ice|cubes|black|green|herbal|chamomile|\s)+$/i;
+const TRACE = /^(?:pinch|[\d¼½¾./]+|tsp|tbsp|cardamom|elaichi|ginger|garlic|masala|chaat|garam|chill?i|flakes|mustard seeds|curry leaves|powder|mint|salt|pepper|spices?|herbs?|water|lemon|lime|coriander|turmeric|haldi|cumin|jeera|cinnamon|tea|of|and|a|or|juice|seasonal|seeds?|leaves|fresh|chopped|minced|slit|ice|cubes|black|green|herbal|chamomile|warm|lukewarm|\s)+$/i;
 const nameOf = (s: string) => plainText(s).replace(/\([^)]*\)?/g, ' ').replace(new RegExp(AMOUNT, 'gi'), ' ').replace(/\b(\d+[\d./]*|½|¼)\s*(tbsp|tsp|cups?|bowls?|slices?|glass(es)?|scoops?|katoris?|pieces?|small|medium|large)?\b/gi, ' ').replace(/[≈~|:.]/g, ' ').replace(/^\s*(?:(?:of|a|an|cup|bowl|slices?|handful|plate|cooked|steamed)\s+)+/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 type Part = { item: Item; said: boolean } | { other: string };
@@ -409,7 +409,7 @@ function closeGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
     // The biggest gain, never more than is missing. When it brings at least half as much, first a food they already eat,
     // then one the day does not have yet; and the second change is a snack when the day has none.
     const score = (c: Change) => Math.min(c.protein, gap) - Math.max(0, c.protein - gap) / 10 - c.kcal / 1000;
-    const good = tries.filter((c) => c.protein >= 3).sort((a, b) => score(b) - score(a));
+    const good = tries.filter((c) => c.protein >= (c.less ? 5 : 3)).sort((a, b) => score(b) - score(a));
     const near = good.filter((c) => score(c) * 2 >= score(good[0])), has = (c: Change) => day.flat().some((i) => i.food.code === c.item.food.code);
     return (done.size === 1 && labels.length > names.length ? good.find((c) => labels[c.meal] === NEW_SNACK) : undefined)
       ?? near.find((c) => saved(c.item.food) && !has(c)) ?? near.find((c) => !has(c)) ?? good[0];
@@ -445,7 +445,7 @@ function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
   const left = l.proteinG! - end.protein, more: string[] = [];
   if (left > 0) {
     if (unknown) more.push(`${changes.length ? `About ${left} g is still missing. ` : ''}Some foods in this day have no checked figures, so I kept room for their calories, and the real gap may be smaller.`);
-    else more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : 'Your calories leave no room for more protein from the foods that fit you.');
+    else more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : day.flat().reduce((n, i) => n + value(facts, i, 'kcal'), 0) < l.kcal! * 0.9 ? 'The foods that fit you and your kitchen bring no more protein than this in normal portions.' : 'Your calories leave no room for more protein from the foods that fit you.');
   }
   // A target food cannot reach is said plainly, with the first step the plan itself names (owner request 2026-12-23).
   const step = /Take (\d+) g as your target/.exec(l.reachNote ?? '')?.[1];
@@ -586,16 +586,20 @@ function inPlace(slot: string, kcal: number, protein: number, l: Limits, facts: 
   return day && was.length === 1 ? ` With this in place of the ${slot} in my last table, the day has about ${(Number(day[1].replace(/,/g, '')) - was[0].kcal + kcal).toLocaleString('en-US')} kcal and ${Number(day[2]) - was[0].protein + protein} g of protein.` : '';
 }
 /** "A breakfast with 30 g protein": what to leave out of a meal that has far more, or how much one is short. */
+const wantedProtein = (message: string) => Number(/\b(\d{2,3})\s*g(?:rams?)?\s+(?:of\s+)?protein\b/i.exec(message)?.[1] ?? 0);
+/** The protein food that brings one meal to [want], with the fewest calories, in a portion that is still a portion. */
+function mealFill(want: number, items: Item[], protein: number, facts: FoodFacts, l?: Limits): Item | null {
+  const fits = l?.person ? addable(items, facts, l.person).filter((f) => f !== SPROUTS && !turnedDown(l.message, f) && (f.code !== SOYA || (l.soyaCap ?? 0) > 0)) : []; // sprouts are counted by their dry weight, which nobody has on the plate
+  const morning = l && slotOf(l.message) === 'breakfast' ? fits.filter((f) => /egg|paneer|milk|curd|roasted chana/.test(f.name)) : [];
+  return l ? (morning.length ? morning : fits)
+    .map((food) => ({ food, prep: '', amount: Math.min(food.max, food.code === SOYA ? l.soyaCap! : food.max, Math.max(food.step, Math.ceil((want - protein) / value(facts, { food, amount: 1, prep: '' }, 'protein_g') / food.step) * food.step)) }))
+    .sort((a, b) => Number(protein + value(facts, b, 'protein_g') >= want * 0.95) - Number(protein + value(facts, a, 'protein_g') >= want * 0.95) || value(facts, a, 'kcal') - value(facts, b, 'kcal'))[0] ?? null : null;
+}
 function asFor(message: string, items: Item[], protein: number, facts: FoodFacts, l?: Limits): string {
-  const want = Number(/\b(\d{2,3})\s*g(?:rams?)?\s+(?:of\s+)?protein\b/i.exec(message)?.[1] ?? 0);
+  const want = wantedProtein(message);
   if (!want || want > 80 || items.length > 8) return '';
   if (protein < want * 0.85) {
-    // The protein food that closes it with the fewest calories, in a portion that is still a portion.
-    const fits = l?.person ? addable(items, facts, l.person).filter((f) => !turnedDown(l.message, f) && (f.code !== SOYA || (l.soyaCap ?? 0) > 0)) : [];
-    const morning = slotOf(message) === 'breakfast' ? fits.filter((f) => /egg|paneer|milk|curd|roasted chana|moong/.test(f.name)) : [];
-    const fill = l ? (morning.length ? morning : fits)
-      .map((food) => ({ food, prep: '', amount: Math.min(food.max, food.code === SOYA ? l.soyaCap! : food.max, Math.max(food.step, Math.ceil((want - protein) / value(facts, { food, amount: 1, prep: '' }, 'protein_g') / food.step) * food.step)) }))
-      .sort((a, b) => Number(protein + value(facts, b, 'protein_g') >= want * 0.95) - Number(protein + value(facts, a, 'protein_g') >= want * 0.95) || value(facts, a, 'kcal') - value(facts, b, 'kcal'))[0] : null;
+    const fill = mealFill(want, items, protein, facts, l);
     return ` That is about ${want - protein} g short of the ${want} g you asked for.${fill ? ` Add ${label(fill)}, and it has about ${Math.round(protein + value(facts, fill, 'protein_g'))} g of protein (${Math.round(value(facts, fill, 'kcal'))} kcal more).` : ''}`;
   }
   if (protein < want * 1.25) return '';
@@ -679,6 +683,9 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
     // "1 cup dal (243 g)", worked out from a cup, is no amount anyone weighs.
     for (const p of rows.flatMap((r) => r.cells.flat())) if (isItem(p) && p.item.food.unit !== 'pc' && p.item.amount > 20 && p.item.amount % 5) p.item.amount = Math.round(p.item.amount / (p.item.amount > 100 ? 10 : 5)) * (p.item.amount > 100 ? 10 : 5);
   }
+  // "Chicken breast, 100 g | 100 g": the portion column says it a second time.
+  const AGAIN = /^\W*\d[\d.]*\s*(?:g|gm|grams?|ml|pieces?|pcs?)?\W*$/i;
+  for (const r of rows) if (r.cells.flat().some(isItem)) r.cells = r.cells.map((c) => c.filter((p) => isItem(p) || !AGAIN.test(plainText(p.other))));
   rows = inKitchen(rows, isList, facts, l);
   // A main meal whose only food they do not eat is not left out of the day: two foods they do eat take its place.
   if (!isList) rows = rows.map((r) => (r.cells.flat().length ? r : { ...r, cells: r.cells.map(() => []), rest: r.rest.map(() => '') }));
@@ -707,6 +714,10 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
   }
   if (fit?.removed?.length) for (const r of rows) r.cells = r.cells.map((c) => c.filter((p) => !isItem(p) || !fit.removed!.includes(p.item)));
   if (fit?.added) rows[fit.added.meal].cells[0].push({ item: fit.added.item, said: false });
+  // "A breakfast with 30 g protein" that has 19 g: the food that closes it goes into the table, not under it (live test 2026-12-24).
+  const goal = wantedProtein(l.message), only = !isList && rows.length === 1 && parts[0].length > 0 && parts[0].length < 5 && goal > 0 && goal <= 80 && !theirDay(l.message) && !others.length ? Math.round(parts[0].reduce((n, i) => n + value(facts, i, 'protein_g'), 0)) : null;
+  const filled = only !== null && only < goal * 0.85 ? mealFill(goal, parts[0], only, facts, l) : null;
+  if (filled) (rows[0].cells[0].push({ item: filled, said: false }), parts[0].push(filled));
   all = parts.flat();
   // Rounded per row, and the total adds up the rounded rows, so what is shown always sums.
   const figures = parts.map((p) => (p.length ? MACROS.map((m) => Math.round(p.reduce((n, i) => n + value(facts, i, m), 0))) : null));
@@ -720,6 +731,7 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
   const notes: string[] = [];
   if (cut) notes.push(`Soya chunks are kept to your plan's limit of ${l.soyaCap} g dry a day.`);
   const amount = (k: number, p: number) => `${k.toLocaleString('en-US')} kcal and ${p} g of protein`;
+  if (filled) notes.push(`I added ${label(filled)} for the ${goal} g of protein you asked for.`);
   if (fit?.added) notes.push(`I added ${label(fit.added.item)} to ${rows[fit.added.meal].label.replace(/[*_]|\s*\(.*\)/g, '').trim().toLowerCase()} to bring the day closer to your protein target.`);
   // One line that sums the table up, whatever kind it is: the words around it hold no figures.
   const given = figures.filter((f) => f !== null), least = (k: number) => Math.min(...given.map((f) => f[k])), top = (k: number) => Math.max(...given.map((f) => f[k]));
@@ -790,7 +802,9 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   const read = (r: string[]): Row => ({
     label: rowLabel(r[0] ?? ''),
     cells: foodCols.map((c) => {
-      const cell = r[c] ?? '', amount = amountAt === undefined ? '' : r[amountAt] ?? '';
+      const cell = r[c] ?? '';
+      // "| 200 ml milk | 6 g protein |": the food has its amount, so the other column is its protein, never 6 ml of milk (test bank 2026-12-24).
+      const amount = amountAt === undefined || itemsOf(cell).every((x) => readItem(x, facts)?.said && AMOUNT.test(plainText(x))) ? '' : r[amountAt] ?? '';
       if (isList) {
         const one = readCell(`${cell.replace(/[+;,]|\band\b/g, ' ')} | ${amount.replace(/[+;,]/g, ' ')}`, facts, context)[0];
         return [one && isItem(one) ? one : { other: cell }];
@@ -1206,6 +1220,8 @@ function ownSum(l: Limits, facts: FoodFacts, reply: string): boolean {
 }
 const FOOD_TALK = /\b(?:eat\w*|ate|foods?|meals?|diet|menu|protein|k?cal(?:ories?)?|nutrition|breakfast|lunch|dinner|snacks?|recipes?|cook\w*|hungry|fuel|khau|khana|khaana|before|after|plan my|full day)\b/i;
 const DAY_ASK = /\b(?:full|whole|one|1|entire)[- ]day\b[^.?!]*\b(?:eating|food|meals?|diet|menu)\b|\b(?:eating|food|meals?|diet|menu)\b[^.?!]*\b(?:for|of) (?:the |a |one |1 |my )?(?:full |whole |entire )?(?:day|today|tomorrow)\b|\bwhat (?:should|can|do) i eat (?:today|tomorrow)\b|(?:^|[.?!]\s+)(?![^.?!]*\b(?:raat|subah|dopa?har|shaam|sham|nashta|breakfast|lunch|dinner|snacks?|pehle|baad|before|after|work-?out|gym)\b)[^.?!]*\b(?:aaj|kal)\b[^.?!]*\bkya\s+(?:kha(?:u+n?|oo?n?|na)|kha sakt\w+)\b/i;
+// A fast, an illness or a cuisine: rice and dal from code is no answer to it.
+const SPECIAL_DAY = /\b(?:fasts|fasting|(?:on|keep|keeping|my|a) (?:\w+ )?fast|vrat|upwas|upvas|navratri|ekadashi|ramadan|ramzan|roza|paryushan|fever|sick|ill|(?:south|north) indian|bengali|gujarati|punjabi|marathi|maharashtrian|kerala|tamil|andhra|telugu|chinese|italian|continental|mediterranean)\b/i;
 const EQUALS = /\b(?:equals?|same|match(?:es)?|replaces?|instead of)\b/i;
 /** The protein left after what they said they ate, when they now ask what to eat for it. */
 const leftToday = (l: Limits): number | null => {
@@ -1449,6 +1465,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       i = end - 1;
       continue;
     }
+    // "* **Carbs:** 15 g" on a line of its own is the AI's figure too, left when protein and calories went (live test 2026-12-24).
+    if (/^\W*(?:(?:carb\w*|carbohydrates?|fats?|fib(?:re|er)|sugars?)\W*[≈~]?\s*(?:about )?\d+(?:\.\d+)?\s*g|[≈~]?\s*\d+(?:\.\d+)? ?g (?:of )?(?:carbs?|carbohydrates?|fats?|fib(?:re|er)|sugars?))\W*$/i.test(plainText(line)) && namesFood(plainText(lines.slice(0, i).join(' ')))) continue;
     // "Breakfast: milk (6 g) + oats (5 g) = 11 g" under a day's table explains that table; it is no second one.
     if (tables && MEAL_LINE.test(plainText(line)) && /\+[^|]*=\s*[≈~]?\s*\d/.test(plainText(line))) continue;
     // A list is read whole or not at all: refused at breakfast, it is not tried again from lunch, as a part of the day.
@@ -1539,7 +1557,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
     let text = kept.join(' ');
     // A bracket whose first or last sentence went.
-    if (dropped) {
+    if (dropped || text !== line.slice(mark.length)) {
       const open = (text.match(/\(/g) ?? []).length, close = (text.match(/\)/g) ?? []).length;
       if (close > open) text = text.replace(/\)(?!.*\))/, '');
       if (open > close) text = text.replace(/\((?!.*\()/, '');
@@ -1559,10 +1577,27 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   // A day was asked and the answer stopped after breakfast (test bank 2026-12-23): the whole day comes from code.
   if (tables === 1 && DAY_ASK.test(l.message) && out.some((x) => x.startsWith('This meal has about')) && ![/lunch/i, /dinner|supper/i].every((m) => out.some((x) => /^\s*\|/.test(x) && m.test(x)))) tables = 0, out.length = 0;
   // Asked for a day of food, and no food table came ("open the Diet tab once"): their planned meals, or a day from the food data.
-  if (!tables && DAY_ASK.test(l.message) && !/\bcook|\d ?k?cal/i.test(l.message) && ![/breakfast/i, /lunch/i, /dinner|supper/i].every((m) => m.test(out.join(' '))) && !theirDay(l.message) && l.person && !l.person.kidney && (planned || l.kcal && l.proteinG)) {
-    out.splice(0, out.length, planned ? 'Your planned meals:' : 'Here is a simple day of food that fits your settings:', '');
-    used.length = 0, missing.length = 0, cutFoods.length = 0, cutText = '';
-    add(planned ? { lines: [...planned, '', DIET_TAB], used: [], planned: true } : build(['Breakfast', 'Lunch', ...(l.person.kitchen ? ['Snack'] : []), 'Dinner'].map((label) => ({ label, cells: [[]], rest: [] })), ['Meal', 'Foods'], [], false, facts, l, true));
+  // So does a day that cannot be added up, or that lands far below their target (live test 2026-12-24: 941 of 1,520 kcal).
+  if (DAY_ASK.test(l.message) && !SPECIAL_DAY.test(l.message) && !eatsOut(l.message) && !/\d ?k?cal/i.test(l.message) && !theirDay(l.message) && l.person && !l.person.kidney && (planned || l.kcal && l.proteinG) && !(planned && out.includes(planned[2]))) {
+    const sum = (x: string[]) => { const m = /This day has about ([\d,]+) kcal and (\d+) g/.exec(x.join('\n')); return m && l.kcal && l.proteinG ? Math.min(Number(m[1].replace(/,/g, '')) / l.kcal, 1.75 * Number(m[2]) / l.proteinG, 1) : 0; }; // under 70% of the energy or 40% of the protein is poor: food alone often cannot reach the protein target
+    const had = sum(out), poor = tables || out.some((x) => /^\s*\|.*\b(?:breakfast|lunch|dinner)\b/i.test(x)) ? had < 0.7 : ![/breakfast/i, /lunch/i, /dinner|supper/i].every((m) => m.test(out.join(' ')));
+    const named = poor ? itemsOf(foodAsked(l.message)).flatMap((x) => x.split(/\b(?:and|with)\b/)).map((x) => readItem(x, facts)).flatMap((x) => (x && !turnedDown(l.message, x.food) && !restrictedMentions(x.food.name, l.person!.terms).length ? [x] : [])) : [];
+    const theirs = planned && !named.length;
+    // Foods they asked for by name go in: eggs at breakfast, chicken at lunch, each beside a grain.
+    const day: Item[] = [], meal = (label: string): Row => {
+      const at = named.filter((x, k) => (/egg|milk|oats|poha/.test(x.food.name) ? 'Breakfast' : k % 2 ? 'Dinner' : 'Lunch') === label).map(({ food, amount }): Item => ({ food, amount, prep: '' }));
+      // Nuts and a fruit: without a stove, or on a big target, three meals leave a third of the day's energy out (live test 2026-12-24).
+      const pick = (names: string[]) => names.map((n) => FOODS.find((f) => f.name === n)!).find((f) => known(facts, f) && !restrictedMentions(f.name, l.person!.terms).length && !turnedDown(l.message, f) && !refusals(l.person!.said).some((r) => f.re.test(r)));
+      const items = label === 'Snack' ? [pick(['peanuts', 'almonds', 'walnuts']), pick(['banana', 'apple', 'orange'])].flatMap((food) => (food ? [{ food, amount: food.portion, prep: '' }] : [])) : at.length ? [...stopgap(label, day, facts, l).filter((i) => i.food.fit === 'energy'), ...at] : [];
+      day.push(...items);
+      return { label, cells: [items.map((item) => ({ item, said: false }))], rest: [] };
+    };
+    const own2 = poor && !theirs ? build(['Breakfast', 'Lunch', ...(l.person.kitchen || (l.kcal ?? 0) >= 2200 ? ['Snack'] : []), 'Dinner'].map(meal), ['Meal', 'Foods'], [], false, facts, l, true) : null;
+    if (poor && (theirs || sum(own2!.lines) > had + 0.2)) {
+      out.splice(0, out.length, theirs ? 'Your planned meals:' : 'Here is a simple day of food that fits your settings:', '');
+      used.length = 0, missing.length = 0, cutFoods.length = 0, cutText = '', short = false, coached = false, soya = 0;
+      add(theirs ? { lines: [...planned, '', DIET_TAB], used: [], planned: true } : own2!);
+    }
   }
   // The table came out short of the target, so no sentence may say the day reaches it.
   // Nor may any without a table: "2 rotis with dal hits your target" was 15 g (test bank, 2026-12-23).

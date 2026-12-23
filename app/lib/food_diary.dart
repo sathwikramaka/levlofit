@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import 'game.dart' show bumpGame;
 import 'main.dart';
 import 'motion_widgets.dart' show Skeleton;
 import 'packaged_food.dart' show addPackagedFood;
@@ -307,7 +308,7 @@ final DiaryApi supabaseDiary = (
         'meal': meal,
         if (code.startsWith(packagedPrefix)) 'packaged_food_id': code.substring(packagedPrefix.length) else 'food_code': code,
         'grams': grams,
-      }),
+      }).then((_) => bumpGame()),
   remove: (id) => supabase.from('food_log').delete().eq('id', id),
   update: (id, meal, grams) => supabase.from('food_log').update({'meal': meal, 'grams': grams}).eq('id', id),
 );
@@ -755,7 +756,7 @@ final RecipeApi supabaseRecipes = (
       }),
   remove: (id) => supabase.from('recipes').delete().eq('id', id),
   // One insert: all ingredients are added, or none.
-  log: (day, meal, items) => supabase.from('food_log').insert([for (final i in items) {'day': isoDay(day), 'meal': meal, 'food_code': i.foodCode, 'grams': i.grams}]),
+  log: (day, meal, items) => supabase.from('food_log').insert([for (final i in items) {'day': isoDay(day), 'meal': meal, 'food_code': i.foodCode, 'grams': i.grams}]).then((_) => bumpGame()),
 );
 
 /// The user's recipes: create, log a portion to the diary day, delete.

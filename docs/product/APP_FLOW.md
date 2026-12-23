@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (pull request, not live): hostel kitchens, food questions after a sore joint, the faults of the v88 live test.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test.
 
 ## 1. First run
 
@@ -89,7 +89,7 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 | Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet. Under the rings, the day after a hard check-in, one line of advice (next app release) |
 | Session: Focus (play icon) | One set per page ─> Log set (lifts ask reps and load) ─> moves to the next set; swipe either way; calculator icon ─> plate calculator; X ─> back to the list |
 | Progress: Play your week | Story cards (sessions, lifts, check-ins, streak, level, next step); tap left or right, hold to pause, Share this; closes after the last |
-| Sunday recap notification | Progress ─> the week's story opens by itself |
+| Weekly check-in message (Sunday) | Progress ─> the week's story opens by itself |
 | Level card, first week of a month | "Your <month> season is in" ─> season story (EXP, season rank drawn, badges); also from any trophy on the game screen |
 | Tick the session done | Logged for today; tap again to undo |
 | Check-in | Sheet of optional answers; a second save the same day edits it |
@@ -98,13 +98,13 @@ Under today's session when they apply: level prompt, safety notes, then **welcom
 | Log a set that beats the last best | Haptic, a "New best" note, the move card marked |
 | Any Share (week, level, recap, story card) | Sheet: Square / Story / Your photo (gallery picker; cancel keeps the last choice) ─> preview ─> Share ─> system share sheet with the picture and the site link |
 | Pass a level check | Level-up screen ─> Share (picture) or Continue |
-| Tap a nudge | Recap ─> Progress, check-in ─> Levlofit AI, meal ─> Diet |
+| Tap a coach message (next app release) | Morning, workout or missed session ─> Workout; lunch or dinner ─> Diet; water ─> Water; week or progress ─> Progress |
+| More ─> Reminders | How many a day (1 to 4), each kind with its switch and time, quiet hours, water at fixed hours, weigh-in day, your own reminders |
 | Today's read | Opens the chapter |
 | Level and rank card | Game screen: rank ladder, daily streak and freezes, today's quests, weekly challenge, season and trophies, badges, friends board. Pull to refresh |
 | Earn enough EXP for a level | Next time the card syncs: level-up screen (new rank named) ─> Share or Continue; a new badge shows a banner |
 | Friends board | Join (name) ─> own code to copy or share ─> add a friend's code ─> list by month EXP; remove a friend; Leave clears all |
 | Read a chapter to the end | Counts once for the Handbook quest |
-| Tap the streak nudge | Opens the app |
 
 ## 5. Diet
 
@@ -133,7 +133,7 @@ targets and protein foods ─> recipes with AI.
 - **Coach:** chats, memory, edit and regenerate; proposals (swap, lighter day, moved session, plan change for any Protocol setting or supplement, meal log) apply
   only after the person confirms.
 - **Food diary:** day, meal, search or barcode, grams with a raw-weight warning; edit, remove, recipes.
-- **Settings** (its own row in More, not inside Profile): theme, during a workout (screen on, rest, sound, flash, animations), Levlofit AI button, (light by default), support, feedback, glossary, notifications (with recap, check-in and meal switches), data use, privacy, licences.
+- **Settings** (its own row in More, not inside Profile): theme, during a workout (screen on, rest, sound, flash, animations), Levlofit AI button, (light by default), support, feedback, glossary, notifications (coach messages, quiet hours, own reminders), data use, privacy, licences.
 - **Profile:** details, avatar, levels earned, sign out, delete account.
 - **Home screen widget (Android):** today's session and the week; a tap opens the app.
 

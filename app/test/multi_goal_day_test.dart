@@ -227,19 +227,6 @@ void main() {
       expect(w.days.containsKey(a.day), isFalse);
     });
 
-    test('reminders: training days by session name, plus a rest day that carries an add-on session', () {
-      final p = _plan([_goal('strength', 'strength', 3, 4), _goal('running', 'endurance', 1, 0, addOnBlocks: 1)]);
-      final w = weekPlan(p, sessionMinutes: 45, estimate: sessionEstimator(Tier.gym, null));
-      final r = reminderSessions(w);
-      final own = w.addOns.single;
-      expect(r[own.day], 'Running add-on');
-      for (final e in w.days.entries) {
-        expect(r[e.key], e.value['name']);
-      }
-      expect(r.length, w.days.length + 1);
-      expect(reminderSessions(weekPlan(p)), {for (final e in weekPlan(p).days.entries) e.key: e.value['name']}, reason: 'no time check: training days only');
-    });
-
     test('without a time check the week keeps the old placement and the old time notice', () {
       final w = weekPlan(_plan([_goal('running', 'endurance', 2, 4)], strengthAddOns: 2), sessionMinutes: 45);
       expect(w.addOns.every((a) => !a.standalone && w.days.containsKey(a.day)), isTrue);

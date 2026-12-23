@@ -350,6 +350,8 @@ test('handbook only: quotes prose passages with citations, never a clinical one,
   assert.match(reply!, /\[H:[a-z0-9-]+:b\d+\]/);
   const clinical = { passage: { ...hits[0].passage, clinicalReview: true }, score: 9 };
   assert.equal(handbookOnlyReply([clinical]), null);
+  // The first line of a list, "These still work:", says nothing without the list (live, 2026-12-24).
+  assert.equal(handbookOnlyReply([{ passage: { ...hits[0].passage, text: 'No time or no skill? These still work:' }, score: 9 }]), null);
   assert.equal(handbookOnlyReply(hits, () => false), null);
   assert.equal(handbookOnlyReply([]), null);
 });

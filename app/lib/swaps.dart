@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'food_diary.dart' show isoDay;
+import 'game.dart' show bumpGame;
 import 'main.dart';
 import 'supplement_guide.dart' show suppGuide;
 import 'theme.dart';
@@ -80,7 +81,7 @@ final SwapApi supabaseSwaps = (
   // Today on this phone: the diary day the person sees.
   logMeal: (m) => supabase.from('food_log').insert([
         for (final i in m.items) {'day': isoDay(DateTime.now()), 'meal': m.meal, 'food_code': i.code, 'grams': i.grams},
-      ]),
+      ]).then((_) => bumpGame()),
 );
 
 /// A meal the coach proposes from the person's own diary foods (batch 3d), checked by the server; nothing is

@@ -5,40 +5,36 @@ import 'package:levlo/reminders.dart';
 
 void main() {
   test('reminder slots follow the settings', () {
-    const sessions = {1: 'Strength', 3: 'Strength', 5: 'Running'};
-    final all = slotsFor((enabled: true, workout: const TimeOfDay(hour: 18, minute: 30), waterEveryH: 3, weighInWeekday: 7, waterWindow: null), sessions);
-    // 3 training days, water at 9, 12, 15, 18, 21, one weigh-in.
-    expect(all.where((s) => s.id >= 100 && s.id < 200).map((s) => s.weekday), [1, 3, 5]);
-    expect(all.where((s) => s.id >= 200 && s.id < 300).map((s) => s.hour), [9, 12, 15, 18, 21]);
-    expect(all.singleWhere((s) => s.id == 300).weekday, 7);
-    expect(all.firstWhere((s) => s.weekday == 5).body, contains('Running'));
-    expect(all.map((s) => s.id).toSet().length, all.length); // ids never collide
-    expect(slotsFor((enabled: false, workout: const TimeOfDay(hour: 7, minute: 0), waterEveryH: 1, weighInWeekday: 1, waterWindow: null), sessions), isEmpty);
-    expect(slotsFor((enabled: true, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null), sessions), isEmpty);
+    final all = slotsFor((enabled: true, workout: const TimeOfDay(hour: 18, minute: 30), waterEveryH: 3, weighInWeekday: 7, waterWindow: null));
+    // Water at 9, 12, 15, 18, 21; the workout and the weigh-in come with the coach messages (coach_nudges_test.dart).
+    expect([for (final s in all) (s.id, s.hour)], [(209, 9), (212, 12), (215, 15), (218, 18), (221, 21)]);
+    expect(slotsFor(defaultPrefs), isEmpty, reason: 'nobody gets fixed reminders they did not choose');
+    expect(slotsFor((enabled: false, workout: const TimeOfDay(hour: 7, minute: 0), waterEveryH: 1, weighInWeekday: 1, waterWindow: null)), isEmpty);
+    expect(slotsFor((enabled: true, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null)), isEmpty);
   });
 
   const on = (enabled: true, workout: TimeOfDay(hour: 18, minute: 0), waterEveryH: 2, weighInWeekday: 1, waterWindow: null);
   CustomReminder own(String name, Set<int> days, {bool enabled = true}) => (id: name, name: name, at: const TimeOfDay(hour: 7, minute: 30), weekdays: days, enabled: enabled);
 
   test('custom reminders: one slot per chosen day, or one daily slot', () {
-    final slots = slotsFor(on, const {}, custom: [own('Creatine', {}), own('Stretch', {5, 1, 3}), own('Off', {2}, enabled: false)]);
+    final slots = slotsFor(on, custom: [own('Creatine', {}), own('Stretch', {5, 1, 3}), own('Off', {2}, enabled: false)]);
     final custom = slots.where((s) => s.id >= 1000).toList();
     expect([for (final s in custom) (s.title, s.weekday)], [('Creatine', null), ('Stretch', 1), ('Stretch', 3), ('Stretch', 5)]);
     expect(custom.every((s) => s.hour == 7 && s.minute == 30), isTrue);
     // All seven days is the same as every day.
-    expect(slotsFor(on, const {}, custom: [own('All', {1, 2, 3, 4, 5, 6, 7})]).where((s) => s.id >= 1000).single.weekday, isNull);
+    expect(slotsFor(on, custom: [own('All', {1, 2, 3, 4, 5, 6, 7})]).where((s) => s.id >= 1000).single.weekday, isNull);
   });
 
   test('custom reminder ids never collide with each other or the built-in ones', () {
     final twenty = [for (var i = 0; i < 25; i++) own('r$i', {1, 2, 3, 4, 5, 6})];
-    final slots = slotsFor(on, const {1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'E', 6: 'F', 7: 'G'}, custom: twenty);
+    final slots = slotsFor(on, custom: twenty);
     expect(slots.map((s) => s.id).toSet().length, slots.length);
     expect(slots.where((s) => s.id >= 1000).length, maxCustomReminders * 6); // capped at 20 reminders
     expect(slots.where((s) => s.id >= 1000).every((s) => s.id < 1000 + 8 * maxCustomReminders), isTrue);
   });
 
   test('the master switch silences custom reminders too', () {
-    expect(slotsFor((enabled: false, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null), const {}, custom: [own('x', {})]), isEmpty);
+    expect(slotsFor((enabled: false, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null), custom: [own('x', {})]), isEmpty);
   });
 
   test('day labels and the database row round-trip', () {
@@ -110,7 +106,7 @@ void main() {
 
   // ---- diff-based scheduling (planReminderChanges) ----
   const zone = 'Asia/Kolkata';
-  final daily = slotsFor(on, const {1: 'Strength'}, custom: [own('Creatine', {})]);
+  final daily = slotsFor(on, custom: [own('Creatine', {})]);
   Map<int, String?> pendingFor(List<Slot> slots, ReminderTiming t) => {for (final s in slots) s.id: slotKey(s, t, zone)};
 
   test('unchanged reminders are neither cancelled nor rescheduled', () {
@@ -121,7 +117,7 @@ void main() {
 
   test('a changed time reschedules only that reminder, without cancelling it first', () {
     final pending = pendingFor(daily, ReminderTiming.exact);
-    final moved = slotsFor(on, const {1: 'Strength'}, custom: [(id: 'Creatine', name: 'Creatine', at: const TimeOfDay(hour: 7, minute: 45), weekdays: <int>{}, enabled: true)]);
+    final moved = slotsFor(on, custom: [(id: 'Creatine', name: 'Creatine', at: const TimeOfDay(hour: 7, minute: 45), weekdays: <int>{}, enabled: true)]);
     final plan = planReminderChanges(moved, pending, ReminderTiming.exact, zone);
     expect(plan.cancel, isEmpty); // replacing an id keeps any notification of it on screen
     expect(plan.schedule.map((s) => (s.id, s.hour, s.minute)), [(1000, 7, 45)]);
@@ -129,7 +125,7 @@ void main() {
 
   test('a removed reminder is cancelled; the test notification and foreign ids are never touched', () {
     final pending = {...pendingFor(daily, ReminderTiming.exact), 1: null, 7: 'someone else', 99: null};
-    final withoutCustom = slotsFor(on, const {1: 'Strength'});
+    final withoutCustom = slotsFor(on);
     final plan = planReminderChanges(withoutCustom, pending, ReminderTiming.exact, zone);
     expect(plan.cancel, [1000]);
     expect(plan.schedule, isEmpty);
@@ -137,33 +133,33 @@ void main() {
 
   test('switching reminders off cancels only Levlofit reminder ids', () {
     final pending = {...pendingFor(daily, ReminderTiming.exact), 1: null};
-    final plan = planReminderChanges(slotsFor((enabled: false, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null), const {}), pending, ReminderTiming.exact, zone);
+    final plan = planReminderChanges(slotsFor((enabled: false, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null)), pending, ReminderTiming.exact, zone);
     expect(plan.cancel, [for (final s in daily) s.id]..sort());
     expect(plan.cancel, isNot(contains(1)));
     expect(plan.schedule, isEmpty);
   });
 
   test('clearing on sign-out or account deletion (remindersOff) cancels every Levlofit reminder and nothing else', () {
-    final custom = slotsFor(defaultPrefs, const {1: 'Strength'}, custom: [own('Stretch', {})]);
+    final custom = slotsFor(on, custom: [own('Stretch', {})]);
     final pending = {...pendingFor(custom, ReminderTiming.exact), 1: null, alarmClockTestId: null, 42: 'someone else'};
-    final plan = planReminderChanges(slotsFor(remindersOff, const {1: 'Strength'}, custom: [own('Stretch', {})]), pending, ReminderTiming.exact, zone);
+    final plan = planReminderChanges(slotsFor(remindersOff, custom: [own('Stretch', {})]), pending, ReminderTiming.exact, zone);
     expect(plan.cancel, [for (final s in custom) s.id]..sort());
-    expect(plan.cancel, containsAll([101, 1000])); // a built-in and a custom reminder
+    expect(plan.cancel, containsAll([209, 1000])); // a built-in and a custom reminder
     expect(plan.cancel.where((id) => id < 100), isEmpty, reason: 'test notification, timing test alarm and foreign ids stay');
     expect(plan.schedule, isEmpty);
   });
 
   test('when the own reminders could not be read (keepCustom), their alarms stay; built-in changes still apply', () {
-    final withCustom = slotsFor(defaultPrefs, const {1: 'Strength'}, custom: [own('Stretch', {}), own('Creatine', {1, 3})]);
+    final withCustom = slotsFor(on, custom: [own('Stretch', {}), own('Creatine', {1, 3})]);
     final pending = pendingFor(withCustom, ReminderTiming.exact);
-    final builtInOnly = slotsFor(defaultPrefs, const {1: 'Strength'});
+    final builtInOnly = slotsFor(on);
     final plan = planReminderChanges(builtInOnly, pending, ReminderTiming.exact, zone, keepCustom: true);
     expect(plan.cancel, isEmpty, reason: 'no custom alarm is cancelled because a read failed');
     expect(plan.schedule, isEmpty);
     // Without the flag the same input would cancel them all (the bug this guards against).
     expect(planReminderChanges(builtInOnly, pending, ReminderTiming.exact, zone).cancel.where(isCustomReminderId), isNotEmpty);
     // A removed built-in reminder is still cancelled with keepCustom.
-    final noWater = slotsFor((enabled: true, workout: defaultPrefs.workout, waterEveryH: null, weighInWeekday: 1, waterWindow: null), const {1: 'Strength'});
+    final noWater = slotsFor((enabled: true, workout: defaultPrefs.workout, waterEveryH: null, weighInWeekday: 1, waterWindow: null));
     final p2 = planReminderChanges(noWater, pending, ReminderTiming.exact, zone, keepCustom: true);
     expect(p2.cancel, isNotEmpty);
     expect(p2.cancel.every((id) => !isCustomReminderId(id)), isTrue);
@@ -202,7 +198,7 @@ void main() {
 
   test('water window: reminders only inside the chosen hours; default 9 to 21', () {
     List<int> hours(({int from, int to})? w) =>
-        [for (final s in slotsFor((enabled: true, workout: null, waterEveryH: 2, weighInWeekday: null, waterWindow: w), const {})) s.hour];
+        [for (final s in slotsFor((enabled: true, workout: null, waterEveryH: 2, weighInWeekday: null, waterWindow: w))) s.hour];
     expect(hours(null), [9, 11, 13, 15, 17, 19, 21]);
     expect(hours((from: 7, to: 16)), [7, 9, 11, 13, 15]);
   });

@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, crashAnswer, overateAnswer, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -24,8 +24,8 @@ import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimat
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen } from '../_shared/kitchen.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { aroundPain, isOwnSession, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
+import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -42,7 +42,9 @@ import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } fro
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
 // Failures that mean no provider can answer now (limit reached, provider down); a timeout or a bad key is not one.
-const HANDBOOK_ONLY_KINDS = new Set<string>(['rate_limit', 'upstream', 'network']);
+/** The draft when no AI answered: gone again before anyone sees it. */
+const NO_DRAFT = 'Open the app.';
+const HANDBOOK_ONLY_KINDS = new Set<string>(['rate_limit', 'upstream', 'network', 'timeout', 'malformed']);
 const MAX_CHARS = 2000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -85,6 +87,7 @@ const MEAL_RULES = `Logging a meal: only when FOODS THEY CAN LOG is listed and t
 
 // Room for a full expert answer with tables (gpt-oss also spends some tokens reasoning); the llm default is 1,400.
 const REPLY_TOKENS = 2400;
+const PAST_CHARS = 1200; // of an old answer, when the provider limits a request's tokens
 const REPLY_CHARS = 4000; // coach_messages.content's limit
 
 // A memory line, also when the model wraps it in markdown ("**NOTE: other: ...**", "- NOTE: ..."): never shown raw
@@ -539,11 +542,13 @@ export default {
       ...(liftTalk ? { lifts: sets && !sets.error ? summariseLifts((sets.data ?? []) as Record<string, unknown>[], uid) : null } : {}),
     };
     // The summary of older messages opens the chat as an untrusted user-role message, never inside the system prompt.
-    const turns = [...summaryTurns(earlier), ...past, { role: 'user', content: message }];
+    // Under a token limit an old answer goes along shortened: its first part holds the food or the session it was about.
+    const short = (m: Turn): Turn => (cfg.tokenBudget && m.role === 'assistant' && m.content.length > PAST_CHARS ? { ...m, content: `${m.content.slice(0, PAST_CHARS)}...` } : m);
+    const turns = [...summaryTurns(earlier), ...past.map((m) => ({ ...short(m) })), { role: 'user', content: message }];
 
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
-    const terms = restrictedTerms(diet.data ?? null);
+    const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message)]; // a vrat's rules count for this answer
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
@@ -599,6 +604,7 @@ export default {
       if (sore.length) f.text += `\n\n${soreRule(sore)}`;
       if (pain) f.text += `\n\n${painRule(pain)}`;
       f.text += swapText;
+      if (momentRule(message)) f.text += `\n\n${momentRule(message)}`;
       if (smallTalk) f.text += `\n\n${SMALL_TALK_BLOCK}`;
       const webPart = web.length ? `\n\n${webBlock(web)}` : currentTalk ? `\n\n${WEB_UNAVAILABLE}` : '';
       const offered = [planOffer && PLAN_RULES, today && rules && SWAP_RULES, lighterDay && LIGHTER_RULES, moveFrom && MOVE_RULES, mealOffer && MEAL_RULES].filter(Boolean).map((r) => `\n${r}`).join('');
@@ -609,7 +615,9 @@ export default {
     // Groq's free plan refuses any request over 8K tokens outright ("Assistant is busy"). When the instructions and
     // context alone leave the reply too little room, the least needed parts go first: the list of all
     // chapter titles (the matched passages name theirs), research, extra Handbook passages, the week sheet, the meal sheet, the last passage. Older chat turns are dropped later by the adapter.
-    const room = (cfg.tokenBudget ?? Infinity) - MIN_REPLY_TOKENS - estimateTokens(message);
+    // The last question and answer keep their place: without them "How much and when?" had no subject (live v89, 2026-12-24).
+    const recent = turns.slice(-3);
+    const room = (cfg.tokenBudget ?? Infinity) - MIN_REPLY_TOKENS - recent.reduce((n, t) => n + estimateTokens(t.content), 0);
     const cuts = [
       () => (ctxIn = { ...ctxIn, handbookTitles: [] }),
       () => (research = []),
@@ -626,26 +634,35 @@ export default {
       cuts[cut++]();
       ({ head, first } = assemble());
     }
+    // Still too long: the last answer is shortened further rather than lost with its question.
+    const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
+    if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
-    let llm: LlmResult = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
+    const wantKcal = askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
+    const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
+    // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
+    const fixed = byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk')
+      ?? fastAnswer(message, saved.conditions.length > 0, theirDiet) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
+      ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
+    // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
+    const ready = appHelp(message) ?? byPace?.reply ?? fixed;
+    let llm: LlmResult = ready ? { ok: true, text: ready, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
+      : await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
       // The provider counts tokens its own way: still too large, so once more with every cut and only the question.
       while (cut < cuts.length) cuts[cut++]();
       ({ head, first } = assemble());
       console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, retry413: true }));
-      llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns: turns.slice(-1), deadline, maxTokens: REPLY_TOKENS });
+      llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns: recent, deadline, maxTokens: REPLY_TOKENS });
     }
-    // Every provider out (free limit reached, provider down): answer from the Handbook alone rather than not at all.
-    let handbookOnly: string | null = null;
-    if (!llm.ok && !smallTalk && HANDBOOK_ONLY_KINDS.has(llm.kind)) {
-      handbookOnly = handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
-      if (handbookOnly) console.log(JSON.stringify({ event: 'handbook_only', kind: llm.kind }));
-    }
-    if (!llm.ok && !handbookOnly) {
+    // Every provider out (free limit reached, provider down): what the app writes itself (a day of food, today's session, a
+    // swap, a move) is written as always, from an empty draft; what is left without an answer gets the Handbook below.
+    let busy = !llm.ok && HANDBOOK_ONLY_KINDS.has(llm.kind);
+    if (!llm.ok && !busy) {
       const status = statusForFailure(llm.kind);
       return fail(status, status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute');
     }
-    let raw = llm.ok ? llm.text : handbookOnly!;
+    let raw = llm.ok ? llm.text : NO_DRAFT;
     // The reply must answer and must not repeat the private context block: one regeneration, then refuse.
     let problem = replyProblem(raw, NOTE);
     if (problem) {
@@ -654,19 +671,16 @@ export default {
         ? '\n\nYOUR DRAFT had no answer for the person. Answer their message.'
         : '\n\nYOUR DRAFT repeated your private context (ABOUT YOU, SAFETY FLAGS, PLAN and so on). Answer in your own words without copying that block.';
       llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
-      if (!llm.ok) {
-        // The regeneration itself failed: report that failure (timeout, busy), not a bad answer.
-        const status = statusForFailure(llm.kind);
-        return fail(status, status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute', { saved: false });
-      }
-      raw = llm.text;
+      raw = llm.ok ? llm.text : '';
       problem = replyProblem(raw, NOTE);
       if (problem) {
+        // No usable answer twice (two full requests rarely fit one minute of the free limit): the app's own answer, as above.
         console.error(JSON.stringify({ event: 'reply_rejected', problem, attempt: 2 }));
-        return fail(502, 'Levlofit AI could not answer that properly. Try again.', { saved: false });
+        busy = true;
+        raw = NO_DRAFT;
       }
     }
-    if (smallTalk && wordCount(raw.replace(NOTE, '')) > SMALL_TALK_MAX_WORDS) {
+    if (smallTalk && !ready && wordCount(raw.replace(NOTE, '')) > SMALL_TALK_MAX_WORDS) {
       console.log(JSON.stringify({ event: 'small_talk_long', words: wordCount(raw.replace(NOTE, '')) }));
       const fix = '\n\nYOUR DRAFT was too long for small talk. Reply again in one or two short sentences, under 30 words.';
       const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
@@ -675,7 +689,7 @@ export default {
     }
     let sentKeys = first.text, wrote = raw; // wrote: the answer as the AI gave it
     let named = restrictedMentions(raw.replace(NOTE, ''), terms);
-    if (named.length) {
+    if (named.length && !ready) {
       const again = buildCoachContext({ ...ctxIn, forceDiet: true });
       sentKeys += again.text;
       const fix = `\n\nYOUR DRAFT named ${named.join(', ')}, which this person must not eat. Answer again without naming or recommending any food outside FOOD SETTINGS.`;
@@ -701,7 +715,7 @@ export default {
     let asked: string[] | undefined = [...raw.matchAll(SWAP_LINE)][0];
     raw = raw.replace(SWAP_LINE, '').trim();
     let refusal = asked ? (today && rules ? swapRefusal(asked[1], asked[2], today.ids, rules) : 'not_today') : null;
-    const exchange = today && rules && !handbookOnly && !smallTalk ? swapAnswer(spelled(message), today.ids, rules, asked && !refusal ? [asked[1], asked[2]] : null) : null;
+    const exchange = today && rules && !smallTalk ? swapAnswer(spelled(message), today.ids, rules, asked && !refusal ? [asked[1], asked[2]] : null) : null;
     if (exchange) (asked = ['', exchange.from, exchange.to], refusal = null, raw = exchange.text);
     if (asked) console.log(JSON.stringify({ event: 'swap', ok: refusal === null, reason: refusal }));
     // Same for a lighter-day line: kept only when the option was offered for today's session.
@@ -718,13 +732,15 @@ export default {
       changes.swaps = ((swapped.data ?? []) as Record<string, string>[]).map((r) => ({ day: r.day, from: r.from_exercise, to: r.to_exercise }));
     }
     const changedToday = lighterDay !== null && (changes.lighter.includes(lighterDay) || changes.moved.some((m) => m.day === lighterDay));
-    const wantsLighter = LIGHTER_LINE.test(raw) || !handbookOnly && !smallTalk && asksLighter(message);
+    const wantsLighter = LIGHTER_LINE.test(raw) || !smallTalk && asksLighter(message);
     LIGHTER_LINE.lastIndex = 0;
     raw = raw.replace(LIGHTER_LINE, '').trim();
+    // No AI to say it: the same offer in fixed words, beside its card.
+    if (busy && wantsLighter && lighterDay !== null && !changedToday) raw = 'Yes, take it easier today: one set fewer on each move, and stop every set with 3 or more reps left. Confirm it below and today\'s session changes; until then it stays as it is. If even the warm-up feels hard, rest today.';
     if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null && !changedToday }));
     // And a move line: kept only for a rest day that was offered.
     // The days and the card come from code; the AI's own words stay only for what else they asked.
-    const moving = handbookOnly || smallTalk ? null : moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null);
+    const moving = smallTalk ? null : moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null);
     const moveTo = moving?.to ?? [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null;
     raw = raw.replace(MOVE_LINE, '').trim();
     const moveOk = moveTo !== null && session !== null && (moving ? moving.to === moveTo : moveFrom !== null && moveFrom.restDays.includes(moveTo) && isLaterThisWeek(session.day, moveTo));
@@ -740,12 +756,8 @@ export default {
       : null;
 
     // A plan line: kept only when options were listed, and checked again with the engine.
-    const wantKcal = handbookOnly ? null : askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
-    const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
-    // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
-    const fixed = handbookOnly || byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk');
     if (byPace) raw = byPace.reply + (byPace.pace ? `\nPLAN: pace=${byPace.pace}` : '');
-    const setTo = handbookOnly || !plan.data.input ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
+    const setTo = !plan.data.input ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
     raw = raw.replace(PLAN_LINE, '').trim();
     const planCheck = planAsk ? (planOffer || setTo || byPace?.pace ? checkPlanChange(plan.data.input, planAsk[1], planAsk[2], settings) : null) : null;
     if (setTo && planCheck?.ok) raw = `Yes. Tap **Change plan** below and your plan is built again for ${setTo.field === 'days' ? `${setTo.value} training ${setTo.value === '1' ? 'day' : 'days'} a week` : `${setTo.value}-minute sessions`}. The card shows what else changes with it. Until you tap it, everything stays as it is.${setTo.field === 'days' ? '\n\nFewer days still work: train the big moves on each of them, and keep the days apart where you can.'.repeat(Number(setTo.value) < Number(planCheck.from ?? 0) ? 1 : 0) : ''}`;
@@ -762,12 +774,12 @@ export default {
     // Handbook citations: retrieved ids become readable references that state their evidence status; any other
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22).
-    if (!handbookOnly) raw = appHelp(message) ?? fixed ?? withPlanPace(withRightDays(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), localDay), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
+    raw = appHelp(message) ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), sheet.week, localDay), localDay), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
     raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there
     // is no hard work for a sore muscle. What they already ate is theirs to report, and Handbook text is never rewritten.
-    if (!handbookOnly) {
+    {
       // Their own session comes from the week the app sent, also when the model had no room to read it.
       if (lighterDay && changes.lighter.includes(lighterDay) && asksLighter(message)) {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
@@ -807,7 +819,7 @@ export default {
       if (/^\|.*\b(?:whey|protein (?:powder|shake))\b/im.test(written)) written = written.replace(/\n+The (?:\d+ )?protein shakes? a day in your plan (?:is|are) not in this table\./, '');
       const checked = easeSore(withoutWaterRates(kitchen && first.withFood ? withinKitchen(written, kitchen, message) : written), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
-      raw = byPace ? byPace.reply : fixed ?? withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
+      raw = byPace ? byPace.reply : fixed && !fixed.includes('| Foods |') ? fixed : withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
       // The question is put once over all their chats; after that the offer stays a plain line.
       if (raw.includes(POWDER_ASK)) {
         const before = await ctx.supabase.from('coach_messages').select('id').eq('role', 'assistant').like('content', `%${POWDER_ASK}%`).limit(1);
@@ -825,7 +837,20 @@ export default {
       const seen = raw.replace(NOTE, '');
       named = [...new Set([...named.filter((n) => seen.toLowerCase().includes(n.toLowerCase())), ...restrictedMentions(seen, terms)])];
     }
-    raw = withoutOrphans(wrote, fixTotals(pain ? withoutPain(raw, pain) : raw));
+    raw = withoutOrphans(wrote, fixTotals(cookedNotDry(pain ? withoutPain(raw, pain) : raw)));
+    if (busy) {
+      raw = raw.replace(NO_DRAFT, '').trim();
+      const written = raw !== '';
+      if (!written) {
+        const handbookOnly = smallTalk ? null : handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
+        if (!handbookOnly) {
+          const status = llm.ok ? 502 : statusForFailure(llm.kind);
+          return fail(status, llm.ok ? 'Levlofit AI could not answer that properly. Try again.' : status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute', { saved: false });
+        }
+        raw = handbookOnly;
+      }
+      console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
+    }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));
     // A supplement answer always says who should check with a doctor or pharmacist first, unless it already does.
@@ -834,7 +859,7 @@ export default {
     // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
-      const text = withoutJumps(withoutPainFixes(withoutInjuryTips(saved.conditions.length ? withoutMedicalTips(answer) : answer)), message);
+      const text = tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(saved.conditions.length && !fixed ? withoutMedicalTips(answer) : answer)), message)));
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       return citeWeb(sourced.text, web).text + (pain ? `\n\n${painLine(pain)}` : '') + (named.length ? restrictedFooter(named) : '');
     };
@@ -959,6 +984,6 @@ export default {
       cited: grounding.cited.map((c) => ({ id: c.id, title: c.title, evidence: c.evidence, clinicalReview: c.clinicalReview })),
       invalidCitations: grounding.invalid.length,
     };
-    return Response.json({ reply, threadId, title, userMessageId: ids[0], assistantMessageId: ids[1], saved: true, staleTail, notesSaved, suggestions, swap, change, meal, planChange, handbook: handbookUse });
+    return Response.json({ reply, threadId, title, userMessageId: ids[0], assistantMessageId: ids[1], saved: true, staleTail, busy, notesSaved, suggestions, swap, change, meal, planChange, handbook: handbookUse });
   }),
 };
