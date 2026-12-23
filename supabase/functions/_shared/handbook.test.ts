@@ -346,7 +346,7 @@ test('handbook only: quotes prose passages with citations, never a clinical one,
   assert.ok(hits.length > 0);
   const reply = handbookOnlyReply(hits);
   assert.ok(reply);
-  assert.match(reply!, /free limit/);
+  assert.match(reply!, /very busy right now/);
   assert.match(reply!, /\[H:[a-z0-9-]+:b\d+\]/);
   const clinical = { passage: { ...hits[0].passage, clinicalReview: true }, score: 9 };
   assert.equal(handbookOnlyReply([clinical]), null);

@@ -273,7 +273,9 @@ export function dueCheckin(f: CheckinFacts): { open: PastCheckin | null; raise: 
   const fresh = open.filter((p) => daysBetween(p.created_at, f.today) < OPEN_DAYS).sort((a, b) => PRIORITY.indexOf(a.kind as CheckinKind) - PRIORITY.indexOf(b.kind as CheckinKind));
   const close = open.filter((p) => !fresh.includes(p));
   if (fresh.length) return { open: fresh[0], raise: null, close };
-  if (f.past.some((p) => dayOf(p.created_at) === f.today)) return { open: null, raise: null, close };
+  // One a day by the person's calendar. ponytail: India time; send the phone's offset if users elsewhere see two a day.
+  const localDay = (at: string) => dayOf(new Date(ms(at) + 5.5 * 36e5).toISOString());
+  if (f.past.some((p) => localDay(p.created_at) === f.today)) return { open: null, raise: null, close };
   const [first] = triggered(f);
   return { open: null, raise: first ?? null, close };
 }
@@ -370,8 +372,8 @@ export function cardFor(kind: CheckinKind, f: Pick<CheckinFacts, 'levelTests' | 
       return {
         kind, title: 'How did your first week go?', intro: 'Three answers so your sessions fit your real week.',
         questions: [
-          { id: 'length', text: 'Was the session length right?', type: 'choice', options: [yes('right', 'About right'), yes('too_long', 'Too long'), yes('too_short', 'I had time for more')], optional: true },
-          { id: 'days', text: `Is ${f.daysPerWeek} days a week realistic?`, type: 'choice', options: [yes('keep', 'Yes, keep it'), yes('fewer', 'One day fewer'), yes('more', 'One day more')], optional: true },
+          { id: 'length', text: 'Was the session length right?', type: 'choice', options: [yes('right', 'About right'), yes('too_long', 'Too long'), ...(f.medicalHold ? [] : [yes('too_short', 'I had time for more')])], optional: true },
+          { id: 'days', text: `Is ${f.daysPerWeek} days a week realistic?`, type: 'choice', options: [yes('keep', 'Yes, keep it'), yes('fewer', 'One day fewer'), ...(f.medicalHold ? [] : [yes('more', 'One day more')])], optional: true },
           { id: 'time', text: 'When do you usually train?', type: 'choice', options: [yes('early_morning', 'Early morning'), yes('morning', 'Morning'), yes('midday', 'Midday'), yes('evening', 'Evening'), yes('night', 'Night'), yes('varies', 'It varies')], optional: true },
         ],
       };

@@ -361,7 +361,7 @@ export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolea
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);
   return [
-    "Levlofit AI has reached its free limit for now, so I can't fit an answer to your plan and logs yet. Here is what the Levlofit Handbook says:",
+    "Levlofit AI is very busy right now, so I can't fit an answer to your plan and logs yet. Here is what the Levlofit Handbook says:",
     ...parts,
     'Ask me again in a while for advice built on your own plan and logs.',
   ].join('\n\n');

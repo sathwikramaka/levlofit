@@ -163,7 +163,7 @@ test('free limit: when every provider is out, a Handbook question still gets a c
   const res = await post({ message: 'How long should I rest between sets for strength?' });
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.match(body.reply, /free limit/);
+  assert.match(body.reply, /very busy right now/);
   assert.ok(body.handbook.cited.length > 0, 'the Handbook answer cites its passages');
   assert.equal(ops.filter((o) => o.table === 'coach_messages' && o.op === 'insert').length + ops.filter((o) => o.op === 'rpc').length > 0, true);
 });
@@ -838,7 +838,7 @@ test('fallback: a fallback provider without data-use approval never receives the
   try {
     const res = await post({ message: 'How many sets today?', threadId: THREAD });
     // No provider answers: either busy, or a quoted Handbook answer; the unapproved fallback is never called.
-    if (res.status === 200) assert.match((await res.json()).reply, /free limit/);
+    if (res.status === 200) assert.match((await res.json()).reply, /very busy right now/);
     else assert.equal(res.status, 502);
     assert.equal(calls.filter((c) => c.url.includes('fallback.invalid')).length, 0);
   } finally {
@@ -2613,4 +2613,24 @@ test('diet guard: a refusal must reach the food, allergens inside plant milks co
   }
   const { loggableFoods } = await import('../_shared/meal.ts');
   assert.deepEqual(loggableFoods([{ code: 'A', name: 'Peanut butter, without salt' }], ['peanut']), [], 'a food name is never a refusal');
+});
+
+test('plan changes: the hold for a very low or high BMI refuses more training; a supplement the diet rules out is refused', () => {
+  const thin = validateInput({ ...b5Input, weightKg: 48, weightGoal: 'maintain' }); // BMI 15.7
+  const no = (input: unknown, f: string, v: string) => { const c = checkPlanChange(input, f, v); return c.ok ? 'ok' : c.reason; };
+  assert.equal(no(thin, 'days', '5'), 'medical_hold');
+  assert.equal(no(thin, 'days', '2'), 'ok');
+  assert.equal(no(b5Input, 'days', '5'), 'ok');
+  assert.equal(no(b5Input, 'supplement_add', 'collagen'), 'diet_conflict');
+  assert.equal(no({ ...b5Input, restrictions: ['lactose'] }, 'supplement_add', 'whey'), 'diet_conflict');
+});
+
+test('food numbers: energy burnt is not a food figure, soya stays in the limit however it is written', async () => {
+  const { buildFood, foodFacts } = await import('../_shared/food-facts.ts');
+  const { FOOD_ROWS: rows } = await import('../_eval/live-replies.ts');
+  const say = (t: string) => buildFood(t, foodFacts(rows), { soyaCap: 50, proteinG: 172, kcal: 2300, message: '' });
+  assert.match(say('You burned about 350 kcal in that run, so eat a banana (100 kcal).'), /burned about 350 kcal in that run, so eat a banana \(107 kcal\)/);
+  for (const [t, want] of [['Have 60-80 g soya chunks daily.', 'Have 50 g soya chunks daily.'], ['Have 40-80 g dry soya chunks.', 'Have 40-50 g dry soya chunks.'], ['Soya chunks: 100 g.', 'Soya chunks: 50 g.'],
+    ['Eat 3 cups of soya chunks.', 'Eat 50 g dry soya chunks.'], ['Have 20-30 g soya chunks.', 'Have 20-30 g soya chunks.']]) assert.equal(say(t).split('\n')[0], want);
+  assert.doesNotMatch(say('| Meal | Foods |\n|---|---|\n| Breakfast | 80 g oats, pair with 200 ml milk |\n| Lunch | 2 rotis |\n| Dinner | 150 g rice |'), /\bpair\b/);
 });

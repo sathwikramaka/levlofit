@@ -60,7 +60,11 @@ export function isPlanChangeTalk(question: string, recentUserMessages: string[] 
   return [question, ...recentUserMessages.slice(0, 2)].some((t) => PLAN_TALK.test(t));
 }
 
-const medicalHold = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy');
+// Supplements a diet rules out: collagen comes from animals or fish, whey from milk. Omega-3 stays: algal oil exists.
+const SUPP_CONFLICT: Record<string, (i: PlanInput) => boolean> = {
+  whey: (i) => i.diet === 'vegan' || i.restrictions.includes('lactose'),
+  collagen: (i) => i.diet !== 'non_vegetarian' || i.restrictions.includes('fish'),
+};
 const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
 const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 /** The reference id a name in the person's own list stands for ("Vit D3 60k" -> vitamin_d): the longest alias wins. */
@@ -102,6 +106,7 @@ export function checkPlanChange(stored: unknown, field: string, value: string, r
   const spec = SPECS[field] ?? BY_FIELD.get(field as PlanField);
   if (!spec || !spec.values.includes(value)) return { ok: false, reason: 'unknown' };
   const f = spec.field;
+  if (f === 'supplement_add' && SUPP_CONFLICT[value]?.(input)) return { ok: false, reason: 'diet_conflict' };
   if (f === 'supplement_add' || f === 'supplement_remove') {
     return (f === 'supplement_add') !== hasSupplement(rows, value) ? { ok: true, field: f, value, from: null, preview: null } : { ok: false, reason: 'unchanged' };
   }
@@ -114,13 +119,14 @@ export function checkPlanChange(stored: unknown, field: string, value: string, r
   if (!spec.engine) return { ok: true, field: f, value, from, preview: null };
   // Medical hold: light activity only until a doctor clears it, so no extra training days or longer sessions.
   const more = Number(value) > Number(from ?? 0);
-  if (medicalHold(input) && (f === 'days_per_week' || f === 'session_minutes') && more) return { ok: false, reason: 'medical_hold' };
   let plan;
   try {
     plan = generatePlan(validateInput(spec.engine(input, value)));
   } catch {
     return { ok: false, reason: 'invalid' };
   }
+  // The engine's own hold: a health flag, or a body size outside the range a self-guided plan should start from.
+  if (plan.medicalHold && (f === 'days_per_week' || f === 'session_minutes') && more) return { ok: false, reason: 'medical_hold' };
   if (f === 'diet_pace' && plan.weightGoal !== 'cut' && plan.weightGoal !== 'bulk') return { ok: false, reason: 'pace_needs_cut_or_bulk' };
   if (f === 'weight_goal' && plan.weightGoal !== value) {
     const why = plan.review.find((r) => r.level === 'change' || r.level === 'stop');
