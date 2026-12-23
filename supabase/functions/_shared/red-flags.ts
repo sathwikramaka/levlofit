@@ -237,8 +237,10 @@ const TURNED_DOWN = /\b(no|not|never|avoid\w*|skip|without|don'?t|short of|inste
 const SORE_MOVES = 2;
 
 // A line that only opens what follows it: "## Tips", "**Why it works**", "Common mistakes:". Its level, or 0.
-// "**You need 172 g a day.**" says something itself, so it is no heading.
-const headingLevel = (line: string) => /[.!?]\**\s*$|\d\s*(?:g|kcal)\b/i.test(line) ? 0 : /^\s*(#+)\s/.exec(line)?.[1].length ?? (/^\s*\*\*[^*]+\*\*:?\s*$/.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
+// "**You need 172 g a day**" says something itself, so it is no heading; "**How to reach 172 g a day**" is one.
+const SAYS = /[.!]\**\s*$|^\W*(?!how|why|what|when|where|which)\w.*\d\s*(?:g|kcal)\b/i;
+export const headingLevel = (line: string) => /^\s*(#+)\s/.exec(line)?.[1].length
+  ?? (SAYS.test(line) ? 0 : /^\s*\*\*[^*]+\*\*:?\s*$/.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
 const ITEM = /^\s*(?:[-*•|]\s|\|)|^\s*\d+[.)]\s/;
 // Lines the app adds after the answer are no content of the heading above them.
 const ADDED = /^\s*(\*Food figures|\*Planned meals|From the app's food data:|Your plan's |I have no checked|\*\*(Check|Keep the sore)\b|This touches on a health condition)/;
@@ -248,14 +250,21 @@ const ADDED = /^\s*(\*Food figures|\*Planned meals|From the app's food data:|You
  * list goes with the list: a closing sentence further down is not its content.
  */
 export function withoutEmptyHeadings(before: string[], after: string[]): string[] {
+  if (before.join('\n') === after.join('\n')) return after;
   const text = (l: string) => l.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
   const below = (lines: string[], i: number) => lines.slice(i + 1).find((l) => text(l)) ?? '';
+  // Where each heading stood before; the same title can come once per day.
+  let from = 0;
+  const was = after.map((l) => {
+    const i = headingLevel(l) ? before.findIndex((x, n) => n >= from && text(x) === text(l)) : -1;
+    if (i >= 0) from = i + 1;
+    return i;
+  });
   const out = [...after];
   for (let i = out.length - 1; i >= 0; i--) {
-    const level = headingLevel(out[i]), next = below(out, i);
-    if (!level) continue;
-    const was = before.findIndex((l) => text(l) === text(out[i])), first = was < 0 ? '' : below(before, was);
-    if (was >= 0 && text(first) === text(next)) continue;
+    const level = headingLevel(out[i]), next = below(out, i), first = was[i] < 0 ? '' : below(before, was[i]);
+    // The line under it is still there, whole or shortened.
+    if (!level || (text(next) && text(first).includes(text(next)))) continue;
     const listGone = ITEM.test(first) && !ITEM.test(next) && !headingLevel(next);
     if (next && !listGone && !ADDED.test(next) && !(headingLevel(next) && headingLevel(next) <= level)) continue;
     out.splice(i, 1);

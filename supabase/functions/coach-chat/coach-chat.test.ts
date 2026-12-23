@@ -2927,10 +2927,10 @@ test('a total is never taken for a target, and a target keeps its figures', () =
   const v82 = built(V82, { message: 'What should I eat for breakfast?' });
   assert.doesNotMatch(v82, /34\s*g|Total protein/);
   assert.match(v82, /This meal has about [\d,]+ kcal and \d+ g of protein\.[\s\S]*Eat slowly\./);
-  for (const s of ['Total protein ≈ 34 g, near your 43 g per-meal target.', 'Total for the day: 172 g protein, right on your target.', 'Breakfast total 43 g; your per-meal target is 43 g.', 'Overall 172 g protein, your daily goal.', 'Protein: 34 g (target 43 g).']) {
+  for (const s of ['Total protein ≈ 34 g, near your 43 g per-meal target.', 'Total for the day: 172 g protein, right on your target.', 'Breakfast total 43 g; your per-meal target is 43 g.', 'Overall 172 g protein, your daily goal.', 'Protein: 34 g (target 43 g).', 'Protein ≈ 34 g – add dal to reach the 43 g per-meal target.', 'Breakfast: 34 g of your 43 g per-meal target.', 'Breakfast protein: 34 g vs 43 g target.', 'Your per-meal target is 43 g; breakfast 34 g.']) {
     assert.ok(!built(`${s}\n\nEat slowly.`, { message: 'What should I eat?' }).includes(s), s);
   }
-  for (const s of ['Your total daily target is 172 g of protein.', 'Total protein target: 172 g.', 'Aim for a total of 172 g a day.', 'Overall you need 172 g protein a day.', 'Your target is 172 g protein (43 g per meal).', 'Aim for 43 g at breakfast, 43 g at lunch and 43 g at dinner.']) {
+  for (const s of ['Your total daily target is 172 g of protein.', 'Total protein target: 172 g.', 'Aim for a total of 172 g a day.', 'Overall you need 172 g protein a day.', 'Your target is 172 g protein (43 g per meal).', 'Your target is 172 g – 43 g per meal.', 'Protein target – 172 g.', 'Aim for 43 g at breakfast, 43 g at lunch and 43 g at dinner.']) {
     assert.ok(built(`${s}\n\nEat slowly.`, { message: 'What should I eat?' }).includes(s), s);
   }
 });
@@ -2946,6 +2946,16 @@ test('a heading goes when everything under it was removed, and only then', async
   assert.equal(cut('**You need 172 g a day**\n- a\n\n**Eat slowly.**\n- b', '**You need 172 g a day**\n\n**Eat slowly.**'), '**You need 172 g a day**|**Eat slowly.**');
   // Nothing was removed: the answer stays as the model wrote it.
   assert.equal(cut('**Your day**\n**Breakfast**\nOats.', '**Your day**\n**Breakfast**\nOats.'), '**Your day**|**Breakfast**|Oats.');
+  // The same title once per day; a question or a "how to" with a figure is a heading; a shortened line is still content.
+  const days = '## Day 1\n**Breakfast**\n- oats\n- x\n## Day 2\n**Breakfast**\nSame as Day 1.';
+  assert.equal(cut(days, days.replace('\n- x', '')), days.replace('\n- x', '').replaceAll('\n', '|'));
+  for (const h of ['### Why does this work?', '**What to avoid?**', '**How to reach 172 g a day**']) assert.equal(cut(`Eat dal.\n${h}\n- a`, `Eat dal.\n${h}`), 'Eat dal.', h);
+  assert.equal(cut("**Your target**\nYour plan's target is 172 g. This gives 172 g.", "**Your target**\nYour plan's target is 172 g."), "**Your target**|Your plan's target is 172 g.");
+  // The whole live reply, with a saved condition.
+  const { LIVE_V82_BREAKFAST } = await import('../_eval/live-replies.ts');
+  const live = withoutMedicalTips(built(LIVE_V82_BREAKFAST, { message: 'I have diabetes, what should I eat for breakfast?' }));
+  assert.doesNotMatch(live, /34\s*g|Total protein|Why it works|Common mistakes/);
+  assert.match(live, /\*\*Sample breakfast[^\n]*\n+\| Meal[\s\S]*This meal has about [\d,]+ kcal and \d+ g of protein\./);
   const tips = withoutMedicalTips('Eat dal.\n\n**Why it works**\n- It keeps your blood sugar steady.\n\n**Next**\n- Log it.');
   assert.doesNotMatch(tips, /Why it works/);
   assert.match(tips, /\*\*Next\*\*\n- Log it\./);

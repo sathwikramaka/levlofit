@@ -558,21 +558,25 @@ const HAS = /\b(this|these|that|it|they|meals?|menu|day|breakfast|lunch|dinner|s
 
 const AIM = /\b(targets?|goals?|aim\w*|needs?|should|must|try|minimum|at least|limit\w*|recommend\w*|spread|split|divide|plan(?:['’]s)? (?:sets|asks|calls))\b/i;
 const TOTAL = /\b(totals?|overall|altogether|in all|combined|together|sum)\b/i;
-const IS_TARGET = /^[\s,(*_]*(?:which is |is |as )?(?:your|the)\b[^.;,]*\b(?:targets?|goals?|limit|minimum)\b/i;
+const IS_TARGET = /^[\s,(*_–—-]*(?:which is |is |as )?(?:your|the)\b[^.;,]*\b(?:targets?|goals?|limit|minimum)\b/i;
 /**
  * Whether the part of the sentence each figure stands in is about a target. "Total protein ≈ 34 g; ... the 43 g per-meal
- * target": 34 is what the meal gives, though it is also a fifth of the day's target (live test 2026-12-23).
+ * target": 34 is what the meal gives, though it is also a fifth of the day's target (live test 2026-12-23). The same for
+ * "34 g of your 43 g target": of two different figures, the target word belongs to the later one.
  */
 function eachIsTarget(t: string, figures: Figure[]): boolean {
   let last = false;
-  return figures.every((f) => {
-    const from = Math.max(...[...t.slice(0, f.at).matchAll(/[;,()]\s|\(/g)].map((m) => m.index! + 1), 0);
+  return figures.every((f, i) => {
+    const differs = (g: Figure) => g.kind === f.kind && Math.abs(g.values[0] - f.values[0]) > 0.1 * f.values[0];
+    const from = Math.max(...[...t.slice(0, f.at).matchAll(/[;,()]\s|\(|\s[-–—]\s|\bvs\b/g)].filter((m) => /[;,()]/.test(m[0]) || m.index! > figures[0].at).map((m) => m.index! + 1), 0);
     const next = t.slice(f.end).search(/[;,()](?:\s|$)|\(/), before = t.slice(from, f.at), after = t.slice(f.end), rest = next < 0 ? after : after.slice(0, next);
     if (TOTAL.test(before + ' ' + rest) && !AIM.test(before)) return (last = false);
+    const later = figures.slice(i + 1).find(differs);
+    if (later && !AIM.test(before) && /[a-z/–—-]/i.test(t.slice(f.end, later.at)) && /\b(targets?|goals?|limit|minimum)\b/i.test(t.slice(f.end))) return (last = false);
     if (IS_TARGET.test(after)) return (last = true);
     // "2,300 kcal, 172 g protein and 70 g fat": a bare figure belongs to the one before it.
     const alone = !/[a-z]{3,}/i.test(`${before} ${rest}`.replace(/\b(?:about|around|roughly|and|protein|carbs?|fat|fib(?:re|er)|kcal|calories|of|at|for|breakfast|lunch|dinner|snacks?)\b/gi, ''));
-    return (last = WANTED.test(t.slice(from, f.end) + rest) || (alone && last));
+    return (last = WANTED.test(t.slice(from, f.end) + rest) || (alone && last && !figures.slice(0, i).some(differs)));
   });
 }
 
@@ -657,7 +661,7 @@ const ADD_SOYA = /\b(add|adding|include|including)\b(?! the\b)[^.;:]{0,40}\bsoya
 const NOT_MORE = /\b(don'?t|do not|never|no|not|avoid|without|instead of|limit\w*)\b[^.;:]{0,30}\b(second|another|extra|more|additional|double|increas\w*)\b/i;
 // Grams with no food after them, in a sentence that sums: "Total ≈ 111 g", "brings you to the 125-172 g range". The
 // table above has the total, and the line under it the gap.
-const BARE_GRAMS = /\d\s*g\b\s*(?:$|[^\sa-z(]|\b(?:by|range|goals?|targets?|more|extra|total|in|so|from|and|or|if|with|short|left|a|at|each|per|mark|today)\b)/i;
+const BARE_GRAMS = /\d\s*g\b\s*(?:$|[^\sa-z(]|of (?:your|the|a) [≈~]?\d|\b(?:by|range|goals?|targets?|more|extra|total|in|so|from|and|or|if|with|short|left|a|at|each|per|mark|today)\b)/i;
 const LIMIT_TALK = /\b(limit\w*|max\w*|cap|over|more than|at most|up to|never|not|don'?t|avoid|instead of|above|too much|less than|under|per 100)\b|\b(you|you've|you have) (just |already )?(had|ate|eaten|logged)\b/i;
 
 const MEAL = String.raw`(?:early |late )?(?:breakfast|lunch|dinner|supper|snacks?|mid[\s-]?(?:morning|afternoon)|morning|afternoon|evening|(?:pre|post)[\s-]?workout|bedtime|before bed)(?: snack| meal| milk| tea| drink| shake)?(?: ?\d)?(?:\s*\([^)]*\))?`;

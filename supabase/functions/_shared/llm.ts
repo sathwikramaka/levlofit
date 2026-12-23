@@ -157,7 +157,7 @@ export function endCleanly(text: string): string {
       lines.push((kept.match(/\*\*/g)?.length ?? 0) % 2 ? `${kept}**` : kept);
     }
   }
-  const dangling = (l: string) => /^\s*(#.*|[-*_]{3,}|\|[\s|:-]+\|)?\s*$/.test(l) || /:$/.test(l.replace(/[*_\s]+$/, ''));
+  const dangling = (l: string) => /^\s*(#.*|\*\*[^*]*[^*.!]\*\*|[-*_]{3,}|\|[\s|:-]+\|)?\s*$/.test(l) || /:$/.test(l.replace(/[*_\s]+$/, ''));
   while (lines.length && (dangling(lines[lines.length - 1]) || (/^\s*\|/.test(lines[lines.length - 1]) && !/^\s*\|/.test(lines[lines.length - 2] ?? '')))) lines.pop();
   return lines.join('\n') || text;
 }
