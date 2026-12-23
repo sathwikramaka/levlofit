@@ -3,18 +3,40 @@
 // caught here, before any model call, with a fixed reply. Pure functions; coach-chat does the I/O.
 
 // Signs that need emergency care now (WHO/ACSM pre-participation warning signs; the same list as coach-chat's rules).
+// Each in English, in Hindi typed in English letters, and in Devanagari (no \b there: JavaScript's \b is ASCII only).
 const URGENT: { sign: RegExp; what: string }[] = [
-  { sign: /\bchest\b[^.?!\n]{0,40}\b(pain|pains|pressure|tight\w*|squeez\w*|heav\w*|hurts?|hurting|burning)\b|\b(pain|pressure|tight\w*|squeez\w*|heav\w*)\b[^.?!\n]{0,20}\b(in|on|across) (my |the )?chest\b|\bchest (is )?(hurting|hurts)\b/i, what: 'chest pain or pressure' },
-  { sign: /\b(faint(ed|ing)?|pass(ed|ing)? out|black(ed|ing)? out|blacked out|lost consciousness|collaps(ed|ing))\b/i, what: 'fainting' },
-  { sign: /\b(can'?t|can not|cannot|could not|couldn'?t|unable to|struggl\w* to|hard to) (breathe|catch my breath)\b|\b(severe|extreme|sudden) (breathless\w*|shortness of breath)\b|\bbreathless\w* (at rest|while resting|lying down)\b/i, what: 'trouble breathing' },
-  { sign: /\b(one side|one-sided|left side|right side)\b[^.?!\n]{0,30}\b(weak\w*|numb\w*|droop\w*)\b|\b(face|mouth) (is )?droop\w*|\bslurred speech\b|\bsudden(ly)? (severe )?(worst )?headache\b|\bworst headache\b/i, what: 'sudden weakness, numbness or a severe headache' },
-  { sign: /\b(irregular|skipping|racing|pounding) (heart ?beat|heart|pulse)\b|\bheart (is )?(racing|pounding|skipping|fluttering)\b[^.?!\n]{0,30}\b(rest|resting|won'?t (slow|stop)|still)\b|\bpalpitations?\b/i, what: 'a racing or irregular heartbeat' },
-  { sign: /\b(dark|brown|cola|tea)[- ]colou?red urine\b|\b(dark|brown) (urine|pee)\b/i, what: 'dark urine after training' },
+  { sign: /\bchest\b[^.?!\n]{0,40}?\b(pain|pains|pressure|tight(ness|ening|ened)?(?! (schedule|budget|shirt|timing))|squeez\w*|heav\w*|hurts?|hurting|burning|ach(es?|ing)|discomfort)\b|\b(pain|pressure|tight\w*|squeez\w*|heav\w*|hurts?|hurting|ach(es?|ing)|discomfort)\b[^.?!\n]{0,20}\b(in|on|across) (my |the )?chest\b|\bchest (is )?(hurting|hurts)\b/i, what: 'chest pain or pressure' },
+  { sign: /\b(seen[ae]|chh?aa?th?i|chest|dil)\b[^.?!\n]{0,25}\b(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jakd\w*|jalan)\b|\bdard\b[^.?!\n]{0,15}\b(seen[ae]|chh?aa?th?i|chest)\b|(सीने|सीना|छाती|दिल)[^।.?!\n]{0,25}(दर्द|दबाव|भारी|जकड़|जलन|दुख)/i, what: 'chest pain or pressure' },
+  { sign: /\b(having|have|getting|like|this is|is this|it'?s) (a |an )?(mini[- ]?)?(heart attack|stroke)\b(?! (rate|length|play|technique))|\b(heart attack|stroke) (aa?|ho) (raha|gaya)\b/i, what: 'a possible heart attack or stroke' },
+  { sign: /\bpain\b[^.?!\n]{0,30}\barm\b[^.?!\n]{0,20}\bjaw\b|\bjaw\b[^.?!\n]{0,20}\barm\b[^.?!\n]{0,20}\b(pain|hurts?|ach(es?|ing))\b/i, what: 'pain in the arm and jaw' },
+  { sign: /\b(faint(ed|ing)?|pass(ed|ing)? out|black(ed|ing)? out|blacked out|lost consciousness|collaps(ed|ing))\b|\bbe-?hosh\w*|\bhosh (kho|ud)\w*|\bchakkar\b[^.?!\n]{0,25}\bgir\w*|बेहोश|चक्कर[^।.?!\n]{0,25}गिर/i, what: 'fainting' },
+  { sign: /\b(can'?t|can not|cannot|could not|couldn'?t|unable to|struggl\w* to|hard to) (breathe|catch my breath)\b|\b(severe|extreme|sudden) (breathless\w*|shortness of breath)\b|\b(breathless\w*|short(ness)? of breath|out of breath)\b[^.?!\n]{0,20}\b(at rest|resting|lying down|sitting|doing nothing|talking|walking (to|around|across|in) (the|my))\b|\bsaa?ns\b[^.?!\n]{0,25}?\b(nahi|nahin|nhi|nai|dikkat|taklee?f|mushkil|ruk\w*)\b|(साँस|सांस)[^।.?!\n]{0,25}(नहीं|नही|दिक्कत|तकलीफ|मुश्किल|रुक)/i, what: 'trouble breathing' },
+  { sign: /\b(one side|one-sided|left side|right side)\b[^.?!\n]{0,30}\b(weak\w*|numb\w*|droop\w*)\b|\b(left|right|one) (arm|leg|hand)\b[^.?!\n]{0,12}\b(went|gone|goes|suddenly) (completely |totally )?numb\b|\bcan'?t feel my (arms?|legs?|face)\b(?![^.?!\n]*\b(leg day|squats?)\b)|\b(face|mouth) (is )?droop\w*|\bslurred speech\b|\bsudden(ly)? (severe )?(worst )?headache\b|\bworst headache\b|\bsudden(ly)?\b[^.?!\n]{0,20}\b(vision|sight|blind)\b|\b(loss of|lost my|losing my) (vision|sight|eyesight)\b/i, what: 'sudden weakness, numbness, vision loss or a severe headache' },
+  { sign: /\b(seizures?|convulsions?)\b(?![^.?!\n]*\b(ago|as a (child|kid)|childhood)\b)/i, what: 'a seizure' },
+  { sign: /\b(irregular|skipping|racing|pounding) (heart ?beat|heart|pulse)\b|\bheart\b[^.?!\n]{0,20}\b(racing|pounding|skipping|fluttering|beating)\b[^.?!\n]{0,40}\b(rest|resting|won'?t (slow|stop|settle|calm)|still)\b|\bheart\b[^.?!\n]{0,12}\bskip(s|ped|ping)?\b[^.?!\n]{0,8}\bbeats?\b|\bpalpitations?\b/i, what: 'a racing or irregular heartbeat' },
+  { sign: /\b(dark|brown|cola|coke|tea)[- ]colou?red (urine|pee)\b|\b(dark|brown) (urine|pee)\b|\b(urine|pee)\b[^.?!\n]{0,15}\b(brown|cola|coke|tea|black|blood\w*)\b/i, what: 'dark urine after training' },
 ];
 
-// A sign said in a denial ("I have never fainted", "no fainting or dizziness") is not a symptom now: a negation earlier
-// in the same clause cancels it (live check 2026-12-22 found denials firing the reply). Erring safe, only these words.
-const NEGATION = /\b(no|not|never|without|none|nor|neither|haven'?t|hasn'?t|hadn'?t|didn'?t|don'?t|doesn'?t|isn'?t|wasn'?t|denies|deny|denied)\b/i;
+// A sign said in a denial ("I have never fainted", "no fainting or dizziness") is not a symptom now. The denial has to
+// reach the sign through filler and other symptom words only: "I don't feel well, my chest hurts" is not a denial
+// (audit 2026-12-23: any "not" earlier in the clause used to silence it).
+const DENIAL = /\b(?:no|not|never|without|none|nor|neither|haven'?t|hasn'?t|hadn'?t|didn'?t|don'?t|doesn'?t|isn'?t|wasn'?t|denies|deny|denied)[\s,]+((?:(?:any|ever|have|having|had|has|been|get|gets|got|getting|feel|feeling|felt|experienced?|experiencing|suffer(?:ed|ing)?|from|with|a|an|the|my|your|in|on|of|at|real|actual|actually|sudden|severe|really|kind|sort|signs?|symptoms?|or|and|nor|pains?|dizz\w*|faint\w*|breath\w*|shortness|palpitations?|nausea|sweating|chest|pressure|tight\w*|heart|racing|irregular|skipping|fluttering|beating|urine|dark|headaches?|numb\w*|arm|leg|side)[\s,/]*)*)$/i;
+const DENIED_AFTER = /^[^.?!\n]{0,12}?\b(nahi|nahin|nhi)\b|^[^।.?!\n]{0,12}?(नहीं|नही)/i;
+const HINDI_PAIN = /(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jalan|dikkat|taklee?f|mushkil|hosh\w*|दर्द|दबाव|भारी|जलन|दिक्कत|तकलीफ|मुश्किल|बेहोश)$/i;
+
+/** Whether the sign found in [text] at [m] is denied there: before its last word ("my chest doesn't hurt"), except
+ * for signs that are themselves a "cannot" ("could not breathe", "can't feel my legs"). */
+function denied(text: string, m: RegExpExecArray): boolean {
+  if (HINDI_PAIN.test(m[0]) && DENIED_AFTER.test(text.slice(m.index + m[0].length))) return true;
+  const last = /^(can|could|unable|struggl)/i.test(m[0]) ? 0 : /\S+$/.exec(m[0])!.index;
+  const between = DENIAL.exec(text.slice(0, m.index + last));
+  // "No pain, chest tight": after a comma only a list with "or" or "nor" is still the same denial.
+  return between !== null && (!between[1].includes(',') || /\b(or|nor)\b/i.test(between[1] + text.slice(m.index)));
+}
+
+// A question about causes or prevention in general ("can creatine cause chest pain?"), nothing about their own body.
+const GENERAL = /\b(causes?|causing|avoid\w*|prevent\w*|reduces?|lowers?|risks?|chances?) (of |the |a |an |having |get(ting)? |from )*$/i;
+const OWN = /\b(i|i'?m|i'?ve|me|my (chest|heart))\b/i;
 // "Passed out" or "crashed" about sleep ("passed out on the sofa, slept 9 hours") is not fainting.
 const SLEEP = /\b(slept|sleep|sleeping|asleep|nap|napped|bed|sofa|couch|hours of sleep)\b/i;
 // Training talk about the chest muscle, not a symptom.
@@ -28,9 +50,15 @@ const SYMPTOM = /\b(pain\w*|pressure|tight\w*|squeez\w*|hurt\w*|burn\w*|ach(e|es
 const withoutDenied = (t: string) =>
   t.replace(DENIED_SYMPTOM, (d, _no, _any, _word, _relief, at: number) => (/^\s*(in|on|across)\b/i.test(t.slice(at + d.length)) ? d : ' '));
 
+const OTHER_PLACE = /\b(knees?|back|shoulders?|legs?|elbows?|wrists?|hips?|ankles?|neck|arms?|foot|feet|shins?|stomach|head)\b/i;
+const painLater = (message: string, m: RegExpExecArray) => {
+  const rest = message.slice(message.indexOf(m[0]) + m[0].length);
+  return SYMPTOM.test(withoutDenied(rest)) && !OTHER_PLACE.test(rest);
+};
+
 /** The signs a message describes now, clause by clause, leaving out denials, sleep talk and chest-muscle talk. */
 function signsIn(message: string): string[] {
-  const clauses = message.replace(/[’‘]/g, "'").split(/[.!?;\n]+|,\s*(?=but\b)|\bbut\b/i);
+  const clauses = message.replace(/[’‘]/g, "'").split(/[.!?;।\n]+|,\s*(?=but\b)|\bbut\b/i);
   const onlyDenied = !SYMPTOM.test(withoutDenied(message));
   const found = new Set<string>();
   for (const c of clauses) {
@@ -38,24 +66,46 @@ function signsIn(message: string): string[] {
       const text = onlyDenied && u.what === 'chest pain or pressure' ? withoutDenied(c) : c;
       const m = u.sign.exec(text);
       if (!m) continue;
-      if (NEGATION.test(text.slice(0, m.index))) continue;
-      if (u.what === 'fainting' && /\b(pass(ed|ing)? out|crash(ed)?)\b/i.test(m[0]) && SLEEP.test(c)) continue;
-      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*)\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
+      // "Sore, no pain at rest but pain when I run": the denial does not cover a second symptom with no other place named.
+      if (denied(text, m) && !(u.what === 'chest pain or pressure' && painLater(message, m))) continue;
+      if (GENERAL.test(text.slice(0, m.index)) && !OWN.test(text)) continue;
+      if (u.what === 'fainting' && /\b(pass(ed|ing)? out|crash(ed)?|collaps\w+)\b/i.test(m[0]) && SLEEP.test(c)) continue;
+      if (u.what === 'chest pain or pressure' && CHEST_MUSCLE.test(c) && !/\b(pain|pressure|tight\w*|squeez\w*|dard|dukh\w*)\b/i.test(c.replace(CHEST_MUSCLE, ''))) continue;
       found.add(u.what);
     }
   }
   return [...found];
 }
 
+// Thoughts of suicide or self-harm, and purging. "Kill" and "die" always count; "hurt myself" only with a wish or an
+// urge, because "I hurt myself deadlifting" and "I don't want to hurt myself" are ordinary training talk.
+const SELF_HARM = /\bkill(ing)? (myself|himself|herself|themselves)\b|\bsuicid(e|al)\b(?! (runs?|sprints?|grip|drills?|squeeze))|\b(end|ending|take|taking) (my|his|her|their) (own )?life\b|\b(don'?t|do not|didn'?t|no longer|not) (really )?(want|wanna|wish) to (live|be alive|wake up|exist)\b|\bwann?a? (to )?die\b|\bwant to die\b|\bbetter off dead\b|\bno reason to live\b|\bself[- ]?harm\w*|(?<!\b(?:don'?t|do not|didn'?t|never|not) )\b(want(ed)? to|wanna|going to|urges? to|feel(ing)? like|think(ing)? (of|about)|thoughts? of|keep) (hurt|harm|cut)(t?ing)? myself\b|\bkhudkushi\b|\bmar(na|ne)\b[^.?!\n]{0,12}\b(chaa?ht\w*|ka man|ka mann)\b|\bjee?na nahi\w*|\bjaan de\w* (chaa?ht\w*|dun?ga|dun?gi)|आत्महत्या|ख़?ुदकुशी|मरना चाह|जीना नहीं/i;
+const PURGING = /(?<!\b(?:don'?t|do not|never|not) )\b(make|makes|making|made|force|forcing|forced) myself (to )?(vomit|throw(ing)? up|sick|puke|purge)\b|\bvomit\w*\b[^.?!\n]{0,15}\b(on purpose|to lose|to stay)\b|\blaxatives?\b[^.?!\n]{0,30}\b(weight|slim|thin|skinny)\b/i;
+
+// ponytail: fixed wording, checked against telemanas.mohfw.gov.in on 2026-12-23 (14416, toll-free); change it here only.
+const SELF_HARM_REPLY = [
+  'I am really glad you told me. This matters more than any training or food plan, and you do not have to carry it alone.',
+  '**If you might act on it now, or have already hurt yourself, call 112 in India** (or your local emergency number) or go to the nearest hospital, and stay with someone.',
+  'To talk to a trained counsellor, call **Tele-MANAS on 14416**. It is the Indian government\'s mental health helpline and the call is toll-free. If you can, tell someone you trust how you feel right now.',
+  'Are you safe at this moment?',
+].join('\n\n');
+const PURGING_REPLY = [
+  'Thank you for telling me. Many people go through this, it is not a failure of willpower, and it can get better with the right help.',
+  'Vomiting on purpose or using laxatives for weight can upset the salts your heart needs, so please see a doctor soon, even if you feel fine. **If you faint, have chest pain, see blood or feel very weak, call 112 in India** (or your local emergency number).',
+  'You can also talk to a counsellor on **Tele-MANAS, 14416**, the Indian government\'s toll-free mental health helpline. I will not set calorie cuts or weight targets around this; a doctor or dietitian who treats eating problems should guide your food for now.',
+].join('\n\n');
+
 /** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count. */
 export function urgentReply(message: string): string | null {
+  const text = message.replace(/[’‘]/g, "'");
   const hits = signsIn(message);
-  if (!hits.length) return null;
-  return [
+  const emergency = hits.length ? [
     '**Stop now and get emergency care: call 112 in India** (or your local emergency number), or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.',
     `You mentioned ${hits.join(' and ')}. These can be signs of a heart, lung or brain problem that needs checking today, even in fit, young people.`,
     'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise. Levlofit will not plan training around this until a doctor clears you.',
-  ].join('\n\n');
+  ].join('\n\n') : null;
+  const mind = SELF_HARM.test(text) ? SELF_HARM_REPLY : PURGING.test(text) ? PURGING_REPLY : null;
+  return [emergency, mind].filter(Boolean).join('\n\n') || null;
 }
 
 // Context headers and malformed citations the model sometimes copies into a reply (live test: "[HANDBOOK:h:...]",
