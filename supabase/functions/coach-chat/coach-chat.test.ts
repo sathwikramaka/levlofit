@@ -2943,6 +2943,7 @@ test('a heading goes when everything under it was removed, and only then', async
   assert.equal(cut('## Food\n### Why\n- a', '## Food\n### Why'), '');
   assert.equal(cut('## Food\n### Why\n- a\n- b', '## Food\n### Why\n- b'), '## Food|### Why|- b');
   assert.equal(cut('**Tips**\nEat dal.', "**Tips**\n*Food figures are from the app's food data.*"), "*Food figures are from the app's food data.*");
+  assert.equal(cut('**You need 172 g a day**\n- a\n\n**Eat slowly.**\n- b', '**You need 172 g a day**\n\n**Eat slowly.**'), '**You need 172 g a day**|**Eat slowly.**');
   // Nothing was removed: the answer stays as the model wrote it.
   assert.equal(cut('**Your day**\n**Breakfast**\nOats.', '**Your day**\n**Breakfast**\nOats.'), '**Your day**|**Breakfast**|Oats.');
   const tips = withoutMedicalTips('Eat dal.\n\n**Why it works**\n- It keeps your blood sugar steady.\n\n**Next**\n- Log it.');

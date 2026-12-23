@@ -237,7 +237,8 @@ const TURNED_DOWN = /\b(no|not|never|avoid\w*|skip|without|don'?t|short of|inste
 const SORE_MOVES = 2;
 
 // A line that only opens what follows it: "## Tips", "**Why it works**", "Common mistakes:". Its level, or 0.
-const headingLevel = (line: string) => /^\s*(#+)\s/.exec(line)?.[1].length ?? (/^\s*\*\*[^*]+\*\*:?\s*$/.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
+// "**You need 172 g a day.**" says something itself, so it is no heading.
+const headingLevel = (line: string) => /[.!?]\**\s*$|\d\s*(?:g|kcal)\b/i.test(line) ? 0 : /^\s*(#+)\s/.exec(line)?.[1].length ?? (/^\s*\*\*[^*]+\*\*:?\s*$/.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
 const ITEM = /^\s*(?:[-*•|]\s|\|)|^\s*\d+[.)]\s/;
 // Lines the app adds after the answer are no content of the heading above them.
 const ADDED = /^\s*(\*Food figures|\*Planned meals|From the app's food data:|Your plan's |I have no checked|\*\*(Check|Keep the sore)\b|This touches on a health condition)/;
