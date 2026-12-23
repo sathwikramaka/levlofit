@@ -338,7 +338,7 @@ class _DashboardState extends State<Dashboard> {
       supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when, coach_recommended, source').inFilter('goal', [for (final g in goals) g['goal']]),
       _proteinSources(latest['plan'] as _Json),
       // 7 weeks for the rings and week strip, and at least a full 66-day challenge for Level up.
-      supabase.from('workout_logs').select('performed_on, duration_min, goal').eq('user_id', _uid).gte('performed_on', _iso(_day(now).subtract(const Duration(days: levelUpWindow + 7)))),
+      supabase.from('workout_logs').select('performed_on, duration_min, goal, notes').eq('user_id', _uid).gte('performed_on', _iso(_day(now).subtract(const Duration(days: levelUpWindow + 7)))),
       supabase.from('goal_levels').select('goal').eq('user_id', _uid),
       supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', _day(now).subtract(const Duration(days: levelUpWindow - 1)).toUtc().toIso8601String()),
       supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(_day(now).subtract(const Duration(days: levelUpWindow - 1)))),
@@ -379,6 +379,9 @@ class _DashboardState extends State<Dashboard> {
     final rows = (results[0] as List).cast<_Json>();
     final logs = (results[2] as List).cast<_Json>();
     _logged = {for (final r in logs) DateTime.parse(r['performed_on'] as String)};
+    // Pain in a session of the last 7 days: Today then gives no advice about training harder or lighter.
+    profile['recent_pain'] = logs.any((r) =>
+        const {Pain.mild, Pain.stopped}.contains(painFromNotes(r['notes'] as String?)) && now.difference(DateTime.parse(r['performed_on'] as String)).inDays <= 7);
     _planSince = DateTime.tryParse((latest['created_at'] as String?) ?? '')?.toLocal(); // older offline copies lack it: no offer
     _minutes = {for (final r in logs) if (r['duration_min'] != null) DateTime.parse(r['performed_on'] as String): r['duration_min'] as int};
     _goalByDay = {for (final r in logs) if (r['goal'] != null) DateTime.parse(r['performed_on'] as String): r['goal'] as String};
@@ -997,6 +1000,11 @@ class _Bento extends StatelessWidget {
               stepsTarget: switch (data.profile['birth_year']) { final int y when now.year - y >= 60 => 6000, _ => 8000 },
               onWater: () => onOpen(_Tab.hydration),
               onFood: () => onOpen(_Tab.foodDiary),
+              training: isTrainingDay &&
+                  !logged.contains(today) &&
+                  plan['medicalHold'] != true &&
+                  data.profile['recent_pain'] != true &&
+                  !((data.profile['health_flags'] as List?) ?? const []).contains('pregnancy'),
             ),
           'fuel' => _FuelTile(plan: plan, proteins: data.proteins),
           'body' => _BodyTile(plan: plan),

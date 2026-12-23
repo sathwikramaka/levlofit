@@ -385,6 +385,34 @@ export function summariseFoodLog(rows: Json[]): FoodDay[] {
 const FOOD =
   /\b(eat|eats|eating|ate|food|foods|meal|meals|breakfast|lunch|dinner|snack|snacks|recipe|recipes|cook|cooking|diet|nutrition|protein|calorie|calories|kcal|macro|macros|carb|carbs|fat|fats|fibre|fiber|sugar|veg|vegetarian|vegan|nonveg|supplement|supplements|creatine|whey|shake|smoothie|drink|milk|egg|eggs|paneer|dal|rice|roti|chapati|bread|fruit|fruits|nuts?|soya|tofu|chicken|fish|mutton|hungry|craving|cravings|fasting|grocery|groceries|restaurant|order|cheat)\b/i;
 
+// ---- what the app cannot do ----------------------------------------------------------------------------------
+
+/** For the prompt: a live answer said the Workout tab counts calories from the heart rate (2026-12-23). */
+export const APP_LIMITS = 'The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep: never say it does.';
+const TABS = new Set(['today', 'workout', 'diet', 'progress', 'more', 'protocol', 'handbook', 'five']); // Protocol and Handbook are pages in More
+const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
+const APP_NAMED = /\b(?:the|this|your) app\b|\blevlofit\b(?! (?:ai|handbook))|\b(?:today|workout|diet|progress|more|protocol)\b[*_"”]* (?:tab|page|screen|card)\b/i;
+const NOT_MEASURED = /\bheart[- ]?rate\b|\bpulse\b|\bbpm\b|\bcalories? (?:you(?:['’]ve| have)? )?(?:burn\w*|spent)\b|\bburn\w* (?:\w+ )?calories\b|\b(?:calorie|energy)[- ]burn\b|\b(?:smart ?watch|wearable|gps)\b/i;
+const MEASURES = /\b(?:show|give|count|track|measure|record|calculate|estimate|use|log|read|provide|display|monitor|sync|tell|see|check|find|get|based)\w*\b/i;
+const NO = /\b(?:not|no|never|cannot|without)\b|n['’]t\b/i;
+
+/** Without sentences that say the app measures what it does not (the plain truth stands in for them) or send them to a tab it does not have. */
+export function withoutFalseAppClaims(reply: string): string {
+  let cut = false;
+  const text = reply.split('\n').map((l) => {
+    if (l.includes('|')) return l;
+    const all = l.split(/(?<=[.!?][*_)]*)\s+/);
+    const kept = all.filter((s) => {
+      const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
+      cut ||= measured;
+      return !measured && !noSuchTab(s);
+    });
+    const rest = kept.join(' ');
+    return kept.length === all.length ? l : /^\s*(?:[-*•]|\d+[.)])?\s*$/.test(rest) ? '' : rest;
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return cut ? `${text}\n\nThe app does not measure heart rate or calories burnt.`.trim() : text || reply;
+}
+
 /** True when the question (or one of the last two things the person said) is about food or drink. */
 export function isFoodTalk(question: string, recentUserMessages: string[] = []): boolean {
   return [question, ...recentUserMessages.slice(0, 2)].some((t) => FOOD.test(t));

@@ -1,6 +1,7 @@
 // Daily check-in (roadmap Stage 3, brief 5.2): how today went, every answer optional and editable. One row per day in
-// daily_checkins (migration 20261103300000), own-row only. Stored and shown back; no plan rule reads it yet, and it is
-// not sent to the AI coach.
+// daily_checkins (migration 20261103300000), own-row only. The day after a bad day it changes the advice: dayAfterAdvice
+// here, and dayAdvice in supabase/functions/_shared/checkins.ts for the chat (change them together). Never sent to the
+// AI provider.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -37,6 +38,30 @@ String checkInSummary(CheckIn? c) {
     if (c['sleep'] != null) 'Sleep ${c['sleep']}/5',
     if (label(sorenessAnswers, c['soreness']) case final s?) 'Soreness: ${s.toLowerCase()}',
   ].join('  ·  ');
+}
+
+/// What to do today after yesterday's check-in, or null. The rules of dayAdvice in _shared/checkins.ts (which also counts
+/// three low days in a row): an easier session
+/// after a very sore or run-down day, no doubling up after a missed one, no eating less after a food day that slipped.
+/// [training]: a session still to do today, and no medical hold, pregnancy or recent pain.
+String? dayAfterAdvice(CheckIn? y, {required bool training}) {
+  if (y == null) return null;
+  final sleep = y['sleep'] as num? ?? 5, energy = y['energy'] as num? ?? 5;
+  if (training) {
+    final why = y['soreness'] == 3
+        ? 'you were very sore'
+        : sleep <= 2 && energy <= 2
+            ? 'sleep and energy were low'
+            : sleep == 1
+                ? 'you slept very badly'
+                : energy == 1
+                    ? 'you had very little energy'
+                    : null;
+    if (why != null) return 'Yesterday $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Levlofit AI can set it for you.';
+    if (y['workout'] == 'skipped') return 'You missed yesterday\'s session. Do today\'s as planned; do not add the missed sets.';
+  }
+  if (y['food'] == 'not' || y['food'] == 'partly') return 'Yesterday\'s food plan slipped. Go back to your planned meals today; do not eat less to make up for it.';
+  return null;
 }
 
 /// True when nothing in the check-in is answered (an empty save is not worth a row).

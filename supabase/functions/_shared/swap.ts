@@ -194,9 +194,12 @@ export function swapOptions(today: string[], r: SwapRules, max = 4): Map<string,
 /** The model asks to make today's session lighter, as the last line of its reply: "LIGHTER". */
 export const LIGHTER_LINE = /^\s*LIGHTER\s*\.?\s*$/gim;
 
-/** Asking for an easier day; pain, dizziness or illness is not a lighter day (the safety rules send them to a doctor). */
+/** Pain, dizziness or illness: never answered with a lighter day (the safety rules send them to a doctor). */
+export const UNWELL = /\b(pain\w*|hurt\w*|chest|dizz\w*|faint\w*|ill|illness|sick|unwell|fever\w*|flu|nause\w*|vomit\w*|sprain\w*|swollen|swelling|injur\w*|breath\w*)\b/i;
+
+/** Asking for an easier day. */
 export function isLighterTalk(message: string): boolean {
-  if (/\b(pain|painful|hurts?|chest|dizz\w*|faint\w*|ill|sick|fever|injur\w*|breath\w*)\b/i.test(message)) return false;
+  if (UNWELL.test(message)) return false;
   return /\b(tired|exhausted|drained|fatigued|sore|lighter|easier|easy day|take it easy|low (on )?energy|deload|slept (badly|poorly)|bad sleep|rough night)\b/i.test(message);
 }
 
