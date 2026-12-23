@@ -116,6 +116,7 @@ jobs:
             supabase/functions/_shared/body-check.test.ts \
             supabase/functions/_shared/llm.test.ts \
             supabase/functions/_shared/handbook.test.ts \
+            supabase/functions/_shared/research-assess.test.ts \
             supabase/functions/_shared/rate.test.ts \
             supabase/functions/_shared/checkins.test.ts \
             supabase/functions/_shared/websearch.test.ts \
@@ -174,7 +175,7 @@ jobs:
         run: python -I data/fdc/test_build_foods_fdc.py -v
       - name: Levlofit home-recipe builder tests (synthetic rows; the real build needs the SR Legacy download)
         run: python -I data/fdc/test_build_home_recipes.py -v
-      - name: Register and retrieval passages are in sync with the Handbook (the 77-chapter book)
+      - name: Register and retrieval passages are in sync with the Handbook (the whole book)
         run: python -X utf8 -I data/evidence/extract_claims.py --check
       - name: Committed food micronutrient migration matches the builder
         run: |

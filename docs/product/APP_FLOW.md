@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit, in a pull request, not released): an emergency message is answered before any limit or missing plan; unticking a set offline keeps it ticked. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. First run
 

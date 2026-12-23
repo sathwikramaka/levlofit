@@ -1174,6 +1174,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// Unticks back to [setNo] and removes those sets from today's log.
   Future<void> _undoSet(String id, int setNo) async {
+    final ticked = _ticked[id], sets = _today[id];
     setState(() {
       _ticked[id] = setNo - 1;
       _today[id] = [...?_today[id]].take(setNo - 1).toList();
@@ -1187,7 +1188,15 @@ class _SessionScreenState extends State<SessionScreen> {
           .eq('exercise_id', id)
           .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10))
           .gte('set_no', setNo);
-    } catch (_) {}
+    } catch (_) {
+      // Still in the log, so it stays ticked here too.
+      if (!mounted) return;
+      setState(() {
+        _ticked[id] = ticked ?? setNo;
+        _today[id] = [...?sets];
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not remove the set. Check your connection and try again.')));
+    }
   }
 
   final WorkoutPrefs _wp = loadWorkoutPrefs(); // Settings > During a workout
