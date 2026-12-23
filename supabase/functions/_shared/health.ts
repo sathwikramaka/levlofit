@@ -138,6 +138,18 @@ export function healthFollowUp(message: string, rows: { role: string; content: s
   return null;
 }
 
+// After chest pain, fainting and the like everything waits for a doctor's all-clear: "can I still train today?" went to
+// the model (test bank 2026-12-23; owner decision: keep refusing). [rows] newest first, the last 10 turns of the chat.
+const EMERGENCY = '**Stop now and get emergency care';
+const CLEARED = /(?:^|[.!?])(?![^.!?]*\b(?:not|\w+n['’]?t|never|yet|will|tomorrow|without)\b)[^.!?]*\b(?:doctors?|cardiologist|physician|hospital|ecg|clinic)\b[^.!?]{0,80}\b(?:clear\w*|fine|normal|ok(?:ay)?|all good|nothing (?:serious|wrong)|allow\w*|can train)\b/i;
+/** The reply while an emergency of this chat is still open, or null. */
+export function emergencyOpen(message: string, rows: { role: string; content: string }[], country: unknown): string | null {
+  const at = rows.slice(0, 20).findIndex((r) => r.role === 'assistant' && r.content.startsWith(EMERGENCY));
+  if (at < 0 || THANKS.test(message) || [message, ...rows.slice(0, at).filter((r) => r.role === 'user').map((r) => r.content)].some((m) => CLEARED.test(m) && !m.includes('?'))) return null;
+  const h = helpFor(country);
+  return `Please get this checked first. **If a doctor has not seen you yet, do not train, and ${h ? `call ${h.call} in ${h.place}** (or your local emergency number)` : 'call your local emergency number**'}.\n\nI cannot plan your food or training around these signs. When a doctor has cleared you, tell me here and we go on. If you are asking for someone else, start a new chat.`;
+}
+
 // ---- a sore joint or muscle, and what they ask next (owner decision 2026-12-23) --------------------------------------
 // The painful part itself stays with the doctor for the rest of the chat. Food, sleep and training that spares it are
 // answered, with the doctor line. After an illness, a severe sign or a problem inside the body nothing changes: refused.

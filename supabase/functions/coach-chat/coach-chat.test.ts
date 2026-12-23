@@ -2924,6 +2924,21 @@ test('health problems: a follow-up stays with the doctor; a separate question, o
   assert.equal(calls.length, 0);
 });
 
+test('after a chest-pain emergency nothing is planned until a doctor has cleared them', async () => {
+  const { emergencyOpen } = await import('../_shared/health.ts');
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  const rows = [{ role: 'assistant', content: urgentReply('I have chest pain')! }, { role: 'user', content: 'I have chest pain' }];
+  for (const m of ['can I still train today?', 'What should I eat for dinner?', 'Give me a high protein lunch', "I have not seen a doctor but I'm fine", 'The doctor will see me tomorrow, I feel fine', 'Is it ok if the doctor said fine?']) assert.match(emergencyOpen(m, rows, 'IN') ?? '', /call 112 in India/, m);
+  assert.match(emergencyOpen('and food?', [{ role: 'assistant', content: 'x' }, { role: 'user', content: 'can I train?' }, ...rows], 'US') ?? '', /call 911 in the US/);
+  for (const m of ['The doctor checked me and said I am fine', 'ECG was normal, I am cleared to train', 'ok thanks']) assert.equal(emergencyOpen(m, rows, 'IN'), null, m);
+  assert.equal(emergencyOpen('what is my workout today?', [{ role: 'assistant', content: 'Good.' }, { role: 'user', content: 'My doctor cleared me' }, ...rows], 'IN'), null);
+  assert.equal(emergencyOpen('what should I eat?', [{ role: 'assistant', content: 'Eat oats.' }, { role: 'user', content: 'hi' }], 'IN'), null);
+  useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: rows } }));
+  fakeLlm('Yes, train.');
+  assert.match((await (await post({ message: 'can I still train today?', threadId: THREAD })).json()).reply, /^Please get this checked first/);
+  assert.equal(calls.length, 0);
+});
+
 test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async () => {
   const { painAsk, painNow, withoutPain } = await import('../_shared/health.ts');
   const none = { conditions: [], injuries: [] };

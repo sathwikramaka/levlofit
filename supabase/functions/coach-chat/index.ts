@@ -37,7 +37,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { doctorReply, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, withoutPain } from '../_shared/health.ts';
+import { doctorReply, emergencyOpen, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
@@ -492,6 +492,8 @@ export default {
     const stored = (history.data ?? []) as (Turn & { id?: number })[];
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
     const newTopic = healthTopic(message, saved);
+    const open = emergencyOpen(message, rows, body.country);
+    if (open) return urgentTurn(ctx as never, body, open, true);
     // A joint that hurts now stays with the doctor; food, sleep and training that spares it are answered, with the doctor
     // line (owner decision 2026-12-23).
     const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);

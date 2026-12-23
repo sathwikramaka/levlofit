@@ -265,7 +265,7 @@ through the web app. People with medical conditions are told to involve a doctor
     mess stay as they are. A short "How to make it" line gives the kettle or no-cook steps. With mess meals and an untouched stove
     setting the coach assumes no stove and says so.
   - After a doctor reply for a sore joint or muscle, food and other training questions are answered with the doctor line; after chest
-    pain, fever or another illness the coach keeps refusing. The crisis reply is unchanged.
+    pain, fever or another illness the coach keeps refusing (after chest pain or fainting until they say a doctor has cleared them). The crisis reply is unchanged.
   - Calories burnt by exercise come only from a checked Handbook passage; without one the coach gives no number.
   - Also: a progress answer names the right day and what was logged, tips keep to the soya and paneer limits and to the table above
     them, cooking words are no foods, one food stands once in a meal, no water rate, no starting weight from a one-rep maximum, and an
