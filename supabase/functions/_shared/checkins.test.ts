@@ -391,6 +391,13 @@ test('the day after a bad day: an easier session, no doubling up, no eating less
   // Yesterday or today only, and the newest one counts.
   assert.equal(ask([d({ soreness: 3 }, -2)]), null);
   assert.equal(ask([d({ soreness: 3 }), d({ soreness: 0 }, 0)]), null);
+  // Pain or illness said now, or just before, is never answered with a lighter day.
+  for (const m of ['My knee hurts, should I do my workout?', 'I have a fever, can I train today?', 'Feeling dizzy, should I still go to the gym?', 'Chest pain since the morning, train today?', 'I feel unwell, workout today?']) {
+    assert.equal(ask([d({ soreness: 3, workout: 'skipped' })], {}, m), null, m);
+  }
+  assert.equal(dayAdvice(base({ daily: [d({ soreness: 3 })] }), { message: 'So what should I train today?', before: ['My knee hurts'], food: false, session: true }), null);
+  // Three middling days in a row count too: the check-in for it is not sent to the model.
+  assert.match(ask([d({ sleep: 2, energy: 4 }), d({ sleep: 2, energy: 4 }, -2), d({ sleep: 4, energy: 2 }, -3)])!.text, /your last 3 check-ins had low sleep or energy\. Take today's session lighter/);
   // Pain, a medical hold and pregnancy have their own rules; no session today, nothing to make lighter.
   for (const over of [{ workouts: [{ day: day(-1), goal: 'strength', rpe: 6, notes: 'pain: stopped' }] }, { workouts: [{ day: day(0), goal: 'strength', rpe: 6, notes: null }] }, { medicalHold: true }, { pregnant: true }]) assert.equal(ask([d({ soreness: 3 })], over), null, JSON.stringify(over));
   assert.equal(ask([d({ soreness: 3 })], {}, undefined, false, false), null);
@@ -408,6 +415,14 @@ test('daily check-in answers never reach the model, not even as the reason for a
   const past = [{ kind: 'low_recovery', reason: 'x', created_at: `${day(-5)}T10:00:00Z`, answered_at: `${day(-5)}T10:00:00Z`, dismissed_at: null, answers: { load: 'shorter' } }];
   const text = coachBrief({ facts: base({ daily, past }), due: { kind: 'low_recovery', reason: 'Your last 3 check-ins rate sleep or energy low.' } });
   assert.doesNotMatch(text, /sleep|energy|sore|recovery|run down|DUE/i);
+});
+
+test('the other private check-ins are still asked in chat, without their reason', () => {
+  for (const kind of ['health_refresh', 'pain', 'back_after_break', 'stopped_logging'] as const) {
+    const text = coachBrief({ facts: base(), due: { kind, reason: 'You said you were unwell, injured or pregnant.' } });
+    assert.match(text, /DUE CHECK-IN: .+ First question: ./, kind);
+    assert.doesNotMatch(text, /unwell, injured or pregnant/, kind);
+  }
 });
 
 test('food under target: an outdated protein target alone raises nothing', () => {

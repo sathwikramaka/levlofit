@@ -388,9 +388,9 @@ const FOOD =
 // ---- what the app cannot do ----------------------------------------------------------------------------------
 
 /** For the prompt: a live answer said the Workout tab counts calories from the heart rate (2026-12-23). */
-export const APP_LIMITS = 'The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep and reads no watch: never say it does.';
+export const APP_LIMITS = 'The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep: never say it does.';
 const TABS = new Set(['today', 'workout', 'diet', 'progress', 'more', 'protocol', 'handbook', 'five']); // Protocol and Handbook are pages in More
-const noSuchTab = (s: string) => [...s.matchAll(/\b([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
+const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
 const APP_NAMED = /\b(?:the|this|your) app\b|\blevlofit\b(?! (?:ai|handbook))|\b(?:today|workout|diet|progress|more|protocol)\b[*_"”]* (?:tab|page|screen|card)\b/i;
 const NOT_MEASURED = /\bheart[- ]?rate\b|\bpulse\b|\bbpm\b|\bcalories? (?:you(?:['’]ve| have)? )?(?:burn\w*|spent)\b|\bburn\w* (?:\w+ )?calories\b|\b(?:calorie|energy)[- ]burn\b|\b(?:smart ?watch|wearable|gps)\b/i;
 const MEASURES = /\b(?:show|give|count|track|measure|record|calculate|estimate|use|log|read|provide|display|monitor|sync|tell|see|check|find|get|based)\w*\b/i;
@@ -407,7 +407,8 @@ export function withoutFalseAppClaims(reply: string): string {
       cut ||= measured;
       return !measured && !noSuchTab(s);
     });
-    return kept.length === all.length ? l : kept.join(' ');
+    const rest = kept.join(' ');
+    return kept.length === all.length ? l : /^\s*(?:[-*•]|\d+[.)])?\s*$/.test(rest) ? '' : rest;
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return cut ? `${text}\n\nThe app does not measure heart rate or calories burnt.`.trim() : text || reply;
 }

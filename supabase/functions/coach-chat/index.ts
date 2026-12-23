@@ -786,7 +786,10 @@ export default {
     // Lines from code about their own day and plan, each said once in a chat.
     const foodTalk = isFoodTalk(message, inputs.recentUserMessages);
     const told = (line: string) => stored.slice(0, HISTORY_LIMIT).some((m) => m.role === 'assistant' && m.content.includes(line));
-    let advice = smallTalk || !loadedCheckins ? null : dayAdvice(loadedCheckins.facts, { message, food: foodTalk, session: session !== null });
+    // With another card on its way (a move, a swap, a plan change) no lighter session is offered next to it.
+    const otherCard = isMoveTalk(message) || (asked && refusal === null) || planCheck?.ok === true;
+    let advice = smallTalk || !loadedCheckins ? null
+      : dayAdvice(loadedCheckins.facts, { message, before: inputs.recentUserMessages, food: foodTalk, session: session !== null && !otherCard });
     if (advice && told(advice.text.split(':')[0])) advice = null;
     if (advice?.lighter) {
       const set = await ctx.supabase.from('session_changes').select('id').eq('user_id', uid).eq('day', session!.day).eq('status', 'confirmed').limit(1);

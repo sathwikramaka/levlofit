@@ -1,6 +1,6 @@
 // Daily check-in (roadmap Stage 3, brief 5.2): how today went, every answer optional and editable. One row per day in
 // daily_checkins (migration 20261103300000), own-row only. The day after a bad day it changes the advice: dayAfterAdvice
-// here, and dayAdvice in supabase/functions/_shared/checkins.ts for the chat (keep the two the same). Never sent to the
+// here, and dayAdvice in supabase/functions/_shared/checkins.ts for the chat (change them together). Never sent to the
 // AI provider.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,9 +40,10 @@ String checkInSummary(CheckIn? c) {
   ].join('  ·  ');
 }
 
-/// What to do today after yesterday's check-in, or null. Same rules as dayAdvice in _shared/checkins.ts: an easier session
+/// What to do today after yesterday's check-in, or null. The rules of dayAdvice in _shared/checkins.ts (which also counts
+/// three low days in a row): an easier session
 /// after a very sore or run-down day, no doubling up after a missed one, no eating less after a food day that slipped.
-/// [training]: there is a session today and no medical hold.
+/// [training]: a session still to do today, and no medical hold, pregnancy or recent pain.
 String? dayAfterAdvice(CheckIn? y, {required bool training}) {
   if (y == null) return null;
   final sleep = y['sleep'] as num? ?? 5, energy = y['energy'] as num? ?? 5;

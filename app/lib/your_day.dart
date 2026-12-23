@@ -56,7 +56,7 @@ class YourDayCard extends StatefulWidget {
   final int waterMl, waterTarget, stepsTarget;
   final num? kcalTarget;
   final VoidCallback onWater, onFood;
-  final bool training; // a session today and no medical hold
+  final bool training; // a session still to do today; no medical hold, pregnancy or recent pain
   final Future<Map<String, dynamic>?> Function(String day)? loadYesterday; // tests only
   final Future<DayNumbers> Function(DateTime today)? load; // tests only
   final DateTime Function()? now; // tests only

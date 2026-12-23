@@ -3213,6 +3213,8 @@ test('the coach never says the app measures heart rate or calories burnt; denial
   ]) assert.equal(withoutFalseAppClaims(`Walking is great. ${x}`), `Walking is great.\n\n${truth}`, x);
   assert.equal(withoutFalseAppClaims('The app tracks your heart rate.'), truth, 'never an empty reply');
   assert.equal(withoutFalseAppClaims('Use the **Warm-up** tab in your app. Start with 5 easy minutes.'), 'Start with 5 easy minutes.', 'a tab that does not exist');
+  for (const x of ['The tab shows your sets.', 'This tab lists your moves. Each tab has a title.']) assert.equal(withoutFalseAppClaims(x), x);
+  assert.equal(withoutFalseAppClaims('1. Open the Plan tab.\n2. Eat dal.'), '2. Eat dal.');
   assert.equal(withoutFalseAppClaims('Open the Diet tab. Then the **Workout** tab.'), 'Open the Diet tab. Then the **Workout** tab.');
   for (const x of [
     'The app does not measure your heart rate.', "Levlofit can't show calories burned.", 'Keep your heart rate where you can still talk.', 'The Diet tab shows your calories for the day.',
@@ -3246,10 +3248,10 @@ test('a plan built under an older protein rule is flagged by its result, and a r
 test('after a bad day the coach offers a lighter session itself; the check-in never reaches the AI, now or in the next message', async () => {
   const yesterday = new Date(Date.parse(`${todayIso()}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
   const daily = { data: [{ day: yesterday, workout: 'done', food: null, sleep: 1, energy: 1, soreness: 3 }] };
-  const ask = async (over: Record<string, unknown> = {}) => {
+  const ask = async (over: Record<string, unknown> = {}, message = 'What should I do in my workout today?', reply = 'Start with your warm-up.') => {
     useDb(tables({ profiles: { data: { display_name: 'Asha', equipment: 'home', days_per_week: 3 } }, generated_plans: { data: { plan: { ...plan, medicalHold: false }, input: INPUT, created_at: '2026-10-01T00:00:00Z' } }, daily_checkins: daily, session_changes: { nextId: 7 }, ...over }));
-    fakeLlm(['Start with your warm-up.']);
-    return (await post({ message: 'What should I do in my workout today?', threadId: THREAD, today: today(), localDay: todayIso() })).json();
+    fakeLlm([reply, reply]);
+    return (await post({ message, threadId: THREAD, today: today(), localDay: todayIso() })).json();
   };
   const first = await ask();
   assert.match(first.reply, new RegExp(`^Start with your warm-up\\.\\n\\n${DAY_LINE}\\d+ [A-Z][a-z]+: you were very sore\\. Take today's session lighter`));
@@ -3264,4 +3266,15 @@ test('after a bad day the coach offers a lighter session itself; the check-in ne
   assert.equal(next.change, null);
   const set = await ask({ session_changes: { data: [{ id: 3 }] } });
   assert.equal(set.reply, 'Start with your warm-up.', 'already lighter');
+  // Pain now, or a wish to move the session: no lighter line and no lighter card.
+  for (const m of ['My knee hurts, should I do my workout today?', 'I have no time today, can I move my workout?']) {
+    const b = await ask({}, m);
+    assert.doesNotMatch(b.reply, /From your check-in/, m);
+    assert.equal(b.change ?? null, null, m);
+  }
+  // A long chat: the summary call never sees the line either.
+  const long = longChat(20).map((m: any) => (m.role === 'assistant' ? { ...m, content: `${m.content}\n\n${DAY_LINE}1 December: you were very sore.` } : m));
+  await ask({ coach_messages: { data: long }, coach_threads: { data: { summary: null, summary_upto: null } } });
+  assert.equal(calls.length, 2, 'summary, then reply');
+  assert.doesNotMatch(sent(), /From your check-in|very sore/);
 });
