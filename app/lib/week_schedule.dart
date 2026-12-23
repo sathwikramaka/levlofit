@@ -320,13 +320,6 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
   return (days: days, addOns: addOns, notices: notices);
 }
 
-/// Reminder sessions: each training weekday's session name, plus a rest day that carries an add-on session of its own.
-Map<int, String> reminderSessions(WeekPlan w) => {
-      for (final e in w.days.entries) e.key: (e.value['name'] ?? e.value['goal'] ?? 'Your session') as String,
-      for (final a in w.addOns)
-        if (a.standalone) a.day: '${a.name} add-on',
-    };
-
 /// One line per add-on, for the week header: "+20 min Strength on Tue", or "Strength, own 25-min session on Thu".
 String addOnLine(AddOn a) => a.standalone
     ? '${a.name}, own ${addOnMinutes + 5}-min session on ${_dayNames[a.day - 1]}'

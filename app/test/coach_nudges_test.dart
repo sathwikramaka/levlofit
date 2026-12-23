@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:levlo/coach_nudges.dart';
+
+// Monday 4 January 2027; sessions on Monday, Wednesday and Friday of two weeks.
+final monday = DateTime(2027, 1, 4);
+DateTime at(int day, [int h = 0, int m = 0]) => DateTime(2027, 1, 4 + day, h, m);
+const NudgeSession strength = (name: 'Strength', first: 'Squat', last: '40 kg x 8');
+
+NudgeFacts facts({String? name = 'Asha Rao', Set<int> logged = const {}, int? active, bool noTraining = false, bool sessions = true, Set<String> eaten = const {}, int waterMl = 0, int? weighIn, Map<int, Map<String, String>> meals = const {}, int since = -1, String? best}) => (
+      name: name,
+      sessions: {if (sessions) for (final d in [0, 2, 4, 7, 9, 11]) at(d): strength},
+      logged: {for (final d in logged) at(d)},
+      active: active == null ? null : at(active),
+      since: at(since),
+      best: best,
+      workoutAt: const TimeOfDay(hour: 18, minute: 0),
+      weighIn: weighIn,
+      meals: meals,
+      eaten: eaten,
+      waterMl: waterMl,
+      waterTarget: 2500,
+      noTraining: noTraining,
+    );
+NudgePrefs prefs({int perDay = 2, int from = 7, int to = 22, Set<NudgeKind> off = const {}}) => (off: off, times: const {}, perDay: perDay, from: from, to: to);
+List<NudgeKind> on(List<Nudge> l, int day) => [for (final n in l) if (n.at.day == 4 + day) n.kind];
+
+void main() {
+  test('a training day has the morning plan and the workout, with their name, session and last result', () {
+    final l = planNudges(facts(), prefs(), at(0, 6));
+    expect(on(l, 0), [NudgeKind.morning, NudgeKind.workout]);
+    expect(l[0].title, 'Asha, Strength today');
+    expect(l[0].body, 'Squat first, at 6:00 pm.');
+    expect(l[1].body, startsWith('Strength today. Squat first. Last time: 40 kg x 8.'));
+    expect(l[1].at, at(0, 18));
+    expect(l[1].title, 'Asha, time to train');
+  });
+
+  test('never more than the number a day, never in quiet hours, never in the past, for a week', () {
+    for (final perDay in [1, 2, 3, 4]) {
+      for (final now in [at(0, 6), at(0, 12), at(2, 21), at(6, 23, 59)]) {
+        final l = planNudges(facts(meals: {for (var d = 1; d <= 7; d++) d: {'Breakfast': '2 eggs', 'Lunch': 'Rajma and rice', 'Dinner': 'Dal and 2 rotis'}}), prefs(perDay: perDay, from: 9, to: 19), now);
+        final perDate = <int, int>{};
+        for (final n in l) {
+          perDate[n.at.day] = (perDate[n.at.day] ?? 0) + 1;
+          expect(n.at.isAfter(now), isTrue);
+          expect(n.at.hour >= 9 && n.at.hour < 19, isTrue, reason: '${n.at}');
+        }
+        expect(perDate.values.every((n) => n <= perDay), isTrue);
+      }
+    }
+  });
+
+  test('a message that was sent still counts when what it was about is done: never a third one', () {
+    final meals = {for (var d = 1; d <= 7; d++) d: {'Dinner': 'Dal and 2 rotis'}};
+    var saved = <String>[];
+    var got = 0;
+    // The day as the app lives it: opened at 6, water and food logged at 16, the session logged at 18:30, opened at 19.
+    for (final (now, f) in [
+      (at(0, 6), facts(meals: meals)),
+      (at(0, 16), facts(meals: meals, waterMl: 2500)),
+      (at(0, 18, 30), facts(meals: meals, waterMl: 2500, logged: {0}, active: 0)),
+      (at(0, 19), facts(meals: meals, waterMl: 2500, logged: {0}, active: 0, best: 'Squat, 42.5 kg')),
+    ]) {
+      final sent = sentToday(saved, now);
+      final l = planNudges(f, prefs(), now, sent: sent);
+      saved = todaysNudges(sent, l, saved, now);
+      got = sentToday(saved, at(0, 23, 59)).length;
+      expect(got, lessThanOrEqualTo(2), reason: '$now $saved');
+    }
+    expect(got, 2);
+    expect(sentToday(saved, at(1, 0, 1)), isEmpty, reason: 'a new day starts from none');
+  });
+
+  test('a missed session gets one kind message the next morning, two get an easier restart, then silence', () {
+    final l = planNudges(facts(), prefs(), at(0, 6), days: 14);
+    final missed = [for (final n in l) if (n.kind == NudgeKind.missed) n];
+    expect([for (final n in missed) n.at.day - 4], [1, 3]);
+    expect(missed[0].body, startsWith('One missed day changes nothing. Do tomorrow\'s session as planned'));
+    expect(missed[1].body, contains('one set fewer'));
+    expect(l.where((n) => n.at.isAfter(at(5))), isEmpty, reason: 'three missed and nothing logged: quiet');
+  });
+
+  test('someone who still logs food is not dropped after three missed sessions', () {
+    final l = planNudges(facts(active: 5), prefs(), at(5, 6));
+    expect(on(l, 5), isNotEmpty);
+  });
+
+  test('nothing up to the day the plan was made was missed', () {
+    expect(planNudges(facts(since: 3), prefs(), at(3, 6)).first.kind, NudgeKind.morning);
+    expect(planNudges(facts(since: 0), prefs(), at(1, 6)).first.kind, NudgeKind.morning);
+  });
+
+  test('a medical hold, pregnancy or recent pain: no training, and the reason is never said', () {
+    final l = planNudges(facts(noTraining: true, meals: {1: {'Breakfast': '2 eggs'}}), prefs(perDay: 4), at(0, 6));
+    expect(l.map((n) => n.kind).toSet().intersection({NudgeKind.workout, NudgeKind.missed, NudgeKind.progress}), isEmpty);
+    expect(l.any((n) => RegExp(r'train|session|squat|lift|hold|pain|doctor|pregnan', caseSensitive: false).hasMatch('${n.title} ${n.body}')), isFalse);
+  });
+
+  test('water and dinner go once they are done; a missing name still reads right', () {
+    final l = planNudges(facts(name: null, sessions: false, eaten: {'dinner'}, waterMl: 2500, meals: {1: {'Dinner': 'Dal and 2 rotis'}}), prefs(perDay: 4), at(0, 6));
+    expect(on(l, 0), [NudgeKind.morning]);
+    expect(l.first.title, 'Your plan for today');
+    expect(planNudges(facts(sessions: false, waterMl: 800), prefs(perDay: 4), at(0, 6)).firstWhere((n) => n.kind == NudgeKind.water).body, startsWith('0.8 of 2.5 L'));
+  });
+
+  test('Sunday asks about the week, and a complete week is said once', () {
+    final l = planNudges(facts(logged: {0, 2, 4}, active: 4), prefs(), at(6, 8));
+    final w = l.firstWhere((n) => n.kind == NudgeKind.weekly);
+    expect(w.body, '3 of 3 sessions done. Next up: tomorrow. Two minutes to look back.');
+    expect(on(planNudges(facts(logged: {0, 2, 4}, active: 4), prefs(), at(4, 12)), 4), contains(NudgeKind.progress));
+    final best = planNudges(facts(logged: {0}, active: 0, best: 'Squat, 42.5 kg'), prefs(), at(0, 12), sent: {NudgeKind.morning}).first;
+    expect(best.kind, NudgeKind.progress);
+    expect(best.body, startsWith('Squat, 42.5 kg. '));
+  });
+
+  test('the weigh-in joins the morning message instead of adding one', () {
+    final l = planNudges(facts(weighIn: 1), prefs(), at(0, 6));
+    expect(l.first.body, endsWith('Weigh in before breakfast and log it.'));
+    expect(on(l, 0).length, 2);
+  });
+
+  test('switched-off kinds never come', () {
+    final l = planNudges(facts(), prefs(perDay: 4, off: {...NudgeKind.values}..remove(NudgeKind.water)), at(0, 6));
+    expect(l.map((n) => n.kind).toSet(), {NudgeKind.water});
+  });
+
+  test('settings survive saving; a changed time moves the message; damaged settings read as the defaults', () {
+    const p = (off: {NudgeKind.water}, times: {NudgeKind.morning: TimeOfDay(hour: 9, minute: 15)}, perDay: 3, from: 8, to: 21);
+    final q = decodeNudgePrefs(encodeNudgePrefs(p));
+    expect(q.off, p.off);
+    expect(q.times, p.times);
+    expect((q.perDay, q.from, q.to), (3, 8, 21));
+    expect(planNudges(facts(), q, at(0, 6)).first.at, at(0, 9, 15));
+    expect(decodeNudgePrefs('{'), defaultNudgePrefs);
+    expect(decodeNudgePrefs(null).perDay, 2, reason: 'two a day unless they choose otherwise');
+  });
+
+  test('last lift is the heaviest set of the last day before today; a best beats every earlier day', () {
+    Map<String, dynamic> set(String id, String day, num kg, int reps) => {'exercise_id': id, 'performed_on': day, 'kg': kg, 'reps': reps};
+    final rows = [set('squat', '2027-01-04', 42.5, 6), set('squat', '2027-01-02', 40, 8), set('squat', '2027-01-02', 30, 12), set('squat', '2026-12-28', 41, 3), set('pushup', '2027-01-02', 0, 15), set('row', '2027-01-04', 20, 10)];
+    final f = liftFacts(rows, '2027-01-04');
+    expect(f.last, {'squat': '40 kg x 8', 'pushup': '15 reps'});
+    expect(f.best, (id: 'squat', kg: '42.5 kg'), reason: 'a first ever lift (row) is no best');
+    expect(liftFacts(rows.skip(1), '2027-01-04').best, isNull);
+  });
+}

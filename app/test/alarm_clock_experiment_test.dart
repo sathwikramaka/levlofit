@@ -45,7 +45,7 @@ void main() {
   });
 
   test('normal reminders never use the test id, and their plan never cancels or reschedules the test alarm', () {
-    final slots = slotsFor(prefsOn, const {1: 'S'}, custom: custom);
+    final slots = slotsFor(prefsOn, custom: custom);
     expect(slots.map((s) => s.id), isNot(contains(alarmClockTestId)));
     const zone = 'Asia/Kolkata';
     final pending = {for (final s in slots) s.id: slotKey(s, ReminderTiming.exact, zone), alarmClockTestId: 'lvtest|alarmClock|16|45'};

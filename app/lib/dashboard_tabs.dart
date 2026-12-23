@@ -673,7 +673,7 @@ class _SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<_SettingsScreen> {
-  ReminderExtras _extras = loadExtras();
+  NudgePrefs _nudges = loadNudgePrefs();
   ReminderPrefs? _prefs;
   List<CustomReminder>? _custom; // null while loading
   bool _customFailed = false;
@@ -772,6 +772,52 @@ class _SettingsScreenState extends State<_SettingsScreen> {
     }
   }
 
+  /// Changes the coach messages: kept on this phone, then every reminder is planned again.
+  Future<void> _saveNudges({Set<NudgeKind>? off, Map<NudgeKind, TimeOfDay>? times, int? perDay, int? from, int? to}) async {
+    final n = _nudges;
+    setState(() => _nudges = (off: off ?? n.off, times: times ?? n.times, perDay: perDay ?? n.perDay, from: from ?? n.from, to: to ?? n.to));
+    await Reminders.requestPermissionOnce();
+    await saveNudgePrefs(_nudges);
+    widget.onRemindersChanged();
+  }
+
+  /// One kind of coach message: what it says, its time and its switch.
+  Widget _nudgeRow(NudgeKind k, ReminderPrefs prefs, ValueChanged<TimeOfDay?> setWorkout) {
+    final t = Theme.of(context).textTheme, c = Theme.of(context).colorScheme;
+    final (label, what) = nudgeLabels[k]!;
+    final workout = k == NudgeKind.workout;
+    final on = workout ? prefs.workout != null : !_nudges.off.contains(k);
+    final at = workout ? prefs.workout ?? defaultPrefs.workout : nudgeTime(_nudges, k);
+    final quiet = on && inQuietHours(_nudges, at);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: t.bodyLarge),
+            Text(quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet ? c.error : c.onSurfaceVariant)),
+          ]),
+        ),
+        if (on && k != NudgeKind.missed)
+          TextButton(
+            onPressed: () async {
+              final picked = await showTimePicker(context: context, initialTime: at, helpText: label);
+              if (picked == null) return;
+              workout ? setWorkout(picked) : await _saveNudges(times: {..._nudges.times, k: picked});
+            },
+            child: Text(at.format(context), semanticsLabel: '$label at ${at.format(context)}, change'),
+          ),
+        Semantics(
+          label: label,
+          child: Switch(
+            value: on,
+            onChanged: (v) => workout ? setWorkout(v ? at : null) : _saveNudges(off: v ? ({..._nudges.off}..remove(k)) : {..._nudges.off, k}),
+          ),
+        ),
+      ]),
+    );
+  }
+
   void _banner(String title, String body) {
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
@@ -793,7 +839,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
         );
     return _Page(
       title: 'Your reminders',
-      subtitle: 'Choose when Levlofit nudges you.',
+      subtitle: 'Your coach writes first. You choose when, and about what.',
       children: [
         _Tile(
           child: prefs == null
@@ -817,24 +863,9 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                     const Expanded(child: _Label('REMINDERS')),
                     Semantics(label: 'Reminders', child: Switch(value: prefs.enabled, onChanged: (on) => _save(with_(enabled: on)))),
                   ]),
-                  if (prefs.enabled)
-                    for (final (label, sub, on, set) in [
-                      ('Sunday recap', 'Sunday 7 pm: your weekly report', _extras.recap, (bool v) => (recap: v, coach: _extras.coach, meals: _extras.meals, streak: _extras.streak)),
-                      ('Morning check-in', '7:30 am: one line from Levlofit AI on today', _extras.coach, (bool v) => (recap: _extras.recap, coach: v, meals: _extras.meals, streak: _extras.streak)),
-                      ('Meal nudges', 'At breakfast, lunch, snack and dinner: one tap to log', _extras.meals, (bool v) => (recap: _extras.recap, coach: _extras.coach, meals: v, streak: _extras.streak)),
-                      ('Streak nudge', '8:30 pm: a reminder to keep your daily streak', _extras.streak, (bool v) => (recap: _extras.recap, coach: _extras.coach, meals: _extras.meals, streak: v)),
-                    ])
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(label, style: t.bodyLarge),
-                        subtitle: Text(sub, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                        value: on,
-                        onChanged: (v) async {
-                          setState(() => _extras = set(v));
-                          await saveExtras(_extras);
-                          widget.onRemindersChanged();
-                        },
-                      ),
+                  Text('Written for you from your plan and what you log. When you have done it, the message about it goes away.',
+                      style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                  const SizedBox(height: 8),
                   if (kIsWeb)
                     Text('On the web, reminders appear inside the app while it is open. The phone app sends them even when Levlofit is closed.',
                         style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -851,21 +882,37 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                       ignoring: !prefs.enabled,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const SizedBox(height: 14),
-                        Text('Training days', style: t.titleMedium),
+                        Text('At most this many a day', style: t.titleMedium),
                         const SizedBox(height: 6),
                         Wrap(spacing: 8, children: [
-                          ChoiceChip(label: const Text('Off'), selected: prefs.workout == null, onSelected: (_) => _save(with_(workout: null))),
-                          ActionChip(
-                            avatar: const Icon(LvIcons.timer, size: 16),
-                            label: Text(prefs.workout == null ? 'Pick a time' : prefs.workout!.format(context)),
-                            onPressed: () async {
-                              final at = await showTimePicker(context: context, initialTime: prefs.workout ?? const TimeOfDay(hour: 18, minute: 0));
-                              if (at != null) _save(with_(workout: at));
-                            },
+                          for (var n = 1; n <= maxNudgesPerDay; n++)
+                            ChoiceChip(label: Text('$n'), selected: _nudges.perDay == n, onSelected: (_) => _saveNudges(perDay: n)),
+                        ]),
+                        const SizedBox(height: 4),
+                        Text('The most useful ones for that day are sent.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        const SizedBox(height: 14),
+                        Text('What they may be about', style: t.titleMedium),
+                        for (final k in NudgeKind.values) _nudgeRow(k, prefs, (at) => _save(with_(workout: at))),
+                        const SizedBox(height: 14),
+                        Text('Quiet hours', style: t.titleMedium),
+                        const SizedBox(height: 6),
+                        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+                          Text('From', style: t.bodyMedium),
+                          DropdownButton<int>(
+                            value: _nudges.to,
+                            items: [for (var h = 17; h <= 23; h++) DropdownMenuItem(value: h, child: Text(_hourLabel(h)))],
+                            onChanged: (h) => h == null ? null : _saveNudges(to: h),
+                          ),
+                          Text('to', style: t.bodyMedium),
+                          DropdownButton<int>(
+                            value: _nudges.from,
+                            items: [for (var h = 5; h <= 11; h++) DropdownMenuItem(value: h, child: Text(_hourLabel(h)))],
+                            onChanged: (h) => h == null ? null : _saveNudges(from: h),
                           ),
                         ]),
                         const SizedBox(height: 14),
-                        Text('Water', style: t.titleMedium),
+                        Text('Water all day', style: t.titleMedium),
+                        Text('On top of the messages above, at fixed hours.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         const SizedBox(height: 6),
                         Wrap(spacing: 8, children: [
                           for (final h in const [null, 1, 2, 3])
@@ -891,7 +938,8 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                           Text('No water reminders outside these hours.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         ],
                         const SizedBox(height: 14),
-                        Text('Weekly weigh-in, 8 am', style: t.titleMedium),
+                        Text('Weigh-in day', style: t.titleMedium),
+                        Text('Asked in that morning\'s message.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         const SizedBox(height: 6),
                         Wrap(spacing: 6, runSpacing: 6, children: [
                           for (final d in const [null, 1, 2, 3, 4, 5, 6, 7])

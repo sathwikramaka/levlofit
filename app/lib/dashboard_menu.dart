@@ -546,6 +546,21 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
 
 /// The week as text for Levlofit AI: each day's session as the Workout tab shows it (moves, sets, reps, rest, target
 /// muscles, warm-up), rest days, moved sessions and add-on blocks. The same rules as the tab; built on the phone.
+/// The session of weekday [day] (1 = Monday) with its moves: the plan's own day after [moves], or a rest day's add-on.
+({_Json goal, List<String> ids, bool own})? _sessionOn(_Data data, WeekPlan week, int day, List<(int, int)> moves) {
+  final src = sessionDayFor(day, week.days.keys.toSet(), moves);
+  if (src == null) {
+    if (moves.any((m) => m.$1 == day) || week.days[day] != null) return null;
+    final own = week.addOns.where((a) => a.day == day).firstOrNull;
+    if (own == null) return null;
+    final block = blocksFor(week, day, data.tier, kitOf(data.profile), const []).first;
+    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: block.ids, own: true);
+  }
+  final g = week.days[src]!;
+  final nth = [for (var d = 1; d < src; d++) if (week.days[d]?['goal'] == g['goal']) d].length;
+  return (goal: g, ids: sessionIds(g['kind'] as String? ?? 'strength', data.tier, g['startLevel'] as int, nth, goal: g['goal'] as String?, kit: kitOf(data.profile)), own: false);
+}
+
 String _weekSheet(_Data data) {
   final plan = data.plan;
   final now = DateTime.now();
@@ -568,23 +583,14 @@ String _weekSheet(_Data data) {
   for (var i = 0; i < 7; i++) {
     final day = monday.add(Duration(days: i));
     final head = '${_days[i]} ${day.day} ${_months[day.month - 1]}${day == today ? ' (today)' : ''}';
-    final src = sessionDayFor(i + 1, dayGoal.keys.toSet(), data.moves);
-    final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
-    final own = src == null && movedTo == null && dayGoal[i + 1] == null ? week.addOns.where((a) => a.day == i + 1).firstOrNull : null;
-    final ownBlock = own == null ? null : blocksFor(week, i + 1, data.tier, kitOf(data.profile), const []).first;
-    final g = own == null ? dayGoal[src] : {...own.session, 'name': '${own.name} add-on', 'startLevel': ownBlock!.level};
-    if (g == null) {
+    final session = _sessionOn(data, week, i + 1, data.moves);
+    if (session == null) {
+      final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
       out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1]}' : 'rest day'}');
       continue;
     }
+    final (goal: g, :ids, :own) = session;
     final level = g['startLevel'] as int;
-    final List<String> ids;
-    if (ownBlock != null) {
-      ids = ownBlock.ids;
-    } else {
-      final nth = [for (var d = 1; d < src!; d++) if (dayGoal[d]?['goal'] == g['goal']) d].length;
-      ids = sessionIds(g['kind'] as String? ?? 'strength', data.tier, level, nth, goal: g['goal'] as String?, kit: kitOf(data.profile));
-    }
     final kind = g['kind'] as String? ?? 'strength';
     final shown = checkInjury(ids, injury).ids;
     final title = data.levels[g['goal']]?['title'] as String?;
@@ -593,7 +599,7 @@ String _weekSheet(_Data data) {
     for (final (n, id) in shown.indexed) {
       out.add('  ${n + 1}. ${move(id, level)}');
     }
-    for (final b in own != null ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
+    for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
       out.add('  Add-on: ${blockSummary(b)}${b.ids.isEmpty ? '' : ': ${[for (final id in b.ids) moveGuide[id]?.name ?? id].join(', ')}'}');
     }
   }

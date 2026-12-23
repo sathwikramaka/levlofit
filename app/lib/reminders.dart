@@ -12,6 +12,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'coach_nudges.dart';
 import 'main.dart';
 
 /// [waterWindow]: the hours water reminders run (quiet outside them); null means the default 09:00 to 21:00.
@@ -19,7 +20,8 @@ typedef ReminderPrefs = ({bool enabled, TimeOfDay? workout, int? waterEveryH, in
 
 const defaultWaterWindow = (from: 9, to: 21);
 
-const defaultPrefs = (enabled: true, workout: TimeOfDay(hour: 18, minute: 0), waterEveryH: 2, weighInWeekday: 1, waterWindow: null);
+/// Until someone saves their own: the coach messages alone (coach_nudges.dart, two a day), no fixed water reminders.
+const defaultPrefs = (enabled: true, workout: TimeOfDay(hour: 18, minute: 0), waterEveryH: null, weighInWeekday: 1, waterWindow: null);
 
 /// Everything off: applying it cancels every Levlofit reminder on this phone and nothing else.
 const remindersOff = (enabled: false, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null);
@@ -42,59 +44,52 @@ String describeDays(Set<int> days) {
   return [for (final d in days.toList()..sort()) names[d - 1]].join(', ');
 }
 
-/// Nudges kept on this phone: the Sunday recap and the evening streak nudge (on unless turned off), a morning Levlofit
-/// AI check-in and meal-time nudges (both off unless turned on). At most one of each kind a day.
-typedef ReminderExtras = ({bool recap, bool coach, bool meals, bool streak});
-const noExtras = (recap: false, coach: false, meals: false, streak: false);
-ReminderExtras loadExtras() => (
-      recap: prefs.getBool('remind_recap') ?? true,
-      coach: prefs.getBool('remind_coach') ?? false,
-      meals: prefs.getBool('remind_meals') ?? false,
-      streak: prefs.getBool('remind_streak') ?? true,
-    );
-Future<void> saveExtras(ReminderExtras e) async {
-  await prefs.setBool('remind_recap', e.recap);
-  await prefs.setBool('remind_coach', e.coach);
-  await prefs.setBool('remind_meals', e.meals);
-  await prefs.setBool('remind_streak', e.streak);
+/// Coach message settings, kept on this phone. The older switches carry over: no Sunday recap means no weekly check-in,
+/// and meal nudges turned on means room for them in the day.
+NudgePrefs loadNudgePrefs() {
+  final saved = prefs.getString('coach_nudges');
+  if (saved != null) return decodeNudgePrefs(saved);
+  const d = defaultNudgePrefs;
+  return (
+    off: {if (prefs.getBool('remind_recap') == false) NudgeKind.weekly},
+    times: d.times,
+    perDay: prefs.getBool('remind_meals') == true ? maxNudgesPerDay : d.perDay,
+    from: d.from,
+    to: d.to,
+  );
 }
 
-/// Titles of the extra nudges; a tap on one opens the screen it is about.
-const recapTitle = 'Your week in Levlofit', coachTitle = 'Your plan for today', streakTitle = 'Keep your streak', mealTitles = {'Breakfast time', 'Lunch time', 'Snack time', 'Dinner time'};
+Future<void> saveNudgePrefs(NudgePrefs p) => prefs.setString('coach_nudges', encodeNudgePrefs(p));
 
-/// The title a reminder payload carries (slotKey), or null.
+/// Titles of the nudges of older versions, which may still be on screen after an update; a tap opens the same screens.
+const recapTitle = 'Your week in Levlofit', coachTitle = 'Your plan for today', mealTitles = {'Breakfast time', 'Lunch time', 'Snack time', 'Dinner time'};
+
+/// The title a reminder payload carries (slotKey), or "coach:kind" for a coach message (nudgeKey), or null.
 String? payloadTitle(String? payload) {
   final parts = payload?.split('|');
   return parts != null && parts.length >= 8 ? parts[6] : null;
 }
 
-/// Every reminder the settings produce. Pure, so it can be tested.
-/// [sessions] maps training weekdays (1 = Monday) to that day's session name. The master switch silences
-/// [custom] reminders too. Custom ids are 1000 + 8 x position + weekday (0 = every day): unique, and clear of the
+/// A coach message's alarm: one-off, on its own date. One of each kind a day at most, so a week's ids never collide.
+int nudgeId(Nudge n) => 500 + 10 * n.at.weekday + n.kind.index;
+bool isNudgeId(int id) => id >= 500 && id < 600;
+String _noBar(String s) => s.replaceAll('|', ' ');
+String nudgeKey(Nudge n, String zone) => 'lv3|${n.at.toIso8601String()}|0|0|inexact|$zone|coach:${n.kind.name}|${_noBar(n.title)}|${_noBar(n.body)}';
+
+/// Every fixed reminder the settings produce. Pure, so it can be tested. Workouts, the weigh-in day, meals and the week
+/// come with the coach messages (coach_nudges.dart). The master switch silences [custom] reminders too. Custom ids are 1000 + 8 x position + weekday (0 = every day): unique, and clear of the
 /// built-in 100-300 range and the test notification (1).
-List<Slot> slotsFor(ReminderPrefs p, Map<int, String> sessions, {List<CustomReminder> custom = const [], ReminderExtras extras = noExtras}) {
+List<Slot> slotsFor(ReminderPrefs p, {List<CustomReminder> custom = const []}) {
   if (!p.enabled) return const [];
-  final w = p.workout;
   final own = custom.take(maxCustomReminders).toList();
   return [
-    if (w != null)
-      for (final e in sessions.entries)
-        (id: 100 + e.key, weekday: e.key, hour: w.hour, minute: w.minute, title: 'Time to train', body: '${e.value} is on today. Your moves are ready in Levlofit.'),
     // Water through the person's waking hours (default 09:00 to 21:00); nothing outside them.
     if (p.waterEveryH case final every?)
       for (var h = (p.waterWindow ?? defaultWaterWindow).from; h <= (p.waterWindow ?? defaultWaterWindow).to; h += every) (id: 200 + h, weekday: null, hour: h, minute: 0, title: 'Water check', body: 'A glass now keeps you on track for today.'),
-    if (p.weighInWeekday case final day?) (id: 300, weekday: day, hour: 8, minute: 0, title: 'Weekly weigh-in', body: 'Before breakfast, after the toilet. Log it in Progress.'),
     for (final (i, r) in own.indexed)
       if (r.enabled)
         for (final day in r.weekdays.isEmpty || r.weekdays.length == 7 ? const <int?>[null] : (r.weekdays.toList()..sort()))
           (id: 1000 + 8 * i + (day ?? 0), weekday: day, hour: r.at.hour, minute: r.at.minute, title: r.name, body: 'Your Levlofit reminder.'),
-    if (extras.recap) (id: 400, weekday: 7, hour: 19, minute: 0, title: recapTitle, body: 'Your weekly report: sessions, check-ins and lifts. Tap to see it.'),
-    if (extras.coach) (id: 410, weekday: null, hour: 7, minute: 30, title: coachTitle, body: 'One line from Levlofit AI on what today holds. Tap to ask.'),
-    if (extras.meals)
-      for (final (i, (title, hour)) in const [('Breakfast time', 8), ('Lunch time', 13), ('Snack time', 17), ('Dinner time', 20)].indexed)
-        (id: 420 + i, weekday: null, hour: hour, minute: 0, title: title, body: 'Your planned meal is ready in Diet. One tap logs it.'),
-    // ponytail: fires every evening, even when today already counts; a one-off alarm cancelled by game_sync if it nags.
-    if (extras.streak) (id: 430, weekday: null, hour: 20, minute: 30, title: streakTitle, body: 'Nothing logged yet today? One glass of water or a check-in keeps it going.'),
   ];
 }
 
@@ -164,7 +159,7 @@ abstract final class Reminders {
   static const _android = AndroidNotificationDetails(
     'levlo_reminders_v1', // a channel's sound is fixed once created; bump the id to change it
     'Reminders',
-    channelDescription: 'Training, water and weigh-in reminders',
+    channelDescription: 'Coach messages, water and your own reminders',
     importance: Importance.high,
     priority: Priority.high,
     playSound: true,
@@ -237,6 +232,8 @@ abstract final class Reminders {
   static Future<bool?> Function()? notificationsOverride;
   @visibleForTesting
   static Future<bool> Function()? requestOverride;
+  @visibleForTesting
+  static ReminderPrefs? prefsOverride;
 
   /// Whether the phone will show Levlofit's notifications right now. Null on the web and where it cannot be read.
   /// Below Android 13 there is no permission to ask for: this reads the app's notification switch instead.
@@ -295,31 +292,34 @@ abstract final class Reminders {
   /// [planReminderChanges]). Uses exact alarms when allowed and falls back to inexact per alarm if Android refuses
   /// (permission revoked between the check and the call), so a reminder is never dropped for lack of permission.
   /// [custom] null means the user's own reminders could not be read: the built-in ones are applied and the pending
-  /// custom ones are kept as they are, instead of being cancelled as if the user had deleted them.
-  static Future<void> apply(ReminderPrefs p, Map<int, String> sessions, {List<CustomReminder>? custom = const [], void Function(String title, String body)? inApp}) {
+  /// custom ones are kept as they are, instead of being cancelled as if the user had deleted them. [nudges] null keeps
+  /// the pending coach messages the same way.
+  static Future<void> apply(ReminderPrefs p, {List<CustomReminder>? custom = const [], List<Nudge>? nudges, void Function(String title, String body)? inApp}) {
     // One apply at a time: two overlapping runs (a dashboard reload and a reminders edit) would each read the pending
     // list before the other's changes and could cancel what the other just scheduled. Each caller still gets its own
     // error; a failed run does not stop the next one.
-    final run = _lastApply.catchError((Object _) {}).then((_) => _apply(p, sessions, custom: custom, inApp: inApp));
+    final run = _lastApply.catchError((Object _) {}).then((_) => _apply(p, custom: custom, nudges: nudges, inApp: inApp));
     _lastApply = run;
     return run;
   }
 
   static Future<void> _lastApply = Future.value();
 
-  static Future<void> _apply(ReminderPrefs p, Map<int, String> sessions, {List<CustomReminder>? custom, void Function(String title, String body)? inApp}) async {
-    var slots = slotsFor(p, sessions, custom: custom ?? const [], extras: loadExtras());
+  static Future<void> _apply(ReminderPrefs p, {List<CustomReminder>? custom, List<Nudge>? nudges, void Function(String title, String body)? inApp}) async {
+    var slots = slotsFor(p, custom: custom ?? const []);
+    if (!p.enabled) nudges = const [];
     _ticker?.cancel();
     if (kIsWeb) {
-      if (inApp != null && slots.isNotEmpty) _startTicker(slots, inApp);
+      if (inApp != null) _startTicker(slots, nudges ?? const [], inApp);
       return;
     }
     await _init();
     // ponytail: iOS keeps only 64 pending notifications; built-in ones come first, so later custom days are dropped.
-    if (defaultTargetPlatform == TargetPlatform.iOS && slots.length > 64) slots = slots.take(64).toList();
+    if (defaultTargetPlatform == TargetPlatform.iOS && slots.length > 36) slots = slots.take(36).toList(); // the other 28: a week of coach messages
     final timing = await Reminders.timing() ?? ReminderTiming.inexact;
     final zone = tz.local.name;
     final pending = {for (final r in await _plugin.pendingNotificationRequests()) r.id: r.payload};
+    final coach = {for (final id in pending.keys.where(isNudgeId).toList()) id: pending.remove(id)};
     final plan = planReminderChanges(slots, pending, timing, zone, refreshAll: !_refreshedThisLaunch, keepCustom: custom == null && p.enabled);
     for (final id in plan.cancel) {
       await _plugin.cancel(id: id);
@@ -327,13 +327,33 @@ abstract final class Reminders {
     for (final s in plan.schedule) {
       await _schedule(s, timing, zone);
     }
+    if (nudges != null) {
+      final wanted = {for (final n in nudges) nudgeId(n)};
+      for (final id in coach.keys) {
+        if (!wanted.contains(id)) await _plugin.cancel(id: id);
+      }
+      for (final n in nudges) {
+        final key = nudgeKey(n, zone);
+        if (_refreshedThisLaunch && coach[nudgeId(n)] == key) continue;
+        // Inexact: a message may come some minutes late, and never shows the alarm icon.
+        await _plugin.zonedSchedule(
+          id: nudgeId(n),
+          scheduledDate: tz.TZDateTime(tz.local, n.at.year, n.at.month, n.at.day, n.at.hour, n.at.minute),
+          notificationDetails: _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          title: n.title,
+          body: n.body,
+          payload: key,
+        );
+      }
+    }
     _refreshedThisLaunch = true;
   }
 
   /// Cancels every Levlofit reminder on this phone (built-in and custom ids; never the test or anyone else's), for
   /// when the account is deleted or the person signs out: the alarms live in Android, not in the account, so without
   /// this they keep firing for an account that is gone, or for whoever signs in next.
-  static Future<void> clearAll() => apply(remindersOff, const {});
+  static Future<void> clearAll() => apply(remindersOff);
 
   static Future<void> _schedule(Slot s, ReminderTiming timing, String zone) async {
     Future<void> at(ReminderTiming t) => _plugin.zonedSchedule(
@@ -428,12 +448,20 @@ abstract final class Reminders {
   }
 
   // Web: check a few times a minute while the app is open.
-  static void _startTicker(List<Slot> slots, void Function(String, String) inApp) {
+  static void _startTicker(List<Slot> slots, List<Nudge> nudges, void Function(String, String) inApp) {
     var last = '';
     _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
       final now = DateTime.now();
       final key = '${now.day}-${now.hour}-${now.minute}';
       if (key == last) return;
+      for (final n in nudges) {
+        if (n.at == DateTime(now.year, now.month, now.day, now.hour, now.minute)) {
+          last = key;
+          inApp(n.title, n.body);
+          chime();
+          return;
+        }
+      }
       for (final s in slots) {
         if (s.hour == now.hour && s.minute == now.minute && (s.weekday == null || s.weekday == now.weekday)) {
           last = key;
@@ -448,6 +476,7 @@ abstract final class Reminders {
 
 /// Loads saved settings, or the defaults for someone who has never opened them.
 Future<ReminderPrefs> loadReminderPrefs() async {
+  if (Reminders.prefsOverride case final p?) return p;
   final row = await supabase.from('reminder_prefs').select().eq('user_id', supabase.auth.currentUser!.id).maybeSingle();
   if (row == null) return defaultPrefs;
   TimeOfDay? time(Object? v) {
