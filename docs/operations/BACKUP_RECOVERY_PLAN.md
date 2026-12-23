@@ -33,7 +33,7 @@ whether photos need a scheduled copy (it would need a Storage access secret in G
 - Logs show counts only (the repository is public; object names start with user ids).
 
 **Alerting:** a failed run fails the workflow, and GitHub emails the repository owner (the same alert as ops-health.yml).
-keep-alive.yml stops GitHub pausing scheduled workflows on an inactive repository.
+keep-alive.yml is manual only since 2026-12-23, so it no longer stops GitHub pausing scheduled workflows on an inactive repository (GitHub pauses them after 60 days without a commit).
 
 **To activate (owner):**
 1. Supabase > Project Settings > Storage > S3 access keys: create a key.
