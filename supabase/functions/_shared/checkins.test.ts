@@ -395,6 +395,9 @@ test('the day after a bad day: an easier session, no doubling up, no eating less
   for (const m of ['My knee hurts, should I do my workout?', 'I have a fever, can I train today?', 'Feeling dizzy, should I still go to the gym?', 'Chest pain since the morning, train today?', 'I feel unwell, workout today?']) {
     assert.equal(ask([d({ soreness: 3, workout: 'skipped' })], {}, m), null, m);
   }
+  // The session is over, or they fast: neither line fits (local test 2026-12-24).
+  assert.equal(ask([d({ soreness: 3 })], {}, 'I just finished my workout, it felt great!'), null);
+  assert.equal(ask([d({ food: 'not' })], {}, 'I am fasting for Navratri. What can I eat?', true, false), null);
   assert.equal(dayAdvice(base({ daily: [d({ soreness: 3 })] }), { message: 'So what should I train today?', before: ['My knee hurts'], food: false, session: true }), null);
   // Three middling days in a row count too: the check-in for it is not sent to the model.
   assert.match(ask([d({ sleep: 2, energy: 4 }), d({ sleep: 2, energy: 4 }, -2), d({ sleep: 4, energy: 2 }, -3)])!.text, /your last 3 check-ins had low sleep or energy\. Take today's session lighter/);

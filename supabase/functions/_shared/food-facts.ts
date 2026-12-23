@@ -683,6 +683,9 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
     // "1 cup dal (243 g)", worked out from a cup, is no amount anyone weighs.
     for (const p of rows.flatMap((r) => r.cells.flat())) if (isItem(p) && p.item.food.unit !== 'pc' && p.item.amount > 20 && p.item.amount % 5) p.item.amount = Math.round(p.item.amount / (p.item.amount > 100 ? 10 : 5)) * (p.item.amount > 100 ? 10 : 5);
   }
+  // "Chicken breast, 100 g | 100 g": the portion column says it a second time.
+  const AGAIN = /^\W*\d[\d.]*\s*(?:g|gm|grams?|ml|pieces?|pcs?)?\W*$/i;
+  for (const r of rows) if (r.cells.flat().some(isItem)) r.cells = r.cells.map((c) => c.filter((p) => isItem(p) || !AGAIN.test(plainText(p.other))));
   rows = inKitchen(rows, isList, facts, l);
   // A main meal whose only food they do not eat is not left out of the day: two foods they do eat take its place.
   if (!isList) rows = rows.map((r) => (r.cells.flat().length ? r : { ...r, cells: r.cells.map(() => []), rest: r.rest.map(() => '') }));

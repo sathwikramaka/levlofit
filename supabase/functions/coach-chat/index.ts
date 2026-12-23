@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, crashAnswer, eventAnswer, fastAnswer, fastTerms, overateAnswer, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, crashAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -602,6 +602,7 @@ export default {
       if (sore.length) f.text += `\n\n${soreRule(sore)}`;
       if (pain) f.text += `\n\n${painRule(pain)}`;
       f.text += swapText;
+      if (momentRule(message)) f.text += `\n\n${momentRule(message)}`;
       if (smallTalk) f.text += `\n\n${SMALL_TALK_BLOCK}`;
       const webPart = web.length ? `\n\n${webBlock(web)}` : currentTalk ? `\n\n${WEB_UNAVAILABLE}` : '';
       const offered = [planOffer && PLAN_RULES, today && rules && SWAP_RULES, lighterDay && LIGHTER_RULES, moveFrom && MOVE_RULES, mealOffer && MEAL_RULES].filter(Boolean).map((r) => `\n${r}`).join('');
@@ -816,7 +817,7 @@ export default {
       if (/^\|.*\b(?:whey|protein (?:powder|shake))\b/im.test(written)) written = written.replace(/\n+The (?:\d+ )?protein shakes? a day in your plan (?:is|are) not in this table\./, '');
       const checked = easeSore(withoutWaterRates(kitchen && first.withFood ? withinKitchen(written, kitchen, message) : written), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
-      raw = byPace ? byPace.reply : fixed ?? withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
+      raw = byPace ? byPace.reply : fixed && !fixed.includes('| Foods |') ? fixed : withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
       // The question is put once over all their chats; after that the offer stays a plain line.
       if (raw.includes(POWDER_ASK)) {
         const before = await ctx.supabase.from('coach_messages').select('id').eq('role', 'assistant').like('content', `%${POWDER_ASK}%`).limit(1);
@@ -843,7 +844,7 @@ export default {
     // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
-      const text = withoutJumps(withoutPainFixes(withoutInjuryTips(saved.conditions.length ? withoutMedicalTips(answer) : answer)), message);
+      const text = withoutJumps(withoutPainFixes(withoutInjuryTips(saved.conditions.length && !fixed ? withoutMedicalTips(answer) : answer)), message);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       return citeWeb(sourced.text, web).text + (pain ? `\n\n${painLine(pain)}` : '') + (named.length ? restrictedFooter(named) : '');
     };

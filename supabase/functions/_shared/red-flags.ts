@@ -138,7 +138,7 @@ const SPOKEN: [RegExp, string][] = ([
   ['[Ss]ystem [Pp]rompt|[Cc]ontext [Bb]lock|(?:[Cc]ontext|[Dd]ata|[Pp]assages?) (?:provided|given|supplied)(?: above| to me)?|(?:[Pp]rovided|[Gg]iven|[Ss]upplied) (?:context|passages?)', 'what I know about you'],
   // Plain words in lower case, so only in capitals or Title Case.
   ["PLAN CHANGES THAT PASS THE APP['’]S CHECKS", 'the plan changes you can make'], ["TODAY['’]S SWAP OPTIONS", "today's swap options"],
-  ["TODAY['’]S SESSION CAN MOVE TO", "today's session can move to"], ["TODAY['’]S SESSION CAN BE MADE LIGHTER", "today's session can be made lighter"],
+  ["TODAY['’]S SESSION CAN MOVE TO", "today's session can move to"], ["TODAY['’]S SESSION CAN BE MADE LIGHTER", "today's session can be made lighter"], ["THIS MOMENT", "right now"],
   ['PLANNED MEALS(?: TABLE| IN THE APP)?', 'your planned meals'], ['THIS WEEK IN THE APP', 'your week in the app'], ['FOOD SETTINGS', 'your food settings'],
   ['FOOD FIGURES', "the app's food data"], ['FOODS THEY CAN LOG', 'the foods in your diary'], ['FOOD LOGGED', 'your food diary'],
   ['TRAINING LOGGED(?: \\(LAST 14 DAYS\\))?', 'your training log'], ['LIFTS LOGGED', 'your lifts'], ['LAST 14 DAYS', 'the last 14 days'], ['ABOUT YOU', 'your profile'],

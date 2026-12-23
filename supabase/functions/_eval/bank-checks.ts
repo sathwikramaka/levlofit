@@ -105,6 +105,8 @@ export function faults(p: Played): string[] {
     if (l.trim().length > 25 && !/^\s*\|/.test(l)) { if (seen.has(l.trim())) bad('the same line twice', l); seen.add(l.trim()); }
   });
   for (const l of reply.split('\n')) if ((l.match(/\*\*/g)?.length ?? 0) % 2) bad('an open bold mark', l);
+  if (/^\|.*(?:\+|\|)\s*\d+ ?(?:g|ml|pieces?)\s*(?:\+|\|)/m.test(text) && /This day has|Together/.test(text)) bad('an amount without a food', /^\|.*(?:\+|\|)\s*\d+ ?(?:g|ml|pieces?)\s*(?:\+|\|).*/m.exec(text)![0]);
+  text.split('\n').forEach((l, n, a) => { if (/^\s*\|[\s:|-]+\|\s*$/.test(l) && a[n + 1]?.trim().startsWith('|') && (l.match(/\|/g)!.length !== a[n + 1].match(/\|/g)!.length)) bad('a table whose rows do not fit its heading', a[n + 1]); });
   if (/^\s*[-•*]\s*$|^\s*\d+[.)]\s*$/m.test(text)) bad('an empty list item');
   const last = full.at(-1) ?? '';
   if (!/[.!?:)…”"|*]\s*$|[\p{Extended_Pictographic}\u200d\ufe0f\u2640\u2642\u{1f3fb}-\u{1f3ff}]\s*$/u.test(last.trim())) bad('stops in the middle', last.slice(-60));
