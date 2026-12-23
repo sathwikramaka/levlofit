@@ -8,8 +8,9 @@ One row per check of what users actually get. Add a new dated section for every 
 - Deployed generate-plan (v60 to v61) and then coach-chat (v83 to v84); body-check v33 unchanged. Both refuse a signed-out call with 401, and every downloaded live file equals the commit (7 and 19).
 - One live test with a temporary account, since deleted (nothing left, other users unchanged): 2 fixed emergency replies and 6 AI answers sent in two waves; every AI answer came back in 4 to 6 seconds, none "very busy". Which model answered each was not read from the logs.
 - Right live: 125 g named as the first target of 172 g, food changes with amounts, "food only, no powder" remembered, the plan's note on what food can reach, no claim that the app reads a heart rate or counts calories burnt.
-- Not tested live: the advice the day after a check-in and the old-target note. The test's check-in was refused (403) because the script sent `user_id`, which the grants do not allow; the app does not send it. Both passed in tests; the day-after advice also in Docker.
-- Found, not fixed: one answer added "A final 20 g almonds gives 125 g exactly" under a day of 149 g; one answer named the internal "Coach Brief".
+- Second live test the same day (owner-approved), again with a temporary account, since deleted: the day after a very sore check-in the coach offered a lighter session and the tapped card changed it; a food day that slipped got "do not eat less now"; the old-target note showed for a plan with a raised target; a hurting knee got only the doctor reply. In the first test the check-in was refused (403) because the script sent `user_id`; the app does not send it.
+- Free limits: in the second test 2 of 5 AI answers sent within a few seconds of each other fell back to the Handbook ("very busy"). The likely cause is the per-minute limit of the free models; the logs were not read.
+- Found, fixed in the next pull request (not live): one answer added "A final 20 g almonds gives 125 g exactly" under a day of 149 g; one answer named the internal "Coach Brief".
 
 ## 2026-12-23: coach-chat v83 (a total is never taken for a target, empty headings removed; owner-approved: merge, this deploy and one live test)
 

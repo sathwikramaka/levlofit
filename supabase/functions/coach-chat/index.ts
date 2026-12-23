@@ -23,7 +23,7 @@ import {
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -329,7 +329,7 @@ async function assess(
     out = await completeWithFallback(llm.chain, { system: system + fix, turns, deadline: llm.deadline });
     if (out.ok) result = parseLevels(out.text, input.goals, input.body.healthFlag === true);
   }
-  const reply = result.text.slice(0, 2000);
+  const reply = stripLabels(result.text).slice(0, 2000);
   if (!reply) return fail(502, 'Levlofit AI could not answer that properly. Try again.');
   console.log(JSON.stringify({ event: 'assess', questions: asked, done: result.levels !== null }));
   return Response.json({ reply, done: result.levels !== null, levels: result.levels });
@@ -674,6 +674,7 @@ export default {
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
 
+    raw = bareCommands(raw);
     // A swap line is never shown. The first one is checked against today's session, the catalogue, equipment and
     // injuries; anything else (no options sent, an id not listed, injected text) is dropped.
     const asked = [...raw.matchAll(SWAP_LINE)][0];
@@ -745,7 +746,7 @@ export default {
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no',
         reachNote };
       // The words may state their targets and what a cited source says; every other figure is written by code.
-      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => h.passage.text), ...research.map((r) => r.text), ...web.map((w) => w.text)].join('\n'), diary: inputs.foodLog, today: localDay });
+      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;
