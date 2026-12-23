@@ -3,6 +3,8 @@
 // No body-fat percentage, weight, BMI, attractiveness or health judgement: replies that contain them are refused.
 // The photo is never stored: it lives only in this request. Pure TypeScript, tested with node.
 
+import { reasoningOff } from './llm.ts';
+
 export const FOCUS_AREAS = ['upper body', 'lower body', 'core', 'posture and mobility', 'conditioning'] as const;
 export type FocusArea = (typeof FOCUS_AREAS)[number];
 export type BodyCheck = { observations: string[]; focus: FocusArea[] };
@@ -92,13 +94,6 @@ export function base64Bytes(b64: string): number {
  * 2,048 input tokens, JSON object mode supported. BODY_CHECK_MODEL still overrides it.
  */
 export const DEFAULT_BODY_CHECK_MODEL = 'qwen/qwen3.8-27b';
-
-/**
- * Qwen 3.8 on Groq thinks only when asked: reasoning_effort "none" keeps it in instruct mode, and JSON mode needs
- * reasoning_format "parsed" or "hidden" (raw puts <think> text in the reply and is refused with JSON mode). Hidden
- * returns only the answer. Other models get neither field, since a model without reasoning can refuse them.
- */
-const reasoningOff = (model: string) => (/qwen3\.8/i.test(model) ? { reasoning_effort: 'none', reasoning_format: 'hidden' } : {});
 
 /** The request body for an OpenAI-compatible vision chat call. */
 export function visionRequest(model: string, mime: string, b64: string) {

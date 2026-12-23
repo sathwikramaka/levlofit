@@ -20,7 +20,7 @@ import {
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
-import { completeWithFallback, configFromEnv, endCleanly, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
+import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
@@ -153,7 +153,7 @@ async function rollSummary(
   const fold = open.slice(SUMMARY_KEEP).reverse();
   // One provider, one attempt, at most SUMMARY_TIMEOUT_MS: a failing summary call never retries, uses the fallback
   // provider or eats into the reply's time.
-  const res = await completeWithFallback({ ...llm.cfg, maxRetries: 0 }, null, {
+  const res = await completeWithFallback([{ ...llm.cfg, maxRetries: 0 }], {
     system: SUMMARY_RULES, turns: [{ role: 'user', content: summaryRequest(summary, fold) }], deadline: Math.min(llm.deadline, Date.now() + SUMMARY_TIMEOUT_MS),
   });
   const next = res.ok ? acceptSummary(res.text, NOTE) : null;
@@ -304,7 +304,7 @@ async function urgentTurn(ctx: { supabase: Db }, body: { message?: unknown; thre
 async function assess(
   ctx: { supabase: Db },
   raw: unknown,
-  llm: { cfg: LlmConfig; fallback: LlmConfig | null; deadline: number },
+  llm: { chain: LlmConfig[]; deadline: number },
 ): Promise<Response> {
   const input = parseAssess(raw);
   if (!input) return fail(400, 'Bad request');
@@ -317,7 +317,7 @@ async function assess(
   const asked = questionsAsked(input.turns);
   const system = `${ASSESS_RULES}\n\n${assessContext(input.body, input.goals, ((ladder.data ?? []) as LadderRow[]), asked)}`;
   const turns: Turn[] = input.turns.length ? input.turns : [{ role: 'user', content: 'Please start my assessment.' }];
-  let out = await completeWithFallback(llm.cfg, llm.fallback, { system, turns, deadline: llm.deadline });
+  let out = await completeWithFallback(llm.chain, { system, turns, deadline: llm.deadline });
   if (!out.ok) {
     const status = statusForFailure(out.kind);
     return fail(status, status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute');
@@ -326,7 +326,7 @@ async function assess(
   if (!result.levels && asked >= 3) {
     // Past the last question: the verdict must close with a complete LEVELS line. One retry.
     const fix = '\n\nYOUR DRAFT had no complete LEVELS line. Give the verdict now and end with the LEVELS line for every goal.';
-    out = await completeWithFallback(llm.cfg, llm.fallback, { system: system + fix, turns, deadline: llm.deadline });
+    out = await completeWithFallback(llm.chain, { system: system + fix, turns, deadline: llm.deadline });
     if (out.ok) result = parseLevels(out.text, input.goals, input.body.healthFlag === true);
   }
   const reply = result.text.slice(0, 2000);
@@ -372,26 +372,20 @@ export default {
         ? answerAction(ctx as never, body.answerCheckin, localDayOf(body.localDay, Date.now()))
         : dismissAction(ctx as never, body.dismissCheckin);
     }
-    const llmConfig = configFromEnv((k) => Deno.env.get(k));
-    if (!llmConfig.ok) {
-      console.error(JSON.stringify({ event: 'llm_config', reason: llmConfig.reason }));
+    const llmChain = chainFromEnv((k) => Deno.env.get(k));
+    if (!llmChain.ok) {
+      console.error(JSON.stringify({ event: 'llm_config', reason: llmChain.reason }));
       return fail(503, 'Levlofit AI is not available yet. Your plan and logs work as usual.');
     }
-    const cfg = llmConfig.config;
-    if (!dataUseApproved((k) => Deno.env.get(k), cfg.provider, cfg.baseUrl)) {
-      // Profile, plan and chat history go to the provider: never before the owner has approved that provider.
-      console.error(JSON.stringify({ event: 'llm_config', reason: 'data use not approved for this provider' }));
-      return fail(503, 'Levlofit AI is not available yet. Your plan and logs work as usual.');
-    }
-    // Optional second provider for outages. A misconfigured or unapproved fallback is logged and left out.
-    const fb = fallbackFromEnv((k) => Deno.env.get(k));
+    // The models in the order they are tried; the first one also writes the chat summary and sets the context budget.
+    const { chain } = llmChain;
+    const cfg = chain[0];
     // One time budget for every model call in this request (drafts, regeneration, fallback), well under the Edge
     // Function wall-clock limit. LLM_REQUEST_BUDGET_MS overrides it (5 to 120 s).
     const budget = Math.min(Math.max(Number(Deno.env.get('LLM_REQUEST_BUDGET_MS') ?? 45000) || 45000, 5000), 120000);
     const deadline = Date.now() + budget;
-    if (fb && !fb.ok) console.error(JSON.stringify({ event: 'llm_fallback_config', reason: fb.reason }));
-    const fallback = fb && fb.ok ? fb.config : null;
-    if ('assess' in body) return assess(ctx as never, (body as { assess?: unknown }).assess, { cfg, fallback, deadline });
+    if (llmChain.skipped) console.error(JSON.stringify({ event: 'llm_fallback_config', reason: llmChain.skipped }));
+    if ('assess' in body) return assess(ctx as never, (body as { assess?: unknown }).assess, { chain, deadline });
 
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, MAX_CHARS) : '';
     if (!message) return fail(400, 'Send a question');
@@ -614,13 +608,13 @@ export default {
       ({ head, first } = assemble());
     }
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
-    let llm: LlmResult = await completeWithFallback(cfg, fallback, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
+    let llm: LlmResult = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
       // The provider counts tokens its own way: still too large, so once more with every cut and only the question.
       while (cut < cuts.length) cuts[cut++]();
       ({ head, first } = assemble());
       console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, retry413: true }));
-      llm = await completeWithFallback(cfg, fallback, { system: `${head}\n\n${first.text}`, turns: turns.slice(-1), deadline, maxTokens: REPLY_TOKENS });
+      llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns: turns.slice(-1), deadline, maxTokens: REPLY_TOKENS });
     }
     // Every provider out (free limit reached, provider down): answer from the Handbook alone rather than not at all.
     let handbookOnly: string | null = null;
@@ -640,7 +634,7 @@ export default {
       const fix = problem === 'empty'
         ? '\n\nYOUR DRAFT had no answer for the person. Answer their message.'
         : '\n\nYOUR DRAFT repeated your private context (ABOUT YOU, SAFETY FLAGS, PLAN and so on). Answer in your own words without copying that block.';
-      llm = await completeWithFallback(cfg, fallback, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+      llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
       if (!llm.ok) {
         // The regeneration itself failed: report that failure (timeout, busy), not a bad answer.
         const status = statusForFailure(llm.kind);
@@ -656,7 +650,7 @@ export default {
     if (smallTalk && wordCount(raw.replace(NOTE, '')) > SMALL_TALK_MAX_WORDS) {
       console.log(JSON.stringify({ event: 'small_talk_long', words: wordCount(raw.replace(NOTE, '')) }));
       const fix = '\n\nYOUR DRAFT was too long for small talk. Reply again in one or two short sentences, under 30 words.';
-      const retry = await completeWithFallback(cfg, fallback, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+      const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
       if (retry.ok && !replyProblem(retry.text, NOTE)) raw = retry.text;
       if (wordCount(raw.replace(NOTE, '')) > SMALL_TALK_MAX_WORDS) raw = firstSentences(raw.replace(NOTE, ''));
     }
@@ -666,12 +660,12 @@ export default {
       const again = buildCoachContext({ ...ctxIn, forceDiet: true });
       sentKeys += again.text;
       const fix = `\n\nYOUR DRAFT named ${named.join(', ')}, which this person must not eat. Answer again without naming or recommending any food outside FOOD SETTINGS.`;
-      llm = await completeWithFallback(cfg, fallback, { system: `${head}\n\n${again.text}${swapText}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+      llm = await completeWithFallback(chain, { system: `${head}\n\n${again.text}${swapText}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
       if (!llm.ok && llm.kind === 'rate_limit') {
         // Two full requests rarely fit one minute of Groq's free plan (a vegetarian was left with eggs, Docker test
         // 2026-12-23): correct the draft alone, without the context, which is about a quarter of the size.
         const system = `Correct a fitness coach's reply for someone who must never be offered any of these: ${terms.join(', ')}. Replace every mention of ${named.join(', ')} with a suitable food and fix the totals, or drop it. Do not mention the change or name the removed food. Keep everything else, the format, and any [H:...] markers exactly. Reply with the corrected reply only.`;
-        llm = await completeWithFallback(cfg, fallback, { system, turns: [{ role: 'user', content: raw }], deadline, maxTokens: Math.min(REPLY_TOKENS, estimateTokens(raw) + 400) });
+        llm = await completeWithFallback(chain, { system, turns: [{ role: 'user', content: raw }], deadline, maxTokens: Math.min(REPLY_TOKENS, estimateTokens(raw) + 400) });
         console.log(JSON.stringify({ event: 'food_fix_short', ok: llm.ok }));
       }
       if (llm.ok && !replyProblem(llm.text, NOTE)) raw = llm.text;

@@ -818,7 +818,7 @@ test('fallback: when the primary provider is down, an approved fallback answers 
     if (String(url).includes('llm.invalid')) return new Response('{"error":"overloaded"}', { status: 503 });
     return Response.json({ choices: [{ message: { content: 'From the fallback provider.' } }], usage: { prompt_tokens: 5, completion_tokens: 4 } });
   }) as typeof fetch;
-  Object.assign(env, { LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'fb-key', LLM_FALLBACK_MODEL: 'fb-model', LLM_FALLBACK_BASE_URL: 'https://fallback.invalid/v1', LLM_DATA_APPROVED: 'groq@llm.invalid,openrouter@fallback.invalid' });
+  Object.assign(env, { LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'fb-key', LLM_FALLBACK_MODEL: 'fb-model:free', LLM_FALLBACK_BASE_URL: 'https://fallback.invalid/v1', LLM_DATA_APPROVED: 'groq@llm.invalid,openrouter@fallback.invalid' });
   try {
     const res = await post({ message: 'How many sets today?', threadId: THREAD });
     assert.equal(res.status, 200);
@@ -831,10 +831,33 @@ test('fallback: when the primary provider is down, an approved fallback answers 
   }
 });
 
+test('model chain: the first model\'s limit is spent, the next one answers and its reply gets the same checks', async () => {
+  useDb(tables({ dietary_profiles: { data: { diet_type: 'vegetarian', allergies: [], exclusions: [], budget: null }, error: null } }));
+  calls.length = 0;
+  env.LLM_MODEL = 'big,small';
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    calls.push({ url: String(url), body });
+    if (body.model === 'big') return new Response('{}', { status: 429, headers: { 'retry-after': '3000' } });
+    const fixed = body.messages[0].content.includes('YOUR DRAFT named');
+    return Response.json({ choices: [{ message: { content: fixed ? 'Have paneer bhurji at dinner.' : 'Have chicken curry at dinner.' } }] });
+  }) as typeof fetch;
+  try {
+    const res = await post({ message: 'What should I eat for dinner?', threadId: THREAD });
+    assert.equal(res.status, 200);
+    const { reply } = await res.json();
+    assert.match(reply, /paneer/i);
+    assert.doesNotMatch(reply, /chicken/i);
+    assert.deepEqual(calls.map((c) => c.body.model), ['big', 'small', 'big', 'small']);
+  } finally {
+    delete env.LLM_MODEL;
+  }
+});
+
 test('fallback: a fallback provider without data-use approval never receives the conversation', async () => {
   useDb(tables());
   fakeLlm('error');
-  Object.assign(env, { LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'fb-key', LLM_FALLBACK_MODEL: 'fb-model', LLM_FALLBACK_BASE_URL: 'https://fallback.invalid/v1' });
+  Object.assign(env, { LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'fb-key', LLM_FALLBACK_MODEL: 'fb-model:free', LLM_FALLBACK_BASE_URL: 'https://fallback.invalid/v1' });
   try {
     const res = await post({ message: 'How many sets today?', threadId: THREAD });
     // No provider answers: either busy, or a quoted Handbook answer; the unapproved fallback is never called.
