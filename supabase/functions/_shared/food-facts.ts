@@ -1106,7 +1106,9 @@ function ownSum(l: Limits, facts: FoodFacts, reply: string): boolean {
   if (dayPlus(l, facts) !== null || swapSlot(l, facts) !== null) return true;
   const asksMenu = /\b(?:what (?:should|can|do|could|to|else)|suggest\w*|ideas?|give me|recommend\w*|plan|menu)\b/i.test(m);
   const whole = oneDay(reply.split('\n').flatMap((x) => (/^\s*\|/.test(x) ? [cellsOf(x)[0]] : [MEAL_LINE.exec(plainText(x))?.[1] ?? ''])));
-  if (items.length && !asksMenu && !whole && theirDay(m) && /\bprotein\b|\bk?cal/i.test(m) && /\b(?:enough|how (?:much|many))\b/i.test(m)) return true;
+  // Their day with a dinner of the AI's own in it is not what they ate.
+  const more = whole && reply.split('\n').filter((x) => /^\s*\|/.test(x)).slice(2).map(cellsOf).filter((c) => c.length > 1 && !TOTAL_ROW.test(c[0])).some((c) => itemsOf(plainText(c[1])).some((x) => { const r = readItem(x, facts); return r && !items.some((i) => i.food === r.food); }));
+  if (items.length && !asksMenu && (!whole || more) && theirDay(m) && /\bprotein\b|\bk?cal/i.test(m) && /\b(?:enough|how (?:much|many))\b/i.test(m)) return true;
   if (items.length === 1 && EQUALS.test(m) && FOODS.some((f) => f.fit === 'protein' && f !== items[0].food && (l.last ?? '').includes(f.name)) && /\bhow (?:much|many)\b/i.test(m)) return true;
   // A whole new day for someone who has eaten half of this one.
   return leftToday(l) !== null && whole;
@@ -1125,8 +1127,11 @@ const leftToday = (l: Limits): number | null => {
 type Meal = { label: string; items: Item[]; kcal: number; protein: number };
 /** The meals of the last day table in this chat, read back from the message it stands in. */
 function lastDay(l: Limits, facts: FoodFacts): Meal[] {
-  return (l.day ?? '').split('\n').filter((x) => /^\s*\|/.test(x)).slice(2).map(cellsOf).filter((c) => !TOTAL_ROW.test(c[0]) && c.length > 3)
-    .map((c) => ({ label: plainText(c[0]).replace(/\s*\(.*/, '').trim(), items: readCell(c[1], facts, '').filter(isItem).map((x) => x.item), kcal: Number(c[2].replace(/\D/g, '')) || 0, protein: Number(c[3].replace(/\D/g, '')) || 0 }));
+  const rows = (l.day ?? '').split('\n').filter((x) => /^\s*\|/.test(x)).map(cellsOf);
+  // A "Notes" column stands between the foods and the figures: read as energy and protein it gave a day of -601 g.
+  const at = Math.max(2, (rows[0] ?? []).findIndex((c) => /^\W*kcal\W*$/i.test(c)));
+  return rows.slice(2).filter((c) => !TOTAL_ROW.test(c[0]) && c.length > at + 1)
+    .map((c) => ({ label: plainText(c[0]).replace(/\s*\(.*/, '').trim(), items: readCell(c[1], facts, '').filter(isItem).map((x) => x.item), kcal: Number(c[at].replace(/\D/g, '')) || 0, protein: Number(c[at + 1].replace(/\D/g, '')) || 0 }));
 }
 
 /**

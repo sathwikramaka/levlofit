@@ -3820,6 +3820,12 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.doesNotMatch(lines, /55|well above|sequence/);
   assert.match(built('Your app has sent no plan.', { message: 'Swap the lunch for something without rice.', person: {}, day: '| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n| --- | --- | --- | --- | --- | --- |\n| Lunch | 4 rotis (30 g flour each) + 300 ml cooked dal | 614 | 29 | 102 | 4 |\n| **Total** |  | **2,000** | **120** | **1** | **1** |\n\nThis day has about 2,000 kcal and 120 g of protein; x.' }), /^Your lunch in my last table has no rice already: \*\*4 rotis/);
   assert.match(built('Keep it light. A bowl of dal (150 g) with vegetables and 2 rotis provides about 7 g of protein plus fiber; add 1 egg if you want more protein. Cook it simply.', { message: 'what is a good dinner?', person: {} }), /^Keep it light\. 150 ml cooked dal has [^.]*\. 2 rotis [^.]*\. Add 1 egg if you want more protein\. Cook it simply\./);
+  // A "Notes" column between foods and figures, and a dinner of the AI's own beside what they ate (fresh run 2026-12-23).
+  const notes = '| Meal | Food | Notes | kcal | P (g) | C (g) | F (g) |\n| --- | --- | --- | --- | --- | --- | --- |\n| Lunch | 300 ml cooked dal + 300 g cooked rice | Cook 20 minutes | 595 | 21 | 112 | 1 |\n| **Total** |  |  | **2,018** | **103** | **291** | **35** |\n\nThis day has about 2,018 kcal and 103 g of protein; x.';
+  assert.match(built('Use roti.', { message: 'Swap the lunch for something without rice.', person: {}, day: notes }), /the day has about 2,[01]\d\d kcal and 1[01]\d g of protein/);
+  const ate3 = built('Add legumes.\n\n| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |\n| Lunch | 2 rotis + 150 ml cooked dal + 100 g paneer |\n| Dinner | 100 g boiled rajma + 150 g cooked rice |', { message: 'I ate 40 g oats with 200 ml milk, 2 rotis with dal, and 100 g paneer today. How much protein am I short?', person: {} });
+  assert.match(ate3, /Together that is about 839 kcal and 45 g of protein\. Your plan's target is 172 g a day, so about 127 g is left/);
+  assert.doesNotMatch(ate3, /\| Dinner/);
   // The names above a menu stay with their figures.
   assert.match(built(`- **Soya chunks (dry):** 25 g soya chunks provide ~13 g protein. Use them in curries.${menu}`, { message: 'What can I use instead of paneer?', person: {} }), /- \*\*Soya chunks \(dry\):\*\* 25 g dry soya chunks have about 82 kcal and 13 g of protein\. Use them in curries\./);
 });

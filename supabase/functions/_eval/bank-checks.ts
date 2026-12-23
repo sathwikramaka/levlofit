@@ -21,6 +21,7 @@ export function faults(p: Played): string[] {
 
   // food
   const sums = [...text.matchAll(/This day has about ([\d,]+) kcal and (\d+) g/g)];
+  if (/(?<![\d–-] ?)[-−]\d+ (?:g of protein|kcal)/.test(text)) bad('a negative amount');
   if (say.day && sums.length !== 1) bad(`${sums.length} day totals, not one`);
   if (sums.length > 1) bad('two totals for a day');
   const blocks = text.split(/\n(?!\s*\|)/).map((b) => b.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))).filter((b) => b.length > 2);
