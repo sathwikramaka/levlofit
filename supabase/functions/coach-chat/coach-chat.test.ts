@@ -2273,3 +2273,47 @@ test('proposal rules are sent only with the options they are about', async () =>
   await post({ message: 'This cut feels too aggressive, can we go slower?' });
   assert.match(systemPrompt(), /^Plan changes: only/m);
 });
+
+// ---- live protein answer (2026-12-23) -----------------------------------------------------------------------------
+
+test('data field names become plain words; other names stay', async () => {
+  const { plainNames } = await import('../_shared/red-flags.ts');
+  const sent = '{"proteinPerMeal":{"leastPerMealG":20},"energyKcal":2300}';
+  assert.equal(plainNames('Matches “proteinPerMeal”, leastPerMealG 20 g and PLAN.nutrition.energyKcal.', sent), 'Matches “protein per meal”, least per meal 20 g and energy.');
+  assert.equal(plainNames('120 mmHg, iPhone, trainingDays, https://x.test/energyKcal', sent), '120 mmHg, iPhone, trainingDays, https://x.test/energyKcal');
+});
+
+test('food table totals are added up in code; ranges, rounding, targets and other tables are left alone', async () => {
+  const { fixTotals } = await import('../_shared/red-flags.ts');
+  const t = (rows: string, head = '| Meal | kcal | Protein (g) |') => `${head}\n|---|---|---|\n${rows}`;
+  assert.equal(fixTotals(t('| A | 1,000 | 40 |\n| B | 1 200 kcal | 30.5 g |\n| **Total** | **~2,300 kcal** | **80 g** |\n| Target | 2300 | 80 |')),
+    t('| A | 1,000 | 40 |\n| B | 1 200 kcal | 30.5 g |\n| **Total** | **~2,200 kcal** | **70.5 g** |\n| Target | 2300 | 80 |'));
+  for (const same of [
+    t('| A | 500 | 40 |\n| B | 501 | 30 |\n| Total | 1000 | 70 |'), // rounding
+    t('| A | 400-500 | about 40 |\n| B | 500 | 30 |\n| Total | 1300 | 99 |'), // not plain numbers
+    t('| Maintenance | 2500 | 0 |\n| Deficit | 300 | 0 |\n| Total | 2200 | 0 |', '| Step | kcal | Protein |'), // a subtraction
+    t('| Bench | 3 | 8 |\n| Row | 3 | 8 |\n| Total | 9 | 9 |', '| Exercise | Sets | Reps |'),
+    'No table, total 2300 kcal.',
+  ]) assert.equal(fixTotals(same), same);
+  const after = `${t('| A | 1000 | 40 |\n| B | 1200 | 30 |\n| Total | 2300 | 70 |')}\n\n- Easy to cook. The total lines up with your 2300 kcal.\n- Your target is 2300 kcal.`;
+  assert.match(fixTotals(after), /\| Total \| 2,200 \| 70 \|\n\n- Easy to cook\.\n- Your target is 2300 kcal\.$/, 'a false claim about the old total goes, the target stays');
+});
+
+test('the live protein answer is saved whole, in plain words, with the right total', async () => {
+  const { LIVE_PROTEIN } = await import('../_eval/cases.ts');
+  useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [] } } }));
+  globalThis.fetch = (async () => Response.json({ choices: [{ message: { content: LIVE_PROTEIN }, finish_reason: 'length' }] })) as typeof fetch;
+  const { reply } = await (await post({ message: 'How much protein should I eat and which Indian foods get me there?', threadId: THREAD })).json();
+  assert.match(reply, /matches the “protein per meal” target/);
+  assert.match(reply, /\*\*2,200\skcal\*\* \| \*\*172\sg\*\* \| \*\*232\sg\*\* \| \*\*59\sg\*\*/);
+  assert.doesNotMatch(reply, /total calories line up|Next step/);
+  assert.match(reply, /calorie budget\.$/);
+});
+
+test('an answer over 4,000 characters is shortened at a sentence and keeps its safety line', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  fakeLlm(['Creatine helps with short, hard efforts. '.repeat(130)]);
+  const { reply } = await (await post({ message: 'Is creatine worth taking?', threadId: THREAD })).json();
+  assert.ok(reply.length <= 4000 && reply.length > 3000, String(reply.length));
+  assert.match(reply, /hard efforts\.\n\n[\s\S]*check with your doctor or pharmacist before starting one\.$/);
+});

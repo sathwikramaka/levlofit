@@ -133,6 +133,31 @@ export function fitRequest(req: LlmRequest, budget?: number): { turns: Turn[]; m
   return { turns, maxTokens: Math.max(Math.min(want, budget - size()), 256) };
 }
 
+/**
+ * A reply the length limit cut off, ended at its last complete line or sentence: a half table row, sentence, list item
+ * or action line goes, and so does a heading or "Next step:" left with nothing under it. Unchanged when nothing whole
+ * would be left.
+ */
+export function endCleanly(text: string): string {
+  const lines = text.trimEnd().split('\n');
+  const last = lines.pop()!;
+  const pipes = (l: string) => l.split('|').length;
+  if (/^\s*\|/.test(last)) {
+    if (/\|\s*$/.test(last) && lines.length && pipes(last) === pipes(lines[lines.length - 1])) lines.push(last);
+  } else {
+    // The last sentence end; not a list number ("3."), a decimal or "e.g.".
+    const ends = [...last.matchAll(/(?<!^\s*\d+|\b(?:e\.g|i\.e|approx|vs))[.!?][)\]"”'’*_]*(?=\s|$)/gi)];
+    const end = ends.at(-1);
+    if (end) {
+      const kept = last.slice(0, end.index + end[0].length);
+      lines.push((kept.match(/\*\*/g)?.length ?? 0) % 2 ? `${kept}**` : kept);
+    }
+  }
+  const dangling = (l: string) => /^\s*(#.*|[-*_]{3,}|\|[\s|:-]+\|)?\s*$/.test(l) || /:$/.test(l.replace(/[*_\s]+$/, ''));
+  while (lines.length && (dangling(lines[lines.length - 1]) || (/^\s*\|/.test(lines[lines.length - 1]) && !/^\s*\|/.test(lines[lines.length - 2] ?? '')))) lines.pop();
+  return lines.join('\n') || text;
+}
+
 /** One chat completion within cfg.timeoutMs (and the request deadline) in total, across at most 1 + cfg.maxRetries attempts. */
 export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = {}): Promise<LlmResult> {
   const doFetch = deps.fetch ?? fetch;
@@ -149,13 +174,16 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
   const fit = fitRequest(req, cfg.tokenBudget);
   // A tight reply cap gets less reasoning, so the thinking cannot use up the tokens meant for the answer.
   const tight = fit.maxTokens < (req.maxTokens ?? 1400);
+  const lowEffort = tight || fit.maxTokens < MIN_REPLY_TOKENS;
   const extra = extraParams(cfg);
+  // The model cannot see its cap, so a tight one is said in words (about 5 tokens a word with tables and reasoning).
+  const system = tight ? `${req.system}\n\nLENGTH: at most ${Math.floor(fit.maxTokens / 50) * 10} words, tables included. Finish the reply.` : req.system;
   const body = JSON.stringify({
     model: cfg.model,
     temperature: req.temperature ?? 0.7,
     max_tokens: fit.maxTokens,
-    ...(tight && 'reasoning_effort' in extra && extra.reasoning_effort !== 'none' ? { ...extra, reasoning_effort: 'low' } : extra),
-    messages: [{ role: 'system', content: req.system }, ...fit.turns],
+    ...(lowEffort && 'reasoning_effort' in extra && extra.reasoning_effort !== 'none' ? { ...extra, reasoning_effort: 'low' } : extra),
+    messages: [{ role: 'system', content: system }, ...fit.turns],
   });
   if (fit.turns.length < req.turns.length || tight) {
     log(JSON.stringify({ event: 'llm_fit', provider: cfg.provider, dropped: req.turns.length - fit.turns.length, maxTokens: fit.maxTokens }), false);
@@ -182,7 +210,7 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
       if (res.ok) {
         // Only the fields read below; anything else in the provider's reply is ignored.
         type Completion = {
-          choices?: { message?: { content?: unknown } }[];
+          choices?: { message?: { content?: unknown }; finish_reason?: unknown }[];
           usage?: { prompt_tokens?: number | null; completion_tokens?: number | null };
         } | null;
         let out: Completion;
@@ -194,8 +222,10 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
         const text: unknown = out?.choices?.[0]?.message?.content;
         const usage = { promptTokens: out?.usage?.prompt_tokens ?? null, completionTokens: out?.usage?.completion_tokens ?? null };
         if (typeof text === 'string' && text.trim()) {
-          record('llm_ok', { attempts, ...usage }, false);
-          return { ok: true, text, usage, attempts, provider: cfg.provider, model: cfg.model };
+          // The live protein answer of 2026-12-23 stopped mid-sentence and was shown like that: nothing read this field.
+          const cutOff = out?.choices?.[0]?.finish_reason === 'length';
+          record('llm_ok', { attempts, ...usage, ...(cutOff ? { cutOff } : {}) }, false);
+          return { ok: true, text: cutOff ? endCleanly(text) : text, usage, attempts, provider: cfg.provider, model: cfg.model };
         }
         kind = 'malformed';
       } else {

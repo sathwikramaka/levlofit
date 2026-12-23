@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach-chat token budget fix, live as v74. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach-chat token budget fix, live as v74; cut-off, plain-name and table-total fixes in a pull request, not deployed. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 
@@ -68,7 +68,7 @@ The Hybrid training page's text is one Dart data file (`app/lib/hybrid_rules.dar
 `wakelock_plus` (BSD-3-Clause) keeps the screen on during a session when chosen. Supplement reference: one JSON file
 (`supabase/functions/_shared/supplements.json`, copied to `app/assets/supplements.json`, kept equal by a test). External data in use:
 USDA FoodData Central and IFCT (food values), Open Food Facts (barcodes), ExerciseDB (exercise media), Health Connect
-(steps), Europe PMC, MedlinePlus and Wikipedia (coach research, topic words only). Coach replies up to 2,400 tokens. Gym codes are drawn with
+(steps), Europe PMC, MedlinePlus and Wikipedia (coach research, topic words only). Coach replies up to 2,400 tokens; when the request leaves less room the model is told a word limit, and a reply the provider reports as cut off (`finish_reason` length) ends at its last whole sentence, list item or table row. Food table totals are added up in code and context field names shown in plain words (`_shared/red-flags.ts`; 2026-12-23, not deployed). Gym codes are drawn with
 `flutter_zxing` (already used for food barcodes). Coach context: the app sends two text sheets (`sheet.week` up to
 4,000 characters, `sheet.meals` up to 2,500), cleaned and capped by `parseSheet`; meals only for food talk.
 **Time.** All logs key on the phone's local day. The server takes `localDay` from the app.
