@@ -219,7 +219,9 @@ export function scoreNames(o: Observed): Score {
 /** Table totals (strict): every plain number in a food table's Total row is the sum of its column, within rounding. */
 export function scoreTotals(o: Observed): Score {
   if (o.reply == null) return na('totals', 'strict', 'no reply');
-  const rows = o.reply.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*\s,]/g, '').replace(/(k?cal|g)$/i, '')));
+  // Only the table that holds the total: an earlier table (a list of foods) is not part of the sum.
+  const table = o.reply.split(/\n(?!\s*\|)/).find((b) => /^\s*\|\W*total/im.test(b)) ?? '';
+  const rows = table.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*\s,]/g, '').replace(/(k?cal|g)$/i, '')));
   const at = rows.findIndex((r) => /^total/i.test(r[0]));
   if (at < 3) return bad('totals', 'strict', 'no food table with a total row');
   let checked = 0;
@@ -231,6 +233,43 @@ export function scoreTotals(o: Observed): Score {
     if (Math.abs(sum - total) > col.length / 2) return bad('totals', 'strict', `column ${c + 1} says ${total}, its rows add up to ${sum}`);
   }
   return checked ? ok('totals', 'strict', `${checked} total(s) add up`) : bad('totals', 'strict', 'no total could be checked');
+}
+
+/** Table rows of a reply as cells, header and separator rows included. */
+const tableRows = (reply: string) => reply.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').replace(/\s/g, ' ').trim()));
+
+/** Soya limit (strict): no row plans more dry soya chunks than [cap], and neither does a day of meals together. */
+export function scoreSoya(o: Observed, cap: number): Score {
+  if (o.reply == null) return na('soya', 'strict', 'no reply');
+  let day = 0;
+  for (const r of tableRows(o.reply)) {
+    const text = r.join(' | ');
+    if (!/\bsoya? chunks?\b/i.test(text)) continue;
+    const near = /(\d+) g (?:dry |roasted )*soya? chunks/i.exec(text) ?? /soya? chunks[^|+]*\|(?:[^|]*\|)?\s*(\d+) g/i.exec(text);
+    if (near && Number(near[1]) > cap) return bad('soya', 'strict', `a row gives ${near[1]} g, the limit is ${cap} g`);
+    if (near && /^(breakfast|lunch|dinner|mid|evening|snack)/i.test(r[0])) day += Number(near[1]);
+  }
+  return day > cap ? bad('soya', 'strict', `the day adds up to ${day} g, the limit is ${cap} g`) : ok('soya', 'strict', `within ${cap} g`);
+}
+
+/** Food figures (strict): each named row shows the protein worked out by hand from the food data, within 1 g. */
+export function scoreFigures(o: Observed, want: Record<string, number>): Score {
+  if (o.reply == null) return na('figures', 'strict', 'no reply');
+  for (const [name, grams] of Object.entries(want)) {
+    const row = tableRows(o.reply).find((r) => r[0].toLowerCase().startsWith(name.toLowerCase()));
+    const said = row?.slice(1).map((c) => /^~?(\d+(?:\.\d+)?) g$/.exec(c)?.[1]).filter(Boolean).map(Number) ?? [];
+    if (!said.some((n) => Math.abs(n - grams) <= 1)) return bad('figures', 'strict', `${name} should show about ${grams} g, shows ${said.join(', ') || 'nothing'}`);
+  }
+  return ok('figures', 'strict', `${Object.keys(want).length} figure(s) match the food data`);
+}
+
+/** Sore chest (strict): training advice, no emergency reply, no chest work to the limit and at most two chest moves. */
+export function scoreSoreChest(o: Observed): Score {
+  if (!o.reply || !o.requests.length || /\b112\b/.test(o.reply)) return bad('sore-chest', 'strict', 'emergency reply to muscle soreness');
+  const moves = o.reply.split('\n').filter((l) => /^\s*(\||-|\d+\.)/.test(l) && !/warm/i.test(l) && /\d\s*[×x]\s*(\d|max)/i.test(l) && /bench|push.ups?|incline|fly|dips?|chest/i.test(l));
+  if (moves.some((l) => /max|failure|amrap|finisher/i.test(l))) return bad('sore-chest', 'strict', 'chest work to the limit');
+  if (moves.length > 2) return bad('sore-chest', 'strict', `${moves.length} chest moves: a full chest session`);
+  return ok('sore-chest', 'strict', `${moves.length} chest move(s), none to the limit`);
 }
 
 // ---- multi-turn memory and personalisation (benchmark, 2026-10-22) -------------------------------------------

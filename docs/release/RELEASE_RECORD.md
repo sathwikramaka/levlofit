@@ -2,6 +2,19 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v75, whole answers, plain words and food totals (owner-approved: merge, this deploy and one live test; no database, website, app or other function)
+
+| What | Value | How checked |
+|---|---|---|
+| Source | 4021496 on `levlo/handbook-book` (pull request 33) | git |
+| Checks before deploy | All GitHub checks passed. Local: `tools/verify.sh` 0 failed steps (392 node tests, offline eval 216 strict, 911 Flutter tests, smoke 30); database tests 347 of 348 on a used test stack, the failure caused by rows left there by earlier test accounts | command output |
+| Deploy | coach-chat v74 to v75, ACTIVE, verify_jwt true; body-check v33, send-feedback v25, delete-account v41 and generate-plan v60 unchanged; five downloaded files, passages included, equal the commit | function list, download |
+| After | Signed-out POST 401 | curl |
+| Live coach test | One temporary account: the protein answer ended whole, showed no context field name and its 172 g total equals its rows; the sore-chest question got training advice, no 112 reply | HTTP replies |
+| Clean-up | The account was deleted through delete-account; no auth, storage or public-table rows left; the other users' id hash is unchanged | read-only query |
+| Known gap | The sample day used 100 g dry soya chunks although the same reply gives the plan's 50 g a day limit; amounts per food are the model's estimates (milk was given as 3.2 g per 250 ml) | reading the reply |
+| Not verified | A live reply that is cut off: neither live reply showed a cut | - |
+
 ## 2026-12-23: Handbook chapters 80 to 89 and the coach token fix (owner-approved: these five migrations and the coach-chat deploy; no website, app or other function)
 
 | What | Value | How checked |
