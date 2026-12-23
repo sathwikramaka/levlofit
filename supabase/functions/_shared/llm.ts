@@ -114,6 +114,10 @@ export type LlmRequest = { system: string; turns: Turn[]; temperature?: number; 
 /** Rough token count: 3.5 characters a token. Groq counted about 4.1 on full coach prompts but 2.8 on dense meal and
  * workout sheets (2026-12-23), so it stays on the careful side. A
  * request the provider still finds too large (413) is retried once by coach-chat with its context trimmed. */
+/** Text without characters nobody sees: "cur\u200bd" matched no food and no allergy word (live test 2026-12-23). The two
+ * joiners stay outside English words, because Hindi letters and emoji need them. */
+export const visible = (text: string) => text.replace(/[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|(?<=[a-z])[\u200c\u200d]+(?=[a-z])/gi, '');
+
 export const estimateTokens = (text: string) => Math.ceil(text.length / 3.5) + 4;
 
 /** Least reply tokens worth asking for; below this the oldest turns are dropped instead. */
@@ -219,7 +223,8 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
         } catch {
           out = null;
         }
-        const text: unknown = out?.choices?.[0]?.message?.content;
+        const said: unknown = out?.choices?.[0]?.message?.content;
+        const text = typeof said === 'string' ? visible(said) : said;
         const usage = { promptTokens: out?.usage?.prompt_tokens ?? null, completionTokens: out?.usage?.completion_tokens ?? null };
         if (typeof text === 'string' && text.trim()) {
           // The live protein answer of 2026-12-23 stopped mid-sentence and was shown like that: nothing read this field.

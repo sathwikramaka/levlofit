@@ -320,11 +320,12 @@ export function withoutMedicalTips(reply: string): string {
     return !STOP_SIGN.test(p) && (MEDICAL_TIP.test(p) || CONDITION_TIP.test(p) && TIP.test(p));
   };
   // "…give 12 g protein while providing slowly digestible carbs": only the end of the sentence is a tip.
+  // Cut only where what is left is whole: ", helping to keep sugar steady" goes from the comma, never from "to".
   const trimmed = (x: string) => {
     if (!isTip(x)) return x;
-    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that|to)\s+/gi)].reverse()) {
+    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that)\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
       const head = x.slice(0, m.index);
-      if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b/i.test(head) ? `${head}.` : '';
+      if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b/i.test(head) && !/^\W*(?:for|with|in|on|at|by|to|as|since|because|while|although|after|before|during|given|(?!morning|evening)\w+ing)\b[^,:]*$/i.test(head) ? `${head}.` : '';
     }
     return '';
   };
