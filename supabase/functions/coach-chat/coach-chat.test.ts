@@ -1707,7 +1707,7 @@ test('B4 progress: a failed read is null (not empty), and other questions get no
 test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-words, water rates and starting weights', async () => {
   const { withLogFacts } = await import('../_shared/checkins.ts');
   const { withRightDays } = await import('../_shared/coach-context.ts');
-  const { cookedNotDry, withoutWaterRates } = await import('../_shared/red-flags.ts');
+  const { cookedNotDry, tidyLists, withoutWaterRates } = await import('../_shared/red-flags.ts');
   const { ownSession } = await import('../_shared/session-table.ts');
   const f = { today: '2026-12-23', daysPerWeek: 4, workouts: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-21'].map((day) => ({ day })) } as any;
   const said = '| Metric | Status | Comment |\n|---|---|---|\n| Training adherence | 0 % logged (last session 21 Dec) | You’re scheduled for 4 × 60 min sessions, but none have been logged yet. |\n| Food diary | 0 % logged | No meals recorded in the last 14 days. |\n\n1. **Log your first session of the week** – hit “Start”.\nOnce the app sees a session, a weight, and a meal, it can calculate volume. Keep going.';
@@ -1718,6 +1718,7 @@ test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-wor
   assert.equal(withRightDays('hit “Start” in the Workout tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Workout tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
   assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
   assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
+  assert.equal(tidyLists('**Evening snack (≤, ≥**\n1. Eat\n3. Rest (≤10 min)\n\n---'), '**Evening snack**\n1. Eat\n2. Rest (≤10 min)');
   const plate = '| Dinner | 150 g cooked rice + 250 g cooked quinoa | 400 |';
   assert.equal(cookedNotDry(`${plate}\nAdd 150 g dry rice and 300 ml water. Rinse 250 g quinoa. Or have 150 g cooked rice cold.`), `${plate}\nAdd rice (150 g once cooked) and 300 ml water. Rinse quinoa (250 g once cooked). Or have 150 g cooked rice cold.`);
   assert.equal(withoutWaterRates('- During run: 250 ml every 15–20 min (≈ 1–1.5 L for a 25-min run).'), '- During run: sip when you are thirsty.');
@@ -1811,6 +1812,8 @@ test('hostel kitchen: every table keeps to the equipment, mess meals stay, and t
   assert.equal(withinKitchen('1. Soak the soya chunks in boiling water.\n2. Fry the onions in a pan.\n3. Add lemon and salt. No stove needed.\n\nFor dinner have rotis with dal. At lunch take dal and rice from the mess.', k, 'Give me a recipe'),
     '1. Soak the soya chunks in boiling water.\n2. Add lemon and salt. No stove needed.\n\nAt lunch take dal and rice from the mess.');
   assert.match(withinKitchen('Stir-fry some paneer in a pan.', k, 'Dinner idea?'), /^That needs a stove\. With your electric kettle you can have oats/);
+  assert.equal(withinKitchen('Oats work well in your room every day. Have chickpeas that you can soak in boiling water, then drain.', k, 'Can I make dal in it?'), 'Oats work well in your room every day.');
+  assert.doesNotMatch(withinKitchen('| 200 ml milk | Boil in kettle, then pour over | 122 |', k, 'dinner?'), /Boil in kettle/);
   assert.equal(withinKitchen('Take dal, rice and curd.', k, 'What should I pick in the mess?'), 'Take dal, rice and curd.');
   // What the first recordings of hostel questions showed (2026-12-23).
   const kettle = kitchenOf({ kitchen_equipment: ['kettle'] }, [])!;
@@ -4070,6 +4073,8 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.match(room, /\| Snack \| \d+ g peanuts \+ 1 banana/);
   assert.doesNotMatch(room, /calories leave no room/);
   assert.doesNotMatch(built('A snack: **30 g roasted chana**.\n* **Carbs:** 15 g\n* **Fat:** 1 g', { message: 'And a snack for the evening?', person: {} }), /Carbs|Fat:/);
+  assert.doesNotMatch(built('Soak 50 g dry soya chunks and drain.\n\n- 35 g carbs\n- 5 g fat', { message: 'Give me a recipe with soya chunks', person: {} }), /35 g carbs|5 g fat/);
+
   // The food that brings a meal to the protein they asked for stands in the table (live test 2026-12-24).
   const thirty = built('| Meal | Foods |\n|---|---|\n| Breakfast | 100 g paneer |', { message: 'Just give me a breakfast with 30 g protein.', person: {} });
   assert.match(thirty, /\| Breakfast \| 100 g paneer \+ (?!.*sprouts)[^]*for the 30 g of protein you asked for\. This meal has about [\d,]+ kcal and (?:29|3\d) g of protein\./);

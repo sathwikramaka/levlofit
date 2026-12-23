@@ -111,9 +111,12 @@ export function withinKitchen(reply: string, k: Kitchen, message: string): strin
   const h = k.have, mess = k.mess.length ? new RegExp(`\\b(?:${k.mess.join('|')})\\b`, 'i') : null;
   // A plain kettle is for water only: "just warm the dal in the kettle" (test bank 2026-12-23).
   const inKettle = (s: string) => !h.has('multi_kettle') && /\b(?:warm|heat|reheat|cook|boil|simmer|make)\b(?! (?:\w+ ){0,3}water\b)[^.]*\b(?:in|inside) (?:the|your|a|an) (?:electric )?kettle\b/i.test(s) && !/\b(?:not|never|no|cannot)\b|n['’]t\b/i.test(s);
-  const wrong = (s: string) => inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
+  // Boiling water softens soya chunks and poha; it does not cook dried pulses, and half-cooked beans make people ill (test bank 2026-12-24).
+  const soaked = (s: string) => /\b(?:chickpeas?|rajma|(?:kidney |black |dried )?beans?|lentils?|(?<!roasted )chana)\b/i.test(s) && /\b(?:soak\w*|steep\w*|cover\w*|pour\w*)\b[^.]*\b(?:boil(?:ing|ed)|hot) water\b/i.test(s) && !/\b(?:not|never|cannot|canned|tinned)\b|n['’]t\b/i.test(s);
+  const wrong = (s: string) => soaked(s) || inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
     || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
     && !(NOT_THIS.test(s) && !/\bavoid suggesting\b/i.test(s)) && !EATS_OUT.test(!h.has('microwave') && /microwav/i.test(s) ? s.replace(/\b(?:ready|pre)[- ]?(?:made|cooked)\b/gi, '') : s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
+  if (!h.has('multi_kettle')) reply = reply.split('\n').map((line) => (/^\s*\|.*\bmilk\b/i.test(line) ? line.replace(/\| *(?:boil|heat|warm)\w*(?: it| the milk| milk)? in (?:the |a |your )?(?:electric )?kettle\b[^|]*/i, '| Cold, or warmed outside the kettle: it is for water only ') : line)).join('\n');
   let cut = false;
   const lines = reply.split('\n').flatMap((line) => {
     if (/^\s*\|/.test(line)) return [line];

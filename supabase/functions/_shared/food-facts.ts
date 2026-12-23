@@ -1466,7 +1466,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       continue;
     }
     // "* **Carbs:** 15 g" on a line of its own is the AI's figure too, left when protein and calories went (live test 2026-12-24).
-    if (/^\W*(?:carb\w*|carbohydrates?|fats?|fib(?:re|er)|sugars?)\W*[≈~]?\s*(?:about )?\d+(?:\.\d+)?\s*g\W*$/i.test(plainText(line)) && namesFood(plainText(lines.slice(0, i).join(' ')))) continue;
+    if (/^\W*(?:(?:carb\w*|carbohydrates?|fats?|fib(?:re|er)|sugars?)\W*[≈~]?\s*(?:about )?\d+(?:\.\d+)?\s*g|[≈~]?\s*\d+(?:\.\d+)? ?g (?:of )?(?:carbs?|carbohydrates?|fats?|fib(?:re|er)|sugars?))\W*$/i.test(plainText(line)) && namesFood(plainText(lines.slice(0, i).join(' ')))) continue;
     // "Breakfast: milk (6 g) + oats (5 g) = 11 g" under a day's table explains that table; it is no second one.
     if (tables && MEAL_LINE.test(plainText(line)) && /\+[^|]*=\s*[≈~]?\s*\d/.test(plainText(line))) continue;
     // A list is read whole or not at all: refused at breakfast, it is not tried again from lunch, as a part of the day.

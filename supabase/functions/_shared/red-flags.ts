@@ -342,7 +342,8 @@ export function cookedNotDry(text: string): string {
 /** A list whose line went counts on (1, 3 becomes 1, 2), and no answer ends in a bare "---" (test bank 2026-12-24). */
 export function tidyLists(text: string): string {
   let last = 0;
-  return text.replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((l) => {
+  return text.replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((x) => {
+    const l = x.replace(/ ?\([\s≤≥<>≈~,]+(?:\)|(?=\**\s*$))/, ''); // "Evening snack (≤, ≥" once its figures went
     const m = /^(\d+)([.)]\s)/.exec(l);
     if (!m) return l;
     const n = Number(m[1]);
