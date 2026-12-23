@@ -882,6 +882,8 @@ export const sessionShare = (reply: string) => reply.split('\n').map((l) => l.re
 
 const TRAINED_ON = /\b(?:you (?:already )?(?:trained|worked out|exercised|ran|lifted)(?: hard)? on|recover(?:ing|y)? from(?: your| the)?|sore(?:ness)? from(?: your| the)?) (?:(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:['’]s)?(?:,? and |, )?)+(?! (?:to|through)\b)/i;
 /** What the log and the plan know, where the AI wrote something else (test bank 2026-12-23): "4 out of 4 sessions this week" after one, "RPE (Reps in Reserve)", "train every weekday" on a plan of 4 days. */
+const NONE_LOGGED = /\b(?:sessions?|workouts?|training)\b[^.!?]*\b(?:none|nothing|no (?:sessions?|workouts?)|not|0 ?%|0|zero|n['’]t|yet to)\b[^.!?]*\blogged\b|\b(?:no|zero|0|haven['’]t logged (?:any|a)) (?:training |logged )?(?:sessions?|workouts?)\b[^.!?]*\b(?:logged|yet|so far|recorded)\b|\b(?:sessions?|workouts?|training|adherence)\b[^.!?]*\b0 ?% (?:logged|adherence|complete\w*)/i;
+const ONCE_SEEN = /\bonce the app (?:sees|has|gets) (?:a|your|one|some)\b[^.!?]*\b(?:sessions?|workouts?)\b/i;
 export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'daysPerWeek' | 'workouts'>): string {
   const monday = (new Date(`${f.today}T12:00:00Z`).getUTCDay() + 6) % 7;
   const done = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= monday; })).size;
@@ -889,6 +891,16 @@ export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'day
   const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], today = new Date(`${f.today}T12:00:00Z`).getUTCDay();
   const logged = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= 7; }).map((d) => new Date(`${d}T12:00:00Z`).getUTCDay()));
   const untrue = (s: string) => { const m = TRAINED_ON.exec(s); return !!m && [...m[0].toLowerCase().matchAll(new RegExp(days.join('|'), 'g'))].some((d) => days.indexOf(d[0]) !== today && !logged.has(days.indexOf(d[0]))); };
+  // "None have been logged yet", "once the app sees a session", over sessions that are in the log (live test 2026-12-23).
+  const any = f.workouts.some((w) => { const ago = daysBetween(w.day.slice(0, 10), f.today); return ago >= 0 && ago <= 28; });
+  if (any) {
+    const none = (s: string) => ONCE_SEEN.test(s) || NONE_LOGGED.test(s) && !/\b(?:meals?|foods?|diary|weigh\w*|weights?|sleep|steps?)\b/i.test(s) && (done > 0 || !/\b(?:today|this week|so far)\b/i.test(s));
+    reply = reply.split('\n').flatMap((l) => {
+      if (l.includes('|')) return none(l) && !/^[\s|:-]*$/.test(l) ? [] : [l];
+      const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), left = all.filter((s) => !none(s));
+      return left.length === all.length ? [l] : left.length ? [mark + left.join(' ')] : [];
+    }).join('\n').replace(/\b(your )first (session|workout)( of the week)\b/gi, (m, a: string, b: string) => (done > 0 ? `${a}next ${b}` : m));
+  }
   const kept = reply.split('\n').flatMap((l) => {
     if (l.includes('|') || !TRAINED_ON.test(l)) return [l];
     const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?(?:\*\*[^*]{2,40}[:?]\*\*:?\s+)?/.exec(l)![0], left = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !untrue(s)).join(' ');

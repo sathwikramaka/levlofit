@@ -205,9 +205,11 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
   return { food, amount: said ? amount! : food.portion, said, prep: food.name.includes(prep) || /^(soaked|steamed|roasted)$/.test(prep) ? '' : prep };
 }
 
+// "25 g dry soya chunks + re-hydrated + tossed + spices": how it is made is no food of its own (live test 2026-12-23).
+const HOW_ONLY = /^(?:re-?hydrated|soaked|tossed|boiled|steamed|cooked|drained|squeezed|rinsed|washed|chopped|sliced|diced|grated|mashed|crumbled|cubed|mixed|seasoned|sprinkled|crushed|peeled|warmed|chilled|roasted|grilled|saut[ée]+d|stir[- ]?fried|lightly|well|warm|hot|cold|plain|in|and|then|\s|-)+$/i;
 /** Items of a food cell: split on "+", ";", commas, "with", "and" and line breaks outside brackets. */
 const itemsOf = (cell: string) =>
-  cell.split(/\s*\+\s*|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s)); // "pair with milk": the verb is not a food
+  cell.split(/\s*\+\s*|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s) && !HOW_ONLY.test(plainText(s))); // "pair with milk": the verb is not a food
 // Next to no protein or energy: not counted, but no reason to leave the day's portions unfitted.
 const SIDE = /^(?:[\d.½¼/]+|salads?|green|side|mixed|fresh|small|large|medium|vegetables?|veg|veggies|sabzi|onions?|lemon|lime|salt|cinnamon|spices?|herbs?|coriander|chutney|pickle|water|tea|coffee|green|black|jeera|cumin|haldi|turmeric|pinch|bowl|cup|plate|glass|of|or|a|and|in|g|ml|fruit|seasonal|\W)+$/i;
 const TRACE = /^(?:pinch|[\d¼½¾./]+|tsp|tbsp|cardamom|elaichi|ginger|garlic|masala|chaat|garam|chill?i|flakes|mustard seeds|curry leaves|powder|mint|salt|pepper|spices?|herbs?|water|lemon|lime|coriander|turmeric|haldi|cumin|jeera|cinnamon|tea|of|and|a|or|juice|seasonal|black|\s)+$/i;
@@ -622,12 +624,27 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
   if (!isList) rows = rows.map((r) => (r.cells.flat().length ? r : { ...r, cells: r.cells.map(() => []), rest: r.rest.map(() => '') }));
   for (const r of rows) if (!isList && r.cells.length && !r.cells.flat().length) r.cells[0] = stopgap(r.label, rows.flatMap((x) => x.cells.flat().filter(isItem).map((p) => p.item)), facts, l).map((item) => ({ item, said: false }));
   rows = rows.filter((r) => r.cells.flat().length);
+  // "200 ml milk + 40 ml milk" in one meal is one food.
+  if (!isList) for (const r of rows) {
+    const first = new Map<Food, Item>();
+    r.cells = r.cells.map((c) => c.filter((p) => {
+      const was = isItem(p) ? first.get(p.item.food) : undefined;
+      if (isItem(p) && was) (was.amount += p.item.amount, was.prep ||= p.item.prep);
+      else if (isItem(p)) first.set(p.item.food, p.item);
+      return !was;
+    }));
+  }
   const parts = rows.map((r) => r.cells.flat().filter(isItem).map((p) => p.item));
   let all = parts.flat();
   const others = [...new Set(rows.flatMap((r) => r.cells.flat()).flatMap((p) => (isItem(p) ? [] : [p.other])))];
   const day = !isList && total && oneDay(rows.map((r) => r.label)) && !aboutOther(l.message);
   const cut = total ? capSoya(all, l.soyaCap) : parts.map((p) => capSoya(p, l.soyaCap)).some(Boolean);
   const fit = day && !theirDay(l.message) ? fitDay(parts, rows.map((r) => r.label), facts, l, others.filter((o) => !SIDE.test(plainText(o))).length) : null;
+  // "19 g mustard oil" in a single dinner: no more than one meal's portion there either, unless the amount is theirs.
+  if (!isList && !fit && !theirDay(l.message)) {
+    const asked = itemsOf(plainText(l.message)).map((x) => readItem(x, facts)).filter((x) => x?.said);
+    for (const i of all) if (!asked.some((x) => x!.food === i.food)) i.amount = Math.min(i.amount, i.food.max);
+  }
   if (fit?.removed?.length) for (const r of rows) r.cells = r.cells.map((c) => c.filter((p) => !isItem(p) || !fit.removed!.includes(p.item)));
   if (fit?.added) rows[fit.added.meal].cells[0].push({ item: fit.added.item, said: false });
   all = parts.flat();
@@ -1469,8 +1486,21 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   // "Today's foods add about 135 g" under a table of 80 g.
   const dayHas = Number(/\b(?:This day has|Together (?:that is|these meals have)) about [\d,]+ kcal and (\d+) g of protein/.exec(out.join('\n'))?.[1] ?? 0);
   const otherSum = (x: string) => dayHas > 0 && !/ about (?:[\d,]+ kcal and \d+ g of protein|\d+ g of protein and [\d,]+ kcal)/.test(x) && /\b(?:today['’]s (?:foods?|meals?|menu|plan)|(?:this|the) (?:menu|day|meal plan)|these (?:foods|meals))\b[^.]{0,20}\b(?:adds?|gives?|has|have|provides?|totals?|includes?|comes? to|makes?)\b/i.test(x) && [...x.matchAll(/(\d+) ?g\b(?! (?:less|more|short))/g)].some((g) => Number(g[1]) > dayHas / 2 && Math.abs(Number(g[1]) - dayHas) > 2);
+  // The table is what they eat, so the words beside it may not say otherwise (live test 2026-12-23).
+  const inTable = (re: RegExp) => out.filter((x) => /^\s*\|/.test(x) && !/\*\*Total/.test(x)).reduce((n, x) => n + [...x.matchAll(re)].reduce((k, m) => k + Number(m[1]), 0), 0);
+  const soyaIn = inTable(/(\d+) g dry soya chunks/g), paneerIn = inTable(/(\d+) g paneer/g) || !tables && /\b100 g paneer\b/.test(l.last ?? '');
+  const otherSoya = (x: string) => soyaIn > 0 && /\bsoya?\b/i.test(x) && !/\b(?:if|more|extra|other|second|instead|soya? (?:milk|sauce))\b/i.test(x)
+    && (/\b(?:no|without|zero|free of|(?:do|does|is|are) ?n[o'’]t (?:use|include|have|contain|part)\w*)\b[^.;]{0,25}\bsoya?\b|\bsoya?\b[^.;]{0,40}\b(?:(?:not|n['’]t|never) (?:used|included|needed|in)|left out)\b/i.test(x)
+      || !!l.soyaCap && soyaIn >= l.soyaCap && /\b(?:well|far|comfortably|safely) (?:under|below|within|inside)\b/i.test(x) || [...x.matchAll(/(\d+) ?g(?: \w+)? (?:here|in this)\b/gi)].some((m) => Number(m[1]) !== soyaIn));
+  // "Use 100 g extra paneer instead", beside a meal that has its 100 g: the swap goes, the rest of the sentence stays.
+  const EXTRA_PANEER = /\b(?:\d+ ?g (?:of )?(?:extra|more|additional|another)|(?:extra|more|additional|another|a further) \d+ ?g(?: of)?) paneer\b/i;
+  if (paneerIn) for (let i = out.length - 1; i >= 0; i--) if (!/^\s*\|/.test(out[i]) && EXTRA_PANEER.test(plainText(out[i]))) {
+    const left = out[i].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).flatMap((x) => { if (!EXTRA_PANEER.test(plainText(x))) return [x]; const cut = x.replace(/,?\s+(?:and|or|then)\s+(?:use|have|add|eat|take|go for)\b[^.!?]*/i, ''); return cut !== x && !EXTRA_PANEER.test(plainText(cut)) ? [cut] : []; }).join(' ');
+    if (/[a-z]{3}/i.test(left)) out[i] = left;
+    else out.splice(i, 1);
+  }
   for (let i = out.length - 1; i >= 0; i--) {
-    const wrong = (x: string) => SAME.test(plainText(x)) || COVERED.test(plainText(x)) || otherSum(plainText(x)) || l.weightGoal === 'cut' && /\b(?:calorie|energy)[- ](?:rich|dense)\b|\bhigh[- ]calorie\b/i.test(plainText(x)) && !/\b(?:avoid|not|limit|less|fewer|skip|cut|easy to overeat)\b/i.test(plainText(x)) || (!tables || dayHas > 0 && dayHas < (l.proteinG ?? 0)) && (CLAIM.test(plainText(x)) || ABOVE.test(plainText(x)));
+    const wrong = (x: string) => otherSoya(plainText(x)) || SAME.test(plainText(x)) || COVERED.test(plainText(x)) || otherSum(plainText(x)) || l.weightGoal === 'cut' && /\b(?:calorie|energy)[- ](?:rich|dense)\b|\bhigh[- ]calorie\b/i.test(plainText(x)) && !/\b(?:avoid|not|limit|less|fewer|skip|cut|easy to overeat)\b/i.test(plainText(x)) || (!tables || dayHas > 0 && dayHas < (l.proteinG ?? 0)) && (CLAIM.test(plainText(x)) || ABOVE.test(plainText(x)));
     if (/^\s*\|/.test(out[i]) || !wrong(out[i])) continue;
     const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(out[i])![0], left = out[i].slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((x) => !wrong(x)).join(' ');
     if (left) out[i] = mark + left;

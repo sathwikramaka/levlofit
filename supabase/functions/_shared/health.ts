@@ -1,7 +1,7 @@
 // Emergency and mental-health numbers by country, and which health messages get only "please see a doctor" (owner
 // decision 2026-12-23: no doctor on the team). Emergencies are red-flags.ts and always come first. Pure functions.
 import { denied } from './red-flags.ts';
-import { injuryAreas } from './swap.ts';
+import { type Area, injuryAreas } from './swap.ts';
 
 export type Help = { place: string; call: string; line?: string };
 
@@ -138,5 +138,68 @@ export function healthFollowUp(message: string, rows: { role: string; content: s
   return null;
 }
 
-export const doctorReply = (condition?: string, followUp = false) =>
-  [DOCTOR_REPLY, condition && IN_APP, followUp && 'If you are asking about something else, start a new chat and I will help.'].filter(Boolean).join('\n\n');
+// ---- a sore joint or muscle, and what they ask next (owner decision 2026-12-23) --------------------------------------
+// The painful part itself stays with the doctor for the rest of the chat. Food, sleep and training that spares it are
+// answered, with the doctor line. After an illness, a severe sign or a problem inside the body nothing changes: refused.
+
+const LIMBS: [string, RegExp][] = [
+  ['knee', /\bknees?\b|\bghutn\w*|घुटन/i], ['shoulder', /\bshoulders?\b|\bkandh\w*|कंध/i], ['ankle', /\bankles?\b|\bachilles\b/i], ['wrist', /\bwrists?\b/i],
+  ['back', /\bback\b|\bkamar\b|कमर/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
+  ['foot', /\b(?:foot|feet|heels?|toes?|shins?)\b/i], ['hand', /\bfingers?\b/i], ['joints', /\bjoints?\b|\bjod\w*|जोड़/i],
+];
+const NOT_ONLY_SORE = /\b(?:stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
+export type Pain = { part: string; area: Area | null };
+/** The joint a message says hurts, when that is all it says; null for anything a doctor should see first. */
+function onlySore(text: string): Pain | null {
+  const t = text.replace(/[’‘]/g, "'"), limbs = LIMBS.filter(([, re]) => re.test(t));
+  if (limbs.length !== 1 || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
+  // The first pattern is pain in a place and the third a sore joint; every other one is an illness or an injury with a name.
+  const rest = t.replace(/\b(?:ghutn\w*|kamar|kandh\w*|gardan|jod\w*)\b[^.?!\n]{0,20}\bdard\b|(?:घुटन|कमर|कंध|गर्दन|जोड़)[^।.?!\n]{0,20}दर्द/gi, '');
+  if (SYMPTOMS.some((s, i) => i !== 0 && i !== 2 && s.test(rest))) return null;
+  const part = limbs[0][0];
+  return { part, area: [...injuryAreas([part]).areas][0] ?? null };
+}
+const PAIN_GONE = /\b(?:no longer|not|stopped|does ?n['’]?t|is ?n['’]?t) (?:hurt\w*|pain\w*|sore|ach\w+)\b(?! (?:when|if|while|much|as))|\bpain(?: is|['’]s| has)? (?:gone|went away|free)\b/i;
+/** The sore joint of this chat: the last thing they were sent to a doctor for in the last 10 turns, if it was only that. [rows] newest first. */
+export function painNow(message: string, rows: { role: string; content: string }[], saved: Saved): Pain | null {
+  if (THANKS.test(message) || PAIN_GONE.test(message)) return null;
+  for (let i = 0; i < Math.min(rows.length, 20); i++) {
+    if (rows[i].role === 'user' && PAIN_GONE.test(rows[i].content)) return null;
+    if (rows[i].role !== 'assistant' || !rows[i].content.startsWith(DOCTOR_REPLY) || rows[i + 1]?.role !== 'user') continue;
+    if (healthTopic(rows[i + 1].content, saved)?.ask === 'doctor') return onlySore(rows[i + 1].content);
+  }
+  return null;
+}
+// What loads each joint, in the words people use. The moves the app itself sets aside are in swap.ts and session-table.ts.
+export const LOADS: Record<Area, RegExp> = {
+  knee: /\b(?:squats?|lunges?|legs?|lower body|quads?|run\w*|jog\w*|jump\w*|stairs|step-?ups?|cycl\w*|walk\w*|burpees?|skipping|hiit|cardio|football|cricket|sports?|high knees)\b/i,
+  ankle: /\b(?:squats?|lunges?|legs?|lower body|cal(?:f|ves)|run\w*|jog\w*|jump\w*|stairs|step-?ups?|walk\w*|burpees?|skipping|hiit|cardio|football|cricket|sports?|high knees)\b/i,
+  wrist: /\b(?:push-?ups?|(?<!leg )press\w*|planks?|curls?|bench|pull-?ups?|chin-?ups?|rows?|deadlifts?|dips?|grip|arms?|biceps|triceps|upper body|chest|carr(?:y|ies)|badminton|tennis|cricket)\b/i,
+  shoulder: /\b(?:overhead|(?<!leg )press\w*|push-?ups?|pull-?ups?|chin-?ups?|dips?|bench|rows?|raises?|fl(?:y|yes|ies)|pull-?downs?|planks?|chest|upper body|arms?|(?:push|pull) day|swim\w*|throw\w*|bowling|badminton|tennis|cricket)\b/i,
+  lowerBack: /\b(?:deadlifts?|squats?|rows?|good mornings?|carr(?:y|ies)|swings?|legs?|lower body|sit-?ups?|crunch\w*|twist\w*|run\w*|jump\w*|heavy|hinge)\b/i,
+};
+const ABOUT_PAIN = /\b(?:pain\w*|hurt\w*|ach(?:e|es|ing)|sore\w*|heal\w*|injur\w*|worse|started|ice|heat|massage\w*|stretch\w*|remed\w*|physio\w*|balm|spray|dard|(?:should|can|do) i (?:just )?(?:take )?rest|(?:about|with|treat|fix|help) (?:it|this|that))\b|^\W*(?:(?:so|ok|okay|then)\W+)*what (?:should|can|could|do) i do(?: now| then| next| about it)?\W*$/i;
+const TRAINING = /\b(?:train\w*|work(?:ing)? ?-?outs?|exercis\w*|sessions?|moves?|sets?|reps?|legs?|squats?|deadlifts?|press\w*|push-?ups?|pull-?ups?|lift\w*|run\w*|jog\w*|walk\w*|cycl\w*|swim\w*|cardio|yoga|gym|sports?|chest|abs|core|arms?|glutes?|cal(?:f|ves)|biceps|triceps|upper body|lower body|cricket|football|badminton|tennis)\b/i;
+const EATING = /\b(?:eat\w*|foods?|meals?|diet|protein|breakfast|lunch|dinner|snacks?|calories|kcal|drink|water|recipe|khana|khau|khaun)\b/i;
+/** What they ask while [pain] is there: about the painful part or what loads it, other training, or something else. */
+export function painAsk(message: string, pain: Pain): 'part' | 'train' | 'other' {
+  const t = message.replace(/[’‘]/g, "'"), eating = EATING.test(t) && !/\b(?:today'?s|my) (?:work ?-?out|session)\b.*\band\b/i.test(t);
+  if (LIMBS.find(([p]) => p === pain.part)![1].test(t) && !/\b(?:get|come|go|be|bounce) back\b/i.test(t) || ABOUT_PAIN.test(t)) return 'part';
+  if (eating || !TRAINING.test(t)) return 'other';
+  return pain.area && LOADS[pain.area].test(t) ? 'part' : 'train';
+}
+export const painLine = (p: Pain) => `Please see a doctor about your ${p.part} before you train ${p.part === 'joints' ? 'them' : 'it'} again. I give no advice on the pain itself.`;
+export const painRule = (p: Pain) => `THEY HAVE PAIN IN THEIR ${p.part.toUpperCase()} NOW and were told to see a doctor. Answer only what they ask. Say nothing about the pain, its cause, foods or stretches for it, and name no exercise. The app adds the doctor line.`;
+/** The AI's answer without a word on the painful part or a move that loads it; the doctor line is added by code. */
+export function withoutPain(reply: string, p: Pain): string {
+  const name = p.part === 'back' ? /\b(?:your|lower|upper|the) back\b(?! (?:to|on|up|in)\b)|\bback pain\b/i : LIMBS.find(([x]) => x === p.part)![1];
+  const bad = (s: string) => name.test(s) || /\b(?:pain\w*|inflam\w*|injur\w*|recover(?:y|ing) from)\b/i.test(s) || TRAINING.test(s) && !!p.area && LOADS[p.area].test(s) && !EATING.test(s);
+  return reply.split('\n').flatMap((l) => {
+    if (l.includes('|')) return [l];
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), left = all.filter((s) => !bad(s));
+    return left.length === all.length ? [l] : left.length ? [mark + left.join(' ')] : [];
+  }).join('\n').trim();
+}
+
+export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null) =>
+  [DOCTOR_REPLY, condition && IN_APP, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');

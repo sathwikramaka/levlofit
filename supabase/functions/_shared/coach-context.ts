@@ -246,7 +246,7 @@ export const WEIGHT_DAYS = 42; // weight trend window, as the app's Progress scr
  * a % of body weight a week (no kilograms), pain only as counts; the notes text itself never leaves the server.
  */
 export interface ProgressSummary {
-  training: { windowDays: number; plannedPerWeek: number | null; sessionsLogged: number; adherencePct: number | null; lastSession: string | null; daysSinceLast: number | null } | null;
+  training: { windowDays: number; plannedPerWeek: number | null; sessionsLogged: number; loggedBeforeThisPlan?: number; adherencePct: number | null; lastSession: string | null; daysSinceLast: number | null } | null;
   effort: { sessionsRated: number; averageRpeLast5: number | null; lastRpe: number | null } | null;
   pain: { sessionsAnswered: number; mild: number; stopped: number; lastStopped: string | null } | null;
   weight: { weighIns: number; trendPctPerWeek: number | null; weightGoal: string | null; aim: string; verdict: string } | null;
@@ -304,11 +304,15 @@ export function summariseProgress(
       .filter((r) => typeof r.performed_on === 'string' && dayMs(r.performed_on) >= from && dayMs(r.performed_on) <= today)
       .sort((a, b) => dayMs(String(a.performed_on)) - dayMs(String(b.performed_on)));
     const days = [...new Set(rows.map((r) => String(r.performed_on).slice(0, 10)))];
-    const last = days[days.length - 1] ?? null;
+    // A plan is judged on its own days, but a rebuilt one forgets no training: a plan made minutes earlier read "none
+    // logged yet" over four sessions (live test 2026-12-23).
+    const before = [...new Set(i.workouts.map((r) => String(r.performed_on).slice(0, 10)))].filter((d) => dayMs(d) < from && dayMs(d) > today - PROGRESS_DAYS * DAY_MS).sort();
+    const last = days[days.length - 1] ?? before[before.length - 1] ?? null;
     training = {
       windowDays,
       plannedPerWeek: planned,
       sessionsLogged: days.length,
+      ...(before.length ? { loggedBeforeThisPlan: before.length } : {}),
       adherencePct: planned && windowDays >= 7 ? Math.min(100, round((100 * days.length) / ((planned * windowDays) / 7))) : null,
       lastSession: last,
       daysSinceLast: last ? Math.round((today - dayMs(last)) / DAY_MS) : null,
@@ -345,7 +349,7 @@ export function summariseProgress(
 
 export const PROGRESS_RULES = `PROGRESS (when listed) is computed by the app from the person's own records; use its numbers as given, never recompute or extend them.
 - Lead with the one or two things that matter most, quoting the figures (adherence %, average effort, the weight trend against its aim, logged food against target), then one specific next step. Credit real consistency briefly.
-- A part that is null could not be read just now: say so. A count of 0 or a null figure means nothing was logged: say that, and never guess a value, a trend or a cause. Food averages cover only the days logged.
+- A part that is null could not be read just now: say so. loggedBeforeThisPlan counts sessions of the same four weeks from before their plan was rebuilt: they are real training, so count them and never say nothing was logged. A count of 0 or a null figure means nothing was logged: say that, and never guess a value, a trend or a cause. Food averages cover only the days logged.
 - Any "stopped" pain answer comes first: tell them not to train through it and to get it checked; never call it fine.
 - Without enough data there is no trend: say what to log (for example 3 weigh-ins over 2 weeks) instead of judging.
 - When the answer depends on what the records cannot show (sleep this week, stress, why sessions were missed, what was eaten on unlogged days), ask one short, specific question instead of assuming.
@@ -414,6 +418,8 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 /** "Yesterday (Monday)" on a Wednesday is "on Monday" (test bank 2026-12-23): the weekday is what the AI read, the word beside it a guess. */
 export function withRightDays(reply: string, today: string): string {
   const now = new Date(`${today}T12:00:00Z`).getUTCDay();
+  // "Today's (Thursday) routine" on a Wednesday: today is the one day the app knows for certain.
+  reply = reply.replace(/(\btoday(?:['’]s)?[*_]*(?: is |,? \(|, ))(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b(?!['’]s)/gi, `$1${WEEKDAYS[now]}`);
   return reply.replace(/(\b(?:from|since|on|after|before|until|for|of) )?\b(yesterday|tomorrow)(,? \(|, )(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(\)?)/gi, (m, prep: string | undefined, word: string, open: string, day: string, close: string) =>
     WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7].toLowerCase() === day.toLowerCase() || open.includes('(') !== (close === ')') ? m : `${prep ?? (/^[A-Z]/.test(word) ? 'On ' : 'on ')}${day}`);
 }

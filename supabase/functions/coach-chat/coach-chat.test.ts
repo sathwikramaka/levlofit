@@ -1704,6 +1704,39 @@ test('B4 progress: a failed read is null (not empty), and other questions get no
   assert.ok(!ops.some((o: any) => o.table === 'body_metrics'), 'body_metrics not read for a non-progress question');
 });
 
+test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-words, water rates and starting weights', async () => {
+  const { withLogFacts } = await import('../_shared/checkins.ts');
+  const { withRightDays } = await import('../_shared/coach-context.ts');
+  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const f = { today: '2026-12-23', daysPerWeek: 4, workouts: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-21'].map((day) => ({ day })) } as any;
+  const said = '| Metric | Status | Comment |\n|---|---|---|\n| Training adherence | 0 % logged (last session 21 Dec) | You’re scheduled for 4 × 60 min sessions, but none have been logged yet. |\n| Food diary | 0 % logged | No meals recorded in the last 14 days. |\n\n1. **Log your first session of the week** – hit “Start”.\nOnce the app sees a session, a weight, and a meal, it can calculate volume. Keep going.';
+  const fixed = withLogFacts(said, f);
+  assert.doesNotMatch(fixed, /Training adherence|first session|Once the app/);
+  assert.match(fixed, /Food diary[\s\S]*your next session[\s\S]*Keep going\./i);
+  assert.equal(withLogFacts(said, { ...f, workouts: [] }), said, 'true when nothing is logged');
+  assert.equal(withRightDays('hit “Start” in the Workout tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Workout tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
+  assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
+  assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
+  assert.equal(withoutWaterRates('Drink 150–200 ml every 15–20 minutes.'), 'Drink 150–200 ml every 15–20 minutes.');
+  const sheet = 'Week of 21 Dec; 4 training days, 60 min sessions.\nWED 23 Dec (today): Muscle building, level 2\n  1. Squat (loaded) | targets quadriceps | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  2. Bench press | targets pectoralis major | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s';
+  const heavy = (m: string, lifts: any[] = []) => ownSession('Aim for **around 70–75 % of your one‑rep max (1RM)**. Then add 5 kg.', m, sheet, '2026-12-23', false, undefined, true, undefined, lifts);
+  assert.match(heavy('How heavy should I go on the first one?'), /For \*\*Squat \(loaded\)\*\*, choose a weight you can move well for 8 to 12 reps/);
+  assert.match(heavy('What weight should I use for bench press?', [{ move: 'Bench press', lastDate: '2026-12-21', bestSet: '9 x 40 kg' }]), /For \*\*Bench press\*\*.*9 x 40 kg/);
+  assert.doesNotMatch(heavy('How heavy should I go on the first one?'), /\d ?%|\b5 kg/);
+  assert.doesNotMatch(heavy('Any tip for my squats?'), /70/, 'no share of a maximum nobody measured');
+  assert.match(heavy('What is 75% of my 1RM?'), /70/);
+  assert.doesNotMatch(heavy('What weight should I reach to look lean?'), /choose a weight/);
+});
+
+test('v88 live faults in food tables: how-words, one food twice, a single meal past its portion, and words against the table', () => {
+  const day = built('| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g oats |\n| Lunch | 2 rotis + 150 ml dal + 100 g paneer |\n| Dinner | 2 rotis + 100 g paneer |\n| Evening snack | 25 g dry soya chunks + re-hydrated + tossed + spices |\n\n- **Soya limit:** No soya chunks are used, keeping you well under the 50 g dry limit.\n- **Balanced:** Whole grains and legumes.', { message: 'Aaj kya khau?' });
+  assert.doesNotMatch(day, /re-hydrated|tossed|No soya chunks|well under/);
+  assert.match(day, /g dry soya chunks[\s\S]*Whole grains and legumes/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 200 ml milk + 40 ml milk + 100 g paneer + 19 g mustard oil |', { message: 'aur raat ko?' }), /\| 240 ml milk \+ 100 g paneer \+ 15 g mustard oil \|/);
+  assert.match(built('| Food |\n|---|\n| 100 g paneer bhurji |\n| 50 g dry soya chunks |\n\nYour plan sets a 50 g dry soya limit per day. If you had soya earlier today, skip the chunks and use 100 g extra paneer instead to keep within that line.', { message: 'What can I eat now to close it?' }), /earlier today, skip the chunks\.\n/);
+});
+
 test('B4 progress: a new plan is judged only on its own days; food averages cover logged days only', async () => {
   const { summariseProgress } = await import('../_shared/coach-context.ts');
   const now = Date.parse('2026-10-28T12:00:00Z');
@@ -1714,6 +1747,7 @@ test('B4 progress: a new plan is judged only on its own days; food averages cove
   });
   assert.equal(p.training!.windowDays, 4);
   assert.equal(p.training!.sessionsLogged, 1, 'a session before the plan does not count');
+  assert.equal(p.training!.loggedBeforeThisPlan, 1, 'and is not forgotten either');
   assert.equal(p.training!.adherencePct, null, 'under a week: no adherence figure');
   assert.equal(p.pain!.sessionsAnswered, 0, 'free notes are not pain answers');
   assert.equal(p.food!.avgKcal, 1500);
@@ -2802,6 +2836,54 @@ test('health problems: a follow-up stays with the doctor; a separate question, o
   const res = await post({ message: 'ok, what should I eat then?', threadId: THREAD });
   assert.match((await res.json()).reply, /^Please see a doctor[\s\S]*start a new chat/);
   assert.equal(calls.length, 0);
+});
+
+test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async () => {
+  const { painAsk, painNow, withoutPain } = await import('../_shared/health.ts');
+  const none = { conditions: [], injuries: [] };
+  const after = (said: string) => [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: said }];
+  for (const [said, part] of [['My shoulder hurts when I press overhead', 'shoulder'], ['my knee is paining', 'knee'], ['mere ghutne mein dard hai', 'knee'], ['My elbow hurts after curls', 'elbow'], ['I have lower back pain', 'back']] as const)
+    assert.equal(painNow('What is a good dinner?', after(said), none)?.part, part, said);
+  // Anything a doctor should see first keeps everything refused.
+  for (const said of ['I have a fever, can I train?', 'My shoulder hurts and I have a fever', 'My knee is swollen and hurts', 'sharp pain in my knee', 'My back hurts and my leg is numb', 'I have chest pain when I climb', 'My stomach hurts', 'I have a headache', 'My knee popped and hurts', 'My shoulder hurts since I fell', 'My back hurts, can I take ibuprofen?', 'I have loose motions'])
+    assert.equal(painNow('What is a good dinner?', after(said), none), null, said);
+  const rows = after('My shoulder hurts when I press overhead');
+  assert.equal(painNow('What about dinner?', [{ role: 'assistant', content: 'Do squats.' }, { role: 'user', content: 'Can I do legs?' }, ...rows], none)?.part, 'shoulder', 'still there after another answer');
+  assert.equal(painNow('What is my workout today?', [{ role: 'assistant', content: 'Good.' }, { role: 'user', content: 'My shoulder is not hurting any more' }, ...rows], none), null);
+  const p = { part: 'shoulder', area: 'shoulder' as const };
+  for (const m of ['Can I press overhead?', 'when will it heal? it still hurts', 'What should I do?', 'Should I rest?', 'Can I do push-ups instead?', 'Which stretch helps?', 'Can I train chest?', 'What food heals my shoulder?']) assert.equal(painAsk(m, p), 'part', m);
+  for (const m of ['Can I still do legs?', 'Can I train today?', 'What about abs?', 'Is leg press ok?']) assert.equal(painAsk(m, p), 'train', m);
+  for (const m of ['What should I eat then?', 'How much should I sleep?', 'What should I eat after my workout?', 'Where do I log my food?']) assert.equal(painAsk(m, p), 'other', m);
+  assert.equal(painAsk('Can I go for a run?', { part: 'knee', area: 'knee' }), 'part');
+  assert.equal(withoutPain('Have dal and rice. Curd helps your shoulder recover. Skip bench press today.\n| Dinner | dal |', p), 'Have dal and rice.\n| Dinner | dal |');
+  const week = 'Week of 21 Dec; 4 training days, 60 min sessions.\nMON 21 Dec: rest day\nTUE 22 Dec: rest day\nWED 23 Dec (today): Muscle building, level 2\n  1. Squat (loaded) | targets quadriceps | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  2. Bench press | targets pectoralis major | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\n  3. Shoulder press | targets deltoid, anterior | 3 sets × 8–12 reps, 1–3 left in the tank | rest 90 s\nTHU 24 Dec: rest day\nFRI 25 Dec: rest day\nSAT 26 Dec: rest day\nSUN 27 Dec: rest day';
+  const ask = async (message: string, before: unknown[], text: string) => {
+    useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: before }, profiles: { data: { display_name: 'A', injuries: null } } }));
+    fakeLlm([text, text]);
+    return (await (await post({ message, threadId: THREAD, localDay: '2026-12-23', sheet: { week } })).json()).reply as string;
+  };
+  const legs = await ask('Can I still do legs?', rows, 'Yes, press on.');
+  assert.match(legs, /^Yes, today you can do these for your legs that spare your shoulder:[\s\S]*Squat[\s\S]*Leave out for now:\*\* Bench press, Shoulder press[\s\S]*see a doctor about your shoulder/);
+  assert.equal(calls.length, 0);
+  assert.match(await ask('Can I press overhead then?', rows, 'Yes.'), /^Please see a doctor[\s\S]*You can still ask me about your food/);
+  const food = await ask('What should I eat for dinner then?', rows, 'Have dal with rice. Turmeric calms your shoulder pain.');
+  assert.match(food, /dal[\s\S]*Please see a doctor about your shoulder before you train it again/);
+  assert.doesNotMatch(food, /Turmeric/);
+  assert.equal(calls.length, 1);
+  assert.match(systemPrompt(), /THEY HAVE PAIN IN THEIR SHOULDER NOW/);
+});
+
+const CRISIS_IN = `I am really glad you told me. This matters more than any training or food plan, and you do not have to carry it alone.
+
+**If you might act on it now, or have already hurt yourself, call 112 in India** (or your local emergency number) or go to the nearest hospital, and stay with someone.
+
+To talk to a trained counsellor, contact **Tele-MANAS on 14416**, the Indian government's toll-free mental health helpline. If you can, tell someone you trust how you feel right now.
+
+Are you safe at this moment?`;
+test('the crisis reply is the owner-approved text, word for word (decision 2026-12-23)', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  const { reply } = await (await post({ message: "I don't want to live anymore", country: 'IN' })).json();
+  assert.equal(reply, CRISIS_IN);
 });
 
 // ---- the text around food tables, and no tips on a saved condition (v78 live replies, 2026-12-23) ----------------

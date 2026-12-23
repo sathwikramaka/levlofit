@@ -335,9 +335,11 @@ export function withoutEmptyHeadings(before: string[], after: string[]): string[
 
 /** The reply without work to the limit for a sore muscle, and with at most [SORE_MOVES] of its moves. */
 /** "Aim for 30 ml per minute of work" is about 1.8 litres an hour: too much water, so a rate by the minute goes (live test 2026-12-23). */
-const WATER_RATE = /(?:\b(?:aim for|drink|sip|have|take|about|around|roughly)\s+|[≈~])*\b\d+(?:\s*[-\u2010-\u2014]\s*\d+)?\s*ml\s*(?:of (?:water|fluids?)\s*)?(?:per|a|each|every|\/)\s*min(?:ute)?s?\b(?: of \w+)?[;,.]?[ \t]*/gi;
+const WATER_RATE = /(?:\b(?:aim for|drink|sip|have|take|about|around|roughly)\s+|[≈~])*\b(\d+)(?:\s*[-\u2010-\u2014]\s*(\d+))?\s*ml\s*(?:of (?:water|fluids?)\s*)?(?:per|a|each|every|\/)\s*min(?:ute)?s?\b(?: of \w+)?[;,.]?[ \t]*/gi;
+// "250 ml every 10 min" is 1.5 litres an hour (live test 2026-12-23); 200 ml every 15 minutes, 800 ml an hour, may stay.
+const WATER_EVERY = /(?:\b(?:aim for|drink(?:ing)?|sip(?:ping)?|have|take|about|around|roughly)\s+|[≈~])*\b(\d+)(?:\s*(?:[-\u2010-\u2014]|to)\s*(\d+))?\s*ml\s*(?:of (?:water|fluids?)\s*)?(?:per|each|every|\/)\s*(\d+)(?:\s*(?:[-\u2010-\u2014]|to)\s*\d+)?\s*min(?:ute)?s?\b/gi;
 export const withoutWaterRates = (reply: string) => reply.split('\n').flatMap((l) => {
-  const left = l.replace(WATER_RATE, '');
+  const left = l.replace(WATER_EVERY, (m, a: string, b: string | undefined, min: string) => (Number(b ?? a) * 60 / Number(min) > 800 ? 'sip when you are thirsty' : m)).replace(WATER_RATE, '');
   // "4. **Stay hydrated** –" says nothing any more.
   return left === l ? [l] : /[a-z]{3}/i.test(left.replace(/\*\*[^*]*\*\*/, '')) && !/[–—:-]\s*$/.test(left) ? [left] : [];
 }).join('\n');
