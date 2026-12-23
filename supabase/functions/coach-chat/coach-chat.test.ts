@@ -3627,3 +3627,81 @@ test('a food added to a part of a day, a dry weight in brackets, and food after 
   assert.match(built('- Breakfast: soya chunks (15 g dry) + 200 ml milk\n- Lunch: 2 rotis'), /15 g dry soya chunks/);
   assert.match(built('- Breakfast: 40 g dry oats. Add 200 ml milk and 1 banana.\n- Lunch: 2 rotis + 100 g paneer'), /200 ml milk and 1 banana/);
 });
+
+test('a day of food is counted whole: no second table from its explanation, no part of a list', async () => {
+  const day = ['| Meal | Foods |', '|---|---|', '| Breakfast | 200 ml milk + 40 g dry oats + 150 ml cooked dal |', '| Lunch | 2 rotis (30 g flour each) + 150 g cooked rice + 150 g paneer |', '| Dinner | 2 rotis (30 g flour each) + 150 g boiled rajma |'].join('\n');
+  // Local test 2026-12-23: these bullets became a second table of 738 kcal, and the next answer added the almonds to it.
+  const out = built(`${day}\n\n**Why this works:**\n* **Breakfast:** Milk (6g) + Oats (5g) + Dal (7g) = ~18 g protein.\n* **Lunch:** Rotis (8g) + Paneer (19g) + Rice (4g) = ~31 g protein.\n* **Total estimated:** This schedule comfortably hits the **125 g** minimum target, giving you room to grow if you eat larger portions.`);
+  assert.equal(out.match(/\| Meal \|/g)?.length, 1);
+  assert.match(out, /This day has about/);
+  assert.doesNotMatch(out, /Together that is|giving you room/);
+  // Each meal explained after its foods, a snack without figures and an alternative: still one whole day.
+  const list = built(['- **Breakfast**: 40 g dry oats + 250 ml milk. This gives roughly **15 g protein** and keeps you full.', '    * *Why*: Oats digest slowly.', '- **Snack**: 1 small bowl of sprouted moong salad.', '- **Lunch**: 150 g cooked brown rice + 150 ml cooked dal + 2 rotis (~30 g flour each). Pulses and roti go well together.', '- **Dinner**: 100 g paneer + 2 rotis, or 30 g dry soya chunks if you like.'].join('\n'));
+  assert.match(list, /This day has about/);
+  assert.match(list, /\| Snack \| .*not known/);
+  assert.match(list, /- At lunch: Pulses and roti go well together\./);
+  assert.match(list, /- At breakfast: Oats digest slowly\./);
+  assert.doesNotMatch(list.split('\n').find((l) => /^\| Dinner/.test(l))!.split('|')[2], /soya chunks.*soya|30 g dry soya/);
+  // Refused at breakfast, so not read from lunch on.
+  assert.doesNotMatch(built('- Breakfast: Increase milk to 250 ml.\n- Lunch: 2 rotis + 150 ml cooked dal\n- Dinner: 100 g paneer + 2 rotis'), /Together that is/);
+  // Asked to plan a day, foods without amounts get the usual servings.
+  const bare = '- Breakfast: oats with milk\n- Lunch: rajma with rice\n- Dinner: paneer with roti';
+  assert.match(built(bare, { message: 'Plan my food for today' }), /This day has about/);
+  assert.doesNotMatch(built(bare, { message: 'What is good for skin?' }), /This day has about/);
+});
+
+test('an added food: the whole day counts, the target is named, and no question is asked back', () => {
+  const day = 'This day has about 2,193 kcal and 127 g of protein; x.\n\nTogether that is about 738 kcal and 37 g of protein.';
+  const out = built('**I need one more detail: which meal or day are you adding the almonds to?**\nTell me the base meal.', { message: 'If I add 20 g almonds to that, how much protein do I have in total?', day, from: 125 });
+  assert.match(out, /The day in my last food table \(2,193 kcal and 127 g of protein\) then comes to about 2,315 kcal and 131 g of protein\. That is inside your plan's useful range \(125 to 172 g\)\./);
+  assert.doesNotMatch(out, /one more detail|base meal/);
+});
+
+test('no water by the minute', async () => {
+  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutWaterRates('4. **Stay hydrated** – aim for 30 ml per minute of work; sip water during rests.'), '4. **Stay hydrated** – sip water during rests.');
+  for (const s of ['Drink 200 ml every 15 minutes.', 'Have 250 ml milk.', 'Drink 500 ml of water an hour.']) assert.equal(withoutWaterRates(s), s);
+});
+
+test('an invented workout is known by its exercises, whatever the table is headed', async () => {
+  const { ownSession, OPEN_WORKOUT } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET, LIVE_INVENTED_V86 } = await import('../_eval/week-sheet.ts');
+  const m = 'What should I do in my workout today?';
+  const none = ownSession(LIVE_INVENTED_V86, m, null, '2026-12-23');
+  assert.ok(none.includes(OPEN_WORKOUT));
+  assert.doesNotMatch(none, /\|| × |bench|lateral|coaching cues/i, 'no tips on exercises nobody planned');
+  assert.match(ownSession(LIVE_INVENTED_V86, m, WEEK_SHEET, '2026-12-22').split('left in the tank').at(-1)!, /^(?![\s\S]*Bench)/);
+  assert.match(ownSession(`${LIVE_INVENTED_V86}\n1. **Deadlift** – keep the bar close.`, m, WEEK_SHEET, '2026-12-22'), /keep the bar close/);
+  assert.match(ownSession(LIVE_INVENTED_V86, m, WEEK_SHEET, '2026-12-22'), /\| Deadlift \|/);
+  for (const t of ['**Bench Press** – 3 × 8–10\n**Lateral Raises** – 3 × 12', 'Bench Press: 3x8\nSquat: 4x6', '| Day | What |\n|---|---|\n| A | Bench press 3 x 8 |\n| B | Squats 3 sets of 10 reps |']) assert.doesNotMatch(ownSession(`Here you go.\n${t}`, m, null, '2026-12-23'), /bench|squat/i, t);
+  const food = 'Eat first.\n| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk |\n| Lunch | 2 rotis |';
+  assert.ok(ownSession(food, 'What should I eat and do in my workout today?', null, '2026-12-23').includes('| Lunch | 2 rotis |'));
+});
+
+test('one day, one total: remarks on a day are no second day, a refused list stays refused, eaten food gets no invented portions', async () => {
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n| Lunch | 2 rotis (30 g flour each) + 100 g paneer |\n| Dinner | 150 g cooked rice + 150 ml cooked dal |';
+  const days = (s: string) => s.match(/This day has about/g)?.length ?? 0, plan = { message: 'Plan my food for today' };
+  const why = built(`${day}\n\n**Why this works:**\n- Breakfast: Milk and oats give slow protein.\n- Lunch: Paneer and roti keep you full.\n- Dinner: Dal and rice go well together.`, plan);
+  assert.equal(days(why), 1);
+  assert.match(why, /slow protein/);
+  assert.equal(days(built(`${day}\n\nAnother option:\n- Breakfast: 40 g dry oats + 200 ml milk\n- Lunch: 150 g cooked rice + 150 g boiled rajma\n- Dinner: 2 rotis + 100 g paneer`, plan)), 2);
+  assert.equal(days(built('- Breakfast: oats\n- Lunch: rajma rice\n- Dinner: paneer roti', { message: 'I had oats, rajma rice and paneer roti today, how did I do?' })), 0);
+  assert.doesNotMatch(built('- Breakfast: Increase milk to 250 ml.\n    * Why: more protein.\n- Lunch: 2 rotis + 150 ml cooked dal\n- Dinner: 100 g paneer + 2 rotis', plan), /has about|Together that is/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Lunch | 150 g curd |\n| Dinner | palak paneer + 2 rotis |'), /\| palak paneer \+ 2 rotis[\s\S]*no checked figures for palak paneer/, 'no spinach in its place');
+});
+
+test('an added food keeps the warnings in the answer, and pain drops the tips on invented exercises', async () => {
+  const day = 'This day has about 1,900 kcal and 110 g of protein; x.';
+  const out = built('You saved a nut allergy, so leave almonds out. Which meal do you mean?', { message: 'If I add 20 g almonds to that, how much protein in total?', day });
+  assert.match(out, /nut allergy/);
+  assert.doesNotMatch(out, /Which meal/);
+  const { ownSession, REST_FIRST } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET, LIVE_INVENTED_V86 } = await import('../_eval/week-sheet.ts');
+  for (const w of [WEEK_SHEET, null]) {
+    const hurt = ownSession(LIVE_INVENTED_V86, 'My knee hurts, what should I do in my workout today?', w, '2026-12-22');
+    assert.ok(hurt.includes(REST_FIRST));
+    assert.doesNotMatch(hurt, /bench|overhead press/i);
+  }
+  const { withoutWaterRates } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutWaterRates('1. Warm up.\n4. **Stay hydrated** – aim for 30 ml per minute.\nDone.'), '1. Warm up.\nDone.');
+});

@@ -87,7 +87,9 @@ const LOAD = /\d\s*%\s*(?:of\s+)?(?:your\s+)?(?:1\s?-?RM|one[- ]rep max|max\b)/i
 const SPLIT = /\b(?:push|pull|legs?|upper(?: body)?|lower(?: body)?)[- ](?:day|session)\b|\bpush\/pull\b/i;
 const plain = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f\u2009]/g, ' ');
 const isRule = (l: string | undefined) => /^\s*\|?[\s:|-]*-[\s:|-]*$/.test(l ?? '') && l!.includes('|');
-const isMoveLine = (l: string) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l) && (DOSE.test(plain(l)) || /\brest \d/i.test(plain(l))) && plain(l).search(LIFT) >= 0;
+const doses = (l: string) => DOSE.test(plain(l)) && plain(l).search(LIFT) >= 0;
+const isMoveLine = (l: string) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l) && (doses(l) || /\brest \d/i.test(plain(l)) && plain(l).search(LIFT) >= 0)
+  || /^\s*(?:\*\*|[A-Z])/.test(l) && l.length < 120 && doses(l) && /\d\s*[×x]\s*\d/i.test(plain(l)); // "**Bench press** – 3 × 8", no list mark
 const key = (s: string) => plain(s).toLowerCase().replace(/\([^)]*\)| against a wall/g, ' ').replace(/[^a-z ]+/g, ' ').replace(/s\b/g, '').replace(/\s+/g, ' ').trim();
 
 const lighterDose = (dose: string) => dose.replace(/^(\d+)( sets)/, (_m, n: string, w: string) => (Number(n) > 2 ? `${Number(n) - 1}${w}` : Number(n) === 2 ? '1 set' : `${n}${w}`)).replace(/, \d+[–-]\d+ left in the tank/, ', 3 or more left in the tank');
@@ -136,9 +138,15 @@ export function ownSession(reply: string, message: string, sheet: string | null,
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5));
   const lines = reply.split('\n'), out: string[] = [], theirs: string[] = [];
   let spot = -1, changed = false;
+  // A table of exercises by its heading, or by its rows: "| Warm-up | 5 min |" headed the one of the v86 live test.
+  const isWorkout = (at: number) => {
+    let n = 0;
+    for (let k = at + 2; k < lines.length && lines[k].includes('|'); k++) if (doses(lines[k])) n++;
+    return n >= 2 || /\b(?:exercises?|moves?|movements?|lifts?)\b/i.test(plain(lines[at]));
+  };
   for (let i = 0; i < lines.length; i++) {
     let end = i;
-    if (lines[i].includes('|') && isRule(lines[i + 1]) && /\b(?:exercises?|moves?|movements?|lifts?)\b/i.test(plain(lines[i]))) {
+    if (lines[i].includes('|') && isRule(lines[i + 1]) && isWorkout(i)) {
       end = i + 2;
       while (end < lines.length && lines[end].includes('|')) end++;
     } else if (isMoveLine(lines[i])) {
@@ -161,6 +169,19 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     const whole = (text.replace(/\*\*/g, '').match(/\*/g) ?? []).length % 2 ? text.replace(/(?<!\*)\*(?!\*)/, '') : text;
     if (/[a-z]{2}/i.test(whole)) out.push(whole);
   }
+  // Tips on the invented exercises go with them: "1. **Bench press** – elbows at 45°" for a day without bench press.
+  const dropTips = (ours: string) => {
+    if (!theirs.length) return;
+    const shown = key(ours), tip = (l: string) => { const name = /^\s*(?:[-*•]|\d+[.)])\s+([^:–—]{3,45}?)\s*(?::|–|—|\s-\s)/.exec(plain(l))?.[1]; return name !== undefined && name.search(LIFT) >= 0 && !shown.includes(key(name)); };
+    for (let i = out.length - 1; i >= 0; i--) {
+      if (!tip(out[i])) continue;
+      out.splice(i, 1);
+      if (i < spot) spot--;
+      const next = out.slice(i).find((l) => l.trim());
+      if (/^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/.test(out[i - 1] ?? '') && !/^\s*(?:[-*•]|\d+[.)])\s/.test(next ?? '')) { out.splice(i - 1, 1); if (i - 1 < spot) spot--; i--; }
+    }
+  };
+  if (unwell(message)) dropTips('');
   if (unwell(message)) return changed ? [...out, '', REST_FIRST].join('\n').replace(/\n{3,}/g, '\n\n').trim() : reply;
   if (!changed && !(SHOW.test(message) && days.length)) return reply;
   // The day they ask about: a named one, else the one the model's own rows fit best, else today or the next session.
@@ -182,6 +203,7 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     ours = `${free ? `${when} has no session in your plan.${next ? ' The next one:\n\n' : ''}` : ''}${next ?? ''}`;
   } else ours = changed && spot < 0 ? '' : OPEN_WORKOUT;
   if (!ours) return out.join('\n').trim();
+  dropTips(ours);
   out.splice(spot < 0 ? out.length : spot, 0, ...(spot === 0 ? [] : ['']), ours, '');
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }

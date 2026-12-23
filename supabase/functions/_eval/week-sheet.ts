@@ -54,3 +54,20 @@ export const LIVE_INVENTED = `Sure, let’s trim today’s session a bit so you 
 1. **Form first** – keep your back flat on the bench, elbows at ~45° to avoid shoulder strain.
 4. **Listen to your body** – if you feel any sharp pain, stop the lift and reassess.
 Let me know how you feel after the warm‑up.`;
+
+/** Coach-chat v86, live test 2026-12-23, no week sent: a table of exercises without the word. */
+export const LIVE_INVENTED_V86 = `Your plan sets a **4‑day strength split** with 60‑minute sessions.
+| Warm‑up | 5 min light cardio + 5 min dynamic mobility (arm circles, band pull‑aparts) |
+|---------|--------------------------------------------------------------------------|
+| **Bench Press** | 3 × 8–10, 90 s rest |
+| **Overhead Press** | 3 × 8–10, 90 s rest |
+| **Incline Dumbbell Press** | 3 × 10–12, 75 s rest |
+| **Lateral Raises** | 3 × 12–15, 60 s rest |
+| **Triceps Push‑down** | 3 × 12–15, 60 s rest |
+| **Cool‑down** | 5 min light stretch + foam roll |
+**Coaching cues for today**
+1. **Bench Press** – keep your elbows at a 45° angle, drive through the heels, and avoid arching your lower back.
+2. **Overhead Press** – lock your core, keep the bar path straight, and breathe out on the concentric.
+3. **Lateral Raises** – use a light weight, focus on a controlled lift, and keep a slight bend in the elbow.
+4. **Triceps Push‑down** – keep elbows stationary at your sides, and squeeze at the bottom.
+If you’re unsure which day is today, open the **Workout** tab in the app and tap the session scheduled for today. That will show you the exact exercises, loads, and RIR targets for your plan.`;
