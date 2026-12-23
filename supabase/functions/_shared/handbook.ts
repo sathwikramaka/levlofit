@@ -250,7 +250,9 @@ export function retrieve(query: string, corpus: Corpus = HANDBOOK, opts: { k?: n
   const anchors = new Set(known.filter((t) => ix.df.get(t) === fewest));
   // A word that starts a restricted food rules a passage out ("soy" catches soybean, "milk" milkshake), except the few
   // training words that only look like one: "ham" must not drop every hamstring and hammer-curl passage.
-  const banned = exclude.filter(Boolean).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i'));
+  // Short words are matched whole ("puri" is not purine, "basa" not basal), but for those that start other foods.
+  const whole = (t: string) => t.length <= 5 && !/^(soya?|milk|egg|fish|meat)$/.test(t);
+  const banned = exclude.filter(Boolean).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${whole(t) ? '(s|es)?\\b' : ''}`, 'i'));
   const notFood = (text: string) => text.replace(NOT_FOOD, ' ');
   const n = ix.docs.length;
   const hits: (Hit & { anchored: boolean; topic: boolean })[] = [];
@@ -359,7 +361,7 @@ export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolea
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);
   return [
-    "Levlofit AI has reached its free limit for now, so I can't fit an answer to your plan and logs yet. Here is what the Levlofit Handbook says:",
+    "Levlofit AI is very busy right now, so I can't fit an answer to your plan and logs yet. Here is what the Levlofit Handbook says:",
     ...parts,
     'Ask me again in a while for advice built on your own plan and logs.',
   ].join('\n\n');

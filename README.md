@@ -59,7 +59,7 @@ are kept current with every change.
 | Food diary, foods, recipes | Search Indian foods (IFCT 2017 and USDA FoodData Central values), log meals, see daily totals |
 | Hydration, habits, calendar, progress | Water target and logging, daily habits, a month calendar of everything logged, body metrics, progress photos, phone steps (Health Connect) |
 | Reminders | Daily and custom reminders, alarm-clock precision on Android |
-| Handbook | A 43-chapter cited visual book in five parts, read like a textbook |
+| Handbook | An 89-chapter cited visual book in volumes, read like a textbook |
 | Levlofit AI | Chat coach that knows the person's plan and logs, cites the Handbook and live research, corrects wrong ideas, proposes swaps and changes the person confirms |
 | Body check | Optional photo posture notes (photo sent once, never stored) |
 | Account | Email or Google sign-in, profile, avatar, settings, delete account (also on the website) |
@@ -72,21 +72,21 @@ Never "free" in app or website copy: the owner may add ads or a subscription lat
 
 ```
 app/                 Flutter app (package name: levlo)
-  lib/               all app code (about 19,500 lines of Dart; 492 tests in test/)
+  lib/               all app code (about 30,000 lines of Dart in 63 files; over 900 tests in test/)
   test/              widget and unit tests
   android/           Android project; healthconnect module behind a build flag
   assets/            fonts, sounds, licence notices
   third_party/       patched flutter_local_notifications (LEVLOFIT_PATCH.md)
 supabase/
-  migrations/        45 reviewed SQL migrations, forward-only
-  functions/         Edge Functions (Deno): coach-chat, generate-plan, delete-account, body-check
+  migrations/        79 reviewed SQL migrations, forward-only
+  functions/         Edge Functions (Deno): coach-chat, generate-plan, delete-account, body-check, send-feedback
     _shared/         plan engine, coach context, handbook retrieval, research, assessment, LLM client, rate limits
-    _eval/           offline coach evaluation (83 strict cases)
+    _eval/           offline coach evaluation (over 240 strict checks)
     _test/           Supabase and npm test doubles, frozen Deno lock
   tests/             pgTAP database tests
 website/             Next.js marketing site (home, privacy, terms, delete-account)
 data/                builders for foods, handbook and evidence registers (Python)
-  handbook_book/     the 77-chapter book builder, claims and sources registers
+  handbook_book/     the 89-chapter book builder, claims and sources registers
   evidence/          claim extraction and checks
   ifct2017/ fdc/     food data sources
 tools/               verify.sh, production apply/backup scripts, converters
@@ -362,7 +362,8 @@ Per message:
 
 ## 10. The Handbook
 
-A 43-chapter book in five parts (v4, live since step A24):
+An 89-chapter book, live in the app since 2026-12-23 (`data/handbook_book/`, one file per chapter). It grew from this
+43-chapter outline (v4):
 
 | Part | Chapters |
 |---|---|
@@ -372,7 +373,7 @@ A 43-chapter book in five parts (v4, live since step A24):
 | D. Train for your goal | general fitness, muscle, strength, physique, calisthenics, mobility and yoga, kettlebells, running, HYROX |
 | E. Staying with it, for life | soreness and injury, busy weeks, home training, training as a woman, after 40, mood and motivation, your first 12 weeks |
 
-- Built by `data/handbook_book/build.py` (77 chapters) into its migration. Edit the builder, never a migration. The
+- Built by `data/handbook_book/build.py` (89 chapters) into its migration. Edit the builder, never a migration. The
   older v3 and v4 builders were removed on 2026-12-22; their migrations stay as history.
 - Every chapter is mostly visual blocks (stats, steps, compare, bars, scale, week, plate, cycle, table, flow, band),
   ends with key points and up next, and lists numbered references.
@@ -384,7 +385,7 @@ A 43-chapter book in five parts (v4, live since step A24):
 
 ## 11. Database
 
-Supabase Postgres, 45 migrations in `supabase/migrations/`, RLS on every user table, owner-only policies, no
+Supabase Postgres, 79 migrations in `supabase/migrations/`, RLS on every user table, owner-only policies, no
 `anon` access to user tables or sequences, `TRUNCATE`, `REFERENCES` and `TRIGGER` revoked from client roles.
 
 | Group | Tables |
@@ -415,6 +416,7 @@ SHA-256 and applies each file unchanged in one transaction.
 | `coach-chat` | Levlofit AI chat, the level check (`assess`), action confirmations (`confirmSwap`, `confirmChange`) |
 | `delete-account` | removes the person's Storage files and the account (cascades every row) |
 | `body-check` | one-shot photo notes with consent; nothing stored |
+| `send-feedback` | emails feedback written in the app to the owner |
 
 Deploy (owner-approved only): `supabase login`, then
 `supabase functions deploy <name> --project-ref <ref>`, verify, then `supabase logout` and delete the CLI token in

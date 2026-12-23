@@ -2061,7 +2061,7 @@ const _privacyPolicy = [
       'works out from your records: sessions logged in the last 28 days against your plan, your effort ratings, how many sessions you marked as '
       'mildly painful or stopped by pain, your weight trend over 6 weeks as a percentage a week (not your weight itself), and your food diary '
       'averages against your targets. Only when the chat is about steps or walking, and only if you switched on sharing on Today: your daily step totals '
-      'for the last 7 days from Health Connect.'),
+      'for the last 7 days from Health Connect. The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not saved or sent to Groq.'),
   // REVIEW GATE (legal): a second AI provider is used only if the owner sets one up and approves its data terms.
   ('If Groq is unavailable', 'We may set up a second AI provider that answers when Groq is down or busy. It would receive exactly what Groq '
       'receives for that message. We name it here before it is switched on.'),
@@ -2111,7 +2111,7 @@ const _privacyPolicy = [
       'Profile. You can also nominate someone to act for you if you die or cannot act. For the rest, email us (our grievance contact); we '
       'reply within 30 days. If not satisfied, you can complain to the Data Protection Board of India.'),
   ('Health', 'Levlofit gives general fitness guidance, not medical advice. See a doctor for pain, illness, or before hard training if you have a health condition. '
-      'Not for emergencies: call 112.'),
+      'Not for emergencies: call your local emergency number (112 in India).'),
   ('Age', 'Levlofit is for adults aged 18 to 80.'),
   ('Changes', 'If this policy changes in a way that affects your data, we tell you in the app first. Last updated 28 October 2026.'),
 ];

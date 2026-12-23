@@ -1,5 +1,6 @@
 package com.levlofit.app
 
+import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -15,6 +16,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UpdateInstaller.CHANNEL).setMethodCallHandler { call, result ->
             if (call.method != "install") return@setMethodCallHandler result.notImplemented()
             UpdateInstaller.handle(this, call.argument<String>("url") ?: "", call.argument<String>("sha256") ?: "", result)
+        }
+        // The country of the mobile network, else of the SIM ("in"), for emergency numbers. Needs no permission.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "levlofit/country").setMethodCallHandler { call, result ->
+            if (call.method != "country") return@setMethodCallHandler result.notImplemented()
+            val phone = getSystemService(TelephonyManager::class.java)
+            result.success(runCatching { phone.networkCountryIso.ifEmpty { phone.simCountryIso } }.getOrNull())
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TodayWidget.CHANNEL).setMethodCallHandler { call, result ->
             if (call.method != "refresh") return@setMethodCallHandler result.notImplemented()

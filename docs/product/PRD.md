@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are in a pull request, not released. 2026-12-22 (second pull request, not released): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app in a pull request, not deployed. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit, in a pull request, not released): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -179,7 +179,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach food answers keep dry soya chunks within the plan's daily limit (the only daily food limit a plan holds) and take
   protein figures for common foods from the app's food data; a food, amount or raw/cooked state that is unclear stays as
   written (live since 2026-12-23, coach-chat v76).
-- Coach food numbers are written by the app, not the AI (owner decision 2026-12-23; in a pull request, not deployed):
+- Coach food numbers are written by the app, not the AI (owner decision 2026-12-23; live as coach-chat v77):
   the AI picks the foods and writes the words; code sets portions, kcal, protein, carbs, fat, totals, the soya limit and
   the gap to the plan's targets from the app's food data, and names the true source (USDA or IFCT). A food without a
   checked figure gets none, and the answer says so. Portions are fitted to the plan only for a day the coach plans; one
@@ -187,6 +187,19 @@ through the web app. People with medical conditions are told to involve a doctor
   suggestion is dropped when it holds a field name, plan advice or a nutrition figure the person never wrote.
 - A sore muscle gets another muscle group, or at most two light moves, never work to failure; chest pain still gets the
   fixed 112 reply (live since 2026-12-23, coach-chat v76).
+- Full audit fixes (2026-12-23, not deployed): the 112 reply catches plain English, Hinglish and Hindi wording and comes before
+  every limit, missing plan or AI fault, in the level check too. Thoughts of self-harm and making oneself vomit get their own
+  reply with 112 and Tele-MANAS 14416 (number checked on telemanas.mohfw.gov.in). The wording is not clinician-reviewed.
+- Emergency and mental health numbers follow the country (owner decision 2026-12-23, not deployed): India 112 and 14416, the US 911
+  and 988, also Canada, the UK, Ireland, Australia, New Zealand and Singapore, and the UAE's ambulance number, each read on an
+  official site; any other country gets "your local emergency number". The app reads the country from the mobile network, without a
+  location permission. Until it reports one (older app, web, no SIM) people see India's numbers "or your local emergency number".
+- Health problems that are not emergencies, and follow-up questions about them, get only "please see a doctor", with no advice (owner decision 2026-12-23, not deployed).
+  Ordinary soreness is still answered, and training and food are still planned around a condition or injury saved in the app, with a
+  check-with-your-doctor line.
+- The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,
+  hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
+  collagen or whey is not offered to a person whose diet rules it out (2026-12-23, not deployed).
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
@@ -199,7 +212,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Works without AI: every core feature runs when the provider is down.
 
 ### Learning and account
-- Handbook: a 77-chapter book in six volumes, live in the app and on the website since 2026-11-12. Not clinician-reviewed;
+- Handbook: an 89-chapter book, live in the app since 2026-12-23 (77 chapters since 2026-11-12). Not clinician-reviewed;
   1,453 of 2,843 claims still unreviewed (the coach cites only reviewed passages). Chapter 67 is **Hybrid training:
   strength and cardio together** (live since 2026-12-02: migration applied, coach-chat v57 deployed; owner request 2026-12-02): what lifting
   plus running costs (Schumann 2022 against Wilson 2012 and Lundberg 2022, marked mixed), who pays most (Petré 2021),

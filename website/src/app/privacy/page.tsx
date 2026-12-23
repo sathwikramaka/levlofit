@@ -165,7 +165,8 @@ const sections: LegalSection[] = [
           the last 28 days against your plan, your effort ratings, how many sessions you marked as mildly painful or stopped by pain, your weight trend over
           6 weeks as a percentage a week (not your weight itself), and your food diary averages against your targets. Only when your chat is about
           steps or walking, and only if you switched on sharing on the app&rsquo;s Today page, it sends your daily step totals for the last 7 days from
-          Health Connect.
+          Health Connect. The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not
+          saved or sent to Groq.
         </p>
         <p>
           In a long chat it also sends the running summary of that chat&rsquo;s older messages, as part of the chat. To write that summary, our server sends

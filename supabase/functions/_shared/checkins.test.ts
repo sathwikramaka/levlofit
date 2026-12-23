@@ -292,3 +292,10 @@ test('14-day audit: the coach brief expects sessions only since the plan started
   assert.match(early, /Sessions logged in the last 14 days: 2 \(plan: 3 a week, so about 2 in the 4 days since the plan started\)/);
   assert.match(coachBrief({ facts: base(), due: null }), /plan: 3 a week, so about 6\)/);
 });
+
+test('one check-in a day counts the day in India, and a medical hold never offers more training', () => {
+  const f = base({ planCreatedAt: '2026-12-01T08:00:00Z', tests: [], past: [{ kind: 'pain', created_at: '2026-12-21T19:30:00Z', answered_at: '2026-12-21T19:31:00Z', dismissed_at: null }] }); // 01:00 on the 22nd in India
+  assert.equal(dueCheckin(f).raise, null);
+  const ids = cardFor('week_one', { levelTests: [], daysPerWeek: 3, medicalHold: true }).questions.flatMap((q) => ('options' in q && q.options ? q.options.map((o) => o.value) : []));
+  assert.ok(!ids.includes('more') && !ids.includes('too_short') && ids.includes('fewer'));
+});

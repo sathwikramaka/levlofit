@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account.dart';
+import 'country.dart';
 import 'diet_plan.dart' show budgetOptions, cookTimeOptions, customEquipmentNote, dailyFromMonthly, equipmentList, kitchenEquipmentOptions, legacyKitchen, messMealOptions, regionOptions, regionSelected, toggleRegion;
 import 'icons.dart';
 import 'main.dart';
@@ -356,6 +357,7 @@ class _OnboardingState extends State<Onboarding> {
     final birth = int.tryParse(_birthYear.text);
     try {
       final res = await supabase.functions.invoke('coach-chat', body: {
+        'country': ?await phoneCountry(),
         'assess': {
           'goals': [for (final g in _goals) {'id': g, 'name': _nameOf(g), 'experience': _level[g]}],
           'body': {

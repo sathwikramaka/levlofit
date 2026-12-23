@@ -392,16 +392,16 @@ export function isFoodTalk(question: string, recentUserMessages: string[] = []):
 
 // Words that name foods each restriction rules out. Matched as whole words, plural allowed.
 const RESTRICTION_TERMS: Record<string, string[]> = {
-  lactose: ['milk', 'curd', 'dahi', 'paneer', 'cheese', 'yogurt', 'yoghurt', 'whey', 'lassi', 'buttermilk', 'khoa', 'casein', 'ice cream', 'ghee', 'butter', 'cream', 'kheer', 'raita'],
-  gluten: ['wheat', 'atta', 'maida', 'roti', 'chapati', 'paratha', 'naan', 'bread', 'barley', 'rye', 'seitan', 'pasta', 'suji', 'rava', 'dalia'],
-  peanut: ['peanut', 'groundnut', 'moongphali', 'peanut butter'],
-  tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot'],
-  soy: ['soy', 'soya', 'tofu', 'edamame', 'soya chunks', 'tempeh'],
-  egg: ['egg', 'omelette', 'omelet', 'bhurji'],
-  fish: ['fish', 'salmon', 'tuna', 'sardine', 'mackerel', 'rohu', 'pomfret', 'fish oil'],
+  lactose: ['milk', 'curd', 'dahi', 'paneer', 'cheese', 'yogurt', 'yoghurt', 'whey', 'lassi', 'buttermilk', 'khoa', 'casein', 'ice cream', 'ghee', 'butter', 'cream', 'kheer', 'raita', 'chaas', 'chaach', 'kadhi', 'rabri', 'malai', 'mawa', 'shrikhand', 'milkshake', 'custard'],
+  gluten: ['wheat', 'atta', 'maida', 'roti', 'chapati', 'paratha', 'naan', 'bread', 'barley', 'rye', 'seitan', 'pasta', 'suji', 'rava', 'dalia', 'sooji', 'semolina', 'daliya', 'vermicelli', 'seviyan', 'phulka', 'puri', 'poori', 'kulcha', 'bhatura', 'toast', 'oats', 'noodles', 'bulgur', 'couscous', 'rusk', 'upma', 'samosa'],
+  peanut: ['peanut', 'groundnut', 'moongphali', 'peanut butter', 'nut butter', 'mixed nuts'],
+  tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot', 'pista', 'nuts', 'nut butter', 'macadamia', 'nutella'],
+  soy: ['soy', 'soya', 'tofu', 'edamame', 'soya chunks', 'tempeh', 'soybean', 'soyabean', 'meal maker', 'miso', 'nutrela'],
+  egg: ['egg', 'omelette', 'omelet', 'bhurji', 'anda'],
+  fish: ['fish', 'salmon', 'tuna', 'sardine', 'mackerel', 'rohu', 'pomfret', 'fish oil', 'anchovy', 'anchovies', 'hilsa', 'surimi', 'surmai', 'bangda', 'katla', 'basa', 'tilapia', 'trout', 'cod liver oil'],
   shellfish: ['prawn', 'shrimp', 'crab', 'lobster', 'oyster', 'mussel', 'clam', 'squid'],
 };
-const MEAT = ['chicken', 'mutton', 'lamb', 'goat', 'meat', 'turkey', 'keema', 'bacon', 'ham', 'sausage'];
+const MEAT = ['chicken', 'mutton', 'lamb', 'goat', 'meat', 'turkey', 'keema', 'bacon', 'ham', 'sausage', 'kebab', 'kabab', 'duck', 'bone broth', 'collagen'];
 const SEAFOOD = [...RESTRICTION_TERMS.fish, ...RESTRICTION_TERMS.shellfish, 'seafood'];
 const DAIRY = [...RESTRICTION_TERMS.lactose, 'ghee', 'butter'];
 const DIET_TERMS: Record<string, string[]> = {
@@ -411,11 +411,17 @@ const DIET_TERMS: Record<string, string[]> = {
   non_vegetarian: [],
 };
 // Levlofit never suggests these (owner rule: no beef or pork anywhere); the rest are beef or pork products by another name.
-const ALWAYS = ['beef', 'pork', 'bacon', 'ham', 'veal', 'salami', 'pepperoni', 'prosciutto', 'chorizo', 'lard', 'gelatin', 'gelatine'];
+const ALWAYS = ['beef', 'pork', 'bacon', 'ham', 'veal', 'salami', 'pepperoni', 'prosciutto', 'chorizo', 'lard', 'gelatin', 'gelatine',
+  'steak', 'hot dog', 'sirloin', 'ribeye', 'brisket', 'buffalo meat', 'buffalo mince', 'minced buffalo', 'buff momo', 'buff meat', 'buff curry'];
 // Build my plate conditions, as dietary_profiles allows (migration 20261029100000).
 const CONDITION_NAMES = ['diabetes', 'pcos', 'thyroid', 'hypertension', 'cholesterol', 'kidney', 'ibs', 'pregnancy'];
 const OTHER_MAX = 10, OTHER_CHARS = 40; // the user's own food exclusions: the plan engine's limits (plan-engine.ts)
-const PLANT_MILK = /(soy|soya|almond|oat|coconut|rice|peanut|cashew)\s+milk/gi;
+// Foods whose second word only looks restricted: the word is dropped for that group alone, so "almond milk" is not
+// dairy but still names almond, and "soya keema" is not meat but still names soya.
+const NOT_DAIRY = /\b(soya?|almond|oat|coconut|rice|peanut|cashew|nut|cocoa|shea|lactose[- ]free|dairy[- ]free|vegan)\s+(milk|curd|dahi|yogh?urt|butter|cream|cheese|paneer|whey)\b/gi;
+const NOT_WHEAT = /\b(jowar|bajra|ragi|nachni|makki|makai|corn|rice|besan|rajgira|singhara|kuttu|millet|jowar and bajra|gluten[- ]free)(\s+(flour|atta|ki))?\s+(rotis?|chapatis?|parathas?|breads?|naans?|pasta|noodles|vermicelli|atta|upma|puris?|oats|toast)\b/gi;
+const NOT_MEAT = /\b(chicken|fish|tuna|salmon|turkey|paneer|tofu|soya?|mushroom|cauliflower|hara bhara|veg|veggie|vegetable|vegetarian|vegan|rajma|dahi|beetroot)\s+(kebabs?|kababs?|sausages?|steaks?|hot dogs?|keema)\b/gi;
+const NOT_EGG = /\b(paneer|tofu|soya?|chana|mushroom|gobi|besan)\s+bhurji\b/gi;
 
 /** Every food word this person must not be offered: diet type, allergies, their own exclusions, beef and pork. */
 export function restrictedTerms(diet: Json | null): string[] {
@@ -435,15 +441,43 @@ export function restrictedTerms(diet: Json | null): string[] {
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Restricted food words a reply names. Plant milks do not count as milk. */
-// A sentence that turns a food down ("Levlofit never suggests beef", "skip the pork") is a refusal, not a suggestion
-// (live test 2026-12-22: a correct beef refusal got the "this reply mentions beef" footer).
-const REFUSAL = /\b(never|not|no|don't|dont|do not|won't|wont|can't|cannot|avoid\w*|skip|exclud\w*|without|instead of|rather than|free of|leave out|left out|isn't|aren't|doesn't)\b/i;
+// A food that is turned down ("Levlofit never suggests beef", "skip the pork") is a refusal, not a suggestion (live
+// test 2026-12-22). The refusal must reach the food itself: "Don't skip breakfast: have 3 eggs" and "don't worry about
+// fat, peanut butter is fine" still name food this person must not eat (audit 2026-12-23).
+const NOT_A_REFUSAL = /\b(don't|dont|do not|never|no need to) (skip|avoid|worry|forget|miss|exclude|leave out)\b|\bnot (only|just)\b|\bcan't (beat|go wrong)\b|\bwhy not\b|\bno (problem|worries)\b/gi;
+const REFUSED_VERB = /\b(?:never|not|don't|dont|won't|wont|can't|cannot|doesn't|isn't|aren't|avoid\w*|skip(?:ping)?|exclud\w*|leav(?:e|ing) out|left out)\b(?!.*\b(?:never|not|don't|dont|won't|wont|can't|cannot|doesn't|isn't|aren't|avoid\w*|skip(?:ping)?|exclud\w*|leav(?:e|ing) out|left out)\b)(.*)$/i;
+const REFUSED_NOUN = /\b(?:no|without|instead of|rather than|free (?:of|from))\b((?:\s+(?!have\b|eat\b|add\b|try\b|go\b|use\b|time\b|cook\w*\b)[\w-]+){0,2}\s+)$/i;
+const TURNS = /\b(but|so|instead|then|because|try|grab|choose|pick|with|by|while)\b|\S\s+(have|eat|add|use|go)\b/i;
+const REFUSED_AFTER = /^(e?s)?([- ]free\b|[^.,!?:;]{0,50}?\b((is|are)(n't| not| never) (part|in|on|suggest\w*|recommend\w*|allowed|for you|included|an option|offered|used|something)|(is|are) (off|out|excluded|left out)\b|(doesn't|don't|does not|do not) (fit|suit|match|belong)))/i;
 
-export function restrictedMentions(reply: string, terms: string[]): string[] {
-  const sentences = reply.replace(PLANT_MILK, ' ').split(/(?<=[.!?])\s+|\n+/).filter((x) => !REFUSAL.test(x.replace(/[’‘]/g, "'")));
-  const text = sentences.join(' ');
-  return terms.filter((t) => new RegExp(`\\b${escape(t)}(s|es)?\\b`, 'i').test(text));
+/** Whether the food at [at] in [clause] is turned down there. [listed]: matches a run of restricted foods and and/or. */
+function refused(clause: string, at: number, length: number, listed: RegExp): boolean {
+  const before = clause.slice(0, at).replace(NOT_A_REFUSAL, (m) => ' '.repeat(m.length)), after = clause.slice(at + length);
+  if (REFUSED_AFTER.test(after)) return true;
+  // The rest of a list belongs to its first food: "leave out eggs, fish and chicken", but not "no meat, eggs work".
+  if (/,\s*$/.test(before) && !/^(e?s)?\s*(,|$|and\b|or\b|nor\b)/i.test(after)) return false;
+  const lead = before.replace(listed, ' ');
+  const m = REFUSED_VERB.exec(lead);
+  if (m && !m[1].includes(',') && !TURNS.test(m[1]) && m[1].split(/\s+/).length <= 9) return true;
+  return REFUSED_NOUN.test(lead);
+}
+
+/** Restricted food words a text names. With [refusals] false every named food counts (a food's own name, "without salt"). */
+export function restrictedMentions(reply: string, terms: string[], refusals = true): string[] {
+  const text = reply.replace(/[’‘]/g, "'");
+  const word = (t: string) => `\\b${escape(t)}(?:s|es)?\\b`;
+  const listed = new RegExp(`(?:(?:${terms.map(word).join('|') || '$^'})\\s*(?:,\\s*(?:and|or|nor)?|and|or|nor)\\s*)+$`, 'i');
+  const clauses = (t: string) => t.split(/(?<=[.!?:;])\s+|\n+/);
+  const clean = (t: string) => {
+    let out = text;
+    if (DAIRY.includes(t)) out = out.replace(NOT_DAIRY, '$1');
+    if (RESTRICTION_TERMS.gluten.includes(t)) out = out.replace(NOT_WHEAT, '$1');
+    if (MEAT.includes(t) || ALWAYS.includes(t)) out = out.replace(NOT_MEAT, '$1');
+    if (t === 'bhurji') out = out.replace(NOT_EGG, '$1');
+    return out;
+  };
+  return terms.filter((t) => clauses(clean(t)).some((c) =>
+    [...c.matchAll(new RegExp(word(t), 'gi'))].some((m) => !refusals || !refused(c, m.index, m[0].length, listed))));
 }
 
 export function restrictedFooter(mentions: string[]): string {

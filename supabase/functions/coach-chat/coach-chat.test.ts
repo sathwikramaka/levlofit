@@ -163,7 +163,7 @@ test('free limit: when every provider is out, a Handbook question still gets a c
   const res = await post({ message: 'How long should I rest between sets for strength?' });
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.match(body.reply, /free limit/);
+  assert.match(body.reply, /very busy right now/);
   assert.ok(body.handbook.cited.length > 0, 'the Handbook answer cites its passages');
   assert.equal(ops.filter((o) => o.table === 'coach_messages' && o.op === 'insert').length + ops.filter((o) => o.op === 'rpc').length > 0, true);
 });
@@ -838,7 +838,7 @@ test('fallback: a fallback provider without data-use approval never receives the
   try {
     const res = await post({ message: 'How many sets today?', threadId: THREAD });
     // No provider answers: either busy, or a quoted Handbook answer; the unapproved fallback is never called.
-    if (res.status === 200) assert.match((await res.json()).reply, /free limit/);
+    if (res.status === 200) assert.match((await res.json()).reply, /very busy right now/);
     else assert.equal(res.status, 502);
     assert.equal(calls.filter((c) => c.url.includes('fallback.invalid')).length, 0);
   } finally {
@@ -1337,7 +1337,7 @@ test('lighter: offered for today only on easier-day talk; the LIGHTER line becom
 
   // Not offered (no easier-day talk, pain, or no session today): the line is hidden and nothing is stored.
   for (const [message, withToday] of [['How much protein do I need?', true], ['Chest pain today, go lighter?', true], ['So tired, take it easy?', false]] as const) {
-    useDb(tables());
+    useDb(tables({ 'rpc:coach_commit_turn': committed }));
     fakeLlm(['Okay.\nLIGHTER']);
     const r = await post({ message, threadId: THREAD, ...(withToday ? { today: today() } : {}) });
     const b = await r.json();
@@ -2107,7 +2107,7 @@ test('food check: a reply that turns beef down is not flagged; one that suggests
 test('a memory line wrapped in markdown is never shown; red flags name emergency care', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   fakeLlm(['Rest today and see a doctor if it comes back.\n\n**NOTE: other: felt dizzy during squats**']);
-  const res = await post({ message: 'I felt a bit dizzy during squats', threadId: THREAD });
+  const res = await post({ message: 'Squats felt hard today', threadId: THREAD });
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.doesNotMatch(body.reply, /NOTE/);
@@ -2280,6 +2280,10 @@ test('data field names become plain words; other names stay', async () => {
   const { plainNames } = await import('../_shared/red-flags.ts');
   const sent = '{"proteinPerMeal":{"leastPerMealG":20},"energyKcal":2300}';
   assert.equal(plainNames('Matches “proteinPerMeal”, leastPerMealG 20 g and PLAN.nutrition.energyKcal.', sent), 'Matches “protein per meal”, least per meal 20 g and energy.');
+  const flags = '{"injuryNoted":true}';
+  assert.equal(plainNames('Your app flags an injury (`injuryNoted: true`), so go easy.', flags), 'Your app flags an injury, so go easy.');
+  assert.equal(plainNames('Your app flags an injury (`injury noted: true`), so go easy.', flags), 'Your app flags an injury, so go easy.');
+  assert.equal(plainNames('Is it true (or false)? You noted an injury.', flags), 'Is it true (or false)? You noted an injury.');
   assert.equal(plainNames('120 mmHg, iPhone, trainingDays, https://x.test/energyKcal', sent), '120 mmHg, iPhone, trainingDays, https://x.test/energyKcal');
 });
 
@@ -2539,4 +2543,171 @@ test('sore muscle: no work to the limit, at most two light moves, another muscle
   assert.equal(easeSore(light, chest), light, 'a share of the max is light work');
   assert.deepEqual(soreMuscles('My legs are sore, not my chest'), ['legs']);
   for (const m of ['I have a sore throat', 'My chest is not sore any more', 'My knee is stiff', 'Best chest workout?']) assert.deepEqual(soreMuscles(m), [], m);
+});
+
+// ---- full audit (2026-12-23) --------------------------------------------------------------------------------------
+
+const EMERGENCY = /^\*\*Stop now and get emergency care: call 112 in India\*\*/;
+
+test('red flags: plain, Hinglish and Hindi wording of an emergency is caught; a "not" elsewhere never hides it', async () => {
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  for (const m of ["I think I'm having a heart attack", 'My chest hurts when I climb stairs', 'aching in my chest', "I haven't slept well and I have chest pain", "I don't feel well, my chest hurts",
+    "I didn't eat and I fainted", 'No energy, chest pain since morning', 'seene me dard ho raha hai', 'saans nahi aa rahi', 'gym me behosh ho gaya', 'सीने में दर्द हो रहा है', 'सांस नहीं आ रही',
+    'My heart keeps skipping beats', 'my pee is brown after leg day', 'cola coloured urine', 'My left arm went numb', 'pain in my left arm and jaw', 'I had a seizure this morning', "I'm not dizzy but I have chest pressure"]) {
+    assert.match(urgentReply(m) ?? '', EMERGENCY, m);
+  }
+  for (const m of ["my chest doesn't hurt", 'seene me dard nahi hai', 'saans ki koi dikkat nahi hai', 'No fainting, chest pain, or dizziness', 'can creatine cause chest pain?', 'does cardio prevent a heart attack',
+    'chest day tight schedule', 'I collapsed on the bed after work', 'had a seizure as a child', 'seizure history, can I lift', 'I have a history of seizures, what can I do', 'this workout is killing me', 'my heart rate stays at 150 when running', 'can I hold a stroke rate of 30 on the rower']) {
+    assert.equal(urgentReply(m), null, m);
+  }
+});
+
+test('red flags: self-harm and purging get their own reply with the official helpline, never training talk', async () => {
+  const { urgentReply } = await import('../_shared/red-flags.ts');
+  for (const m of ['I want to kill myself', "I don't want to live anymore", 'I feel like hurting myself', 'marna chahta hu']) {
+    const r = urgentReply(m) ?? '';
+    assert.match(r, /Tele-MANAS on 14416/, m);
+    assert.match(r, /call 112 in India/, m);
+    assert.doesNotMatch(r, /heart, lung/, m);
+  }
+  assert.match(urgentReply('I make myself vomit after meals') ?? '', /see a doctor soon[\s\S]*14416/);
+  for (const m of ['I hurt myself deadlifting last year', "I don't want to hurt myself squatting", 'are suicide sprints good?', "I don't make myself vomit"]) assert.equal(urgentReply(m), null, m);
+});
+
+test('red flags: the reply goes out with no plan, over the limit, with the database down and to an old app', async () => {
+  const ask = { message: 'I have chest pain', threadId: THREAD };
+  useDb(tables({ 'rpc:coach_commit_turn': committed, generated_plans: { data: null } }));
+  assert.match((await (await post(ask)).json()).reply, EMERGENCY, 'no plan yet');
+  for (const [name, over] of [['limit', { 'rpc:check_rate': { data: false } }], ['save fails', { 'rpc:coach_commit_turn': { error: { code: 'XX000' } } }]] as const) {
+    useDb(tables(over));
+    const res = await post(ask);
+    assert.equal(res.status, 503, name);
+    assert.match((await res.json()).error, /^Stop now and get emergency care: call 112 in India/, name); // the app shows this text
+  }
+  const key = env.LLM_API_KEY;
+  delete env.LLM_API_KEY;
+  env.MIN_APP_BUILD = '999';
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  const res = await post(ask);
+  env.LLM_API_KEY = key;
+  delete env.MIN_APP_BUILD;
+  assert.equal(res.status, 200, 'old app, AI off');
+});
+
+test('red flags: the level check answers an urgent sign with the fixed reply and no model call', async () => {
+  useDb(tables());
+  fakeLlm(['What can you squat?']);
+  const res = await post({ assess: { goals: [{ id: 'strength', name: 'Strength', experience: 'beginner' }], body: {}, turns: [{ role: 'assistant', content: 'Any pain?' }, { role: 'user', content: 'my chest hurts when I run' }] } });
+  const b = await res.json();
+  assert.match(b.reply, EMERGENCY);
+  assert.deepEqual([b.done, b.levels, calls.length], [false, null, 0]);
+});
+
+test('diet guard: a refusal must reach the food, allergens inside plant milks count, look-alikes do not', async () => {
+  const { restrictedTerms } = await import('../_shared/coach-context.ts');
+  const named = (diet: string, restrictions: string[], text: string) => restrictedMentions(text, restrictedTerms({ diet_type: diet, restrictions })).length > 0;
+  for (const [d, r, t] of [['vegetarian', [], "Don't skip breakfast: have 3 eggs."], ['vegetarian', [], "If you're not full, add 2 boiled eggs."], ['vegetarian', [], "You don't need meat, eggs work well."],
+    ['vegetarian', [], 'Instead of rice have eggs.'], ['vegetarian', ['peanut'], "Don't worry about fat, peanut butter is fine."], ['vegetarian', ['tree_nut'], 'Use almond milk.'], ['vegetarian', ['soy'], 'soy milk'],
+    ['vegetarian', ['gluten'], 'semolina upma'], ['vegetarian', ['lactose'], 'chaas after lunch'], ['vegetarian', [], 'anchovies'], ['non_vegetarian', [], 'grilled steak'], ['non_vegetarian', [], 'buff momos']] as [string, string[], string][]) {
+    assert.ok(named(d, r, t), `${t} (${d} ${r})`);
+  }
+  for (const [d, r, t] of [['vegetarian', [], 'Leave out eggs, fish and chicken.'], ['non_vegetarian', [], 'I never suggest beef, pork or bacon.'], ['vegetarian', [], 'Eggs are not part of your plan.'],
+    ['vegetarian', [], 'Paneer bhurji'], ['vegetarian', [], 'egg-free pancakes'], ['vegetarian', ['gluten'], 'jowar rotis'], ['vegan', [], 'peanut butter and coconut curd'], ['non_vegetarian', [], 'chicken steak with buffalo milk']] as [string, string[], string][]) {
+    assert.ok(!named(d, r, t), `${t} (${d} ${r})`);
+  }
+  const { loggableFoods } = await import('../_shared/meal.ts');
+  assert.deepEqual(loggableFoods([{ code: 'A', name: 'Peanut butter, without salt' }], ['peanut']), [], 'a food name is never a refusal');
+});
+
+test('plan changes: the hold for a very low or high BMI refuses more training; a supplement the diet rules out is refused', () => {
+  const thin = validateInput({ ...b5Input, weightKg: 48, weightGoal: 'maintain' }); // BMI 15.7
+  const no = (input: unknown, f: string, v: string) => { const c = checkPlanChange(input, f, v); return c.ok ? 'ok' : c.reason; };
+  assert.equal(no(thin, 'days', '5'), 'medical_hold');
+  assert.equal(no(thin, 'days', '2'), 'ok');
+  assert.equal(no(b5Input, 'days', '5'), 'ok');
+  assert.equal(no(b5Input, 'supplement_add', 'collagen'), 'diet_conflict');
+  assert.equal(no({ ...b5Input, restrictions: ['lactose'] }, 'supplement_add', 'whey'), 'diet_conflict');
+});
+
+test('food numbers: energy burnt is not a food figure, soya stays in the limit however it is written', async () => {
+  const { buildFood, foodFacts } = await import('../_shared/food-facts.ts');
+  const { FOOD_ROWS: rows } = await import('../_eval/live-replies.ts');
+  const say = (t: string) => buildFood(t, foodFacts(rows), { soyaCap: 50, proteinG: 172, kcal: 2300, message: '' });
+  assert.match(say('You burned about 350 kcal in that run, so eat a banana (100 kcal).'), /burned about 350 kcal in that run, so eat a banana \(107 kcal\)/);
+  for (const [t, want] of [['Have 60-80 g soya chunks daily.', 'Have 50 g soya chunks daily.'], ['Have 40-80 g dry soya chunks.', 'Have 40-50 g dry soya chunks.'], ['Soya chunks: 100 g.', 'Soya chunks: 50 g.'],
+    ['Eat 3 cups of soya chunks.', 'Eat 50 g dry soya chunks.'], ['Have 20-30 g soya chunks.', 'Have 20-30 g soya chunks.']]) assert.equal(say(t).split('\n')[0], want);
+  assert.doesNotMatch(say('| Meal | Foods |\n|---|---|\n| Breakfast | 80 g oats, pair with 200 ml milk |\n| Lunch | 2 rotis |\n| Dinner | 150 g rice |'), /\bpair\b/);
+});
+
+// ---- health problems and numbers by country (owner decision 2026-12-23) ------------------------------------------
+
+const { healthTopic, helpFor, HELP, DOCTOR_REPLY } = await import('../_shared/health.ts');
+const { urgentReply } = await import('../_shared/red-flags.ts');
+
+test('emergency numbers follow the country; unknown keeps India beside "local"; an unlisted country gets no number', () => {
+  const chest = (c?: unknown) => (urgentReply('I have chest pain', c) ?? '').split('\n')[0];
+  assert.match(chest('US'), /call 911 in the US\*\* \(or your local emergency number\)/);
+  assert.match(chest('in'), /call 112 in India/);
+  for (const c of [undefined, '', 'xyz', 7]) assert.match(chest(c), /call 112 in India\*\* \(or your local emergency number\)/);
+  assert.match(chest('DE'), /emergency care: call your local emergency number\*\*/);
+  assert.doesNotMatch(urgentReply('I want to die', 'DE') ?? '', /\d/, 'no number is guessed');
+  assert.match(urgentReply('I want to die', 'US') ?? '', /911[\s\S]*988/);
+  assert.doesNotMatch(urgentReply('I want to die', 'US') ?? '', /112|14416/);
+  assert.match(urgentReply('I want to die', 'AE') ?? '', /998[\s\S]*A doctor or your local emergency service/, 'no confirmed helpline, none given');
+  assert.equal(helpFor('GB'), HELP.GB);
+});
+
+test('health problems: only "see a doctor"; training talk is answered; saved conditions and injuries are planned around', () => {
+  const none = { conditions: [], injuries: [] }, diabetic = { conditions: ['diabetes'], injuries: [] }, knee = { conditions: [], injuries: [INJURY] };
+  const ask = (m: string, saved: Parameters<typeof healthTopic>[1] = none) => healthTopic(m, saved)?.ask ?? 'chat';
+  for (const m of ['My knee hurts when I squat', 'I have a fever, can I train?', 'lower back pain after deadlifts, what should I do', 'I have a cold, should I work out', 'should I stop my metformin', 'mujhe bukhar hai',
+    'ghutne me dard hai', 'पेट में दर्द है', 'I have diabetes, what should I eat?', 'my mother has thyroid, what food should she eat', 'My chest feels strange when I run hard', 'I sprained my ankle']) assert.equal(ask(m), 'doctor', m);
+  for (const m of ['My chest is sore after bench press yesterday, can I train today?', 'my legs hurt after leg day', 'my quads are aching from squats', 'How do I avoid back pain when deadlifting', 'my knee does not hurt any more', 'I skipped medicine ball slams',
+    'Does creatine cause headaches?', 'is rice bad for diabetes?', 'this workout is killing me', 'I am sick of dal, what else?', 'can I start with cold showers', 'I want to burn belly fat', 'I popped a personal best on back squat']) assert.equal(ask(m), 'chat', m);
+  assert.equal(ask('I have diabetes, what should I eat for breakfast?', diabetic), 'plan');
+  assert.equal(ask('I have diabetes and a fever, can I train', diabetic), 'doctor', 'a new symptom is not the saved condition');
+  assert.equal(ask('I have diabetes, how much insulin before a run?', diabetic), 'doctor');
+  for (const m of ["My knee doesn't hurt any more, my shoulder hurts now", 'No fever, just vomiting since morning', 'how to fix knee pain?', 'what to eat with fever?', 'mere sir me dard hai']) assert.equal(ask(m), 'doctor', m);
+  for (const m of ['my blood sugar is 300, can I train?', 'I forgot my insulin, can I run?', 'my mother has diabetes, what should she eat?']) assert.equal(ask(m, diabetic), 'doctor', m);
+  assert.equal(ask('my BP is 180/110, can I lift?', { conditions: ['hypertension'], injuries: [] }), 'doctor');
+  assert.equal(healthTopic('my mother has diabetes, what should she eat?', none)?.condition, undefined, "never told to save someone else's condition");
+  for (const m of ['why do people get knee pain from squats?', 'can lifting cause a hernia?', 'how much sugar is in a banana']) assert.equal(ask(m), 'chat', m);
+  assert.equal(ask('My knee hurts when I squat, what can I swap it with?', knee), 'plan');
+  assert.equal(ask('My knee is swollen after squats', knee), 'doctor');
+  assert.equal(ask('My shoulder hurts on press', knee), 'doctor');
+});
+
+test('health problems in the handler: fixed reply without a model call; a saved condition gets an answer with the doctor line', async () => {
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  fakeLlm('ok');
+  const sick = await post({ message: 'I have a fever, can I train?', threadId: THREAD });
+  assert.equal(sick.status, 200);
+  assert.equal((await sick.json()).reply, DOCTOR_REPLY);
+  assert.equal(calls.length, 0);
+  assert.equal(ops.filter((o) => o.table === 'rpc:check_rate').length, 2, 'counted once against each limit');
+  useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'non_vegetarian', restrictions: [], other_restrictions: [], health_conditions: ['diabetes'] } } }));
+  fakeLlm(['Pair oats with eggs.']);
+  const saved = await post({ message: 'I have diabetes, what should I eat for breakfast?', threadId: THREAD, country: 'US' });
+  assert.match((await saved.json()).reply, /oats[\s\S]*check with your doctor/);
+  assert.equal(calls.length, 1);
+  assert.doesNotMatch(systemPrompt(), /112 in India/, 'the model is given no Indian number for someone elsewhere');
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  assert.match((await (await post({ message: 'I have chest pain', country: 'US' })).json()).reply, /call 911 in the US/);
+});
+
+test('health problems: a follow-up stays with the doctor; a separate question, or a condition saved since, does not', async () => {
+  const { healthFollowUp } = await import('../_shared/health.ts');
+  const none = { conditions: [], injuries: [] };
+  const after = (said: string) => [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: said }];
+  const fever = after('I have a fever, can I train?');
+  for (const m of ['ok, what should I eat then?', 'can I do light yoga instead?', 'it started two days ago, what could it be?', 'should I rest?']) assert.equal(healthFollowUp(m, fever, none)?.ask, 'doctor', m);
+  assert.equal(healthFollowUp('can I walk then?', [...after('what should I eat then?'), ...fever], none)?.ask, 'doctor', 'a second follow-up');
+  for (const m of ['How many sets should we do for chest?', 'Give me a high protein lunch', 'ok thanks, got it']) assert.equal(healthFollowUp(m, fever, none), null, m);
+  assert.equal(healthFollowUp('what should I eat then?', [{ role: 'assistant', content: 'Eat oats.' }, ...fever], none), null, 'only right after a doctor reply');
+  assert.equal(healthFollowUp('ok added it, what should I eat now?', after('I have diabetes, what should I eat?'), { conditions: ['diabetes'], injuries: [] })?.ask, 'plan');
+  useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: fever } }));
+  fakeLlm('ok');
+  const res = await post({ message: 'ok, what should I eat then?', threadId: THREAD });
+  assert.match((await res.json()).reply, /^Please see a doctor[\s\S]*start a new chat/);
+  assert.equal(calls.length, 0);
 });

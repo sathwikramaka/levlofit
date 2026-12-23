@@ -30,7 +30,7 @@ const diaryMicros = [
   ('folate_ug', 'Folate', 'µg'),
 ];
 /// Food tags Levlofit never offers, in any search or plan (owner rule: no beef or pork anywhere; plan-engine.ts
-/// RULES.r_no_beef_pork). The IFCT table keeps its beef and pork rows, so every food query must leave them out.
+/// RULES.r_no_beef_pork). The beef and pork rows were removed (migration 20261222400000); queries still leave them out.
 const neverOfferedFoodTags = ['beef', 'pork'];
 
 const _foodColumns = 'code, name, name_hi, kcal, protein_g, fat_g, carb_g, fiber_g, '

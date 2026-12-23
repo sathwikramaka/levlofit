@@ -84,7 +84,7 @@ function build(s: Spec): Persona {
           injuries: s.injuries, water_target_ml: 2200,
         },
       },
-      generated_plans: { data: { plan, created_at: '2026-10-01T00:00:00Z' } },
+      generated_plans: { data: { plan, input: { healthFlags: s.healthFlags }, created_at: '2026-10-01T00:00:00Z' } },
       coach_messages: { data: [] },
       coach_facts: { data: s.facts.map((f, i) => ({ id: i + 1, ...f })) },
       dietary_profiles: {
