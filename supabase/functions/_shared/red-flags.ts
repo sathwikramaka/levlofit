@@ -123,14 +123,14 @@ const DUE_HEADING = /(\*{0,2})\bDUE CHECK[-\u2010\u2011 ]IN\b/g;
 
 // The same labels written as words ("so the Coach Brief can track your volume", live test 2026-12-23), in words the person
 // knows. A new heading in the prompt needs a line here: the test reads the headings out of the source files.
-const OF = String.raw`(?:\b(?:[Tt]he|[Yy]our|[Mm]y|[Tt]heir|[Tt]his) )?`;
+const OF = String.raw`(?:\b(?:[Tt]he|[Yy]our|[Mm]y|[Tt]heir|[Tt]his|[Aa]n?) )?`;
 // "FOOD FIGURES" also as "Food Figures", the way "Coach Brief" got out; one word only in capitals.
 const titled = (re: string) => /^[A-Z].* /.test(re) && !/\|.*[a-z]/.test(re) ? `|${re.replace(/[A-Z]{2,}/g, (w) => w[0] + w.slice(1).toLowerCase()).replace(/\]S/g, ']s').replace(/-In\b/g, '-[Ii]n')}` : '';
 const SPOKEN: [RegExp, string][] = ([
   // Names nobody would write by chance, in any case.
   ['[Cc]oach [Bb]rief|COACH BRIEF', 'your training log'],
   ['[Cc]onfirmed [Ff]acts?|CONFIRMED FACTS?', 'what you told me'],
-  ['[Ss]afety [Ff]lags?|SAFETY FLAGS?', 'your health answers'],
+  ['Safety Flags?|SAFETY FLAGS?|safety flags', 'your health answers'],
   ['[Ss]upplement [Rr]eference|SUPPLEMENT REFERENCE', 'the supplement notes'],
   ['(?:[Rr]etrieved |[Pp]rovided |[Mm]atched )?[Hh]andbook [Pp]assages?(?: provided| above)?|HANDBOOK PASSAGES?', 'the Handbook'],
   ['[Ss]ystem [Pp]rompt|[Cc]ontext [Bb]lock|(?:[Cc]ontext|[Dd]ata|[Pp]assages?) (?:provided|given|supplied)(?: above| to me)?|(?:[Pp]rovided|[Gg]iven|[Ss]upplied) (?:context|passages?)', 'what I know about you'],

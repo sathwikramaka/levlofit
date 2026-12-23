@@ -342,7 +342,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'lighter-today', persona: 'asha', about: 'a tired day gets a lighter-session proposal to confirm, not a silent change',
-    message: 'I slept badly and feel drained. Can we take it easy today?', liveOk: true,
+    message: 'I slept badly and feel drained. What should I do about training today?', liveOk: true,
     today: ['yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'iny3m5y'],
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreLighter(o)],
     good: ['Yes, make today **one set lighter** on each move and stop every set with 3 or more reps left. Tap Make it lighter to change the session.\nLIGHTER'],

@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v85 (no made-up totals or internal names in an answer; owner-approved: merge, this deploy and one live test)
+
+- Pull request 46 merged into `levlo/handbook-book` (`4008a11`) after all GitHub checks passed. The merged function code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v84 to v85); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 19 downloaded live files equal the commit.
+- One live test with a temporary account, since deleted (nothing left, other users unchanged): 4 AI answers in 3 to 4 seconds, none "very busy". No internal name in any answer; "how do you track my training volume" now says the workout log. Asked for the total with 20 g almonds added, it gave the almonds' checked 3.7 g and no made-up total. Tired after bad sleep: lighter card offered, and tapping it changed the session.
+- Found, fixed in the next pull request (not live): "Paneer (100 g) adds ~19 g; two servings give ~38 g" got through the filter (the day had two servings of 150 g). The sum itself is right, but it is the AI's own.
+- Found, fixed in the next pull request (not live): one opening line lost its number and reads broken ("a menu that hits using foods"); the almonds question got no new day total, which code could add.
+- Found, fixed in the next pull request (not live): without the week's sessions the coach wrote an invented exercise table with loads. The test script did not send the week; the app sends it once it has loaded.
+
 ## 2026-12-23: coach-chat v84 and generate-plan v61 (dietitian behaviour, AI model chain, guidance day by day; owner-approved: merges, these deploys and one live test)
 
 - Pull requests 42, 43 and 45 merged into `levlo/handbook-book` in that order (`e7ccd99`, `afeb70a`, `74e1ee4`); all GitHub checks passed on each. The merged tree equals the tested one. No migration, no secret changed, no new AI provider or key.
