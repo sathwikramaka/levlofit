@@ -479,6 +479,7 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      if (/\bI(?:['’]ll| will| can) add (?:it|this|that) to your notes\b/i.test(s)) return false;
       if (/\bbuild my session\b|\bbuild engine\b/i.test(s)) return false;
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
       cut ||= measured;

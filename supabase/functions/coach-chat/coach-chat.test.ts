@@ -2938,6 +2938,14 @@ test('what gpt-oss:20b showed in the test bank (2026-12-23)', async () => {
   assert.equal(withoutFalseAppClaims("Log it in the app’s Food tab, then check it. Eat well."), 'Eat well.');
 });
 
+test('no food is warmed in a plain kettle', async () => {
+  const { withinKitchen, kitchenOf } = await import('../_shared/kitchen.ts');
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const k = kitchenOf(null, ['I live in a hostel and only have a kettle'])!, keep = 'Boil some water in the kettle and pour it over the oats. Never warm milk in the kettle.';
+  assert.equal(withinKitchen(`${keep} Buy canned dal and just warm it in the kettle with a little water.`, k, 'Can I make dal in it?'), keep);
+  assert.equal(withoutFalseAppClaims("Eat it at lunch. Let me know and I’ll add it to your notes."), 'Eat it at lunch.');
+});
+
 test('a crash diet and a day of overeating get an answer from code', async () => {
   const { crashAnswer, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
   assert.match(crashAnswer('I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', 1540, [0.36, 0.72])!, /^No, [\s\S]*1,540 kcal a day\. That is a loss of about 0\.36 to 0\.72 kg a week, so 10 kg takes about 14 to 28 weeks/);

@@ -105,7 +105,9 @@ const COOKED = /\b(?:rotis?|chapat\w+|parathas?|phulkas?|idlis?|dosas?|upma|khic
 export function withinKitchen(reply: string, k: Kitchen, message: string): string {
   if (eatsOut(message)) return reply;
   const h = k.have, mess = k.mess.length ? new RegExp(`\\b(?:${k.mess.join('|')})\\b`, 'i') : null;
-  const wrong = (s: string) => ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s))
+  // A plain kettle is for water only: "just warm the dal in the kettle" (test bank 2026-12-23).
+  const inKettle = (s: string) => !h.has('multi_kettle') && /\b(?:warm|heat|reheat|cook|boil|simmer|make)\b(?! (?:\w+ ){0,3}water\b)[^.]*\b(?:in|inside) (?:the|your|a|an) (?:electric )?kettle\b/i.test(s) && !/\b(?:not|never|no|cannot)\b|n['’]t\b/i.test(s);
+  const wrong = (s: string) => inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s))
     || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
     && !(NOT_THIS.test(s) && !/\bavoid suggesting\b/i.test(s)) && !EATS_OUT.test(s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
   let cut = false;
