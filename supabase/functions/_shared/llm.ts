@@ -1,6 +1,7 @@
 // Model provider adapter for Levlofit AI. One OpenAI-compatible chat call with a total time budget, one bounded
 // retry on rate limits and provider errors, a small error taxonomy, and logs that never include content.
-// Switching provider is configuration only (LLM_PROVIDER, LLM_MODEL, LLM_BASE_URL); no handler code changes.
+// Switching provider is configuration only (LLM_PROVIDER, LLM_MODEL, LLM_BASE_URL); no handler code changes. When one
+// model's free limit runs out the next one in chainFromEnv answers; every safety check runs on the reply whoever wrote it.
 // Pure TypeScript with injected fetch/env, so node tests run it without Deno or a network.
 
 export type Turn = { role: string; content: string };
@@ -18,7 +19,9 @@ export type LlmConfig = { provider: string; baseUrl: string; model: string; apiK
  * OpenAI-compatible endpoints; check each provider's current docs and data terms before pointing real users at it.
  */
 export const PRESETS: Record<string, { baseUrl: string; model: string | null }> = {
-  groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
+  // Groq lists its free limits per model (100 requests and 200,000 tokens a day each, read 2026-12-23), so the same key
+  // goes on with the next one. Qwen last: it is a preview model and the body check needs its allowance.
+  groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b' },
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: null },
   gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: null },
   // Local models on the developer's machine (evaluation only; nothing leaves the laptop). Any key value works.
@@ -28,7 +31,18 @@ export const PRESETS: Record<string, { baseUrl: string; model: string | null }> 
 const DEFAULT_TIMEOUT_MS = 25000;
 const MIN_RETRY_BUDGET_MS = 50; // a retry needs at least this much of the time budget left
 
-/** Reads the provider settings. Unknown provider, missing key or missing model is a config error, never a guess. */
+/** The models of a comma-separated LLM_MODEL, in the order they are tried. */
+const modelList = (v: string) => v.split(',').map((m) => m.trim()).filter(Boolean);
+
+/** The models set for [provider]. The preset's spares only at its own endpoint: another one may not serve them. */
+function modelsFromEnv(get: (k: string) => string | undefined, provider: string): string[] {
+  const set = modelList(get('LLM_MODEL') ?? '');
+  if (set.length) return set;
+  const preset = modelList(PRESETS[provider]?.model ?? '');
+  return get('LLM_BASE_URL') ? preset.slice(0, 1) : preset;
+}
+
+/** Reads the provider settings, with the first model. Unknown provider, missing key or missing model is a config error, never a guess. */
 export function configFromEnv(get: (k: string) => string | undefined): { ok: true; config: LlmConfig } | { ok: false; reason: string } {
   // Emergency kill switch: `supabase secrets set AI_DISABLED=1` stops every model call (coach chat, assessment, body
   // check) without a code change or redeploy; the functions answer 503 as when AI is not configured.
@@ -38,8 +52,11 @@ export function configFromEnv(get: (k: string) => string | undefined): { ok: tru
   if (!preset) return { ok: false, reason: `unknown LLM_PROVIDER "${provider}"` };
   const apiKey = get('LLM_API_KEY') ?? (provider === 'groq' ? get('GROQ_API_KEY') : undefined);
   if (!apiKey) return { ok: false, reason: 'missing LLM_API_KEY' };
-  const model = get('LLM_MODEL') ?? preset.model;
+  const models = modelsFromEnv(get, provider);
+  const model = models[0];
   if (!model) return { ok: false, reason: `LLM_MODEL is required for provider "${provider}"` };
+  // Zero spend (owner rule): OpenRouter bills any model whose id does not end in ":free".
+  if (provider === 'openrouter' && !models.every((m) => m.endsWith(':free'))) return { ok: false, reason: 'LLM_MODEL for openrouter may only name ":free" models' };
   const baseUrl = (get('LLM_BASE_URL') ?? preset.baseUrl).replace(/\/+$/, '');
   const t = Number(get('LLM_TIMEOUT_MS') ?? DEFAULT_TIMEOUT_MS);
   const timeoutMs = Number.isFinite(t) ? Math.min(Math.max(t, 100), 60000) : DEFAULT_TIMEOUT_MS;
@@ -67,18 +84,38 @@ export function dataUseApproved(get: (k: string) => string | undefined, provider
   return host(baseUrl) !== '' && approved.includes(`${provider}@${host(baseUrl)}`);
 }
 
+/** The settings of the second provider under the primary's names. */
+const fallbackEnv = (get: (k: string) => string | undefined) => (k: string) =>
+  k === 'LLM_TIMEOUT_MS' || k === 'LLM_MAX_RETRIES' ? get(k) : k === 'GROQ_API_KEY' ? undefined : get(k.replace(/^LLM_/, 'LLM_FALLBACK_'));
+
 /**
  * The optional second provider, read from the same settings with an LLM_FALLBACK_ prefix (LLM_FALLBACK_PROVIDER,
  * LLM_FALLBACK_API_KEY, LLM_FALLBACK_MODEL, LLM_FALLBACK_BASE_URL). Null when no fallback provider is set. It never
  * borrows the primary key, and it must be named in LLM_DATA_APPROVED like the primary.
  */
-export function fallbackFromEnv(get: (k: string) => string | undefined): { ok: true; config: LlmConfig } | { ok: false; reason: string } | null {
+function fallbackFromEnv(get: (k: string) => string | undefined): { ok: true; config: LlmConfig } | { ok: false; reason: string } | null {
   if (!get('LLM_FALLBACK_PROVIDER')) return null;
-  const only = (k: string) => (k === 'GROQ_API_KEY' ? undefined : get(k.replace(/^LLM_/, 'LLM_FALLBACK_')));
-  const fb = configFromEnv((k) => (k === 'LLM_TIMEOUT_MS' || k === 'LLM_MAX_RETRIES' ? get(k) : only(k)));
+  const fb = configFromEnv(fallbackEnv(get));
   if (!fb.ok) return { ok: false, reason: `fallback: ${fb.reason.replace('LLM_', 'LLM_FALLBACK_')}` };
   if (!dataUseApproved(get, fb.config.provider, fb.config.baseUrl)) return { ok: false, reason: `fallback: data use not approved for "${fb.config.provider}"` };
   return fb;
+}
+
+/**
+ * Every model a request may use, in order: the primary provider's models, then the second provider's. Not ok when the
+ * primary is not configured or not approved for user data; a second provider without key or approval is left out and
+ * named in [skipped].
+ */
+export function chainFromEnv(get: (k: string) => string | undefined): { ok: true; chain: LlmConfig[]; skipped: string | null } | { ok: false; reason: string } {
+  const main = configFromEnv(get);
+  if (!main.ok) return main;
+  const { config } = main;
+  // Profile, plan and chat history go to the provider: never before the owner has approved that provider.
+  if (!dataUseApproved(get, config.provider, config.baseUrl)) return { ok: false, reason: 'data use not approved for this provider' };
+  const chain = modelsFromEnv(get, config.provider).map((model) => ({ ...config, model }));
+  const fb = fallbackFromEnv(get);
+  if (fb?.ok) chain.push(...modelsFromEnv(fallbackEnv(get), fb.config.provider).map((model) => ({ ...fb.config, model })));
+  return { ok: true, chain, skipped: fb && !fb.ok ? fb.reason : null };
 }
 
 /** Maps an HTTP status to an error kind. Only rate limits and provider-side errors are worth retrying. */
@@ -90,6 +127,13 @@ export function kindForStatus(status: number): LlmErrorKind {
 }
 const RETRYABLE = new Set<LlmErrorKind>(['rate_limit', 'upstream', 'network']);
 
+/**
+ * Qwen 3.8 on Groq thinks only when asked: reasoning_effort "none" keeps it in instruct mode, and JSON mode needs
+ * reasoning_format "parsed" or "hidden" (raw puts <think> text in the reply and is refused with JSON mode). Hidden
+ * returns only the answer. Other models get neither field, since a model without reasoning can refuse them.
+ */
+export const reasoningOff = (model: string) => (/qwen3\.8/i.test(model) ? { reasoning_effort: 'none', reasoning_format: 'hidden' } : {});
+
 /** Provider-specific request fields, kept here so the handler stays provider-neutral. */
 function extraParams(cfg: LlmConfig): Record<string, unknown> {
   // gpt-oss reasons before answering; medium stays quick but careful. Gemini 3 models always reason (it cannot be
@@ -97,6 +141,9 @@ function extraParams(cfg: LlmConfig): Record<string, unknown> {
   // models that accept it.
   // Small local models think by default and can spend the whole token cap on it, leaving no answer: switched off.
   if (cfg.provider === 'ollama') return { reasoning_effort: 'none' };
+  // OpenRouter passes requests on to other companies: only to those that neither train on nor keep them.
+  if (cfg.provider === 'openrouter') return { provider: { data_collection: 'deny', zdr: true }, reasoning: { effort: 'low', exclude: true } };
+  if (/qwen3\.8/i.test(cfg.model)) return reasoningOff(cfg.model);
   return cfg.model.startsWith('openai/gpt-oss') || cfg.model.startsWith('gemini-3') ? { reasoning_effort: 'medium' } : {};
 }
 
@@ -224,7 +271,8 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
           out = null;
         }
         const said: unknown = out?.choices?.[0]?.message?.content;
-        const text = typeof said === 'string' ? visible(said) : said;
+        // A model that thinks out loud before answering: the thinking is never shown, also when it was cut off.
+        const text = typeof said === 'string' ? visible(said).replace(/^\s*<think>[\s\S]*?(?:<\/think>\s*|$)/i, '') : said;
         const usage = { promptTokens: out?.usage?.prompt_tokens ?? null, completionTokens: out?.usage?.completion_tokens ?? null };
         if (typeof text === 'string' && text.trim()) {
           // The live protein answer of 2026-12-23 stopped mid-sentence and was shown like that: nothing read this field.
@@ -236,7 +284,7 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
       } else {
         upstreamStatus = res.status;
         kind = kindForStatus(res.status);
-        const ra = Number(res.headers.get('retry-after'));
+        const ra = Number(res.headers.get('retry-after') ?? NaN); // Number(null) is 0: no header meant no pause
         if (Number.isFinite(ra) && ra >= 0) retryAfterMs = ra * 1000;
       }
     } catch (e) {
@@ -246,33 +294,36 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
     }
 
     const left = deadline - now();
-    const canRetry = RETRYABLE.has(kind) && attempts <= cfg.maxRetries && left > MIN_RETRY_BUDGET_MS;
+    // Told to wait longer than fits (a daily limit): asking again would only be refused after a pointless wait.
+    const canRetry = RETRYABLE.has(kind) && attempts <= cfg.maxRetries && left > MIN_RETRY_BUDGET_MS && (retryAfterMs ?? 0) <= left / 2;
     record('llm_error', { kind, upstreamStatus, attempts, retrying: canRetry }, true);
     if (!canRetry) return { ok: false, kind, upstreamStatus, attempts };
-    // Back off with jitter, honouring Retry-After when given, but never past half the time that is left.
+    // Back off with jitter, honouring Retry-After when given; never past half the time that is left.
     const wait = Math.min(retryAfterMs ?? 250 + random() * 500, left / 2);
     await sleep(wait);
   }
 }
 
-/** Failures a second provider may fix; a bad request or a bad key would fail there too, or hide a setup error. */
-const FALLBACK_KINDS = new Set<LlmErrorKind>(['rate_limit', 'upstream', 'network', 'timeout', 'malformed']);
-
-/** [complete] with the primary provider, then once with [fallback] (if any) when the primary failed transiently. */
-export async function completeWithFallback(
-  primary: LlmConfig,
-  fallback: LlmConfig | null,
-  req: LlmRequest,
-  deps: LlmDeps = {},
-): Promise<LlmResult & { usedFallback?: boolean }> {
+/**
+ * [complete] with the first model of [chain], then the next ones until one answers, so a spent free limit, an outage or
+ * a retired model never stops the chat. A request found too large (413) goes back to the caller, who trims it. When
+ * nobody answers, a limit or outage is reported rather than a later model's setup error, because the caller has an
+ * answer for those.
+ */
+export async function completeWithFallback(chain: LlmConfig[], req: LlmRequest, deps: LlmDeps = {}): Promise<LlmResult> {
   const now = deps.now ?? Date.now;
-  // With a fallback and a deadline, the primary gets 60% of the time left, so the fallback is never starved.
-  const left = req.deadline === undefined ? null : req.deadline - now();
-  const first = await complete(primary, fallback && left !== null ? { ...req, deadline: now() + left * 0.6 } : req, deps);
-  if (first.ok || !fallback || !FALLBACK_KINDS.has(first.kind)) return first;
-  (deps.log ?? ((l: string) => console.error(l)))(JSON.stringify({ event: 'llm_fallback', primaryKind: first.kind }), true);
-  const second = await complete(fallback, req, deps);
-  return { ...second, usedFallback: true };
+  let busy: LlmResult | null = null;
+  for (let i = 0; ; i++) {
+    const last = i === chain.length - 1;
+    // Only the last model waits and tries again; the others get 60% of the time left, so the next one is never starved.
+    const cfg = last ? chain[i] : { ...chain[i], maxRetries: 0 };
+    const r = await complete(cfg, last || req.deadline === undefined ? req : { ...req, deadline: now() + (req.deadline - now()) * 0.6 }, deps);
+    if (r.ok) return r;
+    if (r.upstreamStatus === 413) return busy && !busy.ok ? { ...r, kind: busy.kind } : r;
+    if (RETRYABLE.has(r.kind)) busy = r;
+    if (last) return busy ?? r;
+    (deps.log ?? ((l: string) => console.error(l)))(JSON.stringify({ event: 'llm_fallback', from: cfg.model, kind: r.kind, to: chain[i + 1].model }), true);
+  }
 }
 
 /** HTTP status the handler returns for a failed call: 504 for a timeout, 503 for misconfiguration, else 502. */

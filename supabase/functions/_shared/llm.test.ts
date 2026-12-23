@@ -2,7 +2,7 @@
 // Contract tests for the model provider adapter, with an injected fetch and clock. No network, no keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { complete, completeWithFallback, configFromEnv, dataUseApproved, fallbackFromEnv, endCleanly, fitRequest, kindForStatus, statusForFailure, type LlmConfig } from './llm.ts';
+import { chainFromEnv, complete, completeWithFallback, configFromEnv, dataUseApproved, endCleanly, fitRequest, kindForStatus, statusForFailure, type LlmConfig } from './llm.ts';
 
 const env = (vars: Record<string, string>) => (k: string) => vars[k];
 const cfg = (over: Partial<LlmConfig> = {}): LlmConfig => ({
@@ -59,7 +59,7 @@ test('config: other providers need an explicit model; unknown providers and miss
     const r = configFromEnv(env({ LLM_API_KEY: 'k', LLM_PROVIDER: provider }));
     assert.equal(r.ok, false, provider);
     assert.match((r as { reason: string }).reason, /LLM_MODEL is required/);
-    const s = configFromEnv(env({ LLM_API_KEY: 'k', LLM_PROVIDER: provider, LLM_MODEL: 'some-model' }));
+    const s = configFromEnv(env({ LLM_API_KEY: 'k', LLM_PROVIDER: provider, LLM_MODEL: 'some-model:free' }));
     assert.ok(s.ok, provider);
   }
   assert.match((configFromEnv(env({ LLM_API_KEY: 'k', LLM_PROVIDER: 'acme' })) as { reason: string }).reason, /unknown LLM_PROVIDER/);
@@ -160,18 +160,26 @@ test('timeout: a hung provider is aborted within the total budget and is not ret
   assert.equal(s.calls.length, 1);
 });
 
+test('no retry when the provider says to wait longer than half the time left (a daily limit)', async () => {
+  const s = scripted(new Response('', { status: 429, headers: { 'retry-after': '30' } }), ok());
+  const r = await complete(cfg({ timeoutMs: 1000 }), req, { fetch: s.fetch, ...quiet });
+  assert.equal(r.ok || r.kind, 'rate_limit');
+  assert.equal(s.calls.length, 1);
+});
+
 test('timeout budget is shared: a retry gets only the time left, and the backoff never exceeds half of it', async () => {
   let clock = 0;
   const waits: number[] = [];
-  const s = scripted(new Response('', { status: 429, headers: { 'retry-after': '30' } }), ok());
+  const s = scripted(new Response('', { status: 503 }), ok());
   const r = await complete(cfg({ timeoutMs: 1000 }), req, {
+    random: () => 1, // the longest wait, 750 ms
     fetch: s.fetch,
     now: () => clock,
     sleep: async (ms) => { waits.push(ms); clock += ms; },
     log: () => {},
   });
   assert.ok(r.ok);
-  assert.deepEqual(waits, [500], 'Retry-After of 30 s capped at half the remaining 1000 ms');
+  assert.deepEqual(waits, [500], 'capped at half the remaining 1000 ms');
 });
 
 test('no retry when the budget is nearly spent', async () => {
@@ -202,7 +210,9 @@ test('logs: status, kind, timing and token counts only; never the prompt, the re
   assert.equal(JSON.parse(lines[1]).promptTokens, 12);
 });
 
-// ---- fallback provider ----------------------------------------------------------------------------------------
+const KEYS = { LLM_API_KEY: 'primary', LLM_DATA_APPROVED: 'groq', LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'f', LLM_FALLBACK_MODEL: 'z/m:free' };
+
+// ---- model chain ----------------------------------------------------------------------------------------
 
 test('data use: a base URL other than the provider\'s documented endpoint needs approval for that host by name', () => {
   // The preset endpoint: the provider name is enough.
@@ -211,8 +221,8 @@ test('data use: a base URL other than the provider\'s documented endpoint needs 
   assert.equal(dataUseApproved(env({ LLM_DATA_APPROVED: 'groq' }), 'groq', 'https://proxy.example.com/v1'), false);
   assert.equal(dataUseApproved(env({ LLM_DATA_APPROVED: 'groq@proxy.example.com' }), 'groq', 'https://proxy.example.com/v1'), true);
   assert.equal(dataUseApproved(env({ LLM_DATA_APPROVED: 'groq@other.example.com' }), 'groq', 'https://proxy.example.com/v1'), false);
-  const fb = fallbackFromEnv(env({ LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'f', LLM_FALLBACK_MODEL: 'm', LLM_FALLBACK_BASE_URL: 'https://x.example/v1', LLM_DATA_APPROVED: 'openrouter' }));
-  assert.ok(fb && !fb.ok && /not approved/.test(fb.reason), 'the fallback follows the same rule');
+  const fb = chainFromEnv(env({ ...KEYS, LLM_FALLBACK_BASE_URL: 'https://x.example/v1', LLM_DATA_APPROVED: 'groq,openrouter' }));
+  assert.ok(fb.ok && /not approved/.test(fb.skipped ?? ''), 'the second provider follows the same rule');
 });
 
 test('data use: LLM_DATA_APPROVED may list several providers, each by name', () => {
@@ -220,45 +230,82 @@ test('data use: LLM_DATA_APPROVED may list several providers, each by name', () 
   assert.equal(dataUseApproved(env({ LLM_DATA_APPROVED: 'groq, openrouter' }), 'gemini'), false);
 });
 
-test('fallback config: off unless LLM_FALLBACK_PROVIDER is set; then it needs its own key and model, and it must be approved', () => {
-  assert.equal(fallbackFromEnv(env({ LLM_DATA_APPROVED: 'groq' })), null, 'not configured: no fallback');
-  const bad = fallbackFromEnv(env({ LLM_FALLBACK_PROVIDER: 'openrouter', LLM_DATA_APPROVED: 'groq,openrouter' }));
-  assert.ok(bad && !bad.ok && /LLM_FALLBACK_API_KEY/.test(bad.reason));
-  const unapproved = fallbackFromEnv(env({ LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'f', LLM_FALLBACK_MODEL: 'm', LLM_DATA_APPROVED: 'groq' }));
-  assert.ok(unapproved && !unapproved.ok && /not approved/.test(unapproved.reason), 'a fallback never receives user data unapproved');
-  const good = fallbackFromEnv(env({ LLM_FALLBACK_PROVIDER: 'openrouter', LLM_FALLBACK_API_KEY: 'f', LLM_FALLBACK_MODEL: 'm', LLM_DATA_APPROVED: 'groq,openrouter', LLM_API_KEY: 'primary' }));
-  assert.ok(good && good.ok);
-  assert.equal(good.config.apiKey, 'f', 'the fallback never borrows the primary key');
-  assert.equal(good.config.baseUrl, 'https://openrouter.ai/api/v1');
+test('chain: the same Groq key goes on with its other free models; a second provider needs its own key, model and approval', () => {
+  const chain = (vars: Record<string, string>) => {
+    const c = chainFromEnv(env(vars));
+    return c.ok ? { models: c.chain.map((l) => `${l.provider} ${l.model}`), skipped: c.skipped, chain: c.chain } : { models: [], skipped: c.reason, chain: [] };
+  };
+  const GROQ = ['groq openai/gpt-oss-120b', 'groq openai/gpt-oss-20b', 'groq qwen/qwen3.8-27b'];
+  const base = { LLM_API_KEY: 'primary', LLM_DATA_APPROVED: 'groq' };
+  assert.deepEqual(chain(base).models, GROQ);
+  assert.equal(chain(base).skipped, null);
+  assert.deepEqual(chain({ ...base, LLM_MODEL: 'a, b' }).models, ['groq a', 'groq b'], 'the owner\'s own list');
+  assert.deepEqual(chain({ ...base, LLM_MODEL: 'a' }).models, ['groq a'], 'one model only when only one is named');
+  // Not configured, not approved or switched off: nothing is called.
+  for (const off of [{ LLM_API_KEY: 'k' }, { LLM_DATA_APPROVED: 'groq' }, { ...KEYS, AI_DISABLED: '1' }]) assert.deepEqual(chain(off as Record<string, string>).models, [], JSON.stringify(off));
+
+  const all = chain({ ...KEYS, LLM_DATA_APPROVED: 'groq,openrouter' });
+  assert.deepEqual(all.models, [...GROQ, 'openrouter z/m:free']);
+  assert.equal(all.chain.at(-1)!.apiKey, 'f', 'never the primary key');
+  assert.equal(all.chain.at(-1)!.baseUrl, 'https://openrouter.ai/api/v1');
+  // Left out and named, never guessed: no key, not approved, or a model that would cost money.
+  for (const [vars, why] of [
+    [{ ...KEYS, LLM_FALLBACK_API_KEY: '', LLM_DATA_APPROVED: 'groq,openrouter' }, /LLM_FALLBACK_API_KEY/],
+    [KEYS, /not approved/],
+    [{ ...KEYS, LLM_FALLBACK_MODEL: 'z/m:free,z/m', LLM_DATA_APPROVED: 'groq,openrouter' }, /:free/],
+  ] as const) {
+    const r = chain({ ...vars });
+    assert.deepEqual(r.models, GROQ);
+    assert.match(r.skipped ?? '', why);
+  }
 });
 
-test('fallback: used once the primary fails for a transient reason (provider down, rate limit, timeout, network, malformed)', async () => {
-  const fb = cfg({ provider: 'openrouter', baseUrl: 'https://fallback.invalid/v1', model: 'm', maxRetries: 0 });
-  // The primary retries once for retryable kinds (two calls); a malformed reply is not retried (one call).
-  for (const [failure, primaryCalls] of [[new Response('{}', { status: 503 }), 2], [new Response('{}', { status: 429 }), 2], [new Error('reset'), 2], [Response.json({ choices: [] }), 1]] as const) {
-    const { fetch, calls } = scripted(...Array(primaryCalls).fill(failure), ok('From the fallback'));
-    const r = await completeWithFallback(cfg(), fb, req, { fetch, ...quiet });
+test('chain: a spent limit, an outage, a retired model or a bad key moves on to the next model at once', async () => {
+  const chain = [cfg(), cfg({ model: 'openai/gpt-oss-20b' }), cfg({ model: 'qwen/qwen3.8-27b' })];
+  for (const failure of [
+    new Response('{}', { status: 429, headers: { 'retry-after': '2' } }), new Response('{}', { status: 503 }), new Response('{}', { status: 404 }), new Response('{}', { status: 401 }),
+    new Response('{}', { status: 402 }), new Response('{}', { status: 400 }), new Error('reset'), Response.json({ choices: [] }),
+  ]) {
+    const { fetch, calls } = scripted(failure, ok('From the second model'));
+    const waits: number[] = [];
+    const lines: string[] = [];
+    const r = await completeWithFallback(chain, req, { fetch, sleep: async (ms) => { waits.push(ms); }, log: (l) => lines.push(l) });
     assert.ok(r.ok, String(failure));
-    assert.equal(r.ok && r.text, 'From the fallback');
-    assert.equal(r.ok && r.provider, 'openrouter');
-    assert.equal(r.usedFallback, true);
-    assert.match(calls[calls.length - 1].url, /fallback\.invalid/);
+    assert.equal(r.text, 'From the second model');
+    assert.equal(r.model, 'openai/gpt-oss-20b');
+    assert.deepEqual(waits, [], 'no waiting while another model can answer');
+    assert.equal(calls.length, 2);
+    assert.equal(JSON.parse(lines.at(-1)!).model, 'openai/gpt-oss-20b', 'the log names the model that answered');
   }
 });
 
-test('fallback: not used for errors a second provider cannot fix (bad request, auth), nor when none is configured', async () => {
-  const fb = cfg({ provider: 'openrouter', baseUrl: 'https://fallback.invalid/v1', model: 'm' });
-  for (const status of [400, 401]) {
-    const { fetch, calls } = scripted(new Response('{}', { status }), ok());
-    const r = await completeWithFallback(cfg(), fb, req, { fetch, ...quiet });
-    assert.equal(r.ok, false);
-    assert.equal(calls.length, 1, `status ${status}`);
-  }
-  const { fetch, calls } = scripted(new Response('{}', { status: 503 }));
-  const r = await completeWithFallback(cfg({ maxRetries: 0 }), null, req, { fetch, ...quiet });
-  assert.equal(r.ok, false);
-  assert.equal(r.ok || r.kind, 'upstream');
-  assert.equal(calls.length, 1);
+test('chain: when nobody answers, a limit or outage is reported before a later setup error; too large goes back to be trimmed', async () => {
+  const chain = [cfg(), cfg({ model: 'b' })];
+  const run = (...steps: (Response | Error)[]) => { const s = scripted(...steps); return completeWithFallback(chain, req, { fetch: s.fetch, ...quiet }).then((r) => ({ r, n: s.calls.length })); };
+  const st = (status: number) => new Response('{}', { status });
+  const kind = (x: { r: Awaited<ReturnType<typeof completeWithFallback>> }) => x.r.ok ? 'ok' : x.r.kind;
+  assert.equal(kind(await run(st(429), st(404))), 'rate_limit');
+  assert.equal(kind(await run(st(401), st(401))), 'auth');
+  const large = await run(st(413), ok());
+  assert.deepEqual([large.n, large.r.ok || large.r.upstreamStatus], [1, 413]);
+  const later = await run(st(429), st(413));
+  assert.deepEqual([kind(later), later.r.ok || later.r.upstreamStatus], ['rate_limit', 413]);
+});
+
+test('chain: each model gets its own fields; OpenRouter only passes requests to companies that do not keep them; thinking is never shown', async () => {
+  const sent = async (over: Partial<LlmConfig>, reply = 'Hi') => {
+    const s = scripted(ok(reply));
+    const r = await complete(cfg({ maxRetries: 0, ...over }), req, { fetch: s.fetch, ...quiet });
+    return { body: s.calls[0].body, text: r.ok ? r.text : r.kind };
+  };
+  const or = (await sent({ provider: 'openrouter', model: 'z/m:free' })).body;
+  assert.deepEqual(or.provider, { data_collection: 'deny', zdr: true });
+  assert.equal(or.reasoning.exclude, true);
+  const qwen = (await sent({ model: 'qwen/qwen3.8-27b' })).body;
+  assert.deepEqual([qwen.reasoning_effort, qwen.reasoning_format, qwen.provider], ['none', 'hidden', undefined]);
+  assert.equal((await sent({ model: 'openai/gpt-oss-20b' })).body.reasoning_effort, 'medium');
+  assert.equal((await sent({}, '<think>They want 20 sets.</think>\n\nDo 10 sets.')).text, 'Do 10 sets.');
+  assert.equal((await sent({}, '<think>They want 20')).text, 'malformed', 'cut off while thinking: no answer');
 });
 
 test('deadline: a request-wide deadline caps each call, and a fallback only gets the time that is left', { timeout: 3000 }, async () => {
@@ -266,7 +313,7 @@ test('deadline: a request-wide deadline caps each call, and a fallback only gets
   const fb = cfg({ provider: 'openrouter', baseUrl: 'https://fallback.invalid/v1', model: 'm', maxRetries: 0 });
   const { fetch, calls } = scripted('hang', 'hang');
   const t0 = Date.now();
-  const r = await completeWithFallback(cfg({ maxRetries: 0 }), fb, { ...req, deadline: t0 + 400 }, { fetch, ...quiet });
+  const r = await completeWithFallback([cfg({ maxRetries: 0 }), fb], { ...req, deadline: t0 + 400 }, { fetch, ...quiet });
   const took = Date.now() - t0;
   assert.equal(r.ok, false);
   assert.equal(calls.length, 2, 'the primary was cut short so the fallback still had time');
@@ -279,15 +326,6 @@ test('deadline: no call starts once the deadline has passed', async () => {
   assert.equal(r.ok || r.kind, 'timeout');
   assert.equal(calls.length, 0);
 });
-
-test('fallback: when both fail, the fallback failure is reported', async () => {
-  const fb = cfg({ provider: 'openrouter', baseUrl: 'https://fallback.invalid/v1', model: 'm', maxRetries: 0 });
-  const { fetch } = scripted(new Response('{}', { status: 503 }), new Response('{}', { status: 503 }), new Response('{}', { status: 401 }));
-  const r = await completeWithFallback(cfg(), fb, req, { fetch, ...quiet });
-  assert.equal(r.ok, false);
-  assert.equal(r.ok || r.kind, 'auth');
-});
-
 
 test('AI_DISABLED is a kill switch: any configured provider reads as not configured', () => {
   const env = (extra: Record<string, string>) => (k: string) => ({ LLM_API_KEY: 'k', ...extra } as Record<string, string>)[k];
