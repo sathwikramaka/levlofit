@@ -301,7 +301,7 @@ const TOTAL_ROW = /^\W*((daily|day|grand|sub|your|plan)[\s-]*)?(totals?|targets?
 /** A model-written table about food, rebuilt from the food data; null when it is not one. */
 function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | null {
   const head = cellsOf(lines[0]).map(clean);
-  const macro = head.map((h) => NUTRIENT.test(h));
+  const macro = head.map((h) => NUTRIENT.test(h) && !/\bfoods?\b/i.test(h)); // "Foods (High-Protein Focus)" holds foods
   const hasMacro = macro.some(Boolean);
   const body = lines.slice(2).map(cellsOf);
   const total = body.some((r) => TOTAL_ROW.test(r[0] ?? ''));
@@ -662,7 +662,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       if (tables && /\buntil you (reach|hit)\b/i.test(s)) { dropped = true; continue; }
       const plain = plainText(s);
       if (l.soyaCap !== null && MORE_SOYA.test(plain) && !NOT_MORE.test(plain) && (soya || 25) + 25 > l.soyaCap) { dropped = true; continue; }
-      if (shown.length && SUMS.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
+      if (shown.length && (SUMS.test(plain) || /\b(this|that|it|these)\b[^.]*\b(hits?|meets?|reach(es)?|covers?)\b/i.test(plain)) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
       const capped = l.soyaCap && !LIMIT_TALK.test(s) ? capSoyaText(s, l.soyaCap) : s;
       // "Add roughly 43 g more protein tonight": the advice stays, the model's number goes.
       const vague = tables ? capped : capped.replace(/(?:\b(?:roughly|about|around|another|an extra|approximately)\s+)?[≈~]?\d+(?:\s*[-–]\s*\d+)?\s*g (?:more|extra)(?= (?:of )?protein\b)/gi, (m) =>
