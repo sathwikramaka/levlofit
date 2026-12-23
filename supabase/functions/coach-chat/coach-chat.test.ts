@@ -3826,6 +3826,9 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   const ate3 = built('Add legumes.\n\n| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |\n| Lunch | 2 rotis + 150 ml cooked dal + 100 g paneer |\n| Dinner | 100 g boiled rajma + 150 g cooked rice |', { message: 'I ate 40 g oats with 200 ml milk, 2 rotis with dal, and 100 g paneer today. How much protein am I short?', person: {} });
   assert.match(ate3, /Together that is about 839 kcal and 45 g of protein\. Your plan's target is 172 g a day, so about 127 g is left/);
   assert.doesNotMatch(ate3, /\| Dinner/);
+  assert.match(built("From the app's food data: 100 g paneer has about 19 g of protein and 258 kcal.\n\nPaneer is filling.", { message: 'and paneer?', person: {} }), /^From the app's food data: 100 g paneer has about 258 kcal and 19 g of protein\./);
+  // "What should I eat today?" in Hindi is the same question: a whole day with its total.
+  assert.match(built('100 g paneer ya 25 g dry soya chunks le lo.', { message: 'Aaj kya khau? Protein kam pad raha hai yaar', person: {} }), /\| \*\*Total[^]*This day has about/);
   // The names above a menu stay with their figures.
   assert.match(built(`- **Soya chunks (dry):** 25 g soya chunks provide ~13 g protein. Use them in curries.${menu}`, { message: 'What can I use instead of paneer?', person: {} }), /- \*\*Soya chunks \(dry\):\*\* 25 g dry soya chunks have about 82 kcal and 13 g of protein\. Use them in curries\./);
 });

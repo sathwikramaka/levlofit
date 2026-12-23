@@ -1114,7 +1114,7 @@ function ownSum(l: Limits, facts: FoodFacts, reply: string): boolean {
   return leftToday(l) !== null && whole;
 }
 const FOOD_TALK = /\b(?:eat\w*|ate|foods?|meals?|diet|menu|protein|k?cal(?:ories?)?|nutrition|breakfast|lunch|dinner|snacks?|recipes?|cook\w*|hungry|fuel|khau|khana|khaana|before|after|plan my|full day)\b/i;
-const DAY_ASK = /\b(?:full|whole|one|1|entire)[- ]day\b[^.?!]*\b(?:eating|food|meals?|diet|menu)\b|\b(?:eating|food|meals?|diet|menu)\b[^.?!]*\b(?:for|of) (?:the |a |one |1 |my )?(?:full |whole |entire )?(?:day|today|tomorrow)\b|\bwhat (?:should|can|do) i eat (?:today|tomorrow)\b/i;
+const DAY_ASK = /\b(?:full|whole|one|1|entire)[- ]day\b[^.?!]*\b(?:eating|food|meals?|diet|menu)\b|\b(?:eating|food|meals?|diet|menu)\b[^.?!]*\b(?:for|of) (?:the |a |one |1 |my )?(?:full |whole |entire )?(?:day|today|tomorrow)\b|\bwhat (?:should|can|do) i eat (?:today|tomorrow)\b|\b(?:aaj|kal)\b[^.?!]*\bkya\s+(?:kha(?:u+n?|oo?n?|na)|kha sakt\w+)\b/i;
 const EQUALS = /\b(?:equals?|same|match(?:es)?|replaces?|instead of)\b/i;
 /** The protein left after what they said they ate, when they now ask what to eat for it. */
 const leftToday = (l: Limits): number | null => {
@@ -1387,7 +1387,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       const one = here.length < 4 && here.every((x) => !x.said && x.food.unit !== 'pc') ? [...plain.matchAll(/(\d+)\s*(?:g|ml)\b(?:\s+(?!g\b)[a-z]+){0,2}\s*(?:gives?|has|have|provides?|contains?|offers?|delivers?|packs|=|→)/gi)].map((x) => Number(x[1])) : [];
       if (one.length === 1) for (const x of here) if (one[0] <= x.food.max * 2 && one[0] >= x.food.portion / 5) Object.assign(x, { amount: one[0], said: true });
       // "Two eggs (12 g); milk (6 g)." without its figures says nothing.
-      const text = cut && (kept.length || tables && /[-*•]/.test(mark)) && here.length && !/\b(?:add|have|eat|try|keep|use|pair|choose|cook|mix|take|include)\b/i.test(plainText(read.text)) && plainText(read.text).trim().split(/\s+/).length < (kept.length ? 5 : 8) ? '' : read.text;
+      // "From the app's food data: 100 g paneer has 19 g" without its figure is a source of nothing (fresh run 2026-12-23).
+      const text = cut && /^\W*(?:from|per|according to|based on) the app['’]s (?:food )?data\W*$/i.test(plainText(read.text)) || cut && (kept.length || tables && /[-*•]/.test(mark)) && here.length && !/\b(?:add|have|eat|try|keep|use|pair|choose|cook|mix|take|include)\b/i.test(plainText(read.text)) && plainText(read.text).trim().split(/\s+/).length < (kept.length ? 5 : 8) ? '' : read.text;
       // The sentence went for its figure; the food in it stays where it was, with the app's own figure.
       const back = text || tables ? null : foodBack(s, plain, here, asked0, said0, facts, l);
       if (back) {
