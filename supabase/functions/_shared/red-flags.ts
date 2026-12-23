@@ -70,6 +70,70 @@ export function stripLabels(reply: string): string {
   return reply.replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(DUE_HEADING, '$1Check-in').replace(/[ \t]+\n/g, '\n');
 }
 
+/**
+ * Data field names from the context the model was sent ("proteinPerMeal", "PLAN.nutrition.energyKcal"), in plain words
+ * (live test 2026-12-23). Only names that are keys in [context] change, so "mmHg" or a product name never does.
+ */
+export function plainNames(reply: string, context: string): string {
+  const keys = new Set([...context.matchAll(/"([a-z]+(?:[A-Z0-9][a-z0-9]*)+)":/g)].map((m) => m[1]));
+  return reply.replace(/(?<![\w/@-])(?:[A-Za-z]+\.)*([a-z]+[A-Z]\w*)\b/g, (whole, name: string) =>
+    keys.has(name) ? name.replace(/(?:Kcal|Ml|G)$/, '').replace(/([A-Z]|\d+)/g, ' $1').toLowerCase() : whole);
+}
+
+// ---- food table totals ------------------------------------------------------------------------------------------
+
+const NUTRIENT = /\b(k?cal(ories)?|energy|protein|carb(s|ohydrates?)?|fat|fib(re|er))\b|^[pcf](\s*\(?\s*g(rams?)?\s*\)?)?$/i;
+const cellsOf = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+const NUMBER = /^([~≈*_\s]*)(\d{1,3}(?:[,\s]\d{3})+|\d+)(\.\d+)?(\s*(?:k?cal|g)?[*_\s]*)$/i;
+const valueOf = (cell: string) => {
+  const m = NUMBER.exec(cell);
+  return m ? Number(m[2].replace(/[,\s]/g, '') + (m[3] ?? '')) : null;
+};
+
+/**
+ * The Total row of a food table, added up here and not by the model (live test 2026-12-23: meals of 2,200 kcal under a
+ * total of 2,300). Only kcal, protein, carbs, fat and fibre columns where every cell is one plain number; a difference
+ * that rounding explains stays. After a corrected table, a sentence that repeats the wrong total as a total is dropped.
+ */
+export function fixTotals(reply: string): string {
+  const lines = reply.split('\n');
+  const wrong: { line: number; value: number }[] = [];
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!lines[i].includes('|') || !/^\s*\|?[\s:|-]*-[\s:|-]*$/.test(lines[i + 1]) || !lines[i + 1].includes('|')) continue;
+    const head = cellsOf(lines[i]).map((c) => c.replace(/[*_]/g, '').trim());
+    let end = i + 2;
+    while (end < lines.length && lines[end].includes('|')) end++;
+    const rows = lines.slice(i + 2, end).map(cellsOf);
+    const isTotal = (r: string[]) => /^\W*((daily|day|grand|sub)[\s-]*)?totals?\b/i.test(r[0] ?? '');
+    const at = rows.findIndex(isTotal);
+    // Two total rows (subtotals) or a first column that is not food (an energy sum: maintenance, deficit): left alone.
+    if (at < 2 || rows.filter(isTotal).length > 1 || !/\b(meals?|foods?|dish(es)?|items?|snacks?|ingredients?|sources?|time|when)\b/i.test(head[0])) continue;
+    const total = [...rows[at]];
+    head.forEach((h, c) => {
+      if (c === 0 || !NUTRIENT.test(h) || /(per|\/)\s*100/i.test(h) || total[c] === undefined) return;
+      const parts = rows.slice(0, at).map((r) => valueOf(r[c] ?? ''));
+      const said = valueOf(total[c]);
+      if (said === null || parts.some((p) => p === null)) return;
+      const sum = Math.round(parts.reduce<number>((n, p) => n + p!, 0) * 10) / 10;
+      if (Math.abs(sum - said) <= at / 2) return;
+      total[c] = total[c].replace(NUMBER, (_m, pre, _n, _d, post) => `${pre}${sum.toLocaleString('en-US')}${post}`);
+      wrong.push({ line: end, value: said });
+    });
+    if (total.some((c, k) => c !== rows[at][k])) lines[i + 2 + at] = `| ${total.join(' | ')} |`;
+    i = end - 1;
+  }
+  if (!wrong.length) return reply;
+  return lines.flatMap((l, n) => {
+    const old = wrong.filter((w) => n >= w.line).map((w) => w.value);
+    if (!old.length || l.includes('|')) return [l];
+    const [, mark, body] = /^(\s*(?:[-*>]\s+|\d+\.\s+)?)(.*)$/.exec(l)!;
+    const kept = body.split(/(?<=[.!?][*_]*)\s+/).filter((s) => !(/\btotals?\b|\badds? up\b/i.test(s) &&
+      [...s.matchAll(/\d{1,3}(?:[,\s]\d{3})+|\d+/g)].some((m) => old.includes(Number(m[0].replace(/[,\s]/g, ''))))));
+    const text = kept.join(' ');
+    return text === body.split(/(?<=[.!?][*_]*)\s+/).join(' ') ? [l] : text ? [mark + text] : [];
+  }).join('\n');
+}
+
 // Solid foods are given in grams, never millilitres (live test: "rice or roti, about 150ml cooked").
 const SOLID = /\b(rice|roti|chapati|chapatti|paratha|oats|poha|upma|paneer|tofu|chicken|fish|eggs?|vegetables?|sabzi|idli|dosa|millets?|quinoa|potato(es)?|chana|rajma|sprouts|soya chunks|bread|pasta|noodles)\b/i;
 const LIQUID = /\b(milk|water|dal|curry|gravy|soup|juice|buttermilk|chaas|lassi|raita|curd|yogh?urt|shake|smoothie|tea|coffee|oil|ghee|sambar|rasam|kadhi)\b/i;

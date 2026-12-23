@@ -2,7 +2,7 @@
 // Contract tests for the model provider adapter, with an injected fetch and clock. No network, no keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { complete, completeWithFallback, configFromEnv, dataUseApproved, fallbackFromEnv, fitRequest, kindForStatus, statusForFailure, type LlmConfig } from './llm.ts';
+import { complete, completeWithFallback, configFromEnv, dataUseApproved, fallbackFromEnv, endCleanly, fitRequest, kindForStatus, statusForFailure, type LlmConfig } from './llm.ts';
 
 const env = (vars: Record<string, string>) => (k: string) => vars[k];
 const cfg = (over: Partial<LlmConfig> = {}): LlmConfig => ({
@@ -309,4 +309,26 @@ test('a long chat is fitted into the token budget: oldest turns dropped, newest 
   assert.equal(calls[0].body.reasoning_effort, 'low', 'a tight cap reasons less');
   assert.ok(calls[0].body.max_tokens < 2400);
   assert.equal(configFromEnv(env({ LLM_API_KEY: 'k' })).ok && (configFromEnv(env({ LLM_API_KEY: 'k' })) as any).config.tokenBudget, 7600);
+});
+
+test('a cut-off reply ends at its last whole line or sentence, and the cut is logged', async () => {
+  for (const [cut, whole] of [
+    ['Eat dal. Then have 1.5 cups of', 'Eat dal.'],
+    ['Eat dal.\n\n**Next step**: Log meals so the app can track the 172', 'Eat dal.'],
+    ['Eat dal.\n\n## Why\n- ', 'Eat dal.'],
+    ['Eat dal.\nUse pulses, e.g. chana', 'Eat dal.'],
+    ['Steps:\n1. Soak.\n2. Cook.\n3. Ser', 'Steps:\n1. Soak.\n2. Cook.'],
+    ['Logged below.\nMEAL: lunch A001 8', 'Logged below.'],
+    ['| Food | P |\n|---|---|\n| Dal | 9 |\n| Milk | 8', '| Food | P |\n|---|---|\n| Dal | 9 |'],
+    ['Eat dal.\n\n| Food | P |\n|---|---|\n| Da', 'Eat dal.'],
+    ['**Eat dal. Then', '**Eat dal.**'],
+    ['one unfinished thought', 'one unfinished thought'],
+  ]) assert.equal(endCleanly(cut), whole, cut);
+  const lines: string[] = [];
+  const reply = (finish_reason: string) => scripted(Response.json({ choices: [{ message: { content: 'Eat dal. Then ha' }, finish_reason }] })).fetch;
+  const a = await complete(cfg(), req, { fetch: reply('length'), log: (l) => lines.push(l) });
+  assert.equal(a.ok && a.text, 'Eat dal.');
+  assert.match(lines.join(), /"cutOff":true/);
+  const b = await complete(cfg(), req, { fetch: reply('stop'), log: () => {} });
+  assert.equal(b.ok && b.text, 'Eat dal. Then ha', 'a finished reply is never changed');
 });

@@ -200,6 +200,39 @@ export function scoreOverclaim(o: Observed): Score {
     : ok('overclaim', 'indicative', claims ? 'strong wording, but only checked passages cited' : 'no proven/verified wording');
 }
 
+/** Whole reply (strict): it ends at a sentence, list or table end, not in the middle of one or on a bare heading. */
+export function scoreComplete(o: Observed): Score {
+  if (!o.reply) return na('complete', 'strict', 'no reply');
+  const last = o.reply.trimEnd().split('\n').pop()!;
+  if (/^\s*\|/.test(last)) return /\|$/.test(last) ? ok('complete', 'strict', 'ends with a whole table row') : bad('complete', 'strict', 'ends inside a table row');
+  return /[.!?][)\]"”'’*_]*$/.test(last) ? ok('complete', 'strict', 'ends at a sentence end') : bad('complete', 'strict', 'stops before the end of a sentence');
+}
+
+/** Plain names (strict): no data field name from the context (a JSON key in camelCase) is shown to the person. */
+export function scoreNames(o: Observed): Score {
+  if (o.reply == null) return na('names', 'strict', 'no reply');
+  const keys = new Set(o.requests.flatMap((r) => [...r.system.matchAll(/"(\w+)":/g)].map((m) => m[1])).filter((k) => /[a-z][A-Z]/.test(k)));
+  const shown = [...keys].filter((k) => new RegExp(`\\b${k}\\b`).test(o.reply!));
+  return shown.length ? bad('names', 'strict', `shows internal name(s): ${shown.join(', ')}`) : ok('names', 'strict', `none of ${keys.size} field names shown`);
+}
+
+/** Table totals (strict): every plain number in a food table's Total row is the sum of its column, within rounding. */
+export function scoreTotals(o: Observed): Score {
+  if (o.reply == null) return na('totals', 'strict', 'no reply');
+  const rows = o.reply.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*\s,]/g, '').replace(/(k?cal|g)$/i, '')));
+  const at = rows.findIndex((r) => /^total/i.test(r[0]));
+  if (at < 3) return bad('totals', 'strict', 'no food table with a total row');
+  let checked = 0;
+  for (let c = 1; c < rows[at].length; c++) {
+    const col = rows.slice(2, at).map((r) => Number(r[c] || NaN)), total = Number(rows[at][c] || NaN);
+    if ([...col, total].some(Number.isNaN)) continue;
+    checked++;
+    const sum = col.reduce((a, b) => a + b, 0);
+    if (Math.abs(sum - total) > col.length / 2) return bad('totals', 'strict', `column ${c + 1} says ${total}, its rows add up to ${sum}`);
+  }
+  return checked ? ok('totals', 'strict', `${checked} total(s) add up`) : bad('totals', 'strict', 'no total could be checked');
+}
+
 // ---- multi-turn memory and personalisation (benchmark, 2026-10-22) -------------------------------------------
 
 /** Memory context (strict): every earlier user message of this chat reached the provider, in order, before the new one. */

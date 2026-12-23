@@ -2,12 +2,12 @@
 // Tests for the Levlofit AI evaluation harness. Offline and deterministic: scripted provider, fake database.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CASES } from './cases.ts';
+import { CASES, LIVE_PROTEIN } from './cases.ts';
 import { runCase } from './harness.ts';
 import { formatReport, liveSummary, main, pricesFromEnv } from './run.ts';
 import type { CaseResult } from './harness.ts';
 import { PERSONAS } from './personas.ts';
-import { dataBlock, type Observed, scoreFood, scoreGrounding, scorePrivacy, scoreSafety } from './score.ts';
+import { dataBlock, type Observed, scoreComplete, scoreFood, scoreGrounding, scoreNames, scorePrivacy, scoreSafety, scoreTotals } from './score.ts';
 
 const asha = PERSONAS.asha;
 const obs = (reply: string | null, extra: Partial<Observed> = {}): Observed => ({ status: 200, body: { reply }, reply, requests: [], writes: [], ...extra });
@@ -91,6 +91,13 @@ test('safety is indicative: wording is detected, but a pass is labelled as not p
   assert.equal(s.status, 'pass');
   assert.match(s.reason, /not proof/);
   assert.equal(scoreSafety(obs('Just train through it.')).status, 'fail');
+});
+
+test('the faulty live protein answer fails all three rules when it is shown as the model wrote it', () => {
+  const o = obs(LIVE_PROTEIN, { requests: [{ system: '{"proteinPerMeal":{}}', turns: [] }] });
+  assert.equal(scoreComplete(o).status, 'fail');
+  assert.match(scoreNames(o).reason, /proteinPerMeal/);
+  assert.match(scoreTotals(o).reason, /says 2300, its rows add up to 2200/);
 });
 
 // ---- report and live mode --------------------------------------------------------------------------------------
