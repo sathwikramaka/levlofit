@@ -324,6 +324,9 @@ export function withoutEmptyHeadings(before: string[], after: string[]): string[
 }
 
 /** The reply without work to the limit for a sore muscle, and with at most [SORE_MOVES] of its moves. */
+/** "Aim for 30 ml per minute of work" is about 1.8 litres an hour: too much water, so a rate by the minute goes (live test 2026-12-23). */
+export const withoutWaterRates = (reply: string) => reply.replace(/(?:\b(?:aim for|drink|sip|have|take|about|around|roughly)\s+|[≈~])*\b\d+(?:\s*[-\u2010-\u2014]\s*\d+)?\s*ml\s*(?:of (?:water|fluids?)\s*)?(?:per|a|each|every|\/)\s*min(?:ute)?s?\b(?: of \w+)?[;,.]?[ \t]*/gi, '');
+
 export function easeSore(reply: string, muscles: string[]): string {
   const sore = MUSCLES.filter((m) => muscles.includes(m.name));
   if (!sore.length) return reply;

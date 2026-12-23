@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v86 (sessions and day totals written by code; owner-approved: merge, this deploy and one live test)
+
+- Pull request 47 merged into `levlo/handbook-book` (`9e0bfef`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v85 to v86); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 20 downloaded live files equal the commit.
+- One live test with a temporary account, since deleted (nothing left, other users unchanged): 5 AI answers in 3 to 5 seconds, none "very busy". Right: a whole day of food, the lighter session from the app's week, the tapped card shown in the next answer, and the new day total with 20 g almonds added.
+- Found, fixed in the next pull request (not live): with no week sent, an invented exercise table got through, because its heading did not say "exercise".
+- Found, fixed in the next pull request (not live): the almonds answer went on to ask which meal was meant; one tip said to drink 30 ml a minute.
+
 ## 2026-12-23: coach-chat v85 (no made-up totals or internal names in an answer; owner-approved: merge, this deploy and one live test)
 
 - Pull request 46 merged into `levlo/handbook-book` (`4008a11`) after all GitHub checks passed. The merged function code equals the tested code. No migration, no secret changed.

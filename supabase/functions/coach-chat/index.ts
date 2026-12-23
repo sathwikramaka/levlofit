@@ -24,7 +24,7 @@ import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimat
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { isOwnSession, ownSession, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -768,7 +768,7 @@ export default {
         reachNote };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });
-      const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
+      const checked = easeSore(withoutWaterRates(buildFood(raw, figures, limits, own, sheet.meals)), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;
       // The question is put once over all their chats; after that the offer stays a plain line.
@@ -812,6 +812,7 @@ export default {
     const otherCard = isMoveTalk(message) || (asked && refusal === null) || planCheck?.ok === true;
     let advice = smallTalk || !loadedCheckins ? null
       : dayAdvice(loadedCheckins.facts, { message, before: inputs.recentUserMessages, food: foodTalk, session: session !== null && !otherCard });
+    if (advice?.lighter && wantsLighter) advice = null; // the answer is about the lighter session already
     if (advice && told(advice.text.split(':')[0])) advice = null;
     if (advice?.lighter) {
       const set = await ctx.supabase.from('session_changes').select('id').eq('user_id', uid).eq('day', session!.day).eq('status', 'confirmed').limit(1);
