@@ -753,7 +753,7 @@ export default {
       // Their own session comes from the week the app sent, also when the model had no room to read it.
       if (lighterDay && changes.lighter.includes(lighterDay) && asksLighter(message)) {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
-          ...raw.split('\n').filter((l) => l.includes('|') || !/\blighter\b|\bsets?\b|\bwarm-?up\b/i.test(l))].join('\n');
+          ...raw.split('\n').filter((l) => l.includes('|') || !/\blighter\b|\bsets?\b|\bwarm-?up\b|:[*_\s]*$/i.test(l))].join('\n');
       }
       if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas);
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);

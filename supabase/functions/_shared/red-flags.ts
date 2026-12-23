@@ -422,7 +422,7 @@ const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.s
   return kept.length === all.length ? [l] : kept.length ? [mark + kept.join(' ')] : [];
 }).join('\n').trim() || reply;
 /** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
-export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
+export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:eat\w*|foods?|meals?|diet|sabzi|curry|spic\w+|salt\w*|oil\w*|sugar\w*|turmeric|haldi|ginger|berries|omega\S*)\b/i.test(s) && !/\b(?:doctors?|physio\w*|stop|swoll?en|swell\w*|medic\w*)\b/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
 /** Jump squats offered to someone who has just said they are 62: a fall costs more than the jump gives. A warning about jumps stays. */
 export const withoutJumps = (reply: string, message: string) => (/\bi(?:['’]?m| am) (?:a |now |already )?(?:[6-9]\d)\b(?! ?(?:kg|kilos?|cm|min))/i.test(message) && !/\bjump/i.test(message)
   ? withoutSentences(reply, (s) => /\b(?:jump(?:s|ing)?(?: squats?| rope| lunges?)?|box jumps?|burpees?|plyometric\w*)\b/i.test(s) && !/\b(?:avoid|skip|not|no|never|leave out|without|instead of)\b/i.test(s)) : reply);

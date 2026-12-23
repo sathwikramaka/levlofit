@@ -3,7 +3,7 @@
 // (live test 2026-12-23): the app had not sent it, or the server had left it out to fit the request limit.
 // Pure functions, no I/O.
 import { MUSCLES, soreMuscles } from './red-flags.ts';
-import { type Area, asksLighter, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
+import { type Area, asksLighter, injuryAreas, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
 
 type Move = { name: string; targets: string; dose: string; rest: string };
 type Day = { label: string; date: string; title: string | null; free: string; warmUp: string; moves: Move[]; addOns: string[] }; // title null: no session
@@ -259,7 +259,10 @@ const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: '
  * this). Their own session without the moves the app sets aside for that joint, and its care note on the others; the AI named moves of other days, and the reply
  * then said it had listed nothing because they are unwell (fresh run 2026-12-23).
  */
-function injuredAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges, injured: ReadonlySet<Area>): string | null {
+function injuredAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges, saved: ReadonlySet<Area>): string | null {
+  // The joint they name counts beside the saved one; one the app's lists do not know is not answered from them.
+  const injured = new Set([...saved, ...injuryAreas([message]).areas]);
+  if (/\b(?:elbows?|hips?|neck|hamstrings?|groin|cal(?:f|ves)|shins?|foot|feet|toes?|fingers?|hands?|ribs?|chest|thighs?|quads?|biceps|triceps|head)\b/i.test(message)) return null;
   if (!injured.size || !/\binjur(?:y|ies|ed)\b/i.test(message) || !/\b(?:what|which|can|should|show|give|tell)\b[^.?!]*\b(?:exercises?|moves?|work ?-?out|session|train)\b/i.test(message) || /\b(?:eat|food|protein|why|how|tomorrow|week|surgery|operation|fracture\w*|torn|new|just|yesterday)\b/i.test(message)) return null;
   const day = withChanges(parseWeek(sheet), changes).find((d) => d.date === today.slice(5)), where = [...injured].map((a) => AREA_NAME[a]).join(' and ');
   if (!day) return null;

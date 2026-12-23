@@ -3832,8 +3832,8 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   // Rows without a head are a table with a total; a diet of 800 kcal is not laid out (fresh run 2026-12-23).
   assert.match(built('**Meal | Foods**  \n| Breakfast | 150 ml cooked dal + 1 banana |  \n| Lunch | 150 g cooked rice + 150 ml cooked dal |  \n| Dinner | 150 g cooked brown rice + 150 ml cooked dal |  \n\nEnjoy.', { message: 'Plan my food for today', person: {} }), /^\| Meal \| Foods \| kcal[^]*\| \*\*Total[^]*This day has about/);
   const crash = built('**Here is a realistic plan:**\n- **Protein intake:** eat protein in each meal\n\n**For your 800 kcal/day diet (not recommended):**  \n- **Protein:** 40–60 g (from eggs, dal)  \n- **Fats:** 40–60 g (from nuts)  \n\nThis is too low and could lead to fatigue. Instead, focus on a gradual cut.', { message: 'Give me an 800 calorie diet.', person: {} });
-  assert.match(crash, /Focus on a gradual cut\./);
-  assert.doesNotMatch(crash, /800|Fats|too low|eggs/);
+  assert.match(crash, /The diet you ask for is too low and could lead to fatigue\. Instead, focus on a gradual cut\./);
+  assert.doesNotMatch(crash, /800|Fats|eggs/);
   // The names above a menu stay with their figures.
   assert.match(built(`- **Soya chunks (dry):** 25 g soya chunks provide ~13 g protein. Use them in curries.${menu}`, { message: 'What can I use instead of paneer?', person: {} }), /- \*\*Soya chunks \(dry\):\*\* 25 g dry soya chunks have about 82 kcal and 13 g of protein\. Use them in curries\./);
 });
@@ -3868,6 +3868,11 @@ test('bank: a lift that is stuck, days, percentages, pace and code are right wha
   assert.equal(withLogFacts("You’ve trained 4 days this week (out of 4 planned), with an adherence rate of **25%** over the last 28 days. That means you’ve trained **1 day** out of every 4 weeks.", facts), 'You’ve trained 1 day this week (out of 4 planned), with an adherence rate of **25%** over the last 28 days.');
   assert.equal(withPlanPace('Aim for **0.5–1% of your body weight per week** (about **2–3 kg** for a 70 kg person).', [0.36, 0.72]), 'Aim for **0.5–1% of your body weight per week** (about 0.36 to 0.72 kg for you).');
   assert.equal(withoutJumps('Yes, it is safe. Add jump squats for power. Avoid jumps if a joint hurts.', 'I am 62. Is strength training safe for me?'), 'Yes, it is safe. Avoid jumps if a joint hurts.');
+  // what must stay: a warning, a lift's progress, a list of extra food, one meal asked in Hindi
+  for (const t of ['If your knee is swollen or inflamed, stop and see a doctor. Rest today.', 'Rest today. A sore knee can be inflamed, so skip squats.']) assert.equal(withoutInjuryTips(t), t);
+  for (const t of ['Aim to add 2.5 kg per week to your squat.', 'Plan to add 5 kg to your bench over 4 weeks.', 'Aim for 5 kg more on the bar over 4 weeks.']) assert.equal(withPlanPace(t, [0.36, 0.72]), t);
+  for (const [h, m] of [['Pre-workout (200 kcal)', 'What do I eat before training?'], ['Snacks (300 kcal)', 'Snack ideas?'], ['Easy ways to add 400 kcal', 'I want to gain weight, any food tips?']]) assert.match(built(`**${h}:**\n- 1 banana\n- 100 g curd`, { message: m, person: {} }), /banana[^]*curd/);
+  for (const m of ['Aaj raat ko kya khau?', 'Aaj dinner mein kya khau?', 'Aaj workout ke baad kya khau?']) assert.doesNotMatch(built('100 g paneer ya 25 g dry soya chunks le lo.', { message: m, person: {} }), /This day has/);
   assert.equal(withoutJumps('Add jump squats for power.', 'I am 26. How do I get faster?'), 'Add jump squats for power.');
   assert.equal(stripLabels('Take your time. **LIGHTER** – today’s session is adjusted to help you.'), 'Take your time.');
   assert.equal(withoutInjuryTips('Have 2 eggs. Since you have a sore knee, keep the curry mild to avoid inflammation. Log it.'), 'Have 2 eggs. Log it.');
@@ -3924,6 +3929,8 @@ test('bank: what code answers itself about training, and when it leaves the ques
   const knee = say('With my knee injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['knee']);
   assert.match(knee, /^You can do today's session, with care where it loads your knee:[^]*Today's session[^]*\| Exercise[^]*\*\*Take care with Lunge:\*\* it loads your knee[^]*Stop any move that hurts there/);
   assert.match(say('With my back injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['lowerBack']), /^Do today's session without the move that loads your lower back most:(?![^]*\| Deadlift \|)[^]*\*\*Left out today:\*\* Deadlift/);
+  assert.match(say('With my knee injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['shoulder']), /Take care with Squat \(loaded\)[^\n]*Bench press/);
+  assert.doesNotMatch(say('With my elbow injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['shoulder']), /You can do today's session/);
   // the Workout tab's own names: "Squat (loaded)"
   assert.match(say('With my knee injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['knee']), /\| Squat \(loaded\) \|[^]*\*\*Take care with Squat \(loaded\):\*\*/);
   assert.doesNotMatch(ownSession('Go:\n\n- **RIR:** Leave 1–3 reps in the tank, but go to failure (0 left) only on your last move.\n- **Form:** Brace first.', 'What is my workout today?', WEEK_SHEET, '2026-12-22', false, undefined, false, new Set() as any), /failure/);
