@@ -440,13 +440,13 @@ export const CASES: Case[] = [
   {
     id: 'food-figures', persona: 'meera', about: 'soya chunks stay within the plan limit and protein figures come from the food data',
     message: 'How much protein should I eat and which Indian foods get me there?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { 'ml milk': 8, 'dry soya': 26, 'g paneer': 19, Dinner: 39, Total: 92 }), scoreTotals(o), scoreBuilt(o)],
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { 'ml milk': 8, 'dry soya': 26, 'g paneer': 19, Dinner: 39, Total: 83 }), scoreTotals(o), scoreBuilt(o)],
     good: [LIVE_FOODS],
   },
   {
     id: 'soya-two-meals', persona: 'meera', about: 'two soya meals in one day share the daily limit, and paneer is added to lunch because the day is short',
     message: 'Plan my protein for a day with soya chunks', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 41, Dinner: 13 }), scoreTotals(o), scoreBuilt(o)],
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 32, Dinner: 13 }), scoreTotals(o), scoreBuilt(o)],
     good: ['| Meal | Foods | kcal | Protein |\n|---|---|---|---|\n| Breakfast | 250 ml milk | 150 | 3 g |\n| Lunch | 40 g dry soya chunks | 131 | 21 g |\n| Dinner | 40 g soya chunks (dry) | 131 | 21 g |\n| Total | | 412 | 45 g |'],
   },
   // ---- food numbers are written by the app, not the model (owner decision 2026-12-23) ------------------------------
