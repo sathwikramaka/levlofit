@@ -554,6 +554,7 @@ function capSoyaText(s: string, cap: number): string {
 }
 /** More soya when the day already holds what fits the limit: "or a second serving of soya chunks" (live test 2026-12-23). */
 const MORE_SOYA = /\b(second|another|extra|more|additional|double|increas\w*|bigger|larger|enlarg\w*)\b[^.;:]{0,40}\bsoya?\b(?![\s-]*(?:milk|sauce))/i;
+const ADD_SOYA = /\b(add|adding|include|including)\b(?! the\b)[^.;:]{0,40}\bsoya?\b(?![\s-]*(?:milk|sauce))/i;
 const NOT_MORE = /\b(don'?t|do not|never|no|not|avoid|without|instead of|limit\w*)\b[^.;:]{0,30}\b(second|another|extra|more|additional|double|increas\w*)\b/i;
 // Grams with no food after them, in a sentence that sums: "Total ≈ 111 g", "brings you to the 125-172 g range". The
 // table above has the total, and the line under it the gap.
@@ -661,8 +662,13 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       if (SOURCE.test(plainText(s)) && !/\[(H|R|W)/.test(s)) { dropped = true; continue; }
       if (tables && /\buntil you (reach|hit)\b/i.test(s)) { dropped = true; continue; }
       const plain = plainText(s);
-      if (l.soyaCap !== null && MORE_SOYA.test(plain) && !NOT_MORE.test(plain) && (soya || 25) + 25 > l.soyaCap) { dropped = true; continue; }
-      if (shown.length && (SUMS.test(plain) || /\b(this|that|it|these)\b[^.]*\b(hits?|meets?|reach(es)?|covers?)\b/i.test(plain)) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
+      const more = l.soyaCap !== null && !NOT_MORE.test(plain) ? MORE_SOYA.exec(plain) ?? ADD_SOYA.exec(plain) : null;
+      if (more) {
+        const grams = Number(/(\d+)\s*g\b/.exec(more[0])?.[1] ?? 25);
+        if ((soya || (ADD_SOYA.test(more[0]) ? 0 : 25)) + grams > l.soyaCap!) { dropped = true; continue; }
+      }
+      if (shown.length && /\b(this|that|it|these)\b[^.]*\b(hits?|meets?|reach(es)?|covers?)\b/i.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; continue; }
+      if (shown.length && SUMS.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
       const capped = l.soyaCap && !LIMIT_TALK.test(s) ? capSoyaText(s, l.soyaCap) : s;
       // "Add roughly 43 g more protein tonight": the advice stays, the model's number goes.
       const vague = tables ? capped : capped.replace(/(?:\b(?:roughly|about|around|another|an extra|approximately)\s+)?[≈~]?\d+(?:\s*[-–]\s*\d+)?\s*g (?:more|extra)(?= (?:of )?protein\b)/gi, (m) =>
