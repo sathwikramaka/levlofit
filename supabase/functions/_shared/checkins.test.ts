@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   nextPace, plannedDays,
-  applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
+  applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, DAY_LINE, dayAdvice, withoutDayLines, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
   stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, foodAnswers,
 } from './checkins.ts';
 import { readFileSync } from 'node:fs';
@@ -377,4 +377,42 @@ test('one check-in a day counts the day in India, and a medical hold never offer
   assert.equal(dueCheckin(f).raise, null);
   const ids = cardFor('week_one', { levelTests: [], daysPerWeek: 3, medicalHold: true }).questions.flatMap((q) => ('options' in q && q.options ? q.options.map((o) => o.value) : []));
   assert.ok(!ids.includes('more') && !ids.includes('too_short') && ids.includes('fewer'));
+});
+
+test('the day after a bad day: an easier session, no doubling up, no eating less; targets stay', () => {
+  const d = (o: object, ago = -1) => ({ day: day(ago), workout: null, sleep: null, energy: null, food: null, soreness: null, ...o });
+  const ask = (daily: ReturnType<typeof d>[], over: object = {}, message = 'What should I train today?', food = false, session = true) => dayAdvice(base({ daily, ...over }), { message, food, session });
+  const sore = ask([d({ soreness: 3 })]);
+  assert.equal(sore?.lighter, true);
+  assert.match(sore!.text, new RegExp(`^${DAY_LINE}\\d+ [A-Z][a-z]+: you were very sore\\. Take today's session lighter: one set fewer`));
+  assert.equal(ask([d({ sleep: 2, energy: 2 })])?.lighter, true);
+  assert.equal(ask([d({ sleep: 1, energy: 4 })])?.lighter, true);
+  for (const fine of [d({ sleep: 2, energy: 4 }), d({ soreness: 2 }), d({ sleep: 4, energy: 5 }), d({})]) assert.equal(ask([fine]), null, JSON.stringify(fine));
+  // Yesterday or today only, and the newest one counts.
+  assert.equal(ask([d({ soreness: 3 }, -2)]), null);
+  assert.equal(ask([d({ soreness: 3 }), d({ soreness: 0 }, 0)]), null);
+  // Pain, a medical hold and pregnancy have their own rules; no session today, nothing to make lighter.
+  for (const over of [{ workouts: [{ day: day(-1), goal: 'strength', rpe: 6, notes: 'pain: stopped' }] }, { workouts: [{ day: day(0), goal: 'strength', rpe: 6, notes: null }] }, { medicalHold: true }, { pregnant: true }]) assert.equal(ask([d({ soreness: 3 })], over), null, JSON.stringify(over));
+  assert.equal(ask([d({ soreness: 3 })], {}, undefined, false, false), null);
+  assert.equal(ask([d({ soreness: 3 })], {}, 'Is creatine safe?'), null, 'only when they talk about training');
+  assert.match(ask([d({ workout: 'skipped' })])!.text, /do not add the missed sets on top/);
+  const food = ask([d({ food: 'not' })], {}, 'What should I eat?', true);
+  assert.match(food!.text, /Do not eat less now to make up for it/);
+  assert.equal(food!.lighter, false);
+  assert.equal(ask([d({ soreness: 3 })], {}, 'How should I eat today?', true), null, 'a food question is no question about training');
+  assert.equal(withoutDayLines(`Train legs.\n\n${sore!.text}`), 'Train legs.');
+});
+
+test('daily check-in answers never reach the model, not even as the reason for a check-in', () => {
+  const daily = [-3, -2, -1].map((x) => ({ day: day(x), workout: null, sleep: 1, energy: 1, food: 'not', soreness: 3 }));
+  const past = [{ kind: 'low_recovery', reason: 'x', created_at: `${day(-5)}T10:00:00Z`, answered_at: `${day(-5)}T10:00:00Z`, dismissed_at: null, answers: { load: 'shorter' } }];
+  const text = coachBrief({ facts: base({ daily, past }), due: { kind: 'low_recovery', reason: 'Your last 3 check-ins rate sleep or energy low.' } });
+  assert.doesNotMatch(text, /sleep|energy|sore|recovery|run down|DUE/i);
+});
+
+test('food under target: an outdated protein target alone raises nothing', () => {
+  const foodDays = [-6, -5, -4, -3, -2].map((x) => ({ day: day(x), kcal: 2000, proteinG: 80, entries: 4 }));
+  const f = { foodDays, kcalTarget: 2200, proteinTarget: 172, workouts: sessions([-2]) };
+  assert.ok(kinds(base(f)).includes('food_off'));
+  assert.ok(!kinds(base({ ...f, proteinOld: true })).includes('food_off'));
 });

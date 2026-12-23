@@ -3,7 +3,7 @@
 // is already allowed (this card never asks); water comes from the dashboard's own load.
 import 'package:flutter/material.dart';
 
-import 'checkin.dart' show CheckInSheet, supabaseCheckIns;
+import 'checkin.dart' show CheckInSheet, dayAfterAdvice, supabaseCheckIns;
 import 'food_diary.dart' show diaryTotals, supabaseDiary;
 import 'game.dart' show bumpGame, gameRefresh;
 import 'icons.dart';
@@ -48,12 +48,16 @@ class YourDayCard extends StatefulWidget {
     required this.stepsTarget,
     required this.onWater,
     required this.onFood,
+    this.training = false,
     this.load,
+    this.loadYesterday,
     this.now,
   });
   final int waterMl, waterTarget, stepsTarget;
   final num? kcalTarget;
   final VoidCallback onWater, onFood;
+  final bool training; // a session today and no medical hold
+  final Future<Map<String, dynamic>?> Function(String day)? loadYesterday; // tests only
   final Future<DayNumbers> Function(DateTime today)? load; // tests only
   final DateTime Function()? now; // tests only
 
@@ -63,6 +67,7 @@ class YourDayCard extends StatefulWidget {
 
 class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
   DayNumbers? _n;
+  Map<String, dynamic>? _yesterday; // yesterday's check-in, for today's advice
 
   DateTime get _today {
     final n = (widget.now ?? DateTime.now)();
@@ -92,6 +97,11 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
   Future<void> _read() async {
     final n = await (widget.load ?? loadDayNumbers)(_today);
     if (mounted) setState(() => _n = n);
+    final y = _today.subtract(const Duration(hours: 12)); // noon the day before, whatever the clock change
+    try {
+      final c = await (widget.loadYesterday ?? supabaseCheckIns.load)(isoDate(y));
+      if (mounted) setState(() => _yesterday = c);
+    } catch (_) {} // advice only: without the read there is none
   }
 
   Future<void> _checkIn() async {
@@ -116,6 +126,7 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
     final kcal = n?.kcal;
     final target = widget.kcalTarget;
     final checked = n?.checkIn != null && n!.checkIn!.values.any((v) => v != null);
+    final advice = dayAfterAdvice(_yesterday, training: widget.training);
     final rings = <Widget>[
       _MiniRing(
         area: Area.water,
@@ -151,6 +162,8 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.only(left: 6, bottom: 12), child: Text('YOUR DAY', style: monoLabel(context))),
           Row(children: [for (final r in rings) Expanded(child: r)]),
+          if (advice != null)
+            Padding(padding: const EdgeInsets.fromLTRB(6, 12, 6, 2), child: Text(advice, style: Theme.of(context).textTheme.bodyMedium)),
         ]),
       ),
     );

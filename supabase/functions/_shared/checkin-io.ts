@@ -6,6 +6,7 @@
 // settings go through the person's own client (their row-level rights), like a save from Protocol.
 import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, foodAnswers, type PastCheckin, DAY_MS } from './checkins.ts';
 import { summariseFoodLog } from './coach-context.ts';
+import { proteinOutdated } from './plan-change.ts';
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -24,7 +25,7 @@ export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>;
  */
 export async function readCheckinFacts(db: Db, uid: string, today: string, opts: { lifts: boolean; weights?: boolean }): Promise<Loaded | null> {
   const [plan, profile, goals, workouts, lifts, weights, food, daily, tests, past, diet] = await Promise.all([
-    db.from('generated_plans').select('plan, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    db.from('generated_plans').select('plan, input, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     db.from('profiles').select('sex, days_per_week, session_minutes, injuries, health_flags, body_type, daily_activity, sleep_hours').eq('id', uid).maybeSingle(),
     db.from('user_goals').select('goal, priority, experience').eq('user_id', uid).order('priority', { ascending: true }),
     db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 180)).order('performed_on', { ascending: true }).limit(1000),
@@ -33,7 +34,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
       : Promise.resolve({ data: [], error: null }),
     opts.weights === false ? Promise.resolve({ data: [], error: null }) : db.from('body_metrics').select('measured_on, weight_kg').eq('user_id', uid).gte('measured_on', isoDaysAgo(today, 42)).order('measured_on', { ascending: true }).limit(200),
     db.from('food_log').select('day, grams, foods(kcal, protein_g, fat_g, carb_g, fiber_g), packaged_foods(kcal, protein_g, fat_g, carb_g, fiber_g)').eq('user_id', uid).gte('day', isoDaysAgo(today, 14)).order('day', { ascending: true }),
-    db.from('daily_checkins').select('day, workout, sleep, energy').eq('user_id', uid).gte('day', isoDaysAgo(today, 21)).order('day', { ascending: true }),
+    db.from('daily_checkins').select('day, workout, food, sleep, energy, soreness').eq('user_id', uid).gte('day', isoDaysAgo(today, 21)).order('day', { ascending: true }),
     db.from('fitness_tests').select('test, tested_on').eq('user_id', uid).order('tested_on', { ascending: true }).limit(200),
     db.from('coach_checkins').select('id, kind, reason, created_at, answered_at, dismissed_at, answers').eq('user_id', uid).order('created_at', { ascending: false }).limit(200),
     db.from('dietary_profiles').select('supplements, diet_pace, diet_type, restrictions, other_restrictions, health_conditions').eq('user_id', uid).maybeSingle(),
@@ -53,7 +54,9 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     mainGoal: goalIds[0] ?? null,
     weightGoal: typeof p.weightGoal === 'string' ? p.weightGoal : null,
     kcalTarget: typeof n.energyKcal === 'number' ? n.energyKcal : null,
+    // A target from an older plan rule is no reason to say their food is under it; the energy target still counts.
     proteinTarget: typeof n.proteinG === 'number' ? n.proteinG : null,
+    proteinOld: proteinOutdated(plan.data.input, p),
     medicalHold: p.medicalHold === true || flags.some((f) => f !== 'pregnancy'),
     pregnant: flags.includes('pregnancy'),
     levelTests: ((p.levelTests as { id: string }[] | undefined) ?? []).map((t) => t.id),
@@ -61,7 +64,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     lifts: ((lifts.data ?? []) as Record<string, unknown>[]).map((l) => ({ exercise: String(l.exercise_id), day: String(l.performed_on), reps: Number(l.reps), kg: l.kg == null ? null : Number(l.kg) })),
     weights: ((weights.data ?? []) as Record<string, unknown>[]).filter((w) => Number(w.weight_kg) > 0).map((w) => ({ day: String(w.measured_on), kg: Number(w.weight_kg) })),
     foodDays: summariseFoodLog((food.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: d.day, kcal: d.kcal, proteinG: d.proteinG, entries: d.entries })),
-    daily: ((daily.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: String(d.day), workout: (d.workout as string | null) ?? null, sleep: (d.sleep as number | null) ?? null, energy: (d.energy as number | null) ?? null })),
+    daily: ((daily.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: String(d.day), workout: (d.workout as string | null) ?? null, sleep: (d.sleep as number | null) ?? null, energy: (d.energy as number | null) ?? null, food: (d.food as string | null) ?? null, soreness: (d.soreness as number | null) ?? null })),
     tests: ((tests.data ?? []) as { test: string; tested_on: string }[]),
     past: ((past.data ?? []) as PastCheckin[]),
     ...(diet.data ? { food: { diet: diet.data as Record<string, unknown>, conditions: (diet.data.health_conditions as string[] | null) ?? [], proteinFrom: Array.isArray(n.proteinRangeG) && typeof n.proteinRangeG[0] === 'number' ? n.proteinRangeG[0] : null, proteinFull: typeof n.proteinFullG === 'number' ? n.proteinFullG : null } } : {}),

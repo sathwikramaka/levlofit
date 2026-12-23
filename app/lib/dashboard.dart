@@ -997,6 +997,7 @@ class _Bento extends StatelessWidget {
               stepsTarget: switch (data.profile['birth_year']) { final int y when now.year - y >= 60 => 6000, _ => 8000 },
               onWater: () => onOpen(_Tab.hydration),
               onFood: () => onOpen(_Tab.foodDiary),
+              training: isTrainingDay && plan['medicalHold'] != true,
             ),
           'fuel' => _FuelTile(plan: plan, proteins: data.proteins),
           'body' => _BodyTile(plan: plan),

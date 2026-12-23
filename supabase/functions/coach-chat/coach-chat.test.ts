@@ -7,7 +7,9 @@ import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { generatePlan, validateInput } from '../_shared/plan-engine.ts';
 import { evidenceNote, retrieve } from '../_shared/handbook.ts';
-import { acceptSummary, firstSentences, isSmallTalk, newSuggestions, PENDING_MAX, summaryDue, SUMMARY_LABEL, SUMMARY_MAX, SUMMARY_READ, SUMMARY_RULES, restrictedMentions } from '../_shared/coach-context.ts';
+import { DAY_LINE } from '../_shared/checkins.ts';
+import { PROTEIN_OUTDATED, proteinOutdated } from '../_shared/plan-change.ts';
+import { acceptSummary, firstSentences, isSmallTalk, newSuggestions, PENDING_MAX, withoutFalseAppClaims, summaryDue, SUMMARY_LABEL, SUMMARY_MAX, SUMMARY_READ, SUMMARY_RULES, restrictedMentions } from '../_shared/coach-context.ts';
 // @ts-ignore: plain JS test double
 import { fakeClient } from '../_test/supabase-server-mock.mjs';
 
@@ -3201,4 +3203,65 @@ test('the coach offers powder only when nothing they said, saved or answered tur
   assert.match(condition, /How to close the gap with food:\*\*\n- /, 'the food changes stay with a saved condition');
   assert.match(condition, /check with your doctor/);
   assert.doesNotMatch(await ask(plan, { health_conditions: ['kidney'] }), /How to close the gap|powder/);
+});
+
+test('the coach never says the app measures heart rate or calories burnt; denials and general advice stay', () => {
+  const truth = 'The app does not measure heart rate or calories burnt.';
+  for (const x of [
+    'The Workout tab gives you a heart-rate-based calorie count.', 'Levlofit tracks your heart rate during sessions.', 'Open the Progress tab to see calories burned.',
+    'The app calculates the calories you burn from your steps.', 'You can check your pulse on the **Today** card.',
+  ]) assert.equal(withoutFalseAppClaims(`Walking is great. ${x}`), `Walking is great.\n\n${truth}`, x);
+  assert.equal(withoutFalseAppClaims('The app tracks your heart rate.'), truth, 'never an empty reply');
+  assert.equal(withoutFalseAppClaims('Use the **Warm-up** tab in your app. Start with 5 easy minutes.'), 'Start with 5 easy minutes.', 'a tab that does not exist');
+  assert.equal(withoutFalseAppClaims('Open the Diet tab. Then the **Workout** tab.'), 'Open the Diet tab. Then the **Workout** tab.');
+  for (const x of [
+    'The app does not measure your heart rate.', "Levlofit can't show calories burned.", 'Keep your heart rate where you can still talk.', 'The Diet tab shows your calories for the day.',
+    'A smartwatch shows a rough heart rate.', 'The Workout tab lists your sets and reps.', 'Walking burns about 200 calories an hour.',
+  ]) assert.equal(withoutFalseAppClaims(x), x);
+});
+
+const INPUT = { ageYears: 28, sex: 'male', heightCm: 175, weightKg: 78, weightGoal: 'recomp', goals: [{ goal: 'strength', name: 'Strength', kind: 'strength', coachLedFromLevel: null, experience: 'beginner' }], diet: 'vegetarian', restrictions: [] };
+
+test('a plan built under an older protein rule is flagged by its result, and a rebuilt or untouched one is not', async () => {
+  const now = generatePlan(validateInput(INPUT));
+  assert.equal(proteinOutdated(INPUT, now), false, 'just rebuilt');
+  assert.equal(proteinOutdated(INPUT, { nutrition: { proteinG: now.nutrition.proteinG + 47 } }), true);
+  const lifter = { ...INPUT, weightGoal: 'cut', goals: [{ ...INPUT.goals[0], goal: 'bodybuilding', name: 'Bodybuilding', experience: 'advanced' }] };
+  assert.equal(proteinOutdated(lifter, generatePlan(validateInput(lifter))), false, 'a high target the rules still give');
+  assert.equal(proteinOutdated({ ...INPUT, proteinStep: 'low' }, generatePlan(validateInput({ ...INPUT, proteinStep: 'low' }))), false);
+  assert.equal(proteinOutdated({ nonsense: true }, now), false);
+
+  const old = { ...now, nutrition: { ...now.nutrition, proteinG: now.nutrition.proteinG + 47 } };
+  const run = async (plan: unknown, message: string, last = 'Hello!') => {
+    useDb(tables({ generated_plans: { data: { plan, input: INPUT, created_at: '2026-10-01T00:00:00Z' } }, coach_messages: { data: [{ role: 'assistant', content: last }] } }));
+    fakeLlm(['Put protein in every meal.']);
+    return (await (await post({ message, threadId: THREAD })).json()).reply as string;
+  };
+  assert.ok((await run(old, 'How much protein should I eat?')).includes(PROTEIN_OUTDATED));
+  assert.ok(!(await run(old, 'How much protein should I eat?', `Hi.\n\n${PROTEIN_OUTDATED}`)).includes(PROTEIN_OUTDATED), 'once in a chat');
+  assert.ok(!(await run(old, 'How do I squat?')).includes(PROTEIN_OUTDATED));
+  assert.ok(!(await run(now, 'How much protein should I eat?')).includes(PROTEIN_OUTDATED));
+});
+
+test('after a bad day the coach offers a lighter session itself; the check-in never reaches the AI, now or in the next message', async () => {
+  const yesterday = new Date(Date.parse(`${todayIso()}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+  const daily = { data: [{ day: yesterday, workout: 'done', food: null, sleep: 1, energy: 1, soreness: 3 }] };
+  const ask = async (over: Record<string, unknown> = {}) => {
+    useDb(tables({ profiles: { data: { display_name: 'Asha', equipment: 'home', days_per_week: 3 } }, generated_plans: { data: { plan: { ...plan, medicalHold: false }, input: INPUT, created_at: '2026-10-01T00:00:00Z' } }, daily_checkins: daily, session_changes: { nextId: 7 }, ...over }));
+    fakeLlm(['Start with your warm-up.']);
+    return (await post({ message: 'What should I do in my workout today?', threadId: THREAD, today: today(), localDay: todayIso() })).json();
+  };
+  const first = await ask();
+  assert.match(first.reply, new RegExp(`^Start with your warm-up\\.\\n\\n${DAY_LINE}\\d+ [A-Z][a-z]+: you were very sore\\. Take today's session lighter`));
+  assert.deepEqual(first.change, { id: 7, kind: 'lighter', day: todayIso() });
+  const sent = () => JSON.stringify(calls.map((c) => c.body));
+  assert.doesNotMatch(sent(), /From your check-in|very sore/);
+  assert.doesNotMatch(sent(), /Today card/, 'the released app has no check-in card on Today');
+  const next = await ask({ coach_messages: { data: [{ role: 'assistant', content: first.reply }, { role: 'user', content: 'What should I do in my workout today?' }] } });
+  assert.doesNotMatch(sent(), /From your check-in|very sore/);
+  assert.match(sent(), /Start with your warm-up/);
+  assert.equal(next.reply, 'Start with your warm-up.', 'said once');
+  assert.equal(next.change, null);
+  const set = await ask({ session_changes: { data: [{ id: 3 }] } });
+  assert.equal(set.reply, 'Start with your warm-up.', 'already lighter');
 });

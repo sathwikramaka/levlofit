@@ -247,6 +247,14 @@ through the web app. People with medical conditions are told to involve a doctor
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
+- 2026-12-23 (pull request, not live): guidance the day after a daily check-in, written by code, so the answers never go to the AI provider.
+  - Very sore, sleep and energy both 2 of 5 or lower, or either at 1: a lighter session is offered (one set fewer on each move, 3 or
+    more reps left); it changes only after they confirm. Not with recent pain, a medical hold or pregnancy, which have their own rules.
+  - A missed session is not doubled up; after a food day that slipped they go back to the planned meals, never eat less.
+  - One bad day never changes calorie or protein targets; those move on trends (stall, food under target, food talk).
+  - In chat once per check-in; on Today under "Your day" from the next app release.
+- 2026-12-23 (pull request, not live): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
+  that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
 - 2026-12-22 (pull request): a coach brief from the person's own logs in every reply (sessions against plan, last
   session, food days logged, last test, recent check-in answers; weight trend only for progress questions; never health,
   pain or pregnancy answers), with the rule that only logged things happened. Live web search for current questions

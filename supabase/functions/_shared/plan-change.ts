@@ -17,6 +17,23 @@ export type PlanCheck =
   | { ok: true; field: PlanField; value: string; from: string | null; preview: PlanPreview | null }
   | { ok: false; reason: 'unknown' | 'unchanged' | 'invalid' | 'pace_needs_cut_or_bulk' | 'engine_overrides' | 'medical_hold' | 'diet_conflict'; detail?: string };
 /** The person's settings rows, for the settings the plan input does not hold. */
+/**
+ * Whether the plan engine would set another protein target today from the same answers (5 g or more apart): the plan was
+ * built under an older rule and changes only when it is rebuilt. Compared by result, so an older plan whose target still
+ * holds is never flagged. An answer the engine no longer reads is not called old.
+ */
+export function proteinOutdated(stored: unknown, plan: { nutrition?: { proteinG?: unknown } } | null | undefined): boolean {
+  const saved = plan?.nutrition?.proteinG;
+  if (typeof saved !== 'number' || !stored) return false;
+  try {
+    return Math.abs(generatePlan(validateInput(stored)).nutrition.proteinG - saved) >= 5;
+  } catch {
+    return false;
+  }
+}
+/** Said once in a chat about food. No number: the app shows the saved target until the plan is rebuilt. */
+export const PROTEIN_OUTDATED = 'Your protein target comes from an older version of the plan rules. To update it, open Workout, tap Edit goals and finish the steps: your plan is built again from your answers.';
+
 export type SettingsRows = { profile?: Record<string, unknown> | null; diet?: Record<string, unknown> | null };
 
 const SUPPS = (suppData as unknown as { items: { id: string; name: string; aliases: string[] }[] }).items;

@@ -69,6 +69,19 @@ void main() {
     expect(find.text('How did today go?'), findsOneWidget);
   });
 
+  test('the day after: lighter when very sore or run down, no doubling up, no eating less', () {
+    String? a(CheckIn? y, {bool training = true}) => dayAfterAdvice(y, training: training);
+    expect(a({'soreness': 3}), startsWith('Yesterday you were very sore. Go lighter today: one set fewer'));
+    expect(a({'sleep': 2, 'energy': 2}), contains('sleep and energy were low'));
+    expect(a({'energy': 1}), contains('very little energy'));
+    expect(a({'workout': 'skipped'}), contains('do not add the missed sets'));
+    expect(a({'soreness': 3, 'food': 'not'}, training: false), contains('do not eat less'));
+    for (final CheckIn? y in [null, {}, {'sleep': 2, 'energy': 4}, {'soreness': 2, 'food': 'followed', 'workout': 'done'}]) {
+      expect(a(y), isNull);
+    }
+    expect(a({'soreness': 3}, training: false), isNull);
+  });
+
   testWidgets('very sore shows the conservative care note', (tester) async {
     await pumpCard(tester);
     await tester.tap(find.byType(CheckInCard));

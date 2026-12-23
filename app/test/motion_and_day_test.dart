@@ -62,6 +62,18 @@ void main() {
     expect(opened, 'food');
     expect(tester.takeException(), isNull);
 
+    // Yesterday was very sore: today's advice is under the rings.
+    expect(find.textContaining('Go lighter today'), findsNothing);
+    await tester.pumpWidget(app(YourDayCard(
+      key: const ValueKey('sore'), waterMl: 0, waterTarget: 2400, kcalTarget: 2000, stepsTarget: 8000, onWater: () {}, onFood: () {}, training: true,
+      load: (_) async => (kcal: 0.0, checkIn: null, steps: null, stepsAvailable: false),
+      now: () => DateTime(2026, 12, 23, 8),
+      loadYesterday: (day) async => day == '2026-12-22' ? {'soreness': 3} : null,
+    )));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Yesterday you were very sore. Go lighter today'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
     await tester.pumpWidget(app(KeyedSubtree(key: const ValueKey('second day'), child: card((kcal: 0, checkIn: null, steps: null, stepsAvailable: false)))));
     await tester.pumpAndSettle();
     expect(find.textContaining('Steps'), findsNothing);
