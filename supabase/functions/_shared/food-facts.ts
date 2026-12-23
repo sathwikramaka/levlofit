@@ -30,7 +30,7 @@ const dal = (name: string, code: string, re: RegExp): Food[] => [
 ];
 const FOODS: Food[] = [
   { name: 'milk', code: 'FDC171265', re: /\bmilk\b/i, not: /\b(soya?|almond|oats?|coconut|rice|cashew|peanut|plant|butter|buffalo|condensed|evaporated|protein|chocolate)[\s-]+milk\b/i, ml: true, show: '250 ml', grams: 250 },
-  { name: 'curd', code: 'FDC171284', re: /\b(curd|dahi|yogh?urt)\b/i, not: /\b(hung|greek|strained|thick|skyr|protein|soya?|coconut|rice|flavou?red)\b/i, ml: true, show: '100 g', grams: 100 },
+  { name: 'curd', code: 'FDC171284', re: /\b(curd|dahi|yogh?urt)\b/i, not: /\b(hung|greek|strained|thick|skyr|protein|soya?|coconut|rice|flavou?red)\b/i, ml: true, bowl: 100, show: '100 g', grams: 100 },
   { name: 'paneer', code: 'L003', re: /\bpaneer\b/i, not: /\b(low|reduced|skim\w*|light)\b/i, show: '100 g', grams: 100 },
   { name: 'soya chunks', code: SOYA, re: /\bsoya?(?:bean)?[\s-]+(?:chunks?|nuggets?|granules?|mince)\b|\bmeal[\s-]?maker\b/i, show: '50 g dry', grams: 50 },
   ...dal('toor', 'FDC172436', /\b(toor|tur|arhar)\b/i),
@@ -123,7 +123,7 @@ const wrong = (said: number, real: number) => Math.abs(said - real) > Math.max(1
 const SOYA_NAME = String.raw`(?:soya?(?:bean)?[\s-]+(?:chunks?|nuggets?|granules?|mince)|meal[\s-]?maker)`;
 // "100 g dry soya chunks", or "soya chunks (100 g dry"; never "52 g protein from soya chunks" or "soya chunks, 100 g paneer".
 const SOYA_AMOUNT = new RegExp(
-  String.raw`(\d+(?:\.\d+)?)(\s*g(?:m|rams?)?(?:[\s(]+(?:of|dry|raw|uncooked|cooked|textured|defatted|plain|weight|[a-z]+ed)\b[),]?){0,3}\s+${SOYA_NAME}\b)` +
+  String.raw`(\d+(?:\.\d+)?)(\s*g(?:m|rams?)?(?:[\s(]+(?:of|dry|raw|uncooked|cooked|textured|defatted|plain|weight|[a-z]+ed)\b[),]?){0,3}[\s|]+${SOYA_NAME}\b)` +
   String.raw`|(\b${SOYA_NAME}\b[^\d+;]{0,40}?)(\d+(?:\.\d+)?)(?=\s*g(?:m|rams?)?\b(?!\s+(?!dry|raw|uncooked|cooked|soaked|boiled|dried|per|for|at|in|with|gives?|has|contains?|provides?)[a-z]))`, 'gi');
 
 /** Every dry soya chunk amount in [text]; a soaked or cooked weight is not one. */
@@ -171,7 +171,11 @@ function checkTable(lines: string[], facts: FoodFacts, cap: number | null): { li
   const oneDay = /\b(meals?|time|when)\b/i.test(head[0]) || rows.some(isTotal);
   const body = rows.filter((r) => !isTotal(r));
   const joined = (r: string[]) => words.map((c) => r[c] ?? '').join(' | ');
-  const texts = (r: string[]) => (list ? [joined(r)] : words.map((c) => r[c] ?? ''));
+  // "Meal | Food | Amount": one food and its amount in two cells are read together; several foods are not matched up.
+  const amountAt = words.find((c) => c > 0 && /\b(amounts?|quantity|qty|portions?|servings?|weight|grams?)\b/i.test(head[c]) && !/\b(foods?|meals?|dish(es)?|items?)\b/i.test(head[c]));
+  const foodAt = words.find((c) => c > 0 && c !== amountAt);
+  const whole = (r: string[]) => list || (amountAt !== undefined && foodAt !== undefined && itemsOf(r[foodAt] ?? '').length === 1);
+  const texts = (r: string[]) => (whole(r) ? [joined(r)] : words.map((c) => r[c] ?? ''));
   const daySum = oneDay ? soyaSum(body.flatMap(texts)) : 0;
   let cutAny = false, changed = false;
   const out = rows.map((row, n) => {
@@ -180,7 +184,7 @@ function checkTable(lines: string[], facts: FoodFacts, cap: number | null): { li
     const sum = oneDay ? daySum : soyaSum(texts(r));
     let cut = 0;
     if (cap && sum > cap) {
-      if (!list) {
+      if (!whole(row)) {
         for (const c of words) {
           const s = scaleSoya(r[c] ?? '', cap / sum);
           if (s.cut) (r[c] = s.text, cut += s.cut);
@@ -201,7 +205,7 @@ function checkTable(lines: string[], facts: FoodFacts, cap: number | null): { li
     const col = macros.indexOf('protein_g');
     const said = col < 0 ? null : valueOf(r[col] ?? '');
     if (said !== null) {
-      const items = list ? [joined(r)] : words.slice(1).flatMap((c) => itemsOf(r[c] ?? ''));
+      const items = whole(row) ? [joined(r)] : words.slice(1).flatMap((c) => itemsOf(r[c] ?? ''));
       const values = items.map((i) => proteinOf(i, facts, words.map((c) => head[c]).join(' '), PER100.test(head[col]) ? 100 : null));
       const known = values.reduce<number>((n, v) => n + (v ?? 0), 0);
       // Every item known: the sum. Some known: the row cannot hold less than those.
@@ -226,6 +230,8 @@ function totalProtein(table: string[]): number | null {
 
 const PROTEIN_SAID = /(\d+(?:\.\d+)?)(\s*g(?:rams?)?\s+(?:of\s+)?protein\b)|(\bprotein\s*[:=≈~]\s*(?:about\s+)?)(\d+(?:\.\d+)?)(?=\s*g\b)/gi;
 const NOT_A_PORTION = /\b(target|goal|limit\w*|max\w*|cap|exceed\w*|over|more than|at most|up to|never|not|don'?t|avoid|instead of|above|too much|less than|under)\b/i;
+/** Told back to them: what they ate is a record, not a plan. */
+const ATE = /\b(you|you've|you have) (just |already )?(had|ate|eaten|logged)\b/i;
 const MEAL_LABEL = /^[\s>*_\-\d.•]*(breakfast|lunch|dinner|supper|snacks?|mid[\s\u2010-\u2014-]?(?:morning|afternoon)|(?:early |late )?(?:morning|afternoon|evening|night)|(?:pre|post)[\s\u2010-\u2014-]?workout|bedtime|before bed)\b/i;
 
 function checkSentence(s: string, facts: FoodFacts): string {
@@ -287,7 +293,7 @@ export function checkFoods(reply: string, facts: FoodFacts, soyaCap: number | nu
         }
       }
       out.push(...t.lines);
-      const limit = t.cut ? `Soya chunks are kept to your plan's limit of ${soyaCap} g dry a day. ` : '';
+      const limit = t.cut && !out.some((x) => x.startsWith('Soya chunks are kept')) ? `Soya chunks are kept to your plan's limit of ${soyaCap} g dry a day. ` : '';
       const day = moved ? `This day comes to about ${after} g of protein${proteinTarget ? `; your plan's target is ${proteinTarget} g` : ''}.` : '';
       if (limit || day) out.push('', `${limit}${day}`.trim());
       i = end - 1;
@@ -297,7 +303,7 @@ export function checkFoods(reply: string, facts: FoodFacts, soyaCap: number | nu
     // One portion over the limit is cut where it stands; a sentence about the limit itself is left alone.
     const text = l.split(/(?<=[.!?])(?<!\b(?:approx|e\.g|i\.e)\.)(?=\s)/i).map((s) => {
       const sum = soyaSum([s]);
-      return soyaCap && sum > soyaCap && !NOT_A_PORTION.test(s) && !PER100.test(s) ? capLine(s, soyaCap / sum, facts) : checkSentence(s, facts);
+      return soyaCap && sum > soyaCap && !NOT_A_PORTION.test(s) && !PER100.test(s) && !ATE.test(s) ? capLine(s, soyaCap / sum, facts) : checkSentence(s, facts);
     }).join('');
     out.push(text);
     if (MEAL_LABEL.test(l)) meals.push(out.length - 1);

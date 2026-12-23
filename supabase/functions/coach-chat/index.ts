@@ -86,7 +86,9 @@ const REPLY_CHARS = 4000; // coach_messages.content's limit
 
 // A memory line, also when the model wraps it in markdown ("**NOTE: other: ...**", "- NOTE: ..."): never shown raw
 // (on-screen test 2026-12-22 showed a bold NOTE line in a chest-pain reply).
-const NOTE = /^[ \t]*(?:[-*>]\s+)?[*_`]*\s*NOTE\s*:\s*[*_`]*\s*(.+?)[*_`\s]*$/gim;
+// "Note:" in ordinary writing is part of the answer unless a category follows: a "Note: sharp pain means stop" was
+// taken out of a sore-chest reply (Docker test 2026-12-23).
+const NOTE = /^[ \t]*(?:[-*>]\s+)?[*_`]*\s*(?:NOTE\s*:\s*[*_`]*\s*|[Nn]ote\s*:\s*[*_`]*\s*(?=\[?(?:injury|schedule|equipment|preference|goal|other)\]?\s*:))(.+?)[*_`\s]*$/gm;
 
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
 
@@ -522,6 +524,8 @@ export default {
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
     let figuresText = foodFiguresBlock(figures, terms, soyaCap);
     const sore = soreMuscles(message);
+    // "I ate 100 g soya chunks, how much protein is that?": their record, not a plan to limit.
+    const ateSoya = /\b(i|we|i've|i have) (just |already )?(ate|had|eaten)\b[^.?!]*\b(soya?|meal[\s-]?maker)\b/i.test(message);
     const assemble = () => {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
@@ -664,7 +668,7 @@ export default {
     // Soya chunks within the plan's limit, protein figures from the app's food data, no hard work for a sore muscle
     // (live test 2026-12-23). What they already ate is theirs to report, and Handbook text is never rewritten.
     if (!urgent && !handbookOnly) {
-      const checked = easeSore(checkFoods(raw, figures, isMealLogTalk(message) ? null : soyaCap, typeof nutrition.proteinG === 'number' ? nutrition.proteinG : null), sore);
+      const checked = easeSore(checkFoods(raw, figures, ateSoya ? null : soyaCap, typeof nutrition.proteinG === 'number' ? nutrition.proteinG : null), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;
     }

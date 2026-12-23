@@ -154,7 +154,7 @@ export function soreMuscles(message: string): string[] {
 export const soreRule = (muscles: string[]) =>
   `SORE MUSCLE: their ${muscles.join(' and ')}. Say soreness a day or two after training is normal and they can train today, but not a full ${muscles[0]} session. Suggest another muscle group first (${MUSCLES.find((m) => m.name === muscles[0])!.instead}); for the sore one at most one or two light moves, about half the usual weight, 3 or more reps in reserve. Nothing to failure, no max sets, no finisher. Sharp, one-sided or worsening pain: stop and get it checked.`;
 
-const TO_THE_LIMIT = /\b(to|until|till|near) (technical )?(failure|fatigue|exhaustion)\b|\bamrap\b|\bmax(imum)?\b|\bfinishers?\b|\bburn[\s\u2010-\u2014-]?outs?\b|\bdrop sets?\b|\ball[\s\u2010-\u2014-]out\b/i;
+const TO_THE_LIMIT = /\b(to|until|till|near) (technical )?(failure|fatigue|exhaustion)\b|\bamrap\b|[×x|]\s*max(imum)?\b|\bmax(imum)?[\s-]+(reps?|sets?|effort|out)\b|\b(to|of) (your |the )?max(imum)?\b(?<!%\s*of (your |the )?max(imum)?)|\bas many (reps )?as (possible|you can)\b|\bfinishers?\b|\bburn[\s\u2010-\u2014-]?outs?\b|\bdrop sets?\b|\ball[\s\u2010-\u2014-]out\b/i;
 const TURNED_DOWN = /\b(no|not|never|avoid\w*|skip|without|don'?t|short of|instead of|rather than|leave out)\b/i;
 const SORE_MOVES = 2;
 
@@ -166,9 +166,12 @@ export function easeSore(reply: string, muscles: string[]): string {
   let dropped = false;
   const lines = reply.split('\n').filter((l) => {
     // A move is a table row or a list item with sets and reps or a hard effort; warm-ups and advice stay.
-    if (!/^\s*(\||[-*•]\s|\d+[.)]\s)/.test(l) || /\bwarm/i.test(l) || TURNED_DOWN.test(l.replace(/[’‘]/g, "'"))) return true;
+    if (!/^\s*(\||[-*•]\s|\d+[.)]\s)/.test(l) || /\bwarm/i.test(l)) return true;
     const muscle = sore.find((m) => m.moves.test(l));
-    const hard = TO_THE_LIMIT.test(l);
+    // "Skip bench press" is advice; "Bench press, no failure" is still a move and counts.
+    const refused = TURNED_DOWN.exec(l.replace(/[’‘]/g, "'"));
+    if (muscle && refused && refused.index < muscle.moves.exec(l)!.index) return true;
+    const hard = TO_THE_LIMIT.test(l) && !refused;
     if (!muscle || !(hard || /\d\s*[×x]\s*\d|\bsets?\b/i.test(l))) return true;
     const n = (count.get(muscle.name) ?? 0) + (hard ? 0 : 1);
     if (!hard) count.set(muscle.name, n);

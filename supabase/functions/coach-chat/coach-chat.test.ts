@@ -2335,7 +2335,8 @@ test('live food reply: milk, soya, the day total and the line above it are put r
   assert.match(out, /\| Dinner \| 50 g soy chunks .* \| 34 g \|/);
   assert.match(out, /\*\*146 g\*\*/);
   assert.match(out, /Sample day to hit ~146 g protein/);
-  assert.match(out, /limit of 50 g dry a day\. This day comes to about 146 g of protein; your plan's target is 172 g\./);
+  assert.equal(out.split('limit of 50 g dry a day').length, 2, 'the limit is said once');
+  assert.match(out, /This day comes to about 146 g of protein; your plan's target is 172 g\./);
   assert.match(out, /You need about 172 g of protein per day/, 'their own target stays');
   // Rows that were right, or cannot be worked out for certain, stay as written.
   for (const row of ['| Paneer (cottage cheese) | 18 g | 100 g |', '| Lentils / dal (toor, moong, masoor) | 9 g |', '| Greek‑style thick curd (hung curd) | 10 g |', '| Peanut butter | 7 g |', '| Almonds | 6 g | 30 g |', '| Quinoa (cooked) | 4.5 g | 1 cup |']) assert.ok(out.includes(row), row);
@@ -2378,6 +2379,28 @@ test('food figures: a bowl of dal is the app bowl, and a side salad does not hid
   assert.equal(foodsChecked(day('1 small fruit (apple)', 4)), day('1 small fruit (apple)', 4));
 });
 
+test('meal tables with their own amount column are read too', () => {
+  const day = (rows: string) => `| Meal | Food | Amount | Protein |\n|---|---|---|---|\n${rows}`;
+  assert.ok(foodsChecked(day('| Breakfast | Milk | 250 ml | 3 g |\n| Dinner | Soya chunks (dry) | 100 g | 52 g |')).startsWith(day('| Breakfast | Milk | 250 ml | 8 g |\n| Dinner | Soya chunks (dry) | 50 g | 26 g |')));
+  const two = day('| Dinner | Milk + oats | 250 ml + 40 g | 30 g |');
+  assert.equal(foodsChecked(two), two, 'two foods against two amounts: left alone');
+  const bowls = '| Meal | Foods | P |\n|---|---|---|\n| Breakfast | 2 Roti, 1 bowl Dahi, 1 small bowl Moong Dal | 32 |';
+  assert.equal(foodsChecked(bowls), bowls.replace('32', '19'));
+  assert.equal(foodsChecked('You had 100 g dry soya chunks at lunch.'), 'You had 100 g dry soya chunks at lunch.', 'what they ate is not a plan');
+});
+
+test('the soya limit holds when the question mentions a meal they had, and a safety note is shown', async () => {
+  const ask = async (message: string, reply: string) => {
+    useDb(tables({ 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS } }));
+    fakeLlm([reply]);
+    return (await (await post({ message, threadId: THREAD })).json()).reply as string;
+  };
+  assert.match(await ask('I had dal for lunch, what should I eat for dinner?', 'Dinner: 100 g dry soya chunks.'), /50 g dry soya chunks/);
+  assert.match(await ask('I ate 100 g soya chunks, how much protein is that?', '100 g dry soya chunks give about 52 g protein.'), /^100 g dry soya chunks give about 5[12] g protein/);
+  const sore = await ask('My chest is sore after bench press, can I train?', 'Yes, train legs.\n\n**Note:** Sharp, one-sided or worsening pain means stop and get it checked.');
+  assert.match(sore, /Sharp, one-sided or worsening pain/);
+});
+
 test('the figures sent leave out foods the person must avoid', () => {
   const all = foodFiguresBlock(FACTS, [], 50);
   assert.match(all, /milk 250 ml 8;/);
@@ -2397,6 +2420,10 @@ test('sore muscle: no work to the limit, at most two light moves, another muscle
   assert.equal(easeSore(LIVE_SORE, []), LIVE_SORE);
   const good = 'Train legs today.\n- Squat 3 × 8, last set to failure\n- Light push-ups 2 × 10\n- Skip bench press to failure';
   assert.equal(easeSore(good, chest), good);
+  const five = ['Bench press', 'Incline press', 'Cable fly', 'Dips', 'Push-ups'].map((m) => `| ${m} | 2 × 10, no failure |`).join('\n');
+  assert.equal(easeSore(five, chest).split('\n').filter((l) => l.startsWith('|')).length, 2, '"no failure" does not make a full session light');
+  const light = '| Bench press | 50% of max | 2 × 10 |';
+  assert.equal(easeSore(light, chest), light, 'a share of the max is light work');
   assert.deepEqual(soreMuscles('My legs are sore, not my chest'), ['legs']);
   for (const m of ['I have a sore throat', 'My chest is not sore any more', 'My knee is stiff', 'Best chest workout?']) assert.deepEqual(soreMuscles(m), [], m);
 });
