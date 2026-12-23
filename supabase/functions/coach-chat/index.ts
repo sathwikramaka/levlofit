@@ -764,7 +764,7 @@ export default {
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && m.content.includes('This day has about'))?.content ?? null,
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
         reachNote };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });

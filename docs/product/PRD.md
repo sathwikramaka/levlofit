@@ -257,7 +257,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - 2026-12-23 (live in coach-chat v84): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
 - 2026-12-23 (pull request, not live): asked for their own session or week, the coach shows the one the app sent, written by code; the AI's
-  own exercise tables, percentages of a one-rep max and invented split days are removed. Without the app's week it says to open Workout.
+  own exercise tables, percentages of a one-rep max and invented split days are removed; someone unwell or in pain gets no session at all. Without the app's week it says to open Workout.
   Asked outright for a lighter session today, the card is offered whenever the app sent today's session and it is not already lighter or
   moved. A session they already made lighter, moved or swapped with the coach is shown that way. "If I add 20 g almonds, what is my
   total?" gets the day from the last food table plus that food. A workout made to order ("a 10-minute hotel workout") stays the AI's.

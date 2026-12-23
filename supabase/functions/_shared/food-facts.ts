@@ -166,7 +166,7 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
   if (a && /g|gm|grams?/i.test(a[3]) && !/kg/i.test(a[3]) && /\([^()]*$/.test(t.slice(0, a.index))) {
     const bare = readItem(t.replace(/\([^()]*\)?/g, ' '), facts, `${context} ${t}`), x = Number(a[2] ?? a[1]);
     const protein = bare ? value(facts, bare, 'protein_g') : 0;
-    if (bare && x >= protein * 0.6 && x <= protein * 1.3) return bare;
+    if (bare && (bare.said || x < bare.food.portion / 5) && x >= protein * 0.6 && x <= protein * 1.3) return bare;
   }
   const near = a ? t.slice(a.index + a[0].length).split(/\d/)[0] : '';
   const state = [near, t, context].map((s) => (DRY.test(s) ? 'dry' : WET.test(s) ? 'cooked' : null)).find(Boolean) ?? 'cooked';
@@ -906,7 +906,7 @@ function mealList(lines: string[], at: number, facts: FoodFacts): { rows: Row[];
     const m = MEAL_LINE.exec(plainText(lines[i]));
     if (!m) break;
     // "40 g oats + milk. Add 30 g peanuts if needed.": the option is not part of the meal.
-    m[2] = m[2].replace(/([a-z)]{2,}(?<!approx)[.!?])\s+(?:Add|Optional(?:ly)?|Or|If)\b.*$/, '$1');
+    m[2] = m[2].replace(/([a-z)]{2,}(?<!approx)[.!?])\s+(?:Add|Optional(?:ly)?|Or|If)\b(?=.*\b(?:if (?:needed|you)|extra|optional(?:ly)?|for more)\b).*$/, '$1');
     if (/[a-z)]{3,}(?<!approx)[.!?]\s+[A-Z]/.test(m[2])) return null; // a paragraph about a meal, not its foods
     const foods = m[2].trim() ? [m[2]] : [];
     i++;
@@ -942,16 +942,17 @@ export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its ow
 // "How much protein is in 100 g curd?" is about curd, not "protein curd".
 const foodAsked = (message: string) => plainText(message).replace(/\b(?:protein|k?cal(?:ories)?)\b(?=\s+(?:is|are|in|do|does|from|there|total|will|would|have|has|if)\b)/gi, ' ');
 const PLUS = /\b(?:add|adding|plus|include|including|on top of|along with|(?:also|then) (?:have|eat))\b/i;
-const DAY_SUM = /This day has about ([\d,]+) kcal and ([\d,]+) g of protein/g;
+export const DAY_SUM = /(This day has|Together that is) about ([\d,]+) kcal and ([\d,]+) g of protein/g;
 function dayPlus(l: Limits, facts: FoodFacts): string | null {
-  const m = plainText(l.message), last = [...(l.day ?? '').matchAll(DAY_SUM)].at(-1);
+  const m = plainText(l.message), last = [...(l.day ?? '').matchAll(DAY_SUM)].at(-1)?.slice(1);
   if (!last || !PLUS.test(m) || !/\b(?:total|altogether|(?:whole|full|the|my) day|then|now|protein|k?cal(?:ories)?)\b/i.test(m) || /\b(?:remove|skip|without|instead|swap|replace|less|drop|per 100)\b/i.test(m)) return null;
   const items = itemsOf(foodAsked(l.message)).map((x) => readItem(x, facts)).filter((x) => x !== null);
   if (!items.length) return null;
   const table = (l.day ?? '').split('\n').filter((x) => /^\s*\|/.test(x)).join('\n');
   const sum = (k: Macro, base: string) => Math.round(Number(base.replace(/,/g, '')) + items.reduce((n, i) => n + value(facts, i, k), 0));
   const soya = items.filter((i) => i.food.code === SOYA).reduce((n, i) => n + i.amount, 0) && [...table.matchAll(SOYA_AMOUNT)].length > 0;
-  return `The day in my last food table (${last[1]} kcal and ${last[2]} g of protein) then comes to about ${sum('kcal', last[1]).toLocaleString('en-US')} kcal and ${sum('protein_g', last[2])} g of protein.${soya && l.soyaCap ? ` That day already has soya chunks, and your plan's limit is ${l.soyaCap} g dry a day.` : ''}`;
+  const whole = last[0] === 'This day has';
+  return `${whole ? 'The day in my last food table' : 'The foods in my last table'} (${last[1]} kcal and ${last[2]} g of protein) then ${whole ? 'comes' : 'come'} to about ${sum('kcal', last[1]).toLocaleString('en-US')} kcal and ${sum('protein_g', last[2])} g of protein.${soya && l.soyaCap ? ` That day already has soya chunks, and your plan's limit is ${l.soyaCap} g dry a day.` : ''}`;
 }
 
 export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: Own = NOTHING, sheet: string | null = null): string {

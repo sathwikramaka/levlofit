@@ -74,10 +74,12 @@ const SHOW = new RegExp([
 ].join('|'), 'i');
 const WEEK = /\b(?:week|weekly|schedule|every day|all (?:my )?(?:days|sessions|workouts))\b/i;
 
-// What they logged before is in their log, not in the week; someone unwell gets the AI's advice to rest, never a session on top.
-const PAST = /\b(?:last|previous|logged|history|did i|have i)\b/i;
+// What they logged before is in their log, not in the week.
+const PAST = /\b(?:last|previous|logged|history|did i|have i (?:already |ever )?(?:done|logged|trained|finished|lifted))\b/i;
+// "My chest workout" is about the muscle, not about pain in the chest.
+const unwell = (message: string) => UNWELL.test(message.replace(/\bchest(?= (?:and \w+ )?(?:work-?out|day|session|training|exercises?|press|fly|muscles?)\b)/gi, ' '));
 /** Whether the message is about a session of their own plan. */
-export const isOwnSession = (message: string) => !isSwapTalk(message) && !PAST.test(message) && !UNWELL.test(message) && !TO_ORDER.test(message) && (OWN.test(message) || isLighterTalk(message) && new RegExp(String.raw`\b${SESSION}\b|\btoday\b`, 'i').test(message));
+export const isOwnSession = (message: string) => !isSwapTalk(message) && !PAST.test(message) && !TO_ORDER.test(message) && (OWN.test(message) || isLighterTalk(message) && new RegExp(String.raw`\b${SESSION}\b|\btoday\b`, 'i').test(message));
 
 const LIFT = /\b(?:bench(?: press)?|squats?|deadlifts?|rows?|fl(?:y|ye|yes|ies)|curls?|push-?downs?|pull-?downs?|pull-?ups?|chin-?ups?|push-?ups?|lunges?|leg (?:press|extensions?|curls?)|hip thrusts?|(?:overhead|shoulder|chest|incline|dumbbell) (?:press|extensions?)|(?:lateral|front|calf) raises?|planks?|crunch(?:es)?|dips?|farmer['’]?s? (?:walk|carry)|(?:loaded )?carry|triceps extensions?|skull ?crushers?|burpees?)\b/gi;
 const DOSE = /\d\s*[×x]\s*\d|\b\d+\s*(?:-|–|to)?\s*\d*\s*(?:sets?|reps?)\b/i;
@@ -120,6 +122,9 @@ function withChanges(days: Day[], c: SessionChanges): Day[] {
   return days;
 }
 
+/** For someone unwell or in pain: the AI's exercises go and no session takes their place. */
+export const REST_FIRST = 'I have not listed a session, because you feel unwell or have pain. Look after that first; your plan stays in the Workout tab for when you feel better.';
+
 export const OPEN_WORKOUT = 'I cannot see that session here, so I have not listed its exercises. Open the Workout tab: it shows every move with sets, reps and rest.';
 
 /**
@@ -156,6 +161,7 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     const whole = (text.replace(/\*\*/g, '').match(/\*/g) ?? []).length % 2 ? text.replace(/(?<!\*)\*(?!\*)/, '') : text;
     if (/[a-z]{2}/i.test(whole)) out.push(whole);
   }
+  if (unwell(message)) return changed ? [...out, '', REST_FIRST].join('\n').replace(/\n{3,}/g, '\n\n').trim() : reply;
   if (!changed && !(SHOW.test(message) && days.length)) return reply;
   // The day they ask about: a named one, else the one the model's own rows fit best, else today or the next session.
   const names = theirs.map(key), fits = (d: Day) => d.moves.filter((m) => names.some((n) => n.includes(key(m.name)))).length;

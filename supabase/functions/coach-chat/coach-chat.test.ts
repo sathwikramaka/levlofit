@@ -3606,3 +3606,24 @@ test('grams in brackets that are the protein are no portion, and an option after
   assert.match(out, /This day has about/);
   assert.match(built('- Breakfast: paneer (50 g) + milk (200 ml)\n- Lunch: 2 rotis (60 g) + dal (150 g)'), /50 g paneer \+ 200 ml milk[\s\S]*2 rotis/, 'a real weight in brackets stays');
 });
+
+test('an invented workout goes for everyone; someone unwell or in pain gets no session in its place', async () => {
+  const { ownSession, REST_FIRST } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET, LIVE_INVENTED } = await import('../_eval/week-sheet.ts');
+  for (const week of [WEEK_SHEET, null]) {
+    for (const m of ['I have a fever, what should I do in my workout today?', 'My knee hurts, what should I do in my workout today?']) {
+      const out = ownSession(LIVE_INVENTED, m, week, '2026-12-22');
+      assert.doesNotMatch(out, /1RM|Cable fly|Deadlift/i, m);
+      assert.ok(out.includes(REST_FIRST), m);
+    }
+    for (const m of ['What is my chest workout today?', 'What workout have I got today?']) assert.doesNotMatch(ownSession(LIVE_INVENTED, m, week, '2026-12-22'), /1RM|Cable fly/i, m);
+  }
+  assert.match(ownSession(LIVE_INVENTED, 'What is my chest workout today?', WEEK_SHEET, '2026-12-22'), /Deadlift/);
+  assert.equal(ownSession('Rest today.', 'I have a fever, what should I do in my workout today?', WEEK_SHEET, '2026-12-22'), 'Rest today.');
+});
+
+test('a food added to a part of a day, a dry weight in brackets, and food after "Add"', () => {
+  assert.match(built('Nice.', { message: 'If I add 20 g almonds to that, how much protein in total?', day: 'Together that is about 948 kcal and 51 g of protein.' }), /The foods in my last table \(948 kcal and 51 g of protein\) then come to about 1,070 kcal and 55 g of protein\./);
+  assert.match(built('- Breakfast: soya chunks (15 g dry) + 200 ml milk\n- Lunch: 2 rotis'), /15 g dry soya chunks/);
+  assert.match(built('- Breakfast: 40 g dry oats. Add 200 ml milk and 1 banana.\n- Lunch: 2 rotis + 100 g paneer'), /200 ml milk and 1 banana/);
+});
