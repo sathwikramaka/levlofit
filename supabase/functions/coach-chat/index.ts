@@ -85,6 +85,7 @@ const MEAL_RULES = `Logging a meal: only when FOODS THEY CAN LOG is listed and t
 
 // Room for a full expert answer with tables (gpt-oss also spends some tokens reasoning); the llm default is 1,400.
 const REPLY_TOKENS = 2400;
+const PAST_CHARS = 1200; // of an old answer, when the provider limits a request's tokens
 const REPLY_CHARS = 4000; // coach_messages.content's limit
 
 // A memory line, also when the model wraps it in markdown ("**NOTE: other: ...**", "- NOTE: ..."): never shown raw
@@ -539,7 +540,9 @@ export default {
       ...(liftTalk ? { lifts: sets && !sets.error ? summariseLifts((sets.data ?? []) as Record<string, unknown>[], uid) : null } : {}),
     };
     // The summary of older messages opens the chat as an untrusted user-role message, never inside the system prompt.
-    const turns = [...summaryTurns(earlier), ...past, { role: 'user', content: message }];
+    // Under a token limit an old answer goes along shortened: its first part holds the food or the session it was about.
+    const short = (m: Turn): Turn => (cfg.tokenBudget && m.role === 'assistant' && m.content.length > PAST_CHARS ? { ...m, content: `${m.content.slice(0, PAST_CHARS)}...` } : m);
+    const turns = [...summaryTurns(earlier), ...past.map((m) => ({ ...short(m) })), { role: 'user', content: message }];
 
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
@@ -609,7 +612,9 @@ export default {
     // Groq's free plan refuses any request over 8K tokens outright ("Assistant is busy"). When the instructions and
     // context alone leave the reply too little room, the least needed parts go first: the list of all
     // chapter titles (the matched passages name theirs), research, extra Handbook passages, the week sheet, the meal sheet, the last passage. Older chat turns are dropped later by the adapter.
-    const room = (cfg.tokenBudget ?? Infinity) - MIN_REPLY_TOKENS - estimateTokens(message);
+    // The last question and answer keep their place: without them "How much and when?" had no subject (live v89, 2026-12-24).
+    const recent = turns.slice(-3);
+    const room = (cfg.tokenBudget ?? Infinity) - MIN_REPLY_TOKENS - recent.reduce((n, t) => n + estimateTokens(t.content), 0);
     const cuts = [
       () => (ctxIn = { ...ctxIn, handbookTitles: [] }),
       () => (research = []),
@@ -626,6 +631,9 @@ export default {
       cuts[cut++]();
       ({ head, first } = assemble());
     }
+    // Still too long: the last answer is shortened further rather than lost with its question.
+    const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
+    if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
     let llm: LlmResult = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
@@ -633,7 +641,7 @@ export default {
       while (cut < cuts.length) cuts[cut++]();
       ({ head, first } = assemble());
       console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, retry413: true }));
-      llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns: turns.slice(-1), deadline, maxTokens: REPLY_TOKENS });
+      llm = await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns: recent, deadline, maxTokens: REPLY_TOKENS });
     }
     // Every provider out (free limit reached, provider down): answer from the Handbook alone rather than not at all.
     let handbookOnly: string | null = null;
