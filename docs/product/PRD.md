@@ -258,7 +258,8 @@ through the web app. People with medical conditions are told to involve a doctor
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
 - 2026-12-23 (pull request, not live): asked for their own session or week, the coach shows the one the app sent, written by code; the AI's
   own exercise tables, percentages of a one-rep max and invented split days are removed. Without the app's week it says to open Workout.
-  Asked outright for a lighter session, the card is always offered, with the lighter sets in the table. "If I add 20 g almonds, what is my
+  Asked outright for a lighter session today, the card is offered whenever the app sent today's session and it is not already lighter or
+  moved. A session they already made lighter, moved or swapped with the coach is shown that way. "If I add 20 g almonds, what is my
   total?" gets the day from the last food table plus that food. A workout made to order ("a 10-minute hotel workout") stays the AI's.
 - 2026-12-23 (live in coach-chat v85): in an answer from the AI, a gram or calorie number that is not a food's amount, a stated target or
   guidance (per kg, fibre, creatine) counts as worked out by the AI and is removed. This is a filter on words: it removes most such

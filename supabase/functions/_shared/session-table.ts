@@ -2,7 +2,7 @@
 // The model invented a whole exercise table with loads ("60 % 1RM, about 1-2 kg lighter") when it had no week to read
 // (live test 2026-12-23): the app had not sent it, or the server had left it out to fit the request limit.
 // Pure functions, no I/O.
-import { isLighterTalk, isSwapTalk } from './swap.ts';
+import { isLighterTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
 
 type Move = { name: string; targets: string; dose: string; rest: string };
 type Day = { label: string; date: string; title: string | null; free: string; warmUp: string; moves: Move[]; addOns: string[] }; // title null: no session
@@ -62,14 +62,22 @@ export function shortWeek(sheet: string | null, today: string): string | null {
 }
 
 const SESSION = String.raw`(?:work-?outs?|sessions?|training|exercises|routine|gym)`;
-const OWN = new RegExp(String.raw`\b(?:my|today['’]?s?|tonight['’]?s?|tomorrow['’]?s?|this|next|aaj (?:ka|ki|mera)|kal (?:ka|ki))\b[^.?!\n]{0,40}\b${SESSION}\b|\b${SESSION}\b[^.?!\n]{0,40}\b(?:today|tonight|tomorrow|this week|(?:on|for) (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(?:what|which)\b[^.?!\n]{0,20}\b(?:do|should|am) i (?:train|training)\b`, 'i');
+const OWN = new RegExp(String.raw`\b(?:my|today['’]?s?|tonight['’]?s?|tomorrow['’]?s?|yesterday['’]?s?|this|next|aaj (?:ka|ki|mera)|kal (?:ka|ki))\b[^.?!\n]{0,40}\b${SESSION}\b|\b${SESSION}\b[^.?!\n]{0,40}\b(?:today|tonight|tomorrow|this week|(?:on|for) (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(?:what|which)\b[^.?!\n]{0,20}\b(?:do|should|am) i (?:train|training)\b|\bwhat i (?:train|am training)\b`, 'i');
 // A workout made to order is no session of the plan: "a hotel workout", "a 10-minute version", "without equipment".
-const TO_ORDER = /\b(?:hotel|travel\w*|at home|outdoors?|park|without|no (?:gym|equipment|weights)|\d+[- ]?min(?:ute)?s?|instead|alternatives?|another|different|new|sample|example)\b|\b(?:create|design|write|build|suggest|make me|give me)\s+(?:me\s+)?an?\b/i;
-const SHOW = /\b(?:what(?:['’]?s| is| are| should i do| do i (?:do|train|have)| am i)|which exercises|show|list|tell me|give me)\b/i;
+const TO_ORDER = /\b(?:hotel|travel\w*|at home|outdoors?|park|without|no (?:gym|equipment|weights)|\d+[- ]?min(?:ute)?s?|instead|alternatives?|another|different|new|sample|example|add|include|change|modify|customi[sz]e|improve|progress\w*|increase|harder)\b|\b(?:create|design|write|build|suggest|make me|give me)\s+(?:me\s+)?an?\b/i;
+// Asking to see the session itself, not something around it ("a snack before my workout", "protein this training week").
+const SHOW = new RegExp([
+  String.raw`\bwhat(?:['’]?s| is| are)?\s+(?:(?:my|in|on|the|for|today['’]?s|tomorrow['’]?s|yesterday['’]?s|this|next)\s+){0,3}(?:\w+day['’]?s?\s+)?${SESSION}\b`,
+  String.raw`\bwhat (?:should|do|am|will|did) i (?:do|train|training|have)\b(?! (?:about|before|after|if|with|to|for)\b)[^.?!\n]{0,30}(?:${SESSION}|today|tonight|tomorrow|\w+day)\b`,
+  String.raw`\b(?:show|list|tell|give)\b[^.?!\n]{0,12}\b(?:my|today['’]?s|tomorrow['’]?s|yesterday['’]?s|the|\w+day['’]?s)\b[^.?!\n]{0,20}\b${SESSION}\b`,
+  String.raw`\bwhat i (?:train|am training)\b`, String.raw`\bwhich (?:exercises|moves)\b`, String.raw`\b${SESSION} (?:kya|batao)\b`,
+].join('|'), 'i');
 const WEEK = /\b(?:week|weekly|schedule|every day|all (?:my )?(?:days|sessions|workouts))\b/i;
 
+// What they logged before is in their log, not in the week; someone unwell gets the AI's advice to rest, never a session on top.
+const PAST = /\b(?:last|previous|logged|history|did i|have i)\b/i;
 /** Whether the message is about a session of their own plan. */
-export const isOwnSession = (message: string) => !isSwapTalk(message) && !TO_ORDER.test(message) && (OWN.test(message) || isLighterTalk(message) && new RegExp(String.raw`\b${SESSION}\b|\btoday\b`, 'i').test(message));
+export const isOwnSession = (message: string) => !isSwapTalk(message) && !PAST.test(message) && !UNWELL.test(message) && !TO_ORDER.test(message) && (OWN.test(message) || isLighterTalk(message) && new RegExp(String.raw`\b${SESSION}\b|\btoday\b`, 'i').test(message));
 
 const LIFT = /\b(?:bench(?: press)?|squats?|deadlifts?|rows?|fl(?:y|ye|yes|ies)|curls?|push-?downs?|pull-?downs?|pull-?ups?|chin-?ups?|push-?ups?|lunges?|leg (?:press|extensions?|curls?)|hip thrusts?|(?:overhead|shoulder|chest|incline|dumbbell) (?:press|extensions?)|(?:lateral|front|calf) raises?|planks?|crunch(?:es)?|dips?|farmer['’]?s? (?:walk|carry)|(?:loaded )?carry|triceps extensions?|skull ?crushers?|burpees?)\b/gi;
 const DOSE = /\d\s*[×x]\s*\d|\b\d+\s*(?:-|–|to)?\s*\d*\s*(?:sets?|reps?)\b/i;
@@ -78,7 +86,7 @@ const SPLIT = /\b(?:push|pull|legs?|upper(?: body)?|lower(?: body)?)[- ](?:day|s
 const plain = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f\u2009]/g, ' ');
 const isRule = (l: string | undefined) => /^\s*\|?[\s:|-]*-[\s:|-]*$/.test(l ?? '') && l!.includes('|');
 const isMoveLine = (l: string) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l) && (DOSE.test(plain(l)) || /\brest \d/i.test(plain(l))) && plain(l).search(LIFT) >= 0;
-const key = (s: string) => plain(s).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]+/g, ' ').replace(/s\b/g, '').replace(/\s+/g, ' ').trim();
+const key = (s: string) => plain(s).toLowerCase().replace(/\([^)]*\)| against a wall/g, ' ').replace(/[^a-z ]+/g, ' ').replace(/s\b/g, '').replace(/\s+/g, ' ').trim();
 
 const lighterDose = (dose: string) => dose.replace(/^(\d+)( sets)/, (_m, n: string, w: string) => (Number(n) > 2 ? `${Number(n) - 1}${w}` : Number(n) === 2 ? '1 set' : `${n}${w}`)).replace(/, \d+[–-]\d+ left in the tank/, ', 3 or more left in the tank');
 
@@ -95,15 +103,32 @@ function dayTable(day: Day, title: string, lighter: boolean): string {
 const weekTable = (days: Day[]) => ['**Your week in the app**', '', '| Day | Session | Exercises |', '|---|---|---|',
   ...days.map((d) => `| ${d.label} | ${d.title ?? d.free} | ${d.moves.map((m) => m.name).join(', ') || '-'} |`)].join('\n');
 
+/** Changes to a session they confirmed with the coach; the app's week does not show a lighter session or a swap. */
+export type SessionChanges = { lighter: string[]; moved: { day: string; to: string }[]; swaps: { day: string; from: string; to: string }[] };
+
+function withChanges(days: Day[], c: SessionChanges): Day[] {
+  const at = (day: string) => days.find((d) => d.date === day.slice(5));
+  for (const s of c.swaps) for (const m of at(s.day)?.moves ?? []) {
+    if (MOVES[s.from] && MOVES[s.to] && key(m.name) === key(MOVES[s.from].label)) Object.assign(m, { name: MOVES[s.to].label, targets: MOVES[s.to].target, dose: 'as the Workout tab shows', rest: '' });
+  }
+  for (const m of c.moved) {
+    const from = at(m.day), to = at(m.to);
+    if (!from?.title) continue; // the app's week has it already
+    if (to && !to.title) Object.assign(to, { title: from.title, warmUp: from.warmUp, moves: from.moves, addOns: from.addOns });
+    Object.assign(from, { title: null, free: 'Session moved', moves: [], addOns: [] });
+  }
+  return days;
+}
+
 export const OPEN_WORKOUT = 'I cannot see that session here, so I have not listed its exercises. Open the Workout tab: it shows every move with sets, reps and rest.';
 
 /**
  * [reply] with every exercise table or list for their own session replaced by the one the app sent, and without loads or
  * split days nobody set. [today]: their calendar day. [lighter]: a lighter session is being offered on a card.
  */
-export function ownSession(reply: string, message: string, sheet: string | null, today: string, lighter = false): string {
+export function ownSession(reply: string, message: string, sheet: string | null, today: string, lighter = false, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }): string {
   if (!isOwnSession(message)) return reply;
-  const days = parseWeek(sheet), at = days.findIndex((d) => d.date === today.slice(5));
+  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5));
   const lines = reply.split('\n'), out: string[] = [], theirs: string[] = [];
   let spot = -1, changed = false;
   for (let i = 0; i < lines.length; i++) {
@@ -116,7 +141,7 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     }
     if (end > i) {
       theirs.push(...lines.slice(i, end));
-      while (out.length && !out.at(-1)!.trim()) out.pop();
+      while (out.length && (!out.at(-1)!.trim() || /^\W*warm-?up\b[^:]{0,20}:/i.test(out.at(-1)!))) out.pop(); // our table brings the warm-up
       if (/^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/.test(out.at(-1) ?? '')) out.pop(); // the title of the table that went
       if (spot < 0) spot = out.length;
       changed = true;
@@ -134,16 +159,20 @@ export function ownSession(reply: string, message: string, sheet: string | null,
   if (!changed && !(SHOW.test(message) && days.length)) return reply;
   // The day they ask about: a named one, else the one the model's own rows fit best, else today or the next session.
   const names = theirs.map(key), fits = (d: Day) => d.moves.filter((m) => names.some((n) => n.includes(key(m.name)))).length;
-  const named = days.findIndex((d, i) => new RegExp(String.raw`\b${d.label}\b`, 'i').test(message) || at >= 0 && i === at + 1 && /\b(?:tomorrow|kal)\b/i.test(message));
+  const said = days.findIndex((d) => new RegExp(String.raw`\b${d.label}\b`, 'i').test(message));
+  const step = /\byesterday\b/i.test(message) ? -1 : /\b(?:tomorrow|kal)\b/i.test(message) ? 1 : 0;
+  // A day the sheet does not hold: tomorrow on a Sunday, a weekday that has passed, next week.
+  const outside = at >= 0 && (step !== 0 && !days[at + step] || step === 0 && said >= 0 && said < at) || /\bnext week\b/i.test(message);
+  const named = outside ? -1 : step && at >= 0 ? at + step : said;
   const now = lighter || /\b(?:today|tonight|aaj)\b/i.test(message);
   const best = now || !names.length ? -1 : days.map((d, i) => [fits(d), i]).filter(([n]) => n >= 2).sort((a, b) => b[0] - a[0])[0]?.[1] ?? -1;
-  const asked = named >= 0 ? named : best >= 0 ? best : at;
+  const asked = outside ? -1 : named >= 0 ? named : best >= 0 ? best : at;
   let ours: string;
-  if (WEEK.test(message) && !now && named < 0 && days.length === 7) ours = weekTable(days);
+  if (WEEK.test(message) && !now && named < 0 && !outside && days.length === 7) ours = weekTable(days);
   else if (asked >= 0) {
-    const free = !days[asked].moves.length, i = free ? days.findIndex((d, k) => k > asked && d.moves.length > 0) : asked;
+    const free = !days[asked].title, i = free ? days.findIndex((d, k) => k > asked && d.moves.length > 0) : asked;
     const when = asked === at ? 'Today' : days[asked].label;
-    const next = i < 0 ? null : dayTable(days[i], i === at ? "Today's session" : `${days[i].label}'s session`, lighter && i === at);
+    const next = i < 0 ? null : !days[i].moves.length ? OPEN_WORKOUT : dayTable(days[i], i === at ? "Today's session" : `${days[i].label}'s session`, lighter && i === at || changes.lighter.some((d) => d.slice(5) === days[i].date));
     ours = `${free ? `${when} has no session in your plan.${next ? ' The next one:\n\n' : ''}` : ''}${next ?? ''}`;
   } else ours = changed && spot < 0 ? '' : OPEN_WORKOUT;
   if (!ours) return out.join('\n').trim();

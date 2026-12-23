@@ -3501,7 +3501,7 @@ test("their own session is written by code from the app's week, never made up by
   assert.deepEqual(parseWeek(shortWeek(WEEK_SHEET, '2026-12-23')).map((d) => d.label), ['Wednesday', 'Thursday']);
 });
 
-test('chat: the session table reaches the reply, also with a sore muscle rule and when the model invents one', async () => {
+test('chat: the session table reaches the reply, also when the model invents one', async () => {
   const { WEEK_SHEET, LIVE_INVENTED } = await import('../_eval/week-sheet.ts');
   const day = new Date().toISOString().slice(0, 10), [, m, d] = day.split('-').map(Number);
   const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -3556,4 +3556,38 @@ test('scraps after a removed number: no broken start, no invented portion, no wr
   assert.doesNotMatch(built('This combination hits the lower end of your protein range (roughly 130–140 g depending on portion sizes), which is safe.'), /130/);
   assert.equal(stripLabels('Sharp pain is not a cue but a safety flag.'), 'Sharp pain is not a cue but a safety flag.');
   assert.equal(stripLabels('This is a COACH BRIEF.'), 'This is your training log.');
+});
+
+test('the session table: the right day, their confirmed changes, and only when they ask for a session', async () => {
+  const { ownSession, OPEN_WORKOUT } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
+  const ask = (m: string, day = '2026-12-22', c?: Parameters<typeof ownSession>[5]) => ownSession('Fine.', m, WEEK_SHEET, day, false, c);
+  for (const [m, day] of [['What do I train tomorrow?', '2026-12-27'], ['What do I train on Monday?', '2026-12-26'], ['Show me my training next week', '2026-12-22']]) assert.ok(ask(m, day).includes(OPEN_WORKOUT), m);
+  assert.match(ask("Show me yesterday's workout", '2026-12-23'), /Tuesday's session/);
+  assert.match(ask('What do I train tomorrow?', '2026-12-21'), /Tuesday's session/);
+  for (const m of ['Show me my last workout', 'What is a good snack before my workout today?', 'What is my protein target this training week?', 'I have a fever, what should I do about my workout today?', 'Add abs to my workout', 'How do I progress my workout?']) assert.equal(ask(m), 'Fine.', m);
+  const none = { lighter: [], moved: [], swaps: [] };
+  assert.match(ask('What is my workout today?', '2026-12-22', { ...none, lighter: ['2026-12-22'] }), /lighter version\*\*[\s\S]*2 sets × 8–12 reps, 3 or more left/);
+  const moved = ask('What is my workout today?', '2026-12-22', { ...none, moved: [{ day: '2026-12-22', to: '2026-12-23' }] });
+  assert.match(moved, /Today has no session[\s\S]*Wednesday's session/);
+  // Squat for a goblet squat: the app calls it "Squat (loaded)".
+  const swapped = ask('What is my workout today?', '2026-12-21', { ...none, swaps: [{ day: '2026-12-21', from: 'qXTaZnJ', to: 'yn8yg1r' }] });
+  assert.match(swapped, /\| Goblet squat \|/);
+  assert.doesNotMatch(swapped, /Squat \(loaded\)/);
+});
+
+test('a session already made lighter, or a day that is not today, gets no new lighter card', async () => {
+  const { asksLighter } = await import('../_shared/swap.ts');
+  for (const m of ['My workouts are getting easier, what next?', "Make tomorrow's workout easier"]) assert.ok(!asksLighter(m), m);
+  useDb(tables({ session_changes: { data: [{ day: today().day, kind: 'lighter', to_day: null }], nextId: 7 } }));
+  fakeLlm(['Yes, today can be made lighter: one fewer set on each move.\n| Exercise | Sets |\n|---|---|\n| Cable fly | 2 x 8 |\n\nSleep early tonight.']);
+  const b = await (await post({ message: "I slept badly. Can we make today's workout easier?", threadId: THREAD, today: today() })).json();
+  assert.equal(b.change ?? null, null);
+  assert.doesNotMatch(b.reply, /Cable fly/);
+  assert.match(b.reply, /^Today's session is already lighter in the app[\s\S]*Sleep early tonight\./);
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
+  const copied = ownSession("Hi.\n\n**Today's session: Muscle building**\n\nWarm-up: Easy cardio.\n\n| Exercise | Sets |\n|---|---|\n| Deadlift | 3 x 8 |", 'What is my workout today?', WEEK_SHEET, '2026-12-22');
+  assert.equal(copied.match(/Warm-up:/g)?.length, 1);
+  assert.equal(copied.match(/Today's session/g)?.length, 1);
 });

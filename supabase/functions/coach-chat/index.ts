@@ -23,7 +23,7 @@ import {
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { ownSession, shortWeek } from '../_shared/session-table.ts';
+import { isOwnSession, ownSession, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
 import { easeSore, fixTotals, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -684,10 +684,23 @@ export default {
     const refusal = asked ? (today && rules ? swapRefusal(asked[1], asked[2], today.ids, rules) : 'not_today') : null;
     if (asked) console.log(JSON.stringify({ event: 'swap', ok: refusal === null, reason: refusal }));
     // Same for a lighter-day line: kept only when the option was offered for today's session.
+    // What they confirmed about this week's sessions: the app's week does not show a lighter session or a swap.
+    const changes: SessionChanges = { lighter: [], moved: [], swaps: [] };
+    if (!smallTalk && (lighterDay || isOwnSession(message))) {
+      const from = new Date(Date.parse(`${localDay}T12:00:00Z`) - 6 * 864e5).toISOString().slice(0, 10);
+      const [set, swapped] = await Promise.all([
+        ctx.supabase.from('session_changes').select('day, kind, to_day').eq('user_id', uid).eq('status', 'confirmed').gte('day', from),
+        ctx.supabase.from('exercise_swaps').select('day, from_exercise, to_exercise').eq('user_id', uid).eq('status', 'confirmed').gte('day', from),
+      ]);
+      if (set.error || swapped.error) console.error(JSON.stringify({ event: 'session_changes_read_failed' }));
+      for (const r of (set.data ?? []) as Record<string, string>[]) if (r.kind === 'lighter') changes.lighter.push(r.day); else if (r.to_day) changes.moved.push({ day: r.day, to: r.to_day });
+      changes.swaps = ((swapped.data ?? []) as Record<string, string>[]).map((r) => ({ day: r.day, from: r.from_exercise, to: r.to_exercise }));
+    }
+    const changedToday = lighterDay !== null && (changes.lighter.includes(lighterDay) || changes.moved.some((m) => m.day === lighterDay));
     const wantsLighter = LIGHTER_LINE.test(raw) || !handbookOnly && !smallTalk && asksLighter(message);
     LIGHTER_LINE.lastIndex = 0;
     raw = raw.replace(LIGHTER_LINE, '').trim();
-    if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null }));
+    if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null && !changedToday }));
     // And a move line: kept only for a rest day that was offered.
     const moveTo = [...raw.matchAll(MOVE_LINE)][0]?.[1] ?? null;
     raw = raw.replace(MOVE_LINE, '').trim();
@@ -724,7 +737,11 @@ export default {
     // is no hard work for a sore muscle. What they already ate is theirs to report, and Handbook text is never rewritten.
     if (!handbookOnly) {
       // Their own session comes from the week the app sent, also when the model had no room to read it.
-      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !moveOk);
+      if (lighterDay && changes.lighter.includes(lighterDay) && asksLighter(message)) {
+        raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
+          ...raw.split('\n').filter((l) => !/\blighter\b|\b(?:fewer|less) sets?\b|\bsets? (?:fewer|less)\b/i.test(l))].join('\n');
+      }
+      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes);
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
       const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
@@ -882,7 +899,7 @@ export default {
     let change: { id: number; kind: 'lighter' | 'move'; day: string; toDay?: string } | null = null;
     const proposed = moveOk && moveFrom && moveTo
       ? { day: moveFrom.day, kind: 'move' as const, to_day: moveTo }
-      : wantsLighter && lighterDay ? { day: lighterDay, kind: 'lighter' as const }
+      : wantsLighter && lighterDay && !changedToday ? { day: lighterDay, kind: 'lighter' as const }
       : advice?.lighter && session ? { day: session.day, kind: 'lighter' as const } : null;
     if (proposed) {
       await ctx.supabaseAdmin.from('session_changes').delete().eq('user_id', uid).eq('status', 'proposed');
