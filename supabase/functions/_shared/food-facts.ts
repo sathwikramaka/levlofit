@@ -547,7 +547,7 @@ const HAS = /\b(this|these|that|it|they|meals?|menu|day|breakfast|lunch|dinner|s
 function statesTarget(t: string, figures: Figure[], own: Own): boolean {
   if (!WANTED.test(t) || REACHED.test(t)) return false;
   const has = HAS.exec(t);
-  if (has && !/\b(targets?|goals?|aim\w*|needs?|should|why|best|split|spread)\b/i.test(t.slice(0, has.index + has[0].length).split(/[,;:]\s/).pop()!)) return false;
+  if (has && !/\b(targets?|goals?|aim\w*|needs?|should|why|best|split|spread|kg)\b/i.test(t.slice(0, has.index + has[0].length).split(/[,;:]\s/).pop()!)) return false;
   const day = own.targets.get('protein_g') ?? [], split = /\bmeals?\b|\bbreakfast|lunch|dinner\b/i.test(t) ? day.flatMap((x) => [3, 4, 5].map((n) => Math.round(x / n))) : [];
   return figures.every((f) => {
     const allowed = [...(own.targets.get(f.kind) ?? []), ...(f.kind === 'protein_g' ? split : [])], [lo, hi] = f.values;
