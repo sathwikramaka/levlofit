@@ -434,7 +434,7 @@ function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
   else if (over) more.push(`If you are fine with going over your calories, add ${spoken(over.item)} ${at(over.meal)}: ${over.protein} g more protein and ${over.kcal} kcal more.`);
   if (more.length) lines.push('', more.join(' '));
   // Spreading is a habit of its own and adds nothing to the total.
-  const main = labels.flatMap((x, n) => (/breakfast|lunch|dinner|supper/i.test(x) && n < day.length ? [{ x: at(n).replace(/^at /, ''), g: protein[n] }] : [])).sort((a, b) => a.g - b.g), top = main[main.length - 1];
+  const main = labels.flatMap((x, n) => (/breakfast|lunch|dinner|supper/i.test(x) && n < day.length && protein[n] > 0 ? [{ x: at(n).replace(/^at /, ''), g: protein[n] }] : [])).sort((a, b) => a.g - b.g), top = main[main.length - 1];
   if (main.length > 1 && main[0].g < 20 && top.g >= 2 * main[0].g && !changes.some((c) => at(c.meal) === `at ${main[0].x}`)) lines.push('', `Spread it out too: ${main[0].x} has ${main[0].g} g and ${top.x} ${top.g} g. Move a protein food from ${top.x} to ${main[0].x}; the total stays the same, but every meal then has its share.`);
   if (p.shakes && p.powder !== 'no') lines.push('', `The ${p.shakes > 1 ? `${p.shakes} protein shakes` : 'protein shake'} a day in your plan ${p.shakes > 1 ? 'are' : 'is'} not in this table.`);
   else lines.push(...powderLine(p).flatMap((x) => ['', x]));
@@ -912,6 +912,8 @@ function mealList(lines: string[], at: number, facts: FoodFacts, message: string
     // "2 rotis + 150 ml dal. Pulses and roti go well together.": the foods, then a remark that goes under the table.
     const [first, ...said] = m[2].split(/(?<=[a-z)]{3,}(?<!approx)[.!?])\s+(?=[A-Z])/), rest = said.join(' ');
     const where = `- At ${rowLabel(m[1]).trim().toLowerCase()}: `;
+    // "~43 g protein (e.g. tofu or a dosa)" is a goal for the meal, no list of its foods.
+    if (new RegExp(String.raw`^\W*(?:about |around |aim for )?${FIGURE.source}`, 'i').test(first)) return null;
     // Advice on changing a meal, or food that still belongs to it, is no list of its foods.
     if (/^(?:increase|swap|replace|aim|ensure|include|try|consider)\b/i.test(first) || rest && (!AMOUNT.test(first) && !MEASURE.test(first) && !namesFood(first) || /^(?:add|plus|also|include|have|then|top|finish|pair|serve)\b/i.test(rest) && itemsOf(rest).some((x) => readItem(x, facts)?.said))) return null;
     m[2] = first;
@@ -923,7 +925,8 @@ function mealList(lines: string[], at: number, facts: FoodFacts, message: string
     while (m[2].trim() && /^\s+[-*•]\s+\W*(?:why|tips?|notes?|reason|benefits?)\b/i.test(lines[i] ?? '')) notes.push(where + plainText(lines[i++]).replace(/^\s*[-•]?\s*/, '').replace(/^(?:why|tips?|notes?|reason|benefits?)\b[^:]{0,20}:\s*/i, ''));
     const text = foods.join(' + ').replace(/\s*\([^()]*\)/g, (b) => (new RegExp(FIGURE).test(plainText(b)) ? '' : b)).replace(new RegExp(String.raw`\s*(?:[:=→]|\s[-–—]\s)\s*${FIGURE.source}.*$`, 'i'), '').replace(/[.\s]+$/, '');
     const cells = readCell(text, facts, '');
-    if (!cells.some(isItem) && !namesFood(text)) return null; // "a bowl of sprouts": food without checked figures
+    // "A bowl of sprouts", food without checked figures, may be a snack; a day without its breakfast is no whole day.
+    if (!cells.some(isItem) && (!namesFood(text) || /breakfast|lunch|dinner|supper/i.test(m[1]))) return null;
     if (cells.some((p) => isItem(p) && p.said)) amounts++;
     rows.push({ label: rowLabel(m[1]).trim().replace(/^./, (c) => c.toUpperCase()), cells: [cells], rest: [] });
     end = i;
@@ -931,6 +934,14 @@ function mealList(lines: string[], at: number, facts: FoodFacts, message: string
   // Asked for a day and given foods without amounts: the usual servings, so the day still adds up.
   const asked = /\b(?:plan|menu|full day|whole day|day of|what (?:should|can|do) i eat)\b/i.test(message) && !theirDay(message) && oneDay(rows.map((r) => r.label));
   return rows.length >= 2 && (asked || amounts * 2 >= rows.length && prose * 2 < rows.length) ? { rows, end, notes } : null;
+}
+
+/** "- **Breakfast:** ~43 g protein (e.g. tofu scramble or a dosa)" => "- **Breakfast:** Tofu scramble or a dosa.": ideas for the meal, without the AI's number. */
+function mealIdeas(line: string): string | null {
+  const m = /^([^:]{3,60}:\**)\s*([^()]*)\(((?:[^()]|\([^()]*\))*)\)[.\s]*$/.exec(line);
+  if (!m || !MEAL_LINE.test(plainText(line)) || !hasFigure(m[2]) || /[a-z]/i.test(plainText(m[2]).replace(new RegExp(FIGURE.source, 'gi'), '').replace(/\b(?:about|around|aim|for|of|roughly|target)\b/gi, ''))) return null;
+  const ideas = m[3].replace(/^\s*(?:(?:e\.g\.|for example|such as|like)[,:]?\s*)/i, '').trim();
+  return namesFood(ideas) ? `${m[1]} ${ideas.replace(/^./, (c) => c.toUpperCase())}.` : null;
 }
 
 // ---- the whole reply -----------------------------------------------------------------------------------------------
@@ -955,6 +966,8 @@ export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its ow
 const foodAsked = (message: string) => plainText(message).replace(/\b(?:protein|k?cal(?:ories)?)\b(?=\s+(?:is|are|in|do|does|from|there|total|will|would|have|has|if)\b)/gi, ' ');
 const PLUS = /\b(?:add|adding|plus|include|including|on top of|along with|(?:also|then) (?:have|eat))\b/i;
 export const DAY_SUM = /(This day has|Together that is) about ([\d,]+) kcal and ([\d,]+) g of protein/g;
+// "I don't have the list of foods, so I can't give an exact total", under the total; "I can't recommend almonds with your allergy" stays.
+const NO_TOTAL = /^(?!.*\b(?:allerg|doctor|safe|medic|condition|diabet|kidney))(?:.*\bI(?:['’]m| am)?\s+(?:can(?:['’]t|not| not)|could(?:n['’]t| not)|do(?:n['’]t| not) (?:have|know|see)|need|unable|not able|not sure)\b.*\b(?:totals?|list|meals?|foods?|amounts?|details?|which)\b|.*\b(?:tell|send|give|share with) me\b.*\b(?:foods?|meals?|amounts?|list|portions?)\b)/i;
 function dayPlus(l: Limits, facts: FoodFacts): string | null {
   const m = plainText(l.message), sums = [...(l.day ?? '').matchAll(DAY_SUM)].map((x) => x.slice(1)), last = sums.filter((x) => x[0] === 'This day has').at(-1) ?? sums.at(-1);
   if (!last || !PLUS.test(m) || !/\b(?:total|altogether|(?:whole|full|the|my) day|then|now|protein|k?cal(?:ories)?)\b/i.test(m) || /\b(?:remove|skip|without|instead|swap|replace|less|drop|per 100)\b/i.test(m)) return null;
@@ -996,7 +1009,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   };
   let refused = false; // a list of meals that is no table
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const ideas = mealIdeas(lines[i]), line = ideas ?? lines[i];
+    if (ideas) refused = true;
     if (PLANNED_MARK.test(line)) {
       if (planned) add({ lines: [...planned, '', DIET_TAB], used: [], planned: true });
       else out.push('Open the Diet tab once so I can see your planned meals.');
@@ -1114,7 +1128,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   if (open.length) {
     // The total is the answer: the AI's "which meal do you mean?" goes, whatever else it says stays.
     if (onDay) out.splice(0, out.length, ...out.flatMap((x) => {
-      const kept = x.split(/(?<=[.!?][*_)]*)\s+/).filter((s) => !/\b(?:which (?:meal|day)|(?:one )?more detail|base meal|could mean|quick reference)\b/i.test(plainText(s)) && !/^\W*\d+ g [a-z ]+\W*$/i.test(plainText(s)));
+      const kept = x.split(/(?<=[.!?][*_)]*)\s+/).filter((s) => !/\b(?:which (?:meal|day)|(?:one )?more detail|base meal|could mean|quick reference)\b/i.test(plainText(s)) && !NO_TOTAL.test(plainText(s)) && !/^\W*\d+ g [a-z ]+\W*$/i.test(plainText(s)));
       return kept.length || !x.trim() ? [kept.join(' ')] : [];
     }));
     out.unshift(`${list(open.map((x) => `${label(x)} ${x.food.unit === 'pc' && x.amount > 1 ? 'have' : 'has'} about ${tidy(value(facts, x, 'protein_g'))} g of protein and ${tidy(value(facts, x, 'kcal'))} kcal`))}.`.replace(/^(\d+ g [^,.]*?(?:chunks|chickpeas[^,.]*|oats|peanuts|almonds)) has /, '$1 have '), '');

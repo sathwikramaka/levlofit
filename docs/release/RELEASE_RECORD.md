@@ -7,8 +7,9 @@ One row per check of what users actually get. Add a new dated section for every 
 - Pull request 48 merged into `levlo/handbook-book` (`99794bb`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
 - Deployed coach-chat (v86 to v87); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 20 downloaded live files equal the commit.
 - One live test with a temporary account, since deleted (nothing left, other users unchanged): 5 AI answers in 3 to 5 seconds, none "very busy". Right: one whole day of food with one total, the lighter session and the tapped card, the day total with 20 g almonds. Without a week the coach sent the person to the Workout tab; the AI wrote no table this time, so removing one was not seen live, only in tests with the v86 answer.
-- Found, not fixed: under the right almonds total the AI still wrote that it has no list of foods and cannot give a total.
-- Found, not fixed: a tips list under the session lost its heading and first point and began at 2.
+- Found, fixed in the next pull request (not live): under the right almonds total the AI still wrote that it has no list of foods and cannot give a total.
+- Found in a local test, fixed in the next pull request (not live): an outline with only protein goals per meal became a food table with wrong portions (new in v87).
+- Found, fixed in the next pull request (not live): a tips list under the session lost its heading and first point and began at 2.
 
 ## 2026-12-23: coach-chat v86 (sessions and day totals written by code; owner-approved: merge, this deploy and one live test)
 

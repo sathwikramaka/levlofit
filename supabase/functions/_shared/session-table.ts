@@ -86,6 +86,8 @@ const DOSE = /\d\s*[×x]\s*\d|\b\d+\s*(?:-|–|to)?\s*\d*\s*(?:sets?|reps?)\b/i;
 const LOAD = /\d\s*%\s*(?:of\s+)?(?:your\s+)?(?:1\s?-?RM|one[- ]rep max|max\b)/i;
 const SPLIT = /\b(?:push|pull|legs?|upper(?: body)?|lower(?: body)?)[- ](?:day|session)\b|\bpush\/pull\b/i;
 const plain = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f\u2009]/g, ' ');
+const isItem = (l: string | undefined) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l ?? '');
+const HEADING = /^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/;
 const isRule = (l: string | undefined) => /^\s*\|?[\s:|-]*-[\s:|-]*$/.test(l ?? '') && l!.includes('|');
 const doses = (l: string) => DOSE.test(plain(l)) && plain(l).search(LIFT) >= 0;
 const isMoveLine = (l: string) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l) && (doses(l) || /\brest \d/i.test(plain(l)) && plain(l).search(LIFT) >= 0)
@@ -152,10 +154,13 @@ export function ownSession(reply: string, message: string, sheet: string | null,
     } else if (isMoveLine(lines[i])) {
       while (end < lines.length && (isMoveLine(lines[end]) || !lines[end].trim() && isMoveLine(lines[end + 1] ?? ''))) end++;
     }
+    const after = lines.slice(end).find((l) => l.trim()), before = lines.slice(0, i).filter((l) => l.trim()).at(-1);
+    // "1. **Deadlift** – stop with 3 reps in reserve" among tips is a tip: one line, and no sets.
+    if (end === i + 1 && !/\d\s*[×x]\s*\d|\bsets?\b/i.test(plain(lines[i])) && (isItem(after) || isItem(before))) end = i;
     if (end > i) {
       theirs.push(...lines.slice(i, end));
       while (out.length && (!out.at(-1)!.trim() || /^\W*warm-?up\b[^:]{0,20}:/i.test(out.at(-1)!))) out.pop(); // our table brings the warm-up
-      if (/^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/.test(out.at(-1) ?? '')) out.pop(); // the title of the table that went
+      if (HEADING.test(out.at(-1) ?? '') && !isItem(after)) out.pop(); // the title of the table that went
       if (spot < 0) spot = out.length;
       changed = true;
       i = end - 1;
@@ -178,10 +183,22 @@ export function ownSession(reply: string, message: string, sheet: string | null,
       out.splice(i, 1);
       if (i < spot) spot--;
       const next = out.slice(i).find((l) => l.trim());
-      if (/^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)/.test(out[i - 1] ?? '') && !/^\s*(?:[-*•]|\d+[.)])\s/.test(next ?? '')) { out.splice(i - 1, 1); if (i - 1 < spot) spot--; i--; }
+      if (HEADING.test(out[i - 1] ?? '') && !isItem(next)) { out.splice(i - 1, 1); if (i - 1 < spot) spot--; i--; }
     }
   };
-  if (unwell(message)) dropTips('');
+  // A numbered list that lost a line counts on from 1.
+  const renumber = () => {
+    let was = 0, now = 0;
+    out.forEach((l, i) => {
+      const m = /^(\s*)(\d+)([.)]\s)/.exec(l);
+      if (!m) return;
+      const n = Number(m[2]);
+      now = n <= was ? 1 : now + 1;
+      was = n;
+      if (n > now) out[i] = `${m[1]}${now}${m[3]}${l.slice(m[0].length)}`;
+    });
+  };
+  if (unwell(message)) { dropTips(''); if (theirs.length) renumber(); }
   if (unwell(message)) return changed ? [...out, '', REST_FIRST].join('\n').replace(/\n{3,}/g, '\n\n').trim() : reply;
   if (!changed && !(SHOW.test(message) && days.length)) return reply;
   // The day they ask about: a named one, else the one the model's own rows fit best, else today or the next session.
@@ -204,6 +221,7 @@ export function ownSession(reply: string, message: string, sheet: string | null,
   } else ours = changed && spot < 0 ? '' : OPEN_WORKOUT;
   if (!ours) return out.join('\n').trim();
   dropTips(ours);
+  if (theirs.length) renumber();
   out.splice(spot < 0 ? out.length : spot, 0, ...(spot === 0 ? [] : ['']), ours, '');
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }

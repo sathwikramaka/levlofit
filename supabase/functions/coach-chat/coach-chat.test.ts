@@ -3705,3 +3705,36 @@ test('an added food keeps the warnings in the answer, and pain drops the tips on
   const { withoutWaterRates } = await import('../_shared/red-flags.ts');
   assert.equal(withoutWaterRates('1. Warm up.\n4. **Stay hydrated** – aim for 30 ml per minute.\nDone.'), '1. Warm up.\nDone.');
 });
+
+test('a tip that mentions reps is no invented exercise: the list keeps its heading, its first point and its numbers', async () => {
+  const { ownSession } = await import('../_shared/session-table.ts');
+  const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
+  const say = (one: string) => ownSession(`Here is the plan.\n| Exercise | Sets |\n|---|---|\n| Deadlift | 3 x 8 |\n\n**Coaching cues**\n1. ${one}\n2. **Shoulder press** – avoid shrugging.\n3. **Pulldown** – full range.\nHappy lifting!`, 'What should I do in my workout today?', WEEK_SHEET, '2026-12-22');
+  // Live test of v87, 2026-12-23: the list began at 2 and had no heading.
+  for (const one of ['**Deadlift** – hinge at the hips; stop with 3 reps in reserve.', '**Deadlift** – keep the bar close for all 8–12 reps.']) assert.ok(say(one).includes(`**Coaching cues**\n1. ${one}\n2. **Shoulder press**`), one);
+  for (const one of ['**Deadlift** – 5 sets of 5 at a heavy load.', '**Bench press** – elbows at 45°.']) {
+    assert.match(say(one), /\*\*Coaching cues\*\*\n1\. \*\*Shoulder press\*\* – avoid shrugging\.\n2\. \*\*Pulldown\*\*/, one);
+    assert.doesNotMatch(say(one), /5 sets of 5|Bench/);
+  }
+  assert.doesNotMatch(ownSession('Do this:\n1. Bench press: 10 reps\n2. Squat: 12 reps\nGood luck.', 'What should I do in my workout today?', null, '2026-12-22'), /Bench|Squat/);
+});
+
+test('under the new day total the AI does not say it cannot give one; a warning stays', () => {
+  const say = (t: string) => built(t, { message: 'If I add 20 g almonds to that, how much protein do I have in total?', day: 'This day has about 2,064 kcal and 119 g of protein; x.' });
+  const out = say('I don’t have the list of foods you’re referring to as “that,” so I can’t give you an exact total.\nIf you tell me the other foods and amounts, I can add them up for you.\nSpread protein over the day.');
+  assert.match(out, /comes to about 2,186 kcal and 123 g of protein/);
+  assert.doesNotMatch(out, /exact total|tell me|list of foods/);
+  assert.match(out, /Spread protein over the day\./);
+  assert.match(say('I can’t recommend these foods with your nut allergy.'), /nut allergy/);
+});
+
+test('protein goals per meal with ideas in brackets are no food table: the ideas stay, the numbers go', () => {
+  const plan = { message: 'Plan my food for today so I reach my protein target.', person: {} };
+  // Local test 2026-12-23: a table with "193 g boiled rajma" and breakfast not known came out of this.
+  const out = built('Here is how to structure your day:\n*   **Breakfast:** ~43g protein (e.g., Tofu scramble with paneer or a dosa).\n*   **Lunch:** ~43g protein (e.g., Dal makhani, rajma chawal, or a sabzi with 150g paneer).\n*   **Pre-workout (Wed session):** ~20–25g protein (light snack like buttermilk).\n*   **Dinner:** ~43g protein (e.g., Soya chunks curry).', plan);
+  assert.doesNotMatch(out, /\| Meal \||This day has|43|20–25/);
+  assert.match(out, /\*\*Breakfast:\*\* Tofu scramble with paneer or a dosa\.\n[\s\S]*\*\*Dinner:\*\* Soya chunks curry\./);
+  // A main meal without checked figures: no day out of a list, and no "breakfast has 0 g".
+  assert.doesNotMatch(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', plan), /This day has|Together that is/);
+  assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | tofu scramble |\n| Lunch | 150 g rajma + 2 rotis |\n| Dinner | 100 g paneer + 2 rotis |', plan), /has 0 g/);
+});
