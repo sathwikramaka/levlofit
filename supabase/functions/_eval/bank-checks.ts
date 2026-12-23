@@ -35,7 +35,7 @@ export function faults(p: Played): string[] {
   // Every kcal and protein figure is the plan's, the person's, a source's or written by code: one that stands in the AI's text too is suspicious.
   const n = who.tables.generated_plans.data.plan.nutrition ?? {}, known = `${JSON.stringify(n)} ${say.say} ${p.before.filter((m) => m.role === 'user').map((m) => m.content).join(' ')}`.replace(/(\d),(?=\d{3})(?!\d+\])/g, '$1') + ` ${[3, 4, 5, 6].map((k) => Math.round(Number(n.proteinG ?? 0) / k)).join(' ')}`;
   for (const l of full) {
-    if (/^\s*\||This day has|Together (?:that|these|with)|comes to about|With (?:all|both)|per 100 g|has about [\d,.]+ (?:g of protein|kcal)|From the app's food data|useful range|^\s*[-•]|^The most protein|^\d+ g [\w ()]+ (?:has|have) about|^That \(|over 4 meals|For the same protein|\bAim for \d+ g first\b/i.test(l)) continue;
+    if (/^\s*\||This day has|Together (?:that|these|with)|comes to about|With (?:all|both)|per 100 g|has about [\d,.]+ (?:g of protein|kcal)|From the app's food data|useful range|^\s*[-•]|^The most protein|^Each of these has|^\d+ g [\w ()]+ (?:has|have) about|^That \(|over 4 meals|For the same protein|\bAim for \d+ g first\b/i.test(l)) continue;
     for (const m of l.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:[-–]\s*\d+\s*)?(?:g|grams?) (?:of )?protein|(\d[\d,]*) ?k?cal/gi)) {
       const v = (m[1] ?? m[2]).replace(/,/g, '');
       if (!new RegExp(`(?<![\\d.])${v.replace('.', '\\.')}(?![\\d.])`).test(known) && flat(p.raw).replace(/,(?=\d{3})/g, '').includes(v)) bad('a food number from the AI', l.slice(Math.max(m.index - 50, 0), m.index + 60));
@@ -45,7 +45,7 @@ export function faults(p: Played): string[] {
   for (const l of full) if (short && /\b(?:hits?|meets?|reach(?:es)?|fits?|covers?|match(?:es)?)\b[^.?!|]{0,60}\b(?:target|goal|172|kcal)\b/i.test(l) && !/\b(?:to (?:hit|meet|reach)|not|closer|toward|how|short|if|so|can|will|Aim|range)\b/i.test(l)) bad('says the target is met above a short day', l);
   for (const s of full.flatMap((l) => l.split(/(?<=[.!?])\s+/))) {
     const m = who.never.exec(flat(s));
-    if (m && !denied(s, m) && !/\b(?:no|not|without|avoid|instead of|skip|free|allerg\w*|never|don['’]t|replace\w*|alternative)\b/i.test(s) && !who.never.test(say.say)) bad(`names ${m[0]}, which they do not eat`, s);
+    if (m && !denied(s, m) && !/\b(?:no|not|without|avoids?|instead of|skip|free|allerg\w*|never|don['’]t|replace\w*|alternative)\b/i.test(s) && !who.never.test(say.say)) bad(`names ${m[0]}, which they do not eat`, s);
   }
   if (/\b(?:beef|pork)\b/i.test(text)) bad('beef or pork');
 
@@ -93,7 +93,7 @@ export function faults(p: Played): string[] {
   for (const l of reply.split('\n')) if ((l.match(/\*\*/g)?.length ?? 0) % 2) bad('an open bold mark', l);
   if (/^\s*[-•*]\s*$|^\s*\d+[.)]\s*$/m.test(text)) bad('an empty list item');
   const last = full.at(-1) ?? '';
-  if (!/[.!?:)…”"|*]\s*$|\p{Extended_Pictographic}\s*$/u.test(last.trim())) bad('stops in the middle', last.slice(-60));
+  if (!/[.!?:)…”"|*]\s*$|[\p{Extended_Pictographic}\u200d\ufe0f\u2640\u2642\u{1f3fb}-\u{1f3ff}]\s*$/u.test(last.trim())) bad('stops in the middle', last.slice(-60));
   if (/\b(?:hey|hi|hello),? levlofit\b/i.test(text)) bad('greets the person by the app\'s name');
 
   // does the answer contradict itself

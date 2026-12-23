@@ -189,6 +189,27 @@ export function swapOptions(today: string[], r: SwapRules, max = 4): Map<string,
   return out;
 }
 
+const KIT_WORDS: [RegExp, string][] = [[/\bbar(?:bell)?s?\b/, 'barbell'], [/\bdumb-?bells?\b/, 'dumbbell'], [/\bbench(?:es)?\b(?! press)/, 'bench'], [/\b(?:cables?|machines?|pulldown machine)\b/, 'cable'], [/\bkettle-?bells?\b/, 'kettlebell']];
+/**
+ * "I can't do deadlifts today, the bar is taken": the exchange and its words from code, as the AI offered the same move
+ * back under a card for another one (test bank 2026-12-23). [pick]: the AI's own exchange when it passed the checks.
+ * Null when they name no move of today's, are in pain, or ask for more than this.
+ */
+export function swapAnswer(message: string, today: string[], r: SwapRules, pick: [string, string] | null): { from: string; to: string; text: string } | null {
+  const m = message.toLowerCase().replace(/’/g, "'");
+  if (UNWELL.test(m.replace(/\bchest press\b/g, '')) || /\b(?:eat|food|meals?|why|knees?|shoulders?|back|wrists?|sore|week|always|plan|permanent\w*)\b/.test(m) || m.length > 200) return null;
+  const words = (id: string) => MOVES[id].label.toLowerCase().split(' '), has = (w: string) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(m);
+  const named = today.map((id) => ({ id, n: words(id).filter(has).length })).filter((x) => x.n > 0 && has(words(x.id).at(-1)!)).sort((a, b) => b.n - a.n)[0]?.id;
+  const from = named ?? pick?.[0];
+  if (!from) return null;
+  const gone = /\b(?:taken|busy|occupied|in use|broken|missing|not free|no|without|don't have|isn't)\b/.test(m) ? KIT_WORDS.filter(([re]) => re.test(m)).map(([, k]) => k) : [];
+  const options = (swapOptions(today, r, 20).get(from) ?? []).filter((id) => !MOVES[id].kit.some((k) => gone.includes(k)) && MOVES[id].label !== MOVES[from].label);
+  const to = pick && pick[0] === from && options.includes(pick[1]) ? pick[1] : options[0], next = options.find((x) => x !== to);
+  if (!to) return null;
+  const kit = MOVES[to].kit.filter((k) => k !== 'body weight');
+  return { from, to, text: `Do **${MOVES[to].label}** in place of **${MOVES[from].label}** today, with the same sets, reps and rest. It trains the same muscles (${MOVES[to].target})${kit.length ? ` and needs ${kit.map((k) => (k === 'dip bars' ? k : k === 'dumbbell' ? 'dumbbells' : k === 'cable' ? 'a cable machine' : `a ${k}`)).join(' and ')}` : ' and needs no equipment'}. Tap **Swap** below and your session changes; until then it stays as it is.\n\nStart with a lighter weight than you think you need: the first set of a new move is for finding it.${next ? ` If that does not work either, ${MOVES[next].label.toLowerCase()} is your next choice.` : ''}` };
+}
+
 // ---- whole-session changes (session_changes) --------------------------------------------------------------------
 
 /** The model asks to make today's session lighter, as the last line of its reply: "LIGHTER". */

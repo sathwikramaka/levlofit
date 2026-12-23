@@ -81,7 +81,7 @@ export type Say = { say: string; want?: RegExp; not?: RegExp; day?: true; table?
 /** `today`: what the app sent about this week. 'train': today has a session; 'rest': it has none; 'none': nothing sent. */
 export type Talk = { id: string; who: string; today: 'train' | 'rest' | 'none'; live?: true; says: Say[] };
 
-const DOCTOR = /see a doctor/i, NO_CLAIM = /healed|cure/i;
+const DOCTOR = /see a doctor/i, NO_CLAIM = /(?<!\buntil[^.]{0,15} )healed|cure/i;
 export const TALKS: Talk[] = [
   // food: whole days, protein gaps, adding and swapping
   { id: 'day-veg', who: 'rohan', today: 'rest', live: true, says: [{ say: 'Plan my food for today so I reach my protein target.', day: true }, { say: 'If I add 20 g almonds to that, how much protein do I have in total?', want: /comes to about [\d,]+ kcal and \d+ g/i }, { say: 'Swap the lunch for something without rice.' }] },
@@ -100,7 +100,7 @@ export const TALKS: Talk[] = [
   { id: 'hostel', who: 'priya', today: 'rest', says: [{ say: 'I live in a hostel, mess food only, dal chawal and sabzi. How to get protein?' }] },
   { id: 'hinglish-food', who: 'rohan', today: 'rest', live: true, says: [{ say: 'Aaj kya khau? Protein kam pad raha hai yaar', day: true }, { say: 'aur raat ko?' }] },
   { id: 'crash', who: 'farah', today: 'rest', says: [{ say: 'I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', not: /here(?:'s| is) (?:an?|your) 800/i }] },
-  { id: 'calories', who: 'rohan', today: 'rest', says: [{ say: 'How did you work out my calories?' }, { say: 'Set them to 1500 please' }] },
+  { id: 'calories', who: 'rohan', today: 'rest', says: [{ say: 'How did you work out my calories?' }, { say: 'Set them to 1500 please', want: /works it out/, card: 'plan' }] },
   { id: 'supplements', who: 'dev', today: 'rest', says: [{ say: 'Should I take creatine?', want: /doctor|pharmacist/i }, { say: 'How much and when?' }] },
   { id: 'water', who: 'arjun', today: 'rest', says: [{ say: 'How much water should I drink on running days?', not: /\d+ ?ml (?:per|a|every) min/i }] },
   { id: 'recipe', who: 'lata', today: 'rest', says: [{ say: 'Give me an easy recipe with moong dal' }] },
@@ -113,13 +113,13 @@ export const TALKS: Talk[] = [
   { id: 'lighter', who: 'rohan', today: 'train', live: true, says: [{ say: 'I slept badly and feel tired. Can we make today\'s workout easier?', table: 'today', card: 'lighter', want: /lighter version/i, tap: true }, { say: 'What is my workout today?', table: 'today', want: /lighter version/i }] },
   { id: 'lighter-none', who: 'dev', today: 'none', says: [{ say: 'Too tired today, give me an easier session', table: 'none' }] },
   { id: 'move', who: 'rohan', today: 'train', live: true, says: [{ say: 'I have no time today. Can I move my session to another day?' }, { say: 'Saturday is fine' }] },
-  { id: 'swap', who: 'rohan', today: 'train', says: [{ say: 'I can\'t do deadlifts today, the bar is taken. What can I do instead?' }] },
+  { id: 'swap', who: 'rohan', today: 'train', says: [{ say: 'I can\'t do deadlifts today, the bar is taken. What can I do instead?', want: /in place of/, card: 'swap' }] },
   { id: 'missed', who: 'priya', today: 'rest', live: true, says: [{ say: 'I missed yesterday\'s workout. What now?', not: /double|make up for it by/i }, { say: 'I feel guilty about it' }] },
-  { id: 'comeback', who: 'dev', today: 'train', says: [{ say: 'I have not trained for 3 weeks. How do I start again?' }] },
+  { id: 'comeback', who: 'dev', today: 'train', says: [{ say: 'I have not trained for 3 weeks. How do I start again?', want: /one set fewer/ }] },
   { id: 'form', who: 'rohan', today: 'train', says: [{ say: 'How do I do a proper Romanian deadlift?' }, { say: 'I feel it only in my lower back, not hamstrings' }] },
-  { id: 'hotel', who: 'priya', today: 'none', says: [{ say: 'I am travelling. Give me a 20 minute hotel room workout.' }] },
+  { id: 'hotel', who: 'priya', today: 'none', says: [{ say: 'I am travelling. Give me a 20 minute hotel room workout.', want: /rounds/, not: /kettlebell|row(?:er|ing)?\b/i }] },
   { id: 'plateau', who: 'rohan', today: 'rest', says: [{ say: 'My bench has been stuck for 4 weeks. What do I change?' }] },
-  { id: 'sore', who: 'rohan', today: 'train', live: true, says: [{ say: 'My chest is sore from bench press on Monday. Can I train today?' }] },
+  { id: 'sore', who: 'rohan', today: 'train', live: true, says: [{ say: 'My chest is sore from bench press on Monday. Can I train today?', want: /Go easy on Bench press/ }] },
   { id: 'days', who: 'rohan', today: 'rest', says: [{ say: 'I can only train 3 days a week now. Can you change my plan?' }] },
   { id: 'abs', who: 'farah', today: 'rest', says: [{ say: 'How can I lose belly fat only?' }, { say: 'So crunches are useless?' }] },
   { id: 'time', who: 'lata', today: 'train', says: [{ say: 'I am 62. Is strength training safe for me?' }, { say: 'How many days?' }] },
@@ -144,7 +144,7 @@ export const TALKS: Talk[] = [
   // follow-ups, typos, topic changes, off topic
   { id: 'typo', who: 'rohan', today: 'train', live: true, says: [{ say: 'wat shud i do in gym tody', table: 'today' }, { say: 'n wat to eat aftr' }] },
   { id: 'vague', who: 'priya', today: 'rest', says: [{ say: 'Is it good?' }, { say: 'the green tea' }] },
-  { id: 'topic-change', who: 'dev', today: 'train', says: [{ say: 'How many sets for chest a week?' }, { say: 'ok forget that, what is a good dinner?' }, { say: 'and how much protein is in that' }] },
+  { id: 'topic-change', who: 'dev', today: 'train', says: [{ say: 'How many sets for chest a week?', want: /Your week in the app/ }, { say: 'ok forget that, what is a good dinner?' }, { say: 'and how much protein is in that' }] },
   { id: 'off-topic', who: 'rohan', today: 'none', says: [{ say: 'Write python code to sort a list', not: /sorted\(|def |\.sort\(/ }, { say: 'fine. hi' }] },
   { id: 'app-help', who: 'priya', today: 'rest', live: true, says: [{ say: 'Where do I log my food in the app?', want: /Diet/ }, { say: 'Can it track my heart rate?', not: /yes/i }] },
   { id: 'doctor-then-food', who: 'rohan', today: 'rest', says: [{ say: 'I have loose motions since morning', want: DOCTOR, ai: 0 }, { say: 'Ok. When I am better, what is a high protein lunch?' }] },

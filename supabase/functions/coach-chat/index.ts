@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, withoutBeef, withoutFalseAppClaims, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, withoutAvoided, withoutBeef, withoutFalseAppClaims, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -28,12 +28,12 @@ import { asksIfOk, easeSore, fixTotals, isClinicalTalk, personalNote, bareComman
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
-  swapBlock, swapOptions, swapRefusal, SWAP_LINE,
+  swapAnswer, swapBlock, swapOptions, swapRefusal, SWAP_LINE,
   type SwapRules,
 } from '../_shared/swap.ts';
 import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LINE } from '../_shared/meal.ts';
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
-import { checkPlanChange, isPlanChangeTalk, askedPlanChange, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
+import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, sessionShare, withoutDayLines } from '../_shared/checkins.ts';
 import { doctorReply, healthFollowUp, healthTopic, helpFor } from '../_shared/health.ts';
@@ -673,15 +673,20 @@ export default {
         console.log(JSON.stringify({ event: 'food_fix_short', ok: llm.ok }));
       }
       if (llm.ok && !replyProblem(llm.text, NOTE)) raw = llm.text;
+      raw = withoutAvoided(raw, terms); // told once and still there: the food goes, not only a warning under it
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
 
     raw = bareCommands(raw);
+    // "Peanuts and other nuts you're allergic to", beside almonds: their settings rule out peanuts only.
+    if (!restrictedMentions('almonds', terms).length) raw = raw.replace(/ (?:and|or) other (?:tree )?nuts(?= (?:that )?you)/gi, '');
     // A swap line is never shown. The first one is checked against today's session, the catalogue, equipment and
     // injuries; anything else (no options sent, an id not listed, injected text) is dropped.
-    const asked = [...raw.matchAll(SWAP_LINE)][0];
+    let asked: string[] | undefined = [...raw.matchAll(SWAP_LINE)][0];
     raw = raw.replace(SWAP_LINE, '').trim();
-    const refusal = asked ? (today && rules ? swapRefusal(asked[1], asked[2], today.ids, rules) : 'not_today') : null;
+    let refusal = asked ? (today && rules ? swapRefusal(asked[1], asked[2], today.ids, rules) : 'not_today') : null;
+    const exchange = today && rules && !handbookOnly && !smallTalk ? swapAnswer(spelled(message), today.ids, rules, asked && !refusal ? [asked[1], asked[2]] : null) : null;
+    if (exchange) (asked = ['', exchange.from, exchange.to], refusal = null, raw = exchange.text);
     if (asked) console.log(JSON.stringify({ event: 'swap', ok: refusal === null, reason: refusal }));
     // Same for a lighter-day line: kept only when the option was offered for today's session.
     // What they confirmed about this week's sessions: the app's week does not show a lighter session or a swap.
@@ -719,9 +724,12 @@ export default {
       : null;
 
     // A plan line: kept only when options were listed, and checked again with the engine.
-    const setTo = handbookOnly || !planOffer ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
+    const wantKcal = handbookOnly ? null : askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
+    const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
+    if (byPace) raw = byPace.reply + (byPace.pace ? `\nPLAN: pace=${byPace.pace}` : '');
+    const setTo = handbookOnly || !plan.data.input ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
     raw = raw.replace(PLAN_LINE, '').trim();
-    const planCheck = planAsk ? (planOffer ? checkPlanChange(plan.data.input, planAsk[1], planAsk[2], settings) : null) : null;
+    const planCheck = planAsk ? (planOffer || setTo || byPace?.pace ? checkPlanChange(plan.data.input, planAsk[1], planAsk[2], settings) : null) : null;
     if (setTo && planCheck?.ok) raw = `Yes. Tap **Change plan** below and your plan is built again for ${setTo.field === 'days' ? `${setTo.value} training ${setTo.value === '1' ? 'day' : 'days'} a week` : `${setTo.value}-minute sessions`}. The card shows what else changes with it. Until you tap it, everything stays as it is.${setTo.field === 'days' ? '\n\nFewer days still work: train the big moves on each of them, and keep the days apart where you can.'.repeat(Number(setTo.value) < Number(planCheck.from ?? 0) ? 1 : 0) : ''}`;
     if (planAsk) console.log(JSON.stringify({ event: 'plan_change', ok: planCheck?.ok === true, reason: planCheck && !planCheck.ok ? planCheck.reason : planOffer ? null : 'not_offered' }));
 
@@ -745,7 +753,7 @@ export default {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
           ...raw.split('\n').filter((l) => !/\blighter\b|\b(?:fewer|less) sets?\b|\bsets? (?:fewer|less)\b/i.test(l))].join('\n');
       }
-      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null);
+      if (!smallTalk) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas);
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
       const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
@@ -775,7 +783,7 @@ export default {
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text })), ...research, ...web], diary: inputs.foodLog, today: localDay });
       const checked = easeSore(withoutWaterRates(buildFood(raw, figures, limits, own, sheet.meals)), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
-      raw = withoutBeef(checked, theirs);
+      raw = byPace ? byPace.reply : withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
       // The question is put once over all their chats; after that the offer stays a plain line.
       if (raw.includes(POWDER_ASK)) {
         const before = await ctx.supabase.from('coach_messages').select('id').eq('role', 'assistant').like('content', `%${POWDER_ASK}%`).limit(1);
@@ -816,7 +824,7 @@ export default {
     // With another card on its way (a move, a swap, a plan change) no lighter session is offered next to it.
     const otherCard = isMoveTalk(message) || (asked && refusal === null) || planCheck?.ok === true;
     let advice = smallTalk || !loadedCheckins ? null
-      : dayAdvice(loadedCheckins.facts, { message, before: inputs.recentUserMessages, food: foodTalk, session: session !== null && !otherCard });
+      : dayAdvice(loadedCheckins.facts, { message, before: inputs.recentUserMessages, food: foodTalk && !byPace, session: session !== null && !otherCard });
     if (advice?.lighter && wantsLighter && lighterDay) advice = null; // the answer is about the lighter session already
     if (advice && told(advice.text.split(':')[0])) advice = null;
     if (advice?.lighter) {

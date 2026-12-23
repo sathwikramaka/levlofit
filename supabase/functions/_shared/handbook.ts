@@ -323,7 +323,9 @@ export function validateCitations(reply: string, hits: Hit[]): Grounding {
   const cited: Grounding['cited'] = [];
   const invalid: string[] = [];
   const seen = new Set<string>();
-  const text = reply.replace(MARKER, (_m, raw: string) => {
+  // "[H:…] suggests that…": the mark stands in for the subject, so the sentence gets one and the mark goes to its end.
+  const whole = reply.replace(/(^|[.!?][*_]*[ \t]+|\n[ \t]*(?:[-*•][ \t]+)?)(\[H:[^\]\n]{0,80}\])\s+((?:suggests?|says?|notes?|shows?|explains?|recommends?|describes?|advises?|states?)\b[^.!?\n]*)([.!?])/g, '$1The Handbook $3 $2$4');
+  const text = whole.replace(MARKER, (_m, raw: string) => {
     const id = raw.trim();
     const p = byId.get(id);
     if (!p) {

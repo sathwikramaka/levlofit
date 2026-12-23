@@ -157,14 +157,14 @@ const COMMAND_LINE = new RegExp(String.raw`^[ \t>*_\`-]*(${COMMAND})[*_\`]*([^\n
 /** The server lines without bold, code or list marks, so they are read. "Take it easy. LIGHTER" gets its own line. */
 export const bareCommands = (reply: string) => reply.replace(/(?<=[.!?][*_]*)[ \t]+(\**LIGHTER\**\.?)[ \t]*$/gm, '\n$1').replace(COMMAND_LINE, '$1$2');
 // What is left of them after reading: not offered, or not well formed.
-const LEFT_COMMAND = /^[ \t]*(?:LIGHTER[ \t.:]*(?:yes|true)?[ \t.]*|SWAP:[^\n]*|MOVE:[^\n]*\d{4}-\d{2}-\d{2}[^\n]*|PLAN:[ \t]*[a-z_]+[ \t]*=[^\n]*|MEAL:[ \t]*(?:breakfast|lunch|dinner|snack)[ \t]+\w+[ \t]+\d[^\n]*)$\n?/gm;
+const LEFT_COMMAND = /^[ \t]*(?:LIGHTER[ \t.:]*(?:yes|true)?[ \t.]*|SWAP:[^\n]*|MOVE:[^\n]*\d{4}-\d{2}-\d{2}[^\n]*|[*_]*PLAN:[*_]*[ \t]*[a-zA-Z_. ]+[ \t]*=[^\n]*|MEAL:[ \t]*(?:breakfast|lunch|dinner|snack)[ \t]+\w+[ \t]+\d[^\n]*)$\n?/gm;
 
 const MOVE_ID = new RegExp(String.raw`(\s*[(\[]\s*(?:id:?\s*)?)?\b(${Object.keys(MOVES).join('|')})\b(\s*[)\]])?`, 'g');
 
 /** A reply without internal labels, ids or server lines; a malformed Handbook marker is turned into [H:id] first. */
 export function stripLabels(reply: string): string {
   let out = reply.replace(/【\s*(H:[^】\n]*?)\s*】/g, '[$1]').replace(/\s*【[^】\n]*】/g, '').replace(/\(\s*(H:[a-z0-9-]+:b\d+)\s*\)/gi, '[$1]').replace(/\(\s*((?:\[H:[^\]\n]+\]\s*)+)\)/g, '$1')
-    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '');
+    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/^(\s*(?:\*\*|__))#{1,6}\s+/gm, '$1').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '');
   for (const [re, to] of SPOKEN) {
     out = out.replace(re, (_m: string, ...rest: unknown[]) => {
       const before = out.slice(0, rest.find((x) => typeof x === 'number') as number);
@@ -273,7 +273,7 @@ export function fixTotals(reply: string): string {
 // Live test 2026-12-23: a chest sore from yesterday's bench press got four chest moves ending in push-ups to the limit.
 
 const SORE = /\b(sore\w*|doms|stiff\w*)\b/i;
-const MUSCLES: { name: string; said: RegExp; moves: RegExp; instead: string }[] = [
+export const MUSCLES: { name: string; said: RegExp; moves: RegExp; instead: string }[] = [
   { name: 'chest', said: /\b(chest|pecs?)\b/i, moves: /\bbench\b|\bpush[\s\u2010-\u2014-]?ups?\b|\bchest\b|\b(incline|decline|floor)\b.*\bpress\b|\bfl(y|ye|yes|ies)\b|\bdips?\b|\bcrossovers?\b|\bpec\b/i, instead: 'legs or back' },
   { name: 'legs', said: /\b(legs?|quads?|hamstrings?|hammies|glutes?|calf|calves|thighs?)\b/i, moves: /\bsquats?\b|\blunges?\b|\bleg (press|curls?|extensions?)\b|\bdeadlifts?\b|\bstep[\s\u2010-\u2014-]?ups?\b|\bhip thrusts?\b|\bcal(f|ves) raises?\b/i, instead: 'chest, back or arms' },
   { name: 'back', said: /\b(upper back|lats?)\b/i, moves: /\brows?\b|\bpull[\s\u2010-\u2014-]?(ups?|downs?)\b|\bchin[\s\u2010-\u2014-]?ups?\b|\bdeadlifts?\b/i, instead: 'chest or legs' },
@@ -426,7 +426,8 @@ export function withoutMedicalTips(reply: string): string {
   // Cut only where what is left is whole: ", helping to keep sugar steady" goes from the comma, never from "to".
   const trimmed = (x: string) => {
     if (!isTip(x)) return x;
-    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that)\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
+    for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that|as (?:they|it|this))\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
+      if (/^,\s+[a-z]+ing(?:\s*,|\s+(?:and|or)\b)/i.test(x.slice(m.index))) continue; // "walking, cycling, or swimming" is a list
       const head = x.slice(0, m.index);
       if (!isTip(head)) return head.trim().split(/\s+/).length > 3 && !/\b(avoid|limit|watch|monitor|if|when)\b/i.test(head) && !/^\W*(?:for|with|in|on|at|by|to|as|since|because|while|although|after|before|during|given|(?!morning|evening)\w+ing)\b[^,:]*$/i.test(head) ? `${head}.` : '';
     }

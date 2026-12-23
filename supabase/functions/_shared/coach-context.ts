@@ -416,6 +416,7 @@ export function withoutFalseAppClaims(reply: string): string {
     if (l.includes('|')) return l;
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
     const kept = all.filter((s) => {
+      if (/\bI(?:['’]ll| will) (?:check in|check back|remind|message you|text you|follow up|reach out|send you)\b/i.test(s)) return false; // it answers, it never writes first
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
       cut ||= measured;
       if (!/\b(?:not|no|never|cannot)\b|n['’]t\b/i.test(s) && NOT_IN_APP.test(s) && (APP_NAMED.test(s) || /\b(?:log|record|mark(?:ed)?)\b/i.test(s))) return false;
@@ -460,7 +461,7 @@ const CONDITION_NAMES = ['diabetes', 'pcos', 'thyroid', 'hypertension', 'cholest
 const OTHER_MAX = 10, OTHER_CHARS = 40; // the user's own food exclusions: the plan engine's limits (plan-engine.ts)
 // Foods whose second word only looks restricted: the word is dropped for that group alone, so "almond milk" is not
 // dairy but still names almond, and "soya keema" is not meat but still names soya.
-const NOT_DAIRY = /\b(soya?|almond|oat|coconut|rice|peanut|cashew|nut|cocoa|shea|lactose[- ]free|dairy[- ]free|vegan)\s+(milk|curd|dahi|yogh?urt|butter|cream|cheese|paneer|whey)\b/gi;
+const NOT_DAIRY = /\b(plant(?:[- ]based)?|soya?|almond|oat|coconut|rice|peanut|cashew|nut|cocoa|shea|lactose[- ]free|dairy[- ]free|vegan)\s+(milk|curd|dahi|yogh?urt|butter|cream|cheese|paneer|whey)\b/gi;
 const NOT_WHEAT = /\b(jowar|bajra|ragi|nachni|makki|makai|corn|rice|besan|rajgira|singhara|kuttu|millet|jowar and bajra|gluten[- ]free)(\s+(flour|atta|ki))?\s+(rotis?|chapatis?|parathas?|breads?|naans?|pasta|noodles|vermicelli|atta|upma|puris?|oats|toast)\b/gi;
 const NOT_MEAT = /\b(chicken|fish|tuna|salmon|turkey|paneer|tofu|soya?|mushroom|cauliflower|hara bhara|veg|veggie|vegetable|vegetarian|vegan|rajma|dahi|beetroot)\s+(kebabs?|kababs?|sausages?|steaks?|hot dogs?|keema)\b/gi;
 const NOT_EGG = /\b(paneer|tofu|soya?|chana|mushroom|gobi|besan)\s+bhurji\b/gi;
@@ -530,6 +531,43 @@ export function restrictedMentions(reply: string, terms: string[], refusals = tr
   };
   return terms.filter((t) => clauses(clean(t)).some((c) =>
     [...c.matchAll(new RegExp(word(t), 'gi'))].some((m) => !refusals || !refused(c, m.index, m[0].length, listed))));
+}
+
+/**
+ * A reply without the foods their settings rule out, for the few the model still names after it was told once: "tofu
+ * (optional)" in a table, "eggs (if allowed)" in a list, "water or milk". What is left empty goes with it; a reply that
+ * would be left with nothing stays as it is, under the warning.
+ */
+export function withoutAvoided(reply: string, terms: string[]): string {
+  const bad = (x: string) => restrictedMentions(x, terms).length > 0;
+  if (!bad(reply)) return reply;
+  const word = terms.map(escape).join('|');
+  // One choice or one item of a list; null when the sentence is about the food itself.
+  const less = (s: string): string | null => {
+    if (!bad(s)) return s;
+    const or = s.replace(new RegExp(`\\s*(?:\\bor\\b|/)\\s+(?:[\\w*-]+ ){0,2}[*_]*(?:${word})(?:e?s)?\\b[*_]*(?:\\s*\\([^()]*\\))?`, 'gi'), '');
+    if (or !== s && !bad(or)) return or;
+    const parts = s.split(/,\s*(?![^()]*\))/), kept = parts.filter((p) => !bad(p));
+    if (parts.length < 3 || kept.length < 2 || bad(parts[0])) return null;
+    const last = kept.length - 1;
+    if (!/^(?:and|or)\b/i.test(kept[last]) && /^(?:and|or)\b/i.test(parts[parts.length - 1])) kept[last] = `and ${kept[last]}`;
+    const text = kept.join(', ');
+    return /[.!?:][*_)]*$/.test(s) && !/[.!?:][*_)]*$/.test(text) ? `${text}.` : text;
+  };
+  const sentences = (x: string) => x.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).map(less).filter((s): s is string => !!s?.trim()).join(' ');
+  const out = reply.split('\n').flatMap((l, at, all) => {
+    if (!bad(l)) return [l];
+    if (l.includes('|')) {
+      const cells = l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      if (bad(cells[0])) return []; // a list of foods: this one goes whole
+      const cut = cells.map((c, k) => !k || !bad(c) ? c : /\+/.test(c) ? c.split(/\s*\+\s*/).filter((x) => !bad(x)).join(' + ') : sentences(c));
+      // "Breakfast | Oats", with more of breakfast in the unnamed rows under it: the name stays for them.
+      return cut[1] || !cells[1] || cells[0] && /^\s*\|\s*\|/.test(all[at + 1] ?? '') ? [`| ${cut.join(' | ')} |`] : [];
+    }
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(l)![0], text = sentences(l.slice(mark.length));
+    return /[a-z]{3}/i.test(text.replace(/^[*_\s]*[^:]{0,40}:[*_\s]*$/, '')) ? [mark + text] : [];
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return /[a-z]{3}/i.test(out.replace(/^\s*\|[\s|:-]*$/gm, '')) ? out : reply;
 }
 
 export function restrictedFooter(mentions: string[]): string {
