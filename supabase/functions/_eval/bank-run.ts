@@ -29,7 +29,7 @@ const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'g
 const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
 
 /** Every conversation of [talks], one after the other; [answer] gives the model's text for a request. */
-export async function play(talks: Talk[], answer: (a: Asked) => Promise<string | null>): Promise<Played[]> {
+export async function play(talks: Talk[], answer: (a: Asked) => Promise<{ raw: string; finish?: string } | null>): Promise<Played[]> {
   const out: Played[] = [];
   const realFetch = globalThis.fetch, { log, error } = console;
   for (const talk of talks) {
@@ -48,10 +48,10 @@ export async function play(talks: Talk[], answer: (a: Asked) => Promise<string |
       (globalThis as any).__supabaseCtx = { userClaims: { id: '00000000-0000-0000-0000-0000000000e1' }, supabase: client, supabaseAdmin: client };
       globalThis.fetch = (async (url: string, init: RequestInit) => {
         if (!String(url).includes('/chat/completions')) return new Response('{}', { status: 503 }); // research and web search: off
-        const text = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: JSON.parse(String(init.body)) });
-        if (text === null) { missing = true; return new Response('{}', { status: 400 }); }
-        raw = text;
-        return Response.json({ choices: [{ message: { content: text }, finish_reason: 'stop' }], usage: {} });
+        const said = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: JSON.parse(String(init.body)) });
+        if (!said) { missing = true; return new Response('{}', { status: 400 }); }
+        raw = said.raw;
+        return Response.json({ choices: [{ message: { content: raw }, finish_reason: said.finish ?? 'stop' }], usage: {} });
       }) as typeof fetch;
       console.log = console.error = () => {};
       let status = 0, body: any = null;
@@ -81,10 +81,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const c = r.choices?.[0];
     kept[a.key] = { raw: c?.message?.content ?? '', prompt: r.usage?.prompt_tokens, ms: Real.now() - t0, finish: c?.finish_reason };
     fs.writeFileSync(file, JSON.stringify(kept, null, 1));
-    return kept[a.key].raw;
+    return kept[a.key];
   };
   const fetch0 = globalThis.fetch;
-  const played = await play(talks, mode === 'record' ? local : async (a) => kept[a.key]?.raw ?? null);
+  const played = await play(talks, mode === 'record' ? local : async (a) => kept[a.key] ?? null);
   let bad = 0, missing = 0;
   const text = played.map((p) => {
     const f = p.missing ? ['no kept answer for this request'] : faults(p);

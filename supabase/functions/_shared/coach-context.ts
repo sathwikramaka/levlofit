@@ -406,7 +406,7 @@ export function appHelp(message: string): string | null {
 }
 export const APP_LIMITS = 'Food is logged with Ate it on a planned meal in Diet, or in Food diary in More; training by starting the session in Workout; weight in Progress. The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep: never say it does.';
 const TABS = new Set(['today', 'workout', 'diet', 'progress', 'more', 'protocol', 'handbook', 'five']); // Protocol and Handbook are pages in More
-const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
+const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our|[Aa]pp['’]s) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
 const APP_NAMED = /\b(?:the|this|your) app\b|\blevlofit\b(?! (?:ai|handbook))|\b(?:today|workout|diet|progress|more|protocol)\b[*_"”]* (?:tab|page|screen|card)\b/i;
 const NOT_MEASURED = /\bheart[- ]?rate\b|\bpulse\b|\bbpm\b|\bcalories? (?:you(?:['’]ve| have)? )?(?:burn\w*|spent)\b|\bburn\w* (?:\w+ )?calories\b|\b(?:calorie|energy)[- ]burn\b|\b(?:smart ?watch|wearable|gps)\b/i;
 const MEASURES = /\b(?:show|give|count|track|measure|record|calculate|estimate|use|log|read|provide|display|monitor|sync|tell|see|check|find|get|based)\w*\b/i;
@@ -453,6 +453,7 @@ export function withoutFalseAppClaims(reply: string): string {
     const kept = all.filter((s) => {
       if (/\bI(?:['’]ll| will) (?:check in|check back|remind|message you|text you|follow up|reach out|send you)\b/i.test(s)) return false; // it answers, it never writes first
       if (/\b(?:like|want|send|share|give|show)\b[^.]*\b(?:video|animated) (?:guides?|demos?|demonstrations?|tutorials?|links?)\b/i.test(s)) return false; // it has none to send
+      if (/\b(?:like|want) me to (?:log|record|track|save)\b|\bI(?:['’]ll| will| can) (?:log|record|track) (?:it|this|that|your)\b/i.test(s)) return false; // nor does it log for them
       if (/\bbuild my session\b|\bbuild engine\b/i.test(s)) return false;
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
       cut ||= measured;

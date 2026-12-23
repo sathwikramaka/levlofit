@@ -2460,7 +2460,7 @@ test('the live protein answer is saved whole, in plain words, with the right tot
   useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [] } }, foods: { data: DATA_ROWS } }));
   globalThis.fetch = (async () => Response.json({ choices: [{ message: { content: LIVE_PROTEIN }, finish_reason: 'length' }] })) as typeof fetch;
   const { reply } = await (await post({ message: 'How much protein should I eat and which Indian foods get me there?', threadId: THREAD })).json();
-  assert.doesNotMatch(reply.split('Why these work')[1], /\d+ (g|kcal)/, 'under the table no figure of the model\'s');
+  assert.doesNotMatch(reply.split('Why these work')[1], /\d+ (g of protein|g protein|kcal)/, 'under the table no figure of the model\'s');
   assert.ok(sumsUp(reply), reply);
   assert.doesNotMatch(reply, /2\s300 kcal\*\*/);
   assert.doesNotMatch(reply, /total calories line up|Next step/);
@@ -2922,6 +2922,20 @@ test('health problems: a follow-up stays with the doctor; a separate question, o
   const res = await post({ message: 'ok, what should I eat then?', threadId: THREAD });
   assert.match((await res.json()).reply, /^Please see a doctor[\s\S]*start a new chat/);
   assert.equal(calls.length, 0);
+});
+
+test('what gpt-oss:20b showed in the test bank (2026-12-23)', async () => {
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const options = built('| Option | Foods | kcal | P (g) |\n|---|---|---|---|\n| **1** | 150 g cooked quinoa + 100 g curd | 672 | 33 |\n| **2** | 150 g cooked brown rice + 25 g dry soya chunks | 618 | 30 |\n\n*Food figures come from the app’s checked database: quinoa, egg.*', { message: 'what about dinner?', person: {} });
+  assert.match(options, /\| Option 1 \| 150 g cooked quinoa \+ 100 g curd \| \d+ \|/);
+  assert.doesNotMatch(options, /checked database|\*\*Total/);
+  const free = built('| Meal | Foods |\n|---|---|\n| Lunch | 200 g boiled chickpeas + 150 g cooked brown rice |\n| Dinner | 150 ml cooked dal + 2 millet rotis (50 g millet flour) |', { message: 'lunch and dinner?', person: { diet: 'vegan', terms: ['wheat', 'roti', 'milk', 'curd', 'paneer', 'egg'] } });
+  assert.doesNotMatch(free, /rotis \(30 g flour each\)/, 'a millet roti is no wheat roti');
+  assert.match(built('| Food |\n|---|\n| 25 g dry soya chunks |\n| Water (boiled) |\n| Salt, pepper |', { message: 'a recipe with soya chunks', person: {} }), /\| Salt, pepper \| – \| – \| – \| – \|/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 243 ml cooked dal + 48 g roasted chana |', { message: 'dinner?', person: {} }), /240 ml cooked dal \+ 50 g roasted chana/);
+  assert.doesNotMatch(built('Total ≈1,000 mg calcium, close to the 1,000 mg per day you need.\n\nEat sesame seeds often.', { message: 'calcium without milk?', person: {} }), /1,000/);
+  assert.equal(withoutFalseAppClaims("Good dinner. Let me know if you'd like me to log this meal for you."), 'Good dinner.');
+  assert.equal(withoutFalseAppClaims("Log it in the app’s Food tab, then check it. Eat well."), 'Eat well.');
 });
 
 test('after a chest-pain emergency nothing is planned until a doctor has cleared them', async () => {

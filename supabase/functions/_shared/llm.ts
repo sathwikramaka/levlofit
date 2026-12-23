@@ -127,6 +127,8 @@ export function kindForStatus(status: number): LlmErrorKind {
 }
 const RETRYABLE = new Set<LlmErrorKind>(['rate_limit', 'upstream', 'network']);
 
+const plainMarks = (s: string) => s.replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u2009\u202f]/g, ' ');
+
 /**
  * Qwen 3.8 on Groq thinks only when asked: reasoning_effort "none" keeps it in instruct mode, and JSON mode needs
  * reasoning_format "parsed" or "hidden" (raw puts <think> text in the reply and is refused with JSON mode). Hidden
@@ -278,7 +280,8 @@ export async function complete(cfg: LlmConfig, req: LlmRequest, deps: LlmDeps = 
           // The live protein answer of 2026-12-23 stopped mid-sentence and was shown like that: nothing read this field.
           const cutOff = out?.choices?.[0]?.finish_reason === 'length';
           record('llm_ok', { attempts, ...usage, ...(cutOff ? { cutOff } : {}) }, false);
-          return { ok: true, text: cutOff ? endCleanly(text) : text, usage, attempts, provider: cfg.provider, model: cfg.model };
+          // gpt-oss writes "soy\u2011free" with a hyphen no rule after it knows, and thin spaces before units.
+          return { ok: true, text: plainMarks(cutOff ? endCleanly(text) : text), usage, attempts, provider: cfg.provider, model: cfg.model };
         }
         kind = 'malformed';
       } else {
