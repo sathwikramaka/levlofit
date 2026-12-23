@@ -254,6 +254,8 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
   const lighter = ours.includes('lighter version'), level = /Today's session: [^\n]*level (\d)/i.exec(ours)?.[1];
   const wrong = (s: string) => {
     const t = nums(plain(s));
+    // "Today is a lighter day" beside the session as it stands.
+    if (!lighter && ours.includes('Today\'s session') && /\btoday(?:['’]s (?:session|workout))?\b[^.]{0,12}\b(?:is|should be|will be)\b[^.]{0,8}\blighter\b|^\W*lighter day\W+yes\b/i.test(t)) return true;
     const left = [...t.matchAll(/(\d(?:-\d)?)(?: or more)?\+?\s*(?:reps? )?(?:RIR|(?:reps? )?(?:left )?in (?:the tank|reserve)|reps? left)/gi)].map((m) => m[1]);
     const sets = [...t.matchAll(/\b(\d)(?:-\d)? (?:working |hard |total )?sets?\b/gi)].map((m) => m[0]);
     const days = week ? [...t.matchAll(/\b(\d|one|two|three|four|five|six)\b (?:\w+ )?(rest|training|workout|gym|lifting) days?\b/gi)] : [];

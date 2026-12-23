@@ -877,6 +877,16 @@ const dayShare = (l: string) => (!/\d\*{0,2}\s*%/.test(l) || !/\b(?:sessions?|wo
   .replace(/(\d+)( ?\/ ?[~≈]?)(\d+)( [^%\n]*?)(\d+)(\*{0,2}\s*%)/g, (_m, n: string, of: string, all: string, mid: string, _p, sign: string) => `${n}${of}${all}${mid}${shareOf(n, all)}${sign}`));
 export const sessionShare = (reply: string) => reply.split('\n').map(dayShare).map((l) => !/\d\s*%/.test(l) || !/\bsessions?\b/i.test(l) || l.includes('|') ? l : l.replace(/(\d+)(\s*%)([^.!?\n]*?\bsessions?\b[^.!?\n]*?)(\d+)(\*{0,2} (?:out )?of (?:about |around |roughly |[~≈])?)(\d+)/gi, (_m, _p, sign: string, mid: string, n: string, of: string, all: string) => `${Math.round((Number(n) / Math.max(Number(all), 1)) * 100)}${sign}${mid}${n}${of}${all}`)).join('\n');
 
+/** What the log and the plan know, where the AI wrote something else (test bank 2026-12-23): "4 out of 4 sessions this week" after one, "RPE (Reps in Reserve)", "train every weekday" on a plan of 4 days. */
+export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'daysPerWeek' | 'workouts'>): string {
+  const monday = (new Date(`${f.today}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const done = new Set(f.workouts.map((w) => w.day.slice(0, 10)).filter((d) => { const ago = daysBetween(d, f.today); return ago >= 0 && ago <= monday; })).size;
+  return reply
+    .replace(/\b\d(\*{0,2}(?: out)? of \*{0,2}(?:your |the )?)\d(\*{0,2} (?:planned |scheduled )?(?:training )?(?:sessions?|workouts?)\*{0,2} (?:so far )?this week)(, (?:which|and that) is (?:great|excellent|perfect|amazing|fantastic)\b)?/gi, (_m, of: string, rest: string, praise: string | undefined) => `${done}${of}${f.daysPerWeek}${rest}${done >= f.daysPerWeek ? praise ?? '' : ''}`)
+    .replace(/\bRPE\b( ?\()(?:reps in reserve|RIR)\)/gi, 'RPE$1effort out of 10)')
+    .replace(/\b(train|training|work out|exercise)( \*{0,2})every (?:single )?(?:week)?day\b/gi, (m, verb: string, gap: string) => (f.daysPerWeek > 0 && f.daysPerWeek < 5 ? `${verb}${gap}on your ${f.daysPerWeek} planned days a week` : m));
+}
+
 export const COACH_RULES = `COACH BRIEF is computed by the app from this person's own logs; use it as a coach who watched their week, never recompute it.
 - Only logged things happened. A day with nothing logged is unknown: never assume a session, a meal or a weigh-in that is not in the brief, and never praise or judge training you cannot see.
 - When the answer needs data the brief does not have, ask them to log it (a session, 3 weigh-ins over 2 weeks, a full day of food) instead of guessing.

@@ -926,7 +926,7 @@ const SAME = /\b(?:twice|double|triple|half|(?:two|three|four|five|six|seven|eig
 // "This combo hits your target" of one meal; "dal at every meal helps you reach your target" is advice.
 const CLAIM = /\b(?:this|that|it|these|which)(?:\s+(?!helps?\b|can\b|could\b|will\b|you\b|way\b|to\b|not\b|won't\b)\w+){0,2}\s+(?:hits?|reach(?:es)?|meets?|covers?|match(?:es)?)\b[^.]{0,40}\b(?:targets?|goals?|(?:daily|protein) needs?)\b/i;
 // "Your protein for the day is already covered", after one dinner: only the diary could say that.
-const COVERED = /\bprotein\b(?: (?:intake|needs?|goals?|targets?))?(?: for (?:the|to)day)?\s+(?:is|are)\s+(?:already\s+|now\s+|fully\s+|well\s+)*(?:covered|met|taken care of)\b|\b(?:already|you['’]re|you are|on) (?:hitting|meeting|reaching|covering) your (?:daily )?protein\b/i;
+const COVERED = /\bprotein\b(?: (?:intake|needs?|goals?|targets?))?(?: for (?:the day|today))?\s+(?:is|are)\s+(?:already\s+|now\s+|fully\s+|well\s+)*(?:covered|met|taken care of)\b|\b(?:already|you['’]re|you are|on) (?:hitting|meeting|reaching|covering) your (?:daily )?protein\b/i;
 const THAT_ASK = /\bhow (?:much|many)\b[^.?!]*\b(?:protein|k?cal(?:ories)?)\b[^.?!]*\b(?:that|this|it|those|these|them)\b\W*$/i;
 const MOST_ASK = /\b(?:which|what)\b[^.?!]*\b(?:most|highest|more|best)\b[^.?!]*\bprotein\b/i;
 // Of the foods in this chat, not "which has more protein, paneer or tofu?".
@@ -1109,6 +1109,8 @@ function ownSum(l: Limits, facts: FoodFacts, reply: string): boolean {
   // A whole new day for someone who has eaten half of this one.
   return leftToday(l) !== null && whole;
 }
+const FOOD_TALK = /\b(?:eat\w*|ate|foods?|meals?|diet|menu|protein|k?cal(?:ories?)?|nutrition|breakfast|lunch|dinner|snacks?|recipes?|cook\w*|hungry|fuel|khau|khana|khaana|before|after|plan my|full day)\b/i;
+const DAY_ASK = /\b(?:full|whole|one|1|entire)[- ]day\b[^.?!]*\b(?:eating|food|meals?|diet|menu)\b|\b(?:eating|food|meals?|diet|menu)\b[^.?!]*\b(?:for|of) (?:the |a |one |1 |my )?(?:full |whole |entire )?(?:day|today|tomorrow)\b|\bwhat (?:should|can|do) i eat (?:today|tomorrow)\b/i;
 const EQUALS = /\b(?:equals?|same|match(?:es)?|replaces?|instead of)\b/i;
 /** The protein left after what they said they ate, when they now ask what to eat for it. */
 const leftToday = (l: Limits): number | null => {
@@ -1133,7 +1135,7 @@ function lastDay(l: Limits, facts: FoodFacts): Meal[] {
 function foodBack(s: string, plain: string, here: (Item & { said: boolean })[], asked: Food[], said: Food[], facts: FoodFacts, l: Limits): { text: string; items: Item[]; meal: boolean } | null {
   if (!here.length || theirDay(l.message) || /\b(?:more|extra|short|gap|instead of|rather than|per day|a day|daily|target|limit)\b/i.test(plain) && !here.some((x) => x.said) || here.some((x) => said.includes(x.food))) return null;
   if (/\bhow (?:much|many)\b/i.test(l.message) && here.some((x) => asked.includes(x.food))) return null;
-  const named = here.filter((x) => x.said), items = named.length ? named : here.length === 1 ? here : [];
+  const named = here.filter((x) => x.said), items = named.length ? (here.length < 5 && /\b(?:like|such as|e\.g\.)/i.test(plain) ? here : named) : here.length === 1 ? here : [];
   if (!items.length || items.some((x) => x.amount > 2 * x.food.max)) return null;
   const fig = (x: Item) => `${label(x)} ${/^\d+ (?:g|ml) /.test(label(x)) && !/(?:chunks|chana\)|beans\)|oats|peanuts|almonds|cashews|walnuts|dates|peas|seeds|mushrooms)$/.test(label(x)) || x.food.unit === 'pc' && x.amount === 1 ? 'has' : 'have'} about ${tidy(value(facts, x, 'kcal'))} kcal and ${tidy(value(facts, x, 'protein_g'))} g of protein`;
   const head = /^\s*(\*\*[^*\d]{2,50}\*\*:?|[A-Z][^*\d:.]{2,40}:)\s*/.exec(s)?.[1] ?? '', lead = head ? `${/:\W*$/.test(head) ? head : `${head}:`} ` : '';
@@ -1150,7 +1152,7 @@ const WARNS = /\b(?:allerg\w*|intoleran\w*|doctor|pharmacist|dietitian|medicines
 /** "Why is my protein target so high?", "my friend says 60 g is enough": how the plan set it, from its own numbers. */
 function proteinWhy(l: Limits): string | null {
   const m = plainText(l.message), r = l.proteinRule, theirs = Number(/\b(\d{2,3})\s*g(?:rams?)?\b/i.exec(m)?.[1] ?? 0);
-  if (!r || !l.proteinG || !l.proteinFrom || l.person?.kidney || namesFood(m) || /\b(?:reach|hit|meet|foods?|meals?|breakfast|lunch|dinner|snacks?)\b/i.test(m)) return null;
+  if (!r || !l.proteinG || !l.proteinFrom || l.person?.kidney || namesFood(m) || /\b(?:reach|hit|meet|lower|less|chang\w*|last|foods?|meals?|breakfast|lunch|dinner|snacks?)\b/i.test(m)) return null;
   const why = /\b(?:why|how come|how (?:did|do|was|is|were)|where)\b[^.?!]*\bprotein\b[^.?!]*\b(?:targets?|goals?|high|much|numbers?|set|decid\w*|calculat\w*|work(?:ed)? out|come from)\b|\bprotein\b[^.?!]*\btoo (?:high|much)\b/i.test(m);
   const told = theirs > 0 && /\b(?:enough|too much|only need\w*)\b/i.test(m) && /\b(?:friends?|trainer|people|brother|sister|father|mother|dad|mom|google|internet|online|read|heard|says?|said|told|tells)\b/i.test(m) && /protein/i.test(`${m} ${l.last ?? ''}`);
   if (!why && !told) return null;
@@ -1215,10 +1217,19 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const over = limits.soyaCap !== null && theirSoya > limits.soyaCap;
   const l = over ? { ...limits, soyaCap: theirSoya } : limits;
   const claimed = limits.reachNote ? withoutOverclaim(reply) : reply;
+  const noFood = /\b(?:runn?(?:ing)?|walk\w*|cardio|cycl\w*|swim\w*|work-?outs?|train\w*|exercis\w*|sets?|reps|sleep\w*|sore\w*)\b/i.test(l.message) && !FOOD_TALK.test(l.message) && !namesFood(plainText(l.message)), whole0 = ownSum(limits, facts, claimed);
   // Their own foods to add up, or a question about water: the table the AI drew beside it is a menu nobody asked for, and it
   // stood in the way of the answer from the food data.
   const lines = (limits.person?.powder === 'no' || limits.person?.askPowder ? withoutPowder(claimed) : claimed).split('\n')
-    .filter((x) => !ownSum(limits, facts, claimed) || !/\|/.test(x) && !PLANNED_MARK.test(x) && !(MEAL_LINE.test(plainText(x)) && namesFood(plainText(x))));
+    .filter((x) => !whole0 || !/\|/.test(x) && !PLANNED_MARK.test(x) && !(MEAL_LINE.test(plainText(x)) && namesFood(plainText(x))))
+    // "Running or walking, what burns more fat?" ended with a menu for half a day.
+    .filter((x, i, all) => {
+      if (!noFood || !/^\s*\|/.test(x)) return true;
+      let a = i, b = i;
+      while (a > 0 && /^\s*\|/.test(all[a - 1])) a--;
+      while (b < all.length - 1 && /^\s*\|/.test(all[b + 1])) b++;
+      return !/\bmeals?\b/i.test(cellsOf(all[a])[0]) || b - a < 4;
+    });
   const out: string[] = [], used: Food[] = [], missing: string[] = [];
   const askedSource = /\b(IFCT|USDA|database)\b|\b(source|where)\b[^?]*\b(numbers?|figures?|values?|data)\b|\b(numbers?|figures?|values?|data)\b[^?]*\b(source|from)\b/i.test(l.message);
   const planned = plannedTable(sheet);
@@ -1384,6 +1395,12 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
     out.push(mark + text);
   }
+  // Asked for a day of food, and no food table came ("open the Diet tab once"): their planned meals, or a day from the food data.
+  if (!tables && DAY_ASK.test(l.message) && !l.person?.noCooking && !/\bcook|\d ?k?cal/i.test(l.message) && ![/breakfast/i, /lunch/i, /dinner|supper/i].every((m) => m.test(out.join(' '))) && !theirDay(l.message) && l.person && !l.person.kidney && (planned || l.kcal && l.proteinG)) {
+    out.splice(0, out.length, planned ? 'Your planned meals:' : 'Here is a simple day of food that fits your settings:', '');
+    used.length = 0, missing.length = 0, cutFoods.length = 0, cutText = '';
+    add(planned ? { lines: [...planned, '', DIET_TAB], used: [], planned: true } : build(['Breakfast', 'Lunch', 'Dinner'].map((label) => ({ label, cells: [[]], rest: [] })), ['Meal', 'Foods'], [], false, facts, l, true));
+  }
   // The table came out short of the target, so no sentence may say the day reaches it.
   // Nor may any without a table: "2 rotis with dal hits your target" was 15 g (test bank, 2026-12-23).
   const most = MOST_ASK.test(l.message) && OF_THESE.test(l.message) ? lastDay(l, facts).flatMap((m) => m.items.map((i) => ({ i, m, p: value(facts, i, 'protein_g') }))).sort((a, b) => b.p - a.p).slice(0, 3) : [];
@@ -1500,7 +1517,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     // "Cooked dal (~7 g)" is its protein, no portion of 7 ml.
     const rest = cutFoods.filter((x) => x.amount <= 2 * x.food.max && (x.food.unit === 'pc' || x.amount >= x.food.portion / 5) || itemsOf(plainText(l.message)).some((i) => x.food.re.test(i))).filter((x) => x.said || !cutFoods.some((c) => c.said)).filter((x) => !open.some((o) => o.food.name === x.food.name) && !said0.includes(x.food))
       // Figures for a food nobody sees, in an answer to something else, help no one.
-      .filter((x) => talk0 && !open.length || x.food.re.test(shownText)).slice(0, 6);
+      .filter((x) => talk0 && !open.length && !said0.length || x.food.re.test(shownText)).slice(0, 6);
     const meal = open.length || most.length || lastSum || mealSaid ? null : oneMeal(out, l, facts);
     if (meal) {
       lines2.push(meal.text);
@@ -1536,7 +1553,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const usda = names('usda_fdc'), ifct = names('ifct2017');
   const sources = [usda.length ? `USDA FoodData Central (${usda.join(', ')})` : '', ifct.length ? `Indian Food Composition Tables 2017 (${ifct.join(', ')})` : ''].filter(Boolean);
   // Marks whose other half went with a sentence: "(per:**", "…pressure cooker.**".
-  const whole = (x: string) => { const y = x.replace(/\s*\((?:per|about|approx\.?):?(?=\**\s*$)/, ':'); return /^\s*\|/.test(y) || (y.match(/\*\*/g) ?? []).length % 2 === 0 ? y : /\*\*\s*$/.test(y) ? y.replace(/\*\*\s*$/, '') : y.replace('**', ''); };
+  const whole = (x: string) => { const y = x.replace(/, total(?=[,)])/g, '').replace(/\s*\((?:per|about|approx\.?):?(?=\**\s*$)/, ':'); return /^\s*\|/.test(y) || (y.match(/\*\*/g) ?? []).length % 2 === 0 ? y : /\*\*\s*$/.test(y) ? y.replace(/\*\*\s*$/, '') : y.replace('**', ''); };
   // A numbered list that lost its first steps starts at 1 again; one step left is no list.
   const flat = out.flatMap((x) => x.split('\n')).map(whole), step = /^(\d+)([.)]\s)/;
   const was = new Set(reply.split('\n').map((x) => step.exec(x)?.[1]).filter(Boolean)).size;
@@ -1545,7 +1562,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     let end = i;
     const at = [i];
     while (++end < flat.length && (!flat[end].trim() || /^\s+\S/.test(flat[end]) || step.test(flat[end]))) if (step.test(flat[end])) at.push(end);
-    if (was > 1 && Number(step.exec(flat[i])![1]) > 1 && !flat.slice(0, i).some((x) => step.test(x))) at.forEach((k, n) => (flat[k] = flat[k].replace(step, at.length > 1 ? `${n + 1}$2` : '- ')));
+    const nos = at.map((k) => Number(step.exec(flat[k])![1])), gap = nos.some((x, n) => n > 0 && x > nos[n - 1] + 1); // 1, 3, 4: step 2 went
+    if (was > 1 && (nos[0] > 1 && !flat.slice(0, i).some((x) => step.test(x)) || gap && nos[0] === 1)) at.forEach((k, n) => (flat[k] = flat[k].replace(step, at.length > 1 ? `${n + 1}$2` : '- ')));
     i = end - 1;
   }
   const text = flat.join('\n').replace(/\n{3,}/g, '\n\n').trim();

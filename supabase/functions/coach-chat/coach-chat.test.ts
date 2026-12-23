@@ -3759,6 +3759,33 @@ test('bank: the food of a cut sentence stays in its place with the app figure, a
   assert.match(built('No food is logged, so I cannot say.', { message: 'What can I eat now to close it?', person: {}, last: "Together that is about 839 kcal and 45 g of protein. Your plan's target is 172 g a day, so about 127 g is left." }), /^About 127 g of protein is left today\.[\s\S]*per serving:/);
 });
 
+test('bank: a menu drawn beside a question the code answers goes, and a day of food keeps every meal', async () => {
+  const { withoutAvoided } = await import('../_shared/coach-context.ts');
+  const menu = '\n\n| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n| Lunch | 150 g cooked rice + 100 g paneer |\n| Dinner | 150 g cooked brown rice + 100 g boiled rajma |\n';
+  const day = '| Meal | Foods | kcal | P (g) | C (g) | F (g) |\n| --- | --- | --- | --- | --- | --- |\n| Breakfast | 200 ml milk + 40 g dry oats | 274 | 12 | 33 | 9 |\n| **Total** |  | **2,000** | **120** | **1** | **1** |\n\nThis day has about 2,000 kcal and 120 g of protein; x.';
+  // "If I add 20 g almonds": the sum, no second menu.
+  const plus = built(`Adding almonds gives 3.7 g.${menu}`, { message: 'If I add 20 g almonds to that, how much protein do I have in total?', day, person: {} });
+  assert.match(plus, /comes to about 2,122 kcal and 124 g of protein/);
+  assert.doesNotMatch(plus, /\| Breakfast/);
+  assert.match(built(`Like this:${menu}`, { message: 'How much of that equals 100 g paneer in protein?', last: 'Use dry soya chunks or curd.', person: {} }), /For the same protein you need about/);
+  assert.match(built(`Eat this:${menu}`, { message: 'What can I eat now to close it?', person: {}, last: "Together that is about 839 kcal and 45 g of protein. Your plan's target is 172 g a day, so about 127 g is left." }), /^About 127 g of protein is left today\./);
+  // A menu under a question about running goes, one they asked for stays.
+  assert.doesNotMatch(built(`Running burns more a minute.${menu}`, { message: 'Running or walking, what burns more fat?', person: {} }), /\| Meal/);
+  assert.match(built(`Here:${menu}`, { message: 'What should I eat today?', person: {} }), /\| \*\*Total/);
+  // "Evening" is the dinner of a day without one.
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats |\n| Lunch | 150 g cooked rice |\n| Evening | 100 g paneer |', { message: 'Give me a full day of eating', person: {} }), /\| Dinner \|[^]*This day has about/);
+  // Their only breakfast food is one they do not eat: another breakfast stands there, not none.
+  const vegan = restrictedTerms({ diet_type: 'vegan', restrictions: ['soy', 'gluten'] });
+  const full = built(withoutAvoided('| Meal | Foods |\n|---|---|\n| Breakfast | Oats |\n| Lunch | 150 g boiled chickpeas + 100 g cooked rice |\n| Evening | 150 g tofu |', vegan), { message: 'What should I eat today?', person: { diet: 'vegan', terms: vegan } });
+  assert.match(full, /\| Breakfast \| \d+ g [^|]+\|[^]*\| Dinner \| \d+ [^|]+\|[^]*This day has about/);
+  assert.equal(restrictedMentions(full, vegan).length, 0);
+  // No menu at all to "a diet for one day": one from the food data.
+  assert.match(built('Open the **Diet** tab once to see your menu.', { message: 'Tell me a simple vegetarian diet for one day', person: {} }), /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/);
+  assert.doesNotMatch(built('Your protein intake for the day is already covered. Drink water.', { message: 'Going to a wedding tonight, how do I manage the food?' }), /already covered/);
+  // The names above a menu stay with their figures.
+  assert.match(built(`- **Soya chunks (dry):** 25 g soya chunks provide ~13 g protein. Use them in curries.${menu}`, { message: 'What can I use instead of paneer?', person: {} }), /- \*\*Soya chunks \(dry\):\*\* 25 g dry soya chunks have about 82 kcal and 13 g of protein\. Use them in curries\./);
+});
+
 test('bank: a lift that is stuck, days, percentages, pace and code are right whatever the AI writes', async () => {
   const { ownSession } = await import('../_shared/session-table.ts');
   const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
@@ -3776,6 +3803,10 @@ test('bank: a lift that is stuck, days, percentages, pace and code are right wha
   assert.equal(withoutFalseAppClaims('Log each meal in the Diet tab so the app adjusts future plans accurately. Drink water.'), 'Drink water.');
   assert.match(appHelp('Can it track my heart rate?')!, /^No\. The app shows your daily steps[\s\S]*does not measure heart rate/);
   assert.equal(appHelp('How much sleep do I need?'), null);
+  const { withLogFacts } = await import('../_shared/checkins.ts');
+  const facts = { today: '2026-12-23', daysPerWeek: 4, workouts: [{ day: '2026-12-21', goal: null, rpe: 8, notes: null }, { day: '2026-12-18', goal: null, rpe: 8, notes: null }] };
+  assert.equal(withLogFacts("You trained **4 out of 4 planned sessions** this week, which is great. Your average **RPE (Reps in Reserve)** is 7.5. Train every weekday.", facts), 'You trained **1 out of 4 planned sessions** this week. Your average **RPE (effort out of 10)** is 7.5. Train on your 4 planned days a week.');
+  assert.equal(withoutFalseAppClaims('Sleep 7 hours. Log your sleep hours in the app under *More > Sleep*. Let me know if you want a video guide!'), 'Sleep 7 hours.');
 });
 
 test('under the new day total the AI does not say it cannot give one; a warning stays', () => {
