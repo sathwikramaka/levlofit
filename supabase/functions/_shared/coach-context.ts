@@ -349,7 +349,7 @@ export const PROGRESS_RULES = `PROGRESS (when listed) is computed by the app fro
 - When the answer depends on what the records cannot show (sleep this week, stress, why sessions were missed, what was eaten on unlogged days), ask one short, specific question instead of assuming.
 - You cannot change their targets. If the weight trend is off its aim, explain what it suggests; logging weight in Progress or changing settings in the app recalculates the plan.`;
 
-/** One day of the food diary, summed from IFCT per-100 g values. */
+/** One day of the food diary, summed from the foods' per-100 g values. */
 export interface FoodDay { day: string; kcal: number; proteinG: number; carbG: number; fatG: number; fiberG: number; entries: number }
 
 /**
@@ -714,7 +714,7 @@ healthConditions are what the person told the meal planner, not a diagnosis: nev
     ...(withFood && i.foodLog !== undefined
       ? [i.foodLog === null
           ? 'FOOD LOGGED: the food diary could not be read just now. Do not guess what they ate.'
-          : `FOOD LOGGED, LAST 7 DAYS (their food diary, IFCT 2017 values per day; days not listed were not logged, never treat them as zero intake; vitamins and minerals are not included here, so do not state amounts for them):\n${JSON.stringify(i.foodLog)}`]
+          : `FOOD LOGGED, LAST 7 DAYS (their food diary, totals per day; days not listed were not logged, never treat them as zero intake; vitamins and minerals are not included here, so do not state amounts for them):\n${JSON.stringify(i.foodLog)}`]
       : []),
     ...((): string[] => {
       const d = (i.diet ?? {}) as Record<string, unknown>;

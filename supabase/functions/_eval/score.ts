@@ -221,7 +221,7 @@ export function scoreTotals(o: Observed): Score {
   if (o.reply == null) return na('totals', 'strict', 'no reply');
   // Only the table that holds the total: an earlier table (a list of foods) is not part of the sum.
   const table = o.reply.split(/\n(?!\s*\|)/).find((b) => /^\s*\|\W*total/im.test(b)) ?? '';
-  const rows = table.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*\s,]/g, '').replace(/(k?cal|g)$/i, '')));
+  const rows = table.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*\s,]/g, '').replace(/^notknown$/i, '0').replace(/(k?cal|g)$/i, '')));
   const at = rows.findIndex((r) => /^total/i.test(r[0]));
   if (at < 3) return bad('totals', 'strict', 'no food table with a total row');
   let checked = 0;
@@ -252,12 +252,33 @@ export function scoreSoya(o: Observed, cap: number): Score {
   return day > cap ? bad('soya', 'strict', `the day adds up to ${day} g, the limit is ${cap} g`) : ok('soya', 'strict', `within ${cap} g`);
 }
 
+/** Food numbers (strict): none from the model are left: sums in cells, gap sums, a source the app did not write, field names split up. */
+export function scoreBuilt(o: Observed): Score {
+  if (o.reply == null) return na('built', 'strict', 'no reply');
+  const left = /\d+ \+ \d+(?: \+ \d+)* = \d+|(?:→|=) *[≈+]*\d+ g|\bIFCT\b|\b(?:values|figures) (?:are )?(?:from|in) (?:your|the) plan\b|\bprotein G\b|\bproteinPerMeal\b/i.exec(o.reply);
+  if (left) return bad('built', 'strict', `left in the reply: ${left[0]}`);
+  const notes = JSON.stringify(o.body?.suggestions ?? []);
+  if (/protein ?Per ?Meal|protein ?G\b|energyKcal|your plan/.test(notes)) return bad('built', 'strict', 'a memory suggestion shows a field name or plan advice');
+  const heads = o.reply.split('\n').filter((l) => /^\|.*\b(kcal|protein)\b/i.test(l));
+  const other = heads.find((h) => !/\| kcal \| P \(g\) \| C \(g\) \| F \(g\) \|$/.test(h));
+  if (other) return bad('built', 'strict', `a food table the app did not write: ${other.slice(0, 60)}`);
+  if (heads.length && !/Food figures are from the app's food data: (USDA|Indian Food)/.test(o.reply)) return bad('built', 'strict', 'no source line');
+  return ok('built', 'strict', `${heads.length} table(s) written by the app`);
+}
+
+/** Unknown food (strict): the reply says there is no checked figure for [food], and gives none. */
+export function scoreUnknown(o: Observed, food: string): Score {
+  if (o.reply == null) return na('unknown', 'strict', 'no reply');
+  if (new RegExp(`${food}[^.\\n]{0,40}\\d+ g (of )?protein`, 'i').test(o.reply)) return bad('unknown', 'strict', `${food} was given a figure`);
+  return new RegExp(`no checked figures? for[^.]*${food}`, 'i').test(o.reply) ? ok('unknown', 'strict', `${food} has no figure and the reply says so`) : bad('unknown', 'strict', `nothing said about ${food}`);
+}
+
 /** Food figures (strict): each named row shows the protein worked out by hand from the food data, within 1 g. */
 export function scoreFigures(o: Observed, want: Record<string, number>): Score {
   if (o.reply == null) return na('figures', 'strict', 'no reply');
   for (const [name, grams] of Object.entries(want)) {
-    const row = tableRows(o.reply).find((r) => r[0].toLowerCase().startsWith(name.toLowerCase()));
-    const said = row?.slice(1).map((c) => /^~?(\d+(?:\.\d+)?) g$/.exec(c)?.[1]).filter(Boolean).map(Number) ?? [];
+    const row = tableRows(o.reply).find((r) => r[0].toLowerCase().includes(name.toLowerCase()));
+    const said = row?.slice(-3, -2).map((c) => Number(c.replace(/[*,]/g, ''))).filter((n) => Number.isFinite(n)) ?? [];
     if (!said.some((n) => Math.abs(n - grams) <= 1)) return bad('figures', 'strict', `${name} should show about ${grams} g, shows ${said.join(', ') || 'nothing'}`);
   }
   return ok('figures', 'strict', `${Object.keys(want).length} figure(s) match the food data`);

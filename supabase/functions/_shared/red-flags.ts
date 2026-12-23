@@ -76,8 +76,25 @@ export function stripLabels(reply: string): string {
  */
 export function plainNames(reply: string, context: string): string {
   const keys = new Set([...context.matchAll(/"([a-z]+(?:[A-Z0-9][a-z0-9]*)+)":/g)].map((m) => m[1]));
-  return reply.replace(/(?<![\w/@-])(?:[A-Za-z]+\.)*([a-z]+[A-Z]\w*)\b/g, (whole, name: string) =>
-    keys.has(name) ? name.replace(/(?:Kcal|Ml|G)$/, '').replace(/([A-Z]|\d+)/g, ' $1').toLowerCase() : whole);
+  const plain = (name: string) => name.replace(/(?:Kcal|Ml|G)$/, '').replace(/([A-Z]|\d+)/g, ' $1').toLowerCase();
+  let out = reply.replace(/(?<![\w/@-])(?:[A-Za-z]+\.)*([a-z]+[A-Z]\w*)\b/g, (whole, name: string) => (keys.has(name) ? plain(name) : whole));
+  // The same names written apart: "protein G = 172", "energy Kcal" (live test 2026-12-23).
+  for (const k of keys) {
+    const apart = k.split(/(?=[A-Z])/);
+    if (apart.length > 1) out = out.replace(new RegExp(`(?<![\\w-])${apart.join('[\\s\\u00a0\\u202f_-]')}\\b`, 'g'), plain(k));
+  }
+  return out;
+}
+
+/**
+ * Whether a memory suggestion is about the person: no data field name, nothing about "your plan", and no nutrition
+ * figure that they did not write themselves in [theirs].
+ */
+export function personalNote(note: string, theirs: string, context: string): boolean {
+  if (plainNames(note, context) !== note || /\b(your|the) (levlofit )?plan\b|\bguideline\b/i.test(note)) return false;
+  if (!/\b(protein|k?cal(ories)?|carbs?|fat|fib(re|er)|soya?|macros?)\b/i.test(note)) return true;
+  const said = new Set(theirs.match(/\d+(?:\.\d+)?/g) ?? []);
+  return (note.match(/\d+(?:\.\d+)?/g) ?? []).every((n) => said.has(n));
 }
 
 // ---- food table totals ------------------------------------------------------------------------------------------
