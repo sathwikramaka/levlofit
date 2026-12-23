@@ -265,6 +265,12 @@ through the web app. People with medical conditions are told to involve a doctor
     total, and choices are never added up as if all were eaten.
   - Under a new day total the AI no longer says it cannot give one, and tips under a session keep their heading, first point and
     numbers. Protein goals per meal ("Breakfast: ~43 g, e.g. a dosa") keep their ideas and become no food table.
+  - Also by code: a sum of foods they name, "how much of that equals 100 g paneer", what is left today, a meal without one food, why
+    their protein target is what it is, a lift that is stuck, and a whole day of food when the AI gives none. A menu the AI draws
+    beside one of these questions is left out.
+  - A day of food keeps breakfast, lunch and dinner: a meal whose only food they avoid gets another one. A food stays named where the
+    AI's number beside it goes. Session counts, percentages, weekdays and the weekly weight pace are the log's and the plan's.
+  - A sore chest that is tight, heavy or comes with a numb arm gets the emergency reply, never "yes, train".
   - A sore saved joint gets the doctor or physiotherapist line; "is rice ok for me?" with a saved condition gets the doctor line. The
     coach claims nothing the app does not do, and does not promise to write first.
 - 2026-12-23 (live in coach-chat v87): a day of food is counted whole. The AI's explanation under it ("Lunch: rotis (8 g) + paneer (19 g)") is
