@@ -2333,9 +2333,10 @@ const { easeSore, personalNote, plainNames: inPlain, soreMuscles } = await impor
 const { FOOD_ROWS: DATA_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } = await import('../_eval/live-replies.ts');
 const FACTS = foodFacts(DATA_ROWS);
 const OWN = { proteinG: 172, proteinMinG: 125, energyKcal: 2300 };
-const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: string; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person> } = {}) =>
+const built = (t: string, o: { cap?: number | null; facts?: typeof FACTS; message?: string; sheet?: string; sources?: string; diary?: { day: string; kcal: number; proteinG: number }[]; person?: Partial<Person>; from?: number } = {}) =>
   buildFood(t, o.facts ?? FACTS, {
     soyaCap: o.cap === undefined ? 50 : o.cap, proteinG: 172, kcal: 2300, message: o.message ?? '',
+    ...(o.from ? { proteinFrom: o.from } : {}),
     ...(o.person ? { person: { diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.person.diet ?? 'vegetarian' }), saved: '', savedCodes: [], said: [], noCooking: false, kidney: false, ...o.person } } : {}),
   }, ownNumbers(OWN, { sources: o.sources ?? '', diary: o.diary ?? null, today: '2026-12-23' }), o.sheet ?? null).replace(/[\u00a0\u202f\u2009]/g, ' ');
 const cells = (out: string, first: string) => out.split('\n').find((l) => l.toLowerCase().replace(/[*| ]/g, '').startsWith(first.toLowerCase()))?.split('|').slice(1, -1).map((c) => c.replace(/\*/g, '').trim()) ?? [];
@@ -2964,4 +2965,100 @@ test('a heading goes when everything under it was removed, and only then', async
   const tips = withoutMedicalTips('Eat dal.\n\n**Why it works**\n- It keeps your blood sugar steady.\n\n**Next**\n- Log it.');
   assert.doesNotMatch(tips, /Why it works/);
   assert.match(tips, /\*\*Next\*\*\n- Log it\./);
+});
+
+// Owner request 2026-12-23: a day that stays short is coached, never only told "X g short".
+const SHORT_DAY = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g oats + 200 ml milk + 1 banana |\n| Lunch | 200 g rice + 150 ml cooked dal + 100 g curd |\n| Dinner | 3 rotis + 100 g paneer + 100 g spinach |';
+const LIVE_LIKE = '| Meal | Foods |\n|---|---|\n| Breakfast | 300 ml milk + 20 g oats + 10 g almonds |\n| Mid-morning snack | 30 g peanuts |\n| Lunch | 150 g paneer curry + 1 roti + 300 ml cooked dal |\n| Afternoon snack | 150 g curd + 1 roti |\n| Dinner | 200 g boiled chickpeas + 100 g cooked quinoa + 1 roti |\n| Evening snack | 50 g dry soya chunks |';
+const spokenFood = (t: string) => t.replace(/a bowl of steamed sprouts \(from (\d+) g dry moong\)/, '$1 g dry moong').replace(/ \(kidney beans\)| \(chana\)/g, '').replace(/roasted chana/, 'dry chana');
+
+test('a short day is told how to close the gap: every change is real, adds up and fits the person', () => {
+  for (const [day, person] of [
+    [SHORT_DAY, { powder: 'no' }], [LIVE_LIKE, {}], [SHORT_DAY, { noCooking: true }], [SHORT_DAY, { saved: 'chana' }],
+    [SHORT_DAY, { terms: restrictedTerms({ diet_type: 'vegetarian', other_restrictions: ['pulses'] }) }],
+    [SHORT_DAY.replace('200 ml milk', '30 g peanuts').replace('100 g curd', '1 apple').replace('100 g paneer', '150 g boiled rajma'), { diet: 'vegan' }],
+  ] as [string, Partial<Person>][]) {
+    const out = built(day, { person, from: 125 }), tag = JSON.stringify(person) + out;
+    const rows = out.split('\n').filter((l) => /^\| (?!Meal|---|\*\*Total)/.test(l)).map((l) => l.split('|').slice(1, 3).map((x) => x.trim()));
+    const start = cells(out, 'Total').slice(-4).map((x) => Number(x.replace(/,/g, '')));
+    const changes = out.split('\n').filter((l) => /^- .* g more protein/.test(l));
+    assert.ok(changes.length >= 1 && changes.length <= 3, tag);
+    // Applied to the table by hand, the changes give the protein and energy the answer claims.
+    const meal = new Map(rows.map(([n, f]) => [n.toLowerCase(), f.split(' + ')]));
+    const portions = (x: string) => Number(/[\d.]+/.exec(x)![0]);
+    for (const c of changes) {
+      const place = /(?:at|in your|as) (a snack|breakfast|lunch|dinner|(?:mid-morning|afternoon|evening) snack)/i.exec(c)![1].toLowerCase();
+      const add = spokenFood(/(?:Add|have) (.*?) (?:(?:at|in your|as) (?:a snack|breakfast|lunch|dinner|\S+ snack)|in place of)/i.exec(c)![1]);
+      meal.set(place, [...(meal.get(place) ?? []), add]);
+      const less = /in place of ([^:]+):/.exec(c)?.[1] ?? /and have (.+?) less (?:at|in your)/.exec(c)?.[1];
+      if (!less) continue;
+      const from = / less (?:at|in your) ([a-z -]+):/.exec(c)?.[1] ?? place, items = meal.get(from)!;
+      const name = less.replace(/^[\d.]+ (?:g |ml )?/, '').replace(/s$/, ''), i = items.findIndex((x) => x.includes(name));
+      assert.ok(i >= 0, `${less} in ${from}: ${tag}`);
+      const left = portions(items[i]) - portions(less);
+      assert.ok(left >= 0, tag);
+      if (left) items[i] = items[i].replace(/[\d.]+/, String(left)); else items.splice(i, 1);
+    }
+    const again = built(`| Meal | Foods |\n|---|---|\n${[...meal].map(([n, f]) => `| ${n === 'a snack' ? 'Snack' : n} | ${f.join(' + ')} |`).join('\n')}\n| Total | |`, { message: `I ate ${[...meal.values()].flat().join(', ')}` });
+    const total = cells(again, 'Total').slice(-4).map((x) => Number(x.replace(/,/g, '')));
+    const claim = /the day has about (\d+) g of protein and ([\d,]+) kcal/.exec(out)!.slice(1).map((x) => Number(x.replace(/,/g, '')));
+    assert.deepEqual(claim, [total[1], total[0]], tag + again);
+    assert.equal(claim[0] - start[1], changes.reduce((n, c) => n + Number(/(\d+) g more protein/.exec(c)![1]), 0), tag);
+    assert.ok(claim[1] <= 2300 * 1.03, tag);
+    assert.deepEqual(restrictedMentions(out, person.terms ?? restrictedTerms({ diet_type: person.diet ?? 'vegetarian' })), [], tag);
+    assert.doesNotMatch(out, /beef|pork/i);
+  }
+});
+
+test('gap coaching: who gets none, powder only for someone who has not said no', () => {
+  const how = /How to close the gap/;
+  assert.match(built(SHORT_DAY, { person: { powder: 'offer' }, from: 125 }), /One more option, never a must: a protein powder, a serving as its label says\. Supplements are optional and food comes first\./);
+  assert.match(built(SHORT_DAY, { person: { powder: 'plant' } }), /a plant protein powder/);
+  assert.doesNotMatch(built(SHORT_DAY, { person: { powder: 'no' } }), /powder|whey|supplement/i);
+  assert.match(built(SHORT_DAY, { person: { powder: null, shakes: 1 } }), /protein shake a day in your plan is not in this table/);
+  assert.doesNotMatch(built(SHORT_DAY, { person: { kidney: true, powder: 'offer' } }), /How to close|powder|range/);
+  assert.doesNotMatch(built(SHORT_DAY), how, 'nothing is suggested without knowing the person');
+  assert.doesNotMatch(built(SHORT_DAY, { person: {}, message: 'Plan my day with only these foods' }), how);
+  assert.equal(built(`${SHORT_DAY}\n\nOr:\n\n${SHORT_DAY}`, { person: {} }).split('How to close the gap').length, 2, 'once per answer');
+  assert.doesNotMatch(built(SHORT_DAY, { person: { terms: restrictedTerms({ diet_type: 'vegetarian', other_restrictions: ['chana', 'moong'] }) } }), /chana|chickpea|sprout|moong/i);
+  assert.doesNotMatch(built(SHORT_DAY, { person: { terms: restrictedTerms({ diet_type: 'vegetarian', other_restrictions: ['legumes'] }) } }), /Add[^\n]*(chana|chickpea|sprout|rajma|soya)/i);
+  assert.doesNotMatch(built(SHORT_DAY, { person: { noSoaking: true } }), /sprout/);
+  // The model's own powder goes when they said no; a spice is no protein powder.
+  const said = built(`${SHORT_DAY.replace('100 g spinach', '100 g spinach + 1 scoop whey')}\n\nAdd a whey shake after training. Sleep well.\n- 1 scoop protein powder\n- Use chilli powder.\n- You can do this without whey.`, { person: { powder: 'no' } });
+  assert.doesNotMatch(said, /whey shake|scoop/);
+  assert.match(said, /Sleep well\.[\s\S]*chilli powder[\s\S]*without whey/);
+  assert.match(built('Put protein in every meal.', { person: { powder: 'no' }, message: "I can't hit my protein and don't want whey, what do I do?" }), /Protein foods that fit you, per serving:[\s\S]*100 g paneer: 19 g of protein, 258 kcal[\s\S]*30 g roasted chana: 6 g of protein/);
+});
+
+test('turning powder down refuses only the powder, and the last word counts', async () => {
+  const { powderSaid } = await import('../_shared/food-facts.ts');
+  for (const s of ["I don't want whey or any protein powder", 'no powder please', 'Food only', 'whey upsets my stomach', "I don't take supplements", 'Protein powder is not for me', "I'd rather get it from real food only"]) assert.equal(powderSaid([s]), 'no', s);
+  for (const s of ["I can't hit my protein, should I take whey?", 'Is whey not good?', "I don't know if protein powder is good", 'I take whey daily', "I don't eat eggs. Is whey vegetarian?"]) assert.equal(powderSaid([s]), 'ok', s);
+  for (const s of ['no chilli powder please', 'Plan my day', 'no milk']) assert.equal(powderSaid([s]), null, s);
+  assert.equal(powderSaid(['I take whey now', 'no whey']), 'ok');
+  assert.equal(powderSaid(['Plan my day', 'no whey', 'I take whey']), 'no');
+  const added = (message: string) => /I added \S+ g ([a-z ]+)/.exec(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g oats |\n| Lunch | 150 g rice |\n| Dinner | 2 rotis |', { person: { said: [message] }, message }))?.[1];
+  for (const m of ["Plan my day. I don't want whey, suggest paneer, curd or milk", 'Plan my day without whey, using dal and paneer', 'Plan my day, food only, no powder', "I don't want whey, paneer and curd are fine"]) assert.match(added(m) ?? '', /^paneer/, m);
+  for (const m of ["Plan my day. I don't like paneer, curd or milk", "Plan my day, please don't use paneer"]) assert.doesNotMatch(added(m) ?? '', /paneer|curd|milk/, m);
+});
+
+test('the coach offers powder only when nothing they said, saved or answered turns it down', async () => {
+  const ask = async (message: string, diet: Record<string, unknown> = {}, past: Record<string, unknown>[] = []) => {
+    useDb(tables({ generated_plans: { data: { plan: { ...plan, medicalHold: false, nutrition: { ...plan.nutrition, proteinG: 172, proteinRangeG: [125, 172], energyKcal: 2300 } }, created_at: '2026-10-01T00:00:00Z' } }, 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, coach_checkins: { data: past }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [], health_conditions: [], ...diet } } }));
+    fakeLlm([SHORT_DAY, SHORT_DAY]);
+    return (await (await post({ message, threadId: THREAD })).json()).reply as string;
+  };
+  const foodOnly = [{ id: 7, kind: 'food_setup', reason: '', created_at: '2026-12-01T00:00:00Z', answered_at: '2026-12-01T00:00:00Z', dismissed_at: null, answers: { protein_powder: 'no' } }];
+  const plan = 'Plan a full day of food for me';
+  assert.match(await ask(plan), /How to close the gap with food:[\s\S]*One more option, never a must: a protein powder/);
+  assert.match(await ask(plan, {}, foodOnly), /How to close the gap with food:/);
+  for (const [m, d, p] of [[plan, {}, foodOnly], [`${plan}. I don't want whey or any protein powder`, {}, []], [plan, { other_restrictions: ['whey'] }, []], [plan, { health_conditions: ['diabetes'] }, []]] as const) {
+    assert.doesNotMatch(await ask(m, d, [...p]), /powder|supplement/i, JSON.stringify([m, d]));
+  }
+  assert.match(await ask(`${plan}. No whey, but is creatine safe?`), /Supplements are optional/, 'another supplement keeps its safety line');
+  assert.match(await ask(plan, { restrictions: ['lactose'] }), /a plant protein powder/);
+  const condition = await ask(plan, { health_conditions: ['diabetes'] });
+  assert.match(condition, /How to close the gap with food:\*\*\n- /, 'the food changes stay with a saved condition');
+  assert.match(condition, /check with your doctor/);
+  assert.doesNotMatch(await ask(plan, { health_conditions: ['kidney'] }), /How to close the gap|powder/);
 });

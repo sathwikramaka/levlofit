@@ -16,13 +16,13 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  acceptSummary, buildCoachContext, isSupplementTalk, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { completeWithFallback, configFromEnv, endCleanly, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
-import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, ownNumbers } from '../_shared/food-facts.ts';
+import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, ownNumbers, powderSaid } from '../_shared/food-facts.ts';
 import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -719,13 +719,23 @@ export default {
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
       const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? [])];
+      // Protein powder: what they last said decides, then their settings, then the check-in's "Food only". Never offered
+      // with a condition, pregnancy or a medical hold, or when the check-ins could not be read.
+      const heard = powderSaid([message, ...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]);
+      const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
+      const facts0 = loadedCheckins?.facts, foodOnly = (facts0?.past ?? []).find((p) => p.answers?.protein_powder)?.answers?.protein_powder === 'no';
+      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && foodOnly) ? 'no' as const
+        : !facts0 || saved.conditions.length || facts0.medicalHold || facts0.pregnant ? null
+        : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
       const person = {
         diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: sheet.meals ?? '',
         savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
         noCooking: d?.kitchen === 'no_stove' || listOf(d?.kitchen_equipment).includes('none'),
         kidney: saved.conditions.includes('kidney'),
+        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
+        powder, shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal((nutrition.proteinRangeG as unknown[] | undefined)?.[0]) };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => h.passage.text), ...research.map((r) => r.text), ...web.map((w) => w.text)].join('\n'), diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
@@ -741,9 +751,11 @@ export default {
     // A supplement answer always says who should check with a doctor or pharmacist first, unless it already does.
     // A clinical topic always ends with a check-with-your-doctor line (owner decision 2026-12-22), unless it says so already.
     // Someone who saved a condition gets food and training for it, never tips on the condition itself.
+    // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
+    const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
       const text = saved.conditions.length ? withoutMedicalTips(answer) : answer;
-      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, isSupplementTalk(message)), health?.ask === 'plan' || isClinicalTalk(message)), research);
+      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message)), research);
       return citeWeb(sourced.text, web).text + (named.length ? restrictedFooter(named) : '');
     };
     let reply = finish(grounding.text);

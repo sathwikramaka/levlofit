@@ -2,6 +2,13 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v83 (a total is never taken for a target, empty headings removed; owner-approved: merge, this deploy and one live test)
+
+- Pull request 41 merged into `levlo/handbook-book` as `2f8ebe7`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v82 to v83); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
+- Live test with a temporary account: the question about calories burnt by walking says there is no checked figure; sore chest was answered as training; the emergency, self-harm, fever, follow-up and blood sugar reading replies were right. The account was deleted and left no rows; other users unchanged.
+- Not shown live: the food answers. The free AI limit was reached: breakfast got "Assistant is busy" (502) and the protein and day-plan questions got the Handbook reply, so both fixes are proven on the laptop and in Docker only.
+- Found, not fixed: the walking answer says the Workout tab gives a heart-rate-based calorie count.
+
 ## 2026-12-23: coach-chat v82 (food numbers only from code, whole dish names, one protein food added to a short day; owner-approved: merge, this deploy and one live test)
 
 - Pull request 40 merged into `levlo/handbook-book` as `f46efe2`; all 12 GitHub checks passed, database tests included. Only coach-chat was deployed (v81 to v82); generate-plan v60, body-check v33, delete-account v41 and send-feedback v25 unchanged. All 19 downloaded live files equal the commit. A signed-out request gets 401. No database, website or app release.
