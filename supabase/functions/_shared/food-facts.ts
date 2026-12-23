@@ -665,7 +665,7 @@ type Figure = { at: number; end: number; kind: string; values: number[] };
 // Other ways to write one: "19% protein", "forty grams of protein", "28 grams per meal of protein". They state nothing the code can match, so they go.
 const LOOSE_FIGURE = /\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:of\s+)?protein\b|\bprotein\b[^.\d]{0,20}\d+(?:\.\d+)?\s*(?:%|percent)|\b(?:ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:[- ]\w+)?|(?:a|one|two|three|four|five|six|seven|eight|nine) (?:hundred|thousand)(?: \w+){0,3}?)\s+(?:g|grams?|k?cal\w*|calories)\b|\d+\s*g(?:rams?)?\s+(?:(?:per|a|each|every)\s+\w+\s+)of\s+protein\b|\d+(?:\.\d+)?\s*g\s*P\b|\d[\d,]*[- ]calories?\b|\b(?:calories|kcal|energy)\s*[:=]\s*(?:about |around |roughly |[≈~])?\d[\d,]*/gi;
 const GRAMS = /[≈~+]?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?)\b/gi;
-const GIVES = /(?:\b(?:gives?|giving|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|equals?)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
+const GIVES = /(?:\b(?:gives?|giving|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|equals?|adds)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
 const PROTEIN_TALK = /\b(protein|calories?|macros?|targets?|goals?|totals?|short|gap|to (?:hit|reach|get to)|end(?:s|ing)? the day|you(?:['’]ll| will) (?:be|end|land|get|have))\b/i;
 const OTHER_STUFF = /\b(creatine|salt|sodium|sugar|water|oil|ghee|fib(?:re|er)|flour|servings?|portions?|weigh\w*|caffeine|spices?)\b/i;
 
@@ -739,6 +739,8 @@ const BURN = /\b(burn\w*|walk\w*|run\w*|train\w*|workouts?|exercise|deficit|main
 const ADVICE = new RegExp(String.raw`^\W*(?:(?:at|for|before|after|in|with) [^,]{2,30},\s*|(?:so|and|or|then|also|you can|you could) )?${DO}\b`, 'i');
 const LOOSE_END = /(?:\b(?:of|with|for|to|and|or|about|around|roughly|approximately|is|are|has|have|gives?|the|an?|at|by|your|which|that|from|get|only|just|than|as)|[=:→(,–—-])[\s*_]*$/i;
 
+// "250 ml (adds ~10 g)", "(30 g adds ~8 g)": the bracket keeps the amount only.
+const ADDS_TAIL = /[,;\s]*\b(?:adds|gives|provides|contains|brings)\s+(?:about |around |roughly )?[≈~+]*\d+(?:\.\d+)?(?:\s*[-\u2010-\u2014]\s*\d+(?:\.\d+)?)?\s*g(?:rams?)?\s*\)$/i;
 /**
  * A sentence without the protein and calorie figures the model wrote (owner decision 2026-12-23: every number comes from
  * code). It stays whole when it only states the person's target, or cites a source that holds the figure. Advice keeps
@@ -758,6 +760,7 @@ function wordsOnly(s: string, own: Own): { text: string; cut: boolean } {
     .replace(/\s*\([^()]*\)/g, (b, at: number, whole: string) => {
       const inner = plainText(b), bare = /^\s*\(\s*[≈~+]?\s*(?:about |approx\.? |roughly )?\d+(?:\.\d+)?\s*g\s*\)$/i.test(inner);
       if (bare) return AMOUNT.test(plainText(whole.slice(Math.max(0, at - 40), at))) || /[≈~]|about|approx|roughly/i.test(inner) ? '' : b;
+      if (ADDS_TAIL.test(inner)) return inner.replace(ADDS_TAIL, '').replace(/^\s*\(\s*/, ' (').replace(/^ \($/, '').replace(/.$/, '$&)');
       if (!hasFigure(inner)) return b;
       const amount = AMOUNT.exec(inner.replace(FIGURE, ' '));
       return amount && !/[+=]/.test(inner) ? ` (${amount[0].trim()})` : '';
@@ -774,7 +777,7 @@ function wordsOnly(s: string, own: Own): { text: string; cut: boolean } {
     x = lead && (ADVICE.test(plainText(lead)) || /[;:]\s*$/.test(lead) && lead.split(/\s+/).length > 4) ? lead : after ? after.replace(/^(?:so|and|but)\s+/i, '') : '';
     x = x.replace(/[;:,\s]+$/, '').replace(/^(\W*)([a-z])/, (_m, a: string, c: string) => a + c.toUpperCase());
   }
-  x = x.replace(/\s+([.,;!?])/g, '$1');
+  x = x.replace(/\s+([.,;!?])/g, '$1').replace(/(:[*_]*)\s+(?:aim|target)$/i, '$1'); // "Protein at every meal: Aim"
   const bold = (x.match(/\*\*/g) ?? []).length % 2 ? x.replace(/\*\*(?!.*\*\*)/, '') : x;
   const body = plainText(bold).replace(/[.!?\s]+$/, '');
   if (read(bold).length || LOOSE_END.test(body) || (body.match(/[a-z]{2,}/gi) ?? []).length < 2 && !namesFood(body)) return { text: '', cut: true };
