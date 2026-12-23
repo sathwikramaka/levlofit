@@ -3050,13 +3050,15 @@ test('turning powder down refuses only the powder, and the last word counts', as
 test('the coach offers powder only when nothing they said, saved or answered turns it down', async () => {
   const ask = async (message: string, diet: Record<string, unknown> = {}, past: Record<string, unknown>[] = []) => {
     useDb(tables({ generated_plans: { data: { plan: { ...plan, medicalHold: false, nutrition: { ...plan.nutrition, proteinG: 172, proteinRangeG: [125, 172], energyKcal: 2300 } }, created_at: '2026-10-01T00:00:00Z' } }, 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, coach_checkins: { data: past }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [], health_conditions: [], ...diet } } }));
-    fakeLlm([SHORT_DAY, SHORT_DAY]);
+    const reply = `${SHORT_DAY}\n\nAdd a whey shake after training. Drink water.`;
+    fakeLlm([reply, reply]);
     return (await (await post({ message, threadId: THREAD })).json()).reply as string;
   };
   const foodOnly = [{ id: 7, kind: 'food_setup', reason: '', created_at: '2026-12-01T00:00:00Z', answered_at: '2026-12-01T00:00:00Z', dismissed_at: null, answers: { protein_powder: 'no' } }];
   const plan = 'Plan a full day of food for me';
   assert.match(await ask(plan), /How to close the gap with food:[\s\S]*One more option, never a must: a protein powder/);
   assert.match(await ask(plan, {}, foodOnly), /How to close the gap with food:/);
+  assert.match(await ask(`${plan}. Should I take whey?`, { health_conditions: ['diabetes'] }), /whey shake/, 'someone who asked about whey gets the answer');
   for (const [m, d, p] of [[plan, {}, foodOnly], [`${plan}. I don't want whey or any protein powder`, {}, []], [plan, { other_restrictions: ['whey'] }, []], [plan, { health_conditions: ['diabetes'] }, []]] as const) {
     assert.doesNotMatch(await ask(m, d, [...p]), /powder|supplement/i, JSON.stringify([m, d]));
   }

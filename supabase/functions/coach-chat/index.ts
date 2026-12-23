@@ -568,7 +568,7 @@ export default {
     const smallTalk = isSmallTalk(message);
     let ctxIn = inputs;
     const figures = foodFacts(foodRows.error ? null : (foodRows.data ?? []) as FoodRow[]);
-    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; energyKcal?: unknown };
+    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; energyKcal?: unknown };
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
     let figuresText = foodFiguresBlock(figures, terms, soyaCap);
     const sore = soreMuscles(message);
@@ -719,13 +719,14 @@ export default {
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
       const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? [])];
-      // Protein powder: what they last said decides, then their settings, then the check-in's "Food only". Never offered
-      // with a condition, pregnancy or a medical hold, or when the check-ins could not be read.
+      // Protein powder: what they last said decides, then their settings, then the check-in's "Food only". With a
+      // condition, pregnancy or a medical hold none is offered, and the AI's own goes unless they asked or already take it.
       const heard = powderSaid([message, ...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]);
       const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
       const facts0 = loadedCheckins?.facts, foodOnly = (facts0?.past ?? []).find((p) => p.answers?.protein_powder)?.answers?.protein_powder === 'no';
-      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && foodOnly) ? 'no' as const
-        : !facts0 || saved.conditions.length || facts0.medicalHold || facts0.pregnant ? null
+      const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
+      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (foodOnly || health)) ? 'no' as const
+        : !facts0 || health ? null
         : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
       const person = {
         diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: sheet.meals ?? '',
@@ -735,7 +736,7 @@ export default {
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
         powder, shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal((nutrition.proteinRangeG as unknown[] | undefined)?.[0]) };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]) };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => h.passage.text), ...research.map((r) => r.text), ...web.map((w) => w.text)].join('\n'), diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);

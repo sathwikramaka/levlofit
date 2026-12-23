@@ -203,8 +203,8 @@ through the web app. People with medical conditions are told to involve a doctor
   grain or nuts swapped for dal, rajma, chana or paneer), each on top of the one before, inside the plan's calories, normal servings, the soya limit, diet,
   allergies, dislikes and kitchen. It says what the day then reaches, what is still missing, where the plan's useful protein range starts, one food
   more for someone fine with going over their calories, and which meal is light. Protein powder is one optional line, only when
-  they have not said no in chat, in confirmed facts, in exclusions or in the "Food only" check-in answer, and never with a saved condition, pregnancy or a medical hold; after a no
-  the AI's own powder tips are removed too. With a saved kidney condition there is no gap advice. "I can't reach my protein" without a table gets a list of protein foods per serving.
+  they have not said no in chat, in confirmed facts, in exclusions or in the "Food only" check-in answer, and never with a saved condition, pregnancy or a medical hold; after a no,
+  or with a condition and no question about powder, the AI's own powder tips are removed too. With a saved kidney condition there is no gap advice. "I can't reach my protein" without a table gets a list of protein foods per serving.
   Roasted chana is counted as dry chana and sprouts by the dry moong they come from, because the data has no rows for them.
 - Live in coach-chat v83 (owner request 2026-12-23): a sentence that gives a total for a meal or day is never taken for a target,
   even when its figure equals a share of the target ("Total protein 34 g" with a 172 g target). A heading whose text was all removed goes too.
