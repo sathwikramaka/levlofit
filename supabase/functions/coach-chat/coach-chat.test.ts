@@ -3919,13 +3919,21 @@ test('bank: what code answers itself about training, and when it leaves the ques
   assert.match(say('My chest is sore from bench press on Monday. Can I train today?'), /^Yes, you can train today/);
   assert.match(say('My legs are sore. Can I train today?', '2026-12-23'), /Today is a rest day in your plan/);
   assert.match(say('How many sets for chest a week?'), /Your week in the app has/);
+  const readApp = (f: string) => readFileSync(new URL(`../../../app/lib/${f}`, import.meta.url), 'utf8');
   // an old injury that does not hurt: their own session without the moves set aside for it
   const knee = say('With my knee injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['knee']);
   assert.match(knee, /^You can do today's session, with care where it loads your knee:[^]*Today's session[^]*\| Exercise[^]*\*\*Take care with Lunge:\*\* it loads your knee[^]*Stop any move that hurts there/);
   assert.match(say('With my back injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['lowerBack']), /^Do today's session without the move that loads your lower back most:(?![^]*\| Deadlift \|)[^]*\*\*Left out today:\*\* Deadlift/);
+  // the Workout tab's own names: "Squat (loaded)"
+  assert.match(say('With my knee injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['knee']), /\| Squat \(loaded\) \|[^]*\*\*Take care with Squat \(loaded\):\*\*/);
+  assert.doesNotMatch(ownSession('Go:\n\n- **RIR:** Leave 1–3 reps in the tank, but go to failure (0 left) only on your last move.\n- **Form:** Brace first.', 'What is my workout today?', WEEK_SHEET, '2026-12-22', false, undefined, false, new Set() as any), /failure/);
+  // every move the app names is one of the lists
+  const guide = [...readApp('exercise_guide.dart').matchAll(/^ {2}'(\w{7})': \(name: (['"])(.+?)\2,/gm)], { MOVES } = await import('../_shared/swap.ts'), { listName } = await import('../_shared/session-table.ts');
+  assert.ok(guide.length > 40);
+  for (const [, id, , name] of guide) if (MOVES[id]) assert.equal(listName(name), MOVES[id].label.toLowerCase(), id);
   // the care list is the app's
-  const { CARE } = await import('../_shared/session-table.ts'), { readFileSync } = await import('node:fs');
-  const dart = [...readFileSync(new URL('../../../app/lib/session.dart', import.meta.url), 'utf8').matchAll(/^ {2}'\w{7}': \((['"])(.+?)\1, \{([^}]*)\}, \{([^}]*)\}\)/gm)].filter((m) => !/dog|pose|stretch|fold|twist/i.test(m[2]));
+  const { CARE } = await import('../_shared/session-table.ts');
+  const dart = [...readApp('session.dart').matchAll(/^ {2}'\w{7}': \((['"])(.+?)\1, \{([^}]*)\}, \{([^}]*)\}\)/gm)].filter((m) => !/dog|pose|stretch|fold|twist/i.test(m[2]));
   for (const [area, key] of [['knee', '_k'], ['ankle', '_a'], ['wrist', '_w'], ['shoulder', '_s'], ['lowerBack', '_b']] as const) assert.deepEqual([...CARE[area]].sort(), [...new Set(dart.filter((m) => m[4].includes(key)).map((m) => m[2]))].sort(), area);
   const room = say('I am travelling. Give me a 20 minute hotel room workout.', '2026-12-22', null);
   assert.match(room, /3 rounds/);

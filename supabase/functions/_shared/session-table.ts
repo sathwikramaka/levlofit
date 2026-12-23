@@ -251,6 +251,8 @@ export const CARE: Record<Area, string[]> = {
   shoulder: ['Burpee', 'Mountain climber', 'Push-up', 'Incline push-up', 'Bench press', 'Dumbbell bench press', 'Pulldown', 'Standing row', 'Inverted row', 'Side bridge', 'Dumbbell incline bench press', 'Dumbbell lateral raise', 'Dumbbell seated triceps extension', 'Close-grip push-up'],
   lowerBack: ['Squat', 'Loaded carry', 'Hanging leg raise', 'Dumbbell row'],
 };
+// The Workout tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
+export const listName = (n: string) => n.toLowerCase().replace(/ \(loaded\)$| against a wall$|^bodyweight (?=standing row$)/, '');
 const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
 /**
  * "With my knee injury, which exercises should I do today?": an old injury that does not hurt now (pain goes to the doctor before
@@ -263,10 +265,10 @@ function injuredAnswer(message: string, sheet: string | null, today: string, cha
   if (!day) return null;
   const stop = `Stop any move that hurts there. If your ${where} ${injured.size > 1 ? 'hurt' : 'hurts'} or ${injured.size > 1 ? 'swell' : 'swells'}, leave the session and see a doctor.`;
   if (!day.moves.length) return `Today is a rest day in your plan, so there is nothing to leave out.\n\n${stop}`;
-  const loads = (name: string) => Object.values(MOVES).some((m) => m.label.toLowerCase() === name.toLowerCase() && m.setAside.some((a) => injured.has(a)));
+  const loads = (name: string) => Object.values(MOVES).some((m) => m.label.toLowerCase() === listName(name) && m.setAside.some((a) => injured.has(a)));
   const out = day.moves.filter((m) => loads(m.name)).map((m) => m.name), moves = day.moves.filter((m) => !loads(m.name));
   if (!moves.length) return null;
-  const care = moves.filter((m) => [...injured].some((a) => CARE[a].includes(m.name))).map((m) => m.name);
+  const care = moves.filter((m) => [...injured].some((a) => CARE[a].some((c) => c.toLowerCase() === listName(m.name)))).map((m) => m.name);
   return [out.length ? `Do today's session without the ${out.length > 1 ? 'moves that load' : 'move that loads'} your ${where} most:` : `You can do today's session${care.length ? ', with care where it loads your ' + where : ''}:`, '',
     dayTable({ ...day, moves }, "Today's session", changes.lighter.some((d) => d.slice(5) === day.date)), '',
     ...(out.length ? [`**Left out today:** ${out.join(', ')}. If you want something in ${out.length > 1 ? 'their' : 'its'} place, ask me to swap ${out[0]}.`, ''] : []),
@@ -304,6 +306,8 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
     const t = nums(plain(s));
     // "Today is a lighter day" beside the session as it stands.
     if (!lighter && ours.includes('Today\'s session') && /\btoday(?:['’]s (?:session|workout))?\b[^.]{0,12}\b(?:is|should be|will be)\b[^.]{0,8}\blighter\b|^\W*lighter day\W+yes\b/i.test(t)) return true;
+    // "Go to failure only on your last move" beside 1-3 left in every set (local server talk 2026-12-23).
+    if (tanks.length && tanks.every(([lo]) => lo > 0) && /\b(?:train|go|take|push)\w*\b[^.?!]{0,30}\bto (?:complete )?failure\b/i.test(t) && !/\b(?:not|n['’]t|avoid|never|without|instead|before|rather)\b/i.test(t)) return true;
     const left = [...t.matchAll(/(\d(?:-\d)?)(?: or more)?\+?\s*(?:reps? )?(?:RIR|(?:reps? )?(?:left )?in (?:the tank|reserve)|reps? left)/gi)].map((m) => m[1]);
     const sets = [...t.matchAll(/\b(\d)(?:-\d)? (?:working |hard |total )?sets?\b/gi)].map((m) => m[0]);
     const days = week ? [...t.matchAll(/\b(\d|one|two|three|four|five|six)\b (?:\w+ )?(rest|training|workout|gym|lifting) days?\b/gi)] : [];
