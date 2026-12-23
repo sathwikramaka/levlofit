@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
