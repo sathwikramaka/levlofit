@@ -266,7 +266,12 @@ export function powderAnswer(message: string, asked: boolean): 'yes' | 'no' | nu
 /** "Your target of 172 g can be met entirely with whole foods": wrong for a plan whose note says food will hardly reach it. */
 const ALL_FROM_FOOD = /\b(?:protein|targets?|goals?|\d+ ?g)\b[^.!?\n]*\b(?:can|could|will|is|are|easily)\b[^.!?\n]*\b(?:met|reach\w*|hit|cover\w*|achiev\w*|possible|doable|enough)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b|\byou can\b[^.!?\n]*\b(?:meet|reach|hit|cover|get|achieve)\b[^.!?\n]*\b(?:targets?|goals?|all (?:of )?(?:your|the) protein|\d+ ?g)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b/i;
 const overclaims = (s: string) => ALL_FROM_FOOD.test(plainText(s)) && !/\b(?:can(?:no|['’])t|can not|won['’]t|will not|couldn['’]t|not|hard(?:ly)?|difficult|tough)\b[^.!?:;,]{0,25}\b(?:reach\w*|meet|met|hit|cover\w*|get|achiev\w*|possible|doable|enough)\b|\b(?:is|are|be) (?:\w+ )?(?:hard|difficult|tough|a stretch)\b/i.test(s);
-const withoutOverclaim = (reply: string) => reply.split('\n').map((l) => (l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)\s+/).filter((s) => !overclaims(s)).join(' '))).join('\n');
+/** Without such claims. Only for a reply about protein ("you can hit your sleep goal without screens" stays), and a line keeps its exact text when nothing goes. */
+const withoutOverclaim = (reply: string) => !/protein|\d ?g\b/i.test(reply) ? reply : reply.split('\n').map((l) => {
+  const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+/);
+  const kept = all.filter((s) => !overclaims(s));
+  return kept.length === all.length ? l : kept.join(' ');
+}).join('\n');
 /** The model's answer without the powder it offers someone who said no; "without whey" may stay. */
 function withoutPowder(reply: string): string {
   const offers = (x: string) => POWDER.test(plainText(x)) && !/\b(no|not|without|never|skip|instead of|rather than|don['’]?t|need(?:ing)? no)\b/i.test(x);

@@ -3095,6 +3095,8 @@ test('a target food cannot reach is said plainly, with one they can keep; on a c
   for (const x of ['Your protein target is hard to reach with food alone.', "You can't reach 172 g with food alone.", 'Reaching 172 g with whole foods is a stretch.']) assert.ok(built(x, { person: {}, reachNote }).includes(x.slice(5)), x);
   assert.doesNotMatch(built("You don't need powder: you can hit your 172 g target with whole foods. Sleep well.", { person: {}, reachNote }), /can hit/);
   assert.match(built('You can reach the gym by 7. Dal is a good food.', { person: {}, reachNote }), /reach the gym by 7\./);
+  // A sleep answer with a double space got the protein note in a Docker run (2026-12-23): nothing was cut, so nothing is added.
+  for (const x of ['Keep the room cool.  Wake up at the same time.', 'You can hit your sleep goal without screens. Sleep well.']) assert.equal(built(x, { person: {}, reachNote, message: 'Three tips for better sleep' }).trim(), x.replace(/ +/g, ' '));
   assert.match(built(small, { person: { powder: 'no' }, from: 150, kcal: 1500, weightGoal: 'bulk' }), /If you are fine with going over/);
 });
 
