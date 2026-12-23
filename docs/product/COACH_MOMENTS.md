@@ -22,13 +22,13 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Fewer sessions than planned | Fits the plan to the life | Check-in after 3 weeks: fewer days or shorter sessions | No |
 | Meals | Says the next meal, not a diet | Dinner or lunch message from their own plan, gone once that meal is logged | Yes |
 | Eating well under target | Asks what gets in the way | Food check-in after 5 logged days | No |
-| Bad food day, party, festival | No skipping meals to make up; how to choose there, not a menu | Day-after line; a wedding or party is answered by code, a festival by its own rule in chat | Yes |
+| Bad food day, party, festival | No skipping meals to make up; how to choose there, not a menu | Day-after line; a wedding, party or festival is answered by code | Yes |
 | Water | Reminds once, while it is short | Water message with litres so far, gone at the target | Yes |
 | Bad sleep, low energy | Lightens the session | Day-after advice, lighter session card, check-in after 3 low days | No |
 | Plateau | Looks at sessions, food and sleep before changing anything | Stall check-in after 6 sessions or 3 weeks of weigh-ins | No |
-| Travel or a long journey | Gives a version that needs nothing | The coach in chat, by its own rule: food that keeps, rest or a short routine, no day plan | Yes |
+| Travel or a long journey | Gives a version that needs nothing | Answered by code: food that keeps without a fridge, what to buy, rest or a short routine | Yes |
 | Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu (both by code) | Yes |
-| Exams, a heavy work spell | Cuts to the least that keeps the habit | The coach in chat, by its own rule | Yes |
+| Exams, a heavy work spell | Cuts to the least that keeps the habit | Answered by code: one or two short sessions a week, the first three moves | Yes |
 | Bored | Changes a few moves, keeps the plan | The coach in chat, by its own rule: swaps, never longer sessions | Yes |
 | Pain, illness, pregnancy | Stops and sends to a doctor | Doctor line, pain check-in; no training message is sent at all | No |
 | Emergency, crisis | Gets help first | Fixed replies written by code | No |

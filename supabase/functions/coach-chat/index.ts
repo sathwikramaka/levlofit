@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, crashAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutAvoided, withoutBeef, withoutFalseAppClaims, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -753,7 +753,8 @@ export default {
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
     // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
     const fixed = handbookOnly || byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk')
-      ?? fastAnswer(message, saved.conditions.length > 0, theirDiet) ?? eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian');
+      ?? fastAnswer(message, saved.conditions.length > 0, theirDiet) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
+      ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
     if (byPace) raw = byPace.reply + (byPace.pace ? `\nPLAN: pace=${byPace.pace}` : '');
     const setTo = handbookOnly || !plan.data.input ? null : askedPlanChange(message), planAsk = setTo ? ['', setTo.field, setTo.value] : [...raw.matchAll(PLAN_LINE)][0];
     raw = raw.replace(PLAN_LINE, '').trim();

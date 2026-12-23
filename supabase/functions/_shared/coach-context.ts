@@ -424,10 +424,13 @@ export function crashAnswer(message: string, kcal: number, pace: unknown, gainin
  * and brown rice for it). Nobody chooses the menu there, so the answer is how to pick from it. [terms]: what they do not eat.
  */
 export function eventAnswer(message: string, gaining: boolean, terms: string[], eatsMeat: boolean): string | null {
-  const m = message.toLowerCase();
-  if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|manage|handle)\b/.test(m)
+  const m = message.toLowerCase(), festival = !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet)\b/.test(m);
+  if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|diwali|deepavali|holi|eid|christmas|onam|pongal|festival)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|everywhere|is here|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|sweets?|manage|handle)\b/.test(m)
     || /\b(?:work-?out|train\w*|alcohol|drink\w*|beer|wine|yesterday|ate|overate|recipe|cook|host\w*|pain|sugar|diabet\w*|insulin|medicine|allerg\w*)\b/.test(m)) return null;
   const foods = [...(eatsMeat ? ['tandoori chicken', 'grilled fish'] : []), 'paneer tikka', 'dal', 'chana', 'rajma', 'curd'].filter((f) => !restrictedMentions(f, terms).length).slice(0, 4);
+  if (festival) return ['Enjoy the festival. A few sweets do not undo your plan, so there is nothing to pay back after them.',
+    ['- **Choose:** the one or two sweets you like most, and leave the ones you only eat because they are there.', '- **When:** after a normal meal with a protein food, not on an empty stomach.', '- **How much:** a small serving, eaten slowly. Put the box away after it.', '- **Your day:** eat your planned meals as usual. Do not skip one to make room, and do not train extra for it.', '- **Gifts:** share them, so they are not in the kitchen for weeks.'].join('\n'),
+    'Jaggery and "sugar-free" sweets still have calories, so the same small serving goes for them.'].join('\n\n');
   return ['Go and enjoy it. One meal does not undo your plan, so there is nothing to earn before it or pay back after it.',
     ['- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
       `- **First plate:** ${foods.length ? `a protein food (${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}), ` : ''}salad or a vegetable dish, then rice or bread.`,
@@ -435,6 +438,26 @@ export function eventAnswer(message: string, gaining: boolean, terms: string[], 
       `- **Sweets and fried snacks:** ${gaining ? 'they fit while you are gaining weight; have them after the protein.' : 'pick the one or two you like most, in a small serving.'}`,
       '- **Tomorrow:** back to your planned meals. No skipped meals and no extra cardio.'].join('\n'),
     'Not sure what a dish is made of? Ask before you take it.'].join('\n\n');
+}
+/**
+ * A journey, or weeks with no time, in words from code: with a rule alone the smaller AI model still packed chicken and
+ * fish for two days on a train, and called one move a day a full-body session (local test 2026-12-24).
+ */
+export function busyAnswer(message: string, terms: string[], injured: boolean, eatsEggs: boolean): string | null {
+  if (message.length > 250 || /\b(?:pain\w*|hurts?|sick|fever|ill|injur\w*|pregnan\w*|diabet\w*|insulin|medicine)\b/i.test(message)) return null;
+  const fits = (foods: string[]) => foods.filter((f) => !restrictedMentions(f, terms).length), or = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0]);
+  if (MOMENTS[0][0].test(message) && /\b(?:eat\w*|foods?|meals?|diet|protein)\b/i.test(message)) {
+    const pack = fits(['roasted chana', 'peanuts', 'almonds', 'bananas or apples', 'plain roti or thepla']), buy = fits(['dal and rice', 'sealed curd', 'packed milk', ...(eatsEggs ? ['freshly cooked eggs'] : [])]);
+    return ['A journey needs a simple version of your plan, not the whole plan.',
+      [...(pack.length ? [`- **Pack:** ${pack.join(', ')}. They keep without a fridge.`] : []), ...(buy.length ? [`- **Buy on the way:** ${or(buy)}, hot or sealed. Have one protein food at each meal.`] : []),
+        '- **Leave out:** cooked food, meat, fish or dairy that has stood in the heat for hours.', '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
+      `**Training:** a couple of days off costs you nothing. ${injured ? 'Walk a little and stretch when you can, only as far as nothing hurts.' : 'Walk a little when you can. If you have a room, do 10 minutes of squats, push-ups against a table and planks.'} When you are back, go on with your next planned session; after more than a week away, start a little lighter.`].join('\n\n');
+  }
+  if (/\b(?:exams?|deadlines?|very little time|no time|too busy|hardly any time)\b/i.test(message) && /\b(?:least|minimum|enough|how do i (?:keep|stay|manage|train)|what (?:can|should|do) i do)\b/i.test(message) && !/\b(?:eat\w*|foods?|cook\w*|meals?|today|tonight)\b/i.test(message))
+    return ['The least that keeps your habit is one or two short sessions a week. You lose very little in a few weeks, and your plan waits for you.',
+      ['- **Each short session:** open your next session in the **Workout** tab, warm up, and do only its first three moves, two sets each.', '- **No time even for that:** take a 10 minute walk between study or work blocks.', '- **Food:** keep your planned meals, with a protein food in each one.', '- **Sleep:** protect it before extra training.'].join('\n'),
+      'When this is over, go back to your full sessions and start the first one a little lighter. If the busy time lasts longer, ask me for fewer days a week and I will change the plan.'].join('\n\n');
+  return null;
 }
 const FAST = /\b(?:fast(?:s|ing)|(?:keep|keeping|on|my|a) (?:\w+ )?fast|ramadan|ramzan|roza|navratri|navaratri|ekadashi|vrat|upwas|upvas)\b/i;
 const VRAT = /\b(?:navratri|navaratri|ekadashi|vrat|upwas|upvas|falahar|phalahar)\b/i;

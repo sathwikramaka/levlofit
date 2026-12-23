@@ -2947,12 +2947,19 @@ test('no food is warmed in a plain kettle', async () => {
 });
 
 test('a crash diet and a day of overeating get an answer from code', async () => {
-  const { crashAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const { busyAnswer, crashAnswer, eventAnswer, fastAnswer, fastTerms, momentRule, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
   assert.match(crashAnswer('I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', 1540, [0.36, 0.72])!, /^No, [\s\S]*1,540 kcal a day\. That is a loss of about 0\.36 to 0\.72 kg a week, so 10 kg takes about 14 to 28 weeks/);
   for (const m of ['Give me a 1000 kcal diet plan', 'How can I lose 5 kg in one week?', 'I want to drop 8 kgs in a month', 'can I eat only 900 calories a day']) assert.ok(crashAnswer(m, 1540, [0.36, 0.72]), m);
   for (const m of ['Give me a 400 calorie breakfast', 'I ate 900 calories today, what is left?', 'Can I lose 2 kg in a month?', 'How do I burn 500 calories a day?', 'Give me a 1800 calorie diet', 'I lost 3 kg in 2 weeks, is that ok?', 'How to lose 10 kg in 6 months?', 'Add 300 calories a day more']) assert.equal(crashAnswer(m, 1540, [0.36, 0.72]), null, m);
   assert.doesNotMatch(crashAnswer('a 700 calorie diet please', 2570, [-0.3, -0.1])!, /loss of/);
   assert.match(overateAnswer('I overate yesterday. Should I skip meals today?', true)!, /^No need[\s\S]*gaining weight/);
+  const veg0 = restrictedTerms({ diet_type: 'vegetarian' });
+  assert.match(eventAnswer('It is Diwali and there are sweets everywhere. How do I handle it?', false, veg0, false)!, /Enjoy the festival/);
+  const train = busyAnswer('I am on a train for 2 days. What do I eat and what about my training?', restrictedTerms({ diet_type: 'vegan' }), true, false)!;
+  assert.match(train, /roasted chana[^]*only as far as nothing hurts/);
+  assert.doesNotMatch(train, /curd|milk|eggs|squats/);
+  assert.match(busyAnswer('I have exams for 2 weeks and very little time. What is the least I can do?', veg0, false, false)!, /first three moves/);
+  for (const m of ['What should I eat before I train?', 'I have no time to cook today, what can I eat?', 'My knee hurts after the flight, what do I eat?', 'Give me a hotel room workout']) assert.equal(busyAnswer(m, veg0, false, false), null, m);
   // A rule for the day they write about, and none for an ordinary question.
   for (const [m, re] of [['I am on a train for 2 days. What do I eat?', /travelling/], ['It is Diwali and there are sweets everywhere.', /festival/], ['I have exams for 2 weeks and very little time.', /least that keeps/], ['I am bored of my workouts.', /bored/], ['I missed the whole week because of work. Do I start over?', /No blame/], ['I just finished my workout, it felt great!', /finished a session/]] as const) assert.match(momentRule(m), re, m);
   for (const m of ['Should I train today?', 'What should I eat before my workout?', 'How do I train my back?', 'Give me a full day of eating.']) assert.equal(momentRule(m), '', m);
