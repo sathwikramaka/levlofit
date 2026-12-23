@@ -42,7 +42,7 @@ const dal = (kind: string, code: string, re: RegExp, not?: RegExp): Food[] => [
 const FOODS: Food[] = [
   { name: 'milk', code: 'FDC171265', re: /\bmilk\b/i, not: /\b(soya?|almond|oats?|coconut|rice|cashew|peanut|plant|based|butter|buffalo|condensed|evaporated|protein|chocolate|flavou?red)[\s-]+milk\b|\bmilk (solids?|chocolate)\b/i, unit: 'ml', per: 1, portion: 200, max: 300, step: 50, fit: 'protein' },
   g('curd', 'FDC171284', /\b(curd|dahi|yogh?urt)\b/i, 100, 150, 50, { not: /\b(hung|greek|strained|thick|skyr|protein|soya?|coconut|rice|flavou?red)\b/i, fit: 'protein' }),
-  g('paneer', 'L003', /\bpaneer\b/i, 100, 150, 25, { not: /\b(low|reduced|skim\w*|light)\b/i, fit: 'protein' }),
+  g('paneer', 'L003', /\bpaneer\b/i, 100, 100, 25, { not: /\b(low|reduced|skim\w*|light)\b/i, fit: 'protein' }),
   g('dry soya chunks', SOYA, /\bsoya?(?:bean)?[\s-]+(?:chunks?|nuggets?|granules?|mince)\b|\bmeal[\s-]?maker\b/i, 25, 50, 5, { fit: 'protein' }),
   ...dal('toor ', 'FDC172436', /\b(toor|tur|arhar)\b/i),
   ...dal('moong ', 'FDC174256', /\bmoong\b/i),
@@ -521,7 +521,7 @@ function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, 
   raise();
   // "Only dal and rice" is their choice of foods; "food only, no powder" is not.
   const onlyThese = /\bonly\b/i.test(l.message.replace(/\b(?:foods?|veg\w*)[ -]only\b|\bonly (?!these|this|those|the|my)(?:\w+ )?(?:foods?|veg\w*)\b/gi, ''));
-  // Still short: one protein food more, the one that brings the day closest. A food they already eat goes first when it brings at least half as much.
+  // Still short: one protein food more, the one that brings the day closest. A food they asked for goes first, and one they already eat when it brings at least half as much.
   let added: { item: Item; meal: number } | undefined;
   if (l.person && protein() < l.proteinG && !onlyThese) {
     const p = l.person, items = meals.flat(), before = protein(), after = items.map((i) => i.amount);
@@ -540,7 +540,7 @@ function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, 
       if (item.amount >= food.portion / 2 && (gain >= 5 || protein() >= l.proteinG)) tries.push({ item, meal, amount: item.amount, amounts: items.map((i) => i.amount), gain, saved: food.re.test(p.saved) || p.savedCodes.includes(food.code) });
       meals[meal].pop(), free.pop();
     }
-    const best = tries.sort((a, b) => b.gain - a.gain)[0], pick = tries.find((t) => t.saved && t.gain * 2 >= best.gain) ?? best;
+    const best = tries.sort((a, b) => b.gain - a.gain)[0], pick = tries.find((t) => t.item.food.re.test(plainText(l.message))) ?? tries.find((t) => t.saved && t.gain * 2 >= best.gain) ?? best;
     set(pick?.amounts ?? after);
     if (pick) {
       pick.item.amount = pick.amount;
@@ -1211,12 +1211,25 @@ function oneMeal(out: string[], l: Limits, facts: FoodFacts): { text: string; it
   return found.length > 1 && found.length === several ? { text: found.map((x) => `- ${x.text}`).join('\n'), items: found.flatMap((x) => x.items) } : null;
 }
 
+// At most 100 g of paneer in a meal, as in the plan (app/lib/diet_plan.dart _maxPortion; owner decision 2026-12-23), also
+// in the AI's own words. An amount they ate or asked about ("how much protein in 200 g paneer?") is theirs and stays.
+const PANEER_AMOUNT = /\b(\d{2,4})(?:\s*(?:-|–|to)\s*(\d{2,4}))?(?=\s*g(?:rams?)?\b(?:\s+(?:of|raw|fresh|grilled|cubed|crumbled|low-fat)\b){0,2}\s+paneer\b)|(?<=\bpaneer\b\W{0,4}(?:(?:portions?|servings?|cubes?|back|up|to|at|about|around|roughly|is|from)\W+){0,3})\b(\d{2,4})(?:\s*(?:-|–|to)\s*(\d{2,4}))?(?=\s*g(?:rams?)?\b(?!\s*(?:of )?(?:\w+ )?(?:protein|fat|carbs?)))/gi;
+function paneerCapped(reply: string, l: Limits): string {
+  const max = FOODS.find((f) => f.code === 'L003')!.max, plain = plainText(l.message);
+  if (/\bpaneer\b/i.test(plain) && (theirDay(l.message) || !/\b(?:plan|give|make|suggest|menu|recipe|ideas?)\b/i.test(plain)) && [...plain.matchAll(/\d+/g)].some((m) => Number(m[0]) > max)) return reply;
+  return reply.replace(PANEER_AMOUNT, (whole, a, b, c, d, at) => {
+    if (/\b(?:buy|order|store|stock|week\w*|batch|for (?:two|four|the family))\b/i.test(/[^.\n|]*$/.exec(reply.slice(0, at))![0] + /^[^.\n|]*/.exec(reply.slice(at))![0])) return whole; // shopping, no portion
+    const n = [a ?? c, b ?? d].filter(Boolean).map(Number);
+    return n.some((x) => x > max && x <= 1000) ? (n.length > 1 && n[0] < max ? `${n[0]}–${max}` : String(max)) : whole;
+  });
+}
+
 export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: Own = NOTHING, sheet: string | null = null): string {
   // Soya chunks they ate, or ask the figures of, keep their amount, and the reply says when that is over the limit.
   const theirSoya = theirDay(limits.message) || /\bhow (much|many)\b[^?]*\b(in|does|do)\b/i.test(limits.message) ? Math.max(0, ...[...plainText(limits.message).matchAll(SOYA_AMOUNT)].map((m) => Number(m[1]))) : 0;
   const over = limits.soyaCap !== null && theirSoya > limits.soyaCap;
   const l = over ? { ...limits, soyaCap: theirSoya } : limits;
-  const claimed = limits.reachNote ? withoutOverclaim(reply) : reply;
+  const claimed = paneerCapped(limits.reachNote ? withoutOverclaim(reply) : reply, limits);
   const noFood = /\b(?:runn?(?:ing)?|walk\w*|cardio|cycl\w*|swim\w*|work-?outs?|train\w*|exercis\w*|sets?|reps|sleep\w*|sore\w*)\b/i.test(l.message) && !FOOD_TALK.test(l.message) && !namesFood(plainText(l.message)), whole0 = ownSum(limits, facts, claimed);
   // Their own foods to add up, or a question about water: the table the AI drew beside it is a menu nobody asked for, and it
   // stood in the way of the answer from the food data.
@@ -1463,7 +1476,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       .map((food) => { const need = like / value(facts, { food, amount: 1, prep: '' }, 'protein_g'); return { food, prep: '', amount: food.unit === 'pc' ? Math.ceil(need - 0.2) : Math.max(5, Math.round(need / 5) * 5) }; });
     if (swaps.length) {
       const over = swaps.find((x) => x.food.code === SOYA && limits.soyaCap && x.amount > limits.soyaCap);
-      out.splice(0, out.length, `${label(open[0])} has about ${tidy(like)} g of protein. For the same protein you need about ${swaps.map(label).join(', or ')}.${over ? ` Your plan's limit for dry soya chunks is ${limits.soyaCap} g a day.` : ''}`);
+      out.splice(0, out.length, `${label(open[0])} has about ${tidy(like)} g of protein. For the same protein you need about ${swaps.map(label).join(', or ')}.${over ? ` Your plan's limit for dry soya chunks is ${limits.soyaCap} g a day.` : ''}${swaps.some((x) => x.food.code === 'L003' && x.amount > x.food.max) ? ' Keep paneer to 100 g in one meal, as in your plan.' : ''}`);
       used.push(...swaps.map((x) => x.food));
     }
     if (onDay) out.splice(1, 0, onDay);

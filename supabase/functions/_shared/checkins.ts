@@ -500,7 +500,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
       };
     case 'pain':
       return {
-        kind, title: 'Let’s look at that pain', intro: 'So I can work around it. Sharp or worsening pain needs a doctor or physiotherapist.',
+        kind, title: 'Let’s look at that pain', intro: 'So I can note it for your plan. The pain itself is for a doctor or physiotherapist.',
         questions: [
           { id: 'area', text: 'Where does it hurt?', type: 'choice', options: [yes('shoulder', 'Shoulder'), yes('elbow_wrist', 'Elbow or wrist'), yes('back', 'Back'), yes('hip', 'Hip'), yes('knee', 'Knee'), yes('ankle_foot', 'Ankle or foot'), yes('other', 'Somewhere else')], optional: true },
           { id: 'when', text: 'When?', type: 'choice', options: [yes('one_move', 'On one move'), yes('during', 'During most sessions'), yes('after', 'After training'), yes('daily', 'In daily life too')], optional: true },
@@ -759,8 +759,7 @@ export function applyAnswers(
         const line = `${area} pain${typeof a.when === 'string' ? ` (${String(a.when).replace('_', ' ')})` : ''}`;
         if (!prev.toLowerCase().includes(area)) e.profile.injuries = (prev ? `${prev}; ${line}` : line).slice(0, 300);
       }
-      e.note = a.when === 'daily' ? 'Pain in daily life needs a doctor or physiotherapist. Train around it, never through it.'
-        : 'I’ll work around it. If it is sharp, swelling or getting worse, see a doctor or physiotherapist.';
+      e.note = 'Noted. Please see a doctor or physiotherapist about it before you train that area again.';
       break;
     }
     case 'low_recovery': {
@@ -789,7 +788,7 @@ export function applyAnswers(
     case 'fewer_sessions':
       if (a.change === 'fewer_days') e.profile.days_per_week = days(-1);
       if (a.change === 'shorter') e.profile.session_minutes = minutes(-1);
-      if (a.why === 'pain') e.note = 'Pain comes first: ask Levlofit AI to work around it, and see a professional if it persists.';
+      if (a.why === 'pain') e.note = 'Pain comes first: please see a doctor or physiotherapist about it before you train that area again.';
       break;
     case 'stopped_logging':
       if (a.why === 'too_much') e.profile.days_per_week = days(-1);
