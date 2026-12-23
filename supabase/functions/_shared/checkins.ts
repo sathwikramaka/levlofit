@@ -896,6 +896,9 @@ export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'day
   }).join('\n').trim();
   return (kept || reply)
     .replace(/\b\d(\*{0,2}(?: out)? of \*{0,2}(?:your |the )?)\d(\*{0,2} (?:planned |scheduled )?(?:training )?(?:sessions?|workouts?)\*{0,2} (?:so far )?this week)(, (?:which|and that) is (?:great|excellent|perfect|amazing|fantastic)\b)?/gi, (_m, of: string, rest: string, praise: string | undefined) => `${done}${of}${f.daysPerWeek}${rest}${done >= f.daysPerWeek ? praise ?? '' : ''}`)
+    // "You've trained 4 days this week (out of 4 planned)", and the 25% of four weeks read as "1 day out of every 4 weeks" (fresh run 2026-12-23).
+    .replace(/\b(trained (?:on )?\*{0,2})\d( days?\*{0,2} this week \((?:out )?of )\d( planned\))/gi, (_m, a: string, b: string, c: string) => `${a}${done}${done === 1 ? b.replace('days', 'day') : b}${f.daysPerWeek}${c}`)
+    .replace(/ *\bThat means you(?:['’]ve| have) trained [^.\n]*\bout of every \d+ weeks?\b[^.\n]*\./gi, '')
     .replace(/\bRPE\b( ?\()(?:reps in reserve|RIR)\)/gi, 'RPE$1effort out of 10)')
     .replace(/\b(train|training|work out|exercise)( \*{0,2})every (?:single )?(?:week)?day\b/gi, (m, verb: string, gap: string) => (f.daysPerWeek > 0 && f.daysPerWeek < 5 ? `${verb}${gap}on your ${f.daysPerWeek} planned days a week` : m));
 }

@@ -166,7 +166,9 @@ const MOVE_ID = new RegExp(String.raw`(\s*[(\[]\s*(?:id:?\s*)?)?\b(${Object.keys
 /** A reply without internal labels, ids or server lines; a malformed Handbook marker is turned into [H:id] first. */
 export function stripLabels(reply: string): string {
   let out = reply.replace(/【\s*(H:[^】\n]*?)\s*】/g, '[$1]').replace(/\s*【[^】\n]*】/g, '').replace(/\(\s*(H:[a-z0-9-]+:b\d+)\s*\)/gi, '[$1]').replace(/\(\s*((?:\[H:[^\]\n]+\]\s*)+)\)/g, '$1')
-    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/^(\s*(?:\*\*|__))#{1,6}\s+/gm, '$1').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '');
+    .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/^(\s*(?:\*\*|__))#{1,6}\s+/gm, '$1').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '')
+    // "**LIGHTER** – today's session is adjusted": the server's word, and nothing changes before they tap.
+    .replace(/[ \t]*[*_]*\bLIGHTER\b[*_]*\s*[-–—:][^.!?\n]*[.!?]?[*_]*/g, '');
   for (const [re, to] of SPOKEN) {
     out = out.replace(re, (_m: string, ...rest: unknown[]) => {
       const before = out.slice(0, rest.find((x) => typeof x === 'number') as number);
@@ -415,11 +417,15 @@ const TIP = /\b(keep an eye|watch|monitor\w*|limit\w*|avoid\w*|manag\w*|control\
 // "Stop and sit down if your blood sugar feels low", not "stops blood sugar spikes".
 const STOP_SIGN = /\bemergency\b|\bstop\b(?!\s+(?:the |any |your |a |high |big )*(?:blood|sugar|glucose|insulin|spikes?|taking))/i;
 const FOR_CONDITION = /\s+(?:for|with)\s+(?:your\s+|people with\s+)?(?:diabet\w*|pcos|pcod|thyroid|ibs|hypertension|high blood pressure|high cholesterol)\b|\b(?:diabet\w*|pcos|pcod|thyroid)[\s-]friendly\s+/gi;
-/** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
-export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? reply.split('\n').flatMap((l) => {
-  const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !(/\binflam\w*/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)));
+const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.split('\n').flatMap((l) => {
+  const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !bad(s));
   return kept.length === all.length ? [l] : kept.length ? [mark + kept.join(' ')] : [];
-}).join('\n').trim() : reply) || reply;
+}).join('\n').trim() || reply;
+/** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
+export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
+/** Jump squats offered to someone who has just said they are 62: a fall costs more than the jump gives. A warning about jumps stays. */
+export const withoutJumps = (reply: string, message: string) => (/\bi(?:['’]?m| am) (?:a |now |already )?(?:[6-9]\d)\b(?! ?(?:kg|kilos?|cm|min))/i.test(message) && !/\bjump/i.test(message)
+  ? withoutSentences(reply, (s) => /\b(?:jump(?:s|ing)?(?: squats?| rope| lunges?)?|box jumps?|burpees?|plyometric\w*)\b/i.test(s) && !/\b(?:avoid|skip|not|no|never|leave out|without|instead of)\b/i.test(s)) : reply);
 
 /**
  * A reply for someone with a saved condition, without tips on the condition: only the doctor line speaks about it (owner

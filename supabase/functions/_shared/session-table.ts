@@ -112,6 +112,24 @@ function dayTable(day: Day, title: string, lighter: boolean): string {
   ].join('\n');
 }
 
+/** Without the AI's own drawing of the week, which stood under the app's: the same seven days twice (fresh run 2026-12-23). */
+function withoutWeekTable(lines: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    let end = i;
+    while (/^\s*\|/.test(lines[end] ?? '')) end++;
+    const days = lines.slice(i, end).filter((l) => /^\W*(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i.test(l)).length;
+    if (days < 4) { out.push(...lines.slice(i, Math.max(end, i + 1))); i = Math.max(end, i + 1) - 1; continue; }
+    let lead = out.length - 1;
+    while (lead >= 0 && !out[lead].trim()) lead--;
+    if (lead >= 0 && /:\W*$/.test(out[lead])) {
+      const bold = /^\*\*[^*]*\*\*$/.test(out[lead].trim()), kept = out[lead].trim().replace(/^\*\*|\*\*$/g, '').split(/(?<=[.!?])\s+/).slice(0, -1).join(' ');
+      out.splice(lead, 1, ...(kept ? [bold ? `**${kept}**` : kept] : []));
+    }
+    i = end - 1;
+  }
+  return out;
+}
 const weekTable = (days: Day[]) => ['**Your week in the app**', '', '| Day | Session | Exercises |', '|---|---|---|',
   ...days.map((d) => `| ${d.label} | ${d.title ?? d.free} | ${d.moves.map((m) => m.name).join(', ') || '-'} |`)].join('\n');
 
@@ -225,6 +243,36 @@ function soreAnswer(message: string, sheet: string | null, today: string, change
     '', stop].join('\n');
 }
 
+// The moves the app keeps with a care note for that joint (the third column of moveLoads in app/lib/session.dart; a test compares them).
+export const CARE: Record<Area, string[]> = {
+  knee: ['Squat', 'Goblet squat', 'Lunge', 'Split squat', 'Step-up', 'Run', 'High knees'],
+  ankle: ['Lunge', 'Step-up', 'Run', 'Calf raise', 'High knees'],
+  wrist: ['Incline push-up', 'Shoulder press', 'Overhead press', 'Dip', 'Loaded carry', 'Bench press', 'Dumbbell bench press', 'Standing row', 'Inverted row', 'Dumbbell incline bench press', 'Dumbbell biceps curl', 'Dumbbell seated triceps extension'],
+  shoulder: ['Burpee', 'Mountain climber', 'Push-up', 'Incline push-up', 'Bench press', 'Dumbbell bench press', 'Pulldown', 'Standing row', 'Inverted row', 'Side bridge', 'Dumbbell incline bench press', 'Dumbbell lateral raise', 'Dumbbell seated triceps extension', 'Close-grip push-up'],
+  lowerBack: ['Squat', 'Loaded carry', 'Hanging leg raise', 'Dumbbell row'],
+};
+const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
+/**
+ * "With my knee injury, which exercises should I do today?": an old injury that does not hurt now (pain goes to the doctor before
+ * this). Their own session without the moves the app sets aside for that joint, and its care note on the others; the AI named moves of other days, and the reply
+ * then said it had listed nothing because they are unwell (fresh run 2026-12-23).
+ */
+function injuredAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges, injured: ReadonlySet<Area>): string | null {
+  if (!injured.size || !/\binjur(?:y|ies|ed)\b/i.test(message) || !/\b(?:what|which|can|should|show|give|tell)\b[^.?!]*\b(?:exercises?|moves?|work ?-?out|session|train)\b/i.test(message) || /\b(?:eat|food|protein|why|how|tomorrow|week|surgery|operation|fracture\w*|torn|new|just|yesterday)\b/i.test(message)) return null;
+  const day = withChanges(parseWeek(sheet), changes).find((d) => d.date === today.slice(5)), where = [...injured].map((a) => AREA_NAME[a]).join(' and ');
+  if (!day) return null;
+  const stop = `Stop any move that hurts there. If your ${where} ${injured.size > 1 ? 'hurt' : 'hurts'} or ${injured.size > 1 ? 'swell' : 'swells'}, leave the session and see a doctor.`;
+  if (!day.moves.length) return `Today is a rest day in your plan, so there is nothing to leave out.\n\n${stop}`;
+  const loads = (name: string) => Object.values(MOVES).some((m) => m.label.toLowerCase() === name.toLowerCase() && m.setAside.some((a) => injured.has(a)));
+  const out = day.moves.filter((m) => loads(m.name)).map((m) => m.name), moves = day.moves.filter((m) => !loads(m.name));
+  if (!moves.length) return null;
+  const care = moves.filter((m) => [...injured].some((a) => CARE[a].includes(m.name))).map((m) => m.name);
+  return [out.length ? `Do today's session without the ${out.length > 1 ? 'moves that load' : 'move that loads'} your ${where} most:` : `You can do today's session${care.length ? ', with care where it loads your ' + where : ''}:`, '',
+    dayTable({ ...day, moves }, "Today's session", changes.lighter.some((d) => d.slice(5) === day.date)), '',
+    ...(out.length ? [`**Left out today:** ${out.join(', ')}. If you want something in ${out.length > 1 ? 'their' : 'its'} place, ask me to swap ${out[0]}.`, ''] : []),
+    ...(care.length ? [`**Take care with ${care.join(' and ')}:** ${care.length > 1 ? 'they load' : 'it loads'} your ${where}. Use a pain-free range, or skip ${care.length > 1 ? 'them' : 'it'}.`, ''] : []), stop].join('\n');
+}
+
 const NO_GYM = /\b(?:hotel|travel\w*|no (?:gym|equipment|weights)|without (?:an? |any )?(?:gym|equipment|weights)|in my room|hostel room|bodyweight only)\b/i;
 const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
 const ROOM_DOSE: Record<string, string> = { QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
@@ -298,7 +346,7 @@ function planDoses(reply: string, sheet: string | null): string {
 export function ownSession(reply: string, typed: string, sheet: string | null, today: string, lighter = false, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }, known = false, injured: ReadonlySet<Area> = new Set()): string {
   const message = spelled(typed), missed = missedAnswer(message, sheet, today, changes);
   if (missed) return missed;
-  const written = comebackAnswer(message, sheet, today, changes) ?? soreAnswer(message, sheet, today, changes) ?? roomWorkout(message, injured) ?? setsAnswer(message, sheet, changes) ?? stuckAnswer(message, sheet, changes);
+  const written = comebackAnswer(message, sheet, today, changes) ?? soreAnswer(message, sheet, today, changes) ?? injuredAnswer(message, sheet, today, changes, injured) ?? roomWorkout(message, injured) ?? setsAnswer(message, sheet, changes) ?? stuckAnswer(message, sheet, changes);
   if (written) return written;
   if (!sheet && !known && !unwell(message) && (asksLighter(message) || isLighterTalk(message) && EASIER.test(message))) return LIGHTER_RULE;
   // "Here's your plan for today" over exercises of the AI's own, to "my chest is sore, can I train?".
@@ -398,7 +446,8 @@ export function ownSession(reply: string, typed: string, sheet: string | null, t
   if (ours.includes('lighter version') && spot > 0) out[spot - 1] = out[spot - 1].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !/\b(?:standard|original|normal|full|regular|usual) (?:plan|session|version|work-?out)\b[^.?!]*:\W*$/i.test(s)).join(' ');
   dropTips(ours);
   if (theirs.length) renumber();
-  const head = withoutOtherDoses(out.slice(0, spot < 0 ? out.length : spot), ours), tail = spot < 0 ? [] : withoutOtherDoses(out.slice(spot), ours);
+  const own = (x: string[]) => withoutOtherDoses(ours.startsWith('**Your week in the app**') ? withoutWeekTable(x) : x, ours);
+  const head = own(out.slice(0, spot < 0 ? out.length : spot)), tail = spot < 0 ? [] : own(out.slice(spot));
   if (theirs.length) { out.splice(0, out.length, ...tail); renumber(); tail.splice(0, tail.length, ...out); }
   // "My knee is sore": a joint, no worked muscle. The moves stay the plan's; what to do about pain does not wait for the AI.
   if (SORE_JOINT.test(message) && ours.includes('| Sets')) ours += '\n\nLeave out any move that hurts there. If it stays sore, or it swells, see a doctor or physiotherapist before you load it again.';

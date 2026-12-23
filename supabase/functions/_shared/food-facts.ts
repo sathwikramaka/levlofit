@@ -1285,7 +1285,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       while (a > 0 && /^\s*\|/.test(all[a - 1])) a--;
       while (b < all.length - 1 && /^\s*\|/.test(all[b + 1])) b++;
       return !/\bmeals?\b/i.test(cellsOf(all[a])[0]) || b - a < 4;
-    });
+    })
+    // What was said about that menu goes with it.
+    .filter((x, _i, all) => !(noFood && /^\s*\|/m.test(claimed) && !all.some((y) => /^\s*\|/.test(y)) && /^\W*(?:this|these) (?:plan|menu|day|meals?)\b[^.!?]*\b(?:protein|carbs|calories)\b/i.test(x)));
   const out: string[] = [], used: Food[] = [], missing: string[] = [];
   const askedSource = /\b(IFCT|USDA|database)\b|\b(source|where)\b[^?]*\b(numbers?|figures?|values?|data)\b|\b(numbers?|figures?|values?|data)\b[^?]*\b(source|from)\b/i.test(l.message);
   const planned = plannedTable(sheet);

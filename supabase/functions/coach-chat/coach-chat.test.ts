@@ -3864,7 +3864,12 @@ test('bank: a lift that is stuck, days, percentages, pace and code are right wha
   assert.equal(withLogFacts('Rest today. You trained on Monday and Tuesday; resting now lets you grow. Drink water.', facts), 'Rest today. Drink water.');
   assert.equal(withLogFacts('You trained on Monday, so rest. Your next session is Thursday.', facts), 'You trained on Monday, so rest. Your next session is Thursday.');
   assert.equal(sessionShare('Your adherence is low (**25%**), as you only logged four sessions over the last two weeks instead of the planned eight.'), 'Your adherence is low (**50%**), as you only logged four sessions over the last two weeks instead of the planned eight.');
-  const { withoutInjuryTips } = await import('../_shared/red-flags.ts');
+  const { stripLabels, withoutInjuryTips, withoutJumps } = await import('../_shared/red-flags.ts');
+  assert.equal(withLogFacts("You’ve trained 4 days this week (out of 4 planned), with an adherence rate of **25%** over the last 28 days. That means you’ve trained **1 day** out of every 4 weeks.", facts), 'You’ve trained 1 day this week (out of 4 planned), with an adherence rate of **25%** over the last 28 days.');
+  assert.equal(withPlanPace('Aim for **0.5–1% of your body weight per week** (about **2–3 kg** for a 70 kg person).', [0.36, 0.72]), 'Aim for **0.5–1% of your body weight per week** (about 0.36 to 0.72 kg for you).');
+  assert.equal(withoutJumps('Yes, it is safe. Add jump squats for power. Avoid jumps if a joint hurts.', 'I am 62. Is strength training safe for me?'), 'Yes, it is safe. Avoid jumps if a joint hurts.');
+  assert.equal(withoutJumps('Add jump squats for power.', 'I am 26. How do I get faster?'), 'Add jump squats for power.');
+  assert.equal(stripLabels('Take your time. **LIGHTER** – today’s session is adjusted to help you.'), 'Take your time.');
   assert.equal(withoutInjuryTips('Have 2 eggs. Since you have a sore knee, keep the curry mild to avoid inflammation. Log it.'), 'Have 2 eggs. Log it.');
   assert.equal(withoutFalseAppClaims('Sleep 7 hours. Log your sleep hours in the app under *More > Sleep*. Let me know if you want a video guide!'), 'Sleep 7 hours.');
 });
@@ -3914,6 +3919,14 @@ test('bank: what code answers itself about training, and when it leaves the ques
   assert.match(say('My chest is sore from bench press on Monday. Can I train today?'), /^Yes, you can train today/);
   assert.match(say('My legs are sore. Can I train today?', '2026-12-23'), /Today is a rest day in your plan/);
   assert.match(say('How many sets for chest a week?'), /Your week in the app has/);
+  // an old injury that does not hurt: their own session without the moves set aside for it
+  const knee = say('With my knee injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['knee']);
+  assert.match(knee, /^You can do today's session, with care where it loads your knee:[^]*Today's session[^]*\| Exercise[^]*\*\*Take care with Lunge:\*\* it loads your knee[^]*Stop any move that hurts there/);
+  assert.match(say('With my back injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['lowerBack']), /^Do today's session without the move that loads your lower back most:(?![^]*\| Deadlift \|)[^]*\*\*Left out today:\*\* Deadlift/);
+  // the care list is the app's
+  const { CARE } = await import('../_shared/session-table.ts'), { readFileSync } = await import('node:fs');
+  const dart = [...readFileSync(new URL('../../../app/lib/session.dart', import.meta.url), 'utf8').matchAll(/^ {2}'\w{7}': \((['"])(.+?)\1, \{([^}]*)\}, \{([^}]*)\}\)/gm)].filter((m) => !/dog|pose|stretch|fold|twist/i.test(m[2]));
+  for (const [area, key] of [['knee', '_k'], ['ankle', '_a'], ['wrist', '_w'], ['shoulder', '_s'], ['lowerBack', '_b']] as const) assert.deepEqual([...CARE[area]].sort(), [...new Set(dart.filter((m) => m[4].includes(key)).map((m) => m[2]))].sort(), area);
   const room = say('I am travelling. Give me a 20 minute hotel room workout.', '2026-12-22', null);
   assert.match(room, /3 rounds/);
   assert.match(room, /\| Push-up \|/);

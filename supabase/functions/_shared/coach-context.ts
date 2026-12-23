@@ -422,6 +422,8 @@ export function withRightDays(reply: string, today: string): string {
 export function withPlanPace(reply: string, pace: unknown): string {
   if (!Array.isArray(pace) || !pace.every((x) => typeof x === 'number')) return reply;
   const [lo, hi] = pace as number[];
+  // "0.5 to 1% of your body weight per week (about 2 to 3 kg for a 70 kg person)": the sum in the brackets is the plan's.
+  reply = reply.replace(/(%[^.(\n]{0,40}\b(?:per|a|each|every) week\b[*_]*\s*\()[^()\n]*\bkg\b[^()\n]*\)/gi, `$1about ${lo} to ${hi} kg for you)`);
   // "A safe way to lose 10 kg is over 6–8 weeks" is the same claim said the other way round: the weeks are the plan's.
   reply = reply.split(/(?<=[.!?\n])(?!\d)/).map((s) => !/\b(?:safe(?:ly)?|effective|realistic\w*|healthy|sustainabl\w+|expect|aim|plan)\b/i.test(s) || /\b(?:not|never|un(?:safe|realistic|healthy|sustainable)|too (?:fast|much)|instead of|rather than|can(?:no|['’])t)\b/i.test(s) ? s
     : s.replace(/(\b(\d+(?:\.\d+)?) ?kg\b[^.!?\n]{0,30}?\b(?:in|over|within|takes?)\s+)((?:about |around |roughly )?(\d+)(?:\s*(?:[-–]|to)\s*(\d+))? (weeks?|months?))\b/gi, (m, head: string, kg: string, _all: string, a: string, b: string | undefined, unit: string) => {

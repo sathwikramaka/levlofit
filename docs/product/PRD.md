@@ -237,6 +237,8 @@ through the web app. People with medical conditions are told to involve a doctor
   Ordinary soreness is still answered, and training and food are still planned around a condition saved in the app, with a
   check-with-your-doctor line, and training around a saved injury while it does not hurt. A saved injury that hurts or is sore now
   gets only the doctor line, with no workout advice for it, also in the pain check-in (owner decision 2026-12-23, pull request, not live).
+  "With my knee injury, what should I do today?" is answered by code: today's own session without the moves the app sets aside for
+  that joint, and the app's care note on the moves that load it.
 - The text around a food table holds no total of its own and never suggests soya over the daily limit; two foods named together
   with their amounts, where there is no table, get the sum of both. Someone with a saved condition gets food and training for it but no tips on the condition itself, only the
   check-with-your-doctor line (2026-12-23, live in coach-chat v79).
