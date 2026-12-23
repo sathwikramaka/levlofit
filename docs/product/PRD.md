@@ -256,7 +256,7 @@ through the web app. People with medical conditions are told to involve a doctor
   - In chat once per check-in; on Today under "Your day" from the next app release.
 - 2026-12-23 (live in coach-chat v84): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
-- 2026-12-23 (pull request, not live): a day of food is counted whole. The AI's explanation under it ("Lunch: rotis (8 g) + paneer (19 g)") is
+- 2026-12-23 (live in coach-chat v87): a day of food is counted whole. The AI's explanation under it ("Lunch: rotis (8 g) + paneer (19 g)") is
   no second table, a list of meals is read whole or not at all, and foods named without amounts get the usual servings when a day was asked
   for. The added-food answer names the target and asks nothing back. Invented workouts are known by their exercises, whatever the table is
   headed, and the tips on them go too. No drinking rate by the minute.

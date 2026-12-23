@@ -2,22 +2,30 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-23: coach-chat v87 (a food day is counted whole, invented workouts known by exercise; owner-approved: merge, this deploy and one live test)
+
+- Pull request 48 merged into `levlo/handbook-book` (`99794bb`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v86 to v87); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 20 downloaded live files equal the commit.
+- One live test with a temporary account, since deleted (nothing left, other users unchanged): 5 AI answers in 3 to 5 seconds, none "very busy". Right: one whole day of food with one total, the lighter session and the tapped card, the day total with 20 g almonds. Without a week the coach sent the person to the Workout tab; the AI wrote no table this time, so removing one was not seen live, only in tests with the v86 answer.
+- Found, not fixed: under the right almonds total the AI still wrote that it has no list of foods and cannot give a total.
+- Found, not fixed: a tips list under the session lost its heading and first point and began at 2.
+
 ## 2026-12-23: coach-chat v86 (sessions and day totals written by code; owner-approved: merge, this deploy and one live test)
 
 - Pull request 47 merged into `levlo/handbook-book` (`9e0bfef`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
 - Deployed coach-chat (v85 to v86); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 20 downloaded live files equal the commit.
 - One live test with a temporary account, since deleted (nothing left, other users unchanged): 5 AI answers in 3 to 5 seconds, none "very busy". Right: a whole day of food, the lighter session from the app's week, the tapped card shown in the next answer, and the new day total with 20 g almonds added.
-- Found, fixed in the next pull request (not live): with no week sent, an invented exercise table got through, because its heading did not say "exercise".
-- Found, fixed in the next pull request (not live): the almonds answer went on to ask which meal was meant; one tip said to drink 30 ml a minute.
+- Found, fixed in v87: with no week sent, an invented exercise table got through, because its heading did not say "exercise".
+- Found, fixed in v87: the almonds answer went on to ask which meal was meant; one tip said to drink 30 ml a minute.
 
 ## 2026-12-23: coach-chat v85 (no made-up totals or internal names in an answer; owner-approved: merge, this deploy and one live test)
 
 - Pull request 46 merged into `levlo/handbook-book` (`4008a11`) after all GitHub checks passed. The merged function code equals the tested code. No migration, no secret changed.
 - Deployed coach-chat (v84 to v85); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 19 downloaded live files equal the commit.
 - One live test with a temporary account, since deleted (nothing left, other users unchanged): 4 AI answers in 3 to 4 seconds, none "very busy". No internal name in any answer; "how do you track my training volume" now says the workout log. Asked for the total with 20 g almonds added, it gave the almonds' checked 3.7 g and no made-up total. Tired after bad sleep: lighter card offered, and tapping it changed the session.
-- Found, fixed in the next pull request (not live): "Paneer (100 g) adds ~19 g; two servings give ~38 g" got through the filter (the day had two servings of 150 g). The sum itself is right, but it is the AI's own.
-- Found, fixed in the next pull request (not live): one opening line lost its number and reads broken ("a menu that hits using foods"); the almonds question got no new day total, which code could add.
-- Found, fixed in the next pull request (not live): without the week's sessions the coach wrote an invented exercise table with loads. The test script did not send the week; the app sends it once it has loaded.
+- Found, fixed in v86: "Paneer (100 g) adds ~19 g; two servings give ~38 g" got through the filter (the day had two servings of 150 g). The sum itself is right, but it is the AI's own.
+- Found, fixed in v86: one opening line lost its number and reads broken ("a menu that hits using foods"); the almonds question got no new day total, which code could add.
+- Found, fixed in v86: without the week's sessions the coach wrote an invented exercise table with loads. The test script did not send the week; the app sends it once it has loaded.
 
 ## 2026-12-23: coach-chat v84 and generate-plan v61 (dietitian behaviour, AI model chain, guidance day by day; owner-approved: merges, these deploys and one live test)
 
