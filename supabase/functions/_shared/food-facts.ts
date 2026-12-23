@@ -228,7 +228,7 @@ function fitDay(items: Item[], facts: FoodFacts, l: Limits, wholeDay: boolean) {
   const asked = itemsOf(plainText(l.message)).map((x) => readItem(x, facts)).filter((x) => x?.said);
   const free = items.filter((i) => !asked.some((x) => x!.food.code === i.food.code && x!.amount === i.amount));
   for (const i of free) i.amount = Math.min(i.amount, i.food.max);
-  if (!wholeDay || !l.proteinG || !l.kcal) return;
+  if (!l.proteinG || !l.kcal) return;
   const sum = (m: Macro) => items.reduce((n, i) => n + value(facts, i, m), 0);
   const step = (i: Item, m: Macro) => (i.food.step * i.food.per * num(facts, i.food.code, m)!) / 100;
   const soyaFull = (i: Item) => i.food.code === SOYA && items.reduce((n, x) => n + (x.food.code === SOYA ? x.amount : 0), 0) + i.food.step > (l.soyaCap ?? 0);
@@ -252,6 +252,7 @@ function fitDay(items: Item[], facts: FoodFacts, l: Limits, wholeDay: boolean) {
     if (!pick) break;
     pick.amount -= pick.food.step;
   }
+  if (!wholeDay) return; // a food with no figure: its energy is unknown, so nothing is raised
   grow('protein', () => sum('protein_g') >= l.proteinG! * 0.97, (a, b) => lean(b) - lean(a));
   grow('energy', () => sum('kcal') >= l.kcal! * 0.93, (a, b) => a.amount / a.food.portion - b.amount / b.food.portion);
 }
@@ -550,6 +551,10 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const out: string[] = [], used: Food[] = [], missing: string[] = [];
   const askedSource = /\b(IFCT|USDA|database)\b|\b(source|where)\b[^?]*\b(numbers?|figures?|values?|data)\b|\b(numbers?|figures?|values?|data)\b[^?]*\b(source|from)\b/i.test(l.message);
   const planned = plannedTable(sheet);
+  // They asked for their own meals and every row is a planned one: the app's figures, not worked out again.
+  const asksPlanned = /\b(my|today['’]?s|planned)\b[^.?!]*\b(meals?|diet|menu)\b/i.test(l.message) && !/\b(change|swap|instead|replace|new|idea)\b/i.test(l.message);
+  const mealName = (x: string) => x.replace(/[*_]/g, '').replace(/\s*\(.*/, '').trim().toLowerCase();
+  const isPlanned = (names: string[]) => planned !== null && asksPlanned && names.every((n) => TOTAL_ROW.test(mealName(n)) || planned.slice(2).some((p) => mealName(cellsOf(p)[0]) === mealName(n)));
   let skipList = false, tables = 0;
   const add = (b: Built) => {
     tables++;
@@ -568,10 +573,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       while (end < lines.length && lines[end].includes('|')) end++;
       const table = lines.slice(i, end);
       // The app's planned meals copied out: their own figures, printed by code.
-      // They asked for their own meals and the rows are the planned ones, or the figures are the app's.
-      const asksPlanned = /\b(my|today['’]?s|planned)\b[^.?!]*\b(meals?|diet|menu)\b/i.test(l.message) && !/\b(change|swap|instead|replace|new|idea)\b/i.test(l.message);
-      const label = (r: string) => (cellsOf(r)[0] ?? '').replace(/[*_]/g, '').replace(/\s*\(.*/, '').trim().toLowerCase();
-      const same = planned && asksPlanned && table.slice(2).every((r) => TOTAL_ROW.test(label(r)) || planned.slice(2).some((p) => label(p) === label(r)));
+      const same = isPlanned(table.slice(2).map((r) => cellsOf(r)[0] ?? ''));
       const copied = same || planned && table.slice(2).filter((r) => { const n = numbers(r), name = cellsOf(r)[0]?.toLowerCase().replace(/[*_]/g, ''); return planned.some((p) => name && cellsOf(p)[0].toLowerCase().startsWith(name) && cellsOf(p).slice(2, 4).every((v) => n.includes(Number(v)))); }).length * 2 >= table.length - 2;
       const built = copied ? { lines: [...planned!, '', DIET_TAB], used: [] } : rebuildTable(table, facts, l);
       if (built) add(built);
@@ -582,7 +584,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
     const meals = MEAL_LINE.test(plainText(line)) ? mealList(lines, i, facts) : null;
     if (meals) {
-      add(build(meals.rows, ['Meal', 'Foods'], [], false, facts, l, new Set(meals.rows.map((r) => r.label.toLowerCase())).size === meals.rows.length));
+      if (isPlanned(meals.rows.map((r) => r.label))) add({ lines: [...planned!, '', DIET_TAB], used: [] });
+      else add(build(meals.rows, ['Meal', 'Foods'], [], false, facts, l, new Set(meals.rows.map((r) => r.label.toLowerCase())).size === meals.rows.length));
       out.push('');
       i = meals.end - 1;
       continue;
@@ -612,13 +615,18 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       }
       let text = r.text;
       // "100 g paneer (≈19 g) → +31 g": sums in short form.
-      const SHORT = /\s*\((?:[≈~+]|about )\s*\d+(?:\.\d+)?\s*g\)|\s*(?:→|->|=|:|–|—)\s*[≈~+]+\s*\d+(?:\.\d+)?\s*g\b(?!\s*(?:of )?[a-z])|\s*(?:→|->|=)\s*\d+(?:\.\d+)?\s*g\b/gi;
+      const SHORT = /\s*\((?:[≈~+]|(?:about|approx\.?|around|roughly) )\s*\d+(?:\.\d+)?\s*g\)|\s*(?:→|->|=|:|–|—)\s*[≈~+]+\s*\d+(?:\.\d+)?\s*g\b(?!\s*(?:of )?[a-z])|\s*(?:→|->|=)\s*\d+(?:\.\d+)?\s*g\b/gi;
       const short = plainText(text).replace(SHORT, ' ');
       if (FOODS.some((f) => f.re.test(short)) && short !== plainText(text)) {
-        const one = FOODS.filter((f) => f.state !== 'dry' && f.re.test(short) && !f.not?.test(short)).length === 1 && readItem(short, facts);
-        if (one && one.said) used.push(one.food);
-        let done = false;
-        text = text.replace(SHORT, () => (one && one.said && !done ? (done = true, ` (${tidy(value(facts, one, 'protein_g'))} g protein)`) : ''));
+        // The amount in the same bracket or clause: "100 g paneer (≈25 g)", "80 g of soya chunks (25 g dry = 13 g)".
+        const foods = FOODS.filter((f) => f.state !== 'dry' && f.re.test(short) && !f.not?.test(short));
+        text = text.replace(SHORT, (_m, at: number, whole: string) => {
+          const part = whole.slice(0, at).split(/[(,;]/).pop()!.replace(FIGURE, ' ');
+          const r = foods.length === 1 ? readItem(foods[0].re.test(part) ? part : `${part} ${foods[0].name}`, facts) : null;
+          if (!r?.said) return '';
+          used.push(r.food);
+          return `: ${tidy(value(facts, r, 'protein_g'))} g protein`;
+        });
       }
       kept.push(text);
     }

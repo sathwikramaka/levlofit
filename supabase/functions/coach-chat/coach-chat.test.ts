@@ -2395,7 +2395,7 @@ test('the source is never the model\'s, and a question about it is answered by t
 
 test('titles lose a promised figure, short figures are worked out', () => {
   assert.match(built('**A simple day to reach 120 g:**\n| Meal | Foods |\n|---|---|\n| Snack | 100 g paneer |'), /^\*\*A simple day:\*\*/);
-  assert.match(built('- 100 g paneer (≈25 g)\n- 40 g dry oats → 9 g'), /^- 100 g paneer \(19 g protein\)\n- 40 g dry oats \(5 g protein\)/);
+  assert.match(built('- 100 g paneer (≈25 g)\n- 40 g dry oats → 9 g'), /^- 100 g paneer: 19 g protein\n- 40 g dry oats: 5 g protein/);
 });
 
 test('a planned day over its calories comes down to the target, protein kept', () => {
@@ -2403,6 +2403,8 @@ test('a planned day over its calories comes down to the target, protein kept', (
   const out = buildFood(day, FACTS, { soyaCap: 50, proteinG: 120, kcal: 2000, message: 'Give me a high protein day' });
   const total = cells(out, 'Total').map((x) => Number(x.replace(',', '')));
   assert.ok(total[2] <= 2100 && total[3] >= 120, String(total));
+  const extra = buildFood(day.replace('| Snack | 40 g oats', '| Snack | dried fruits + 40 g oats'), FACTS, { soyaCap: 50, proteinG: 120, kcal: 2000, message: '' });
+  assert.ok(Number(cells(extra, 'Total')[2].replace(',', '')) <= 2100, 'a food with no figure does not stop it');
 });
 
 test('how much protein is in a food: answered from the data when the model could not', () => {
@@ -2416,6 +2418,13 @@ test('their planned meals keep the app figures when the model only names the foo
   const out = built('| Meal | Foods |\n|:---|:---|\n| **Breakfast (8 am)** | 60 g dry oats |\n| **Lunch (1 pm)** | 100 g paneer |', { sheet, message: 'Show me my meals for today' });
   assert.match(out, /\| 350 \| 14 \|[^]*\*\*1,010\*\* \| \*\*52\*\*[^]*from your Diet tab/);
   assert.doesNotMatch(built('For firm tofu (about 12–14 g protein per 100 g), that is less than 100 g paneer.', { sheet: sheet }), /12/, 'the paneer line does not vouch for tofu');
+});
+
+test('a short figure uses the amount beside it, and a listed planned day is printed from the app', () => {
+  assert.match(built('That is **13 grams** of protein from 80 g of soya chunks (based on data for 25 g dry = 21 g).', { message: 'I eat 80 g soya chunks, how much protein is that?' }), /^That is \*\*41 grams\*\* of protein from 80 g of soya chunks \(based on data for 25 g dry: 13 g protein\)\./);
+  assert.equal(built('Adding a chicken dinner (approx. 31 g) helps.').split('\n')[0], 'Adding a chicken dinner helps.');
+  const sheet = 'Wed (today), rest day; target 2000 kcal, 120 g protein.\nBreakfast (8 am): 350 kcal, P 14 C 45 F 12\n  Oats (60 g): 350 kcal, P 14 C 45 F 12\nLunch (1 pm): 660 kcal, P 38 C 80 F 20\n  Paneer (100 g): 660 kcal, P 38 C 12 F 20';
+  assert.match(built('Today:\n*   **Breakfast (8 am):** Oats (60 g dry)\n*   **Lunch (1 pm):** Paneer (100 g) + 3 Rotis', { sheet, message: 'Show me my meals for today' }), /\| 350 \| 14 \|[^]*\| 660 \| 38 \|[^]*from your Diet tab/);
 });
 
 test('one meal has no total row, and salt or spices are not listed as uncounted', () => {
