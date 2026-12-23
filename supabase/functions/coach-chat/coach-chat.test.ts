@@ -2957,6 +2957,10 @@ test('a heading goes when everything under it was removed, and only then', async
   assert.match(built(LIVE_V82_BREAKFAST, { message: 'Is whey good at breakfast?' }), /no checked figures for whey/);
   assert.doesNotMatch(live, /whey|34\s*g|Total protein|Why it works|Common mistakes/);
   assert.match(live, /\*\*Sample breakfast[^\n]*\n+\| Meal[\s\S]*This meal has about [\d,]+ kcal and \d+ g of protein\./);
+  useDb(tables({ 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: ['milk', 'whey'], health_conditions: ['diabetes'] } } }));
+  fakeLlm([LIVE_V82_BREAKFAST, LIVE_V82_BREAKFAST]);
+  const { reply } = await (await post({ message: 'I have diabetes, what should I eat for breakfast?', threadId: THREAD })).json();
+  assert.match(reply, /this reply mentions milk, which your food settings exclude/, 'the removed whey sentence is not warned about');
   const tips = withoutMedicalTips('Eat dal.\n\n**Why it works**\n- It keeps your blood sugar steady.\n\n**Next**\n- Log it.');
   assert.doesNotMatch(tips, /Why it works/);
   assert.match(tips, /\*\*Next\*\*\n- Log it\./);
