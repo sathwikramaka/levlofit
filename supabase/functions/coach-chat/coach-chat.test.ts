@@ -2667,6 +2667,11 @@ test('health problems: only "see a doctor"; training talk is answered; saved con
   assert.equal(ask('I have diabetes, what should I eat for breakfast?', diabetic), 'plan');
   assert.equal(ask('I have diabetes and a fever, can I train', diabetic), 'doctor', 'a new symptom is not the saved condition');
   assert.equal(ask('I have diabetes, how much insulin before a run?', diabetic), 'doctor');
+  for (const m of ["My knee doesn't hurt any more, my shoulder hurts now", 'No fever, just vomiting since morning', 'how to fix knee pain?', 'what to eat with fever?', 'mere sir me dard hai']) assert.equal(ask(m), 'doctor', m);
+  for (const m of ['my blood sugar is 300, can I train?', 'I forgot my insulin, can I run?', 'my mother has diabetes, what should she eat?']) assert.equal(ask(m, diabetic), 'doctor', m);
+  assert.equal(ask('my BP is 180/110, can I lift?', { conditions: ['hypertension'], injuries: [] }), 'doctor');
+  assert.equal(healthTopic('my mother has diabetes, what should she eat?', none)?.condition, undefined, "never told to save someone else's condition");
+  for (const m of ['why do people get knee pain from squats?', 'can lifting cause a hernia?', 'how much sugar is in a banana']) assert.equal(ask(m), 'chat', m);
   assert.equal(ask('My knee hurts when I squat, what can I swap it with?', knee), 'plan');
   assert.equal(ask('My knee is swollen after squats', knee), 'doctor');
   assert.equal(ask('My shoulder hurts on press', knee), 'doctor');
@@ -2688,4 +2693,21 @@ test('health problems in the handler: fixed reply without a model call; a saved 
   assert.doesNotMatch(systemPrompt(), /112 in India/, 'the model is given no Indian number for someone elsewhere');
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   assert.match((await (await post({ message: 'I have chest pain', country: 'US' })).json()).reply, /call 911 in the US/);
+});
+
+test('health problems: a follow-up stays with the doctor; a separate question, or a condition saved since, does not', async () => {
+  const { healthFollowUp } = await import('../_shared/health.ts');
+  const none = { conditions: [], injuries: [] };
+  const after = (said: string) => [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: said }];
+  const fever = after('I have a fever, can I train?');
+  for (const m of ['ok, what should I eat then?', 'can I do light yoga instead?', 'it started two days ago, what could it be?', 'should I rest?']) assert.equal(healthFollowUp(m, fever, none)?.ask, 'doctor', m);
+  assert.equal(healthFollowUp('can I walk then?', [...after('what should I eat then?'), ...fever], none)?.ask, 'doctor', 'a second follow-up');
+  for (const m of ['How many sets should we do for chest?', 'Give me a high protein lunch', 'ok thanks, got it']) assert.equal(healthFollowUp(m, fever, none), null, m);
+  assert.equal(healthFollowUp('what should I eat then?', [{ role: 'assistant', content: 'Eat oats.' }, ...fever], none), null, 'only right after a doctor reply');
+  assert.equal(healthFollowUp('ok added it, what should I eat now?', after('I have diabetes, what should I eat?'), { conditions: ['diabetes'], injuries: [] })?.ask, 'plan');
+  useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: fever } }));
+  fakeLlm('ok');
+  const res = await post({ message: 'ok, what should I eat then?', threadId: THREAD });
+  assert.match((await res.json()).reply, /^Please see a doctor[\s\S]*start a new chat/);
+  assert.equal(calls.length, 0);
 });

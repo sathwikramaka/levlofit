@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit, in a pull request, not released): emergency replies, allergy check, food numbers. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit, in a pull request, not released): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -194,7 +194,7 @@ through the web app. People with medical conditions are told to involve a doctor
   and 988, also Canada, the UK, Ireland, Australia, New Zealand and Singapore, and the UAE's ambulance number, each read on an
   official site; any other country gets "your local emergency number". The app reads the country from the mobile network, without a
   location permission. Until it reports one (older app, web, no SIM) people see India's numbers "or your local emergency number".
-- Health problems that are not emergencies get only "please see a doctor", with no advice (owner decision 2026-12-23, not deployed).
+- Health problems that are not emergencies, and follow-up questions about them, get only "please see a doctor", with no advice (owner decision 2026-12-23, not deployed).
   Ordinary soreness is still answered, and training and food are still planned around a condition or injury saved in the app, with a
   check-with-your-doctor line.
 - The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,

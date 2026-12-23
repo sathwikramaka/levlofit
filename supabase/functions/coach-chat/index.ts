@@ -35,7 +35,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief } from '../_shared/checkins.ts';
-import { doctorReply, healthTopic, helpFor } from '../_shared/health.ts';
+import { doctorReply, healthFollowUp, healthTopic, helpFor } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
@@ -488,12 +488,14 @@ export default {
     // saved is still answered, with the doctor line (owner decision 2026-12-23).
     const listOf = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') as string[] : []);
     const planInput = (plan.data.input ?? {}) as { healthFlags?: unknown; conditions?: unknown };
-    const health = healthTopic(message, {
+    const saved = {
       conditions: [...listOf(planInput.healthFlags), ...listOf(planInput.conditions), ...listOf(diet.data?.health_conditions)],
       injuries: [profile.data?.injuries, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)],
-    });
-    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition), true);
+    };
     const rows = (history.data ?? []) as (Turn & { id?: number })[];
+    const newTopic = healthTopic(message, saved);
+    const health = newTopic ?? healthFollowUp(message, rows, saved);
+    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic), true);
     const past = rows.slice(0, HISTORY_LIMIT).reverse().map((m) => ({ role: m.role, content: m.content }));
     const earlier = threadId && !thread.error && thread.data ? await rollSummary(ctx.supabase, threadId, thread.data, rows, editFrom, { cfg, deadline }) : null;
     const foodDays = food.error ? null : summariseFoodLog((food.data ?? []) as Record<string, unknown>[]);

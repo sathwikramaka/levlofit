@@ -1,6 +1,6 @@
 # Levlofit: Technical Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach-chat token budget fix, live as v74; cut-off, plain-name and table-total fixes, live as v75; reply checks for soya, food figures and sore muscles, live as v76; food numbers built in code, live as v77. 2026-12-23 (full audit, in a pull request, not released): emergency reply first, reply checks, keep-alive job. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach-chat token budget fix, live as v74; cut-off, plain-name and table-total fixes, live as v75; reply checks for soya, food figures and sore muscles, live as v76; food numbers built in code, live as v77. 2026-12-23 (full audit, in a pull request, not released): emergency reply first, numbers by country, health-problem check, reply checks, keep-alive job. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Architecture
 

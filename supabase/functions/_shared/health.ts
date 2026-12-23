@@ -39,10 +39,17 @@ const SYMPTOMS: RegExp[] = [
   /\bchest\b[^.?!\n]{0,12}\bfeels? (strange|weird|funny|odd|off)\b/i,
   /\b(fever\w*|flu|covid|dengue|malaria|typhoid|jaundice|pneumonia|diarrh\w*|loose motions?|constipat\w*|vomit\w*|threw up|throw(ing)? up|pukes?|puking|nause\w*|food poisoning|headaches?|migraines?|dizz\w*|light-?headed\w*|vertigo|rash(es)?|infect\w*|hives|ulcers?|acidity|acid reflux|heartburn|gastritis|piles|bleeding(?! edge)|blood in|swollen|swelling|sprain\w*|fractur\w*|dislocat\w*|ligament|tend[io]n\w*|sciatica|slipped disc|hernia|period (pain|cramps)|missed (my )?periods?|depress(ed|ion)|panic attacks?|anxiety)\b/i,
   /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,
-  /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|si?ar|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
+  /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|s[ia]r|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
 ];
-// Changing or dosing a medicine is a doctor's matter whatever is saved.
-const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?)\b[^.?!\n]{0,30}\b(medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+// Changing, missing or dosing a medicine is a doctor's matter whatever is saved; so are insulin and a sugar or blood
+// pressure reading.
+const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:bp|blood pressure|thyroid|sugar|diabetes) (?:tablets?|pills?)|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+const INSULIN = /\binsulin\b(?! (resistan|sensitiv|spike))/i;
+const READING = /\b(my|fasting|blood) (blood |fasting )?(sugar|glucose|bp|pressure)\b(?! (intake|limit|target))[^.?!\n]{0,20}\b\d{2,3}\b(?!\s*(g|gm|grams?|kcal|%)\b)|\b(bp|blood pressure)\b[^.?!\n]{0,12}\b\d{2,3}\s*(\/|over)\s*\d{2,3}\b/i;
+// Someone else's condition is never the saved one.
+const FAMILY = /\b(mother|father|mom|mum|mummy|dad|papa|parents?|wife|husband|partner|son|daughter|brother|sister|grand\w+|uncle|aunt\w*|friend|baby|child|kid)\b/i;
+// "What to eat with fever", "how to fix knee pain" asks for a remedy; "why do squats cause knee pain" is general.
+const REMEDY = /\b(fix\w*|treat\w*|cure\w*|heal\w*|help\w*|relie\w*|remed\w*|get rid|good for|best|better|with|during|eat|food|exercis\w*|stretch\w*|take)\b/i;
 // Conditions: the words, and the saved answers (plan health_flags, Build my plate conditions) that cover each.
 const CONDITIONS: { said: string; saved: string[] }[] = [
   { said: 'diabet\\w*|insulin|blood sugar', saved: ['diabetes'] },
@@ -77,21 +84,22 @@ export type Saved = { conditions: string[]; injuries: (string | null | undefined
 export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'plan'; condition?: string } | null {
   const text = message.replace(/[’‘]/g, "'");
   const planning = PLANNING.test(text);
-  if (MEDICINE.test(text)) return { ask: 'doctor' };
+  if (MEDICINE.test(text) || READING.test(text) || (INSULIN.test(text) && OWN.test(text))) return { ask: 'doctor' };
   let plan = false;
   const mine = injuryAreas(saved.injuries).areas;
   for (const c of text.split(/[.!?;।\n]+|\bbut\b/i)) {
-    if (ASKS_IN_GENERAL.test(c) && !OWN.test(c)) continue;
-    for (const s of SYMPTOMS) {
-      const m = s.exec(c);
-      if (!m || GONE.test(m[0]) || PREVENT.test(c.slice(0, m.index)) || denied(c, m) || /^\W*(any ?more|nahi|nahin|is gone|went away)\b/i.test(c.slice(m.index + m[0].length))) continue;
+    const general = ASKS_IN_GENERAL.test(c) && !OWN.test(c);
+    // Every mention counts: "my knee doesn't hurt any more, my shoulder does hurt".
+    if (!general || REMEDY.test(c)) for (const m of SYMPTOMS.flatMap((s) => [...c.matchAll(new RegExp(s.source, 'gi'))])) {
+      if (GONE.test(m[0]) || PREVENT.test(c.slice(0, m.index)) || denied(c, m) || /^\W*(any ?more|nahi|nahin|is gone|went away)\b/i.test(c.slice(m.index + m[0].length))) continue;
       const here = injuryAreas([m[0]]).areas;
       if (planning && here.size && [...here].every((a) => mine.has(a)) && !SEVERE.test(text)) plan = true;
       else return { ask: 'doctor' };
     }
-    for (const k of CONDITIONS) {
+    if (!general) for (const k of CONDITIONS) {
       const m = new RegExp(`${HAS}[^.?!\\n]{0,25}\\b(?:${k.said})\\b`, 'i').exec(c);
       if (!m || GONE.test(m[0]) || PREVENT.test(m[0].replace(/\S+$/, '')) || PREVENT.test(c.slice(0, m.index))) continue;
+      if (FAMILY.test(c)) return { ask: 'doctor' };
       if (planning && [...k.saved, ...COVERS_ANY].some((x) => saved.conditions.includes(x))) plan = true;
       else return { ask: 'doctor', condition: k.saved.find((x) => IN_PLATE.has(x)) };
     }
@@ -99,4 +107,21 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
   return plan ? { ask: 'plan' } : null;
 }
 
-export const doctorReply = (condition?: string) => (condition ? `${DOCTOR_REPLY}\n\n${IN_APP}` : DOCTOR_REPLY);
+// "What should I eat then?", "can I do light yoga instead?", "it started two days ago": still about the same problem.
+const FOLLOW_UP = /\b(then|instead|still|anyway|it|that|this(?! (week|month|exercise|move|session|workout|plan|meal))|until|meanwhile|rest|started|since|ago|better|worse|light|easy|gentle|today|tomorrow|now|medicines?|home remed\w*)\b|\b(can|should|could|may|shall) i\b|\bwhat (should|can|do|could) i (do|eat|take|drink)\b/i;
+const THANKS = /^\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
+
+/** The health topic a follow-up still belongs to, right after a "see a doctor" reply; [rows] newest first. Read again
+ * with what is saved now, so adding the condition in the app opens the coach. The prompt alone did not hold here: the
+ * model answered "what should I eat then?" after a fever (Docker test 2026-12-23). */
+export function healthFollowUp(message: string, rows: { role: string; content: string }[], saved: Saved): ReturnType<typeof healthTopic> {
+  if (!FOLLOW_UP.test(message) || THANKS.test(message)) return null;
+  for (let i = 0; rows[i]?.role === 'assistant' && rows[i].content.startsWith(DOCTOR_REPLY); i += 2) {
+    const t = rows[i + 1]?.role === 'user' ? healthTopic(rows[i + 1].content, saved) : null;
+    if (t) return t;
+  }
+  return null;
+}
+
+export const doctorReply = (condition?: string, followUp = false) =>
+  [DOCTOR_REPLY, condition && IN_APP, followUp && 'If you are asking about something else, start a new chat and I will help.'].filter(Boolean).join('\n\n');
