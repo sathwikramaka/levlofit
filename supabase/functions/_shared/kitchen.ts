@@ -100,13 +100,14 @@ const EATS_OUT = /\b(?:mess|canteen|tiffin|dabba|restaurants?|hotels?|dhaba|cafe
 /** Asked about food they do not make: "what should I pick in the mess?", not "mess lunch, dinner with my kettle". */
 export const eatsOut = (message: string) => EATS_OUT.test(message) && !toolsIn(message).length && !/\b(?:make|cook|room|recipe|plan (?:my|a|the)|full day|whole day)\b/i.test(message);
 const NOT_THIS = /\b(?:no|not|never|without|skip|avoid|instead of|rather than|needs?|requires?|unless|if you (?:get|have|buy))\b|n['’]t\b/i;
-const COOKED = /\b(?:rotis?|chapat\w+|parathas?|phulkas?|idlis?|dosas?|upma|khichdi|chillas?|cheelas?|rajma|chole|chicken|fish|mutton|curr(?:y|ies)|sabzi|pulao|biryani|pasta|noodles|daliya|dalia|besan|(?:toor|chana|urad|cooked) dal)\b/i;
+const COOKED = /\b(?:rotis?|chapat\w+|parathas?|phulkas?|idlis?|dosas?|upma|khichdi|chillas?|cheelas?|rajma|chole|chicken|fish|mutton|curr(?:y|ies)|sabzi|pulao|biryani|kheer|halwa|pasta|noodles|daliya|dalia|besan|(?:toor|chana|urad|cooked) dal)\b/i;
 /** The words of an answer without steps and foods that need a stove. What they ate, the mess, and "no stove needed" stay. */
 export function withinKitchen(reply: string, k: Kitchen, message: string): string {
   if (eatsOut(message)) return reply;
   const h = k.have, mess = k.mess.length ? new RegExp(`\\b(?:${k.mess.join('|')})\\b`, 'i') : null;
-  const wrong = (s: string) => (ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s))
-    && !NOT_THIS.test(s) && !EATS_OUT.test(s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
+  const wrong = (s: string) => ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s))
+    || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
+    && !(NOT_THIS.test(s) && !/\bavoid suggesting\b/i.test(s)) && !EATS_OUT.test(s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
   let cut = false;
   const lines = reply.split('\n').flatMap((line) => {
     if (/^\s*\|/.test(line)) return [line];

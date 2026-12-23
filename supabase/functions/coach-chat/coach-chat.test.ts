@@ -1786,7 +1786,7 @@ test('hostel kitchen: the coach and the meal planner in the app agree on what ea
   for (const f of ['roti (30 g flour)', 'cooked dal', 'cooked chicken breast', 'raw rohu fish', 'besan (gram flour)', 'cooking oil', 'ghee', 'dry daliya (broken wheat)']) assert.equal(makeable(f, new Set(tools)), false, f);
 });
 
-test('hostel kitchen: every table keeps to the equipment, mess meals stay, and the words lose what needs a stove', () => {
+test('hostel kitchen: every table keeps to the equipment, mess meals stay, and the words lose what needs a stove', async () => {
   const DAY = '| Meal | Foods |\n|---|---|\n| Breakfast | 2 boiled eggs + 2 rotis |\n| Lunch | 150 g cooked rice + 200 ml toor dal + 150 g spinach |\n| Snack | 30 g roasted chana |\n| Dinner | 3 rotis + 100 g paneer bhurji + vegetable curry + 5 g ghee |';
   const NEEDS_STOVE = /roti|cooked rice|\bdal\b|egg|spinach|bhurji|curry|ghee|oil\b|chicken|fish/i;
   const at = (tools: string[], mess: string[] = [], diet = 'eggitarian', message = 'Plan my full day of eating') => built(DAY, { message, person: { diet, kitchen: kitchenOf({ kitchen_equipment: tools, mess_meals: mess }, []) } });
@@ -1809,6 +1809,16 @@ test('hostel kitchen: every table keeps to the equipment, mess meals stay, and t
     '1. Soak the soya chunks in boiling water.\n2. Add lemon and salt. No stove needed.\n\nAt lunch take dal and rice from the mess.');
   assert.match(withinKitchen('Stir-fry some paneer in a pan.', k, 'Dinner idea?'), /^That needs a stove\. With your electric kettle you can have oats/);
   assert.equal(withinKitchen('Take dal, rice and curd.', k, 'What should I pick in the mess?'), 'Take dal, rice and curd.');
+  // What the first recordings of hostel questions showed (2026-12-23).
+  const kettle = kitchenOf({ kitchen_equipment: ['kettle'] }, [])!;
+  const thin = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |\n| Lunch | 50 g dry poha + 100 g cucumber |\n| Dinner | 100 g curd + 1 guava |';
+  assert.match(built(thin, { message: 'I live in a hostel and only have a kettle. What should I eat today?', person: { kitchen: kettle } }), /soya chunks|paneer/, 'only a kettle is not only these foods');
+  assert.match(built('| Food | Amount |\n|---|---|\n| Paneer | 100 g |\n| Milk | 250 ml |', { message: 'Give me a high protein smoothie', person: {} }), /\*\*Total\*\*/);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 2 rotis + 150 ml dal |\n| Side | 100 g curd |', { message: 'Plan my dinner', person: {} }), /\*\*Total\*\*/);
+  assert.match(built('**Best options:** Roasted chana (30g gives ~6g protein), peanuts and curd.\n\nThese keep well.', { message: 'cheap snacks', person: {} }), /30 g roasted chana[^\n]*113 kcal/);
+  assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 1 banana |', { message: 'breakfast?', person: { diet: 'vegan', kitchen: kitchenOf({ kitchen: 'no_stove' }, []) } }), /milk|curd/i);
+  const { withRightDays } = await import('../_shared/coach-context.ts');
+  assert.equal(withRightDays('Since you trained yesterday (Mon), rest.', '2026-12-23'), 'Since you trained yesterday (Tuesday), rest.');
   assert.match(kitchenRule(k), /only: electric kettle\. No stove[\s\S]*no dal, no boiled eggs[\s\S]*Their lunch comes from the mess/);
 });
 

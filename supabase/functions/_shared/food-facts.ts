@@ -523,7 +523,8 @@ function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, 
   const start = meals.flat().map((i) => i.amount);
   raise();
   // "Only dal and rice" is their choice of foods; "food only, no powder" is not.
-  const onlyThese = /\bonly\b/i.test(l.message.replace(/\b(?:foods?|veg\w*)[ -]only\b|\bonly (?!these|this|those|the|my)(?:\w+ )?(?:foods?|veg\w*)\b/gi, ''));
+  // Nor is "I only have a kettle" or "only 10 minutes".
+  const onlyThese = /\bonly\b/i.test(l.message.replace(/\bonly\b(?=[^.?!,;]{0,30}\b(?:kettle|blender|mixer|mixie|microwave|cooker|stove|induction|fridge|equipment|kitchen|min\w*|hours?|time|money|rs|rupees)\b)/gi, '').replace(/\b(?:foods?|veg\w*)[ -]only\b|\bonly (?!these|this|those|the|my)(?:\w+ )?(?:foods?|veg\w*)\b/gi, ''));
   // Still short: one protein food more, the one that brings the day closest. A food they asked for goes first, and one they already eat when it brings at least half as much.
   let added: { item: Item; meal: number } | undefined;
   if (l.person && protein() < l.proteinG && !onlyThese) {
@@ -641,8 +642,8 @@ function inKitchen(rows: Row[], isList: boolean, facts: FoodFacts, l: Limits): R
     }));
     const meal = cells.flat().filter(isItem).map((x) => x.item), add: Food[] = [];
     if (!isList && (gone.length || dishes) && /breakfast|lunch|dinner|supper|snack|morning|evening|meal/i.test(r.label)) {
-      const has = (fit: Food['fit']) => meal.some((i) => i.food.fit === fit), snack = /snack/i.test(r.label);
-      const base = !snack && !has('energy') ? noStoveBase(r.label, day, facts, l) : undefined;
+      const has = (fit: Food['fit']) => meal.some((i) => i.food.fit === fit);
+      const base = /breakfast|lunch|dinner|supper|\bmeal\b/i.test(r.label) && !has('energy') ? noStoveBase(r.label, day, facts, l) : undefined;
       const protein = !has('protein') && (dishes || gone.some((f) => f.fit === 'protein')) ? noStoveProtein(r.label, day, meal, facts, l) : undefined;
       const veg = gone.some((f) => VEG.test(f.name)) && !meal.some((i) => VEG.test(i.food.name)) ? FOODS.find((f) => /^(?:cucumber|tomato|carrot)$/.test(f.name) && known(facts, f) && !day.some((i) => i.food === f) && !restrictedMentions(f.name, l.person!.terms).length && !turnedDown(l.message, f)) : undefined;
       add.push(...[base, protein, veg].filter((f) => f !== undefined));
@@ -814,7 +815,7 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   // Rows add up when the model gave them a total, or they are one day; three dinners to choose from do not.
   const labels = rows.map((r) => r[0] ?? '');
   const choice = [/breakfast/i, /lunch/i, /dinner|supper/i].some((m) => labels.filter((x) => m.test(x)).length > 1) || labels.some((x) => /\b(option|idea|choice)\b/i.test(x));
-  return build(parsed, heads, full.map((c) => head[c]), isList, facts, l, !byDay && !choice && (total || (!isList && oneDay(labels)) || isList && ONE_DISH.test(l.message)), byMeal);
+  return build(parsed, heads, full.map((c) => head[c]), isList, facts, l, !byDay && !choice && (total || (!isList && oneDay(labels)) || isList && ONE_DISH.test(l.message) || !isList && labels.length > 1 && labels.filter((x) => mealOf(x)).length === 1 && labels.every((x) => mealOf(x) || /^\W*(?:sides?|drinks?|desserts?|salad)\b/i.test(x))), byMeal);
 }
 
 /** The planned meals the app sent, as a table with the app's own figures; null when the sheet has none. */
@@ -1406,7 +1407,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   };
   let refused = false; // a list of meals that is no table
   const said0: Food[] = [], asked0 = itemsOf(foodAsked(l.message)).map((x) => readItem(x, facts)).filter((x) => x !== null).map((x) => x.food);
-  let mealSaid = false;
+  let mealSaid = false, lost = false; // lost: the line above went whole
   for (let i = 0; i < lines.length; i++) {
     const ideas = mealIdeas(lines[i]), line = ideas ?? lines[i];
     if (ideas) refused = true;
@@ -1470,6 +1471,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     for (const s of line.slice(mark.length).split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+|(?<=;)\s+(?=add\b[^.;]*\bif you (?:want|need|like)\b)/i)) {
       // "It then adjusts this down" hangs on the sentence that went before it.
       if (dropped && !kept.length && /^\W*(?:it|this|that|they|these|those)\s+(?:also|then|will|would|adds?|gives?|makes?|is (?:a|an|the|your)|are (?:a|the|your)|provides?|supports?|helps?|aids?|keeps?)\b/i.test(s) && !/\b(?:doctor|avoid|limit|not|never|pain|stop|unsafe|careful)\b/i.test(s)) continue;
+      // "These work well because they keep", under a list whose line went for its figures.
+      if (lost && !kept.length && /^\W*(?:these|they|those)\s+(?:all\s+)?(?:work|are|fit|keep|need|give)\b/i.test(s)) { dropped = true; continue; }
       if (SOURCE.test(plainText(s)) && !/\[(H|R|W)/.test(s)) { dropped = true; continue; }
       if (MICRO_FIGURE.test(plainText(s)) && !/\[(H|R|W)/.test(s) && namesFood(plainText(s)) && !/\b(?:supplements?|tablets?|capsules?|dose)\b/i.test(s)) { dropped = true; continue; }
       if (tables && /\buntil you (reach|hit)\b/i.test(s)) { dropped = true; continue; }
@@ -1528,8 +1531,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       if (open > close) text = text.replace(/\((?!.*\()/, '');
       if ((text.replace(/\*\*/g, '').match(/\*/g) ?? []).length % 2) text = text.replace(/(?<!\*)\*(?!\*)/, '');
     }
-    if (dropped && !text.replace(/[\s*_()]/g, '')) continue;
-    if (dropped) text = text.replace(/(^[\s*_]*|[.!?] )([a-z])/g, (_m, a: string, c: string) => a + c.toUpperCase());
+    if (dropped && !text.replace(/[\s*_()]/g, '')) { lost ||= !!line.trim(); continue; } // a blank line changes nothing
+    if (/[a-z]/i.test(text)) lost = false;
+    if (dropped) text = text.replace(/(^[\s*_]*|(?<=[a-z]{3})[.!?] )([a-z])/g, (_m, a: string, c: string) => a + c.toUpperCase());
     // "Sesame: one spoon has 80% of your day. Use it in porridge.": what "it" is went with the sentence, so its name comes back.
     if (dropped && /[-*•\d]/.test(mark) && /^\W*(?:[a-z]+ ){1,3}(?:it|them|these)\b/i.test(text)) {
       const head = /^\s*(\*\*[^*\d]{2,60}\*\*:?|[A-Z][^*\d:.]{2,50}:)/.exec(line.slice(mark.length))?.[1];

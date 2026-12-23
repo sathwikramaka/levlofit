@@ -420,6 +420,8 @@ export function withRightDays(reply: string, today: string): string {
   const now = new Date(`${today}T12:00:00Z`).getUTCDay();
   // "Today's (Thursday) routine" on a Wednesday: today is the one day the app knows for certain.
   reply = reply.replace(/(\btoday(?:['’]s)?[*_]*(?: is |,? \(|, ))(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b(?!['’]s)/gi, `$1${WEEKDAYS[now]}`);
+  // "Yesterday (Mon)" on a Wednesday.
+  reply = reply.replace(/\b(yesterday|tomorrow)( \()(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]{0,2}\.?\)/gi, (m, word: string, open: string, day: string) => { const right = WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7]; return right.toLowerCase().startsWith(day.toLowerCase()) ? m : `${word}${open}${right})`; });
   return reply.replace(/(\b(?:from|since|on|after|before|until|for|of) )?\b(yesterday|tomorrow)(,? \(|, )(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(\)?)/gi, (m, prep: string | undefined, word: string, open: string, day: string, close: string) =>
     WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7].toLowerCase() === day.toLowerCase() || open.includes('(') !== (close === ')') ? m : `${prep ?? (/^[A-Z]/.test(word) ? 'On ' : 'on ')}${day}`);
 }
