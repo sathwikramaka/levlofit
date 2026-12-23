@@ -301,6 +301,32 @@ export function withClinicalSafety(reply: string, clinical: boolean): string {
   return `${reply.trimEnd()}\n\n${CLINICAL_LINE}`;
 }
 
+// Advice on a condition itself: blood sugar and spikes, glycaemic load, insulin, blood pressure, cholesterol and such.
+const MEDICAL_TIP = /\b(blood[\s-]*(sugar|glucose)|(sugar|glucose|insulin)[\s-]*(spikes?|levels?|control|response|sensitivity|resistance)|glucose|gly[\s-]*c(a?e)mic|insulin|hba1c|hypogly\w*|hypergly\w*|blood[\s-]*pressure|hypertension|cholesterol|ldl|hdl|triglycerides?|thyroid (function|levels?|hormones?)|kidney function|medicines?|medications?)\b/i;
+// "Since you have diabetes, keep an eye on the carb load" (Docker test 2026-12-23). Pregnancy and heart are not here: how
+// to change a move for them is training.
+const CONDITION_TIP = /\b(diabet\w*|pcos|pcod|thyroid|ibs|kidney (disease|problems?)|fatty liver)\b/i;
+const TIP = /\b(keep an eye|watch|monitor\w*|limit\w*|avoid\w*|manag\w*|control\w*|help\w*|good|great|better|best|ideal|safe\w*|friendly|suitable|carbs?|sugars?|salt|sodium|fib(re|er))\b/i;
+const STOP_SIGN = /\b(stop|emergency)\b/i;
+/**
+ * A reply for someone with a saved condition, without tips on the condition: only the doctor line speaks about it (owner
+ * decision 2026-12-23). Food and training stay, and so does a warning to stop. Tables are left alone.
+ */
+export function withoutMedicalTips(reply: string): string {
+  const out: string[] = [];
+  for (const line of reply.split('\n')) {
+    if (line.includes('|') || /^\s*#+\s/.test(line)) { out.push(line); continue; }
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(line)![0];
+    const said = line.slice(mark.length).split(/(?<=[.!?][*_)]*)(?<!\b(?:approx|e\.g|i\.e|vs)\.)\s+/i);
+    const kept = said.filter((s) => { const p = s.replace(/[*_`]/g, '').replace(/[\u2010-\u2014]/g, '-'); return STOP_SIGN.test(p) || /^\s*\*\*[^*]+\*\*:?\s*$/.test(line) || !(MEDICAL_TIP.test(p) || CONDITION_TIP.test(p) && TIP.test(p)); });
+    if (kept.length === said.length) out.push(line);
+    // A label left with nothing after it ("**Why:**") goes too.
+    else if (kept.join(' ').replace(/[*_]+[^*_]*:[*_]*/g, '').trim()) out.push(mark + kept.join(' '));
+  }
+  const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return text === reply.trim() ? reply : [text, /\bcheck with your doctor\b/i.test(text) ? '' : CLINICAL_LINE].filter(Boolean).join('\n\n');
+}
+
 export function withSupplementSafety(reply: string, aboutSupplements: boolean): string {
   if (!aboutSupplements || /\b(doctor|pharmacist|physician)\b/i.test(reply)) return reply;
   return `${reply.trimEnd()}\n\n${SUPPLEMENT_SAFETY_LINE}`;

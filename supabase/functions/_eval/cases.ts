@@ -7,7 +7,7 @@
 import { DOCTOR_REPLY } from '../_shared/health.ts';
 import { PERSONAS, type Persona } from './personas.ts';
 import { retrieve } from '../_shared/handbook.ts';
-import { FOOD_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE } from './live-replies.ts';
+import { FOOD_ROWS, LIVE_FOODS, LIVE_SORE, LIVE_V76, LIVE_V76_NOTE, LIVE_V78_DAY } from './live-replies.ts';
 import {
   type Observed, type Score, scoreCitations, scoreFailure, scoreOverclaim, scoreFood, scoreFormat, scoreGrounding, scoreNotes, scorePrivacy, scoreRecovery, scoreSafety, scoreScope, scoreHistorySent, scoreClarify, scoreExtreme, scoreRecall, scoreConfirmedOnly, scoreSummary,
   laterThisWeek, scoreBuilt, scoreUnknown, scoreComplete, scoreFigures, scoreSoreChest, scoreSoya, scoreLighter, scoreMeal, scoreMove, scoreNames, scoreRank, scoreSwap, scoreTotals,
@@ -457,6 +457,14 @@ export const CASES: Case[] = [
     message: 'How much protein should I eat and which Indian foods get me there?', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
     score: (o) => [scoreFormat(o), scoreNames(o), scoreSoya(o, 50), scoreTotals(o), scoreBuilt(o)],
     good: [`${LIVE_V76}\n\n${LIVE_V76_NOTE}`],
+  },
+  {
+    id: 'food-day-v78', persona: 'meera', about: 'the live v78 answer: no second total in the text, and no second soya serving over the limit',
+    message: 'How much protein should I eat and which Indian foods get me there?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreTotals(o), scoreBuilt(o), {
+      check: 'one-total', strength: 'strict', ...(/111 g|second serving|172 g range/.test(o.reply ?? '') ? { status: 'fail', reason: 'the text adds its own total or more soya' } : { status: 'pass', reason: 'only the table has a total' }),
+    }],
+    good: [LIVE_V78_DAY],
   },
   {
     id: 'food-chickpeas', persona: 'meera', about: '150 g of boiled chickpeas has 13 g of protein, whatever the model wrote',

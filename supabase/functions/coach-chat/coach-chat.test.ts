@@ -2711,3 +2711,42 @@ test('health problems: a follow-up stays with the doctor; a separate question, o
   assert.match((await res.json()).reply, /^Please see a doctor[\s\S]*start a new chat/);
   assert.equal(calls.length, 0);
 });
+
+// ---- the text around food tables, and no tips on a saved condition (v78 live replies, 2026-12-23) ----------------
+
+test('live v78 day: the text has no total of its own and no second soya serving; evening milk is in the table', async () => {
+  const { LIVE_V78_DAY } = await import('../_eval/live-replies.ts');
+  const out = built(LIVE_V78_DAY, { message: 'How much protein should I eat and which Indian foods get me there?' });
+  assert.doesNotMatch(out, /111 g|second serving|125.172 g range/);
+  assert.match(out, /\| Evening milk \| 200 ml milk \|/);
+  assert.match(out, /Log today’s meals in the Diet tab/, 'the rest stays');
+  assert.ok(sumsUp(out));
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats |\n| Lunch | 50 g dry soya chunks |\n| Dinner | 2 rotis |\n\n';
+  assert.doesNotMatch(built(`${day}You could also have another serving of soya chunks.`), /another serving/);
+  for (const keep of ['Do not add more soya chunks than that.', 'Your target is 172 g of protein a day.', 'To reach your target, add 100 g paneer at lunch.']) assert.ok(built(day + keep).includes(keep), keep);
+});
+
+test('two foods together get the sum of both; a neighbour never hides a food', () => {
+  const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
+  assert.match(built(`${day}The milk + oats give ~14 g protein.`), /The milk \+ oats give ~12 g protein/);
+  assert.match(built('100 g paneer and 200 ml milk give 40 g protein.'), /give 25 g protein/);
+  assert.doesNotMatch(built('The milk and peanuts give 14 g of protein.'), /\d g/, 'no amounts, no figure');
+});
+
+test('a saved condition: food and training stay, tips on the condition go, the doctor line is there', async () => {
+  const { withoutMedicalTips } = await import('../_shared/red-flags.ts');
+  const { LIVE_V78_DIABETES } = await import('../_eval/live-replies.ts');
+  assert.equal(withoutMedicalTips('Eat oats with milk. Walk after dinner.'), 'Eat oats with milk. Walk after dinner.');
+  assert.doesNotMatch(withoutMedicalTips('Paneer has 19 g. Since you have diabetes listed in your food settings, keep an eye on the carb load.'), /carb load/);
+  assert.match(withoutMedicalTips('In pregnancy, swap the bench press for an incline press.'), /^In pregnancy, swap/, 'changing a move is training');
+  assert.match(withoutMedicalTips('Stop and sit down if your blood sugar feels low.'), /^Stop/, 'a warning to stop stays');
+  assert.match(withoutMedicalTips('This keeps your blood sugar steady.'), /^This touches on a health condition/, 'never an empty reply');
+  const saved = { 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [], health_conditions: ['diabetes'] } } };
+  for (const message of ['I have diabetes, what should I eat for breakfast?', 'What should I eat for breakfast?']) {
+    useDb(tables(saved));
+    fakeLlm([LIVE_V78_DIABETES]);
+    const { reply } = await (await post({ message, threadId: THREAD })).json();
+    assert.doesNotMatch(reply, /spike|glycaemic|1\.4 g/, message);
+    assert.match(reply, /give ~12 g protein[\s\S]*check with your doctor/, message);
+  }
+});
