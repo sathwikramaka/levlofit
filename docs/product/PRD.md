@@ -184,7 +184,7 @@ through the web app. People with medical conditions are told to involve a doctor
   the gap to the plan's targets from the app's food data, and names the true source (USDA or IFCT). A food without a
   checked figure gets none, and the answer says so. Portions are fitted to the plan only for a day the coach plans. Protein foods already in that
   day go up until it reaches the protein target; when the day's energy is used up, grains, nuts and oats come down (never
-  below half a serving) to make room. Limits: one meal's most per food (oats 80 g, cooked rice 300 g, 4 rotis), twice that
+  below half a serving) to make room. Limits: one meal's most per food (oats 80 g, curd 150 g, 4 rotis), twice that
   over a day, the soya limit and the plan's kcal plus 3%. Still short: the answer says by how many grams. Text under a table
   never says what a meal, menu or day gives, even when the number is their target (owner request 2026-12-23, in a pull
   request, not deployed); one

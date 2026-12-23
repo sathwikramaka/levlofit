@@ -2343,7 +2343,7 @@ const sumsUp = (out: string) => {
 
 test('live v76 reply: chickpeas, every total, the source and the gap are written from the food data', () => {
   const out = built(inPlain(LIVE_V76, '{"proteinG":172}'));
-  assert.match(cells(out, 'Dinner')[1], /175 g boiled chickpeas/, 'raised towards the protein target');
+  assert.match(cells(out, 'Dinner')[1], /(1[5-9]\d|200) g boiled chickpeas/, 'never lowered, raised when the energy allows');
   assert.equal(built('150 g boiled chickpeas give 9 g protein.').split('\n')[0], '150 g boiled chickpeas give 13 g protein.');
   assert.ok(sumsUp(out), out);
   assert.doesNotMatch(out, /protein G|IFCT|≈35 g|\+31 g|\+18 g|in your plan\b|8 \+ 5/);
@@ -2785,6 +2785,8 @@ test('v79 live breakfast: no sum under the table, no loose end, and a hidden cha
     assert.match(withoutMedicalTips(m), /^This touches on/, `no fragment: ${m}`);
   const cell = built('| Meal | Foods |\n|---|---|\n| Snack | 20 g almonds + 1 fruit of choice = ~4 g protein |\n| Lunch | 150 g cooked rice + 100 g paneer = ~30 g protein |');
   assert.doesNotMatch(cell, /=|~30/, 'no sum inside a cell');
+  const brackets = built('| Meal | Foods |\n|---|---|\n| Snack | 200 ml milk + 30 g peanuts (approx. 6g + 8g = ~14g protein) |\n| Bedtime | 200 ml warm milk (6g protein) + pinch of turmeric (Total ~19g protein) |\n| Lunch | paneer (100 g, 19 g protein) + 1 roti (30 g flour) |');
+  assert.match(brackets, /\| 200 ml milk \+ 30 g peanuts \| 292 \|[\s\S]*\| 200 ml milk \+ pinch of turmeric \| 122 \|[\s\S]*\| 100 g paneer \+ 1 roti \(30 g flour\) \|/, 'figures in brackets are no amounts');
   assert.match(cell, /20 g almonds \+ 1 fruit of choice \|/);
   const { LIVE_V79_BREAKFAST } = await import('../_eval/live-replies.ts');
   const diet = (restrictions: string[]) => ({ 'rpc:coach_commit_turn': committed, foods: { data: DATA_ROWS }, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions, other_restrictions: [], health_conditions: ['diabetes'] } } });
@@ -2807,9 +2809,9 @@ test('v80 live: under a table no sentence says what a meal, menu or day gives, e
   assert.doesNotMatch(breakfast, /43 g|supplies/);
   assert.match(breakfast, /\| 32 \|[\s\S]*light-headed/);
   const table = '| Meal | Foods |\n|---|---|\n| Breakfast | 200 ml milk + 40 g dry oats |\n\n';
-  for (const m of ['This day hits your 172 g target.', 'This meal meets your target of 43 g protein.', 'It gives you 172 g of protein.', 'Each meal has about 43 g protein.', 'The whole day comes to 2,300 kcal.', 'This menu (≈172 g protein) fits your plan.', 'You get 172 g of protein with this menu.', 'With this menu you will reach 172 g protein.'])
+  for (const m of ['This day hits your 172 g target.', 'This meal meets your target of 43 g protein.', 'It gives you 172 g of protein.', 'Each meal has about 43 g protein.', 'The whole day comes to 2,300 kcal.', 'This menu (≈172 g protein) fits your plan.', 'You get 172 g of protein with this menu.', 'With this menu you will reach 172 g protein.', 'This menu reaches 172 g protein thanks to paneer, dal and soya.', 'This menu hits your 172 g target with paneer, dal and soya.', 'With the paneer and soya chunks, this day reaches 172 g protein.', 'This paneer dinner gives 43 g protein.'])
     assert.ok(!built(table + m).includes(m.slice(0, 12)), m);
-  for (const m of ['Your target is 172 g of protein a day.', 'Aim for about 43 g of protein at each meal.', 'Each meal should have about 43 g of protein.', 'The day’s target is 172 g protein.', 'Your target for the day is 172 g of protein.', '100 g paneer at lunch has 19 g protein.', 'This is a normal serving of 100 g.', 'This breakfast is quick to cook.'])
+  for (const m of ['Your target is 172 g of protein a day.', 'Aim for about 43 g of protein at each meal.', 'Each meal should have about 43 g of protein.', 'The day’s target is 172 g protein.', 'Your target for the day is 172 g of protein.', '100 g paneer at lunch has 19 g protein.', 'This is a normal serving of 100 g.', 'That is why you need 172 g of protein.', 'It is best to split the 172 g of protein across 4 meals.', 'At dinner, add 100 g paneer (19 g protein).', 'At lunch, 100 g paneer gives 19 g protein.', 'This breakfast is quick to cook.'])
     assert.ok(built(table + m).includes(m), m);
 });
 
@@ -2824,9 +2826,13 @@ test('a planned day is raised to the protein target within its limits, or says e
   const unknown = built(day('moong dal chilla', '100 g rajma + 2 rotis', '100 g paneer', '25 g dry soya chunks'));
   assert.match(unknown, /200 g boiled rajma[\s\S]*4 rotis[\s\S]*150 g paneer[\s\S]*50 g dry soya chunks/);
   assert.match(unknown, new RegExp(`It is about ${172 - total(unknown)[1]} g of protein short[\\s\\S]*Not counted[^.]*moong dal chilla`));
+  // Fish, besan and dry pulses go up too; a food held at the amount the person gave is not blamed on the limits.
+  assert.match(built(day('40 g oats + 200 ml milk', '125 g fish + 150 g rice', '35 g dry chickpeas + 30 g besan')), /200 g raw rohu[\s\S]*70 g dry chickpeas[^|]*60 g besan/);
+  const held = built(day('40 g oats', '100 g paneer', '2 rotis'), { message: 'Plan a day with 100 g paneer' });
+  assert.match(held, /\| 100 g paneer \|[\s\S]*g of protein short\./);
   // Any mix of foods: totals add up, limits hold, and what is missing is stated.
-  const max: [RegExp, number][] = [[/(\d+) ml milk/g, 300], [/(\d+) g curd/g, 200], [/(\d+) g paneer/g, 150], [/(\d+) g dry soya/g, 50], [/(\d+) ml cooked dal/g, 300], [/(\d+) g dry oats/g, 80], [/(\d+) g cooked rice/g, 300], [/(\d+) rotis?/g, 4], [/(\d+) boiled eggs?/g, 4], [/(\d+) g cooked chicken/g, 200]];
-  const pool = ['200 ml milk', '100 g curd', '100 g paneer', '25 g dry soya chunks', '150 ml dal', '40 g dry oats', '150 g cooked rice', '2 rotis', '2 eggs', '100 g cooked chicken breast', '1 banana', 'besan chilla'];
+  const max: [RegExp, number][] = [[/(\d+) ml milk/g, 300], [/(\d+) g curd/g, 150], [/(\d+) g raw rohu/g, 200], [/(\d+) g besan/g, 60], [/(\d+) g dry chickpeas/g, 70], [/(\d+) g paneer/g, 150], [/(\d+) g dry soya/g, 50], [/(\d+) ml cooked dal/g, 300], [/(\d+) g dry oats/g, 80], [/(\d+) g cooked rice/g, 300], [/(\d+) rotis?/g, 4], [/(\d+) boiled eggs?/g, 4], [/(\d+) g cooked chicken/g, 200]];
+  const pool = ['200 ml milk', '100 g curd', '100 g paneer', '25 g dry soya chunks', '150 ml dal', '40 g dry oats', '150 g cooked rice', '2 rotis', '2 eggs', '100 g cooked chicken breast', '1 banana', 'besan chilla', '125 g fish', '30 g besan', '35 g dry chickpeas'];
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) % pool.length;
   for (let n = 0; n < 200; n++) {
