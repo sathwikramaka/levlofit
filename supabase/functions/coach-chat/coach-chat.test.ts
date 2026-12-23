@@ -3269,7 +3269,9 @@ test('after a bad day the coach offers a lighter session itself; the check-in ne
   // Pain now, or a wish to move the session: no lighter line and no lighter card.
   for (const m of ['My knee hurts, should I do my workout today?', 'I have no time today, can I move my workout?']) {
     const b = await ask({}, m);
-    assert.doesNotMatch(b.reply, /From your check-in/, m);
+    const said = b.reply ?? b.error; // the fixed doctor reply goes out as the error text when it cannot be saved
+    assert.match(said, m.startsWith('My knee') ? /see a doctor/ : /^Start with your warm-up/, m);
+    assert.doesNotMatch(said, /From your check-in/, m);
     assert.equal(b.change ?? null, null, m);
   }
   // A long chat: the summary call never sees the line either.
