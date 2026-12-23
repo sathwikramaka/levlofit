@@ -16,14 +16,14 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  acceptSummary, buildCoachContext, isSupplementTalk, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { completeWithFallback, configFromEnv, endCleanly, type LlmResult, dataUseApproved, estimateTokens, fallbackFromEnv, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
-import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, ownNumbers } from '../_shared/food-facts.ts';
-import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { easeSore, fixTotals, isClinicalTalk, personalNote, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, isLaterThisWeek, isLighterTalk, isMoveTalk, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -34,7 +34,7 @@ import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LI
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
 import { checkPlanChange, isPlanChangeTalk, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief } from '../_shared/checkins.ts';
+import { COACH_RULES, coachBrief, FOOD_CHAT, FOOD_PICKS, foodAnswers } from '../_shared/checkins.ts';
 import { doctorReply, healthFollowUp, healthTopic, helpFor } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -461,7 +461,7 @@ export default {
       // Optional: on a failed read (or before migration 20261023200000) the chat goes on without a summary.
       threadId ? ctx.supabase.from('coach_threads').select('summary, summary_upto').eq('id', threadId).maybeSingle() : Promise.resolve({ data: null, error: null }),
       ctx.supabase.from('coach_facts').select('id, category, fact, status').eq('user_id', uid).order('id', { ascending: true }).limit(500),
-      ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, budget_tier, budget_min_inr, budget_max_inr, health_conditions, whey_scoops, supplements, other_supplements, protein_powder, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals').eq('user_id', uid).maybeSingle(),
+      ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, budget_tier, budget_min_inr, budget_max_inr, health_conditions, whey_scoops, supplements, other_supplements, protein_powder, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals, diet_pace').eq('user_id', uid).maybeSingle(),
       ctx.supabase.from('workout_logs').select('performed_on, goal, duration_min').eq('user_id', uid).gte('performed_on', since).order('performed_on', { ascending: true }),
       ctx.supabase.from('handbook_chapters').select('title').order('id', { ascending: true }),
       // Food diary totals for food questions only (buildCoachContext decides). Optional: a failed read is reported to
@@ -540,7 +540,14 @@ export default {
     let web = await webRun;
     if (currentTalk) console.log(JSON.stringify({ event: 'web_search', results: web.length, configured: Boolean(webKey) }));
     const loadedCheckins = await checkinRead;
-    const brief = loadedCheckins ? coachBrief({ facts: loadedCheckins.facts, due: openDue(loadedCheckins.facts), weights: isProgressTalk(message) }) : null;
+    // Their answer to "would you be open to a protein powder": read from their words, right after the question or stated outright.
+    const powderAsked = past[past.length - 1]?.role === 'assistant' && past[past.length - 1].content.includes(POWDER_ASK);
+    const powderSays = loadedCheckins ? powderAnswer(message, powderAsked) : null;
+    let brief = loadedCheckins ? coachBrief({ facts: loadedCheckins.facts, due: openDue(loadedCheckins.facts), weights: isProgressTalk(message) }) : null;
+    // The plan's own note when food alone will hardly reach its protein target, for food talk only.
+    const reachNote = ((plan.data.plan as { review?: { id: string; why: string }[] }).review ?? []).find((f) => f.id === 'protein_from_food')?.why.replace(/ Ask Levlofit AI[^.]*\.$/, '');
+    if (brief && reachNote && isFoodTalk(message, inputs.recentUserMessages)) brief += `\n- Protein from food, from their plan: ${reachNote} Encourage them; never say they will fail or must take a powder.`;
+    if (brief && powderAsked && powderSays) brief += `\n- They just answered your protein powder question: ${powderSays === 'no' ? 'food only' : 'yes'}. Do not ask it again or ask for their diary; say in one or two sentences how you go on${powderSays === 'no' ? ' with food' : ''}.`;
 
     // Swap talk with today's session sent: the moves and the replacements that pass every check go to the model,
     // which may pick one; the pick is checked again below and stored only as a proposal. Optional: a failed read
@@ -568,7 +575,7 @@ export default {
     const smallTalk = isSmallTalk(message);
     let ctxIn = inputs;
     const figures = foodFacts(foodRows.error ? null : (foodRows.data ?? []) as FoodRow[]);
-    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; energyKcal?: unknown };
+    const nutrition = (plan.data.plan?.nutrition ?? {}) as { maxSoyaChunksDryG?: unknown; proteinG?: unknown; proteinRangeG?: unknown[]; energyKcal?: unknown };
     const soyaCap = typeof nutrition.maxSoyaChunksDryG === 'number' ? nutrition.maxSoyaChunksDryG : null;
     let figuresText = foodFiguresBlock(figures, terms, soyaCap);
     const sore = soreMuscles(message);
@@ -718,19 +725,46 @@ export default {
     if (!handbookOnly) {
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
       const d = diet.data as Record<string, unknown> | null;
-      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? [])];
+      const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
+      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? []), ...picked(eats.avoid).map((x) => `I don't eat ${x}.`)];
+      // Protein powder: this message decides, then the answer they gave before (in chat or a check-in), then older words
+      // and their settings. With a condition, pregnancy or a medical hold none is offered, and the AI's own goes unless
+      // they asked or already take it.
+      const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
+      const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
+      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok')
+        : powderSaid([...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]));
+      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk))) ? 'no' as const
+        : !facts0 || health ? null
+        : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
       const person = {
-        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: sheet.meals ?? '',
+        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
         savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
         noCooking: d?.kitchen === 'no_stove' || listOf(d?.kitchen_equipment).includes('none'),
         kidney: saved.conditions.includes('kidney'),
+        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
+        powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no',
+        reachNote };
       // The words may state their targets and what a cited source says; every other figure is written by code.
       const own = ownNumbers(nutrition, { sources: [...hits.map((h) => h.passage.text), ...research.map((r) => r.text), ...web.map((w) => w.text)].join('\n'), diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;
+      // The question is put once over all their chats; after that the offer stays a plain line.
+      if (raw.includes(POWDER_ASK)) {
+        const before = await ctx.supabase.from('coach_messages').select('id').eq('role', 'assistant').like('content', `%${POWDER_ASK}%`).limit(1);
+        if (before.error || (before.data ?? []).length) raw = raw.replace(POWDER_ASK, powderOffer(person.powder === 'plant'));
+      }
+      // Their yes or no is kept, so neither the coach nor a check-in asks again, and they are told so in one line.
+      if (powderSays && powderSays !== eats.powder) {
+        const now = new Date().toISOString();
+        const kept = await ctx.supabaseAdmin.from('coach_checkins').insert({ user_id: uid, kind: 'food_setup', reason: FOOD_CHAT, answered_at: now, answers: { protein_powder: powderSays } }).select('id').single();
+        if (kept.error) console.error(JSON.stringify({ event: 'powder_answer_save_failed', code: kept.error.code ?? null }));
+        else raw += powderSays === 'no' ? `\n\nNoted: protein from food only, no powder. I will remember that.${takes ? ' Your plan still has a protein shake; take it out in Build my plate.' : ''}`
+          : `\n\nNoted: you are open to a protein powder. Food still comes first. ${SUPPLEMENT_SAFETY_LINE}`;
+      }
       // The warning names what the person sees: not a food whose sentence was removed, and any food the code added.
       const seen = raw.replace(NOTE, '');
       named = [...new Set([...named.filter((n) => seen.toLowerCase().includes(n.toLowerCase())), ...restrictedMentions(seen, terms)])];
@@ -741,9 +775,11 @@ export default {
     // A supplement answer always says who should check with a doctor or pharmacist first, unless it already does.
     // A clinical topic always ends with a check-with-your-doctor line (owner decision 2026-12-22), unless it says so already.
     // Someone who saved a condition gets food and training for it, never tips on the condition itself.
+    // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
+    const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
       const text = saved.conditions.length ? withoutMedicalTips(answer) : answer;
-      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, isSupplementTalk(message)), health?.ask === 'plan' || isClinicalTalk(message)), research);
+      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && text.includes(GAP_TITLE))), research);
       return citeWeb(sourced.text, web).text + (named.length ? restrictedFooter(named) : '');
     };
     let reply = finish(grounding.text);

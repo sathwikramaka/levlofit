@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.9.0');
+  assert.equal(p.engineVersion, '3.10.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -722,4 +722,29 @@ test('3.9 protein: 1.6 g/kg by default, 2.2 for an experienced lifter cutting or
   const her = at({ sex: 'female', ageYears: 38, heightCm: 160, weightKg: 90, weightGoal: 'cut', goals: [g('strength', 'none')] });
   assert.equal(her.proteinG, 123);
   assert.deepEqual(her.proteinRangeG, [123, 169]);
+});
+
+test('3.10: a protein target food will hardly reach is said when the plan is built, with a first step', () => {
+  const him = validateInput({ ageYears: 28, sex: 'male', heightCm: 178, weightKg: 78, weightGoal: 'cut', pace: 'hard', diet: 'vegetarian', restrictions: [], goals: [{ goal: 'strength', name: 'Strength', kind: 'strength', coachLedFromLevel: null, experience: 'beginner' }] });
+  const note = (over: Record<string, unknown>) => generatePlan({ ...him, ...over } as typeof him).review.find((f) => f.id === 'protein_from_food');
+  const p = generatePlan(him), n = note({})!;
+  assert.equal(p.nutrition.proteinG, 172);
+  assert.match(n.title, /^172 g of protein is a stretch from food alone$/);
+  assert.match(n.why, /reaches about (\d+) g\. (Aim for 125 g first|Take \1 g as your target for now)/);
+  assert.match(n.why, /An easier pace leaves more room for food/);
+  assert.doesNotMatch(n.why + n.title, /powder|whey/i, 'nothing offered to someone who may have said no');
+  for (const [k, over] of Object.entries({ meat: { diet: 'non_vegetarian' }, powder: { supplements: ['protein_powder'] }, kidney: { conditions: ['kidney'] }, hold: { healthFlags: ['heart_condition'] }, pregnant: { healthFlags: ['pregnancy'] } })) assert.equal(note(over), undefined, k);
+  const share = (over: Record<string, unknown>) => Number(/reaches about (\d+) g/.exec(note(over)!.why)![1]);
+  assert.ok(share({ diet: 'vegan' }) < share({}) && share({ restrictions: ['lactose'] }) === share({ diet: 'vegan' }) && share({}) < share({ diet: 'eggitarian' }));
+  // The first step they asked for: the low end, never below it, and the full amount kept for the way back up.
+  const low = generatePlan(validateInput({ ...him, proteinStep: 'low' }));
+  assert.equal(low.nutrition.proteinG, 125);
+  assert.equal(low.nutrition.proteinG, low.nutrition.proteinRangeG[0]);
+  assert.equal(low.nutrition.proteinFullG, 172);
+  assert.ok(low.review.some((f) => f.id === 'protein_step' && /172 g was too much/.test(f.why)));
+  assert.equal(p.nutrition.proteinFullG, undefined);
+  const slow = generatePlan(validateInput({ ...him, weightGoal: 'maintain', pace: undefined, proteinStep: 'low' }));
+  assert.equal(slow.nutrition.proteinFullG, undefined, 'already at the low end: nothing to step back up to');
+  assert.throws(() => validateInput({ ...him, proteinStep: 'none' }));
+  assert.throws(() => validateInput({ ...him, dislikes: ['x'.repeat(41)] }));
 });

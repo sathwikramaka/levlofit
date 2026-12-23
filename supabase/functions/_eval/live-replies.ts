@@ -174,3 +174,27 @@ export const FOOD_ROWS = [
   {"code": "S006", "source": "ifct2017", "kcal": 102, "protein_g": 19.71, "carb_g": 0.0, "fat_g": 2.39},
   {"code": "T013", "source": "ifct2017", "kcal": 900, "protein_g": 0.0, "carb_g": 0.0, "fat_g": 100.0},
 ];
+
+/** The laptop's own AI, 2026-12-23, to someone always short of protein who wants no powder. */
+export const LOCAL_SHORT_OF_PROTEIN = `You are already eating enough protein if you hit your target, but since you want to avoid **Whey or plant protein powder**, you can get your 172 g/day from whole foods alone. Your plan sets your protein at 172 g; with food first, you need about 43 g per meal across four meals to reach it safely without powders.
+
+Here is how to change your day using only vegetarian whole foods:
+*   **Breakfast:** 200 ml milk (6 g) + 40 g dry oats (5 g) + 1 large bowl of curd or paneer sabzi (aim for ~18 g from 100 g paneer or 300 g curd).
+*   **Lunch:** 150 g cooked dal (7 g) or rajma/chana (9 g each) + 2 rotis (8 g) + a side of salad. Add 100 g paneer (19 g) to the sabzi if you want a boost.
+*   **Snack:** 30 g roasted chana (6 g) or almonds/walnuts, plus fruits like banana or guava which add small amounts but help volume.
+*   **Dinner:** 150 g cooked brown rice (4.1 g) + 2 rotis (8 g) + a thick vegetable curry with extra paneer or soya chunks (note: limit soya to 50 g dry total per day).
+
+**Reason:** Plant proteins from dal, rajma, chana, milk, and paneer are sufficient; the app's plan counts these in your daily total without needing a shake. Common mistake is skipping snacks or eating only rice/roti with thin curries, which drops protein below 125 g.`;
+
+/** The same question a second time: its own protein amounts hide in "(adds ~10 g)". */
+export const LOCAL_ADDS_GRAMS = `It is completely fine to skip protein powder; you can absolutely meet your target without it. Your plan shows you need about **172 g** of protein daily on average, and food alone provides plenty of options for a vegetarian diet like yours. Since you said you are "always short," the biggest fix isn't adding a shake but increasing the portion sizes of your staple foods—specifically milk, paneer, dal, and pulses—at every meal.
+
+Here is how to change your eating pattern to hit that number without supplements:
+
+1.  **Add protein to every meal:** Aim for roughly **40–50 g** of protein per day from just one extra serving if you are struggling, but realistically, you need to stack them up.
+    *   **Breakfast:** Increase milk from a small glass to **250 ml** (adds ~10 g). Add roasted chana or peanuts to your toast/porridge (30 g adds ~8 g).
+    *   **Lunch/Dinner:** Ensure you have a large bowl of dal (**150–200 g cooked**, adds 9–14 g) and/or beans like rajma or chana. If you eat paneer, add an extra **50–70 g** (adds ~12–15 g).
+    *   **Snacks:** This is your secret weapon. Add **30 g peanuts**, a cup of buttermilk (**curd**), or a handful of roasted chana between meals.
+2.  **Check your current intake:** Open the **Diet** tab in the app and log every single bite for one day to see exactly where the gap is. Often, people underestimate small snacks like milk or nuts which add up quickly.
+
+**Why this works:** The ISSN position stand confirms that daily total protein matters more than timing, and whole foods can easily provide 1.4–2.0 g/kg if portions are large enough. Your plan sets a floor of **20 g** per meal; aim to hit the higher end of your range (closer to **43 g**) at each of your four meals plus snacks.`;

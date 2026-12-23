@@ -4,7 +4,7 @@
 //   POST { dismissCheckin: id }                -> { dismissed: true }
 // Check-in rows and test results are written by the server only (service role), after the answers are checked here;
 // settings go through the person's own client (their row-level rights), like a save from Protocol.
-import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, type PastCheckin, DAY_MS } from './checkins.ts';
+import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, foodAnswers, type PastCheckin, DAY_MS } from './checkins.ts';
 import { summariseFoodLog } from './coach-context.ts';
 
 // deno-lint-ignore no-explicit-any
@@ -36,7 +36,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     db.from('daily_checkins').select('day, workout, sleep, energy').eq('user_id', uid).gte('day', isoDaysAgo(today, 21)).order('day', { ascending: true }),
     db.from('fitness_tests').select('test, tested_on').eq('user_id', uid).order('tested_on', { ascending: true }).limit(200),
     db.from('coach_checkins').select('id, kind, reason, created_at, answered_at, dismissed_at, answers').eq('user_id', uid).order('created_at', { ascending: false }).limit(200),
-    db.from('dietary_profiles').select('supplements, diet_pace').eq('user_id', uid).maybeSingle(),
+    db.from('dietary_profiles').select('supplements, diet_pace, diet_type, restrictions, other_restrictions, health_conditions').eq('user_id', uid).maybeSingle(),
   ]);
   if ([plan, profile, goals, workouts, lifts, weights, food, daily, tests, past].some((r) => r.error) || !plan.data || !profile.data) return null;
   const p = plan.data.plan as Record<string, unknown>;
@@ -64,13 +64,14 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     daily: ((daily.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: String(d.day), workout: (d.workout as string | null) ?? null, sleep: (d.sleep as number | null) ?? null, energy: (d.energy as number | null) ?? null })),
     tests: ((tests.data ?? []) as { test: string; tested_on: string }[]),
     past: ((past.data ?? []) as PastCheckin[]),
+    ...(diet.data ? { food: { diet: diet.data as Record<string, unknown>, conditions: (diet.data.health_conditions as string[] | null) ?? [], proteinFrom: Array.isArray(n.proteinRangeG) && typeof n.proteinRangeG[0] === 'number' ? n.proteinRangeG[0] : null, proteinFull: typeof n.proteinFullG === 'number' ? n.proteinFullG : null } } : {}),
     about: { bodyType: (pr.body_type as string | null) ?? null, dailyActivity: (pr.daily_activity as string | null) ?? null, sleepHours: pr.sleep_hours == null ? null : Number(pr.sleep_hours) },
   };
   const experience = Object.fromEntries(((goals.data ?? []) as { goal: string; experience?: string | null }[]).filter((g) => g.experience).map((g) => [g.goal, String(g.experience)]));
   return { facts, profile: pr, goals: goalIds, experience, supplements: ((diet.data?.supplements as string[] | null) ?? []), pace: (diet.data?.diet_pace as string | null | undefined) ?? null };
 }
 
-const publicCard = (id: number, kind: CheckinKind, reason: string, facts: CheckinFacts) => ({ id, reason, ...cardFor(kind, facts) });
+const publicCard = (id: number, kind: CheckinKind, reason: string, facts: CheckinFacts) => ({ id, reason, ...cardFor(kind, facts, reason) });
 
 /** POST { checkin: 'due' }: the check-in to show today, raising a new one when the logs call for it. */
 export async function dueAction(ctx: Ctx, today: string): Promise<Response> {
@@ -95,14 +96,14 @@ export async function dueAction(ctx: Ctx, today: string): Promise<Response> {
   return json({ checkin: publicCard(ins.data.id, d.raise.kind, d.raise.reason, facts) });
 }
 
-async function openRow(ctx: Ctx, raw: unknown): Promise<{ id: number; kind: CheckinKind } | Response> {
+async function openRow(ctx: Ctx, raw: unknown): Promise<{ id: number; kind: CheckinKind; reason: string } | Response> {
   if (!Number.isSafeInteger(raw) || (raw as number) <= 0) return fail(400, 'Bad request');
-  const got = await ctx.supabase.from('coach_checkins').select('id, kind, answered_at, dismissed_at').eq('id', raw).maybeSingle();
+  const got = await ctx.supabase.from('coach_checkins').select('id, kind, reason, answered_at, dismissed_at').eq('id', raw).maybeSingle();
   if (got.error) return fail(503, 'Could not load this check-in. Try again in a moment.');
-  const row = got.data as { id: number; kind: string; answered_at: string | null; dismissed_at: string | null } | null;
+  const row = got.data as { id: number; kind: string; reason?: string; answered_at: string | null; dismissed_at: string | null } | null;
   if (!row || !(CHECKIN_KINDS as readonly string[]).includes(row.kind)) return fail(404, 'This check-in is no longer available.');
   if (row.answered_at || row.dismissed_at) return fail(409, 'This check-in was already answered.');
-  return { id: row.id, kind: row.kind as CheckinKind };
+  return { id: row.id, kind: row.kind as CheckinKind, reason: row.reason ?? '' };
 }
 
 /** POST { dismissCheckin: id }: "Not now". The rules wait their cool-down before asking that again. */
@@ -122,7 +123,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
   const uid = ctx.userClaims!.id;
   const loaded = await readCheckinFacts(ctx.supabase, uid, today, { lifts: false });
   if (!loaded) return fail(503, 'Could not load your details. Try again in a moment.');
-  const card = cardFor(row.kind, loaded.facts);
+  const card = cardFor(row.kind, loaded.facts, row.reason);
   const outOfRange = rangeProblem(card, body.answers);
   if (outOfRange) return fail(400, outOfRange);
   let answers: ReturnType<typeof cleanAnswers>;
@@ -137,6 +138,8 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     injuries: (pr.injuries as string | null) ?? null, goals: loaded.goals, sex: (pr.sex as string | null) ?? null,
     healthFlags: (pr.health_flags as string[] | null) ?? [], supplements: loaded.supplements, experience: loaded.experience,
     weightGoal: loaded.facts.weightGoal, pace: loaded.pace ?? null,
+    diet: loaded.facts.food?.diet ?? null, conditions: loaded.facts.food?.conditions ?? [], food: foodAnswers(loaded.facts.past),
+    proteinTarget: loaded.facts.proteinTarget, proteinFrom: loaded.facts.food?.proteinFrom ?? null, proteinFull: loaded.facts.food?.proteinFull ?? null,
   });
   if (Object.keys(effects.profile).length) {
     const w = await ctx.supabase.from('profiles').update(effects.profile).eq('id', uid);
@@ -164,7 +167,10 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     if (w.error) return fail(500, 'Your level could not be saved, try again');
   }
   const done = await ctx.supabaseAdmin.from('coach_checkins').update({ answered_at: new Date().toISOString(), answers }).eq('id', row.id).eq('user_id', uid);
-  if (done.error) console.error(JSON.stringify({ event: 'checkin_mark_failed', kind: row.kind }));
+  if (done.error) {
+    console.error(JSON.stringify({ event: 'checkin_mark_failed', kind: row.kind }));
+    if (row.kind === 'food_setup') return fail(500, 'Your answers could not be saved, try again'); // some of them live only here
+  }
   console.log(JSON.stringify({ event: 'checkin_answered', kind: row.kind, rebuild: effects.rebuild || Object.keys(levels).length > 0 }));
   return json({ note: effects.note, rebuild: effects.rebuild || Object.keys(levels).length > 0, next: effects.next, levels });
 }
