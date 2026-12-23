@@ -3010,6 +3010,12 @@ test('a short day is told how to close the gap: every change is real, adds up an
   }
 });
 
+test('someone always short of protein gets foods per serving, a general protein question does not', () => {
+  const list = (message: string) => /Protein foods that fit you, per serving:[\s\S]*curd: /.test(built('Put protein in every meal.', { person: { powder: 'no' }, message }));
+  for (const m of ["I am vegetarian and always short of protein. I don't want whey or any protein powder. What should I change?", "I'm not able to complete my protein", 'I keep missing my protein goal', 'how do I get more protein without whey', 'protein kaise badhau']) assert.ok(list(m), m);
+  for (const m of ['Does more protein hurt kidneys?', 'Is low protein bad?', 'How much more protein do I need?', 'I hit my protein every day, what next?', "I'm short of time, does protein matter?"]) assert.ok(!list(m), m);
+});
+
 test('sprouts are counted by their dry moong, so no table row holds them', async () => {
   const L = await import('../_eval/live-replies.ts') as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(L)) if (typeof v === 'string' && k.startsWith('LIVE')) for (const l of built(v, { person: {} }).split('\n')) if (/^\|/.test(l)) assert.doesNotMatch(l, /g moong sprouts/, k);
@@ -3059,6 +3065,8 @@ test('the coach offers powder only when nothing they said, saved or answered tur
   assert.match(await ask(plan), /How to close the gap with food:[\s\S]*One more option, never a must: a protein powder/);
   assert.match(await ask(plan, {}, foodOnly), /How to close the gap with food:/);
   assert.match(await ask(`${plan}. Should I take whey?`, { health_conditions: ['diabetes'] }), /whey shake/, 'someone who asked about whey gets the answer');
+  assert.match(await ask(`${plan}. What supplements should I take?`, { health_conditions: ['diabetes'] }), /whey shake/, 'and so does someone who asked about supplements');
+  assert.match(await ask(`${plan}. I don't want whey, but is a plant protein powder okay?`), /whey shake|protein powder/);
   for (const [m, d, p] of [[plan, {}, foodOnly], [`${plan}. I don't want whey or any protein powder`, {}, []], [plan, { other_restrictions: ['whey'] }, []], [plan, { health_conditions: ['diabetes'] }, []]] as const) {
     assert.doesNotMatch(await ask(m, d, [...p]), /powder|supplement/i, JSON.stringify([m, d]));
   }

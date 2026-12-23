@@ -725,7 +725,7 @@ export default {
       const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
       const facts0 = loadedCheckins?.facts, foodOnly = (facts0?.past ?? []).find((p) => p.answers?.protein_powder)?.answers?.protein_powder === 'no';
       const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
-      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (foodOnly || health)) ? 'no' as const
+      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (foodOnly || (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk)))) ? 'no' as const
         : !facts0 || health ? null
         : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
       const person = {
