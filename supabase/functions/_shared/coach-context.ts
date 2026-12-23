@@ -466,7 +466,7 @@ function refused(clause: string, at: number, length: number, listed: RegExp): bo
 export function restrictedMentions(reply: string, terms: string[], refusals = true): string[] {
   const text = reply.replace(/[’‘]/g, "'");
   const word = (t: string) => `\\b${escape(t)}(?:s|es)?\\b`;
-  const listed = new RegExp(`(?:(?:${terms.map(word).join('|') || '$^'})\\s*(?:,\\s*(?:and|or|nor)?|and|or|nor)\\s*)+$`, 'i');
+  const listed = new RegExp(`(?:(?:${terms.map(word).join('|') || '$^'})\\s*(?:,\\s*(?:and|or|nor)?|and|or|nor|/)\\s*)+$`, 'i');
   const clauses = (t: string) => t.split(/(?<=[.!?:;])\s+|\n+/);
   const clean = (t: string) => {
     let out = text;

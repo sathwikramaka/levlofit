@@ -183,7 +183,8 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
       amount = p ? count(p[1]) : after ? Number(after[1]) : null;
     }
   }
-  const dish = DISH.exec(t.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' '));
+  // Only a dish of this food: "spinach and jeera salad" is no name for spinach.
+  const m = DISH.exec(t.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ')), dish = m && food.re.test(`${m[1]} `) ? m : null;
   // "Bhurji (paneer)": the dish is named after its food, or it reads as egg.
   const of = /\bbhurji\b/i.test(t) && !dish ? /\b(paneer|tofu|soya?|chana|mushroom|gobi|besan)\b/i.exec(t)?.[1] : null;
   const prep = (dish ? `${dish[1]} ${dish[2]}` : of ? `${of} bhurji` : PREP.exec(t)?.[1] ?? '').toLowerCase();
@@ -214,7 +215,6 @@ function readCell(cell: string, facts: FoodFacts, context: string): Part[] {
 
 // ---- the day's portions --------------------------------------------------------------------------------------------
 
-const NO_LIMITS = { soyaCap: null, proteinG: null, kcal: null, message: '' };
 export type Limits = {
   soyaCap: number | null; proteinG: number | null; kcal: number | null; message: string;
   person?: Person; // without it no food is added
@@ -319,7 +319,7 @@ function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, 
     let top = { score: 0, amounts: after, item: null as Item | null, meal: -1, amount: 0 };
     for (const food of addable(items, facts, p)) {
       const where = /^milk$/.test(food.name) ? /breakfast|snack|morning|evening|bed/i : /curd|egg/.test(food.name) ? /breakfast|lunch|dinner|supper|snack/i : /lunch|dinner|supper/i;
-      const meal = labels.map((x, n) => n).filter((n) => where.test(labels[n])).sort((a, b) => meals[a].reduce((k, i) => k + value(facts, i, 'protein_g'), 0) - meals[b].reduce((k, i) => k + value(facts, i, 'protein_g'), 0))[0];
+      const meal = labels.flatMap((x, n) => (where.test(x) ? [n] : [])).sort((a, b) => meals[a].reduce((k, i) => k + value(facts, i, 'protein_g'), 0) - meals[b].reduce((k, i) => k + value(facts, i, 'protein_g'), 0))[0];
       if (meal === undefined) continue;
       const item: Item = { food, amount: 0, prep: '' };
       set(start);
@@ -354,6 +354,9 @@ const join = (cells: (string | number)[]) => `| ${cells.join(' | ')} |`;
 const isItem = (p: Part): p is { item: Item; said: boolean } => 'item' in p;
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]);
 
+/** "Mid-morning snack" -> "mid-morning snack"; "Dinner 2" -> "dinner"; not a meal -> ''. */
+const mealOf = (label: string) => (new RegExp(`^(?:${MEAL})$`, 'i').test(plainText(label).replace(/\/.*$/, '').trim()) ? plainText(label).toLowerCase().replace(/\s*\(.*?\)|\d+/g, '').trim() : '');
+
 /** A food table written by code. [isList]: a food a row, no meal names. [total]: the rows belong together and add up. */
 function build(rows: Row[], heads: string[], restHeads: string[], isList: boolean, facts: FoodFacts, l: Limits, total: boolean, meals = !isList): Built {
   const parts = rows.map((r) => r.cells.flat().filter(isItem).map((p) => p.item));
@@ -382,7 +385,8 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
     if (total && rows.length > 1) notes.push(`Together that is about ${amount(sums[0], sums[1])}.`);
     else if (rows.length === 1 && meals) notes.push(`This meal has about ${amount(sums[0], sums[1])}.`);
     else if (isList && given.length > 1) { const n = figures.findIndex((f) => f?.[1] === top(1)); notes.push(`Most protein in this list: ${label(parts[n][0])}, ${top(1)} g.`); }
-    else if (given.length > 1) notes.push(`Each row is one choice: ${least(1)} to ${top(1)} g of protein and ${least(0)} to ${top(0)} kcal.`);
+    else if (new Set(rows.map((r) => mealOf(r.label))).size === rows.length && rows.every((r) => mealOf(r.label))) notes.push(`Together these meals have about ${amount(sums[0], sums[1])}.`);
+    else if (given.length > 1) notes.push(`Each of these has ${least(1)} to ${top(1)} g of protein and ${least(0)} to ${top(0)} kcal.`); // choices, or days
   }
   if (day && l.proteinG && l.kcal) {
     const gap = l.proteinG - sums[1];
@@ -532,6 +536,7 @@ function figuresOf(t: string): Figure[] {
     if (GIVES.test(before)) return true;
     const food = FOODS.find((f) => f.re.test(before.slice(-30)));
     // "100 g paneer (≈19 g)" has its amount already; "oats (5 g)" is too little to be one.
+    if (food && /^ at (?:breakfast|lunch|dinner)\b/i.test(after)) return false; // "40 g oats at breakfast and 100 g at lunch"
     if (food) return AMOUNT.test(before.slice(-40)) || Number(m[1].replace(/,/g, '')) < food.portion / 2 && food.portion >= 20 && food.unit !== 'pc' || food.unit === 'pc' && Number(m[1]) < food.per / 3;
     return PROTEIN_TALK.test(t) || /^ at (?:breakfast|lunch|dinner)\b/i.test(after) && !namesFood(t);
   }).map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: 'protein_g', values: valuesOf(m) }));
@@ -547,7 +552,7 @@ const HAS = /\b(this|these|that|it|they|meals?|menu|day|breakfast|lunch|dinner|s
 function statesTarget(t: string, figures: Figure[], own: Own): boolean {
   if (!WANTED.test(t) || REACHED.test(t)) return false;
   const has = HAS.exec(t);
-  if (has && !/\b(targets?|goals?|aim\w*|needs?|should|why|best|split|spread|kg)\b/i.test(t.slice(0, has.index + has[0].length).split(/[,;:]\s/).pop()!)) return false;
+  if (has && !/\bat \d+ kg\b/i.test(t) && !/\b(targets?|goals?|aim\w*|needs?|should|why|best|split|spread)\b/i.test(t.slice(0, has.index + has[0].length).split(/[,;:]\s/).pop()!)) return false;
   const day = own.targets.get('protein_g') ?? [], split = /\bmeals?\b|\bbreakfast|lunch|dinner\b/i.test(t) ? day.flatMap((x) => [3, 4, 5].map((n) => Math.round(x / n))) : [];
   return figures.every((f) => {
     const allowed = [...(own.targets.get(f.kind) ?? []), ...(f.kind === 'protein_g' ? split : [])], [lo, hi] = f.values;
@@ -636,6 +641,7 @@ function mealList(lines: string[], at: number, facts: FoodFacts): { rows: Row[];
     if (!lines[i].trim()) { i++; continue; }
     const m = MEAL_LINE.exec(plainText(lines[i]));
     if (!m) break;
+    if (/[a-z)]{3,}(?<!approx)[.!?]\s+[A-Z]/.test(m[2])) return null; // a paragraph about a meal, not its foods
     const foods = m[2].trim() ? [m[2]] : [];
     i++;
     while (!m[2].trim() && i < lines.length && /^\s*[-*•]\s/.test(lines[i]) && !MEAL_LINE.test(plainText(lines[i]))) foods.push(lines[i++].replace(/^\s*[-*•]\s+/, ''));
@@ -766,6 +772,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       const open = (text.match(/\(/g) ?? []).length, close = (text.match(/\)/g) ?? []).length;
       if (close > open) text = text.replace(/\)(?!.*\))/, '');
       if (open > close) text = text.replace(/\((?!.*\()/, '');
+      if ((text.replace(/\*\*/g, '').match(/\*/g) ?? []).length % 2) text = text.replace(/(?<!\*)\*(?!\*)/, '');
     }
     if (dropped && !text.replace(/[\s*_()]/g, '')) continue;
     out.push(mark + text);
