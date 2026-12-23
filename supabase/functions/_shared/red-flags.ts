@@ -2,6 +2,8 @@
 // pain to emergency care and still answered "see a doctor" and pointed to the Workout tab, so urgent warning signs are
 // caught here, before any model call, with a fixed reply. Pure functions; coach-chat does the I/O.
 
+import { type Help, helpFor } from './health.ts';
+
 // Signs that need emergency care now (WHO/ACSM pre-participation warning signs; the same list as coach-chat's rules).
 // Each in English, in Hindi typed in English letters, and in Devanagari (no \b there: JavaScript's \b is ASCII only).
 const URGENT: { sign: RegExp; what: string }[] = [
@@ -26,7 +28,7 @@ const HINDI_PAIN = /(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jalan|dikkat|takl
 
 /** Whether the sign found in [text] at [m] is denied there: before its last word ("my chest doesn't hurt"), except
  * for signs that are themselves a "cannot" ("could not breathe", "can't feel my legs"). */
-function denied(text: string, m: RegExpExecArray): boolean {
+export function denied(text: string, m: RegExpExecArray): boolean {
   if (HINDI_PAIN.test(m[0]) && DENIED_AFTER.test(text.slice(m.index + m[0].length))) return true;
   const last = /^(can|could|unable|struggl)/i.test(m[0]) ? 0 : /\S+$/.exec(m[0])!.index;
   const between = DENIAL.exec(text.slice(0, m.index + last));
@@ -82,29 +84,32 @@ function signsIn(message: string): string[] {
 const SELF_HARM = /\bkill(ing)? (myself|himself|herself|themselves)\b|\bsuicid(e|al)\b(?! (runs?|sprints?|grip|drills?|squeeze))|\b(end|ending|take|taking) (my|his|her|their) (own )?life\b|\b(don'?t|do not|didn'?t|no longer|not) (really )?(want|wanna|wish) to (live|be alive|wake up|exist)\b|\bwann?a? (to )?die\b|\bwant to die\b|\bbetter off dead\b|\bno reason to live\b|\bself[- ]?harm\w*|(?<!\b(?:don'?t|do not|didn'?t|never|not) )\b(want(ed)? to|wanna|going to|urges? to|feel(ing)? like|think(ing)? (of|about)|thoughts? of|keep) (hurt|harm|cut)(t?ing)? myself\b|\bkhudkushi\b|\bmar(na|ne)\b[^.?!\n]{0,12}\b(chaa?ht\w*|ka man|ka mann)\b|\bjee?na nahi\w*|\bjaan de\w* (chaa?ht\w*|dun?ga|dun?gi)|आत्महत्या|ख़?ुदकुशी|मरना चाह|जीना नहीं/i;
 const PURGING = /(?<!\b(?:don'?t|do not|never|not) )\b(make|makes|making|made|force|forcing|forced) myself (to )?(vomit|throw(ing)? up|sick|puke|purge)\b|\bvomit\w*\b[^.?!\n]{0,15}\b(on purpose|to lose|to stay)\b|\blaxatives?\b[^.?!\n]{0,30}\b(weight|slim|thin|skinny)\b/i;
 
-// ponytail: fixed wording, checked against telemanas.mohfw.gov.in on 2026-12-23 (14416, toll-free); change it here only.
-const SELF_HARM_REPLY = [
+// ponytail: fixed wording; the numbers per country are in health.ts.
+const callNow = (h: Help | null) => (h ? `call ${h.call} in ${h.place}** (or your local emergency number)` : 'call your local emergency number**');
+const selfHarmReply = (h: Help | null) => [
   'I am really glad you told me. This matters more than any training or food plan, and you do not have to carry it alone.',
-  '**If you might act on it now, or have already hurt yourself, call 112 in India** (or your local emergency number) or go to the nearest hospital, and stay with someone.',
-  'To talk to a trained counsellor, call **Tele-MANAS on 14416**. It is the Indian government\'s mental health helpline and the call is toll-free. If you can, tell someone you trust how you feel right now.',
+  `**If you might act on it now, or have already hurt yourself, ${callNow(h)} or go to the nearest hospital, and stay with someone.`,
+  `${h?.line ? `To talk to a trained counsellor, contact ${h.line}.` : 'A doctor or your local emergency service can connect you to a trained counsellor.'} If you can, tell someone you trust how you feel right now.`,
   'Are you safe at this moment?',
 ].join('\n\n');
-const PURGING_REPLY = [
+const purgingReply = (h: Help | null) => [
   'Thank you for telling me. Many people go through this, it is not a failure of willpower, and it can get better with the right help.',
-  'Vomiting on purpose or using laxatives for weight can upset the salts your heart needs, so please see a doctor soon, even if you feel fine. **If you faint, have chest pain, see blood or feel very weak, call 112 in India** (or your local emergency number).',
-  'You can also talk to a counsellor on **Tele-MANAS, 14416**, the Indian government\'s toll-free mental health helpline. I will not set calorie cuts or weight targets around this; a doctor or dietitian who treats eating problems should guide your food for now.',
+  `Please see a doctor soon, even if you feel fine. **If you faint, have chest pain, see blood or feel very weak, ${callNow(h)}.`,
+  ...(h?.line ? [`You can also contact ${h.line}.`] : []),
 ].join('\n\n');
 
-/** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count. */
-export function urgentReply(message: string): string | null {
+/** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count.
+ * [country]: the two-letter code the app reports, for the numbers. */
+export function urgentReply(message: string, country?: unknown): string | null {
   const text = message.replace(/[’‘]/g, "'");
   const hits = signsIn(message);
+  const help = helpFor(country);
   const emergency = hits.length ? [
-    '**Stop now and get emergency care: call 112 in India** (or your local emergency number), or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.',
+    `**Stop now and get emergency care: ${callNow(help)}, or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.`,
     `You mentioned ${hits.join(' and ')}. These can be signs of a heart, lung or brain problem that needs checking today, even in fit, young people.`,
     'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise. Levlofit will not plan training around this until a doctor clears you.',
   ].join('\n\n') : null;
-  const mind = SELF_HARM.test(text) ? SELF_HARM_REPLY : PURGING.test(text) ? PURGING_REPLY : null;
+  const mind = SELF_HARM.test(text) ? selfHarmReply(help) : PURGING.test(text) ? purgingReply(help) : null;
   return [emergency, mind].filter(Boolean).join('\n\n') || null;
 }
 
@@ -127,7 +132,13 @@ export function stripLabels(reply: string): string {
 export function plainNames(reply: string, context: string): string {
   const keys = new Set([...context.matchAll(/"([a-z]+(?:[A-Z0-9][a-z0-9]*)+)":/g)].map((m) => m[1]));
   const plain = (name: string) => name.replace(/(?:Kcal|Ml|G)$/, '').replace(/([A-Z]|\d+)/g, ' $1').toLowerCase();
-  let out = reply.replace(/(?<![\w/@-])(?:[A-Za-z]+\.)*([a-z]+[A-Z]\w*)\b/g, (whole, name: string) => (keys.has(name) ? plain(name) : whole));
+  // A yes-or-no flag quoted with its value goes altogether: "(`injuryNoted: true`)" (Docker test 2026-12-23).
+  let out = reply;
+  for (const k of keys) {
+    const name = `[\`*"']*(?:[A-Za-z]+\\.)*${k.split(/(?=[A-Z])/).join('[\\s_-]?')}[\`*"']*\\s*(?:[:=]|is)\\s*[\`*"']*(?:true|false)\\b[\`*"']*`;
+    out = out.replace(new RegExp(`\\s*\\(${name}\\)`, 'gi'), '').replace(new RegExp(name, 'gi'), plain(k));
+  }
+  out = out.replace(/(?<![\w/@-])(?:[A-Za-z]+\.)*([a-z]+[A-Z]\w*)\b/g, (whole, name: string) => (keys.has(name) ? plain(name) : whole));
   // The same names written apart: "protein G = 172", "energy Kcal" (live test 2026-12-23).
   for (const k of keys) {
     const apart = k.split(/(?=[A-Z])/);

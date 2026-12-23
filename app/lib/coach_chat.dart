@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'coach_memory.dart';
+import 'country.dart';
 import 'icons.dart';
 import 'main.dart';
 import 'steps.dart' show coachStepsPayload, latestSteps, stepsShareWithCoach;
@@ -166,7 +167,7 @@ final CoachApi supabaseCoach = (
     return ((profile?['display_name'] as String?) ?? '', threads as List);
   },
   messages: (id) => supabase.from('coach_messages').select('id, role, content').eq('thread_id', id).order('id', ascending: true).limit(200),
-  send: (body) async => (await supabase.functions.invoke('coach-chat', body: body)).data as Map,
+  send: (body) async => (await supabase.functions.invoke('coach-chat', body: {...body, 'country': ?await phoneCountry()})).data as Map,
   deleteThread: (id) => supabase.from('coach_threads').delete().eq('id', id),
 );
 

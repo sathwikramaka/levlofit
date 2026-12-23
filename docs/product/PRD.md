@@ -190,6 +190,13 @@ through the web app. People with medical conditions are told to involve a doctor
 - Full audit fixes (2026-12-23, not deployed): the 112 reply catches plain English, Hinglish and Hindi wording and comes before
   every limit, missing plan or AI fault, in the level check too. Thoughts of self-harm and making oneself vomit get their own
   reply with 112 and Tele-MANAS 14416 (number checked on telemanas.mohfw.gov.in). The wording is not clinician-reviewed.
+- Emergency and mental health numbers follow the country (owner decision 2026-12-23, not deployed): India 112 and 14416, the US 911
+  and 988, also Canada, the UK, Ireland, Australia, New Zealand and Singapore, and the UAE's ambulance number, each read on an
+  official site; any other country gets "your local emergency number". The app reads the country from the mobile network, without a
+  location permission. Until it reports one (older app, web, no SIM) people see India's numbers "or your local emergency number".
+- Health problems that are not emergencies get only "please see a doctor", with no advice (owner decision 2026-12-23, not deployed).
+  Ordinary soreness is still answered, and training and food are still planned around a condition or injury saved in the app, with a
+  check-with-your-doctor line.
 - The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,
   hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
   collagen or whey is not offered to a person whose diet rules it out (2026-12-23, not deployed).

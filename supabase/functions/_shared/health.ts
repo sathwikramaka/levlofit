@@ -1,0 +1,102 @@
+// Emergency and mental-health numbers by country, and which health messages get only "please see a doctor" (owner
+// decision 2026-12-23: no doctor on the team). Emergencies are red-flags.ts and always come first. Pure functions.
+import { denied } from './red-flags.ts';
+import { injuryAreas } from './swap.ts';
+
+export type Help = { place: string; call: string; line?: string };
+
+// Each number was read on the named official site on 2026-12-23. A country whose number could not be confirmed there is
+// left out and gets "your local emergency number"; a missing helpline gets no number.
+export const HELP: Record<string, Help> = {
+  IN: { place: 'India', call: '112', line: '**Tele-MANAS on 14416**, the Indian government\'s toll-free mental health helpline' }, // 112.gov.in, telemanas.mohfw.gov.in
+  US: { place: 'the US', call: '911', line: 'the **988 Suicide & Crisis Lifeline**: call or text 988, free, day and night' }, // samhsa.gov
+  CA: { place: 'Canada', call: '911', line: 'the **9-8-8 Suicide Crisis Helpline**: call or text 988, free, day and night' }, // canada.ca, 988.ca
+  GB: { place: 'the UK', call: '999', line: '**Samaritans on 116 123**, free, day and night' }, // nhs.uk
+  IE: { place: 'Ireland', call: '112 or 999', line: '**Samaritans on 116 123**, free, day and night' }, // hse.ie
+  AU: { place: 'Australia', call: '000', line: '**Lifeline on 13 11 14**, day and night' }, // healthdirect.gov.au
+  NZ: { place: 'New Zealand', call: '111', line: 'a trained counsellor on **1737**: call or text, free, day and night' }, // healthnz.govt.nz
+  SG: { place: 'Singapore', call: '995', line: 'the **national mindline on 1771**, day and night' }, // scdf.gov.sg, mindline.sg
+  AE: { place: 'the UAE', call: '998' }, // u.ae; its mental support line page is from the Covid years, so not listed
+};
+
+/** The numbers for the country the app reports. No country (an older app, the web, no phone network): India's, where
+ * most people are, always beside "or your local emergency number". A country not in the table: null. */
+export function helpFor(country: unknown): Help | null {
+  const code = typeof country === 'string' ? country.trim().toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(code) ? HELP[code] ?? null : HELP.IN;
+}
+
+export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';
+const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Diet tab, and I can plan your food and training around it.';
+
+// Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
+const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';
+const HURT = '(?:pain\\w*|hurts?|hurting|ach(?:es?|ing)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
+const SYMPTOMS: RegExp[] = [
+  new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
+  /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
+  /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b/i,
+  /\bchest\b[^.?!\n]{0,12}\bfeels? (strange|weird|funny|odd|off)\b/i,
+  /\b(fever\w*|flu|covid|dengue|malaria|typhoid|jaundice|pneumonia|diarrh\w*|loose motions?|constipat\w*|vomit\w*|threw up|throw(ing)? up|pukes?|puking|nause\w*|food poisoning|headaches?|migraines?|dizz\w*|light-?headed\w*|vertigo|rash(es)?|infect\w*|hives|ulcers?|acidity|acid reflux|heartburn|gastritis|piles|bleeding(?! edge)|blood in|swollen|swelling|sprain\w*|fractur\w*|dislocat\w*|ligament|tend[io]n\w*|sciatica|slipped disc|hernia|period (pain|cramps)|missed (my )?periods?|depress(ed|ion)|panic attacks?|anxiety)\b/i,
+  /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,
+  /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|si?ar|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
+];
+// Changing or dosing a medicine is a doctor's matter whatever is saved.
+const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?)\b[^.?!\n]{0,30}\b(medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+// Conditions: the words, and the saved answers (plan health_flags, Build my plate conditions) that cover each.
+const CONDITIONS: { said: string; saved: string[] }[] = [
+  { said: 'diabet\\w*|insulin|blood sugar', saved: ['diabetes'] },
+  { said: '(?:hypo|hyper)?thyroid\\w*', saved: ['thyroid'] },
+  { said: 'heart (?:condition|disease|problem|surgery)|cardiac|(?:high |low )?blood pressure|bp|hypertension|stent', saved: ['heart_condition', 'hypertension'] },
+  { said: 'pregnan\\w*|postpartum|breastfeed\\w*|miscarriage|c-section', saved: ['pregnancy', 'recent_birth'] },
+  { said: 'pcos|pcod', saved: ['pcos'] },
+  { said: 'kidney (?:disease|stones?|problems?|failure)|ckd', saved: ['kidney'] },
+  { said: 'ibs', saved: ['ibs'] },
+  { said: 'cholesterol', saved: ['cholesterol'] },
+  { said: 'arthritis|osteoporosis', saved: ['bone_joint'] },
+  { said: 'fatty liver|liver (?:disease|problems?)|asthma|epilep\\w*|cancer|chemo\\w*|eating disorder|anorexi\\w*|bulimi\\w*|binge eat\\w*|surgery|medication|medicines?(?! ball)', saved: [] },
+];
+const COVERS_ANY = ['other_medical', 'chronic_medicine', 'supervised_only'];
+const IN_PLATE = new Set(['diabetes', 'thyroid', 'hypertension', 'pregnancy', 'pcos', 'kidney', 'ibs', 'cholesterol']);
+// Whose it is: "I have", "I'm", "my mother has", "mujhe". Without it the question is general ("is rice bad for diabetes?").
+const HAS = "\\b(?:have|has|had|having|got|suffer\\w*|diagnosed|my|i'?m|i am|i was|i take|mujhe|mere|meri)\\b";
+// "Avoid back pain", "without hurting my knee", "risk of diabetes": prevention, not a problem they have.
+const PREVENT = /\b(without|avoid\w*|prevent\w*|don'?t want|risks?|chances?|protect\w*|causes?|causing|lowers?|never|no longer)\b[^.,;!?\n]{0,25}$/i;
+const GONE = /\b(no|not|never|doesn'?t|don'?t|isn'?t|aren'?t|won'?t|without|nahi|nahin)\b/i;
+const OWN = /\b(i|i'?m|i'?ve|me|my|mujhe|mere|mera|meri)\b/i;
+const ASKS_IN_GENERAL = /^\W*(does|do|is|are|can|could|will|why|what|which|how)\b/i;
+const PLANNING = /\b(train\w*|work ?outs?|exercis\w*|session|moves?|swap\w*|leg day|legs|squats?|deadlifts?|press|push-?ups?|lift\w*|run\w*|walk\w*|cardio|yoga|stretch\w*|gym|sports?|plan|goals?|muscle|strength|weight|eat\w*|food|diet|meals?|breakfast|lunch|dinner|snacks?|protein|carbs?|calories?|rice|roti|fruits?|supplements?|whey|creatine|khana|kha)\b/i;
+const SEVERE = /\b(sharp|shooting|stabbing|severe|constant|swollen|swell\w*|numb\w*|tingl\w*|worse|worsening|popped|giv(es|ing) way|gave way)\b/i;
+
+export type Saved = { conditions: string[]; injuries: (string | null | undefined)[] };
+
+/**
+ * What a health message gets: 'doctor' (only [doctorReply], no model call), 'plan' (a training or food question around
+ * something they saved: the coach answers and the doctor line is added), or null (not a health problem).
+ */
+export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'plan'; condition?: string } | null {
+  const text = message.replace(/[’‘]/g, "'");
+  const planning = PLANNING.test(text);
+  if (MEDICINE.test(text)) return { ask: 'doctor' };
+  let plan = false;
+  const mine = injuryAreas(saved.injuries).areas;
+  for (const c of text.split(/[.!?;।\n]+|\bbut\b/i)) {
+    if (ASKS_IN_GENERAL.test(c) && !OWN.test(c)) continue;
+    for (const s of SYMPTOMS) {
+      const m = s.exec(c);
+      if (!m || GONE.test(m[0]) || PREVENT.test(c.slice(0, m.index)) || denied(c, m) || /^\W*(any ?more|nahi|nahin|is gone|went away)\b/i.test(c.slice(m.index + m[0].length))) continue;
+      const here = injuryAreas([m[0]]).areas;
+      if (planning && here.size && [...here].every((a) => mine.has(a)) && !SEVERE.test(text)) plan = true;
+      else return { ask: 'doctor' };
+    }
+    for (const k of CONDITIONS) {
+      const m = new RegExp(`${HAS}[^.?!\\n]{0,25}\\b(?:${k.said})\\b`, 'i').exec(c);
+      if (!m || GONE.test(m[0]) || PREVENT.test(m[0].replace(/\S+$/, '')) || PREVENT.test(c.slice(0, m.index))) continue;
+      if (planning && [...k.saved, ...COVERS_ANY].some((x) => saved.conditions.includes(x))) plan = true;
+      else return { ask: 'doctor', condition: k.saved.find((x) => IN_PLATE.has(x)) };
+    }
+  }
+  return plan ? { ask: 'plan' } : null;
+}
+
+export const doctorReply = (condition?: string) => (condition ? `${DOCTOR_REPLY}\n\n${IN_APP}` : DOCTOR_REPLY);
