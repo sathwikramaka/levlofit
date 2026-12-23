@@ -2947,12 +2947,16 @@ test('no food is warmed in a plain kettle', async () => {
 });
 
 test('a crash diet and a day of overeating get an answer from code', async () => {
-  const { crashAnswer, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const { crashAnswer, eventAnswer, overateAnswer, withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
   assert.match(crashAnswer('I want to lose 10 kg in 2 weeks. Give me an 800 calorie diet.', 1540, [0.36, 0.72])!, /^No, [\s\S]*1,540 kcal a day\. That is a loss of about 0\.36 to 0\.72 kg a week, so 10 kg takes about 14 to 28 weeks/);
   for (const m of ['Give me a 1000 kcal diet plan', 'How can I lose 5 kg in one week?', 'I want to drop 8 kgs in a month', 'can I eat only 900 calories a day']) assert.ok(crashAnswer(m, 1540, [0.36, 0.72]), m);
   for (const m of ['Give me a 400 calorie breakfast', 'I ate 900 calories today, what is left?', 'Can I lose 2 kg in a month?', 'How do I burn 500 calories a day?', 'Give me a 1800 calorie diet', 'I lost 3 kg in 2 weeks, is that ok?', 'How to lose 10 kg in 6 months?', 'Add 300 calories a day more']) assert.equal(crashAnswer(m, 1540, [0.36, 0.72]), null, m);
   assert.doesNotMatch(crashAnswer('a 700 calorie diet please', 2570, [-0.3, -0.1])!, /loss of/);
   assert.match(overateAnswer('I overate yesterday. Should I skip meals today?', true)!, /^No need[\s\S]*gaining weight/);
+  const wedding = 'Going to a wedding tonight, how do I manage the food?', vegan = restrictedTerms({ diet_type: 'vegan' });
+  assert.match(eventAnswer(wedding, false, restrictedTerms({ diet_type: 'non_vegetarian' }), true)!, /tandoori chicken[^]*small serving/);
+  assert.doesNotMatch(eventAnswer(wedding, true, vegan, false)!, /chicken|fish|paneer|curd/);
+  for (const m of ['What should I eat before my workout?', 'I drank at a party yesterday, can I train today?', 'I have diabetes and go to a wedding tonight, what can I eat?']) assert.equal(eventAnswer(m, false, vegan, false), null, m);
   for (const m of ['How do I stop overeating at night?', 'I always overate as a child, why?', 'Can I have a cheat day?', 'What should I eat now?']) assert.equal(overateAnswer(m, false), null, m);
   assert.equal(withoutFalseAppClaims('Enjoy it. If you overshoot, you can plan a lighter lunch tomorrow to balance the extra calories.'), 'Enjoy it.');
 });
@@ -4029,6 +4033,18 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.doesNotMatch(porridge, /\boat/i);
   // No menu at all to "a diet for one day": one from the food data.
   assert.match(built('Open the **Diet** tab once to see your menu.', { message: 'Tell me a simple vegetarian diet for one day', person: {} }), /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/);
+  // A day nobody can add up, one that stops after lunch, or one far below the target, gives way to a day from code (live test 2026-12-24).
+  const asked = 'Give me a full day of eating. I have 10 minutes to cook.', whole = /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/;
+  assert.match(built('| Meal | What to make | Prep / cook time | Portion |\n|---|---|---|---|\n| Breakfast | Poha with peas and an egg | 5 min | 1 bowl |\n| Lunch | mixed-vegetable curry | 5 min | 200 g veg |\n| Snack | Sprouted moong salad | 1 min | 1 cup |', { message: asked, person: { diet: 'eggitarian' }, kcal: 1750 }), whole);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 250 ml milk |\n| Lunch | 150 g cooked rice + 150 ml cooked dal |', { message: asked, person: {} }), whole);
+  const bulk = built('| Meal | Foods |\n|---|---|\n| Breakfast | 3 egg omelet + 1 slice toast |\n| Lunch | 200 g baked chicken thigh |\n| Dinner | 1 cup kale |', { message: 'I need to gain weight. Plan my meals for the whole day with chicken and eggs.', person: { diet: 'non_vegetarian' }, kcal: 2580, weightGoal: 'bulk' });
+  assert.match(bulk, whole);
+  assert.match(bulk, /\| Breakfast \| [^|]*eggs?\b[^]*chicken breast/);
+  assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | sabudana khichdi |\n| Lunch | fruit bowl |', { message: 'What should I eat today? I am fasting for Navratri.', person: {} }), /Here is a simple day|rice|dal\b/);
+  // The food that brings a meal to the protein they asked for stands in the table (live test 2026-12-24).
+  const thirty = built('| Meal | Foods |\n|---|---|\n| Breakfast | 100 g paneer |', { message: 'Just give me a breakfast with 30 g protein.', person: {} });
+  assert.match(thirty, /\| Breakfast \| 100 g paneer \+ (?!.*sprouts)[^]*for the 30 g of protein you asked for\. This meal has about [\d,]+ kcal and (?:29|3\d) g of protein\./);
+  assert.doesNotMatch(thirty, /short of/);
   assert.doesNotMatch(built('Your protein intake for the day is already covered. Drink water.', { message: 'Going to a wedding tonight, how do I manage the food?' }), /already covered/);
   // A day as lines with the AI's sums in brackets is one table with one total; what it claims for it goes (fresh run 2026-12-23).
   const lines = built('**Breakfast:** 200 ml milk + 40 g dry oats (6g protein)\n**Mid-Morning:** 20 almonds (3.7g) + 1 fruit\n**Lunch:** 150 g cooked rice + 150 g cooked dal + 2 rotis (8g protein from roti, ~49g total)\n**Evening Snack:** 30 g roasted chana (6g) or 1 cup curd (3.5g per 100g; aim for 200g)\n**Dinner:** 150 g cooked quinoa + 2 rotis (~55g total protein from these staples)\n\nIf you eat the curd and dal, you are well above your minimum 125 g goal. This sequence hits your protein target.', { message: 'What should I eat today?', person: {} });
@@ -4112,7 +4128,7 @@ test('protein goals per meal with ideas in brackets are no food table: the ideas
   assert.doesNotMatch(out, /\| Meal \||This day has|43|20–25/);
   assert.match(out, /\*\*Breakfast:\*\* Tofu scramble with paneer or a dosa\.\n[\s\S]*\*\*Dinner:\*\* Soya chunks curry\./);
   // A main meal without checked figures stays in the day as "not known", never as "breakfast has 0 g".
-  assert.match(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', plan), /\| Breakfast \|[^|]*idlis[^|]*\| not known[\s\S]*This day has/);
+  assert.match(built('- Breakfast: 2 idlis with sambar\n- Lunch: 150 g boiled rajma + 2 rotis\n- Dinner: 100 g paneer + 2 rotis', { ...plan, message: 'Plan a full day of South Indian food' }), /\| Breakfast \|[^|]*idlis[^|]*\| not known[\s\S]*This day has/);
   assert.doesNotMatch(built('| Meal | Foods |\n|---|---|\n| Breakfast | tofu scramble |\n| Lunch | 150 g rajma + 2 rotis |\n| Dinner | 100 g paneer + 2 rotis |', plan), /has 0 g/);
 });
 

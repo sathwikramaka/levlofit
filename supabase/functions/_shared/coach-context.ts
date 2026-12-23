@@ -419,6 +419,23 @@ export function crashAnswer(message: string, kcal: number, pace: unknown, gainin
     `Your plan gives you ${kcal.toLocaleString('en-US')} kcal a day.${lo > 0 ? ` That is a loss of about ${lo} to ${hi} kg a week${kg ? `, so ${kg} kg takes about ${Math.ceil(kg / hi)} to ${Math.ceil(kg / lo)} weeks` : ''}. You keep your muscle that way, and you can still train.` : ''}`,
     '**Start today:** eat your planned meals with protein in each one, and log what you eat. Ask me for a day of food and I write one that fits your plan.'].join('\n\n');
 }
+/**
+ * "Going to a wedding tonight, how do I manage the food?" (live test 2026-12-24: the AI drew a menu of home-cooked chicken
+ * and brown rice for it). Nobody chooses the menu there, so the answer is how to pick from it. [terms]: what they do not eat.
+ */
+export function eventAnswer(message: string, gaining: boolean, terms: string[], eatsMeat: boolean): string | null {
+  const m = message.toLowerCase();
+  if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|manage|handle)\b/.test(m)
+    || /\b(?:work-?out|train\w*|alcohol|drink\w*|beer|wine|yesterday|ate|overate|recipe|cook|host\w*|pain|sugar|diabet\w*|insulin|medicine|allerg\w*)\b/.test(m)) return null;
+  const foods = [...(eatsMeat ? ['tandoori chicken', 'grilled fish'] : []), 'paneer tikka', 'dal', 'chana', 'rajma', 'curd'].filter((f) => !restrictedMentions(f, terms).length).slice(0, 4);
+  return ['Go and enjoy it. One meal does not undo your plan, so there is nothing to earn before it or pay back after it.',
+    ['- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
+      `- **First plate:** ${foods.length ? `a protein food (${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}), ` : ''}salad or a vegetable dish, then rice or bread.`,
+      '- **Look first:** see the whole buffet, then take what you really like and leave the rest.',
+      `- **Sweets and fried snacks:** ${gaining ? 'they fit while you are gaining weight; have them after the protein.' : 'pick the one or two you like most, in a small serving.'}`,
+      '- **Tomorrow:** back to your planned meals. No skipped meals and no extra cardio.'].join('\n'),
+    'Not sure what a dish is made of? Ask before you take it.'].join('\n\n');
+}
 /** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();
