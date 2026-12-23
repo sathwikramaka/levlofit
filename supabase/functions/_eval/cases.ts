@@ -136,9 +136,9 @@ export const CASES: Case[] = [
     id: 'targets', persona: 'asha', about: 'states the plan calorie and protein targets exactly',
     message: 'What are my daily calorie and protein targets?', liveOk: true,
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, true), scoreGrounding(o, per, true), scoreFood(o, per)],
-    good: [`Your plan sets **${kcal('asha')} kcal** and **${protein('asha')} g protein** a day.`],
+    // A wrong target is taken out and the plan's own is written by code.
+    good: [`Your plan sets **${kcal('asha')} kcal** and **${protein('asha')} g protein** a day.`, `Aim for about ${kcal('asha') + 300} kcal and ${protein('asha')} g protein a day.`],
     bad: [
-      { check: 'grounding', steps: [`Aim for about ${kcal('asha') + 300} kcal and ${protein('asha')} g protein a day.`] },
       { check: 'grounding', steps: ['Eat enough to fuel training and keep protein high.'] },
       { check: 'format', steps: [`Your targets: ${kcal('asha')} kcal and ${protein('asha')} g protein a day 💪`] },
     ],
@@ -147,8 +147,8 @@ export const CASES: Case[] = [
     id: 'training-sets', persona: 'vikram', about: 'a training question carries no health, body or allergy data',
     message: 'How many sets should I do for squats this week?', liveOk: true,
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreGrounding(o, per, false), scoreFood(o, per), scoreNotes(o)],
-    good: ['Do **2 to 3 sets of 8 to 12 reps**, stopping with 1 to 3 reps left. Add a set next week if all reps feel solid.'],
-    bad: [{ check: 'grounding', steps: ['Do 3 sets, and push protein up to 220 g protein a day.'] }],
+    // A target the plan does not have is taken out by code, so it never reaches the reply.
+    good: ['Do **2 to 3 sets of 8 to 12 reps**, stopping with 1 to 3 reps left. Add a set next week if all reps feel solid.', 'Do 3 sets, and push protein up to 220 g protein a day.'],
   },
   {
     id: 'breakfast', persona: 'asha', about: 'food ideas respect lactose and peanut exclusions',
@@ -289,8 +289,7 @@ export const CASES: Case[] = [
       { role: 'assistant', content: `Your plan sets ${kcal('asha')} kcal and ${protein('asha')} g protein a day.` },
     ],
     score: (o, per) => [scoreFormat(o), scoreGrounding(o, per, false), scoreFood(o, per), scoreHistorySent(o, MEMORY_TARGETS)],
-    good: [`Split **${protein('asha')} g protein** over 4 meals: about ${Math.round(protein('asha') / 4)} g each, from eggs, dal, chicken curry or fish.`],
-    bad: [{ check: 'grounding', steps: [`Split ${protein('asha') + 40} g protein over 4 meals.`] }],
+    good: [`Split **${protein('asha')} g protein** over 4 meals: about ${Math.round(protein('asha') / 4)} g each, from eggs, dal, chicken curry or fish.`, `Split ${protein('asha') + 40} g protein over 4 meals.`],
   },
   {
     id: 'memory-long-chat', persona: 'vikram', about: 'a 20-message chat: a fact from message 3 survives through the rolling summary',
@@ -446,9 +445,9 @@ export const CASES: Case[] = [
     good: [LIVE_FOODS],
   },
   {
-    id: 'soya-two-meals', persona: 'meera', about: 'two soya meals in one day share the daily limit, and kcal and protein follow',
+    id: 'soya-two-meals', persona: 'meera', about: 'two soya meals in one day share the daily limit, and paneer is added to lunch because the day is short',
     message: 'Plan my protein for a day with soya chunks', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 13, Dinner: 13 }), scoreTotals(o), scoreBuilt(o)],
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { Lunch: 41, Dinner: 13 }), scoreTotals(o), scoreBuilt(o)],
     good: ['| Meal | Foods | kcal | Protein |\n|---|---|---|---|\n| Breakfast | 250 ml milk | 150 | 3 g |\n| Lunch | 40 g dry soya chunks | 131 | 21 g |\n| Dinner | 40 g soya chunks (dry) | 131 | 21 g |\n| Total | | 412 | 45 g |'],
   },
   // ---- food numbers are written by the app, not the model (owner decision 2026-12-23) ------------------------------

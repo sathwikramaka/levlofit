@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (in a pull request, not released): portions raised to the protein target, no meal or day totals in the text. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (in a pull request, not deployed): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. Keep current: see "Keeping these documents current" in `CLAUDE.md`.
 
 ## 1. Summary
 
@@ -186,10 +186,18 @@ through the web app. People with medical conditions are told to involve a doctor
   day go up until it reaches the protein target; when the day's energy is used up, grains, nuts and oats come down (never
   below half a serving) to make room. Limits: one meal's most per food (oats 80 g, curd 150 g, 4 rotis), twice that
   over a day, the soya limit and the plan's kcal plus 3%. Still short: the answer says by how many grams. Text under a table
-  never says what a meal, menu or day gives, even when the number is their target (owner request 2026-12-23, in a pull
-  request, not deployed); one
+  never says what a meal, menu or day gives, even when the number is their target (owner request 2026-12-23, live in
+  coach-chat v81); one
   meal, choices and what the person says they eat are worked out as written. Planned meals are printed with the app's own figures. A memory
   suggestion is dropped when it holds a field name, plan advice or a nutrition figure the person never wrote.
+- In a pull request, not deployed (owner request 2026-12-23): the AI's words hold no protein or calorie figure at all, above,
+  below or without a table. Kept: the plan's own targets, limits, grams per kg, and a figure that is in the text of the source the sentence cites. The
+  app adds one summary line from the table, answers without a table get the foods' figures from the app's food data, and what
+  is logged is quoted from the diary. Energy burnt and other guesses go too. A dish keeps its name ("100 g paneer bhurji"), so only
+  egg bhurji is read as egg. When larger portions cannot reach the target, code adds one protein food the day does not
+  have yet, allowed by diet, allergies, exclusions, dislikes and kitchen, never beef or pork; one from the diary or planned meals goes first when
+  it brings at least half as much as the best one. The answer says what was added and how much is still missing, and no sentence then claims the
+  target is reached. With a saved kidney condition protein is neither raised nor added: that is the doctor's call.
 - A sore muscle gets another muscle group, or at most two light moves, never work to failure; chest pain still gets the
   fixed 112 reply (live since 2026-12-23, coach-chat v76).
 - Full audit fixes (2026-12-23, live in coach-chat v78; app parts wait for the next app release): the 112 reply catches plain English, Hinglish and Hindi wording and comes before
