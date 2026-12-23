@@ -110,12 +110,17 @@ const num = (facts: FoodFacts, code: string, m: Macro): number | null => {
 const known = (facts: FoodFacts, f: Food) => MACROS.every((m) => num(facts, f.code, m) !== null);
 const tidy = (v: number) => (v >= 5 || v === 0 ? Math.round(v) : Math.round(v * 10) / 10);
 
-type Item = { food: Food; amount: number; prep: string };
+type Item = { food: Food; amount: number; prep: string }; // prep: "grilled", or the dish as written ("paneer bhurji")
 const value = (facts: FoodFacts, i: Item, m: Macro) => (i.amount * i.food.per * num(facts, i.food.code, m)!) / 100;
 const label = (i: Item) => {
   const { food: f, amount: a } = i;
   const n = String(Math.round(a * 10) / 10);
-  return (f.unit === 'pc' ? `${n} ${a > 1 ? f.many : f.name}` : `${n} ${f.unit} ${f.name}`) + (i.prep ? `, ${i.prep}` : '');
+  const name = f.unit === 'pc' && a > 1 ? f.many! : f.name, whole = f.unit === 'pc' ? `${n} ${name}` : `${n} ${f.unit} ${name}`;
+  if (!i.prep) return whole;
+  // A dish keeps its name: "paneer, bhurji" was read as egg bhurji and warned about (live test 2026-12-23).
+  if (!DISH.test(i.prep)) return `${whole}, ${i.prep}`;
+  const [first, dish] = i.prep.split(' ');
+  return name.endsWith(first) ? `${whole} ${dish}` : `${whole.replace(/ \([^)]*[a-z]\)$/i, (m) => (/\d/.test(m) ? m : ''))} (${i.prep})`;
 };
 
 /** The foods sent with a food question: names for all, and the protein of a usual portion for the protein foods. */
@@ -132,6 +137,7 @@ export function foodFiguresBlock(facts: FoodFacts, terms: string[], soyaCap: num
 // Foods and dishes made from a listed food whose figures are not the plain food's, and foods the app has no row for.
 const UNCHECKED = /\b(tofu|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:hung|greek|strained|thick)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:peanut|almond|nut) butter|butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|roasted chana|bread|toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg whites?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
 const PREP = /\b(curry|masala|bhurji|tikka|stir[\s\u2010-\u2014-]?fr(?:y|ied)|grilled|roasted|saut[ée]+d|porridge|salad|bhaji|tandoori|steamed|soaked|scrambled)\b/i;
+const DISH = /\b([a-z]{3,})\s+(curry|masala|bhurji|tikka|bhaji|salad|porridge)\b/i;
 const DRY = /\b(dry|raw|uncooked)\b/i;
 const WET = /\b(cooked|boiled|soaked|rehydrated|steamed|grilled|roasted|curry|bowls?|cups?|katoris?|ml)\b/i;
 const AMOUNT = /(\d+(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d+(?:\.\d+)?))?\s*(kg|g|gm|grams?|ml|litres?|l)\b/i;
@@ -148,7 +154,8 @@ const plainText = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u00a0\u2009\
 
 /** The checked food in one item, its portion, and whether the text gave the amount; null when there is none. */
 function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said: boolean }) | null {
-  const t = plainText(text);
+  // "2 rotis (30 g flour each)" is this file's own label: the grams are of one piece.
+  const t = plainText(text).replace(/\(\s*\d+\s*g\s+\w+\s+each\s*\)/i, ' ');
   if (UNCHECKED.test(t)) return null;
   const hits = FOODS.filter((f) => !f.not?.test(t)).flatMap((f) => { const m = f.re.exec(t); return m ? [{ f, at: m.index }] : []; });
   if (!hits.length) return null;
@@ -176,7 +183,10 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
       amount = p ? count(p[1]) : after ? Number(after[1]) : null;
     }
   }
-  const prep = PREP.exec(t)?.[1]?.toLowerCase() ?? '';
+  const dish = DISH.exec(t.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' '));
+  // "Bhurji (paneer)": the dish is named after its food, or it reads as egg.
+  const of = /\bbhurji\b/i.test(t) && !dish ? /\b(paneer|tofu|soya?|chana|mushroom|gobi|besan)\b/i.exec(t)?.[1] : null;
+  const prep = (dish ? `${dish[1]} ${dish[2]}` : of ? `${of} bhurji` : PREP.exec(t)?.[1] ?? '').toLowerCase();
   const said = amount !== null && amount > 0;
   return { food, amount: said ? amount! : food.portion, said, prep: food.name.includes(prep) || /^(soaked|steamed|roasted)$/.test(prep) ? '' : prep };
 }
@@ -205,7 +215,24 @@ function readCell(cell: string, facts: FoodFacts, context: string): Part[] {
 // ---- the day's portions --------------------------------------------------------------------------------------------
 
 const NO_LIMITS = { soyaCap: null, proteinG: null, kcal: null, message: '' };
-export type Limits = { soyaCap: number | null; proteinG: number | null; kcal: number | null; message: string };
+export type Limits = {
+  soyaCap: number | null; proteinG: number | null; kcal: number | null; message: string;
+  person?: Person; // without it no food is added
+};
+/** Who the day is for. [terms]: food words they must not be offered (restrictedTerms). [saved]: foods in their diary and planned meals. */
+export type Person = { diet: string | null; terms: string[]; saved: string; savedCodes: string[]; said: string[]; noCooking: boolean; kidney: boolean };
+
+const NOT_LIKED = /\b(dislikes?|hates?|don'?t (?:like|eat|want|have)|doesn'?t (?:like|eat|want)|do not (?:like|eat|want)|does not (?:like|eat)|can'?t (?:eat|have|stand)|cannot eat|avoids?|allerg\w*|intoleran\w*|no|not|without|never|sick of|bored of|tired of)\b/i;
+/** Protein foods the code may add to a day: allowed by diet, allergies, dislikes and kitchen, and not in it yet. */
+function addable(items: Item[], facts: FoodFacts, p: Person): Food[] {
+  const words = (f: Food) => new RegExp(`\\b(?:${f.name.replace(/\b(cooked|dry|raw|boiled|breast|chunks|kidney|beans)\b/g, '').match(/[a-z]+/g)!.join('|')})s?\\b`, 'i');
+  const refused = p.said.flatMap((x) => plainText(x.replace(/’/g, "'")).split(/[.?!;\n]+|\bbut\b/)).filter((x) => NOT_LIKED.test(x));
+  return FOODS.filter((f) => f.fit === 'protein' && f.state !== 'dry' && f.name !== 'besan (gram flour)' && !/^cooked \w+ dal$/.test(f.name) && known(facts, f) &&
+    !items.some((i) => i.food.re.test(f.name) || f.re.test(i.food.name)) && !restrictedMentions(f.name, p.terms).length && !refused.some((x) => f.re.test(x) || words(f).test(x)) &&
+    // Meat, fish and eggs only for someone whose saved diet has them.
+    (!/chicken|fish/.test(f.name) || p.diet === 'non_vegetarian') && (!/egg/.test(f.name) || p.diet === 'non_vegetarian' || p.diet === 'eggitarian') &&
+    (!p.noCooking || /^(milk|curd|paneer)$/.test(f.name)));
+}
 
 /** Soya chunks over all [items] within the plan's limit, scaled down in 5 g steps. True when something was cut. */
 function capSoya(items: Item[], cap: number | null): boolean {
@@ -231,16 +258,16 @@ const UNKNOWN_KCAL = 150;
  * Portions of a day the coach plans: no larger than one meal's, and moved until the day has the plan's protein within its
  * kcal (owner request 2026-12-23). Protein foods already in the day go up, the leanest first; when the energy is used up,
  * grains, nuts and oats come down to make room. [meals]: the items by meal. [unknown]: foods without figures.
- * True when no food was held at an amount the person gave, so a day still short is short because of the limits.
+ * [atLimits]: no food was held at an amount the person gave, so a day still short is short because of the limits.
+ * [added]: the one protein food put in when raising portions was not enough (owner request 2026-12-23).
  */
-function fitDay(meals: Item[][], facts: FoodFacts, l: Limits, unknown: number): boolean {
-  const items = meals.flat();
+function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, unknown: number): { atLimits: boolean; added?: { item: Item; meal: number } } {
   const asked = itemsOf(plainText(l.message)).map((x) => readItem(x, facts)).filter((x) => x?.said);
-  const free = items.filter((i) => !asked.some((x) => x!.food.code === i.food.code && x!.amount === i.amount));
+  const free = meals.flat().filter((i) => !asked.some((x) => x!.food.code === i.food.code && x!.amount === i.amount));
   for (const i of free) i.amount = Math.min(i.amount, i.food.max);
-  if (!l.proteinG || !l.kcal) return false;
-  const all = free.length === items.length;
-  const sum = (m: Macro) => items.reduce((n, i) => n + value(facts, i, m), 0);
+  if (!l.proteinG || !l.kcal) return { atLimits: false };
+  const atLimits = free.length === meals.flat().length;
+  const sum = (m: Macro) => meals.flat().reduce((n, i) => n + value(facts, i, m), 0);
   // As the table shows it: rounded per meal.
   const protein = () => meals.reduce((n, p) => n + Math.round(p.reduce((k, i) => k + value(facts, i, 'protein_g'), 0)), 0);
   const step = (i: Item, m: Macro) => (i.food.step * i.food.per * num(facts, i.food.code, m)!) / 100;
@@ -250,8 +277,8 @@ function fitDay(meals: Item[][], facts: FoodFacts, l: Limits, unknown: number): 
   const grams = (of: Item[], code: string) => of.reduce((n, x) => n + (x.food.code === code ? x.amount * x.food.per : 0), 0);
   // One step more of a food: within one meal's portion, twice that over the day, and the plan's soya limit.
   const canGrow = (i: Item) => {
-    const { code, step: s, per, max } = i.food, meal = meals.find((p) => p.includes(i))!;
-    return grams(meal, code) + s * per <= max * per && grams(items, code) + s * per <= 2 * max * per && !(code === SOYA && grams(items, SOYA) + s > (l.soyaCap ?? 0));
+    const { code, step: s, per, max } = i.food, meal = meals.find((p) => p.includes(i))!, all = meals.flat();
+    return grams(meal, code) + s * per <= max * per && grams(all, code) + s * per <= 2 * max * per && !(code === SOYA && grams(all, SOYA) + s > (l.soyaCap ?? 0));
   };
   const canDrop = (i: Item) => i.amount - i.food.step >= i.food.portion / 2;
   const down = () => free.filter((i) => i.food.fit === 'energy' && canDrop(i)).sort((a, b) => lean(a) - lean(b))[0];
@@ -267,24 +294,55 @@ function fitDay(meals: Item[][], facts: FoodFacts, l: Limits, unknown: number): 
     if (!pick) break;
     pick.amount -= pick.food.step;
   }
-  let best = protein(), kept = items.map((i) => i.amount);
-  for (let n = 0; n < 400 && best < l.proteinG; n++) {
-    const up = free.filter((i) => i.food.fit === 'protein' && canGrow(i)).sort((a, b) => lean(b) - lean(a));
-    // Every protein food at its limit: grains, nuts and oats add what still fits in the day's energy.
-    const pick = up.length ? up.find(fits) : free.filter((i) => i.food.fit === 'energy' && canGrow(i) && fits(i)).sort((a, b) => lean(b) - lean(a))[0], less = down();
-    if (pick) pick.amount += pick.food.step;
-    else if (up.length && less && lean(less) < lean(up[0])) less.amount -= less.food.step;
-    else break;
-    if (protein() > best) (best = protein(), kept = items.map((i) => i.amount));
+  if (l.person?.kidney) return { atLimits: false }; // how much protein is their doctor's call: nothing is pushed up
+  const raise = () => {
+    const items = meals.flat();
+    let best = protein(), kept = items.map((i) => i.amount);
+    for (let n = 0; n < 400 && best < l.proteinG!; n++) {
+      const up = free.filter((i) => i.food.fit === 'protein' && canGrow(i)).sort((a, b) => lean(b) - lean(a));
+      // Every protein food at its limit: grains, nuts and oats add what still fits in the day's energy.
+      const pick = up.length ? up.find(fits) : free.filter((i) => i.food.fit === 'energy' && canGrow(i) && fits(i)).sort((a, b) => lean(b) - lean(a))[0], less = down();
+      if (pick) pick.amount += pick.food.step;
+      else if (up.length && less && lean(less) < lean(up[0])) less.amount -= less.food.step;
+      else break;
+      if (protein() > best) (best = protein(), kept = items.map((i) => i.amount));
+    }
+    items.forEach((i, n) => (i.amount = kept[n])); // room made for nothing is given back
+  };
+  const start = meals.flat().map((i) => i.amount);
+  raise();
+  // Still short: one protein food more, the one that brings the day closest, a food they already eat first when it is near.
+  let added: { item: Item; meal: number } | undefined;
+  if (l.person && protein() < l.proteinG && !/\bonly\b/i.test(l.message)) {
+    const p = l.person, items = meals.flat(), before = protein(), after = items.map((i) => i.amount);
+    const set = (amounts: number[]) => items.forEach((i, n) => (i.amount = amounts[n]));
+    let top = { score: 0, amounts: after, item: null as Item | null, meal: -1, amount: 0 };
+    for (const food of addable(items, facts, p)) {
+      const where = /^milk$/.test(food.name) ? /breakfast|snack|morning|evening|bed/i : /curd|egg/.test(food.name) ? /breakfast|lunch|dinner|supper|snack/i : /lunch|dinner|supper/i;
+      const meal = labels.map((x, n) => n).filter((n) => where.test(labels[n])).sort((a, b) => meals[a].reduce((k, i) => k + value(facts, i, 'protein_g'), 0) - meals[b].reduce((k, i) => k + value(facts, i, 'protein_g'), 0))[0];
+      if (meal === undefined) continue;
+      const item: Item = { food, amount: 0, prep: '' };
+      set(start);
+      meals[meal].push(item), free.push(item);
+      raise();
+      const score = Math.min(protein(), l.proteinG) + (food.re.test(p.saved) || p.savedCodes.includes(food.code) ? 5 : 0);
+      if (item.amount >= food.portion / 2 && (protein() >= before + 5 || protein() >= l.proteinG) && score > top.score) top = { score, amounts: items.map((i) => i.amount), item, meal, amount: item.amount };
+      meals[meal].pop(), free.pop();
+    }
+    set(top.amounts);
+    if (top.item) {
+      top.item.amount = top.amount;
+      meals[top.meal].push(top.item), free.push(top.item);
+      added = { item: top.item, meal: top.meal };
+    }
   }
-  items.forEach((i, n) => (i.amount = kept[n])); // room made for nothing is given back
-  if (unknown) return all; // their energy is not known, so the day is not filled up
+  if (unknown) return { atLimits, added }; // their energy is not known, so the day is not filled up
   for (let n = 0; n < 200 && sum('kcal') < l.kcal * 0.93; n++) {
     const pick = free.filter((i) => i.food.fit === 'energy' && canGrow(i) && fits(i)).sort((a, b) => a.amount / a.food.portion - b.amount / b.food.portion)[0];
     if (!pick) break;
     pick.amount += pick.food.step;
   }
-  return all;
+  return { atLimits, added };
 }
 
 // ---- tables --------------------------------------------------------------------------------------------------------
@@ -297,13 +355,15 @@ const isItem = (p: Part): p is { item: Item; said: boolean } => 'item' in p;
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]);
 
 /** A food table written by code. [isList]: a food a row, no meal names. [total]: the rows belong together and add up. */
-function build(rows: Row[], heads: string[], restHeads: string[], isList: boolean, facts: FoodFacts, l: Limits, total: boolean): Built {
+function build(rows: Row[], heads: string[], restHeads: string[], isList: boolean, facts: FoodFacts, l: Limits, total: boolean, meals = !isList): Built {
   const parts = rows.map((r) => r.cells.flat().filter(isItem).map((p) => p.item));
-  const all = parts.flat();
+  let all = parts.flat();
   const others = [...new Set(rows.flatMap((r) => r.cells.flat()).flatMap((p) => (isItem(p) ? [] : [p.other])))];
   const day = !isList && total && oneDay(rows.map((r) => r.label));
   const cut = total ? capSoya(all, l.soyaCap) : parts.map((p) => capSoya(p, l.soyaCap)).some(Boolean);
-  const atLimits = day && !theirDay(l.message) && fitDay(parts, facts, l, others.filter((o) => !SIDE.test(plainText(o))).length);
+  const fit = day && !theirDay(l.message) ? fitDay(parts, rows.map((r) => r.label), facts, l, others.filter((o) => !SIDE.test(plainText(o))).length) : null;
+  if (fit?.added) rows[fit.added.meal].cells[0].push({ item: fit.added.item, said: false });
+  all = parts.flat();
   // Rounded per row, and the total adds up the rounded rows, so what is shown always sums.
   const figures = parts.map((p) => (p.length ? MACROS.map((m) => Math.round(p.reduce((n, i) => n + value(facts, i, m), 0))) : null));
   const text = (p: Part) => (isItem(p) ? label(p.item) : p.other.replace(/\s*\((?:[^)]*\d[^)]*)\)/g, ''));
@@ -314,9 +374,19 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
   if (total && rows.length > 1) lines.push(join([`**Total**`, ...[...heads.slice(1), ...restHeads].map(() => ''), ...sums.map((s) => `**${s.toLocaleString('en-US')}**`)]));
   const notes: string[] = [];
   if (cut) notes.push(`Soya chunks are kept to your plan's limit of ${l.soyaCap} g dry a day.`);
+  const amount = (k: number, p: number) => `${k.toLocaleString('en-US')} kcal and ${p} g of protein`;
+  if (fit?.added) notes.push(`I added ${label(fit.added.item)} to ${rows[fit.added.meal].label.replace(/[*_]|\s*\(.*\)/g, '').trim().toLowerCase()} to bring the day closer to your protein target.`);
+  // One line that sums the table up, whatever kind it is: the words around it hold no figures.
+  const given = figures.filter((f) => f !== null), least = (k: number) => Math.min(...given.map((f) => f[k])), top = (k: number) => Math.max(...given.map((f) => f[k]));
+  if (given.length && !(day && l.proteinG && l.kcal)) {
+    if (total && rows.length > 1) notes.push(`Together that is about ${amount(sums[0], sums[1])}.`);
+    else if (rows.length === 1 && meals) notes.push(`This meal has about ${amount(sums[0], sums[1])}.`);
+    else if (isList && given.length > 1) { const n = figures.findIndex((f) => f?.[1] === top(1)); notes.push(`Most protein in this list: ${label(parts[n][0])}, ${top(1)} g.`); }
+    else if (given.length > 1) notes.push(`Each row is one choice: ${least(1)} to ${top(1)} g of protein and ${least(0)} to ${top(0)} kcal.`);
+  }
   if (day && l.proteinG && l.kcal) {
     const gap = l.proteinG - sums[1];
-    notes.push(`This day has about ${sums[0].toLocaleString('en-US')} kcal and ${sums[1]} g of protein; your plan's targets are ${l.kcal.toLocaleString('en-US')} kcal and ${l.proteinG} g.${gap > 0 ? ` It is about ${gap} g of protein short${atLimits ? ": larger portions of these foods would go over a normal serving or your plan's limits" : ''}.` : ''}`);
+    notes.push(`This day has about ${sums[0].toLocaleString('en-US')} kcal and ${sums[1]} g of protein; your plan's targets are ${l.kcal.toLocaleString('en-US')} kcal and ${l.proteinG} g.${gap > 0 ? ` It is about ${gap} g of protein short${fit?.atLimits ? ": larger portions of these foods would go over a normal serving or your plan's limits" : ''}.` : ''}`);
   }
   if (missing.length) notes.push(!total ? `I have no checked figures for ${list([...new Set(missing)])}.` : `Not counted, because I have no checked figures for ${missing.length > 1 ? 'them' : 'it'}: ${list([...new Set(missing)])}.`);
   if (notes.length) lines.push('', notes.join(' '));
@@ -355,7 +425,7 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   const restCols = words.filter((c) => !foodCols.includes(c) && c !== amountAt && c !== 0);
   const context = `${head.join(' ')}`;
   const read = (r: string[]): Row => ({
-    label: r[0] ?? '',
+    label: wordsOnly(r[0] ?? '', NOTHING).text,
     cells: foodCols.map((c) => {
       const cell = r[c] ?? '', amount = amountAt === undefined ? '' : r[amountAt] ?? '';
       if (isList) {
@@ -366,7 +436,7 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
       const foods = itemsOf(cell), amounts = amount.split(/\s*\+\s*|,\s+/).filter(Boolean);
       return amount && foods.length === amounts.length ? foods.flatMap((f, k) => readCell(`${amounts[k]} ${f}`, facts, context)) : readCell(cell, facts, context);
     }),
-    rest: restCols.map((c) => gate(r[c] ?? '', facts, NOTHING, []).text),
+    rest: restCols.map((c) => wordsOnly(r[c] ?? '', NOTHING).text),
   });
   const parsed = rows.map(read);
   if (!parsed.some((r) => r.cells.flat().some(isItem))) {
@@ -382,7 +452,7 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   // Rows add up when the model gave them a total, or they are one day; three dinners to choose from do not.
   const labels = rows.map((r) => r[0] ?? '');
   const choice = [/breakfast/i, /lunch/i, /dinner|supper/i].some((m) => labels.filter((x) => m.test(x)).length > 1) || labels.some((x) => /\b(option|idea|choice)\b/i.test(x));
-  return build(parsed, heads, restCols.map((c) => head[c]), isList, facts, l, !byDay && !choice && (total || (!isList && oneDay(labels))));
+  return build(parsed, heads, restCols.map((c) => head[c]), isList, facts, l, !byDay && !choice && (total || (!isList && oneDay(labels))), byMeal);
 }
 
 /** The planned meals the app sent, as a table with the app's own figures; null when the sheet has none. */
@@ -414,219 +484,122 @@ const Q = String.raw`[*_]*[≈~+]?\s*(?:about\s+)?(\d{1,3}(?:[, ]\d{3})+|\d+(?:\
 const NUTRIENTS = 'protein|carb(?:s|ohydrates?)?|fat|fib(?:re|er)';
 const FIGURE = new RegExp(String.raw`${Q}\s*g(?:rams?)?[*_]*\s+(?:more\s+|extra\s+)?(?:of\s+)?[*_]*(?:${NUTRIENTS})\b|\b(?:${NUTRIENTS})[*_]*\s*[:=≈~]\s*${Q}\s*g\b|${Q}\s*k?cal(?:ories)?\b|${Q}\s*g(?=\s+per\s+100\s*g)`, 'gi');
 const macroOf = (figure: string): Macro | null => (/cal/i.test(figure) ? 'kcal' : /carb/i.test(figure) ? 'carb_g' : /fat/i.test(figure) ? 'fat_g' : /fib/i.test(figure) ? null : 'protein_g');
-const BURNT = /\bburn(?:s|t|ed|ing)?\b|\bexpend\w*\b/i;
-const GOAL = /\b(targets?|goals?|aim\w*|need|needs|should|recommend\w*|enough|per kg|a day|per day|daily|each day|per meal|each meal|a meal|limit)\b/i;
-const SUMS = /\b(totals?|adds? up|comes? to|gap|short|still need|more protein|left over|remaining|brings? (you|the day)|until you (reach|hit)|to (reach|hit|close) (the|your))\b|→|->/i;
-const MEAL_CLAIM = /\b(breakfast|lunch|dinner|snack|meal|dish|plate|bowl|recipe|combination|combo|swap|this|that|it)\b[^.]*\b(gives?|has|have|adds?|loses?|contains?|provides?|packs?|delivers?|is|gets? you)\b/i;
+const GAP = /\b(gap|short|still need|more protein|more grams|left over|remaining|until you (reach|hit)|to (reach|hit|close) (the|your))\b/i; // talk of what the day misses
 const SOURCE = /\b(IFCT|USDA|FoodData|Food Composition Tables?)\b|\b(values|figures|amounts)\b[^.]{0,40}\b(in|from) (your|the) plan\b/i;
 const numbers = (s: string) => [...s.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, '')));
 const hasFigure = (s: string) => new RegExp(FIGURE.source, 'i').test(plainText(s));
 
-/** The person's own numbers: by nutrient (targets, diary, what they wrote), and the lines that tie a number to a food. */
-export type Own = { by: Map<string, number[]>; lines: string[] };
-const NOTHING: Own = { by: new Map(), lines: [] };
-const amountOf = (m: RegExpMatchArray) => Number((m[1] ?? m[3] ?? m[5] ?? m[7]).replace(/[, ]/g, ''));
-const nutrientOf = (figure: string) => macroOf(figure) ?? 'fiber';
+/**
+ * What the words may state: the person's targets by nutrient, the text of the sources sent with the question (a cited
+ * figure must be in it), and their diary, which only code quotes.
+ */
+export type Own = { targets: Map<string, number[]>; sources: string; diary: { day: string; kcal: number; proteinG: number }[] | null; today: string }; // diary null: it could not be read
+const NOTHING: Own = { targets: new Map(), sources: '', diary: null, today: '' };
+const valuesOf = (m: RegExpMatchArray) => m.slice(1).filter((x) => x !== undefined).map((x) => Number(x.replace(/[, ]/g, '')));
 
-/** [data]: plan nutrition, diary and progress as sent. [left]: what is left to a target. [sheet], [theirs]: as written. */
-export function ownNumbers(data: unknown[], left: { protein: number[]; kcal: number[] }, sheet: string | null, theirs: string): Own {
-  const by = new Map<string, number[]>([['protein_g', [...left.protein]], ['kcal', [...left.kcal]]]);
-  const add = (k: string, n: number) => by.set(k, [...(by.get(k) ?? []), n]);
-  const lines: string[] = [];
+/** [nutrition]: the plan's targets. [theirs]: what the person wrote, which may name a target of their own. */
+export function ownNumbers(nutrition: unknown, theirs: string, more: Partial<Omit<Own, 'targets'>> = {}): Own {
+  const targets = new Map<string, number[]>();
+  const add = (k: string, n: number) => targets.set(k, [...(targets.get(k) ?? []), n]);
   const walk = (v: unknown, kind: string | null) => {
     if (typeof v === 'number') { if (kind) add(kind, v); }
-    else if (typeof v === 'string') { lines.push(v); if (kind) for (const n of numbers(v)) add(kind, n); }
     else if (Array.isArray(v)) for (const x of v) walk(x, kind);
-    else if (v && typeof v === 'object') {
-      for (const [k, x] of Object.entries(v)) walk(x, /protein/i.test(k) ? 'protein_g' : /kcal|energy|calorie/i.test(k) ? 'kcal' : /carb/i.test(k) ? 'carb_g' : /fat/i.test(k) ? 'fat_g' : kind);
-      if (typeof (v as { name?: unknown }).name === 'string') lines.push(JSON.stringify(v));
-    }
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, /protein/i.test(k) ? 'protein_g' : /kcal|energy|calorie/i.test(k) ? 'kcal' : /carb/i.test(k) ? 'carb_g' : /fat/i.test(k) ? 'fat_g' : /fib/i.test(k) ? 'fiber' : kind);
   };
-  for (const d of data) walk(d, null);
-  const texts = [...(sheet ?? '').split('\n'), ...theirs.split(/[.?!\n]+/)];
-  lines.push(...texts);
-  // The day's target and planned totals (first sheet line), and figures they wrote about no single food.
-  for (const x of [texts[0], ...theirs.split(/[.?!\n]+/).filter((y) => !namesFood(y))]) for (const m of plainText(x).matchAll(FIGURE)) add(nutrientOf(m[0]), amountOf(m));
-  return { by, lines };
+  walk(nutrition, null);
+  for (const x of theirs.split(/[.?!\n]+/)) if (!namesFood(x)) for (const m of plainText(x).matchAll(FIGURE)) for (const n of valuesOf(m)) add(macroOf(m[0]) ?? 'fiber', n);
+  return { ...NOTHING, ...more, targets };
 }
 
 const near = (a: number, b: number) => Math.abs(a - b) < 0.6;
-const MEAL_WORD = /\b(breakfast|lunch|dinner|supper|snack|pre-workout|post-workout)\b/i;
-const GIVES = /\b(gives?|giving|has|have|having|with|adds?|adding|contains?|containing|provides?|providing|packs?|delivers?|is|are|gets? you)\b[^.,;:]*$/i;
+type Figure = { at: number; end: number; kind: string; values: number[] };
+// Other ways to write one: "19% protein", "forty grams of protein", "28 grams per meal of protein". They state nothing the code can match, so they go.
+const LOOSE_FIGURE = /\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:of\s+)?protein\b|\bprotein\b[^.\d]{0,20}\d+(?:\.\d+)?\s*(?:%|percent)|\b(?:ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:[- ]\w+)?|(?:a|one|two|three|four|five|six|seven|eight|nine) (?:hundred|thousand)(?: \w+){0,3}?)\s+(?:g|grams?|k?cal\w*|calories)\b|\d+\s*g(?:rams?)?\s+(?:(?:per|a|each|every)\s+\w+\s+)of\s+protein\b|\d+(?:\.\d+)?\s*g\s*P\b|\d[\d,]*[- ]calories?\b|\b(?:calories|kcal|energy)\s*[:=]\s*(?:about |around |roughly |[≈~])?\d[\d,]*/gi;
+const GRAMS = /[≈~+]?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:g|grams?)\b/gi;
+const GIVES = /(?:\b(?:gives?|giving|provid(?:es?|ing)|contains?|containing|suppl(?:y|ies|ying)|delivers?|packs?|offers?|yields?|totals?|adds? up to|comes? (?:in )?(?:to|at)|brings? (?:you|it|the day) to|sums? to|equals?)(?: you)?|=|→|->)\s*(?:a total of |about |around |roughly |approximately |nearly |up to )?$|\b(?:that(?:['’]s| is)|which is)\s*(?:about |around |roughly )?$/i;
+const PROTEIN_TALK = /\b(protein|calories?|macros?|targets?|goals?|totals?|short|gap|to (?:hit|reach|get to)|end(?:s|ing)? the day|you(?:['’]ll| will) (?:be|end|land|get|have))\b/i;
+const OTHER_STUFF = /\b(creatine|salt|sodium|sugar|water|oil|ghee|fib(?:re|er)|flour|servings?|portions?|weigh\w*|caffeine|spices?)\b/i;
 
-/** Whether one figure is the person's: beside the same food or meal in their data, or their target or diary number. */
-function theirOwn(m: RegExpMatchArray, t: string, own: Own, l: Limits): boolean {
-  const n = amountOf(m), bare = t.replace(FIGURE, ' ');
-  // The same nutrient on a line about the same food: the sheet's "P 12", or "24 g protein" in their plan or words.
-  const inLine = (x: string) => {
-    const row = /([\d,]+) kcal, P ([\d.]+) C ([\d.]+) F ([\d.]+)/.exec(x), at = MACROS.indexOf(nutrientOf(m[0]) as Macro);
-    return row ? (at < 0 ? [] : [Number(row[at + 1].replace(',', ''))]) : [...plainText(x).matchAll(FIGURE)].filter((y) => nutrientOf(y[0]) === nutrientOf(m[0])).map(amountOf);
-  };
-  const beside = (re: RegExp) => own.lines.some((x) => re.test(x) && inLine(x).some((v) => near(v, n)));
-  // The food the figure belongs to: the last one named before it, else the first after it.
-  const named = [...FOODS.filter((f) => !f.not?.test(bare)).map((f) => f.re), UNCHECKED]
-    .flatMap((re) => [...t.matchAll(new RegExp(re.source, 'gi'))].map((x) => ({ re: re === UNCHECKED ? new RegExp(`\\b${x[0].replace(/[^\w\s]/g, '.')}`, 'i') : re, at: x.index! })));
-  const prior = named.filter((x) => x.at < m.index!), last = prior.length ? Math.max(...prior.map((x) => x.at)) : Math.min(...named.map((x) => x.at));
-  const names = named.filter((x) => x.at === last).map((x) => x.re);
-  if (names.some(beside)) return true;
-  const meal = MEAL_WORD.exec(bare)?.[0];
-  if (!names.length && meal && beside(new RegExp(`^\\s*${meal}`, 'i'))) return true;
-  const before = t.slice(0, m.index), after = t.slice(m.index! + m[0].length);
-  if (names.length && GIVES.test(before) && !GOAL.test(before)) return false; // "100 g tofu, which has 172 g of protein"
-  const perMeal = /^[^.,;]{0,20}\b(per|a|each|every) (main )?meal\b/i.test(after) || /\b(per|each|every) (main )?meal\b/i.test(before);
-  const mine = [...(own.by.get(nutrientOf(m[0])) ?? []), ...(perMeal && l.proteinG && nutrientOf(m[0]) === 'protein_g' ? [3, 4, 5].map((x) => Math.round(l.proteinG! / x)) : [])];
-  return mine.some((v) => near(v, n));
+/** The nutrition figures of a sentence: with their nutrient, or grams that are no food's amount ("give ~14 g"). */
+function figuresOf(t: string): Figure[] {
+  const perKg = (end: number) => /^[*\s]*(?:of protein |protein )?(?:per|\/|a|for (?:each|every))\s*(?:kg|kilo|lb|pound)/i.test(t.slice(end)); // guidance, not a food's figure
+  const named = [...t.matchAll(FIGURE)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: macroOf(m[0]) ?? 'fiber', values: valuesOf(m) }));
+  const loose = [...t.matchAll(LOOSE_FIGURE)].map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: 'protein_g', values: numbers(m[0]).length && !/%|percent/.test(m[0]) ? numbers(m[0]) : [NaN] }));
+  const rest = t.replace(FIGURE, (m) => ' '.repeat(m.length)).replace(LOOSE_FIGURE, (m) => ' '.repeat(m.length));
+  const bare = [...rest.matchAll(GRAMS)].filter((m) => {
+    const before = rest.slice(0, m.index), after = rest.slice(m.index! + m[0].length), around = before.slice(-30) + after.slice(0, 20);
+    if (!BARE_GRAMS.test(rest.slice(m.index!)) || BARE_GRAMS.exec(rest.slice(m.index!))!.index > m[0].length || OTHER_STUFF.test(around)) return false;
+    if (GIVES.test(before)) return true;
+    const food = FOODS.find((f) => f.re.test(before.slice(-30)));
+    // "100 g paneer (≈19 g)" has its amount already; "oats (5 g)" is too little to be one.
+    if (food) return AMOUNT.test(before.slice(-40)) || Number(m[1].replace(/,/g, '')) < food.portion / 2 && food.portion >= 20 && food.unit !== 'pc' || food.unit === 'pc' && Number(m[1]) < food.per / 3;
+    return PROTEIN_TALK.test(t) || /^ at (?:breakfast|lunch|dinner)\b/i.test(after) && !namesFood(t);
+  }).map((m) => ({ at: m.index!, end: m.index! + m[0].length, kind: 'protein_g', values: valuesOf(m) }));
+  return [...named, ...loose, ...bare].filter((f) => !perKg(f.end)).sort((a, b) => a.at - b.at);
 }
-/** "Aim for 40 g protein at lunch", "30 g of protein a meal": advice on how much, not a food's figure. */
-const isGoal = (m: RegExpMatchArray, t: string) => {
-  const before = t.slice(0, m.index), after = t.slice(m.index! + m[0].length);
-  return !GIVES.test(before.replace(/.*\b(?:targets?|goals?) (?:is|are)\b/i, '')) && !/\b(more|extra|left|short|gap)\b/i.test(m[0] + after.slice(0, 12)) &&
-    (/\b(targets?|goals?|aim\w*|needs?|reach|hit)\b[^,:;(]{0,40}$/i.test(before) || /^\s*(?:at|per|a|each|every|in each) (?:main )?(?:day|meal|breakfast|lunch|dinner|sitting)\b/i.test(after));
-};
 
-// Foods in one piece of a sentence. Read piece by piece, because a food can rule out its neighbour: in "milk + oats"
-// the oats were not seen, and milk alone was "corrected" to 1.4 g (live test 2026-12-23).
-const foodsIn = (x: string) => FOODS.filter((f) => f.state !== 'dry' && f.re.test(x) && !f.not?.test(x));
-const ADDS_UP = /\b(gives?|have|provides?|contains?|adds?|packs?|delivers?|suppl(?:y|ies)|gets? you)\b[^.,;:]*$/i;
-/** "The milk + oats give 14 g protein": the foods' own sum, from the amounts in the sentence. */
-function together(bare: string, before: string, facts: FoodFacts): Item[] | null {
-  if (!ADDS_UP.test(before) || /\b(or|than|instead|swap\w*|replac\w*|without|more|extra)\b/i.test(before)) return null;
-  const pieces = itemsOf(before).filter((x) => namesFood(x));
-  const items = pieces.map((x) => {
-    const r = foodsIn(x).length === 1 ? readItem(x, facts) : null;
-    return r?.said ? r : null;
+const WANTED = /\b(targets?|goals?|aim\w*|needs?|should|minimum|upper|lower|limit\w*|at least|recommend\w*|try|range|daily|deficit|spread|split|divide|(?:a|per|each|every) (?:day|meal)|plan(?:['’]s)? (?:sets|asks|calls)|your (?:full )?[≈~]?\d[\d,]*|at \d+ kg)\b/i;
+// The food reaches it: a claim, unless it is the aim ("to reach 172 g").
+const REACHED = /(?<!\bto |\b(?:minimum|target|least|goal|amount) (?:that )?(?:you|you['’]ll|you must|you should|you need to|to) )\b(hits?|hitting|reach(?:es|ed|ing)?|meets?|meeting|cover(?:s|ed|ing)?|match(?:es|ing)?|total(?:s|ling|ing)|lands?|gives?|giving|provid(?:es?|ing)|suppl(?:y|ies)|delivers?|contains?|adds? up|brings?|gets? you|you get)\b/i;
+const HAS = /\b(this|these|that|it|they|meals?|menu|day|breakfast|lunch|dinner|snacks?|mix|plate|options?|ideas?|choices?|combos?)\b(?!['’]s)\s+(?:\w+\s+){0,2}?(?:has|have|is|are|comes?|sits)\b[^.\d]{0,20}\d/i;
+
+/** "Your target is 172 g of protein a day": every figure is a target of theirs and nothing is said to reach it. */
+function statesTarget(t: string, figures: Figure[], own: Own): boolean {
+  if (!WANTED.test(t) || REACHED.test(t)) return false;
+  const has = HAS.exec(t);
+  if (has && !/\b(targets?|goals?|aim\w*|needs?|should|why|best|split|spread)\b/i.test(t.slice(0, has.index + has[0].length).split(/[,;:]\s/).pop()!)) return false;
+  const day = own.targets.get('protein_g') ?? [], split = /\bmeals?\b|\bbreakfast|lunch|dinner\b/i.test(t) ? day.flatMap((x) => [3, 4, 5].map((n) => Math.round(x / n))) : [];
+  return figures.every((f) => {
+    const allowed = [...(own.targets.get(f.kind) ?? []), ...(f.kind === 'protein_g' ? split : [])], [lo, hi] = f.values;
+    // "40 to 45 g a meal" is a narrow range around a fourth of the target.
+    return f.values.every((v) => allowed.some((x) => near(x, v))) || (hi !== undefined && hi <= lo * 1.2 && allowed.some((x) => x >= lo && x <= hi));
   });
-  return items.length > 1 && items.every((x) => x !== null) && !UNCHECKED.test(bare) ? items as Item[] : null;
 }
 
-const SUM_VERB = /\b(?:gives?|giving|ha(?:s|ve)|provid(?:es?|ing)|contains?|adds?|packs?|delivers?|suppl(?:y|ies)|totals?|makes?|yields?|gets? (?:you|to)|comes? to|bring(?:s|ing)?|is|are)\b|=/gi;
+const DO = '(?:add|have|eat|try|swap|include|choose|pick|use|drink|take|start|cook|mix|go|snack|top|pair|finish|combine|keep|make|increase|replace|spread|split|log|prepare|serve|stir|boil|soak)';
+const ADVICE = new RegExp(String.raw`^\W*(?:(?:at|for|before|after|in|with) [^,]{2,30},\s*|(?:so|and|or|then|also|you can|you could) )?${DO}\b`, 'i');
+const LOOSE_END = /(?:\b(?:of|with|for|to|and|or|about|around|roughly|approximately|is|are|has|have|gives?|the|an?|at|by|your|which|that|from|get|only|just|than|as)|[=:→(,–—-])[\s*_]*$/i;
+
 /**
- * A sentence that adds foods up: "Milk + oats (5 g) + soya chunks (13 g) give ~14 g". Under a table it always goes, right
- * or wrong: the table has the numbers (owner decision 2026-12-23). One food at a time ("paneer has 19 g and milk has 6 g")
- * and amounts to cook ("add 100 g paneer") are not sums.
+ * A sentence without the protein and calorie figures the model wrote (owner decision 2026-12-23: every number comes from
+ * code). It stays whole when it only states the person's target, or cites a source that holds the figure. Advice keeps
+ * its words ("Add 100 g paneer at lunch, which gives 19 g" ends at "lunch"); any other sentence with a figure goes.
  */
-function addsFoods(t: string): boolean {
-  const foods = (x: string) => new Set(itemsOf(x).flatMap(foodsIn)).size;
-  const each = /\beach\b|\beither\b/i.test(t); // one food at a time
-  // "Together they give ~14 g", "these three give 14 g": the foods are the ones above.
-  if (/\b(together|combined|all (?:of )?(?:them|these|three|four)|these (?:two|three|four|foods)|they|both)\b[^.\d]{0,40}[≈~]?\d+\s*(?:g|k?cal)\b(?!\s+(?:dry|cooked|boiled|raw))/i.test(t) && !each && !GOAL.test(t) && !foods(t)) return true;
-  // The first number is a nutrient or bare grams, not the amount of a food, a goal or a limit.
-  const figure = (x: string) => {
-    const n = /^[^\d]{0,40}?\d[\d,.]*(?:\s*[-\u2010-\u2014]\s*\d+)?\s*(?:(k?cal)|g)\b/i.exec(x);
-    return n !== null && !each && !/\b(reach|hit|within|under|limit|up to|at most|max\w*|aim|target|goal|stay)\b/i.test(n[0]) && (Boolean(n[1]) || !namesFood(x.slice(n[0].length).split(/\s+/).slice(0, 4).join(' '))) && !foods(n[0]);
+function wordsOnly(s: string, own: Own): { text: string; cut: boolean } {
+  const read = (x: string) => {
+    const t = plainText(x), all = figuresOf(t);
+    // Carbs, fat and fibre outside food ("30 to 60 g of carbs an hour on long runs") are training guidance.
+    return all.some((f) => f.kind === 'protein_g' || f.kind === 'kcal') || namesFood(t.replace(FIGURE, ' ')) || REACHED.test(t) ? all : [];
   };
-  let from = 0;
-  for (const m of t.matchAll(SUM_VERB)) {
-    if (foods(t.slice(from, m.index)) > 1 && figure(t.slice(m.index + m[0].length))) return true;
-    from = m.index + m[0].length;
+  const t = plainText(s), figures = read(s);
+  if (!figures.length || statesTarget(t, figures, own)) return { text: s, cut: false };
+  if (/\[(H|R|W)\d*:?/i.test(t) && figures.every((f) => f.values.every((v) => numbers(own.sources).some((x) => near(x, v))))) return { text: s, cut: false };
+  const end = /[.!?][*_)]*$/.exec(s)?.[0] ?? '';
+  let x = s.replace(/[\u00a0\u202f]/g, ' ')
+    .replace(/\s*\([^()]*\)/g, (b, at: number, whole: string) => {
+      const inner = plainText(b), bare = /^\s*\(\s*[≈~+]?\s*(?:about |approx\.? |roughly )?\d+(?:\.\d+)?\s*g\s*\)$/i.test(inner);
+      if (bare) return AMOUNT.test(plainText(whole.slice(Math.max(0, at - 40), at))) || /[≈~]|about|approx|roughly/i.test(inner) ? '' : b;
+      if (!hasFigure(inner)) return b;
+      const amount = AMOUNT.exec(inner.replace(FIGURE, ' '));
+      return amount && !/[+=]/.test(inner) ? ` (${amount[0].trim()})` : '';
+    })
+    .replace(/(?:\b(?:roughly|about|around|another|an extra|approximately)\s+)?[≈~]?\d+(?:\s*[-\u2010-\u2014]\s*\d+)?\s*g (?:of )?(more|extra)(?= (?:of )?protein\b)/gi, '$1');
+  // "- 100 g paneer → 19 g": a list line keeps its food; a sentence ("Milk and oats = 14 g.") does not end there.
+  if (!end) x = x.replace(new RegExp(String.raw`\s*(?:→|->|=|:|–|—|\s-)\s*(?:${FIGURE.source}|[≈~+]\s*\d+(?:\.\d+)?\s*g\b)(?:\s*(?:,|and|\/)\s*(?:${FIGURE.source}))*[\s*_.]*$`, 'i'), '')
+    .replace(/\s*(?:→|->|=)\s*[≈~+]?\s*\d+(?:\.\d+)?\s*g\b[\s*_.]*$/i, '');
+  if (read(x).length) {
+    // Clause by clause: what stands before the first figure, or an instruction after it.
+    const parts = x.split(/(?<=[;:])\s+|,?\s+(?=(?:which|giving|providing|adding|bringing|helping|so|because|but)\b)|,\s+(?=(?:and|for|with|\w+ing)\b)|\s+(?=(?:for|to (?:get|reach|hit|add|give|bring|gain))\s+(?:about |around |roughly |an extra |another )?[*≈~+]*\d[\d,.]*(?:\s*[-\u2010-\u2014]\s*\d+)?\s*(?:k?cal|g(?:rams?)?[*]*\s*(?:$|[.,;)]|(?:of |more |extra )*(?:protein|carb|fat))))/i);
+    const first = parts.findIndex((p) => read(p).length > 0);
+    const lead = parts.slice(0, first).join(' '), after = parts.slice(first + 1).find((p) => !read(p).length && /^(?:so|and|but)\b/i.test(p) && ADVICE.test(p));
+    x = lead && (ADVICE.test(plainText(lead)) || /[;:]\s*$/.test(lead) && lead.split(/\s+/).length > 4) ? lead : after ? after.replace(/^(?:so|and|but)\s+/i, '') : '';
+    x = x.replace(/[;:,\s]+$/, '').replace(/^(\W*)([a-z])/, (_m, a: string, c: string) => a + c.toUpperCase());
   }
-  // "You get 14 g of protein from milk and oats".
-  const back = /\d\s*(?:g|k?cal)\b(?: of)?(?: protein| carbs?| fat| energy)?[^.\d]{0,15}\bfrom\b(.*)$/i.exec(t);
-  return back !== null && foods(back[1]) > 1 && !GOAL.test(t.slice(0, back.index)) && !/\bor\b/i.test(back[1]);
-}
-
-const GIVEN = String.raw`(?:gives?|giving|has|contains?|provides?|providing|packs?|delivers?|suppl(?:y|ies)|offers?|yields?|adds(?: up)?(?: to)?|add up to|totals?|totall?ing|comes? (?:in )?(?:to|at|out)|brings?|gets? you|lands?|hits?|reach(?:es)?|meets?|covers?|makes?|is|are|equals?|will (?:give|be|have|hit|reach|provide)|sums?)`;
-const A_MEAL = String.raw`(?:breakfast|lunch|dinner|supper|snacks?|menu|meals?|day|combo|combination|spread|layout|split|total|(?:this|that|the|above|sample|example) plan|the above)`;
-const THE_MEAL = String.raw`(?:(?:this|that|these|the|your|whole|full)\s+(?:\w+\s+)?)?${A_MEAL}`;
-const MEAL_GIVES = new RegExp(String.raw`(?<!\b(?:per|a|target|goal)\s)\b(${THE_MEAL}|this|that|it|these|they|together)\b(?!['’]s (?:target|goal))([^.]*?)\b(${GIVEN})\b(.*)$`, 'i');
-const WANTED = /\b(targets?|goals?|aim\w*|needs?|should|must|try|limit|recommend\w*|burn\w*|deficit|surplus|maintenance)\b/i;
-/**
- * A sentence that says what a meal, menu or day gives: "This breakfast supplies roughly 43 g protein". Under a table it
- * goes even when the number is their target, because the table has the real one (owner decision 2026-12-23). A sentence
- * that only states the target ("Your target is 172 g", "Each meal should have 43 g") stays.
- */
-function mealGives(t: string): boolean {
-  const figure = (x: string) => new RegExp(FIGURE.source, 'i').test(x) || (BARE_GRAMS.test(x) && !/\b(servings?|portions?|weigh\w*|dry|cooked|raw)\b/i.test(t));
-  const m = MEAL_GIVES.exec(t);
-  if (m && figure(m[4])) {
-    const opening = t.slice(0, m.index), before = opening + m[2], pronoun = /^(this|that|it|these|they|together)$/i.test(m[1]);
-    const goal = WANTED.test(before) || /^\s*(?:an?|the|your)?\s*(?:daily |protein )*(?:targets?|goals?)\b/i.test(m[4]) && /^(is|are|has)$/i.test(m[3]) || /\b(deficit|surplus|maintenance)\b/i.test(m[4]) || (/^(is|are)$/i.test(m[3]) && pronoun && (WANTED.test(m[4]) || /\b(why|how|best|split|spread|a day|(?:per|each|every) (?:day|meal)|daily)\b/i.test(m[4])));
-    // "100 g paneer at lunch has 19 g": one food's figure, checked against the food data.
-    // Foods the meal is made of ("this menu with paneer", "with the paneer, this day") do not make it one food's figure.
-    // "This mix hits 172 g" is a meal too; only a bare "this gives 19 g from paneer" can be one food's.
-    const oneFood = pronoun ? namesFood(before) || (!m[2].trim() && namesFood(m[4]))
-      : (namesFood(opening) && !/^\W*(?:with|by|using|thanks|adding|from|between)\b.*,\s*$/i.test(opening)) || (namesFood(m[2]) && !/^\s*(?:with|of|from|\()/i.test(m[2]));
-    if (!goal && !oneFood) return true;
-  }
-  // "This menu (≈172 g protein)", "you get 172 g of protein with this menu", "for a total of 172 g".
-  const near = new RegExp(String.raw`\b(?:this|that|the|your|whole|full) (?:whole |full |sample )?${A_MEAL}\s*[(:=≈~–—-]+(.*)$`, 'i').exec(t);
-  if (near && figure(near[1]) && !WANTED.test(t)) return true;
-  const back = new RegExp(String.raw`\b(?:get|reach|hit|have|total of)\b(.*?)\b(?:with|from|in|across|over) (?:this|that|the|these) (?:\w+ )?${A_MEAL}`, 'i').exec(t);
-  return back !== null && figure(`${back[1]} with`) && !/\b(aim|need|should|must|try|to)\b/i.test(t.slice(0, back.index));
-}
-
-/** One sentence (or cell) with its food figures confirmed, corrected or taken out. Null text: the sentence goes. */
-function gate(s: string, facts: FoodFacts, own: Own, used: Food[], missing: string[] = [], l: Limits = NO_LIMITS): { text: string; gone: boolean } {
-  const t = plainText(s);
-  const said = [...t.matchAll(FIGURE)];
-  const written = /\d\s*g?\s*\+\s*\d[^=]*=\s*[≈~]?\d+\s*(g|k?cal)\b/.test(t);
-  if ((!said.length && !written) || /\[(H|R|W)\d*:?|(per|\/|a)\s*(kg|kilo)/i.test(t)) return { text: s, gone: false };
-  // Energy burnt in training is not a food's: "You burned about 350 kcal in that run, so eat a banana (100 kcal)".
-  if (BURNT.test(t) && said.length) {
-    const parts = s.split(/(,\s+(?:so|and|then)?\s*|;\s+|\s+so\s+)/);
-    if (parts.length < 2) { if (said.every((m) => macroOf(m[0]) === 'kcal')) return { text: s, gone: false }; }
-    else {
-      const done = parts.map((p) => (BURNT.test(p) ? { text: p, gone: false } : gate(p, facts, own, used, missing, l)));
-      if (done.every((d) => !d.gone)) return { text: done.map((d) => d.text).join(''), gone: false };
-    }
-  }
-  const bare = t.replace(FIGURE, ' ');
-  // A sum written out ("28 + 4 = 32 g") is the model's, unless its result is theirs.
-  if (written && !(said.length && said.every((m) => theirOwn(m, t, own, l)))) return { text: '', gone: true };
-  // Their own number stays, unless the sentence states an amount of one food: that is always worked out.
-  const goals = said.every((m) => isGoal(m, t));
-  if (said.every((m) => theirOwn(m, t, own, l)) && (goals || !readItem(bare, facts)?.said)) return { text: s, gone: false };
-  // No food named: a claim about a meal ("dinner adds 20 g of protein") goes, a target or energy burnt stays.
-  if (!namesFood(bare) && !FOODS.some((f) => f.re.test(bare))) return { text: s, gone: SUMS.test(t) || (MEAL_CLAIM.test(bare) && !goals && !/\b(deficit|surplus|burn\w*|maintenance)\b/i.test(bare)) };
-  const several = new Set([bare, ...itemsOf(bare)].flatMap(foodsIn)).size > 1;
-  const sum = several && said.length === 1 && macroOf(said[0][0]) && !SUMS.test(t) ? together(bare, t.slice(0, said[0].index), facts) : null;
-  if (sum) {
-    used.push(...sum.map((i) => i.food));
-    const v = tidy(sum.reduce((n, i) => n + value(facts, i, macroOf(said[0][0])!), 0));
-    return { text: s.replace(/[\u00a0\u202f]/g, ' ').replace(FIGURE, (m) => m.replace(/\d[\d,]*(?:\.\d+)?(\s*[-\u2010-\u2014]\s*\d[\d,]*(?:\.\d+)?)?/, String(v))), gone: false };
-  }
-  if (said.length > 1 && (several || UNCHECKED.test(bare))) {
-    // "100 g paneer (30 g protein), 250 ml milk (3 g protein)": one food at a time.
-    const parts = s.split(/(,\s+(?![^(]*\))|;\s+|\s\+\s|\s+and\s+)/);
-    if (parts.length > 1 && parts.every((p) => [...plainText(p).matchAll(FIGURE)].length === (namesFood(plainText(p).replace(FIGURE, ' ')) ? 1 : 0))) {
-      const done = parts.map((p) => gate(p, facts, own, used, missing, l));
-      if (done.every((d) => !d.gone)) return { text: done.map((d) => d.text).join(''), gone: false };
-    }
-  }
-  if (goals) return { text: s, gone: false }; // "about 30 g of protein a meal, from eggs or dal"
-  const item = said.every((m) => macroOf(m[0])) ? readItem(bare, facts) : null;
-  if (item && !several && !SUMS.test(t)) {
-    used.push(item.food);
-    let k = 0;
-    // Boiled or dry is said when the sentence leaves it open: 100 g of dry rajma has over twice the protein of boiled.
-    const state = item.food.state && !DRY.test(bare) && !WET.test(bare) ? ` (${item.food.name.split(' ')[0]})` : '';
-    const PER = item.said ? '' : String.raw`(?:\s+(?:per|a|in (?:a|one))\s+(?:cooked |small |large |medium )?(?:bowl|cup|serving|portion|glass|handful|piece)\b)?`;
-    const text = s.replace(/[\u00a0\u202f]/g, ' ').replace(new RegExp(`(?:${FIGURE.source})${PER}`, 'gi'), (match) => {
-      const whole = match.replace(/\s+(?:per|a|in (?:a|one))\s+\D*$/i, '');
-      const v = tidy(value(facts, item, macroOf(whole)!));
-      let first = true;
-      const fixed = whole.replace(/\d[\d,]*(?:\.\d+)?(\s*[-\u2010-\u2014]\s*\d[\d,]*(?:\.\d+)?)?/, () => (first ? (first = false, String(v)) : ''));
-      return k++ ? fixed : item.said ? fixed + state : `${fixed} per ${label(item)}`;
-    });
-    return { text, gone: false };
-  }
-  // A figure nobody can check: out of its brackets, or out with its sentence.
-  if (UNCHECKED.test(bare)) missing.push(UNCHECKED.exec(bare)![0].toLowerCase());
-  const rest = s.replace(/\s*\([^()]*\)/g, (b) => (hasFigure(b) ? '' : b));
-  if (!hasFigure(rest)) return { text: rest, gone: false };
-  // Clause by clause, so the advice stays: "Swap the paneer for chana: ... so dinner loses 10 g of protein."
-  const clauses = rest.split(/(?<=[:;,])\s+/);
-  if (clauses.length < 2) return { text: '', gone: true };
-  const loose = (x: string) => {
-    const p = plainText(x), all = [...p.matchAll(FIGURE)];
-    return all.length > 0 && (SUMS.test(x) || !namesFood(p.replace(FIGURE, ' '))) && !all.every((m) => theirOwn(m, p, own, l) || isGoal(m, p));
-  };
-  const read = clauses.map((x) => (loose(x) ? { text: '', gone: true } : gate(x, facts, own, used, missing, l)));
-  // "…, helping meet the target": it hung on the clause that went.
-  const kept = read.filter((x, k) => !x.gone && x.text && !(k && read[k - 1].gone && /^\w+ing\b/.test(clauses[k]))).map((x) => x.text);
-  let text = kept.join(' ').replace(/[:;,\s]+$/, '');
-  if (/^\W*[A-Z]/.test(s)) text = text.replace(/^(?:and|so|but|then)\s+/i, '').replace(/^\W*[a-z]/, (c) => c.toUpperCase());
-  return text.split(/\s+/).length < 3 ? { text: '', gone: true } : { text: /[.!?]$/.test(text) || !/[.!?]$/.test(s) ? text : `${text}.`, gone: false };
+  x = x.replace(/\s+([.,;!?])/g, '$1');
+  const bold = (x.match(/\*\*/g) ?? []).length % 2 ? x.replace(/\*\*(?!.*\*\*)/, '') : x;
+  const body = plainText(bold).replace(/[.!?\s]+$/, '');
+  if (read(bold).length || LOOSE_END.test(body) || (body.match(/[a-z]{2,}/gi) ?? []).length < 2 && !namesFood(body)) return { text: '', cut: true };
+  return { text: end && !/[.!?:][*_)]*$/.test(bold.trim()) ? `${bold.trimEnd()}.` : bold, cut: true };
 }
 
 const SOYA_NAME = String.raw`(?:soya?(?:bean)?[\s-]+(?:chunks?|nuggets?|granules?|mince)|meal[\s-]?maker)`;
@@ -649,7 +622,7 @@ const ADD_SOYA = /\b(add|adding|include|including)\b(?! the\b)[^.;:]{0,40}\bsoya
 const NOT_MORE = /\b(don'?t|do not|never|no|not|avoid|without|instead of|limit\w*)\b[^.;:]{0,30}\b(second|another|extra|more|additional|double|increas\w*)\b/i;
 // Grams with no food after them, in a sentence that sums: "Total ≈ 111 g", "brings you to the 125-172 g range". The
 // table above has the total, and the line under it the gap.
-const BARE_GRAMS = /\d\s*g\b\s*(?:$|[^\sa-z(]|\b(?:by|range|goals?|targets?|more|extra|total|in|so|from|and|or|if|with|short|left|a|per|mark|today)\b)/i;
+const BARE_GRAMS = /\d\s*g\b\s*(?:$|[^\sa-z(]|\b(?:by|range|goals?|targets?|more|extra|total|in|so|from|and|or|if|with|short|left|a|at|each|per|mark|today)\b)/i;
 const LIMIT_TALK = /\b(limit\w*|max\w*|cap|over|more than|at most|up to|never|not|don'?t|avoid|instead of|above|too much|less than|under|per 100)\b|\b(you|you've|you have) (just |already )?(had|ate|eaten|logged)\b/i;
 
 const MEAL = String.raw`(?:early |late )?(?:breakfast|lunch|dinner|supper|snacks?|mid[\s-]?(?:morning|afternoon)|morning|afternoon|evening|(?:pre|post)[\s-]?workout|bedtime|before bed)(?: snack| meal| milk| tea| drink| shake)?(?: ?\d)?(?:\s*\([^)]*\))?`;
@@ -681,7 +654,7 @@ function mealList(lines: string[], at: number, facts: FoodFacts): { rows: Row[];
 const DIET_TAB = '*Planned meals and their figures are from your Diet tab.*';
 export const PLANNED_MARK = /^[\s*_]*\[?PLANNED MEALS TABLE\]?[\s*_.]*$/i;
 /** The rule sent with a food question. */
-export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its own food data; you choose the foods and write the words. For a day of eating write a table with only | Meal | Foods | (for example | Breakfast | 200 ml milk + 40 g dry oats |), for a list of foods | Food | Amount |. Never write kcal, protein, carbs, fat, totals, gaps or a source for food: the app adds the figures, the total, the comparison with their targets and the source under the table, and fits the portions to their plan. Prefer foods in FOOD FIGURES; for any other food say you have no checked figure. In a sentence, give a food's protein only as FOOD FIGURES states it. For their planned meals write one line, PLANNED MEALS TABLE, and the app puts the table there.`;
+export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its own food data; you choose the foods and write the words. For a day of eating write a table with only | Meal | Foods | (for example | Breakfast | 200 ml milk + 40 g dry oats |), for a list of foods | Food | Amount |. Never write kcal, protein, carbs, fat, totals, gaps or a source for food, in a table or a sentence: the app removes them, and adds the figures, one summary line and the source itself, and fits the portions to their plan. Only their own target may be stated. Prefer foods in FOOD FIGURES; for any other food say you have no checked figure. FOOD FIGURES are for choosing foods, not for quoting. For their planned meals write one line, PLANNED MEALS TABLE, and the app puts the table there.`;
 
 /**
  * The reply with every food number written from the food data. Tables and meal lists are rebuilt, sentences keep a food
@@ -702,15 +675,12 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const mealName = (x: string) => x.replace(/[*_]/g, '').replace(/\s*\(.*/, '').trim().toLowerCase();
   const isPlanned = (names: string[]) => planned !== null && asksPlanned && names.every((n) => TOTAL_ROW.test(mealName(n)) || planned.slice(2).some((p) => mealName(cellsOf(p)[0]) === mealName(n)));
   let skipList = false, tables = 0, soya = 0;
-  let shown = false; // a table with figures stands above
-  let sheetShown = false; // it is the app's planned meals, whose own figures may be repeated
-  const fromSheet = (t: string) => sheetShown && planned!.slice(2).some((p) => { const c = cellsOf(p), n = numbers(c.slice(2).join(' ').replace(/\*/g, '')); return mealName(c[0]) !== 'total' && t.toLowerCase().includes(mealName(c[0])) && [...t.matchAll(FIGURE)].every((m) => n.includes(amountOf(m))); });
+  const cutFoods: (Item & { said: boolean })[] = []; // foods whose figure the model wrote and lost
+  let cutText = '';
   const add = (b: Built) => {
     tables++;
     out.push(...b.lines);
     used.push(...b.used);
-    if (b.items?.length || b.planned) shown = true;
-    if (b.planned) sheetShown = true;
     soya = Math.max(soya, (b.items ?? []).reduce((n, i) => n + (i.food.code === SOYA ? i.amount : 0), 0));
   };
   for (let i = 0; i < lines.length; i++) {
@@ -729,7 +699,13 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       const copied = same || planned && table.slice(2).filter((r) => { const n = numbers(r), name = cellsOf(r)[0]?.toLowerCase().replace(/[*_]/g, ''); return planned.some((p) => name && cellsOf(p)[0].toLowerCase().startsWith(name) && cellsOf(p).slice(2, 4).every((v) => n.includes(Number(v)))); }).length * 2 >= table.length - 2;
       const built = copied ? { lines: [...planned!, '', DIET_TAB], used: [], planned: true } : rebuildTable(table, facts, l);
       if (built) add(built);
-      else out.push(...table);
+      else {
+        // A table that is not about foods ("Meal | Protein", a split of the target) keeps only their own targets.
+        const split = own.targets.get('protein_g') ?? [], head = cellsOf(table[0]).map((c) => NUTRIENT.test(c));
+        const ok = (r: string) => cellsOf(r).every((c, k) => !head[k] || numbers(c).every((n) => [...own.targets.values()].flat().concat(split.flatMap((x) => [3, 4, 5, 6].map((d) => Math.round(x / d)))).some((x) => near(x, n))));
+        if (!head.some(Boolean) || table.slice(2).every(ok)) out.push(...table.map((r) => (hasFigure(r) ? join(cellsOf(r).map((c) => wordsOnly(c, own).text || '-')) : r)));
+        else tables++;
+      }
       skipList = false;
       i = end - 1;
       continue;
@@ -745,9 +721,10 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     if (skipList && (!line.trim() || /^\s*([-*•]|\d+[.)])\s/.test(line))) continue; // options to close a gap the app did not find
     skipList = false;
     // A title that promises a figure ("Sample day to hit ~170 g protein") the table under it works out itself.
-    if (/^\s*(#+\s|\*\*[^*]+\*\*:?\s*$)/.test(line) && /\b(day|menu|meals?)\b/i.test(line)) {
-      const title = line.replace(new RegExp(String.raw`\s*(?:\(\s*)?(?:\b(?:to (?:hit|reach|get)|with|for|at|of)\b|[–—:-])?\s*(?:your |the )?(?:${FIGURE.source}|[≈~]?\s*(?:about )?\d[\d,]*\s*g(?:rams)?\b)(?:\s*\))?`, 'gi'), '');
-      if (title === line || !new RegExp(String.raw`\b${GIVEN}\W*$`, 'i').test(title)) out.push(title); // "This day hits" says nothing
+    if (/^\s*(#+\s|\*\*[^*]+\*\*:?\s*$)/.test(line) && wordsOnly(line, own).cut) {
+      const title = line.replace(new RegExp(String.raw`\s*(?:\(\s*)?(?:\b(?:to (?:hit|reach|get)|with|for|at|of)\b|[–—:-])?\s*(?:your |the )?(?:${FIGURE.source}|[≈~]?\s*(?:about )?\d[\d,]*\s*g(?:rams)?\b)(?:\s*(?:targets?|goals?))?(?:\s*\))?`, 'gi'), '');
+      const left = plainText(title).replace(/[#:.\s]+$/, '');
+      if (/[a-z]{3}/i.test(left) && !LOOSE_END.test(left) && !/\b(hits?|gives?|provides?|reaches|supplies|totals)$/i.test(left)) out.push(title);
       continue;
     }
     const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(line)![0];
@@ -762,38 +739,24 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
         const grams = Number(/(\d+)\s*g\b/.exec(more[0])?.[1] ?? 25);
         if ((soya || (ADD_SOYA.test(more[0]) ? 0 : 25)) + grams > l.soyaCap!) { dropped = true; continue; }
       }
-      if (shown && addsFoods(plain)) { dropped = true; continue; }
-      if (shown && mealGives(plain) && !fromSheet(plain)) {
-        dropped = true;
-        if (!SUMS.test(plain)) continue;
-        skipList = true; // the rest of the line and the list under it explain the gap
-        break;
-      }
-      if (shown && SUMS.test(plain) && BARE_GRAMS.test(plain) && !hasFigure(s)) { dropped = true; skipList = true; break; }
       const capped = l.soyaCap && !LIMIT_TALK.test(s) ? capSoyaText(s, l.soyaCap) : s;
-      // "Add roughly 43 g more protein tonight": the advice stays, the model's number goes.
-      const vague = tables ? capped : capped.replace(/(?:\b(?:roughly|about|around|another|an extra|approximately)\s+)?[≈~]?\d+(?:\s*[-–]\s*\d+)?\s*g (?:more|extra)(?= (?:of )?protein\b)/gi, (m) =>
-        (own.by.get('protein_g') ?? []).some((v) => near(v, numbers(m)[0])) ? m : 'more');
-      const r = gate(vague, facts, own, used, missing, l);
-      if (r.gone) {
-        dropped = true;
-        if (SUMS.test(plainText(s)) && tables) { skipList = true; break; } // the rest of the line explains the gap
-        continue;
+      const { text, cut } = wordsOnly(capped, own);
+      if (cut) {
+        cutText += ` ${plain}`;
+        // The foods without the figures. In a sum ("Milk + oats (5 g)") brackets hold figures too; "43 g more protein from paneer" is none of paneer's.
+        let bare = plainText(capped);
+        for (const f of figuresOf(bare)) bare = bare.slice(0, f.at) + ' '.repeat(f.end - f.at) + bare.slice(f.end);
+        if (/\+/.test(bare)) bare = bare.replace(/\(\s*\d+(?:\.\d+)?\s*g\s*\)/g, ' ');
+        if (!/\b(more|extra|short|gap)\b/i.test(plain)) for (const x of itemsOf(bare).flatMap((y) => y.split(/[:;]\s|\b(?:for|or|with|instead of)\b/))) {
+          const r = readItem(x, facts), un = UNCHECKED.exec(x);
+          if (r && !cutFoods.some((c) => c.food.name === r.food.name && (c.said || !r.said))) cutFoods.push(r);
+          else if (!r && un) missing.push(un[0].toLowerCase());
+        }
       }
-      let text = r.text;
-      // "100 g paneer (≈19 g) → +31 g": sums in short form.
-      const SHORT = /\s*\((?:[≈~+]|(?:about|approx\.?|around|roughly) )\s*\d+(?:\.\d+)?\s*g\)|\s*(?:→|->|=|:|–|—)\s*[≈~+]+\s*\d+(?:\.\d+)?\s*g\b(?!\s*(?:of )?[a-z])|\s*(?:→|->|=)\s*\d+(?:\.\d+)?\s*g\b/gi;
-      const short = plainText(text).replace(SHORT, ' ');
-      if (FOODS.some((f) => f.re.test(short)) && short !== plainText(text)) {
-        // The amount in the same bracket or clause: "100 g paneer (≈25 g)", "80 g of soya chunks (25 g dry = 13 g)".
-        const foods = FOODS.filter((f) => f.state !== 'dry' && f.re.test(short) && !f.not?.test(short));
-        text = text.replace(SHORT, (_m, at: number, whole: string) => {
-          const part = whole.slice(0, at).split(/[(,;]/).pop()!.replace(FIGURE, ' ');
-          const r = foods.length === 1 ? readItem(foods[0].re.test(part) ? part : `${part} ${foods[0].name}`, facts) : null;
-          if (!r?.said) return '';
-          used.push(r.food);
-          return `: ${tidy(value(facts, r, 'protein_g'))} g protein`;
-        });
+      if (!text) {
+        dropped = true;
+        if (GAP.test(plain) && tables) { skipList = true; break; } // the rest of the line explains the gap
+        continue;
       }
       kept.push(text);
     }
@@ -810,12 +773,36 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   // "How much protein is in 80 g soya chunks?": answered from the data when the reply is left without the figure.
   const asks = /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
   const items = asks ? itemsOf(plainText(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
-  const has = (n: number) => numbers(out.join(' ')).some((v) => near(v, n));
-  const open = items.filter((x) => !has(tidy(value(facts, x, 'protein_g'))));
+  const open = tables ? [] : items;
   if (open.length) {
     out.unshift(`${list(open.map((x) => `${label(x)} ${x.food.unit === 'pc' && x.amount > 1 ? 'have' : 'has'} about ${tidy(value(facts, x, 'protein_g'))} g of protein and ${tidy(value(facts, x, 'kcal'))} kcal`))}.`.replace(/^(\d+ g [^,.]*?(?:chunks|chickpeas[^,.]*|oats|peanuts|almonds)) has /, '$1 have '), '');
     used.push(...open.map((x) => x.food));
   }
+  // Figures the words lost, said by code: foods from the food data, their targets, their diary, their planned meals.
+  const says = (re: RegExp) => re.test(cutText) || re.test(plainText(l.message));
+  const lines2: string[] = [];
+  const talk = /\b(protein|k?cal(?:ories?)?|macros?|energy)\b/i.test(l.message) || cutText !== '';
+  if (!tables) {
+    // The foods it gave amounts of, or each at a usual serving when it gave none.
+    const rest = cutFoods.filter((x) => x.said || !cutFoods.some((c) => c.said)).filter((x) => !open.some((o) => o.food.name === x.food.name)).slice(0, 6);
+    if (rest.length) {
+      lines2.push(`From the app's food data: ${rest.map((x) => `${label(x)}, ${tidy(value(facts, x, 'kcal'))} kcal and ${tidy(value(facts, x, 'protein_g'))} g of protein`).join('; ')}.`);
+      used.push(...rest.map((x) => x.food));
+    }
+  }
+  const body = out.join(' ');
+  if (cutText && l.proteinG && l.kcal && (/\b(how (?:much|many)|what)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b[^.?!]*\b(should|need|targets?|goals?|aim|a day|per day|daily)\b|\b(should|need|targets?|goals?|aim)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(l.message) || /\b(your|daily) (?:\w+ )?(?:targets?|goals?)\b/i.test(cutText)) && !numbers(body).some((n) => near(n, l.proteinG!)))
+    lines2.push(`Your plan's targets are ${l.kcal.toLocaleString('en-US')} kcal and ${l.proteinG} g of protein a day.`);
+  if (talk && own.diary && says(/\b(logged|so far|remaining|left (?:to|for|today)|is left|have left|(?:i|you)(?:['’]ve| have)? (?:had|eaten|ate|eat) (?:today|yesterday|this week)|have i (?:had|eaten)|did i (?:eat|have)|average[ds]?)\b/i)) {
+    const total = (d: { kcal: number; proteinG: number }) => `${Math.round(d.kcal).toLocaleString('en-US')} kcal and ${Math.round(d.proteinG)} g of protein`;
+    const now = own.diary.find((d) => d.day === own.today), day = own.diary.filter((d) => d.day < own.today).pop();
+    if (now) lines2.push(`Logged today: ${total(now)}.${l.proteinG && now.proteinG < l.proteinG ? ` ${Math.round(l.proteinG - now.proteinG)} g of protein is left to your target.` : ''}`);
+    else lines2.push('Nothing is logged in your food diary today.');
+    if (day && (!now || says(/\byesterday\b/i))) lines2.push(`Last logged day before that (${day.day}): ${total(day)}.`);
+    if (own.diary.length > 1 && says(/\b(average[ds]?|week)\b/i)) lines2.push(`Average over the ${own.diary.length} days you logged in the last week: ${total({ kcal: own.diary.reduce((n, d) => n + d.kcal, 0) / own.diary.length, proteinG: own.diary.reduce((n, d) => n + d.proteinG, 0) / own.diary.length })}.`);
+  }
+  if (planned && !tables && cutText && planned.slice(2).some((p) => mealName(cellsOf(p)[0]) !== 'total' && cutText.toLowerCase().includes(mealName(cellsOf(p)[0])) && !cutFoods.length)) lines2.push([...planned, '', DIET_TAB].join('\n'));
+  if (lines2.length) out.push('', lines2.join('\n\n'));
   const extra = over && !/\blimit\b/i.test(out.join(' ')) ? `\n\nYour plan's limit for dry soya chunks is ${limits.soyaCap} g a day, so ${theirSoya} g is over it.` : '';
   const names = (source: string) => [...new Set(used.filter((f) => facts.get(f.code)?.source === source).map((f) => f.name.replace(/^(cooked|dry|raw|boiled) | \(.*\)/g, '')))];
   const usda = names('usda_fdc'), ifct = names('ifct2017');
@@ -823,7 +810,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const unsaid = [...new Set(missing)].filter((m) => !/Not counted/.test(text) || !text.includes(m));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
-  const none = text || unsaid.length || askedSource ? '' : "I could not check the food figures for that answer, so I have left them out. Tell me the foods and amounts, and I will work it out from the app's food data.";
+  const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer. Tell me the foods and amounts, and I will work them out.";
   return (text + none + extra + (unsaid.length ? `\n\nI have no checked figures for ${list(unsaid)}, so I have not given any.` : '') +
     (sources.length ? `\n\n*Food figures are from the app's food data: ${sources.join('; ')}.*`
       : askedSource ? "\n\n*Food figures in the app come from USDA FoodData Central and the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition).*" : '')).trim();

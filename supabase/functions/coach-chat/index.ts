@@ -466,7 +466,7 @@ export default {
       ctx.supabase.from('handbook_chapters').select('title').order('id', { ascending: true }),
       // Food diary totals for food questions only (buildCoachContext decides). Optional: a failed read is reported to
       // the model as unavailable, never as an empty diary.
-      ctx.supabase.from('food_log').select('day, grams, foods(kcal, protein_g, fat_g, carb_g, fiber_g), packaged_foods(kcal, protein_g, fat_g, carb_g, fiber_g)').eq('user_id', uid).gte('day', foodSince).order('day', { ascending: true }),
+      ctx.supabase.from('food_log').select('day, grams, food_code, foods(kcal, protein_g, fat_g, carb_g, fiber_g), packaged_foods(kcal, protein_g, fat_g, carb_g, fiber_g)').eq('user_id', uid).gte('day', foodSince).order('day', { ascending: true }),
       liftRead,
       progressReads,
       // The app's own food data for the foods the coach names most. Optional: without it no figure is sent or corrected.
@@ -717,10 +717,17 @@ export default {
     // is no hard work for a sore muscle. What they already ate is theirs to report, and Handbook text is never rewritten.
     if (!handbookOnly) {
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message };
-      // Their own numbers, and what is left to the target on each diary day, worked out here.
-      const rest = (to: number | null, had: (d: NonNullable<typeof inputs.foodLog>[number]) => number) => (to === null ? [] : (inputs.foodLog ?? []).map((d) => Math.round(to - had(d))).filter((n) => n > 0));
-      const own = ownNumbers([nutrition, inputs.foodLog, progress], { protein: rest(limits.proteinG, (d) => d.proteinG), kcal: rest(limits.kcal, (d) => d.kcal) }, sheet.meals, theirs);
+      const d = diet.data as Record<string, unknown> | null;
+      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? [])];
+      const person = {
+        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: sheet.meals ?? '',
+        savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
+        noCooking: d?.kitchen === 'no_stove' || listOf(d?.kitchen_equipment).includes('none'),
+        kidney: saved.conditions.includes('kidney'),
+      };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person };
+      // The words may state their targets and what a cited source says; every other figure is written by code.
+      const own = ownNumbers(nutrition, theirs, { sources: JSON.stringify([hits, research, web]), diary: inputs.foodLog, today: localDay });
       const checked = easeSore(buildFood(raw, figures, limits, own, sheet.meals), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
       raw = checked;
