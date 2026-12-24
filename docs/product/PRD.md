@@ -283,11 +283,15 @@ through the web app. People with medical conditions are told to involve a doctor
     someone who ate a food they are allergic to is told what to watch for; shaking in training with diabetes gets the steps for
     low blood sugar; nobody is told to skip a medicine. Source: NHS.
   - **A food their settings leave out is never offered.** Asked about it, the coach says so; an AI draft that keeps naming it is
-    not shown at all, where a warning used to stand under it.
+    not shown at all, where a warning used to stand under it. A dish that often hides such a food (pad thai or trail mix with a
+    peanut allergy) is named as such, with whom to ask.
+  - **With diabetes, high blood pressure or a heart condition,** what people ask about it gets a checked answer and the doctor's part: fruit and
+    other carbs, checking sugar around training, coffee, safe exercise, a fasting blood test. Sources: American Diabetes Association,
+    MedlinePlus, American Heart Association, NHS.
   - **Everyday questions get a checked answer without the AI,** each with its source: training, food, supplements, sleep, sugar
     and salt limits, common myths, also in Hinglish. Where it is the coach's own practice, it says so.
   - **What the AI says about the body must be backed** by the Handbook or a checked answer, and its times, amounts and distances
-    by what it was given. The rest is cut. When the answer itself goes, the coach quotes the Handbook or says it has no checked source.
+    by what it was given. The rest is cut. When the answer itself goes, the AI gets one more try with that said; after it the coach quotes the Handbook or says it has no checked source.
   - **Meals, a day of food, recipes, a lighter session, the month's review and "what did I lift last week?"** come from the
     app's own data, not from the AI.
 - 2026-12-24 (live in coach-chat v95): faults of the v94 live test. "Is this lunch enough protein?", in any common wording, gets the

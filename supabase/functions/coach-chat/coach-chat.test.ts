@@ -5048,6 +5048,8 @@ test('claims: an effect on the body or a figure that nothing checked backs is cu
   assert.ok(!lostAnswer('Hi Rohan!\n\nTrain as planned today. It boosts blood flow.', 'Hi Rohan!\n\nTrain as planned today.'));
   assert.notEqual(cut('Sprinting builds bone and muscle strength fast [H:made-up:b09].'), 'Sprinting builds bone and muscle strength fast [H:made-up:b09].', 'an invented Handbook mark is no source');
   assert.equal(cut('Leftover dal keeps for 5 days in the fridge.'), '');
+  assert.equal(cut('Train well.\n\nHydrate every 2–3 minutes—aim for 250 ml between sets.'), 'Train well.');
+  assert.equal(cut('Your body can only use 30 g of protein per meal.'), '');
   assert.equal(cut('Be there early. Arrive before the 8 pm cut-off.', 'My gym closes at 9 pm'), 'Be there early.');
   assert.equal(cut('Before the gym:\n- **Snack:** eat 45 minutes before to fuel your muscles.\n   - 1 banana\n- Drink water.'), 'Before the gym:\n- Drink water.');
   // What the Handbook says is backed; its opposite is not.

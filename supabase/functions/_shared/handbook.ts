@@ -115,6 +115,9 @@ export const MIN_SCORE = 3.0; // below this a match is a stray common word, not 
  * words. Kept short and explicit: every target must occur in the Handbook (checked by a test).
  */
 export const SYNONYMS: Record<string, string[]> = {
+  // Everyday Hinglish, so "kya raat ko kela kha sakte hai" finds the same pages as the English question.
+  raat: ['night'], kela: ['banana'], pani: ['water'], paani: ['water'], chawal: ['rice'], wajan: ['weight'], vajan: ['weight'], neend: ['sleep'], neendh: ['sleep'], dard: ['pain', 'soreness'],
+  doodh: ['milk'], subah: ['morning'], namak: ['salt'], cheeni: ['sugar'], thakan: ['tired', 'fatigue'], kasrat: ['exercise'], charbi: ['fat'], taakat: ['strength'], daud: ['run'], bhook: ['hunger'], bhukh: ['hunger'], patla: ['lose', 'weight'], mota: ['weight', 'fat'], phal: ['fruit'], sabzi: ['vegetable'],
   safe: ['risk', 'adverse', 'harm'],
   safety: ['risk', 'adverse', 'harm'],
   dangerou: ['risk', 'adverse', 'harm'],
@@ -362,8 +365,8 @@ function trimToSentence(text: string, max: number): string {
  */
 export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2, busy = true, ask = ''): string | null {
   // Outside a busy hour a passage has to be about the question: "is mass gainer good?" got one on sweat.
-  const want = [...new Set(tokens(ask))].filter((w) => !/^(?:good|bad|best|better|need|want|time|way|day|today|much|many|work|start|help|make|know|feel|thing|okay|really)$/.test(w));
-  const about = (p: { text: string }) => { const has = new Set(tokens(p.text)); return want.filter((w) => has.has(w)).length > want.length / 2; };
+  const want = [...new Set(tokens(ask))].filter((w) => !/^(?:good|bad|best|better|need|want|time|way|day|today|much|many|work|start|help|make|know|feel|thing|okay|really|kya|kab|kyu|kyun|hai|hain|chahiye|sakte|sakta|sakti|kha|khana|pina|peena|kar|karu|karna|kare|ko|ke|ki|ka|me|mein|main|se|ya|aur|nahi|raha|rahi|ho|mera|meri|mere|mujhe|sabse|bhai|kitna|kitni|lena|liye)$/.test(w));
+  const about = (p: { text: string }) => { const has = new Set(tokens(p.text)); return want.filter((w) => has.has(w) || SYNONYMS[w]?.some((s) => tokens(s).some((x) => has.has(x)))).length > want.length / 2; };
   const use = hits
     .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text) && (busy || about(p)))
     .slice(0, max);
