@@ -1,17 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 // The app's own plan engine (copied from supabase/functions/_shared by "npm run engine" before every dev and build),
 // so the website and the app can never disagree on the numbers.
-import { ENGINE_VERSION, generatePlan, validateInput } from "@/lib/plan-engine";
+import { generatePlan, validateInput } from "@/lib/plan-engine";
 
-const GOALS = [
-  ["cut", "Lose fat"],
-  ["maintain", "Stay the same"],
-  ["bulk", "Gain muscle"],
-] as const;
-
-type Form = { age: string; sex: "male" | "female"; height: string; weight: string; goal: (typeof GOALS)[number][0]; days: string };
+const GOALS = { cut: "lose fat", maintain: "stay the same", bulk: "gain muscle" } as const;
+type Goal = keyof typeof GOALS;
+type Form = { age: string; sex: "male" | "female"; height: string; weight: string; goal: Goal; days: string };
 
 /** Runs the plan engine on a few answers. Returns the numbers, or the engine's own message for an answer out of range. */
 export function estimate(f: Form) {
@@ -33,10 +29,11 @@ export function estimate(f: Form) {
     const n = plan.nutrition;
     return {
       ok: true as const,
-      maintenance: n.energy.maintenanceKcal,
-      target: n.energyKcal,
+      bmi: plan.bmi.value,
+      kcal: n.energyKcal,
       protein: n.proteinG,
-      notes: plan.review.filter((r) => r.level === "change" || r.level === "stop").map((r) => r.title),
+      notes: plan.review.filter((r) => r.level !== "advice").map(({ id, title, why, source }) => ({ id, title, why, source })),
+      changed: plan.review.some((r) => r.level === "change" || r.level === "stop"),
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Check your answers.";
@@ -44,75 +41,116 @@ export function estimate(f: Form) {
   }
 }
 
-const field = "h-12 w-full rounded-xl border border-line bg-surface px-4 text-[16px] outline-none focus:border-ink";
+/** Counts to a new value in half a second; jumps with reduced motion. */
+function Num({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+  useEffect(() => {
+    const from = shown.current, start = performance.now();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const step = (t: number) => {
+      const p = calm ? 1 : Math.min(1, (t - start) / 500);
+      shown.current = Math.round(from + (value - from) * (1 - (1 - p) ** 3));
+      if (ref.current) ref.current.textContent = shown.current.toLocaleString("en-IN");
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  // The text is the effect's to change after the first paint, so React never writes over a count.
+  const [first] = useState(value);
+  return <span ref={ref}>{first.toLocaleString("en-IN")}</span>;
+}
 
-/** A try-before-you-install estimate. Nothing typed here leaves the page: no request, no storage. */
+/** The app's first step, live: answers in a sentence, tested by the same rules before anything is planned. It opens on a
+ * person whose goal gets changed. Nothing typed here leaves the page: no request, no storage. */
 export function Estimate() {
-  const [f, setF] = useState<Form>({ age: "25", sex: "male", height: "172", weight: "70", goal: "maintain", days: "3" });
+  const [f, setF] = useState<Form>({ age: "22", sex: "male", height: "170", weight: "52", goal: "cut", days: "4" });
   const r = useMemo(() => estimate(f), [f]);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-  const num = (k: "age" | "height" | "weight", label: string, unit: string) => (
-    <div>
-      <label htmlFor={`e-${k}`} className="mb-1.5 block text-[14px] font-semibold">
-        {label} <span className="font-normal text-muted">({unit})</span>
-      </label>
-      <input id={`e-${k}`} inputMode="decimal" value={f[k]} onChange={set(k)} className={field} />
-    </div>
+  const num = (k: "age" | "height" | "weight", label: string) => (
+    <input aria-label={label} inputMode="decimal" maxLength={5} value={f[k]} onChange={set(k)} className="say" style={{ width: `${Math.max(2, f[k].length) + 1.1}ch` }} />
   );
+  // Where the bubble sits: BMI 14 to 34 across the line.
+  const at = r.ok ? Math.min(1, Math.max(0, (r.bmi - 14) / 20)) : 0.5;
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <form className="grid grid-cols-2 gap-4" onSubmit={(e) => e.preventDefault()} aria-label="Your details">
-        {num("age", "Age", "years")}
-        <div>
-          <label htmlFor="e-sex" className="mb-1.5 block text-[14px] font-semibold">Sex</label>
-          <select id="e-sex" value={f.sex} onChange={set("sex")} className={field}>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
-        </div>
-        {num("height", "Height", "cm")}
-        {num("weight", "Weight", "kg")}
-        <div>
-          <label htmlFor="e-goal" className="mb-1.5 block text-[14px] font-semibold">Goal</label>
-          <select id="e-goal" value={f.goal} onChange={set("goal")} className={field}>
-            {GOALS.map(([v, l]) => (
-              <option key={v} value={v}>{l}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="e-days" className="mb-1.5 block text-[14px] font-semibold">Training days a week</label>
-          <select id="e-days" value={f.days} onChange={set("days")} className={field}>
-            {[2, 3, 4, 5, 6].map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-        </div>
-      </form>
-      <div aria-live="polite" className="rounded-2xl border border-line bg-surface p-6">
-        {r.ok ? (
-          <>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Daily target</p>
-            <p className="mt-2 font-mono text-[44px] leading-none font-medium tracking-tight">{r.target} kcal</p>
-            <p className="mt-3 text-[15px] text-muted">
-              Maintenance about {r.maintenance} kcal. Protein {r.protein} g a day.
-            </p>
-            {r.notes.length > 0 && (
-              <ul className="mt-4 space-y-1 text-[15px]">
-                {r.notes.map((n) => (
-                  <li key={n}>Changed for you: {n}.</li>
-                ))}
-              </ul>
+    <section id="how" className="bg-surface" aria-labelledby="how-title">
+      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-36">
+        <h2 id="how-title" className="section-title max-w-[15ch]">
+          It checks before it plans.
+        </h2>
+        <p className="mt-6 max-w-[52ch] text-[18px] leading-relaxed text-muted">
+          Change anything in the sentence. This runs the app’s own rules, here on the page.
+        </p>
+        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+          <form onSubmit={(e) => e.preventDefault()} aria-label="Your details" className="text-[clamp(25px,3.2vw,44px)] leading-[1.6] font-semibold tracking-[-0.025em]">
+            I am {num("age", "Age in years")} years old,{" "}
+            <select aria-label="Sex" value={f.sex} onChange={set("sex")} className="say">
+              <option value="male">male</option>
+              <option value="female">female</option>
+            </select>
+            , {num("height", "Height in centimetres")} cm tall and {num("weight", "Weight in kilograms")} kg. I want to{" "}
+            <select aria-label="Goal" value={f.goal} onChange={set("goal")} className="say">
+              {Object.entries(GOALS).map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
+            </select>{" "}
+            and can train{" "}
+            <select aria-label="Training days a week" value={f.days} onChange={set("days")} className="say">
+              {[2, 3, 4, 5, 6].map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>{" "}
+            days a week.
+          </form>
+          <div aria-live="polite">
+            {r.ok ? (
+              <>
+                <div className="flex flex-wrap gap-x-12 gap-y-6">
+                  <p>
+                    <span className="block font-display text-[clamp(44px,5vw,72px)] leading-none font-extrabold tracking-[-0.03em]">
+                      <Num value={r.kcal} />
+                    </span>
+                    <span className="mt-2 block text-[16px] text-muted">kcal a day</span>
+                  </p>
+                  <p>
+                    <span className="block font-display text-[clamp(44px,5vw,72px)] leading-none font-extrabold tracking-[-0.03em]">
+                      <Num value={r.protein} />
+                    </span>
+                    <span className="mt-2 block text-[16px] text-muted">grams of protein</span>
+                  </p>
+                </div>
+                <div className="bmi mt-10" aria-hidden>
+                  <span className="bmi-range" />
+                  <span className="bmi-runner" style={{ transform: `translateX(${(at * 100).toFixed(1)}%)` }}>
+                    <span />
+                  </span>
+                </div>
+                <p className="mt-3 text-[15px] text-muted">
+                  BMI {r.bmi}. The marked part is 18.5 to 25, the WHO healthy range.
+                </p>
+                <ul className="mt-8 grid gap-6">
+                  {r.notes.map((n) => (
+                    <li key={n.id} className="note">
+                      <p className="text-[20px] font-bold tracking-[-0.01em]">{n.title}</p>
+                      <p className="mt-1 text-[16px] leading-relaxed">{n.why}</p>
+                      <p className="mt-1.5 text-[14px] text-muted">{n.source}</p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="text-[18px] font-semibold text-danger">{r.error}</p>
             )}
-          </>
-        ) : (
-          <p className="text-[15px] text-danger">{r.error}</p>
-        )}
-        <p className="mt-5 text-[13px] leading-relaxed text-muted">
-          An estimate from the same rules the app uses (plan engine {ENGINE_VERSION}), for a beginner strength goal. Not medical advice. The app also asks about
-          your health, diet, activity and pace before setting your plan. Nothing you type here leaves this page.
+          </div>
+        </div>
+        <p className="mt-14 max-w-[80ch] text-[14px] leading-relaxed text-muted">
+          An estimate for a vegetarian beginner training for strength, not medical advice. Nothing you type here leaves this page. The app asks nine questions, a health
+          check and allergies among them, and your first workout sets your starting level. Its rules come from WHO, ACSM, ISSN and ICMR-NIN, or are
+          Levlofit’s own coaching rules, and every change it makes names its source.
         </p>
       </div>
-    </div>
+    </section>
   );
 }

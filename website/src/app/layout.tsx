@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Serif, Unbounded } from "next/font/google";
 import Link from "next/link";
-import { Contact } from "@/components/contact";
+import { Contact, ContactLink } from "@/components/contact";
 import { Credits } from "@/components/credits";
 import { Search } from "@/components/search";
 import { chapters } from "@/lib/handbook";
@@ -12,19 +12,19 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const notoSerif = Noto_Serif({ variable: "--font-noto-serif", subsets: ["latin"] });
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["700"] });
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["700", "800"] });
 
 export const metadata: Metadata = {
   // Absolute addresses for share pictures (Handbook chapter images); the same host as the sitemap.
   metadataBase: new URL("https://levlofit.pages.dev"),
-  title: { default: "Levlofit: train with reasons", template: "%s · Levlofit" },
-  description: "Training and nutrition that checks your answers, explains every decision and cites a source for every rule. Built for Indian kitchens.",
+  title: { default: "Levlofit: a coach for training and Indian food", template: "%s · Levlofit" },
+  description: "A coach on your phone for training and Indian food. It checks your answers, builds your week, writes to you when it matters and says why.",
   // Google Search Console ownership (not a secret; removing it unverifies the property).
   verification: { google: "mNYHL42gAyyiz16vHkzh6sCTU7Veo6XpGa28k9r6aQM" },
 };
 
-// Runs before paint: a saved theme never flashes the wrong colours, and the intro plays once per visit.
-const init = `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;if(sessionStorage.getItem('intro'))document.documentElement.classList.add('no-intro');sessionStorage.setItem('intro','1')}catch(e){}`;
+// Runs before paint: a saved theme never flashes the wrong colours, and "js" lets the scroll scenes pin (globals.css).
+const init = `document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -41,19 +41,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SiteChrome />
         {children}
-        <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-14 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <footer>
+          <div className="mx-auto flex max-w-[1360px] flex-col gap-8 px-5 py-14 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div>
-              <Wordmark className="text-[20px]" />
-              <p className="mt-3 max-w-[40ch] text-[13px] leading-relaxed text-muted">Levlofit explains training and food. It is not medical advice.</p>
+              <Wordmark className="text-[24px]" />
+              <p className="mt-3 max-w-[40ch] text-[14px] leading-relaxed text-muted">Levlofit explains training and food. It is not medical advice.</p>
             </div>
-            <nav aria-label="Footer" className="flex gap-6 text-[14px]">
-              <Link href="/privacy" className="text-muted transition-colors duration-300 hover:text-ink">
-                Privacy
-              </Link>
-              <Link href="/terms" className="text-muted transition-colors duration-300 hover:text-ink">
-                Terms
-              </Link>
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-7 text-[16px] font-medium [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>*]:underline-offset-[6px] [&>*:hover]:underline">
+              <Link href="/handbook">Handbook</Link>
+              <ContactLink />
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
             </nav>
           </div>
           <Credits />

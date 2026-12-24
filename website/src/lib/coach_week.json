@@ -1,0 +1,121 @@
+[
+  {
+    "day": "Monday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "morning",
+        "title": "Anand, Strength today",
+        "body": "Squat first, at 6:00 pm. Breakfast on your plan: 3 idlis, sambar and curd."
+      },
+      {
+        "at": "6:00 pm",
+        "kind": "workout",
+        "title": "Anand, time to train",
+        "body": "Strength today. Squat first. Last time: 40 kg x 8. Beat it only if the form holds."
+      }
+    ]
+  },
+  {
+    "day": "Tuesday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "morning",
+        "title": "Anand, rest day today",
+        "body": "Breakfast on your plan: 3 idlis, sambar and curd."
+      },
+      {
+        "at": "7:45 pm",
+        "kind": "dinner",
+        "title": "Anand, dinner is planned",
+        "body": "Rajma, 2 rotis and salad. One tap in Diet logs it."
+      }
+    ]
+  },
+  {
+    "day": "Wednesday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "morning",
+        "title": "Anand, Strength today",
+        "body": "Squat first, at 6:00 pm. Breakfast on your plan: 3 idlis, sambar and curd."
+      },
+      {
+        "at": "6:00 pm",
+        "kind": "workout",
+        "title": "Anand, time to train",
+        "body": "Strength today. Squat first. Last time: 42.5 kg x 6. Same weight, cleaner reps counts too."
+      }
+    ]
+  },
+  {
+    "day": "Thursday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "missed",
+        "title": "Anand, yesterday's session is still open",
+        "body": "One missed day changes nothing. Do tomorrow's session as planned, without adding extra. If you trained, log it."
+      },
+      {
+        "at": "7:45 pm",
+        "kind": "dinner",
+        "title": "Anand, dinner is planned",
+        "body": "Rajma, 2 rotis and salad. One tap in Diet logs it."
+      }
+    ]
+  },
+  {
+    "day": "Friday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "morning",
+        "title": "Anand, Strength today",
+        "body": "Squat first, at 6:00 pm. Breakfast on your plan: 3 idlis, sambar and curd."
+      },
+      {
+        "at": "6:00 pm",
+        "kind": "workout",
+        "title": "Anand, time to train",
+        "body": "Strength today. Squat first. Last time: 42.5 kg x 6. Match it, then try one more rep."
+      }
+    ]
+  },
+  {
+    "day": "Saturday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "morning",
+        "title": "Anand, rest day today",
+        "body": "Breakfast on your plan: 3 idlis, sambar and curd."
+      },
+      {
+        "at": "7:45 pm",
+        "kind": "dinner",
+        "title": "Anand, dinner is planned",
+        "body": "Rajma, 2 rotis and salad. One tap in Diet logs it."
+      }
+    ]
+  },
+  {
+    "day": "Sunday",
+    "messages": [
+      {
+        "at": "7:30 am",
+        "kind": "morning",
+        "title": "Anand, rest day today",
+        "body": "Breakfast on your plan: 3 idlis, sambar and curd."
+      },
+      {
+        "at": "7:00 pm",
+        "kind": "weekly",
+        "title": "Anand, how was your week?",
+        "body": "2 of 3 sessions done. Next up: tomorrow. Two minutes to look back."
+      }
+    ]
+  }
+]

@@ -67,7 +67,6 @@ const sections: LegalSection[] = [
 export default function DeleteAccount() {
   return (
     <LegalPage
-      eyebrow="Account"
       title="Delete your account"
       intro="You can delete your Levlofit account and its data at any time, in the app or by email."
       updated="16 October 2026"

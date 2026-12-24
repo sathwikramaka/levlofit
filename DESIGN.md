@@ -6,7 +6,9 @@ Visual reference: hi-fi prototype and Levlofit logo lab at https://claude.ai/art
 
 ## 1. Visual Theme & Atmosphere
 
-**App look, owner request 2026-11-07 (after reviewing Apple Fitness, Google Fit and Google Health, and strength loggers):** white 20 px cards without borders on a soft grey page, light by default with dark available; pill buttons; a docked bottom bar with five named tabs in fixed positions; nothing floating over content except a session's own finish button; one soft fade behind the AI coach header; Levlofit Orange for the one main action on a screen and green only for progress and done. No dark feature cards on light pages. Purple gradients, fake numbers, stock photos and emoji icons stay banned. Where this document says otherwise for the app (no gradients, squared buttons, mono labels and numbers, Cloud Dancer page), this paragraph wins; the website keeps the rest.
+**App look, owner request 2026-11-07 (after reviewing Apple Fitness, Google Fit and Google Health, and strength loggers):** white 20 px cards without borders on a soft grey page, light by default with dark available; pill buttons; a docked bottom bar with five named tabs in fixed positions; nothing floating over content except a session's own finish button; one soft fade behind the AI coach header; Levlofit Orange for the one main action on a screen and green only for progress and done. No dark feature cards on light pages. Purple gradients, fake numbers, stock photos and emoji icons stay banned. **Website look, owner request 2026-12-24:** two full scenes in flat Levlofit Orange (the opening and the download) with graphite type, graphite scenes for the week and the gym, the app's soft grey and white between them. Unbounded 800 for every section heading. No small uppercase labels above headings, no numbered markers unless the thing is a sequence, no card grids, no generated footage, no gradients, no blur. Pill buttons, as in the app. The orange bubble is the one moving part people should remember. This wins over older website rules below.
+
+Where this document says otherwise for the app (no gradients, squared buttons, mono labels and numbers, Cloud Dancer page), this paragraph wins; the website keeps the rest.
 
 Dark-first, simple and classic: graphite, one orange, warm white. The orange is rare on purpose, so when it appears it means "act here" or "you levelled up". Calm, confident and evidence-first: every number on screen can point to a source.
 
@@ -20,6 +22,7 @@ One accent only. No gradients, no second accent colour.
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
+| `bg` (website) | `#ECECEE` soft grey, `surface-2` `#E1E1E4`, `muted` `#5C5C63`, `border` `#CFCFD4`: the app's greys since 2026-12-24 | `#0E0E10` Graphite | Website page background |
 | `bg` | `#F0EEE9` Cloud Dancer | `#0E0E10` Graphite | Page background |
 | `bg` (app) | `#ECECEE` soft grey | `#0E0E10` Graphite | App page background |
 | `progress` (app) | `#7DB86A` | `#8CC67A` | Progress and done fills, with a number or label |
@@ -122,11 +125,11 @@ Don't:
 - Motion 150 to 250 ms for UI, ease-out on enter, exits faster; animate only opacity and transform. App tokens (2026-11-29): short 160, medium 240, long 360, reveal 700 (bars, rings), moment 900 (counts, celebrations), on the brand ease; nothing else.
 - App buttons (2026-12-01, Material 3 Expressive): pills at rest; while pressed each morphs to a rounded square (14 px) and springs back (160 ms). Shape carries the press, not a colour flash.
 - App reward moments (2026-11-30): a level-up or rank-up takes the whole screen in graphite, with one ring of short flat orange strokes bursting once as the level or badge lands; never a glow or confetti.
-- Website hero (2026-12-01, cinematic pass): the hero is a dark scene in both themes (`.scene-dark` scopes the dark tokens). A tall 9:16 window plays a 10 s loop of generated places (hostel corridor, stairs, rooftop sun, dumbbells; no people) with a slow 20 s dolly; the phone in front plays a 13 s loop of the real app recorded at 7 am (Today, focus mode, recap, streak, level-up). With reduced motion both show their first frame only.
-- Website scroll (2026-12-01): "How it works" pins its example plan on every width (beside the steps on wide screens, at the top on phones, read in the band just below it) and switches its three states as each step passes; the hero's footage window leaves faster than the phone in front (scroll-driven, `animation-timeline: view()`, none with reduced motion).
+- Website opening (2026-12-24): "Find your level" with the o of "your" missing and the ground tilted; the chalk bubble drops into its place and the ground swings to level, once, in 1.9 s (`find-level`, `drop`). The real app film stands on the ground, plays only on screen and can be paused.
+- Website week (2026-12-24): seven days of the app's own messages pinned while the page scrolls at its own speed; the bubble runs along the week and the line tips on the day that is missed. Scroll-driven CSS moves the three gym screens and the food names. Without a script, scroll timelines or motion, everything is a plain page.
 - App page titles (2026-12-01): on Workout, Diet, Progress, More and the tool pages the big title fades as the page scrolls and the same title settles into the top bar over the first 44 dp.
 - App tab changes (2026-12-01): fade through, 360 ms; the old tab fades out in the first third, the new one fades in while settling from 94 % scale.
-- Website motion (2026-11-29): the hero bubble finds its level as the page scrolls (CSS scroll-driven, centred where unsupported); "How it works" keeps an example plan beside the steps that changes with the step in view (normal scrolling, no pinning tricks); rank shields draw themselves on view.
+- Website details (2026-12-24): the live check opens on a person whose goal gets changed, its numbers count in 0.5 s; one spine per Handbook chapter, as tall as it is long to read; rank shields draw themselves on view; pressed buttons go to 0.96. Only transform and opacity move.
 - Flutter: map tokens into `ColorScheme` (light + dark) and a `TextTheme`; support text scaling to 200 % without clipping.
 - Web: CSS variables on `:root` with a `[data-theme="dark"]` override plus `prefers-color-scheme`; print stylesheet hides nav, banners and floating buttons.
 

@@ -36,8 +36,8 @@ const groups: [string, React.ReactNode][] = [
 /** Licences and credits at the bottom of every page (the footer), so nothing needs a separate page. */
 export function Credits() {
   return (
-    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-6xl scroll-mt-28 border-t border-line px-4 py-10 sm:px-6">
-      <h2 id="licences-title" className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">
+    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-[1360px] scroll-mt-28 border-t border-line px-5 py-10 sm:px-8">
+      <h2 id="licences-title" className="text-[15px] font-bold">
         Licences and credits
       </h2>
       <dl className="mt-5 grid gap-6 text-[13px] leading-relaxed text-muted sm:grid-cols-2">

@@ -43,7 +43,7 @@ export const sectionId = (text: string) => "s-" + text.toLowerCase().replace(/[^
 /** A numbered-style figure frame: title, the drawing, and its source mark (the same figures as the app's Handbook). */
 function Figure({ title, source, sources, children }: { title?: unknown; source?: unknown; sources: Record<string, string>; children: React.ReactNode }) {
   return (
-    <figure data-reveal className="rounded-2xl border border-line bg-surface p-5">
+    <figure className="rounded-2xl border border-line bg-surface p-5">
       {s(title) && (
         <figcaption className="mb-4 font-sans text-[15px] font-bold">
           {s(title)}

@@ -140,5 +140,5 @@ const sections: LegalSection[] = [
 ];
 
 export default function Terms() {
-  return <LegalPage eyebrow="Terms" title="Terms and conditions" intro="The rules for using Levlofit, in plain words." updated="28 October 2026" sections={sections} />;
+  return <LegalPage title="Terms and conditions" intro="The rules for using Levlofit, in plain words." updated="28 October 2026" sections={sections} />;
 }

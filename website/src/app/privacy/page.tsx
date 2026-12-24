@@ -274,7 +274,6 @@ const sections: LegalSection[] = [
 export default function Privacy() {
   return (
     <LegalPage
-      eyebrow="Privacy"
       title="Privacy policy"
       intro="What Levlofit collects, why, who processes it, and how you delete it. Written to be read, not skimmed past."
       updated="12 November 2026"
