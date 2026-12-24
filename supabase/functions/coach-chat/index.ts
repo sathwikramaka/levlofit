@@ -503,6 +503,7 @@ export default {
     const health = newTopic ?? (pain ? null : healthFollowUp(message, rows, saved));
     if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic), true);
     const later = health?.ask === 'later'; // food for when they are well again
+    const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
     const aboutPain = pain && painAsk(message, pain);
     if (pain && aboutPain !== 'other') {
       const safe = aboutPain === 'train' && pain.area ? aroundPain(message, sheet.week, localDay, pain.area, pain.part, LOADS[pain.area]) : null;
@@ -811,7 +812,7 @@ export default {
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
         last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0,
         proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
         energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };

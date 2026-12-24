@@ -4504,6 +4504,39 @@ test('live v91: a lunch for when they are well again is answered; everything abo
   assert.equal(calls.length, 1);
 });
 
+test('after the doctor line, "how much protein is in that?" gets its figure and nothing else is released', async () => {
+  const { healthFollowUp, WELL_LINE } = await import('../_shared/health.ts');
+  const none = { conditions: [], injuries: [] }, turn = (said: string, reply: string) => [{ role: 'assistant', content: reply }, { role: 'user', content: said }];
+  const ill = turn('I have loose motions since morning', DOCTOR_REPLY);
+  const lunch = [...turn('When I am better, what is a high protein lunch?', `| Food | Protein (g) |\n|---|---|\n| 100 g paneer | 18 |\n\nThis meal has about 640 kcal and 34 g of protein.\n\n${WELL_LINE}`), ...ill];
+  const curd = turn('I have a fever, can I eat curd?', DOCTOR_REPLY);
+  const figures = ['how much protein is in that?', 'How much protein is in it', 'And how many calories does that have?', 'what is the protein in this?', 'does it have protein?', 'calories in that?'];
+  for (const m of figures) for (const rows of [lunch, curd]) assert.equal(healthFollowUp(m, rows, none)?.ask, 'later', m);
+  // A second figure question, after the first was answered.
+  assert.equal(healthFollowUp('and how much fat is in it?', [...turn('how much protein is in that?', `About 18 g.\n\n${WELL_LINE}`), ...lunch], none)?.ask, 'later');
+  // Nothing named: nothing to count.
+  assert.equal(healthFollowUp('how much protein is in that?', ill, none)?.ask, 'doctor');
+  for (const m of ['can I eat that?', 'how much of it can I eat?', 'how much protein should I eat with it?', 'is the protein in that good for fever?', 'is that enough protein now?', 'will the protein in it help me recover?', 'what should I eat then?', 'is it safe?', 'does it have protein, and which medicine should I take?'])
+    for (const rows of [lunch, curd]) assert.equal(healthFollowUp(m, rows, none)?.ask, 'doctor', m);
+  // A named condition is never released.
+  for (const said of ['I have an eating disorder, can I eat paneer?', 'I have kidney disease, can I eat curd?', 'I have a fever and diabetes, can I eat rice?']) assert.equal(healthFollowUp('how much protein is in that?', turn(said, DOCTOR_REPLY), none)?.ask, 'doctor', said);
+
+  // The meal's own total comes from code; the food they named gets the food table's figure. Nothing about the illness is left.
+  for (const [rows, said, right] of [
+    [lunch, 'That meal has 50 g of protein. It is gentle on your stomach while you have loose motions.', /That has about 640 kcal and 34 g of protein\./],
+    [curd, '100 g curd has about 20 g of protein. It is easy to digest with a fever.', /100 g curd has about 3\.5 g of protein and 61 kcal\./],
+    [curd, 'It is easy to digest with a fever.', /100 g curd has about 3\.5 g of protein and 61 kcal\./],
+    [lunch, 'It is gentle on your stomach.', /34 g of protein/],
+  ] as const) {
+    useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [] } }, foods: { data: DATA_ROWS }, coach_messages: { data: rows } }));
+    fakeLlm([said, said]);
+    const reply = (await (await post({ message: 'how much protein is in that?', threadId: THREAD })).json()).reply;
+    assert.match(reply, right);
+    assert.match(reply, /when you are well again/);
+    assert.doesNotMatch(reply, /stomach|loose|fever|digest|50 g|20 g|Please see a doctor/);
+  }
+});
+
 test('live v91: the bread stays when its peanut butter goes, and the person is told', async () => {
   const { leftOutLine, restrictedTerms, withoutAvoided } = await import('../_shared/coach-context.ts');
   const terms = restrictedTerms({ restrictions: ['peanut'] }), asked = 'How much protein is in 100 g tofu, 150 g hung curd and 2 slices of bread with peanut butter?';
