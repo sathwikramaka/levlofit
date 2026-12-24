@@ -4396,7 +4396,7 @@ test('live v90: canned lentils with only a kettle come with steps that work', as
   assert.doesNotMatch(at(['kettle'], 'You can have oats, milk and roasted chana in your room.'), /Canned/);
 });
 
-test('what day it is: every way of saying it is right, on every day of the week', async () => {
+test('what day it is: a wrong weekday for today is corrected, and a right one about another day stays', async () => {
   const { withRightDays } = await import('../_shared/coach-context.ts');
   const thu = '2026-12-24';
   for (const [said, right] of [
@@ -4415,11 +4415,22 @@ test('what day it is: every way of saying it is right, on every day of the week'
     ['Wednesday, 24 December', 'Thursday, 24 December'],
     ['Today is 24 December, Wednesday.', 'Today is 24 December, Thursday.'],
     ['Aaj Wednesday hai, to rest karo.', 'Aaj Thursday hai, to rest karo.'],
+    ['Wednesday, December 24', 'Thursday, December 24'],
+    ['December 24, Wednesday: squat', 'December 24, Thursday: squat'],
+    ['Your plan: rest. Since it’s Wednesday, keep it easy.', 'Your plan: rest. Since it’s Thursday, keep it easy.'],
+    ['Well, it’s Wednesday today.', 'Well, it’s Thursday today.'],
+    ['Today, Wednesday, you rest.', 'Today, Thursday, you rest.'],
+    ['Today – Wednesday – is a rest day.', 'Today – Thursday – is a rest day.'],
   ]) assert.equal(withRightDays(said, thu), right);
   for (const s of ['On Wednesday you train, today you rest.', 'Today is your Wednesday session.', 'You train today, Friday and Sunday.', 'You trained on Wednesday, so today is easy.', 'Do today’s session before Friday.',
-    'Today: Wednesday’s moves.', 'If it’s Wednesday, train.', 'Friday, 25 December', 'Rest day (**THU 24 Dec**)', 'Thursday (today): Bench', 'It’s Thursday.', 'Tomorrow is Friday.', 'Today it is squats; Saturday is bench.']) assert.equal(withRightDays(s, thu), s);
+    'Today: Wednesday’s moves.', 'If it’s Wednesday, train.', 'Friday, 25 December', 'Rest day (**THU 24 Dec**)', 'Thursday (today): Bench', 'It’s Thursday.', 'Tomorrow is Friday.', 'Today it is squats; Saturday is bench.',
+    'Your next leg day is close. It’s Friday.', 'Your next leg day is close. It’s Friday, so rest.', 'Your next session is squats, and it’s Friday.', 'Thu 24 Dec, Fri 25 Dec, Sat 26 Dec', '24 December, Friday 25 December',
+    'If you can’t train today, Friday works too.', 'If you can’t train tomorrow, Sunday works too.', 'If not today, Friday is fine.', 'Rest today, Friday: squats', 'Today – Friday is off.', 'Today – Friday: easy week.', 'Not today: Friday suits better.', 'Do it today - Friday is full.',
+    'If today is Friday, train.', 'Since it’s Friday tomorrow, rest today.', 'Today, Friday and Sunday are training days.', 'Today, Friday, Sunday: training.', 'Today (Fri to Sun) you rest.', 'Train today or Friday.']) assert.equal(withRightDays(s, thu), s);
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  for (let i = 0; i < 7; i++) for (const n of names) assert.equal(withRightDays(`It is ${n}. Tomorrow is ${n}.`, `2026-12-${20 + i}`), `It is ${names[i]}. Tomorrow is ${names[(i + 1) % 7]}.`);
+  for (let i = 0; i < 7; i++) for (const n of names) assert.equal(withRightDays(`Today is ${n}. Tomorrow is ${n}.`, `2026-12-${20 + i}`), `Today is ${names[i]}. Tomorrow is ${names[(i + 1) % 7]}.`);
+  assert.equal(withRightDays('It’s Friday.', thu, 'When is my next session?'), 'It’s Friday.');
+  assert.equal(withRightDays('It’s Friday.', thu, 'What day is it today?'), 'It’s Thursday.');
 });
 
 test('live v89: a recipe counts all its foods with the dal weighed dry, and no food is given a benefit without a source', async () => {
@@ -4432,6 +4443,10 @@ test('live v89: a recipe counts all its foods with the dal weighed dry, and no f
     assert.equal((out.match(/g of protein/g) ?? []).length, 1);
     assert.match(out, /\(moong dal, mustard oil, roti\)|moong dal/);
   }
+  // A cup is no weight, and a food without a checked row is named, never silently left out.
+  const cup = built('**Moong dal**\n1. Rinse ½ cup moong dal.\n2. Cook it with 100 g tofu.\n3. Serve with 2 rotis.\n\n**Protein tip:** 2 rotis have 8 g protein.', { message: 'Give me an easy recipe with moong dal', person: {} });
+  assert.doesNotMatch(cup, /whole recipe|75 ml/);
+  assert.match(cup, /What can be counted in this recipe \(2 rotis \(30 g flour each\)\) has about 204 kcal and 8 g of protein\. Not counted: moong dal \(no weight given\)(?:,| and) tofu \(no checked figures\)\./);
   assert.doesNotMatch(built('2 rotis have 8 g protein.', { message: 'How much protein is in 2 rotis?', person: {} }), /whole recipe/);
   for (const [said, right] of [
     ['| 4 | Stir in the dal. | Turmeric gives anti-inflammatory benefits; water ratio yields a soft dal. |', '| 4 | Stir in the dal. | Water ratio yields a soft dal. |'],
@@ -4440,6 +4455,12 @@ test('live v89: a recipe counts all its foods with the dal weighed dry, and no f
     ['*   **Timing:** Eat the curd near bedtime for sleep support.', '*   **Timing:** Eat the curd near bedtime.'],
     ['Curd aids digestion and adds some protein.', 'Curd adds some protein.'],
   ]) assert.equal(withoutFoodClaims(said, 'Give me a recipe'), right);
-  for (const s of ['Sleep 7 to 9 hours; it helps recovery.', 'Coffee late in the day can hurt your sleep.', 'Drink it early to support your sleep goal of 7 hours.', 'Keep the dal soft.\n\n- Add salt']) assert.equal(withoutFoodClaims(s, 'Give me a recipe'), s);
+  for (const s of ['Stop caffeine after 2 pm. It improves sleep.', 'Sleep 7 to 9 hours; it helps recovery.', 'Coffee late in the day can hurt your sleep.', 'Drink it early to support your sleep goal of 7 hours.', 'Keep the dal soft.\n\n- Add salt']) assert.equal(withoutFoodClaims(s, 'Give me a recipe'), s);
+  const hit = retrieve('How much protein should I eat per day?')[0].passage;
+  useDb(tables());
+  fakeLlm([`Curd aids digestion [H:${hit.id}].\n\nPaneer is filling and aids digestion.`]);
+  const cited = (await (await post({ message: 'How much protein should I eat per day?', threadId: THREAD })).json()).reply;
+  assert.match(cited, /Curd aids digestion \(Handbook:/);
+  assert.doesNotMatch(cited, /filling and aids/);
   assert.equal(withoutFoodClaims('Curd aids digestion.', 'Is curd good for digestion?'), 'Curd aids digestion.');
 });

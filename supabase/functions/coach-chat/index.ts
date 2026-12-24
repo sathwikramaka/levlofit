@@ -775,7 +775,7 @@ export default {
     // Handbook citations: retrieved ids become readable references that state their evidence status; any other
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22).
-    raw = appHelp(message) ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseLogged(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), message, logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay)), sheet.week, localDay), localDay), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
+    raw = appHelp(message) ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseLogged(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), message, logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay)), sheet.week, localDay), localDay, message), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
     raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there

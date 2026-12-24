@@ -552,33 +552,41 @@ const NO = /\b(?:not|no|never|cannot|without)\b|n['’]t\b/i;
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** "Yesterday (Monday)" on a Wednesday is "on Monday" (test bank 2026-12-23): the weekday is what the AI read, the word beside it a guess. */
-export function withRightDays(reply: string, today: string): string {
+export function withRightDays(reply: string, today: string, message = ''): string {
   const now = new Date(`${today}T12:00:00Z`).getUTCDay();
-  // Every other way to say what day it is: "It's Wednesday", "Happy Wednesday", "Today (Wed)", "Tomorrow is Thursday" on a Thursday.
-  // A day of a list ("today, Wednesday and Friday") and "Wednesday's session" are left alone.
-  const D = '(?:Mon|Tue|Tues|Wed|Wednes|Thu|Thur|Thurs|Fri|Sat|Satur|Sun)(?:day)?\\b(?![\'’]s)(?! (?:and|or|to|through|session|workout)\\b)', G = '[*_]*';
-  const day = (at: number, said: string) => (/day$/i.test(said) ? WEEKDAYS[at % 7] : WEEKDAYS[at % 7].slice(0, 3));
+  // Only a statement of what day it is gets corrected: "It's Friday" about the next session, "not today, Friday" and
+  // "Today, Friday and Sunday" name another day and stay.
+  const D = '(?:Mon|Tue|Tues|Wed|Wednes|Thu|Thur|Thurs|Fri|Sat|Satur|Sun)(?:day)?\\b(?![\'’]s)', G = '[*_]*';
+  const OTHER = '(?!,? (?:and|or|to|through|till|until|session|workout|tomorrow|next|(?:or |and )?(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)\\b)';
+  const START = '(?:^|\\n|[.!?|] )[ \\t]*(?:[-*•#>|]+ )?', ALONE = '(?=[*_]*(?:[.!?,;:)|]|$|\\n| \\||,? \\d| hai\\b| [–—-]))';
+  const same = (n: number, said: string) => WEEKDAYS[n % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3));
+  const day = (n: number, said: string) => (/day$/i.test(said) ? WEEKDAYS[n % 7] : WEEKDAYS[n % 7].slice(0, 3));
   const at = (word: string) => now + (/tom/i.test(word) ? 1 : /yes/i.test(word) ? 6 : 0);
-  const put = (re: string, flags: string, n: (head: string) => number) => { reply = reply.replace(new RegExp(`(${re})(${D})`, flags), (m, head: string, said: string) => (WEEKDAYS[n(head) % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : head + day(n(head), said))); };
-  put(`\\b(?:today|aaj)(?:['’]s (?:session|workout|routine))?${G}(?:,? \\(| is (?:a )?|: ?| [–—-] | )${G}`, 'gi', () => now);
-  put(`\\b(?:tomorrow|yesterday)${G} (?:is|was) (?:a )?${G}`, 'gi', at);
-  put(`(?:^|[.!?\\n(] ?|\\b(?:since|as|because|and|but|so) )${G}(?:it is|it['’]s) (?:a )?${G}`, 'gi', () => now);
-  put('\\bhappy ', 'gi', () => now);
-  const date = new Date(`${today}T12:00:00Z`), dm = `${date.getUTCDate()}(?:st|nd|rd|th)? ${date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)}[a-z]*`;
-  // The date of today with another weekday beside it.
-  reply = reply.replace(new RegExp(`\\b(${D})(?=,? ${dm}\\b)`, 'gi'), (m, said: string) => (WEEKDAYS[now].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : day(now, said)));
-  put(`\\b${dm}(?: \\d{4})?,? \\(?`, 'gi', () => now);
+  const put = (head: string, tail = '', n: (head: string) => number = () => now) => { reply = reply.replace(new RegExp(`(${head})(${D})${OTHER}${tail}`, 'gi'), (m, h: string, said: string) => (same(n(h), said) ? m : h + day(n(h), said))); };
+  const IF = '(?<!\\b(?:if|when|unless|whether|once) )';
+  put(`${IF}\\btoday is (?:a )?${G}`);
+  put(`\\btoday(?:['’]s(?: (?:session|workout|routine))?)?${G},? \\(${G}`);
+  put(`${START}${G}(?:today|aaj)${G}(?::${G} ?|, | )${G}`, ALONE);
+  put(`${START}${G}today${G} [–—-] ${G}`, '(?=[*_]*(?:,? \\d| [–—-]))');
+  put(`${IF}\\b(?:tomorrow is|yesterday was) (?:a )?${G}`, '', at);
+  put(`${START}(?:since|as|because) (?:it is|it['’]s) (?:a )?${G}`, ALONE);
+  put(`${IF}\\b(?:it is|it['’]s) (?:a )?${G}`, '(?=[*_]*(?: today\\b| \\(today\\)))');
+  // "It's Wednesday, so rest." opens the reply: today, unless they asked when something is.
+  if (/\b(?:what|which) day (?:is it|is today|it is|today)\b|\bwhat(?:['’]s| is) (?:the day|today)/i.test(message) || !/\b(?:when|(?:what|which) day|kab|kis din)\b/i.test(message)) reply = reply.replace(new RegExp(`^(${G}(?:it is|it['’]s) (?:a )?${G})(${D})${OTHER}${ALONE}`, 'i'), (m, h: string, said: string) => (same(now, said) ? m : h + day(now, said)));
+  put('\\bhappy ');
+  // The date of today with another weekday beside it, in either order.
+  const date = new Date(`${today}T12:00:00Z`), month = `${date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)}[a-z]*`, no = `${date.getUTCDate()}(?:st|nd|rd|th)?`, dm = `(?:${no} ${month}|${month} ${no})\\b`;
+  reply = reply.replace(new RegExp(`\\b(${D})(?=${G},? ${dm})`, 'gi'), (m, said: string) => (same(now, said) ? m : day(now, said)));
+  put(`\\b${dm}(?:,? \\d{4})?,? \\(?${G}`, '(?!,? \\d)(?=[*_]*(?:[.!?,;:)|]|$|\\n))');
   // "Wednesday (today): Squat" on a Thursday: the line is Wednesday's, so the wrong mark goes.
-  reply = reply.replace(new RegExp(`\\b(${D})(${G}) \\((today|tomorrow|yesterday)\\)`, 'gi'), (m, said: string, bold: string, word: string) => (WEEKDAYS[at(word) % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : said + bold));
+  reply = reply.replace(new RegExp(`\\b(${D})(${G}) \\((today|tomorrow|yesterday)\\)`, 'gi'), (m, said: string, bold: string, word: string) => (same(at(word), said) ? m : said + bold));
   // "Tomorrow's session (Thursday)" on a Thursday.
-  reply = reply.replace(new RegExp(`\\b(tomorrow|yesterday)['’]s (session|workout) \\((${D})\\)`, 'gi'), (m, word: string, what: string, said: string) => (WEEKDAYS[at(word) % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : `${WEEKDAYS.find((d) => d.toLowerCase().startsWith(said.toLowerCase().slice(0, 3)))}’s ${what}`));
-  // "Today's (Thursday) routine" on a Wednesday: today is the one day the app knows for certain.
-  reply = reply.replace(/(\btoday(?:['’]s)?[*_]*(?: is |,? \(|, ))(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b(?!['’]s)(?!,? (?:and|or|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)/gi, `$1${WEEKDAYS[now]}`);
+  reply = reply.replace(new RegExp(`\\b(tomorrow|yesterday)['’]s (session|workout) \\((${D})\\)`, 'gi'), (m, word: string, what: string, said: string) => (same(at(word), said) ? m : `${WEEKDAYS.find((d) => d.toLowerCase().startsWith(said.toLowerCase().slice(0, 3)))}’s ${what}`));
   // "Add today's Thursday and Friday workouts" on a Wednesday: the weekdays are the ones the app gave.
   reply = reply.replace(/\b(t)oday['’]s (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)(day)\b/gi, (m, t: string, day: string) => (WEEKDAYS[now].toLowerCase().startsWith(day.toLowerCase()) ? m : `${t === 'T' ? 'The' : 'the'} ${day}day`));
   // "Yesterday (Mon)" on a Wednesday.
   reply = reply.replace(/\b(yesterday|tomorrow)( \()(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]{0,2}\.?\)/gi, (m, word: string, open: string, day: string) => { const right = WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7]; return right.toLowerCase().startsWith(day.toLowerCase()) ? m : `${word}${open}${right})`; });
-  return reply.replace(/(\b(?:from|since|on|after|before|until|for|of) )?\b(yesterday|tomorrow)(,? \(|, )(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(\)?)/gi, (m, prep: string | undefined, word: string, open: string, day: string, close: string) =>
+  return reply.replace(/(\b(?:from|since|on|after|before|until|for|of) )?\b(yesterday|tomorrow)(,? \(|, )(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(\)|(?=[*_]*(?:[.!?,;:)|]|$|\n| [–—-]))(?!, (?:or |and )?(?:mon|tues|wednes|thurs|fri|satur|sun)day))/gi, (m, prep: string | undefined, word: string, open: string, day: string, close: string) =>
     WEEKDAYS[(now + (/tom/i.test(word) ? 1 : 6)) % 7].toLowerCase() === day.toLowerCase() || open.includes('(') !== (close === ')') ? m : `${prep ?? (/^[A-Z]/.test(word) ? 'On ' : 'on ')}${day}`);
 }
 

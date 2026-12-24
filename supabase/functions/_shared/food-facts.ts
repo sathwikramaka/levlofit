@@ -1378,21 +1378,23 @@ function recipeSum(out: string[], l: Limits, facts: FoodFacts): Food[] {
   const SAID = /(?:\d[^.!?\n:*]*?) (?:has|have) about [\d,]+ kcal and [\d.]+ g of protein\./g;
   const at = out.findIndex((x) => !x.includes('|') && x.search(SAID) >= 0);
   if (at < 0 || !/\brecipe\b|\bhow (?:do i|can i|should i|to) (?:make|cook|prepare)\b/i.test(l.message) || out.some((x) => /This (?:day|meal) has about|Together (?:these|that)|\*\*Total/.test(x))) return [];
-  const items: Item[] = [], loose = new Set<string>();
+  const items: Item[] = [], loose = new Set<string>(), bare = (n: string) => n.replace(/^(?:cooked|dry|raw|boiled) | \(.*\)/g, '');
   for (const x of out) {
     if (out.indexOf(x) === at || !/^\s*(?:\||[-*•]|\d+[.)])/.test(x)) continue;
     for (const p of plainText(x).split(/[;|]|\. |, | and | with | \+ /)) {
       const piece = p.split(/ or /)[0], raw = /\b(?:cooked|boiled|soaked|canned|tinned|leftover)\b/i.test(piece) ? piece : piece.replace(AMOUNT, '$& dry');
-      const i = readItem(raw, facts);
+      const i = readItem(raw, facts), none = UNCHECKED.exec(piece)?.[0];
+      if (none) loose.add(`${none.toLowerCase()} (no checked figures)`);
       if (!i || items.some((y) => y.food.code === i.food.code || y.food.re.source === i.food.re.source)) continue;
-      if (i.said) items.push(i); else if (i.food.fit === 'protein') loose.add(i.food.name.replace(/^(?:cooked|dry|raw|boiled) /, ''));
+      // "½ cup moong dal": a cup is dry or cooked, light or heaped, so it is no weight (oil by the spoon is).
+      if (i.said && (AMOUNT.test(piece) || i.food.unit === 'pc' || !MEASURE.test(piece) || /oil|ghee/.test(i.food.name))) items.push(i); else if (i.food.fit) loose.add(`${bare(i.food.name)} (no weight given)`);
     }
   }
-  for (const i of items) loose.delete(i.food.name.replace(/^(?:cooked|dry|raw|boiled) /, ''));
-  if (items.length < 2 && items[0]?.food.state !== 'dry') return [];
+  for (const i of items) loose.delete(`${bare(i.food.name)} (no weight given)`);
+  if (!items.length || items.length < 2 && items[0].food.state !== 'dry' && !loose.size) return [];
   const sum = (m: Macro) => items.reduce((n, i) => n + value(facts, i, m), 0);
   let first = true;
-  out[at] = out[at].replace(SAID, () => (first ? (first = false, `The whole recipe (${items.map(label).join(' + ')}) has about ${Math.round(sum('kcal')).toLocaleString('en-US')} kcal and ${Math.round(sum('protein_g'))} g of protein.${loose.size ? ` The ${list([...loose])} is not in it, because no amount is given.` : ''}`) : '')).replace(/ {2,}/g, ' ').trimEnd();
+  out[at] = out[at].replace(SAID, () => (first ? (first = false, `${loose.size ? 'What can be counted in this recipe' : 'The whole recipe'} (${items.map(label).join(' + ')}) has about ${Math.round(sum('kcal')).toLocaleString('en-US')} kcal and ${Math.round(sum('protein_g'))} g of protein.${loose.size ? ` Not counted: ${list([...loose])}.` : ''}`) : '')).replace(/ {2,}/g, ' ').trimEnd();
   return items.map((i) => i.food);
 }
 

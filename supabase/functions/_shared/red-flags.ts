@@ -470,7 +470,7 @@ export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? w
 /** "Turmeric gives anti-inflammatory benefits", "curd aids digestion", "for sleep support": claims for a food that no source here backs (live v89). What they asked about, and a sentence with its source, stays. */
 export function withoutFoodClaims(reply: string, message: string): string {
   if (/\b(?:digest\w*|inflam\w*|sleep\w*|turmeric|haldi|metaboli\w*|immun\w*|detox\w*|gas|bloat\w*|acidity|constipat\w*)\b/i.test(message)) return reply;
-  const food = '(?:curd|dahi|yogh?urt|milk|paneer|turmeric|haldi|cumin|jeera|ginger|garlic|almonds?|bananas?|oats|chickpeas|dal|spices?|it|this|that|they)';
+  const food = '(?:curd|dahi|yogh?urt|milk|paneer|turmeric|haldi|cumin|jeera|ginger|garlic|almonds?|bananas?|oats|chickpeas|dal|spices?)';
   const cut = (s: string) => s
     .replace(/ (?:for|with) (?:(?:its|their|extra|added|some|natural|mild) )*anti-?inflammatory (?:benefits?|effects?|properties)\b/gi, '')
     .replace(/ (?:for|to) (?:better |good )?(?:sleep (?:support|quality)|(?:support|help|improve|aid) (?:your )?sleep(?: quality)?)(?=\s*(?:[.,;|\n]|$))/gi, '')
