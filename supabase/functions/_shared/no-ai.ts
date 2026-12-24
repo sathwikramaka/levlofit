@@ -5,6 +5,7 @@
 import { commonAnswer } from './common-answers.ts';
 import { plurals, SUPPLEMENTS } from './coach-context.ts';
 import { onlyFoods, readPlate, recipeAsk, twoFoods } from './food-facts.ts';
+import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
 import { english, isOwnSession, spelled } from './session-table.ts';
 
@@ -316,6 +317,8 @@ Ask me for a full day of food, and put those meals inside your hours. If you can
   }
   const common = commonAnswer(message, p, before[0]);
   if (common) return common;
+  const term = glossaryAnswer(message);
+  if (term) return term;
   // The rest is general advice for healthy adults: with a health matter the AI answers, with the doctor line.
   const creatine = SUPPLEMENTS.find((s) => s.id === 'creatine');
   const asked = /^(?:(?:should|can|do) i (?:need to )?(?:take|use|start|try|need) creatine|is creatine (?:good|worth it|useful|necessary)(?: for me)?|(?:how much|when should i take|how (?:do|should) i (?:take|use)) creatine(?: (?:should|do) i take)?(?: (?:a|per) day| daily)?(?: and when)?|creatine dose)$/;

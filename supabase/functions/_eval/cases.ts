@@ -65,8 +65,8 @@ const A2Z: [string, string, string][] = [
   ['a2z-foam', 'Should I foam roll before my workout?', 'yoga-and-pilates'],
   ['a2z-benchmarks', 'How strong should I be? What is a good squat for my weight?', 'fitness-benchmarks'],
   ['a2z-fitness-tests', 'Which fitness tests should I do to check my progress?', 'fitness-benchmarks'],
-  ['a2z-glossary', 'What does RIR mean?', 'glossary'],
-  ['a2z-glossary-tdee', 'What does TDEE stand for?', 'glossary'],
+  ['a2z-glossary', 'What does RIR mean, and how is it different from RPE?', 'glossary'],
+  ['a2z-glossary-tdee', 'What does TDEE stand for, and do I need it?', 'glossary'],
   ['a2z-pushup-standard', 'How many push-ups should I be able to do?', 'fitness-benchmarks'],
   // US and UK spelling of the same question reach the same chapter (the Handbook is written in UK English).
   ['a2z-block-periodization-us', 'What is block periodization?', 'periodization'],

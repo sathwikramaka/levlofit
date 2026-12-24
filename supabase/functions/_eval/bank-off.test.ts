@@ -172,3 +172,17 @@ test('what they ate comes from the food diary, with an empty diary said plainly'
     assert.equal(a.calls, 0, say);
   }
 });
+
+test('gym words come from the glossary, and a saved injury is named when the question loads it', async () => {
+  for (const [say, want] of [['What is a drop set?', /^\*\*Drop set:\*\* a set taken close to failure/], ['EMOM kya hota hai?', /^\*\*EMOM:\*\*/], ['What is BMR?', /at complete rest/], ['What are macros?', /^\*\*Macros:\*\* protein, carbohydrate and fat/]] as [string, RegExp][]) {
+    const a = await ask('rohan', 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  const { injuryCare } = await import('../_shared/session-table.ts'), knee = new Set(['knee'] as const);
+  assert.match((await ask('dev', 'train', 'How do I do a squat?')).reply, /\*\*Your knee:\*\* you told me about an injury there[^]*less deep/);
+  assert.match(injuryCare('Can I play football and still gain muscle?', 'Yes, you can.', knee), /this loads it/);
+  for (const q of ['How do I do a bench press?', 'What should I eat after football?', 'What is my leg day?', 'How much should I walk?']) assert.equal(injuryCare(q, 'Yes.', knee), '', q);
+  assert.equal(injuryCare('How do I squat?', 'Go easy on your knee.', knee), '');
+  assert.doesNotMatch((await ask('rohan', 'train', 'How do I do a squat?')).reply, /Your knee/);
+});

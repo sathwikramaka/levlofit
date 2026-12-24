@@ -347,6 +347,26 @@ export function validateCitations(reply: string, hits: Hit[]): Grounding {
   return { text: text.replace(/\((?:see |per |from )?(?:the )?Handbook:?\s*(\(Handbook: [^()]*\))\s*\)/gi, '$1').replace(/\bin the \** ?(\(Handbook: [^()]*\))\** Handbook\b/g, 'in the Handbook $1').replace(/[ \t]+\n/g, '\n').trim(), cited, invalid };
 }
 
+// Plain words the glossary chapter does not have. Meanings only, nothing to prove.
+const MORE_TERMS: [string, string][] = [
+  ['BMR', 'Basal metabolic rate: the energy your body uses in a day at complete rest. Your calorie target never goes below it'], ['Macros', 'Protein, carbohydrate and fat: the three parts of food that give you energy'],
+  ['Calorie deficit', 'Eating less energy than your body uses. That is what makes you lose fat'], ['Calorie surplus', 'Eating more energy than your body uses. A small one helps you gain muscle'], ['Maintenance calories', 'The energy with which your weight stays the same'],
+  ['Bulking', 'A time of eating a little more than you use, to gain muscle'], ['Cutting', 'A time of eating a little less than you use, to lose fat and keep muscle'], ['Body recomposition', 'Losing fat and gaining muscle in the same months, so the scale moves little'],
+  ['Training to failure', 'Going on with a set until no further clean rep is possible'], ['Tempo', 'How fast you lift and lower the weight in each rep'], ['Rep', 'One full movement of an exercise, up and down'], ['Set', 'A group of reps done without a break'],
+];
+const TERMS = new Map([...HANDBOOK.passages.filter((p) => p.id.startsWith('glossary:') && p.blockType === 'rows').flatMap((p) => [...p.text.matchAll(/Term: ([^;]+); Meaning: ([^]*?)(?=\. Term: |$)/g)].map((m): [string, string] => [m[1].trim(), m[2].trim()])), ...MORE_TERMS].map(([k, v]) => [termKey(k), [k, v]] as const));
+function termKey(s: string): string {
+  const k = s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/s\b/g, '');
+  return ({ 'one rep max': '1rm', '1 rm': '1rm', recomposition: 'body recomposition', recomp: 'body recomposition', 'body recomp': 'body recomposition', 'compound lift': 'compound exercise', 'compound movement': 'compound exercise', compound: 'compound exercise', isolation: 'isolation exercise', 'negative rep': 'eccentric', bulk: 'bulking', cut: 'cutting', deficit: 'calorie deficit', 'energy deficit': 'calorie deficit', surplu: 'calorie surplu', macronutrient: 'macro', 'push pull leg': 'ppl', 'vo2 max': 'vo2max', 'training to failure': 'training to failure', failure: 'training to failure' } as Record<string, string>)[k] ?? k;
+}
+/** "What is a drop set?", "EMOM kya hota hai?": the meaning from the Handbook's own glossary. */
+export function glossaryAnswer(message: string): string | null {
+  const t = message.toLowerCase().replace(/[’‘]/g, "'").replace(/[?!."]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = /^(?:what(?:'s| is| are| does| do you mean by)|meaning of|define|explain)(?: the)?(?: meaning of)?(?: an?)? (.{2,30}?)(?: means?| stands? for)?$/.exec(t) ?? /^(.{2,30}?) (?:kya (?:hai|hota hai|hoti hai|hote hain)|ka matlab(?: kya hai)?|meaning)$/.exec(t), hit = m && TERMS.get(termKey(m[1]));
+  if (!hit) return null;
+  return `**${hit[0]}:** ${hit[1][0].toLowerCase() === hit[1][0] || /^[A-Z]{2}/.test(hit[1]) ? hit[1] : hit[1][0].toLowerCase() + hit[1].slice(1)}.\n\nAsk me what it means for your own plan, and I look at your training and food.\n\n*Source: ${MORE_TERMS.includes(hit) ? 'general gym language' : 'Levlofit Handbook, glossary'}.*`;
+}
+
 const FALLBACK_BLOCKS = new Set(['p', 'note', 'list']);
 const FALLBACK_CHARS = 450;
 
@@ -367,8 +387,11 @@ export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolea
   // Outside a busy hour a passage has to be about the question: "is mass gainer good?" got one on sweat.
   const want = [...new Set(tokens(ask))].filter((w) => !/^(?:good|bad|best|better|need|want|time|way|day|today|much|many|work|start|help|make|know|feel|thing|okay|really|kya|kab|kyu|kyun|hai|hain|chahiye|sakte|sakta|sakti|kha|khana|pina|peena|kar|karu|karna|kare|ko|ke|ki|ka|me|mein|main|se|ya|aur|nahi|raha|rahi|ho|mera|meri|mere|mujhe|sabse|bhai|kitna|kitni|lena|liye)$/.test(w));
   const about = (p: { text: string }) => { const has = new Set(tokens(p.text)); return want.filter((w) => has.has(w) || SYNONYMS[w]?.some((s) => tokens(s).some((x) => has.has(x)))).length > want.length / 2; };
+  // "What is a drop set?": a second passage with "drop" and "sets" somewhere else in it was about glute bridges.
+  const pair = want.length > 1 ? hits.map(({ passage: p }) => tokens(p.text)).some((w) => w.some((x, i) => x === want[0] && w[i + 1] === want[1])) : false;
+  const whole = (p: { text: string }) => { const w = tokens(p.text); return !pair || w.some((x, i) => x === want[0] && w[i + 1] === want[1]); };
   const use = hits
-    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text) && (busy || about(p)))
+    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text) && (busy || about(p) && whole(p)))
     .slice(0, max);
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);

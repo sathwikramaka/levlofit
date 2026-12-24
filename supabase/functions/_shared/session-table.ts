@@ -2,6 +2,7 @@
 // The model invented a whole exercise table with loads ("60 % 1RM, about 1-2 kg lighter") when it had no week to read
 // (live test 2026-12-23): the app had not sent it, or the server had left it out to fit the request limit.
 // Pure functions, no I/O.
+import { LOADS } from './health.ts';
 import { MUSCLES, soreMuscles } from './red-flags.ts';
 import { type Area, asksLighter, injuryAreas, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
 
@@ -280,6 +281,18 @@ export const CARE: Record<Area, string[]> = {
 // The Workout tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
 export const listName = (n: string) => n.toLowerCase().replace(/ \(loaded\)$| against a wall$|^bodyweight (?=standing row$)/, '');
 const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
+// The words of LOADS that name a lift or a sport, not a whole day or a body part.
+const ANY_TRAINING = /^(?:legs?|lower body|upper body|quads?|cal(?:f|ves)|walk\w*|cardio|sports?|chest|arms?|biceps|triceps|heavy|grip|stairs|(?:push|pull) day)$/i;
+/** A line for a question about a lift or sport that loads a joint they have an injury on ("How do I fix my squat form?" got "hips below parallel" with a knee injury saved, fresh questions 2026-12-24). */
+export function injuryCare(message: string, answer: string, injured: ReadonlySet<Area>): string {
+  if (!/\b(?:how|can|could|should|is|are|best|which|what|form|technique|teach|show)\b/i.test(message) || /\b(?:eat|food|meal|protein|drink|calories|kcal|pre-?workout|log(?:ged)?|did i)\b/i.test(message)) return '';
+  for (const a of injured) {
+    const name = AREA_NAME[a], move = [...message.matchAll(new RegExp(LOADS[a], 'gi'))].map((m) => m[0].toLowerCase()).find((x) => !ANY_TRAINING.test(x));
+    if (!move || new RegExp(`\\byour ${name}\\b`, 'i').test(answer) || answer.length < 400 && /see (?:a|your) doctor/i.test(answer)) continue;
+    return `\n\n**Your ${name}:** you told me about an injury there, and this loads it. Use only a range without pain${a === 'knee' && /squat|lunge/.test(move) ? ', even if that is less deep than above' : ''}, start light, and skip it if it hurts. If your ${name} hurts or swells, stop and see a doctor.`;
+  }
+  return '';
+}
 /**
  * "With my knee injury, which exercises should I do today?": an old injury that does not hurt now (pain goes to the doctor before
  * this). Their own session without the moves the app sets aside for that joint, and its care note on the others; the AI named moves of other days, and the reply
