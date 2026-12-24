@@ -537,8 +537,8 @@ class _FigureChoice extends StatelessWidget {
       showSelectedIcon: false,
       style: const ButtonStyle(visualDensity: VisualDensity.compact),
       segments: const [
-        ButtonSegment(value: DemoFigure.man, label: Text('Man')),
-        ButtonSegment(value: DemoFigure.woman, label: Text('Woman')),
+        ButtonSegment(value: DemoFigure.man, label: SegmentLabel('Man')),
+        ButtonSegment(value: DemoFigure.woman, label: SegmentLabel('Woman')),
       ],
       selected: {f},
       onSelectionChanged: (s) {

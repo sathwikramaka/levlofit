@@ -87,6 +87,7 @@ attention, and Today's read.
 | Day after a missed session | "Wednesday slipped. Start small today." | Start 25 minutes; "I am unwell" asks the coach |
 | After 14 days away | "Good to see you. Start small today." | the same |
 | Rest | "Rest is the plan today" and the next session | "I feel like moving" (25 minutes) |
+| Joined today, and it is a rest day | "Start light today, or rest" | Start 25 minutes (not on a medical hold, in pain or pregnant) |
 | All three steps done | "Level. That is today done." | none |
 
 Order below the steps: safety note first when a doctor is needed, then the coach's question, the week, the level prompt, notes,
@@ -130,6 +131,7 @@ plate key ─> Build my plate ─> notes ─> targets and protein foods ─> rec
 
 - **Train:** the week's days come from the plan (weekdays the person chose, else the fewest back-to-back hard days; see PRD); the day's session on one graphite field with Start workout ─> the week (tap a day) ─> warm-up and moves in words, each with sets, reps and rest (tap for the move's page)
   ─> then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips, "Open hybrid training"), otherwise a quiet "Hybrid training" row; then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
+- **View session** (Train, another day): the moves, doses and last time's numbers to read; nothing to tick.
 - **Search:** Handbook and Exercise library search as you type (no Enter needed); the Handbook searches titles, summaries and chapter text on the phone.
 - **Exercise library filters:** each matching move lists with its animation thumbnail, name, muscles, difficulty and equipment.
 - **Exercise page:** the move's animation by its catalogue id even when the catalogue row is missing, then the guide.

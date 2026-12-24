@@ -980,7 +980,7 @@ class _WeightChartState extends State<_WeightChart> {
           child: SegmentedButton<int>(
             showSelectedIcon: false,
             style: const ButtonStyle(visualDensity: VisualDensity.compact),
-            segments: const [ButtonSegment(value: 30, label: Text('1M')), ButtonSegment(value: 90, label: Text('3M')), ButtonSegment(value: 365, label: Text('1Y')), ButtonSegment(value: 0, label: Text('All'))],
+            segments: const [ButtonSegment(value: 30, label: SegmentLabel('1M')), ButtonSegment(value: 90, label: SegmentLabel('3M')), ButtonSegment(value: 365, label: SegmentLabel('1Y')), ButtonSegment(value: 0, label: SegmentLabel('All'))],
             selected: {_days},
             onSelectionChanged: (s) => setState(() => _days = s.first),
           ),

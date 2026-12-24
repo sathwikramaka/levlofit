@@ -906,7 +906,7 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.kind = 'strength', this.gym = false});
+      {super.key, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.kind = 'strength', this.gym = false});
   final String kind; // the goal's session kind, for the warm-up
   final bool gym; // gym equipment, for the warm-up's cardio options
   final String title;
@@ -916,6 +916,7 @@ class SessionScreen extends StatefulWidget {
   final Future<Moves> Function(List<String> ids)? moves; // tests only; the app loads from the catalogue
   final Future<bool> Function(int minutes)? onFinish; // logs today's session with the minutes spent; says whether it saved; null when not today's
   final bool done;
+  final bool preview; // another day's session: the moves and doses to read, nothing to tick and none of today's sets
   final String? injury; // the user's injury note (profiles.injuries); null keeps the session as planned
   final int? sessionMinutes; // the person's session length, for the over-time notice
   final bool lighter; // a lighter day the person confirmed with Levlofit AI: one set fewer, more reps in reserve
@@ -1028,7 +1029,7 @@ class _SessionScreenState extends State<SessionScreen> {
           .order('performed_on', ascending: false)
           .order('set_no', ascending: true)
           .limit(300); // ponytail: bests compare against the last 300 sets; read a per-lift maximum if logs grow long
-      final split = splitSetLogs(rows, today);
+      final split = splitSetLogs(rows, widget.preview ? '' : today); // seen from another day, today's sets are "last time"
       if (mounted) {
         setState(() {
           _last = split.last;
@@ -1426,7 +1427,7 @@ class _SessionScreenState extends State<SessionScreen> {
           ? const []
           : [
               const SizedBox(height: 18),
-              if (lift && next != null) ...[
+              if (lift && next != null && !widget.preview) ...[
                 _Stepper(
                   value: next.kg == null || next.kg == 0 ? 'Bodyweight' : '${kgText(next.kg!)} kg',
                   size: next.kg == null || next.kg == 0 ? 30 : 52,
@@ -1448,11 +1449,11 @@ class _SessionScreenState extends State<SessionScreen> {
                 ),
                 const SizedBox(height: 10),
               ],
-              Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
+              if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
             ],
       actions: [
         if (id != null) ...[
-          SizedBox(width: double.infinity, height: MediaQuery.textScalerOf(context).scale(56).clamp(56, 90), child: LevelButton('Set done', tone: tone, onPressed: () => _setDone(id))),
+          if (!widget.preview) SizedBox(width: double.infinity, height: MediaQuery.textScalerOf(context).scale(56).clamp(56, 90), child: LevelButton('Set done', tone: tone, onPressed: () => _setDone(id))),
           if (open.length > 1) LevelLink('Next move', tone: tone, onPressed: () => _bringUp(open[(open.indexOf(now!) + 1) % open.length]['id'] as String)),
           if (lift && widget.gym && (next?.kg ?? 0) >= 20) LevelLink('Plates', tone: tone, onPressed: () => showPlateSheet(context, next!.kg)),
         ] else if (finish != null)
@@ -1499,7 +1500,7 @@ class _SessionScreenState extends State<SessionScreen> {
         if (_doneSets == 0) _WarmUp(steps: warmUpFor(kind: _lead.isEmpty ? widget.kind : 'strength', level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
         if (lift) ...[
           const SizedBox(height: 14),
-          _SetTable(
+          if (!widget.preview) _SetTable(
             sets: setsOf(now!),
             today: _today[id] ?? const [],
             last: _last[id] ?? const [],
@@ -1517,7 +1518,7 @@ class _SessionScreenState extends State<SessionScreen> {
         ],
         if (_advice.isNotEmpty) ...[const SizedBox(height: 14), _CoachNotes(advice: _advice)],
         const SizedBox(height: 22),
-        LevelHeading(_lead.isEmpty ? 'Main session' : 'Your session', fact: '$_doneSets of $_totalSets sets'),
+        LevelHeading(_lead.isEmpty ? 'Main session' : 'Your session', fact: widget.preview ? '$_totalSets sets' : '$_doneSets of $_totalSets sets'),
         for (final m in moves) ...[
           if (_lead.isNotEmpty && m['id'] == firstMainId) ...[
             const SizedBox(height: 18),
@@ -1537,10 +1538,12 @@ class _SessionScreenState extends State<SessionScreen> {
             bests: _bests[m['id']] ?? const {},
             care: _check.care[m['id']] == null ? null : careNote(_check.care[m['id']]!),
             onPick: open.contains(m) && m['id'] != id ? () => _bringUp(m['id'] as String) : null,
-            onSet: (s) {
-              HapticFeedback.selectionClick();
-              _onSet(m['id'] as String, s);
-            },
+            onSet: widget.preview
+                ? null
+                : (s) {
+                    HapticFeedback.selectionClick();
+                    _onSet(m['id'] as String, s);
+                  },
           ),
         ],
         const SizedBox(height: 12),
@@ -1627,9 +1630,9 @@ class _SetTable extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final muted = t.bodyMedium?.copyWith(color: c.onSurfaceVariant);
-    Widget row(Widget a, Widget b, Widget d) => Row(children: [SizedBox(width: MediaQuery.textScalerOf(context).scale(34), child: a), Expanded(child: b), Expanded(child: d)]);
+    Widget row(Widget a, Widget b, Widget d) => Row(children: [SizedBox(width: MediaQuery.textScalerOf(context).scale(34) + 6, child: a), Expanded(child: b), Expanded(child: d)]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      row(Text('Set', style: muted), Text('Last time', style: muted), Text('Today', style: muted)),
+      row(Text('Set', style: muted, softWrap: false), Text('Last time', style: muted), Text('Today', style: muted)),
       const SizedBox(height: 6),
       for (var s = 1; s <= sets; s++)
         Semantics(
@@ -1842,7 +1845,7 @@ class _MoveRow extends StatelessWidget {
   final bool current; // the move in front
   final int level, ticked;
   final VoidCallback? onPick;
-  final ValueChanged<int> onSet;
+  final ValueChanged<int>? onSet; // null: nothing to tick (another day's session)
 
   @override
   Widget build(BuildContext context) {
@@ -1880,14 +1883,14 @@ class _MoveRow extends StatelessWidget {
               Text(care!, style: t.bodySmall?.copyWith(color: c.error, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(height: 10),
-            if (sets > 0)
+            if (sets > 0 && onSet != null)
               Wrap(spacing: 8, children: [
                 for (var s = 1; s <= sets; s++)
                   Semantics(
                     button: true,
                     label: 'Set $s ${s <= ticked ? 'done' : 'not done'}',
                     child: GestureDetector(
-                      onTap: () => onSet(s),
+                      onTap: () => onSet!(s),
                       child: AnimatedContainer(
                         duration: motion(context, Motion.medium),
                         curve: spring,
@@ -2018,7 +2021,7 @@ class _TimerSheetState extends State<_TimerSheet> {
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('Timer')), ButtonSegment(value: true, label: Text('Stopwatch'))],
+          segments: const [ButtonSegment(value: false, label: SegmentLabel('Timer')), ButtonSegment(value: true, label: SegmentLabel('Stopwatch'))],
           selected: {_stopwatch},
           showSelectedIcon: false,
           onSelectionChanged: running

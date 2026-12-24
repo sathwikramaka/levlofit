@@ -1821,9 +1821,9 @@ class _AppSettingsScreen extends StatelessWidget {
                   width: double.infinity,
                   child: SegmentedButton<ThemeMode>(
                     segments: const [
-                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
-                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                      ButtonSegment(value: ThemeMode.system, label: SegmentLabel('System')),
+                      ButtonSegment(value: ThemeMode.light, label: SegmentLabel('Light')),
+                      ButtonSegment(value: ThemeMode.dark, label: SegmentLabel('Dark')),
                     ],
                     selected: {mode},
                     showSelectedIcon: false,

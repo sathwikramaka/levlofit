@@ -130,11 +130,14 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
               Text('Why now: ${checkin['reason']}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             ],
             const SizedBox(height: 8),
-            Row(children: [
-              if (checkin['kind'] != 'health_refresh') TextButton(onPressed: _notNow, child: const Text('Not now')),
-              const Spacer(),
-              FilledButton(onPressed: _answer, child: Text(checkin['kind'] == 'level_test' || checkin['kind'] == 'retest' ? 'Start the test' : 'Answer')),
-            ]),
+            // Side by side; one under the other when large text leaves no room.
+            SizedBox(
+              width: double.infinity,
+              child: OverflowBar(alignment: checkin['kind'] == 'health_refresh' ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween, spacing: 8, overflowAlignment: OverflowBarAlignment.end, children: [
+                if (checkin['kind'] != 'health_refresh') TextButton(onPressed: _notNow, child: const Text('Not now')),
+                FilledButton(onPressed: _answer, child: Text(checkin['kind'] == 'level_test' || checkin['kind'] == 'retest' ? 'Start the test' : 'Answer')),
+              ]),
+            ),
           ])
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),

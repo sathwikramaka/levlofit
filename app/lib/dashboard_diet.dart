@@ -327,7 +327,7 @@ class _DietScreenState extends State<_DietScreen> {
                     height: 48,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: _day == d ? c.secondary : null, borderRadius: BorderRadius.circular(14)),
-                    child: FittedBox(child: Text(_days[d], style: t.labelLarge?.copyWith(color: _day == d ? c.onSecondary : c.onSurface))),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(_days[d], textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2), style: t.labelLarge?.copyWith(color: _day == d ? c.onSecondary : c.onSurface))),
                   ),
                 ),
               ),
@@ -915,7 +915,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           const SizedBox(height: 8),
           SegmentedButton<int>(
             showSelectedIcon: false,
-            segments: const [ButtonSegment(value: 0, label: Text('None')), ButtonSegment(value: 1, label: Text('1 scoop')), ButtonSegment(value: 2, label: Text('2')), ButtonSegment(value: 3, label: Text('3'))],
+            segments: const [ButtonSegment(value: 0, label: SegmentLabel('None')), ButtonSegment(value: 1, label: SegmentLabel('1 scoop')), ButtonSegment(value: 2, label: SegmentLabel('2')), ButtonSegment(value: 3, label: SegmentLabel('3'))],
             selected: {_scoops},
             onSelectionChanged: (s) => setState(() => _scoops = s.first),
           ),
@@ -957,7 +957,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           const SizedBox(height: 8),
           SegmentedButton<String>(
             showSelectedIcon: false,
-            segments: [for (final (k, title, _) in _paceOptions) ButtonSegment(value: k, label: Text(title))],
+            segments: [for (final (k, title, _) in _paceOptions) ButtonSegment(value: k, label: SegmentLabel(title))],
             selected: {_d['diet_pace'] as String},
             onSelectionChanged: (s) => setState(() => _d['diet_pace'] = s.first),
           ),

@@ -238,7 +238,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
       subtitle: 'Every day you trained, weighed in, measured or took a photo. Tap a day for details.',
       children: [
         SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('Month')), ButtonSegment(value: true, label: Text('Week'))],
+          segments: const [ButtonSegment(value: false, label: SegmentLabel('Month')), ButtonSegment(value: true, label: SegmentLabel('Week'))],
           selected: {_week},
           showSelectedIcon: false,
           onSelectionChanged: (s) {

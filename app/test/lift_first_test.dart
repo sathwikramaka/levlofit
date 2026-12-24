@@ -52,6 +52,22 @@ void main() {
       expect(tester.getTopLeft(find.textContaining('Add-on')).dy, lessThan(top(tester, 'yn8yg1r')));
     });
 
+    testWidgets('another day\'s session is for reading: doses, nothing to tick', (tester) async {
+      tester.view.physicalSize = const Size(390, 2600) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final rows = {for (final id in liftIds) id: {'id': id, 'name': 'move $id', 'gif_url': 'https://media.invalid/$id.gif', 'target_muscles': <String>[]}};
+      await tester.pumpWidget(MaterialApp(home: SessionScreen(title: 'Day', ids: liftIds, level: 1, preview: true, moves: (x) async => resolveMoves(x, rows))));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Move 1 of 2'), findsOneWidget);
+      expect(find.textContaining('2 sets'), findsWidgets);
+      expect(find.text('Next move'), findsOneWidget);
+      for (final t in ['Set done', 'Today', 'Mark session done']) {
+        expect(find.text(t), findsNothing);
+      }
+      expect(find.bySemanticsLabel(RegExp('^Set 1')), findsNothing);
+    });
+
     testWidgets('control: a strength session with a run add-on is as before, the run last', (tester) async {
       await open(tester, kind: 'strength', main: liftIds, blocks: [_block('endurance', ['ealLwvX', 'oLrKqDH'])]);
       expect(find.text(liftFirstNotice), findsNothing);

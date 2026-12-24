@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('training day: the plan in the heading, one button, three open steps', (tester) async {
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg × 10')));
-    expect(find.text('Strength today, 45 minutes'), findsOneWidget);
+    expect(find.text('Strength today, 45\u00a0minutes'), findsOneWidget);
     expect(find.textContaining('comes first. Last time: 12.5 kg × 10.'), findsOneWidget);
     expect(find.text('Start workout'), findsOneWidget);
     expect(find.text('Only 25 min?'), findsOneWidget);
@@ -118,6 +118,15 @@ void main() {
     expect(find.bySemanticsLabel('Rest, done'), findsOneWidget);
     expect(find.bySemanticsLabel('Tuesday, rested'), findsOneWidget);
     expect(tone(tester), LevelTone.food);
+  });
+
+  testWidgets('joined on a rest day: a light start is offered, never on a medical hold', (tester) async {
+    await show(tester, todayForTest(_plan(), planSince: _thu, now: _thu));
+    expect(find.text('Start light today, or rest'), findsOneWidget);
+    expect(find.text('Start 25 minutes'), findsOneWidget);
+    await show(tester, todayForTest({..._plan(), 'medicalHold': true}, planSince: _thu, now: _thu));
+    expect(find.text('Rest is the plan today'), findsOneWidget);
+    expect(find.text('Start 25 minutes'), findsNothing);
   });
 
   testWidgets('the day after a miss: a smaller start, no scolding, and unwell goes to the coach', (tester) async {

@@ -156,9 +156,9 @@ Future<void> showShareSheet(BuildContext context, ShareCard card, {required Stri
               SegmentedButton<ShareFormat>(
                 showSelectedIcon: false,
                 segments: const [
-                  ButtonSegment(value: ShareFormat.square, label: Text('Square')),
-                  ButtonSegment(value: ShareFormat.story, label: Text('Story')),
-                  ButtonSegment(value: ShareFormat.photo, label: Text('Your photo')),
+                  ButtonSegment(value: ShareFormat.square, label: SegmentLabel('Square')),
+                  ButtonSegment(value: ShareFormat.story, label: SegmentLabel('Story')),
+                  ButtonSegment(value: ShareFormat.photo, label: SegmentLabel('Your photo')),
                 ],
                 selected: {format},
                 onSelectionChanged: (picked) async {

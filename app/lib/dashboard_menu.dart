@@ -257,6 +257,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               level: s.level,
               blocks: s.blocks,
               done: done,
+              preview: !isToday,
               injury: injury,
               sessionMinutes: minutes,
               medicalHold: light,
@@ -291,7 +292,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       leading: _back(context, LevelTone.train.ink),
       kicker: '${isToday ? 'Today' : LevelWeek.names[_sel]}, ${day.day} ${_months[day.month - 1]}',
       title: s != null
-          ? (minutes == null ? s.name : '${s.name}, $minutes minutes')
+          ? (minutes == null ? s.name : '${s.name}, $minutes\u00a0minutes')
           : movedTo != null
               ? 'Session moved to ${LevelWeek.names[movedTo - 1]}'
               : 'Rest and recover',
@@ -300,7 +301,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           : [
               if (done) 'Done.',
               s.goal['levelAssessed'] == false ? 'Level not checked yet, so the lightest dose.' : 'Level ${s.level} of 5${switch (data.levels[s.goal['goal']]?['title']) { final String l => ', ${l.toLowerCase()}', _ => '' }}.',
-              ?switch (trainingTimeLabel(plan)) { final l? => 'You train ${l.toLowerCase()}.', _ => null },
+              ?switch (trainingTimeLabel(plan)) { final l? => 'You train ${l == 'Night' || l == 'Midday' ? 'at' : 'in the'} ${l.toLowerCase()}.', _ => null },
             ].join(' '),
       actions: [
         if (s != null)

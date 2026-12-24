@@ -279,6 +279,8 @@ class _TodayState extends State<_Today> {
     }
     final comeback = p.training && !moved && !hold && (back != null || missed != null);
     final fresh = logged.isEmpty && widget.planSince != null && now.difference(widget.planSince!).inDays < 14;
+    // Joined today, and today is a rest day: the keenest day of all still gets something to do, light and by choice.
+    final firstDay = !p.training && logged.isEmpty && !hold && !hurt && !flags.contains('pregnancy') && widget.planSince != null && _day(widget.planSince!) == today;
     final open = widget.now == null && sessionOpen(openSessionStart, now);
 
     // What comes next, and when.
@@ -299,6 +301,9 @@ class _TodayState extends State<_Today> {
     } else if (moved) {
       title = p.training ? 'Session done' : 'Extra session done';
       line = p.training ? 'Now eat and recover: that is where it pays off.' : 'Today was a rest day on your plan. Keep tomorrow easy if you are sore.';
+    } else if (firstDay) {
+      title = 'Start light today, or rest';
+      line = ['Your plan has no session today. An easy $starterMinutes minutes is a good way in, and resting is fine too.', ?next].join(' ');
     } else if (!p.training) {
       title = 'Rest is the plan today';
       line = ['Your body adapts between sessions. A rest day counts as a day kept.', ?next].join(' ');
@@ -309,7 +314,7 @@ class _TodayState extends State<_Today> {
               ? '${back.days == null ? 'It has been a while.' : 'Your last session was ${back.days} days ago.'} Go lighter than last time and build back up over a few sessions.'
               : 'A short session is enough. Nothing from $missed is added on top.');
     } else {
-      title = p.minutes == null ? '$name today' : '$name today, ${p.minutes} minutes';
+      title = p.minutes == null ? '$name today' : '$name today, ${p.minutes}\u00a0minutes';
       line = hold
           ? 'Light only, until a doctor has cleared you.'
           : hurt
@@ -318,7 +323,7 @@ class _TodayState extends State<_Today> {
                   (data.lighter
                       ? 'Made lighter for today, as you chose.'
                       : fresh
-                          ? 'Your first session. It is easy on purpose, so you both learn where you start.'
+                          ? 'Your first session. It is easy on purpose: it shows the coach where you start.'
                           : _facts?.last != null && first != null
                               ? '$first comes first. Last time: ${_facts!.last}.'
                               : first != null
@@ -353,6 +358,8 @@ class _TodayState extends State<_Today> {
           : [
               if (open)
                 LevelButton('Continue', tone: tone, onPressed: () => _start(p))
+              else if (firstDay)
+                LevelButton('Start $starterMinutes minutes', tone: tone, onPressed: () => _start(p, short: true))
               else if (!p.training)
                 LevelLink('I feel like moving', tone: tone, onPressed: () => _start(p, short: true))
               else if (comeback) ...[

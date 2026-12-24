@@ -76,7 +76,7 @@ export function Search({ extra = [] }: { extra?: Entry[] }) {
       aria-label="Search Levlofit"
       aria-hidden={!open}
       onClick={close}
-      className={`fixed inset-0 z-[55] flex items-start justify-center bg-bg/70 px-4 pt-[14vh] backdrop-blur-md transition-opacity duration-300 ease-spring ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`fixed inset-0 z-[55] flex items-start justify-center bg-bg/90 px-4 pt-[14vh] transition-opacity duration-300 ease-spring ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
       <div
         onClick={(e) => e.stopPropagation()}

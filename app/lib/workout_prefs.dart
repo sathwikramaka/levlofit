@@ -92,9 +92,9 @@ class _WorkoutPrefsSectionState extends State<WorkoutPrefsSection> {
       SegmentedButton<Animations>(
         showSelectedIcon: false,
         segments: const [
-          ButtonSegment(value: Animations.full, label: Text('Full')),
-          ButtonSegment(value: Animations.small, label: Text('Small')),
-          ButtonSegment(value: Animations.hidden, label: Text('Hidden')),
+          ButtonSegment(value: Animations.full, label: SegmentLabel('Full')),
+          ButtonSegment(value: Animations.small, label: SegmentLabel('Small')),
+          ButtonSegment(value: Animations.hidden, label: SegmentLabel('Hidden')),
         ],
         selected: {p.animations},
         onSelectionChanged: (s) => _set(w(animations: s.first)),

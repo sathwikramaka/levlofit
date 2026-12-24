@@ -137,7 +137,7 @@ class _BmiScreenState extends State<BmiScreen> {
       eyebrow: 'Tools, body mass index',
       children: [
         SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('cm, kg')), ButtonSegment(value: true, label: Text('ft in, lb'))],
+          segments: const [ButtonSegment(value: false, label: SegmentLabel('cm, kg')), ButtonSegment(value: true, label: SegmentLabel('ft in, lb'))],
           selected: {_imperial},
           showSelectedIcon: false,
           onSelectionChanged: (s) {

@@ -222,7 +222,7 @@ export function Contact() {
         aria-modal="true"
         aria-labelledby="discard-title"
         aria-hidden={!confirm}
-        className={`fixed inset-0 z-[58] grid place-items-center bg-bg/60 px-4 backdrop-blur-sm transition-opacity duration-300 ease-spring ${confirm ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-[58] grid place-items-center bg-bg/90 px-4 transition-opacity duration-300 ease-spring ${confirm ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <div className={`w-full max-w-sm rounded-2xl border border-line bg-surface p-6 transition-transform duration-500 ease-spring ${confirm ? "scale-100" : "scale-95"}`}>
           <h3 id="discard-title" className="text-[20px] font-bold tracking-tight">

@@ -1080,7 +1080,7 @@ class _OnboardingState extends State<Onboarding> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const FieldLabel('Height'),
+                          const FieldLabel('Height in cm'),
                           TextFormField(
                             controller: _height,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1096,7 +1096,7 @@ class _OnboardingState extends State<Onboarding> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const FieldLabel('Weight'),
+                          const FieldLabel('Weight in kg'),
                           TextFormField(
                             controller: _weight,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1454,10 +1454,15 @@ class _Pill extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: selected ? c.onSecondary : c.onSurface),
+              // Centred in the 48 dp box, and no wider than its word.
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(color: selected ? c.onSecondary : c.onSurface),
+                ),
               ),
             ),
           ),
