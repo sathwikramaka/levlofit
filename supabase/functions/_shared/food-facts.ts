@@ -923,6 +923,26 @@ export function insteadAnswer(food: string, message: string, facts: FoodFacts, l
     'I have no shop prices, so compare them where you buy. Two smaller portions, such as dal and curd in one meal, do the same job.'.replace(', such as dal and curd in one meal,', ' in one meal'), '', `*Food figures are from the app's food data: ${sourcesOf([from.food, ...swaps.map((i) => i.food)], facts).join('; ')}.*`].join('\n');
 }
 
+/** "Is peanut butter better than almonds?", "roti ya chawal kya better hai": the two foods asked about, or null. */
+export function twoFoods(message: string): [string, string] | null {
+  const t = plainText(message).toLowerCase().replace(/\b(?:bhai|yaar|coach|please)\b/g, ' ').replace(/\b(?:white rice|chawal)\b/g, 'rice').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim(), F = '([a-z][a-z -]{2,24}?)';
+  const FOR = '(?: (?:for|to) (?:me|muscle(?: gain)?|protein|weight ?(?:loss|gain)|fat loss|lose weight|gain weight|gain muscle|build muscle))?', HAS = '(?:is (?:better|best|healthier|good)|has (?:more|the most) protein|has (?:less|fewer) (?:fat|calories|carbs))';
+  const m = new RegExp(`^(?:which|what|which one) ${HAS}${FOR} ${F} (?:or|vs|versus) ${F}$`).exec(t) ?? new RegExp(`^(?:is|are|does|do) ${F} (?:better|healthier|have more protein|have (?:less|fewer) calories) than ${F}${FOR}$`).exec(t)
+    ?? new RegExp(`^(?:is )?${F} (?:or|vs|versus|ya) ${F}(?: (?:which (?:one )?${HAS}|kya (?:better|best|acch?a|sahi|behtar)(?: hai)?|(?:mein|me) kya (?:better|best|acch?a|sahi) hai|better|kaunsa (?:better|acch?a) hai))?${FOR}$`).exec(t);
+  return m && onlyFoods(m[1]) && onlyFoods(m[2]) ? [m[1], m[2]] : null;
+}
+/** Two foods side by side from the food data. The AI said almonds have "a bit more protein per gram (21 g against 25 g)" (fresh questions 2026-12-24). */
+export function compareAnswer(message: string, facts: FoodFacts, l: Limits): string | null {
+  const two = twoFoods(message)?.map((x) => readItem(x, facts));
+  if (!two || !two[0] || !two[1] || two[0].food === two[1].food || !two.every((x) => known(facts, x!.food))) return null;
+  const items = two.map((x): Item => ({ food: x!.food, prep: '', amount: x!.food.portion })), of = (i: Item, m: Macro) => value(facts, i, m), dense = (i: Item) => (of(i, 'protein_g') / of(i, 'kcal')) * 100;
+  const [hi, lo] = dense(items[0]) >= dense(items[1]) ? items : [items[1], items[0]], name = (i: Item) => i.food.name.replace(/ \(.*/, ''), close = dense(hi) - dense(lo) < 1.5 || dense(lo) > dense(hi) * 0.8, cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+  const [most, least] = of(items[0], 'protein_g') / items[0].amount >= of(items[1], 'protein_g') / items[1].amount ? items : [items[1], items[0]], hundred = (i: Item) => tidy((of(i, 'protein_g') / i.amount) * 100), grams = items.every((i) => i.food.unit === 'g');
+  const lead = grams && /\bprotein\b/i.test(message) ? `${name(most)} has more: about ${hundred(most)} g of protein in 100 g, against ${hundred(least)} g in ${name(least)}.${!close && hi !== most ? ` But for the same calories, ${name(hi)} gives you more.` : ''}` : close ? `Neither is clearly better: for the same calories, both give about the same protein. So take the one you like and can buy easily.` : `For protein, ${name(hi)}: about ${tidy(dense(hi))} g for every 100 kcal, against ${tidy(dense(lo))} g from ${name(lo)}. Both can fit into your day.`;
+  const end = l.weightGoal === 'cut' ? 'You want to lose fat, so the amount on the plate counts more than the choice between the two. Measure it.' : l.weightGoal === 'bulk' ? 'You want to gain, so the calories help you, and you can use both.' : 'The amount on the plate counts more than the choice between the two.';
+  return [cap(lead), '', 'One usual portion has:', '', ...items.map((i) => `- **${label(i)}**: about ${tidy(of(i, 'kcal'))} kcal, ${tidy(of(i, 'protein_g'))} g of protein, ${tidy(of(i, 'carb_g'))} g of carbs and ${tidy(of(i, 'fat_g'))} g of fat`), '', end, '', `*Food figures are from the app's food data: ${sourcesOf(items.map((i) => i.food), facts).join('; ')}.*`].join('\n');
+}
+
 /** A food table written by code. [isList]: a food a row, no meal names. [total]: the rows belong together and add up. */
 function build(rows: Row[], heads: string[], restHeads: string[], isList: boolean, facts: FoodFacts, l: Limits, total: boolean, meals = !isList): Built {
   if (!theirDay(l.message)) {

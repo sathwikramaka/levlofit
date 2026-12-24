@@ -144,3 +144,16 @@ test('a dish that often hides a food they leave out is named as such, for them o
   assert.equal(hiddenNote('| Dinner | 50 g dry poha + 100 g tomato |', peanut), '');
   assert.equal(hiddenNote('Try poha with vegetables.', { restrictions: ['lactose'] }), '');
 });
+
+test('two foods side by side: the figures come from the food data', async () => {
+  for (const [who, say, want] of [
+    ['arjun', 'Is peanut butter better than almonds?', /^Neither is clearly better[^]*30 g peanut butter[^]*20 g almonds/], ['rohan', 'Which has more protein, paneer or tofu?', /^Paneer has more: about 19 g[^]*for the same calories, firm tofu/],
+    ['rohan', 'roti ya chawal kya better hai', /roti[^]*rice/], ['dev', 'chicken vs paneer for muscle gain', /cooked chicken[^]*paneer/],
+  ] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  // A food their settings leave out is not weighed up for them, and "coffee or tea?" is no food in the data.
+  for (const [who, say] of [['priya', 'Is peanut butter better than almonds?'], ['rohan', 'Coffee or tea?']]) assert.doesNotMatch((await ask(who, 'train', say)).reply, /One usual portion has/, say);
+});
