@@ -9,7 +9,7 @@ One row per check of what users actually get. Add a new dated section for every 
 - Live questions: 13, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. Three waits of 90 seconds for a busy coach, all answered after it.
 - Right live: nobody is asked about a session still to come; a week up on the scale is explained without made-up water or salt figures; both snack options after the gym name their foods.
 - Found, fixed in code, waiting for a coach deploy: "is dal, rice and curd from the mess at lunch enough protein?" no longer said it covers the day, but was not added up ("will fall short", then "is close"); only the first of two options got its figures; with a peanut allergy the peanut butter in the question still got a figure before the warning; "within an hour after training" and "keeps muscle breakdown low" without a source; "to help with digestion and satiety".
-- Found, not fixed: "one hour is the ideal window" for a snack, in an answer to a question that names the hour itself.
+- Found and fixed in code the same day: "one hour is the ideal window" for a snack, in an answer to a question that names the hour itself.
 
 ## 2026-12-24: coach-chat v93 (four small faults of the v92 live test; owner-approved: merge and this deploy)
 

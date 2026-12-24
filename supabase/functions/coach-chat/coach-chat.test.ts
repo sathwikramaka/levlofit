@@ -4876,3 +4876,30 @@ test('live v94: "is this lunch enough protein?" gets the sum, the gap and what c
   assert.equal(simpleQuestion(m)?.kind, 'sum');
   for (const other of ['Is 94 g enough protein?', 'Is paneer enough protein for a day?', 'Is my lunch enough protein?', 'Is dal enough protein for lunch or should I add eggs?']) assert.equal(simpleQuestion(other), null, other);
 });
+
+test('the mess lunch adds up however it is asked, and names what it could not count', async () => {
+  const { simpleQuestion } = await import('../_shared/no-ai.ts');
+  const draft = '**No, a typical mess plate will fall short.**\n- **Dal** – 14 g protein\nThe mess plate is close, but the margin is thin.';
+  for (const m of ['Is my mess lunch of dal, rice and curd enough protein?', 'Mess lunch is dal, rice and curd. Is that enough protein?', 'Is dal rice curd enough for lunch?', 'Lunch in the mess was dal, rice and curd, is this enough protein?']) {
+    const reply = built(draft, { message: m, person: {} });
+    assert.match(reply, /dal has[^\n]*rice has[^\n]*curd has[^\n]*\nTogether that is about \d+ kcal and 14 g of protein\.[^\n]*this meal is about \d+ g short\./, m + '\n' + reply);
+    assert.doesNotMatch(reply, /is close|margin/, m);
+    assert.equal(simpleQuestion(m)?.kind, 'sum', m);
+  }
+  const sabzi = built(draft, { message: 'Is dal, rice, curd and sabzi at lunch enough protein?', person: {} });
+  assert.match(sabzi, /Not counted: sabzi, because I have no checked figure for it, so the real total is a little higher\./, sabzi);
+  const amount = built(draft, { message: 'How much protein is in my mess lunch of 1 bowl dal, rice and curd?', person: {} });
+  assert.match(amount, /Together that is about \d+ kcal and 14 g of protein\./, amount);
+  assert.doesNotMatch(amount, /short|enough/, amount);
+  // A dish without figures, or anything else in the message, is not one plate read whole.
+  for (const m of ['Is dal and khandvi enough protein for lunch?', 'Is dal, rice and curd at lunch enough protein with kidney disease?', 'Is dal and rice at lunch enough or should I add eggs?', 'What should I eat for lunch to get enough protein?']) assert.equal(simpleQuestion(m), null, m);
+});
+
+test('live v94: no "ideal window" for a snack, also when they name the hour themselves', async () => {
+  const { withoutUnsourced } = await import('../_shared/red-flags.ts');
+  const ask = 'What should I eat one hour before the gym?';
+  const line = 'Have 1 banana. One hour is the ideal window; it gives your body time to digest the carbs. Drink some water.';
+  assert.equal(withoutUnsourced(line, ask), 'Have 1 banana. No exact timing is proven, so go by what sits well with you. Drink some water.');
+  assert.equal(withoutUnsourced('- The perfect time to eat is 45 minutes before training.\n- The best time for a snack is 1 hour before the gym.\n- 1 banana', ask).match(/No exact timing/g)?.length, 1);
+  for (const keep of ['A small snack an hour before the gym is fine.', 'There is no ideal window of an hour after training.', 'The best time to train is when you can keep it up.', 'Rest 2 minutes between sets.']) assert.equal(withoutUnsourced(keep, ask), keep);
+});

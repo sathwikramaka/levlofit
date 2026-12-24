@@ -3,7 +3,7 @@
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { SUPPLEMENTS } from './coach-context.ts';
-import { onlyFoods } from './food-facts.ts';
+import { onlyFoods, readPlate } from './food-facts.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
 import { isOwnSession, spelled } from './session-table.ts';
 
@@ -52,8 +52,8 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   // "I ate 2 rotis with dal and 100 g paneer. How much protein am I short?"
   const ate = /^i (?:ate|had|have eaten|have had|'ve had|'ve eaten) (.+?)(?: (?:today|so far|till now|until now))*[.,!]? (?:so |and )?how much (?:more )?protein (?:am i short|is left|do i (?:still )?need|is (?:that|it|this)|did i (?:get|eat|have)|have i (?:had|eaten|got)|is missing)(?: (?:today|now|so far|still|in total))*$/.exec(t);
   if (ate && onlyFoods(ate[1])) return { kind: 'sum', about: message, wants: /\b(?:Together that is about|is left|(?:has|have) about \d)/ };
-  const meal = /^(?:is|are|will) (.+?)(?: (?:from|in|at) (?:the |my )?(?:mess|canteen|hostel))?(?: be)?(?: (?:at|for) (?:breakfast|lunch|dinner))? enough protein(?: (?:at|for) (?:breakfast|lunch|dinner|one meal))?(?: for me)?$/.exec(t);
-  if (meal && onlyFoods(meal[1])) return { kind: 'sum', about: message, wants: /That is enough for one meal|this meal is about \d+ g short/ };
+  const plate = readPlate(message);
+  if (plate) return { kind: 'sum', about: message, wants: plate.verdict ? /That is enough for one meal|this meal is about \d+ g short/ : /\bhas about \d|\bhave about \d/ };
   const add = /^if i add (.+?) to (?:that|it|this|my day),? how much protein (?:do i have|will i have|is (?:that|it))(?: (?:in total|then|now|total))*$/.exec(t);
   if (add && onlyFoods(add[1])) return { kind: 'sum', about: message, wants: /then comes to about \d/ };
   if (/^which (?:one |food |meal |of (?:these|them|those) )?has the (?:most|highest) protein$/.test(t)) return { kind: 'which', about: message, wants: /^The most protein in/m };

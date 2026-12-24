@@ -278,8 +278,9 @@ through the web app. People with medical conditions are told to involve a doctor
   or pregnancy should shape the answer. With a health matter they get the plain figure of a food without the AI, and
   the answers the coach's own rules already wrote whole for everyone (moving a session, coming back after a break). Saved answers are written by hand from checked
   sources; nobody gets another person's AI answer. Of the 135 bank questions 56 need no AI, before it was 28.
-- 2026-12-24 (waits for a coach deploy): faults of the v94 live test. "Is this lunch enough protein?" gets the sum, the gap to a
-  quarter of the day's target and four foods that close it. Every option written in words gets its figures; a food
+- 2026-12-24 (waits for a coach deploy): faults of the v94 live test. "Is this lunch enough protein?", in any common wording, gets the
+  sum, the gap to a quarter of the day's target and four foods that close it; a side without a checked figure (sabzi) is
+  named as not counted. No "ideal window" for a snack before the gym. Every option written in words gets its figures; a food
   their settings exclude gets none beside the others; no hour after training to hit.
 - 2026-12-24 (waits for a coach deploy): asked to move today's session without a day, the coach offers the next free day
   with its card at once.

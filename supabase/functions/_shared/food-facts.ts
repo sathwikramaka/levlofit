@@ -376,6 +376,23 @@ export const onlyFoods = (text: string): boolean => {
     return !!f && !UNCHECKED.test(x) && !/[a-z]/i.test(x.replace(new RegExp(f.re.source, 'gi'), ' ').replace(new RegExp(AMOUNT, 'gi'), ' ').replace(/\b(?:one|two|three|four|five|six|half|an?|of|cups?|bowls?|katoris?|glass(?:es)?|slices?|pieces?|pcs|tbsp|tsp|small|medium|large|big|cooked|boiled|plain|fresh|steamed|homemade)\b/gi, ' '));
   });
 };
+/**
+ * A question about one plate, read whole: "Is my mess lunch of dal rice curd and sabzi enough protein?" (live v94 left it to the
+ * AI, which said "will fall short" and then "is close"). [sides] have no checked figure and are named as not counted; with
+ * anything else in the message it is another question: null. [verdict]: they ask if it is enough, not only how much it is.
+ */
+const PLATE = /\b(?:breakfast|lunch|dinner|meal|thali|plate)\b/i;
+const PLATE_SIDE = /^(?:(?:\d+|an?|one|two|some|mixed|green) )*(?:(?:cups?|bowls?|katoris?|pieces?) (?:of )?)?(?:(?:mixed|green|veg|aloo|seasonal) )*(?:sabzi|sabji|subzi|bhaji|vegetables?|veggies|veg|salad|papad|pickle|achar|chutney|sambar|rasam|buttermilk|chaas)$/i;
+const PLAIN = '(?:dal|rice|curd|dahi|rotis?|chapatis?|sabzi|sabji|rajma|chole|paneer|sambar|salad)';
+export function readPlate(message: string): { foods: string[]; sides: string[]; verdict: boolean } | null {
+  const text = plainText(message).toLowerCase().replace(/['’]s\b/g, ' is'), verdict = /\benough\b/.test(text);
+  if (message.length > 200 || !PLATE.test(text) || !verdict && !/\bhow (?:much|many)\b[^.?!]*\b(?:protein|calories|kcal)\b/.test(text)) return null;
+  const parts = text.replace(/[.?!:;\n]+/g, ', ').replace(new RegExp(`\\b(?!curd rice)(${PLAIN}) (?=${PLAIN}\\b)`, 'g'), '$1, ') // "dal rice curd"; curd rice is a dish
+    .replace(/\bhow (?:much|many)\b|\b(?:hi|hey|coach|please|is|are|was|were|will|be|it|its|this|that|these|the|my|our|there|in|at|from|for|of|on|to|me|i|we|do|does|did|get|had|have|has|ate|got|only|just|today|enough|protein|calories|kcal|mess|canteen|hostel|pg|breakfast|lunch|dinner|meal|thali|plate)\b/g, ' ')
+    .split(/,|\+|&|\b(?:and|with|plus)\b/).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const sides = parts.filter((x) => PLATE_SIDE.test(x)), foods = parts.filter((x) => !PLATE_SIDE.test(x));
+  return foods.length && foods.every(onlyFoods) ? { foods, sides, verdict } : null;
+}
 const theirDay = (message: string) => plainText(message).split(/[.?!\n]+/).some((x) => EATS.test(x) && namesFood(x));
 
 // Energy kept free for each food without figures, so raising the others does not go over the day's energy by its amount.
@@ -1231,7 +1248,7 @@ export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its ow
  */
 // "If I add 20 g almonds to that, how much protein in total?": the day added up earlier in this chat plus that food, by code.
 // "How much protein is in 100 g curd?" is about curd, not "protein curd".
-const foodAsked = (message: string) => plainText(message).replace(/\benough protein\b/gi, ' ').replace(/\b(?:protein|k?cal(?:ories)?)\b(?=\s+(?:is|are|in|do|does|from|there|total|will|would|have|has|if)\b)/gi, ' ');
+const foodAsked = (message: string) => plainText(message).replace(/\b(?:protein|k?cal(?:ories)?)\b(?=\s+(?:is|are|in|do|does|from|there|total|will|would|have|has|if)\b)/gi, ' ');
 const PLUS = /\b(?:add|adding|plus|include|including|on top of|along with|(?:also|then) (?:have|eat))\b/i;
 export const DAY_SUM = /(This day has|Together that is) about ([\d,]+) kcal and ([\d,]+) g of protein/g;
 // "I don't have the list of foods, so I can't give an exact total", under the total; "I can't recommend almonds with your allergy" stays.
@@ -1730,12 +1747,11 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     out.splice(0, out.length, `The most protein in my last table is in ${first}.${next.length ? ` Next: ${list(next)}.` : ''}`);
     used.push(...most.map((x) => x.i.food));
   }
-  const enough = /\benough\b/i.test(limits.message) && /\bprotein\b/i.test(limits.message);
-  // "Is dal, rice and curd from the mess at lunch enough protein?": one named meal, added up against a quarter of the day (live v94).
-  const oneOf = enough && /\b(?:breakfast|lunch|dinner)\b|\b(?:one|this|per|each|a|my) meal\b/i.test(limits.message) && !/\b(?:day|daily|week)\b/i.test(limits.message)
-    && itemsOf(foodAsked(limits.message)).every((x) => readItem(x, facts)); // a food without figures left out makes the verdict wrong
-  const asks = onDay !== null || enough && theirDay(limits.message) || oneOf || /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
-  const items = asks ? itemsOf(foodAsked(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
+  const read = readPlate(limits.message), onPlate = read ? read.foods.map((x) => readItem(x, facts)) : [];
+  const plate = read && onPlate.every((x) => x !== null) ? read : null, oneOf = plate !== null && plate.verdict; // a food without figures left out makes the verdict wrong
+  const enough = oneOf || /\benough\b/i.test(limits.message) && /\bprotein\b/i.test(limits.message);
+  const asks = onDay !== null || enough && theirDay(limits.message) || plate !== null || /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
+  const items = plate ? onPlate.filter((x) => x !== null) : asks ? itemsOf(foodAsked(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
   // A food their settings exclude gets no figure beside the others (live v94: "30 g peanut butter has about 7 g of protein",
   // then "avoid all peanuts"); the reply says it was left out (leftOutLine). What they ate already is counted.
   const allowed = theirDay(limits.message) ? items : items.filter((x) => !restrictedMentions(x.food.name, l.person?.terms ?? []).length && !(l.person?.terms ?? []).some((t) => x.food.re.test(t)));
@@ -1760,14 +1776,15 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       used.push(...swaps.map((x) => x.food));
     }
     if (onDay) out.splice(1, 0, onDay);
-    else if (theirDay(limits.message) || oneOf) {
+    else if (theirDay(limits.message) || plate) {
       // What they ate, added up, and what is left: "how much protein am I short?" had only the figures of each food.
       const sum = (k: Macro) => Math.round(open.reduce((n, i) => n + value(facts, i, k), 0)), protein = sum('protein_g'), meal = oneOf || /\b(?:one|this|per|each|a|my) meal\b|\bat (?:breakfast|lunch|dinner)\b/i.test(limits.message), goal = limits.proteinG && (meal ? Math.round(limits.proteinG / 4) : limits.proteinG);
       const asksDay = enough || /\b(?:short|left|remaining|need|missing|so far|today|target|goal|enough)\b/i.test(limits.message);
       out.splice(1, 0, `${open.length > 1 ? `Together that is about ${sum('kcal').toLocaleString('en-US')} kcal and ${protein} g of protein. ` : ''}${!goal || !asksDay || open.length < 2 && !/\b(?:short|left|remaining|missing|enough)\b/i.test(limits.message) ? '' : meal ? (protein >= goal ? `That is enough for one meal: your target of ${limits.proteinG} g over 4 meals is about ${goal} g each.` : `Your target of ${limits.proteinG} g over 4 meals is about ${goal} g each, so this meal is about ${goal - protein} g short.`)
         : protein >= goal ? `That reaches your plan's target of ${goal} g.` : `Your plan's target is ${goal} g a day, so about ${goal - protein} g is left.`}`.trim());
       // The AI's own verdict on the same question goes: it called a full meal "above the limit".
-      if (enough) out.splice(2);
+      if (enough || plate) out.splice(2);
+      if (plate?.sides.length) out.splice(2, 0, `Not counted: ${list(plate.sides)}, because I have no checked figure for ${plate.sides.length > 1 ? 'them' : 'it'}, so the real total is a little higher.`);
       if (/ g (?:is left|short)|That reaches/.test(out[1])) for (let i = out.length - 1; i > 1; i--) out[i] = out[i].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((x) => !/\b(?:above|below|under|over|exceed\w*|short|limit|enough|remaining|left)\b/i.test(plainText(x)) || /^\s*\|/.test(out[i])).join(' ');
     }
     used.push(...open.map((x) => x.food));
