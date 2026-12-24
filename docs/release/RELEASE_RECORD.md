@@ -2,6 +2,12 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: coach-chat v93 (four small faults of the v92 live test; owner-approved: merge and this deploy)
+
+- Pull request 56 merged into `levlo/handbook-book` (`4360909`) after all 12 GitHub checks passed. No migration, no secret changed.
+- Deployed coach-chat (v92 to v93); generate-plan v61, body-check v33, delete-account v41 and send-feedback v25 unchanged. Signed out it answers 401, and all 21 downloaded live files (`--use-api`) equal the commit.
+- No live questions for this version; its fixes are asked with the next one.
+
 ## 2026-12-24: coach-chat v92 (the faults of v91, the short follow-up after the doctor line; owner-approved: merge, this deploy and live questions)
 
 - Pull request 54 merged into `levlo/handbook-book` (`e6d9d08`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
