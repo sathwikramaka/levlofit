@@ -48,8 +48,10 @@ class TodayWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.today_widget)
             views.setTextViewText(R.id.widget_today, if (fresh) prefs.getString("flutter.widget_today", null) else "Open Levlofit to see today")
             views.setTextViewText(R.id.widget_week, if (fresh) prefs.getString("flutter.widget_week", null) ?: "" else "")
-            if (g != null && (g.level > 1 || g.share > 0)) { // no empty bar on the first day
-                views.setViewVisibility(R.id.widget_game, View.VISIBLE)
+            // Set both ways: a launcher reuses the drawn view, so after signing out the old level would stay. No empty bar on day one.
+            val shown = g != null && (g.level > 1 || g.share > 0)
+            views.setViewVisibility(R.id.widget_game, if (shown) View.VISIBLE else View.GONE)
+            if (g != null && shown) {
                 views.setTextViewText(R.id.widget_level, "Level ${g.level}, ${g.rank}")
                 views.setProgressBar(R.id.widget_bar, 1000, g.share, false)
             }

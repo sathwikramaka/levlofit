@@ -310,7 +310,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               : LevelLink('View session', tone: LevelTone.train, onPressed: open),
       ],
       children: [
-        LevelHeading('This week', fact: '$doneWeek of $target ${target == 1 ? 'session' : 'sessions'}'),
+        LevelHeading('This week', fact: weekSessions(doneWeek, target)),
         LevelWeek(
           marks: marks,
           today: now.weekday - 1,

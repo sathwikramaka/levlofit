@@ -104,6 +104,7 @@ Order below the steps: safety note first when a doctor is needed, then the coach
 | Weekly check-in message (Sunday) | Progress ─> the week's story opens by itself |
 | Level card, first week of a month | "Your <month> season is in" ─> season story (EXP, season rank drawn, badges); also from any trophy on the game screen |
 | Tick the session done | Logged for today; tap again to undo |
+| Tap a set that is done | The set is removed, its rest ends, and the workout goes back to that move |
 | Check-in | Sheet of optional answers; a second save the same day edits it |
 | Plan fit: Switch | Sets days per week, rebuilds the plan. Keep hides it for 4 weeks |
 | Welcome back: Got it | Hidden until the next break |
@@ -147,7 +148,7 @@ plate key ─> Build my plate ─> notes ─> targets and protein foods ─> rec
 - **Food diary:** day, meal, search or barcode, grams with a raw-weight warning; edit, remove, recipes.
 - **Settings** (its own row in You, not inside Profile): theme, during a workout (screen on, rest, sound, flash, animations), (light by default), support, feedback, glossary, notifications (coach messages, quiet hours, own reminders), data use, privacy, licences.
 - **Profile:** details, avatar, levels earned, sign out, delete account.
-- **Home screen widgets (Android):** today's session, the week and the level; a small one with the weeks kept. A tap opens the app.
+- **Home screen widgets (Android):** today's session, the week (the same count as Today: "3 sessions planned" before the first, never "0 of 3") and the level, once there is one; empty after signing out; a small one with the weeks kept. A tap opens the app.
 
 ## 7. Failure behaviour
 

@@ -399,7 +399,7 @@ class _TodayState extends State<_Today> {
         if (widget.checkins case final api?)
           CoachCheckinCard(api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar)),
         const SizedBox(height: 22),
-        LevelHeading('This week', fact: '$done of $target ${target == 1 ? 'session' : 'sessions'}'),
+        LevelHeading('This week', fact: weekSessions(done, target)),
         LevelWeek(marks: marks, today: now.weekday - 1, onDay: (_) => widget.onOpen(_Tab.calendar)),
         const SizedBox(height: 8),
         Text(

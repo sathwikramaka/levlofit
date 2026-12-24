@@ -91,7 +91,7 @@ reading. Headings 30 to 32 px in 800, part headings 16 to 17 px, body 15 to 16, 
 | Share pictures | Always dark, laid out at 360 x 360 (Square) or 360 x 640 (Story, Your photo) and scaled, exported 1080 px wide; the tall ones print levlofit.pages.dev at the foot; on a photo, one flat graphite cover at 55 %, no box behind the text |
 | Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
 | Loading and empty | Loading: blocks in the shape of the content, breathing between 45 and 100 % opacity. Empty: a 96 dp line drawing (plate, search glass, camera, speech bubble) with the orange bubble at its edge and one plain line |
-| Widgets | Today widget: session, week, "Level n, Rank" and a thin green bar; small widget: the ball on its level and the weeks kept ("Week 1, under way" before the first); graphite, 20 dp corners |
+| Widgets | Today widget: session, week, "Level n, Rank" and a thin green bar (hidden until there is something in it); small widget: the ball on its level and the weeks kept ("Week 1, under way" before the first); graphite, 20 dp corners |
 | Launch | Android 12+: graphite, the mark scaled into the system circle, its bubble sliding in with a slight overshoot (about 1 s) |
 | Small moments | Quest checks draw themselves and finished quests fold into a "done" line; the water bar sloshes as it rises; the rest timer is a ring with a haptic tick on each of the last three seconds |
 | Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |

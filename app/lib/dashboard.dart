@@ -51,7 +51,7 @@ import 'tools.dart';
 import 'update_check.dart';
 import 'weekly_report.dart';
 import 'workout_prefs.dart' show WorkoutPrefsSection;
-import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, firstWeekTarget, goalKind, hybridBalance, hybridSwitch, kindWord, trainingTimeLabel, trainingTimeOptions, weekPlan;
+import 'week_schedule.dart' show HybridBalance, WeekPlan, addOnLine, firstWeekTarget, goalKind, hybridBalance, hybridSwitch, kindWord, trainingTimeLabel, trainingTimeOptions, weekSessions, weekPlan;
 
 part 'dashboard_calendar.dart';
 part 'dashboard_diet.dart';
@@ -411,15 +411,17 @@ class _DashboardState extends State<Dashboard> {
     if (d == null) return;
     final now = DateTime.now(), monday = _monday(now);
     final perWeek = (d.plan['trainingDaysPerWeek'] as int).clamp(1, 7);
-    final p = _todayPlan(d, weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile))), now);
+    final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile)));
+    final p = _todayPlan(d, week, now);
     todaySession = p.forCoach;
     final weeksKept = weekStreak(_logged, monday, perWeek).weeks;
+    final done = _logged.where((x) => !x.isBefore(monday) && x.isBefore(monday.add(const Duration(days: 7)))).length;
     unawaited(updateHomeWidget(weeksKept: weeksKept, widgetLines(
       session: p.training ? (p.goal['name'] ?? p.goal['goal']) as String : null,
       done: _logged.contains(_day(now)),
       minutes: p.minutes,
-      doneThisWeek: _logged.where((x) => !x.isBefore(monday) && x.isBefore(monday.add(const Duration(days: 7)))).length,
-      perWeek: perWeek,
+      doneThisWeek: done,
+      target: firstWeekTarget(perWeek, done, week.days.keys, monday, joinedDay()), // the same count as Today
       weeksKept: weeksKept,
     )));
   }
