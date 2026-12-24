@@ -4395,3 +4395,51 @@ test('live v90: canned lentils with only a kettle come with steps that work', as
   assert.doesNotMatch(at(['none'], live), /from the kettle over them/);
   assert.doesNotMatch(at(['kettle'], 'You can have oats, milk and roasted chana in your room.'), /Canned/);
 });
+
+test('what day it is: every way of saying it is right, on every day of the week', async () => {
+  const { withRightDays } = await import('../_shared/coach-context.ts');
+  const thu = '2026-12-24';
+  for (const [said, right] of [
+    ['Today is a Wednesday.', 'Today is a Thursday.'],
+    ['Since today is **Wednesday**, rest.', 'Since today is **Thursday**, rest.'],
+    ['It’s Wednesday, so rest.', 'It’s Thursday, so rest.'],
+    ['Happy Wednesday! Ready?', 'Happy Thursday! Ready?'],
+    ['Today (Wed): Squat', 'Today (Thu): Squat'],
+    ['Today: Wednesday', 'Today: Thursday'],
+    ['Today’s session (Wednesday) is squat.', 'Today’s session (Thursday) is squat.'],
+    ['Tomorrow is Thursday, a rest day.', 'Tomorrow is Friday, a rest day.'],
+    ['Yesterday was Tuesday.', 'Yesterday was Wednesday.'],
+    ['| **Wednesday** (today) | Squat |', '| **Wednesday** | Squat |'],
+    ['Thursday (tomorrow): Bench', 'Thursday: Bench'],
+    ['Tomorrow’s session (Thursday) is bench.', 'Thursday’s session is bench.'],
+    ['Wednesday, 24 December', 'Thursday, 24 December'],
+    ['Today is 24 December, Wednesday.', 'Today is 24 December, Thursday.'],
+    ['Aaj Wednesday hai, to rest karo.', 'Aaj Thursday hai, to rest karo.'],
+  ]) assert.equal(withRightDays(said, thu), right);
+  for (const s of ['On Wednesday you train, today you rest.', 'Today is your Wednesday session.', 'You train today, Friday and Sunday.', 'You trained on Wednesday, so today is easy.', 'Do today’s session before Friday.',
+    'Today: Wednesday’s moves.', 'If it’s Wednesday, train.', 'Friday, 25 December', 'Rest day (**THU 24 Dec**)', 'Thursday (today): Bench', 'It’s Thursday.', 'Tomorrow is Friday.', 'Today it is squats; Saturday is bench.']) assert.equal(withRightDays(s, thu), s);
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  for (let i = 0; i < 7; i++) for (const n of names) assert.equal(withRightDays(`It is ${n}. Tomorrow is ${n}.`, `2026-12-${20 + i}`), `It is ${names[i]}. Tomorrow is ${names[(i + 1) % 7]}.`);
+});
+
+test('live v89: a recipe counts all its foods with the dal weighed dry, and no food is given a benefit without a source', async () => {
+  const { withoutFoodClaims } = await import('../_shared/red-flags.ts');
+  const recipe = (tip: string) => built(`**Moong dal**\n| Step | What to do |\n|---|---|\n| 1 | Rinse ½ cup (≈100 g) yellow moong dal and soak for 5 min. |\n| 2 | Heat 1 tsp mustard oil in a cooker. |\n| 7 | Serve hot with 2 rotis (≈60 g flour total) or ½ cup cooked brown rice. |\n\n**Protein tip:** ${tip}`, { message: 'Give me an easy recipe with moong dal', person: {} });
+  for (const tip of ['2 rotis plus the dal give about 30 g protein.', '100 g moong dal gives 24 g and 2 rotis 8 g protein.']) {
+    const out = recipe(tip), m = /The whole recipe \(100 g dry moong dal \+ 5 g mustard oil \+ 2 rotis \(30 g flour each\)\) has about (\d+) kcal and (\d+) g of protein\./.exec(out);
+    assert.ok(m, out);
+    assert.ok(Number(m[2]) >= 28 && Number(m[2]) <= 36, out);
+    assert.equal((out.match(/g of protein/g) ?? []).length, 1);
+    assert.match(out, /\(moong dal, mustard oil, roti\)|moong dal/);
+  }
+  assert.doesNotMatch(built('2 rotis have 8 g protein.', { message: 'How much protein is in 2 rotis?', person: {} }), /whole recipe/);
+  for (const [said, right] of [
+    ['| 4 | Stir in the dal. | Turmeric gives anti-inflammatory benefits; water ratio yields a soft dal. |', '| 4 | Stir in the dal. | Water ratio yields a soft dal. |'],
+    ['| 2 | Heat the oil. | Cumin adds flavor and aids digestion. |', '| 2 | Heat the oil. | Cumin adds flavor. |'],
+    ['- Add a pinch of turmeric to the dal for extra anti-inflammatory benefits.', '- Add a pinch of turmeric to the dal.'],
+    ['*   **Timing:** Eat the curd near bedtime for sleep support.', '*   **Timing:** Eat the curd near bedtime.'],
+    ['Curd aids digestion and adds some protein.', 'Curd adds some protein.'],
+  ]) assert.equal(withoutFoodClaims(said, 'Give me a recipe'), right);
+  for (const s of ['Sleep 7 to 9 hours; it helps recovery.', 'Coffee late in the day can hurt your sleep.', 'Drink it early to support your sleep goal of 7 hours.', 'Keep the dal soft.\n\n- Add salt']) assert.equal(withoutFoodClaims(s, 'Give me a recipe'), s);
+  assert.equal(withoutFoodClaims('Curd aids digestion.', 'Is curd good for digestion?'), 'Curd aids digestion.');
+});

@@ -554,8 +554,26 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 /** "Yesterday (Monday)" on a Wednesday is "on Monday" (test bank 2026-12-23): the weekday is what the AI read, the word beside it a guess. */
 export function withRightDays(reply: string, today: string): string {
   const now = new Date(`${today}T12:00:00Z`).getUTCDay();
+  // Every other way to say what day it is: "It's Wednesday", "Happy Wednesday", "Today (Wed)", "Tomorrow is Thursday" on a Thursday.
+  // A day of a list ("today, Wednesday and Friday") and "Wednesday's session" are left alone.
+  const D = '(?:Mon|Tue|Tues|Wed|Wednes|Thu|Thur|Thurs|Fri|Sat|Satur|Sun)(?:day)?\\b(?![\'’]s)(?! (?:and|or|to|through|session|workout)\\b)', G = '[*_]*';
+  const day = (at: number, said: string) => (/day$/i.test(said) ? WEEKDAYS[at % 7] : WEEKDAYS[at % 7].slice(0, 3));
+  const at = (word: string) => now + (/tom/i.test(word) ? 1 : /yes/i.test(word) ? 6 : 0);
+  const put = (re: string, flags: string, n: (head: string) => number) => { reply = reply.replace(new RegExp(`(${re})(${D})`, flags), (m, head: string, said: string) => (WEEKDAYS[n(head) % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : head + day(n(head), said))); };
+  put(`\\b(?:today|aaj)(?:['’]s (?:session|workout|routine))?${G}(?:,? \\(| is (?:a )?|: ?| [–—-] | )${G}`, 'gi', () => now);
+  put(`\\b(?:tomorrow|yesterday)${G} (?:is|was) (?:a )?${G}`, 'gi', at);
+  put(`(?:^|[.!?\\n(] ?|\\b(?:since|as|because|and|but|so) )${G}(?:it is|it['’]s) (?:a )?${G}`, 'gi', () => now);
+  put('\\bhappy ', 'gi', () => now);
+  const date = new Date(`${today}T12:00:00Z`), dm = `${date.getUTCDate()}(?:st|nd|rd|th)? ${date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)}[a-z]*`;
+  // The date of today with another weekday beside it.
+  reply = reply.replace(new RegExp(`\\b(${D})(?=,? ${dm}\\b)`, 'gi'), (m, said: string) => (WEEKDAYS[now].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : day(now, said)));
+  put(`\\b${dm}(?: \\d{4})?,? \\(?`, 'gi', () => now);
+  // "Wednesday (today): Squat" on a Thursday: the line is Wednesday's, so the wrong mark goes.
+  reply = reply.replace(new RegExp(`\\b(${D})(${G}) \\((today|tomorrow|yesterday)\\)`, 'gi'), (m, said: string, bold: string, word: string) => (WEEKDAYS[at(word) % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : said + bold));
+  // "Tomorrow's session (Thursday)" on a Thursday.
+  reply = reply.replace(new RegExp(`\\b(tomorrow|yesterday)['’]s (session|workout) \\((${D})\\)`, 'gi'), (m, word: string, what: string, said: string) => (WEEKDAYS[at(word) % 7].toLowerCase().startsWith(said.toLowerCase().slice(0, 3)) ? m : `${WEEKDAYS.find((d) => d.toLowerCase().startsWith(said.toLowerCase().slice(0, 3)))}’s ${what}`));
   // "Today's (Thursday) routine" on a Wednesday: today is the one day the app knows for certain.
-  reply = reply.replace(/(\btoday(?:['’]s)?[*_]*(?: is |,? \(|, ))(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b(?!['’]s)/gi, `$1${WEEKDAYS[now]}`);
+  reply = reply.replace(/(\btoday(?:['’]s)?[*_]*(?: is |,? \(|, ))(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b(?!['’]s)(?!,? (?:and|or|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)/gi, `$1${WEEKDAYS[now]}`);
   // "Add today's Thursday and Friday workouts" on a Wednesday: the weekdays are the ones the app gave.
   reply = reply.replace(/\b(t)oday['’]s (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)(day)\b/gi, (m, t: string, day: string) => (WEEKDAYS[now].toLowerCase().startsWith(day.toLowerCase()) ? m : `${t === 'T' ? 'The' : 'the'} ${day}day`));
   // "Yesterday (Mon)" on a Wednesday.

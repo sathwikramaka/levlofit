@@ -1373,6 +1373,29 @@ function withoutCrashDiet(reply: string): string {
   return cut ? lines.join('\n').replace(/^This is too low\b/im, 'The diet you ask for is too low') : reply;
 }
 
+/** One recipe's kcal and protein are those of all its foods, the dal weighed dry: the line counted two rotis and not the 100 g of dal (live v89). */
+function recipeSum(out: string[], l: Limits, facts: FoodFacts): Food[] {
+  const SAID = /(?:\d[^.!?\n:*]*?) (?:has|have) about [\d,]+ kcal and [\d.]+ g of protein\./g;
+  const at = out.findIndex((x) => !x.includes('|') && x.search(SAID) >= 0);
+  if (at < 0 || !/\brecipe\b|\bhow (?:do i|can i|should i|to) (?:make|cook|prepare)\b/i.test(l.message) || out.some((x) => /This (?:day|meal) has about|Together (?:these|that)|\*\*Total/.test(x))) return [];
+  const items: Item[] = [], loose = new Set<string>();
+  for (const x of out) {
+    if (out.indexOf(x) === at || !/^\s*(?:\||[-*•]|\d+[.)])/.test(x)) continue;
+    for (const p of plainText(x).split(/[;|]|\. |, | and | with | \+ /)) {
+      const piece = p.split(/ or /)[0], raw = /\b(?:cooked|boiled|soaked|canned|tinned|leftover)\b/i.test(piece) ? piece : piece.replace(AMOUNT, '$& dry');
+      const i = readItem(raw, facts);
+      if (!i || items.some((y) => y.food.code === i.food.code || y.food.re.source === i.food.re.source)) continue;
+      if (i.said) items.push(i); else if (i.food.fit === 'protein') loose.add(i.food.name.replace(/^(?:cooked|dry|raw|boiled) /, ''));
+    }
+  }
+  for (const i of items) loose.delete(i.food.name.replace(/^(?:cooked|dry|raw|boiled) /, ''));
+  if (items.length < 2 && items[0]?.food.state !== 'dry') return [];
+  const sum = (m: Macro) => items.reduce((n, i) => n + value(facts, i, m), 0);
+  let first = true;
+  out[at] = out[at].replace(SAID, () => (first ? (first = false, `The whole recipe (${items.map(label).join(' + ')}) has about ${Math.round(sum('kcal')).toLocaleString('en-US')} kcal and ${Math.round(sum('protein_g'))} g of protein.${loose.size ? ` The ${list([...loose])} is not in it, because no amount is given.` : ''}`) : '')).replace(/ {2,}/g, ' ').trimEnd();
+  return items.map((i) => i.food);
+}
+
 export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: Own = NOTHING, sheet: string | null = null): string {
   // Soya chunks they ate, or ask the figures of, keep their amount, and the reply says when that is over the limit.
   const theirSoya = theirDay(limits.message) || /\bhow (much|many)\b[^?]*\b(in|does|do)\b/i.test(limits.message) ? Math.max(0, ...[...plainText(limits.message).matchAll(SOYA_AMOUNT)].map((m) => Number(m[1]))) : 0;
@@ -1760,6 +1783,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   if (planned && !tables && cutText && planned.slice(2).some((p) => mealName(cellsOf(p)[0]) !== 'total' && cutText.toLowerCase().includes(mealName(cellsOf(p)[0])) && !cutFoods.length)) lines2.push([...planned, '', DIET_TAB].join('\n'));
   if (lines2.length) out.push('', lines2.join('\n\n'));
   const extra = over && !/\blimit\b/i.test(out.join(' ')) ? `\n\nYour plan's limit for dry soya chunks is ${limits.soyaCap} g a day, so ${theirSoya} g is over it.` : '';
+  used.push(...recipeSum(out, l, facts));
   const names = (source: string) => [...new Set(used.filter((f) => facts.get(f.code)?.source === source).map((f) => f.name.replace(/^(cooked|dry|raw|boiled) | \(.*\)/g, '')))];
   const usda = names('usda_fdc'), ifct = names('ifct2017');
   const sources = [usda.length ? `USDA FoodData Central (${usda.join(', ')})` : '', ifct.length ? `Indian Food Composition Tables 2017 (${ifct.join(', ')})` : ''].filter(Boolean);

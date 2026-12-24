@@ -274,6 +274,9 @@ through the web app. People with medical conditions are told to involve a doctor
   - The coach says a session is logged only when it is; when it is not, it says so and names **Log as done**.
   - Training on a fast day has one fixed answer: lighter, 3 or more reps left; with a condition or pregnancy, the doctor first.
   - Kettle meals: soya soaks 10 minutes, every counted food is in the steps, canned pulses are drained and warmed in just-boiled water, never heated closed.
+  - The coach names the right weekday for today, tomorrow and yesterday, however it is worded.
+  - A recipe's kcal and protein count all its weighed foods, dal by its dry weight; a protein food without an amount is named as left out.
+  - No health benefit of a food (digestion, inflammation, sleep, immunity, metabolism) without a source, unless they asked about it.
 - 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens and the faults of the v88 live test.
   - Food for a hostel or PG room keeps to what the person can cook with: the "What you can cook with" setting, or what they say in the chat
     ("only a kettle", "I have an induction"). Tables, swaps, added foods and tips need no stove or oven unless they have one; meals from the
