@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Answers } from "@/components/answers";
 import { DownloadSection, webAppUrl } from "@/components/download";
+import { Day } from "@/components/day";
 import { Estimate } from "@/components/estimate";
 import { Hero } from "@/components/hero";
-import { Ranks } from "@/components/ranks";
 import { Shelf } from "@/components/shelf";
+import { TodayChapter } from "@/components/today-chapter";
 import { Week } from "@/components/week";
+import { WeeksKept } from "@/components/weeks-kept";
 import { chapters } from "@/lib/handbook";
 
 const shots = [
@@ -57,6 +59,7 @@ export default function Home() {
   return (
     <main id="main" className="overflow-x-clip">
       <Hero />
+      <Day />
       <Week />
       <Answers />
       <Estimate />
@@ -126,12 +129,15 @@ export default function Home() {
             </p>
           </div>
           <div className="mt-14 sm:mt-20">
+            <TodayChapter spines={spines} />
+          </div>
+          <div className="mt-14 sm:mt-20">
             <Shelf spines={spines} />
           </div>
         </div>
       </section>
 
-      <Ranks />
+      <WeeksKept />
 
       <section id="faq" className="mx-auto max-w-[1360px] px-5 pb-24 sm:px-8 sm:pb-36" aria-labelledby="faq-title">
         <div className="grid gap-12 border-t border-line pt-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
