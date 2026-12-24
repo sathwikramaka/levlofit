@@ -200,3 +200,18 @@ test('balance goes to a doctor, nuts with a peanut allergy are weighed, an age n
   assert.equal(withoutFalseAppClaims('Add one faster run a week. In the Workout tab, schedule a new session using the interval template.'), 'Add one faster run a week.');
   assert.match((await ask('rohan', 'train', 'Can I do it tomorrow?')).reply, /Tap \*\*Move\*\* below/);
 });
+
+test('late period, running heart rate and bigger arms are answered; no egg in a drink; the check-in line only where it helps', async () => {
+  for (const [who, say, want] of [['priya', 'My period is late, is it because of training?', /^It can be, but it is not the only cause[^]*pregnant/], ['arjun', 'What should my heart rate be when I run?', /full sentences[^]*\| 60 \| 80 to 112/], ['dev', 'How long until I see bigger arms?', /^Nobody can give you an exact date/]] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  const { withoutGuesses } = await import('../_shared/red-flags.ts'), { withoutFalseAppClaims } = await import('../_shared/coach-context.ts'), { dayAdvice } = await import('../_shared/checkins.ts');
+  assert.equal(withoutGuesses('Drink water first. Whisk 1 egg with 200 ml of milk and blend until smooth.', ''), 'Drink water first.');
+  assert.equal(withoutGuesses('Whisk 2 eggs and cook them in a pan.', ''), 'Whisk 2 eggs and cook them in a pan.');
+  assert.equal(withoutFalseAppClaims('Run faster once a week. Create a new interval session in the Workout tab. This will start the app tracking your speed.'), 'Run faster once a week.');
+  const f = { today: '2026-12-24', daily: [{ day: '2026-12-24', soreness: 3, sleep: 3, energy: 3, workout: 'done', food: 'not' }], workouts: [], medicalHold: false, pregnant: false } as never;
+  assert.ok(dayAdvice(f, { message: 'Should I train today?', food: false, session: true }));
+  for (const m of ['Is pre workout safe?', 'What is a compound exercise?', 'Is it bad to do the same workout every week?']) assert.equal(dayAdvice(f, { message: m, food: false, session: true }), null, m);
+});

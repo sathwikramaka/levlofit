@@ -145,7 +145,7 @@ For any other plant milk, read the label before you count on it: look at the pro
     source: 'USDA FoodData Central; Karoui and Bouaicha, Frontiers in Nutrition, 2024',
   },
   {
-    id: 'arms', need: [/\b(?:arms?|biceps?|triceps?)\b/, /\b(?:big(?:ger)?|grow\w*|build\w*|size|thicker|gain)\b/], words: 'arm arms biceps triceps big bigger grow growing growth build building size thicker gain faster fast muscle muscles',
+    id: 'arms', need: [/^(?!.*\b(?:how long|when will)\b).*\b(?:arms?|biceps?|triceps?)\b/, /\b(?:big(?:ger)?|grow\w*|build\w*|size|thicker|gain)\b/], words: 'arm arms biceps triceps big bigger grow growing growth build building size thicker gain faster fast muscle muscles',
     not: /\b(?:fat|pain|hurts?)\b/,
     fact: 'Arms: presses train the triceps, rows and pull-downs the biceps. 6 to 10 hard sets per muscle a week is a good start for a beginner, 10 or more after a year. No separate arm day on top, no sets to failure on everything.',
     answer: `Arms grow like every other muscle: enough hard sets each week, a little more weight or one more rep over time, and enough food.
@@ -293,7 +293,7 @@ You do not have to start there. More than you do now already helps, so add about
     source: 'Paluch, Lancet Public Health, 2022',
   },
   {
-    id: 'results', need: [/\b(?:how long|\w+ weeks (?:in|now)|nothing|no (?:visible )?(?:change|results?|difference)|when|how many (?:weeks|months|days))\b/, /\b(?:results?|see (?:a )?(?:change|difference|muscle|abs)|build muscle|visible|mirror|show(?:s|ing)?)\b/], words: 'mirror shows showing nothing no in now two three four five six eight weeks 2 3 4 5 6 8 10 12 wrong doing yet results result see seeing change changes difference muscle muscles build visible show until till long take gym training notice',
+    id: 'results', need: [/\b(?:how long|\w+ weeks (?:in|now)|nothing|no (?:visible )?(?:change|results?|difference)|when|how many (?:weeks|months|days))\b/, /\b(?:results?|see (?:a )?(?:change|difference|muscle|abs)|build muscle|visible|mirror|show(?:s|ing)?|bigger)\b/], words: 'bigger arms arm biceps chest legs shoulders back glutes until i mirror shows showing nothing no in now two three four five six eight weeks 2 3 4 5 6 8 10 12 wrong doing yet results result see seeing change changes difference muscle muscles build visible show until till long take gym training notice',
     not: /\b(?:creatine|abs)\b/,
     fact: 'No exact date for results. Strength in the log rises first; visible muscle takes longer (in one study of older beginners growth was measurable after 9 weeks). Give no other number of weeks.',
     answer: `Nobody can give you an exact date, but the order is usually the same.
@@ -954,6 +954,38 @@ If it has been the same for a long time and you feel well otherwise, it is often
 
 **Get emergency help at once** if you cannot get words out, your chest feels tight or heavy, or your lips turn blue or grey.`,
     source: 'NHS, shortness of breath',
+  },
+  {
+    id: 'late-period', need: [/\bperiods?\b/, /\b(?:late|delayed?|missing|not (?:come|came)|has ?n.t come|skipped|stopped)\b/], words: 'my period periods is are has have been late delay delayed missing not come came hasn\'t skipped stopped because of from due to training gym exercise workout workouts diet dieting weight loss why can does do cause it this month by days week normal ok a few start starting started',
+    not: /\b(?:pain|cramps|bleeding|pregnant)\b/, anyone: true,
+    fact: 'Late period: common causes are pregnancy, stress, sudden weight loss, a lot of exercise, hormonal contraception, near menopause; doctor after 3 missed in a row or other symptoms.',
+    answer: `It can be, but it is not the only cause, so do not assume it. A lot of exercise, sudden weight loss and stress can make a period late. So can pregnancy, some contraceptives and the years before menopause.
+
+- **Could you be pregnant?** Take a test first, before the next hard session.
+- **Eating much less, or losing weight fast?** Do not go below your plan's calories, and tell me, so we can slow down.
+- **See a doctor** if you have missed 3 in a row, if your periods have become irregular, or if you also feel very tired or lose or gain weight without a reason.
+
+Until you know, train at an easy level.`,
+    source: 'NHS, missed or late periods',
+  },
+  {
+    id: 'run-heart-rate', need: [/\b(?:heart ?rate|pulse|bpm)\b/, /\b(?:run|running|jog|jogging|cardio|walk|walking|exercise|training|cycling|workout)\b/, /\b(?:what|which|how high|should|target|good|normal|best)\b/], words: 'what which how high should my heart rate heartrate pulse bpm be when while during i for run running jog jogging cardio walk walking exercise training cycling workout target good normal best zone is a the easy',
+    not: /\b(?:rest|resting|sleep|palpitations?|chest|pain|fat[- ]?burn\w*)\b/,
+    fact: 'Heart rate (American Heart Association): maximum about 220 minus age; moderate effort about 50 to 70 percent of it, hard effort 70 to 85 percent. The talk test needs no watch.',
+    answer: `For an easy run, a pace at which you can still speak in full sentences. That works without a watch, and it is what your easy runs are for.
+
+With a watch, use this as a rough guide. Your maximum is about 220 minus your age, and moderate effort is about 50 to 70% of it:
+
+| Age | Easy to moderate | Maximum, about |
+| --- | --- | --- |
+| 20 | 100 to 140 | 200 |
+| 30 | 95 to 133 | 190 |
+| 40 | 90 to 126 | 180 |
+| 50 | 85 to 119 | 170 |
+| 60 | 80 to 112 | 160 |
+
+Hard intervals go up to about 85%. The formula can be off for one person, so if the number and your breathing disagree, trust your breathing. **Stop and get help** with chest pain or if you feel faint.`,
+    source: 'American Heart Association, target heart rates',
   },
   {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?|muscles?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,

@@ -697,7 +697,8 @@ export function withoutFalseAppClaims(reply: string): string {
   let text = reply.split('\n').map((l) => {
     if (l.includes('|')) return l;
     const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
-    const kept = all.filter((s) => {
+    let gone = false;
+    const keep = (s: string): boolean => {
       if (/\bI(?:['’]ll| will) (?:check in|check back|remind|message you|text you|follow up|reach out|send you)\b/i.test(s)) return false; // it answers, it never writes first
       if (/\b(?:like|want|send|share|give|show)\b[^.]*\b(?:video|animated) (?:guides?|demos?|demonstrations?|tutorials?|links?)\b/i.test(s)) return false; // it has none to send
       if (/\b(?:like|want) me to (?:log|record|track|save)\b|\bI(?:['’]ll| will| can) (?:log|record|track) (?:it|this|that|your)\b/i.test(s)) return false; // nor does it log for them
@@ -721,7 +722,9 @@ export function withoutFalseAppClaims(reply: string): string {
       cut ||= measured;
       if (!/\b(?:not|no|never|cannot)\b|n['’]t\b/i.test(s) && NOT_IN_APP.test(s) && (APP_NAMED.test(s) || /\b(?:log|record|mark(?:ed)?)\b/i.test(s))) return false;
       return !measured && !noSuchTab(s);
-    });
+    };
+    // "This will start the app tracking your speed" after a sentence that went has nothing to point at.
+    const kept = all.filter((s) => { const stay = keep(s) && !(gone && /^(?:This|That|It) (?:will|way|lets|helps)\b/.test(s)); gone = !stay; return stay; });
     const rest = kept.join(' ');
     return kept.length === all.length ? l : /^\s*(?:[-*•]|\d+[.)])?\s*$/.test(rest) ? '' : rest;
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim();

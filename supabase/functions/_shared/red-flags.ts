@@ -627,8 +627,10 @@ export function withoutGuesses(reply: string, known: string): string {
   const guessed = (s: string) => [...s.replace(/[\u00a0\u202f\u2009]/g, ' ').matchAll(one)].some((m) => !has(m[1], m[3]) && !(/%|percent/i.test(m[3]) && counted(reply, m[1])) || m[2] !== undefined && !has(m[2], m[3]));
   const RESULT = /\b(?:see|notic\w*|visible|results?|gains?|progress|changes?|difference|stronger|leaner)\b/i, SPAN = new RegExp(`(${N})(?:${TO}(${N}))?[ -]?(weeks?|months?)\\b`, 'gi');
   const dated = (s: string) => RESULT.test(s) && /\b(?:in|after|within|takes?|expect|about|around)\b/i.test(s) && !/\b(?:log|check|compare|photos?|review|average|every|last|past|per)\b/i.test(s) && [...s.replace(/[*_]/g, '').matchAll(SPAN)].some((m) => !new RegExp(`(?<![\\d.])${m[2] ?? m[1]}[ -]?${m[3].replace(/s$/i, '')}`, 'i').test(k));
+  // "Egg-and-milk smoothie: whisk 1 egg ... blend until smooth": no drink with egg in it, raw egg can make them ill.
+  const eggDrink = (s: string) => /\beggs?\b/i.test(s) && /\b(?:smoothies?|shakes?|blend\w*|whisk\w*)\b/i.test(s) && !/\b(?:omelette|omelet|pan|cook\w*|fry|scrambl\w*|bhurji|never|not|no)\b/i.test(s) && !/\|/.test(s);
   return eachSentence(reply, (s) => {
-    if (dated(s)) return '';
+    if (dated(s) || eggDrink(s)) return '';
     if (!guessed(s)) return s;
     const t = s.replace(/\s*\([^()]*\)/g, (m) => (guessed(m) ? '' : m)).replace(new RegExp(`,? by (?:(?:about|around|roughly|up to|some|only|just|approximately)\\s+|[~≈])*${N}(?:${TO}${N})?\\s*${UNIT}`, 'gi'), (m) => (guessed(m) ? '' : m));
     return guessed(t) ? '' : t;

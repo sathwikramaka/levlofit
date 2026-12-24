@@ -843,6 +843,10 @@ export const DAY_LINE = 'From your check-in on ';
 export const withoutDayLines = (text: string) => text.split('\n').filter((l) => !l.startsWith(DAY_LINE)).join('\n').trimEnd();
 const TRAINING_TALK = /\b(workouts?|sessions?|train\w*|gym|exercises?|lift\w*|run|running)\b/i;
 
+// The line belongs under a question about training or eating now, not under "Is pre workout safe?" or "My period is late" (fresh questions 2026-12-24).
+const TRAIN_NOW = /\b(?:today|tonight|now|aaj|abhi|tomorrow|kal|(?:should|can|could|do|must) i (?:still |even |also )?(?:train|work ?-?out|lift|run|exercise|rest|go|skip)|(?:my|the|this|next) (?:next )?(?:work ?-?out|session|training)|what (?:should|can|do) i (?:train|do)|(?:which|what) (?:exercises?|moves?)|lighter|harder|(?:more|fewer|extra) sets?)\b/i, NOT_NOW = /\b(?:pre-?workout|creatine|whey|supplements?|periods?|twice a day|every ?day|how (?:long|do i know)|beer|alcohol|same workout)\b/i;
+const EAT_NOW = /\b(?:today|tonight|now|aaj|abhi|tomorrow|kal|(?:should|can|do|could) i (?:have|eat|cook|order|skip)|diet|meals?|breakfast|lunch|dinner|snacks?|day of food|skip|less|hungry|cheat|protein|calories|khau|khana)\b/i;
+
 /**
  * What a coach changes the day after a bad day, from today's or yesterday's check-in: an easier session when they were
  * very sore or run down, no doubling up after a missed one, no eating less after a food day that slipped. One bad day
@@ -856,7 +860,7 @@ export function dayAdvice(f: CheckinFacts, about: { message: string; before?: st
   const pain = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day)).slice(-3).some((w) => PAIN.test(w.notes ?? '') && daysBetween(w.day, f.today) <= 7);
   const trained = f.workouts.some((w) => w.day === f.today); // today's session is behind them
   const over = /\b(?:finished|completed|done with) (?:my |the |today'?s )?(?:work-?out|session|training|gym)\b/i.test(about.message);
-  const training = about.session && !trained && !over && (TRAINING_TALK.test(about.message) || (!about.food && /\b(today|tonight)\b/i.test(about.message))) && !pain && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => UNWELL_TALK.test(t)) && !f.medicalHold && !f.pregnant;
+  const training = about.session && TRAIN_NOW.test(about.message) && !NOT_NOW.test(about.message) && !trained && !over && (TRAINING_TALK.test(about.message) || (!about.food && /\b(today|tonight)\b/i.test(about.message))) && !pain && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => UNWELL_TALK.test(t)) && !f.medicalHold && !f.pregnant;
   const poor = (v: number | null) => v !== null && v <= 2;
   const why = d.soreness === 3 ? 'you were very sore' : poor(d.sleep) && poor(d.energy) ? 'sleep and energy were low' : d.sleep === 1 ? 'you slept very badly' : d.energy === 1 ? 'you had very little energy'
     : lowRecovery(f) ? 'your last 3 check-ins had low sleep or energy' : null;
@@ -864,7 +868,7 @@ export function dayAdvice(f: CheckinFacts, about: { message: string; before?: st
   const said = [
     lighter ? `${why}. Take today's session lighter: one set fewer on each move, and stop each set with 3 or more reps left. Or train as planned if you feel fine.`
       : training && d.workout === 'skipped' ? 'you missed that session. Do the next one as planned; do not add the missed sets on top.' : null,
-    about.food && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => FASTING.test(t)) && !/\bhow (?:much|many)\b.*\b(?:in|does|do|has|have)\b|^\s*(?:and|why|how did)\b/i.test(about.message) && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
+    about.food && EAT_NOW.test(about.message) && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => FASTING.test(t)) && !/\bhow (?:much|many)\b.*\b(?:in|does|do|has|have)\b|^\s*(?:and|why|how did)\b/i.test(about.message) && (d.food === 'not' || d.food === 'partly') ? 'the food plan did not work out. Do not eat less now to make up for it: go back to your planned meals, with protein in each one.' : null,
   ].filter(Boolean);
   const date = new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   return said.length ? { text: `${DAY_LINE}${date}: ${said.join(' Also, ')}`, lighter } : null;
