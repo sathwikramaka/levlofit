@@ -4662,6 +4662,8 @@ test('live v92: small faults of the four new answers', async () => {
   assert.equal(withoutFoodClaims('- Dal adds high-quality plant protein and fiber, supporting digestion once you’re recovered.', 'lunch?'), '- Dal adds high-quality plant protein and fiber.');
   assert.equal(withoutFoodClaims('Add lemon and cumin to the dal for flavor and a mild digestive boost, and finish the meal with milk.', 'lunch?'), 'Add lemon and cumin to the dal for flavor, and finish the meal with milk.');
   assert.equal(withoutFoodClaims('After eating, take a 10-minute walk to aid digestion and add to your daily steps.', 'lunch?'), 'After eating, take a 10-minute walk to add to your daily steps.');
+  assert.equal(withoutFoodClaims('Have curd to support digestion and immunity.', 'lunch?'), 'Have curd.');
+  assert.equal(withoutFoodClaims('Add spinach to support digestion and overall health.', 'lunch?'), 'Add spinach.');
   const live = '30 g peanut butter has about 7 g of protein and 179 kcal.\n\n**I cannot recommend or discuss peanut butter.** I can provide the protein for the other two items, or help you find a safe spread.\n**Key Point:** You asked about a combination that includes a food you cannot eat. I have removed it from the calculation above.\nWould you like those options?';
   const said = withoutNeedlessRefusals(live, ['peanut', 'peanut butter'], 'How much protein is in bread with peanut butter?');
   assert.equal(said, '30 g peanut butter has about 7 g of protein and 179 kcal.\n\n**Key Point:** You asked about a combination that includes a food you cannot eat.');
