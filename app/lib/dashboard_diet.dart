@@ -92,27 +92,46 @@ class _DietScreenState extends State<_DietScreen> {
     }
   }
 
+  /// The foods and choices from the server. Until they come, or when they cannot, the saved copy shows (offline_cache.dart).
   Future<void> _fetch() async {
+    final uid = supabase.auth.currentUser!.id;
+    var fresh = false;
+    Future<bool> showSaved() async {
+      if (_foods != null) return true;
+      final copy = await readOfflineRows(uid, key: offlineDiet);
+      if (copy != null && !fresh && _foods == null) _show(copy.rows['foods'] as List, (copy.rows['diet'] as Map?)?.cast<String, dynamic>());
+      return copy != null;
+    }
+
+    final slow = Timer(savedCopyAfter, showSaved);
     try {
-      final [rows, diet] = await Future.wait<dynamic>([
+      final [rows as List, diet as _Json?] = await Future.wait<dynamic>([
         supabase.from('foods').select('code, name, tags, kcal, protein_g, carb_g, fat_g, fiber_g').inFilter('code', plannerCodes),
         supabase.from('dietary_profiles').select('diet_type, diet_pace, budget_tier, budget_min_inr, budget_max_inr, cuisine_region, restrictions, supplements, other_supplements, protein_powder, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals').eq('user_id', supabase.auth.currentUser!.id).maybeSingle(),
       ]);
+      fresh = true;
+      unawaited(saveOfflineRows(uid, {'foods': rows, 'diet': diet}, key: offlineDiet));
+      _show(rows, diet, fromServer: true);
+    } catch (_) {
+      if (!await showSaved() && mounted) setState(() => _error = 'Could not load your meal plan. Check your connection.');
+    } finally {
+      slow.cancel();
+    }
+  }
+
+  void _show(List rows, _Json? diet, {bool fromServer = false}) {
       final tier = diet?['budget_tier'] as String?;
       final hi = diet?['budget_max_inr'] as int?;
       if (!mounted) return;
-      final plate = plateChoices((diet as _Json?) ?? const {}, localConditions: prefs.getStringList(_conditionsKey), localScoops: prefs.getInt(_scoopsKey));
-      if (plate.fromPhone && diet != null) unawaited(_movePlateToAccount(plate));
+      final plate = plateChoices(diet ?? const {}, localConditions: prefs.getStringList(_conditionsKey), localScoops: prefs.getInt(_scoopsKey));
+      if (fromServer && plate.fromPhone && diet != null) unawaited(_movePlateToAccount(plate));
       setState(() {
-        _foods = plannerFoods((rows as List).cast<Map<String, dynamic>>());
+        _foods = plannerFoods(rows.cast<Map<String, dynamic>>());
         _rowCodes = plannerRowCodes(rows.cast<Map<String, dynamic>>());
         _tier = budgetTier(tier, hi);
         _region = diet?['cuisine_region'] as String?;
         _choices = {...?diet, 'health_conditions': plate.conditions, 'whey_scoops': plate.scoops};
       });
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Could not load your meal plan. Check your connection.');
-    }
   }
 
   @override
@@ -175,14 +194,15 @@ class _DietScreenState extends State<_DietScreen> {
       ]);
     }
     final days = [for (final d in week) addShake(d, scoops, kcal: kcal, protein: protein, plant: excluded.contains('dairy'), powder: _choices['protein_powder'] as String?)];
-    _keepForNudges(days, key, messMeals);
+    _keepForNudges(days, key, messMeals, kcal: kcal, protein: protein);
     final plan = days[_day];
     final swaps = _swapsFor(key, _day);
-    // A swapped meal is the same meal from another day of this week: same templates, diet, budget and kitchen rules.
-    final meals = [for (final (mi, m) in plan.meals.indexed) days[swaps[mi] ?? _day].meals.elementAtOrNull(mi) ?? m];
+    // A swapped meal is the same meal from another day of this week: same templates, diet, budget and kitchen rules,
+    // its portions fitted to this day.
+    final meals = swappedMeals(days, _day, swaps, kcal: kcal, protein: protein);
     double sum(double Function(PlanItem) f) => meals.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
     final DayPlan shown = (meals: meals, kcal: sum((i) => i.kcal), protein: sum((i) => i.protein), carb: sum((i) => i.carb), fat: sum((i) => i.fat), fiber: sum((i) => i.fiber), check: plan.check);
-    final within = swaps.isEmpty ? plan.check.feasible : ((shown.kcal - kcal) / kcal).abs() <= kcalTolerance && shown.protein / protein >= minProteinShare;
+    final within = swaps.isEmpty ? plan.check.feasible : dayOnTarget(eatenKcal: shown.kcal, eatenProtein: shown.protein, kcal: kcal, protein: protein);
     // A training day (the week view's days, 1 = Monday): mark the pre- and post-workout meals; no food is added.
     final training = weekPlan(widget.data.plan).days.containsKey(_day + 1)
         ? workoutDay(meals, (widget.data.plan['schedule'] as _Json?)?['trainingTime'] as String?)
@@ -332,7 +352,8 @@ class _DietScreenState extends State<_DietScreen> {
               if ([for (final e in suppMeal.entries) if (e.value == mi) e.key] case final names when names.isNotEmpty) 'Take with this meal: ${names.join(', ')}.',
             ],
             // The list can hold an added "Before training" fruit, so the plan's own meal is found by name; that fruit has no swap.
-            onSwap: meals.any((x) => x.name == m.name) ? () => _swap(key, days, meals.indexWhere((x) => x.name == m.name)) : null,
+            // A meal in the diary has none either: the diary would keep the old food.
+            onSwap: !(today && logged.contains(m.name)) && meals.any((x) => x.name == m.name) ? () => _swap(key, days, meals.indexWhere((x) => x.name == m.name), kcal: kcal, protein: protein) : null,
             onAte: today ? () => _ate(m) : null,
             logged: today && logged.contains(m.name),
           ),
@@ -479,7 +500,7 @@ class _DietScreenState extends State<_DietScreen> {
         FilledButton.icon(
           onPressed: () => openCoach(context, prompt: 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.'),
           icon: const Icon(LvIcons.sparkle, size: 18),
-          label: const Text('Recipes for today with Levlofit AI'),
+          label: const Text('Recipes with Levlofit AI'),
         ),
         const SizedBox(height: 12),
         FoodCredit(
@@ -505,16 +526,17 @@ class _DietScreenState extends State<_DietScreen> {
     };
   }
 
-  /// The next weekday whose version of meal [mi] differs from the one shown; the day's own meal again after a turn.
-  void _swap(String week, List<DayPlan> days, int mi) {
+  /// Another version of meal [mi] from this week, the ones that keep the day on its targets first (nextSwap).
+  void _swap(String week, List<DayPlan> days, int mi, {required double kcal, required double protein}) {
     final swaps = _swapsFor(week, _day);
     String title(int d) => days[d].meals.length > mi ? mealTitle(days[d].meals[mi]) : '';
-    final shown = title(swaps[mi] ?? _day);
-    var src = swaps[mi] ?? _day;
-    for (var k = 0; k < 7; k++) {
-      src = (src + 1) % 7;
-      if (title(src).isNotEmpty && title(src) != shown) break;
+    bool fits(int d) {
+      final items = swappedMeals(days, _day, {...swaps, mi: d}, kcal: kcal, protein: protein).expand((m) => m.items);
+      double sum(double Function(PlanItem) f) => items.fold(0.0, (s, i) => s + f(i));
+      return dayOnTarget(eatenKcal: sum((i) => i.kcal), eatenProtein: sum((i) => i.protein), kcal: kcal, protein: protein);
     }
+
+    final src = nextSwap(now: swaps[mi] ?? _day, own: _day, title: title, fits: fits);
     src == _day ? swaps.remove(mi) : swaps[mi] = src;
     final saved = prefs.getStringList(_swapsKey) ?? const [];
     final others = saved.isNotEmpty && saved.first == week ? saved.skip(1).where((s) => !s.startsWith('$_day:')) : const <String>[];
@@ -538,15 +560,15 @@ class _DietScreenState extends State<_DietScreen> {
 
   /// The week's lunches and so on, with swaps, for the coach messages (coach_nudges.dart). Kept with the plan they belong
   /// to: after a new plan nothing old is named. Mess meals are left out: the mess decides those.
-  void _keepForNudges(List<DayPlan> days, String week, List<String> messMeals) {
+  void _keepForNudges(List<DayPlan> days, String week, List<String> messMeals, {required double kcal, required double protein}) {
     try {
       final text = jsonEncode({
         'plan': jsonEncode(widget.data.plan['nutrition']),
         'meals': {
           for (var d = 0; d < 7; d++)
             '${d + 1}': {
-              for (final (mi, m) in days[d].meals.indexed)
-                if (!messMeals.contains(_messKeyOf(m.name))) m.name: mealSummary(days[_swapsFor(week, d)[mi] ?? d].meals.elementAtOrNull(mi) ?? m),
+              for (final m in swappedMeals(days, d, _swapsFor(week, d), kcal: kcal, protein: protein))
+                if (!messMeals.contains(_messKeyOf(m.name))) m.name: mealSummary(m),
             },
         },
       });

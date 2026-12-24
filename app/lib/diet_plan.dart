@@ -642,6 +642,19 @@ typedef DayCheck = ({
   double? fatEnergyShare,
   List<String> guidance,
 });
+/// Whether a day's food lands on its targets, by the planner's own tolerances.
+bool dayOnTarget({required double eatenKcal, required double eatenProtein, required double kcal, required double protein}) =>
+    ((eatenKcal - kcal) / kcal).abs() <= kcalTolerance && eatenProtein / protein >= minProteinShare;
+
+/// The weekday the next swap takes a meal from, [now] being the one shown and [own] the day itself. Goes round: first
+/// every meal of the week that keeps the day on its targets, then the others, then the day's own meal again.
+int nextSwap({required int now, required int own, required String Function(int) title, required bool Function(int) fits}) {
+  final seen = {'', title(own)};
+  final others = [for (var k = 1; k < 7; k++) (own + k) % 7].where((d) => seen.add(title(d))).toList();
+  final round = [own, ...others.where(fits), ...others.where((d) => !fits(d))];
+  return round[(round.indexWhere((d) => title(d) == title(now)) + 1) % round.length];
+}
+
 typedef DayPlan = ({List<PlanMeal> meals, double kcal, double protein, double carb, double fat, double fiber, DayCheck check});
 
 PlanItem _item(Food f, double g) {
@@ -673,6 +686,45 @@ double _floorFor(String code, _Slot s) {
   if (s.floor <= 0) return 0;
   final step = _stepFor(code, s);
   return (math.max(s.floor, _minServing[code] ?? 0) / step).ceil() * step;
+}
+
+/// The meals of [day] with its swaps ([swaps]: meal -> the weekday it comes from). A swapped meal keeps its foods; its
+/// portions move by kitchen steps, inside the planner's servings and limits, until the day is back on its targets.
+List<PlanMeal> swappedMeals(List<DayPlan> days, int day, Map<int, int> swaps, {required double kcal, required double protein}) {
+  final meals = [for (final (mi, m) in days[day].meals.indexed) days[swaps[mi] ?? day].meals.elementAtOrNull(mi) ?? m];
+  double sum(double Function(PlanItem) f) => meals.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
+  bool onTarget() => dayOnTarget(eatenKcal: sum((i) => i.kcal), eatenProtein: sum((i) => i.protein), kcal: kcal, protein: protein);
+  for (var turn = 0; turn < 60 && !onTarget(); turn++) {
+    final dayKcal = sum((i) => i.kcal), dayProtein = sum((i) => i.protein);
+    final up = dayKcal < kcal;
+    (int, int, double)? best; // meal, item, new grams
+    var gap = (dayKcal - kcal).abs();
+    for (final mi in swaps.keys.where((mi) => mi < meals.length)) {
+      final slots = _meals.where((x) => x.$1 == meals[mi].name).expand((x) => x.$3);
+      for (final (ii, i) in meals[mi].items.indexed) {
+        final slot = i.unit == 'oil' || i.unit == 'scoop' || i.grams <= 0 ? null : slots.where((s) => s.codes.contains(i.code) && i.grams <= _capFor(i.code, s)).firstOrNull;
+        if (slot == null || (up && i.code == 'X001')) continue; // soya stays under the day's own limit
+        final step = _stepFor(i.code, slot);
+        var g = i.grams + (up ? step : -step);
+        if (g < math.max(_floorFor(i.code, slot), _minServing[i.code] ?? step)) {
+          if (slot.floor > 0) continue;
+          g = 0; // an extra that may be left out, never a spoonful of it
+        }
+        if (g > _capFor(i.code, slot)) continue;
+        final change = g / i.grams - 1;
+        final left = (dayKcal + i.kcal * change - kcal).abs();
+        if (left >= gap || (!up && (dayProtein + i.protein * change) / protein < minProteinShare)) continue;
+        gap = left;
+        best = (mi, ii, g);
+      }
+    }
+    if (best == null) break;
+    final (mi, ii, g) = best;
+    final m = meals[mi], i = m.items[ii], k = g / i.grams;
+    final PlanItem item = (code: i.code, name: i.name, grams: g, unit: i.unit, kcal: i.kcal * k, protein: i.protein * k, carb: i.carb * k, fat: i.fat * k, fiber: i.fiber * k);
+    meals[mi] = (name: m.name, time: m.time, items: [for (final (n, x) in m.items.indexed) if (n != ii) x else if (g > 0) item]);
+  }
+  return meals;
 }
 
 /// Foods served as whole pieces (rotis, bhakris, idlis, dosas, chillas, theplas): portions move one piece at a time,

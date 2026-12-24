@@ -2,7 +2,9 @@
 // across them, replies that write themselves in, and any sent message can be edited or a reply regenerated.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -143,6 +145,7 @@ class _Msg {
   final MealProposal? meal; // diary entries for a meal, logged only after the person taps Log it
   final PlanChangeProposal? planChange; // a body goal, pace or days change, applied only after the person confirms
   int? id; // set once the server has saved it; only saved messages can be edited
+  final key = GlobalKey(); // finds the reply on screen (_toEnd)
   bool fresh; // a reply that has just arrived writes itself in once
 
   bool get mine => role == 'user';
@@ -299,6 +302,7 @@ class _CoachScreenState extends State<CoachScreen> {
     }
     final id = clientMsgId ?? newClientMsgId();
     HapticFeedback.selectionClick();
+    if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) _focus.unfocus(); // room to read the answer
     final at = cut ?? _messages.length;
     setState(() {
       _messages.removeRange(at, _messages.length);
@@ -397,10 +401,20 @@ class _CoachScreenState extends State<CoachScreen> {
         builder: (_) => MemorySheet(api: _memory),
       );
 
-  void _toEnd({bool jump = false}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+  /// To the newest message. A reply longer than the screen stops at its first line, so it is read from the start.
+  /// [grow]: the reply is being written; never pulls back someone who scrolled ahead.
+  void _toEnd({bool jump = false, bool grow = false}) => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_scroll.hasClients) return;
-        if (jump) return _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        _scroll.animateTo(_scroll.position.maxScrollExtent + 120, duration: motion(context, Motion.long), curve: spring);
+        final p = _scroll.position;
+        final last = _messages.lastOrNull;
+        final reply = last == null || last.mine ? null : last.key.currentContext?.findRenderObject();
+        final top = reply == null ? double.infinity : RenderAbstractViewport.of(reply).getOffsetToReveal(reply, 0).offset;
+        if (grow || jump) {
+          final to = math.min(p.maxScrollExtent, top);
+          if (jump || to > p.pixels) _scroll.jumpTo(to);
+          return;
+        }
+        _scroll.animateTo(math.min(p.maxScrollExtent + 120, top), duration: motion(context, Motion.long), curve: spring);
       });
 
   @override
@@ -408,13 +422,9 @@ class _CoachScreenState extends State<CoachScreen> {
     final t = Theme.of(context).textTheme;
     final title = _threadId == null ? 'New chat' : _threads.where((x) => x.id == _threadId).map((x) => x.title).firstOrNull ?? 'Chat';
     final lastAssistant = _messages.lastIndexWhere((m) => !m.mine);
-    // One soft fade from charcoal behind the header into the page (owner request 2026-11-07).
-    final page = Theme.of(context).scaffoldBackgroundColor;
-    final fade = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2E) : charcoal;
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [fade, Color.lerp(page, fade, 0.8)!, Color.lerp(page, fade, 0.35)!, Color.lerp(page, fade, 0.08)!, page], stops: const [0, 0.07, 0.15, 0.22, 0.3])),
-      child: Scaffold(
-      backgroundColor: Colors.transparent,
+    // One flat dark header, no fade: on a small phone the fade ended under the title, pale text on a pale page.
+    final header = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2E) : charcoal;
+    return Scaffold(
       drawer: _ChatList(
         threads: _threads,
         current: _threadId,
@@ -429,7 +439,7 @@ class _CoachScreenState extends State<CoachScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: header,
         foregroundColor: cloud,
         leading: Builder(builder: (context) => IconButton(tooltip: 'Your chats', icon: const Icon(LvIcons.list, size: 22), onPressed: () => Scaffold.of(context).openDrawer())),
         titleSpacing: 0,
@@ -462,10 +472,11 @@ class _CoachScreenState extends State<CoachScreen> {
                             return m.mine
                                 ? _UserBubble(msg: m, editing: _editing == i, onEdit: m.id == null || _busy ? null : () => _startEdit(i))
                                 : _Reply(
+                                    key: m.key,
                                     msg: m,
                                     onRegenerate: i == lastAssistant && !_busy ? _regenerate : null,
                                     onTyped: () => m.fresh = false,
-                                    onGrow: () => _toEnd(jump: true),
+                                    onGrow: () => _toEnd(grow: true),
                                     below: m.suggestions.isEmpty && m.swap == null && m.change == null && m.meal == null && m.planChange == null
                                         ? null
                                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -493,7 +504,6 @@ class _CoachScreenState extends State<CoachScreen> {
           onSend: _submit,
         ),
       ]),
-      ),
     );
   }
 
@@ -670,7 +680,7 @@ class _UserBubble extends StatelessWidget {
 
 /// The assistant's turn: no bubble, full width, formatted, with actions underneath.
 class _Reply extends StatelessWidget {
-  const _Reply({required this.msg, required this.onRegenerate, required this.onTyped, required this.onGrow, this.below});
+  const _Reply({super.key, required this.msg, required this.onRegenerate, required this.onTyped, required this.onGrow, this.below});
   final _Msg msg;
   final VoidCallback? onRegenerate;
   final VoidCallback onTyped, onGrow;
@@ -785,12 +795,12 @@ class _TypewriterState extends State<_Typewriter> with SingleTickerProviderState
   Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (_, _) => Markdown(_visible));
 }
 
-/// Just enough Markdown for chat replies: headings, bullet and numbered lists, tables, **bold**, `code`, paragraphs.
+/// Just enough Markdown for chat replies: headings, bullet and numbered lists, tables, **bold**, `code`, *small print*, paragraphs.
 class Markdown extends StatelessWidget {
   const Markdown(this.text, {super.key});
   final String text;
 
-  static final _inline = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`');
+  static final _inline = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`|(?<![\w*])\*([^\s*](?:[^*]*[^\s*])?)\*(?![\w*])');
   static final _heading = RegExp(r'^#{1,4}\s+(.*)');
   static final _bullet = RegExp(r'^(\s*)[-*•]\s+(.*)');
   static final _number = RegExp(r'^(\s*)(\d+)[.)]\s+(.*)');
@@ -812,7 +822,9 @@ class Markdown extends StatelessWidget {
       if (m.start > at) out.add(TextSpan(text: s.substring(at, m.start)));
       out.add(m[1] != null
           ? TextSpan(text: m[1], style: const TextStyle(fontWeight: FontWeight.w700))
-          : TextSpan(text: m[2], style: monoNumber(context, size: 14).copyWith(backgroundColor: c.surfaceContainerHighest)));
+          : m[2] != null
+              ? TextSpan(text: m[2], style: monoNumber(context, size: 14).copyWith(backgroundColor: c.surfaceContainerHighest))
+              : TextSpan(text: m[3], style: TextStyle(fontSize: 13, color: c.onSurfaceVariant))); // *small print*: food sources
       at = m.end;
     }
     if (at < s.length) out.add(TextSpan(text: s.substring(at)));

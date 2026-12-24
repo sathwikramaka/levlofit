@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart' show litBarTabForTest;
 import 'package:levlo/icons.dart';
-import 'package:levlo/main.dart' show prefs;
+import 'package:levlo/main.dart' show prefs, systemBars;
 import 'package:levlo/session.dart';
 import 'package:levlo/theme.dart';
 import 'package:levlo/weekly_report.dart';
@@ -13,6 +13,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
+  test('the phone\'s button bar follows the app\'s theme, light and dark', () {
+    for (final t in [lightTheme, darkTheme]) {
+      final bars = systemBars(t);
+      expect(bars.systemNavigationBarColor, t.scaffoldBackgroundColor);
+      expect(bars.systemNavigationBarIconBrightness, isNot(t.brightness), reason: 'dark buttons on a light bar, light ones on a dark bar');
+      expect(bars.statusBarIconBrightness, isNot(t.brightness));
+    }
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
 

@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the notification icon is the mark alone, in one colour. 2026-12-24 (pull request): the website's new look, rules in `DESIGN.md` section 1. 2026-12-24 (pull request, waits for the next app release): the website's opening film.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the notification icon is the mark alone, in one colour. 2026-12-24 (pull request): the website's new look, rules in `DESIGN.md` section 1. 2026-12-24 (pull request, waits for the next app release): the website's opening film. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
@@ -51,7 +51,8 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 ## 4. Shape and motion
 
 - Cards 28 px radius, hairline border, no heavy shadow. Pills for buttons and chips; inputs 18 px.
-- One soft fade, charcoal into the page, behind the AI coach header only. No other gradients.
+- The AI coach header is one flat charcoal field (2026-12-24: the fade left the title unreadable on small phones). The icon tiles and the
+  share card still have a gradient; both go with the redesign. The phone's own button bar takes the page colour, light and dark.
 - Motion (redesign 2026-11-29): five durations only, `Motion` in `theme.dart` (short 160, medium 240, long 360 ms,
   reveal 700, moment 900) on the brand ease. Android uses predictive back (the back gesture previews the screen below)
   and the platform fade-forwards move otherwise. Shared elements fly between screens: rank badge (card to game screen),

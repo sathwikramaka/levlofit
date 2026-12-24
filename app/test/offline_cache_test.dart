@@ -1,6 +1,7 @@
+import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:levlo/dashboard.dart' show offlineLine;
+import 'package:levlo/dashboard.dart' show offlineLine, savedChanges;
 import 'package:levlo/main.dart';
 import 'package:levlo/offline_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,6 +89,27 @@ void main() {
     expect(await hasOfflineRows('a'), isFalse);
     expect(prefs.getKeys().where((k) => k.startsWith('offline_dashboard_')), isEmpty);
     expect(prefs.getInt('keep'), 1);
+  });
+
+  test('the Diet copy stands on its own and goes with the rest', () async {
+    await saveOfflineRows('a', {'profile': {}});
+    await saveOfflineRows('a', {'foods': [1]}, key: offlineDiet);
+    expect((await readOfflineRows('a', key: offlineDiet))!.rows['foods'], [1]);
+    expect((await readOfflineRows('a'))!.rows.keys, ['profile']);
+    expect(await readOfflineRows('b', key: offlineDiet), isNull);
+    await clearOfflineRows();
+    expect(await offlineStore.read(key: offlineDiet), isNull);
+  });
+
+  test('a saved copy keeps the day\'s swaps for that day and moved sessions for that week', () {
+    final kept = jsonDecode('{"day":"2026-12-24","week":"2026-12-21","swaps":{"a":"b"},"lighter":true,"moves":[[3,4]]}');
+    var (swaps, lighter, moves) = savedChanges(kept, '2026-12-24', '2026-12-21');
+    expect((swaps, lighter, moves.single), (swaps, true, (3, 4)));
+    expect(swaps, {'a': 'b'});
+    (swaps, lighter, moves) = savedChanges(kept, '2026-12-25', '2026-12-21');
+    expect((swaps.isEmpty, lighter, moves.length), (true, false, 1), reason: 'a new day');
+    (swaps, lighter, moves) = savedChanges(null, '2026-12-24', '2026-12-21');
+    expect((swaps.isEmpty, lighter, moves.isEmpty), (true, false, true), reason: 'a copy from an older version');
   });
 
   test('banner says how old the copy is', () {

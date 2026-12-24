@@ -2163,7 +2163,7 @@ const _privacyPolicy = [
   ('Packaged foods (optional)', 'When you scan or type a barcode in the food diary, the camera image is read on this phone and never leaves it; only '
       'the barcode number is sent to Open Food Facts to look the product up. Products you save (name, brand, values per 100 g, barcode, source) are '
       'stored with your account and deleted with it.'),
-  ('Permissions', 'Notifications, only if you allow them: messages from your coach and the reminders you add, each with its own switch. On Android, Alarms and reminders, only if you allow it, so the reminders you add arrive at the time you set; without it they can arrive a few minutes late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
+  ('Permissions', 'Notifications, only if you allow them: messages from your coach and the reminders you add, each with its own switch. On Android, Alarms and reminders, only if you allow it, so the reminders you add arrive at the time you set; without it they can arrive late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
   // REVIEW GATE (legal): Health Connect steps text; ships only with builds made with -Plevlofit.healthConnect=true.
   ('Steps from Health Connect', 'Only if you connect it on Today (Android). Levlofit reads your daily step '
       'totals for the last 7 days while you look at Today. They stay on this phone: they are not stored on our servers. If you switch on '
@@ -2250,7 +2250,7 @@ class _GlossaryScreenState extends State<_GlossaryScreen> {
 }
 
 /// Android only: whether reminders can arrive at the exact time. Asking happens only when the user taps; a "no"
-/// leaves reminders working, just possibly a few minutes late.
+/// leaves reminders working, just possibly late.
 class _ExactTimingRow extends StatelessWidget {
   const _ExactTimingRow({required this.timing, required this.onAllow});
   final ReminderTiming timing;
@@ -2272,8 +2272,8 @@ class _ExactTimingRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               exact
-                  ? 'Your own reminders and "Water all day" come at the exact minute. Coach messages may come a few minutes later. Some phones, including OnePlus, can still hold a reminder for a minute or more to save battery.'
-                  : 'Messages may arrive a few minutes late. To have your own reminders and "Water all day" on the minute, allow "Alarms & reminders" for Levlofit.',
+                  ? 'Your own reminders and "Water all day" come at the exact minute. Coach messages may come later, now and then by up to an hour. Some phones, including OnePlus, can still hold a reminder for a minute or more to save battery.'
+                  : 'Messages may arrive late: mostly by minutes, now and then by up to an hour. To have your own reminders and "Water all day" on the minute, allow "Alarms & reminders" for Levlofit.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
             ),
             if (!exact) TextButton(onPressed: onAllow, style: TextButton.styleFrom(padding: EdgeInsets.zero), child: const Text('Allow exact timing')),

@@ -26,7 +26,7 @@ One accent only. No gradients, no second accent colour.
 | `bg` | `#F0EEE9` Cloud Dancer | `#0E0E10` Graphite | Page background |
 | `bg` (app) | `#ECECEE` soft grey | `#0E0E10` Graphite | App page background |
 | `progress` (app) | `#7DB86A` | `#8CC67A` | Progress and done fills, with a number or label |
-| `bar` (app) | `#3A3A3E` charcoal | `#2A2A2E` | Coach header fade |
+| `bar` (app) | `#3A3A3E` charcoal | `#2A2A2E` | Coach header, flat |
 | `surface` | `#FFFFFF` | `#18181B` | Cards, sheets, inputs |
 | `surface-2` | `#E6E3DC` | `#222226` | Tracks, placeholders, quiet panels |
 | `ink` | `#0E0E10` | `#F0EEE9` | Text, outline buttons, selected states |

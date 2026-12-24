@@ -93,6 +93,9 @@ String restDayLine({required int today, required Map<int, String> sessions, int?
   return now;
 }
 
+/// The dashboard's rows as the server sends them, kept as the offline copy.
+typedef _Rows = ({_Json profile, _Json latest, List<Object?> results});
+
 typedef _Data = ({
   String? name,
   _Json profile,
@@ -354,17 +357,14 @@ class _DashboardState extends State<Dashboard> {
     _celebrated = key; // no rebuild needed: the card already showed it
   }
 
-  Future<_Data> _load() async {
-    final now = DateTime.now();
-    late _Json profile, latest;
-    late List<Object?> results;
-    try {
-      [profile, latest] = await Future.wait([
+  /// Everything the dashboard shows, from the server.
+  Future<_Rows> _fetchRows(DateTime now) async {
+    final [profile, latest] = await Future.wait([
       supabase.from('profiles').select('display_name, sex, birth_year, height_cm, weight_kg, equipment, equipment_items, injuries, health_flags, days_per_week, session_minutes, water_target_ml, avatar').eq('id', _uid).single(),
       supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(1).single(),
     ]).timeout(const Duration(seconds: 8)); // a dead network can hang far longer; then the saved copy opens instead
     final goals = ((latest['plan'] as _Json)['goals'] as List).cast<_Json>();
-    results = await Future.wait<Object?>([
+    final results = await Future.wait<Object?>([
       supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when, coach_recommended, source').inFilter('goal', [for (final g in goals) g['goal']]),
       _proteinSources(latest['plan'] as _Json),
       // 7 weeks for the rings and week strip, and at least a full 66-day challenge for Level up.
@@ -373,34 +373,57 @@ class _DashboardState extends State<Dashboard> {
       supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', _day(now).subtract(const Duration(days: levelUpWindow - 1)).toUtc().toIso8601String()),
       supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(_day(now).subtract(const Duration(days: levelUpWindow - 1)))),
     ]);
-      saveOfflineRows(_uid, {'profile': profile, 'latest': latest, 'results': results});
+    return (profile: profile, latest: latest, results: results);
+  }
+
+  /// [server]: rows already on their way, when the saved copy opened first.
+  Future<_Data> _load({Future<_Rows>? server}) async {
+    final now = DateTime.now();
+    final rowsToCome = server ?? _fetchRows(now);
+    late _Json profile, latest;
+    late List<Object?> results;
+    Map<String, dynamic>? saved;
+    try {
+      (profile: profile, latest: latest, results: results) = await (_loaded == null ? rowsToCome.timeout(savedCopyAfter) : rowsToCome);
       _offlineAt = null;
     } on PostgrestException {
       rethrow; // the server answered: not an offline case
     } on AuthException {
       rethrow;
     } catch (_) {
-      // No connection: show the last plan the server sent, read-only (offline_cache.dart).
-      final saved = await readOfflineRows(_uid);
-      if (saved == null) rethrow;
-      profile = (saved.rows['profile'] as Map).cast<String, dynamic>();
-      latest = (saved.rows['latest'] as Map).cast<String, dynamic>();
-      results = saved.rows['results'] as List;
-      _offlineAt = saved.at;
+      // No or slow connection: show the last plan the server sent, read-only (offline_cache.dart). Rows that come after
+      // all take its place.
+      final copy = await readOfflineRows(_uid);
+      if (copy == null) {
+        (profile: profile, latest: latest, results: results) = await rowsToCome;
+        _offlineAt = null;
+      } else {
+        saved = copy.rows;
+        profile = (copy.rows['profile'] as Map).cast<String, dynamic>();
+        latest = (copy.rows['latest'] as Map).cast<String, dynamic>();
+        results = copy.rows['results'] as List;
+        _offlineAt = copy.at;
+        unawaited(rowsToCome.then((_) {
+          if (mounted) setState(() { _data = _load(server: rowsToCome); });
+        }, onError: (Object _) {}));
+      }
     }
     final plan = planForHealth(latest['plan'] as _Json, latest['input'] as _Json?, profile['health_flags'] as List?);
     final goals = (plan['goals'] as List).cast<_Json>();
     // Until a figure is picked on a move page, demonstrations follow the profile.
     if (!prefs.containsKey(demoFigureKey)) demoFigure.value = profile['sex'] == 'female' ? DemoFigure.woman : DemoFigure.man;
     if (profile['avatar'] == 'photo' && _offlineAt == null) profile['avatar_url'] = await avatarPhotoUrl(_uid);
-    results = [
-      ...results,
-      ...await Future.wait<Object?>([
-        loadSwaps(_iso(now)), // never fails: an empty map shows the session as planned
-        loadLighter(_iso(now)), // never fails: false keeps the planned doses
-        loadSessionMoves(_iso(_monday(now)), _iso(_monday(now).add(const Duration(days: 6)))), // never fails: empty keeps the plan's days
-      ]),
-    ];
+    // This week's confirmed changes. They never fail: a failed read shows the session as planned.
+    final week = _iso(_monday(now));
+    final (Map<String, String> swaps, bool lighter, List<(int, int)> moves) = saved == null
+        ? await (loadSwaps(_iso(now)), loadLighter(_iso(now)), loadSessionMoves(week, _iso(_monday(now).add(const Duration(days: 6))))).wait
+        : savedChanges(saved['changes'], _iso(now), week);
+    if (saved == null) {
+      unawaited(saveOfflineRows(_uid, {
+        'profile': profile, 'latest': latest, 'results': results,
+        'changes': {'day': _iso(now), 'week': week, 'swaps': swaps, 'lighter': lighter, 'moves': [for (final m in moves) [m.$1, m.$2]]},
+      }));
+    }
     final water = <DateTime, int>{};
     for (final r in (results[4] as List).cast<_Json>()) {
       final d = _day(DateTime.parse(r['taken_at'] as String).toLocal());
@@ -429,9 +452,9 @@ class _DashboardState extends State<Dashboard> {
       assessed: {for (final r in (results[3] as List).cast<_Json>()) r['goal'] as String},
       water: water,
       habits: {for (final r in (results[5] as List).cast<_Json>()) (DateTime.parse(r['day'] as String), r['habit'] as String)},
-      swaps: results[6] as Map<String, String>,
-      lighter: results[7] as bool,
-      moves: results[8] as List<(int, int)>,
+      swaps: swaps,
+      lighter: lighter,
+      moves: moves,
     );
     _scheduleReminders(_loaded!);
     try {
@@ -1306,7 +1329,9 @@ class _TodayCard extends StatelessWidget {
                   medicalHold: medicalHold,
                   kind: (goal['kind'] as String?) ?? 'strength',
                   gym: gym)),
-        );
+        ).then((_) => context.mounted ? (context as Element).markNeedsBuild() : null); // back from the session: Start or Continue
+    final open = sessionOpen(openSessionStart, DateTime.now());
+    final startLabel = Text(open ? 'Continue' : (isTrainingDay ? 'Start workout' : 'Train anyway'), textAlign: TextAlign.center);
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -1363,12 +1388,12 @@ class _TodayCard extends StatelessWidget {
                 ])
               : MediaQuery.textScalerOf(context).scale(14) > 21 // 150% text and up: stacked, so neither button is squeezed
                   ? Column(key: const ValueKey('start'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      isTrainingDay ? FilledButton(onPressed: start, child: const Text('Start workout')) : OutlinedButton(onPressed: start, child: const Text('Train anyway')),
+                      isTrainingDay || open ? FilledButton(onPressed: start, child: startLabel) : OutlinedButton(onPressed: start, child: startLabel),
                       TextButton(onPressed: saving ? null : () => onToggle(null), child: const Text('Log as done')),
                     ])
                   : Row(key: const ValueKey('start'), children: [
                       Expanded(
-                        child: isTrainingDay ? FilledButton(onPressed: start, child: const Text('Start workout')) : OutlinedButton(onPressed: start, child: const Text('Train anyway')),
+                        child: isTrainingDay || open ? FilledButton(onPressed: start, child: startLabel) : OutlinedButton(onPressed: start, child: startLabel),
                       ),
                       const SizedBox(width: 10),
                       TextButton(onPressed: saving ? null : () => onToggle(null), child: const Text('Log as done')),
@@ -2196,9 +2221,19 @@ Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynami
   };
 }
 
+/// The confirmed changes in a saved copy: swaps and lighter doses of the same day, moved sessions of the same week.
+(Map<String, String>, bool, List<(int, int)>) savedChanges(Object? kept, String day, String week) {
+  final k = kept is Map ? kept : const {}, today = k['day'] == day;
+  return (
+    today ? (k['swaps'] as Map).cast<String, String>() : const {},
+    today && k['lighter'] == true,
+    k['week'] == week ? [for (final m in (k['moves'] as List).cast<List>()) (m[0] as int, m[1] as int)] : const [],
+  );
+}
+
 /// The banner over a dashboard shown from the saved copy.
 String offlineLine(DateTime savedAt, DateTime now) {
-  final mins = now.difference(savedAt).inMinutes;
+  final mins = math.max(1, now.difference(savedAt).inMinutes);
   final age = mins < 60 ? '$mins min' : mins < 48 * 60 ? '${mins ~/ 60} h' : '${mins ~/ (24 * 60)} days';
-  return 'Offline. Showing your plan as of $age ago. Logging needs a connection. Tap to retry.';
+  return 'No connection yet. Showing your plan as of $age ago. Logging needs a connection. Tap to retry.';
 }

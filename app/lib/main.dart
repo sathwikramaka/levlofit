@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb, kReleaseMode, visibleForTesting;
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode, visibleForTesting;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show MethodChannel, SystemUiOverlayStyle, rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -117,6 +117,40 @@ void setThemeMode(ThemeMode mode) {
   prefs.setString('theme', mode.name);
 }
 
+/// The phone's own bars in the app's theme: without it, Android draws a dark bar under a light screen on phones with
+/// the three-button bar.
+SystemUiOverlayStyle systemBars(ThemeData t) => (t.brightness == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: t.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: t.brightness == Brightness.light ? Brightness.dark : Brightness.light,
+    );
+
+class SystemBars extends StatefulWidget {
+  const SystemBars({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<SystemBars> createState() => _SystemBarsState();
+}
+
+class _SystemBarsState extends State<SystemBars> {
+  Brightness? _sent;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final b = Theme.of(context).brightness;
+    if (b == _sent || kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    _sent = b;
+    final page = (b == Brightness.light ? lightTheme : darkTheme).scaffoldBackgroundColor;
+    // Android 15 and newer colour the three-button bar from the window's background (MainActivity.kt).
+    unawaited(const MethodChannel('levlofit/window').invokeMethod<void>('background', page.toARGB32()).catchError((_) {}));
+  }
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion(value: systemBars(Theme.of(context)), child: widget.child);
+}
+
 class LevloApp extends StatelessWidget {
   const LevloApp({super.key});
 
@@ -130,7 +164,7 @@ class LevloApp extends StatelessWidget {
           darkTheme: darkTheme,
           themeMode: mode,
           // The splash sits over the app while the Gate loads underneath, so it never adds waiting time.
-          builder: (context, child) => Splash(child: child!),
+          builder: (context, child) => SystemBars(child: Splash(child: child!)),
           home: const Gate(),
         ),
       );
@@ -244,7 +278,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   'Reminders on time',
                   'So the reminders you add yourself arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
                       'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
-                      'possibly a few minutes late, and some phones may hold them briefly to save battery either way.',
+                      'possibly late, now and then by up to an hour, and some phones may hold them briefly to save battery either way.',
                   timing == ReminderTiming.exact
                       ? Text('On', style: t.labelLarge?.copyWith(color: c.tertiary))
                       : OutlinedButton(onPressed: Reminders.requestExactTiming, child: const Text('Open Alarms & reminders')),
@@ -385,15 +419,35 @@ class _GateState extends State<Gate> {
   }
 
   Future<bool> _loadOnboarded() async {
+    final id = _userId!;
+    final server = _serverOnboarded(id);
     try {
-      // Self-heal a missing profile row (RLS: own id only, id column only; no-op when it exists).
-      await supabase.from('profiles').upsert({'id': _userId}, ignoreDuplicates: true).timeout(const Duration(seconds: 8));
-      return (await supabase.from('profiles').select('onboarding_complete').eq('id', _userId!).single())['onboarding_complete'] as bool;
-    } catch (e) {
-      // No connection, but this phone holds a plan from an earlier visit: open it read-only (offline_cache.dart).
-      if (e is! PostgrestException && e is! AuthException && await hasOfflineRows(_userId!)) return true;
+      return await server.timeout(savedCopyAfter);
+    } on PostgrestException {
+      rethrow; // the server answered
+    } on AuthException {
       rethrow;
+    } catch (_) {
+      // No or slow connection, but this phone holds a plan from an earlier visit: open it (offline_cache.dart). What the
+      // server says later still counts, such as an account that is gone.
+      if (!await hasOfflineRows(id)) return server;
+      void answer(Future<bool> Function() said) {
+        if (mounted && _userId == id) setState(() { _onboarded = said(); });
+      }
+
+      unawaited(server.then((done) {
+        if (!done) answer(() async => false);
+      }, onError: (Object e) {
+        if (e is PostgrestException || e is AuthException) answer(() async => throw e);
+      }));
+      return true;
     }
+  }
+
+  Future<bool> _serverOnboarded(String id) async {
+    // Self-heal a missing profile row (RLS: own id only, id column only; no-op when it exists).
+    await supabase.from('profiles').upsert({'id': id}, ignoreDuplicates: true).timeout(const Duration(seconds: 8));
+    return (await supabase.from('profiles').select('onboarding_complete').eq('id', id).single().timeout(const Duration(seconds: 8)))['onboarding_complete'] as bool;
   }
 
   @override

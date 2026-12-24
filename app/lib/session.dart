@@ -343,6 +343,10 @@ String setSaveError(Object error) =>
     error is PostgrestException ? 'Could not save the set. Try again in a moment.' : 'Could not save the set. Check your connection.';
 
 const _startKey = 'session_started';
+
+/// A session opened today and not finished: Today then says "Continue", also after the phone closed the app.
+bool sessionOpen(String? saved, DateTime now) => sessionStart(saved, now) != now;
+String? get openSessionStart => prefs.getString(_startKey);
 const _ticksKey = 'session_ticks';
 
 /// Ticks on moves that are not lifts (a lift's sets are saved to the database one by one, these are not until the
@@ -1054,9 +1058,9 @@ class _SessionScreenState extends State<SessionScreen> {
                 Row(children: [
                   Text('Reps', style: Theme.of(sheet).textTheme.titleMedium),
                   const Spacer(),
-                  IconButton.outlined(onPressed: reps > 1 ? () => setSheet(() => reps--) : null, icon: const Icon(LvIcons.minus, size: 18)),
+                  IconButton.outlined(tooltip: 'One rep less', onPressed: reps > 1 ? () => setSheet(() => reps--) : null, icon: const Icon(LvIcons.minus, size: 18)),
                   SizedBox(width: 56, child: Text('$reps', textAlign: TextAlign.center, style: monoNumber(sheet, size: 28))),
-                  IconButton.outlined(onPressed: reps < 100 ? () => setSheet(() => reps++) : null, icon: const Icon(LvIcons.plus, size: 18)),
+                  IconButton.outlined(tooltip: 'One rep more', onPressed: reps < 100 ? () => setSheet(() => reps++) : null, icon: const Icon(LvIcons.plus, size: 18)),
                 ]),
                 const SizedBox(height: 12),
                 TextField(
@@ -1334,7 +1338,7 @@ class _SessionScreenState extends State<SessionScreen> {
   Widget _scaffold(BuildContext context, ColorScheme c, TextTheme t, double progress) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title, style: t.titleMedium),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title, style: t.titleMedium)), // whole on a 360 dp phone
         actions: [
           // Named, not a bare play icon (which reads as "play a video").
           if (!_done) TextButton.icon(onPressed: _openFocus, icon: const Icon(LvIcons.play, size: 18), label: const Text('Focus')),

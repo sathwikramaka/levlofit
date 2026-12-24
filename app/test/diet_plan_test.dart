@@ -48,6 +48,19 @@ final foodsForTest = withDishes({
 });
 
 void main() {
+  test('a meal swap offers the meals that keep the day on target first, then the rest, then the own one', () {
+    const week = ['poha', 'cereal', 'eggs', 'poha', '', 'upma', 'eggs']; // own day: 0
+    const fitting = {2, 5};
+    final shown = <String>[];
+    var now = 0;
+    for (var i = 0; i < 4; i++) {
+      now = nextSwap(now: now, own: 0, title: (d) => week[d], fits: fitting.contains);
+      shown.add(week[now]);
+    }
+    expect(shown, ['eggs', 'upma', 'cereal', 'poha']);
+    expect(nextSwap(now: 0, own: 0, title: (_) => 'same', fits: (_) => true), 0, reason: 'nothing else to offer');
+  });
+
   test('every diet and budget lands near the plan targets, all week, and respects exclusions', () {
     const diets = {
       'non_vegetarian': {'beef', 'pork'},
