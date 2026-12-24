@@ -47,7 +47,7 @@ export function kitchenOf(d: Record<string, unknown> | null, said: string[]): Ki
 }
 
 const WAYS: [RegExp, string[]][] = [ // any one of the tools is enough; [] needs none
-  [/^(?:milk|curd|hung curd|paneer|firm tofu|peanut butter|slices? of (?:whole wheat )?bread|roasted chana|peanuts|almonds|cashews|walnuts|pistachios|sunflower|sesame|dry oats|muesli|corn flakes|carrot|cucumber|tomato|banana|apple|orange|guava|papaya|mango|ripe jackfruit|dates)/, []],
+  [/^(?:milk|unsweetened soya milk|curd|hung curd|paneer|firm tofu|peanut butter|slices? of (?:whole wheat )?bread|roasted chana|peanuts|almonds|cashews|walnuts|pistachios|sunflower|sesame|dry oats|muesli|corn flakes|carrot|cucumber|tomato|banana|apple|orange|guava|papaya|mango|ripe jackfruit|dates)/, []],
   [/^(?:dry soya chunks|dry poha)/, ['kettle', 'multi_kettle', 'microwave']],
   [/^(?:cooked (?:brown )?rice|raw rice|cooked quinoa)/, ['multi_kettle', 'microwave']],
   [/^(?:(?:cooked|dry) (?:moong|masoor) dal|boiled egg)/, ['multi_kettle']],
@@ -102,7 +102,7 @@ const EATS_OUT = /\b(?:mess|canteen|tiffin|dabba|restaurants?|hotels?|dhaba|cafe
 /** Asked about food they do not make: "what should I pick in the mess?", not "mess lunch, dinner with my kettle". */
 export const eatsOut = (message: string) => EATS_OUT.test(message) && !toolsIn(message).length && !/\b(?:make|cook|room|recipe|plan (?:my|a|the)|full day|whole day)\b/i.test(message);
 const NOT_THIS = /\b(?:no|not|never|without|skip|avoid|instead of|rather than|needs|need(?! to\b)|requires?|unless|if you (?:get|have|buy))\b|n['’]t\b/i;
-const COOKED = /\b(?:rotis?|chapat\w+|parathas?|phulkas?|idlis?|dosas?|upma|khichdi|chillas?|cheelas?|rajma|chole|chicken|fish|mutton|curr(?:y|ies)|sabzi|pulao|biryani|kheer|halwa|pasta|noodles|daliya|dalia|besan|(?:toor|chana|urad|cooked) dal)\b/i;
+const COOKED = /\b(?:rotis?|chapat\w+|parathas?|phulkas?|idlis?|dosas?|upma|khichdi|chillas?|cheelas?|rajma|chole|chicken|fish|mutton|curr(?:y(?! leaves| powder)|ies)|sabzi|pulao|biryani|kheer|halwa|pasta|noodles|daliya|dalia|besan|(?:toor|chana|urad|cooked) dal)\b/i;
 /** The words of an answer without steps and foods that need a stove. What they ate, the mess, and "no stove needed" stay. */
 /** "Soak the soya chunks and poha overnight" (live v91): minutes in hot water do it. Oats, dal, chana and rajma keep their night. */
 export const withSoakTimes = (reply: string) => (!/\bovernight\b/i.test(reply) ? reply : reply.split('\n').map((l) => (/^\s*\|/.test(l) ? l : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).map((s) => {
@@ -129,7 +129,7 @@ export function withinKitchen(reply: string, k: Kitchen, message: string): strin
   const CAN = /\b(?:canned|tinned|cans? of|tins? of|ready-to-eat)\b/i, PULSE = /\b(?:dals?|lentils?|beans?|chickpeas?|rajma|chole|chana)\b/i, own = h.has('multi_kettle') || h.has('microwave');
   const canned = !own && reply.split('\n').some((l) => !/^\s*\|/.test(l) && CAN.test(l) && PULSE.test(l) && !/\b(?:avoid|not|never|no)\b|n['’]t\b/i.test(l));
   const wrong = (s: string) => canned && /\b(?:heat|warm|reheat|simmer|boil)\w*\b[^.]*\b(?:a|one|two|few|\d+)(?:[-\u2013]\d+)? ?min/i.test(s) && !/\b(?:oats|soya?|poha)\b/i.test(s) || !(canned && CAN.test(s) && PULSE.test(s)) && soaked(s) || inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
-    || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
+    || /\bin a (?:pot|pan|saucepan)\b/i.test(s) || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
     && !(NOT_THIS.test(s) && !/\bavoid suggesting\b/i.test(s)) && !EATS_OUT.test(!h.has('microwave') && /microwav/i.test(s) ? s.replace(/\b(?:ready|pre)[- ]?(?:made|cooked)\b/gi, '') : s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
   if (!h.has('multi_kettle') && !h.has('microwave')) reply = reply.replace(/\bhot milk\b/gi, 'milk');
   if (!h.has('multi_kettle')) reply = reply.split('\n').map((line) => (/^\s*\|.*\bmilk\b/i.test(line) ? line.replace(/\| *(?:boil|heat|warm)\w*(?: it| the milk| milk)? in (?:the |a |your )?(?:electric )?kettle\b[^|]*/i, '| Cold, or warmed outside the kettle: it is for water only ') : line)).join('\n');

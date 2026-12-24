@@ -2,6 +2,7 @@
 // for these the app's own data already holds the whole answer. Nothing is guessed: the WHOLE message has to be one known
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
+import { commonAnswer } from './common-answers.ts';
 import { SUPPLEMENTS } from './coach-context.ts';
 import { onlyFoods, readPlate } from './food-facts.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
@@ -28,6 +29,9 @@ function figures(message: string, before: string[]): string | null {
   const t = bare(message), foods = FIGURES.exec(t)?.[1];
   if (foods) return onlyFoods(foods) ? message : null;
   const next = FOLLOW.exec(message.toLowerCase().replace(/\s+/g, ' ').replace(/[\s?.!]+$/, '').trim())?.[1];
+  // "and with 2 rotis?": the same plate with something more on it.
+  const more = /^with (.+)$/.exec(next ?? '')?.[1], plate = FIGURES.exec(bare(before[0] ?? ''))?.[1];
+  if (more) return plate && onlyFoods(plate) && onlyFoods(more) ? `How much protein is in ${plate} and ${more}?` : null;
   if (!next || !onlyFoods(next)) return null;
   // The question it follows: the last one that was no follow-up itself, a few messages back at most.
   for (const b of before.slice(0, 4)) {
@@ -67,6 +71,9 @@ export type Them = {
   session: boolean | null; // today has a session; null when the app sent none and it is not known
   logged: boolean | null; waterMl: number | null;
   health: boolean; // a saved condition, pregnancy or a medical hold
+  conditions: string[];
+  names: (text: string) => boolean; // the text names a food they must not eat
+  pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
   supplements: string[];
   noStove: boolean; avoids: (food: string) => boolean; // avoids: their diet, allergies, and what they told the coach about a food
 };
@@ -76,6 +83,30 @@ const BEFORE = ['1 banana + 200 ml milk', '1 banana + 150 g curd', '1 banana + 3
 const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '3 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice'];
 const AFTER_NO_STOVE = ['200 g curd + 1 banana + 30 g roasted chana', '300 ml milk + 1 banana + 20 g almonds', '100 g paneer + 1 apple', '60 g roasted chana + 1 banana'];
 const AROUND = /^what (?:should|can|do|could) i (?:eat|have) (before|after) (?:my |the |a )?(?:work-?outs?|gym|training|sessions?|exercis\w+)(?: sessions?)?(?: today)?$|^(pre|post)[- ]?work-?out (?:meals?|foods?|snacks?)(?: ideas?)?$/;
+
+// "What snack should I have one hour before the gym today?" went to the AI, which made up a window for it (live v95).
+const FOOD_WORDS = new Set("what what's which whats should can do could would i me my eat have take a an the good best ideal quick light small meal meals food foods snack snacks something is are to for in at on it of be idea ideas give suggest just right hour hours hr hrs minutes minute mins min half one two an before after pre post about around gym workout workouts work out training session sessions train lifting exercise exercising today tonight tomorrow morning evening my go going hit lift need fuel empty stomach without having eating i'm am pm 1 2 3 15 20 30 45 60 90".split(' '));
+/** 'before' or 'after' when the whole message asks what to eat around training, else null. */
+function aroundTraining(t: string): 'before' | 'after' | null {
+  const said = AROUND.exec(t);
+  if (said) return said[1] === 'before' || said[2] === 'pre' ? 'before' : 'after';
+  const when = [...t.matchAll(/\b(before|after|pre|post)\b/g)].map((m) => (/before|pre/.test(m[1]) ? 'before' as const : 'after' as const));
+  return new Set(when).size === 1 && /\b(?:eat|have|snacks?|meals?|foods?|fuel)\b/.test(t) && /\b(?:what|which|give|suggest|ideas?|good|best|should i eat|do i need to eat)\b/.test(t) && /\b(?:gym|work ?-?outs?|training|sessions?|train|lift(?:ing)?|exercis\w+)\b/.test(t)
+    && t.replace(/-/g, ' ').split(/[\s,?.!]+/).filter(Boolean).every((w) => FOOD_WORDS.has(w) || /^\d{1,2}(?::\d\d)?(?:am|pm)?$/.test(w)) ? when[0] : null;
+}
+/** "How much weight can I lose in a month safely?": the plan's own pace, by code. The AI called the slow end "too fast". */
+function paceAnswer(t: string, pace: Them['pace']): string | null {
+  const m = /^how (?:much|many) (?:weight|kgs?|kilos?|fat)? ?(?:can|should|could|will|do) i (?:safely )?(lose|gain|drop|put on)(?: safely| healthily)?(?: in| per| every| each)? (?:a|one|1|the)? ?(month|week)(?: safely| healthily| with (?:my|this) plan)?$/.exec(t), up = m && /gain|put on/.test(m[1]);
+  if (!m || !pace || pace.kgPerWeek.length !== 2 || up !== (pace.direction === 'gain')) return null;
+  const [lo, hi] = pace.kgPerWeek, month = (n: number) => (Math.round(n * 30.4 / 7 * 10) / 10).toFixed(1);
+  return `Your plan aims for ${lo} to ${hi} kg a week${m[2] === 'month' ? `. That makes about ${month(lo)} to ${month(hi)} kg in a month` : `, or about ${month(lo)} to ${month(hi)} kg in a month`}.
+
+${up ? 'Faster mostly adds fat, not more muscle.' : 'Faster is not better. In a study of athletes who lifted while losing weight, those who lost more slowly gained some muscle, and those who lost faster did not.'}
+
+- **Compare 7-day averages,** not single days: water moves the scale more than fat does.
+- **Slower than ${lo} kg a week for 3 weeks?** Tell me, and we look at your meals first.${up ? '' : `
+- **Faster than ${hi} kg a week after the first two weeks?** Eat a little more, and see a doctor if you did not intend it.`}${up ? '' : '\n\n*Source: Garthe, International Journal of Sport Nutrition and Exercise Metabolism, 2011.*'}`;
+}
 
 /** A saved answer to a whole message, or null. Words from this file only; the figures are theirs or the source's. */
 export function savedAnswer(message: string, before: string[], p: Them): string | null {
@@ -88,10 +119,21 @@ export function savedAnswer(message: string, before: string[], p: Them): string 
     return p.logged ? `${hi} Today's session is in your log, well done. What can I help with: food, recovery or your next session?`
       : p.session ? `${hi} You have a session planned for today. Shall we go through it, or is it about food?` : `${hi} What can I help you with today: training, food or recovery?`;
   }
+  const common = commonAnswer(message, p, before[0]);
+  if (common) return common;
   // The rest is general advice for healthy adults: with a health matter the AI answers, with the doctor line.
-  if (p.health) return null;
   const creatine = SUPPLEMENTS.find((s) => s.id === 'creatine');
   const asked = /^(?:(?:should|can|do) i (?:need to )?(?:take|use|start|try|need) creatine|is creatine (?:good|worth it|useful|necessary)(?: for me)?|(?:how much|when should i take|how (?:do|should) i (?:take|use)) creatine(?: (?:should|do) i take)?(?: (?:a|per) day| daily)?(?: and when)?|creatine dose)$/;
+  if (p.health && creatine && /^(?:should|can|do|is)\b/.test(t) && asked.test(t)) {
+    return `Ask your doctor first. With your health in mind I will not tell you to start a supplement on my own, and you lose nothing by waiting: creatine is optional, and training, food and sleep do most of the work.
+
+If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrate a day, at any time. Tell them about every medicine you take.
+
+*Source: ${creatine.sources[0]}.*`;
+  }
+  if (p.health) return null;
+  const pace = paceAnswer(t, p.pace);
+  if (pace) return pace;
   if (creatine && !p.supplements.some((s) => /creatine/i.test(s)) && (asked.test(t) || /^how much(?: and when)?(?: should i take(?: it)?)?(?: and when)?$/.test(t) && asked.test(bare(before[0] ?? '')))) {
     return `${/^(?:should|can|do|is)/.test(t) ? 'You can, but you do not have to: training, food and sleep come first. ' : ''}Creatine monohydrate is the best-studied supplement for strength and power. It gives you more reps in hard sets and, over weeks, more strength and muscle when you train.
 
@@ -104,9 +146,11 @@ ${SUPPLEMENT_SAFETY_LINE}
 
 *Source: ${creatine.sources[0]}.*`;
   }
-  const around = AROUND.exec(t) ?? (/^after(?: (?:it|that|the gym|my workout|training))?$/.test(t) && AROUND.exec(bare(before[0] ?? ''))?.slice(1).some((x) => x === 'before' || x === 'pre') ? ['', 'after'] : null);
+  // "n wat to eat aftr", right after today's session.
+  const plain = bare(spelled(message)).replace(/^n /, ''), last = before[0] ?? '';
+  const around = aroundTraining(plain) ?? (/^after(?: (?:it|that|the gym|my workout|training))?$/.test(plain) && aroundTraining(bare(last)) === 'before' || /^what (?:to|should i|can i|do i) eat after(?: (?:it|that))?$/.test(plain) && (isOwnSession(spelled(last)) || aroundTraining(bare(last)) === 'before') ? 'after' : null);
   if (around) {
-    const first = around[1] === 'before' || around[2] === 'pre';
+    const first = around === 'before';
     const fits = (first ? BEFORE : p.noStove ? AFTER_NO_STOVE : AFTER).filter((x) => x.split(' + ').every((f) => !p.avoids(f))).slice(0, 3);
     if (fits.length < 2) return null;
     const table = `| Option | Foods |\n|---|---|\n${fits.map((x, i) => `| Option ${i + 1} | ${x} |`).join('\n')}`;
@@ -123,10 +167,10 @@ ${table}
 
 What you ate before training counts as well.`;
   }
-  if (p.waterMl && /^how much water (?:should|do|must) i (?:drink|need|have)(?: to drink)?(?: (?:a|per|every|each) day| daily| today| in a day)?$|^(?:what is|what's) my water (?:target|goal)$/.test(t)) {
+  if (p.waterMl && /^how much water (?:should|do|must) i (?:drink|need|have)(?: to drink)?(?: (?:a|per|every|each) day| daily| today| in a day| (?:on|for|during) (?:my |a |the )?(?:running|training|gym|work-?out|hot|rest)(?: days?| sessions?)?| when i (?:train|run|work out|exercise))?$|^(?:what is|what's) my water (?:target|goal)$/.test(t)) {
     return `Your water goal in the app is ${p.waterMl.toLocaleString('en-US')} ml a day. Treat it as a reminder, not a rule: no single number fits everyone.
 
-- Drink across the day. Tea, coffee, milk, dal and curd count too.
+- Drink across the day. ${p.avoids('milk') || p.avoids('curd') ? 'Tea, coffee and dal' : 'Tea, coffee, milk, dal and curd'} count too.
 - Drink more in the heat and around longer or harder sessions.
 - Pale yellow urine suggests you are drinking enough; if it stays dark, drink more.
 - More is not always safer, so do not force it.`;

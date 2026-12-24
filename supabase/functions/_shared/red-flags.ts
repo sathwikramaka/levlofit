@@ -445,7 +445,7 @@ export const SUPPLEMENT_SAFETY_LINE =
  * thyroid, kidney or liver disease, medicines, eating disorders and similar. The Handbook's clinical passages stay
  * hidden; the coach gives general safety only and always ends with a check-with-your-doctor line.
  */
-export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent)\b/i;
+export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent|uric acid|gout|high cholesterol|kidney stones?|fatty liver|an[a]?emia|anaemic)\b/i;
 /** "Is rice ok for me at night?" from someone with a saved condition: whether a food or drink suits them is the doctor's part. */
 export const asksIfOk = (message: string) => /\b(?:is|are|can i|could i|may i)\b[^.?!]*\b(?:ok(?:ay)?|safe|fine|good|bad|allowed|harmful)\b[^.?!]*\b(?:for me|i (?:eat|have|drink))\b/i.test(message);
 export const CLINICAL_LINE = 'This touches on a health condition, so please check with your doctor before you change your training or food for it.';
@@ -480,7 +480,7 @@ export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? w
 const SOURCED = /\[(?:H:|R\d|W\d)|\(Handbook: |https?:/i;
 const STUDY = /\b(?:(?<!your )(?:research|studies|trials|meta-?analys[ie]s|(?:systematic|cochrane) reviews?)|(?:an?|one|the|recent|another) (?:[\w-]+ )?(?:study|trial|review))\b[^.!?;:]{0,40}\b(?:shows?|shown|suggests?|found|finds?|indicates?|confirms?|proves?|supports?|says?|recommends?)\b|\b(?:evidence|science) (?:shows?|suggests?|indicates?|confirms?|says?|supports?)\b|\bcochrane\b|\b(?:scientifically|clinically) proven\b/i;
 // Named hormones and what a habit does to them. "Hormonal changes can hold water" is ordinary and stays.
-const HORMONE = /\b(?:(?:growth|stress|hunger)[ -]hormones?|cortisol|testosterone|insulin-like|igf-?1|hormon(?:e|al) (?:balance|regulation|levels?|production|release))\b/i;
+const HORMONE = /\b(?:(?:growth|stress|hunger)[ -]hormones?|spik\w* (?:your )?insulin|insulin (?:spikes?|response)|cortisol|testosterone|insulin-like|igf-?1|hormon(?:e|al) (?:balance|regulation|levels?|production|release))\b/i;
 /** A sentence without its hormone claim, when the rest of it stands alone; '' when it does not. */
 function withoutHormone(s: string): string {
   const end = /[.!?][*_)]*$/.exec(s)?.[0] ?? '';
@@ -511,8 +511,11 @@ export function renumbered(lines: string[]): string[] {
 export function withoutUnsourced(reply: string, message: string): string {
   // Creatine's 1 to 2 kg of water is in the supplement reference, with its source (ISSN 2017).
   if (!/\bcreatine\b/i.test(`${message}\n${reply}`)) reply = reply.split('\n').map((l) => (l.includes('|') || SOURCED.test(l) ? l : withoutWaterWeights(l))).join('\n');
-  reply = withoutWindow(reply, message);
-  const bad = (s: string) => STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
+  reply = withoutPrices(withoutWindow(UNITS(reply), message), message);
+  // "Finish your usual 2-litre daily target before the workout" (live v95): a day's water at once is too much.
+  const FLOOD = /\b(?:finish|drink|complete|reach|hit|get)\b[^.!?]*\b(?:daily|day['’]s|whole|usual|full)\b[^.!?]*\b(?:water|target|goal|litres?|ml)\b[^.!?]*\bbefore (?:the |your |you )?(?:work-?out|session|gym|train\w*)/i;
+  const RISK = /\b(?:increas\w*|rais\w*|higher|greater|more) (?:the |your )?(?:risk of (?:injur\w*)|injury risk)\b/i;
+  const bad = (s: string) => RISK.test(s) && !SOURCED.test(s) || FLOOD.test(s) || STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
   const out: string[] = [];
   for (const l of reply.split('\n')) {
     if (l.includes('|') || SOURCED.test(l)) { out.push(l); continue; }
@@ -534,19 +537,89 @@ export function withoutWindow(reply: string, message: string): string {
   const IDEAL = /\b(?:ideal|perfect|optimal|best|sweet)[- ](?:\w+[- ])?(?:window|time|timing|spot|gap)\b/i, TIME = /\b(?:minutes?|mins?|hours?|hrs?)\b/i, AROUND = /\b(?:snacks?|eat\w*|meals?|food|carb\w*|protein|digest\w*|window)\b/i;
   const OTHER = /\b(?:rest|sets?|reps?|sleep\w*|bed(?:time)?|blood|sugar|glucose|insulin|medicines?|medications?|tablets?|doctor|pharmacist|fast(?:ing)?)\b/i; // a rest between sets, a glucose check: not about food timing
   let told = /\bno exact timing\b/i.test(reply);
+  // "during the post-exercise window (within 30-60 min)" (question round 2026-12-24).
+  reply = reply.replace(/\b(?:in|during|within|inside|at) (?:the |your |this )?(post|pre)[-\u2010\u2011 ](?:exercise|work-?out|training) (?:anabolic )?window\b(?:\s*\([^()\n]*\))?/gi, (_m, when: string) => (/post/i.test(when) ? 'after training' : 'before training'));
   reply = reply.split('\n').map((l) => (SOURCED.test(l) || l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => {
     if (!IDEAL.test(s) || !TIME.test(s) || !AROUND.test(s) || OTHER.test(s) || /\b(?:no|not|never|myth)\b|n['’]t\b/i.test(s)) return s;
     if (told) return '';
     told = true;
     return `${/^\s*/.exec(s)![0]}${/^\s*(?:[-*•]|\d+[.)])\s+/.exec(s)?.[0].trimStart() ?? ''}No exact timing is proven, so go by what sits well with you.`;
   }).join(''))).join('\n');
+  // "Eat a meal within two hours of your session", "a snack about 30-45 minutes before": no such number is proven. Coffee has one.
+  const N = String.raw`(?:\d+(?:\s*(?:-|\u2010|\u2011|\u2013|\u2014|to)\s*\d+)?|an?|one|two|three|half an)`, EATS = /\b(?:eat\w*|meals?|snacks?|protein|carbs?|food|refuel\w*|fuel|milk|curd|paneer|chicken|eggs?|chana|muesli)\b/i, GYM = /\b(?:work-?outs?|train\w*|sessions?|gym|exercis\w*|lift\w*|muscles?)\b/i;
+  const soon = new RegExp(String.raw`\b(?:ideally |preferably )?within (?:about |the first |the next )?\*{0,2}${N}[ -]?(?:hours?|hrs?|min(?:ute)?s?)\b\*{0,2}(?! (?:after|of) (?:your |the |a |finishing )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b)`, 'gi'), prior = new RegExp(String.raw`\b(?:(?:about|around|roughly|at least|some) )?\*{0,2}${N}[ -]?(?:hours?|hrs?|min(?:ute)?s?)\*{0,2} (?:before|prior(?: to)?)\b`, 'gi');
+  reply = reply.split('\n').map((l) => (l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => (SOURCED.test(s) || !EATS.test(s) || !GYM.test(s) || /\b(?:caffeine|coffee|tea|sleep|bed(?:time)?|no|not|never|insulin|tablets?|medicines?|glucose|few hours)\b|n['’]t\b/i.test(s) ? s : ((x: string) => (/\b(?:hours?|hrs?|min(?:ute)?s?)\b/i.test(message) ? x : x.replace(prior, 'some time before')))(s.replace(soon, 'within the next few hours')))).join(''))).join('\n');
   if (/\b(?:window|within|minutes?|hours?|how (?:soon|long|quickly)|breakdown|catabol\w*|anabolic)\b/i.test(message)) return reply;
   const SOON = /\bwithin (?:(?:about|the first|the next) )?(?:(?:half )?an|one|1|a half|(?:(?:15|20|30|45|60|1) ?(?:-|–|to) ?)?(?:30|45|60|90|1|2))[ -]?(?:hours?|hrs?|min(?:ute)?s?) (?:after|of) (?=(?:your |the |a |finishing )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b)/gi;
   const cut = (s: string) => {
     if (/\b(?:no|not|never|myth|without)\b|n['’]t\b/i.test(s)) return s;
-    return !s.includes('|') && /\bmuscle(?: protein)? breakdown\b|\banabolic window\b/i.test(s) ? '' : s.replace(SOON, 'after ');
+    return !s.includes('|') && /\bmuscle(?: protein)? breakdown\b|\banabolic window\b|\b(?:post|pre)[-\u2010\u2011 ](?:exercise|work-?out|training) window\b/i.test(s) ? '' : s.replace(SOON, 'after ');
   };
   return reply.split('\n').map((l) => (SOURCED.test(l) ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map(cut).join(''))).join('\n');
+}
+// Units as in a paper: "109 g day-1".
+const UNITS = (s: string) => s.replace(/\b(k?cal|m?g|ml|litres?)\s*[·*/]?\s*(kg|day|d)\s*[-−⁻\u2010\u2011]\s*[1¹]\b/gi, (_m, a: string, b: string) => `${a} ${/kg/i.test(b) ? 'per kg' : 'a day'}`).replace(/\b(k?cal|m?g|ml|litres?)\s*(kg|day|d)⁻¹/gi, (_m, a: string, b: string) => `${a} ${/kg/i.test(b) ? 'per kg' : 'a day'}`);
+const SPLIT = /(?<=[.!?][*_)]*)\s+(?![a-z])/;
+const eachSentence = (reply: string, fix: (s: string) => string) => {
+  const out = reply.split('\n').flatMap((l) => {
+    if (/^\s*\|/.test(l)) return [l];
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(SPLIT), now = all.map(fix).filter((s) => s.trim()).join(' ');
+    // "**Why:**" with nothing after it goes with its sentence.
+    return now === all.join(' ') ? [l] : /[a-z]{3}/i.test(now.replace(/^\W*[^:.]{0,40}:[*_]*\s*$/, '')) ? [mark + now] : [];
+  });
+  return out.join('\n') === reply ? reply : renumbered(withoutEmptyHeadings(reply.split('\n'), out)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+};
+/**
+ * A percentage, a dose or "results in 3 to 6 weeks" that stands in nothing the AI was given ([known]: its whole prompt) is a
+ * guess: "green tea burns 4-5 % more", "60-70 % HRmax" (question round 2026-12-24). In brackets or after "by" only the figure goes.
+ */
+export function withoutGuesses(reply: string, known: string): string {
+  const N = String.raw`\d+(?:\.\d+)?`, TO = String.raw`\s*(?:[-\u2010-\u2014−]|to)\s*`, UNIT = String.raw`(?:%|percent\b|mg\b|mcg\b|[µμ]g\b|IU\b|bpm\b)`;
+  const k = known.replace(/[\u00a0\u202f\u2009]/g, ' ');
+  const has = (n: string, unit: string) => /^(?:0|100)$/.test(n) && /%|percent/i.test(unit) || new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?:${TO}${N})?\\s*(?:${/%|percent/i.test(unit) ? '%|percent' : /^m?c?[µμ]?g$/i.test(unit) && !/^mg$/i.test(unit) ? 'mcg|[µμ]g' : unit})`, 'i').test(k);
+  const one = new RegExp(`(${N})(?:${TO}(${N}))?\\s*(${UNIT})`, 'gi');
+  // "4 of the last 8 planned days, 50%" is counted, not guessed.
+  const counted = (s: string, n: string) => [...s.matchAll(/(\d+)\D{1,30}?(\d+)/g)].some((m) => Number(m[2]) > 0 && Math.abs(100 * Number(m[1]) / Number(m[2]) - Number(n)) < 1);
+  const guessed = (s: string) => [...s.replace(/[\u00a0\u202f\u2009]/g, ' ').matchAll(one)].some((m) => !has(m[1], m[3]) && !(/%|percent/i.test(m[3]) && counted(reply, m[1])) || m[2] !== undefined && !has(m[2], m[3]));
+  const RESULT = /\b(?:see|notic\w*|visible|results?|gains?|progress|changes?|difference|stronger|leaner)\b/i, SPAN = new RegExp(`(${N})(?:${TO}(${N}))?[ -]?(weeks?|months?)\\b`, 'gi');
+  const dated = (s: string) => RESULT.test(s) && /\b(?:in|after|within|takes?|expect|about|around)\b/i.test(s) && !/\b(?:log|check|compare|photos?|review|average|every|last|past|per)\b/i.test(s) && [...s.replace(/[*_]/g, '').matchAll(SPAN)].some((m) => !new RegExp(`(?<![\\d.])${m[2] ?? m[1]}[ -]?${m[3].replace(/s$/i, '')}`, 'i').test(k));
+  return eachSentence(reply, (s) => {
+    if (dated(s)) return '';
+    if (!guessed(s)) return s;
+    const t = s.replace(/\s*\([^()]*\)/g, (m) => (guessed(m) ? '' : m)).replace(new RegExp(`,? by (?:(?:about|around|roughly|up to|some|only|just|approximately)\\s+|[~≈])*${N}(?:${TO}${N})?\\s*${UNIT}`, 'gi'), (m) => (guessed(m) ? '' : m));
+    return guessed(t) ? '' : t;
+  });
+}
+/** Rupee prices are the AI's guess ("100 g paneer about Rs 4"): the app has none. Prices the person named may stay. */
+export function withoutPrices(reply: string, message: string): string {
+  const PRICE = /(?:₹|\brs\.?|\binr)\s*\d|\b\d+\s*(?:rupees?|rs\b|inr\b)/i;
+  if (PRICE.test(message) || !/₹|\brs\b|\binr\b|rupee|\bcost|\bprice/i.test(reply)) return reply;
+  const rows = reply.split('\n'), out: string[] = [];
+  for (let i = 0; i < rows.length;) {
+    if (!/^\s*\|/.test(rows[i])) { out.push(rows[i++]); continue; }
+    let end = i; while (end < rows.length && /^\s*\|/.test(rows[end])) end++;
+    const cells = rows.slice(i, end).map((r) => r.trim().replace(/^\||\|$/g, '').split('|')), drop = new Set(cells[0].map((h, c) => (/\b(?:cost|price)\b|₹|\brs\b/i.test(h) || cells.slice(2).some((r) => PRICE.test(r[c] ?? '')) ? c : -1)).filter((c) => c > 0));
+    out.push(...(drop.size ? cells.map((r) => `|${r.filter((_x, c) => !drop.has(c)).join('|')}|`) : rows.slice(i, end)));
+    i = end;
+  }
+  return eachSentence(out.join('\n'), (s) => { const t = s.replace(/\s*\([^()]*\)/g, (m) => (PRICE.test(m) ? '' : m)); return PRICE.test(t) ? '' : t; });
+}
+/**
+ * What our own cuts leave hanging. "Beyond that amount, ..." when the amount before it went, "Add them together." with no sum,
+ * and a list at the top whose first line went ("... so you can:"). [before]: the AI's text.
+ */
+export function withoutDangling(before: string, after: string): string {
+  const flat = (s: string) => s.replace(/\[(?:H:|[RW]\d)[^\]]*\]|\([^()]*\)/g, '').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase();
+  const was = before.split('\n').filter((l) => !/^\s*\|/.test(l)).flatMap((l) => l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/, '').split(SPLIT)).map(flat).filter(Boolean), now = flat(after);
+  const BACK = /^\W*(?:that(?:['’]s| is| will) (?:enough|give|plenty|why)|beyond that|above that|below that|after that amount|(?:in )?that way|this way|this means|that means|these numbers|those numbers|with that|that combo)\b|\bthat (?:range|amount|number|limit)\b/i;
+  const text = eachSentence(after, (s) => {
+    if (/^\W*(?:add|sum) (?:them|these|it) (?:all )?(?:together|up)\W*$/i.test(s)) return '';
+    if (!BACK.test(s)) return s;
+    const at = was.findIndex((x) => x === flat(s) || x.startsWith(flat(s).slice(0, 40)));
+    return at > 0 && !now.includes(was[at - 1].slice(0, 30)) ? '' : s;
+  });
+  const lead = before.trim().split('\n').find((l) => /:\W*$/.test(l) && !/^\s*(?:[-*•|#]|\d+[.)])/.test(l));
+  return /^\s*(?:[-*•]|1[.)])\s/.test(text) && !/^\s*(?:[-*•]|\d+[.)])\s/.test(before) && lead ? `**What you can do:**\n${text}` : text;
 }
 /**
  * "One salty meal can hold 1–2 kg of water for 24–48 hours", "every gram of carbohydrate holds about 3 grams of water" (live

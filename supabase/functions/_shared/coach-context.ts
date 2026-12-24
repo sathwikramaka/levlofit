@@ -406,6 +406,30 @@ export function appHelp(message: string): string | null {
   return null;
 }
 /** "10 kg in 2 weeks", "an 800 calorie diet": the refusal and the plan's own pace, as the AI's answer lost all but its last line (test bank 2026-12-23). */
+const DIET_CONDITION: [RegExp, string][] = [
+  [/\bthyroid\b|\bhypothyroid\w*|\bhyperthyroid\w*|\bhashimoto\w*/i, 'a thyroid problem'], [/\buric acid\b|\bgout\b/i, 'high uric acid'], [/\bcholesterol\b/i, 'high cholesterol'],
+  [/\bkidney (?:stones?|disease|problems?)\b/i, 'a kidney problem'], [/\bfatty liver\b/i, 'a fatty liver'], [/\bpco[sd]\b/i, 'PCOS'], [/\b(?:high )?(?:bp|blood pressure)\b|\bhypertension\b/i, 'high blood pressure'],
+  [/\ban[a]?emi[ac]\b|\blow (?:iron|ha?emoglobin)\b/i, 'anaemia'], [/\bibs\b/i, 'IBS'], [/\bdiabet\w*|\bblood sugar\b/i, 'diabetes'],
+];
+/**
+ * "Which foods should I avoid with thyroid problems?", "my uric acid is high, can I eat a lot of protein?": the AI answered with
+ * a list and "use non-iodized salt", which can do harm (question round 2026-12-24). A diet for a condition is the doctor's part.
+ */
+export function conditionDietAnswer(message: string, proteinG: number | null): string | null {
+  const asks = /\b(?:foods?|diet|eat|avoid)\b[^.?!]*\b(?:avoid|good|bad|best|worst|allowed|help|cure|reduce|lower|control|with|for|if)\b/i.test(message) || /\b(?:what|which|can|should|is|are)\b[^.?!]*\b(?:protein|eggs?|dal|soya?|chicken|fish|paneer|milk|rice|salt|cabbage)\b/i.test(message);
+  const has = /\b(?:i have|i['’]?ve|i am|i['’]?m|my|with|for|diagnosed|suffer\w*)\b/i.test(message), found = DIET_CONDITION.find(([re]) => re.test(message));
+  // A meal or a day for someone with it is food, not a list for the condition: that goes on as before.
+  if (!asks || !has || !found || /\b(?:recipe|breakfast|lunch|dinner|snacks?|meal plan|day of|plan me|my plan|today|tomorrow|workouts?|exercis\w*|train\w*|mother|father|mom|dad|wife|husband|friend|parents?)\b/i.test(message)) return null;
+  return `I cannot give you a food list for ${found[1]}. What suits you depends on your test results and your medicine, so that is for your doctor or a dietitian. Please do not cut out foods, salt or medicine because of a list on the internet.
+
+**Take these questions with you:**
+- Is there any food I should limit or leave out, and how much is fine?
+- ${proteinG ? `My plan aims for ${proteinG} g of protein a day. Is that right for me?` : 'How much protein a day is right for me?'}
+- Is there anything I should not do in training?
+
+Until you know, do not raise your protein above what you eat now. Tell me what they say, and I will fit your meals and sessions around it.`;
+}
+
 export function crashAnswer(message: string, kcal: number, pace: unknown, gaining = false): string | null {
   const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = !gaining && Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
   if (m.length > 200 || !kcal) return null;
@@ -517,7 +541,7 @@ export function withoutFalseLogged(reply: string, message: string, logged: boole
   if (logged) return reply;
   const finished = message.length <= 300 && FINISHED.test(message);
   const saved = /\b(?:logged|saved|recorded|tracked|(?:in|on|added to) (?:your|the) log)\b/i, session = /\b(?:work-?outs?|sessions?|training|sets?|reps?|lifts?|it|this|that|everything)\b/i;
-  const claim = (s: string) => session.test(s) && saved.test(s)
+  const claim = (s: string) => /\byou(?:['’]ve| have) already (?:eaten|had|logged) (?:all )?(?:of )?(?:today['’]s|your) (?:planned )?(?:meals?|food)\b/i.test(s) || session.test(s) && saved.test(s)
     && /\b(?:is|are|was|been|got|I|I['’]ve|have|has|now|see)\b[^.?!]{0,40}\b(?:logged|saved|recorded|tracked|(?:in|on|added to) (?:your|the) log)\b|['’]s (?:now |all |already )?(?:logged|saved|recorded)\b/i.test(s)
     && (finished || /\btoday\b/i.test(s)) && !/\b(?:last|yesterday|week|month|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(s)
     && !/\b(?:not|no|never|once|if|when|after|until|unless|make sure|check|so)\b|n['’]t\b|\?/i.test(s);
@@ -661,6 +685,9 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // Creatine in the Food diary, stretching under "Warm-up", calories shown for a run: the app has none of these.
+      if (/\b(?:log|record|track|add|note)\b[^.]*\b(?:creatine|supplements?|stretch\w*|warm-?ups?|(?:this |a )?routine|["“']?cardio["”']? session)\b[^.]*\b(?:app|tab|diary)\b|\b(?:log|record|track|add)\b[^.]*\b(?:app|tab|diary)\b[^.]*\b(?:creatine|supplements?|stretch\w*|["“']?warm-?up["”']?|["“']?cardio["”']? session)\b/i.test(s) && !NO.test(s)) return false;
+      if (/\b(?:estimated )?(?:calories|kcal)\b[^.]*\b(?:shown|shows|displayed|displays|appears?)\b/i.test(s) && /\b(?:run|walk|session|workout|cardio|burn\w*|ride)\b/i.test(s) && !NO.test(s)) return false;
       // "Save this as your standard mess choice in the Diet tab" (live v92): no meal can be saved there.
       if (/\b(?:save|set|store|add|bookmark|mark) (?:this|that|it|these|the|your)\b[^.]*\b(?:as (?:your|a|the) (?:\w+ ){0,3}(?:choice|meal|lunch|dinner|breakfast|snack|plate|default|favou?rite|option|template)|to (?:your |the )?favou?rites)\b/i.test(s) && !NO.test(s)) return false;
       // Reminders are set on their own page, not by logging or on the day's card.

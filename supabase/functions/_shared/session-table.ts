@@ -321,13 +321,16 @@ export function aroundPain(message: string, sheet: string | null, today: string,
 
 const NO_GYM = /\b(?:hotel|travel\w*|no (?:gym|equipment|weights)|without (?:an? |any )?(?:gym|equipment|weights)|in my room|hostel room|bodyweight only)\b/i;
 const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
-const ROOM_DOSE: Record<string, string> = { QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
+const ROOM_LEGS = ['QChZi3x', '9E25EOx', 'u0cNiij', 'IZVHb27', 'bJYHBIN'];
+const ROOM_DOSE: Record<string, string> = { IZVHb27: '8–10 reps each side, one hand on the wall if you wobble', bJYHBIN: '15–20 reps, hold the top for a second', QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
 /** A session for a room without equipment, from the moves the app itself uses: the AI had them row 250 m in a hotel room. */
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
-  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message))) return null;
+  // "I have no gym today, only my room. Give me something for my legs.": jump squats and deadlifts on one leg from the AI.
+  const legs = NO_GYM.test(message) && /\blegs?\b/i.test(message) && MUSCLE.filter(([said]) => said.test(message)).length === 1 && /\b(?:give|make|suggest|need|want|show|what|which|can i|something)\b/i.test(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|why|week|skip|hotel gym)\b/i.test(message) && !unwell(message);
+  if (!legs && (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message)))) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
-  const ids = ROOM.map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
-  return `**${min}-minute session, no equipment**
+  const ids = (legs ? ROOM_LEGS : ROOM).map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
+  return `**${min}-minute ${legs ? 'leg ' : ''}session, no equipment**
 
 Warm-up, 3 minutes: march on the spot, 10 arm circles each way, 10 slow squats.
 
@@ -340,6 +343,7 @@ Do them one after the other, rest 60 seconds, and go again: ${rounds} rounds. St
 It keeps your habit alive and stands in for the session you miss. Your plan goes on as before when you are back.`;
 }
 
+const bareMove = (s: string) => plain(s).replace(/[–—]/g, '-').replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').toLowerCase().replace(/[:,;.]| (?:for|of)(?= \d)/g, '').replace(/\s+/g, ' ').trim();
 /** Sentences that give another dose or count of days than the app's own table beside them ("0–1 RIR", "two rest days"). */
 function withoutOtherDoses(lines: string[], ours: string): string[] {
   const nums = (s: string) => s.replace(/–|—/g, '-').replace(/\s*-\s*/g, '-'), table = nums(ours), week = ours.includes('**Your week in the app**');
@@ -364,6 +368,8 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
     if (level) l = l.replace(/\b(level )\d\b/gi, `$1${level}`); // the table's own level
     if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?:\([^)]*\)\W*)?(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
       || isItem(l) && plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim().length > 9 && nums(plain(/Warm-up: .*/.exec(ours)![0])).includes(nums(plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())))) return []; // the table brings it
+    // "Start with this warm-up:", "Easy cardio for 2-3 minutes", "Arm circles: 10 forward, 10 back" (live v95).
+    if (/Warm-up: /.test(ours) && (/^\W*(?:start|begin) with (?:this|the|your|a)\b[^.]{0,20}\bwarm-?up\W*$/i.test(plain(l)) || isItem(l) && bareMove(l).length > 9 && bareMove(/Warm-up: .*/.exec(ours)![0]).includes(bareMove(l)))) return [];
     // "High knees | targets heart and lungs | 3 sets x 8-12 | rest 90 s": the row the table has, once more as text.
     if (/\|[^|]*\btargets\b|\|\s*rest \d/i.test(l) && ours.includes('| Sets')) return [];
     const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !wrong(s));
@@ -374,7 +380,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
 }
 
 // "wat shud i do in gym tody"
-const TYPOS: [RegExp, string][] = [[/\b(?:wat|wht|wt)\b/gi, 'what'], [/\b(?:shud|shld|shoud)\b/gi, 'should'], [/\b(?:tody|2day|tdy|todya|toda)\b/gi, 'today'], [/\b(?:tmrw|tmr|tmrow|tomorow|tommorow|2moro)\b/gi, 'tomorrow'], [/\b(?:wrkout|workot|worktout|wrk ?out)\b/gi, 'workout'], [/\b(?:exersises?|excercises?|exercices?)\b/gi, 'exercises'], [/\btrainin\b/gi, 'training']];
+const TYPOS: [RegExp, string][] = [[/\b(?:wat|wht|wt)\b/gi, 'what'], [/\b(?:shud|shld|shoud)\b/gi, 'should'], [/\b(?:tody|2day|tdy|todya|toda)\b/gi, 'today'], [/\b(?:tmrw|tmr|tmrow|tomorow|tommorow|2moro)\b/gi, 'tomorrow'], [/\b(?:wrkout|workot|worktout|wrk ?out)\b/gi, 'workout'], [/\b(?:exersises?|excercises?|exercices?)\b/gi, 'exercises'], [/\btrainin\b/gi, 'training'], [/\b(?:aftr|aftar)\b/gi, 'after'], [/\b(?:befor|bfor|bfr|b4)\b/gi, 'before']];
 export const spelled = (message: string) => TYPOS.reduce((m, [re, to]) => m.replace(re, to), message);
 
 /** "Your plan targets 2-4 reps in reserve" where their week says 1-3: said beside no table, it is as wrong. */

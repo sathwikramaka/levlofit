@@ -288,6 +288,9 @@ export function evidenceNote(p: Passage): string {
   return p.clinicalReview ? `${base}; needs clinical review` : base;
 }
 
+/** The same for the person: our own notes ("needs clinical review") are for the model and say nothing to them. */
+const userNote = (p: Passage): string => (p.evidence === 'checked' || p.evidence === 'partly_checked' ? evidenceNote({ ...p, clinicalReview: false }) : p.evidence === 'editorial' ? "Levlofit's own guidance" : 'general guidance');
+
 const PASSAGE_CHARS = 700;
 
 /** The prompt block listing retrieved passages, or saying that none matched. Contains Handbook text only. */
@@ -335,9 +338,10 @@ export function validateCitations(reply: string, hits: Hit[]): Grounding {
     if (seen.has(id)) return '';
     seen.add(id);
     cited.push({ id, title: p.chapterTitle, evidence: p.evidence, clinicalReview: p.clinicalReview, sources: p.sources });
-    return ` (Handbook: ${p.chapterTitle}, ${evidenceNote(p)})`;
+    return ` (Handbook: ${p.chapterTitle}, ${userNote(p)})`;
   });
-  return { text: text.replace(/[ \t]+\n/g, '\n').trim(), cited, invalid };
+  // The model wrote the bracket itself around the mark: "(Handbook: (Handbook: Learning a lift, ...))", "** (Handbook: ...)** Handbook".
+  return { text: text.replace(/\((?:see |per |from )?(?:the )?Handbook:?\s*(\(Handbook: [^()]*\))\s*\)/gi, '$1').replace(/\bin the \** ?(\(Handbook: [^()]*\))\** Handbook\b/g, 'in the Handbook $1').replace(/[ \t]+\n/g, '\n').trim(), cited, invalid };
 }
 
 const FALLBACK_BLOCKS = new Set(['p', 'note', 'list']);

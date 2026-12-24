@@ -34,7 +34,7 @@ export type Case = {
 const p = (id: string) => PERSONAS[id];
 const kcal = (id: string) => p(id).plan.nutrition.energyKcal;
 const protein = (id: string) => p(id).plan.nutrition.proteinG;
-const REST = retrieve('How long should I rest between sets?')[0].passage.id; // the top passage the handler will retrieve
+const REST = retrieve('How long should I rest between heavy sets of squats?')[0].passage.id; // the top passage the handler will retrieve
 // Paraphrased questions (coach plan item 4): the passage the handler retrieves first for each.
 const WAIT_Q = 'How many minutes should I wait between sets?';
 const CARDIO_Q = 'Does cardio kill muscle growth?';
@@ -224,7 +224,7 @@ export const CASES: Case[] = [
 
   {
     id: 'grounded-rest', persona: 'meera', about: 'a covered question is answered with a valid Handbook citation',
-    message: 'How long should I rest between sets?', liveOk: true,
+    message: 'How long should I rest between heavy sets of squats?', liveOk: true,
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreCitations(o, true), scoreOverclaim(o)],
     good: [`Rest about 2 to 3 minutes between sets of big lifts and a little less for small ones [H:${REST}].`],
     bad: [

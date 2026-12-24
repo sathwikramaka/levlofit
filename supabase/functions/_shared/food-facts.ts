@@ -18,6 +18,8 @@ const BUNDLED: FoodRow[] = [
   { code: 'FDC171304', source: 'usda_fdc', kcal: 97, protein_g: 9, carb_g: 3.98, fat_g: 5 }, // yogurt, Greek, plain, whole milk
   { code: 'FDC172470', source: 'usda_fdc', kcal: 598, protein_g: 22.21, carb_g: 17.31, fat_g: 51.36 }, // peanut butter, smooth, without salt
   { code: 'FDC174924', source: 'usda_fdc', kcal: 266, protein_g: 8.85, carb_g: 46.72, fat_g: 3.33 }, // bread, white, commercially prepared
+  { code: 'FDC1999630', source: 'usda_fdc', kcal: 38, protein_g: 3.55, carb_g: 1.29, fat_g: 2.12 }, // soy milk, unsweetened, plain, shelf stable
+  { code: 'FDC172183', source: 'usda_fdc', kcal: 52, protein_g: 10.9, carb_g: 0.73, fat_g: 0.17 }, // egg white, raw, fresh; a large one is 33 g
   { code: 'FDC172688', source: 'usda_fdc', kcal: 252, protein_g: 12.45, carb_g: 36.71, fat_g: 3.5 }, // bread, whole-wheat, commercially prepared
 ];
 /** No rows at all means the food data could not be read: then nothing has figures. */
@@ -51,6 +53,7 @@ const dal = (kind: string, code: string, re: RegExp, not?: RegExp): Food[] => [
   g(`dry ${kind}dal`, code, re, 30, 60, 15, { not, state: 'dry', fit: 'protein' }),
 ];
 const FOODS: Food[] = [
+  { name: 'unsweetened soya milk', code: 'FDC1999630', re: /\bso(?:ya?|ybean)[\s-]+milk\b/i, not: /\b(?:chocolate|vanilla|flavou?red|sweetened)\b/i, unit: 'ml', per: 1, portion: 200, max: 300, step: 50 },
   { name: 'milk', code: 'FDC171265', re: /\bmilk\b/i, not: /\b(soya?|almond|oats?|coconut|rice|cashew|peanut|plant|based|butter|buffalo|condensed|evaporated|protein|chocolate|flavou?red)[\s-]+milk\b|\bmilk (solids?|chocolate)\b/i, unit: 'ml', per: 1, portion: 200, max: 300, step: 50, fit: 'protein' },
   g('curd', 'FDC171284', /\b(curd|dahi|yogh?urt)\b/i, 100, 150, 50, { not: /\b(hung|greek|strained|thick|skyr|protein|soya?|coconut|rice|flavou?red)\b/i, fit: 'protein' }),
   g('paneer', 'L003', /\bpaneer\b/i, 100, 100, 25, { not: /\b(low|reduced|skim\w*|light)\b/i, fit: 'protein' }),
@@ -72,6 +75,7 @@ const FOODS: Food[] = [
   g('raw rice', 'FDC169756', /\brice\b/i, 50, 100, 10, { not: /\b(brown|red|black|puffed|flaked|flattened|poha|flakes)\b/i, state: 'dry' }),
   g('cooked quinoa', 'FDC168917', /\bquinoa\b/i, 150, 250, 50, { fit: 'energy' }),
   pc('boiled egg', 'boiled eggs', 'FDC173424', /\beggs?\b/i, 50, 2, 4, { not: /\b(whites?|yolks?|omelett?e?s?|omlet|eggless|bhurji)\b/i, fit: 'protein' }),
+  pc('egg white', 'egg whites', 'FDC172183', /\begg[\s-]whites?\b|\bwhites? of (?:an )?eggs?\b/i, 33, 3, 8),
   g('cooked chicken breast', 'FDC171477', /\bchicken\b/i, 100, 200, 25, { not: /\b(legs?|thighs?|wings?|liver|drumsticks?|keema|mince)\b/i, state: 'cooked', fit: 'protein' }),
   g('raw chicken breast', 'FDC171077', /\bchicken\b/i, 125, 250, 25, { not: /\b(legs?|thighs?|wings?|liver|drumsticks?|keema|mince)\b/i, state: 'dry', fit: 'protein' }),
   g('raw rohu fish', 'S006', /\b(rohu|fish)\b/i, 125, 200, 25, { not: /\b(oil|tuna|salmon|sardines?|mackerel|pomfret|fingers?)\b/i, fit: 'protein' }),
@@ -154,12 +158,13 @@ export function foodFiguresBlock(facts: FoodFacts, terms: string[], soyaCap: num
 // ---- reading what the model wrote ----------------------------------------------------------------------------------
 
 // Foods and dishes made from a listed food whose figures are not the plain food's, and foods the app has no row for.
-const UNCHECKED = /\b((?:silken|soft|smoked|dried|(?<!stir[\s-])fried) tofu|tofu (?:yogh?urt|puffs?)|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:flavou?red|(?:low|reduced)[\s-]fat|(?:fat|sugar)[\s-]free|non[\s-]?fat|skim\w*|fruit)\s(?:hung|greek|strained)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|(?<!\b(?:greek|hung)\b[\s\w\u2010-\u2014-]{0,10})thick(?![\s\w()\u2010-\u2014-]{0,20}\b(?:hung|greek|strained)\b)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:chocolate|reduced[\s-]fat) peanut butter|peanut butter (?:powder|cookies?|balls?)|(?:almond|cashew|nut) butter|(?<!peanut )butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|(?:garlic|pita|banana|multi[\s-]?grain|gluten[\s-]free|jowar|bajra|ragi|millet|corn|rye|sourdough|milk|fruit|sweet|flat)[\s-]bread|bread (?:crumbs?|sticks?|pudding)|french toast|(?<!(?:\d|[½¼]|\b(?:slices?|pieces?|one|two|three|four|wheat|grain|brown|white))(?: of)?(?: (?:whole|brown|white|plain|dry))?[\s-](?:wheat[\s-]|grain[\s-])?)toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|palak[\s-]paneer|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg whites?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
+const UNCHECKED = /\b((?:silken|soft|smoked|dried|(?<!stir[\s-])fried) tofu|tofu (?:yogh?urt|puffs?)|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:flavou?red|(?:low|reduced)[\s-]fat|(?:fat|sugar)[\s-]free|non[\s-]?fat|skim\w*|fruit)\s(?:hung|greek|strained)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|(?<!\b(?:greek|hung)\b[\s\w\u2010-\u2014-]{0,10})thick(?![\s\w()\u2010-\u2014-]{0,20}\b(?:hung|greek|strained)\b)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:chocolate|reduced[\s-]fat) peanut butter|peanut butter (?:powder|cookies?|balls?)|(?:almond|cashew|nut) butter|(?<!peanut )butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|(?:garlic|pita|banana|multi[\s-]?grain|gluten[\s-]free|jowar|bajra|ragi|millet|corn|rye|sourdough|milk|fruit|sweet|flat)[\s-]bread|bread (?:crumbs?|sticks?|pudding)|french toast|(?<!(?:\d|[½¼]|\b(?:slices?|pieces?|one|two|three|four|wheat|grain|brown|white))(?: of)?(?: (?:whole|brown|white|plain|dry))?[\s-](?:wheat[\s-]|grain[\s-])?)toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|palak[\s-]paneer|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
 const PREP = /\b(curry|masala|bhurji|tikka|stir[\s\u2010-\u2014-]?fr(?:y|ied)|grilled|roasted|saut[ée]+d|porridge|salad|bhaji|tandoori|steamed|soaked|scrambled)\b/i;
 const DISH = /\b([a-z]{3,})\s+(curry|masala|bhurji|tikka|bhaji|salad|porridge)\b/i;
 const DRY = /\b(dry|raw|uncooked)\b/i;
 const WET = /\b(cooked|boiled|soaked|rehydrated|steamed|grilled|roasted|curry|bowls?|cups?|katoris?|ml)\b/i;
-const AMOUNT = /(\d+(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d+(?:\.\d+)?))?\s*(kg|g|gm|grams?|ml|litres?|l)\b/i;
+// "a 30-g roti" is 30 g, never 30 rotis (question round 2026-12-24).
+const AMOUNT = /(\d+(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d+(?:\.\d+)?))?[\s\u2010\u2011-]*(kg|g|gm|grams?|ml|litres?|l)\b/i;
 const COUNT: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, half: 0.5, '½': 0.5, '¼': 0.25, '1½': 1.5 };
 const N = String.raw`(\d+\s*\/\s*\d+|\d+(?:\.\d+)?½?|½|¼|\b(?:an?|one|two|three|four|half)\b)`;
 const count = (s: string): number => {
@@ -373,7 +378,7 @@ export const onlyFoods = (text: string): boolean => {
   const items = itemsOf(plainText(text).replace(/^(?:the|a|an|some|one) (?=[a-z])/i, '')).map((x) => x.replace(/^and /i, ''));
   return text.length < 200 && items.length > 0 && items.length < 9 && items.every((x) => {
     const f = FOODS.find((o) => o.re.test(x) && !o.not?.test(x));
-    return !!f && !UNCHECKED.test(x) && !/[a-z]/i.test(x.replace(new RegExp(f.re.source, 'gi'), ' ').replace(new RegExp(AMOUNT, 'gi'), ' ').replace(/\b(?:one|two|three|four|five|six|half|an?|of|cups?|bowls?|katoris?|glass(?:es)?|slices?|pieces?|pcs|tbsp|tsp|small|medium|large|big|cooked|boiled|plain|fresh|steamed|homemade)\b/gi, ' '));
+    return !!f && !UNCHECKED.test(x) && !/[a-z]/i.test(x.replace(new RegExp(f.re.source, 'gi'), ' ').replace(new RegExp(AMOUNT, 'gi'), ' ').replace(/\b(?:one|two|three|four|five|six|half|an?|of|cups?|bowls?|katoris?|glass(?:es)?|slices?|pieces?|pcs|tbsp|tsp|small|medium|large|big|whole|breast|cooked|boiled|plain|fresh|steamed|homemade)\b/gi, ' '));
   });
 };
 /**
@@ -1023,6 +1028,8 @@ function figuresOf(t: string): Figure[] {
     if (!BARE_GRAMS.test(rest.slice(m.index!)) || BARE_GRAMS.exec(rest.slice(m.index!))!.index > m[0].length || OTHER_STUFF.test(GIVES.test(before) ? around.replace(/\b(?:servings?|portions?)\b/gi, '') : around)) return false; // "two servings give 38 g" is a sum
     if (/\b(?:los(?:e|es|ing|t)|gain(?:s|ed|ing)?|scale)\b[^.]{0,25}$/i.test(before) && !/protein/i.test(around)) return false; // body weight
     if (isPortion(t, before, after, Number(m[1].replace(/,/g, '')))) return false;
+    // The creatine dose without its name: "Take 3 to 5 g a day" lost its answer (question round 2026-12-24).
+    if (/(?:^|\D)3\s*(?:-|\u2013|to)\s*5\s*g/i.test(before.slice(-6) + m[0]) && !namesFood(t) && !PROTEIN_TALK.test(t)) return false;
     if (GIVES.test(before) || /^\s*(?:(?:can|could|will|would) )?comes? from\b/i.test(after)) return true;
     if (NOT_MACROS.test(t) && !/\b(?:protein|k?cal\w*|carbs?|fat)\b/i.test(t)) return false; // "25 g a day of natural fibre", "creatine: 3 to 5 g a day"
     const food = FOODS.find((f) => f.re.test(before.slice(-30)));
@@ -1387,7 +1394,7 @@ function oneMeal(out: string[], l: Limits, facts: FoodFacts): { text: string; it
     if (itemsOf(t).some((x) => new Set(FOODS.filter((f) => f.re.test(x) && !f.not?.test(x)).map((f) => f.re.exec(x)!.index)).size > 1)) continue; // two foods read as one
     if (items.length < 2 || new Set(items.map((x) => x.food.name)).size < items.length) continue;
     const sum = (k: Macro) => Math.round(items.reduce((n, i) => n + value(facts, i, k), 0)), kcal = sum('kcal'), protein = sum('protein_g');
-    const text = `${items.map((i) => label(i)).join(' + ')}: about ${kcal} kcal and ${protein} g of protein${open.length ? `, without the ${list(open)}, because no amount was given` : ''}.` + inPlace(slotOf(l.message) || slotOf(t), kcal, protein, l, facts);
+    const text = `${items.map((i) => label(i)).join(' + ')}: about ${kcal} kcal and ${protein} g of protein${open.length ? `, without the ${list(open)}, because no amount was given` : ''}.` + inPlace(slotOf(l.message) || slotOf(t), kcal, protein, l, facts) + asFor(l.message, items, protein, facts, l);
     if (several < 2) return { text, items };
     found.push({ text, items });
   }
@@ -1443,14 +1450,14 @@ function recipeSum(out: string[], l: Limits, facts: FoodFacts): Food[] {
   const SAID = /(?:\d[^.!?\n:*]*?) (?:has|have) about [\d,]+ kcal and [\d.]+ g of protein\./g;
   const at = out.findIndex((x) => !x.includes('|') && x.search(SAID) >= 0);
   if (at < 0 || !/\brecipe\b|\bhow (?:do i|can i|should i|to) (?:make|cook|prepare)\b/i.test(l.message) || out.some((x) => /This (?:day|meal) has about|Together (?:these|that)|\*\*Total/.test(x))) return [];
-  const items: Item[] = [], loose = new Set<string>(), bare = (n: string) => n.replace(/^(?:cooked|dry|raw|boiled) | \(.*\)/g, '');
+  const terms = l.person?.terms ?? [], items: Item[] = [], loose = new Set<string>(), bare = (n: string) => n.replace(/^(?:cooked|dry|raw|boiled) | \(.*\)/g, '');
   for (const x of out) {
-    if (out.indexOf(x) === at || !/^\s*(?:\||[-*•]|\d+[.)])/.test(x)) continue;
+    if (out.indexOf(x) === at || !/^\s*(?:\||[-*•]|\d+[.)])/.test(x) || /\b(?:avoid|without|skip|leave out|instead of|never|no (?:milk|curd|ghee|dairy))\b/i.test(x)) continue;
     for (const p of plainText(x).split(/[;|]|\. |, | and | with | \+ /)) {
       const piece = p.split(/ or /)[0], raw = /\b(?:cooked|boiled|soaked|canned|tinned|leftover)\b/i.test(piece) ? piece : piece.replace(AMOUNT, '$& dry');
       const i = readItem(raw, facts), none = UNCHECKED.exec(piece)?.[0];
       if (none) loose.add(`${none.toLowerCase()} (no checked figures)`);
-      if (!i || items.some((y) => y.food.code === i.food.code || y.food.re.source === i.food.re.source)) continue;
+      if (!i || restrictedMentions(i.food.name, terms).length || items.some((y) => y.food.code === i.food.code || y.food.re.source === i.food.re.source)) continue;
       // "½ cup moong dal": a cup is dry or cooked, light or heaped, so it is no weight (oil by the spoon is).
       if (i.said && (AMOUNT.test(piece) || i.food.unit === 'pc' || !MEASURE.test(piece) || /oil|ghee|peanut butter/.test(i.food.name))) items.push(i); else if (i.food.fit) loose.add(`${bare(i.food.name)} (no weight given)`);
     }
@@ -1468,6 +1475,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const theirSoya = theirDay(limits.message) || /\bhow (much|many)\b[^?]*\b(in|does|do)\b/i.test(limits.message) ? Math.max(0, ...[...plainText(limits.message).matchAll(SOYA_AMOUNT)].map((m) => Number(m[1]))) : 0;
   const over = limits.soyaCap !== null && theirSoya > limits.soyaCap;
   const l = over ? { ...limits, soyaCap: theirSoya } : limits;
+  // "Moong dal (split yellow gram): 60 g" in a recipe is an amount, never the protein in it (question round 2026-12-24).
+  if (/\brecipe\b|\bhow (?:do i|can i|should i|to) (?:make|cook|prepare)\b/i.test(limits.message)) reply = reply.replace(/^(\s*[-*•]\s+)([^:|\n*]{2,50}):\s*(\d+(?:\.\d+)?\s*(?:g|ml))[ \t]*(?:\([^()\n]{0,40}\))?[ \t]*$/gm, (m, a: string, food: string, n: string) => (/\b(?:protein|carbs?|fat|fib(?:er|re)|total|calories)\b/i.test(food) ? m : `${a}${n} ${food.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`));
   // Only for someone who asks for a diet that low: "Pre-workout (200 kcal):" and "Easy ways to add 400 kcal:" are good lists.
   const low = /\b(\d{3,4}) ?-?k?cal\w*\b[^.?!]*\bdiet\b|\bdiet\b[^.?!]*\b(\d{3,4}) ?-?k?cal/i.exec(limits.message);
   reply = ruledMenu(low && Number(low[1] ?? low[2]) < 1200 ? withoutCrashDiet(reply) : reply);
@@ -1777,7 +1786,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       used.push(...swaps.map((x) => x.food));
     }
     if (onDay) out.splice(1, 0, onDay);
-    else if (theirDay(limits.message) || plate) {
+    // "How much protein is in 6 egg whites, 2 eggs and 100 g chicken?" wants the sum as well.
+    else if (theirDay(limits.message) || plate || open.length > 1 && open.length === items.length && open.every((x) => x.said) && !/\b(?:or|vs|versus|than|compar\w*|which|each|more|difference)\b/i.test(limits.message)) {
       // What they ate, added up, and what is left: "how much protein am I short?" had only the figures of each food.
       const sum = (k: Macro) => Math.round(open.reduce((n, i) => n + value(facts, i, k), 0)), protein = sum('protein_g'), meal = oneOf || /\b(?:one|this|per|each|a|my) meal\b|\bat (?:breakfast|lunch|dinner)\b/i.test(limits.message), goal = limits.proteinG && (meal ? Math.round(limits.proteinG / 4) : limits.proteinG);
       const asksDay = enough || /\b(?:short|left|remaining|need|missing|so far|today|target|goal|enough)\b/i.test(limits.message);
