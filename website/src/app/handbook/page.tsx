@@ -15,7 +15,7 @@ export default function HandbookIndex() {
       <header className="max-w-3xl">
         <h1 className="section-title">Know why, not just what.</h1>
         <p className="mt-6 text-[18px] leading-relaxed text-muted">
-          {chapters.length} chapters on training, food, recovery and progress, the same ones as in the app. Every number names its source.
+          {chapters.length} chapters on training, food, recovery and progress, the same ones as in the app. Sources are named in the chapters.
         </p>
         <p className="mt-4 text-[14px] leading-relaxed text-muted">{HANDBOOK_NOTE}</p>
       </header>

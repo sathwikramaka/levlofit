@@ -69,7 +69,7 @@
   --ease-spring: var(--spring);
 }
 
-p { text-wrap: pretty; }
+p { text-wrap-style: pretty; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-geist), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--accent); color: var(--on-accent); }

@@ -135,7 +135,7 @@ export function Estimate() {
                     <li key={n.id} className="note">
                       <p className="text-[20px] font-bold tracking-[-0.01em]">{n.title}</p>
                       <p className="mt-1 text-[16px] leading-relaxed">{n.why}</p>
-                      <p className="mt-1.5 text-[14px] text-muted">{n.source}</p>
+                      <p className="mt-1.5 text-[14px] text-muted">{n.source.startsWith("Self-Coaching") ? "Levlofit’s own coaching rule" : n.source}</p>
                     </li>
                   ))}
                 </ul>
@@ -148,7 +148,7 @@ export function Estimate() {
         <p className="mt-14 max-w-[80ch] text-[14px] leading-relaxed text-muted">
           An estimate for a vegetarian beginner training for strength, not medical advice. Nothing you type here leaves this page. The app asks nine questions, a health
           check and allergies among them, and your first workout sets your starting level. Its rules come from WHO, ACSM, ISSN and ICMR-NIN, or are
-          Levlofit’s own coaching rules, and every change it makes names its source.
+          Levlofit’s own coaching rules, and every change it makes says which.
         </p>
       </div>
     </section>
