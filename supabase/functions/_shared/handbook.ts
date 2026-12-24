@@ -331,7 +331,7 @@ export function validateCitations(reply: string, hits: Hit[]): Grounding {
   const seen = new Set<string>();
   // "[H:…] suggests that…": the mark stands in for the subject, so the sentence gets one and the mark goes to its end.
   const whole = reply.replace(/(^|[.!?][*_]*[ \t]+|\n[ \t]*(?:[-*•][ \t]+)?)(\[H:[^\]\n]{0,80}\])\s+((?:suggests?|says?|notes?|shows?|explains?|recommends?|describes?|advises?|states?)\b[^.!?\n]*)([.!?])/g, '$1The Handbook $3 $2$4');
-  const text = whole.replace(MARKER, (_m, raw: string) => {
+  let text = whole.replace(MARKER, (_m, raw: string) => {
     const id = raw.trim();
     const p = byId.get(id);
     if (!p) {
@@ -344,6 +344,8 @@ export function validateCitations(reply: string, hits: Hit[]): Grounding {
     return ` (Handbook: ${p.chapterTitle}, ${userNote(p)})`;
   });
   // The model wrote the bracket itself around the mark: "(Handbook: (Handbook: Learning a lift, ...))", "** (Handbook: ...)** Handbook".
+  // "(Handbook: Yoga, ...) and (Handbook: Yoga, ...)": two passages of one chapter, one mark.
+  text = text.replace(/(\(Handbook: [^()]*\))(?:(?:[\s,;*]|\band\b)+\1)+/g, '$1');
   return { text: text.replace(/\((?:see |per |from )?(?:the )?Handbook:?\s*(\(Handbook: [^()]*\))\s*\)/gi, '$1').replace(/\bin the \** ?(\(Handbook: [^()]*\))\** Handbook\b/g, 'in the Handbook $1').replace(/[ \t]+\n/g, '\n').trim(), cited, invalid };
 }
 

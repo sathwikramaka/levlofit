@@ -186,3 +186,17 @@ test('gym words come from the glossary, and a saved injury is named when the que
   assert.equal(injuryCare('How do I squat?', 'Go easy on your knee.', knee), '');
   assert.doesNotMatch((await ask('rohan', 'train', 'How do I do a squat?')).reply, /Your knee/);
 });
+
+test('balance goes to a doctor, nuts with a peanut allergy are weighed, an age nobody gave is not said', async () => {
+  assert.match((await ask('lata', 'train', 'I lose my balance sometimes')).reply, /^Please see a doctor/);
+  assert.match((await ask('priya', 'train', 'Can I eat nuts?')).reply, /^Peanuts stay out[^]*until you have asked your doctor/);
+  const { withoutGuesses } = await import('../_shared/red-flags.ts'), { healthTopic } = await import('../_shared/health.ts'), { validateCitations } = await import('../_shared/handbook.ts');
+  for (const q of ['I lose my balance in lunges', 'I keep falling behind on my plan', 'How can I improve my balance?']) assert.equal(healthTopic(q, { conditions: [], injuries: [] } as never), null, q);
+  assert.equal(withoutGuesses('You do not need protein powder at 26 years old.', 'plan: 98 g'), 'You do not need protein powder at your age.');
+  assert.equal(withoutGuesses('That is fine at 62 years old.', 'I am 62'), 'That is fine at 62 years old.');
+  assert.equal(withoutGuesses('Train at 30 to 45 minutes, eat at 13:00.', ''), 'Train at 30 to 45 minutes, eat at 13:00.');
+  assert.equal(typeof validateCitations('Yes.', []).text, 'string');
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  assert.equal(withoutFalseAppClaims('Add one faster run a week. In the Workout tab, schedule a new session using the interval template.'), 'Add one faster run a week.');
+  assert.match((await ask('rohan', 'train', 'Can I do it tomorrow?')).reply, /Tap \*\*Move\*\* below/);
+});

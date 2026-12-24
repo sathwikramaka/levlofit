@@ -69,8 +69,8 @@ const A2Z: [string, string, string][] = [
   ['a2z-glossary-tdee', 'What does TDEE stand for, and do I need it?', 'glossary'],
   ['a2z-pushup-standard', 'How many push-ups should I be able to do?', 'fitness-benchmarks'],
   // US and UK spelling of the same question reach the same chapter (the Handbook is written in UK English).
-  ['a2z-block-periodization-us', 'What is block periodization?', 'periodization'],
-  ['a2z-block-periodisation-uk', 'What is block periodisation?', 'periodization'],
+  ['a2z-block-periodization-us', 'How does block periodization work?', 'periodization'],
+  ['a2z-block-periodisation-uk', 'How does block periodisation work?', 'periodization'],
   ['a2z-program-us', 'Which training program should I follow?', 'choosing-a-programme'],
   ['a2z-programme-uk', 'Which training programme should I follow?', 'choosing-a-programme'],
 ];

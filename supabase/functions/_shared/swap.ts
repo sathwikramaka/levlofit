@@ -241,11 +241,11 @@ export const MOVE_LINE = /^\s*MOVE:\s*(\d{4}-\d{2}-\d{2})\s*\.?\s*$/gim;
 
 /** Asking to train on another day instead of today. */
 export function isMoveTalk(message: string): boolean {
-  return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today)\b/i.test(message);
+  return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today|(?:do|train) (?:it|this|that|(?:today['’]?s|my|the|this) (?:work ?-?out|session|training)) (?:tomorrow|later|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|kal))\b/i.test(message);
 }
 
 // "Is this move safe?" is about an exercise.
-const ASKS_MOVE = /\b(?:move|reschedule|shift|postpone|push)\b(?= (?:it|this|that|today|tonight|my|the|to|today['’]?s)\b)|\b(?:another day|tomorrow instead|can'?t train today|no time today|skip today|later (?:this|in the) week)\b/i;
+const ASKS_MOVE = /\b(?:move|reschedule|shift|postpone|push)\b(?= (?:it|this|that|today|tonight|my|the|to|today['’]?s)\b)|\b(?:another day|tomorrow instead|can'?t train today|no time today|skip today|later (?:this|in the) week|(?:do|train) (?:it|this|that|(?:today['’]?s|my|the|this) (?:work ?-?out|session|training)) (?:tomorrow|later|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|kal))\b/i;
 /** Put at the end of every question for a day, so the answer to it is read as one. */
 export const WHICH_DAY = 'Which day suits you?';
 

@@ -617,6 +617,9 @@ const eachSentence = (reply: string, fix: (s: string) => string) => {
 export function withoutGuesses(reply: string, known: string): string {
   const N = String.raw`\d+(?:\.\d+)?`, TO = String.raw`\s*(?:[-\u2010-\u2014−]|to)\s*`, UNIT = String.raw`(?:%|percent\b|mg\b|mcg\b|[µμ]g\b|IU\b|bpm\b)`;
   const k = known.replace(/[\u00a0\u202f\u2009]/g, ' ');
+  // The coach is not told the age: "at 26 years old" was said to a woman of 62 (fresh questions 2026-12-24).
+  const aged = (n: string) => new RegExp(`\\b${n}\\b(?! ?(?:g|kg|kcal|ml|min|%))`).test(k);
+  reply = reply.replace(/\b(at|for)( the age of| age)? (\d{2})(?:[- ]years?[- ]old| years of age)?\b(?! ?(?:%|g\b|kg|kcal|ml|min|sec|s\b|reps?|bpm|days?|weeks?|months?|years?|steps|[-–:,.\/]\d))/gi, (m, at, age, n) => ((age || /old|of age/i.test(m)) && !aged(n) ? `${at} your age` : m));
   const has = (n: string, unit: string) => /^(?:0|100)$/.test(n) && /%|percent/i.test(unit) || new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?:${TO}${N})?\\s*(?:${/%|percent/i.test(unit) ? '%|percent' : /^m?c?[µμ]?g$/i.test(unit) && !/^mg$/i.test(unit) ? 'mcg|[µμ]g' : unit})`, 'i').test(k);
   const one = new RegExp(`(${N})(?:${TO}(${N}))?\\s*(${UNIT})`, 'gi');
   // "4 of the last 8 planned days, 50%" is counted, not guessed.

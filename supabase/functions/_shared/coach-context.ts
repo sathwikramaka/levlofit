@@ -704,6 +704,8 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // "In the Workout tab, schedule a new session using the 'High-intensity interval' template": the plan makes the sessions, there are no templates.
+      if (/\b(?:schedule|create|set up|build|plan|add)\b[^.]*\b(?:session|workout|run|intervals?|circuit)\b/i.test(s) && /\b(?:workout|today|protocol|progress)\b[*_"”']* tab\b|\btemplates?\b|\bin (?:the|your) app\b/i.test(s) && !NO.test(s)) return false;
       // "Add the run to your Today tab as a separate Cardio entry": an extra activity has no entry there.
       if (/\b(?:log|record|add|enter)\b[^.]*\b(?:run|walk|swim|ride|yoga|cardio|class|activity|sport|game)\b[^.]*\b(?:today|workout|progress)\b[*_"”']* tab\b|\b(?:separate|custom|extra|new) ["“']?\w*["”']? ?(?:entry|activity)\b/i.test(s) && !NO.test(s)) return false;
       // Creatine in the Food diary, stretching under "Warm-up", calories shown for a run: the app has none of these.
@@ -816,6 +818,17 @@ export function hiddenFoods(text: string, diet: Json | null): { dish: string; fo
 }
 /** "Is granola healthy?", "can I eat it?" about such a dish: what may be in it comes first. */
 export function hiddenAnswer(message: string, diet: Json | null): string | null {
+  // "What about nuts?" with a peanut allergy saved: peanuts are no tree nuts, but that is for their doctor to say.
+  const own = allergyTerms(diet), nuts = own.some((t) => /peanut/i.test(t)) && !own.some((t) => /almond|cashew|walnut|tree/i.test(t));
+  if (nuts && /^\W*(?:(?:so|and|but|ok|okay|then)\W+)?(?:what about|how about|can i (?:eat|have)|are|is|should i eat)\W+(?:some |mixed |other |any )*(?:nuts?|dry fruits?)\b[^.?!]{0,30}\W*$/i.test(message)) return `Peanuts stay out. Almonds, cashews and walnuts are tree nuts, a different food, but some people react to both, and they are often packed or roasted in the same place.
+
+- **Has a doctor told you that tree nuts are fine for you?** Then a small handful, about 20 g, is a good snack. Take plain ones and read the allergy line on the packet.
+- **Not sure?** Leave them until you have asked your doctor.
+- **No open mixes, namkeen or chikki:** there are often peanuts in them.
+
+If your lips swell or you have trouble breathing after food, get emergency help at once.
+
+*Source: NHS, food allergy; the rest is Levlofit's own guidance.*`;
   if (message.length > 120 || !/\b(?:can i|could i|may i|should i|is|are|ok(?:ay)?|safe|good|healthy|kha)\b/i.test(message) || /\b(?:recipe|make|cook|instead|calories|protein|allerg\w*|without|free)\b/i.test(message.replace(/\b(?:friend|mother|mom|wife|husband|sister|brother|aunty?|neighbou?r)s? (?:made|cooked)\b/i, ''))) return null;
   const all = hiddenFoods(message, diet), foods = [...new Set(all.map((x) => x.food))], dish = all[0]?.dish;
   if (!dish) return null;
