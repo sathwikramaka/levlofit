@@ -9,6 +9,22 @@ export function HeroFilm() {
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
 
+  // The same width as the picture and the layout (globals.css). Set here and not with <source media>: that is read once,
+  // so a tablet turned around would keep the wrong film.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wide = matchMedia("(min-width: 1200px)");
+    const pick = () => {
+      const was = !v.paused;
+      v.src = wide.matches ? "/film/level-wide.mp4" : "/film/level-tall.mp4";
+      if (was) v.play().catch(() => {});
+    };
+    pick();
+    wide.addEventListener("change", pick);
+    return () => wide.removeEventListener("change", pick);
+  }, []);
+
   useEffect(() => {
     const v = ref.current;
     if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -24,10 +40,7 @@ export function HeroFilm() {
           <source media="(min-width: 1200px)" srcSet="/film/level-wide.webp" />
           <img src="/film/level-tall.webp" alt="Levlofit on three phones: the session recap with the muscles it worked, today's workout, and the day's meals" fetchPriority="high" />
         </picture>
-        <video ref={ref} className="motion-only" muted loop playsInline preload="none" aria-hidden tabIndex={-1}>
-          <source media="(min-width: 1200px)" src="/film/level-wide.mp4" type="video/mp4" />
-          <source src="/film/level-tall.mp4" type="video/mp4" />
-        </video>
+        <video ref={ref} className="motion-only" muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
       </div>
       <button
         type="button"

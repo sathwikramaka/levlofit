@@ -9,5 +9,6 @@ of the app's own web build (24 December 2026, sample account "Anand" on a local 
   session recap. They are not kept in the repository: record them again when the app's look changes.
 - Render: `blender -b --factory-startup -P film.py -- <screens dir> <out dir> wide|tall 1-360` (Cycles, about 1.5 s a
   frame on an RTX 5060). Frames are transparent and are laid over flat Levlofit Orange (#FF6A1A).
-- Encode: H.264, no sound. `wide` 1600 x 900 for 1200 px and up, `tall` 720 x 1920 (720 x 1000 with plain orange above).
+- Encode: `encode.sh <wide frames> <tall frames> <out dir>`, H.264, no sound. It uses #FF6B1B under the frames: after
+  video rounding that is #FF6A1A on screen, the same as the page around it. `wide` 1600 x 900 for 1200 px and up, `tall` 720 x 1920 (720 x 1000 with plain orange above).
 - Used by `website/src/components/hero-film.tsx`; files in `website/public/film/`.

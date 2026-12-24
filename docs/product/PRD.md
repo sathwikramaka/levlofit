@@ -270,7 +270,7 @@ through the web app. People with medical conditions are told to involve a doctor
   - A wedding or party gets how to choose there, not a home-cooked menu. Festivals, travel, exams, boredom, a missed week and a
     finished session each have a short rule (`COACH_MOMENTS.md`).
   - A full day of food always has three main meals that add up; one far below the target is replaced from the food data.
-- 2026-12-24 (waits for a coach deploy): the faults of the v91 live test.
+- 2026-12-24 (live in coach-chat v92): the faults of the v91 live test.
   - Sent to a doctor for an illness, someone may ask what to eat once they are well: the coach answers and says to follow the doctor until then. What to eat now, to get better or until then, training, medicines and named conditions still get only the doctor line, also right after such an answer.
   - After the doctor line, "how much protein is in that?" about a meal or food already named gets its figure from the food table, with the line about the doctor. How much of it to eat, whether it is good for them and named conditions stay with the doctor.
   - A food they ask about and their settings exclude is left out with a sentence that says so; the bread under the peanut butter stays, or the coach says how to get its figure. Nobody is told "you cannot eat paneer" about a food they never named.
