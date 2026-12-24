@@ -309,3 +309,20 @@ test('the checks on the AI keep plain advice and lose the harmful, and a swap is
   // Diabetes and high blood pressure: no session made to order, and a doctor before hard intervals.
   assert.doesNotMatch((await ask('farah', 'train', 'Give me a push day')).reply, /^\*\*Push day/);
 });
+
+test('the faults of the fifth set of new questions stay away (2026-12-24)', async () => {
+  const none = async (who: string, say: string) => (await ask(who, 'rest', say)).reply;
+  for (const q of ['How do I grow my calves?', 'How do I grow my chest?', 'Can I grow my shoulders at 40?']) assert.doesNotMatch(await none('dev', q), /Bones grow longer/, q);
+  for (const q of ['Can I still grow taller at 21?', 'How can I increase my height?']) assert.match(await none('dev', q), /Bones grow longer/, q);
+  assert.match(await none('dev', 'How much weight should I gain in a month?'), /0\.25 to 0\.5%[^]*Iraki/);
+  assert.match(await none('dev', 'How do I gain weight fast?'), /Hit your calorie target daily/);
+  const mango = await none('farah', 'Can I eat mango?');
+  assert.ok(Number(/([\d.]+) g of carbs/.exec(mango)?.[1]) > 18, mango);
+  assert.match(await none('rohan', 'How do I get back after a fever?'), /gone for 1 to 2 days/);
+  for (const [who, q] of [['rohan', 'I have a fever, can I train today?'], ['rohan', 'Can I train after a fever if I still feel weak?'], ['farah', 'How do I get back after a fever?']]) assert.match(await none(who, q), /^Please see a doctor/, q);
+  const { withoutUnsupported } = await import('../_shared/claims.ts'), cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, 'run 30 minutes', () => false);
+  assert.equal(cut('Carbs late in the day can blunt fat loss.'), 'Eat well.');
+  assert.equal(cut('Run 4 × 400 m on Wednesday.'), 'Eat well.');
+  const { handbookOnlyReply, retrieve } = await import('../_shared/handbook.ts'), q = 'How do I stop eating sweets?', got = handbookOnlyReply(retrieve(q), () => true, 2, false, q);
+  assert.ok(got === null || /sweet|sugar/i.test(got), String(got));
+});

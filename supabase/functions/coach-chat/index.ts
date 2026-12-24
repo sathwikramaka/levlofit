@@ -40,7 +40,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { medicineReply, doctorReply, emergencyOpen, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
@@ -98,6 +98,7 @@ const REPLY_CHARS = 4000; // coach_messages.content's limit
 // (on-screen test 2026-12-22 showed a bold NOTE line in a chest-pain reply).
 // "Note:" in ordinary writing is part of the answer unless a category follows: a "Note: sharp pain means stop" was
 // taken out of a sore-chest reply (Docker test 2026-12-23).
+const OUR_TARGETS = /^Your plan's targets are [^\n]*$/gm; // added by code, so it is no answer of the AI's
 const NOTE = /^[ \t]*(?:[-*>]\s+)?[*_`]*\s*(?:NOTE\s*:\s*[*_`]*\s*|[Nn]ote\s*:\s*[*_`]*\s*(?=\[?(?:injury|schedule|equipment|preference|goal|other)\]?\s*:))(.+?)[*_`\s]*$/gm;
 
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
@@ -500,7 +501,7 @@ export default {
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
     const newTopic = healthTopic(message, saved);
     // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
-    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? medicineReply(message);
+    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
     if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);
@@ -965,7 +966,7 @@ export default {
       if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
     }
     // The checks after it can take the answering sentence too ("Diet Coke is fine" to someone with diabetes left "Pair it with a meal").
-    if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && !/\d ?(?:g|ml|kcal)\b/.test(raw) && !saysLittle(wrote.replace(NOTE, '')) && saysLittle(raw.replace(NOTE, '')) && lostAnswer(wrote, raw)) poor = lost = true;
+    if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && !/\d ?(?:g|ml|kcal)\b/.test(raw.replace(OUR_TARGETS, '')) && !saysLittle(wrote.replace(NOTE, '')) && saysLittle(raw.replace(OUR_TARGETS, '').replace(NOTE, '')) && lostAnswer(wrote, raw.replace(OUR_TARGETS, ''))) poor = lost = true;
     // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
     if (poor && !pain && !raw.includes('|') && (lost || saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
       raw = nearestAnswer(message, them) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;

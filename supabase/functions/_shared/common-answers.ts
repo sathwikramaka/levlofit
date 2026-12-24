@@ -762,7 +762,7 @@ Later exercises in the session need only one or two light sets. Short of time? C
   },
   {
     id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body',
-    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|\d+)\b/,
+    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|\d+)\b/,
     fact: 'Weight gain: eat a little more than you use, every day, with strength training. Slow gain, weekly check on the scale.',
     answer: `Eat a little more than you use, every day, and lift. Fast gain is mostly fat, so go for slow and steady.
 
@@ -772,6 +772,17 @@ Later exercises in the session need only one or two light sets. Short of time? C
 - **Train as planned,** so that more of the gain is muscle.
 - **Weigh in once a week.** No change after two weeks? Tell me, and we add food.`,
     source: 'Levlofit Handbook, Weight change answers',
+  },
+  {
+    id: 'gain-rate', need: [/\b(?:how much|how many|how fast)\b/, /\b(?:gain|put on)\b/, /\b(?:months?|week|weekly|monthly)\b/], words: 'how much many fast weight kg kilos should can could do i gain put on in a per each every one month week weekly monthly is healthy normal safe good realistic when while bulking bulk',
+    not: /\b(?:muscles?|lose|losing|fat|pregnan\w*|son|daughter|child|\d+)\b/,
+    fact: 'Weight gain pace: about 0.25 to 0.5 percent of body weight a week while training hard; for 60 kg about 0.6 to 1.3 kg a month. Faster brings more extra fat.',
+    answer: `Aim for about 0.25 to 0.5% of your body weight a week. At 60 kg that is about 0.6 to 1.3 kg in a month, at 80 kg about 0.9 to 1.7 kg.
+
+- **New to lifting?** The upper end is fine. After years of training, stay at the lower end.
+- **Faster than that** brings more extra fat.
+- **Judge by your weekly average,** not by one morning. No change after two weeks? Tell me, and we add food.`,
+    source: 'Iraki, Sports, 2019',
   },
   {
     id: 'gym-time', need: [/\b(?:best|good|better|right|ideal) time\b|\b(?:morning|evening|night)\b[^.?!]*\b(?:or|better|best|vs)\b/, /\b(?:gym|train\w*|work-?out|exercis\w*|lift\w*)\b/], words: 'what is the best good better right ideal time go to gym train training workout work out exercise exercising lift lifting morning or evening night vs day of for',
@@ -939,8 +950,8 @@ If a doctor already gave you calcium, keep taking it the way they told you.`,
     source: 'NHS, calcium',
   },
   {
-    id: 'grow-taller', need: [/\b(?:taller|height|grow)\b/, /\b(?:taller|increase|grow|gain|add)\b/], words: 'how do can i grow taller height increase gain add more inches at after age 18 19 20 21 22 23 24 25 30 hanging stretching exercise exercises become get my',
-    not: /\b(?:muscles?|son|daughter|child|kid|boy|girl|hair|weights?|gym|chest|arms?|legs?)\b/, anyone: true,
+    id: 'grow-taller', need: [/\b(?:taller|height|inch(?:es)?)\b|\bgrow (?:after|at|when|more after)\b/, /\b(?:taller|increase|grow|gain|add)\b/], words: 'how do can i grow taller height increase gain add more inches at after age 18 19 20 21 22 23 24 25 30 hanging stretching exercise exercises become get my',
+    not: /\b(?:muscles?|son|daughter|child|kid|boy|girl|hair|weights?|gym|chest|arms?|legs?|calves|calf|glutes?|biceps|triceps|shoulders?|back|abs|thighs?|waist)\b/, anyone: true,
     fact: 'Height: about 80 percent is inherited; bones grow in length only while growth plates are open; no exercise, stretch or food makes an adult taller.',
     answer: `As an adult you cannot. Bones grow longer only while you are growing up, and about 80% of your height comes from your genes.
 

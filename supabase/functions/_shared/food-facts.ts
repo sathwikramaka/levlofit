@@ -117,7 +117,9 @@ const FOODS: Food[] = [
   pc('orange', 'oranges', 'FDC169097', /\boranges?\b/i, 130, 1, 2),
   pc('guava', 'guavas', 'FDC173044', /\bguavas?\b/i, 100, 1, 2),
   g('papaya', 'FDC169926', /\bpapaya\b/i, 120, 250, 30),
-  g('mango', 'E036', /\bmango(es)?\b/i, 150, 250, 50),
+  // Seven ripe kinds are in the table, 8 to 13 g of carbs per 100 g. The highest is used, and it is the closest to USDA's
+  // 15 g: too low a figure is the dangerous side for someone with diabetes (new questions 2026-12-24).
+  g('mango', 'E042', /\bmango(es)?\b/i, 150, 250, 50),
   g('ripe jackfruit', 'E030', /\bjack ?fruit\b/i, 100, 200, 50, { not: /\bseeds?\b/i }),
   g('dates', 'E017', /\b(dates|khajoor)\b/i, 20, 40, 10),
   g('mustard oil', 'FDC172337', /\bmustard oil\b/i, 5, 15, 5),

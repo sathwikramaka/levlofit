@@ -387,7 +387,7 @@ function trimToSentence(text: string, max: number): string {
  */
 export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2, busy = true, ask = ''): string | null {
   // Outside a busy hour a passage has to be about the question: "is mass gainer good?" got one on sweat.
-  const want = [...new Set(tokens(ask))].filter((w) => !/^(?:good|bad|best|better|need|want|time|way|day|today|much|many|work|start|help|make|know|feel|thing|okay|really|kya|kab|kyu|kyun|hai|hain|chahiye|sakte|sakta|sakti|kha|khana|pina|peena|kar|karu|karna|kare|ko|ke|ki|ka|me|mein|main|se|ya|aur|nahi|raha|rahi|ho|mera|meri|mere|mujhe|sabse|bhai|kitna|kitni|lena|liye)$/.test(w));
+  const want = [...new Set(tokens(ask))].filter((w) => !/^(?:good|bad|best|better|need|want|stop|quit|start|avoid|eat|eating|drink|take|get|time|way|day|today|much|many|work|start|help|make|know|feel|thing|okay|really|kya|kab|kyu|kyun|hai|hain|chahiye|sakte|sakta|sakti|kha|khana|pina|peena|kar|karu|karna|kare|ko|ke|ki|ka|me|mein|main|se|ya|aur|nahi|raha|rahi|ho|mera|meri|mere|mujhe|sabse|bhai|kitna|kitni|lena|liye)$/.test(w));
   const about = (p: { text: string }) => { const has = new Set(tokens(p.text)); return want.filter((w) => has.has(w) || SYNONYMS[w]?.some((s) => tokens(s).some((x) => has.has(x)))).length > want.length / 2; };
   // "What is a drop set?": a second passage with "drop" and "sets" somewhere else in it was about glute bridges.
   const pair = want.length > 1 ? hits.map(({ passage: p }) => tokens(p.text)).some((w) => w.some((x, i) => x === want[0] && w[i + 1] === want[1])) : false;

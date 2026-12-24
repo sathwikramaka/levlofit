@@ -292,6 +292,10 @@ through the web app. People with medical conditions are told to involve a doctor
     and salt limits, common myths, also in Hinglish. Where it is the coach's own practice, it says so.
   - **What the AI says about the body must be backed** by the Handbook or a checked answer, and its times, amounts and distances
     by what it was given. The rest is cut. When the answer itself goes, the AI gets one more try with that said; after it the coach quotes the Handbook or says it has no checked source.
+  - **A move they turn down** gets others for the same muscles, and "give me a push day" gets a session, both by code: only moves
+    their equipment and injuries allow. After a fever: the Handbook's rule, unless they are still unwell or have a saved condition.
+  - **Safety lines added by code:** hold on to something in balance work, a doctor before hard intervals with a health
+    condition, traces of peanut beside tree nuts. For someone with diabetes a fruit's figures use the variety with the most carbs.
   - **Meals, a day of food, recipes, a lighter session, the month's review, "what did I lift last week?" and "what did I eat
     yesterday?"** come from the app's own data, not from the AI. Two foods asked about side by side are compared from the food data.
   - **Gym words** ("What is a drop set?") are explained from the Handbook's glossary.

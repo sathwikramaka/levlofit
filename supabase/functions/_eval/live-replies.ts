@@ -119,7 +119,7 @@ export const FOOD_ROWS = [
   {"code": "D061", "source": "ifct2017", "kcal": 81, "protein_g": 7.25, "carb_g": 11.88, "fat_g": 0.13},
   {"code": "E017", "source": "ifct2017", "kcal": 320, "protein_g": 2.45, "carb_g": 74.91, "fat_g": 0.35},
   {"code": "E030", "source": "ifct2017", "kcal": 72, "protein_g": 2.74, "carb_g": 14.01, "fat_g": 0.15},
-  {"code": "E036", "source": "ifct2017", "kcal": 42, "protein_g": 0.54, "carb_g": 8.18, "fat_g": 0.55},
+  {"code": "E042", "source": "ifct2017", "kcal": 59, "protein_g": 0.41, "carb_g": 12.75, "fat_g": 0.49},
   {"code": "F013", "source": "ifct2017", "kcal": 109, "protein_g": 1.33, "carb_g": 24.25, "fat_g": 0.26},
   {"code": "FDC168409", "source": "usda_fdc", "kcal": 15, "protein_g": 0.65, "carb_g": 3.13, "fat_g": 0.11},
   {"code": "FDC168462", "source": "usda_fdc", "kcal": 23, "protein_g": 2.86, "carb_g": 1.43, "fat_g": 0.39},

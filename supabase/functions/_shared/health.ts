@@ -254,3 +254,16 @@ export function withoutPain(reply: string, p: Pain): string {
 
 export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null) =>
   [DOCTOR_REPLY, condition && IN_APP, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
+
+// Back to training once a fever is over is the Handbook's own rule (Recovery, "Training when you are ill"); a fever they
+// have now, a named illness or a saved condition stays with the doctor.
+const BACK_AFTER = /\b(?:(?:get|getting|go|going|come|coming) back|return\w*|restart\w*|resum\w*|start\w*|train\w*|gym|work ?-?outs?|exercis\w*)\b[^.?!]{0,30}\bafter (?:a |the |my |having (?:a )?|this )?(?:viral )?(?:fever|flu|cold(?! (?:shower|water|drink|bath)))\b/i;
+const STILL_ILL = /\b(?:still|now|today|tonight|high|dengue|typhoid|malaria|covid|pneumonia|jaundice|child|kid|son|daughter|mother|father|mom|dad|pain\w*|hurt\w*|dizz\w*|weak\w*|breath\w*|chest|heart|medicines?|tablets?|eat|food|diet)\b/i;
+export const afterFever = (message: string, conditions: string[]) => (message.length < 120 && !conditions.length && BACK_AFTER.test(message) && !STILL_ILL.test(message)
+  ? `Wait until the fever has been gone for 1 to 2 days, then come back gently.
+
+- **First session:** lighter weights and fewer sets than before. Stop if you feel worse.
+- **Next sessions:** go on with your plan where it stopped. Do not add the missed sets on top.
+- **See a doctor first** if the fever comes back, if you still feel weak, or if you have chest pain, trouble breathing or a racing heart.
+
+*Source: Levlofit Handbook, Recovery (common practical advice, not a research rule).*` : null);
