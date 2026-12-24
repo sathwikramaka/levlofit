@@ -625,12 +625,13 @@ export function withoutGuesses(reply: string, known: string): string {
   // "4 of the last 8 planned days, 50%" is counted, not guessed.
   const counted = (s: string, n: string) => [...s.matchAll(/(\d+)\D{1,30}?(\d+)/g)].some((m) => Number(m[2]) > 0 && Math.abs(100 * Number(m[1]) / Number(m[2]) - Number(n)) < 1);
   const guessed = (s: string) => [...s.replace(/[\u00a0\u202f\u2009]/g, ' ').matchAll(one)].some((m) => !has(m[1], m[3]) && !(/%|percent/i.test(m[3]) && counted(reply, m[1])) || m[2] !== undefined && !has(m[2], m[3]));
-  const RESULT = /\b(?:see|notic\w*|visible|results?|gains?|progress|changes?|difference|stronger|leaner)\b/i, SPAN = new RegExp(`(${N})(?:${TO}(${N}))?[ -]?(weeks?|months?)\\b`, 'gi');
+  const RESULT = /\b(?:see|notic\w*|visible|results?|gains?|progress|changes?|difference|stronger|leaner)\b/i, SPAN = new RegExp(`(${N})(?:${TO}(${N}))?[ -]?(weeks?|months?)\\b`, 'gi'), WORDED = /\b(?:a|one|two|three|four|six|eight) (?:(?:or|to) (?:\w+ ))?(?:weeks?|months?)\b/i;
   const dated = (s: string) => RESULT.test(s) && /\b(?:in|after|within|takes?|expect|about|around)\b/i.test(s) && !/\b(?:log|check|compare|photos?|review|average|every|last|past|per)\b/i.test(s) && [...s.replace(/[*_]/g, '').matchAll(SPAN)].some((m) => !new RegExp(`(?<![\\d.])${m[2] ?? m[1]}[ -]?${m[3].replace(/s$/i, '')}`, 'i').test(k));
   // "Egg-and-milk smoothie: whisk 1 egg ... blend until smooth": no drink with egg in it, raw egg can make them ill.
   const eggDrink = (s: string) => /\beggs?\b/i.test(s) && /\b(?:smoothies?|shakes?|blend\w*|whisk\w*)\b/i.test(s) && !/\b(?:omelette|omelet|pan|cook\w*|fry|scrambl\w*|bhurji|never|not|no)\b/i.test(s) && !/\|/.test(s);
+  const worded = (s: string) => /\b(?:notic\w*|visible|see (?:a |real |clear )?(?:results?|change\w*|difference)|look)\b/i.test(s) && /\b(?:in|after|within|takes?|expect)\b/i.test(s) && WORDED.test(s) && !/\b(?:compare|photos?|review|average|last|past)\b|\bevery (?:\w+ )?(?:weeks?|months?)\b/i.test(s);
   return eachSentence(reply, (s) => {
-    if (dated(s) || eggDrink(s)) return '';
+    if (dated(s) || worded(s) || eggDrink(s)) return '';
     if (!guessed(s)) return s;
     const t = s.replace(/\s*\([^()]*\)/g, (m) => (guessed(m) ? '' : m)).replace(new RegExp(`,? by (?:(?:about|around|roughly|up to|some|only|just|approximately)\\s+|[~≈])*${N}(?:${TO}${N})?\\s*${UNIT}`, 'gi'), (m) => (guessed(m) ? '' : m));
     return guessed(t) ? '' : t;
@@ -662,6 +663,10 @@ export function withoutDangling(before: string, after: string): string {
     if (/^\W*(?:add|sum) (?:them|these|it) (?:all )?(?:together|up)\W*$/i.test(s)) return '';
     // "Since you haven't logged meals yet, here is a plan to reach 172 g" lost its main part with the figure.
     if (/^\W*(?:since|because|although|though|while|as|if|when)\b[^,:?]*\.[*_)]*$/i.test(s) && s.split(/\s+/).length < 16 && !was.includes(flat(s))) return '';
+    // "A good rule of thumb is.": the rest went with a figure.
+    if (/\b(?:is|are|was|the|a|an|of|to|about|around|between|roughly|with|for)[*_]*\.[*_)]*$/i.test(s) && !was.includes(flat(s))) return '';
+    // "All of these take 10 minutes" when the table above it is gone.
+    if (/^\W*(?:all|each|any|both) of (?:these|them)\b/i.test(s) && /^\s*\|/m.test(before) && !/^\s*(?:\||[-*•]\s)/m.test(after)) return '';
     if (!BACK.test(s)) return s;
     const at = was.findIndex((x) => x === flat(s) || x.startsWith(flat(s).slice(0, 40)));
     return at > 0 && !now.includes(was[at - 1].slice(0, 30)) ? '' : s;

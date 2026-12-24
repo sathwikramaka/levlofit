@@ -366,7 +366,7 @@ export function glossaryAnswer(message: string): string | null {
   const t = message.toLowerCase().replace(/[’‘]/g, "'").replace(/[?!."]+/g, ' ').replace(/\s+/g, ' ').trim();
   const m = /^(?:what(?:'s| is| are| does| do you mean by)|meaning of|define|explain)(?: the)?(?: meaning of)?(?: an?)? (.{2,30}?)(?: means?| stands? for)?$/.exec(t) ?? /^(.{2,30}?) (?:kya (?:hai|hota hai|hoti hai|hote hain)|ka matlab(?: kya hai)?|meaning)$/.exec(t), hit = m && TERMS.get(termKey(m[1]));
   if (!hit) return null;
-  return `**${hit[0]}:** ${hit[1][0].toLowerCase() === hit[1][0] || /^[A-Z]{2}/.test(hit[1]) ? hit[1] : hit[1][0].toLowerCase() + hit[1].slice(1)}.\n\nAsk me what it means for your own plan, and I look at your training and food.\n\n*Source: ${MORE_TERMS.includes(hit) ? 'general gym language' : 'Levlofit Handbook, glossary'}.*`;
+  return `**${hit[0]}:** ${hit[1][0].toLowerCase() === hit[1][0] || /^[A-Z]{2}/.test(hit[1]) ? hit[1] : hit[1][0].toLowerCase() + hit[1].slice(1)}.\n\nAsk me what it means for your own plan, and I look at your training and food.\n\n*Source: ${MORE_TERMS.some(([k]) => k === hit[0]) ? 'general gym language' : 'Levlofit Handbook, glossary'}.*`;
 }
 
 const FALLBACK_BLOCKS = new Set(['p', 'note', 'list']);

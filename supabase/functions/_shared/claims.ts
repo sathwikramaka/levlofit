@@ -137,7 +137,11 @@ function withoutLooseTables(reply: string, bad: (row: string) => boolean): strin
     if (!/^\s*\|/.test(rows[i])) { out.push(rows[i]); continue; }
     let end = i; while (end < rows.length && /^\s*\|/.test(rows[end])) end++;
     const own = /\b(?:kcal|foods?|meals?|sets?|reps?|exercise|move|dose|session|day)\b/i.test(rows[i]);
-    if (own || !rows.slice(i, end).some(bad)) out.push(...rows.slice(i, end)); else while (out.length && (!out.at(-1)!.trim() || /:[*_\s]*$|^\s*(?:#+ .*|\*\*[^*]+\*\*)\s*$/.test(out.at(-1)!))) out.pop();
+    // "Spread | How to use | Quick tip": only the column with the claims goes, the list itself stays.
+    const cells = rows.slice(i, end).map((r) => r.trim().replace(/^\||\|$/g, '').split('|')), clean = cells[0].map((_h, c) => c).filter((c) => !cells.slice(2).some((r) => bad(`| ${r[c] ?? ''} |`)));
+    if (own || !rows.slice(i, end).some(bad)) out.push(...rows.slice(i, end));
+    else if (clean[0] === 0 && clean.length > 1 && clean.length < cells[0].length) out.push(...cells.map((r) => `|${clean.map((c) => r[c] ?? '').join('|')}|`));
+    else while (out.length && (!out.at(-1)!.trim() || /:[*_\s]*$|^\s*(?:#+ .*|\*\*[^*]+\*\*)\s*$/.test(out.at(-1)!))) out.pop();
     i = end - 1;
   }
   return out.join('\n');

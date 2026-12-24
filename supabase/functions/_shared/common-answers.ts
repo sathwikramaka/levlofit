@@ -988,6 +988,19 @@ Hard intervals go up to about 85%. The formula can be off for one person, so if 
     source: 'American Heart Association, target heart rates',
   },
   {
+    id: 'bed-protein', need: [/\b(?:milk|casein|protein|curd|dahi|paneer|doodh)\b/, /\b(?:before (?:bed|sleep(?:ing)?)|at (?:night|bedtime)|bedtime)\b/, /\b(?:good|muscles?|help|helps|should|drink|have|need|is|build)\b/], words: 'is milk casein protein curd dahi paneer a glass of drinking having before bed sleep sleeping at night bedtime good bad ok for muscle muscles growth recovery gain help helps should i drink have need build building',
+    not: /\b(?:weight|fat|which|better|or|sugar)\b/,
+    fact: 'Protein before bed (ISSN 2017): 30 to 40 g of casein raised overnight muscle building. A glass of milk has much less. The day total counts most.',
+    answer: `It is fine, and it counts toward your protein for the day. That daily total matters most, not the hour.
+
+There is some research on protein before bed: 30 to 40 g of casein, the slow protein in milk, raised muscle building overnight. One glass of milk has far less than that, so do not expect much from the milk alone.
+
+- **Short on protein today?** Then milk, curd or paneer in the evening is a good way to close the gap, if they fit your food settings.
+- **Target already reached?** You do not need it.
+- **It disturbs your sleep or your stomach?** Have it earlier.`,
+    source: 'International Society of Sports Nutrition, protein and exercise, 2017',
+  },
+  {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?|muscles?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
     not: /\b(?:son|daughter|child|kids?|month|weeks?|kg)\b/,
     fact: 'Strength training suits older adults; WHO: from 65, varied activity with balance and strength on 3 or more days a week, because it helps prevent falls. It is never too late to start.',
@@ -1098,6 +1111,16 @@ function conditionAnswer(t: string, conditions: string[]): string | null {
 
 *Source: MedlinePlus, fasting for a blood test.*`;
   if (conditions.includes('diabetes')) {
+    // "Is that ok for my sugar?" after a meal idea.
+    if (/^(?:and |but )?(?:is|are|will) (?:that|it|this|these|they)\b.{0,20}\b(?:my )?(?:blood )?(?:sugar|diabetes)\W*$/.test(t)) return `I cannot promise that: how a meal acts on your sugar depends on the portion, your medicine and you. Your own reading tells you.
+
+- **Look at the carbs in it:** roti, rice, oats, bread, fruit and milk raise your sugar. Keep them to one small portion, and the same amount each time.
+- **Eat them together with** a protein food and vegetables, not alone.
+- **Check your reading** the way your doctor told you, and write the meal next to it.
+
+Show those notes to your doctor or dietitian. They can tell you which portion fits your medicine.
+
+*Source: American Diabetes Association, carbohydrates.*`;
     const sugar = /\b(?:sugars?|glucose|readings?)\b/.test(t);
     if (sugar && /\b(?:check|test|measure|monitor)\b/.test(t) && TRAINING.test(t)) return `Yes. Check it before you train, right after, and once more later on.
 

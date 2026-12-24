@@ -366,8 +366,8 @@ ${table}
 
 What you ate before training counts as well.`;
   }
-  if (p.waterMl && /^how much water (?:should|do|must) i (?:drink|need|have)(?: to drink)?(?: (?:a|per|every|each) day| daily| today| in a day| (?:on|for|during) (?:my |a |the )?(?:running|training|gym|work-?out|hot|rest)(?: days?| sessions?)?| when i (?:train|run|work out|exercise))?$|^(?:what is|what's) my water (?:target|goal)$/.test(t)) {
-    return `Your water goal in the app is ${p.waterMl.toLocaleString('en-US')} ml a day. Treat it as a reminder, not a rule: no single number fits everyone.
+  if (p.waterMl && /^how much water (?:should|do|must) i (?:drink|need|have)(?: to drink)?(?: (?:a|per|every|each) day| daily| today| in a day| (?:on|for|during) (?:my |a |the )?(?:running|training|gym|work-?out|hot|rest)(?: days?| sessions?)?| when i (?:train|run|work out|exercise)| (?:after|before|during|while) (?:my |the |a )?(?:exercis\w*|training|gym|work-?outs?|running|a run|sessions?))?$|^(?:when|can|should) (?:should |do |must )?i drink water (?:after|before|during|while|in|at) (?:my |the |a )?(?:exercis\w*|training|gym|work-?outs?|running|a run|sessions?)$|^(?:what is|what's) my water (?:target|goal)$/.test(t)) {
+    return `${/\b(?:after|before|during|while) (?:my |the |a )?(?:exercis|training|gym|work|run|session)/.test(t) ? 'Before, during and after: drink whenever you are thirsty, in small sips while you train. You do not have to wait after a session. ' : ''}Your water goal in the app is ${p.waterMl.toLocaleString('en-US')} ml a day. Treat it as a reminder, not a rule: no single number fits everyone.
 
 - Drink across the day. ${p.avoids('milk') || p.avoids('curd') ? 'Tea, coffee and dal' : 'Tea, coffee, milk, dal and curd'} count too.
 - Drink more in the heat and around longer or harder sessions.

@@ -215,3 +215,15 @@ test('late period, running heart rate and bigger arms are answered; no egg in a 
   assert.ok(dayAdvice(f, { message: 'Should I train today?', food: false, session: true }));
   for (const m of ['Is pre workout safe?', 'What is a compound exercise?', 'Is it bad to do the same workout every week?']) assert.equal(dayAdvice(f, { message: m, food: false, session: true }), null, m);
 });
+
+test('the last gaps of the fresh questions: sugar after a meal idea, water around training, milk at night, a table that keeps its list', async () => {
+  for (const [who, say, want] of [['farah', 'Is that ok for my sugar?', /^I cannot promise that[^]*Check your reading/], ['rohan', 'exercise ke baad pani kab pina chahiye', /^Before, during and after: drink whenever you are thirsty/], ['dev', 'Is milk before bed good for muscle?', /30 to 40 g of casein/]] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  const { withoutDangling, withoutGuesses } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutDangling('Keep going. A good rule of thumb is every 6 weeks.', 'Keep going. A good rule of thumb is.'), 'Keep going.');
+  assert.equal(withoutDangling('| A | B |\n|---|---|\n| x | y |\n\nEat well. All of these are quick.', 'Eat well. All of these are quick.'), 'Eat well.');
+  assert.equal(withoutGuesses('Train twice a week. You should start to notice a tighter look in your arms within a month or two.', ''), 'Train twice a week.');
+});
