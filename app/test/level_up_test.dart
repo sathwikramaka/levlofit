@@ -78,7 +78,7 @@ void main() {
     expect(find.text('60'), findsOneWidget); // overall rating
     await tester.tap(find.text('Start the 66 days'));
     await tester.pump();
-    expect(find.text('Day 1 of 66  ·  0 complete'), findsOneWidget);
+    expect(find.text('Day 1 of 66, 0 complete'), findsOneWidget);
     expect(prefs.getString(challengeStartKey), '2026-10-27');
     expect(tester.takeException(), isNull);
   });

@@ -98,14 +98,14 @@ class _SessionRecapState extends State<SessionRecap> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 24), children: [
-          Text('Session done', style: monoLabel(context).copyWith(color: c.tertiary)),
+          Text('Session done', style: t.titleMedium),
           const SizedBox(height: 8),
           Semantics(
             label: '${x.minutes} minutes',
             excludeSemantics: true,
             child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
               CountUp('${x.minutes}', style: GoogleFonts.unbounded(fontSize: 56, fontWeight: FontWeight.w700, letterSpacing: -1.5, color: c.onSurface, height: 1)),
-              Padding(padding: const EdgeInsets.only(left: 8, bottom: 8), child: Text('min', style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
+              Padding(padding: const EdgeInsets.only(left: 8, bottom: 8), child: Text('minutes', style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
             ])),
           ),
           const SizedBox(height: 4),
@@ -118,18 +118,18 @@ class _SessionRecapState extends State<SessionRecap> {
                   i + 1,
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(value, style: monoNumber(context, size: 26).copyWith(color: label.startsWith('Personal') && x.bests > 0 ? c.primary : null)),
-                    Text(label, style: monoLabel(context).copyWith(fontSize: 11)),
+                    Text(label, style: monoLabel(context)),
                   ]),
                 ),
               ),
           ]),
           const SizedBox(height: 24),
           if (x.groups.isNotEmpty) ...[
-            _beat(4, Text('Worked today', style: monoLabel(context))),
+            _beat(4, Text('Worked today', style: t.titleMedium)),
             const SizedBox(height: 12),
             SizedBox(height: 260, child: MuscleHeat(groups: x.groups, delay: motion(context, 1100))),
             const SizedBox(height: 8),
-            _beat(5, Text(x.groups.join('  ·  '), textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
+            _beat(5, Text(x.groups.join(', '), textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
             const SizedBox(height: 24),
           ],
           AnimatedSwitcher(
@@ -138,11 +138,11 @@ class _SessionRecapState extends State<SessionRecap> {
                 ? const SizedBox(key: ValueKey('none'), height: 0)
                 : Container(
                     key: const ValueKey('exp'),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius)),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.outline))),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        Expanded(child: Text('+${workout ?? 0} EXP from this session', style: t.titleSmall)),
+                        Expanded(child: Text((workout ?? 0) > 0 ? '+$workout EXP from this session' : 'Your level', style: t.titleSmall)),
                         Text('Level ${g.level}, ${rankName(g.rank)}', style: monoLabel(context)),
                       ]),
                       const SizedBox(height: 12),

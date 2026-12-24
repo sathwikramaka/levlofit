@@ -15,55 +15,31 @@ class _MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    Widget row(IconData icon, String label, VoidCallback onTap, [Area area = Area.neutral]) => InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(children: [
-              IconTile(icon, area: area, size: 36),
-              const SizedBox(width: 14),
-              Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
-              Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
-            ]),
-          ),
-        );
+    final t = Theme.of(context).textTheme;
+    Widget row(String label, String detail, _Tab tab) => _LinkRow(title: label, detail: detail, onTap: () {
+          HapticFeedback.selectionClick();
+          onOpen(tab);
+        });
     Widget group(String title, List<Widget> rows) => Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(title, style: monoLabel(context))),
-            Material(
-              color: c.surface,
-              borderRadius: BorderRadius.circular(cardRadius),
-              clipBehavior: Clip.antiAlias,
-              child: Column(children: [
-                for (final (i, r) in rows.indexed) ...[
-                  if (i > 0) Divider(height: 1, indent: 66, color: c.outline),
-                  r,
-                ],
-              ]),
-            ),
-          ]),
+          padding: const EdgeInsets.only(top: 32),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(title, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)), ...rows]),
         );
     final name = data?.name ?? '';
-    return _Page(title: 'You', children: [
-      Material(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(cardRadius),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => onOpen(_Tab.profile),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+    return _Page(title: name.isEmpty ? 'You' : name, bar: 'You', children: [
+      InkWell(
+        onTap: () => onOpen(_Tab.profile),
+        child: Semantics(
+          button: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
             child: Row(children: [
               UserAvatar(name: name, avatar: data?.profile['avatar'] as String?, photoUrl: data?.profile['avatar_url'] as String?, size: 56),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(name.isEmpty ? 'Your profile' : name, style: Theme.of(context).textTheme.titleLarge),
-                  Text('Details, picture and account', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                  Text('Your profile', style: t.titleMedium),
+                  Text('Details, picture and account', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
                 ]),
               ),
               Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
@@ -71,27 +47,26 @@ class _MoreScreen extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 20),
       group('Learn', [
-        row(LvIcons.bookOpen, 'Handbook', () => onOpen(_Tab.handbook), Area.sleep),
-        row(LvIcons.personSimpleRun, 'Exercise library', () => onOpen(_Tab.library), Area.move),
-        row(LvIcons.lightbulb, 'Glossary', () => onOpen(_Tab.glossary), Area.mind),
+        row('Handbook', 'Why the plan is built this way', _Tab.handbook),
+        row('Exercise library', 'Every move, with pictures', _Tab.library),
+        row('Glossary', 'Gym words in plain English', _Tab.glossary),
       ]),
       group('Training', [
-        row(LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), Area.move),
-        row(LvIcons.barbell, 'Hybrid training', () => onOpen(_Tab.hybrid), Area.move),
-        row(LvIcons.calendarBlank, 'Calendar', () => onOpen(_Tab.calendar), Area.move),
-        row(LvIcons.checkCircle, 'Habits', () => onOpen(_Tab.habits), Area.mind),
+        row('Protocol', 'The rules behind your sessions', _Tab.protocol),
+        row('Hybrid training', 'Strength and running in one week', _Tab.hybrid),
+        row('Calendar', 'Every day you have logged', _Tab.calendar),
+        row('Habits', 'Small things, ticked by the day', _Tab.habits),
       ]),
       group('Food and body', [
-        row(LvIcons.forkKnife, 'Food diary', () => onOpen(_Tab.foodDiary), Area.food),
-        row(LvIcons.bowlFood, 'Food library', () => onOpen(_Tab.foods), Area.food),
-        row(LvIcons.drop, 'Water', () => onOpen(_Tab.hydration), Area.water),
-        row(LvIcons.scales, 'BMI calculator', () => onOpen(_Tab.bmi), Area.water),
+        row('Food diary', 'What you ate, in grams', _Tab.foodDiary),
+        row('Food library', 'Indian foods with their numbers', _Tab.foods),
+        row('Water', 'Glasses today', _Tab.hydration),
+        row('BMI calculator', 'And what it cannot tell you', _Tab.bmi),
       ]),
       group('App', [
-        row(LvIcons.timer, 'Reminders', () => onOpen(_Tab.reminders)),
-        row(LvIcons.gear, 'Settings', () => onOpen(_Tab.settings)), // its own row, not inside Profile (owner, 2026-11-12)
+        row('Reminders', 'Which messages, and when', _Tab.reminders),
+        row('Settings', 'Look, privacy and your data', _Tab.settings), // its own row, not inside Profile (owner, 2026-11-12)
       ]),
     ]);
   }
@@ -565,15 +540,14 @@ class _Roadmap extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final steps = ((roadmap?['steps'] as List?) ?? const []).cast<_Json>();
     return Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(cardRadius),
-      clipBehavior: Clip.antiAlias,
+      type: MaterialType.transparency,
       child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
         shape: const Border(),
         collapsedShape: const Border(),
         title: Text('Your path', style: t.titleMedium),
         subtitle: phase == null ? null : Text(phase!['title'] as String, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: const EdgeInsets.only(bottom: 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (phase?['why'] != null) ...[Text(phase!['why'] as String, style: t.bodyMedium), const SizedBox(height: 14)],

@@ -214,7 +214,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('Volume I, Training'), findsOneWidget);
-      expect(find.text('7 min  ·  3 sources'), findsOneWidget);
+      expect(find.text('7 min, 3 sources'), findsOneWidget);
       expect(find.text('The dose'), findsNWidgets(2)); // contents line and heading
       expect(find.text('Why training works.'), findsOneWidget);
       expect(richText(tester, 'Volume matters'), 'Volume matters. [1]');

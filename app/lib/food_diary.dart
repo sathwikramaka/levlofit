@@ -177,7 +177,7 @@ String macroLine(DiaryTotals t) => [
       ('Carbohydrate', t.carb),
       ('Fat', t.fat),
       ('Fibre', t.fiber),
-    ].map((e) => '${e.$1}\u00a0${e.$2.toStringAsFixed(1)}\u00a0g').join('  ·  ');
+    ].map((e) => '${e.$1}\u00a0${e.$2.toStringAsFixed(1)}\u00a0g').join(', ');
 
 String isoDay(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -525,7 +525,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                     title: Text(_foods[e.foodCode]?.name ?? 'Unknown food (${e.foodCode})'),
                     subtitle: Text(_foods[e.foodCode] == null
                         ? '${_fmt(e.grams)} g'
-                        : '${_fmt(e.grams)} g  ·  ${(_foods[e.foodCode]!.kcal * e.grams / 100).round()} kcal  ·  ${(_foods[e.foodCode]!.protein * e.grams / 100).toStringAsFixed(1)} g protein'),
+                        : '${_fmt(e.grams)} g, ${(_foods[e.foodCode]!.kcal * e.grams / 100).round()} kcal, ${(_foods[e.foodCode]!.protein * e.grams / 100).toStringAsFixed(1)} g protein'),
                     onTap: () => _edit(e),
                     trailing: IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline), onPressed: () => _remove(e)),
                   ),
@@ -556,8 +556,9 @@ class _TotalsCard extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     String of(num? target) => target == null ? '' : ' of ${target.round()}';
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${totals.kcal.round()}${of(kcalTarget)} kcal', style: t.headlineSmall),
         const SizedBox(height: 4),
@@ -673,7 +674,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(f.name),
-                  subtitle: Text('${f.kcal.round()} kcal · ${f.protein.toStringAsFixed(1)} g protein per 100 g${f.nameHi == null ? '' : '  ·  ${f.nameHi}'}'),
+                  subtitle: Text('${f.kcal.round()} kcal, ${f.protein.toStringAsFixed(1)} g protein per 100 g${f.nameHi == null ? '' : ', ${f.nameHi}'}'),
                   onTap: () => setState(() => _picked = f),
                 ),
               if (_query.text.trim().length >= 2 && _results.isEmpty && _searchError == null)
@@ -682,7 +683,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
           ),
         ] else ...[
           Text(picked.name, style: t.titleMedium),
-          Text('${picked.kcal.round()} kcal · ${picked.protein.toStringAsFixed(1)} g protein per 100 g', style: t.bodySmall),
+          Text('${picked.kcal.round()} kcal, ${picked.protein.toStringAsFixed(1)} g protein per 100 g', style: t.bodySmall),
           if (rawWeightHint(picked.code, picked.name) case final hint?) ...[
             const SizedBox(height: 6),
             Text(hint, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.tertiary)),
@@ -908,7 +909,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
     final known = r.items.where((i) => _foods.containsKey(i.foodCode)).toList();
     final kcal = known.fold(0.0, (s, i) => s + _foods[i.foodCode]!.kcal * i.grams / 100) / r.servings;
     final missing = r.items.length - known.length;
-    return '${r.items.length} ingredient${r.items.length == 1 ? '' : 's'}  ·  ${r.servings} serving${r.servings == 1 ? '' : 's'}  ·  '
+    return '${r.items.length} ingredient${r.items.length == 1 ? '' : 's'}, ${r.servings} serving${r.servings == 1 ? '' : 's'}, '
         '${kcal.round()} kcal a serving${missing == 0 ? '' : ' ($missing not counted)'}';
   }
 }

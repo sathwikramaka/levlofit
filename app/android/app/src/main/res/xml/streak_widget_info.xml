@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1 x 1 to 2 x 1: the streak at a glance. Redrawn with the Today widget. -->
+<!-- 1 x 1 to 2 x 1: the weeks kept at a glance. Redrawn with the Today widget. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/streak_widget_description"
     android:initialLayout="@layout/streak_widget"

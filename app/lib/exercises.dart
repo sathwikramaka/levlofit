@@ -175,6 +175,7 @@ class ExerciseGif extends StatelessWidget {
         ? Padding(padding: const EdgeInsets.all(6), child: MoveDemo(id))
         : Image.network(
             _src!,
+            key: ValueKey(_src), // a new move starts empty: never the last move's picture while this one loads or fails
             fit: BoxFit.contain,
             // The media host sends no CORS headers; an <img> element still shows it on web. Mobile is unaffected.
             webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
@@ -837,7 +838,7 @@ class _MuscleGuideState extends State<_MuscleGuide> {
         if (g != null) ...[
           const SizedBox(height: 14),
           if (muscleRegions[g]!.isNotEmpty) ...[
-            for (final r in muscleRegions[g]!) Text('·  $r', style: t.bodyMedium),
+            for (final r in muscleRegions[g]!) Text(r, style: t.bodyMedium),
             const SizedBox(height: 6),
             Text(regionNote, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             const SizedBox(height: 8),
@@ -857,8 +858,8 @@ class _MuscleGuideState extends State<_MuscleGuide> {
               leading: SizedBox.square(dimension: 56, child: ExerciseGif(null, id: id)),
               title: Text(m.name),
               subtitle: Text([
-                if (m.main.isEmpty) 'Conditioning: many muscles at once' else '${m.group == 'Mobility' ? 'Stretches ' : ''}${m.main.join('  ·  ')}',
-                '${difficultyOf(id)}  ·  ${equipmentKind(m)}',
+                if (m.main.isEmpty) 'Conditioning: many muscles at once' else '${m.group == 'Mobility' ? 'Stretches ' : ''}${m.main.join(', ')}',
+                '${difficultyOf(id)}, ${equipmentKind(m)}',
               ].join('\n')),
               isThreeLine: true,
               trailing: const Icon(LvIcons.caretRight, size: 16),
@@ -924,7 +925,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: SizedBox.square(dimension: 56, child: ExerciseGif(null, id: id)),
                 title: Text(m.name),
-                subtitle: Text('${difficultyOf(id)}  ·  ${equipmentKind(m)}'),
+                subtitle: Text('${difficultyOf(id)}, ${equipmentKind(m)}'),
                 trailing: const Icon(LvIcons.caretRight, size: 16),
                 onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
               ),

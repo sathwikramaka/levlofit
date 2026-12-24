@@ -26,16 +26,16 @@ void main() {
   test('week story: sessions first, then only cards with something to say, ending on the next step', () {
     final cards = weekStory(report(), game: game, weekExp: 640);
     expect(cards.first.big, '3 of 4');
-    expect(cards.map((c) => c.kicker), containsAllInOrder(['Check-ins', 'Streak', 'Where you are', 'Next week']));
+    expect(cards.map((c) => c.kicker), containsAllInOrder(['Check-ins', 'Where you are', 'Next week']));
     expect(cards.where((c) => c.kicker == 'Lifts'), isEmpty, reason: 'no lifts to compare');
     expect(cards.firstWhere((c) => c.kicker == 'Where you are').line, contains('+640 EXP'));
-    expect(weekStory(report(), game: null).where((c) => c.kicker == 'Streak'), isEmpty);
+    expect(cards.where((c) => c.kicker == 'Streak'), isEmpty, reason: 'no days in a row to lose');
   });
 
   test('season story: the month EXP, its rank and only that month\'s badges', () {
     final cards = seasonStory(game, '2026-11-01');
     expect(cards.map((c) => c.big), ['3200 EXP', 'Gold', '1 new']);
-    expect(cards.last.line, '7-day streak');
+    expect(cards.last.line, 'Seven days');
     expect(seasonStory(game, '2026-09-01'), isEmpty);
   });
 

@@ -76,36 +76,16 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Today card: level, rank, EXP to go, streak and quests left at phone width', (tester) async {
+  testWidgets('level card: level, rank and EXP to go at phone width, no day streak', (tester) async {
     phone(tester);
     final s = state();
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: ListView(children: [GameCard(load: () async => s)]))));
     await tester.pump(const Duration(seconds: 2)); // the lit flame keeps flickering, so the tree never settles
-    expect(find.text('EXP level 12, Silver'), findsOneWidget);
+    expect(find.text('Level 12, Silver'), findsOneWidget);
     expect(find.text('570 EXP to level 13'), findsOneWidget);
-    expect(find.text('9'), findsOneWidget);
-    expect(find.textContaining('quests left'), findsOneWidget, reason: 'one quiet line points to the quest list');
+    expect(find.textContaining(RegExp('streak|freeze', caseSensitive: false)), findsNothing, reason: 'nothing to lose by missing a day');
     expect(find.byType(RankBadge), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a streak not yet kept today says so', (tester) async {
-    final s = state(done: false);
-    await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: GameCard(load: () async => s))));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('A freeze covers one missed day'), findsOneWidget);
-  });
-
-  testWidgets('flame: still when nothing counts today, flickering when it does, bigger with the streak', (tester) async {
-    Widget flame({required bool lit, int days = 9}) => MaterialApp(theme: lightTheme, home: Center(child: StreakFlame(days: days, lit: lit, freezes: 1, now: () => DateTime(2026, 11, 29, 21))));
-    await tester.pumpWidget(flame(lit: false));
-    expect(tester.hasRunningAnimations, isFalse, reason: 'an unlit flame does not move');
-    await tester.pumpWidget(flame(lit: true));
-    expect(tester.hasRunningAnimations, isTrue);
-    expect(find.bySemanticsLabel(RegExp('9-day streak, 1 freeze held')), findsOneWidget);
-    expect(StreakFlame.scaleFor(100) > StreakFlame.scaleFor(7) && StreakFlame.scaleFor(7) > StreakFlame.scaleFor(1), isTrue);
-    await tester.pumpWidget(MediaQuery(data: const MediaQueryData(disableAnimations: true), child: flame(lit: true)));
-    expect(tester.hasRunningAnimations, isFalse, reason: 'reduced motion keeps it still');
   });
 
   testWidgets('rolling number: changes digit by digit, settles on the new value', (tester) async {

@@ -127,12 +127,11 @@ class _LevelUpCardState extends State<LevelUpCard> {
           ]),
         );
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(24), border: Border.all(color: c.outline)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // XP rank, not a curriculum level: goal Levels 0 to 5 are earned only through level checks (audit F16).
-        Text('Your rank', style: monoLabel(context)),
+        Text('Your rank', style: t.titleMedium),
         const SizedBox(height: 12),
         // Wraps at large text instead of overflowing (layout_sweep_test.dart).
         SizedBox(
@@ -154,7 +153,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
         SizedBox(
           width: double.infinity,
           child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text('Your rating', style: monoLabel(context)),
+            Text('Your rating', style: t.titleMedium),
             Text('${overall(r)}', style: monoNumber(context, size: 22).copyWith(color: c.primary)),
           ]),
         ),
@@ -165,7 +164,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
         stat('Consistency', r.consistency),
         Text('Last 28 days, out of 100.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 16),
-        Text('66-day challenge', style: monoLabel(context)),
+        Text('66-day challenge', style: t.titleMedium),
         const SizedBox(height: 8),
         if (status == null) ...[
           Text('New habits take about 66 days to feel automatic. Complete your daily goal each day and watch the run fill up.',
@@ -176,7 +175,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
           Text(
             status.over
                 ? 'Finished: ${status.complete} of $challengeDays days complete.'
-                : 'Day ${status.day} of $challengeDays  ·  ${status.complete} complete',
+                : 'Day ${status.day} of $challengeDays, ${status.complete} complete',
             style: t.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -298,7 +297,7 @@ class _LevelUpMomentState extends State<LevelUpMoment> with SingleTickerProvider
               ]),
             ),
             const SizedBox(height: 20),
-            Text(widget.kicker, textAlign: TextAlign.center, style: monoLabel(context).copyWith(color: accent, letterSpacing: 2)),
+            Text(widget.kicker, textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: accent)),
             const SizedBox(height: 10),
             Semantics(
               label: 'Level ${widget.level}',
@@ -306,7 +305,7 @@ class _LevelUpMomentState extends State<LevelUpMoment> with SingleTickerProvider
               child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [Text('Level ', style: big), RollingNumber(_shown, style: big)])),
             ),
             const SizedBox(height: 10),
-            _beat(i++, Text([widget.goalName, ?widget.title].join('  ·  '), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
+            _beat(i++, Text([widget.goalName, ?widget.title].join(', '), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
             if (widget.footer != null) ...[const SizedBox(height: 24), _beat(i++, Center(child: widget.footer!))],
             if (widget.practice.isNotEmpty) ...[
               const SizedBox(height: 28),

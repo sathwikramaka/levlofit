@@ -310,8 +310,8 @@ class ChapterScreen extends StatelessWidget {
                   number: chapter,
                   title: row['title'] as String,
                   meta: isBook
-                      ? '${row['minutes'] ?? 3} min  ·  ${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'
-                      : '${row['minutes'] ?? 3} min  ·  $figureCount ${figureCount == 1 ? 'figure' : 'figures'}  ·  ${keys.length} sources',
+                      ? '${row['minutes'] ?? 3} min, ${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'
+                      : '${row['minutes'] ?? 3} min, $figureCount ${figureCount == 1 ? 'figure' : 'figures'}, ${keys.length} sources',
                 ),
                 const SizedBox(height: 22),
                 _InThisChapter(
@@ -538,7 +538,7 @@ class _InThisChapter extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('In this chapter', style: monoLabel(context)),
         if (lead != null) ...[const SizedBox(height: 8), Text(lead!, style: t.titleMedium?.copyWith(height: 1.45))],
@@ -565,7 +565,7 @@ class _InThisChapter extends StatelessWidget {
             if (title.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('$no  ·  $title', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                child: Text('$no: $title', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ),
         ],
       ]),
@@ -790,7 +790,7 @@ class _BookNote extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: warn ? c.primary : c.outline)),
+      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(20), border: warn ? Border.all(color: c.primary) : null),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(b['title'] as String, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: warn ? c.primary : null)),
         for (final p in (b['paras'] as List).cast<String>()) ...[
@@ -1521,7 +1521,7 @@ class _Band extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: _box(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Title('${b['title']}  ·  ${b['unit']}', cite: cite),
+        _Title('${b['title']} (${b['unit']})', cite: cite),
         _Grow(
           ms: 1000,
           builder: (v) => ClipRRect(

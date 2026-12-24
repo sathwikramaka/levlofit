@@ -121,18 +121,8 @@ class ShareCard extends StatelessWidget {
                           fit: StackFit.expand,
                           children: [
                             Image.memory(photo!, fit: BoxFit.cover, gaplessPlayback: true),
-                            // Dark from the bottom (where the facts sit) and a little at the top (the wordmark): the text reads
-                            // on any photo without a box around it.
-                            const DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  stops: [0, 0.18, 0.42, 1],
-                                  colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xE60E0E10)],
-                                ),
-                              ),
-                            ),
+                            // One flat cover, so the words read on any photo.
+                            const ColoredBox(color: Color(0x8C0E0E10)),
                             content,
                           ],
                         ),

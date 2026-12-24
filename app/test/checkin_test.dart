@@ -6,8 +6,8 @@ void main() {
   test('summary lists only what was answered, in neutral words', () {
     expect(checkInSummary(null), '');
     expect(checkInSummary({'workout': null, 'energy': null}), '');
-    expect(checkInSummary({'workout': 'skipped', 'energy': 2, 'soreness': 0}), 'Training: skipped  ·  Energy 2/5  ·  Soreness: none');
-    expect(checkInSummary({'food': 'partly', 'sleep': 5}), 'Food plan: partly  ·  Sleep 5/5');
+    expect(checkInSummary({'workout': 'skipped', 'energy': 2, 'soreness': 0}), 'Training: skipped, Energy 2/5, Soreness: none');
+    expect(checkInSummary({'food': 'partly', 'sleep': 5}), 'Food plan: partly, Sleep 5/5');
   });
 
   test('empty check-in: nulls and blank notes only', () {
@@ -42,7 +42,7 @@ void main() {
     expect(rows['2026-11-03']!['workout'], 'done');
     expect(rows['2026-11-03']!['soreness'], 1);
     expect(rows['2026-11-03']!['energy'], isNull);
-    expect(find.text('Training: trained  ·  Soreness: a little'), findsOneWidget);
+    expect(find.text('Training: trained, Soreness: a little'), findsOneWidget);
   });
 
   testWidgets('edit: earlier answers are preselected and can be cleared', (tester) async {

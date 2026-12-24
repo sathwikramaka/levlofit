@@ -191,21 +191,19 @@ class SuppGuideScreen extends StatelessWidget {
         for (final line in suppGuide.basics) Padding(padding: const EdgeInsets.only(top: 8), child: Text(line, style: t.bodyMedium)),
         const SizedBox(height: 12),
         for (final s in suppGuide.items)
-          Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            color: c.surface,
-            elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
+          DecoratedBox(
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
             child: ListTile(
+              contentPadding: EdgeInsets.zero,
               onTap: () => showSuppSheet(context, s),
               title: Text(s.name, style: t.titleMedium),
-              subtitle: Text('${_grade[s.evidence]}  ·  ${suppGuide.timings[s.timing] ?? ''}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              subtitle: Text('${_grade[s.evidence]}, ${suppGuide.timings[s.timing] ?? ''}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               trailing: Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
             ),
           ),
         if (suppGuide.notWorthIt.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Probably not worth it', style: monoLabel(context)),
+          Text('Probably not worth it', style: t.titleLarge),
           for (final n in suppGuide.notWorthIt) ...[
             const SizedBox(height: 10),
             Text(n.name, style: t.titleMedium),

@@ -68,7 +68,7 @@ NudgePrefs decodeNudgePrefs(String? saved) {
   }
 }
 
-/// A planned session: its name, its first move, and what they last did on that move ("40 kg x 8").
+/// A planned session: its name, its first move, and what they last did on that move ("40 kg × 8").
 typedef NudgeSession = ({String name, String? first, String? last});
 
 typedef NudgeFacts = ({
@@ -106,7 +106,7 @@ typedef Nudge = ({DateTime at, NudgeKind kind, String title, String body});
   }
   final best = [for (final e in now.entries) if ((max[e.key] ?? 0) > 0 && e.value > max[e.key]!) e].firstOrNull;
   return (
-    last: {for (final e in last.entries) e.key: e.value.kg > 0 ? '${text(e.value.kg)} x ${e.value.reps}' : '${e.value.reps} reps'},
+    last: {for (final e in last.entries) e.key: e.value.kg > 0 ? '${text(e.value.kg)} × ${e.value.reps}' : '${e.value.reps} reps'},
     best: best == null ? null : (id: best.key, kg: text(best.value)),
   );
 }

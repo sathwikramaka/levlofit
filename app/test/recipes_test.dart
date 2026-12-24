@@ -66,7 +66,7 @@ void main() {
   testWidgets('list shows kcal a serving from the food table', (tester) async {
     await show(tester, fakeRecipes([dalRice]).api);
     // (354 x 1.5 + 355) / 2 = 443
-    expect(find.text('2 ingredients  ·  2 servings  ·  443 kcal a serving'), findsOneWidget);
+    expect(find.text('2 ingredients, 2 servings, 443 kcal a serving'), findsOneWidget);
   });
 
   testWidgets('empty list explains recipes', (tester) async {
@@ -147,6 +147,6 @@ void main() {
     expect(f.saved.single.name, 'Dal');
     expect(f.saved.single.servings, 4);
     expect(f.saved.single.items, [(foodCode: 'B001', grams: 200.0)]);
-    expect(find.text('1 ingredient  ·  4 servings  ·  178 kcal a serving'), findsOneWidget); // 355 x 2 / 4
+    expect(find.text('1 ingredient, 4 servings, 178 kcal a serving'), findsOneWidget); // 355 x 2 / 4
   });
 }

@@ -167,15 +167,15 @@ String weekSpan(DateTime monday) {
   return '${monday.day} ${_months[monday.month - 1]} to ${sun.day} ${_months[sun.month - 1]}';
 }
 
-/// The shareable picture of a week: sessions, the streak and lifts up. Food and weight stay private.
+/// The shareable picture of a week: sessions, the weeks kept and lifts up. Food and weight stay private.
 ShareCard weekShareCard(WeekReport r, {required int streakWeeks}) => ShareCard(
       kicker: 'My week, ${weekSpan(r.monday)}',
       big: '${r.done} of ${r.planned} sessions',
       line: r.done >= r.planned ? 'Every planned session done.' : 'Showing up, one session at a time.',
       facts: [
-        ('$streakWeeks', 'Week streak'),
+        ('$streakWeeks', streakWeeks == 1 ? 'Week kept' : 'Weeks kept'),
         if (r.strength case final s?) ('${s.up}', 'Lifts up'),
-        if (r.checkinDays case final d?) ('$d / 7', 'Check-ins'),
+        if (r.checkinDays case final d?) ('$d of 7', 'Check-ins'),
       ],
     );
 
@@ -199,20 +199,20 @@ class WeeklyReportCard extends StatelessWidget {
           ]),
         );
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('${sun.isBefore(_d(DateTime.now())) ? 'Last' : 'This'} week, ${weekSpan(r.monday)}', style: monoLabel(context))),
           if (onShare != null)
             IconButton(onPressed: onShare, tooltip: 'Share your week', visualDensity: VisualDensity.compact, icon: const Icon(LvIcons.shareNetwork, size: 20)),
         ]),
-        const SizedBox(height: 8),
         Text(r.observation, style: t.titleMedium),
         if (story case final s?) ...[const SizedBox(height: 12), s],
         const SizedBox(height: 10),
-        row('Training sessions', '${r.done} / ${r.planned}'),
-        row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} / 7'),
+        row('Training sessions', '${r.done} of ${r.planned}'),
+        // A day count of nothing says nothing: the row waits until there is something in it.
+        if (r.foodDays != 0) row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} of 7'),
         if (r.intake case final i?) ...[
           row('Calories, daily average', i.kcalTarget == null ? '${i.kcal} kcal' : '${i.kcal} / ${i.kcalTarget!.round()} kcal'),
           row('Protein, daily average', i.proteinTarget == null ? '${i.protein} g' : '${i.protein} / ${i.proteinTarget!.round()} g'),
@@ -221,10 +221,10 @@ class WeeklyReportCard extends StatelessWidget {
               '${i.unknown > 0 ? ' ${i.unknown} logged item${i.unknown == 1 ? '' : 's'} had no food values and added nothing.' : ''}',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
-        row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} / 7'),
+        if (r.checkinDays != 0) row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} of 7'),
         if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up, ${st.same} same, ${st.down} down'),
         const SizedBox(height: 10),
-        Text('Next step', style: monoLabel(context)),
+        Text('Next step', style: t.titleSmall),
         const SizedBox(height: 4),
         Text(r.nextStep, style: t.bodyMedium),
         if (r.missing.isNotEmpty) ...[

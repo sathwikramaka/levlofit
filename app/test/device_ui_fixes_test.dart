@@ -48,10 +48,10 @@ void main() {
 
   test('1: macro line keeps each label, value and unit together', () {
     final s = macroLine(diaryTotals(entries, foods));
-    for (final item in s.split('  ·  ')) {
+    for (final item in s.split(', ')) {
       expect(item, isNot(contains(' ')), reason: 'only non-breaking spaces inside "$item"');
     }
-    expect(s.replaceAll('\u00a0', ' '), 'Carbohydrate 135.5 g  ·  Fat 4.5 g  ·  Fibre 14.2 g');
+    expect(s.replaceAll('\u00a0', ' '), 'Carbohydrate 135.5 g, Fat 4.5 g, Fibre 14.2 g');
   });
 
   // Widget tests draw with the square-glyph test font (Geist Mono and Inter are fetched at runtime, not bundled),

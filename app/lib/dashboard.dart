@@ -30,7 +30,6 @@ import 'handbook.dart';
 import 'hybrid_rules.dart';
 import 'home_widget.dart';
 import 'icons.dart';
-import 'icon_tile.dart';
 import 'main.dart';
 import 'mark.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
@@ -414,13 +413,14 @@ class _DashboardState extends State<Dashboard> {
     final perWeek = (d.plan['trainingDaysPerWeek'] as int).clamp(1, 7);
     final p = _todayPlan(d, weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile))), now);
     todaySession = p.forCoach;
-    unawaited(updateHomeWidget(widgetLines(
+    final weeksKept = weekStreak(_logged, monday, perWeek).weeks;
+    unawaited(updateHomeWidget(weeksKept: weeksKept, widgetLines(
       session: p.training ? (p.goal['name'] ?? p.goal['goal']) as String : null,
       done: _logged.contains(_day(now)),
       minutes: p.minutes,
       doneThisWeek: _logged.where((x) => !x.isBefore(monday) && x.isBefore(monday.add(const Duration(days: 7)))).length,
       perWeek: perWeek,
-      weeksKept: weekStreak(_logged, monday, perWeek).weeks,
+      weeksKept: weeksKept,
     )));
   }
 
@@ -751,18 +751,15 @@ class _DashboardState extends State<Dashboard> {
     final done = _logged.where(thisWeek).length;
     final born = d.profile['birth_year'] as int?;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Rings(
+      _WeekBars(
         days: done,
         daysTarget: firstWeekTarget((d.plan['trainingDaysPerWeek'] as int).clamp(1, 7), done, _schedule(d.plan).keys, monday, joinedDay()),
         minutes: _minutes.entries.where((e) => thisWeek(e.key)).fold(0, (s, e) => s + e.value),
         // WHO 2020: 150 to 300 minutes of moderate activity a week; the plan carries the range.
         minutesTarget: ((d.plan['activityGuideline'] as _Json?)?['moderateMinutesPerWeek'] as List?)?.first as int? ?? 150,
       ),
-      const SizedBox(height: 12),
       StepsCard(target: born != null && DateTime.now().year - born >= 60 ? 6000 : 8000),
-      const SizedBox(height: 12),
       const GameCard(celebrate: false, hero: 'progress'),
-      const SizedBox(height: 12),
       _levelCard(d, _logged, _minutes),
     ]);
   }
@@ -899,98 +896,39 @@ int weekKeptAt(int perWeek) => math.max(1, perWeek - 1);
 
 // ---------------------------------------------------------------- parts the pages share
 
-/// Activity rings, read at a glance: outer is training days against the plan, inner is active minutes
-/// against the WHO weekly target. Both close when the week's job is done.
-class _Rings extends StatelessWidget {
-  const _Rings({required this.days, required this.daysTarget, required this.minutes, required this.minutesTarget});
+/// This week against the plan and the WHO range, as two plain bars.
+class _WeekBars extends StatelessWidget {
+  const _WeekBars({required this.days, required this.daysTarget, required this.minutes, required this.minutesTarget});
   final int days, daysTarget, minutes, minutesTarget;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    Widget stat(Color dot, String label, String value, String unit) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
-              const SizedBox(width: 8),
-              Flexible(child: Text(label, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
-            ]),
-            const SizedBox(height: 2),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              CountUp(value, style: monoNumber(context, size: 22)),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(unit, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                ),
-              ),
-            ]),
+    Widget bar(String label, String value, double share, Color color) => Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, children: [Text(label, style: t.bodyMedium), Text(value, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600))]),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(value: share.clamp(0.0, 1.0), minHeight: 6, color: color, backgroundColor: c.surfaceContainerHighest),
+            ),
           ]),
         );
     return Semantics(
+      container: true,
       label: '$days of $daysTarget training days and $minutes of $minutesTarget active minutes this week',
+      excludeSemantics: true,
       child: _Tile(
-        child: Row(children: [
-          SizedBox.square(
-            dimension: 116,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: motion(context, Motion.reveal),
-              curve: spring,
-              builder: (_, v, _) => CustomPaint(
-                painter: _RingsPainter(
-                  outer: (days / daysTarget).clamp(0.0, 1.0) * v,
-                  inner: (minutes / minutesTarget).clamp(0.0, 1.0) * v,
-                  outerColor: c.primary,
-                  innerColor: progressColor(context),
-                  track: c.surfaceContainerHighest,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Your week', style: monoLabel(context)),
-              const SizedBox(height: 4),
-              stat(c.primary, 'Training', '$days', 'of $daysTarget ${daysTarget == 1 ? 'day' : 'days'}'),
-              stat(progressColor(context), 'Active', '$minutes', 'of $minutesTarget min'),
-            ]),
-          ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('This week', style: t.titleMedium),
+          bar('Training', '$days of $daysTarget ${daysTarget == 1 ? 'day' : 'days'}', days / daysTarget, c.primary),
+          bar('Active', '$minutes of $minutesTarget minutes', minutes / minutesTarget, progressColor(context)),
         ]),
       ),
     );
   }
-}
-
-class _RingsPainter extends CustomPainter {
-  _RingsPainter({required this.outer, required this.inner, required this.outerColor, required this.innerColor, required this.track});
-  final double outer, inner;
-  final Color outerColor, innerColor, track;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const w = 14.0;
-    void ring(Rect r, double v, Color color) {
-      Paint pen(Color col) => Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..strokeCap = StrokeCap.round
-        ..color = col;
-      canvas.drawArc(r, 0, 2 * math.pi, false, pen(track));
-      if (v > 0) canvas.drawArc(r, -math.pi / 2, 2 * math.pi * v, false, pen(color));
-    }
-
-    final o = (Offset.zero & size).deflate(w / 2);
-    ring(o, outer, outerColor);
-    ring(o.deflate(w + 4), inner, innerColor);
-  }
-
-  @override
-  bool shouldRepaint(_RingsPainter old) => old.outer != outer || old.inner != inner || old.outerColor != outerColor;
 }
 
 /// The fewer-days offer (progression.dart fewerDaysOffer): the person decides; nothing changes until they tap Switch.
@@ -1113,7 +1051,7 @@ class _OfflineBanner extends StatelessWidget {
       );
 }
 
-/// A tappable surface with the house finish: hairline border, soft radius, press-in.
+/// One part of a page: flat on the page, closed by a hairline. No card, so a page reads as one list.
 class _Tile extends StatelessWidget {
   const _Tile({required this.child, this.onTap, this.padding = const EdgeInsets.all(18)});
   final Widget child;
@@ -1123,14 +1061,14 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final body = Padding(padding: padding, child: child);
-    final tile = Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius), side: BorderSide.none),
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null ? body : InkWell(onTap: onTap, child: body),
+    final body = Container(
+      width: double.infinity,
+      padding: EdgeInsets.only(top: padding.top, bottom: padding.bottom),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+      child: child,
     );
-    return onTap == null ? tile : Pressable(child: tile);
+    // Material: switches, chips and ink inside a part draw on it.
+    return Material(type: MaterialType.transparency, child: onTap == null ? body : InkWell(onTap: onTap, child: body));
   }
 }
 
@@ -1150,7 +1088,7 @@ class _Label extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           runSpacing: 4,
-          children: [Text(text, style: monoLabel(context)), ?trailing],
+          children: [Text(text, style: Theme.of(context).textTheme.titleMedium), ?trailing],
         ),
       );
 }

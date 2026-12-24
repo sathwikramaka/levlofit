@@ -5,7 +5,7 @@ import 'package:levlo/coach_nudges.dart';
 // Monday 4 January 2027; sessions on Monday, Wednesday and Friday of two weeks.
 final monday = DateTime(2027, 1, 4);
 DateTime at(int day, [int h = 0, int m = 0]) => DateTime(2027, 1, 4 + day, h, m);
-const NudgeSession strength = (name: 'Strength', first: 'Squat', last: '40 kg x 8');
+const NudgeSession strength = (name: 'Strength', first: 'Squat', last: '40 kg × 8');
 
 NudgeFacts facts({String? name = 'Asha Rao', Set<int> logged = const {}, int? active, bool noTraining = false, bool sessions = true, Set<String> eaten = const {}, int waterMl = 0, int? weighIn, Map<int, Map<String, String>> meals = const {}, int since = -1, String? best}) => (
       name: name,
@@ -31,7 +31,7 @@ void main() {
     expect(on(l, 0), [NudgeKind.morning, NudgeKind.workout]);
     expect(l[0].title, 'Asha, Strength today');
     expect(l[0].body, 'Squat first, at 6:00 pm.');
-    expect(l[1].body, startsWith('Strength today. Squat first. Last time: 40 kg x 8.'));
+    expect(l[1].body, startsWith('Strength today. Squat first. Last time: 40 kg × 8.'));
     expect(l[1].at, at(0, 18));
     expect(l[1].title, 'Asha, time to train');
   });
@@ -147,7 +147,7 @@ void main() {
     Map<String, dynamic> set(String id, String day, num kg, int reps) => {'exercise_id': id, 'performed_on': day, 'kg': kg, 'reps': reps};
     final rows = [set('squat', '2027-01-04', 42.5, 6), set('squat', '2027-01-02', 40, 8), set('squat', '2027-01-02', 30, 12), set('squat', '2026-12-28', 41, 3), set('pushup', '2027-01-02', 0, 15), set('row', '2027-01-04', 20, 10)];
     final f = liftFacts(rows, '2027-01-04');
-    expect(f.last, {'squat': '40 kg x 8', 'pushup': '15 reps'});
+    expect(f.last, {'squat': '40 kg × 8', 'pushup': '15 reps'});
     expect(f.best, (id: 'squat', kg: '42.5 kg'), reason: 'a first ever lift (row) is no best');
     expect(liftFacts(rows.skip(1), '2027-01-04').best, isNull);
   });

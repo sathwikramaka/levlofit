@@ -131,8 +131,8 @@ List<LiftProgress> liftProgress(List<Map<String, dynamic>> rows) {
   return out..sort((a, b) => gain(b).compareTo(gain(a)));
 }
 
-/// "40 kg x 8" or "12 reps" for a set without load.
-String setLabel(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${s.kg!.toStringAsFixed(s.kg! % 1 == 0 ? 0 : 1)} kg x ${s.reps}';
+/// "40 kg × 8" or "12 reps" for a set without load.
+String setLabel(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${s.kg!.toStringAsFixed(s.kg! % 1 == 0 ? 0 : 1)} kg × ${s.reps}';
 
 // ---------------------------------------------------------------- schedule fit
 

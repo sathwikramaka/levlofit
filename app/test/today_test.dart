@@ -50,9 +50,9 @@ void main() {
   LevelTone tone(WidgetTester tester) => tester.widget<LevelField>(find.byType(LevelField)).tone;
 
   testWidgets('training day: the plan in the heading, one button, three open steps', (tester) async {
-    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg x 10')));
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg × 10')));
     expect(find.text('Strength today, 45 minutes'), findsOneWidget);
-    expect(find.textContaining('comes first. Last time: 12.5 kg x 10.'), findsOneWidget);
+    expect(find.textContaining('comes first. Last time: 12.5 kg × 10.'), findsOneWidget);
     expect(find.text('Start workout'), findsOneWidget);
     expect(find.text('Only 25 min?'), findsOneWidget);
     expect(find.text('Move'), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets('medical hold: the safety note leads, and nothing pushes', (tester) async {
-    await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg x 5')));
+    await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg × 5')));
     expect(find.text('Light only, until a doctor has cleared you.'), findsOneWidget);
     expect(find.text('See a doctor before hard training. Tap for why.'), findsOneWidget);
     expect(find.textContaining('slipped'), findsNothing);

@@ -265,7 +265,7 @@ class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderState
     final fill = (widget.ml / widget.target).clamp(0.0, 1.0);
     return Container(
         height: MediaQuery.textScalerOf(context).scale(220).clamp(220.0, 380.0), // 220 at normal text, taller for large text
-        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius)),
+        decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(cardRadius)),
         clipBehavior: Clip.antiAlias,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: fill),
@@ -403,31 +403,8 @@ class _HabitsScreenState extends State<_HabitsScreen> {
       title: 'Small things, every day',
       subtitle: 'Habits take about two months to feel automatic, and one missed day does not undo them (Lally 2010).',
       children: [
-        Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius)),
-            child: Row(children: [
-              SizedBox(
-                width: 88,
-                height: 88,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: doneToday / habits.length),
-                  duration: motion(context, Motion.moment),
-                  curve: spring,
-                  builder: (_, v, _) => CustomPaint(painter: _RingsPainter(outer: v, inner: 0, outerColor: c.primary, innerColor: Colors.transparent, track: cloud.withValues(alpha: 0.12))),
-                ),
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Today', style: monoLabel(context)),
-                  Text('$doneToday of ${habits.length}', style: monoNumber(context, size: 32)),
-                  Text(doneToday == habits.length ? 'A full day. Well done.' : 'Tick them off as you go.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                ]),
-              ),
-            ]),
-          ),
-        const SizedBox(height: 14),
+        Text(doneToday == habits.length ? 'All ${habits.length} today. Well done.' : doneToday == 0 ? 'Tick them off as you go.' : '$doneToday of ${habits.length} today', style: t.titleLarge),
+        const SizedBox(height: 8),
         if (_loading) const LinearProgressIndicator(minHeight: 2),
         for (final (id, icon, label, why, doneOn, manual) in habits) ...[
           _Tile(
@@ -446,7 +423,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(label, style: t.titleMedium?.copyWith(fontSize: 15)),
-                    Text(manual ? why : '$why  ·  automatic', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant, fontSize: 12)),
+                    Text(manual ? why : '$why, automatic', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant, fontSize: 12)),
                   ]),
                 ),
               ]),
@@ -646,7 +623,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(f['label'] as String, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                      Text([if (f['name_hi'] != null) f['name_hi'], f['group']].join('  ·  '), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                      Text([if (f['name_hi'] != null) f['name_hi'], f['group']].join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                     ]),
                   ),
                   const SizedBox(width: 12),
@@ -989,7 +966,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(r.name),
-                  subtitle: Text('${r.at.format(context)}  ·  ${describeDays(r.weekdays)}'),
+                  subtitle: Text('${r.at.format(context)}, ${describeDays(r.weekdays)}'),
                   onTap: () => _edit(r),
                   trailing: Semantics(label: 'Remind me: ${r.name}', child: Switch(value: r.enabled, onChanged: (on) => _toggle(r, on))),
                 ),
@@ -1169,7 +1146,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
             practice: ((row['practice'] as List?) ?? const []).cast<String>(),
             onShare: () => showShareSheet(
               context,
-              ShareCard(kicker: 'Level up', big: 'Level $_level', line: [widget.goalName, ?row['title'] as String?].join('  ·  ')),
+              ShareCard(kicker: 'Level up', big: 'Level $_level', line: [widget.goalName, ?row['title'] as String?].join(', ')),
               fileName: 'levlofit-level.png',
               text: 'Level $_level in ${widget.goalName} on Levlofit',
             ),
@@ -1359,7 +1336,7 @@ class _HydrationTile extends StatelessWidget {
     return _Tile(
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('Water', trailing: IconTile(LvIcons.drop, area: Area.water, size: 28)),
+        const _Label('Water'),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp((ml / 1000).toStringAsFixed(ml % 100 == 0 ? 1 : 2), style: monoNumber(context, size: 26)),
@@ -1607,7 +1584,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Goals and order', style: monoLabel(context)),
                 const SizedBox(height: 4),
-                Text(goals.map((g) => '${g['name'] ?? g['goal']} (L${g['startLevel']})').join('  ·  '), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                Text(goals.map((g) => '${g['name'] ?? g['goal']} , level ${g['startLevel']}').join('\n'), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
               ]),
             ),
             Icon(LvIcons.pencilSimple, size: 18, color: c.onSurfaceVariant),
@@ -1876,7 +1853,7 @@ class _AppSettingsScreen extends StatelessWidget {
         ]),
         _section(context, 'About', [
           _row(context, LvIcons.sparkle, 'Levlofit $appVersion', () => showLicensePage(context: context, applicationName: 'Levlofit', applicationVersion: '$appVersion (build $appBuild)', applicationLegalese: '© 2026 Levlofit. All rights reserved.'
-              '\nTerms: levlofit.pages.dev/terms  ·  Credits: levlofit.pages.dev/#licences'), trailing: 'Licences'),
+              '\nTerms: levlofit.pages.dev/terms\nCredits: levlofit.pages.dev/#licences'), trailing: 'Licences'),
         ]),
         FoodCredit(lead: '$exerciseMediaCredit. ', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ],

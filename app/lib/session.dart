@@ -553,8 +553,8 @@ const liftFirstNotice =
 String blockSummary(AddOnBlock b) => b.ids.isEmpty
     ? 'Add-on: ${b.name}. Every move is already covered by today\'s session.'
     : b.ids.contains(_run)
-        ? 'Add-on: ${b.name}  ·  about ${b.minutes} min: the drill, then an easy run for the rest of the time'
-        : 'Add-on: ${b.name}  ·  about ${b.minutes} min';
+        ? 'Add-on: ${b.name}, about ${b.minutes} min: the drill, then an easy run for the rest of the time'
+        : 'Add-on: ${b.name}, about ${b.minutes} min';
 
 /// A day fitted to the person's session length: the main session's fit, the blocks as kept, the block moves left out
 /// (in block order) and the estimate for everything shown.
@@ -1669,10 +1669,11 @@ class _CoachNotes extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('From your last sessions', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('From your last sessions', style: t.titleSmall),
         const SizedBox(height: 6),
         for (final a in advice) Padding(padding: const EdgeInsets.only(top: 4), child: Text(a.text, style: t.bodySmall)),
       ]),

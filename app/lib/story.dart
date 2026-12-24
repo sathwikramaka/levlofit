@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'game.dart' show GameState, RankReveal, StreakFlame, badges, monthName, rankName;
+import 'game.dart' show GameState, RankReveal, badges, monthName, rankName;
 import 'icons.dart';
 import 'share_card.dart';
 import 'theme.dart';
@@ -16,7 +16,7 @@ typedef StoryCard = ({String kicker, String big, String line, Widget? art, Share
 /// Set by the Sunday recap notification: Progress opens the week's story when it next shows.
 final openWeekStory = ValueNotifier(false);
 
-/// The week as cards: sessions, lifts, check-ins, streak and level, then what to do next.
+/// The week as cards: sessions, lifts, check-ins and level, then what to do next.
 List<StoryCard> weekStory(WeekReport r, {GameState? game, int? weekExp}) {
   final span = weekSpan(r.monday);
   final sessions = (
@@ -37,14 +37,6 @@ List<StoryCard> weekStory(WeekReport r, {GameState? game, int? weekExp}) {
         share: ShareCard(kicker: 'My lifts, $span', big: '${s.up} lifts up', line: 'Stronger than last time.', facts: [('${s.up}', 'UP'), ('${s.same}', 'Held')]),
       ),
     if (r.checkinDays case final d? when d > 0) (kicker: 'Check-ins', big: '$d of 7', line: 'Days you told the app how it went.', art: _Days(done: d), share: null),
-    if (game != null)
-      (
-        kicker: 'Streak',
-        big: '${game.streak} days',
-        line: game.freezes > 0 ? 'Days in a row with EXP. ${game.freezes} ${game.freezes == 1 ? 'freeze' : 'freezes'} held.' : 'Days in a row with EXP.',
-        art: StreakFlame(days: game.streak, lit: true, size: 96),
-        share: ShareCard(kicker: 'My streak', big: '${game.streak} days', line: 'In a row, and counting.'),
-      ),
     if (game != null)
       (
         kicker: 'Where you are',

@@ -279,7 +279,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
     Widget line(String s) => Text(s, style: muted);
     final children = <Widget>[
-      Text('Steps, Health Connect', style: monoLabel(context)),
+      Text('Steps, from Health Connect', style: t.titleMedium),
       const SizedBox(height: 8),
       ...switch (_state) {
         _State.loading => [const LinearProgressIndicator(minHeight: 2)],
@@ -311,11 +311,15 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
         _State.connected => _connected(context, muted),
       },
     ];
-    // Material, not a coloured box: the sharing switch draws its ink on it.
+    // Material: the sharing switch draws its ink on it.
     return Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(cardRadius),
-      child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)),
+      type: MaterialType.transparency,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      ),
     );
   }
 
