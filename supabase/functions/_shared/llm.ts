@@ -60,8 +60,9 @@ export function configFromEnv(get: (k: string) => string | undefined): { ok: tru
   if (!model) return { ok: false, reason: `LLM_MODEL is required for provider "${provider}"` };
   // Zero spend (owner rule): OpenRouter bills any model whose id does not end in ":free".
   if (provider === 'openrouter' && !models.every((m) => m.endsWith(':free'))) return { ok: false, reason: 'LLM_MODEL for openrouter may only name ":free" models' };
-  const account = (get('LLM_ACCOUNT_ID') ?? '').trim();
-  if (provider === 'cloudflare' && !get('LLM_BASE_URL') && !/^[0-9a-f]{32}$/i.test(account)) return { ok: false, reason: 'missing LLM_ACCOUNT_ID' };
+  // The owner saved it with a piece of its web address around it (2026-12-24): the one 32-character number in it counts.
+  const ids = [...new Set((get('LLM_ACCOUNT_ID') ?? '').match(/(?<![0-9a-z])[0-9a-f]{32}(?![0-9a-z])/gi) ?? [])], account = ids.length === 1 ? ids[0] : '';
+  if (provider === 'cloudflare' && !get('LLM_BASE_URL') && !account) return { ok: false, reason: 'missing LLM_ACCOUNT_ID' };
   const baseUrl = (get('LLM_BASE_URL') ?? preset.baseUrl).replace('{account}', account).replace(/\/+$/, '');
   const t = Number(get('LLM_TIMEOUT_MS') ?? DEFAULT_TIMEOUT_MS);
   const timeoutMs = Number.isFinite(t) ? Math.min(Math.max(t, 100), 60000) : DEFAULT_TIMEOUT_MS;

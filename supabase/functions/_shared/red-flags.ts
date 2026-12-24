@@ -221,6 +221,8 @@ export function stripLabels(reply: string): string {
       return /(?:^|\n|\||[.!?]\s)[\s*_#>"“(-]*$/.test(before) ? to[0].toUpperCase() + to.slice(1) : to;
     });
   }
+  // "(This is the first Check-in question.)": the server's word for it (live v98).
+  out = out.replace(/[ \t]*[*_]*\([^()\n]{0,60}\bcheck-in question\b[^()\n]{0,40}\)[*_]*/gi, '');
   // "on every set [today's session can be made lighter]": a note to itself. Links and citations keep their brackets.
   out = out.replace(/\s*\[(?!H:|R:|W\d|PLANNED MEALS)[a-z][^\]\n|]{8,120}\](?!\()/gi, '');
   // "in the **FOOD FIGURES**" => "in **the app's food data**" (live test of v87).
