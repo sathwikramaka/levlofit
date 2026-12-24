@@ -274,9 +274,11 @@ through the web app. People with medical conditions are told to involve a doctor
   everyone. Only when the whole message is one known question: protein or calories in named foods, a sum over what they
   ate, their own session or week, why their targets are what they are, creatine, water, food before and after training,
   hello and thanks. One word more and the AI answers as before. It also answers when the question comes a second time,
-  when they ask for another answer, when their settings exclude the food, when a saved injury should shape the session or
-  the swap, and, for the general advice, when they have a saved condition. Saved answers are written by hand from checked
+  when they ask for another answer, when their settings exclude the food, and when a saved injury, condition, medical hold
+  or pregnancy should shape the answer (they get only the plain figure of a food this way). Saved answers are written by hand from checked
   sources; nobody gets another person's AI answer. Of the 135 bank questions 56 need no AI, before it was 28.
+- 2026-12-24 (waits for a coach deploy): faults of the v94 live test. Every option written in words gets its figures; a food
+  their settings exclude gets none beside the others; no hour after training to hit.
 - 2026-12-24 (waits for a coach deploy): asked to move today's session without a day, the coach offers the next free day
   with its card at once.
 - 2026-12-24 (live in coach-chat v94): the other faults of the v92 live test.

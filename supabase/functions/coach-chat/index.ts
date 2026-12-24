@@ -642,6 +642,8 @@ export default {
     const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
     if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
+    /** A saved condition, a hold or a pregnancy. */
+    const careful = saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant;
     const injuredAreas = injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas;
     const planGoal = (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined;
     let simple: Simple | null = null, codeOnly = false; // codeOnly: answered without the AI
@@ -703,12 +705,13 @@ export default {
       const setTo = plan.data.input ? askedPlanChange(message) : null;
       const write = (draft: string) => (smallTalk ? draft : ownSession(draft, message, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
       const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
-      const replaced = (today && rules && !injuredAreas.size && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
+      const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
          || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
         || (setTo && checkPlanChange(plan.data.input, setTo.field, setTo.value, settings).ok) || (!smallTalk && !dropped.includes(PROBE) && !isFoodTalk(message));
       simple = replaced ? null : simpleQuestion(message, inputs.recentUserMessages);
       // Their session with an injury, or a food their settings exclude, needs the AI's words and the checks on them.
-      if (simple && (simple.kind === 'session' ? injuredAreas.size : restrictedMentions(simple.about, terms).length)) simple = null;
+      // With a health matter only the plain figure of a food needs no more than the food data.
+      if (simple && (careful && !['figures', 'which'].includes(simple.kind) || (simple.kind === 'session' ? injuredAreas.size : restrictedMentions(simple.about, terms).length))) simple = null;
       if (simple) {
         const { limits, own } = foodSheet(), text = buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
         // Asked the same again, the first answer did not help: the AI's turn.

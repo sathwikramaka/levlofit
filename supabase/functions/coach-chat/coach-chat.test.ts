@@ -4801,3 +4801,63 @@ test('no AI: the whole coach answers without a call, and hands over when the ans
   assert.ok((await run('How much protein is in 100 g khandvi?')).calls > 0, 'unknown food');
   assert.ok((await run('How much protein is in 100 g curd, and is it enough for me?')).calls > 0, 'one question more');
 });
+
+test('live v94: an excluded food gets no figure beside the others, and the person is told', async () => {
+  const asked = 'How much protein is in 100 g tofu, 150 g hung curd and 2 slices of bread with peanut butter?';
+  // The live answer was a list, not a table: the figure sentence came from the question and had the peanut butter in it.
+  const draft = 'Here is the protein breakdown for those specific foods:\n* 100 g firm tofu: 9 g\n* 150 g hung curd: 14 g\n* 2 slices of bread: 5 g\nWould you like a sample day?';
+  const t = tables({ 'rpc:coach_commit_turn': committed }) as any;
+  t.dietary_profiles = { data: { ...t.dietary_profiles?.data, diet_type: 'vegetarian', restrictions: ['peanut'] } };
+  t.foods = { data: DATA_ROWS };
+  useDb(t);
+  fakeLlm([draft]);
+  const reply = (await (await post({ message: asked, threadId: THREAD })).json()).reply as string;
+  assert.match(reply, /^100 g firm tofu has about 9 g of protein[^\n]*hung curd[^\n]*2 slices of bread/, reply);
+  assert.doesNotMatch(reply, /peanut butter has|peanut butter[^.]*\d+ kcal/, reply);
+  assert.match(reply, /I left out peanut butter, because your food settings exclude it\./, reply);
+  assert.doesNotMatch(reply, /^\* 100 g firm tofu/m, 'the foods are not listed again without figures');
+});
+
+test('live v94: every option written in words gets its figures, and a food without an amount is named', () => {
+  const ask = { message: 'Give me two protein snacks I can make in my room with a kettle and a blender after the gym', person: {} };
+  const two = built('**1. Soya chunk & milk smoothie**\nSoak 25 g soya chunks in boiling water, rinse well, and blend with 200 ml milk and 10 g roasted peanuts.\n**2. Curd & oats bowl**\nMix 100 g plain curd with 30 g oats (soaked in hot water for 5 minutes) and a few almonds.', ask);
+  assert.match(two, /- 25 g dry soya chunks \+ 200 ml milk \+ 10 g peanuts: about \d+ kcal and \d+ g of protein\./, two);
+  assert.match(two, /- 100 g curd \+ 30 g dry oats: about \d+ kcal and \d+ g of protein, without the almonds, because no amount was given\./, two);
+  const labels = built('* **Morning/Pre-lunch:** 2 rotis + 2 boiled eggs + 200 ml milk.\n* **Evening:** 150 g cooked rice + 100 g chicken breast + a bowl of vegetables.', { message: 'What should I eat before my workout?', person: {} });
+  assert.match(labels, /- 2 rotis[^\n]*: about \d+ kcal[^\n]*\n- 150 g cooked rice \+ 100 g cooked chicken breast: about \d+ kcal/, labels);
+  // Steps of one recipe are no options.
+  assert.doesNotMatch(built('1. Blend 200 ml milk with 1 banana.\n2. Add 20 g almonds and 40 g oats.', ask), /^- /m);
+});
+
+test('live v94: no hour after training to hit, and no muscle breakdown to fear', async () => {
+  const { withoutUnsourced, withoutFoodClaims } = await import('../_shared/red-flags.ts');
+  const m = 'What should I eat after the gym?';
+  assert.equal(withoutUnsourced('Eat one within an hour after training to support muscle repair.', m), 'Eat one after training to support muscle repair.');
+  assert.equal(withoutUnsourced('Have it within 30–60 minutes of your workout.', m), 'Have it after your workout.');
+  assert.equal(withoutUnsourced('Eat a meal with protein and carbs within 60 to 90 minutes after your session.', m), 'Eat a meal with protein and carbs after your session.');
+  assert.equal(withoutUnsourced("Don't skip the protein. This helps keep muscle breakdown low while you lift.", m), "Don't skip the protein.");
+  for (const ok of ['You do not need to eat within an hour after training.', 'Have a meal within the next few hours.', 'Rest 60 to 90 minutes before you train.']) assert.equal(withoutUnsourced(ok, m), ok);
+  assert.equal(withoutUnsourced('Eating within an hour after training is fine.', 'Must I eat within an hour after training?'), 'Eating within an hour after training is fine.');
+  assert.equal(withoutFoodClaims('Eat the curd after the main plate to help with digestion and satiety.', 'Give me a lunch with paneer'), 'Eat the curd after the main plate.');
+});
+
+test('no AI: with a health matter only the plain figure of a food skips the AI', async () => {
+  const run = async (message: string, over: (t: any) => void) => {
+    const t = tables({ 'rpc:coach_commit_turn': committed }) as any;
+    t.foods = { data: DATA_ROWS }; t.profiles.data.injuries = null; t.dietary_profiles = { data: { ...t.dietary_profiles?.data, diet_type: 'vegetarian', restrictions: [] } };
+    t.generated_plans = { data: { ...t.generated_plans.data, plan: { ...t.generated_plans.data.plan, medicalHold: false } } }; over(t); useDb(t); fakeLlm(['Asked the AI.']);
+    await post({ message, threadId: THREAD, today: today() });
+    return calls.length;
+  };
+  const people: [string, (t: any) => void][] = [
+    ['condition', (t) => { t.dietary_profiles.data.health_conditions = ['diabetes']; }],
+    ['screen flag', (t) => { t.generated_plans.data = { ...t.generated_plans.data, plan: { ...t.generated_plans.data.plan, medicalHold: true } }; }],
+    ['pregnancy', (t) => { t.dietary_profiles.data.health_conditions = ['pregnancy']; }],
+  ];
+  assert.equal(await run('Can I swap the goblet squat today?', () => {}), 0, 'healthy');
+  assert.equal(await run('Should I take creatine?', () => {}), 0, 'healthy');
+  for (const [who, over] of people) {
+    for (const m of ['Can I swap the goblet squat today?', 'Should I take creatine?', 'What should I eat before my workout?', 'Why is my protein target so high?']) assert.ok(await run(m, over) > 0, who + ': ' + m);
+    assert.equal(await run('How much protein is in 100 g curd?', over), 0, who + ': a figure');
+  }
+});

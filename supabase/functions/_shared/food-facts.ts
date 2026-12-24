@@ -1358,17 +1358,18 @@ function swapSlot(l: Limits, facts: FoodFacts): { text: string; items: Item[] } 
 /** One meal the words name with its amounts ("try 2 boiled eggs + 100 g curd"), added up whole; with a day in the chat, what the day has with it. */
 function oneMeal(out: string[], l: Limits, facts: FoodFacts): { text: string; items: Item[] } | null {
   if (theirDay(l.message)) return null;
-  const found: { text: string; items: Item[] }[] = [], several = out.filter((x) => /^\W*(?:option|idea|choice)\b/i.test(plainText(x))).length;
+  const found: { text: string; items: Item[] }[] = [], several = out.filter((x) => /^\W*(?:option|idea|choice)\b/i.test(plainText(x)) // or "**1. Curd & oats bowl**", or "* **Evening:** 150 g rice + 100 g chicken"
+    || /^\s*(?:\*\*\s*\d+[.)]|\d+[.)]\s*\*\*)[^*]+\*\*:?\s*$/.test(x) || /^\s*[-*•]\s+\*\*[^*]+\*\*:?\s[^+]*\d[^+]*\+/.test(x)).length;
   for (const s of out.filter((x) => !/^\s*\|/.test(x)).flatMap((x) => x.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/))) {
     // One choice of several is no meal: "2 eggs or 100 g paneer".
     const whole = plainText(s).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '');
     let t = (/\((?:e\.g\.,?|for example,?)?([^()]*\+[^()]*)\)/i.exec(whole)?.[1] ?? whole).replace(/[,\s]+(?:with a (?:side|piece) of|like|such as|e\.g\.).*$/i, '');
     if (/\bor\b/i.test(t = t.replace(/\s+with\s+(?:[a-z]+[ /,]*){1,5}(?=\s*(?:\+|\.?$))/gi, (w) => (FOODS.some((f) => f.fit && f.re.test(w)) ? w : ''))) || !/\+|\bwith\b|\band\b/.test(t) || NO_TOTAL.test(t)) continue;
-    const items = itemsOf(t).map((x) => readItem(x, facts)).filter((x) => x !== null).filter((x) => x.said);
+    const all = itemsOf(t).map((x) => readItem(x, facts)).filter((x) => x !== null), items = all.filter((x) => x.said), open = [...new Set(all.filter((x) => !x.said && !items.some((i) => i.food === x.food)).map((x) => x.food.name.replace(/^(?:cooked|boiled|dry|raw) | \(.*/g, '')))];
     if (itemsOf(t).some((x) => new Set(FOODS.filter((f) => f.re.test(x) && !f.not?.test(x)).map((f) => f.re.exec(x)!.index)).size > 1)) continue; // two foods read as one
     if (items.length < 2 || new Set(items.map((x) => x.food.name)).size < items.length) continue;
     const sum = (k: Macro) => Math.round(items.reduce((n, i) => n + value(facts, i, k), 0)), kcal = sum('kcal'), protein = sum('protein_g');
-    const text = `${items.map((i) => label(i)).join(' + ')}: about ${kcal} kcal and ${protein} g of protein.` + inPlace(slotOf(l.message) || slotOf(t), kcal, protein, l, facts);
+    const text = `${items.map((i) => label(i)).join(' + ')}: about ${kcal} kcal and ${protein} g of protein${open.length ? `, without the ${list(open)}, because no amount was given` : ''}.` + inPlace(slotOf(l.message) || slotOf(t), kcal, protein, l, facts);
     if (several < 2) return { text, items };
     found.push({ text, items });
   }
@@ -1732,7 +1733,10 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const enough = /\benough\b/i.test(limits.message) && /\bprotein\b/i.test(limits.message);
   const asks = onDay !== null || enough && theirDay(limits.message) || /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
   const items = asks ? itemsOf(foodAsked(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
-  const open = tables ? [] : items;
+  // A food their settings exclude gets no figure beside the others (live v94: "30 g peanut butter has about 7 g of protein",
+  // then "avoid all peanuts"); the reply says it was left out (leftOutLine). What they ate already is counted.
+  const allowed = theirDay(limits.message) ? items : items.filter((x) => !restrictedMentions(x.food.name, l.person?.terms ?? []).length && !(l.person?.terms ?? []).some((t) => x.food.re.test(t)));
+  const open = tables ? [] : allowed.length ? allowed : items;
   if (open.length) {
     // The total is the answer. Beside it the AI asked for the meals it had just been told, or said nothing was logged, in
     // new words each time, so only its warnings stay.
@@ -1741,6 +1745,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       return kept.length || !x.trim() ? [kept.join(' ')] : [];
     }));
     out.unshift(`${list(open.map((x) => `${label(x)} ${x.food.unit === 'pc' && x.amount > 1 ? 'have' : 'has'} about ${tidy(value(facts, x, 'protein_g'))} g of protein and ${tidy(value(facts, x, 'kcal'))} kcal`))}.`.replace(/^(\d+ g [^,.]*?(?:chunks|chickpeas[^,.]*|oats|peanuts|almonds)) has /, '$1 have '), '');
+    // The same foods once more as a list, without their figures (live v94).
+    for (let i = out.length - 1; i > 1; i--) if (/^\s*[-*•]\s/.test(out[i]) && onlyFoods(plainText(out[i]).replace(/^\s*[-*•]\s+/, '').replace(/[.:]\s*$/, ''))) out.splice(i, 1);
     // "How much of that equals 100 g paneer in protein?": the foods of the last answer, in the amount that has it.
     const like = !onDay && open.length === 1 && EQUALS.test(limits.message) ? value(facts, open[0], 'protein_g') : 0;
     const swaps = !like ? [] : FOODS.filter((f) => f.fit === 'protein' && f !== open[0].food && known(facts, f) && plainText(limits.last ?? '').includes(f.name)).slice(0, 3)
