@@ -334,3 +334,14 @@ test('a planned meal is a list, each amount once', async () => {
     '- 2 rotis (60 g whole-wheat flour)\n- Paneer, scrambled or cooked with vegetables (100 g paneer)\n- 1 serving cooked cauliflower (150 g raw)\n- 1½ bowls (150 ml each) soya chunk curry (40 g dry soya chunks)\n- Cooking oil 10 g');
   assert.equal(plannedList('1 glass (200 ml) milk (200 ml)'), '- 1 glass (200 ml) milk (200 ml)');
 });
+
+test('the warm-up of today is the app\'s own, and an answer that loses its table is written again (live v98)', async () => {
+  for (const say of ['How should I warm up today?', 'What is my warm-up?', 'Show me my warm up for today']) {
+    const r = await ask('rohan', 'train', say);
+    assert.match(r.reply, /- Easy cardio 2–3 minutes\n- Arm circles[^]*light sets of squat/, say); assert.equal(r.calls, 0, say);
+  }
+  assert.ok((await ask('rohan', 'rest', 'How should I warm up today?')).calls > 0); // no session today: nothing of theirs to show
+  const { lostList } = await import('../_shared/claims.ts'), table = 'Your warm-up:\n\n| Step | Time |\n|---|---|\n| Easy cardio | 5 min |\n| Leg swings | 12 each |\n';
+  assert.equal(lostList(table + '\n**Next step:** start.', '**Next step:** start.'), true);
+  assert.equal(lostList(table, table), false);
+});

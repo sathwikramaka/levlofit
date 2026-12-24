@@ -270,6 +270,9 @@ test('chain: Cloudflare and OpenRouter as two backups, each with its own key, ac
     ['openrouter', 'z/m:free', 'or-key', 'https://openrouter.ai/api/v1'],
   ]);
   assert.equal(both.skipped, null);
+  // Saved with a piece of its web address around it: the one number in it counts; two different ones do not.
+  assert.equal(chain({ ...vars, LLM_FALLBACK_ACCOUNT_ID: `dash.cloudflare.com/${ACCOUNT}` }).chain[3].baseUrl, both.chain[3].baseUrl);
+  assert.deepEqual(chain({ ...vars, LLM_FALLBACK_ACCOUNT_ID: `${ACCOUNT}/${'a'.repeat(32)}` }).chain.slice(3).map((c) => c.provider), ['openrouter']);
   // One backup without its approval, key or account is left out and named; the other still stands in.
   for (const [change, why] of [[{ LLM_DATA_APPROVED: 'groq,openrouter' }, /not approved for "cloudflare"/], [{ LLM_FALLBACK_ACCOUNT_ID: '' }, /LLM_FALLBACK_ACCOUNT_ID/], [{ LLM_FALLBACK_ACCOUNT_ID: 'x/../../evil' }, /LLM_FALLBACK_ACCOUNT_ID/], [{ LLM_FALLBACK_API_KEY: '' }, /LLM_FALLBACK_API_KEY/]] as [Record<string, string>, RegExp][]) {
     const c = chain({ ...vars, ...change });

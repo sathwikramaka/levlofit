@@ -91,6 +91,8 @@ If you leave milk out because it upsets your stomach and no doctor has looked at
 
 Has that changed? Update it under Food in **Build my plate**, and I plan with it from then on. Or ask me for a snack or a meal that fits you.`;
 }
+/** "How should I warm up today?": their session's own warm-up. */
+export const WARM_ASK = /^(?:(?:how|what) (?:should|do|can|must) i (?:do to )?warm[- ]?up|(?:what is|what's|show me|give me|tell me)? ?(?:my |the |a )?warm[- ]?up)(?: (?:today|for today|now|before (?:my |the |today's )?(?:workout|session|gym|training)(?: today)?))*$/;
 export const AFTER_TOO = /^(?:show|what(?:'s| is))? ?(?:me )?(?:my |the )?(?:today's )?(?:work-?out|session)(?: (?:for )?today)? and what (?:to|should i|can i|do i) eat after(?:wards?| it| that)?$/;
 export const ROTI_ASK = /^(?:how many (?:rotis?|chapatis?) (?:should|can|do|must) i (?:eat|have|take)|(?:rotis?|chapatis?) kitni (?:khau|khaun|khaani chahiye|khani chahiye|khana chahiye)|kitni (?:rotis?|chapatis?) (?:khau|khaun|khaani chahiye|khani chahiye))(?: (?:at|for|in|per|a) (?:a |one )?(?:lunch|dinner|meal|day)| daily)*$/;
 export const ROTI_LEAD = 'There is no fixed number: it depends on what else is on the plate and on your calories for the day. Your protein food comes first, then 2 to 4 rotis next to it. For example:';

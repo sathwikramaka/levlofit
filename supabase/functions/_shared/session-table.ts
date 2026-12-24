@@ -115,6 +115,13 @@ function dayTable(day: Day, title: string, lighter: boolean): string {
   ].join('\n');
 }
 
+/** The warm-up of today's session as a list, then light sets of its first move; null when the app sent none. */
+export function ownWarmUp(sheet: string | null, today: string): string | null {
+  const day = parseWeek(sheet).find((d) => d.date === today.slice(5));
+  if (!day?.warmUp || !day.moves.length) return null;
+  return `Your warm-up for today's session:\n\n${day.warmUp.split(/;\s*/).map((s) => `- ${s.trim()}`).join('\n')}\n\nThen do one or two light sets of ${day.moves[0].name.toLowerCase()}, your first move, before the working weight. Start the session in the **Workout** tab and the warm-up is at the top. If something hurts while you warm up, tell me before you go on.`;
+}
+
 /** Without the AI's own drawing of the week, which stood under the app's: the same seven days twice (fresh run 2026-12-23). */
 function withoutWeekTable(lines: string[]): string[] {
   const out: string[] = [];

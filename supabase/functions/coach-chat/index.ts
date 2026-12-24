@@ -25,9 +25,9 @@ import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
+import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
-import { excludedAnswer, THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -747,8 +747,10 @@ export default {
         const { limits, own } = foodSheet();
         codeDraft = `${ownSession(NO_DRAFT, 'What is my workout today?', sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, true, injuredAreas, inputs.lifts ?? []).replace(NO_DRAFT, '').trim()}\n\n**After it:** ${buildFood(after, figures, { ...limits, message: 'What should I eat after my workout?' }, own, sheet.meals)}`;
       }
+      const warm = !simple && !injuredAreas.size && !careful && WARM_ASK.test(bare(message)) ? ownWarmUp(sheet.week, localDay) : null;
+      if (warm) codeDraft = warm;
       if (oldInjury && dropped.includes(PROBE)) simple = null;
-      codeOnly = (!!replaced && !foodOnly) || simple !== null || after !== null;
+      codeOnly = (!!replaced && !foodOnly) || simple !== null || after !== null || warm !== null;
     }
     // An easier session needs no AI either: the offer, its card and the lighter table are all the app's.
     const easier = !ready && !codeOnly && !health && !pain && !currentTalk && lighterDay !== null && editFrom === null && asksLighter(message) && !isFoodTalk(message);
