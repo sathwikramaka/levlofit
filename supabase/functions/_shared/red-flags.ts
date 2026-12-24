@@ -511,6 +511,7 @@ export function renumbered(lines: string[]): string[] {
 export function withoutUnsourced(reply: string, message: string): string {
   // Creatine's 1 to 2 kg of water is in the supplement reference, with its source (ISSN 2017).
   if (!/\bcreatine\b/i.test(`${message}\n${reply}`)) reply = reply.split('\n').map((l) => (l.includes('|') || SOURCED.test(l) ? l : withoutWaterWeights(l))).join('\n');
+  reply = withoutWindow(reply, message);
   const bad = (s: string) => STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
   const out: string[] = [];
   for (const l of reply.split('\n')) {
@@ -522,6 +523,30 @@ export function withoutUnsourced(reply: string, message: string): string {
   if (out.join('\n') === reply) return reply.replace(/, so it meets the safety criteria in the app\b/gi, '');
   const text = renumbered(withoutEmptyHeadings(reply.split('\n'), out)).join('\n').replace(/, so it meets the safety criteria in the app\b/gi, '').replace(/\n{3,}/g, '\n\n').trim();
   return /[a-z]{3}/i.test(text) ? text : 'I have no checked source for an answer to that, so I will not guess.';
+}
+/**
+ * "Eat one within an hour after training", "this keeps muscle breakdown low" (live v94): the Handbook's sources say think in
+ * hours, and that the day's total counts most. A sentence that denies the window stays, and so does an answer about it.
+ */
+export function withoutWindow(reply: string, message: string): string {
+  // "One hour is the ideal window; it gives your body time to digest" (live v94): nothing sets an ideal time, and the Handbook
+  // says so. Also when they named the hour themselves: then they get the honest answer in its place.
+  const IDEAL = /\b(?:ideal|perfect|optimal|best|sweet)[- ](?:\w+[- ])?(?:window|time|timing|spot|gap)\b/i, TIME = /\b(?:minutes?|mins?|hours?|hrs?)\b/i, AROUND = /\b(?:snacks?|eat\w*|meals?|food|carb\w*|protein|digest\w*|window)\b/i;
+  const OTHER = /\b(?:rest|sets?|reps?|sleep\w*|bed(?:time)?|blood|sugar|glucose|insulin|medicines?|medications?|tablets?|doctor|pharmacist|fast(?:ing)?)\b/i; // a rest between sets, a glucose check: not about food timing
+  let told = /\bno exact timing\b/i.test(reply);
+  reply = reply.split('\n').map((l) => (SOURCED.test(l) || l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => {
+    if (!IDEAL.test(s) || !TIME.test(s) || !AROUND.test(s) || OTHER.test(s) || /\b(?:no|not|never|myth)\b|n['’]t\b/i.test(s)) return s;
+    if (told) return '';
+    told = true;
+    return `${/^\s*/.exec(s)![0]}${/^\s*(?:[-*•]|\d+[.)])\s+/.exec(s)?.[0].trimStart() ?? ''}No exact timing is proven, so go by what sits well with you.`;
+  }).join(''))).join('\n');
+  if (/\b(?:window|within|minutes?|hours?|how (?:soon|long|quickly)|breakdown|catabol\w*|anabolic)\b/i.test(message)) return reply;
+  const SOON = /\bwithin (?:(?:about|the first|the next) )?(?:(?:half )?an|one|1|a half|(?:(?:15|20|30|45|60|1) ?(?:-|–|to) ?)?(?:30|45|60|90|1|2))[ -]?(?:hours?|hrs?|min(?:ute)?s?) (?:after|of) (?=(?:your |the |a |finishing )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b)/gi;
+  const cut = (s: string) => {
+    if (/\b(?:no|not|never|myth|without)\b|n['’]t\b/i.test(s)) return s;
+    return !s.includes('|') && /\bmuscle(?: protein)? breakdown\b|\banabolic window\b/i.test(s) ? '' : s.replace(SOON, 'after ');
+  };
+  return reply.split('\n').map((l) => (SOURCED.test(l) ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map(cut).join(''))).join('\n');
 }
 /**
  * "One salty meal can hold 1–2 kg of water for 24–48 hours", "every gram of carbohydrate holds about 3 grams of water" (live
@@ -548,7 +573,7 @@ export function withoutFoodClaims(reply: string, message: string): string {
     .replace(/ [–—-] (?:both|these|this|it|they)? ?(?:also )?(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism)(?=[*_]*(?:[.,;|\n]|$))/gi, '')
     .replace(/,? (?:and )?(?:also )?(?:aiding|helping|supporting|improving|boosting) (?:with |your )?(?:digestion|immunity|metabolism)\b(?: (?:once|when|while|as|after|with) [^.,;|\n]+)?/gi, '')
     .replace(/\bto (?:aid|help|support|improve|boost) (?:with |your )?(?:digestion|immunity|metabolism) and (?=(?:add|keep|hit|reach|get|build|meet|stay|recover|feel|make)\b)/gi, 'to ')
-    .replace(/ to (?:aid|help|support|improve|boost) (?:with |your )?(?:digestion|immunity|metabolism) and (?:[a-z-]+ ){0,2}(?:digestion|immunity|metabolism|health|sleep|absorption|energy)\b/gi, '')
+    .replace(/ to (?:aid|help|support|improve|boost) (?:with |your )?(?:digestion|immunity|metabolism) and (?:[a-z-]+ ){0,2}(?:digestion|immunity|metabolism|health|sleep|absorption|energy|satiety|fullness)\b/gi, '')
     .replace(/,? and an? (?:(?:mild|small|gentle|light) )?(?:digestive|metabolic|immune|immunity|metabolism) boost\b/gi, '')
     .replace(/(?:,? and|,|,? with) antioxidants? (?:to|that|which) [^.,;|\n]+/gi, '')
     .replace(/ to keep (?:your )?muscles relaxed\b/gi, '')

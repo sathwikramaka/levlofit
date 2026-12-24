@@ -77,6 +77,9 @@ reviewer question.
 5. Health Connect / step counter (area 16): code complete behind a build flag; a flagged build needs the owner's
    approval, the [HC] rows above, a Health Connect declaration (data type: Steps, read) and the privacy policy link
    Health Connect shows (docs/operations/STEP_COUNTER_DEVICE_CHECKLIST.md item 10).
-5a. A second AI provider (LLM_FALLBACK_*) would be another service provider receiving the same chat context; name it
-   in the privacy text first (REVIEW GATE) and in this form.
+5a. Backup AI providers (LLM_FALLBACK_*, LLM_FALLBACK2_*) are further service providers. Built 2026-12-24, **not switched on**:
+   Cloudflare Workers AI and, optionally, OpenRouter with its host. When Groq's free limit is spent they would get exactly
+   what Groq gets: the chat context and, in the level check, age, sex, height and weight. Never the body check photo. No
+   new data type, so the table above stays; the service provider answer must name them. Order: live privacy page and app
+   policy, this form, and only then LLM_DATA_APPROVED.
 6. Content rating questionnaire, target audience and news-app declarations: owner, in Play Console.

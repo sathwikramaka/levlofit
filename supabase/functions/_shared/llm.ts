@@ -23,6 +23,9 @@ export const PRESETS: Record<string, { baseUrl: string; model: string | null }> 
   // goes on with the next one. Qwen last: it is a preview model and the body check needs its allowance.
   groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b' },
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: null },
+  // Backup (read 2026-12-24): 10,000 neurons a day free, about 35 coach answers; keeps nothing, trains on nothing. Zero
+  // spend holds only while the account is on Workers Free: Workers Paid bills what goes over, and code cannot see that.
+  cloudflare: { baseUrl: 'https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1', model: '@cf/openai/gpt-oss-120b' },
   gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: null },
   // Local models on the developer's machine (evaluation only; nothing leaves the laptop). Any key value works.
   ollama: { baseUrl: 'http://127.0.0.1:11434/v1', model: null },
@@ -57,14 +60,17 @@ export function configFromEnv(get: (k: string) => string | undefined): { ok: tru
   if (!model) return { ok: false, reason: `LLM_MODEL is required for provider "${provider}"` };
   // Zero spend (owner rule): OpenRouter bills any model whose id does not end in ":free".
   if (provider === 'openrouter' && !models.every((m) => m.endsWith(':free'))) return { ok: false, reason: 'LLM_MODEL for openrouter may only name ":free" models' };
-  const baseUrl = (get('LLM_BASE_URL') ?? preset.baseUrl).replace(/\/+$/, '');
+  const account = (get('LLM_ACCOUNT_ID') ?? '').trim();
+  if (provider === 'cloudflare' && !get('LLM_BASE_URL') && !/^[0-9a-f]{32}$/i.test(account)) return { ok: false, reason: 'missing LLM_ACCOUNT_ID' };
+  const baseUrl = (get('LLM_BASE_URL') ?? preset.baseUrl).replace('{account}', account).replace(/\/+$/, '');
   const t = Number(get('LLM_TIMEOUT_MS') ?? DEFAULT_TIMEOUT_MS);
   const timeoutMs = Number.isFinite(t) ? Math.min(Math.max(t, 100), 60000) : DEFAULT_TIMEOUT_MS;
   const r = Number(get('LLM_MAX_RETRIES') ?? 1);
   const maxRetries = Number.isInteger(r) ? Math.min(Math.max(r, 0), 2) : 1;
   // Tokens one request may ask for (prompt plus reply cap). Groq's free plan refuses any request over 8,000 tokens a
   // minute outright, so a long question with a long history failed as "busy". LLM_TOKEN_BUDGET overrides it; 0 = none.
-  const tb = Number(get('LLM_TOKEN_BUDGET') ?? (provider === 'groq' ? 7600 : 0));
+  // Cloudflare counts tokens against its free day: the same size, so it lasts.
+  const tb = Number(get('LLM_TOKEN_BUDGET') ?? (provider === 'groq' || provider === 'cloudflare' ? 7600 : 0));
   const tokenBudget = Number.isFinite(tb) && tb > 0 ? tb : undefined;
   return { ok: true, config: { provider, baseUrl, model, apiKey, timeoutMs, maxRetries, ...(tokenBudget ? { tokenBudget } : {}) } };
 }
@@ -84,26 +90,28 @@ export function dataUseApproved(get: (k: string) => string | undefined, provider
   return host(baseUrl) !== '' && approved.includes(`${provider}@${host(baseUrl)}`);
 }
 
-/** The settings of the second provider under the primary's names. */
-const fallbackEnv = (get: (k: string) => string | undefined) => (k: string) =>
-  k === 'LLM_TIMEOUT_MS' || k === 'LLM_MAX_RETRIES' ? get(k) : k === 'GROQ_API_KEY' ? undefined : get(k.replace(/^LLM_/, 'LLM_FALLBACK_'));
+/** Backup providers, in the order they are asked: LLM_FALLBACK_PROVIDER, then LLM_FALLBACK2_PROVIDER. */
+const BACKUPS = ['LLM_FALLBACK_', 'LLM_FALLBACK2_'];
+/** The settings of a backup provider under the primary's names. */
+const fallbackEnv = (get: (k: string) => string | undefined, prefix: string) => (k: string) =>
+  k === 'LLM_TIMEOUT_MS' || k === 'LLM_MAX_RETRIES' ? get(k) : k === 'GROQ_API_KEY' ? undefined : get(k.replace(/^LLM_/, prefix));
 
 /**
- * The optional second provider, read from the same settings with an LLM_FALLBACK_ prefix (LLM_FALLBACK_PROVIDER,
- * LLM_FALLBACK_API_KEY, LLM_FALLBACK_MODEL, LLM_FALLBACK_BASE_URL). Null when no fallback provider is set. It never
+ * An optional backup provider, read from the same settings with its prefix (LLM_FALLBACK_PROVIDER, LLM_FALLBACK_API_KEY,
+ * LLM_FALLBACK_MODEL, LLM_FALLBACK_ACCOUNT_ID, LLM_FALLBACK_BASE_URL). Null when it is not set. It never
  * borrows the primary key, and it must be named in LLM_DATA_APPROVED like the primary.
  */
-function fallbackFromEnv(get: (k: string) => string | undefined): { ok: true; config: LlmConfig } | { ok: false; reason: string } | null {
-  if (!get('LLM_FALLBACK_PROVIDER')) return null;
-  const fb = configFromEnv(fallbackEnv(get));
-  if (!fb.ok) return { ok: false, reason: `fallback: ${fb.reason.replace('LLM_', 'LLM_FALLBACK_')}` };
+function fallbackFromEnv(get: (k: string) => string | undefined, prefix: string): { ok: true; config: LlmConfig } | { ok: false; reason: string } | null {
+  if (!get(`${prefix}PROVIDER`)) return null;
+  const fb = configFromEnv(fallbackEnv(get, prefix));
+  if (!fb.ok) return { ok: false, reason: `fallback: ${fb.reason.replace('LLM_', prefix)}` };
   if (!dataUseApproved(get, fb.config.provider, fb.config.baseUrl)) return { ok: false, reason: `fallback: data use not approved for "${fb.config.provider}"` };
   return fb;
 }
 
 /**
- * Every model a request may use, in order: the primary provider's models, then the second provider's. Not ok when the
- * primary is not configured or not approved for user data; a second provider without key or approval is left out and
+ * Every model a request may use, in order: the primary provider's models, then those of the backups. Not ok when the
+ * primary is not configured or not approved for user data; a backup without key or approval is left out and
  * named in [skipped].
  */
 export function chainFromEnv(get: (k: string) => string | undefined): { ok: true; chain: LlmConfig[]; skipped: string | null } | { ok: false; reason: string } {
@@ -113,9 +121,13 @@ export function chainFromEnv(get: (k: string) => string | undefined): { ok: true
   // Profile, plan and chat history go to the provider: never before the owner has approved that provider.
   if (!dataUseApproved(get, config.provider, config.baseUrl)) return { ok: false, reason: 'data use not approved for this provider' };
   const chain = modelsFromEnv(get, config.provider).map((model) => ({ ...config, model }));
-  const fb = fallbackFromEnv(get);
-  if (fb?.ok) chain.push(...modelsFromEnv(fallbackEnv(get), fb.config.provider).map((model) => ({ ...fb.config, model })));
-  return { ok: true, chain, skipped: fb && !fb.ok ? fb.reason : null };
+  const skipped: string[] = [];
+  for (const prefix of BACKUPS) {
+    const fb = fallbackFromEnv(get, prefix);
+    if (fb?.ok) chain.push(...modelsFromEnv(fallbackEnv(get, prefix), fb.config.provider).map((model) => ({ ...fb.config, model })));
+    else if (fb) skipped.push(fb.reason);
+  }
+  return { ok: true, chain, skipped: skipped.join('; ') || null };
 }
 
 /** Maps an HTTP status to an error kind. Only rate limits and provider-side errors are worth retrying. */
@@ -146,7 +158,7 @@ function extraParams(cfg: LlmConfig): Record<string, unknown> {
   // OpenRouter passes requests on to other companies: only to those that neither train on nor keep them.
   if (cfg.provider === 'openrouter') return { provider: { data_collection: 'deny', zdr: true }, reasoning: { effort: 'low', exclude: true } };
   if (/qwen3\.8/i.test(cfg.model)) return reasoningOff(cfg.model);
-  return cfg.model.startsWith('openai/gpt-oss') || cfg.model.startsWith('gemini-3') ? { reasoning_effort: 'medium' } : {};
+  return /^(?:@cf\/)?openai\/gpt-oss/.test(cfg.model) || cfg.model.startsWith('gemini-3') ? { reasoning_effort: 'medium' } : {};
 }
 
 export type LlmDeps = {

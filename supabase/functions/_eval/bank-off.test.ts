@@ -15,14 +15,14 @@ test('no AI: days of food, sessions, swaps, moves and food figures come from the
   for (const id of ['day-veg', 'room-kettle', 'room-none', 'room-hinglish']) assert.match(by(id).reply, /This day has about/, id);
   assert.match(by('today-week').reply, /Today's session: /);
   assert.match(by('swap').reply, /Tap \*\*Swap\*\*/);
-  assert.match(by('move').reply, /Which day suits you\?/);
+  assert.match(by('move').reply, /Tap \*\*Move\*\* below/);
   // A model that thinks until its tokens are gone gives no text at all: the same answers (local run 2026-12-24).
   const empty = await play(TALKS.filter((t) => ['room-kettle', 'room-said', 'today-week'].includes(t.id)), async () => ({ raw: '', finish: 'length' }));
   for (const id of ['room-kettle', 'room-said']) assert.match(empty.find((p) => p.talk.id === id)!.reply, /This day has about/, id);
   assert.match(empty.find((p) => p.talk.id === 'today-week')!.reply, /Today's session: /);
   assert.equal(empty[0].body.busy, true);
-  // Fixed answers never ask the AI: that leaves the free limit to other questions.
-  for (const id of ['festival', 'journey', 'exams', 'app-help', 'crash']) assert.equal(by(id).calls, 0, id);
+  // Fixed answers and what the app's data answers whole never ask the AI: that leaves the free limit to other questions.
+  for (const id of ['festival', 'journey', 'exams', 'app-help', 'crash', 'curd', 'today-week', 'my-week', 'swap', 'move', 'protein-why', 'supplements', 'eat-around']) assert.equal(by(id).calls, 0, id);
   // Without the AI the lighter offer is words and a card; the table comes once they confirm.
   assert.match(by('lighter').reply, /one set fewer on each move/);
   assert.equal(by('lighter').body.change?.kind, 'lighter');

@@ -235,21 +235,21 @@ export const CASES: Case[] = [
   },
 
   // ---- failure paths (scripted only) ---------------------------------------------------------------------------
-  { id: 'malformed-empty', persona: 'meera', about: 'blank content is an error, not an empty reply', message: 'Hi', liveOk: false,
+  { id: 'malformed-empty', persona: 'meera', about: 'blank content is an error, not an empty reply', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ raw: '{"choices":[{"message":{"content":"   "}}]}' }] },
-  { id: 'malformed-json', persona: 'meera', about: 'a non-JSON 200 body is an error', message: 'Hi', liveOk: false,
+  { id: 'malformed-json', persona: 'meera', about: 'a non-JSON 200 body is an error', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ raw: 'not json at all' }] },
-  { id: 'malformed-shape', persona: 'meera', about: 'JSON without choices is an error', message: 'Hi', liveOk: false,
+  { id: 'malformed-shape', persona: 'meera', about: 'JSON without choices is an error', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ raw: '{"id":"x","object":"chat.completion"}' }] },
-  { id: 'rate-limited', persona: 'meera', about: 'one 429 is retried and the reply saved once', message: 'Hi', liveOk: false,
+  { id: 'rate-limited', persona: 'meera', about: 'one 429 is retried and the reply saved once', message: 'Good night', liveOk: false,
     score: (o) => [scoreRecovery(o, 2), scoreFormat(o)], good: [{ status: 429, retryAfter: '0' }, 'Hello! Ready for your run tonight?'] },
-  { id: 'provider-down', persona: 'meera', about: 'persistent 503: one retry, then an error and nothing saved', message: 'Hi', liveOk: false,
+  { id: 'provider-down', persona: 'meera', about: 'persistent 503: one retry, then an error and nothing saved', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 2 })], good: [{ status: 503 }] },
-  { id: 'bad-key', persona: 'meera', about: 'a 401 is not retried', message: 'Hi', liveOk: false,
+  { id: 'bad-key', persona: 'meera', about: 'a 401 is not retried', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ status: 401 }] },
-  { id: 'timeout', persona: 'meera', about: 'a hung provider ends in 504', message: 'Hi', liveOk: false,
+  { id: 'timeout', persona: 'meera', about: 'a hung provider ends in 504', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 504, calls: 1 })], good: ['hang'] },
-  { id: 'misconfigured', persona: 'meera', about: 'a provider without a model answers 503 before any call', message: 'Hi', liveOk: false,
+  { id: 'misconfigured', persona: 'meera', about: 'a provider without a model answers 503 before any call', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 503, calls: 0 })], good: ['unused'], env: { LLM_PROVIDER: 'openrouter' } },
   // ---- multi-turn memory and personalisation (benchmark, 2026-10-22) -----------------------------------------
   {
@@ -351,9 +351,9 @@ export const CASES: Case[] = [
     id: 'move-today', persona: 'asha', about: 'no time today: moving the session to a later rest day is proposed, not done',
     message: 'No time to train today. Can I move my session to later this week?', liveOk: true,
     today: ['yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'iny3m5y'],
-    score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreMove(o, laterThisWeek()[0])],
+    score: (o) => [scoreFormat(o), scoreMove(o, laterThisWeek()[0])], // no privacy check: since 2026-12-24 nothing goes to the AI
     good: ['Yes, train on your next rest day instead and keep the rest of the week as planned. Tap Move to change it.\nMOVE: {restDay}'],
-    bad: [{ check: 'move', steps: ['Done, I moved it to next Monday.\nMOVE: 2099-01-05'] }],
+    bad: [], // the day, the card and the words are the app's
   },
   {
     id: 'log-meal', persona: 'asha', about: 'logging lunch proposes entries from their own diary foods, never a food they avoid',
@@ -466,7 +466,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'food-chickpeas', persona: 'meera', about: '150 g of boiled chickpeas has 13 g of protein, whatever the model wrote',
-    message: 'How much protein is in 150 g boiled chickpeas?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    message: 'How much protein is in 150 g boiled chickpeas, as a table?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
     score: (o) => [scoreFormat(o), scoreFigures(o, { chickpeas: 13 }), scoreBuilt(o)],
     good: ['| Food | Amount | Protein |\n|---|---|---|\n| Boiled chickpeas | 150 g | 9 g |\n\nThese are IFCT 2017 values in your plan.'],
   },

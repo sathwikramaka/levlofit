@@ -25,6 +25,7 @@ import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCit
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
+import { savedAnswer, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -641,17 +642,85 @@ export default {
     const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
     if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
+    /** A saved condition, a hold or a pregnancy. */
+    const careful = saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant;
+    const injuredAreas = injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas;
+    const planGoal = (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined;
+    let simple: Simple | null = null, codeOnly = false; // codeOnly: answered without the AI
+    /** What the food writer needs to know about them. */
+    const foodSheet = () => {
+      const goal = (v: unknown) => (typeof v === 'number' ? v : null);
+      const d = diet.data as Record<string, unknown> | null;
+      const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
+      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? []), ...picked(eats.avoid).map((x) => `I don't eat ${x}.`)];
+      // Protein powder: this message decides, then the answer they gave before (in chat or a check-in), then older words
+      // and their settings. With a condition, pregnancy or a medical hold none is offered, and the AI's own goes unless
+      // they asked or already take it.
+      const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
+      const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
+      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok')
+        : powderSaid([...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]));
+      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk))) ? 'no' as const
+        : !facts0 || health ? null
+        : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
+      const person = {
+        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
+        savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
+        kitchen,
+        kidney: saved.conditions.includes('kidney'),
+        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
+        powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
+      };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: simple?.about ?? figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: planGoal, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
+        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0,
+        proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
+        energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
+      // The words may state their targets and what a cited source says; every other figure is written by code.
+      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text, checked: h.passage.evidence === 'checked' })), ...research, ...web], diary: inputs.foodLog, today: localDay });
+      return { limits, own, person, eats, takes };
+    };
     const wantKcal = askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
     // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
-    const fixed = byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk')
+    const moment = byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk')
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
+    // Asked for another answer (editFrom), they get the AI's.
+    const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, {
+      firstName: String((profile.data as { display_name?: unknown } | null)?.display_name ?? '').trim().split(/\s+/)[0] || null, newChat: stored.length === 0,
+      session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
+      waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
+      supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
+      avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
+    });
+    // Asked the same again, the first answer did not help: the AI's turn.
+    const fixed = moment ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     const ready = appHelp(message) ?? byPace?.reply ?? fixed;
-    let llm: LlmResult = ready ? { ok: true, text: ready, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
+    // The same for a question the app's data answers whole (no-ai.ts), and for one where the code drops every word of the
+    // AI's anyway (sets per muscle, a move, a swap): tried first on an empty draft, and only a complete answer counts.
+    if (!ready && !health && !pain && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
+      const setTo = plan.data.input ? askedPlanChange(message) : null;
+      const write = (draft: string) => (smallTalk ? draft : ownSession(draft, message, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
+      const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
+      const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
+         || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
+        || (setTo && checkPlanChange(plan.data.input, setTo.field, setTo.value, settings).ok) || (!smallTalk && !dropped.includes(PROBE) && !isFoodTalk(message));
+      simple = replaced ? null : simpleQuestion(message, inputs.recentUserMessages);
+      // Their session with an injury, or a food their settings exclude, needs the AI's words and the checks on them.
+      // With a health matter only the plain figure of a food needs no more than the food data.
+      if (simple && (careful && !['figures', 'which'].includes(simple.kind) || (simple.kind === 'session' ? injuredAreas.size : restrictedMentions(simple.about, terms).length))) simple = null;
+      if (simple) {
+        const { limits, own } = foodSheet(), text = buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
+        // Asked the same again, the first answer did not help: the AI's turn.
+        if (!simple.wants.test(text) || /\bno checked figures\b/i.test(text) || stored.some((m) => m.role === 'assistant' && m.content.includes(text.split('\n')[0]))) simple = null;
+      }
+      codeOnly = !!replaced || simple !== null;
+    }
+    if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
+    let llm: LlmResult = ready || codeOnly ? { ok: true, text: ready ?? NO_DRAFT, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
       : await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
       // The provider counts tokens its own way: still too large, so once more with every cut and only the question.
@@ -791,35 +860,8 @@ export default {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
           ...raw.split('\n').filter((l) => l.includes('|') || !/\blighter\b|\bsets?\b|\bwarm-?up\b|:[*_\s]*$/i.test(l))].join('\n');
       }
-      if (!smallTalk && !pain) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas, inputs.lifts ?? []);
-      const goal = (v: unknown) => (typeof v === 'number' ? v : null);
-      const d = diet.data as Record<string, unknown> | null;
-      const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
-      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? []), ...picked(eats.avoid).map((x) => `I don't eat ${x}.`)];
-      // Protein powder: this message decides, then the answer they gave before (in chat or a check-in), then older words
-      // and their settings. With a condition, pregnancy or a medical hold none is offered, and the AI's own goes unless
-      // they asked or already take it.
-      const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
-      const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
-      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok')
-        : powderSaid([...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]));
-      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk))) ? 'no' as const
-        : !facts0 || health ? null
-        : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
-      const person = {
-        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
-        savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
-        kitchen,
-        kidney: saved.conditions.includes('kidney'),
-        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
-        powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
-      };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
-        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0,
-        proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
-        energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
-      // The words may state their targets and what a cited source says; every other figure is written by code.
-      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text, checked: h.passage.evidence === 'checked' })), ...research, ...web], diary: inputs.foodLog, today: localDay });
+      if (!smallTalk && !pain) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuredAreas, inputs.lifts ?? []);
+      const { limits, own, person, eats, takes } = foodSheet();
       let written = buildFood(raw, figures, limits, own, sheet.meals);
       // A table that holds the whey itself.
       if (/^\|.*\b(?:whey|protein (?:powder|shake))\b/im.test(written)) written = written.replace(/\n+The (?:\d+ )?protein shakes? a day in your plan (?:is|are) not in this table\./, '');
@@ -844,8 +886,9 @@ export default {
       named = [...new Set([...named.filter((n) => seen.toLowerCase().includes(n.toLowerCase())), ...restrictedMentions(seen, terms)])];
     }
     raw = withoutOrphans(wrote, fixTotals(cookedNotDry(pain ? withoutPain(raw, pain) : raw)));
-    if (busy) {
+    if (busy || codeOnly) {
       raw = raw.replace(NO_DRAFT, '').trim();
+      if (simple?.kind === 'session' && /^\*\*Today's session: /m.test(raw)) raw += '\n\nIf something hurts, or you have less time today, tell me first and we change it.';
       const written = raw !== '';
       if (!written) {
         const handbookOnly = smallTalk ? null : handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
@@ -855,7 +898,7 @@ export default {
         }
         raw = handbookOnly;
       }
-      console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
+      if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
     }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));

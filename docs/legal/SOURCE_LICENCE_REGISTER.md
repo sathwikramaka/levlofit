@@ -50,7 +50,7 @@ Intended use: a free initial launch (owner decision 2026-10-18), with possible c
 
 | Model | Licence | Verified at | Note |
 |---|---|---|---|
-| gpt-oss-120b / 20b (OpenAI) | Apache-2.0 | https://huggingface.co/openai/gpt-oss-120b | Open weights under an OSI licence; used via Groq today |
+| gpt-oss-120b / 20b (OpenAI) | Apache-2.0 | https://huggingface.co/openai/gpt-oss-120b | Open weights under an OSI licence; used via Groq today; Cloudflare Workers AI hosts the same model as a possible backup (not switched on, 2026-12-24) |
 | Qwen3 | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-30B-A3B | Self-hosting candidate |
 | Sarvam-M | Apache-2.0 | https://huggingface.co/sarvamai/sarvam-m | Self-hosting candidate |
 | Gemma | Gemma Terms of Use (custom, prohibited-use policy, remote restriction right) | https://ai.google.dev/gemma/terms | Open weights, not open source |
