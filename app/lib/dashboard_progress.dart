@@ -376,7 +376,7 @@ Widget progressBodyForTest(Map<String, dynamic> plan, List<Map<String, dynamic>>
 /// What Progress says on top, from the best gain in the logged lifts; without one, what has been done so far.
 @visibleForTesting
 ({String title, String line, LiftProgress? lift}) progressHead(List<LiftProgress> lifts, int sessions) {
-  String kg(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} kg';
+  String kg(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)}\u00a0kg'; // the unit never drops to the next line alone
   String since(DateTime d) => '${d.day} ${_monthNames[d.month - 1]}';
   if (lifts.firstOrNull case final l?) {
     final name = moveName({'id': l.id, 'name': l.id.replaceAll('_', ' ')});

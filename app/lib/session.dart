@@ -1134,7 +1134,7 @@ class _SessionScreenState extends State<SessionScreen> {
           ]),
         ));
       }
-      if (_doneSets < _totalSets) _startRest(_wp.rest ?? restFor(id));
+      _doneSets < _totalSets ? _startRest(_wp.rest ?? restFor(id)) : _stopRest();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(setSaveError(e))));
     } finally {
@@ -1151,8 +1151,8 @@ class _SessionScreenState extends State<SessionScreen> {
     if (isLift(id)) return _logSet(id, done + 1);
     setState(() => _ticked[id] = done + 1);
     _saveTicks();
-    // Rest after each set except the very last one of the session.
-    if (_doneSets < _totalSets) _startRest(_wp.rest ?? restFor(id));
+    // Rest after each set except the very last one of the session, which also ends a rest still running.
+    _doneSets < _totalSets ? _startRest(_wp.rest ?? restFor(id)) : _stopRest();
   }
 
   /// Keeps the non-lift ticks of today's session on the phone until it is finished (see [packTicks]).

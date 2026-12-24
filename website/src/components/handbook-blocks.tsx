@@ -150,7 +150,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
       const rows = items(b.items);
       const top = Math.max(...rows.map((r) => num(r.value)), 1);
       return (
-        <Figure title={`${s(b.title)} · ${s(b.unit)}`} source={b.source} sources={sources}>
+        <Figure title={`${s(b.title)} (${s(b.unit)})`} source={b.source} sources={sources}>
           <div className="space-y-3">
             {rows.map((r, n) => (
               <div key={n}>
@@ -183,7 +183,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
                 <li key={n} className="flex gap-3 font-sans text-[15px]">
                   <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: shades[n % shades.length] }} />
                   <span>
-                    <strong className="font-semibold">{s(r.label)}</strong> · {Math.round(num(r.share) * 100)}%
+                    <strong className="font-semibold">{s(r.label)}</strong>, {Math.round(num(r.share) * 100)}%
                     {s(r.note) && <span className="block text-[13px] text-muted">{s(r.note)}</span>}
                   </span>
                 </li>
@@ -211,7 +211,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
       const ranges = list(b.ranges).filter((x): x is Item => typeof x === "object" && x !== null);
       const lo = Math.min(...ranges.map((r) => num(r.from))), hi = Math.max(...ranges.map((r) => num(r.to)));
       return (
-        <Figure title={`${s(b.title)} · ${s(b.unit)}`} source={b.source} sources={sources}>
+        <Figure title={`${s(b.title)} (${s(b.unit)})`} source={b.source} sources={sources}>
           <div className="flex h-4 overflow-hidden rounded-full" aria-hidden>
             {ranges.map((r, n) => (
               <div key={n} style={{ flex: num(r.to) - num(r.from), background: TONE[s(r.tone)] ?? "var(--accent)", opacity: 0.35 + 0.65 * ((n + 1) / ranges.length) }} />
@@ -222,7 +222,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
             {ranges.map((r, n) => (
               <li key={n} className="flex gap-3 font-sans text-[15px]">
                 <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: TONE[s(r.tone)] ?? "var(--accent)" }} />
-                <span><span className="tabular-nums font-semibold">{s(r.from)} to {s(r.to)}</span> · {s(r.label)}</span>
+                <span><span className="tabular-nums font-semibold">{s(r.from)} to {s(r.to)}</span>: {s(r.label)}</span>
               </li>
             ))}
           </ul>

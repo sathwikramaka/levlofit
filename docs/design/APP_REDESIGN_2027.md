@@ -1,7 +1,7 @@
 # App redesign: research and proposal
 
 Status 2026-12-24: approved by the owner ("redesign the whole app as well as the website according to it") and being built
-on the branch `levlo/app-redesign`. Built so far: the five tabs and Today. Nothing is live. Drawn screens (private to the owner):
+on the branch `levlo/app-redesign`. All five tabs, the workout screen, You, levels and the website are built. Nothing is live. Drawn screens (private to the owner):
 https://claude.ai/artifact/L6PXfg4MFcGYf2WUtCFbhU
 
 Sources marked **read** were opened and read. Those marked **extract** were only seen as search extracts, because the page

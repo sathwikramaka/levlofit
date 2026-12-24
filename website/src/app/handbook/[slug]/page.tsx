@@ -11,7 +11,7 @@ export const generateStaticParams = () => chapters.map((c) => ({ slug: c.slug })
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = chapterBySlug((await params).slug);
-  return c ? { title: `${c.title} · Handbook`, description: c.summary } : {};
+  return c ? { title: `${c.title}, Handbook`, description: c.summary } : {};
 }
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,15 +23,17 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-4 pt-36 pb-28 sm:px-6 lg:grid-cols-[minmax(0,48rem)_1fr]">
     <main id="main" className="min-w-0">
-      <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-muted">
-        <Link href="/handbook" className="underline underline-offset-4">The Handbook</Link> · {c.volume ? `${c.volume} · Chapter ${c.number}` : `Part ${c.part}. ${c.partTitle}`}
+      <nav aria-label="Breadcrumb" className="text-[14px] text-muted">
+        <Link href="/handbook" className="underline underline-offset-4">The Handbook</Link>
+        <span aria-hidden> / </span>
+        {c.volume ? `${c.volume}, chapter ${c.number}` : `Part ${c.part}. ${c.partTitle}`}
       </nav>
       {/* The title flies in from the chapter list (shared element), where the browser supports view transitions. */}
       <ViewTransition name={`chapter-${c.slug}`}>
         <h1 className="mt-4 text-[clamp(34px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">{c.title}</h1>
       </ViewTransition>
       <p className="mt-4 text-[18px] leading-relaxed text-muted">{c.summary}</p>
-      <p className="mt-3 font-mono text-[12px] text-muted">{c.minutes} min read</p>
+      <p className="mt-3 text-[14px] text-muted">{c.minutes} minutes to read</p>
       <div className={`mt-10 ${c.volume ? "space-y-7" : "space-y-6"}`}>
         {c.blocks.map((b, n) => (
           <HandbookBlock key={n} b={b} sources={c.sources} />

@@ -103,18 +103,19 @@ through the web app. People with medical conditions are told to involve a doctor
   Eat, Recover. A rest day is a finished step. The day after a missed session offers a 25-minute start and "I am unwell"
   (asks the coach); after 14 days away it says welcome back and starts lighter. Below: the coach's question when there is
   one, the week by day, the weeks kept, Today's read. Never on Today: weight, calories, a zero or a day streak.
-- Steps (Health Connect, Android: against 8,000, or 6,000 from 60, and the last 7 days), the week's rings, level, rank and
-  EXP are on Progress; water is on Food; after a session a recap shows minutes, sets, weight lifted, bests, the muscles
+- Progress opens on one lift: what it was at the start and what it is now, then up to three more, then the weeks kept (a week
+  is kept with one planned session missed). Last week's report, the calendar, weight and photos follow; this week's days and
+  minutes, steps (Health Connect, Android: against 8,000, or 6,000 from 60), level and EXP come last. Water is on Food. After a session a recap shows minutes, sets, weight lifted, bests, the muscles
   worked and the EXP earned, with a share picture.
-- Design Phase 2 (2026-11-29): focus mode in a session (one set per screen in big type, swipe on, last time's numbers
-  faintly under, rest as a big ring, plate calculator for 20, 15 and 10 kg bars with 25 to 1.25 kg plates); "Play your
+- The workout screen (2026-12-24, replaces focus mode) shows one move at a time: weight and reps with minus and plus, one
+  "Set done", last time's sets beside today's, then the rest countdown; the plate calculator (20, 15 and 10 kg bars, 25 to
+  1.25 kg plates) and the list of all moves stay one tap away. Finishing early is allowed and counts in full. "Play your
   week" on Progress (the weekly report as full-screen story cards, each shareable; the Sunday recap opens it) and a
   month's season as a story (first week of the next month, and from any trophy); onboarding shows "your plan so far"
   as answers come in and counts up the plan's own numbers when it arrives; loading shows the shape of what is coming;
-  empty lists get a small line drawing; the Today widget shows the streak and level, and a new small streak widget;
+  empty lists get a small line drawing; the Today widget shows the session, the week and the level, and a small widget the weeks kept;
   Android 12+ launch shows the mark with its bubble settling.
-- Levlofit AI floats over Today, Workout, Diet and Progress as its robot (the one that greets you in the chat) on a round
-  dark badge, bobbing and blinking, with a soft orange ring that pulses; no text, name on a long press.
+- The coach is a tab of its own, in the middle of the bar. It opens with the questions people ask most and says what it knows.
 - Workout: a Monday-to-Sunday picker; each day written out as a plan sheet: warm-up list, then each move with sets,
   reps, reps in reserve and rest. Diet: each meal as a table of items with kcal, protein, carbs and fat and a subtotal,
   and a total for the day against the targets (after the owner's own plan sheet, 2026-11-12).
@@ -172,13 +173,14 @@ through the web app. People with medical conditions are told to involve a doctor
   can change; a deleted log takes its EXP back.
 - Levels: level n needs 200 + 50 x (n - 1) EXP. Ranks by level: Iron 1, Bronze 5, Silver 10, Gold 20, Platinum 35,
   Diamond 50, Elite 75, Legend 100.
-- Daily streak: days in a row with any EXP. Every 7th day earns a freeze (2 at most) that covers one missed day; each
-  full streak week adds 10% to the day's EXP, up to 50%.
+- Days in a row with any EXP still count on the server (every 7th day earns a freeze, 2 at most, that covers one missed day;
+  each full week adds 10% to the day's EXP, up to 50%), but the app shows no day streak and nothing to lose (2026-12-24).
+  What it shows is weeks kept.
 - Daily quests (the EXP list), one weekly challenge in a fixed six-week rotation, a monthly season with its own ranks
   (Bronze 500 to Diamond 6,000 EXP) and past months kept as trophies; the level never resets.
 - Friends board, opt-in: a chosen name (not the profile name) and an 8-character code; friends see name, level, rank,
   month EXP and streak only. 20 add tries a day, 50 friends. Leaving clears every friendship.
-- Level and rank card on Today and Profile; game screen with streak, quests, challenge, season, badges and the board;
+- Level and rank on Progress; a zero is never shown; game screen with quests, challenge, season, badges and the board;
   the level-up screen and a share picture on a new level or rank; a banner for a new badge.
 
 ### Levlofit AI

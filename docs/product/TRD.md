@@ -44,9 +44,9 @@ closed on rate-limit errors, session in secure storage, secrets only in Supabase
 and painters; the website uses CSS (scroll-driven where supported), IntersectionObservers and one scroll listener for
 the week, with no motion package.
 **Widgets and launch.** Two widget providers (`TodayWidget`, `StreakWidget` in `TodayWidget.kt`) read the game numbers the
-app writes to shared preferences (`widget_level`, `widget_streak` and so on); Android 12+ splash from `values-v31` with an
+app writes to shared preferences (`widget_level`, `widget_weeks` and so on); Android 12+ splash from `values-v31` with an
 animated vector (`drawable-v31/splash_mark.xml`).
-**Website.** The hero film (`website/public/film/`, a wide and a tall H.264 file with a WebP still each) is rendered by `media/hero-film/film.py`; the page picks one by width, also when a tablet is turned; the film itself loads only when it is on screen. `coach_week.json` is written by `app/test/site_week_test.dart` (`planNudges`) and `coach_answers.json` by
+**Website.** The hero film (`website/public/film/`, three H.264 files, for wide windows, narrow ones and phones, with a WebP still each) is rendered by `media/hero-film/film.py`; the page picks one by width, also when a tablet is turned; the film itself loads only when it is on screen. `coach_week.json` is written by `app/test/site_week_test.dart` (`planNudges`) and `coach_answers.json` by
 `supabase/functions/_shared/site-answers.test.ts`; both tests fail when the site shows other words. Handbook chapters have a contents list, React `ViewTransition` title morphs, and a 1200 x 630 share image
 each made at build (`opengraph-image.tsx`, served as PNG by `public/_headers`); `metadataBase` is the live host.
 **Game.** EXP lives in `exp_ledger`, written only by the security-definer `game_sync(offset)`, which recomputes today and

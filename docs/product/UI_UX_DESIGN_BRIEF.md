@@ -5,7 +5,7 @@ Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
 
-Calm, plain and easy to scan: white cards on soft grey, one accent, and the next action obvious. Premium and trustworthy
+Calm, plain and easy to scan: rows with hairlines on soft grey, one coloured field on top, one accent, and the next action obvious. Premium and trustworthy
 for Indian users, and never looking AI-made. Redesigned 2026-11-07 at the owner's request after reviewing Apple Fitness,
 Google Fit and Google Health, and the strength loggers Hevy and Strong. Patterns were learned from them; the look, words
 and data are Levlofit's own.
@@ -46,13 +46,13 @@ in green text `#2F7D4F` / `#5FB482`) are never orange. No other accents.
 ## 3. Type
 
 Geist everywhere in the app; numbers with tabular figures. Unbounded for the wordmark and moment numbers (level up, share card). Noto Serif for long Handbook
-reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase labels 12 with light tracking. 12 px minimum.
+reading. Headings 30 to 32 px in 800, part headings 16 to 17 px, body 15 to 16, captions 13; sentence case, no small capitals. 12 px minimum.
 
 ## 4. Shape and motion
 
-- Cards 28 px radius, hairline border, no heavy shadow. Pills for buttons and chips; inputs 18 px.
-- The AI coach header is one flat charcoal field (2026-12-24: the fade left the title unreadable on small phones). The icon tiles and the
-  share card still have a gradient; both go with the redesign. The phone's own button bar takes the page colour, light and dark.
+- No cards: a part of a page ends with a hairline. Flat grey panels (no border) for the coach's question and notes in the Handbook. Pills for buttons and chips; inputs 18 px.
+- No gradients anywhere: the coach header is one flat charcoal field, share pictures on a photo have one flat dark cover. The
+  phone's own button bar takes the page colour, light and dark.
 - Motion (redesign 2026-11-29): five durations only, `Motion` in `theme.dart` (short 160, medium 240, long 360 ms,
   reveal 700, moment 900) on the brand ease. Android uses predictive back (the back gesture previews the screen below)
   and the platform fade-forwards move otherwise. Shared elements fly between screens: rank badge (card to game screen),
@@ -67,12 +67,12 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Page titles | Big title (Geist 800, 34) fades over the first 44 dp of scroll while the same title settles into the top bar (titleMedium, 700), so the page always says where you are |
 | Tab change | Fade through (360 ms): the old tab is gone in the first third, the new one fades in; none with reduced motion |
 | Bottom bar | Docked; five named tabs in fixed positions; current tab has a filled icon and a bold name in ink, no mark behind it |
-| Icon tiles | Filled Phosphor icon on a small tile in its area's hue (water blue, food green, move teal, mind amber, sleep and reading slate blue, reward orange), shaded in that hue with a light top edge; More menu, Your day rings, quests, badges (medal; muted until earned), check-in and Today tiles (`icon_tile.dart`) |
+| Icons for areas | Phosphor Fill in ink, 22 to 24 px, no tile behind them |
 | Activity card | Grey panel with two arcs, white stats panel beside it |
-| Tiles | Label, big number, short caption; half-width tiles pair up |
+| Parts of a page | Heading in sentence case, content, a hairline; no box |
 | Plate meal card | Plate picture, name and time, kcal and protein; closed, one line per food with its kcal; a tap opens the table with grams, protein, carbs and fat; Swap and Ate it |
 | Info card | Label plus short lines: training day, supplements |
-| Coach | Your messages in charcoal, replies on white cards, pill composer |
+| Coach | Opens on "What do you need today, <name>?" and five questions as rows; your messages in charcoal, replies on the page, pill composer |
 | Level field | One flat colour at the top of a page, its lower edge tilted up to 6 degrees with a 30 px ball on it; each finished step brings it nearer to level (0.45 s, none with reduced motion). Orange: today's work. Green: rest and food. Graphite: a running session (`level.dart`) |
 | Step row | A round 48 dp mark that ticks, a name, one line of detail, a hairline below; the mark and the row are separate touch targets |
 | Week row | Seven flat lines with a ball resting on days kept; a rest day counts as kept; a missed day is an empty ring, never red or crossed out; days before joining are plain |
@@ -82,21 +82,19 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 | Plan tables | Meal and day tables: item left, numbers right in Geist tabular figures, hairline rows, a total row on a faint orange tint with orange numbers |
 | Dark panels | Water, Habits, Progress verdict: charcoal, light text |
 | Moments | Level up, on a whole graphite screen like the week story: the bubble drops into the L and settles (haptic on landing), the level rolls up in Unbounded 56 and one ring of short orange strokes bursts out once (flat, no glow; none with reduced motion); the game's moment adds the rank ladder with an orange dot under the current rank; what is new sits on one dark card; Share and Continue. Rank up puts the shield (140 dp) in the L's place, drawing itself (outline, fill, chevrons stamping in with a tap each, bubble last), and bursts as it finishes. Session done: minutes count up, sets, lifted and bests land in turn, worked muscles light up on the body, then EXP. New best: heavy haptic and a short note. No confetti |
-| Streak flame | Drawn, flickers only while today counts, grows at 3, 7, 30 and 100 days (more inner tongues at 30 and 100), a thin ring per freeze held, burns low after 6 pm when nothing has counted |
-| Your day | One card of four mini rings (water, food, steps, check-in), green as each target is reached; each opens its screen; one plain body-text line under them for yesterday's check-in, only when there is something to change |
-| Today's session and level cards | The session shows each move's picture and name only (doses are on the session screen); the level card keeps level, rank, EXP bar and streak, then one line: EXP today and how many quests are left |
-| Focus mode | Always dark like a gym display: move name, SET n OF m, the weight to beat in Unbounded 64, last time faint under it, one big Log set; rest as a 120 dp ring; scrolls instead of clipping at large text |
-| Progress week | One card: last week's report with "Play your week as a story" (orange play disc on a quiet grey row) under the headline; no second, dark card above it |
+| Weeks kept | Eight columns, one block per planned session, green when the week was kept; one missed session keeps it. No day streak, flame or freeze is shown |
+| Level row | Shield, "Level n, Rank", green EXP bar, EXP to go; "+n EXP today" only when there is some |
+| Workout screen | Graphite field: move, how to stand, its picture (never the last move's while a new one loads), weight and reps in big type with 48 dp minus and plus, one Set done; the ball nears level as sets are done. Below: Set, Last time, Today. Rest bar at the foot, gone after the last set |
+| Last week | The report on the page: headline, "Play your week as a story", rows in words ("4 of 4"); a row with nothing in it is left out |
 | Session move list | Picture, name, then the dose (sets, reps, rest) in ink; muscles ("anterior deltoid", not "deltoid, anterior") and swaps muted below |
 | Buttons and titles (Material 3 Expressive) | Filled, outlined and text buttons are pills that morph to a 14 dp rounded square while pressed and spring back; page titles, the greeting and big questions in Geist 800 at 34, tight (-1.2) |
-| Share pictures | Always dark, laid out at 360 x 360 (Square) or 360 x 640 (Story, Your photo) and scaled, exported 1080 px wide; the tall ones print levlofit.pages.dev at the foot; on a photo, black at 60 % at the top and graphite at 90 % at the bottom, no box behind the text |
-| Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, flame, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
+| Share pictures | Always dark, laid out at 360 x 360 (Square) or 360 x 640 (Story, Your photo) and scaled, exported 1080 px wide; the tall ones print levlofit.pages.dev at the foot; on a photo, one flat graphite cover at 55 %, no box behind the text |
+| Stories | Full-screen graphite cards with progress bars on top, one fact each in Unbounded 52, art (ring, drawn shield) above; tap sides to step, hold to pause; still under reduced motion |
 | Loading and empty | Loading: blocks in the shape of the content, breathing between 45 and 100 % opacity. Empty: a 96 dp line drawing (plate, search glass, camera, speech bubble) with the orange bubble at its edge and one plain line |
-| Widgets | Today widget adds a flame, streak, level and a thin green level bar; a 1 x 1 streak widget shows the flame, days and level; graphite, 20 dp corners |
+| Widgets | Today widget: session, week, "Level n, Rank" and a thin green bar; small widget: the ball on its level and the weeks kept ("Week 1, under way" before the first); graphite, 20 dp corners |
 | Launch | Android 12+: graphite, the mark scaled into the system circle, its bubble sliding in with a slight overshoot (about 1 s) |
 | Small moments | Quest checks draw themselves and finished quests fold into a "done" line; the water bar sloshes as it rises; the rest timer is a ring with a haptic tick on each of the last three seconds |
 | Rank badge | Drawn shield with one to four chevrons; Iron to Gold in ink outline, Platinum to Legend filled ink with the orange bubble on top. No colours per rank, no gradients |
-| Game card | Rank badge, LEVEL n · RANK label, green EXP bar on a surface-2 track, EXP to go, flame and streak number (orange when today counts), today's EXP and the next quest |
 | Fonts | Geist, Unbounded and Noto Serif ship inside the app (`app/assets/google_fonts`, 2.1 MB, OFL texts on the licence page): the first launch needs no network and no phone asks Google's servers for them. A weight used in code needs its file |
 | Bottom sheets | Every sheet opens with `isScrollControlled` (Flutter caps a plain sheet at 9/16 of the screen, which hid Save on phones) and scrolls its content, so Save stays reachable at large text on a small screen. `app/test/sheet_height_test.dart` pins it for the how-it-went sheet |
 | Text buttons in cards | Use `flushTextButton` (theme.dart) so the label starts at the card's text edge, not 12 dp in; the height stays 44 dp |
