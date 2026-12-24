@@ -6,6 +6,7 @@
 | `release/` | `RELEASE_RECORD` (what shipped), `RELEASE_CHECKLIST`, `MIGRATION_RECONCILIATION`, setup, Play and iOS notes |
 | `operations/` | Backup and recovery, device checklists, test plans, AI provider notes |
 | `legal/` | Licences and sources, privacy self-review, outstanding reviews |
+| `design/` | App redesign: research and proposal (2026-12) |
 | `content/` | Handbook plans and reviews, exercise animations |
 | `archive/` | Finished plans and audits, kept as history. Not current; do not act on them |
 | `PROGRESS.md` | Running log of the work |
