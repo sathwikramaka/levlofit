@@ -376,3 +376,11 @@ test('the faults of the live v99 questions', async () => {
   for (const kept of ['How did the run on Monday feel?', 'How did your last run feel?', 'How did the food feel?']) assert.equal(withoutEarlyReview(kept, 'How should I warm up?', false), kept);
   assert.equal(withoutEarlyReview(early, 'I finished my run', false), early);
 });
+
+test('live v99: deadlift form and the warm-up of one lift are checked answers, and a nameless choice gets a name', async () => {
+  for (const [say, want] of [
+    ['How do I keep my back straight in a deadlift?', /Push the floor away[^]*Source: Free Exercise DB, barbell deadlift/], ['Teach me how to deadlift properly', /Push the floor away/],
+    ['How to do a Romanian deadlift?', /Push your hips straight back/], ['Give me a warm-up for bench press', /^(?![^]*\d ?%)The best warm-up for a lift is the lift itself/],
+  ] as const) { const r = await ask('rohan', 'none', say); assert.match(r.reply, want, say); assert.equal(r.calls, 0, say); }
+  assert.doesNotMatch((await ask('rohan', 'none', 'My back hurts, how do I deadlift correctly?')).reply, /Push the floor away/);
+});

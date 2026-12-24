@@ -1139,6 +1139,8 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   // "Option 2: Protein Smoothie" with nothing in it is no choice (live v92). A dish with a name of its own stays.
   const real = (x: string) => namesFood(plainText(x).replace(/\b(?:protein|smoothies?|shakes?|bowls?|snacks?)\b/gi, ' '));
   const empty = (r: Row) => !r.cells.flat().some((p) => isItem(p) || real(p.other)) && !r.rest.some(real) && /\b(?:smoothie|shake|bowl|snack|combo|mix|plate|option)\b/i.test(r.cells.flat().map((p) => (isItem(p) ? '' : p.other)).join(' ')) && !/\b(?:smoothie|shake|bowl)\b/i.test(l.message);
+  // One more choice under the last one, its name left empty (live v99).
+  if (/\boptions?\b/i.test(head[0])) parsed.forEach((r, n) => { if (n && !r.label) r.label = 'Or'; });
   const all = parsed.length;
   if (!oneDay(parsed.map((r) => r.label)) && parsed.some((r) => r.cells.flat().some(isItem))) parsed.splice(0, all, ...parsed.filter((r) => !empty(r)));
   const fewer = parsed.length < all;

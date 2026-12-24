@@ -279,7 +279,7 @@ through the web app. People with medical conditions are told to involve a doctor
   or pregnancy should shape the answer. With a health matter they get the plain figure of a food without the AI, and
   the answers the coach's own rules already wrote whole for everyone (moving a session, coming back after a break). Saved answers are written by hand from checked
   sources; nobody gets another person's AI answer. Of the 135 bank questions 56 need no AI, before it was 28.
-- 2026-12-25 (branch `levlo/coach-v99-record`, waits for a coach deploy): on a rest day the coach says there is nothing to warm up for; a warm-up before a run is the session's own; one meal is measured against the protein the plan says to aim for first; no question about an exercise not done yet.
+- 2026-12-25 (branch `levlo/coach-v99-record`, waits for a coach deploy): on a rest day the coach says there is nothing to warm up for; a warm-up before a run is the session's own; one meal is measured against the protein the plan says to aim for first; no question about an exercise not done yet; deadlift form and the warm-up of one lift are checked answers with a source.
 - 2026-12-24 (live since 2026-12-25 as function list version 99): today's warm-up comes from the app's own session; an answer that loses its table is written again; the same meal twice is added up; several days of weddings include the training; checked answers for running shoes, late training, getting up from the floor, lifting belts, instant noodles and a belly that stays.
 - 2026-12-24 (live since 2026-12-24 as function list version 98): answers people can check.
   - **First aid in fixed words, before the AI:** signs of a severe allergic reaction get the emergency number and lying down;
