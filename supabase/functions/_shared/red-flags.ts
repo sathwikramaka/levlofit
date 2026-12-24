@@ -509,7 +509,8 @@ export function renumbered(lines: string[]): string[] {
  * also what the app shows them told as news, and an offer to estimate food figures (live v91). Asked about hormones, those stay.
  */
 export function withoutUnsourced(reply: string, message: string): string {
-  reply = reply.split('\n').map((l) => (l.includes('|') || SOURCED.test(l) ? l : withoutWaterWeights(l))).join('\n');
+  // Creatine's 1 to 2 kg of water is in the supplement reference, with its source (ISSN 2017).
+  if (!/\bcreatine\b/i.test(`${message}\n${reply}`)) reply = reply.split('\n').map((l) => (l.includes('|') || SOURCED.test(l) ? l : withoutWaterWeights(l))).join('\n');
   const bad = (s: string) => STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
   const out: string[] = [];
   for (const l of reply.split('\n')) {

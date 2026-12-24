@@ -4737,6 +4737,8 @@ test('live v92: a week up on the scale gets the causes without made-up amounts',
   assert.equal(said, '* **Sodium:** One salty meal can hold some extra water in your body for a while.\n* **Carbs:** Every gram of carbohydrate stored in your muscles holds some extra water.');
   assert.equal(withoutWaterWeights('Water and salt can swing your weight by 1 to 2 kg.'), 'Water and salt can swing your weight a little.');
   assert.equal(withoutWaterWeights('Expect a small weight gain of 1–2 kg at first from water held in the muscles.'), 'Expect a small weight gain at first from water held in the muscles.');
+  // With creatine that figure has its source in the supplement reference.
+  assert.equal(withoutUnsourced('Take 3 to 5 g of creatine a day. A water weight gain of 1–2 kg in the first weeks is normal.', 'Should I?'), 'Take 3 to 5 g of creatine a day. A water weight gain of 1–2 kg in the first weeks is normal.');
   assert.equal(withoutWaterWeights('A slight water weight gain (1–2 kg) in the first week is normal.'), 'A slight water weight gain in the first week is normal.');
   for (const ok of ['Drink a glass of water (250 ml) and hold the plank for 30 seconds.', 'Soak 25 g soya chunks in 200 g of water.', 'Your plan targets a gain of 0.2 to 0.4 kg per week.', 'Salt: keep it under 5 g a day.', 'Water weight comes from salt.']) assert.equal(withoutWaterWeights(ok), ok);
   assert.doesNotMatch(built('Fat gain needs a big surplus. That is about 1,100 extra calories *every single day* for a full week. Keep eating as planned.', { message: 'Why am I heavier?', person: {} }), /1,100/);
