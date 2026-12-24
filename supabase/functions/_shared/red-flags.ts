@@ -165,7 +165,12 @@ const MOVE_ID = new RegExp(String.raw`(\s*[(\[]\s*(?:id:?\s*)?)?\b(${Object.keys
 
 /** A reply without internal labels, ids or server lines; a malformed Handbook marker is turned into [H:id] first. */
 export function stripLabels(reply: string): string {
-  let out = reply.replace(/【\s*(H:[^】\n]*?)\s*】/g, '[$1]').replace(/\s*【[^】\n]*】/g, '').replace(/\(\s*(H:[a-z0-9-]+:b\d+)\s*\)/gi, '[$1]').replace(/\(\s*((?:\[H:[^\]\n]+\]\s*)+)\)/g, '$1')
+  // "(H:b04)", "H:b04" and "[H:a:b1, H:a:b2]" are marks too: one mark a pair of brackets, so the unknown ones go (live v91).
+  const marks = (ids: string) => ids.split(/\s*[,;]\s*/).map((x) => `[H:${x.replace(/^H:\s*/i, '')}]`).join('');
+  let out = reply.replace(/[ \t]*\(\s*(H:\s*[a-z0-9:-]*b\d+(?:\s*[,;]\s*(?:H:\s*)?[a-z0-9:-]*b\d+)*)\s*\)/gi, (_m, ids: string) => ` ${marks(ids)}`)
+    .replace(/\[\s*(H:\s*[a-z0-9:-]+(?:\s*[,;]\s*(?:H:\s*)?[a-z0-9:-]*b\d+)+)\s*\]/gi, (_m, ids: string) => marks(ids))
+    .replace(/(?<![\w:/[【(]|[\[【(]\s*|HANDBOOK\s*:\s*)H:(?:[a-z0-9-]+:)?b\d+\b(?![^[\n]*\])/g, '[$&]');
+  out = out.replace(/【\s*(H:[^】\n]*?)\s*】/g, '[$1]').replace(/\s*【[^】\n]*】/g, '').replace(/\(\s*(H:[a-z0-9-]+:b\d+)\s*\)/gi, '[$1]').replace(/\(\s*((?:\[H:[^\]\n]+\]\s*)+)\)/g, '$1')
     .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/^(\s*(?:\*\*|__))#{1,6}\s+/gm, '$1').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '')
     // "**LIGHTER** – today's session is adjusted": the server's word, and nothing changes before they tap.
     .replace(/[ \t]*[*_]*\bLIGHTER\b[*_]*\s*[-–—:][^.!?\n]*[.!?]?[*_]*/g, '');
@@ -460,6 +465,10 @@ const CONDITION_TIP = /\b(diabet\w*|pcos|pcod|thyroid|ibs|kidney (disease|proble
 const TIP = /\b(keep an eye|watch|monitor\w*|limit\w*|avoid\w*|manag\w*|control\w*|help\w*|good|great|better|best|ideal|safe\w*|friendly|suitable|carbs?|sugars?|salt|sodium|fib(re|er))\b/i;
 // "Stop and sit down if your blood sugar feels low", not "stops blood sugar spikes".
 const STOP_SIGN = /\bemergency\b|\bstop\b(?!\s+(?:the |any |your |a |high |big )*(?:blood|sugar|glucose|insulin|spikes?|taking))/i;
+const NAMED = '(?:type [12] )?(?:diabet\\w*|pcos|pcod|thyroid(?: problems?)?|ibs|hypertension|high blood pressure|high cholesterol)';
+// "For someone with diabetes, brisk walking is good" is about walking; without the whole phrase "For someone , brisk" was left (live v91).
+const withoutWhose = (x: string) => { const y = x.replace(new RegExp(`(^\\W*|\\s)(?:for|in) (?:most |many )?(?:someone|anyone|people|those|adults?|a person|persons|individuals) (?:with|who (?:have|has)|living with) (?:your )?${NAMED}\\b(,?)`, 'gi'), (_m, lead: string, comma: string) => (/^\s$/.test(lead) ? comma : lead));
+  return y === x ? x : y.replace(/^(\W*)([a-z])/, (_m, a: string, b: string) => a + b.toUpperCase()); };
 const FOR_CONDITION = /\s+(?:for|with)\s+(?:your\s+|people with\s+)?(?:diabet\w*|pcos|pcod|thyroid|ibs|hypertension|high blood pressure|high cholesterol)\b|\b(?:diabet\w*|pcos|pcod|thyroid)[\s-]friendly\s+/gi;
 const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.split('\n').flatMap((l) => {
   const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !bad(s));
@@ -467,18 +476,67 @@ const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.s
 }).join('\n').trim() || reply;
 /** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
 export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:eat\w*|foods?|meals?|diet|sabzi|curry|spic\w+|salt\w*|oil\w*|sugar\w*|turmeric|haldi|ginger|berries|omega\S*)\b/i.test(s) && !/\b(?:doctors?|physio\w*|stop|swoll?en|swell\w*|medic\w*)\b/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
+// A mark, a Handbook reference or a link: the only sources a line can have. "Research" and "a study" are none.
+const SOURCED = /\[(?:H:|R\d|W\d)|\(Handbook: |https?:/i;
+const STUDY = /\b(?:(?<!your )(?:research|studies|trials|meta-?analys[ie]s|(?:systematic|cochrane) reviews?)|(?:an?|one|the|recent|another) (?:[\w-]+ )?(?:study|trial|review))\b[^.!?;:]{0,40}\b(?:shows?|shown|suggests?|found|finds?|indicates?|confirms?|proves?|supports?|says?|recommends?)\b|\b(?:evidence|science) (?:shows?|suggests?|indicates?|confirms?|says?|supports?)\b|\bcochrane\b|\b(?:scientifically|clinically) proven\b/i;
+// Named hormones and what a habit does to them. "Hormonal changes can hold water" is ordinary and stays.
+const HORMONE = /\b(?:(?:growth|stress|hunger)[ -]hormones?|cortisol|testosterone|insulin-like|igf-?1|hormon(?:e|al) (?:balance|regulation|levels?|production|release))\b/i;
+/** A sentence without its hormone claim, when the rest of it stands alone; '' when it does not. */
+function withoutHormone(s: string): string {
+  const end = /[.!?][*_)]*$/.exec(s)?.[0] ?? '';
+  // "recovery, protein synthesis and hormone balance" => "recovery and protein synthesis".
+  const x = s.replace(/(?:, ((?!which\b|and\b|so\b)[\w-]+(?: [\w-]+)?))?,? and hormon(?:e|al) (?:balance|regulation|levels?|production)\b/gi, (_m, before?: string) => (before ? ` and ${before}` : ''))
+    .replace(/, (?:(?:raises?|increases?|lowers?|reduces?) (?:cortisol|testosterone)|hormon(?:e|al) (?:balance|regulation|levels?|production))(?:(,)(?! and\b)|, and(?= ))/gi, (_m, comma?: string) => comma ?? ' and');
+  if (!HORMONE.test(x)) return x;
+  for (const m of [...x.matchAll(/,\s+(?:and (?=most|it|this)|which )|\s+to (?=regulate|balance|lower|boost|raise|reduce)/gi)].reverse()) {
+    const head = x.slice(0, m.index);
+    if (!HORMONE.test(head) && head.split(/\s+/).length > 3) return (head.match(/\*\*/g) ?? []).length % 2 ? '' : head + (end || '.');
+  }
+  return '';
+}
+/** Numbered lists that lost a line count on from 1. */
+export function renumbered(lines: string[]): string[] {
+  let was = 0, now = 0; // a new list starts where the numbers go back; points between the steps do not end one
+  return lines.map((l) => {
+    const n = Number(/^(\d+)[.)]\s/.exec(l)?.[1] ?? 0);
+    if (!n) return l;
+    now = n > was ? now + 1 : 1, was = n;
+    return l.replace(/^\d+/, String(now));
+  });
+}
+/**
+ * A study nobody can look up ("a Cochrane review found 23%") and hormone talk without a source, sentence by sentence;
+ * also what the app shows them told as news, and an offer to estimate food figures (live v91). Asked about hormones, those stay.
+ */
+export function withoutUnsourced(reply: string, message: string): string {
+  const bad = (s: string) => STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
+  const out: string[] = [];
+  for (const l of reply.split('\n')) {
+    if (l.includes('|') || SOURCED.test(l)) { out.push(l); continue; }
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter(Boolean), kept = all.filter((s) => !bad(s)).map((s) => (HORMONE.test(s) && !HORMONE.test(message) ? withoutHormone(s) : s)).filter(Boolean).join(' ');
+    if (kept === all.join(' ')) out.push(l);
+    else if (kept.replace(/[*_]+[^*_]*:[*_]*/g, '').trim()) out.push(mark + kept);
+  }
+  if (out.join('\n') === reply) return reply.replace(/, so it meets the safety criteria in the app\b/gi, '');
+  const text = renumbered(withoutEmptyHeadings(reply.split('\n'), out)).join('\n').replace(/, so it meets the safety criteria in the app\b/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+  return /[a-z]{3}/i.test(text) ? text : 'I have no checked source for an answer to that, so I will not guess.';
+}
 /** "Turmeric gives anti-inflammatory benefits", "curd aids digestion", "for sleep support": claims for a food that no source here backs (live v89). What they asked about, and a sentence with its source, stays. */
 export function withoutFoodClaims(reply: string, message: string): string {
   if (/\b(?:digest\w*|inflam\w*|sleep\w*|turmeric|haldi|metaboli\w*|immun\w*|detox\w*|gas|bloat\w*|acidity|constipat\w*)\b/i.test(message)) return reply;
   const food = '(?:curd|dahi|yogh?urt|milk|paneer|turmeric|haldi|cumin|jeera|ginger|garlic|almonds?|bananas?|oats|chickpeas|dal|spices?)';
   const cut = (s: string) => s
     .replace(/ (?:for|with) (?:(?:its|their|extra|added|some|natural|mild) )*anti-?inflammatory (?:benefits?|effects?|properties)\b/gi, '')
+    .replace(/ (?:for|to) (?:better digestion|(?:support|help|improve|aid|boost)(?: with)? (?:your )?(?:digestion|immunity|metabolism)(?: and (?:protein synthesis|absorption))?)(?=[*_]*\s*(?:[.,;|\n]|$))/gi, '')
+    .replace(/ [–—-] (?:both|these|this|it|they)? ?(?:also )?(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism)(?=[*_]*(?:[.,;|\n]|$))/gi, '')
+    .replace(/(?:,? and|,|,? with) antioxidants? (?:to|that|which) [^.,;|\n]+/gi, '')
+    .replace(/ to keep (?:your )?muscles relaxed\b/gi, '')
     .replace(/ (?:for|to) (?:better |good )?(?:sleep (?:support|quality)|(?:support|help|improve|aid) (?:your )?sleep(?: quality)?)(?=\s*(?:[.,;|\n]|$))/gi, '')
     .replace(/(?:,? and|,) (?:also )?(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism|sleep)\b(?: (?:with|for|of) [^.,;|\n]+)?/gi, '')
     .replace(/\b(?:also )?(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism|sleep) and (?=[a-z]+s\b)/gi, '')
     .replace(new RegExp(`(^|[.!?;|] ?)\\s*(?:[*_]*${food}[*_]*) (?:also )?(?:(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism|sleep)|(?:gives?|has|have|adds?|offers?|provides?) (?:[a-z]+ )?anti-?inflammatory (?:benefits?|effects?|properties)|is anti-?inflammatory)\\b[^.;|\\n]*[.;]?`, 'gi'), '$1');
   return reply.split('\n').map((l) => {
-    if (/\[|https?:|\b(?:stud(?:y|ies)|trial|Handbook)\b/i.test(l)) return l;
+    if (SOURCED.test(l)) return l;
     const now = cut(l);
     return now === l ? l : now.replace(/([;|.]) *; */g, '$1 ').replace(/\| +(?=\|)/g, '| – ').replace(/\| {2,}/g, '| ').replace(/(\| )([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
   }).filter((l, i, all) => !/^\s*(?:[-*•]|\d+[.)])?\s*$/.test(l) || !l.trim() && (all[i - 1] ?? '').trim() !== '').join('\n').trim() || reply;
@@ -506,7 +564,7 @@ export function withoutMedicalTips(reply: string): string {
   const trimmed = (x: string) => {
     if (!isTip(x)) return x;
     // "The safest exercise for people with diabetes is walking with resistance training": without the condition it is training.
-    const bare = x.replace(FOR_CONDITION, ' ').replace(/ +/g, ' ').trim();
+    const bare = (new RegExp(NAMED, 'i').test(x) ? withoutWhose(x) : x).replace(FOR_CONDITION, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/ +/g, ' ').trim();
     if (bare !== x && /\b(?:exercis\w*|training|walking|cycling|workouts?)\b/i.test(bare) && !isTip(bare)) return bare;
     for (const m of [...x.matchAll(/,?\s+(?:while|which|because|so that|as (?:they|it|this))\s+|,\s+(?=[a-z]+ing\b)/gi)].reverse()) {
       if (/^,\s+[a-z]+ing(?:\s*,|\s+(?:and|or)\b)/i.test(x.slice(m.index))) continue; // "walking, cycling, or swimming" is a list
@@ -519,7 +577,7 @@ export function withoutMedicalTips(reply: string): string {
   for (const line of reply.split('\n')) {
     if (line.includes('|')) { out.push(line.split('|').map((x) => (isTip(x) ? ' - ' : x)).join('|')); continue; }
     if (/^\s*(#+\s.*|\*\*[^*]+\*\*:?\s*)$/.test(line)) {
-      const title = line.replace(FOR_CONDITION, '');
+      const title = withoutWhose(line).replace(FOR_CONDITION, '');
       if (!isTip(title)) out.push(title);
       continue;
     }
