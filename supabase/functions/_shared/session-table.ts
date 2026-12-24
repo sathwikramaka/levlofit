@@ -393,8 +393,15 @@ function planDoses(reply: string, sheet: string | null): string {
 }
 
 /** "A cue for tomorrow's squat" with a rest day tomorrow (test bank 2026-12-24): it is the next session's, whichever day that is. */
-export function nextNotTomorrow(reply: string, sheet: string | null, today: string): string {
-  const days = parseWeek(sheet), at = days.findIndex((d) => d.date === today.slice(5));
+export function nextNotTomorrow(reply: string, sheet: string | null, today: string, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }): string {
+  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5));
+  // "Your next session (Thursday 24 Dec)" with nothing on Thursday: the day the app has.
+  const next = at < 0 ? undefined : days.slice(at).find((d) => d.moves.length);
+  if (next) reply = reply.replace(/\b((?:your|the) next (?:scheduled |planned )?(?:session|workout|training day|workout day)(?: (?:is|falls))?(?: on)?\s*[*_]*\(?[*_]*)((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow)\b(?!['’]s)([*_]*)((?:,? \d{1,2} [A-Z][a-z]{2,8})?)/gi, (m, lead: string, said: string, bold: string, date: string) => {
+    const named = /^today$/i.test(said) ? at : /^tomorrow$/i.test(said) ? at + 1 : days.findIndex((d, i) => i >= at && d.label.toLowerCase() === said.toLowerCase());
+    if (!days[named] || days[named].moves.length) return m; // next week's days are not in the sheet
+    return `${lead}${next.label}${bold}${date && ` ${Number(next.date.slice(3))} ${MONTHS[Number(next.date.slice(0, 2)) - 1]}`}`;
+  });
   if (at >= 0 && days[at + 1]?.moves.length) return reply;
   return reply.replace(new RegExp(String.raw`\b(t)omorrow['’]s (?=(?:\w+[ /-]){0,3}?(?:${SESSION}|${LIFT.source})\b)`, 'gi'), (_m, t: string) => (t === 'T' ? 'Your next ' : 'your next '));
 }

@@ -6,7 +6,7 @@
 // when the question is about training, movement or pain (isInjuryRelevant), at most INJURY_FACTS_IN_CONTEXT of them.
 import { weekForModel } from './session-table.ts';
 import { MOVES } from './swap.ts';
-import { withoutEmptyHeadings } from './red-flags.ts';
+import { renumbered, withoutEmptyHeadings } from './red-flags.ts';
 import { tagsFromWords } from './plan-engine.ts';
 import suppData from './supplements.json' with { type: 'json' };
 
@@ -769,7 +769,12 @@ export function withoutAvoided(reply: string, terms: string[]): string {
     if (!bad(l)) return [l];
     if (l.includes('|')) {
       const cells = l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-      if (bad(cells[0])) return []; // a list of foods: this one goes whole
+      if (bad(cells[0])) {
+        // "2 slices of bread with peanut butter": the bread stays (live v91). A dish that begins with the food goes whole.
+        const items = cells[0].split(/\s*\+\s*|\s+(?:with|and)\s+/i), left = items.filter((x) => !bad(x));
+        if (bad(items[0]) || !left.length || !/[a-z]{3}/i.test(left[0])) return [];
+        cells[0] = left.join(' + ');
+      }
       const cut = cells.map((c, k) => !k || !bad(c) ? c : /\+/.test(c) ? c.split(/\s*\+\s*/).filter((x) => !bad(x)).join(' + ') : sentences(c));
       // "Breakfast | Oats", with more of breakfast in the unnamed rows under it: the name stays for them.
       // A main meal of the day stays as an empty row, and the food code fills it: a day without breakfast is no day.
@@ -781,6 +786,35 @@ export function withoutAvoided(reply: string, terms: string[]): string {
   return /[a-z]{3}/i.test(out.replace(/^\s*\|[\s|:-]*$/gm, '')) ? out : reply;
 }
 
+/** What they asked about and their food settings rule out, when the answer leaves it out without a word: the bread with
+ * peanut butter of someone allergic to peanuts was gone from the table (live v91). '' when there is nothing to say. */
+export function leftOutLine(message: string, reply: string, terms: string[]): string {
+  if (!/\d|\b(?:protein|calori\w*|kcal|macros?|recipe|plan|make|cook|give|how (?:much|many))\b/i.test(message) || /\b(?:ate|had|eaten|logged|drank)\b/i.test(message)) return '';
+  const asked = restrictedMentions(message, terms), foods = asked.filter((t) => !asked.some((x) => x !== t && x.includes(t)));
+  const told = (t: string) => reply.split(/(?<=[.!?])\s+|\n+/).some((s) => new RegExp(`\\b${escape(t)}`, 'i').test(s) && /\b(?:allerg\w*|avoid\w*|skip\w*|le(?:ft|ave) (?:it |them )?out|settings?|exclud\w*|cannot|not (?:eat|suit\w*|include\w*|fit))\b|n['’]t\b/i.test(s));
+  const left = foods.filter((t) => !told(t) && !(t.includes(' ') && told(t.split(' ')[0])));
+  return left.length ? `I left out ${left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left.at(-1)}` : left[0]}, because your food settings exclude ${left.length > 1 ? 'them' : 'it'}.` : '';
+}
+/** "**You cannot eat paneer.** I must correct that assumption.", to a vegan who never named it (live v91). A sentence that
+ * says more ("so use tofu", "check labels") stays, and so does the answer when [said] names the food. */
+export function withoutNeedlessRefusals(reply: string, terms: string[], said: string): string {
+  const asked = restrictedMentions(said, terms, false), word = terms.filter((t) => !asked.includes(t)).map((t) => `${escape(t)}(?:e?s)?`).sort((a, b) => b.length - a.length).join('|');
+  if (!word) return reply;
+  const refusal = new RegExp(`^[\\W_]*(?:(?:note|remember|also|so)[:,]? (?:that )?)?you (?:can(?:not|['’]t| not)|must not|should not|shouldn['’]t|do not|don['’]t) (?:eat|have|use|consume) (?:any )?(?:${word})(?:(?:,? (?:and|or)|,) (?:${word}))*[\\W_]*$`, 'i');
+  const fluff = /\bcorrect (?:that|this|the|my) (?:assumption|mistake|error)\b|^\W*(?:this|that|it) is an? (?:\w+ )?(?:exclusion|restriction)\b|^\W*you must (?:stick|keep) to [\w -]+ only\W*$/i;
+  let cut = false;
+  const out = reply.split('\n').flatMap((l) => {
+    if (l.includes('|')) return [l];
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
+    if (!all.some((s) => refusal.test(s))) return [l];
+    cut = true;
+    const left = all.filter((s) => !refusal.test(s) && !fluff.test(s)).join(' ');
+    return /[a-z]{3}/i.test(left) ? [mark + left] : [];
+  });
+  if (!cut) return reply;
+  const text = renumbered(out).join('\n').trim();
+  return text || reply;
+}
 export function restrictedFooter(mentions: string[]): string {
   return `\n\n**Check:** this reply mentions ${mentions.join(', ')}, which your food settings exclude. Skip ${mentions.length > 1 ? 'them' : 'it'} and pick something you can eat.`;
 }

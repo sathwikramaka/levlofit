@@ -226,9 +226,12 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
 // "25 g dry soya chunks + re-hydrated + tossed + spices": how it is made is no food of its own (live test 2026-12-23).
 const HOW_ONLY = /^(?:re-?hydrated|soaked|tossed|boiled|steamed|cooked|drained|squeezed|rinsed|washed|chopped|sliced|diced|grated|mashed|crumbled|cubed|mixed|seasoned|sprinkled|crushed|peeled|warmed|chilled|roasted|grilled|saut[ée]+d|stir[- ]?fried|lightly|well|warm|hot|cold|plain|in|and|then|\s|-)+$/i;
 /** Items of a food cell: split on "+", ";", commas, "with", "and" and line breaks outside brackets. */
-const itemsOf = (cell: string) =>
+const itemsOf = (cell: string) => {
+  // "Smoothie: 150 ml milk + 1 banana", "300 ml smoothie (1 banana + 300 ml milk": the foods count, the drink's name is none (live v91).
+  cell = cell.replace(/^\W*(?:[a-z-]+ ){0,2}(?:smoothie|(?<!protein )shake|milkshake|bowl|parfait|sandwich|chaat|salad)\s*:\s*(?=[\d½¼¾])/i, '').replace(/(^|\+\s*)(?:\d+\s*ml\s+)?(?:[a-z-]+ )?(?:smoothie|milkshake)\s*\(((?=[^()]*\+)[^()]*(?:\([^()]*\)[^()]*)*)\)?/gi, '$1$2');
   // "40 g dry oats (soaked in 200 ml milk)" is two foods with two amounts; "seeds (sunflower + sesame)" is one.
-  cell.replace(/\(\s*(?:soaked|cooked|mixed|stirred|made|boiled)\s+(?:in|with)\s+(\d+\s*(?:ml|g)\s[^(),;]*)[^()]*\)/gi, '+ $1').split(/\s*\+\s*(?![^()\d]*\))|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|\son\s(?=[^,;+|]*\b(?:bread|toast)\b)|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^\d+ ?ml (?:of )?(?:hot |boiling |warm |cold )water$/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s) && !HOW_ONLY.test(plainText(s))); // "pair with milk": the verb is not a food
+  return cell.replace(/\(\s*(?:soaked|cooked|mixed|stirred|made|boiled)\s+(?:in|with)\s+(\d+\s*(?:ml|g)\s[^(),;]*)[^()]*\)/gi, '+ $1').split(/\s*\+\s*(?![^()\d]*\))|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|\son\s(?=[^,;+|]*\b(?:bread|toast)\b)|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^\d+ ?ml (?:of )?(?:hot |boiling |warm |cold )water$/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s) && !HOW_ONLY.test(plainText(s))); // "pair with milk": the verb is not a food
+};
 // Next to no protein or energy: not counted, but no reason to leave the day's portions unfitted.
 const SIDE = /^(?:[\d.½¼/]+|salads?|green|side|mixed|fresh|small|large|medium|vegetables?|veg|veggies|sabzi|onions?|lemon|lime|salt|cinnamon|spices?|herbs?|coriander|chutney|pickle|water|tea|coffee|green|black|jeera|cumin|haldi|turmeric|pinch|bowl|cup|plate|glass|of|or|a|and|in|g|ml|fruit|seasonal|\W)+$/i;
 const TRACE = /^(?:pinch|[\d¼½¾./]+|tsp|tbsp|cardamom|elaichi|ginger|garlic|masala|chaat|garam|chill?i|flakes|mustard seeds|curry leaves|powder|mint|salt|pepper|spices?|herbs?|water|lemon|lime|coriander|turmeric|haldi|cumin|jeera|cinnamon|tea|of|and|a|or|juice|seasonal|seeds?|leaves|fresh|chopped|minced|slit|ice|cubes|black|green|herbal|chamomile|warm|lukewarm|\s)+$/i;
@@ -707,6 +710,8 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
   if (!isList) rows = rows.map((r) => (r.cells.flat().length ? r : { ...r, cells: r.cells.map(() => []), rest: r.rest.map(() => '') }));
   for (const r of rows) if (!isList && r.cells.length && !r.cells.flat().length) r.cells[0] = stopgap(r.label, rows.flatMap((x) => x.cells.flat().filter(isItem).map((p) => p.item)), facts, l).map((item) => ({ item, said: false }));
   rows = rows.filter((r) => r.cells.flat().length);
+  // The same food twice in a list of foods is one line.
+  if (isList) rows = rows.filter((r, i) => { const id = (x: Row) => x.cells.flat().map((p) => (isItem(p) ? label(p.item) : '?')).join('+'); return id(r).includes('?') || !rows.slice(0, i).some((x) => id(x) === id(r)); });
   // "200 ml milk + 40 ml milk" in one meal is one food.
   if (!isList) for (const r of rows) {
     const first = new Map<Food, Item>();
@@ -888,7 +893,9 @@ export function plannedTable(sheet: string | null): string[] | null {
 
 const Q = String.raw`[*_]*[≈~+]?\s*(?:about\s+)?(\d{1,3}(?:[, ]\d{3})+|\d+(?:\.\d+)?)(?:\s*[-\u2010-\u2014]\s*(\d[\d,]*(?:\.\d+)?))?`;
 const NUTRIENTS = 'protein|carb(?:s|ohydrates?)?|fat|fib(?:re|er)';
-const FIGURE = new RegExp(String.raw`${Q}\s*g(?:rams?)?[*_]*\s+(?:more\s+|extra\s+|total\s+)?(?:of\s+)?[*_]*(?:${NUTRIENTS})\b|\b(?:${NUTRIENTS})[*_]*\s*[:=≈~]\s*${Q}\s*g\b|${Q}\s*k?cal(?:ories)?\b|${Q}\s*g(?=\s+per\s+100\s*g)`, 'gi');
+// "about 10 g of high-quality protein" is a figure as much as "10 g of protein" (live v91); "30 g whey protein" is powder.
+const KIND_OF = String.raw`(?:(?:(?:high|good|top)[\s\u2010-\u2014-]quality|quality|complete|lean|solid|vegetarian|vegan|animal|dairy|plant(?:[\s\u2010-\u2014-]based)?|(?:fast|slow)[\s\u2010-\u2014-](?:digesting|acting)|healthy|complex)\s+){0,2}`;
+const FIGURE = new RegExp(String.raw`${Q}\s*g(?:rams?)?[*_]*\s+(?:more\s+|extra\s+|total\s+)?(?:of\s+)?[*_]*${KIND_OF}(?:${NUTRIENTS})\b|\b(?:${NUTRIENTS})[*_]*\s*[:=≈~]\s*${Q}\s*g\b|${Q}\s*k?cal(?:ories)?\b|${Q}\s*g(?=\s+per\s+100\s*g)`, 'gi');
 const macroOf = (figure: string): Macro | null => (/cal/i.test(figure) ? 'kcal' : /carb/i.test(figure) ? 'carb_g' : /fat/i.test(figure) ? 'fat_g' : /fib/i.test(figure) ? null : 'protein_g');
 const GAP = /\b(gap|short|still need|more protein|more grams|left over|remaining|until you (reach|hit)|to (reach|hit|close) (the|your))\b/i; // talk of what the day misses
 const SOURCE = /^\W*food figures\b[^.]*\b(?:from|database|app)\b|\b(?:this|these|the|that) (?:figures?|values?|numbers?|data)\b[^.]{0,20}\b(?:comes?|is|are|taken) (?:directly |straight )?from\b|\b(IFCT|USDA|FoodData|Food Composition Tables?)\b|\b(values|figures|amounts)\b[^.]{0,40}\b(in|from) (your|the) plan\b/i;
@@ -1822,7 +1829,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const text = flat.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   // With a table, a food that went with its sentence is not named again, unless they asked about it.
   const shown = plainText(`${text} ${l.message}`).toLowerCase();
-  const unsaid = [...new Set(missing)].filter((m) => !(l.person?.powder === 'no' && POWDER.test(m)) && (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
+  // Nor a food the table has counted under another word ("toast" is its bread), nor one a note has named already.
+  const counted = (m: string) => used.some((f) => f.re.test(m) || /\b(?:bread|toast)\b/i.test(m) && /\bbread\b/.test(f.name)), noted = [...text.matchAll(/no checked figures for[^.\n]*/gi)].join(' ').toLowerCase();
+  const unsaid = [...new Set(missing)].filter((m) => !(tables && counted(m)) && !noted.includes(m.toLowerCase()) && !(l.person?.powder === 'no' && POWDER.test(m)) && (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
   const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
   return (text + none + extra + (unsaid.length ? `\n\nI have no checked figures for ${list(unsaid)}, so I have not given any.` : '') +

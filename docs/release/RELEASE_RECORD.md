@@ -2,6 +2,12 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: correction to the v91 live test, and its faults fixed in code (no deploy)
+
+- Pull request 53 (the v91 record) merged into `levlo/handbook-book` (`361d192`).
+- Two faults listed under v91 below were none. "Next session (Thursday 24 Dec)" was right: Thursday was a training day in the week sent with that question. The bench days differed because the two questions were sent with two different weeks.
+- The others are fixed in code with tests on the sentences the live coach wrote. Live is still v91: the fixes wait for a coach deploy.
+
 ## 2026-12-24: coach-chat v91 (faults of v89 and v90, figures for tofu, hung curd, peanut butter and bread; owner-approved: merge, this deploy and live questions)
 
 - Pull request 52 merged into `levlo/handbook-book` (`68f3083`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.

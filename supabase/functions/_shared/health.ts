@@ -126,14 +126,34 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
 const FOLLOW_UP = /\b(then|instead|still|anyway|it|that|this(?! (week|month|exercise|move|session|workout|plan|meal))|until|meanwhile|rest|started|since|ago|better|worse|light|easy|gentle|today|tomorrow|now|medicines?|home remed\w*)\b|\b(can|should|could|may|shall) i\b|\bwhat (should|can|do|could) i (do|eat|take|drink)\b/i;
 const THANKS = /^\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
 
+// "When I am better, what is a high protein lunch?" (live v91): a meal for later is food talk. What to eat now, to get
+// better or until then stays with the doctor, and so do training, medicines and a condition by name.
+const WHEN_WELL = /\b(?:when|once|after|as soon as) i(?:['’]?m| am| get| feel| have)?(?: (?:fully|all|completely|feeling))? (?:better|well|fine|ok(?:ay)?|recover(?:ed)?|healthy)(?: again)?\b(?! enough)/i;
+const NOT_LATER = /\b(?:now|today|tonight|still|until|till|meanwhile|instead|to (?:get|feel|become|be) (?:better|well)|medicines?|tablets?|pills?|remed\w*)\b/i;
+/** Whether they ask only about food for when they are well again, after being sent to a doctor for [about]. */
+export const asksForWhenWell = (message: string, about: string) => WHEN_WELL.test(message) && EATING.test(message) && !TRAINING.test(message) && !NOT_LATER.test(message)
+  && !CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(`${about}\n${message}`));
+export const WELL_RULE = 'THEY WERE TOLD TO SEE A DOCTOR and now ask only about food for when they are well again. Answer that for a normal healthy day. Say nothing about the illness, its cause, or food or drink for it.';
+export const WELL_LINE = 'This is for when you are well again. Until then, follow what your doctor tells you.';
+/** The AI's answer without a word on the illness; the line about the doctor is added by code. */
+export const withoutIllness = (reply: string) => reply.split('\n').flatMap((l) => {
+  if (l.includes('|')) return [l];
+  const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
+  const left = all.filter((s) => !/\b(?:loose motions?|diarrh\w*|stomach|tummy|gut|fever|vomit\w*|nausea|illness|infection|sick(?:ness)?|electrolytes?|ors|rehydrat\w*|gentle on|easy to digest|bland|recover\w* from)\b/i.test(s) || /\bsoya?\b/i.test(s) && /\brehydrat/i.test(s));
+  return left.length === all.length ? [l] : left.length ? [mark + left.join(' ')] : [];
+}).join('\n').trim() || 'A normal plate works: a protein food you like, a grain such as rice, and vegetables. Tell me the foods you want, and I will write it with amounts.';
+
 /** The health topic a follow-up still belongs to, right after a "see a doctor" reply; [rows] newest first. Read again
  * with what is saved now, so adding the condition in the app opens the coach. The prompt alone did not hold here: the
  * model answered "what should I eat then?" after a fever (Docker test 2026-12-23). */
-export function healthFollowUp(message: string, rows: { role: string; content: string }[], saved: Saved): ReturnType<typeof healthTopic> {
-  if (!FOLLOW_UP.test(message) || THANKS.test(message)) return null;
-  for (let i = 0; rows[i]?.role === 'assistant' && rows[i].content.startsWith(DOCTOR_REPLY); i += 2) {
-    const t = rows[i + 1]?.role === 'user' ? healthTopic(rows[i + 1].content, saved) : null;
-    if (t) return t;
+export function healthFollowUp(message: string, rows: { role: string; content: string }[], saved: Saved): ReturnType<typeof healthTopic> | { ask: 'later'; condition?: undefined } {
+  if (!FOLLOW_UP.test(message) && !WHEN_WELL.test(message) || THANKS.test(message)) return null;
+  for (let i = 0; rows[i]?.role === 'assistant'; i += 2) {
+    const asked = rows[i + 1]?.role === 'user' ? rows[i + 1].content : '';
+    // An answer about food for later does not end it: "what can I eat now?" right after it is still about the illness.
+    if (!rows[i].content.startsWith(DOCTOR_REPLY)) { if (rows[i].content.includes(WELL_LINE)) continue; break; }
+    const t = healthTopic(asked, saved);
+    if (t) return t.ask === 'doctor' && !t.condition && asksForWhenWell(message, asked) ? { ask: 'later' } : t;
   }
   return null;
 }

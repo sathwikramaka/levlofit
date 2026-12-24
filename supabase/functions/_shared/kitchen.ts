@@ -104,6 +104,14 @@ export const eatsOut = (message: string) => EATS_OUT.test(message) && !toolsIn(m
 const NOT_THIS = /\b(?:no|not|never|without|skip|avoid|instead of|rather than|needs|need(?! to\b)|requires?|unless|if you (?:get|have|buy))\b|n['’]t\b/i;
 const COOKED = /\b(?:rotis?|chapat\w+|parathas?|phulkas?|idlis?|dosas?|upma|khichdi|chillas?|cheelas?|rajma|chole|chicken|fish|mutton|curr(?:y|ies)|sabzi|pulao|biryani|kheer|halwa|pasta|noodles|daliya|dalia|besan|(?:toor|chana|urad|cooked) dal)\b/i;
 /** The words of an answer without steps and foods that need a stove. What they ate, the mess, and "no stove needed" stay. */
+/** "Soak the soya chunks and poha overnight" (live v91): minutes in hot water do it. Oats, dal, chana and rajma keep their night. */
+export const withSoakTimes = (reply: string) => (!/\bovernight\b/i.test(reply) ? reply : reply.split('\n').map((l) => (/^\s*\|/.test(l) ? l : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).map((s) => {
+  const soya = /\bsoya?\b(?! milk)/i.test(s), poha = /\bpoha\b/i.test(s);
+  if (!soya && !poha || !/\bovernight\b/i.test(s) || !/\bsoak\w*/i.test(s) || /\b(?:oats?|dals?|chana|chickpeas?|rajma|beans?|lentils?|moong|almonds?|no need|not|never)\b|n['’]t\b/i.test(s)) return s;
+  const mark = /^(?:\s*(?:[-*•]|\d+[.)])\s+)?(?:\*\*[^*]+\*\*:?\s*(?:[–—:-]\s*)?)?/.exec(s)![0].replace(/\*\*[^*]*\bovernight\b[^*]*\*\*:?\s*(?:[–—:-]\s*)?/i, '');
+  return `${mark}${[soya && 'Soya chunks need only 10 minutes in boiling water', poha && `${soya ? 'poha' : 'Poha needs'} 3 to 4 minutes${soya ? '' : ' in just-boiled water'}`].filter(Boolean).join(' and ')}, so nothing has to soak overnight.`;
+}).join(' '))).join('\n'));
+
 export function withinKitchen(reply: string, k: Kitchen, message: string): string {
   // Soya chunks only soften in hot water.
   reply = reply.replace(/\b(soya? chunks?\b[^.|\n]{0,40}\bin )(?:cold|room-temperature|plain) water\b/gi, '$1hot water');

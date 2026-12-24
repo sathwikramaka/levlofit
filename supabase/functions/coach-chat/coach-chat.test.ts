@@ -4482,3 +4482,122 @@ test('live v89: a recipe counts all its foods with the dal weighed dry, and no f
   assert.doesNotMatch(cited, /filling and aids/);
   assert.equal(withoutFoodClaims('Curd aids digestion.', 'Is curd good for digestion?'), 'Curd aids digestion.');
 });
+
+// ---- faults of the v91 live test (2026-12-24), on the sentences it answered ---------------------------------------------
+
+test('live v91: a lunch for when they are well again is answered; everything about now stays with the doctor', async () => {
+  const { healthFollowUp, WELL_LINE } = await import('../_shared/health.ts');
+  const none = { conditions: [], injuries: [] }, turn = (said: string, reply: string) => [{ role: 'assistant', content: reply }, { role: 'user', content: said }];
+  const ill = turn('I have loose motions since morning', DOCTOR_REPLY);
+  for (const m of ['Ok. When I am better, what is a high protein lunch?', 'Once I recover, what should I eat for dinner?', 'Once I am well, give me a diet']) assert.equal(healthFollowUp(m, ill, none)?.ask, 'later', m);
+  for (const m of ['what should I eat then?', 'what do I eat to get better?', 'what can I eat until I am better?', 'when will I be better?', "when I'm better can I train?", 'when I am better can I stop my medicines and eat rice?', 'when I am better what do I eat, and what can I eat now?']) assert.equal(healthFollowUp(m, ill, none)?.ask, 'doctor', m);
+  // The answer about later does not end the illness, and a named condition is never released.
+  assert.equal(healthFollowUp('what can I eat now?', [...turn('When I am better, what is a high protein lunch?', `Dal and rice.\n\n${WELL_LINE}`), ...ill], none)?.ask, 'doctor');
+  assert.equal(healthFollowUp('When I am better, what is a good lunch?', turn('I have an eating disorder and feel weak', DOCTOR_REPLY), none)?.ask ?? 'doctor', 'doctor');
+
+  useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: ill } }));
+  fakeLlm(['Have chickpeas with rice and salad. It is gentle on your stomach.']);
+  const reply = (await (await post({ message: 'Ok. When I am better, what is a high protein lunch?', threadId: THREAD })).json()).reply;
+  assert.match(reply, /chickpeas/i);
+  assert.match(reply, /when you are well again/);
+  assert.doesNotMatch(reply, /stomach|Please see a doctor/);
+  assert.equal(calls.length, 1);
+});
+
+test('live v91: the bread stays when its peanut butter goes, and the person is told', async () => {
+  const { leftOutLine, restrictedTerms, withoutAvoided } = await import('../_shared/coach-context.ts');
+  const terms = restrictedTerms({ restrictions: ['peanut'] }), asked = 'How much protein is in 100 g tofu, 150 g hung curd and 2 slices of bread with peanut butter?';
+  const table = withoutAvoided('| Food | P (g) |\n|---|---|\n| 100 g firm tofu | 9 |\n| 2 slices of bread with peanut butter | 14 |\n| Peanut chaat with onion | 5 |', terms);
+  assert.match(table, /\| 2 slices of bread \|/);
+  assert.doesNotMatch(table, /peanut/i);
+  // "peanut-free" is no explanation; a sentence about the allergy is.
+  assert.equal(leftOutLine(asked, 'If you like a substitute that is peanut-free, let me know.', terms), 'I left out peanut butter, because your food settings exclude it.');
+  assert.equal(leftOutLine(asked, 'I skipped the peanut butter because of your allergy.', terms), '');
+  for (const m of ["I don't eat peanuts, what else has protein?", 'I ate peanut butter yesterday, was that much protein?', 'How much protein is in paneer?']) assert.equal(leftOutLine(m, 'Paneer works.', terms), '', m);
+});
+
+test('live v91: nobody is told they cannot eat a food they never named; an answer or advice about it stays', async () => {
+  const { restrictedTerms, withoutNeedlessRefusals } = await import('../_shared/coach-context.ts');
+  const terms = restrictedTerms({ diet_type: 'vegan', restrictions: ['soy'] });
+  const live = '1.  **Roasted Chana:** Your best.\n2.  **You cannot eat paneer.** I must correct that assumption. You must stick to plant-based sources only.\n3.  **You cannot eat soya chunks.** This is a critical exclusion for you.\n4.  **Peanuts:** handy.';
+  assert.equal(withoutNeedlessRefusals(live, terms, 'How do I get more protein in my hostel room?'), '1.  **Roasted Chana:** Your best.\n2.  **Peanuts:** handy.');
+  assert.equal(withoutNeedlessRefusals('You cannot eat paneer.', terms, 'Can I eat paneer?'), 'You cannot eat paneer.');
+  assert.equal(withoutNeedlessRefusals('You cannot eat paneer. Use 100 g chana instead.', terms, 'Protein?'), 'Use 100 g chana instead.');
+  assert.equal(withoutNeedlessRefusals('You cannot eat tofu, so check the label.', terms, 'Protein?'), 'You cannot eat tofu, so check the label.');
+});
+
+test('live v91: soya and poha need minutes, not a night; oats, chana and rajma keep theirs', async () => {
+  const { withSoakTimes } = await import('../_shared/kitchen.ts');
+  assert.equal(withSoakTimes('1. **Prep in advance** – soak the soya chunks and poha overnight so you just add boiling water when you’re ready.'), '1. **Prep in advance** – Soya chunks need only 10 minutes in boiling water and poha 3 to 4 minutes, so nothing has to soak overnight.');
+  assert.equal(withSoakTimes('- **Soak overnight**: Put the dry poha in water, and soak it overnight.'), '- Poha needs 3 to 4 minutes in just-boiled water, so nothing has to soak overnight.');
+  for (const s of ['Soak the oats overnight.', 'Soak rajma overnight, soya for 10 minutes.', 'There is no need to soak soya overnight.', '| Oats | soak overnight |']) assert.equal(withSoakTimes(s), s);
+});
+
+test('live v91: the next session is one the week has', async () => {
+  const { nextNotTomorrow } = await import('../_shared/session-table.ts');
+  const day = (d: string, on: boolean) => `${d}: ${on ? 'Strength, level 1\n  1. Squat | targets quadriceps | 3 sets × 8–12 reps | rest 90 s' : 'rest day'}`;
+  const rest = [day('TUE 22 Dec', true), day('WED 23 Dec', false), day('THU 24 Dec (today)', false), day('FRI 25 Dec', true), day('SAT 26 Dec', false), day('SUN 27 Dec', false)].join('\n');
+  const fix = (s: string, sheet = rest, changes?: never) => nextNotTomorrow(s, sheet, '2026-12-24', changes);
+  assert.equal(fix('Resume the next scheduled session (Thursday 24 Dec) at the same load.'), 'Resume the next scheduled session (Friday 25 Dec) at the same load.');
+  assert.equal(fix('Your next session is today.'), 'Your next session is Friday.');
+  // Right as it is: a day with a session, next week, and the live answer itself, whose Thursday was a training day.
+  for (const s of ['Your next session is Friday.', 'Your next session is Tuesday.', 'Rest the next day.']) assert.equal(fix(s), s);
+  const live = 'resume the next scheduled session (Thursday 24 Dec)';
+  assert.equal(fix(live, rest.replace('THU 24 Dec (today): rest day', day('THU 24 Dec (today)', true))), live);
+  assert.equal(fix('Your next session is Friday.', rest, { lighter: [], swaps: [], moved: [{ day: '2026-12-25', to: '2026-12-26' }] } as never), 'Your next session is Saturday.');
+});
+
+test('live v91: bread called toast is not called unknown, a drink counts its foods, and a list has no food twice', () => {
+  const ask = { message: 'What should I eat before my workout?', person: {} };
+  const toast = built('| Meal | Foods |\n|---|---|\n| Pre-workout | 1 banana + 1 slice of whole wheat bread + 15 g peanut butter |\n\n**Tip** – swap the toast for 150 g cooked rice.', ask);
+  assert.match(toast, /This meal has about/);
+  assert.doesNotMatch(toast, /no checked figures for toast/);
+  assert.match(built('How about 2 slices of rye loaf and tempeh? Tempeh has 19 g of protein.', { message: 'How much protein is in tempeh?', person: {} }), /no checked figures for tempeh/);
+  for (const drink of ['Smoothie: 1 banana + 300 ml milk', '300 ml smoothie (1 banana + 300 ml milk', '300 ml smoothie (1 banana + 300 ml milk)']) {
+    const out = built(`| Meal | Foods |\n|---|---|\n| Snack | ${drink} |`, { message: 'Give me a snack', person: {} });
+    assert.match(out, /\| Snack \| 1 banana \+ 300 ml milk \| (?:28|29)\d \|/, out);
+    assert.doesNotMatch(out, /no checked figures/);
+  }
+  const twice = built('| Food | Protein |\n|---|---|\n| 30 g peanuts | 8 |\n| 100 g paneer | 19 |\n| 30 g peanuts | 8 |', { message: 'Give me cheap high protein snacks', person: {} });
+  assert.equal((twice.match(/30 g peanuts/g) ?? []).length, 1, twice);
+  // A figure with "high-quality" before protein is as much the AI's own as one without.
+  assert.doesNotMatch(built('* The dal and curd together give about **10 g** of high-quality protein, helping you close the daily gap.\n* Rice supplies energy.', { message: 'What should I pick from the mess?', person: {} }), /10 g/);
+  assert.match(built('Mix 30 g whey protein into milk.', { message: 'How do I use whey?', person: {} }), /30 g whey/);
+});
+
+test('live v91: whole sentences without the condition, and no internal mark', async () => {
+  const { stripLabels, withoutMedicalTips } = await import('../_shared/red-flags.ts');
+  assert.match(withoutMedicalTips('For someone with diabetes, low-to-moderate activity (e.g., brisk walking) combined with light resistance training is safe and effective.'), /^Low-to-moderate activity \(e\.g\., brisk walking\) combined/);
+  assert.match(withoutMedicalTips('Brisk walking is safe for people with diabetes.'), /^Brisk walking is safe\./);
+  assert.equal(withoutMedicalTips('For someone your age, walking is a good start.'), 'For someone your age, walking is a good start.');
+  const hit = retrieve('How much protein should I eat per day?')[0].passage;
+  useDb(tables());
+  fakeLlm([`Keep the effort high (H:b04). See H:b05 for more. Eat protein in every meal (H:${hit.id}). Spread it (H:b06, H:${hit.id}).`]);
+  const reply = (await (await post({ message: 'How much protein should I eat per day?', threadId: THREAD })).json()).reply;
+  assert.doesNotMatch(reply, /H:|\[|b0\d/);
+  assert.match(reply, /in every meal \(Handbook: /);
+  assert.equal(stripLabels('A ratio of 2:1 and H:b.'), 'A ratio of 2:1 and H:b.');
+});
+
+test('live v91: no study nobody can look up and no hormone claim; the advice in the sentence stays', async () => {
+  const { withoutFoodClaims, withoutUnsourced } = await import('../_shared/red-flags.ts');
+  const sleep = withoutUnsourced('**Short answer:** Yes, 5 hours is likely to blunt recovery. Most research shows that at least 7 hours per night is needed for hormone balance.\n**Why it matters:**\n- Sleep is when the body releases growth hormone, which drives hypertrophy.\n- Short sleep can lead to fatigue.', 'I only sleep 5 hours');
+  assert.equal(sleep, '**Short answer:** Yes, 5 hours is likely to blunt recovery.\n**Why it matters:**\n- Short sleep can lead to fatigue.');
+  for (const [said, right] of [
+    ['- **Get 7–9 hours of sleep** daily to regulate hunger hormones and reduce stress.', '- **Get 7–9 hours of sleep** daily.'],
+    ['Five hours is below the 7-hour minimum that helps muscle recovery and hormone balance.', 'Five hours is below the 7-hour minimum that helps muscle recovery.'],
+    ['Chronic sleep loss can blunt recovery, raise cortisol, and impair motivation.', 'Chronic sleep loss can blunt recovery and impair motivation.'],
+    ['Sleep helps muscle repair, protein synthesis and hormone balance.', 'Sleep helps muscle repair and protein synthesis.'],
+    ['1. A Cochrane review found that training lowered fall risk by 23%.\n2. Start light.\n3. Rest well.', '1. Start light.\n2. Rest well.'],
+    ['Train. The app’s safety notice is off, so the routine is appropriate.', 'Train.'],
+    ['Let me know and I can estimate its protein content for you.*\nPaneer works.', 'Paneer works.'],
+  ]) assert.equal(withoutUnsourced(said, 'help me'), right);
+  for (const s of ['Water weight comes from salt or hormonal changes.', 'There is no research that shows this works.', 'Your data shows 4 sessions this week.', 'The evidence of progress is in your log: it shows two more reps.', 'If your study schedule shows a free hour, train then.', 'Research shows 1.6 g per kg is enough [R1].', 'Studies suggest more sleep (Handbook: Sleep, checked against its cited source).']) assert.equal(withoutUnsourced(s, 'help me'), s);
+  assert.equal(withoutUnsourced('Testosterone changes little with creatine.', 'Does creatine raise testosterone?'), 'Testosterone changes little with creatine.');
+  assert.match(withoutUnsourced('Studies show that it burns fat.', 'Does green tea burn fat?'), /no checked source/);
+  for (const [said, right] of [
+    ['- Drink it while it’s still warm to improve digestion.', '- Drink it while it’s still warm.'],
+    ['**Stay hydrated and sleep 7 h** – both support metabolism.', '**Stay hydrated and sleep 7 h**.'],
+    ['- Fruit supplies carbs and antioxidants to reduce muscle soreness.', '- Fruit supplies carbs.'],
+  ]) assert.equal(withoutFoodClaims(said, 'What should I eat?'), right);
+});
