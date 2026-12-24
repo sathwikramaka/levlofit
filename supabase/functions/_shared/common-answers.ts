@@ -851,6 +851,59 @@ Is your plan set up with a powder? Then it already counts it. You can see that u
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
   },
   {
+    id: 'stitch', need: [/\b(?:stitch|side (?:pain|ache|cramp))\b/, /\b(?:run|running|jog|jogging|cardio|stop|avoid|prevent|get|getting)\b/], words: 'stitch stitches side pain ache cramp run running jog jogging cardio stop avoid prevent get getting rid keep always while when during',
+    not: /\b(?:chest|surgery|wound|left arm)\b/,
+    fact: 'Running stitch: common (about 7 in 10 runners in a year), worse after eating and with sweet drinks; avoid large meals and drinks for 2 hours before; nothing is well proven to stop one that has started.',
+    answer: `Start with what you eat and drink before the run. A stitch comes more easily after a meal, and sweet drinks are the worst for it.
+
+- **Before:** no large meal and no large drink in the 2 hours before you run. Small sips are fine.
+- **During:** run tall, not bent forward.
+- **In the week:** core work may help, and your plan's strength sessions count.
+- **When it comes:** slow down or walk until it goes. No trick to stop it is well proven.
+
+It is common: about 7 in 10 runners get one in a year. **Stop and see a doctor** if the pain is in your chest, does not go away when you rest, or keeps coming back without running.`,
+    source: 'Morton, Sports Medicine, 2015',
+  },
+  {
+    id: 'abs', need: [/\b(?:abs|six[- ]?pack|core|crunches|sit-?ups)\b/, /\b(?:every ?day|daily|get|see|show|visible|weeks?|days?|months?|how|often|need)\b/], words: 'abs ab six pack sixpack core crunches situps sit-ups every day everyday daily get see show visible in weeks week days month months how often fast quickly train training work workout times a exercise exercises best want',
+    not: /\b(?:pain|hurts?|diastasis|surgery|sore|plank)\b/,
+    fact: 'Visible abs need low body fat over the whole body, from a calorie gap over months; ab exercises build the muscle but took no fat off the belly in a 6-week study; no need to train abs every day.',
+    answer: `Abs show when there is little fat over them, and that comes from your food and your whole week, not from more crunches. In a study, six weeks of ab exercises alone took no fat off the belly.
+
+- **Food first:** keep to your plan's calories, with protein in every meal.
+- **Train your whole body.** Squats, presses and rows work your middle too.
+- **Ab exercises:** two or three times a week is plenty, for 2 or 3 sets, made harder over time. They need rest days like any other muscle.
+- **Time:** think in months, not in weeks. Where fat comes off last is not in your hands.
+
+You do not need a six-pack to be fit or strong. Going very lean is hard to keep up, and not healthy for everyone.`,
+    source: 'Vispute, Journal of Strength and Conditioning Research, 2011; Levlofit Handbook, body fat',
+  },
+  {
+    id: 'oil', need: [/\b(?:oils?|ghee|butter)\b/, /\b(?:best|better|which|good|healthy|healthiest|cooking|cook|bad)\b/], words: 'oil oils ghee butter best better which good healthy healthiest cooking cook bad use indian mustard sunflower groundnut olive coconut soybean rice bran kitchen food weight loss vs what kind type of',
+    not: /\b(?:hair|skin|massage|fish|peanut|almond|body|much|many|calories)\b/, anyone: true,
+    fact: 'Cooking fat (WHO): oils rich in unsaturated fat (soybean, sunflower, corn, rapeseed) in place of butter and ghee; all oils have about the same calories, so the amount counts.',
+    answer: `Take a plant oil that is liquid at room temperature, such as sunflower, soybean, rapeseed (canola) or olive oil. The World Health Organization advises oils like these in place of butter and ghee.
+
+- **The amount counts more than the brand.** All oils have about the same calories, so measure it with a spoon and do not pour from the bottle.
+- **Ghee, butter, coconut and palm oil:** for taste, in small amounts.
+- **Deep-fried food:** now and then, not every day.`,
+    source: 'World Health Organization, healthy diet',
+  },
+  {
+    id: 'missed-reps', need: [/\b(?:reps?|sets?)\b/, /\b(?:can'?t|cannot|can ?not|unable|fail(?:ed)?|miss(?:ed)?|not able|don'?t)\b/, /\b(?:finish|complete|reach|do|hit|get|all|last)\b/], words: 'reps rep sets set can\'t cant cannot unable fail failed miss missed not able don\'t dont finish complete reach do hit get all the last what if should happens when my target to',
+    not: /\b(?:pain|hurts?|dizzy|how many|knee|shoulder|back|tired)\b/,
+    fact: 'Reps not finished: stop the set when form breaks, note the reps, rest longer, same weight next time; several sessions below the range: a little less weight.',
+    answer: `Nothing is lost. Stop the set when you cannot do another clean rep, and log the number you did.
+
+1. **Next set:** rest the full time the app shows, or a minute more.
+2. **Next session:** same weight. Try for one more rep than today.
+3. **Still under the lower end of your range?** Take the next smaller weight, and build up again.
+4. **Several moves down at once?** Look at your sleep, your food and your stress first.
+
+You do not need to fail a rep to grow. The plan wants you to stop while you could still do 1 to 3 more.`,
+    source: 'Levlofit coaching, from your plan\'s effort rule',
+  },
+  {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
     not: /\b(?:son|daughter|child|kids?|month|weeks?|kg)\b/,
     fact: 'Strength training suits older adults; WHO: from 65, varied activity with balance and strength on 3 or more days a week, because it helps prevent falls. It is never too late to start.',
