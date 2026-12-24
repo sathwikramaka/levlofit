@@ -31,6 +31,7 @@ Owner sign-off: ____________________  Date: __________
 | 5 | Purpose limited and stated | "How we use it" | Done |
 | 6 | Every processor named | Supabase, Groq, Google sign-in, Google Fonts, ExerciseDB (added 2026-10-27) | Done |
 | 7 | AI provider: exactly what is sent and not sent | "What Levlofit AI sends", "What Groq does not get" | Done; confirm the deployed coach-chat matches this repository when deploying |
+| 7a | Backup AI providers (added 2026-12-24) | Cloudflare Workers AI, optionally OpenRouter; same content as Groq, never the body check photo; the code refuses them until LLM_DATA_APPROVED names them | **Not switched on.** The website and app texts that name them must be live first |
 | 8 | Data outside India disclosed | Groq line | Done |
 | 9 | Erasure: delete account in the app and on the web | Profile > Delete account; website /delete-account | Done |
 | 10 | Correction and access | Profile and Protocol edits; email for the rest, 30 days | Done |

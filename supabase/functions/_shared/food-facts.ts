@@ -368,6 +368,14 @@ const oneDay = (labels: string[]) => [/breakfast/i, /lunch/i, /dinner|supper/i].
 // What the person says they eat or ate, not "what should I eat".
 const EATS = /(?<!\b(?:should|can|could|must|may|do|did|to|if|will|what) )\b(?:i|we)(?:['’]ve|['’]m| have| am| usually| normally| currently| already| just| only| also)*\s+(?:eat|ate|had|eaten|having|eating|drink|drank|take|have(?=\s+(?:\d|an?\b|one\b|two\b|three\b|four\b|half\b|only\b|just\b)))\b/i;
 const namesFood = (x: string) => FOODS.some((f) => f.re.test(x) && !f.not?.test(x)) || UNCHECKED.test(x);
+/** "100 g paneer and 2 rotis": foods with figures, their amounts and nothing else. "Paneer for weight loss", "raw chicken" and "my dinner" are not. */
+export const onlyFoods = (text: string): boolean => {
+  const items = itemsOf(plainText(text).replace(/^(?:the|a|an|some|one) (?=[a-z])/i, '')).map((x) => x.replace(/^and /i, ''));
+  return text.length < 200 && items.length > 0 && items.length < 9 && items.every((x) => {
+    const f = FOODS.find((o) => o.re.test(x) && !o.not?.test(x));
+    return !!f && !UNCHECKED.test(x) && !/[a-z]/i.test(x.replace(new RegExp(f.re.source, 'gi'), ' ').replace(new RegExp(AMOUNT, 'gi'), ' ').replace(/\b(?:one|two|three|four|five|six|half|an?|of|cups?|bowls?|katoris?|glass(?:es)?|slices?|pieces?|pcs|tbsp|tsp|small|medium|large|big|cooked|boiled|plain|fresh|steamed|homemade)\b/gi, ' '));
+  });
+};
 const theirDay = (message: string) => plainText(message).split(/[.?!\n]+/).some((x) => EATS.test(x) && namesFood(x));
 
 // Energy kept free for each food without figures, so raising the others does not go over the day's energy by its amount.

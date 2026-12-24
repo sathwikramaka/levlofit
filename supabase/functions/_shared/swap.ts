@@ -262,7 +262,7 @@ export function moveAnswer(message: string, session: { day: string; restDays: st
   const at = (n: number) => new Date(Date.parse(`${session.day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), weekday = (d: string) => WEEKDAYS[new Date(`${d}T12:00:00Z`).getUTCDay()];
   const free = session.restDays.filter((d) => isLaterThisWeek(session.day, d)), named = free.map(weekday), days = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0];
   if (!free.length) return { text: 'You have no free day left this week. Leave this session out and do the next one as planned. Do not add the missed sets on top: one missed session costs you nothing.', to: null };
-  const day = next ? at(1) : name ? [1, 2, 3, 4, 5, 6].map(at).find((d) => weekday(d).toLowerCase().startsWith(name)) ?? null : pick && free.includes(pick) ? pick : null;
+  const day = next ? at(1) : name ? [1, 2, 3, 4, 5, 6].map(at).find((d) => weekday(d).toLowerCase().startsWith(name)) ?? null : pick && free.includes(pick) ? pick : wants ? free[0] : null; // no day said: the next free one, with its card
   const other = named.filter((d) => !day || d !== weekday(day));
   if (day && free.includes(day)) return { text: `${weekday(day)} is free, so today's session can go there and today becomes a rest day. Tap **Move** below and your week changes; until then nothing does.${other.length && !name && !next ? ` ${other.length > 1 ? `${other.slice(0, -1).join(', ')} and ${other.at(-1)} are` : `${other[0]} is`} free too. ${WHICH_DAY}` : ''}`, to: day };
   const ask = `${free.length > 1 ? `Your free days later this week are ${days}. ${WHICH_DAY}` : `Your only free day later this week is ${days}. Shall I move it to ${days}? ${WHICH_DAY}`}`;
