@@ -371,7 +371,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
 /// What the start screen says when the account could not be loaded. Only a network failure is "could not reach"; a
 /// server refusal (for example an account that no longer exists) says so and points to signing out.
 @visibleForTesting
-String gateLoadError(Object error) => error is PostgrestException || error is AuthException
+String gateLoadError(Object error) => serverAnswered(error)
     ? 'Could not load your account. Try again, or sign out and sign in again.'
     : 'Could not reach Levlofit. Check your connection.';
 
@@ -423,11 +423,8 @@ class _GateState extends State<Gate> {
     final server = _serverOnboarded(id);
     try {
       return await server.timeout(savedCopyAfter);
-    } on PostgrestException {
-      rethrow; // the server answered
-    } on AuthException {
-      rethrow;
-    } catch (_) {
+    } catch (e) {
+      if (serverAnswered(e)) rethrow;
       // No or slow connection, but this phone holds a plan from an earlier visit: open it (offline_cache.dart). What the
       // server says later still counts, such as an account that is gone.
       if (!await hasOfflineRows(id)) return server;
@@ -438,7 +435,7 @@ class _GateState extends State<Gate> {
       unawaited(server.then((done) {
         if (!done) answer(() async => false);
       }, onError: (Object e) {
-        if (e is PostgrestException || e is AuthException) answer(() async => throw e);
+        if (serverAnswered(e)) answer(() async => throw e);
       }));
       return true;
     }

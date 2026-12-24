@@ -10,6 +10,7 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, AuthRetryableFetchException, PostgrestException;
 
 import 'main.dart';
 
@@ -23,6 +24,10 @@ const _version = 1;
 
 /// How long a saved copy may still be shown offline. Older plans and logs are more misleading than helpful.
 const offlineMaxAge = Duration(days: 14);
+
+/// Whether [e] is the server's own answer rather than no connection. A session older than an hour is renewed before the
+/// first request; without internet that renewal fails as an [AuthRetryableFetchException], which is no answer.
+bool serverAnswered(Object e) => e is PostgrestException || (e is AuthException && e is! AuthRetryableFetchException);
 
 FlutterSecureStorage offlineStore = const FlutterSecureStorage();
 

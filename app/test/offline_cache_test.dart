@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:levlo/dashboard.dart' show offlineLine, savedChanges;
 import 'package:levlo/main.dart';
 import 'package:levlo/offline_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, AuthRetryableFetchException, PostgrestException;
 
 /// A store whose reads fail, as when the Keystore key is lost and the ciphertext no longer decrypts.
 class _BrokenStore extends FlutterSecureStorage {
@@ -99,6 +101,14 @@ void main() {
     expect(await readOfflineRows('b', key: offlineDiet), isNull);
     await clearOfflineRows();
     expect(await offlineStore.read(key: offlineDiet), isNull);
+  });
+
+  test('a session that cannot be renewed without internet is no answer from the server', () {
+    expect(serverAnswered(AuthRetryableFetchException()), isFalse);
+    expect(gateLoadError(AuthRetryableFetchException()), contains('Check your connection'));
+    expect(serverAnswered(const AuthException('User not found')), isTrue);
+    expect(serverAnswered(const PostgrestException(message: 'x')), isTrue);
+    expect(serverAnswered(TimeoutException('x')), isFalse);
   });
 
   test('a saved copy keeps the day\'s swaps for that day and moved sessions for that week', () {

@@ -386,11 +386,8 @@ class _DashboardState extends State<Dashboard> {
     try {
       (profile: profile, latest: latest, results: results) = await (_loaded == null ? rowsToCome.timeout(savedCopyAfter) : rowsToCome);
       _offlineAt = null;
-    } on PostgrestException {
-      rethrow; // the server answered: not an offline case
-    } on AuthException {
-      rethrow;
-    } catch (_) {
+    } catch (e) {
+      if (serverAnswered(e)) rethrow; // not an offline case
       // No or slow connection: show the last plan the server sent, read-only (offline_cache.dart). Rows that come after
       // all take its place.
       final copy = await readOfflineRows(_uid);
