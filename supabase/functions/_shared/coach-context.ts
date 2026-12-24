@@ -571,7 +571,9 @@ export function withoutEarlyReview(reply: string, message: string, logged: boole
     return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('').replace(/check-in/i, '')) ? [kept.join(' ')] : [];
   }).join('\n').trim() || reply;
   if (logged !== false || FINISHED.test(message) || /\b(?:did|finished|done|completed|trained|was|were|felt|went|skipped|missed)\b[^.?!]*\b(?:work-?out|session|gym|training)\b|\b(?:work-?out|session|gym|training)\b[^.?!]*\b(?:did|done|was|were|felt|went|finished|over)\b/i.test(message)) return reply;
-  const early = (s: string) => /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
+  const over = /\b(?:ran|jogged|did|done|finished|completed|went|was|were|felt)\b/i.test(message);
+  const early = (s: string) => !over && /^\W*(?:check-in:\W*)?how did (?:the|your|those|these) [^?]*\b(?:runs?|intervals|jog|knees|warm-?up|sets?|squats?|lifts?|bench|session|work-?out)\b[^?]*\bfeel\b[^?]*\?[*_)"”]*\s*$/i.test(s) && !/\b(?:yesterday|last|previous|on (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(s) // live v99: the high knees of a run still to come
+    || /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
   const text = reply.split('\n').map((l) => {
     const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !early(s));
     return kept.length === all.length ? l : kept.join(' ').replace(/^\s*[-*•]\s*$/, '');

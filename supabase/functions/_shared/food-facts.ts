@@ -331,6 +331,8 @@ export function powderAnswer(message: string, asked: boolean): 'yes' | 'no' | nu
   if (/^(?:no|nope|nah|nahi|nahin|not (?:really|now|for me)|never|(?:just |only )?food|neither)\b(?! problem| issue| worries)/i.test(t)) return 'no';
   return /^(?:yes|yeah|yep|yup|sure|haan|i(?:'m| am) (?:open|ok|okay|fine)|open to it|powder|either)\b/i.test(t) ? 'yes' : null;
 }
+/** The protein their plan says to aim for first, where food alone hardly reaches the target (live v99: 172 g in one answer, 125 g in the next). */
+export const firstAim = (reachNote?: string | null): number | null => Number(/(?:Aim for|Take) (\d+) g/.exec(reachNote ?? '')?.[1]) || null;
 /** "Your target of 172 g can be met entirely with whole foods": wrong for a plan whose note says food will hardly reach it. */
 const ALL_FROM_FOOD = /\b(?:protein|targets?|goals?|\d+ ?g)\b[^.!?\n]*\b(?:can|could|will|is|are|easily)\b[^.!?\n]*\b(?:met|reach\w*|hit|cover\w*|achiev\w*|possible|doable|enough)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b|\byou can\b[^.!?\n]*\b(?:meet|reach|hit|cover|get|achieve)\b[^.!?\n]*\b(?:targets?|goals?|all (?:of )?(?:your|the) protein|\d+ ?g)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b/i;
 const overclaims = (s: string) => ALL_FROM_FOOD.test(plainText(s)) && !/\b(?:can(?:no|['’])t|can not|won['’]t|will not|couldn['’]t|not|hard(?:ly)?|difficult|tough)\b[^.!?:;,]{0,25}\b(?:reach\w*|meet|met|hit|cover\w*|get|achiev\w*|possible|doable|enough)\b|\b(?:is|are|be) (?:\w+ )?(?:hard|difficult|tough|a stretch)\b/i.test(s);
@@ -1137,6 +1139,8 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   // "Option 2: Protein Smoothie" with nothing in it is no choice (live v92). A dish with a name of its own stays.
   const real = (x: string) => namesFood(plainText(x).replace(/\b(?:protein|smoothies?|shakes?|bowls?|snacks?)\b/gi, ' '));
   const empty = (r: Row) => !r.cells.flat().some((p) => isItem(p) || real(p.other)) && !r.rest.some(real) && /\b(?:smoothie|shake|bowl|snack|combo|mix|plate|option)\b/i.test(r.cells.flat().map((p) => (isItem(p) ? '' : p.other)).join(' ')) && !/\b(?:smoothie|shake|bowl)\b/i.test(l.message);
+  // One more choice under the last one, its name left empty (live v99).
+  if (/\boptions?\b/i.test(head[0])) parsed.forEach((r, n) => { if (n && !r.label) r.label = 'Or'; });
   const all = parsed.length;
   if (!oneDay(parsed.map((r) => r.label)) && parsed.some((r) => r.cells.flat().some(isItem))) parsed.splice(0, all, ...parsed.filter((r) => !empty(r)));
   const fewer = parsed.length < all;
@@ -2065,9 +2069,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     // "How much protein is in 6 egg whites, 2 eggs and 100 g chicken?" wants the sum as well.
     else if (theirDay(limits.message) || plate || open.length > 1 && open.length === items.length && open.every((x) => x.said) && !/\b(?:or|vs|versus|than|compar\w*|which|each|more|difference)\b/i.test(limits.message)) {
       // What they ate, added up, and what is left: "how much protein am I short?" had only the figures of each food.
-      const sum = (k: Macro) => Math.round(open.reduce((n, i) => n + value(facts, i, k), 0)), protein = sum('protein_g'), meal = oneOf || /\b(?:one|this|per|each|a|my) meal\b|\bat (?:breakfast|lunch|dinner)\b/i.test(limits.message), goal = limits.proteinG && (meal ? Math.round(limits.proteinG / 4) : limits.proteinG);
+      const sum = (k: Macro) => Math.round(open.reduce((n, i) => n + value(facts, i, k), 0)), protein = sum('protein_g'), meal = oneOf || /\b(?:one|this|per|each|a|my) meal\b|\bat (?:breakfast|lunch|dinner)\b/i.test(limits.message), first = meal ? firstAim(limits.reachNote) : null, goal = limits.proteinG && (meal ? Math.round((first ?? limits.proteinG) / 4) : limits.proteinG), aim = first ? `a first aim of ${first} g a day` : `your target of ${limits.proteinG} g`;
       const asksDay = enough || /\b(?:short|left|remaining|need|missing|so far|today|target|goal|enough)\b/i.test(limits.message);
-      out.splice(1, 0, `${open.length > 1 ? `Together that is about ${sum('kcal').toLocaleString('en-US')} kcal and ${protein} g of protein. ` : ''}${!goal || !asksDay || open.length < 2 && !/\b(?:short|left|remaining|missing|enough)\b/i.test(limits.message) ? '' : meal ? (protein >= goal ? `That is enough for one meal: your target of ${limits.proteinG} g over 4 meals is about ${goal} g each.` : `Your target of ${limits.proteinG} g over 4 meals is about ${goal} g each, so this meal is about ${goal - protein} g short.`)
+      out.splice(1, 0, `${open.length > 1 ? `Together that is about ${sum('kcal').toLocaleString('en-US')} kcal and ${protein} g of protein. ` : ''}${!goal || !asksDay || open.length < 2 && !/\b(?:short|left|remaining|missing|enough)\b/i.test(limits.message) ? '' : meal ? (protein >= goal ? `That is enough for one meal: ${aim} over 4 meals is about ${goal} g each.` : `${aim[0].toUpperCase()}${aim.slice(1)} over 4 meals is about ${goal} g each, so this meal is about ${goal - protein} g short.`)
         : protein >= goal ? `That reaches your plan's target of ${goal} g.` : `Your plan's target is ${goal} g a day, so about ${goal - protein} g is left.`}`.trim());
       // The AI's own verdict on the same question goes: it called a full meal "above the limit".
       if (enough || plate) out.splice(2);

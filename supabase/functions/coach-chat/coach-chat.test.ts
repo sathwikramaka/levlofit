@@ -5087,3 +5087,9 @@ test('first aid: a severe allergic reaction, an allergy food eaten, low sugar an
   assert.equal(skinReply('I got a rash after my run', 'IN'), null);
 });
 
+
+test('live v99: one more choice in a food table does not stay without a name', () => {
+  const t = 'To add protein:\n\n| Option | Foods |\n|---|---|\n| **Add a side** | 100 g paneer + 100 g boiled chickpeas |\n| **Add soya chunks** | 25 g dry soya chunks |\n|  | 200 ml milk + 30 g roasted chana |';
+  const out = built(t, { message: 'How do I get more protein into it?' });
+  assert.match(out, /\| (?:\*\*)?Or(?:\*\*)? \| 200 ml milk/); assert.doesNotMatch(out, /^\|\s*\|/m);
+});
