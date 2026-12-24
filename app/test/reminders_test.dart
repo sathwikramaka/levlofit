@@ -202,4 +202,24 @@ void main() {
     expect(hours(null), [9, 11, 13, 15, 17, 19, 21]);
     expect(hours((from: 7, to: 16)), [7, 9, 11, 13, 15]);
   });
+
+  // Seen on the emulator, 2026-12-24: with the keyboard closed, Save and Delete sat behind the phone's own buttons.
+  testWidgets('the editor keeps Save above the phone\'s navigation bar', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showModalBottomSheet<Object>(context: context, isScrollControlled: true, builder: (_) => const CustomReminderEditor()),
+          child: const Text('open'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.widgetWithText(FilledButton, 'Save')).bottom, lessThanOrEqualTo(900 - 48));
+  });
 }

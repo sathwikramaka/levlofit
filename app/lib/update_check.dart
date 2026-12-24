@@ -17,6 +17,7 @@ import 'package:workmanager/workmanager.dart';
 
 import 'app_version.dart';
 import 'main.dart' show backendChoice, prefs;
+import 'reminders.dart' show notificationIcon;
 import 'theme.dart';
 
 const updateUrl = String.fromEnvironment('LEVLOFIT_UPDATE_URL',
@@ -111,7 +112,7 @@ void updateWatchDispatcher() {
     final u = updateToNotify(res.body, alreadyNotified: saved.getInt(_notifiedKey));
     if (u == null) return true;
     final plugin = FlutterLocalNotificationsPlugin();
-    await plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    await plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings(notificationIcon)));
     // v1 used the phone's default sound; Android fixes a channel's sound when it is created, so v2 is a new channel.
     await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.deleteNotificationChannel(channelId: 'levlo_updates_v1');
     await plugin.show(

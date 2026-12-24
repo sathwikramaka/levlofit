@@ -2,6 +2,17 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: coach-chat v90 (everyday coach situations, answers without the AI, the faults of v89; owner-approved: merge, this deploy and live questions)
+
+- Pull request 51 merged into `levlo/handbook-book` (`dc59ccc`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v89 to v90); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 21 downloaded live files equal the commit. The coach messages (notifications) and their settings wait for the next app release.
+- Live questions, first group, with a temporary account, since deleted (nothing left, other users unchanged): 15 asked, one a minute, all answered in 0.4 to 4 seconds, none "very busy". The checks flagged 1; reading them showed the rest below. Answering without the AI was not seen live, because the AI was never busy.
+- Right live: chest pain (also when food or training is asked next), two full days of food with only a kettle and their totals, a day for Navratri, sweets at Diwali, two days on a train, a lunch without paneer.
+- Found, not fixed: "your workout from today is logged" to someone who only said they had finished; nothing was logged.
+- Found, not fixed: two recipes soak soya chunks for 5 minutes where the app says 10, and their steps name food the table does not count (curd, olive oil) or leave out the poha.
+- Found, not fixed: training on a fast "with 2-3 reps in reserve", less than the 3 or more of a lighter session, and an injury risk without a source; with only a kettle, canned lentils to "heat for a minute" without saying how.
+- Not asked live yet: 41 conversations (59 questions). They follow in small groups on other days.
+
 ## 2026-12-24: coach-chat v89 (hostel kitchens, the faults of v88, three owner decisions; owner-approved: merge, this deploy and live questions)
 
 - Pull request 50 merged into `levlo/handbook-book` (`947af88`) after all 12 GitHub checks passed. No migration, no secret changed.

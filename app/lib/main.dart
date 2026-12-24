@@ -222,7 +222,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               row(
                 Icons.notifications_none,
                 'Notifications',
-                kIsWeb ? 'Reminders show inside the app while it is open on the web.' : 'Training, water and weigh-in reminders, with the Levlofit sound. You choose which ones in Reminders.',
+                kIsWeb ? 'Reminders show inside the app while it is open on the web.' : 'Messages from your coach about your plan, two a day unless you choose otherwise, and any reminders you add. You choose which ones and when in Reminders.',
                 kIsWeb
                     ? Text('In the app', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))
                     : _notifications == true
@@ -242,7 +242,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 row(
                   Icons.alarm,
                   'Reminders on time',
-                  'So reminders arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
+                  'So the reminders you add yourself arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
                       'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
                       'possibly a few minutes late, and some phones may hold them briefly to save battery either way.',
                   timing == ReminderTiming.exact

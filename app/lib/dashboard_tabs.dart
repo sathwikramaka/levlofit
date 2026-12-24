@@ -789,16 +789,18 @@ class _SettingsScreenState extends State<_SettingsScreen> {
     final on = workout ? prefs.workout != null : !_nudges.off.contains(k);
     final at = workout ? prefs.workout ?? defaultPrefs.workout : nudgeTime(_nudges, k);
     final quiet = on && inQuietHours(_nudges, at);
+    // The coach adds no water message to the fixed ones (dashboard.dart _nudgeFacts), so the row says so.
+    final fixed = on && k == NudgeKind.water && prefs.waterEveryH != null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: t.bodyLarge),
-            Text(quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet ? c.error : c.onSurfaceVariant)),
+            Text(fixed ? 'Not sent while "Water all day" is on' : quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet && !fixed ? c.error : c.onSurfaceVariant)),
           ]),
         ),
-        if (on && k != NudgeKind.missed)
+        if (on && !fixed && k != NudgeKind.missed)
           TextButton(
             onPressed: () async {
               final picked = await showTimePicker(context: context, initialTime: at, helpText: label);
@@ -912,7 +914,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                         ]),
                         const SizedBox(height: 14),
                         Text('Water all day', style: t.titleMedium),
-                        Text('On top of the messages above, at fixed hours.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        Text('At fixed hours, in place of the one Water message above.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         const SizedBox(height: 6),
                         Wrap(spacing: 8, children: [
                           for (final h in const [null, 1, 2, 3])
@@ -939,11 +941,15 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                         ],
                         const SizedBox(height: 14),
                         Text('Weigh-in day', style: t.titleMedium),
-                        Text('Asked in that morning\'s message.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        Text(
+                            _nudges.off.contains(NudgeKind.morning) || inQuietHours(_nudges, nudgeTime(_nudges, NudgeKind.morning))
+                                ? 'Asked in the Morning plan message, which is off or in your quiet hours.'
+                                : 'Asked in that morning\'s message.',
+                            style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         const SizedBox(height: 6),
                         Wrap(spacing: 6, runSpacing: 6, children: [
                           for (final d in const [null, 1, 2, 3, 4, 5, 6, 7])
-                            ChoiceChip(label: Text(d == null ? 'Off' : _days[d - 1]), selected: prefs.weighInWeekday == d, onSelected: (_) => _save(with_(weighIn: d))),
+                            ChoiceChip(label: Text(d == null ? 'Off' : describeDays({d})), selected: prefs.weighInWeekday == d, onSelected: (_) => _save(with_(weighIn: d))),
                         ]),
                       ]),
                     ),
@@ -2076,7 +2082,7 @@ Future<void> _policySheet(BuildContext context, String title, List<(String, Stri
       maxChildSize: 0.95,
       builder: (s, scroll) => ListView(
         controller: scroll,
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+        padding: EdgeInsets.fromLTRB(24, 0, 24, 32 + MediaQuery.paddingOf(s).bottom),
         children: [
           Text(title, style: t.titleLarge),
           const SizedBox(height: 16),
@@ -2151,7 +2157,7 @@ const _privacyPolicy = [
   ('Packaged foods (optional)', 'When you scan or type a barcode in the food diary, the camera image is read on this phone and never leaves it; only '
       'the barcode number is sent to Open Food Facts to look the product up. Products you save (name, brand, values per 100 g, barcode, source) are '
       'stored with your account and deleted with it.'),
-  ('Permissions', 'Notifications, only for the reminders you turn on. On Android, Alarms and reminders, only if you allow it, so reminders arrive at the time you set; without it they can arrive a few minutes late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
+  ('Permissions', 'Notifications, only if you allow them: messages from your coach and the reminders you add, each with its own switch. On Android, Alarms and reminders, only if you allow it, so the reminders you add arrive at the time you set; without it they can arrive a few minutes late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
   // REVIEW GATE (legal): Health Connect steps text; ships only with builds made with -Plevlofit.healthConnect=true.
   ('Steps from Health Connect', 'Only if you connect it on Today (Android). Levlofit reads your daily step '
       'totals for the last 7 days while you look at Today. They stay on this phone: they are not stored on our servers. If you switch on '
@@ -2260,8 +2266,8 @@ class _ExactTimingRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               exact
-                  ? 'Reminders are set for the exact minute. Some phones, including OnePlus, can still hold them for a minute or more to save battery.'
-                  : 'Reminders may arrive a few minutes late. Allow "Alarms & reminders" for Levlofit to have them on time.',
+                  ? 'Your own reminders and "Water all day" come at the exact minute. Coach messages may come a few minutes later. Some phones, including OnePlus, can still hold a reminder for a minute or more to save battery.'
+                  : 'Messages may arrive a few minutes late. To have your own reminders and "Water all day" on the minute, allow "Alarms & reminders" for Levlofit.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
             ),
             if (!exact) TextButton(onPressed: onAllow, style: TextButton.styleFrom(padding: EdgeInsets.zero), child: const Text('Allow exact timing')),

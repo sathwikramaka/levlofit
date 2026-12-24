@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/main.dart' show prefs;
+import 'package:levlo/reminders.dart' show Reminders;
 import 'package:levlo/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -54,6 +55,8 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    // The loaded Reminders screen with every part open; without it the sweep only saw "could not be loaded".
+    Reminders.prefsOverride = (enabled: true, workout: const TimeOfDay(hour: 18, minute: 0), waterEveryH: 2, weighInWeekday: 3, waterWindow: null);
   });
 
   Future<void> sweep(WidgetTester tester, Widget page, {required double scale, required bool dark}) async {

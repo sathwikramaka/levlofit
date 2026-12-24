@@ -340,7 +340,7 @@ export function cookedNotDry(text: string): string {
 }
 
 /** "Keep it lighter, 1-2 reps in reserve" is harder than the plan's own 1 to 3: a lighter session leaves 3 or more (test bank 2026-12-24). */
-export const lighterMeansLighter = (reply: string) => reply.split('\n').map((l) => (/\blight(?:er)?\b/i.test(l) && !/^\s*\|/.test(l) ? l.replace(/\b[01]\s*(?:[-\u2010-\u2014]|to)\s*[23](?=\s*(?:(?:good )?reps? (?:left )?in (?:reserve|the tank)|(?:good )?reps? left|RIR))/gi, '3 or more') : l)).join('\n');
+export const lighterMeansLighter = (reply: string) => { const all = /\b(?:keep|make|take) (?:it|things|the session|your session|training) (?:\w+ )?light(?:er)?\b/i.test(reply); return reply.split('\n').map((l) => ((all || /\blight(?:er)?\b/i.test(l)) && !/^\s*\|/.test(l) ? l.replace(/\b(RIR|reps in reserve)( of)? ?\(?[012]\s*(?:[-\u2010-\u2014]|to)\s*[23]\)?/gi, '$1$2 (3 or more)').replace(/\b[01]\s*(?:[-\u2010-\u2014]|to)\s*[23](?=\s*(?:(?:good )?reps? (?:left )?in (?:reserve|the tank)|(?:good )?reps? left|RIR))/gi, '3 or more') : l)).join('\n'); };
 
 /** A list whose line went counts on (1, 3 becomes 1, 2), and no answer ends in a bare "---" (test bank 2026-12-24). */
 export function tidyLists(text: string): string {
@@ -467,6 +467,22 @@ const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.s
 }).join('\n').trim() || reply;
 /** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
 export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:eat\w*|foods?|meals?|diet|sabzi|curry|spic\w+|salt\w*|oil\w*|sugar\w*|turmeric|haldi|ginger|berries|omega\S*)\b/i.test(s) && !/\b(?:doctors?|physio\w*|stop|swoll?en|swell\w*|medic\w*)\b/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
+/** "Turmeric gives anti-inflammatory benefits", "curd aids digestion", "for sleep support": claims for a food that no source here backs (live v89). What they asked about, and a sentence with its source, stays. */
+export function withoutFoodClaims(reply: string, message: string): string {
+  if (/\b(?:digest\w*|inflam\w*|sleep\w*|turmeric|haldi|metaboli\w*|immun\w*|detox\w*|gas|bloat\w*|acidity|constipat\w*)\b/i.test(message)) return reply;
+  const food = '(?:curd|dahi|yogh?urt|milk|paneer|turmeric|haldi|cumin|jeera|ginger|garlic|almonds?|bananas?|oats|chickpeas|dal|spices?)';
+  const cut = (s: string) => s
+    .replace(/ (?:for|with) (?:(?:its|their|extra|added|some|natural|mild) )*anti-?inflammatory (?:benefits?|effects?|properties)\b/gi, '')
+    .replace(/ (?:for|to) (?:better |good )?(?:sleep (?:support|quality)|(?:support|help|improve|aid) (?:your )?sleep(?: quality)?)(?=\s*(?:[.,;|\n]|$))/gi, '')
+    .replace(/(?:,? and|,) (?:also )?(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism|sleep)\b(?: (?:with|for|of) [^.,;|\n]+)?/gi, '')
+    .replace(/\b(?:also )?(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism|sleep) and (?=[a-z]+s\b)/gi, '')
+    .replace(new RegExp(`(^|[.!?;|] ?)\\s*(?:[*_]*${food}[*_]*) (?:also )?(?:(?:aids?|helps?|supports?|improves?|boosts?) (?:with |your )?(?:digestion|immunity|metabolism|sleep)|(?:gives?|has|have|adds?|offers?|provides?) (?:[a-z]+ )?anti-?inflammatory (?:benefits?|effects?|properties)|is anti-?inflammatory)\\b[^.;|\\n]*[.;]?`, 'gi'), '$1');
+  return reply.split('\n').map((l) => {
+    if (/\[|https?:|\b(?:stud(?:y|ies)|trial|Handbook)\b/i.test(l)) return l;
+    const now = cut(l);
+    return now === l ? l : now.replace(/([;|.]) *; */g, '$1 ').replace(/\| +(?=\|)/g, '| – ').replace(/\| {2,}/g, '| ').replace(/(\| )([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
+  }).filter((l, i, all) => !/^\s*(?:[-*•]|\d+[.)])?\s*$/.test(l) || !l.trim() && (all[i - 1] ?? '').trim() !== '').join('\n').trim() || reply;
+}
 /** "If you still feel back pain, try a lower-back mobility drill": pain in a joint or the back is for a doctor (test bank 2026-12-23). */
 export const withoutPainFixes = (reply: string) => {
   const text = withoutSentences(reply, (s) => /\b(?:(?:back|knee|shoulder|hip|neck|elbow|wrist|ankle|joint)\b[^.]{0,20}\b(?:pain|ache|hurts?)|pain\b[^.]{0,20}\b(?:back|knee|shoulder|hip|neck|elbow|wrist|ankle|joint))\b/i.test(s) && /\b(?:mobility|stretch\w*|foam[- ]?roll\w*|massage|ice|heat pad|painkillers?|ibuprofen|paracetamol)\b/i.test(s) && !/\b(?:doctor|physio\w*|not|never|avoid)\b/i.test(s));

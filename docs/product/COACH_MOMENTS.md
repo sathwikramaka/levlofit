@@ -27,7 +27,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Bad sleep, low energy | Lightens the session | Day-after advice, lighter session card, check-in after 3 low days | No |
 | Plateau | Looks at sessions, food and sleep before changing anything | Stall check-in after 6 sessions or 3 weeks of weigh-ins | No |
 | Travel or a long journey | Gives a version that needs nothing | Answered by code: food that keeps without a fridge, what to buy, rest or a short routine | Yes |
-| Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu (both by code) | Yes |
+| Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu; training while fasting is lighter, 3 or more reps left (all by code) | Yes |
 | Exams, a heavy work spell | Cuts to the least that keeps the habit | Answered by code: one or two short sessions a week, the first three moves | Yes |
 | Bored | Changes a few moves, keeps the plan | The coach in chat, by its own rule: swaps, never longer sessions | Yes |
 | Pain, illness, pregnancy | Stops and sends to a doctor | Doctor line, pain check-in; no training message is sent at all | No |
@@ -40,12 +40,14 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 1. Two a day by default, one to four by choice. A message that was sent counts even when its subject is done later.
 2. Most useful first: the week (on Sunday), the session, a missed session or the morning plan, a best, dinner, water, lunch.
 3. Each message carries at least one fact of theirs: name, session, last lift, planned meal, litres, sessions done.
+   On the weigh-in day the morning message, or the one after a missed session, asks for it and goes first.
 4. What is done is never asked for: every log writes the coming days again.
 5. Nothing about body weight, health, injury or pregnancy: a lock screen can be read by others. With a medical hold,
    pregnancy or pain logged in the last 7 days there is no training message, and the reason is not said.
 6. No guilt and no streak threats. After two messages about missed sessions the coach goes quiet.
 7. Nothing comes in quiet hours (10 pm to 7 am unless changed). Each kind has its own switch and time.
-8. The person's own reminders and fixed water reminders are theirs: they come on top, at the times they chose.
+8. The person's own reminders and fixed water reminders are theirs: they come on top, at the times they chose. With
+   fixed water reminders the coach sends no water message of its own, and its row says so.
 
 In chat, a rule of one or two sentences for the day goes to the AI only with a message about that day (`momentRule`).
 

@@ -649,7 +649,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
     final c = Theme.of(context).colorScheme;
     final picked = _picked;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Add to ${widget.mealName}', style: t.titleLarge),
         const SizedBox(height: 12),

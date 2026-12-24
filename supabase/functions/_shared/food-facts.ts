@@ -11,7 +11,17 @@ type Macro = (typeof MACROS)[number];
 /** One row of public.foods, values per 100 g. */
 export type FoodRow = { code: string; source?: string | null } & Partial<Record<Macro, number | string | null>>;
 export type FoodFacts = Map<string, FoodRow>;
-export const foodFacts = (rows: FoodRow[] | null | undefined): FoodFacts => new Map((rows ?? []).map((r) => [r.code, r]));
+// USDA FoodData Central, SR Legacy 2018-04 (CC0), per 100 g; carbs without fibre, as in public.foods. They live here because
+// public.foods has no such rows yet; a row there with the same code wins.
+const BUNDLED: FoodRow[] = [
+  { code: 'FDC172448', source: 'usda_fdc', kcal: 78, protein_g: 9.04, carb_g: 1.95, fat_g: 4.17 }, // tofu, firm, nigari
+  { code: 'FDC171304', source: 'usda_fdc', kcal: 97, protein_g: 9, carb_g: 3.98, fat_g: 5 }, // yogurt, Greek, plain, whole milk
+  { code: 'FDC172470', source: 'usda_fdc', kcal: 598, protein_g: 22.21, carb_g: 17.31, fat_g: 51.36 }, // peanut butter, smooth, without salt
+  { code: 'FDC174924', source: 'usda_fdc', kcal: 266, protein_g: 8.85, carb_g: 46.72, fat_g: 3.33 }, // bread, white, commercially prepared
+  { code: 'FDC172688', source: 'usda_fdc', kcal: 252, protein_g: 12.45, carb_g: 36.71, fat_g: 3.5 }, // bread, whole-wheat, commercially prepared
+];
+/** No rows at all means the food data could not be read: then nothing has figures. */
+export const foodFacts = (rows: FoodRow[] | null | undefined): FoodFacts => new Map((rows?.length ? [...BUNDLED, ...rows] : []).map((r) => [r.code, r]));
 
 // ---- the foods the coach can use -----------------------------------------------------------------------------------
 
@@ -44,6 +54,8 @@ const FOODS: Food[] = [
   { name: 'milk', code: 'FDC171265', re: /\bmilk\b/i, not: /\b(soya?|almond|oats?|coconut|rice|cashew|peanut|plant|based|butter|buffalo|condensed|evaporated|protein|chocolate|flavou?red)[\s-]+milk\b|\bmilk (solids?|chocolate)\b/i, unit: 'ml', per: 1, portion: 200, max: 300, step: 50, fit: 'protein' },
   g('curd', 'FDC171284', /\b(curd|dahi|yogh?urt)\b/i, 100, 150, 50, { not: /\b(hung|greek|strained|thick|skyr|protein|soya?|coconut|rice|flavou?red)\b/i, fit: 'protein' }),
   g('paneer', 'L003', /\bpaneer\b/i, 100, 100, 25, { not: /\b(low|reduced|skim\w*|light)\b/i, fit: 'protein' }),
+  g('firm tofu', 'FDC172448', /\btofu\b/i, 100, 200, 25, { fit: 'protein' }),
+  g('hung curd (counted as plain Greek yogurt)', 'FDC171304', /\b(?:hung|greek|strained)\b[\s\w()\u2010-\u2014-]{0,20}\b(?:curd|dahi|yogh?urt)\b|\b(?:curd|dahi|yogh?urt) \((?:hung|strained|greek)/i, 100, 200, 50, { not: /\b(?:low|reduced|no|non|zero)[\s-]?fat\b|\bfat[\s-]free\b|\bskim\w*|\bflavou?red\b/i, fit: 'protein' }),
   g('dry soya chunks', SOYA, /\bsoya?(?:bean)?[\s-]+(?:chunks?|nuggets?|granules?|mince)\b|\bmeal[\s-]?maker\b/i, 25, 50, 5, { fit: 'protein' }),
   ...dal('toor ', 'FDC172436', /\b(toor|tur|arhar)\b/i),
   ...dal('moong ', 'FDC174256', /\bmoong\b/i),
@@ -63,7 +75,8 @@ const FOODS: Food[] = [
   g('cooked chicken breast', 'FDC171477', /\bchicken\b/i, 100, 200, 25, { not: /\b(legs?|thighs?|wings?|liver|drumsticks?|keema|mince)\b/i, state: 'cooked', fit: 'protein' }),
   g('raw chicken breast', 'FDC171077', /\bchicken\b/i, 125, 250, 25, { not: /\b(legs?|thighs?|wings?|liver|drumsticks?|keema|mince)\b/i, state: 'dry', fit: 'protein' }),
   g('raw rohu fish', 'S006', /\b(rohu|fish)\b/i, 125, 200, 25, { not: /\b(oil|tuna|salmon|sardines?|mackerel|pomfret|fingers?)\b/i, fit: 'protein' }),
-  g('peanuts', 'FDC172430', /\b(peanuts?|groundnuts?)\b/i, 30, 40, 10, { not: /\b(oil|sauce|chutney|milk)\b/i, fit: 'energy' }),
+  g('peanuts', 'FDC172430', /\b(peanuts?|groundnuts?)\b/i, 30, 40, 10, { not: /\b(oil|sauce|chutney|milk|butter)\b/i, fit: 'energy' }),
+  g('peanut butter', 'FDC172470', /\bpeanut butter\b/i, 30, 30, 15, { fit: 'energy' }),
   g('almonds', 'H001', /\b(almonds?|badam)\b/i, 20, 40, 10, { fit: 'energy' }),
   g('cashews', 'H005', /\b(cashews?|kaju)\b/i, 20, 40, 10),
   g('walnuts', 'H021', /\b(walnuts?|akhrot)\b/i, 20, 40, 10),
@@ -81,6 +94,9 @@ const FOODS: Food[] = [
   pc('bajra flatbread (40 g flour)', 'bajra flatbreads (40 g flour each)', 'FDC169702', /\bbajra\b/i, 40, 2, 3),
   pc('ragi flatbread (30 g flour)', 'ragi flatbreads (30 g flour each)', 'A010', /\bragi\b/i, 30, 2, 4),
   pc('roti (30 g flour)', 'rotis (30 g flour each)', 'FDC168893', /\b(rotis?|chapat(?:h|t)?is?|phulkas?)\b/i, 30, 2, 4, { not: /\b(makk[ai]|makai|missi|stuffed|multi\w*|jowar|bajra|ragi|nachni|corn|rice|besan|rajgira|singhara|kuttu|millets?|sorghum|buckwheat|amaranth|gluten[- ]free)\b/i, fit: 'energy' }),
+  // "2 slices of toast" is bread; a slice weighs about 30 g (USDA: 29 g white, 32 g whole wheat).
+  pc('slice of whole wheat bread (30 g)', 'slices of whole wheat bread (30 g each)', 'FDC172688', /\b(?:whole[\s-]?(?:wheat|grain|meal)|atta)[\s-]+(?:bread|toast)s?\b/i, 30, 2, 3, { fit: 'energy' }),
+  pc('slice of bread (30 g)', 'slices of bread (30 g each)', 'FDC174924', /\b(?:bread|toast)s?\b/i, 30, 2, 3, { not: /\b(?:whole[\s-]?(?:wheat|grain|meal)|atta)\b/i, fit: 'energy' }),
   g('boiled potato', 'FDC170440', /\b(potato(es)?|aloo)\b/i, 150, 250, 50, { not: /\bsweet\b/i }),
   g('sweet potato', 'F013', /\b(sweet potato(es)?|shakarkandi)\b/i, 150, 250, 50),
   g('green peas', 'D061', /\b(green peas|peas|matar)\b/i, 80, 150, 20),
@@ -138,7 +154,7 @@ export function foodFiguresBlock(facts: FoodFacts, terms: string[], soyaCap: num
 // ---- reading what the model wrote ----------------------------------------------------------------------------------
 
 // Foods and dishes made from a listed food whose figures are not the plain food's, and foods the app has no row for.
-const UNCHECKED = /\b(tofu|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:hung|greek|strained|thick)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:peanut|almond|nut) butter|butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|bread|toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|palak[\s-]paneer|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg whites?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
+const UNCHECKED = /\b((?:silken|soft|smoked|dried|(?<!stir[\s-])fried) tofu|tofu (?:yogh?urt|puffs?)|tempeh|seitan|whey|casein|protein (?:powder|shakes?|bars?)|(?:flavou?red|(?:low|reduced)[\s-]fat|(?:fat|sugar)[\s-]free|non[\s-]?fat|skim\w*|fruit)\s(?:hung|greek|strained)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|(?<!\b(?:greek|hung)\b[\s\w\u2010-\u2014-]{0,10})thick(?![\s\w()\u2010-\u2014-]{0,20}\b(?:hung|greek|strained)\b)[\s\w()\u2010-\u2014-]{0,12}(?:curd|dahi|yogh?urt)|skyr|(?<!cottage[\s-])cheese|(?:chocolate|reduced[\s-]fat) peanut butter|peanut butter (?:powder|cookies?|balls?)|(?:almond|cashew|nut) butter|(?<!peanut )butter|buttermilk|chaas|lassi|(?:soya?|almond|oat|coconut|rice|cashew) milk|sprout(?:s|ed)(?: \w+)?|hummus|(?:garlic|pita|banana|multi[\s-]?grain|gluten[\s-]free|jowar|bajra|ragi|millet|corn|rye|sourdough|milk|fruit|sweet|flat)[\s-]bread|bread (?:crumbs?|sticks?|pudding)|french toast|(?<!(?:\d|[½¼]|\b(?:slices?|pieces?|one|two|three|four|wheat|grain|brown|white))(?: of)?(?: (?:whole|brown|white|plain|dry))?[\s-](?:wheat[\s-]|grain[\s-])?)toast|parathas?|naan|pur[iy]s?|dosas?|idlis?|uttapam|upma|chillas?|cheelas?|theplas?|dhokla|khichdi|biryani|pulao|sandwich(?:es)?|wraps?|rolls?|pasta|noodles|pizza|burger|samosas?|pakoras?|kheer|halwa|laddoos?|chikki|granola|smoothies?|shakes?|soup|sambar|kadhi|raita|sattu|makhana|edamame|chia|flax\w*|pumpkin seeds?|palak[\s-]paneer|(?:milk|protein) powder|rice (?:cakes?|flour)|puffed rice|omelett?e?s?|egg whites?|egg yolks?|mutton|prawns?|tuna|salmon|sardines?|mackerel|avocado|honey|jaggery|sugar)\b/i;
 const PREP = /\b(curry|masala|bhurji|tikka|stir[\s\u2010-\u2014-]?fr(?:y|ied)|grilled|roasted|saut[ée]+d|porridge|salad|bhaji|tandoori|steamed|soaked|scrambled)\b/i;
 const DISH = /\b([a-z]{3,})\s+(curry|masala|bhurji|tikka|bhaji|salad|porridge)\b/i;
 const DRY = /\b(dry|raw|uncooked)\b/i;
@@ -161,7 +177,7 @@ const plainText = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u00a0\u2009\
 /** The checked food in one item, its portion, and whether the text gave the amount; null when there is none. */
 function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said: boolean }) | null {
   // "2 rotis (30 g flour each)" is this file's own label: the grams are of one piece.
-  const t = plainText(text).replace(/\(\s*[≈~]?\s*\d+\s*g\s+\w+\s+each\s*\)/i, ' ').replace(/\brice \((brown|white)\)/i, '$1 rice');
+  const t = plainText(text).replace(/\(\s*[≈~]?\s*\d+\s*g\s+(?:\w+\s+)?each\s*\)/i, ' ').replace(/\brice \((brown|white)\)/i, '$1 rice');
   if (UNCHECKED.test(t)) return null;
   const hits = FOODS.filter((f) => !f.not?.test(t)).flatMap((f) => { const m = f.re.exec(t); return m ? [{ f, at: m.index }] : []; });
   if (!hits.length) return null;
@@ -187,8 +203,8 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
     amount = food.unit === 'pc' ? Math.max(1, Math.round(whole / food.per)) : whole;
   } else if (!a) {
     const m = MEASURE.exec(t);
-    if (m && /^(tbsp|table)/i.test(m[2])) amount = /oil|ghee/.test(food.name) ? count(m[1]) * 15 : null;
-    else if (m && /^(tsp|tea)/i.test(m[2])) amount = /oil|ghee/.test(food.name) ? count(m[1]) * 5 : null;
+    if (m && /^(tbsp|table)/i.test(m[2])) amount = /oil|ghee/.test(food.name) ? count(m[1]) * 15 : food.name === 'peanut butter' ? count(m[1]) * 15 : null; // USDA: 32 g in 2 tablespoons
+    else if (m && /^(tsp|tea)/i.test(m[2])) amount = /oil|ghee|peanut butter/.test(food.name) ? count(m[1]) * 5 : null;
     else if (m && !/^(scoop|slice)/i.test(m[2])) amount = food.unit === 'pc' ? null : count(m[1]) * food.portion;
     else if (food.name === 'almonds' && /\b\d+\s+(?:[a-z]+\s+)?almonds\b/i.test(t)) amount = Math.round(Number(/(\d+)\s+(?:[a-z]+\s+)?almonds/i.exec(t)![1]) * 1.2); // one is about 1.2 g
     else if (food.unit === 'pc') {
@@ -212,7 +228,7 @@ const HOW_ONLY = /^(?:re-?hydrated|soaked|tossed|boiled|steamed|cooked|drained|s
 /** Items of a food cell: split on "+", ";", commas, "with", "and" and line breaks outside brackets. */
 const itemsOf = (cell: string) =>
   // "40 g dry oats (soaked in 200 ml milk)" is two foods with two amounts; "seeds (sunflower + sesame)" is one.
-  cell.replace(/\(\s*(?:soaked|cooked|mixed|stirred|made|boiled)\s+(?:in|with)\s+(\d+\s*(?:ml|g)\s[^(),;]*)[^()]*\)/gi, '+ $1').split(/\s*\+\s*(?![^()\d]*\))|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^\d+ ?ml (?:of )?(?:hot |boiling |warm |cold )water$/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s) && !HOW_ONLY.test(plainText(s))); // "pair with milk": the verb is not a food
+  cell.replace(/\(\s*(?:soaked|cooked|mixed|stirred|made|boiled)\s+(?:in|with)\s+(\d+\s*(?:ml|g)\s[^(),;]*)[^()]*\)/gi, '+ $1').split(/\s*\+\s*(?![^()\d]*\))|;\s*|,\s+(?![^(]*\))|\s&\s(?![^(]*\))|\s(?:with|and|plus)\s(?![^(]*\))|\son\s(?=[^,;+|]*\b(?:bread|toast)\b)|<br\s*\/?>/i).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s) && !/^\d+ ?ml (?:of )?(?:hot |boiling |warm |cold )water$/i.test(s) && !/^(pairs?|paired|serve|served|optional|optionally|topped|top|have|eat|enjoy)$/i.test(s) && !/^or\b/i.test(s) && !HOW_ONLY.test(plainText(s))); // "pair with milk": the verb is not a food
 // Next to no protein or energy: not counted, but no reason to leave the day's portions unfitted.
 const SIDE = /^(?:[\d.½¼/]+|salads?|green|side|mixed|fresh|small|large|medium|vegetables?|veg|veggies|sabzi|onions?|lemon|lime|salt|cinnamon|spices?|herbs?|coriander|chutney|pickle|water|tea|coffee|green|black|jeera|cumin|haldi|turmeric|pinch|bowl|cup|plate|glass|of|or|a|and|in|g|ml|fruit|seasonal|\W)+$/i;
 const TRACE = /^(?:pinch|[\d¼½¾./]+|tsp|tbsp|cardamom|elaichi|ginger|garlic|masala|chaat|garam|chill?i|flakes|mustard seeds|curry leaves|powder|mint|salt|pepper|spices?|herbs?|water|lemon|lime|coriander|turmeric|haldi|cumin|jeera|cinnamon|tea|of|and|a|or|juice|seasonal|seeds?|leaves|fresh|chopped|minced|slit|ice|cubes|black|green|herbal|chamomile|warm|lukewarm|\s)+$/i;
@@ -319,7 +335,7 @@ function addable(items: Item[], facts: FoodFacts, p: Person): Food[] {
   const words = (f: Food) => new RegExp(`\\b(?:${f.name.replace(/\(counted.*\)/, '').replace(/\b(cooked|dry|raw|boiled|breast|chunks|kidney|beans)\b/g, '').match(/[a-z]+/g)!.join('|')})s?\\b`, 'i');
   const group = p.terms.some((t) => /\b(pulses?|legumes?|lentils?|beans?|dals?)\b/i.test(t));
   const refused = refusals(p.said);
-  return [...FOODS, SPROUTS].filter((f) => f.fit === 'protein' && f.state !== 'dry' && f.name !== 'besan (gram flour)' && !/^cooked \w+ dal$/.test(f.name) && known(facts, f) &&
+  return [...FOODS, SPROUTS].filter((f) => f.fit === 'protein' && f.state !== 'dry' && !/^(?:besan|cooked \w+ dal$|firm tofu|hung curd)/.test(f.name) && known(facts, f) &&
     !items.some((i) => i.food.re.test(f.name) || f.re.test(i.food.name)) && !restrictedMentions(f.name, p.terms).length && !p.terms.some((t) => f.re.test(t)) && !(group && /dal|chana|rajma|soya|moong/.test(f.name)) && !refused.some((x) => f.re.test(x) || words(f).test(x)) &&
     // Meat, fish and eggs only for someone whose saved diet has them.
     (!/chicken|fish/.test(f.name) || p.diet === 'non_vegetarian') && (!/egg/.test(f.name) || p.diet === 'non_vegetarian' || p.diet === 'eggitarian') &&
@@ -1373,6 +1389,31 @@ function withoutCrashDiet(reply: string): string {
   return cut ? lines.join('\n').replace(/^This is too low\b/im, 'The diet you ask for is too low') : reply;
 }
 
+/** One recipe's kcal and protein are those of all its foods, the dal weighed dry: the line counted two rotis and not the 100 g of dal (live v89). */
+function recipeSum(out: string[], l: Limits, facts: FoodFacts): Food[] {
+  const SAID = /(?:\d[^.!?\n:*]*?) (?:has|have) about [\d,]+ kcal and [\d.]+ g of protein\./g;
+  const at = out.findIndex((x) => !x.includes('|') && x.search(SAID) >= 0);
+  if (at < 0 || !/\brecipe\b|\bhow (?:do i|can i|should i|to) (?:make|cook|prepare)\b/i.test(l.message) || out.some((x) => /This (?:day|meal) has about|Together (?:these|that)|\*\*Total/.test(x))) return [];
+  const items: Item[] = [], loose = new Set<string>(), bare = (n: string) => n.replace(/^(?:cooked|dry|raw|boiled) | \(.*\)/g, '');
+  for (const x of out) {
+    if (out.indexOf(x) === at || !/^\s*(?:\||[-*•]|\d+[.)])/.test(x)) continue;
+    for (const p of plainText(x).split(/[;|]|\. |, | and | with | \+ /)) {
+      const piece = p.split(/ or /)[0], raw = /\b(?:cooked|boiled|soaked|canned|tinned|leftover)\b/i.test(piece) ? piece : piece.replace(AMOUNT, '$& dry');
+      const i = readItem(raw, facts), none = UNCHECKED.exec(piece)?.[0];
+      if (none) loose.add(`${none.toLowerCase()} (no checked figures)`);
+      if (!i || items.some((y) => y.food.code === i.food.code || y.food.re.source === i.food.re.source)) continue;
+      // "½ cup moong dal": a cup is dry or cooked, light or heaped, so it is no weight (oil by the spoon is).
+      if (i.said && (AMOUNT.test(piece) || i.food.unit === 'pc' || !MEASURE.test(piece) || /oil|ghee|peanut butter/.test(i.food.name))) items.push(i); else if (i.food.fit) loose.add(`${bare(i.food.name)} (no weight given)`);
+    }
+  }
+  for (const i of items) loose.delete(`${bare(i.food.name)} (no weight given)`);
+  if (!items.length || items.length < 2 && items[0].food.state !== 'dry' && !loose.size) return [];
+  const sum = (m: Macro) => items.reduce((n, i) => n + value(facts, i, m), 0);
+  let first = true;
+  out[at] = out[at].replace(SAID, () => (first ? (first = false, `${loose.size ? 'What can be counted in this recipe' : 'The whole recipe'} (${items.map(label).join(' + ')}) has about ${Math.round(sum('kcal')).toLocaleString('en-US')} kcal and ${Math.round(sum('protein_g'))} g of protein.${loose.size ? ` Not counted: ${list([...loose])}.` : ''}`) : '')).replace(/ {2,}/g, ' ').trimEnd();
+  return items.map((i) => i.food);
+}
+
 export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: Own = NOTHING, sheet: string | null = null): string {
   // Soya chunks they ate, or ask the figures of, keep their amount, and the reply says when that is over the limit.
   const theirSoya = theirDay(limits.message) || /\bhow (much|many)\b[^?]*\b(in|does|do)\b/i.test(limits.message) ? Math.max(0, ...[...plainText(limits.message).matchAll(SOYA_AMOUNT)].map((m) => Number(m[1]))) : 0;
@@ -1429,7 +1470,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     out.push(...b.lines);
     used.push(...b.used);
     // How to make it without a stove, once per answer.
-    const k = l.person?.kitchen, how = k && !b.planned && b.homeMade?.length && !out.some((x) => x.startsWith('**How to make it:**')) ? howTo(b.homeMade, k, !restrictedMentions('milk', l.person!.terms).length, l.last ?? '') : '';
+    const k = l.person?.kitchen, single = b.lines.some((x) => x.startsWith('This meal has about')), how = k && !b.planned && b.homeMade?.length && !out.some((x) => x.startsWith('**How to make it:**')) ? howTo(b.homeMade, k, !restrictedMentions('milk', l.person!.terms).length, single ? '' : l.last ?? '', single) : '';
     if (how) out.push('', how, ...(k!.assumed && !l.last?.includes(ASSUMED) ? ['', ASSUMED] : []), '');
     if (b.tips && !coached) (coached = true, out.push(...b.tips.lines, ''), used.push(...b.tips.used)); // once per answer
     soya = Math.max(soya, (b.items ?? []).reduce((n, i) => n + (i.food.code === SOYA ? i.amount : 0), 0));
@@ -1760,7 +1801,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   if (planned && !tables && cutText && planned.slice(2).some((p) => mealName(cellsOf(p)[0]) !== 'total' && cutText.toLowerCase().includes(mealName(cellsOf(p)[0])) && !cutFoods.length)) lines2.push([...planned, '', DIET_TAB].join('\n'));
   if (lines2.length) out.push('', lines2.join('\n\n'));
   const extra = over && !/\blimit\b/i.test(out.join(' ')) ? `\n\nYour plan's limit for dry soya chunks is ${limits.soyaCap} g a day, so ${theirSoya} g is over it.` : '';
-  const names = (source: string) => [...new Set(used.filter((f) => facts.get(f.code)?.source === source).map((f) => f.name.replace(/^(cooked|dry|raw|boiled) | \(.*\)/g, '')))];
+  used.push(...recipeSum(out, l, facts));
+  const names = (source: string) => [...new Set(used.filter((f) => facts.get(f.code)?.source === source).map((f) => f.name.replace(/^(cooked|dry|raw|boiled|firm|slice of) | \(.*\)/g, '')))];
   const usda = names('usda_fdc'), ifct = names('ifct2017');
   const sources = [usda.length ? `USDA FoodData Central (${usda.join(', ')})` : '', ifct.length ? `Indian Food Composition Tables 2017 (${ifct.join(', ')})` : ''].filter(Boolean);
   // Marks whose other half went with a sentence: "(per:**", "…pressure cooker.**".

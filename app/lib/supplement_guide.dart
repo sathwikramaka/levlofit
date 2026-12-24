@@ -148,7 +148,7 @@ Future<void> showSuppSheet(BuildContext context, Supp s) => showModalBottomSheet
         expand: false,
         initialChildSize: 0.75,
         maxChildSize: 0.95,
-        builder: (_, scroll) => ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(22, 0, 22, 28), children: [
+        builder: (_, scroll) => ListView(controller: scroll, padding: EdgeInsets.fromLTRB(22, 0, 22, 28 + MediaQuery.paddingOf(sheet).bottom), children: [
           Text(s.name, style: Theme.of(sheet).textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text(_grade[s.evidence] ?? s.evidence, style: monoLabel(sheet).copyWith(color: Theme.of(sheet).colorScheme.tertiary)),
