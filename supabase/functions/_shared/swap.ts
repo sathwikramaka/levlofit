@@ -214,6 +214,32 @@ export function swapAnswer(message: string, today: string[], r: SwapRules, pick:
   return { from, to, text: `Do **${MOVES[to].label}** in place of **${MOVES[from].label}** today, with the same sets, reps and rest. It trains the same muscles (${MOVES[to].target})${kit.length ? ` and needs ${kit.map((k) => (k === 'dip bars' ? k : k === 'dumbbell' ? 'dumbbells' : k === 'cable' ? 'a cable machine' : `a ${k}`)).join(' and ')}` : ' and needs no equipment'}. Tap **Swap** below and your session changes; until then it stays as it is.\n\nStart with a lighter weight than you think you need: the first set of a new move is for finding it.${next ? ` If that does not work either, ${MOVES[next].label.toLowerCase()} is your next choice.` : ''}` };
 }
 
+const MOVE_WORDS: [RegExp, RegExp][] = [
+  [/\bsquats?\b/, /squat/i], [/\blunges?\b/, /lunge|split squat/i], [/\bdeadlifts?\b/, /deadlift/i], [/\bpush-ups?\b/, /push-up/i], [/\bpull-ups?\b/, /pull-up/i],
+  [/\bbench press(?:es)?\b/, /bench press/i], [/\b(?:shoulder|overhead) press(?:es)?\b/, /shoulder press|overhead press/i], [/\bburpees?\b/, /burpee/i], [/\bdips?\b/, /\bdip/i], [/\brows?\b(?! of)/, /\brow$/i],
+];
+/**
+ * "I hate squats, what else can I do?", "What can I do instead of lunges?": moves for the same muscles from the catalogue that are no version
+ * of the one they turn down. The AI's table offered three kinds of squat to someone who hates squats (fresh questions 2026-12-24).
+ */
+export function otherMoves(message: string, r: SwapRules): string | null {
+  const m = message.toLowerCase().replace(/’/g, "'").replace(/\b(push|pull) ?(ups?)\b/g, '$1-$2');
+  const turned = /\b(?:instead of|alternatives? (?:to|for|of)|replace(?:ment for)?|substitutes? for|other than|hate|dislike|don't like|do not like|don't enjoy|bored of)\s+(?:doing |the |my |any )?([a-z -]{3,40})/.exec(m)?.[1];
+  if (!turned || m.length > 120 || UNWELL.test(m.replace(/\bchest press\b/g, '')) || !/\b(?:what|which|give|suggest|alternatives?|replace\w*|substitutes?|else|other)\b/.test(m) || /\b(?:eat|food|diet|knees?|back|shoulders? (?!press)|wrists?|taken|busy|home|equipment)\b/.test(m)) return null;
+  const [, kind] = MOVE_WORDS.find(([re]) => re.test(turned)) ?? [], from = kind ? Object.values(MOVES).filter((x) => kind.test(x.label)) : [];
+  if (!kind || !from.length) return null;
+  const targets = new Set(from.map((x) => x.target)), seen = new Set<string>();
+  const ok = Object.values(MOVES).filter((x) => targets.has(x.target) && !kind.test(x.label) && !/jump/i.test(x.label) && (!r.equipment || x.kit.every((k) => r.equipment!.has(k))) && !x.setAside.some((a) => r.injury.areas.has(a)) && !(r.injury.any && !r.injury.areas.size && x.setAside.length) && !seen.has(x.label) && seen.add(x.label)).slice(0, 4);
+  if (!ok.length) return null;
+  return `You can leave ${kind.source === 'burpee' ? 'burpees' : 'it'} out. ${ok.length > 1 ? 'These train' : 'This trains'} the same muscles:
+
+| Exercise | Targets | You need |
+|---|---|---|
+${ok.map((x) => `| ${x.label} | ${x.target} | ${x.kit.join(' and ')} |`).join('\n')}
+
+Pick one, use the sets and reps your plan has for the move it replaces, and start lighter than you think.${r.injury.any ? ' If it hurts, stop and leave it out.' : ''} On a day the move is in your plan, tell me "swap it" and name the one you want.`;
+}
+
 // ---- whole-session changes (session_changes) --------------------------------------------------------------------
 
 /** The model asks to make today's session lighter, as the last line of its reply: "LIGHTER". */

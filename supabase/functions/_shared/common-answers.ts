@@ -1273,6 +1273,12 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;
 }
 
+/** When the AI had nothing checked to say: the answer to the one checked topic their question touches, said to be the closest and no more. */
+export function nearestAnswer(message: string, p: { health: boolean; names: (text: string) => boolean }): string | null {
+  const said = topicsOf(flat(message)), c = said.length === 1 ? said[0] : null, answer = c && [c.answer, c.other].find((a) => a && !p.names(a));
+  return !c || !answer || p.health && !c.anyone ? null : `This is the closest I have checked:\n\n${answer}\n\n*Source: ${c.source}.*`;
+}
+
 /** What is known about the topics the message touches, for the AI. At most two, or the free limit suffers. */
 export function commonFacts(message: string, before = ''): string {
   const short = message.trim().split(/\s+/).length <= 6, hits = topicsOf(flat(message));

@@ -21,18 +21,18 @@ import {
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
-import { lostAnswer, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
+import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { asksCarbs, commonFacts } from '../_shared/common-answers.ts';
+import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
+import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { excludedAnswer, THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
-import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
-  swapAnswer, swapBlock, swapOptions, swapRefusal, SWAP_LINE,
+  otherMoves, swapAnswer, swapBlock, swapOptions, swapRefusal, SWAP_LINE,
   type SwapRules,
 } from '../_shared/swap.ts';
 import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LINE } from '../_shared/meal.ts';
@@ -709,7 +709,9 @@ export default {
     const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them);
     const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
     // Asked the same again, the first answer did not help: the AI's turn.
-    const fixed = moment ?? leftOutFood ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
+    // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.
+    const kit = swapRules(profile.data, known), movesNow = pain || later || careful || editFrom !== null || smallTalk || today && rules && swapAnswer(spelled(message), today.ids, rules, null) ? null : otherMoves(spelled(message), kit) ?? splitDay(message, kit);
+    const fixed = moment ?? leftOutFood ?? movesNow ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     const ready = appHelp(message) ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = null; // a meal the app put together
@@ -812,7 +814,7 @@ export default {
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
     // Its own claims about the body and its own times and distances stay only when something checked says them too.
-    let poor = false, lost = false; // hardly anything of it was left, or not the answer itself
+    let poor = false, lost = false, thin = false; // hardly anything of it was left, or not the answer itself
     if (!busy && !codeOnly && !fixed && !smallTalk) {
       const known = `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, near = hits.filter((h) => h.passage.evidence !== 'disputed').map((h) => h.passage.text);
       const check = (draft: string) => {
@@ -820,18 +822,21 @@ export default {
         if (kept !== draft) console.log(JSON.stringify({ event: 'claims_cut', from: draft.length, to: kept.length }));
         // A sentence with a real Handbook mark still answers them.
         lost = kept !== draft && lostAnswer(draft, kept) && !validateCitations(kept, hits).cited.length;
+        thin = kept !== draft && lostList(draft, kept);
         poor = kept !== draft && (lost || saysLittle(kept.replace(NOTE, ''))) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
         return kept;
       };
       const kept = check(raw);
-      if (poor && !named.length && !pain) {
+      if ((poor || thin) && !named.length && !pain) {
+        const was = [poor, lost];
         // One more try before "I have no checked source": the same question, told what went wrong.
         const fix = '\n\nYOUR DRAFT rested on claims or figures that stand nowhere above, so it was not used. Answer again in 2 to 6 short sentences. Say what to do, using only their plan, their logs, the CHECKED FACTS and the HANDBOOK passages above. Do not say what a food, drink, habit or exercise does to the body or to an illness unless it stands there, and give no figure that is not above. If that is not enough to answer, say in one sentence that you have no checked source for it, and what you can help with instead.';
         const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
         console.log(JSON.stringify({ event: 'claims_retry', ok: retry.ok }));
         if (retry.ok && !replyProblem(retry.text, NOTE) && !restrictedMentions(retry.text.replace(NOTE, ''), terms).length) {
           const second = check(retry.text);
-          if (!poor) { wrote = retry.text; raw = second; } else raw = kept;
+          // A short list of the first draft is still better than nothing.
+          if (!poor && !(thin && !was[0])) { wrote = retry.text; raw = second; } else (raw = kept, [poor, lost] = was);
         } else raw = kept;
       } else raw = kept;
     }
@@ -963,7 +968,7 @@ export default {
     if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && !/\d ?(?:g|ml|kcal)\b/.test(raw) && !saysLittle(wrote.replace(NOTE, '')) && saysLittle(raw.replace(NOTE, '')) && lostAnswer(wrote, raw)) poor = lost = true;
     // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
     if (poor && !pain && !raw.includes('|') && (lost || saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
-      raw = handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
+      raw = nearestAnswer(message, them) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
       console.log(JSON.stringify({ event: 'claims_fallback', handbook: raw !== NO_SOURCE }));
     }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
@@ -977,7 +982,8 @@ export default {
       const leftOut = fixed || smallTalk || named.length ? '' : leftOutLine(message, answer, theirDiet);
       const guessed = (a: string) => (fixed || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
       const text = (fixed || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
-      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
+      const cared = withNutCare(withBalanceCare(text), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
+      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       if (named.length && !leftOutFood) return restrictedReply(named);
       return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };

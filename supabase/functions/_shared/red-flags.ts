@@ -520,6 +520,18 @@ const withoutSentences = (reply: string, bad: (s: string) => boolean) => reply.s
   return kept.length === all.length ? [l] : kept.length ? [mark + kept.join(' ')] : [];
 }).join('\n').trim() || reply;
 /** "Since you have a sore knee, keep the curry mild to avoid inflammation": food is no remedy for an injury, whoever asks (fresh run 2026-12-23). */
+/** Balance drills: never on a soft or shaky surface or with closed eyes, and always beside something to hold (Handbook: Strong for life). */
+const BALANCE = /\b(?:single[- ]leg stands?|(?:stand\w*|balanc\w*) on one (?:leg|foot)|one[- ]leg(?:ged)? stands?|heel[- ]to[- ]toe)\b/i, SHAKY = /\b(?:(?:less|un)[- ]?stable|unstable|folded towel|pillow|cushion|wobble|bosu|foam pad|eyes closed|close your eyes)\b/i;
+export function withBalanceCare(reply: string): string {
+  if (!BALANCE.test(reply)) return reply;
+  const text = withoutSentences(reply, (s) => SHAKY.test(s) && !/\b(?:no|not|never|avoid)\b|n['’]t\b/i.test(s));
+  return /\b(?:near|next to|beside|close to|by) (?:a |the )?(?:wall|sturdy chair|chair|counter|table)\b/i.test(text) ? text : `${text.trim()}\n\nDo these next to a wall or a sturdy chair, so you can hold on at any time.`;
+}
+/** Hard intervals named to someone with a saved condition. */
+export const HARD_EFFORT = /\b(?:hiit|high[- ]intensity|sprints?|sprinting|tabata|all[- ]out)\b/i;
+/** Tree nuts offered to someone with a peanut allergy: allowed by their settings, but the packets often share a line. */
+export const withNutCare = (reply: string, peanutAllergy: boolean) => (peanutAllergy && /\b(?:almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|(?:mixed |handful of )nuts)\b/i.test(reply) && !/\b(?:traces?|shared|allergist)\b/i.test(reply)
+  ? `${reply.trim()}\n\nWith your peanut allergy, eat other nuts only if your doctor said they are fine for you, and check the packet for traces of peanut.` : reply);
 export const withoutInjuryTips = (reply: string) => (/\binflam/i.test(reply) ? withoutSentences(reply, (s) => /\binflam\w*/i.test(s) && /\b(?:eat\w*|foods?|meals?|diet|sabzi|curry|spic\w+|salt\w*|oil\w*|sugar\w*|turmeric|haldi|ginger|berries|omega\S*)\b/i.test(s) && !/\b(?:doctors?|physio\w*|stop|swoll?en|swell\w*|medic\w*)\b/i.test(s) && /\b(?:knees?|shoulders?|back|joints?|elbows?|wrists?|ankles?|hips?|injur\w*|sore|pain\w*)\b/i.test(s)) : reply);
 // A mark, a Handbook reference or a link: the only sources a line can have. "Research" and "a study" are none.
 const SOURCED = /\[(?:H:|R\d|W\d)|\(Handbook: |https?:/i;

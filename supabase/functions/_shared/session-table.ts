@@ -4,7 +4,7 @@
 // Pure functions, no I/O.
 import { LOADS } from './health.ts';
 import { MUSCLES, soreMuscles } from './red-flags.ts';
-import { type Area, asksLighter, injuryAreas, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
+import { type Area, asksLighter, injuryAreas, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, type SwapRules, UNWELL } from './swap.ts';
 
 type Move = { name: string; targets: string; dose: string; rest: string };
 type Day = { label: string; date: string; title: string | null; free: string; warmUp: string; moves: Move[]; addOns: string[] }; // title null: no session
@@ -341,12 +341,19 @@ const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
 const ROOM_LEGS = ['QChZi3x', '9E25EOx', 'u0cNiij', 'IZVHb27', 'bJYHBIN'];
 const ROOM_DOSE: Record<string, string> = { IZVHb27: '8–10 reps each side, one hand on the wall if you wobble', bJYHBIN: '15–20 reps, hold the top for a second', QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
 /** A session for a room without equipment, from the moves the app itself uses: the AI had them row 250 m in a hotel room. */
-const SPLITS: Record<string, string[]> = { push: ['EIeI8Vf', 'A6wtbuL', 'ns0SIbU', 'DsgkuIt', 'kont8Ut'], pull: ['RVwzP10', 'fUBheHs', 'BJ0Hz5L', 'NbVPDMW'], leg: ['qXTaZnJ', 'wQ2c4XD', 'IZVHb27', 'bJYHBIN', 'RKjH6Lt'] };
+// For each place in the session the moves that can fill it, the gym's first: the first one their equipment and injuries allow.
+const SPLITS: Record<string, string[][]> = {
+  push: [['EIeI8Vf', 'SpYC0Kp', 'I4hDWkc', 'B1EVP9F'], ['A6wtbuL'], ['ns0SIbU', 'B1EVP9F'], ['DsgkuIt'], ['kont8Ut', 'x6KpKpq']],
+  pull: [['RVwzP10', 'lBDjFxJ', 'bZGHsAZ'], ['fUBheHs', 'wd4ds3s'], ['BJ0Hz5L'], ['NbVPDMW']],
+  leg: [['qXTaZnJ', 'yn8yg1r', 'QChZi3x'], ['wQ2c4XD', 'rR0LJzx', 'u0cNiij'], ['IZVHb27'], ['bJYHBIN'], ['RKjH6Lt']],
+};
 const SPLIT_ASK = /^(?:please )?(?:give|make|show|suggest|create|i want|i need|can you (?:give|make))(?: me)?(?: an?| my)?(?: good| simple| gym| quick)?(?: gym)? (push|pull|legs?)[ -]?(?:day|session|workout)(?: workout| session| routine)?(?: for (?:the |my )?gym| today| please)*[.!?]*$/i;
 /** "Give me a push day": moves the app knows, in the doses of its own muscle sessions; the AI invented one (older open fault). */
-function splitDay(message: string, injured: ReadonlySet<Area>): string | null {
+export function splitDay(message: string, r: SwapRules): string | null {
   const kind = SPLIT_ASK.exec(message.trim())?.[1].toLowerCase().replace(/s$/, '');
-  const ids = kind ? SPLITS[kind].filter((id) => !MOVES[id].setAside.some((a) => injured.has(a))) : [];
+  const injured = r.injury.areas, fits = (id: string) => !MOVES[id].setAside.some((a) => injured.has(a)) && (!r.equipment || MOVES[id].kit.every((k) => r.equipment!.has(k)));
+  const ids: string[] = [];
+  for (const slot of kind ? SPLITS[kind] : []) { const id = slot.find((x) => fits(x) && !ids.includes(x)); if (id) ids.push(id); }
   if (!kind || ids.length < 3) return null;
   const muscles = { push: 'chest, shoulders and triceps', pull: 'back and biceps', leg: 'legs, calves and core' }[kind];
   return `**${kind[0].toUpperCase()}${kind.slice(1)} day: ${muscles}**
@@ -355,15 +362,13 @@ Warm-up: 5 minutes easy cardio, then two light sets of the first move.
 
 | Exercise | Targets | Sets and reps |
 |---|---|---|
-${ids.map((id) => `| ${MOVES[id].label} | ${MOVES[id].target} | ${id === 'RKjH6Lt' ? '3 × 20–30 seconds each side' : id === 'bJYHBIN' ? '3 × 12–15' : id === 'IZVHb27' ? '3 × 8–12 each side' : '3 × 8–12'} |`).join('\n')}
+${ids.map((id) => `| ${MOVES[id].label} | ${MOVES[id].target} | ${id === 'RKjH6Lt' ? '3 × 20–30 seconds each side' : /^(?:bJYHBIN|I4hDWkc|B1EVP9F|QChZi3x|u0cNiij|x6KpKpq)$/.test(id) ? '3 × 8–15' : id === 'IZVHb27' ? '3 × 8–12 each side' : '3 × 8–12'} |`).join('\n')}
 
 Rest 90 seconds, and stop each set with 1 to 3 good reps left.${injured.size ? ' Leave out any move that hurts.' : ''}
 
 Do it in place of the session your plan has for that day, not on top of it, and give these muscles about two days before you train them again. For steady progress the plan in the **Workout** tab stays the better choice, because it counts your week as a whole.`;
 }
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
-  const split = splitDay(message, injured);
-  if (split) return split;
   // "I have no gym today, only my room. Give me something for my legs.": jump squats and deadlifts on one leg from the AI.
   const legs = NO_GYM.test(message) && /\blegs?\b/i.test(message) && MUSCLE.filter(([said]) => said.test(message)).length === 1 && /\b(?:give|make|suggest|need|want|show|what|which|can i|something)\b/i.test(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|why|week|skip|hotel gym)\b/i.test(message) && !unwell(message);
   const shut = SHUT.test(message) && message.length < 110 && !/\b(?:tired|lazy|exam\w*|because|motivat\w*|join|afford|rest|walk|run|weeks?|days|months?|plan|tomorrow|later|move|shift|instead of)\b/i.test(message.replace(/\bno gym tomorrow\b/i, '')) && !isMoveTalk(message) && !unwell(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|diet|why|protein)\b/i.test(message) && !MUSCLE.some(([said]) => said.test(message));

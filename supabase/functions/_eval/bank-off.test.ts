@@ -288,3 +288,24 @@ test('the gaps left after the fresh questions: milk with lactose, cramps today, 
   assert.match(knee, /Leave out any move that hurts/);
   assert.doesNotMatch(await none('dev', 'Which exercises are on push day in my plan?').catch(() => ''), /^\*\*Push day/);
 });
+
+test('the checks on the AI keep plain advice and lose the harmful, and a swap is never the move they turn down', async () => {
+  const { withoutUnsupported, lostList } = await import('../_shared/claims.ts'), known = 'profile {"waterTargetMl":2500} 2290 kcal, 172 g protein', cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, known, () => false);
+  for (const s of ['Take a 20–30 min walk.', 'Drink toward your 2500 ml of water.', 'Go for 7–8 h of sleep.', 'Walk 30 minutes on 5 days a week.', 'Do not skip a meal.']) assert.ok(cut(s).includes(s), s);
+  for (const s of ['Take a 90 min walk.', 'Drink 200 ml every 30 min during the event.', 'Log a lighter meal or skip a snack.', 'Run for 40 minutes.', 'Sleep 5 hours.']) assert.ok(!cut(s).includes(s), s);
+  assert.equal(cut('Sprints improve your immune balance. That gives you steady movement.'), 'Eat well.');
+  assert.ok(lostList('1. a b\n2. c d\n3. e f', '1. e f') && !lostList('1. a b\n2. c d\n3. e f', '1. a b\n2. e f'));
+  const { withBalanceCare, withNutCare } = await import('../_shared/red-flags.ts');
+  assert.equal(withBalanceCare('- Single-leg stand, 20 s each side.\n- Try it on a less stable surface.'), '- Single-leg stand, 20 s each side.\n\nDo these next to a wall or a sturdy chair, so you can hold on at any time.');
+  assert.match(withNutCare('Eat 20 g almonds.', true), /traces of peanut/);
+  assert.equal(withNutCare('Eat 20 g almonds.', false), 'Eat 20 g almonds.');
+  const { otherMoves, allowedEquipment, injuryAreas } = await import('../_shared/swap.ts'), { splitDay } = await import('../_shared/session-table.ts');
+  const kit = (eq: string, hurt = '') => ({ equipment: allowedEquipment(eq, null), injury: injuryAreas([hurt]) });
+  assert.doesNotMatch(otherMoves('I hate squats, what else can I do?', kit('gym'))!.split('|').slice(1).join('|'), /squat/i);
+  assert.doesNotMatch(otherMoves('What can I do instead of lunges?', kit('gym'))!, /\| (?:Lunge|Split squat)/);
+  for (const q of ['I hate squats', 'My knee hurts, what instead of squats?', 'What can I eat instead of rice?', 'I hate rows of people, what else']) assert.equal(otherMoves(q, kit('gym')), null, q);
+  assert.doesNotMatch(splitDay('Give me a push day', kit('home'))!, /barbell|Bench press/);
+  assert.doesNotMatch(splitDay('Give me a leg day', kit('gym', 'lower back pain'))!, /deadlift/i);
+  // Diabetes and high blood pressure: no session made to order, and a doctor before hard intervals.
+  assert.doesNotMatch((await ask('farah', 'train', 'Give me a push day')).reply, /^\*\*Push day/);
+});

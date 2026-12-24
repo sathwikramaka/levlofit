@@ -73,6 +73,12 @@ const daily = (s: string) => [...tidy(s).matchAll(DAILY)].flatMap((m) => [m[1], 
 const COOKING = /\b(?:boil\w*|simmer\w*|soak\w*|fry|saut\w+|steam\w*|pressure|whistles?|blend\w*|bak(?:e|ing)|roast\w*|knead\w*|heat|cook\w*|kettle|microwave|marinat\w*|stir\w*|cover|simmering)\b/i, STORE = /\b(?:fridge|refrigerat\w*|stor(?:e|ed|age)|keeps?|room temperature|freez\w*|leftovers?|safe)\b/i;
 // Small doses inside an instruction: "hold for 20 seconds", "walk for 10 minutes".
 const small = (a: string) => { const [n, u] = a.split(' '); return u === 's' && Number(n) <= 90 || u === 'min' && Number(n) <= 15; };
+// Everyday advice within what the Handbook says anyway: an easy walk of up to 30 minutes on some days, 7 to 9 hours of sleep ("a 20–30 min walk"
+// on a rest day was cut and left one stretching line, fresh questions 2026-12-24).
+const everyday = (a: string, s: string) => { const [n, u] = a.split(' '), x = Number(n);
+  return /\b(?:walk\w*|cycling|yoga|stretch\w*|mobility|naps?|napping)\b/i.test(s) && !/\b(?:run\w*|sprint\w*|jog\w*|hiit|fasted)\b/i.test(s) && (u === 'min' && x <= 30 || u === 'day' && x <= 7) || u === 'h' && x >= 7 && x <= 9 && /\b(?:sleep|bed|nights?)\b/i.test(s); };
+// Leaving a meal out is never the coach's advice.
+const SKIPS = /\bskip(?:ping)? (?:(?:a|an|the|your|one|that|this) )?(?:evening |afternoon |next )?(?:snacks?|meals?|breakfast|lunch|dinner)\b/i;
 
 /**
  * The AI's own sentences without what nothing checked backs: an effect on the body that stands in neither the Handbook nor
@@ -82,7 +88,7 @@ const small = (a: string) => { const [n, u] = a.split(' '); return u === 's' && 
  */
 export function withoutUnsupported(reply: string, known: string, cited: (id: string) => boolean, near: string[] = []): string {
   const support = (s: string) => supported(s, near);
-  const given = new Set(amounts(known)), held = new Set(limits(known));
+  const given = new Set(amounts(known)), held = new Set([...limits(known), ...[...known.matchAll(/waterTargetMl"?:\s*(\d+)/g)].flatMap((m) => [`${m[1]} ml water`, `${Number(m[1]) / 1000} l water`])]);
   reply = withoutLooseTables(withoutWhyColumn(reply), (r) => amounts(r).some((x) => !given.has(x) && !small(x)) || limits(r.replace(/\|/g, ' ')).some((x) => !held.has(x)) || /\d ?(?:%|mg|g|kcal)\b|\d ?%/i.test(r) || isClaim(r) && support(r) < 0.6);
   const real = (s: string) => [...s.matchAll(/\[H:([^\]]+)\]/g)].some((m) => cited(m[1].split(/[,\s]/)[0])) || /\[[RW]\d|https?:/i.test(s);
   const number = (s: string) => { const a = amounts(s);
@@ -90,9 +96,12 @@ export function withoutUnsupported(reply: string, known: string, cited: (id: str
     if (/\b(?:hangs?|hanging|planks?|wall sits?|holds?|carr(?:y|ies))\b/i.test(s) && a.some((x) => / min$/.test(x) && !given.has(x))) return true;
     if ([...tidy(s).matchAll(/\b\d+ ?(?:[-\u2010-\u2014]|to) ?\d+ (?:full |complete )?rest days\b/gi)].some((m) => !known.includes(m[0]))) return true;
     if ([...tidy(s).matchAll(/\b(\d{2,4}) ?g(?:rams?)? (?:of )?((?:[a-z-]+ ){1,4}?)(?:per|a|each|every) day\b/gi)].some((m) => !/\b(?:protein|carb\w*|fat|fib\w*|sugar|salt)\b/i.test(m[2]) && !new RegExp(`\\b${m[1]} ?g\\b`).test(known))) return true;
+    if (SKIPS.test(s) && !NOT.test(s)) return true;
+    // "200 ml every 30 min" at a wedding: a drinking clock only where it was given.
+    if ([...tidy(s).matchAll(/\b(\d+) ?ml\b[^.?!\n]{0,20}\b(?:every|per|each) (\d+) ?min/gi)].some((m) => !new RegExp(`\\b${m[1]} ?ml\\b[^\\n]{0,40}\\b${m[2]} ?min`, 'i').test(known))) return true;
     if (daily(s).some((x) => !new RegExp(`\\b${x}`, 'i').test(known))) return true;
     if (limits(s).some((x) => !held.has(x)) && !(COOKING.test(s) && !STORE.test(s))) return true;
-    return a.length > 0 && !(COOKING.test(s) && !STORE.test(s)) && a.some((x) => !given.has(x) && !small(x)); };
+    return a.length > 0 && !(COOKING.test(s) && !STORE.test(s)) && a.some((x) => !given.has(x) && !small(x) && !everyday(x, s)); };
   // "Yes, you can play football and still build muscle" is the coach's answer, no effect on the body.
   const plain = (s: string) => /^\W*(?:yes|sure|absolutely)?\W*you can\b[^.;:]{0,60}\b(?:and|while) (?:still )?(?:build(?:ing)?|gain(?:ing)?|los(?:e|ing)|keep(?:ing)?)\b/i.test(s) && !/\d|\b(?:because|since|which|thanks to|supplement\w*|fast\w*|starv\w*|skip\w*|only|without)\b/i.test(s);
   const claim = (s: string) => isClaim(s) && !plain(s) && !/\b(?:doctor|physio\w*|dietitian|stop|(?:not|un)[ -]?safe|unhealthy|risky|dangerous)\b/i.test(s) && support(s) < 0.6;
@@ -111,7 +120,8 @@ export function withoutUnsupported(reply: string, known: string, cited: (id: str
       if (!bad(s)) return s;
       const t = s.replace(/\s*\([^()]*\)/g, (m) => (bad(m) ? '' : m));
       return bad(t) ? withoutReason(t, bad) : t;
-    }).filter((s) => s.trim());
+    // "That gives you steady movement", after the sentence it was about went.
+    }).filter((s, at, x) => s.trim() && !(at && !x[at - 1].trim() && /^\W*(?:that|this|it|these|those|they)\b/i.test(s)));
     if (now.join(' ') === all.join(' ')) { out.push(l); continue; }
     cut = true;
     // A label with nothing left behind it goes too.
@@ -155,8 +165,13 @@ function withoutLooseTables(reply: string, bad: (row: string) => boolean): strin
 /** Whether the sentence that answers them is gone or cut short: what hangs under it is no answer ("Next step: check the label"). */
 export function lostAnswer(before: string, after: string): boolean {
   const first = before.split('\n').filter((l) => l.trim() && (BOLD_ANSWER.test(l) || !/^\s*(?:#+ .*|\*\*[^*]+\*\*:?|\|.*)\s*$/.test(l))).flatMap((l) => l.split(SPLIT))
-    .find((s) => !/^\W*(?:hi|hey|hello|sure|great|good (?:question|morning)|ok|absolutely|got it|thanks)\b[^.!?]{0,60}[.!?,]?$/i.test(s) && !/[?:][*_\s]*$/.test(s) && s.split(/\s+/).length > 2);
+    .find((s) => !/^\W*(?:i(?:['’]m| am) glad|thanks for|thank you|i (?:hear|understand)|sure|great|good (?:question|morning)|ok|absolutely|got it|thanks)\b[^.!?]{0,60}[.!?,]?$/i.test(s) && !/[?:][*_\s]*$/.test(s) && s.split(/\s+/).length > 2);
   return first !== undefined && !after.includes(first.trim());
+}
+/** Whether most points of its list went: "2. Rate your effort" as the only one left of three. */
+export function lostList(before: string, after: string): boolean {
+  const points = (t: string) => t.split('\n').filter((l) => /^\s*(?:[-*•]|\d+[.)])\s+\S/.test(l)).length, had = points(before);
+  return had > 1 && points(after) <= had / 2;
 }
 /** Whether an answer still says anything: a greeting, a heading or a question back is not enough. */
 export const saysLittle = (text: string) => text.split('\n').filter((l) => !/^\s*(?:\*\*[^*]*\*\*|#+ .*)\s*:?\s*$/.test(l) && !/\?\s*$/.test(l)).join(' ').split(/\s+/).filter((w) => /[a-z]/i.test(w)).length < 14;

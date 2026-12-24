@@ -706,6 +706,9 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // "Record yourself in the app's Workout tab", "note it as cheat so the app can flag it", "the coach can review it" (fresh questions 2026-12-24).
+      if (/\b(?:record|film|video)\w*\b[^.]*\b(?:yourself|your (?:form|lifts?|sets?)|each lift)\b[^.]*\b(?:app\b|tab\b)/i.test(s) && !NO.test(s)) return false;
+      if (/\bapp (?:can|will|could) (?:flag|mark|highlight|remind)\b|\b(?:mark|note|tag|label) (?:it|this|that|the meal) as ["“']?cheat/i.test(s) && !NO.test(s)) return false;
       // "In the Workout tab, schedule a new session using the 'High-intensity interval' template": the plan makes the sessions, there are no templates.
       if (/\b(?:schedule|create|set up|build|add)\b[^.]*\b(?:(?:new|extra|second|another|separate|custom)\b[^.]*\b(?:session|workout|run|circuit)|templates?)\b/i.test(s) && /\b(?:workout|today|protocol|progress)\b[*_"”']* tab\b|\btemplates?\b|\bin (?:the|your) app\b/i.test(s) && !NO.test(s)) return false;
       // "Add the run to your Today tab as a separate Cardio entry": an extra activity has no entry there.
