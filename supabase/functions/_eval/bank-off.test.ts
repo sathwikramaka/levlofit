@@ -90,3 +90,26 @@ test('near-misses: a word that changes the question, or a statement, is not give
     assert.ok(a.calls > 0 || /doctor|water goal/i.test(a.reply), `${say}: ${a.reply.slice(0, 90)}`);
   }
 });
+
+test('answers from the app itself: lifts, a day of food, the mess, the month, a food left out asked about twice', async () => {
+  const { dayAsk, listLead } = await import('../_shared/no-ai.ts'), { ideaFigures } = await import('../_shared/food-facts.ts'), { liftLog } = await import('../_shared/coach-context.ts');
+  for (const q of ['Give me a full day of food', 'Make me a diet plan for today']) assert.ok(dayAsk(q), q);
+  for (const q of ['Should I eat all day?', 'What did I eat today?', 'Give me a dinner']) assert.ok(!dayAsk(q), q);
+  assert.match(listLead('What is the cheapest protein?') ?? '', /no shop prices/);
+  assert.equal(listLead('What is my workout today?'), null);
+  // Figures of ideas already given are read back from them, never guessed.
+  assert.match(ideaFigures('Two ideas that fit your food settings:\n\n- **Dal and rice**: about 420 kcal and 16 g of protein\n- **Curd bowl**: about 210 kcal and 11 g of protein') ?? '', /Dal and rice\*\*: 16 g of protein and 420 kcal/);
+  assert.equal(ideaFigures('Train today.'), null);
+  // What they lifted comes from the log, and no log means no list.
+  assert.match(liftLog('What did I lift last week?', []) ?? '', /no sets logged/);
+  assert.equal(liftLog('What should I lift next week?', []), null);
+  for (const [who, say, want] of [
+    ['priya', ['Is peanut butter good for me?', 'Is peanut butter good for me?'], /leave out peanut/], ['rohan', ['Give me a full day of food'], /This day has about/],
+    ['rohan', ['How am I doing this month?'], /planned|sessions|logged/], ['farah', ['What rice can I eat?'], /^Rice raises your blood sugar/], ['lata', ['How do I keep my bones strong?'], /^Load them/],
+    ['dev', ['I ate too much yesterday'], /No need to make up for it/], ['dev', ['Can you order food for me?'], /^I cannot order/],
+  ] as [string, string[], RegExp][]) {
+    const a = await ask(who, 'train', ...say);
+    assert.match(a.reply, want, say.join(' / '));
+    assert.equal(a.calls, 0, say.join(' / '));
+  }
+});

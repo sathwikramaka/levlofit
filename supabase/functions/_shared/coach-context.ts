@@ -785,7 +785,7 @@ export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ r
 /** The foods in a message that their settings name as an allergy or intolerance (not the diet they chose). Milk and wheat are more
  * often badly digested than an allergy, so with those alone only a mistake counts ("I had curd for lunch" is no alarm). */
 export function ateExcluded(message: string, diet: Json | null): string | null {
-  if (!/\b(?:ate|eaten|had|drank|drunk|swallowed|finished|consumed|tasted)\b|\bkha (?:li|liya|liye|gaya|gayi)\b|\bkhaya\b|\bpee? (?:li|liya)\b|\bpi (?:li|liya)\b/i.test(message) || /\b(?:never|used to|last (?:year|month)|as a (?:child|kid)|years ago|if i had|before i)\b/i.test(message)) return null;
+  if (!/\b(?:ate|eaten|had(?! to\b)|drank|drunk|swallowed|finished|consumed|tasted)\b|\bkha (?:li|liya|liye|gaya|gayi)\b|\bkhaya\b|\bpee? (?:li|liya)\b|\bpi (?:li|liya)\b/i.test(message) || /\b(?:never|used to|last (?:year|month)|as a (?:child|kid)|years ago|if i had|before i)\b/i.test(message)) return null;
   const own = allergyTerms(diet);
   const foods = restrictedMentions(message, own, false), told = foods.filter((f) => !foods.some((x) => x !== f && x.includes(f)));
   const mild = foods.every((f) => [...RESTRICTION_TERMS.lactose, ...RESTRICTION_TERMS.gluten].includes(f));
