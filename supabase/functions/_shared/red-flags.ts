@@ -509,6 +509,8 @@ export function renumbered(lines: string[]): string[] {
  * also what the app shows them told as news, and an offer to estimate food figures (live v91). Asked about hormones, those stay.
  */
 export function withoutUnsourced(reply: string, message: string): string {
+  // Creatine's 1 to 2 kg of water is in the supplement reference, with its source (ISSN 2017).
+  if (!/\bcreatine\b/i.test(`${message}\n${reply}`)) reply = reply.split('\n').map((l) => (l.includes('|') || SOURCED.test(l) ? l : withoutWaterWeights(l))).join('\n');
   const bad = (s: string) => STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
   const out: string[] = [];
   for (const l of reply.split('\n')) {
@@ -520,6 +522,21 @@ export function withoutUnsourced(reply: string, message: string): string {
   if (out.join('\n') === reply) return reply.replace(/, so it meets the safety criteria in the app\b/gi, '');
   const text = renumbered(withoutEmptyHeadings(reply.split('\n'), out)).join('\n').replace(/, so it meets the safety criteria in the app\b/gi, '').replace(/\n{3,}/g, '\n\n').trim();
   return /[a-z]{3}/i.test(text) ? text : 'I have no checked source for an answer to that, so I will not guess.';
+}
+/**
+ * "One salty meal can hold 1–2 kg of water for 24–48 hours", "every gram of carbohydrate holds about 3 grams of water" (live
+ * v92): the cause is right, the amounts have no source here. The sentence stays, its figures go.
+ */
+export function withoutWaterWeights(line: string): string {
+  const A = String.raw`(?:(?:about|around|roughly|nearly|up to|an? (?:extra|additional)|as much as|at least|between|[~≈]) ?)*\d+(?:\.\d+)?(?:\s*(?:[-–—]|to|and)\s*\d+(?:\.\d+)?)?`;
+  const HOLDS = /\b(?:hold\w*|retain\w*|retention|stor(?:e|es|ed|ing)|bind\w*|bound|pull\w*|carr(?:y|ies)|attract\w*|adds?|gain\w*|water weight|swing\w*|fluctuat\w*|shift\w*)\b/i;
+  return line.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => {
+    s = /\bwater\b/i.test(s) && HOLDS.test(s) ? s.replace(new RegExp(String.raw`\s*\(${A}\s*(?:kg|kilos?|pounds?|lbs?)\)`, 'gi'), '') : s;
+    if (!/\b(?:water|fluid|sodium|salt\w*|glycogen)\b/i.test(s) || !HOLDS.test(s) || /\b(?:drink|sip|glass(?:es)?|bottles?|soak\w*|boil\w*|cook\w*|sets?|reps?)\b/i.test(s)) return s;
+    return s.replace(new RegExp(String.raw`${A}\s*(?:kg|kilos?|g|grams?|litres?|liters?|pounds?|lbs?|times)\b (?:(?:its|their) (?:own )?weight in |of )?(?:extra |more |additional |body |stored )*(water|fluid)\b`, 'gi'), 'some extra $1')
+      .replace(new RegExp(String.raw` (?:for|over|within|lasting) ${A}\s*(?:hours?|hrs?|days?)\b`, 'gi'), ' for a while')
+      .replace(new RegExp(String.raw`\s?\b(?:by |of )?${A}\s*(?:kg|kilos?|pounds?|lbs?)\b(?! (?:per|a|each|every) week)`, 'gi'), (m) => (/^\s?of /i.test(m) ? '' : /^\s?by /i.test(m) ? ' a little' : `${/^\s/.test(m) ? ' ' : ''}some weight`));
+  }).join('');
 }
 /** "Turmeric gives anti-inflammatory benefits", "curd aids digestion", "for sleep support": claims for a food that no source here backs (live v89). What they asked about, and a sentence with its source, stays. */
 export function withoutFoodClaims(reply: string, message: string): string {
