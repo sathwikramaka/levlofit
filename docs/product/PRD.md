@@ -292,8 +292,14 @@ through the web app. People with medical conditions are told to involve a doctor
     and salt limits, common myths, also in Hinglish. Where it is the coach's own practice, it says so.
   - **What the AI says about the body must be backed** by the Handbook or a checked answer, and its times, amounts and distances
     by what it was given. The rest is cut. When the answer itself goes, the AI gets one more try with that said; after it the coach quotes the Handbook or says it has no checked source.
-  - **Meals, a day of food, recipes, a lighter session, the month's review and "what did I lift last week?"** come from the
-    app's own data, not from the AI.
+  - **Meals, a day of food, recipes, a lighter session, the month's review, "what did I lift last week?" and "what did I eat
+    yesterday?"** come from the app's own data, not from the AI. Two foods asked about side by side are compared from the food data.
+  - **Gym words** ("What is a drop set?") are explained from the Handbook's glossary.
+  - **A saved injury is named** when a question is about a lift or sport that loads it ("How do I fix my squat form?" with a knee
+    injury): only a range without pain, and a doctor if it hurts.
+  - **Losing balance in daily life goes to a doctor.** Nuts with a peanut allergy are weighed with care. The coach is not told the
+    age, so it never states one. No drink with raw egg. No app function or template that does not exist.
+  - The line from the last check-in stands only under a question about training or eating now.
 - 2026-12-24 (live in coach-chat v95): faults of the v94 live test. "Is this lunch enough protein?", in any common wording, gets the
   sum, the gap to a quarter of the day's target and four foods that close it; a side without a checked figure (sabzi) is
   named as not counted. No "ideal window" for a snack before the gym. Every option written in words gets its figures; a food

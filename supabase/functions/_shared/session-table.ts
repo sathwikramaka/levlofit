@@ -397,6 +397,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
 // "wat shud i do in gym tody"
 // Whole everyday questions in Hinglish, as the English one the app has an answer for.
 const HINGLISH: [RegExp, string][] = [
+  [/^(?:(?:raat|night) (?:ko|me|mein) )?(?:neend|nind) (?:nahi|nahin|nhi|kam) (?:aati|aa rahi|ati|aa rhi)(?: (?:hai|he))?$/, 'how can i sleep better'],
   [/^(?:exercise|work-?out|gym|training|kasrat) (?:ke|k) (?:baad|bad|beech|pehle|pahle|dauran) (?:kitna |kab )?(?:pani|paani|water) (?:kab |kitna )?(?:pi\w*|pe\w*|lena)(?: (?:chahiye|sakte|sakta|sakti))?(?: (?:hai|hu|hun|hain))?$/, 'how much water should i drink after exercise'],
   [/^(?:ek|1) (?:din|day) (?:me|mein) (?:kitni|kitna) (?:cheeni|chini|sugar|shakkar)(?: kha\w*| le\w*)?(?: (?:sakte|sakta|sakti|chahiye))?(?: (?:hai|hu|hun))?$/, 'how much sugar can i eat per day'],
   [/^(?:pet|tummy|pet ki charbi|belly fat) (?:kaise|kese) (?:kam|ghata\w*|andar) ?(?:kar\w*|ho\w*)?$/, 'how do i lose belly fat'],

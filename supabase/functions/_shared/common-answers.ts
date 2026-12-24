@@ -865,7 +865,7 @@ It is common: about 7 in 10 runners get one in a year. **Stop and see a doctor**
     source: 'Morton, Sports Medicine, 2015',
   },
   {
-    id: 'abs', need: [/\b(?:abs|six[- ]?pack|core|crunches|sit-?ups)\b/, /\b(?:every ?day|daily|get|see|show|visible|weeks?|days?|months?|how|often|need)\b/], words: 'abs ab six pack sixpack core crunches situps sit-ups every day everyday daily get see show visible in weeks week days month months how often fast quickly train training work workout times a exercise exercises best want',
+    id: 'abs', need: [/\b(?:abs|six[- ]?pack|core|crunches|sit-?ups)\b/, /\b(?:every ?day|daily|get|see|show|visible|weeks?|days?|months?|how|often|need)\b/], words: 'i 1 2 3 4 5 6 8 10 12 30 can possible abs ab six pack sixpack core crunches situps sit-ups every day everyday daily get see show visible in weeks week days month months how often fast quickly train training work workout times a exercise exercises best want',
     not: /\b(?:pain|hurts?|diastasis|surgery|sore|plank)\b/,
     fact: 'Visible abs need low body fat over the whole body, from a calorie gap over months; ab exercises build the muscle but took no fat off the belly in a 6-week study; no need to train abs every day.',
     answer: `Abs show when there is little fat over them, and that comes from your food and your whole week, not from more crunches. In a study, six weeks of ab exercises alone took no fat off the belly.
@@ -999,6 +999,20 @@ There is some research on protein before bed: 30 to 40 g of casein, the slow pro
 - **Target already reached?** You do not need it.
 - **It disturbs your sleep or your stomach?** Have it earlier.`,
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
+  },
+  {
+    id: 'sleep-better', need: [/\b(?:sle(?:ep|eping)|asleep|insomnia)\b/, /\b(?:better|improve|faster|cannot|can'?t|can not|unable|trouble|not able|bad|poor|fall|tips)\b/], words: 'how do can i sleep sleeping asleep better improve faster my cannot can\'t cant can not unable trouble am having able to bad poor quality fall tips at night insomnia have get for why is so lately these days',
+    not: /\b(?:pain|snor\w*|pills?|tablets?|melatonin|magnesium|ashwagandha|creatine|muscles?|weight|months?|train|training)\b/, anyone: true,
+    fact: 'Sleep: adults 18 to 60 need 7 hours or more (AASM 2015); more time in bed and naps helped athletes most (Cunha 2023, 25 studies); usual bedtime tips have thin support; caffeine late can harm sleep. Lasting trouble: doctor.',
+    answer: `Start with more time in bed: go to bed 30 minutes earlier for a week. Adults need 7 hours or more, and in a review of studies with athletes, longer nights and naps helped the most.
+
+- **Same time to get up,** also on Sunday.
+- **Coffee and tea early in the day.** Caffeine late can disturb your sleep.
+- **Dark, cool and quiet** costs nothing and is worth a try, but do not expect much from it alone.
+- **A short night?** A nap early in the afternoon helps. Take your session a little easier that day.
+
+See a doctor if you have slept badly for some weeks, if you wake up gasping, or if worry keeps you awake.`,
+    source: 'American Academy of Sleep Medicine, 2015; Cunha, 2023; Levlofit Handbook, Sleep',
   },
   {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?|muscles?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
