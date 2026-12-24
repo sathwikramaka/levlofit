@@ -323,6 +323,7 @@ test('the faults of the fifth set of new questions stay away (2026-12-24)', asyn
   const { withoutUnsupported } = await import('../_shared/claims.ts'), cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, 'run 30 minutes', () => false);
   assert.equal(cut('Carbs late in the day can blunt fat loss.'), 'Eat well.');
   assert.equal(cut('Run 4 × 400 m on Wednesday.'), 'Eat well.');
+  assert.ok(cut('If your weight loss stalls, tell me.').includes('stalls'));
   const { handbookOnlyReply, retrieve } = await import('../_shared/handbook.ts'), q = 'How do I stop eating sweets?', got = handbookOnlyReply(retrieve(q), () => true, 2, false, q);
   assert.ok(got === null || /sweet|sugar/i.test(got), String(got));
 });
