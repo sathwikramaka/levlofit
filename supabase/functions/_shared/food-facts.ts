@@ -224,7 +224,7 @@ function readItem(text: string, facts: FoodFacts, context = ''): (Item & { said:
 }
 
 // "25 g dry soya chunks + re-hydrated + tossed + spices": how it is made is no food of its own (live test 2026-12-23).
-const HOW_ONLY = /^(?:re-?hydrated|soaked|tossed|boiled|steamed|cooked|drained|squeezed|rinsed|washed|chopped|sliced|diced|grated|mashed|crumbled|cubed|mixed|seasoned|sprinkled|crushed|peeled|warmed|chilled|roasted|grilled|saut[ée]+d|stir[- ]?fried|lightly|well|warm|hot|cold|plain|in|and|then|\s|-)+$/i;
+const HOW_ONLY = /^(?:re-?hydrated|soaked|tossed|boiled|steamed|cooked|drained|squeezed|rinsed|washed|chopped|sliced|diced|grated|mashed|crumbled|cubed|mixed|seasoned|sprinkled|crushed|peeled|warmed|chilled|roasted|grilled|saut[ée]+d|stir[- ]?fried|lightly|well|warm|hot|cold|plain|in|and|or|then|\s|-)+$/i;
 /** Items of a food cell: split on "+", ";", commas, "with", "and" and line breaks outside brackets. */
 const itemsOf = (cell: string) => {
   // "Smoothie: 150 ml milk + 1 banana", "300 ml smoothie (1 banana + 300 ml milk": the foods count, the drink's name is none (live v91).
@@ -312,11 +312,15 @@ export function powderAnswer(message: string, asked: boolean): 'yes' | 'no' | nu
 const ALL_FROM_FOOD = /\b(?:protein|targets?|goals?|\d+ ?g)\b[^.!?\n]*\b(?:can|could|will|is|are|easily)\b[^.!?\n]*\b(?:met|reach\w*|hit|cover\w*|achiev\w*|possible|doable|enough)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b|\byou can\b[^.!?\n]*\b(?:meet|reach|hit|cover|get|achieve)\b[^.!?\n]*\b(?:targets?|goals?|all (?:of )?(?:your|the) protein|\d+ ?g)\b[^.!?\n]*\b(?:foods?|meals?|vegetarian|diet|without)\b/i;
 const overclaims = (s: string) => ALL_FROM_FOOD.test(plainText(s)) && !/\b(?:can(?:no|['’])t|can not|won['’]t|will not|couldn['’]t|not|hard(?:ly)?|difficult|tough)\b[^.!?:;,]{0,25}\b(?:reach\w*|meet|met|hit|cover\w*|get|achiev\w*|possible|doable|enough)\b|\b(?:is|are|be) (?:\w+ )?(?:hard|difficult|tough|a stretch)\b/i.test(s);
 /** Without such claims. Only for a reply about protein ("you can hit your sleep goal without screens" stays), and a line keeps its exact text when nothing goes. */
-const withoutOverclaim = (reply: string) => !/protein|\d ?g\b/i.test(reply) ? reply : reply.split('\n').map((l) => {
+const withoutOverclaim = (reply: string, bad = overclaims) => !/protein|\d ?g\b/i.test(reply) ? reply : reply.split('\n').map((l) => {
   const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
-  const kept = all.filter((s) => !overclaims(s));
+  const kept = all.filter((s) => !bad(s));
   return kept.length === all.length ? l : kept.join(' ');
 }).join('\n');
+/** "This covers your protein and energy needs for the day" under one lunch of 18 g (live v92): what a day has is worked out from the food data, never said by the AI. */
+const DAY_COVERED = /\b(?:(?:covers|meets|hits|reaches|satisfies|fulfill?s|completes)|(?:these|those|they|together)\b[^.!?,;]{0,30}\b(?:cover|meet|hit|reach|satisfy|fulfill?|complete)|(?:gives|provides) you)\s+(?:all |most |almost |nearly |of )*(?:your|the)\b[^.!?,;]{0,40}\b(?:protein|energy|calori\w*|kcal|nutrition\w*|macros?|nutrients?)\b(?=[^.!?;]*\b(?:day|daily|today)\b)(?=[^.!?;]*\b(?:needs?|targets?|goals?|requirements?)\b)[^.!?,;]*/i;
+const coversDay = (s: string) => DAY_COVERED.test(plainText(s)) && !/\b(?:not|never|no|hardly|only if|until)\b|n['’]t\b/i.test(s);
+const withoutDayClaim = (reply: string) => withoutOverclaim(reply.replace(/,? (?:which|and (?:this|that|it)) (?=(?:covers|meets|hits|reaches|satisfies|fulfill?s)\b)[^.!?\n|]*/gi, (m) => (coversDay(m) ? '' : m)), coversDay);
 /** The model's answer without the powder it offers someone who said no; "without whey" may stay. */
 function withoutPowder(reply: string): string {
   const offers = (x: string) => POWDER.test(plainText(x)) && !/\b(no|not|without|never|skip|instead of|rather than|don['’]?t|need(?:ing)? no)\b/i.test(x);
@@ -585,7 +589,7 @@ function fitDay(meals: Item[][], labels: string[], facts: FoodFacts, l: Limits, 
 // ---- tables --------------------------------------------------------------------------------------------------------
 
 type Row = { label: string; cells: Part[][]; rest: string[] };
-type Built = { lines: string[]; used: Food[]; items?: Item[]; planned?: boolean; tips?: { lines: string[]; used: Food[] }; homeMade?: string[] };
+type Built = { lines: string[]; used: Food[]; fewer?: boolean; items?: Item[]; planned?: boolean; tips?: { lines: string[]; used: Food[] }; homeMade?: string[] };
 const HEAD = ['kcal', 'P (g)', 'C (g)', 'F (g)'];
 const join = (cells: (string | number)[]) => `| ${cells.join(' | ')} |`;
 const isItem = (p: Part): p is { item: Item; said: boolean } => 'item' in p;
@@ -813,7 +817,8 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   if (!rows.length || !(byMeal || isList || byDay)) return null;
   const amountAt = words.find((c) => c > 0 && AMOUNT_HEAD.test(head[c]) && !/\b(foods?|meals?|dish(es)?|items?)\b/i.test(head[c]));
   // "Snack | What to buy": the names head the rows, the foods and their amounts stand in the next column.
-  const buy = isList && !byDay ? words.find((c) => c > 0 && c !== amountAt && rows.filter((r) => itemsOf(r[c] ?? '').filter((x) => readItem(x, facts)?.said).length > 1).length * 2 >= rows.length) : undefined;
+  // So does "Option 1: Curd + Roasted Chana | 200 g curd + 30 g roasted chana", whatever its column is called (live v92: only the curd was read).
+  const buy = isList && !byDay ? words.find((c) => c > 0 && rows.filter((r) => itemsOf(r[c] ?? '').filter((x) => readItem(x, facts)?.said).length > 1).length * 2 >= rows.length) : undefined;
   if (buy !== undefined) isList = false;
   const foodCols = buy !== undefined ? [buy] : isList ? [0] : words.filter((c) => c > 0 && c !== amountAt && FOOD_HEAD.test(head[c]));
   if (!foodCols.length && words.length > 1 && hasMacro) foodCols.push(words.find((c) => c > 0 && c !== amountAt) ?? words[1]);
@@ -823,10 +828,13 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   const read = (r: string[]): Row => ({
     label: rowLabel(r[0] ?? ''),
     cells: foodCols.map((c) => {
-      const cell = r[c] ?? '';
+      const cell = (r[c] ?? '').replace(/^(\W*)option \d+\s*[:.)–-]\s*/i, '$1'); // "Option 2: Protein Smoothie" (live v92)
       // "| 200 ml milk | 6 g protein |": the food has its amount, so the other column is its protein, never 6 ml of milk (test bank 2026-12-24).
-      const amount = amountAt === undefined || itemsOf(cell).every((x) => readItem(x, facts)?.said && AMOUNT.test(plainText(x))) ? '' : r[amountAt] ?? '';
+      const amount = amountAt === undefined || c === amountAt || itemsOf(cell).every((x) => readItem(x, facts)?.said && AMOUNT.test(plainText(x))) ? '' : r[amountAt] ?? '';
       if (isList) {
+        // "200 g curd + 30 g roasted chana" is two foods, each with its amount.
+        const several = itemsOf(cell).map((x) => readItem(x, facts));
+        if (several.length > 1 && several.every((x) => x?.said)) return readCell(cell, facts, context);
         const one = readCell(`${cell.replace(/[+;,]|\band\b/g, ' ')} | ${amount.replace(/[+;,]/g, ' ')}`, facts, context)[0];
         return [one && isItem(one) ? one : { other: cell }];
       }
@@ -847,6 +855,12 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
     up.cells = up.cells.map((c, k) => [...c, ...(r.cells[k] ?? [])]);
     return all;
   }, []).map((r) => ({ ...r, cells: r.cells.map((c) => c.filter((p) => isItem(p) || /[a-z]/i.test(p.other))) }));
+  // "Option 2: Protein Smoothie" with nothing in it is no choice (live v92). A dish with a name of its own stays.
+  const real = (x: string) => namesFood(plainText(x).replace(/\b(?:protein|smoothies?|shakes?|bowls?|snacks?)\b/gi, ' '));
+  const empty = (r: Row) => !r.cells.flat().some((p) => isItem(p) || real(p.other)) && !r.rest.some(real) && /\b(?:smoothie|shake|bowl|snack|combo|mix|plate|option)\b/i.test(r.cells.flat().map((p) => (isItem(p) ? '' : p.other)).join(' ')) && !/\b(?:smoothie|shake|bowl)\b/i.test(l.message);
+  const all = parsed.length;
+  if (!oneDay(parsed.map((r) => r.label)) && parsed.some((r) => r.cells.flat().some(isItem))) parsed.splice(0, all, ...parsed.filter((r) => !empty(r)));
+  const fewer = parsed.length < all;
   // A column left with next to nothing ("Calcium (mg)") goes.
   const full = restCols.filter((_, k) => parsed.filter((r) => /[a-z\d]/i.test(r.rest[k])).length * 2 > parsed.length);
   for (const r of parsed) r.rest = r.rest.filter((_, k) => full.includes(restCols[k]));
@@ -863,7 +877,8 @@ function rebuildTable(lines: string[], facts: FoodFacts, l: Limits): Built | nul
   // Rows add up when the model gave them a total, or they are one day; three dinners to choose from do not.
   const labels = rows.map((r) => r[0] ?? '');
   const choice = [/breakfast/i, /lunch/i, /dinner|supper/i].some((m) => labels.filter((x) => m.test(x)).length > 1) || labels.some((x) => /\b(option|idea|choice)\b/i.test(x));
-  return build(parsed, heads, full.map((c) => head[c]), isList, facts, l, !byDay && !choice && (total || (!isList && oneDay(labels)) || isList && ONE_DISH.test(l.message) || !isList && labels.length > 1 && labels.filter((x) => mealOf(x)).length === 1 && labels.every((x) => mealOf(x) || /^\W*(?:sides?|drinks?|desserts?|salad)\b/i.test(x))), byMeal || buy !== undefined);
+  const made = build(parsed, heads, full.map((c) => head[c]), isList, facts, l, !byDay && !choice && (total || (!isList && oneDay(labels)) || isList && ONE_DISH.test(l.message) || !isList && labels.length > 1 && labels.filter((x) => mealOf(x)).length === 1 && labels.every((x) => mealOf(x) || /^\W*(?:sides?|drinks?|desserts?|salad)\b/i.test(x))), byMeal || buy !== undefined);
+  return fewer ? { ...made, fewer } : made;
 }
 
 /** The planned meals the app sent, as a table with the app's own figures; null when the sheet has none. */
@@ -895,7 +910,7 @@ const Q = String.raw`[*_]*[≈~+]?\s*(?:about\s+)?(\d{1,3}(?:[, ]\d{3})+|\d+(?:\
 const NUTRIENTS = 'protein|carb(?:s|ohydrates?)?|fat|fib(?:re|er)';
 // "about 10 g of high-quality protein" is a figure as much as "10 g of protein" (live v91); "30 g whey protein" is powder.
 const KIND_OF = String.raw`(?:(?:(?:high|good|top)[\s\u2010-\u2014-]quality|quality|complete|lean|solid|vegetarian|vegan|animal|dairy|plant(?:[\s\u2010-\u2014-]based)?|(?:fast|slow)[\s\u2010-\u2014-](?:digesting|acting)|healthy|complex)\s+){0,2}`;
-const FIGURE = new RegExp(String.raw`${Q}\s*g(?:rams?)?[*_]*\s+(?:more\s+|extra\s+|total\s+)?(?:of\s+)?[*_]*${KIND_OF}(?:${NUTRIENTS})\b|\b(?:${NUTRIENTS})[*_]*\s*[:=≈~]\s*${Q}\s*g\b|${Q}\s*k?cal(?:ories)?\b|${Q}\s*g(?=\s+per\s+100\s*g)`, 'gi');
+const FIGURE = new RegExp(String.raw`${Q}\s*g(?:rams?)?[*_]*\s+(?:more\s+|extra\s+|total\s+)?(?:of\s+)?[*_]*${KIND_OF}(?:${NUTRIENTS})\b|\b(?:${NUTRIENTS})[*_]*\s*[:=≈~]\s*${Q}\s*g\b|${Q}\s*(?:(?:extra|surplus|additional) )?k?cal(?:ories)?\b|${Q}\s*g(?=\s+per\s+100\s*g)`, 'gi');
 const macroOf = (figure: string): Macro | null => (/cal/i.test(figure) ? 'kcal' : /carb/i.test(figure) ? 'carb_g' : /fat/i.test(figure) ? 'fat_g' : /fib/i.test(figure) ? null : 'protein_g');
 const GAP = /\b(gap|short|still need|more protein|more grams|left over|remaining|until you (reach|hit)|to (reach|hit|close) (the|your))\b/i; // talk of what the day misses
 const SOURCE = /^\W*food figures\b[^.]*\b(?:from|database|app)\b|\b(?:this|these|the|that) (?:figures?|values?|numbers?|data)\b[^.]{0,20}\b(?:comes?|is|are|taken) (?:directly |straight )?from\b|\b(IFCT|USDA|FoodData|Food Composition Tables?)\b|\b(values|figures|amounts)\b[^.]{0,40}\b(in|from) (your|the) plan\b/i;
@@ -1429,7 +1444,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   // Only for someone who asks for a diet that low: "Pre-workout (200 kcal):" and "Easy ways to add 400 kcal:" are good lists.
   const low = /\b(\d{3,4}) ?-?k?cal\w*\b[^.?!]*\bdiet\b|\bdiet\b[^.?!]*\b(\d{3,4}) ?-?k?cal/i.exec(limits.message);
   reply = ruledMenu(low && Number(low[1] ?? low[2]) < 1200 ? withoutCrashDiet(reply) : reply);
-  const claimed = paneerCapped(limits.reachNote ? withoutOverclaim(reply) : reply, limits);
+  const sober = withoutDayClaim(reply), claimed = paneerCapped(limits.reachNote ? withoutOverclaim(sober) : sober, limits);
   const noFood = /\b(?:runn?(?:ing)?|walk\w*|belly|abs|cardio|cycl\w*|swim\w*|work-?outs?|train\w*|exercis\w*|sets?|reps|sleep\w*|sore\w*)\b/i.test(l.message) && !FOOD_TALK.test(l.message) && !namesFood(plainText(l.message)), whole0 = ownSum(limits, facts, claimed);
   // Their own foods to add up, or a question about water: the table the AI drew beside it is a menu nobody asked for, and it
   // stood in the way of the answer from the food data.
@@ -1457,6 +1472,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   let cutText = '';
   const add = (b: Built) => {
     tables++;
+    // One of the "two options" had no foods and is gone.
+    if (b.fewer) for (let i = 0; i < out.length; i++) out[i] = out[i].replace(/\b(?:two|three|four|[2-4]) (?=(?:[a-z-]+ ){0,3}(?:options|ideas|choices|snacks|combos)\b)/gi, (n) => (/^[A-Z]/.test(n) ? 'Some ' : 'some '));
     // The AI's own menu under "Your planned meals" is not the app's.
     let over = out.length - 1;
     while (over >= 0 && !out[over].trim()) over--;

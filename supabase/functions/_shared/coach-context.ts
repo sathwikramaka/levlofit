@@ -533,6 +533,46 @@ export function withoutFalseLogged(reply: string, message: string, logged: boole
   const opened = cut && finished && !/^(?:great|well|nice|good|congrat|awesome|strong)/i.test(text) ? `Well done.${text ? `\n\n${text}` : ''}` : text;
   return logged === false ? `${opened}\n\nI see no session in your log for today yet. If you have not logged it, open the **Today** tab and tap **Log as done**, so it counts.`.trim() : opened || 'Well done.';
 }
+/**
+ * "How did today's squat session feel?" before the session, in an answer about what to eat before it (live v92). [logged]:
+ * whether today has a session in their log; null when the log could not be read.
+ */
+export function withoutEarlyReview(reply: string, message: string, logged: boolean | null): string {
+  if (logged !== false || FINISHED.test(message) || /\b(?:did|finished|done|completed|trained|was|were|felt|went|skipped|missed)\b[^.?!]*\b(?:work-?out|session|gym|training)\b|\b(?:work-?out|session|gym|training)\b[^.?!]*\b(?:did|done|was|were|felt|went|finished|over)\b/i.test(message)) return reply;
+  const early = (s: string) => /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
+  const text = reply.split('\n').map((l) => {
+    const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !early(s));
+    return kept.length === all.length ? l : kept.join(' ').replace(/^\s*[-*•]\s*$/, '');
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return text || reply;
+}
+/**
+ * "My weight went up 1 kg this week even though I ate well. Why?" The AI answered with amounts of water per salty meal and
+ * per gram of carbohydrate that no source here has (live v92). The Handbook's own causes, without figures. [health]: a saved
+ * condition; a quick gain is then also for their doctor.
+ */
+export function weightJumpAnswer(message: string, goal: string | null, health: boolean): string | null {
+  const m = message.toLowerCase().replace(/’/g, "'");
+  if (m.length > 200 || !/\b(?:weight|scales?|wazan|vajan|wajan|kgs?|kilos?)\b/.test(m)) return null;
+  const up = /\b(?:weight|scales?|i|i'm|i've|am|have)\b[^.?!]*\b(?:went up|gone up|going up|goes up|jumped|increased|rose|shot up|is up|up (?:by )?\d|gained|put on|heavier)\b|\bdid i (?:gain|put on)\b|\b(?:wazan|vajan|wajan|weight)\b[^.?!]*\b(?:badh|bad|barh)\w*\b/.test(m);
+  const soon = /\b(?:this|a|one|in a|last) week\b|\bovernight\b|\b(?:since )?yesterday\b|\btoday\b|\b(?:in|over|within) (?:a |one |two |three |four |five |six |1|2|3|4|5|6|a few |few |couple )?\s*(?:days?|day)\b|\bsuddenly\b|\bhafte\b|\bek din\b/.test(m);
+  const why = /\b(?:why|what happened|is (?:it|that|this) (?:normal|fat|bad|ok|okay)|normal\?|worried|should i worry|kyu|kyun|kyon|even though|but i)\b/.test(m);
+  const kg = [...m.matchAll(/(\d+(?:\.\d+)?)\s*(?:kgs?|kilos?)\b/g)].map((x) => Number(x[1]));
+  // Other causes or a bigger change are not for a saved answer.
+  if (!up || !soon || !why || kg.some((n) => n > 2) || /\b(?:swell\w*|swollen|breath\w*|pregnan\w*|pills?|tablets?|medic\w*|steroids?|thyroid|pcos|periods?|creatine|muscle|waist|months?|years?|calori\w*|kcal|protein|(?:how much|what) (?:should|can|do|must) i eat|plan (?:my|a)|menu|change my)\b/.test(m)) return null;
+  const next = goal === 'bulk' ? 'You are gaining weight on purpose, so a small rise is also part of your plan. If your weekly average climbs faster than planned for two to three weeks, ask me then and we will look at your food.'
+    : 'If your weekly average still climbs after two to three weeks, ask me then and we will look at your food and your training together.';
+  return `One week like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
+
+Weight moves up and down from day to day with how salty your food was, how much rice, roti and other carbohydrate you ate, how much you drank, and what you ate last before you stepped on the scale.
+
+**What to do now**
+- Keep your planned meals and your training as they are. Do not eat less to make up for it.
+- Weigh yourself in the morning, after the toilet and before food, and log it in the **Progress** tab.
+- Compare weekly averages, not single days.
+
+${next}${health ? '\n\nBecause you have a health condition saved, tell your doctor if your weight keeps going up quickly, and do not wait if you also have swelling or trouble breathing.' : ''}`;
+}
 /** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();
@@ -621,6 +661,8 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // "Save this as your standard mess choice in the Diet tab" (live v92): no meal can be saved there.
+      if (/\b(?:save|set|store|add|bookmark|mark) (?:this|that|it|these|the|your)\b[^.]*\b(?:as (?:your|a|the) (?:\w+ ){0,3}(?:choice|meal|lunch|dinner|breakfast|snack|plate|default|favou?rite|option|template)|to (?:your |the )?favou?rites)\b/i.test(s) && !NO.test(s)) return false;
       // Reminders are set on their own page, not by logging or on the day's card.
       if (/\breminders?\b/i.test(s) && /\bautomatic\w*|\b(?:today|workout|diet|progress)\b[^.]{0,12}\btab\b|\bcard\b/i.test(s) && !NO.test(s)) return !(reminds = true);
       if (/\bI(?:['’]ll| will| can) add (?:it|this|that) to your notes\b/i.test(s)) return false;
@@ -800,8 +842,20 @@ export function leftOutLine(message: string, reply: string, terms: string[]): st
 }
 /** "**You cannot eat paneer.** I must correct that assumption.", to a vegan who never named it (live v91). A sentence that
  * says more ("so use tofu", "check labels") stays, and so does the answer when [said] names the food. */
+const LEFT_OUT = /\bI (?:have |['’]ve )?(?:removed|excluded|left) (?:it|them|this|that|the [\w ]{3,30}) (?:out of|from) the (?:calculation|figures|numbers|total)s?\b/i;
+const BESIDE_IT = /\bI can(?:not|['’]t) (?:recommend|discuss)(?: or (?:recommend|discuss))? (?!a doctor)[\w ]+[.*]*$|\bprotein for the other \w+ items?\b|^\W*would you like those options\b/i;
+function withoutSentencesLike(reply: string, bad: RegExp): string {
+  return reply.split('\n').flatMap((l) => {
+    if (l.includes('|')) return [l];
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), left = all.filter((s) => !bad.test(s));
+    return left.length === all.length ? [l] : left.length ? [mark + left.join(' ')] : [];
+  }).join('\n').trim() || reply;
+}
 export function withoutNeedlessRefusals(reply: string, terms: string[], said: string): string {
-  const asked = restrictedMentions(said, terms, false), word = terms.filter((t) => !asked.includes(t)).map((t) => `${escape(t)}(?:e?s)?`).sort((a, b) => b.length - a.length).join('|');
+  const asked = restrictedMentions(said, terms, false);
+  // They asked for its figures and got them: no "I have removed it from the calculation above" beside them (live v92).
+  if (asked.length && LEFT_OUT.test(reply) && restrictedMentions(reply.split('\n')[0], asked, false).length) return withoutSentencesLike(withoutSentencesLike(reply, LEFT_OUT), BESIDE_IT);
+  const word = terms.filter((t) => !asked.includes(t)).map((t) => `${escape(t)}(?:e?s)?`).sort((a, b) => b.length - a.length).join('|');
   if (!word) return reply;
   const refusal = new RegExp(`^[\\W_]*(?:(?:note|remember|also|so)[:,]? (?:that )?)?you (?:can(?:not|['’]t| not)|must not|should not|shouldn['’]t|do not|don['’]t) (?:eat|have|use|consume) (?:any )?(?:${word})(?:(?:,? (?:and|or)|,) (?:${word}))*[\\W_]*$`, 'i');
   const fluff = /\bcorrect (?:that|this|the|my) (?:assumption|mistake|error)\b|^\W*(?:this|that|it) is an? (?:\w+ )?(?:exclusion|restriction)\b|^\W*you must (?:stick|keep) to [\w -]+ only\W*$/i;

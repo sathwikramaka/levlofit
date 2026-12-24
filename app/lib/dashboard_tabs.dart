@@ -2130,8 +2130,10 @@ const _privacyPolicy = [
       'averages against your targets. Only when the chat is about steps or walking, and only if you switched on sharing on Today: your daily step totals '
       'for the last 7 days from Health Connect. The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not saved or sent to Groq.'),
   // REVIEW GATE (legal): a second AI provider is used only if the owner sets one up and approves its data terms.
-  ('If Groq is unavailable', 'We may set up a second AI provider that answers when Groq is down or busy. It would receive exactly what Groq '
-      'receives for that message. We name it here before it is switched on.'),
+  // Must be in the released app before LLM_DATA_APPROVED names cloudflare (TRD section 4).
+  ('If Groq is busy or down', 'Cloudflare (its Workers AI service) may answer instead. It then gets exactly what Groq would have got for that message or '
+      'level check, and may process it outside India. Cloudflare says it neither stores this nor trains AI models on it. Your body check photo never '
+      'goes to Cloudflare. We name any other AI provider here before it is switched on.'),
   // REVIEW GATE (legal): level check and research search (2026-10-28); ship with the coach-chat deploy that adds them.
   ('Level check', 'Only during setup or when you edit your goals, if you do the level check: Groq gets your age, sex, height, weight, body type, body goal, '
       'daily activity, training days and session length, equipment, your goals and how you rated yourself in each, two yes-or-no flags (whether '

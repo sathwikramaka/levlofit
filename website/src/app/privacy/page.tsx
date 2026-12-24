@@ -126,6 +126,9 @@ const sections: LegalSection[] = [
             <strong>Groq</strong> runs Levlofit AI and may process your messages outside India. See below for exactly what it receives.
           </li>
           <li>
+            <strong>Cloudflare</strong> may answer for Levlofit AI when Groq is busy or down. See &ldquo;If Groq is busy or down&rdquo; below.
+          </li>
+          <li>
             <strong>Tavily</strong> runs the web search behind Levlofit AI&rsquo;s answers about recent things. It receives a few topic words, never your account or
             profile, and may process them outside India. See &ldquo;Web search&rdquo; below.
           </li>
@@ -210,10 +213,11 @@ const sections: LegalSection[] = [
           The search comes from our server, so Tavily does not see your IP address or who asked. We allow up to 5 of these searches a day for each person. When web
           search is off or the day&rsquo;s searches are used up, nothing is sent and the coach answers from the Handbook.
         </p>
-        {/* REVIEW GATE: publish only once the owner has decided whether a second provider is configured (LLM_FALLBACK_*). */}
+        {/* REVIEW GATE: this text and the app's policy must be live before LLM_DATA_APPROVED names cloudflare (TRD section 4). */}
         <p>
-          <strong>If Groq is unavailable.</strong> We may set up a second AI provider that answers when Groq is down or busy. It would receive exactly what Groq
-          receives for that message. We will name it here before it is switched on.
+          <strong>If Groq is busy or down.</strong> Cloudflare (its Workers AI service) may answer instead. It then receives exactly what Groq would have received for
+          that message or level check, and may process it outside India. Cloudflare says it neither stores this nor trains AI models on it. Your body check photo
+          never goes to Cloudflare. We will name any other AI provider here before it is switched on.
         </p>
         <p>
           Outside the level check, Groq does not receive your email, account ID, year of birth, sex, height, weight, waist or other measurements, body type, health check answers, the

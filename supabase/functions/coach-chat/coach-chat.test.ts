@@ -4655,3 +4655,91 @@ test('live v91: no study nobody can look up and no hormone claim; the advice in 
     ['- Fruit supplies carbs and antioxidants to reduce muscle soreness.', '- Fruit supplies carbs.'],
   ]) assert.equal(withoutFoodClaims(said, 'What should I eat?'), right);
 });
+
+test('live v92: small faults of the four new answers', async () => {
+  const { withoutFoodClaims } = await import('../_shared/red-flags.ts');
+  const { withoutNeedlessRefusals } = await import('../_shared/coach-context.ts');
+  assert.equal(withoutFoodClaims('- Dal adds high-quality plant protein and fiber, supporting digestion once you’re recovered.', 'lunch?'), '- Dal adds high-quality plant protein and fiber.');
+  assert.equal(withoutFoodClaims('Add lemon and cumin to the dal for flavor and a mild digestive boost, and finish the meal with milk.', 'lunch?'), 'Add lemon and cumin to the dal for flavor, and finish the meal with milk.');
+  assert.equal(withoutFoodClaims('After eating, take a 10-minute walk to aid digestion and add to your daily steps.', 'lunch?'), 'After eating, take a 10-minute walk to add to your daily steps.');
+  assert.equal(withoutFoodClaims('Have curd to support digestion and immunity.', 'lunch?'), 'Have curd.');
+  assert.equal(withoutFoodClaims('Add spinach to support digestion and overall health.', 'lunch?'), 'Add spinach.');
+  const live = '30 g peanut butter has about 7 g of protein and 179 kcal.\n\n**I cannot recommend or discuss peanut butter.** I can provide the protein for the other two items, or help you find a safe spread.\n**Key Point:** You asked about a combination that includes a food you cannot eat. I have removed it from the calculation above.\nWould you like those options?';
+  const said = withoutNeedlessRefusals(live, ['peanut', 'peanut butter'], 'How much protein is in bread with peanut butter?');
+  assert.equal(said, '30 g peanut butter has about 7 g of protein and 179 kcal.\n\n**Key Point:** You asked about a combination that includes a food you cannot eat.');
+  // The answer to "can I eat it?" is never touched.
+  assert.equal(withoutNeedlessRefusals('I cannot recommend peanut butter. Use curd instead.', ['peanut butter'], 'Can I eat peanut butter?'), 'I cannot recommend peanut butter. Use curd instead.');
+  const lunch = built('| Meal | Foods | Protein |\n| --- | --- | --- |\n| Lunch | 150 ml cooked dal + 100 g paneer + grilled or sautéed + 150 g spinach | 40 g |');
+  assert.doesNotMatch(lunch, /saut|no checked figures/, lunch);
+  const two = built('| Food | Protein |\n| --- | --- |\n| **Option 1: 200 g curd** | 7 g |\n| **Option 2: Protein Smoothie** | 20 g |');
+  assert.doesNotMatch(two, /option/i, two);
+});
+
+test('live v92: one lunch never covers the day, and no meal is saved in the Diet tab', async () => {
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  const ask = { message: 'What should I pick from the mess at lunch?', person: {} };
+  const lunch = 'At lunch, pick **150 ml cooked dal, 150 g cooked rice and 100 g curd**.';
+  assert.doesNotMatch(built(lunch + '\nThis covers your protein and energy needs for the day, especially since you are maintaining weight.', ask), /covers|for the day/);
+  const clause = built('Pick 150 ml cooked dal and 100 g curd, which covers your protein target for the day.', ask);
+  assert.match(clause, /^Pick 150 ml cooked dal and 100 g curd\./, clause);
+  assert.doesNotMatch(built(lunch + '\nTogether these foods meet your daily protein needs.', ask), /daily protein needs/);
+  for (const ok of ['This does not cover your protein needs for the day.', 'Curd at dinner helps you reach your daily protein target.', 'This meal covers your energy for the session.']) assert.ok(built(lunch + '\n' + ok, ask).includes(ok), ok);
+  assert.equal(withoutFalseAppClaims('Take dal and curd.\n**Next step:** Save this as your standard mess choice in the Diet tab so the app can track it accurately.'), 'Take dal and curd.');
+  for (const ok of ['Save this for after the gym.', 'Set this aside for dinner.', 'Pick the meals from a hostel mess in Build my plate.']) assert.equal(withoutFalseAppClaims(ok), ok);
+});
+
+test('live v92: nobody is asked how today\'s session went before it is done', async () => {
+  const { withoutEarlyReview } = await import('../_shared/coach-context.ts');
+  const early = 'Have a banana.\n*Check-in:* How did you feel during today’s squat and bench press session—any extra knee discomfort or fatigue?', ask = 'What should I eat before my workout?';
+  assert.equal(withoutEarlyReview(early, ask, false), 'Have a banana.');
+  assert.equal(withoutEarlyReview('Have a banana. How did your workout go today?', ask, false), 'Have a banana.');
+  // Logged, unknown, or told: the question is right.
+  assert.equal(withoutEarlyReview(early, ask, true), early);
+  assert.equal(withoutEarlyReview(early, ask, null), early);
+  assert.equal(withoutEarlyReview(early, 'My workout was hard. What should I eat?', false), early);
+  for (const ok of ['How did your last session feel?', 'How does your knee feel today?', 'What did you eat today?']) assert.equal(withoutEarlyReview(ok, ask, false), ok);
+});
+
+test('live v92: every food of a choice is read, whatever its column is called, and a choice without foods is left out', () => {
+  const ask = { message: 'The mess lunch was only dal and rice. What can I have in my room after the gym?', person: {} };
+  for (const head of ['Food | Amount', 'Food | Portion', 'Snack | Ingredients']) {
+    const out = built('Here are two options:\n\n| ' + head + ' |\n|---|---|\n| **Option 1: Curd + Roasted Chana** | 200 g curd + 30 g roasted chana |\n| **Option 2: Protein Smoothie** | 25 g dry soya chunks + 200 ml milk |', ask);
+    assert.match(out, /curd \+ 30 g roasted chana/, out);
+    assert.match(out, /25 g dry soya chunks \+ 200 ml milk/, out);
+    assert.doesNotMatch(out, /not known|no checked figures/, out);
+  }
+  const bare = built('Here are two options:\n\n| Food |\n|---|\n| **Option 1: 200 g curd + 30 g roasted chana** |\n| **Option 2: Protein Smoothie** |', ask);
+  assert.match(bare, /Here are some options/, bare);
+  assert.match(bare, /200 g curd \+ 30 g roasted chana/, bare);
+  assert.doesNotMatch(bare, /not known|Option 2|no checked figures/, bare);
+  // A dish with its own name stays, and says it has no figures.
+  assert.match(built('| Food | Protein |\n|---|---|\n| 200 g curd | 7 g |\n| Khandvi | 9 g |', ask), /Khandvi/);
+  assert.match(built('| Food | Protein |\n|---|---|\n| 200 g curd | 7 g |\n| Protein snack: paneer or a boiled egg | 9 g |', ask), /paneer/i);
+  // One food and its amount in two columns is still one food.
+  assert.match(built('| Food | Amount |\n|---|---|\n| Curd | 200 g |\n| Roasted chana | 30 g |', ask), /\| 200 g curd \|/);
+});
+
+test('live v92: a week up on the scale gets the causes without made-up amounts', async () => {
+  const { weightJumpAnswer } = await import('../_shared/coach-context.ts');
+  const { withoutUnsourced, withoutWaterWeights } = await import('../_shared/red-flags.ts');
+  for (const m of ['My weight went up 1 kg this week even though I ate well. Why?', 'Why did I gain 1 kg overnight?', 'I gained 1.5 kg in 3 days, is it fat?', 'Scale is up 1 kg since yesterday, is this normal?', 'Ek hafte me mera wajan 1 kg badh gaya, kyun?']) {
+    const a = weightJumpAnswer(m, 'cut', false);
+    assert.ok(a, m);
+    assert.doesNotMatch(a!, /\d/, m);
+    assert.doesNotMatch(a!, /doctor/);
+  }
+  assert.match(weightJumpAnswer('Why did I gain 1 kg overnight?', 'cut', true)!, /tell your doctor/);
+  assert.match(weightJumpAnswer('Why did I gain 1 kg overnight?', 'bulk', false)!, /on purpose/);
+  // A bigger change, another cause or another question is not for this answer.
+  for (const m of ['Why did I gain 5 kg this week?', 'I gained 1 kg this week and my legs are swollen, why?', 'I want to gain weight this week', 'Why did I gain 1 kg in 2 months?', 'My weight went down 1 kg this week, why?', 'Why did my squat go up 1 kg this week?', 'I gained 1 kg this week on creatine, why?', 'My weight went up 1 kg this week. Why? How much should I eat now?', 'How do I gain 1 kg this month?'])
+    assert.equal(weightJumpAnswer(m, 'cut', false), null, m);
+  const said = withoutUnsourced('* **Sodium:** One salty meal can hold 1–2 kg of water in your body for 24–48 hours.\n* **Carbs:** Every gram of carbohydrate stored in your muscles holds about 3 grams of water.', 'Why am I heavier?');
+  assert.equal(said, '* **Sodium:** One salty meal can hold some extra water in your body for a while.\n* **Carbs:** Every gram of carbohydrate stored in your muscles holds some extra water.');
+  assert.equal(withoutWaterWeights('Water and salt can swing your weight by 1 to 2 kg.'), 'Water and salt can swing your weight a little.');
+  assert.equal(withoutWaterWeights('Expect a small weight gain of 1–2 kg at first from water held in the muscles.'), 'Expect a small weight gain at first from water held in the muscles.');
+  // With creatine that figure has its source in the supplement reference.
+  assert.equal(withoutUnsourced('Take 3 to 5 g of creatine a day. A water weight gain of 1–2 kg in the first weeks is normal.', 'Should I?'), 'Take 3 to 5 g of creatine a day. A water weight gain of 1–2 kg in the first weeks is normal.');
+  assert.equal(withoutWaterWeights('A slight water weight gain (1–2 kg) in the first week is normal.'), 'A slight water weight gain in the first week is normal.');
+  for (const ok of ['Drink a glass of water (250 ml) and hold the plank for 30 seconds.', 'Soak 25 g soya chunks in 200 g of water.', 'Your plan targets a gain of 0.2 to 0.4 kg per week.', 'Salt: keep it under 5 g a day.', 'Water weight comes from salt.']) assert.equal(withoutWaterWeights(ok), ok);
+  assert.doesNotMatch(built('Fat gain needs a big surplus. That is about 1,100 extra calories *every single day* for a full week. Keep eating as planned.', { message: 'Why am I heavier?', person: {} }), /1,100/);
+});
