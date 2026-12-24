@@ -252,4 +252,29 @@ void main() {
     f.replies[1].complete(reply('t6'));
     await settle(tester);
   });
+
+  testWidgets('the Coach tab: a question from another page gets its own chat; during a reply it waits in the field', (tester) async {
+    addTearDown(() => coachAsk.value = null);
+    final f = fake();
+    coachAsk.value = 'What does today hold for me?'; // asked before the tab was ever opened
+    await tester.pumpWidget(MaterialApp(home: CoachScreen(api: f.api, inTab: true)));
+    await settle(tester);
+    expect(f.sent.single['message'], 'What does today hold for me?');
+    expect(coachAsk.value, isNull, reason: 'taken once');
+    expect(find.byTooltip('Close'), findsNothing, reason: 'a tab has nothing to close');
+
+    coachAsk.value = 'I am unwell today. Should I train?';
+    await settle(tester);
+    expect(f.sent, hasLength(1), reason: 'the first reply is still on its way');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'I am unwell today. Should I train?');
+
+    f.replies.single.complete({'threadId': 't9', 'title': 'Today', 'reply': 'Rest day.', 'userMessageId': 5, 'assistantMessageId': 6});
+    await settle(tester);
+    coachAsk.value = 'Recipes, please';
+    await settle(tester);
+    expect(f.sent, hasLength(2));
+    expect(f.sent.last.containsKey('threadId'), isFalse, reason: 'its own new chat');
+    f.replies.last.complete({'threadId': 't10', 'title': 'Recipes', 'reply': 'Dal.', 'userMessageId': 7, 'assistantMessageId': 8});
+    await settle(tester);
+  });
 }

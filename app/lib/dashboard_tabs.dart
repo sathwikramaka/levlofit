@@ -1382,55 +1382,6 @@ class _HydrationTile extends StatelessWidget {
   }
 }
 
-class _HabitsTile extends StatelessWidget {
-  const _HabitsTile({required this.done, required this.total, required this.week, required this.onOpen});
-  final int done, total;
-  final List<int> week; // habits done on each of the last 7 days, oldest first
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return _Tile(
-      onTap: onOpen,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('Habits', trailing: IconTile(LvIcons.moonStars, area: Area.sleep, size: 28)),
-        const SizedBox(height: 10),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          CountUp('$done', style: monoNumber(context, size: 26)),
-          const SizedBox(width: 4),
-          Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('of $total today', overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)))),
-        ]),
-        const SizedBox(height: 12),
-        Semantics(
-          label: 'Habits done on each of the last 7 days, oldest first: ${week.join(', ')} of $total.',
-          excludeSemantics: true,
-          child: SizedBox(
-          height: 44,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            for (final (i, n) in week.indexed) ...[
-              Expanded(
-                child: _Grow(
-                  delay: i * 0.06,
-                  builder: (v) => Container(
-                    height: 6 + 38 * (n / total) * v,
-                    decoration: BoxDecoration(color: i == week.length - 1 ? c.primary : c.primary.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(4)),
-                  ),
-                ),
-              ),
-              if (i < week.length - 1) const SizedBox(width: 4),
-            ],
-          ]),
-        ),
-        ),
-        const SizedBox(height: 6),
-        Text('Last 7 days', style: monoLabel(context).copyWith(fontSize: 10)),
-      ]),
-    );
-  }
-}
-
 // ---------------------------------------------------------------- protocol editor
 
 /// The levers behind the plan. Saving rebuilds the plan, so sessions, meals, reminders and what
@@ -1912,25 +1863,6 @@ class _AppSettingsScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: _Tile(padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), child: const WorkoutPrefsSection()),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: _Tile(
-            padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-            child: ValueListenableBuilder(
-              valueListenable: coachFabShown,
-              builder: (context, shown, _) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Levlofit AI button', style: t.bodyLarge),
-                subtitle: Text('Float it over Today, Workout, Diet and Progress. It stays in More either way.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                value: shown,
-                onChanged: (v) {
-                  coachFabShown.value = v;
-                  prefs.setBool('coach_fab_shown', v);
-                },
-              ),
-            ),
-          ),
         ),
         _section(context, 'Help', [
           _row(context, LvIcons.chatCircle, 'Contact support', _contactSupport, trailing: supportEmail),

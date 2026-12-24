@@ -8,7 +8,6 @@ import 'package:levlo/session_recap.dart';
 import 'package:levlo/story.dart';
 import 'package:levlo/theme.dart';
 import 'package:levlo/weekly_report.dart';
-import 'package:levlo/your_day.dart';
 
 // DESIGN.md 9: text scaling to 200 % without clipping. The screens added in the 2026-11-29 redesign, at 360 dp wide,
 // light and dark, with the system text size doubled: nothing may overflow.
@@ -30,11 +29,6 @@ void main() {
   final screens = <String, Widget Function()>{
     'level card': () => Scaffold(body: ListView(children: [GameCard(load: () async => game)])),
     'game screen': () => GameScreen(initial: game),
-    'your day': () => Scaffold(
-          body: ListView(children: [
-            YourDayCard(waterMl: 1250, waterTarget: 2400, kcalTarget: 2150, stepsTarget: 8000, onWater: () {}, onFood: () {}, load: (_) async => (kcal: 1890.0, checkIn: null, steps: 12400, stepsAvailable: true)),
-          ]),
-        ),
     'session recap': () => SessionRecap(
           title: 'Strength and conditioning, session B',
           totals: sessionTotals(minutes: 128, today: {'a': [(reps: 12, kg: 142.5)]}, bests: {'a': {1}}, groupOf: (_) => 'Hips and glutes'),

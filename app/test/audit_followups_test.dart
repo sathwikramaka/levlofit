@@ -78,12 +78,12 @@ void main() {
     });
   });
 
-  test('the bottom bar lights the page the user came from, and More only for pages the menu lists', () {
+  test('the bottom bar lights the page the user came from, and Today for pages behind the profile button', () {
     expect(litBarTabForTest('workout', const []), 'workout');
     expect(litBarTabForTest('hybrid', const ['workout']), 'workout', reason: 'Workout links to Hybrid training');
-    expect(litBarTabForTest('hybrid', const ['more']), 'more');
-    expect(litBarTabForTest('hybrid', const []), 'more');
-    expect(litBarTabForTest('settings', const ['more', 'profile']), 'more');
+    expect(litBarTabForTest('coach', const []), 'coach');
+    expect(litBarTabForTest('hybrid', const []), 'home');
+    expect(litBarTabForTest('settings', const ['home', 'more', 'profile']), 'home');
     expect(litBarTabForTest('profile', const ['home']), 'home');
   });
 

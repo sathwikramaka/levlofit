@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:levlo/dashboard.dart';
+import 'package:levlo/level.dart';
+import 'package:levlo/main.dart' show prefs;
+import 'package:levlo/theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Today on the level (redesign 2026-12-24). Three strength days: Monday, Wednesday and Friday.
+Map<String, dynamic> _plan({bool hold = false}) => {
+      'trainingDaysPerWeek': 3,
+      if (hold) 'medicalHold': true,
+      'goals': [
+        {'goal': 'strength', 'name': 'Strength', 'kind': 'strength', 'startLevel': 1, 'sessionsPerWeek': 3, 'experience': 'beginner', 'status': 'active'},
+      ],
+      'nutrition': {'energyKcal': 2350, 'proteinG': 150, 'proteinPerKg': 2.0, 'maxSoyaChunksDryG': 50, 'excludedFoodTags': <String>[], 'supplements': <Map<String, dynamic>>[]},
+      'review': [
+        if (hold) {'level': 'stop', 'title': 'See a doctor first', 'why': 'Heart condition.', 'source': 'ACSM'},
+      ],
+      'sources': <String>[],
+    };
+
+final _wed = DateTime(2026, 12, 23, 9), _thu = DateTime(2026, 12, 24, 9), _fri = DateTime(2026, 12, 25, 9);
+final _mon = DateTime(2026, 12, 21), _old = DateTime(2026, 11, 1);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  Future<void> show(WidgetTester tester, Widget today, {double width = 360, double scale = 1, bool dark = false}) async {
+    tester.view.physicalSize = Size(width, 1800) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: dark ? darkTheme : lightTheme,
+      builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
+      home: Scaffold(body: today),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  double off(WidgetTester tester) => tester.widget<LevelField>(find.byType(LevelField)).off;
+  LevelTone tone(WidgetTester tester) => tester.widget<LevelField>(find.byType(LevelField)).tone;
+
+  testWidgets('training day: the plan in the heading, one button, three open steps', (tester) async {
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg x 10')));
+    expect(find.text('Strength today, 45 minutes'), findsOneWidget);
+    expect(find.textContaining('comes first. Last time: 12.5 kg x 10.'), findsOneWidget);
+    expect(find.text('Start workout'), findsOneWidget);
+    expect(find.text('Only 25 min?'), findsOneWidget);
+    expect(find.text('Move'), findsOneWidget);
+    expect(find.text('1 of 3 sessions'), findsOneWidget);
+    expect(tone(tester), LevelTone.today);
+    expect(off(tester), 1);
+    // Never on this page: weight, calories, streaks or a zero.
+    for (final word in ['kcal', 'streak', 'BMI', 'EXP']) {
+      expect(find.textContaining(word), findsNothing, reason: word);
+    }
+  });
+
+  testWidgets('each step ticks what is logged; Recover offers more than a good night', (tester) async {
+    final habits = <String>[], minutes = <int?>[];
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, onHabit: habits.add, onToggleToday: (g, m) async {
+      minutes.add(m);
+      return true;
+    }));
+    await tester.tap(find.bySemanticsLabel('Mark Eat done'));
+    await tester.tap(find.bySemanticsLabel('Mark Move done'));
+    expect(habits, ['protein']);
+    expect(minutes, [45], reason: 'a tick without a session logs the planned length');
+    await tester.tap(find.bySemanticsLabel('Mark Recover done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tell the coach how today went'), findsOneWidget);
+    await tester.tap(find.text('I stretched for a few minutes'));
+    expect(habits, ['protein', 'mobility']);
+  });
+
+  testWidgets('a finished day is level and has nothing left to press', (tester) async {
+    final d = DateTime(2026, 12, 23);
+    await show(tester, todayForTest(_plan(), logged: {_mon, d}, habits: {(d, 'protein'), (d, 'sleep')}, planSince: _old, now: _wed));
+    expect(find.text('Level. That is today done.'), findsOneWidget);
+    expect(find.text('Nothing left to do here. Next: Strength on Friday.'), findsOneWidget);
+    expect(off(tester), 0);
+    expect(find.byType(LevelButton), findsNothing);
+  });
+
+  testWidgets('removing a logged session asks first', (tester) async {
+    var calls = 0;
+    final d = DateTime(2026, 12, 23);
+    await show(tester, todayForTest(_plan(), logged: {d}, planSince: _old, now: _wed, onToggleToday: (_, _) async {
+      calls++;
+      return true;
+    }));
+    await tester.tap(find.bySemanticsLabel('Move, done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    await tester.tap(find.bySemanticsLabel('Move, done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
+
+  testWidgets('rest day: green, counted as kept, with a way to move', (tester) async {
+    await show(tester, todayForTest(_plan(), logged: {_mon, DateTime(2026, 12, 23)}, planSince: _old, now: _thu));
+    expect(find.text('Rest is the plan today'), findsOneWidget);
+    expect(find.textContaining('Next: Strength tomorrow.'), findsOneWidget);
+    expect(find.text('I feel like moving'), findsOneWidget);
+    expect(find.bySemanticsLabel('Rest, done'), findsOneWidget);
+    expect(find.bySemanticsLabel('Tuesday, rested'), findsOneWidget);
+    expect(tone(tester), LevelTone.food);
+  });
+
+  testWidgets('the day after a miss: a smaller start, no scolding, and unwell goes to the coach', (tester) async {
+    final asked = <String>[];
+    // Two sessions a week for five weeks: one missed every week, and every week kept.
+    final logged = {for (var w = 1; w <= 5; w++) for (final d in [0, 2]) DateTime(2026, 12, 21 - 7 * w + d), _mon};
+    await show(tester, todayForTest(_plan(), logged: logged, planSince: _old, now: _fri, onAskCoach: asked.add));
+    expect(find.text('Wednesday slipped. Start small today.'), findsOneWidget);
+    expect(find.text('A short session is enough. Nothing from Wednesday is added on top.'), findsOneWidget);
+    expect(find.text('Start 25 minutes'), findsOneWidget);
+    expect(find.text('Five weeks kept. One missed day a week never breaks it.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Wednesday, missed'), findsOneWidget);
+    await tester.tap(find.text('I am unwell'));
+    expect(asked.single, contains('unwell'));
+  });
+
+  testWidgets('after a long break: welcome, and a lighter start', (tester) async {
+    await show(tester, todayForTest(_plan(), logged: {DateTime(2026, 12, 3)}, planSince: _old, now: _wed));
+    expect(find.text('Good to see you. Start small today.'), findsOneWidget);
+    expect(find.textContaining('Your last session was 20 days ago. Go lighter than last time'), findsOneWidget);
+    expect(find.textContaining('Switch to'), findsNothing, reason: 'the fewer-days offer waits');
+  });
+
+  testWidgets('a new plan: an easy first session, and no miss from before it', (tester) async {
+    await show(tester, todayForTest(_plan(), planSince: DateTime(2026, 12, 22), now: _wed));
+    expect(find.textContaining('Your first session. It is easy on purpose'), findsOneWidget);
+    expect(find.textContaining('slipped'), findsNothing);
+    expect(find.bySemanticsLabel('Your profile, tools and settings'), findsOneWidget, reason: 'not joined to the heading');
+  });
+
+  testWidgets('medical hold: the safety note leads, and nothing pushes', (tester) async {
+    await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg x 5')));
+    expect(find.text('Light only, until a doctor has cleared you.'), findsOneWidget);
+    expect(find.text('See a doctor before hard training. Tap for why.'), findsOneWidget);
+    expect(find.textContaining('slipped'), findsNothing);
+    expect(find.textContaining('40 kg'), findsNothing);
+    expect(tester.getTopLeft(find.text('See a doctor before hard training. Tap for why.')).dy, lessThan(tester.getTopLeft(find.text('Move')).dy));
+  });
+
+  testWidgets('yesterday\'s check-in changes today\'s line; recent pain replaces it', (tester) async {
+    const sore = (today: null, yesterday: {'soreness': 3}, last: null);
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: sore));
+    expect(find.textContaining('Yesterday you were very sore. Go lighter today'), findsOneWidget);
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: sore, profile: const {'recent_pain': true}));
+    expect(find.textContaining('Go lighter today'), findsNothing);
+    expect(find.textContaining('Stop any move that hurts'), findsOneWidget);
+  });
+
+  test('the week: an extra session covers a missed day, and days before joining are not judged', () {
+    const k = DayMark.kept, r = DayMark.rest, m = DayMark.missed, n = DayMark.now, o = DayMark.open, b = DayMark.before;
+    expect(weekMarksForTest({_mon}, {1, 3, 5}, _fri), [k, r, m, r, n, o, o]);
+    expect(weekMarksForTest({_mon, DateTime(2026, 12, 24)}, {1, 3, 5}, _fri), [k, r, r, k, n, o, o]);
+    expect(weekMarksForTest({}, {1, 3, 5}, _fri, since: DateTime(2026, 12, 24, 18)), [b, b, b, r, n, o, o]);
+  });
+
+  for (final dark in [false, true]) {
+    for (final (name, now) in [('training', _wed), ('rest', _thu), ('comeback', _fri)]) {
+      testWidgets('$name day fits 320 dp at 200 % text, ${dark ? 'dark' : 'light'}', (tester) async {
+        await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: now), width: 320, scale: 2, dark: dark);
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('the clock stays readable: dark on orange, and on the page once it has scrolled up', (tester) async {
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed));
+    AnnotatedRegion<SystemUiOverlayStyle> bar() => tester.widget(find.descendant(of: find.byType(LevelPage), matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>)));
+    expect(bar().value.statusBarIconBrightness, Brightness.dark);
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed), dark: true);
+    expect(bar().value.statusBarIconBrightness, Brightness.dark);
+  });
+}

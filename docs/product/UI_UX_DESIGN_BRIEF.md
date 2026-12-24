@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the notification icon is the mark alone, in one colour. 2026-12-24 (pull request): the website's new look, rules in `DESIGN.md` section 1. 2026-12-24 (pull request, waits for the next app release): the website's opening film. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the notification icon is the mark alone, in one colour. 2026-12-24 (pull request): the website's new look, rules in `DESIGN.md` section 1. 2026-12-24 (pull request, waits for the next app release): the website's opening film. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, waits for the next app release): the app redesign, see `docs/design/APP_REDESIGN_2027.md`.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction
@@ -14,10 +14,10 @@ What the review changed:
 
 | Pattern seen | What Levlofit does |
 |---|---|
-| Apple Fitness and Google Health: a few fixed bottom tabs, and a first screen you can customise | Five named tabs that never move: Today, Workout, Diet, Progress, More. Today's cards can be reordered or hidden |
+| Apple Fitness and Google Health: a few fixed bottom tabs, and a first screen you can customise | Five named tabs that never move: Today, Train, Coach, Food, Progress. Today is one plan and three steps, nothing to arrange |
 | Google Health: a weekly target beside the day's plan | Two weekly rings, training days and active minutes (WHO), with plain numbers beside them |
 | Hevy and Strong: open, tap the routine, start lifting | Workout opens on today's session. A session opens on its exercises, with warm-up folded |
-| Coach inside the app, not on top of it | Levlofit AI is a button at the top of the main tabs and a row in More; it no longer floats over content |
+| Coach inside the app, not on top of it | Levlofit AI is the middle tab; nothing floats over content |
 | Rank and rating belong with results | Rank, rating and the 66-day challenge moved from Today to Progress |
 
 Not copied: Apple's three coloured rings, Google's names, any layouts or artwork.
@@ -65,15 +65,17 @@ reading. Headings 22 to 30 px bold, body 15 to 16, captions 13, small uppercase 
 |---|---|
 | Update sound | Only the new-version notification uses it: a falling glide (the bubble dropping into the L), a soft low thump and one smaller bounce, then G5, D6, G6 as soft bells over a quiet G4; 1.5 s, peak -3 dBFS. The reminder chime only rises, so the two never sound alike |
 | Page titles | Big title (Geist 800, 34) fades over the first 44 dp of scroll while the same title settles into the top bar (titleMedium, 700), so the page always says where you are |
-| Tab change | Fade through (360 ms): the old tab is gone in the first third, the new one fades in from 94 % scale; none with reduced motion |
-| Bottom bar | Docked; five named tabs in fixed positions; current tab has a soft orange mark behind its icon, the icon filled, and a bolder name |
+| Tab change | Fade through (360 ms): the old tab is gone in the first third, the new one fades in; none with reduced motion |
+| Bottom bar | Docked; five named tabs in fixed positions; current tab has a filled icon and a bold name in ink, no mark behind it |
 | Icon tiles | Filled Phosphor icon on a small tile in its area's hue (water blue, food green, move teal, mind amber, sleep and reading slate blue, reward orange), shaded in that hue with a light top edge; More menu, Your day rings, quests, badges (medal; muted until earned), check-in and Today tiles (`icon_tile.dart`) |
 | Activity card | Grey panel with two arcs, white stats panel beside it |
 | Tiles | Label, big number, short caption; half-width tiles pair up |
 | Plate meal card | Plate picture, name and time, kcal and protein; closed, one line per food with its kcal; a tap opens the table with grams, protein, carbs and fat; Swap and Ate it |
 | Info card | Label plus short lines: training day, supplements |
 | Coach | Your messages in charcoal, replies on white cards, pill composer |
-| Levlofit AI button | Floating, bottom right: the Levlofit AI robot (FitBotPainter) on a 62 dp charcoal disc (cloud in dark mode), bobbing and blinking, a soft orange ring pulsing out; still with reduced motion; no text, name on long press; slides away while the page scrolls down and comes back on scrolling up or at the top or end |
+| Level field | One flat colour at the top of a page, its lower edge tilted up to 6 degrees with a 30 px ball on it; each finished step brings it nearer to level (0.45 s, none with reduced motion). Orange: today's work. Green: rest and food. Graphite: a running session (`level.dart`) |
+| Step row | A round 48 dp mark that ticks, a name, one line of detail, a hairline below; the mark and the row are separate touch targets |
+| Week row | Seven flat lines with a ball resting on days kept; a rest day counts as kept; a missed day is an empty ring, never red or crossed out; days before joining are plain |
 | Activity map | 53 weeks of squares, Monday on top, green in four strengths by minutes trained, today ringed in orange text colour |
 | Book figures | Drawn, never images: stat tiles, numbered steps, do (green) and avoid, bars, a donut plate, yes and no flows, ranges, scales; a short note sits at the row end, a sentence goes under it; cites as [n] in tertiary; fit a 320 dp phone |
 | Healthy plate check | Three thin bars on Diet's day totals: share by weight and the aim; green inside the aim, orange outside, with one plain fix line |

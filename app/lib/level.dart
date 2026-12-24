@@ -181,7 +181,7 @@ class _LevelPageState extends State<LevelPage> {
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Semantics(header: true, child: Text(widget.title, style: t.headlineMedium?.copyWith(fontSize: 32, height: 1.06, color: ink))),
+                          Semantics(container: true, header: true, child: Text(widget.title, style: t.headlineMedium?.copyWith(fontSize: 32, height: 1.06, color: ink))),
                           if (widget.subtitle case final s?) ...[
                             const SizedBox(height: 10),
                             Text(s, style: t.bodyMedium?.copyWith(height: 1.42, color: ink)),
@@ -322,7 +322,7 @@ class LevelStep extends StatelessWidget {
 }
 
 /// How a day went, for [LevelWeek].
-enum DayMark { kept, rest, missed, now, open }
+enum DayMark { kept, rest, missed, now, open, before }
 
 /// The week as seven small levels: flat with a ball is kept, tilted is missed, an empty line is still to come.
 class LevelWeek extends StatelessWidget {
@@ -333,7 +333,7 @@ class LevelWeek extends StatelessWidget {
 
   static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   static const _names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  static const _say = {DayMark.kept: 'trained', DayMark.rest: 'rested', DayMark.missed: 'missed', DayMark.now: 'today', DayMark.open: 'to come'};
+  static const _say = {DayMark.kept: 'trained', DayMark.rest: 'rested', DayMark.missed: 'missed', DayMark.now: 'today', DayMark.open: 'to come', DayMark.before: 'before you joined'};
 
   @override
   Widget build(BuildContext context) {
@@ -381,11 +381,11 @@ class _DayPainter extends CustomPainter {
       Offset(-s.width / 2 + 2, 0),
       Offset(s.width / 2 - 2, 0),
       Paint()
-        ..color = mark == DayMark.open ? line : ink
+        ..color = mark == DayMark.open || mark == DayMark.before ? line : ink
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round,
     );
-    if (mark != DayMark.open) {
+    if (mark != DayMark.open && mark != DayMark.before) {
       canvas.drawCircle(Offset(mark == DayMark.missed ? -9 : 0, -7), 5.5, Paint()..color = mark == DayMark.now ? accent : (mark == DayMark.rest ? rest : ink));
     }
     canvas.restore();

@@ -3,8 +3,9 @@
 part of 'dashboard.dart';
 
 class _DietScreen extends StatefulWidget {
-  const _DietScreen({required this.data, required this.onChanged});
+  const _DietScreen({required this.data, required this.onChanged, required this.onAddWater, required this.onOpenWater});
   final _Data data;
+  final VoidCallback onAddWater, onOpenWater;
   final VoidCallback onChanged; // Build my plate saved new choices and rebuilt the plan
 
   @override
@@ -359,6 +360,16 @@ class _DietScreenState extends State<_DietScreen> {
           ),
           const SizedBox(height: 10),
         ],
+        Builder(builder: (context) {
+          final n = DateTime.now(), now = DateTime(n.year, n.month, n.day);
+          return _HydrationTile(
+            ml: widget.data.water[now] ?? 0,
+            target: waterTarget(widget.data.profile, training: _schedule(widget.data.plan).containsKey(now.weekday)),
+            onAdd: widget.onAddWater,
+            onOpen: widget.onOpenWater,
+          );
+        }),
+        const SizedBox(height: 10),
         // The day against the targets, as the owner's own plan sheet ends: planned totals under the plan's targets.
         Builder(builder: (context) {
           final items = [for (final m in training?.meals ?? meals) ...m.items];
@@ -498,7 +509,7 @@ class _DietScreenState extends State<_DietScreen> {
         ),
         const SizedBox(height: 8),
         FilledButton.icon(
-          onPressed: () => openCoach(context, prompt: 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.'),
+          onPressed: () => coachAsk.value = 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.',
           icon: const Icon(LvIcons.sparkle, size: 18),
           label: const Text('Recipes with Levlofit AI'),
         ),

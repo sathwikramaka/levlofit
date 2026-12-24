@@ -121,7 +121,7 @@ void main() {
       for (final tab in ['workout', 'hybrid', 'more', 'hydration', 'habits', 'foods', 'reminders', 'settings']) {
         testWidgets('$tab at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, tabForTest(tab, _plan), scale: scale, dark: dark));
       }
-      testWidgets('Today (bento) at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, Scaffold(body: dashboardBentoForTest(_plan)), scale: scale, dark: dark));
+      testWidgets('Today at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, Scaffold(body: todayForTest(_plan)), scale: scale, dark: dark));
     }
   }
 }

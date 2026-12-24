@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, waits for the next app release): the app redesign, see `docs/design/APP_REDESIGN_2027.md`.
 
 ## 1. First run
 
@@ -63,30 +63,42 @@ none). An answer that changes the plan rebuilds it, then the card says what chan
 
 ## 3. Main navigation
 
-Docked bottom bar with five named tabs in fixed positions, hidden while typing: **Today, Workout, Diet, Progress, More**.
-Pages opened from another page have a back arrow and keep the tab they were opened from lit (Hybrid training opened from Workout keeps Workout lit); pages reached only from More keep More lit.
+Docked bottom bar with five named tabs in fixed positions, hidden while typing: **Today, Train, Coach, Food, Progress**.
+Pages opened from another page have a back arrow and keep the tab they were opened from lit (Hybrid training opened from Train
+keeps Train lit); pages opened from You keep Today lit.
 
-Levlofit AI: a button at the top of Today, Workout, Diet and Progress, and a row in More.
+Coach is Levlofit AI. Its chat stays as it was left when another tab opens, with a draft or a reply on its way. A question
+from another page ("I am unwell", recipes) opens the Coach tab in a new chat; during a session or a body check the chat opens over
+the screen instead. System back closes the list of chats first, then goes to Today.
 
-More is a page of groups: coach and learn (Levlofit AI, Handbook, Exercise library, Glossary); training (Protocol, Hybrid training,
-Calendar, Habits); food and body (Food diary, Food library, Water, BMI calculator); account (Reminders, Profile, Settings).
+**You** (the avatar on Today): profile on top, then learn (Handbook, Exercise library, Glossary); training (Protocol, Hybrid
+training, Calendar, Habits); food and body (Food diary, Food library, Water, BMI calculator); app (Reminders, Settings).
 
 ## 4. Today
 
-Header (date, greeting, avatar opening Profile), then cards the person can reorder or hide; the Levlofit AI button
-floats bottom right and slides away while the page scrolls down. Shown by default, in order (redesign 2026-11-29): today's session, level and rank (game card),
-**Your day** (water, food, steps and check-in as four rings), weekly rings, week, Today's read, food targets. Off by
-default, on from Customise: steps, daily check-in and water as their own cards, daily goal, rank and rating, habits,
-body. A card new to a saved layout is placed after the card it follows by default. A new plan with no session yet shows "Try a short starter" (25 minutes, one set lighter) under
-Start workout, or Continue for a session opened in the last 4 hours and not finished.
-Under today's session when they apply: level prompt, safety notes, then **welcome back** (14+ days away) or **plan fit**
-(three short weeks).
+One coloured field (orange on a training day, green on a rest day) with the day's plan and one button, its lower edge tilted
+until the day's steps are done; then the three steps, the coach's question when there is one, the week, notes that need
+attention, and Today's read.
+
+| Day | Heading | Button |
+|---|---|---|
+| Training | "Strength today, 45 minutes", the first move and last time's set | Start workout; "Only 25 min?" |
+| Session open within 4 hours | the same | Continue |
+| Day after a missed session | "Wednesday slipped. Start small today." | Start 25 minutes; "I am unwell" asks the coach |
+| After 14 days away | "Good to see you. Start small today." | the same |
+| Rest | "Rest is the plan today" and the next session | "I feel like moving" (25 minutes) |
+| All three steps done | "Level. That is today done." | none |
+
+Order below the steps: safety note first when a doctor is needed, then the coach's question, the week, the level prompt, notes,
+**plan fit** (three short weeks), Today's read. Pain in the last days or a medical hold replaces any line that would push.
 
 | Action | Result |
 |---|---|
 | Start session | Session screen ─> warm-up, sets (a lift's sets are saved one by one; ticks on other moves are kept on the phone until Finish, for the same session within 4 hours), rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
 | Run day with a strength add-on | Today card and plan sheet: the add-on first, then "Then: <run>"; session screen: "Lift first, then run" note, strength warm-up, the add-on moves, "Then: main session", the run |
-| Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet. Under the rings, the day after a hard check-in, one line of advice (next app release) |
+| Step: tick | Move logs the planned session (removing it asks first); Eat ticks the protein habit; Recover opens three ways: slept, stretched, or the check-in |
+| Step: tap the row | Move ─> Train; Eat ─> Food; Recover ─> check-in |
+| Profile button | You |
 | Session: Focus (play icon) | One set per page ─> Log set (lifts ask reps and load) ─> moves to the next set; swipe either way; calculator icon ─> plate calculator; X ─> back to the list |
 | Progress: Play your week | Story cards (sessions, lifts, check-ins, streak, level, next step); tap left or right, hold to pause, Share this; closes after the last |
 | Weekly check-in message (Sunday) | Progress ─> the week's story opens by itself |

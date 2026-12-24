@@ -20,8 +20,15 @@ import 'theme.dart';
 /// Set by the dashboard (week) and the Diet tab (meals); null until then.
 String? coachWeekSheet, coachMealSheet;
 
-/// Opens Levlofit AI as a floating panel over the current screen, rising from the corner where the
-/// launcher sits. [prompt] starts a new chat with that message already sent.
+/// A question for the coach's tab: the shell opens the tab, and the chat there takes the question, sends it in a new
+/// chat and sets this back to null.
+final coachAsk = ValueNotifier<String?>(null);
+
+/// The tab's chat, so the system back gesture can close its list of chats first (dashboard.dart).
+final coachTab = GlobalKey<ScaffoldState>();
+
+/// Opens Levlofit AI as a panel over a screen that is not one of the tabs, such as a running session.
+/// [prompt] starts a new chat with that message already sent.
 Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -175,8 +182,9 @@ final CoachApi supabaseCoach = (
 );
 
 class CoachScreen extends StatefulWidget {
-  const CoachScreen({super.key, this.prompt, this.api, this.memory, this.swaps});
+  const CoachScreen({super.key, this.prompt, this.inTab = false, this.api, this.memory, this.swaps});
   final String? prompt;
+  final bool inTab; // the Coach tab: nothing to close, and questions come from [coachAsk]
   final CoachApi? api; // tests only; the app uses Supabase
   final MemoryApi? memory; // tests only
   final SwapApi? swaps; // tests only
@@ -199,6 +207,7 @@ class _CoachScreenState extends State<CoachScreen> {
   ({String text, int? editFrom, int cut, String clientMsgId})? _failed; // what to resend after an error, with the same id
   String? _error;
   String? _deleting; // the chat whose deletion is on its way
+  bool _booted = false;
 
   late final CoachApi _api = widget.api ?? supabaseCoach;
   late final MemoryApi _memory = widget.memory ?? supabaseMemory;
@@ -216,11 +225,13 @@ class _CoachScreenState extends State<CoachScreen> {
   void initState() {
     super.initState();
     _input.addListener(() => setState(() {}));
+    if (widget.inTab) coachAsk.addListener(_onAsk);
     _boot();
   }
 
   @override
   void dispose() {
+    coachAsk.removeListener(_onAsk);
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -238,6 +249,21 @@ class _CoachScreenState extends State<CoachScreen> {
     if (!mounted) return;
     setState(() {});
     if (widget.prompt != null) _send(widget.prompt!);
+    _booted = true;
+    if (widget.inTab) _onAsk();
+  }
+
+  /// A question from another page: its own new chat. While a reply is on its way it waits in the message field.
+  void _onAsk() {
+    final ask = coachAsk.value;
+    if (ask == null || !_booted) return;
+    coachAsk.value = null;
+    if (_busy) {
+      _input.text = ask;
+    } else {
+      _openThread(null);
+      _send(ask);
+    }
   }
 
   /// Phone step totals for this message: only if the person switched on sharing on Today and they were read in
@@ -425,6 +451,7 @@ class _CoachScreenState extends State<CoachScreen> {
     // One flat dark header, no fade: on a small phone the fade ended under the title, pale text on a pale page.
     final header = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2E) : charcoal;
     return Scaffold(
+      key: widget.inTab ? coachTab : null,
       drawer: _ChatList(
         threads: _threads,
         current: _threadId,
@@ -449,7 +476,7 @@ class _CoachScreenState extends State<CoachScreen> {
         ]),
         actions: [
           IconButton(tooltip: 'New chat', icon: const Icon(LvIcons.notePencil, size: 22), onPressed: _busy ? null : () => _openThread(null)),
-          IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
+          if (!widget.inTab) IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
           const SizedBox(width: 4),
         ],
       ),

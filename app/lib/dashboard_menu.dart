@@ -1,99 +1,15 @@
-// The side menu and the Workout page, plus the shared page frame. Diet, Calendar and Progress live in dashboard_diet.dart,
+// The person's own page ("You") and the Workout page, plus the shared page frame. Diet, Calendar and Progress live in dashboard_diet.dart,
 // dashboard_calendar.dart and dashboard_progress.dart (split out on 2026-12-03, code unchanged).
 // A part of dashboard.dart so the pages share its plan helpers (schedule, tiles, sheets) without exporting them.
 // Calendar and Progress take their shape from the owner's earlier APS project (ideas only, rebuilt here):
 // a calendar of marks with a day drawer, and a progress page that answers "is this working?" before anything else.
 part of 'dashboard.dart';
 
-/// Three lines of unequal length; the short ones stretch under the finger.
-/// Levlofit AI, from the top of the main pages. It never floats over content.
-/// Whether the floating Levlofit AI button shows (Settings); Levlofit AI stays in More either way.
-final coachFabShown = ValueNotifier<bool>(() {
-  try {
-    return prefs.getBool('coach_fab_shown') ?? true;
-  } catch (_) {
-    return true;
-  }
-}());
-
-/// The floating Levlofit AI button on Today, Workout, Diet and Progress: the Levlofit AI robot (FitBotPainter, the
-/// same one that greets you in the chat) on a round dark badge, bobbing and blinking, with a soft orange ring that
-/// pulses out now and then (owner request 2026-11-12: the AI icon as before, no text). Still with reduced motion.
-class CoachFab extends StatefulWidget {
-  const CoachFab({super.key});
-
-  @override
-  State<CoachFab> createState() => _CoachFabState();
-}
-
-class _CoachFabState extends State<CoachFab> with SingleTickerProviderStateMixin {
-  late final _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    MediaQuery.disableAnimationsOf(context) ? _loop.stop() : _loop.repeat();
-  }
-
-  @override
-  void dispose() {
-    _loop.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    const size = 62.0;
-    return Tooltip(
-      message: 'Levlofit AI',
-      child: Semantics(
-        button: true,
-        label: 'Ask Levlofit AI',
-        excludeSemantics: true,
-        child: SizedBox(
-          width: size + 22,
-          height: size + 22,
-          child: AnimatedBuilder(
-            animation: _loop,
-            builder: (context, _) {
-              final p = (_loop.value * 2).clamp(0.0, 1.0); // the ring grows in the first half of each loop
-              return Stack(alignment: Alignment.center, children: [
-                Container(
-                  width: size + 20 * p,
-                  height: size + 20 * p,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent.withValues(alpha: 0.5 * (1 - p)), width: 2)),
-                ),
-                Material(
-                  color: c.secondary,
-                  shape: const CircleBorder(),
-                  elevation: 6,
-                  shadowColor: Colors.black.withValues(alpha: 0.4),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      openCoach(context);
-                    },
-                    child: SizedBox(
-                      width: size,
-                      height: size,
-                      child: CustomPaint(painter: FitBotPainter(t: _loop.value, face: c.surface, ink: c.secondary)),
-                    ),
-                  ),
-                ),
-              ]);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Everything that is not used every day, in plain groups. Tabs on the bottom bar are not repeated here.
+/// "You", behind the profile button on Today: the profile, and everything that is not used every day, in plain groups.
+/// The five tabs are not repeated here.
 class _MoreScreen extends StatelessWidget {
-  const _MoreScreen({required this.onOpen});
+  const _MoreScreen({this.data, required this.onOpen});
+  final _Data? data; // null until the plan has loaded
   final ValueChanged<_Tab> onOpen;
 
   @override
@@ -131,9 +47,32 @@ class _MoreScreen extends StatelessWidget {
             ),
           ]),
         );
-    return _Page(title: 'More', children: [
-      group('Coach and learn', [
-        row(LvIcons.sparkle, 'Levlofit AI', () => openCoach(context), Area.reward),
+    final name = data?.name ?? '';
+    return _Page(title: 'You', children: [
+      Material(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(cardRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onOpen(_Tab.profile),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              UserAvatar(name: name, avatar: data?.profile['avatar'] as String?, photoUrl: data?.profile['avatar_url'] as String?, size: 56),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name.isEmpty ? 'Your profile' : name, style: Theme.of(context).textTheme.titleLarge),
+                  Text('Details, picture and account', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                ]),
+              ),
+              Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
+            ]),
+          ),
+        ),
+      ),
+      const SizedBox(height: 20),
+      group('Learn', [
         row(LvIcons.bookOpen, 'Handbook', () => onOpen(_Tab.handbook), Area.sleep),
         row(LvIcons.personSimpleRun, 'Exercise library', () => onOpen(_Tab.library), Area.move),
         row(LvIcons.lightbulb, 'Glossary', () => onOpen(_Tab.glossary), Area.mind),
@@ -150,9 +89,8 @@ class _MoreScreen extends StatelessWidget {
         row(LvIcons.drop, 'Water', () => onOpen(_Tab.hydration), Area.water),
         row(LvIcons.scales, 'BMI calculator', () => onOpen(_Tab.bmi), Area.water),
       ]),
-      group('Account', [
+      group('App', [
         row(LvIcons.timer, 'Reminders', () => onOpen(_Tab.reminders)),
-        row(LvIcons.userCircle, 'Profile', () => onOpen(_Tab.profile)),
         row(LvIcons.gear, 'Settings', () => onOpen(_Tab.settings)), // its own row, not inside Profile (owner, 2026-11-12)
       ]),
     ]);
@@ -186,7 +124,6 @@ class _PageState extends State<_Page> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final title = widget.title, subtitle = widget.subtitle;
-    final onBar = context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBar ?? false;
     return Scaffold(
       appBar: AppBar(
         leading: const _ShellMenu(),
@@ -205,8 +142,7 @@ class _PageState extends State<_Page> {
               return false;
             },
             child: ListView(
-              // Room at the end for the floating Levlofit AI button on the bar's pages.
-              padding: EdgeInsets.fromLTRB(20, 0, 20, onBar && title != 'More' ? 104 : 32),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: staggered([
                 ValueListenableBuilder(
                   valueListenable: _collapse,
