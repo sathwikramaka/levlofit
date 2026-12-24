@@ -327,3 +327,10 @@ test('the faults of the fifth set of new questions stay away (2026-12-24)', asyn
   const { handbookOnlyReply, retrieve } = await import('../_shared/handbook.ts'), q = 'How do I stop eating sweets?', got = handbookOnlyReply(retrieve(q), () => true, 2, false, q);
   assert.ok(got === null || /sweet|sugar/i.test(got), String(got));
 });
+
+test('a planned meal is a list, each amount once', async () => {
+  const { plannedList } = await import('../_shared/food-facts.ts');
+  assert.equal(plannedList('2 rotis (whole-wheat flatbreads) (60 g whole-wheat flour) + Paneer, scrambled or cooked with vegetables (100 g paneer) (100 g) + 1 serving cooked cauliflower (150 g raw) (150 g raw) + 1½ bowls (150 ml each) soya chunk curry (40 g dry soya chunks) + cooking oil 10 g'),
+    '- 2 rotis (60 g whole-wheat flour)\n- Paneer, scrambled or cooked with vegetables (100 g paneer)\n- 1 serving cooked cauliflower (150 g raw)\n- 1½ bowls (150 ml each) soya chunk curry (40 g dry soya chunks)\n- Cooking oil 10 g');
+  assert.equal(plannedList('1 glass (200 ml) milk (200 ml)'), '- 1 glass (200 ml) milk (200 ml)');
+});

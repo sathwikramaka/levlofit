@@ -252,6 +252,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,
   hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
   collagen or whey is not offered to a person whose diet rules it out (2026-12-23, live in coach-chat v78).
+- 2026-12-24 (waits for a coach deploy): asked what to eat, the coach shows the planned meal as a list, each amount once, before its other ideas.
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
