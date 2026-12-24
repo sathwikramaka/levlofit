@@ -453,15 +453,17 @@ export function eventAnswer(message: string, gaining: boolean, terms: string[], 
   if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|diwali|deepavali|holi|eid|christmas|onam|pongal|festival)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|at (?:a|an|the|my)|everywhere|is here|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|sweets?|manage|handle)\b/.test(m)
     || /\b(?:work-?out|train\w*|alcohol|drink\w*|beer|wine|yesterday|ate|overate|recipe|cook|host\w*|pain|sugar|diabet\w*|insulin|medicine|allerg\w*)\b/.test(m)) return null;
   const foods = [...(eatsMeat ? ['tandoori chicken', 'grilled fish'] : []), 'paneer tikka', 'dal', 'chana', 'rajma', 'curd'].filter((f) => !restrictedMentions(f, terms).length).slice(0, 4);
+  const days = /\b(?:[2-9]|two|three|four|five|six|seven|few|couple of|several)[- ]?days?\b|\bweek\b/.test(m), gym = /\bgym\b/.test(m) || days;
+  const train = '- **Gym:** a few missed sessions cost you nothing. Walk or dance, and if you have 10 minutes in the morning, do squats, push-ups and planks, only as far as nothing hurts. Afterwards go on with your next planned session. Do not make up the missed ones.';
   if (festival) return ['Enjoy the festival. A few sweets do not undo your plan, so there is nothing to pay back after them.',
     ['- **Choose:** the one or two sweets you like most, and leave the ones you only eat because they are there.', '- **When:** after a normal meal with a protein food, not on an empty stomach.', '- **How much:** a small serving, eaten slowly. Put the box away after it.', '- **Your day:** eat your planned meals as usual. Do not skip one to make room, and do not train extra for it.', '- **Gifts:** share them, so they are not in the kitchen for weeks.'].join('\n'),
     'Jaggery and "sugar-free" sweets still have calories, so the same small serving goes for them.'].join('\n\n');
-  return ['Go and enjoy it. One meal does not undo your plan, so there is nothing to earn before it or pay back after it.',
-    ['- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
+  return [`Go and enjoy it. ${days ? 'A few days do' : 'One meal does'} not undo your plan, so there is nothing to earn before it or pay back after it.`,
+    [days ? '- **Every day:** make one meal a simple one, usually breakfast, with a protein food in it, and drink water through the day.' : '- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
       `- **First plate:** ${foods.length ? `a protein food (${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}), ` : ''}salad or a vegetable dish, then rice or bread.`,
       '- **Look first:** see the whole buffet, then take what you really like and leave the rest.',
       `- **Sweets and fried snacks:** ${gaining ? 'they fit while you are gaining weight; have them after the protein.' : 'pick the one or two you like most, in a small serving.'}`,
-      '- **Tomorrow:** back to your planned meals. No skipped meals and no extra cardio.'].join('\n'),
+      ...(gym ? [train] : []), `- **${days ? 'When you are back' : 'Tomorrow'}:** go on with your planned meals. No skipped meals and no extra cardio.`].join('\n'),
     'Not sure what a dish is made of? Ask before you take it.'].join('\n\n');
 }
 /**
@@ -563,6 +565,11 @@ export function withoutFalseLogged(reply: string, message: string, logged: boole
  * whether today has a session in their log; null when the log could not be read.
  */
 export function withoutEarlyReview(reply: string, message: string, logged: boolean | null): string {
+  // "How did the added protein feel in your evening meal?" about advice it has just given (live v98).
+  reply = reply.split('\n').flatMap((l) => {
+    const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !(/\bhow did (?:the|this|that|your) (?:added|new|extra|warm-?up|(?:evening|next) meal|swap|change)\b[^?]*\?/i.test(s)));
+    return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('').replace(/check-in/i, '')) ? [kept.join(' ')] : [];
+  }).join('\n').trim() || reply;
   if (logged !== false || FINISHED.test(message) || /\b(?:did|finished|done|completed|trained|was|were|felt|went|skipped|missed)\b[^.?!]*\b(?:work-?out|session|gym|training)\b|\b(?:work-?out|session|gym|training)\b[^.?!]*\b(?:did|done|was|were|felt|went|finished|over)\b/i.test(message)) return reply;
   const early = (s: string) => /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
   const text = reply.split('\n').map((l) => {
@@ -706,6 +713,9 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // "check the 'Foot type' section for a quick self-assessment", "start with a simple photo of each plate" (live v98).
+      if (/\bfoot[- ]type\b[^.]*\b(?:section|page|tab|test|quiz)\b|\bself-assessment\b[^.]*\b(?:app|tab|section)\b|\b(?:app|tab|section)\b[^.]*\bself-assessment\b/i.test(s) && !NO.test(s)) return false;
+      if (/\b(?:photos?|pictures?|pics?|snaps?)\b[^.]*\b(?:plates?|meals?|food|dish(?:es)?)\b/i.test(s) && !NO.test(s)) return false;
       // "Record yourself in the app's Workout tab", "note it as cheat so the app can flag it", "the coach can review it" (fresh questions 2026-12-24).
       if (/\b(?:record|film|video)\w*\b[^.]*\b(?:yourself|your (?:form|lifts?|sets?)|each lift)\b[^.]*\b(?:app\b|tab\b)/i.test(s) && !NO.test(s)) return false;
       if (/\bapp (?:can|will|could) (?:flag|mark|highlight|remind)\b|\b(?:mark|note|tag|label) (?:it|this|that|the meal) as ["“']?cheat/i.test(s) && !NO.test(s)) return false;

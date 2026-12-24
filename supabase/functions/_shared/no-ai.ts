@@ -91,6 +91,8 @@ If you leave milk out because it upsets your stomach and no doctor has looked at
 
 Has that changed? Update it under Food in **Build my plate**, and I plan with it from then on. Or ask me for a snack or a meal that fits you.`;
 }
+/** "How should I warm up today?": their session's own warm-up. */
+export const WARM_ASK = /^(?:(?:how|what) (?:should|do|can|must) i (?:do to )?warm[- ]?up|(?:what is|what's|show me|give me|tell me)? ?(?:my |the |a )?warm[- ]?up)(?: (?:today|for today|now|before (?:my |the |today's )?(?:workout|session|gym|training)(?: today)?))*$/;
 export const AFTER_TOO = /^(?:show|what(?:'s| is))? ?(?:me )?(?:my |the )?(?:today's )?(?:work-?out|session)(?: (?:for )?today)? and what (?:to|should i|can i|do i) eat after(?:wards?| it| that)?$/;
 export const ROTI_ASK = /^(?:how many (?:rotis?|chapatis?) (?:should|can|do|must) i (?:eat|have|take)|(?:rotis?|chapatis?) kitni (?:khau|khaun|khaani chahiye|khani chahiye|khana chahiye)|kitni (?:rotis?|chapatis?) (?:khau|khaun|khaani chahiye|khani chahiye))(?: (?:at|for|in|per|a) (?:a |one )?(?:lunch|dinner|meal|day)| daily)*$/;
 export const ROTI_LEAD = 'There is no fixed number: it depends on what else is on the plate and on your calories for the day. Your protein food comes first, then 2 to 4 rotis next to it. For example:';
@@ -110,6 +112,15 @@ const SKIP_SHAKE = /^(?:(?:what (?:if|happens if|happens when)|can|is it ok(?:ay
 /** The line over the protein foods that fit them, for a question the list answers. */
 export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
 const CHEAP_LEAD = 'I have no shop prices, so compare them where you buy: the pack price divided by its grams of protein. These foods fit your settings.';
+
+/** "And if I eat the same thing at night too?" after a meal the app has added up: both together (live v98). */
+export function againAnswer(message: string, last: string | undefined, target: number | null): string | null {
+  if (!/^(?:and |ok(?:ay)? |so )?(?:what )?(?:if|when) i (?:eat|have|take) (?:the )?same (?:thing |food |meal |plate )?(?:again )?(?:(?:at|for|in the) )?(?:night|dinner|evening|lunch|breakfast)?(?: (?:too|also|again|as well))*$/.test(bare(message))) return null;
+  const m = /^(?:Together that is|That is) about ([\d,]+) kcal and (\d+) g of protein/m.exec(last ?? '');
+  if (!m) return null;
+  const kcal = Number(m[1].replace(/,/g, '')) * 2, protein = Number(m[2]) * 2, left = target ? target - protein : 0;
+  return `The same meal twice is about ${kcal.toLocaleString('en-US')} kcal and ${protein} g of protein together.${target ? left > 0 ? `\n\nYour target is ${target} g of protein a day, so about ${left} g has to come from the rest of the day. That is ${left > target / 2 ? 'a lot, so add a protein food to both meals' : 'possible with a protein food at your other meals'}.` : `\n\nThat covers your target of ${target} g of protein a day.` : ''} Eating the same thing twice is fine in itself. Change the vegetable or the dal now and then.`;
+}
 
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {

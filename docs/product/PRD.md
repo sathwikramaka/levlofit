@@ -252,7 +252,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - The food check reads a refusal only when it is about the food itself, knows more Indian names for allergens, and treats steak,
   hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
   collagen or whey is not offered to a person whose diet rules it out (2026-12-23, live in coach-chat v78).
-- 2026-12-24 (waits for a coach deploy): asked what to eat, the coach shows the planned meal as a list, each amount once, before its other ideas.
+- 2026-12-24 (live since 2026-12-24 as function list version 98): asked what to eat, the coach shows the planned meal as a list, each amount once, before its other ideas.
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
@@ -279,7 +279,8 @@ through the web app. People with medical conditions are told to involve a doctor
   or pregnancy should shape the answer. With a health matter they get the plain figure of a food without the AI, and
   the answers the coach's own rules already wrote whole for everyone (moving a session, coming back after a break). Saved answers are written by hand from checked
   sources; nobody gets another person's AI answer. Of the 135 bank questions 56 need no AI, before it was 28.
-- 2026-12-24 (branch `levlo/coach-v95-record`, waits for a coach deploy): answers people can check.
+- 2026-12-24 (branch `levlo/coach-v98-faults`, waits for a coach deploy): today's warm-up comes from the app's own session; an answer that loses its table is written again; the same meal twice is added up; several days of weddings include the training; checked answers for running shoes, late training, getting up from the floor, lifting belts, instant noodles and a belly that stays.
+- 2026-12-24 (live since 2026-12-24 as function list version 98): answers people can check.
   - **First aid in fixed words, before the AI:** signs of a severe allergic reaction get the emergency number and lying down;
     someone who ate a food they are allergic to is told what to watch for; shaking in training with diabetes gets the steps for
     low blood sugar; nobody is told to skip a medicine. Source: NHS.
