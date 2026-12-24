@@ -155,7 +155,7 @@ void main() {
 
   testWidgets('chat: a suggested fact is asked about, not saved, until the person taps Remember', (tester) async {
     final f = await chatWithSuggestion(tester);
-    expect(find.text('Remember this? · injury'), findsOneWidget);
+    expect(find.text('Remember this?'), findsOneWidget);
     expect(find.textContaining('it is sent to our AI provider when you ask about training'), findsOneWidget, reason: 'an injury suggestion says where it goes');
     expect(f.calls.where((c) => c.startsWith('confirm')), isEmpty, reason: 'nothing is confirmed by the reply itself');
     await tester.tap(find.text('Remember'));

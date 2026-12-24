@@ -50,7 +50,7 @@ void main() {
     expect(r.missing.where((m) => m.startsWith('Weight')), isEmpty);
   });
 
-  testWidgets('card lays out at phone width and shows the trend caveat with weight', (tester) async {
+  testWidgets('card lays out at phone width and leaves weight to its own section', (tester) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -58,8 +58,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: WeeklyReportCard(report: r)))));
     expect(tester.takeException(), isNull);
     expect(find.text('Last week, 26 Oct to 1 Nov'), findsOneWidget);
-    expect(find.text('+0.5 kg'), findsOneWidget);
-    expect(find.textContaining('6-week trend'), findsOneWidget);
+    expect(find.textContaining('0.5 kg'), findsNothing);
   });
 
   test('food vs targets: averages only over logged days, only from 3 days, unknown items counted', () {
@@ -101,6 +100,6 @@ void main() {
     expect(find.text('1900 / 2200 kcal'), findsOneWidget);
     expect(find.text('95 / 120 g'), findsOneWidget);
     expect(find.textContaining('Meals you did not log are not counted'), findsOneWidget);
-    expect(find.text('1 up · 0 same · 0 down'), findsOneWidget);
+    expect(find.text('1 up, 0 same, 0 down'), findsOneWidget);
   });
 }

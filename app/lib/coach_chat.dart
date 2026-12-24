@@ -88,60 +88,6 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
       },
     );
 
-/// Levlofit's fitness bot: a rounded head with a sweatband, a dark visor with two eyes that blink, and an
-/// antenna tipped in Levlofit orange. [t] runs 0 to 1 over one idle loop (bob, blink, antenna glow).
-class FitBotPainter extends CustomPainter {
-  const FitBotPainter({required this.t, required this.face, required this.ink});
-  final double t;
-  final Color face, ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final u = size.width / 64; // drawn on a 64-unit grid
-    final bob = math.sin(t * 2 * math.pi) * 1.6 * u;
-    canvas.translate(0, bob);
-    final fill = Paint()..isAntiAlias = true;
-
-    // Antenna with a glowing tip.
-    fill.color = face;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(31 * u, 12 * u, 2 * u, 7 * u), Radius.circular(u)), fill);
-    final glow = 0.5 + 0.5 * math.sin(t * 4 * math.pi);
-    canvas.drawCircle(Offset(32 * u, 11 * u), (3.2 + 1.6 * glow) * u, Paint()..color = accent.withValues(alpha: 0.25 * glow));
-    canvas.drawCircle(Offset(32 * u, 11 * u), 2.6 * u, fill..color = accent);
-
-    // Head and side bolts (ears).
-    fill.color = face;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(13 * u, 21 * u, 4 * u, 12 * u), Radius.circular(2 * u)), fill);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(47 * u, 21 * u, 4 * u, 12 * u), Radius.circular(2 * u)), fill);
-    final head = RRect.fromRectAndRadius(Rect.fromLTWH(16 * u, 18 * u, 32 * u, 28 * u), Radius.circular(10 * u));
-    canvas.drawRRect(head, fill);
-
-    // Sweatband across the forehead.
-    canvas.save();
-    canvas.clipRRect(head);
-    canvas.drawRect(Rect.fromLTWH(16 * u, 22.5 * u, 32 * u, 4.5 * u), fill..color = accent);
-    canvas.restore();
-
-    // Visor with two eyes; a blink near the end of each loop.
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(20 * u, 29 * u, 24 * u, 12 * u), Radius.circular(6 * u)), fill..color = ink);
-    final blink = t > 0.9 && t < 0.95 ? 0.15 : 1.0;
-    final eyeH = 5 * u * blink;
-    for (final x in [25.5 * u, 34.5 * u]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 35 * u - eyeH / 2, 4 * u, eyeH), Radius.circular(2 * u)), fill..color = accent);
-    }
-    // A small smile under the visor.
-    canvas.drawArc(Rect.fromLTWH(28.5 * u, 41.5 * u, 7 * u, 3 * u), 0.2, math.pi - 0.4, false,
-        Paint()
-          ..color = ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6 * u
-          ..strokeCap = StrokeCap.round);
-  }
-
-  @override
-  bool shouldRepaint(FitBotPainter old) => old.t != t || old.face != face || old.ink != ink;
-}
-
 class _Msg {
   _Msg(this.role, this.text, {this.id, this.fresh = false, this.suggestions = const [], this.swap, this.change, this.meal, this.planChange});
   final String role;
@@ -215,10 +161,11 @@ class _CoachScreenState extends State<CoachScreen> {
   bool get _deletingCurrent => _deleting != null && _deleting == _threadId;
 
   static const _starters = [
-    (LvIcons.barbell, 'Walk me through today\'s session'),
-    (LvIcons.forkKnife, 'What should I eat today?'),
-    (LvIcons.lightbulb, 'Why is my plan built this way?'),
-    (LvIcons.arrowsClockwise, 'I missed a session. What now?'),
+    'Walk me through today\'s session',
+    'What should I eat today?',
+    'I missed a session. What now?',
+    'I slept badly. Should I train?',
+    'Why is my plan built this way?',
   ];
 
   @override
@@ -471,8 +418,8 @@ class _CoachScreenState extends State<CoachScreen> {
         leading: Builder(builder: (context) => IconButton(tooltip: 'Your chats', icon: const Icon(LvIcons.list, size: 22), onPressed: () => Scaffold.of(context).openDrawer())),
         titleSpacing: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Levlofit AI', style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.75))),
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleMedium?.copyWith(color: cloud)),
+          Text('Coach', style: t.titleLarge?.copyWith(color: cloud)),
+          Text(_messages.isEmpty ? 'AI, not a doctor' : title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.75))),
         ]),
         actions: [
           IconButton(tooltip: 'New chat', icon: const Icon(LvIcons.notePencil, size: 22), onPressed: _busy ? null : () => _openThread(null)),
@@ -536,7 +483,7 @@ class _CoachScreenState extends State<CoachScreen> {
 
   /// Under the last message: the thinking dots, or the error with a retry.
   Widget _tail() {
-    if (_busy) return const Padding(padding: EdgeInsets.only(left: 38, top: 4), child: _Typing());
+    if (_busy) return const Padding(padding: EdgeInsets.only(top: 4), child: _Typing());
     if (_error == null) return const SizedBox.shrink();
     final f = _failed;
     return Padding(
@@ -580,7 +527,7 @@ class _ChatList extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: FilledButton.icon(onPressed: () => onOpen(null), icon: const Icon(LvIcons.notePencil, size: 18), label: const Text('New chat')),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 8), child: Text('Your chats', style: monoLabel(context))),
+          Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 8), child: Text('Your chats', style: t.titleMedium)),
           Expanded(
             child: threads.isEmpty
                 ? Padding(padding: const EdgeInsets.all(24), child: Text('Your chats will appear here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)))
@@ -592,7 +539,7 @@ class _ChatList extends StatelessWidget {
                         child: ListTile(
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           title: Text(th.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                          subtitle: Text(_when(th.updated), style: monoLabel(context).copyWith(fontSize: 10)),
+                          subtitle: Text(_when(th.updated), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                           onTap: () => onOpen(th.id),
                           trailing: IconButton(tooltip: 'Delete chat', icon: Icon(LvIcons.trash, size: 18, color: c.onSurfaceVariant), onPressed: () => onDelete(th)),
                         ),
@@ -610,7 +557,7 @@ class _ChatList extends StatelessWidget {
 class _Empty extends StatelessWidget {
   const _Empty({required this.first, required this.starters, required this.onPick});
   final String first;
-  final List<(IconData, String)> starters;
+  final List<String> starters;
   final void Function(String) onPick;
 
   @override
@@ -618,52 +565,27 @@ class _Empty extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 112, 24, 24),
-      children: staggered([
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.secondary, shape: BoxShape.circle),
-            child: CustomPaint(painter: FitBotPainter(t: 0, face: Theme.of(context).colorScheme.surface, ink: Theme.of(context).colorScheme.secondary)),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(first.isEmpty ? 'What are we working on?' : 'What are we working on, $first?', style: t.headlineMedium),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      children: [
+        Text(first.isEmpty ? 'What do you need today?' : 'What do you need today, $first?', style: t.headlineMedium),
         const SizedBox(height: 8),
-        Text('I know your plan and your training, and I remember what you tell me.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-        const SizedBox(height: 28),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 1.2,
-          children: [
-            for (final (icon, text) in starters)
-              Pressable(
-                child: Material(
-                  color: c.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: c.outline)),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onPick(text),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(icon, size: 20, color: c.tertiary),
-                        const Spacer(),
-                        Text(text, maxLines: 3, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.3)),
-                      ]),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ]),
+        Text('I know your plan and what you have logged, and I remember what you tell me.', style: t.bodyLarge?.copyWith(color: c.onSurfaceVariant)),
+        const SizedBox(height: 20),
+        for (final text in starters)
+          InkWell(
+            onTap: () => onPick(text),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+              child: Row(children: [
+                Expanded(child: Text(text, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
+                const SizedBox(width: 10),
+                Icon(LvIcons.arrowUp, size: 18, color: c.onSurfaceVariant),
+              ]),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -715,34 +637,20 @@ class _Reply extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
     return _Arrive(
       child: Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 26,
-            height: 26,
-            margin: const EdgeInsets.only(top: 2, right: 12),
-            decoration: BoxDecoration(color: c.secondary, shape: BoxShape.circle),
-            child: Center(child: Container(width: 8, height: 8, decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle))),
-          ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
-                child: msg.fresh ? _Typewriter(text: msg.text, onDone: onTyped, onGrow: onGrow) : Markdown(msg.text),
-              ),
-              const SizedBox(height: 4),
-              Row(children: [
-                _Action(icon: LvIcons.copy, label: 'Copy', onTap: () => _copy(context, msg.text)),
-                if (onRegenerate != null) _Action(icon: LvIcons.arrowsClockwise, label: 'Regenerate', onTap: onRegenerate!),
-              ]),
-              ?below,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          msg.fresh ? _Typewriter(text: msg.text, onDone: onTyped, onGrow: onGrow) : Markdown(msg.text),
+          // The icons line up with the text: the button's own padding hangs outside it.
+          Transform.translate(
+            offset: const Offset(-12, 0),
+            child: Row(children: [
+              _Action(icon: LvIcons.copy, label: 'Copy', onTap: () => _copy(context, msg.text)),
+              if (onRegenerate != null) _Action(icon: LvIcons.arrowsClockwise, label: 'Regenerate', onTap: onRegenerate!),
             ]),
           ),
+          ?below,
         ]),
       ),
     );
@@ -981,7 +889,7 @@ class _Composer extends StatelessWidget {
                         maxLines: 6,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
-                          hintText: 'Message Levlofit AI',
+                          hintText: 'Ask or tell the coach',
                           counterText: '',
                           filled: false,
                           border: InputBorder.none,

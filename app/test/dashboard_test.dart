@@ -57,8 +57,13 @@ void main() {
       await tester.pumpWidget(MaterialApp(theme: darkTheme, home: progressBodyForTest({..._plan, 'weightGoal': 'cut'}, logs, body)));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      for (final label in ['Body weight', 'Measurements', 'Photos', 'Training, last 12 weeks']) {
+      for (final (label, inside) in [('Weight and measurements', 'Body weight'), ('Photos and body check', 'Photos')]) {
         await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
+        await tester.ensureVisible(find.text(label));
+        await tester.pump();
+        await tester.tap(find.text(label));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.scrollUntilVisible(find.text(inside), 200, scrollable: find.byType(Scrollable).first);
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull, reason: 'while showing $label');
       }
@@ -73,8 +78,13 @@ void main() {
     final now = DateTime.now();
     await tester.pumpWidget(MaterialApp(home: progressBodyForTest(_plan, const [], const [], photoDays: [now, now.subtract(const Duration(days: 60))])));
     await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('Photos and body check'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.scrollUntilVisible(find.text('8 weeks apart'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.byType(GridView), findsNothing, reason: 'nothing to spoil the reveal');
+    await tester.ensureVisible(find.text('See your 8-week change'));
+    await tester.pump();
     await tester.tap(find.text('See your 8-week change'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1)); // the switcher drops the cover after its animation ends
@@ -103,7 +113,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: darkTheme, home: const CoachScreen()));
     await tester.pump(const Duration(seconds: 2));
     expect(tester.takeException(), isNull);
-    expect(find.text('Message Levlofit AI'), findsOneWidget);
+    expect(find.text('Ask or tell the coach'), findsOneWidget);
     expect(find.text('Why is my plan built this way?'), findsOneWidget);
 
     await tester.pumpWidget(MaterialApp(

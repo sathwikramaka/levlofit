@@ -148,7 +148,7 @@ class _MemorySheetState extends State<MemorySheet> {
     final waiting = facts?.where((f) => !f.confirmed).toList() ?? const <Fact>[];
     Widget section(String label, String note, List<Fact> list) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SizedBox(height: 12),
-          Text(label, style: monoLabel(context)),
+          Text(label, style: t.titleSmall),
           Text(note, style: t.bodySmall?.copyWith(color: muted)),
           for (final f in list)
             ListTile(
@@ -176,7 +176,7 @@ class _MemorySheetState extends State<MemorySheet> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Memory', style: monoLabel(context)),
+          Text('Memory', style: t.titleLarge),
           const SizedBox(height: 6),
           Text('What Levlofit AI remembers about you', style: t.titleLarge),
           const SizedBox(height: 4),
@@ -254,7 +254,7 @@ class _FactSuggestionsState extends State<FactSuggestions> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Remember this? · ${f.category}', style: monoLabel(context)),
+            Text('Remember this?', style: t.titleMedium),
             const SizedBox(height: 4),
             Text(f.fact, style: t.bodyMedium),
             if (f.category == 'injury' && _outcome[f.id] == null)

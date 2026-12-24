@@ -8,8 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'icon_tile.dart';
-import 'icons.dart';
 import 'main.dart';
 import 'swaps.dart' show localDayNow;
 import 'theme.dart';
@@ -124,17 +122,9 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
     if (checkin == null && note == null) return const SizedBox.shrink();
     final Widget body = checkin != null
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const IconTile(LvIcons.chatCircle, area: Area.mind, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('From your coach', style: monoLabel(context)),
-                  const SizedBox(height: 2),
-                  Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
-                ]),
-              ),
-            ]),
+            Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+            const SizedBox(height: 2),
+            Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
             if ((checkin['reason'] as String? ?? '').isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('Why now: ${checkin['reason']}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -147,7 +137,7 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
             ]),
           ])
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('From your coach', style: monoLabel(context)),
+            Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
             const SizedBox(height: 4),
             Text(note!, style: t.bodyMedium),
             Row(children: [
@@ -161,8 +151,8 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius), side: BorderSide(color: c.outline)),
+        color: c.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         clipBehavior: Clip.antiAlias,
         child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), child: body),
       ),

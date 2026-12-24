@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:levlo/level.dart' show LevelWeek;
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/theme.dart';
 import 'package:levlo/week_schedule.dart' show weekPlan;
@@ -33,8 +34,8 @@ Future<void> _pumpWeek(WidgetTester tester, Map<String, dynamic> plan, {List<(in
 /// The Workout tab shows one day at a time: pick each day in turn and count the days whose card shows [text].
 Future<int> _daysShowing(WidgetTester tester, String text) async {
   var n = 0;
-  for (final d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
-    await tester.tap(find.bySemanticsLabel(RegExp('^$d ')));
+  for (final d in LevelWeek.names) {
+    await tester.tap(find.bySemanticsLabel(RegExp('^$d,')));
     await tester.pump(const Duration(milliseconds: 300));
     if (find.text(text, skipOffstage: false).evaluate().isNotEmpty) n++;
   }
@@ -56,19 +57,18 @@ void main() {
     final training = weekPlan(plan).days.keys.toSet();
     final from = training.reduce((a, b) => a < b ? a : b);
     final to = [for (var d = from + 1; d <= 7; d++) if (!training.contains(d)) d].first;
-    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     await _pumpWeek(tester, plan);
     final restBefore = await _daysShowing(tester, 'Rest and recover');
     await _pumpWeek(tester, plan, moves: [(from, to)]);
-    expect(await _daysShowing(tester, 'Session moved to ${names[to - 1]}'), 1);
+    expect(await _daysShowing(tester, 'Session moved to ${LevelWeek.names[to - 1]}'), 1);
     expect(await _daysShowing(tester, 'Rest and recover'), restBefore - 1, reason: 'the day it moved to now has the session');
   });
 
   testWidgets('strength add-on blocks from the engine are shown in the week', (tester) async {
     await _pumpWeek(tester, _runningPlan(days: 4, extraStrength: 0, addOns: 2));
-    for (final d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
+    for (final d in LevelWeek.names) {
       if (find.textContaining(RegExp('strength', caseSensitive: false), skipOffstage: false).evaluate().isNotEmpty) break;
-      await tester.tap(find.bySemanticsLabel(RegExp('^$d ')));
+      await tester.tap(find.bySemanticsLabel(RegExp('^$d,')));
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.textContaining(RegExp('strength', caseSensitive: false), skipOffstage: false), findsWidgets,

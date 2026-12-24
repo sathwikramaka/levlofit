@@ -335,8 +335,11 @@ class _ProgressScreenState extends State<_ProgressScreen> {
         if (_error != null) ErrorLine(_error!) else const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
       ]);
     }
+    final head = progressHead(liftProgress(_sets), logs.length);
     return _Page(
-      title: 'Progress',
+      title: head.title,
+      bar: 'Progress',
+      subtitle: head.line,
       children: [
         ..._progressBody(
         context,
@@ -362,12 +365,173 @@ class _ProgressScreenState extends State<_ProgressScreen> {
 
 /// Renders the progress body from rows, without Supabase, so layout can be tested.
 @visibleForTesting
-Widget progressBodyForTest(Map<String, dynamic> plan, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> body, {List<DateTime> photoDays = const []}) => Builder(
+Widget progressBodyForTest(Map<String, dynamic> plan, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> body, {List<DateTime> photoDays = const [], List<Map<String, dynamic>> sets = const []}) => Builder(
       builder: (context) => _Page(
-        title: 'Is this working?',
-        children: _progressBody(context, plan: plan, logs: logs, body: body, photos: [for (final (i, d) in photoDays.indexed) (id: '$i', path: '$i', day: d, url: null)], uploading: false, onLogWeight: () {}, onLogTape: () {}, onAddPhoto: () {}, onViewPhoto: (_) {}),
+        title: progressHead(liftProgress(sets), logs.length).title,
+        bar: 'Progress',
+        children: _progressBody(context, plan: plan, logs: logs, body: body, sets: sets, photos: [for (final (i, d) in photoDays.indexed) (id: '$i', path: '$i', day: d, url: null)], uploading: false, onLogWeight: () {}, onLogTape: () {}, onAddPhoto: () {}, onViewPhoto: (_) {}),
       ),
     );
+
+/// What Progress says on top, from the best gain in the logged lifts; without one, what has been done so far.
+@visibleForTesting
+({String title, String line, LiftProgress? lift}) progressHead(List<LiftProgress> lifts, int sessions) {
+  String kg(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} kg';
+  String since(DateTime d) => '${d.day} ${_monthNames[d.month - 1]}';
+  if (lifts.firstOrNull case final l?) {
+    final name = moveName({'id': l.id, 'name': l.id.replaceAll('_', ' ')});
+    final a = l.first.kg ?? 0, b = l.latest.kg ?? 0;
+    if (a > 0 && b > a) return (title: '$name: ${kg(b - a)} more', line: 'From ${kg(a)} to ${kg(b)} since ${since(l.from)}.', lift: l);
+    final more = l.latest.reps - l.first.reps;
+    if (b >= a && more > 0) return (title: '$name: $more more ${more == 1 ? 'rep' : 'reps'}', line: 'From ${l.first.reps} to ${l.latest.reps}${a > 0 ? ' at ${kg(a)}' : ''} since ${since(l.from)}.', lift: l);
+  }
+  return sessions == 0
+      ? (title: 'Your first session starts this page', line: 'What gets stronger and easier shows here, from what you log.', lift: null)
+      : (title: '${_count(sessions)} ${sessions == 1 ? 'session' : 'sessions'} done', line: lifts.isEmpty ? 'Log the same lift on two days and you see it grow here.' : 'Holding steady. A flat week is normal; look at the change over a month.', lift: null);
+}
+
+/// The best set of [id] on each day it was logged: the weight, or the reps where it has none.
+List<({DateTime day, double value})> _liftDays(List<_Json> sets, LiftProgress l) {
+  final byKg = (l.latest.kg ?? 0) > (l.first.kg ?? 0);
+  final best = <DateTime, double>{};
+  for (final r in sets.where((r) => r['exercise_id'] == l.id)) {
+    final d = DateTime.parse(r['performed_on'] as String);
+    final v = ((byKg ? r['kg'] : r['reps']) as num?)?.toDouble() ?? 0;
+    if (v > (best[d] ?? 0)) best[d] = v;
+  }
+  return [for (final d in best.keys.toList()..sort()) (day: d, value: best[d]!)];
+}
+
+/// One lift over time: a single line that ends in the ball.
+class _LiftLine extends StatelessWidget {
+  const _LiftLine({required this.points, required this.unit});
+  final List<({DateTime day, double value})> points;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    String at(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} $unit';
+    String on(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
+    return Semantics(
+      label: 'From ${at(points.first.value)} on ${on(points.first.day)} to ${at(points.last.value)} on ${on(points.last.day)}',
+      excludeSemantics: true,
+      child: Column(children: [
+        SizedBox(
+          height: 120,
+          width: double.infinity,
+          child: _Grow(builder: (g) => CustomPaint(painter: _LiftPainter([for (final p in points) p.value], g, ink: c.onSurface, line: c.outline))),
+        ),
+        const SizedBox(height: 6),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('${on(points.first.day)}, ${at(points.first.value)}', style: muted),
+          Text('${on(points.last.day)}, ${at(points.last.value)}', style: muted?.copyWith(color: c.onSurface, fontWeight: FontWeight.w700)),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _LiftPainter extends CustomPainter {
+  _LiftPainter(this.values, this.grow, {required this.ink, required this.line});
+  final List<double> values;
+  final double grow; // 0 to 1, once: the line lifts from flat to its real shape
+  final Color ink, line;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    const r = 11.0;
+    final lo = values.reduce(math.min), hi = values.reduce(math.max);
+    Offset at(int i) => Offset(
+          r + (s.width - 2 * r) * (values.length == 1 ? 1 : i / (values.length - 1)),
+          s.height - r - 4 - (s.height - 2 * r - 8) * (hi == lo ? 0.5 : (values[i] - lo) / (hi - lo)) * grow,
+        );
+    canvas.drawLine(Offset(0, s.height - 1), Offset(s.width, s.height - 1), Paint()..color = line);
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < values.length; i++) {
+      path.lineTo(at(i).dx, at(i).dy);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(at(values.length - 1), r, Paint()..color = accent);
+  }
+
+  @override
+  bool shouldRepaint(_LiftPainter o) => o.grow != grow || o.values != values || o.ink != ink;
+}
+
+/// The last eight weeks since joining, one column each, filled up to the week's sessions; green once the week is kept.
+class _WeeksKept extends StatelessWidget {
+  const _WeeksKept({required this.weeks, required this.perWeek});
+  final List<int> weeks; // sessions per week, oldest first, this week last
+  final int perWeek;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final keep = weekKeptAt(perWeek), kept = weeks.where((n) => n >= keep).length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LevelHeading('Weeks kept', fact: kept == 0 ? null : '$kept of ${weeks.length}'),
+      Semantics(
+        label: 'Sessions a week, oldest first: ${weeks.join(', ')}. $keep ${keep == 1 ? 'session keeps' : 'sessions keep'} a week.',
+        excludeSemantics: true,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (final n in weeks)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 5),
+                child: Column(children: [
+                  for (var k = perWeek; k >= 1; k--)
+                    Container(
+                      height: math.min(12, 60 / perWeek),
+                      margin: const EdgeInsets.only(top: 3),
+                      decoration: BoxDecoration(color: k <= n ? (n >= keep ? progressColor(context) : c.onSurfaceVariant) : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(3)),
+                    ),
+                ]),
+              ),
+            ),
+          // Fewer than eight weeks so far: the columns keep their size.
+          for (var i = weeks.length; i < 8; i++) const Expanded(child: SizedBox()),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        perWeek == 1 ? 'One session keeps a week.' : '${_count(keep)} of $perWeek sessions ${keep == 1 ? 'keeps' : 'keep'} a week, so one missed session is fine.',
+        style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant),
+      ),
+    ]);
+  }
+}
+
+/// A part of the page that stays closed until someone wants it.
+class _Closed extends StatelessWidget {
+  const _Closed({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = BorderSide(color: Theme.of(context).colorScheme.outline);
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(top: 6, bottom: 14),
+      shape: Border(bottom: line),
+      collapsedShape: Border(bottom: line),
+      title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      children: children,
+    );
+  }
+}
 
 List<Widget> _progressBody(
   BuildContext context, {
@@ -390,13 +554,14 @@ List<Widget> _progressBody(
   final monday = _monday(now);
   final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
   final days = {for (final l in logs) DateTime.parse(l['performed_on'] as String)};
-  final minutes = logs.fold<int>(0, (s, l) => s + ((l['duration_min'] as int?) ?? 0));
-  // Sessions in each of the last 12 weeks, oldest first.
+  // Sessions in each of the last 8 weeks since joining, oldest first.
+  final joined = joinedDay();
   final weeks = [
-    for (var w = 11; w >= 0; w--) days.where((d) => !d.isBefore(monday.subtract(Duration(days: 7 * w))) && d.isBefore(monday.subtract(Duration(days: 7 * (w - 1))))).length,
+    for (var w = 7; w >= 0; w--)
+      if (DateTime(monday.year, monday.month, monday.day - 7 * w) case final from when w == 0 || joined == null || !_monday(joined).isAfter(from))
+        days.where((d) => !d.isBefore(from) && d.isBefore(DateTime(from.year, from.month, from.day + 7))).length,
   ];
-  // Adherence over the last 4 full weeks since joining.
-  final adherence = adherencePct(days, monday, perWeek, joinedDay()); // null until a full week has passed since joining
+  final head = progressHead(liftProgress(sets), logs.length);
 
   final weights = [
     for (final b in body)
@@ -442,18 +607,31 @@ List<Widget> _progressBody(
     sets: sets,
   );
 
-  final weightTile = _Tile(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Weight trend, last 6 weeks', style: monoLabel(context)),
-      const SizedBox(height: 8),
-      Text(v.title, style: t.titleLarge),
-      const SizedBox(height: 4),
-      Text(v.detail, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-    ]),
-  );
-
   return [
-    // The week leads the page, with its story one tap away: the reward for showing up, before the numbers.
+    if (head.lift case final l?) ...[
+      _LiftLine(points: _liftDays(sets, l), unit: (l.latest.kg ?? 0) > (l.first.kg ?? 0) ? 'kg' : 'reps'),
+      const SizedBox(height: 26),
+    ],
+    if (lifts.length > 1 || (head.lift == null && lifts.isNotEmpty)) ...[
+      LevelHeading(head.lift == null ? 'Your lifts' : 'Also since you began'),
+      for (final l in lifts.where((l) => l.id != head.lift?.id).take(5))
+        Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
+            Text(moveName({'id': l.id, 'name': l.id.replaceAll('_', ' ')}), style: t.bodyLarge),
+            Text.rich(TextSpan(children: [
+              if (setLabel(l.first) != setLabel(l.latest)) TextSpan(text: '${setLabel(l.first)} to ', style: TextStyle(color: c.onSurfaceVariant)),
+              TextSpan(text: setLabel(l.latest), style: const TextStyle(fontWeight: FontWeight.w700)),
+            ]), style: t.bodyLarge),
+          ]),
+        ),
+      const SizedBox(height: 26),
+    ],
+    _WeeksKept(weeks: weeks, perWeek: perWeek),
+    const SizedBox(height: 26),
+    // The week with its story one tap away.
     if (!weekBeforeJoin(report.monday, joinedDay())) WeeklyReportCard(
       report: report,
       story: _WeekStoryButton(report: report),
@@ -461,187 +639,118 @@ List<Widget> _progressBody(
       onShare: report.done == 0 ? null : () => showShareSheet(context, weekShareCard(report, streakWeeks: weekStreak(days, monday, perWeek).weeks),
           fileName: 'levlofit-week.png', text: 'My week on Levlofit'),
     ),
-    // The verdict, as the answer to the page's question, right under the week once there is a trend to judge.
-    if (trend != null) ...[const SizedBox(height: 12), weightTile],
     const SizedBox(height: 12),
-    IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: adherence == null ? '–' : '$adherence', label: 'Adherence %')),
-        const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${days.length}', label: 'Sessions')),
-        const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${weekStreak(days, monday, perWeek).weeks}', label: 'Week streak')),
+    if (logs.isNotEmpty)
+      _Closed(title: joined == null ? 'Your training days, last 12 months' : 'Your training days since you joined', children: [
+        ActivityHeatmap(minutes: minutesByDay(logs), today: _day(now), since: joined),
       ]),
-    ),
-    const SizedBox(height: 10),
-    IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: '${days.where((d) => d.year == now.year && d.month == now.month).length}', label: 'This month')),
-        const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${minutes ~/ 60}', label: 'Hours trained')),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _Stat(
-            value: switch (weightChange(weights, now, 30)) { final d? => '${d > 0 ? '+' : ''}${d.toStringAsFixed(1)}', _ => '–' },
-            label: 'kg, 30 days',
-          ),
-        ),
-      ]),
-    ),
-    // No trend yet: the "weigh in more" card waits here instead of leading the page with an empty answer.
-    if (trend == null) ...[const SizedBox(height: 12), weightTile],
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label(joinedDay() == null ? 'Activity, last 12 months' : 'Activity, since you joined'),
-        const SizedBox(height: 8),
-        ActivityHeatmap(minutes: minutesByDay(logs), today: _day(now), since: joinedDay()),
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('Strength, last 12 weeks'),
-        if (lifts.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Log your sets in a session, on two or more days, and your best set for each lift shows here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else ...[
-          for (final l in lifts.take(6))
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
-              child: Row(children: [
-                Expanded(child: Text(moveName({'id': l.id, 'name': l.id.replaceAll('_', ' ')}), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
-                Text('${setLabel(l.first)}  →  ', style: monoNumber(context, size: 13).copyWith(color: c.onSurfaceVariant)),
-                Text(setLabel(l.latest), style: monoNumber(context, size: 15)),
-              ]),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text('Best set on your first and latest day. A flat week is normal; look at the change over a month.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          ),
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('Body weight', trailing: TextButton.icon(onPressed: onLogWeight, icon: const Icon(LvIcons.plus, size: 16), label: const Text('Log'))),
-        if (weights.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Weigh in once a week, same time of day, and the trend appears here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else ...[
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            CountUp(weights.last.kg.toStringAsFixed(1), style: monoNumber(context, size: 34)),
-            const SizedBox(width: 6),
-            Padding(padding: const EdgeInsets.only(bottom: 5), child: Text('kg', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
-            const SizedBox(width: 12),
-            if (change != null) Expanded(child: Text('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg since start', textAlign: TextAlign.right, style: monoLabel(context))),
-          ]),
-          if (fat != null) Text('Body fat $fat %', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          if (weights.length > 1) ...[
-            const SizedBox(height: 14),
-            _WeightChart(weights: weights, color: c.primary),
-          ],
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('Measurements', trailing: TextButton.icon(onPressed: onLogTape, icon: const Icon(LvIcons.ruler, size: 16), label: const Text('Log'))),
-        if (tape.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Waist, chest, hips, arm, thigh and neck, every 2 to 4 weeks. The tape shows change the scale hides.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else
-          for (final m in tape)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
-              child: Row(children: [
-                Expanded(child: Text(m.label, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
-                if (m.now != m.from) ...[
-                  Icon(m.now < m.from ? LvIcons.trendDown : LvIcons.trendUp, size: 16, color: c.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Text('${m.now >= m.from ? '+' : ''}${(m.now - m.from).toStringAsFixed(1)}', style: monoNumber(context, size: 13).copyWith(color: c.onSurfaceVariant)),
-                  const SizedBox(width: 16),
-                ],
-                Text('${m.now.toStringAsFixed(1)} cm', style: monoNumber(context, size: 15)),
-              ]),
-            ),
-      ]),
-    ),
-    const SizedBox(height: 12),
-    const BodyCheckCard(),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label(
-          'Photos',
-          trailing: TextButton.icon(
-            onPressed: uploading ? null : onAddPhoto,
-            icon: uploading ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LvIcons.camera, size: 16),
-            label: const Text('Add'),
-          ),
-        ),
-        if (photos.isEmpty)
-          const EmptyState(
-            art: EmptyArt.photo,
-            text: 'Same light, pose, distance and time of day, every few weeks. Private to your account. At 4, 8 and 12 weeks, Levlofit shows the first and the latest side by side.',
-          )
-        else ...[
+    // Weight waits until someone wants it: it moves with water and food, and it is not what the page is about.
+    _Closed(title: 'Weight and measurements', children: [
+      _Tile(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Weight trend, last 6 weeks', style: t.titleSmall),
           const SizedBox(height: 8),
-          if (photos.length > 1) ...[
-            // First and latest side by side: change you cannot see day to day. At 4, 8 and 12 weeks apart, a one-time reveal.
-            // The grid sits inside the reveal too, so the covered pair is not shown below it.
-            _PhotoReveal(weeks: photoMilestone(photos.last.day, photos.first.day), child: Column(children: [Row(children: [
-              for (final (label, p) in [('First', photos.last), ('Latest', photos.first)]) ...[
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    AspectRatio(aspectRatio: 3 / 4, child: photo(p, radius: 14)),
-                    const SizedBox(height: 4),
-                    Text('$label  ·  ${p.day.day} ${_months[p.day.month - 1].toUpperCase()}', style: monoLabel(context).copyWith(fontSize: 10)),
-                  ]),
-                ),
-                if (label == 'First') const SizedBox(width: 10),
-              ],
-            ]), const SizedBox(height: 12), grid])),
+          Text(v.title, style: t.titleLarge),
+          const SizedBox(height: 4),
+          Text(v.detail, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      _Tile(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _Label('Body weight', trailing: TextButton.icon(onPressed: onLogWeight, icon: const Icon(LvIcons.plus, size: 16), label: const Text('Log'))),
+          if (weights.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text('Weigh in once a week, same time of day, and the trend appears here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+            )
+          else ...[
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              CountUp(weights.last.kg.toStringAsFixed(1), style: monoNumber(context, size: 34)),
+              const SizedBox(width: 6),
+              Padding(padding: const EdgeInsets.only(bottom: 5), child: Text('kg', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
+              const SizedBox(width: 12),
+              if (change != null) Expanded(child: Text('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg since start', textAlign: TextAlign.right, style: monoLabel(context))),
+            ]),
+            if (fat != null) Text('Body fat $fat %', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            if (weights.length > 1) ...[
+              const SizedBox(height: 14),
+              _WeightChart(weights: weights, color: c.primary),
+            ],
           ],
-          if (photos.length == 1) grid,
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('Training, last 12 weeks', trailing: Text('Target $perWeek / wk', style: monoLabel(context))),
-        const SizedBox(height: 16),
-        Semantics(
-          label: 'Sessions a week for the last 12 weeks, oldest first: ${weeks.join(', ')}. Target $perWeek a week.',
-          excludeSemantics: true,
-          child: SizedBox(
-            height: 120,
-            width: double.infinity,
-            child: _Grow(builder: (g) => CustomPaint(painter: _WeeksPainter(weeks: weeks, target: perWeek, grow: g, bar: c.primary, track: c.surfaceContainerHighest, line: c.onSurfaceVariant))),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      _Tile(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _Label('Measurements', trailing: TextButton.icon(onPressed: onLogTape, icon: const Icon(LvIcons.ruler, size: 16), label: const Text('Log'))),
+          if (tape.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text('Waist, chest, hips, arm, thigh and neck, every 2 to 4 weeks. The tape shows change the scale hides.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+            )
+          else
+            for (final m in tape)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
+                child: Row(children: [
+                  Expanded(child: Text(m.label, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
+                  if (m.now != m.from) ...[
+                    Icon(m.now < m.from ? LvIcons.trendDown : LvIcons.trendUp, size: 16, color: c.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Text('${m.now >= m.from ? '+' : ''}${(m.now - m.from).toStringAsFixed(1)}', style: monoNumber(context, size: 13).copyWith(color: c.onSurfaceVariant)),
+                    const SizedBox(width: 16),
+                  ],
+                  Text('${m.now.toStringAsFixed(1)} cm', style: monoNumber(context, size: 15)),
+                ]),
+              ),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      Text('Trend targets: ISSN position stand on diets and body composition (Aragon et al., 2017); off-season gain rates (Iraki et al., 2019).', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+    ]),
+    _Closed(title: 'Photos and body check', children: [
+      const BodyCheckCard(),
+      const SizedBox(height: 12),
+      _Tile(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _Label(
+            'Photos',
+            trailing: TextButton.icon(
+              onPressed: uploading ? null : onAddPhoto,
+              icon: uploading ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LvIcons.camera, size: 16),
+              label: const Text('Add'),
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [Text('12 wk ago', style: monoLabel(context)), const Spacer(), Text('This week', style: monoLabel(context))]),
-        if (minutes > 0) ...[
-          const SizedBox(height: 12),
-          Text('${(minutes / 60).toStringAsFixed(1)} hours trained in total', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    Text('Trend targets: ISSN position stand on diets and body composition (Aragon et al., 2017); off-season gain rates (Iraki et al., 2019).',
-        style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          if (photos.isEmpty)
+            const EmptyState(
+              art: EmptyArt.photo,
+              text: 'Same light, pose, distance and time of day, every few weeks. Private to your account. At 4, 8 and 12 weeks, Levlofit shows the first and the latest side by side.',
+            )
+          else ...[
+            const SizedBox(height: 8),
+            if (photos.length > 1) ...[
+              // First and latest side by side: change you cannot see day to day. At 4, 8 and 12 weeks apart, a one-time reveal.
+              // The grid sits inside the reveal too, so the covered pair is not shown below it.
+              _PhotoReveal(weeks: photoMilestone(photos.last.day, photos.first.day), child: Column(children: [Row(children: [
+                for (final (label, p) in [('First', photos.last), ('Latest', photos.first)]) ...[
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      AspectRatio(aspectRatio: 3 / 4, child: photo(p, radius: 14)),
+                      const SizedBox(height: 4),
+                      Text('$label, ${p.day.day} ${_months[p.day.month - 1]}', style: monoLabel(context).copyWith(fontSize: 10)),
+                    ]),
+                  ),
+                  if (label == 'First') const SizedBox(width: 10),
+                ],
+              ]), const SizedBox(height: 12), grid])),
+            ],
+            if (photos.length == 1) grid,
+          ],
+        ]),
+      ),
+    ]),
   ];
 }
 
@@ -705,14 +814,6 @@ Map<DateTime, int> minutesByDay(List<Map<String, dynamic>> logs) {
   return out;
 }
 
-/// Weight now minus weight [days] ago: the latest weigh-in against the last one on or before that day. Null without both.
-double? weightChange(List<({DateTime day, double kg})> weights, DateTime now, int days) {
-  if (weights.length < 2) return null;
-  final cut = DateTime(now.year, now.month, now.day).subtract(Duration(days: days));
-  final before = weights.where((w) => !w.day.isAfter(cut)).lastOrNull;
-  return before == null ? null : weights.last.kg - before.kg;
-}
-
 /// The local day the account was created, or null (signed out, or in tests).
 DateTime? joinedDay() {
   try {
@@ -765,7 +866,7 @@ class ActivityHeatmap extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Row(children: [
-        Expanded(child: Text('$active ${active == 1 ? 'day' : 'days'}  ·  ${total ~/ 60} h', style: monoLabel(context))),
+        Expanded(child: Text('$active ${active == 1 ? 'day' : 'days'}, ${total ~/ 60} hours', style: monoLabel(context))),
         Text('Less', style: label),
         const SizedBox(width: 4),
         for (var l = 0; l <= 4; l++)
@@ -938,21 +1039,6 @@ class _WeightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WeightPainter old) => old.values != values || old.goal != goal;
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-  final String value, label;
-
-  @override
-  Widget build(BuildContext context) => _Tile(
-        padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CountUp(value, style: monoNumber(context, size: 28)),
-          const SizedBox(height: 4),
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: monoLabel(context).copyWith(fontSize: 10))),
-        ]),
-      );
 }
 
 class _WeeksPainter extends CustomPainter {

@@ -88,16 +88,6 @@ void main() {
   });
 
   group('a new account is not graded on weeks before it existed', () {
-    final monday = DateTime(2026, 12, 7); // the report is for the week of 30 Nov
-    final trained = {DateTime(2026, 11, 30), DateTime(2026, 12, 2), DateTime(2026, 12, 4)};
-
-    test('adherence counts only full weeks since joining; none yet is null, not 0', () {
-      expect(adherencePct(trained, monday, 3, null), 25, reason: '3 of 12 planned over four weeks, as before');
-      expect(adherencePct(trained, monday, 3, DateTime(2026, 11, 30)), 100, reason: 'only the week of 30 Nov is counted');
-      expect(adherencePct(trained, monday, 3, DateTime(2026, 12, 1)), isNull, reason: 'the week of 30 Nov began before joining');
-      expect(adherencePct(const {}, DateTime(2026, 11, 30), 4, DateTime(2026, 12, 3)), isNull, reason: 'joined on a Thursday: no full week yet');
-      expect(adherencePct(const {}, monday, 3, DateTime(2026, 11, 2)), 0, reason: 'a real zero for someone who was here');
-    });
 
     test('the weekly report is hidden for a week that ended before joining', () {
       final week = DateTime(2026, 11, 23); // 23 to 29 Nov

@@ -9,7 +9,6 @@ import 'food_diary.dart' show isoDay;
 import 'game.dart' show bumpGame;
 import 'main.dart';
 import 'supplement_guide.dart' show suppGuide;
-import 'theme.dart';
 
 typedef SwapProposal = ({int id, String day, String fromId, String fromName, String toId, String toName});
 
@@ -157,7 +156,8 @@ class SwapCard extends StatelessWidget {
   Widget build(BuildContext context) => _ActionCard(
         key: ValueKey('swap-${proposal.id}'),
         label: "Swap today's move?",
-        line: '${proposal.fromName} → ${proposal.toName}',
+        was: proposal.fromName,
+        line: proposal.toName,
         note: 'Checked against your equipment and injury notes. Stop any move that hurts.',
         confirmText: 'Swap',
         doneText: "Swapped. Today's session now has ${proposal.toName}.",
@@ -252,13 +252,12 @@ class PlanChangeCard extends StatelessWidget {
       if (p.energyKcal != null) '${p.energyKcal} kcal a day',
       if (p.proteinG != null) '${p.proteinG} g protein a day',
       if (p.trainingDays != null) '${p.trainingDays} training days a week',
-    ].join(' · ');
+    ].join(', ');
     return _ActionCard(
       key: ValueKey('plan-change-${p.id}'),
       label: 'Change your plan?',
-      line: p.field.startsWith('supplement_')
-          ? '${planFieldNames[p.field]}: ${planValueName(p.field, p.value)}'
-          : '${planFieldNames[p.field]}: ${planValueName(p.field, p.from)} → ${planValueName(p.field, p.value)}',
+      was: p.field.startsWith('supplement_') ? null : '${planFieldNames[p.field]}: ${planValueName(p.field, p.from)}',
+      line: '${planFieldNames[p.field]}: ${planValueName(p.field, p.value)}',
       note: '${numbers.isEmpty ? '' : 'New plan: $numbers, worked out by the plan engine. '}Your plan is rebuilt only if you tap Change plan.',
       confirmText: 'Change plan',
       doneText: 'Done. Your plan is rebuilt.',
@@ -327,6 +326,7 @@ class _ActionCard extends StatefulWidget {
   const _ActionCard({
     super.key,
     required this.label,
+    this.was,
     required this.line,
     required this.note,
     required this.confirmText,
@@ -335,6 +335,7 @@ class _ActionCard extends StatefulWidget {
     required this.onDismiss,
   });
   final String label, line, note, confirmText, doneText;
+  final String? was; // what it replaces, where the change swaps one thing for another
   final Future<String?> Function() onConfirm; // null when done, else the reason to show
   final Future<void> Function() onDismiss;
 
@@ -372,26 +373,46 @@ class _ActionCardState extends State<_ActionCard> {
     if (mounted) setState(() => (_busy = false, _outcome = 'Kept as planned.'));
   }
 
+  Widget _row(BuildContext context, String label, String text, {bool old = false}) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final body = Theme.of(context).textTheme.bodyLarge;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ConstrainedBox(constraints: const BoxConstraints(minWidth: 48), child: Padding(padding: const EdgeInsets.only(right: 10), child: Text(label, style: body?.copyWith(color: muted)))),
+        Expanded(child: Text(text, style: old ? body?.copyWith(color: muted, decoration: TextDecoration.lineThrough) : body?.copyWith(fontWeight: FontWeight.w700))),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-      decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8, bottom: 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      decoration: BoxDecoration(color: scheme.surface, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(widget.label, style: monoLabel(context)),
-        const SizedBox(height: 4),
-        Text(widget.line, style: t.bodyMedium),
+        Text(widget.label, style: t.titleMedium),
+        const SizedBox(height: 8),
+        if (widget.was case final was?) ...[
+          _row(context, 'Was', was, old: true),
+          _row(context, 'Now', widget.line),
+        ] else
+          Text(widget.line, style: t.bodyLarge),
         Padding(padding: const EdgeInsets.only(top: 4), child: Text(widget.note, style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant))),
         if (_outcome case final done?)
           Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(done, style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant)))
         else
-          Wrap(spacing: 4, children: [
-            TextButton(onPressed: _busy ? null : _confirm, child: Text(widget.confirmText)),
-            TextButton(onPressed: _busy ? null : _notNow, child: const Text('Not now')),
-          ]),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              FilledButton(onPressed: _busy ? null : _confirm, child: Text(widget.confirmText)),
+              TextButton(onPressed: _busy ? null : _notNow, child: const Text('Not now')),
+            ]),
+          ),
       ]),
     );
   }

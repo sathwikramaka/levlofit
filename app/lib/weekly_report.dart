@@ -33,17 +33,6 @@ typedef WeekReport = ({
   List<String> missing,
 });
 
-/// Sessions logged against sessions planned over the last four full weeks before [monday], 0 to 100. Only weeks that
-/// began on or after [joined] count: a week before the account existed is not a missed week. Null while none does.
-int? adherencePct(Set<DateTime> trained, DateTime monday, int perWeek, DateTime? joined) {
-  final m = _d(monday);
-  final starts = [for (var w = 4; w >= 1; w--) DateTime(m.year, m.month, m.day - 7 * w)];
-  final counted = [for (final s in starts) if (joined == null || !s.isBefore(_d(joined))) s];
-  if (counted.isEmpty) return null;
-  final done = trained.map(_d).toSet().where((d) => counted.any((s) => !d.isBefore(s) && d.isBefore(DateTime(s.year, s.month, s.day + 7)))).length;
-  return (100 * done / (perWeek * counted.length)).clamp(0, 100).round();
-}
-
 /// Whether the report week ([monday] to the next Monday) ended before the account was created, so there is nothing to
 /// report yet (the card used to say "No training was logged this week" for a week the person was not here).
 bool weekBeforeJoin(DateTime monday, DateTime? joined) => joined != null && !_d(joined).isBefore(DateTime(monday.year, monday.month, monday.day + 7));
@@ -202,7 +191,6 @@ class WeeklyReportCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final r = report;
     final sun = r.monday.add(const Duration(days: 6));
-    final w = r.weightChangeKg;
     Widget row(String label, String value) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
@@ -234,11 +222,7 @@ class WeeklyReportCard extends StatelessWidget {
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
         row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} / 7'),
-        if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up · ${st.same} same · ${st.down} down'),
-        if (w != null) row('Weight, average vs week before', '${w > 0 ? '+' : ''}${w.toStringAsFixed(1)} kg'),
-        if (w != null)
-          Text('One week of weight moves with water and food; the 6-week trend above is the one to judge by.',
-              style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up, ${st.same} same, ${st.down} down'),
         const SizedBox(height: 10),
         Text('Next step', style: monoLabel(context)),
         const SizedBox(height: 4),

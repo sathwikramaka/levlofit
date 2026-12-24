@@ -52,7 +52,8 @@ void main() {
   testWidgets('card: shows the swap and writes nothing until a button is tapped; Swap confirms', (tester) async {
     final f = fake();
     await card(tester, f.api);
-    expect(find.text('Goblet squat → Split squat'), findsOneWidget);
+    expect(find.text('Goblet squat'), findsOneWidget);
+    expect(find.text('Split squat'), findsOneWidget);
     expect(f.calls, isEmpty);
     await tester.tap(find.text('Swap'));
     await tester.pump();
@@ -225,8 +226,8 @@ void main() {
           dismiss: (id) async => calls.add('dismiss $id'),
         ))));
     await show();
-    expect(find.text('Body goal: Cut (lose fat) → Maintain'), findsOneWidget);
-    expect(find.textContaining('2600 kcal a day · 128 g protein a day · 3 training days a week'), findsOneWidget);
+    expect(find.text('Body goal: Maintain'), findsOneWidget);
+    expect(find.textContaining('2600 kcal a day, 128 g protein a day, 3 training days a week'), findsOneWidget);
     expect(find.textContaining('days a day'), findsNothing, reason: 'device test 2026-10-28: was "3 training days a day"');
     expect(calls, isEmpty, reason: 'nothing happens until a tap');
     await tester.tap(find.text('Not now'));
@@ -249,7 +250,7 @@ void main() {
           confirm: (_) async => 'Your plan stays light until a doctor clears you, so more training days were not added.',
           dismiss: (_) async {},
         ))));
-    expect(find.text('Training days a week: 3 days → 6 days'), findsOneWidget);
+    expect(find.text('Training days a week: 6 days'), findsOneWidget);
     await tester.tap(find.text('Change plan'));
     await tester.pumpAndSettle();
     expect(find.textContaining('doctor clears you'), findsOneWidget);

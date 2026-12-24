@@ -38,14 +38,12 @@ void main() {
     expect(find.text('4.5'), findsOneWidget, reason: '4.2 + 0.3 g fat');
   });
 
-  testWidgets('session plan list: the warm-up, then each move numbered with its dose and rest', (tester) async {
+  testWidgets('session plan list: the warm-up, then each move with its dose and rest', (tester) async {
     await phone(tester, const SessionPlanList(ids: ['qXTaZnJ', 'iny3m5y'], level: 2, kind: 'strength', gym: true));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.text('Warm-up, about 5 min'), findsOneWidget);
     expect(find.text('Main session, 2 moves'), findsOneWidget);
-    expect(find.text('01'), findsOneWidget);
-    expect(find.text('02'), findsOneWidget);
     expect(find.textContaining('rest 2 min'), findsOneWidget, reason: 'a main lift rests 120 s');
     expect(find.textContaining('rest 90 s'), findsOneWidget);
     // Each move shows its animation beside its name (owner report 2026-11-22: names only), and opens its page.

@@ -113,6 +113,7 @@ class LevelPage extends StatefulWidget {
     this.banner,
     required this.children,
     this.controller,
+    this.live = false,
   });
   final LevelTone tone;
   final double off;
@@ -126,6 +127,7 @@ class LevelPage extends StatefulWidget {
   final Widget? banner; // above everything, such as "no connection"
   final List<Widget> children;
   final ScrollController? controller;
+  final bool live; // read the title out when it changes in place, as onboarding's questions do
 
   @override
   State<LevelPage> createState() => _LevelPageState();
@@ -183,7 +185,7 @@ class _LevelPageState extends State<LevelPage> {
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Semantics(container: true, header: true, child: Text(widget.title, style: t.headlineMedium?.copyWith(fontSize: 32, height: 1.06, color: ink))),
+                          Semantics(container: true, header: true, liveRegion: widget.live, child: Text(widget.title, style: t.headlineMedium?.copyWith(fontSize: 32, height: 1.06, color: ink))),
                           if (widget.subtitle case final s?) ...[
                             const SizedBox(height: 10),
                             Text(s, style: t.bodyMedium?.copyWith(height: 1.42, color: ink)),
@@ -328,13 +330,14 @@ enum DayMark { kept, rest, missed, now, open, before }
 
 /// The week as seven small levels: flat with a ball is kept, tilted is missed, an empty line is still to come.
 class LevelWeek extends StatelessWidget {
-  const LevelWeek({super.key, required this.marks, required this.today, this.onDay});
+  const LevelWeek({super.key, required this.marks, required this.today, this.selected, this.onDay});
   final List<DayMark> marks; // Monday first
   final int today; // 0 to 6
+  final int? selected; // the day shown on the page, where one can be picked
   final ValueChanged<int>? onDay;
 
   static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  static const _names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  static const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   static const _say = {DayMark.kept: 'trained', DayMark.rest: 'rested', DayMark.missed: 'missed', DayMark.now: 'today', DayMark.open: 'to come', DayMark.before: 'before you joined'};
 
   @override
@@ -347,13 +350,15 @@ class LevelWeek extends StatelessWidget {
           Expanded(
             child: Semantics(
               button: onDay != null,
-              label: '${_names[i]}, ${_say[m]}',
+              selected: selected == null ? null : i == selected,
+              label: '${names[i]}, ${_say[m]}',
               excludeSemantics: true,
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: onDay == null ? null : () => onDay!(i),
-                child: Padding(
+                child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(color: i == selected ? c.surface : null, borderRadius: BorderRadius.circular(12)),
                   child: Column(children: [
                     CustomPaint(size: const Size(34, 22), painter: _DayPainter(m, ink: c.onSurface, line: c.outline, rest: progressColor(context))),
                     const SizedBox(height: 7),

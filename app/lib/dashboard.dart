@@ -37,7 +37,7 @@ import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
 import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'offline_cache.dart';
 import 'onboarding.dart';
-import 'progression.dart' show Pain, fewerDaysOffer, liftProgress, painFromNotes, painNote, setLabel, welcomeBack;
+import 'progression.dart' show Pain, fewerDaysOffer, LiftProgress, liftProgress, painFromNotes, painNote, setLabel, welcomeBack;
 import 'reminders.dart';
 import 'level.dart';
 import 'level_up.dart';
@@ -672,7 +672,7 @@ class _DashboardState extends State<Dashboard> {
                 goalByDay: _goalByDay,
                 onSwitch: (goals) => _editGoals(context, d.plan, goals: goals),
               ),
-            _Tab.diet => _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () => _open(_Tab.hydration), onChanged: () => setState(() { _data = _load(); })),
+            _Tab.diet => _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () => _open(_Tab.hydration), onOpenDiary: () => _open(_Tab.foodDiary), onChanged: () => setState(() { _data = _load(); })),
             _Tab.protocol => _ProtocolScreen(data: d, onEditGoals: () => _editGoals(context, d.plan), onSaved: () => setState(() { _data = _load(); })),
             _Tab.profile => _ProfileScreen(
                 data: d,

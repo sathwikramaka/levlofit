@@ -3,9 +3,10 @@
 part of 'dashboard.dart';
 
 class _DietScreen extends StatefulWidget {
-  const _DietScreen({required this.data, required this.onChanged, required this.onAddWater, required this.onOpenWater});
+  const _DietScreen({required this.data, required this.onChanged, required this.onAddWater, required this.onOpenWater, this.onOpenDiary});
   final _Data data;
   final VoidCallback onAddWater, onOpenWater;
+  final VoidCallback? onOpenDiary; // add anything that was not on the plan
   final VoidCallback onChanged; // Build my plate saved new choices and rebuilt the plan
 
   @override
@@ -40,6 +41,7 @@ class _DietScreenState extends State<_DietScreen> {
   String? _error;
   String? _buildingKey; // the week being built in the background, so it is started only once
   String? _failedKey; // a week that could not be built; not retried on every rebuild
+  double? _eaten; // protein in today's diary; null until it is read
   Map<String, String> _rowCodes = const {}; // planner code -> the food table row it was planned from (Ate it)
 
   /// Builds all seven days for [request] off the UI thread, then rebuilds with the cached result.
@@ -63,6 +65,16 @@ class _DietScreenState extends State<_DietScreen> {
   void initState() {
     super.initState();
     _fetch();
+    _readEaten();
+  }
+
+  /// A bonus line on top: without it the page shows the planned meals.
+  Future<void> _readEaten() async {
+    try {
+      final entries = await supabaseDiary.load(DateTime.now());
+      final sum = diaryTotals(entries, await supabaseDiary.foods({for (final e in entries) e.foodCode})).protein;
+      if (mounted) setState(() => _eaten = sum);
+    } catch (_) {}
   }
 
   @override
@@ -144,15 +156,13 @@ class _DietScreenState extends State<_DietScreen> {
     final protein = (food['proteinG'] as num).toDouble();
     final foods = _foods;
     if (foods == null) {
-      return _Page(title: 'Diet', children: [
+      return LevelPage(tone: LevelTone.food, off: 1, leading: _back(context, LevelTone.food.ink), kicker: 'Food', title: _error == null ? 'Getting your meals ready' : 'Your meals did not load', children: [
         if (_error != null) ErrorLine(_error!) else const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
       ]);
     }
     if (foods.isEmpty) {
       // No food source is licensed for this build yet (food_sources): no meal plan rather than one built from nothing.
-      return _Page(title: 'Diet', children: [
-        Text('${kcal.round()} kcal and ${protein.round()} g protein a day', style: t.titleMedium),
-        const SizedBox(height: 8),
+      return LevelPage(tone: LevelTone.food, off: 0, leading: _back(context, LevelTone.food.ink), kicker: 'Food', title: '${kcal.round()} kcal and ${protein.round()} g protein a day', children: [
         Text(foodDataPendingText, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
       ]);
     }
@@ -187,9 +197,9 @@ class _DietScreenState extends State<_DietScreen> {
     final week = _weekCache.get(key);
     if (week == null) {
       _buildWeek(key, request);
-      return _Page(title: 'Diet', children: [
+      return LevelPage(tone: LevelTone.food, off: 1, leading: _back(context, LevelTone.food.ink), kicker: 'Food', title: _failedKey == key ? 'Your meals did not load' : 'Getting your meals ready', children: [
         if (_failedKey == key)
-          const ErrorLine('Could not build your meal plan. Reopen the Diet tab to try again.')
+          const ErrorLine('Could not build your meal plan. Open Food again to try once more.')
         else
           const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
       ]);
@@ -270,59 +280,70 @@ class _DietScreenState extends State<_DietScreen> {
       ],
       if (suppLines.isNotEmpty) 'Supplements: ${[for (final l in suppLines) '${l.name} (${l.how})'].join('; ')}',
     ].join('\n');
-    return _Page(
-      title: 'Diet',
+    final daySheet = LevelWeek.names[_day];
+    // What was eaten so far, for today only. Someone with kidney disease, a pregnancy or a doctor's hold gets the meals
+    // without a protein range: more is not better for them.
+    final plain = widget.data.plan['medicalHold'] == true ||
+        conditions.contains('kidney') || conditions.contains('pregnancy') || ((widget.data.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+    final head = foodHead(
+      day: today ? null : daySheet,
+      meals: dayMeals.length,
+      kcal: shown.kcal,
+      protein: shown.protein,
+      target: protein,
+      eaten: today ? _eaten : null,
+      left: dayMeals.where((m) => !logged.contains(m.name)).fold(0.0, (s, m) => s + m.items.fold(0.0, (s, i) => s + i.protein)),
+      plain: plain,
+    );
+    return LevelPage(
+      tone: LevelTone.food,
+      off: head.off,
+      band: head.band ? (from: 0.42, to: 0.62) : null,
+      leading: _back(context, LevelTone.food.ink),
+      kicker: today ? 'Food today' : 'Food on $daySheet',
+      title: head.title,
+      subtitle: head.line,
+      actions: [
+        if (widget.onOpenDiary case final open?) LevelButton('Add what you ate', tone: LevelTone.food, onPressed: open),
+        LevelLink('Recipes', tone: LevelTone.food, onPressed: () => coachAsk.value = 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.'),
+      ],
       children: [
         // Day picker: each day rotates the foods so the week does not repeat.
         Row(children: [
           for (var d = 0; d < 7; d++)
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Semantics(
-                  button: true,
-                  selected: _day == d,
-                  child: Material(
-                    color: _day == d ? c.secondary : c.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _day = d);
-                      },
-                      child: SizedBox(
-                        height: 44,
-                        child: Center(
-                          child: FittedBox(
-                            child: Text(_days[d], style: t.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: _day == d ? c.onSecondary : c.onSurface)),
-                          ),
-                        ),
-                      ),
-                    ),
+              child: Semantics(
+                button: true,
+                selected: _day == d,
+                label: LevelWeek.names[d],
+                excludeSemantics: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _day = d);
+                  },
+                  child: Container(
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: _day == d ? c.secondary : null, borderRadius: BorderRadius.circular(14)),
+                    child: FittedBox(child: Text(_days[d], style: t.labelLarge?.copyWith(color: _day == d ? c.onSecondary : c.onSurface))),
                   ),
                 ),
               ),
             ),
         ]),
-        const SizedBox(height: 12),
-        _Tile(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${shown.kcal.round()} kcal  ·  ${shown.protein.round()} g protein', style: monoNumber(context, size: 22)),
-            const SizedBox(height: 2),
-            Text('Your target: ${kcal.round()} kcal and ${protein.round()} g protein a day', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-            if (!within)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.tertiary)),
-              ),
-            const SizedBox(height: 6),
-            Text('Tap a meal for grams and macros.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          ]),
-        ),
-        const SizedBox(height: 10),
-        PlateInfoCard(title: dayKind.title, lines: [for (final l in dayKind.lines) (name: null, text: l)]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        Text('This day: about ${shown.kcal.round()} kcal and ${shown.protein.round()} g protein. Your plan asks for ${kcal.round()} kcal and ${protein.round()} g.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        if (!within) ...[
+          const SizedBox(height: 4),
+          Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.tertiary)),
+        ],
+        if (training != null) ...[
+          const SizedBox(height: 4),
+          Text(['${dayKind.title}.', for (final l in dayKind.lines) '$l.'].join(' '), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
+        const SizedBox(height: 6),
         for (final (mi, m) in (training?.meals ?? meals).indexed) ...[
           // Training days: the meals around the session get their own section (ISSN nutrient timing, Kerksick 2017).
           if (training != null && (mi == training.pre || mi == training.post))
@@ -336,12 +357,12 @@ class _DietScreenState extends State<_DietScreen> {
           PlateMealCard(
             meal: m,
             tag: switch ([
-              if (training != null && mi == training.pre) 'Pre-workout',
-              if (training != null && mi == training.post) 'Post-workout',
-              if (messMeals.contains(_messKeyOf(m.name))) 'From the mess',
+              if (training != null && mi == training.pre) 'before training',
+              if (training != null && mi == training.post) 'after training',
+              if (messMeals.contains(_messKeyOf(m.name))) 'from the mess',
             ]) {
               [] => null,
-              final tags => tags.join('  ·  '),
+              final tags => tags.join(', '),
             },
             notes: [
               if (messMeals.contains(_messKeyOf(m.name)))
@@ -358,8 +379,8 @@ class _DietScreenState extends State<_DietScreen> {
             onAte: today ? () => _ate(m) : null,
             logged: today && logged.contains(m.name),
           ),
-          const SizedBox(height: 10),
         ],
+        const SizedBox(height: 18),
         Builder(builder: (context) {
           final n = DateTime.now(), now = DateTime(n.year, n.month, n.day);
           return _HydrationTile(
@@ -385,7 +406,7 @@ class _DietScreenState extends State<_DietScreen> {
               );
           return _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Total for the day', style: monoLabel(context)),
+              Text('Total for the day', style: t.titleSmall),
               const SizedBox(height: 8),
               Table(
                 columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(50), 2: FixedColumnWidth(44), 3: FixedColumnWidth(44), 4: FixedColumnWidth(40), 5: FixedColumnWidth(44)},
@@ -420,7 +441,7 @@ class _DietScreenState extends State<_DietScreen> {
           _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text('Your supplements', style: monoLabel(context))),
+                Expanded(child: Text('Your supplements', style: t.titleSmall)),
                 TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SuppGuideScreen())), child: const Text('Guide')),
               ]),
               for (final r in suppRef)
@@ -482,8 +503,6 @@ class _DietScreenState extends State<_DietScreen> {
           ),
           const SizedBox(height: 10),
         ],
-        const PlateKey(),
-        const SizedBox(height: 14),
         _PlateChoices(choices: _choices, onTap: _openBuilder),
         if (notes.isNotEmpty)
           Theme(
@@ -506,12 +525,6 @@ class _DietScreenState extends State<_DietScreen> {
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: _fuelDetails(context, widget.data.plan, widget.data.proteins),
           ),
-        ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: () => coachAsk.value = 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.',
-          icon: const Icon(LvIcons.sparkle, size: 18),
-          label: const Text('Recipes with Levlofit AI'),
         ),
         const SizedBox(height: 12),
         FoodCredit(
@@ -608,6 +621,7 @@ class _DietScreenState extends State<_DietScreen> {
       HapticFeedback.lightImpact();
       final kept = (prefs.getStringList(_loggedKey) ?? const <String>[]).where((s) => s.startsWith('$day|'));
       await prefs.setStringList(_loggedKey, [...kept, '$day|${m.name}']);
+      unawaited(_readEaten());
       if (!mounted) return;
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -616,6 +630,23 @@ class _DietScreenState extends State<_DietScreen> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not log that meal. Nothing was added.')));
     }
   }
+}
+
+/// What the Food page says on top. [day] is null for today; [eaten] is the protein in today's diary (null: not read, or
+/// nothing in it) and [left] what the meals not eaten yet would add. Never a zero, a limit or a word against eating;
+/// [plain] leaves the protein range out.
+@visibleForTesting
+({String title, String line, double off, bool band}) foodHead({String? day, required int meals, required double kcal, required double protein, required double target, double? eaten, required double left, bool plain = false}) {
+  final low = (target * minProteinShare).round();
+  final range = 'Enough for you is about $low to ${target.round()} g.';
+  final n = '${_count(meals)} ${meals == 1 ? 'meal' : 'meals'}';
+  if (day != null) return (title: '$n for $day', line: 'About ${kcal.round()} kcal and ${protein.round()} g protein across the day.', off: 0, band: false);
+  if (plain) return (title: '$n planned today', line: 'Eat them when it suits you. Swap what you do not like.', off: 0, band: false);
+  final g = (eaten ?? 0).round();
+  if (g <= 0) return (title: '$n planned today', line: '$range The meals below bring ${protein.round()} g.', off: 1, band: true);
+  if (g >= low) return (title: 'Enough protein today', line: '$g g so far. $range Eat the rest of your meals as planned.', off: 0, band: true);
+  final to = (g + left).round();
+  return (title: '$g g protein so far', line: to >= low ? '$range The meals still to come take you to $to g.' : range, off: (1 - g / low).clamp(0.0, 1.0), band: true);
 }
 
 /// A heading over the meal before or after training, with its purpose and the supplements that go there.
@@ -629,14 +660,10 @@ class _SectionHead extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+      padding: const EdgeInsets.fromLTRB(0, 18, 0, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 4, height: 16, decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(width: 8),
-          Text(title, style: monoLabel(context).copyWith(color: c.tertiary, fontWeight: FontWeight.w700)),
-        ]),
-        const SizedBox(height: 4),
+        Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
         Text(line, style: t.bodyMedium),
         if (supps.isNotEmpty) Text('Also now: ${supps.join(', ')}.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ]),
@@ -652,8 +679,6 @@ class _PlateChoices extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = Theme.of(context).colorScheme;
     String pick(List<(String, String, String)> options, Object? v) => options.where((o) => o.$1 == v).firstOrNull?.$2 ?? '';
     final line = [
       regionLabel(choices['cuisine_region'] as String?),
@@ -662,20 +687,8 @@ class _PlateChoices extends StatelessWidget {
           ? rupeesAMonth(monthlyFromDaily(choices['budget_max_inr'] as int))
           : pick(budgetOptions, choices['budget_tier']),
       '${_paceNames[choices['diet_pace'] ?? 'balanced']} pace',
-    ].where((s) => s.isNotEmpty).join('  ·  ');
-    return _Tile(
-      onTap: onTap,
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Build my plate', style: monoLabel(context)),
-            const SizedBox(height: 4),
-            Text(line, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-          ]),
-        ),
-        Icon(LvIcons.pencilSimple, size: 18, color: c.onSurfaceVariant),
-      ]),
-    );
+    ].where((s) => s.isNotEmpty).join(', ');
+    return _LinkRow(title: 'Build my plate', detail: line, onTap: onTap);
   }
 }
 

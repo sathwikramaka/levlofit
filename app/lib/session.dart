@@ -347,7 +347,13 @@ const _startKey = 'session_started';
 
 /// A session opened today and not finished: Today then says "Continue", also after the phone closed the app.
 bool sessionOpen(String? saved, DateTime now) => sessionStart(saved, now) != now;
-String? get openSessionStart => prefs.getString(_startKey);
+String? get openSessionStart {
+  try {
+    return prefs.getString(_startKey);
+  } catch (_) {
+    return null; // no storage: nothing is open
+  }
+}
 const _ticksKey = 'session_ticks';
 
 /// Ticks on moves that are not lifts (a lift's sets are saved to the database one by one, these are not until the
@@ -756,25 +762,23 @@ class SessionPlanList extends StatelessWidget {
         final found = {for (final m in snap.data?.found ?? const <Map<String, dynamic>>[]) m['id'] as String: m};
         final names = {for (final e in found.entries) e.key: moveName(e.value)};
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Warm-up, about 5 min', style: monoLabel(context)),
+          Text('Warm-up, about 5 min', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           for (final w in warmUpFor(kind: kind, level: level, gym: gym, injury: injury, light: lighter))
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(top: 7, right: 10), child: Container(width: 5, height: 5, decoration: BoxDecoration(color: c.tertiary, shape: BoxShape.circle))),
-                Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: w.move, style: t.bodyMedium), TextSpan(text: '  ·  ${w.dose}', style: muted)]))),
+                Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: w.move, style: t.bodyMedium), TextSpan(text: ', ${w.dose}', style: muted)]))),
               ]),
             ),
           const SizedBox(height: 14),
-          Text('Main session, ${check.ids.length} moves', style: monoLabel(context)),
+          Text('Main session, ${check.ids.length} moves', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           for (final (i, id) in check.ids.indexed)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: c.outline))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 26, child: Text((i + 1).toString().padLeft(2, '0'), style: monoLabel(context).copyWith(color: c.tertiary))),
                 // The move's animation, as in the session: tap for its page (steps, muscles, versions).
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
@@ -794,7 +798,7 @@ class SessionPlanList extends StatelessWidget {
                     Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleSmall),
                     // The dose first and in ink: it is what the person does; the muscles and swaps are context.
                     Text(
-                      [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join('  ·  '),
+                      [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
                       style: t.bodyMedium,
                     ),
                     if (moveGuide[id]?.main case final m? when m.isNotEmpty)

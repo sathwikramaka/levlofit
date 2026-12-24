@@ -94,25 +94,33 @@ void main() {
     expect(find.widgetWithText(TextField, 'Dal rice'), findsOneWidget, reason: 'name kept');
   });
 
-  // 480 px with the test font is about 330 dp with Geist Mono: the one-line labels were cut off here before the fix.
-  testWidgets('3: Progress stat labels are shown whole on narrow screens and the tiles share one height', (tester) async {
+  testWidgets('Progress leads with what got stronger, then weeks kept; weight stays closed until opened', (tester) async {
+    final now = DateTime.now();
+    String day(int ago) => DateTime(now.year, now.month, now.day - ago).toIso8601String().substring(0, 10);
+    Map<String, dynamic> set(int ago, double kg) => {'exercise_id': 'qXTaZnJ', 'performed_on': day(ago), 'reps': 8, 'kg': kg};
     for (final w in [480.0, 600.0]) {
       phone(tester, width: w);
-      await tester.pumpWidget(MaterialApp(theme: darkTheme, home: progressBodyForTest(const {'trainingDaysPerWeek': 3, 'weightGoal': 'cut'}, const [], const [])));
+      await tester.pumpWidget(MaterialApp(
+        key: ValueKey(w), // a new page each time, not the last one scrolled down
+        theme: darkTheme,
+        home: progressBodyForTest(const {'trainingDaysPerWeek': 3, 'weightGoal': 'cut'}, [for (final d in [0, 7, 14]) {'performed_on': day(d), 'duration_min': 40}], [
+          {'measured_on': day(1), 'weight_kg': 71.3},
+        ], sets: [set(14, 20), set(7, 22.5), set(0, 30)]),
+      ));
       await tester.pump(const Duration(seconds: 2));
-      // The week's story card leads Progress now, so the stat tiles sit further down: bring them into view.
-      // With the bundled Geist (narrower than the test font) the page may already show them: scroll only when it does not.
-      if (find.text('Week streak').evaluate().isEmpty) await tester.scrollUntilVisible(find.text('Week streak'), 200, scrollable: find.byType(Scrollable).first);
-      await tester.pump(const Duration(seconds: 1));
-      for (final label in ['Adherence %', 'Sessions', 'Week streak']) {
-        expect(tester.renderObject<RenderParagraph>(find.text(label)).didExceedMaxLines, isFalse, reason: '$label at $w');
-      }
-      final heights = {
-        for (final label in ['Adherence %', 'Sessions', 'Week streak'])
-          tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(Material)).first).height,
-      };
-      expect(heights, hasLength(1), reason: 'equal tile heights at $w: $heights');
+      expect(find.textContaining(': 10 kg more'), findsWidgets);
+      await tester.scrollUntilVisible(find.text('Weight and measurements'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining('71.3'), findsNothing, reason: 'weight is shown to those who open it');
       expect(tester.takeException(), isNull);
     }
+  });
+
+  test('the Progress heading: weight added, more reps, steady, and nothing yet', () {
+    lift(double? a, int ar, double? b, int br) => (id: 'qXTaZnJ', from: DateTime(2026, 12, 3), first: (reps: ar, kg: a), to: DateTime(2026, 12, 20), latest: (reps: br, kg: b));
+    expect(progressHead([lift(20, 8, 22.5, 8)], 5).line, 'From 20 kg to 22.5 kg since 3 December.');
+    expect(progressHead([lift(20, 8, 20, 11)], 5).line, 'From 8 to 11 at 20 kg since 3 December.');
+    expect(progressHead([lift(null, 8, null, 9)], 5).title, endsWith('1 more rep'));
+    expect(progressHead([lift(20, 8, 17.5, 12)], 5), (title: 'Five sessions done', line: 'Holding steady. A flat week is normal; look at the change over a month.', lift: null), reason: 'less weight is never sold as a gain');
+    expect(progressHead(const [], 0).title, 'Your first session starts this page');
   });
 }

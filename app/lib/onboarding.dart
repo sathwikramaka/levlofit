@@ -15,8 +15,8 @@ import 'account.dart';
 import 'country.dart';
 import 'diet_plan.dart' show budgetOptions, cookTimeOptions, customEquipmentNote, dailyFromMonthly, equipmentList, kitchenEquipmentOptions, legacyKitchen, messMealOptions, regionOptions, regionSelected, toggleRegion;
 import 'icons.dart';
+import 'level.dart';
 import 'main.dart';
-import 'mark.dart';
 import 'theme.dart';
 
 typedef _Goal = ({String id, String name, String category});
@@ -176,6 +176,7 @@ class _OnboardingState extends State<Onboarding> {
   late var _step = _steps.first;
   List<_Goal>? _catalog;
   bool _catalogFailed = false;
+  final _scroll = ScrollController();
   final _search = TextEditingController();
   final _name = TextEditingController();
   final _birthYear = TextEditingController();
@@ -282,6 +283,7 @@ class _OnboardingState extends State<Onboarding> {
     for (final c in [_ownSuppInput, _customEquip, _name, _birthYear, _height, _weight, _otherInput, _search, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
       c.dispose();
     }
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -303,29 +305,29 @@ class _OnboardingState extends State<Onboarding> {
     _Step.build || _Step.review => false,
   };
 
-  String get _coachLine => switch (_step) {
-    _Step.name => "Hi, I'm your Levlofit coach. What should I call you?",
-    _Step.primary =>
-      widget.goalsOnly
-          ? 'What is your main goal now? Your plan is rebuilt around it.'
-          : 'Good to meet you, $_first. What is your main goal? Your plan is built around it.',
-    _Step.extras => 'Anything else you want to train? You can add up to five, but the curriculum recommends one or two for real progress. Extras get fewer sessions so your main goal keeps moving.',
-    _Step.experience => _goals.length <= 1
-        ? 'How much have you trained for this goal? You start where you are, and move up by passing tests.'
-        : 'How much have you trained for each goal? You start where you are, and move up by passing tests.',
-    _Step.restrictions => 'Last one: how do you eat, and any allergies? I keep these out of every meal, and Levlofit never suggests beef or pork.',
-    _Step.diet => 'How do you eat, what can you spend on food, and are you open to supplements? Levlofit never suggests beef or pork.',
-    _Step.assess => "Last step. Before I build anything, let me check where you really are, not just where you rated yourself.",
-    _Step.body => 'Your age, height, weight and sex, for your energy and protein numbers. Only you can see them.',
-    _Step.phase => 'What do you want your body to do right now? I check this against your numbers before building anything.',
-    _Step.schedule => 'How much time can you give training? After your first week I ask how it fits.',
-    _Step.health => 'Quick safety check. Does any of these apply to you now?',
-    _Step.equipment => 'Where will you train?',
-    _Step.build => _error == null ? 'Checking your answers and building your plan.' : 'That did not work. Your answers are safe.',
-    _Step.review =>
-      ((_plan?['review'] as List?) ?? const []).isEmpty
-          ? 'I checked everything you told me. Your choices fit your numbers, so nothing needed changing.'
-          : 'I checked everything you told me before building your plan. Here is what I found, and why.',
+  /// The question in a few words, and one line of why.
+  ({String title, String? why}) get _question => switch (_step) {
+    _Step.name => (title: 'What should I call you?', why: "I'm your Levlofit coach. A few questions, then your plan."),
+    _Step.primary => widget.goalsOnly
+        ? (title: 'What is your main goal now?', why: 'Your plan is rebuilt around it.')
+        : (title: 'What would you like to get better at?', why: 'Good to meet you, $_first. Your plan is built around this, and you can change it any day.'),
+    _Step.extras => (title: 'Anything else you want to train?', why: 'One or two is best for real progress, up to five. Extras get fewer sessions so your main goal keeps moving.'),
+    _Step.experience => (title: 'How much have you trained?', why: 'You start where you are, and move up by passing tests.'),
+    _Step.restrictions => (title: 'What do you eat, and what must I keep out?', why: 'Allergies stay out of every meal. Levlofit never suggests beef or pork.'),
+    _Step.diet => (title: 'How do you eat, and what can you spend?', why: 'Levlofit never suggests beef or pork.'),
+    _Step.assess => (title: 'Let me check where you really are', why: 'A few short questions before I build anything.'),
+    _Step.body => (title: 'What are your body numbers?', why: 'They set your energy and protein. Only you can see them.'),
+    _Step.phase => (title: 'What should your body do right now?', why: 'I check this against your numbers before building anything.'),
+    _Step.schedule => (title: 'How much time can you give?', why: 'Pick what a normal week allows, not your best one. After your first week I ask how it fits.'),
+    _Step.health => (title: 'Does any of these apply to you now?', why: 'A quick safety check. It decides how gently your plan starts.'),
+    _Step.equipment => (title: 'Where will you train?', why: null),
+    _Step.build => _error == null ? (title: 'Building your plan', why: 'Checking your answers first.') : (title: 'That did not work', why: 'Your answers are safe.'),
+    _Step.review => (
+        title: _first.isEmpty ? 'Your plan is ready' : '$_first, your plan is ready',
+        why: ((_plan?['review'] as List?) ?? const []).isEmpty
+            ? 'I checked everything you told me. Your choices fit your numbers, so nothing needed changing.'
+            : 'I checked everything you told me before building it. Here is what I found, and why.',
+      ),
   };
 
   int get _index => _steps.indexOf(_step);
@@ -342,6 +344,7 @@ class _OnboardingState extends State<Onboarding> {
         _step = _steps[_index + 1];
         _search.clear();
       });
+      _toTop();
       if (_step == _Step.assess && _assessTurns.isEmpty && _assessLevels == null) _assessSend(null);
     }
   }
@@ -431,7 +434,7 @@ class _OnboardingState extends State<Onboarding> {
         if (_goals.isNotEmpty) _nameOf(_goals.first),
         if (_goals.length > 1) '+${_goals.length - 1} more',
         if (_weightGoal != null) _phases[_weightGoal]?.$1 ?? '',
-        if (_days != null && _minutes != null) '$_days days × $_minutes min',
+        if (_days != null && _minutes != null) '$_days ${_days == 1 ? 'day' : 'days'} a week, $_minutes minutes each',
         if (_gear != null) _equipment[_gear]?.$1 ?? '',
         if (_diet != null) _diets[_diet]?.$1 ?? '',
       ].where((p) => p.isNotEmpty).toList();
@@ -458,12 +461,12 @@ class _OnboardingState extends State<Onboarding> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 CountUp(value, style: monoNumber(context, size: 28)),
-                Text(label, style: monoLabel(context).copyWith(fontSize: 11)),
+                Text(label, style: Theme.of(context).textTheme.bodySmall),
               ]),
             ),
         ]),
       if (food['energyKcal'] is num) const SizedBox(height: 24),
-      Text('Where you are now', style: monoLabel(context)),
+      Text('Where you are now', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       if (bmi != null) _Fact('BMI', '${bmi['value']}, ${bmi['category']}'),
       if (strengths.isNotEmpty) _Fact('Strengths', strengths.join(', ')),
@@ -476,20 +479,29 @@ class _OnboardingState extends State<Onboarding> {
       ),
       if (findings.isNotEmpty) ...[
         const SizedBox(height: 20),
-        Text('What I found', style: monoLabel(context)),
+        Text('What I found', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         for (final f in findings) ...[FindingCard(f), const SizedBox(height: 10)],
       ],
     ];
   }
 
-  void _back() => setState(() {
-    _step = _steps[_index - 1];
-    _error = null;
-    _search.clear();
-  });
+  void _back() {
+    setState(() {
+      _step = _steps[_index - 1];
+      _error = null;
+      _search.clear();
+    });
+    _toTop();
+  }
+
+  /// Every question starts at its title.
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   Future<void> _submit() async {
+    _toTop();
     setState(() {
       _step = _Step.build;
       _busy = true;
@@ -568,6 +580,7 @@ class _OnboardingState extends State<Onboarding> {
 
   @override
   Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
     final questions = _steps.length - 1;
     final canGoBack = _index > 0 && !_busy && _step != _Step.review;
     final canClose = widget.goalsOnly && _index == 0; // editing goals: leave without changes
@@ -578,97 +591,63 @@ class _OnboardingState extends State<Onboarding> {
         if (!didPop && canGoBack) _back();
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: canGoBack
-              ? IconButton(tooltip: 'Back', icon: const Icon(LvIcons.arrowLeft), onPressed: _back)
-              : canClose
-              ? IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x), onPressed: () => Navigator.pop(context))
-              : null,
-          automaticallyImplyLeading: false,
-          titleSpacing: canGoBack || canClose ? 0 : 24,
-          title: Semantics(
-            label: _step == _Step.review ? 'Plan review' : 'Question ${_index + 1} of $questions',
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: _step == _Step.review ? 1.0 : (_index + 1) / questions),
-                duration: motion(context, Motion.medium),
-                curve: Curves.easeOutCubic,
-                builder: (_, v, _) => LinearProgressIndicator(value: v.clamp(0, 1), minHeight: 4),
-              ),
+        body: Column(children: [
+          Expanded(
+            child: LevelPage(
+              tone: LevelTone.today,
+              live: true,
+              controller: _scroll,
+              // Each answer brings the plan closer to level.
+              off: _step == _Step.review ? 0 : 1 - _index / questions,
+              kicker: switch (_step) { _Step.review => 'Your plan', _Step.build => 'Last step', _ => 'Question ${_index + 1} of $questions' },
+              title: _question.title,
+              subtitle: _question.why,
+              leading: canGoBack
+                  ? IconButton(tooltip: 'Back', color: LevelTone.today.ink, icon: const Icon(LvIcons.arrowLeft), onPressed: _back)
+                  : canClose
+                  ? IconButton(tooltip: 'Close', color: LevelTone.today.ink, icon: const Icon(LvIcons.x), onPressed: () => Navigator.pop(context))
+                  : null,
+              // First run only: a way out before the plan exists (Profile, with the same actions, comes after it).
+              trailing: widget.goalsOnly
+                  ? null
+                  : PopupMenuButton<_AccountAction>(
+                      tooltip: 'Account',
+                      icon: Icon(LvIcons.userCircle, color: LevelTone.today.ink),
+                      enabled: !_busy,
+                      onSelected: (a) => a == _AccountAction.signOut ? signOutAndClearReminders() : confirmAndDeleteAccount(context),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: _AccountAction.signOut, child: Text('Sign out')),
+                        PopupMenuItem(value: _AccountAction.delete, child: Text('Delete account')),
+                      ],
+                    ),
+              children: [
+                Column(key: ValueKey(_step), crossAxisAlignment: CrossAxisAlignment.stretch, children: _answers(context)),
+                // The plan taking shape as the answers come in (first run; not while editing goals).
+                if (!widget.goalsOnly && _step != _Step.review && _step != _Step.build) PlanSoFar(parts: _soFar),
+              ],
             ),
           ),
-          actions: [
-            // First run only: a way out before the plan exists (Profile, with the same actions, comes after it).
-            if (!widget.goalsOnly)
-              PopupMenuButton<_AccountAction>(
-                tooltip: 'Account',
-                icon: const Icon(LvIcons.userCircle),
-                enabled: !_busy,
-                onSelected: (a) => a == _AccountAction.signOut ? signOutAndClearReminders() : confirmAndDeleteAccount(context),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: _AccountAction.signOut, child: Text('Sign out')),
-                  PopupMenuItem(value: _AccountAction.delete, child: Text('Delete account')),
-                ],
-              ),
-            SizedBox(width: widget.goalsOnly ? 24 : 8),
-          ],
-        ),
-        body: SafeArea(
-          top: false,
-          child: Column(
-            children: [
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: motion(context),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, a) => FadeTransition(
-                    opacity: a,
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(0.04, 0), end: Offset.zero).animate(a),
-                      child: child,
-                    ),
-                  ),
-                  child: ListView(
-                    key: ValueKey(_step),
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                    children: staggered([
-                      _CoachBubble(_coachLine, thinking: _busy),
-                      const SizedBox(height: 24),
-                      ..._answers(context),
-                    ]),
+          if (_step != _Step.build)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: c.secondary, foregroundColor: c.onSecondary, minimumSize: const Size(64, 54)),
+                    onPressed: _step == _Step.review ? widget.onDone : (_canContinue ? _next : null),
+                    child: Text(switch (_step) {
+                      _Step.review => 'See my first day',
+                      _ when _lastQuestion => widget.goalsOnly ? 'Update my plan' : 'Build my plan',
+                      _Step.extras when _goals.length == 1 => 'Skip',
+                      _ => 'Continue',
+                    }),
                   ),
                 ),
               ),
-              // The plan taking shape as the answers come in (first run; not while editing goals).
-              if (!widget.goalsOnly && _step != _Step.review && _step != _Step.build) PlanSoFar(parts: _soFar),
-              if (_step == _Step.review)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(onPressed: widget.onDone, child: const Text('See my plan')),
-                  ),
-                )
-              else if (_step != _Step.build)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _canContinue ? _next : null,
-                      child: Text(switch (_step) {
-                        _ when _lastQuestion => widget.goalsOnly ? 'Update my plan' : 'Build my plan',
-                        _Step.extras when _goals.length == 1 => 'Skip',
-                        _ => 'Continue',
-                      }),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+            ),
+        ]),
       ),
     );
   }
@@ -689,7 +668,7 @@ class _OnboardingState extends State<Onboarding> {
     final q = _search.text.trim().toLowerCase();
     final shown = catalog.where((g) => g.id != exclude && (q.isEmpty || g.name.toLowerCase().contains(q) || g.category.toLowerCase().contains(q)));
     final widgets = <Widget>[
-      if (header != null) ...[Text(header, style: monoLabel(context)), const SizedBox(height: 12)],
+      if (header != null) ...[Text(header, style: Theme.of(context).textTheme.bodyMedium), const SizedBox(height: 12)],
       TextField(
         controller: _search,
         onChanged: (_) => setState(() {}),
@@ -705,7 +684,7 @@ class _OnboardingState extends State<Onboarding> {
     for (final g in shown) {
       if (g.category != category) {
         category = g.category;
-        widgets.addAll([const SizedBox(height: 20), Text(category, style: monoLabel(context)), const SizedBox(height: 10)]);
+        widgets.addAll([const SizedBox(height: 20), Text(category, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 10)]);
       }
       widgets.addAll([tileFor(g), const SizedBox(height: 10)]);
     }
@@ -782,11 +761,11 @@ class _OnboardingState extends State<Onboarding> {
           for (final g in _goals) ...[
             Text(_nameOf(g), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
-            _Grid2([
-              for (final MapEntry(key: e, value: (title, sub)) in _experience.entries)
-                ChoiceTile(title: title, subtitle: sub, selected: _level[g] == e, onTap: () => setState(() => _level[g] = e)),
-            ]),
-            const SizedBox(height: 24),
+            for (final MapEntry(key: e, value: (title, sub)) in _experience.entries) ...[
+              ChoiceTile(title: title, subtitle: sub, selected: _level[g] == e, onTap: () => setState(() => _level[g] = e)),
+              gap,
+            ],
+            const SizedBox(height: 14),
           ],
         ];
 
@@ -821,7 +800,7 @@ class _OnboardingState extends State<Onboarding> {
             }),
           ),
           const SizedBox(height: 20),
-          Text('Or pick all that apply', style: monoLabel(context)),
+          Text('Or pick all that apply', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
           for (final MapEntry(key: r, value: label) in _restrictions.entries) ...[
             ChoiceTile(
@@ -869,7 +848,7 @@ class _OnboardingState extends State<Onboarding> {
                     label: Text(o),
                     onDeleted: () => setState(() => _other.remove(o)),
                     deleteButtonTooltipMessage: 'Remove $o',
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
               ],
             ),
@@ -897,7 +876,7 @@ class _OnboardingState extends State<Onboarding> {
           if (_assessBusy) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator(minHeight: 3)),
           if (_assessError != null) ...[ErrorLine(_assessError!), gap],
           if (_assessLevels != null) ...[
-            Text('Your starting levels', style: monoLabel(context)),
+            Text('Your starting levels', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             for (final g in _goals) Text('${_nameOf(g)}: Level ${_assessLevels![g]}', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
@@ -1061,7 +1040,7 @@ class _OnboardingState extends State<Onboarding> {
                   label: Text(o),
                   onDeleted: () => setState(() => _ownSupp.remove(o)),
                   deleteButtonTooltipMessage: 'Remove $o',
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
             ]),
           ],
@@ -1267,43 +1246,6 @@ class _OnboardingState extends State<Onboarding> {
 
 enum _AccountAction { signOut, delete }
 
-class _CoachBubble extends StatelessWidget {
-  const _CoachBubble(this.text, {this.thinking = false});
-  final String text;
-  final bool thinking;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LevloMark(size: 32, animate: thinking),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Semantics(
-            liveRegion: true,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: c.surface,
-                border: Border.all(color: c.outline),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(4),
-                  topRight: Radius.circular(16),
-                  bottomLeft: Radius.circular(16),
-                  bottomRight: Radius.circular(16),
-                ),
-              ),
-              child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _Grid2 extends StatelessWidget {
   const _Grid2(this.children);
   final List<Widget> children;
@@ -1328,7 +1270,7 @@ class _Grid2 extends StatelessWidget {
   );
 }
 
-/// DESIGN.md choice: radius 10, 52 px min, selected = ink fill with a check.
+/// One answer to pick: a wide row, 56 px or taller; picked = filled dark with an orange tick.
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     super.key,
@@ -1363,8 +1305,8 @@ class ChoiceTile extends StatelessWidget {
           child: Material(
             color: selected ? c.secondary : c.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: selected ? c.secondary : c.outline),
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: selected ? c.secondary : c.outline, width: 1.5),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -1375,7 +1317,7 @@ class ChoiceTile extends StatelessWidget {
                     }
                   : null,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
+                constraints: const BoxConstraints(minHeight: 56),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(
@@ -1407,7 +1349,7 @@ class ChoiceTile extends StatelessWidget {
                         curve: selected ? spring : Curves.easeInCubic,
                         child: Padding(
                           padding: const EdgeInsets.only(left: 8),
-                          child: Icon(LvIcons.check, size: 20, color: fg),
+                          child: Icon(LvIcons.check, size: 22, color: Theme.of(context).brightness == Brightness.dark ? fg : accent),
                         ),
                       ),
                     ],
@@ -1499,17 +1441,17 @@ class _Pill extends StatelessWidget {
       child: Material(
         color: selected ? c.secondary : c.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: selected ? c.secondary : c.outline),
         ),
         child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
           },
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Text(
@@ -1525,47 +1467,26 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// "Your plan so far": a quiet strip under the questions where each answer lands as a chip, so the plan visibly takes
-/// shape before it is built. New chips grow in; nothing is calculated here.
+/// "Your plan so far": under the question, what the answers have settled already, so the plan visibly takes shape before
+/// it is built. Nothing is calculated here.
 class PlanSoFar extends StatelessWidget {
   const PlanSoFar({super.key, required this.parts});
   final List<String> parts;
 
   @override
   Widget build(BuildContext context) {
+    if (parts.isEmpty) return const SizedBox.shrink();
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    return AnimatedSize(
-      duration: motion(context, Motion.medium),
-      curve: spring,
-      alignment: Alignment.bottomCenter,
-      child: parts.isEmpty
-          ? const SizedBox(width: double.infinity)
-          : Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Your plan so far', style: monoLabel(context).copyWith(fontSize: 11)),
-                const SizedBox(height: 8),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final p in parts)
-                    TweenAnimationBuilder<double>(
-                      key: ValueKey(p),
-                      tween: Tween(begin: 0, end: 1),
-                      duration: motion(context, Motion.long),
-                      curve: spring,
-                      builder: (_, v, child) => Opacity(opacity: v, child: Transform.scale(scale: 0.85 + 0.15 * v, child: child)),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: ShapeDecoration(color: c.surfaceContainerHighest, shape: const StadiumBorder()),
-                        child: Text(p, style: t.labelLarge?.copyWith(fontSize: 13)),
-                      ),
-                    ),
-                ]),
-              ]),
-            ),
+    return Container(
+      margin: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Your plan so far', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+        const SizedBox(height: 2),
+        Text(parts.join(', '), style: t.titleMedium),
+      ]),
     );
   }
 }

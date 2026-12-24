@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:levlo/diet_plan.dart';
-import 'package:levlo/diet_view.dart';
 import 'package:levlo/swaps.dart' show planChangeFromJson, planValueName;
 
 import 'diet_plan_test.dart' show foodsForTest;
@@ -96,19 +94,5 @@ void main() {
       final d = addShake(noSnack, 1, kcal: 2000, protein: 100, plant: false);
       expect(d.meals.expand((m) => m.items).where((i) => i.unit == 'scoop'), hasLength(1));
     });
-  });
-
-  testWidgets('plate info card lays out at phone width with long own text', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final lines = supplementLines(advice: [], chosen: ['creatine'], own: ['A very long supplement name from a tub'], scoops: 3, plant: false);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: PlateInfoCard(title: 'Supplements', lines: [for (final l in lines) (name: l.name, text: l.how)]))),
-    ));
-    expect(tester.takeException(), isNull);
-    expect(find.text('Supplements'), findsOneWidget);
-    expect(find.text('Whey protein'), findsOneWidget);
-    expect(find.text('Creatine'), findsOneWidget);
   });
 }

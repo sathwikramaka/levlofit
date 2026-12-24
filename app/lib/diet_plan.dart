@@ -1439,23 +1439,6 @@ String mealTitle(PlanMeal m) {
   return m.items.where((i) => i.unit != 'oil').map(name).toSet().join(' + ');
 }
 
-/// The plate picture's four parts (grain, protein, veg, fruit and milk) as shares of the meal's energy, oil left out.
-/// Zero parts stay in the map so the picture keeps its order.
-Map<String, double> plateShares(PlanMeal m) {
-  final kcal = {'grain': 0.0, 'protein': 0.0, 'veg': 0.0, 'fruit': 0.0};
-  for (final i in m.items.where((i) => i.unit != 'oil')) {
-    final part = switch (itemRole(i)) {
-      'GRAIN' || 'BREAKFAST DISH' || 'BREAKFAST CEREAL' => 'grain',
-      'VEGETABLE' || 'SALAD' => 'veg',
-      'FRUIT' || 'DAIRY' => 'fruit',
-      _ => 'protein', // dal, protein foods, peanuts, sprouts, shakes
-    };
-    kcal[part] = kcal[part]! + i.kcal;
-  }
-  final total = kcal.values.fold(0.0, (s, v) => s + v);
-  return {for (final e in kcal.entries) e.key: total <= 0 ? 0.0 : e.value / total};
-}
-
 /// The day's food on the healthy plate (Harvard's Healthy Eating Plate, ICMR-NIN 2024), by weight: vegetables and fruit,
 /// grains, protein foods. Milk, curd, oil and shakes sit beside the plate, so they are left out. Shares of 0 to 1.
 ({double vegFruit, double grains, double protein}) plateCheck(List<PlanMeal> meals) {

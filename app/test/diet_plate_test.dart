@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:levlo/dashboard.dart' show foodHead;
 import 'package:levlo/diet_plan.dart';
 import 'package:levlo/diet_view.dart';
 import 'package:levlo/theme.dart';
@@ -24,14 +25,20 @@ void main() {
     item('supp:whey', 'Whey', 30, 'scoop', 120, 24),
   ]);
 
-  test('plate shares: energy by part, oil left out, summing to one', () {
-    final s = plateShares(breakfast);
-    expect(s.keys, ['grain', 'protein', 'veg', 'fruit']);
-    expect(s['grain'], closeTo(152 / 381, 1e-9));
-    expect(s['fruit'], closeTo((122 + 107) / 381, 1e-9), reason: 'milk and fruit share a part');
-    expect(s['veg'], 0);
-    expect(s.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
-    expect(plateShares((name: 'Empty', time: '', items: const [])).values, everyElement(0));
+  test('the Food page on top: a range called enough, never a zero, a limit or a word against eating', () {
+    head({String? day, double? eaten, double left = 60, bool plain = false}) =>
+        foodHead(day: day, meals: 4, kcal: 2000, protein: 88, target: 90, eaten: eaten, left: left, plain: plain);
+    expect(head(), (title: 'Four meals planned today', line: 'Enough for you is about 81 to 90 g. The meals below bring 88 g.', off: 1.0, band: true));
+    expect(head(eaten: 0).title, 'Four meals planned today');
+    expect(head(eaten: 28).title, '28 g protein so far');
+    expect(head(eaten: 28).line, endsWith('The meals still to come take you to 88 g.'));
+    expect(head(eaten: 28, left: 20).line, 'Enough for you is about 81 to 90 g.', reason: 'no promise the plan cannot keep');
+    expect(head(eaten: 28).off, inExclusiveRange(0, 1));
+    expect(head(eaten: 130), (title: 'Enough protein today', line: '130 g so far. Enough for you is about 81 to 90 g. Eat the rest of your meals as planned.', off: 0.0, band: true));
+    expect(head(day: 'Friday', eaten: 28).title, 'Four meals for Friday');
+    final hold = head(eaten: 130, plain: true); // kidney disease, a pregnancy or a doctor's hold
+    expect((hold.title, hold.band), ('Four meals planned today', false));
+    expect(hold.line, isNot(contains('nough')));
   });
 
   test('healthy plate check: by weight, milk, oil and shakes beside the plate', () {
@@ -85,13 +92,12 @@ void main() {
         body: ListView(padding: const EdgeInsets.all(24), children: [
           PlateMealCard(
             meal: breakfast,
-            tag: 'POST-WORKOUT  ·  FROM THE MESS',
+            tag: 'after training, from the mess',
             notes: const ['Take the closest items at the mess. Short on protein? Add an extra serving of dal, paneer, curd or soya chunks if served.'],
             onSwap: () => swapped++,
             onAte: () async => ate++,
           ),
           const PlateMealCard(meal: (name: 'Dinner', time: '8 pm', items: []), logged: true),
-          const PlateKey(),
         ]),
       ),
     ));
@@ -110,20 +116,5 @@ void main() {
     expect(find.textContaining('40 g dry rolled oats'), findsOneWidget);
     expect(find.text('Carb'), findsOneWidget, reason: 'open, the full table with macros');
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('plate colours come from the theme, light and dark, and stay distinct', (tester) async {
-    for (final theme in [lightTheme, darkTheme]) {
-      late BuildContext ctx;
-      await tester.pumpWidget(MaterialApp(theme: theme, home: Builder(builder: (c) {
-        ctx = c;
-        return const Scaffold(body: PlateKey());
-      })));
-      final scheme = Theme.of(ctx).colorScheme;
-      final colours = [for (final (k, _) in plateParts) plateColor(ctx, k)];
-      expect(colours, [scheme.primary, scheme.secondary, scheme.onSurfaceVariant, scheme.surfaceContainerHighest]);
-      expect(colours.toSet(), hasLength(4));
-      expect(tester.takeException(), isNull);
-    }
   });
 }

@@ -181,7 +181,7 @@ void main() {
 
     f.deletes.single.complete();
     await settle(tester);
-    expect(find.text('New chat'), findsOneWidget); // the app bar title
+    expect(find.text('AI, not a doctor'), findsOneWidget); // the line under the title while a chat is new
     expect(find.text('Answer in t1'), findsNothing);
     await type(tester, 'Fresh start');
     await tapSend(tester);
