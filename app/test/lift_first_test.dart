@@ -37,7 +37,7 @@ void main() {
     }
 
     // The name the screen shows for a move (the guide's, else the row's).
-    double top(WidgetTester tester, String id) => tester.getTopLeft(find.text(moveName({'id': id, 'name': 'move $id'})).first).dy;
+    double top(WidgetTester tester, String id) => tester.getTopLeft(find.text(moveName({'id': id, 'name': 'move $id'})).last).dy;
 
     testWidgets('a run with a strength add-on lists the lifts first, then the run, and says why', (tester) async {
       await open(tester, kind: 'endurance', main: runIds, blocks: [_block('strength', liftIds)]);

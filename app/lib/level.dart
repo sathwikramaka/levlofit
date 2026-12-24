@@ -104,6 +104,7 @@ class LevelPage extends StatefulWidget {
     required this.kicker,
     required this.title,
     this.subtitle,
+    this.leading,
     this.trailing,
     this.aside,
     this.actions = const [],
@@ -118,7 +119,7 @@ class LevelPage extends StatefulWidget {
   final String kicker; // the day or the page's name, small, above the title
   final String title; // says the point in words
   final String? subtitle;
-  final Widget? trailing; // the profile button
+  final Widget? leading, trailing; // a back arrow; the profile button
   final Widget? aside; // right of the title, such as a move's picture
   final List<Widget> actions, header; // the one action; anything else inside the area
   final ({double from, double to})? band;
@@ -173,6 +174,7 @@ class _LevelPageState extends State<LevelPage> {
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 44),
                       child: Row(children: [
+                        ?widget.leading,
                         Expanded(child: Text(widget.kicker, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: ink))),
                         ?widget.trailing,
                       ]),
