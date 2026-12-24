@@ -28,19 +28,19 @@ const FILL = new Set(`a an the i me my we you your is are am be do does did can 
 
 export const COMMON: Topic[] = [
   {
-    id: 'whey', need: [/\bwhey\b|\bprotein (?:powders?|shakes?|supplements?)\b/], words: 'whey protein powder powders shake shakes supplement supplements muscle muscles build grow gain gains food without optional mandatory compulsory',
+    id: 'whey', need: [/\bwhey\b|\bprotein (?:powders?|shakes?|supplements?|tubs?)\b/], words: 'not tub buy buying must have to without grow growing trainer gym whey protein powder powders shake shakes supplement supplements muscle muscles build grow gain gains food without optional mandatory compulsory',
     not: /\b(?:which|best|when|how|after|before|safe|start|worst|without)\b/,
     fact: 'Nobody needs whey: food can give all the protein. Powder is only a practical way to close a gap.',
-    answer: `No, you do not need it. Normal food can give you all the protein you need for building muscle. Powder is only a handy way to close a gap on days when your meals fall short.
+    answer: `You do not need it. Normal food can give you all the protein you need for building muscle. Powder is only a handy way to close a gap on days when your meals fall short.
 
 - **First:** put a protein food in every meal.
 - **Then:** if you are still short most days, a powder is one option. So are dal, chana, curd and the other protein foods you already eat.`,
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
   },
   {
-    id: 'bcaa', need: [/\bbcaa'?s?\b|\bbranched[- ]chain\b/], words: "or pre preworkout pre-workout out bcaa bcaas bcaa's branched chain amino acid acids supplement supplements workout gym training muscle muscles growth recovery build buy drink powder",
+    id: 'bcaa', need: [/\bbcaa'?s?\b|\bbranched[- ]chain\b/], words: "sells sell selling eaa or pre preworkout pre-workout out bcaa bcaas bcaa's branched chain amino acid acids supplement supplements workout gym training muscle muscles growth recovery build buy drink powder",
     fact: 'BCAAs alone have not been shown to build muscle in people: building needs all the amino acids, which protein food gives.',
-    answer: `No, I would save the money. BCAAs are three of the amino acids in protein, and building muscle needs all of them. A review found no good evidence that BCAAs on their own build muscle in people.
+    answer: `I would save the money. BCAAs are three of the amino acids in protein, and building muscle needs all of them. A review found no good evidence that BCAAs on their own build muscle in people.
 
 Any normal protein food already contains them, together with the rest. A pre-workout powder is not needed either: if you like some caffeine before training and tolerate it, a cup of coffee has that too. Put the money into food.`,
     source: 'Wolfe, Journal of the International Society of Sports Nutrition, 2017',
@@ -48,7 +48,7 @@ Any normal protein food already contains them, together with the rest. A pre-wor
   {
     id: 'fat-burner', need: [/\bfat[- ]?(?:burners?|loss (?:pills?|supplements?)|cutters?)\b|\b(?:weight|slimming)[- ]?(?:loss )?(?:pills?|supplements?|tablets?|capsules?)\b/], words: 'fat burner burners cutter loss weight pill pills slimming supplement supplements tablet tablets capsules lose losing belly buy', anyone: true,
     fact: 'Fat burners: weak evidence, small effects at best, and some weight-loss products sold illegally contained dangerous drugs. Do not recommend one.',
-    answer: `No, I would not take one. A review of 315 trials of weight-loss supplements found little good evidence that they work, and where there was a difference it was mostly small.
+    answer: `I would not take one. A review of 315 trials of weight-loss supplements found little good evidence that they work, and where there was a difference it was mostly small.
 
 There is a safety problem too: European food authorities have found banned and dangerous drugs, such as DNP and sibutramine, in weight-loss supplements.
 
@@ -64,10 +64,10 @@ Drink it if you like it: without sugar it has almost no calories. For losing fat
     source: 'Jurgens, Cochrane Database of Systematic Reviews, 2012',
   },
   {
-    id: 'coffee', need: [/\b(?:coffee|caffeine|pre-?workouts?)\b/, /\b(?:gym|work-?outs?|training|train|sessions?|exercis\w+|pre-?workouts?|lifting)\b/], words: 'coffee caffeine black pre preworkout pre-workout supplement supplements drink drinking gym workout workouts work out training train session sessions exercise exercising lifting energy performance boost cup',
+    id: 'coffee', need: [/\b(?:coffee|espresso|caffeine|pre-?workouts?)\b/, /\b(?:gym|work-?outs?|training|train|sessions?|exercis\w+|pre-?workouts?|lifting)\b/], words: 'espresso sleepy tired feel evening strong shot wake coffee caffeine black pre preworkout pre-workout supplement supplements drink drinking gym workout workouts work out training train session sessions exercise exercising lifting energy performance boost cup',
     not: /\b(?:meal|food|snack|eat|bcaa'?s?)\b/,
     fact: 'Caffeine can improve performance; studies mostly use about 3 mg per kg some 60 minutes before. Healthy adults: up to 200 mg at once and 400 mg a day raise no concern (EFSA); 100 mg near bedtime can harm sleep. Pregnancy: at most 200 mg a day.',
-    answer: `Yes, a coffee before training is fine if you tolerate it, and caffeine can improve performance a little. You do not need it, and you do not need a pre-workout powder for it.
+    answer: `A coffee before training is fine if you tolerate it, and caffeine can improve performance a little. You do not need it, and you do not need a pre-workout powder for it.
 
 - **When:** studies mostly give it about 60 minutes before.
 - **How much:** start small. For healthy adults, up to 200 mg of caffeine at once and 400 mg in a day raise no safety concern. A strong coffee can be a large part of that.
@@ -77,9 +77,9 @@ Skip it if it makes you shaky or anxious or your heart races.`,
     source: 'International Society of Sports Nutrition, caffeine, 2021; European Food Safety Authority, caffeine',
   },
   {
-    id: 'carbs-night', need: [/\b(?:rice|carbs?|carbohydrates?|rotis?|chapatis?|eat(?:ing)?)\b/, /\b(?:at night|(?:in the )?evening|before (?:bed|sleep)|late|night|dinner|after (?:7|8|9) ?pm)\b/, /\b(?:fat|weight|bad|ok(?:ay)?|fine|avoid|gain|wrong|stop|good)\b/], words: 'rice carb carbs carbohydrate carbohydrates roti rotis chapati eat eating night evening bed bedtime sleep late dinner fat weight gain gaining avoid stop cut leave white brown 7 8 9 pm',
+    id: 'carbs-night', need: [/\b(?:rice|carbs?|carbohydrates?|rotis?|chapatis?|chapattis?|eat(?:ing)?)\b/, /\b(?:at night|(?:in the )?evening|before (?:bed|sleep)|late|night|dinner|after (?:7|8|9) ?pm)\b/, /\b(?:fat|weight|bad|ok(?:ay)?|allowed|fine|avoid|gain|wrong|stop|good)\b/], words: 'chapatis turn turns into after 6 10 allowed rice carb carbs carbohydrate carbohydrates roti rotis chapati eat eating night evening bed bedtime sleep late dinner fat weight gain gaining avoid stop cut leave white brown 7 8 9 pm',
     fact: 'Rice or carbs at night do not turn to fat because of the hour. The day as a whole counts. Research on harm is about very large late meals in people who eat most of their food at night.',
-    answer: `Yes, you can eat rice at night. It does not turn into fat because of the hour. What counts is how much you eat over the whole day, so keep the portion inside your day's calories.
+    answer: `Rice or roti at night does not turn into fat because of the hour. What counts is how much you eat over the whole day, so keep the portion inside your day's calories.
 
 What research does warn about is eating most of the day's food at night in very large meals. A normal dinner with rice, dal or another protein, and vegetables is not that.
 
@@ -97,9 +97,9 @@ If a full stomach keeps you awake, eat a little earlier or a little less.`,
     source: 'World Health Organization, healthy diet',
   },
   {
-    id: 'jaggery', need: [/\b(?:jaggery|gur|gud|honey|shahad|brown sugar|shakkar)\b/, /\b(?:sugar|healthy|healthier|better|good|weight|instead|replace)\b/], words: 'jaggery gur gud honey shahad brown sugar shakkar white healthy healthier instead replace tea chai weight loss lose losing eat eating fat swap',
+    id: 'jaggery', need: [/\b(?:jaggery|gur|gud|honey|shahad|brown sugar|shakkar)\b/, /\b(?:sugar|healthy|healthier|replaced|swapped|better|good|weight|instead|replace)\b/], words: 'replaced replacing swapped put putting spoon spoons my chai diabetes diabetic blood jaggery gur gud honey shahad brown sugar shakkar white healthy healthier instead replace tea chai weight loss lose losing eat eating fat swap',
     fact: 'Jaggery and honey are free sugars like white sugar, not a healthier swap, and raise blood sugar too. WHO: free sugars under 10% of the day\'s energy, about 50 g at 2,000 kcal. Never tell someone with diabetes that jaggery or honey is a safe swap.',
-    answer: `No, not in a way that matters. Jaggery, honey and brown sugar are still sugar, so swapping one for the other changes little.
+    answer: `Jaggery, honey and brown sugar are still sugar, so swapping one for the other changes little.
 
 - **All of them count together:** the World Health Organization advises keeping such sugars under 10% of your day's energy. That is about 50 g on 2,000 kcal, and less is better.
 - **What does help:** less of it in tea and coffee, and fruit or plain curd when you want something sweet.
@@ -108,7 +108,7 @@ If you like the taste of jaggery, have it. Just do not have more of it because i
     source: 'World Health Organization, healthy diet',
   },
   {
-    id: 'fruit', need: [/\bfruits?\b/, /\b(?:sugar|fat|weight|bad|many|much|day|daily|night)\b/], words: 'fruit fruits sugar fat weight gain eat eating loss lose losing natural portions servings night banana bananas mango',
+    id: 'fruit', need: [/\b(?:fruits?|mango(?:es)?|bananas?|grapes)\b/, /\b(?:sweet|slim\w*|give up|sugar|fat|weight|bad|many|much|day|daily|night)\b/], words: 'mangoes grapes sweet slim slimmer give up must lose stop avoid allowed fruit fruits sugar fat weight gain eat eating loss lose losing natural portions servings night banana bananas mango',
     fact: 'WHO: at least 400 g of fruit and vegetables a day together. The sugar in whole fruit is not counted as free sugar; juice is.',
     answer: `Fruit is good for you, also when you want to lose weight. The World Health Organization advises at least 400 g of fruit and vegetables a day together. Two pieces of fruit plus vegetables at lunch and dinner get most people there.
 
@@ -167,7 +167,7 @@ You do not need it for your plan either: the training days you chose are already
     source: "Levlofit's own guidance",
   },
   {
-    id: 'if', need: [/\bintermittent\b|\b16[:/ ]8\b|\btime[- ]restricted\b/], words: 'intermittent fasting fast fasts 16:8 16/8 16 8 time restricted eating fat weight loss lose losing muscle method diet try',
+    id: 'if', need: [/\bintermittent\b|\beat(?:s|ing)? only between\b|\bonly eat(?:s|ing)? between\b|\b16[:/ ]8\b|\btime[- ]restricted\b/], words: 'eats only between lost kg copy skip skipping window hours 10 11 12 1 2 6 7 9 pm intermittent fasting fast fasts 16:8 16/8 16 8 time restricted eating fat weight loss lose losing muscle method diet try',
     fact: 'Intermittent fasting works about as well for weight loss as an ordinary calorie cut, not better. It suits some people. Not with diabetes medicine, pregnancy or a past eating disorder without a doctor.',
     answer: `You can, but it is not better than a normal calorie cut. A large review of trials found that intermittent fasting and ordinary dieting give about the same weight loss.
 
@@ -191,7 +191,7 @@ What counts is the whole day:
     source: 'Sievert, BMJ, 2019',
   },
   {
-    id: 'per-meal', need: [/\bprotein\b/, /\b(?:absorb\w*|digest\w*|(?:one|per|a|each|single) (?:meal|sitting|time)|at once|in one go)\b/, /\b(?:much|limit|max\w*|more than|absorb\w*|digest\w*)\b/], words: 'protein absorb absorbed absorbs digest limit max maximum meal meals sitting single time once per one go gram grams g muscle wasted waste rest extra',
+    id: 'per-meal', need: [/\bprotein\b/, /\b(?:absorb\w*|digest\w*|wasted?|(?:one|per|a|each|single) (?:meal|sitting|time)|at once|in one go)\b/, /\b(?:much|limit|max\w*|more than|absorb\w*|digest\w*|wasted?)\b/], words: 'eat eating ate 60 70 80 90 half wasted waste rest g grams dinner lunch protein absorb absorbed absorbs digest limit max maximum meal meals sitting single time once per one go gram grams g muscle wasted waste rest extra',
     not: /\b(?:this|that|my) (?:meal|lunch|dinner)\b|\b(?:is|are) (?:in|there)\b/,
     fact: 'Per meal about 0.25 g of protein per kg of body weight, or 20 to 40 g, is a good amount. More is still absorbed and partly used, not wasted. The day\'s total matters most.',
     answer: `Your body absorbs all of it. There is no point where the rest is thrown away.
@@ -202,7 +202,7 @@ So spread your protein over your meals, and do not worry when one is bigger. Rea
     source: 'International Society of Sports Nutrition, protein and exercise, 2017; Schoenfeld and Aragon, 2018',
   },
   {
-    id: 'eggs', need: [/\beggs?\b/, /\b(?:how many|cholesterol|heart|daily|every ?day)\b/], words: 'egg eggs whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove',
+    id: 'eggs', need: [/\beggs?\b/, /\b(?:how many|cholesterol|heart|daily|every ?day)\b/], words: 'whole daily 2 3 4 5 6 7 8 boiled egg eggs whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove',
     not: /\b(?:protein|calories|kcal|yolks?)\b/,
     fact: 'Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults; studies disagree on more, and with diabetes the risk may be higher. No official daily limit fits everyone. The yolk is not bad.',
     answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. Studies disagree about eating more than that, so there is no exact limit I can give you.
@@ -218,7 +218,7 @@ With diabetes, heart disease or high cholesterol, ask your doctor what fits you.
     id: 'yolk', need: [/\byolks?\b/], words: 'egg eggs yolk yolks whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove away',
     not: /\b(?:protein|calories|kcal)\b/,
     fact: 'The yolk is not bad: it holds part of the protein, most of the vitamins and all of the cholesterol. Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults.',
-    answer: `No, the yolk is not bad for a healthy adult. It holds part of the egg's protein and most of its vitamins, so do not throw it away as a habit.
+    answer: `The yolk is not bad for a healthy adult. It holds part of the egg's protein and most of its vitamins, so do not throw it away as a habit.
 
 It also holds all of the egg's cholesterol. Most studies found no higher risk of heart disease with about one whole egg a day; they disagree about more than that. If you want more egg than that, add extra whites.
 
@@ -236,7 +236,7 @@ With diabetes, heart disease or high cholesterol, ask your doctor what fits you.
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
   },
   {
-    id: 'alcohol', need: [/\b(?:alcohol|beers?|drinks? (?:at|on|with)|wine|whisk(?:e)?y|rum|vodka|drinking tonight|daaru)\b/], words: 'alcohol beer beers wine whisky whiskey rum vodka drink drinking gym muscle muscles gain gains growth affect affects workout training weight fat loss weekend party friday saturday sunday night evening tonight tomorrow out plan wedding dinner friends',
+    id: 'alcohol', need: [/\b(?:alcohol|beers?|drinks? (?:at|on|with)|wine|whisk(?:e)?y|rum|vodka|drinking tonight|daaru)\b/], words: 'office party tonight whisky whiskey ruin ruins progress wine rum vodka beers night out tomorrow yesterday had alcohol beer beers wine whisky whiskey rum vodka drink drinking gym muscle muscles gain gains growth affect affects workout training weight fat loss weekend party friday saturday sunday night evening tonight tomorrow out plan wedding dinner friends',
     fact: 'WHO: no amount of alcohol is safe for health; less is better. After training, heavy drinking lowered muscle building in a small study. Never tell them to skip meals or protein to make room for drinks.',
     answer: `The less, the better. The World Health Organization says no amount of alcohol is safe for health. For training, a small study found that heavy drinking right after a session slowed muscle building, even with protein.
 
@@ -249,7 +249,7 @@ One evening does not undo your work. Go back to your normal plan the next day.`,
     source: 'World Health Organization, 2023; Parr, PLoS One, 2014',
   },
   {
-    id: 'cardio-week', need: [/\bcardio\b/, /\b(?:how (?:much|many|often|long)|need|necessary)\b/], words: 'cardio minutes week weekly need add running walking sessions fat loss lose losing weight muscle',
+    id: 'cardio-week', need: [/\b(?:cardio|treadmill)\b/, /\b(?:how (?:much|many|often|long)|need|necessary|have to|must|enough|only)\b/], words: 'or treadmill weights enough well run running cardio minutes week weekly need add running walking sessions fat loss lose losing weight muscle',
     not: /\b(?:kill|gains?|before|after)\b/,
     fact: 'WHO: 150 to 300 minutes of moderate activity a week, or 75 to 150 vigorous, plus muscle strengthening on 2 or more days. 30 minutes on 5 days or 50 minutes on 3 days makes 150.',
     answer: `For health, aim for 150 to 300 minutes of moderate activity a week, or 75 to 150 minutes of vigorous activity. That is the World Health Organization's advice for adults, next to strength training on two or more days.
@@ -262,10 +262,20 @@ Easy cardio fits on rest days or after your weights.`,
     source: 'World Health Organization, physical activity guidelines, 2020; NHS, physical activity',
   },
   {
-    id: 'cardio-gains', need: [/\b(?:cardio|running|walking|cycling)\b/, /\b(?:kill|gains?|muscle|strength|lose muscle|burn muscle|before|after)\b/], words: 'cardio running run walking cycling kill kills gain gains muscle muscles strength lose burn burns losing building build affect hurt weights lifting same before after order first',
+    id: 'cardio-order', need: [/\b(?:cardio|running|run|treadmill|cycling)\b/, /\b(?:weights?|lifting|lift|strength|gym|weight training)\b/, /\b(?:before|after|first|order|same day|same time|together)\b/], words: 'cardio running run treadmill cycling weights weight lifting lift strength gym training session before after first order same day time together workout',
+    not: /\bhow (?:much|many|often|long)\b|\beat\b/,
+    fact: 'Weights first, then cardio, when both are on one day. Across 43 studies cardio next to strength training did not reduce muscle size or maximal strength; explosive strength suffered a little, more so in the same session.',
+    answer: `Do your weights first, while you are fresh, then the cardio. Both on one day is fine: across 43 studies, people who did cardio next to strength training built as much muscle and maximal strength as those who only lifted.
+
+- **If you train for power,** such as jumping, keep at least 3 hours between them or use separate days. That is the one thing that grew a little less.
+- **If running is your main goal,** run first and lift afterwards.`,
+    source: 'Schumann, Sports Medicine, 2022',
+  },
+  {
+    id: 'cardio-gains', need: [/\b(?:cardio|running|walking|cycling)\b/, /\b(?:kill|gains?|muscle|strength|lose muscle|burn muscle)\b/], words: 'cardio running run walking cycling kill kills gain gains muscle muscles strength lose burn burns losing building build affect hurt weights lifting same before after order first',
     not: /\bhow (?:much|many|often|long)\b/,
     fact: 'Across 43 studies cardio next to strength training did not reduce muscle size or maximal strength; explosive strength can suffer, more so in the same session. Weights first, cardio after or 3 hours apart.',
-    answer: `No, it will not kill your gains. Across 43 studies, people who did cardio next to strength training built as much muscle and maximal strength as those who only lifted. Only explosive strength, such as jumping, grew a little less.
+    answer: `Cardio will not kill your gains. Across 43 studies, people who did cardio next to strength training built as much muscle and maximal strength as those who only lifted. Only explosive strength, such as jumping, grew a little less.
 
 - **Same day:** do your weights first, while you are fresh, then the cardio.
 - **Even better for power:** keep at least 3 hours between them, or use separate days.
@@ -273,8 +283,9 @@ Easy cardio fits on rest days or after your weights.`,
     source: 'Schumann, Sports Medicine, 2022',
   },
   {
-    id: 'steps', need: [/\bsteps?\b/, /\b(?:how many|10,?000|10k|walk\w*|daily|a day|per day)\b/], words: 'step steps walk walking 10000 10,000 10k daily minimum health healthy target goal weight loss fat lose losing',
+    id: 'steps', need: [/\bsteps?\b/, /\b(?:how many|enough|\d{4,5}|10,?000|10k|walk\w*|daily|a day|per day)\b/], words: '2000 3000 4000 5000 6000 7000 8000 9000 5k 8k step steps walk walking 10000 10,000 10k daily minimum health healthy target goal weight loss fat lose losing',
     not: /\b(?:next step|steps to)\b/,
+    anyone: true,
     fact: 'Steps: the benefit levels off at about 8,000 to 10,000 a day under 60 and 6,000 to 8,000 from 60. You do not need 10,000.',
     answer: `Aim for about 8,000 to 10,000 steps a day if you are under 60, or 6,000 to 8,000 if you are 60 or older. In a study that pooled 15 groups of people, the benefit for a longer life levelled off around there.
 
@@ -282,7 +293,7 @@ You do not have to start there. More than you do now already helps, so add about
     source: 'Paluch, Lancet Public Health, 2022',
   },
   {
-    id: 'results', need: [/\b(?:how long|when|how many (?:weeks|months|days))\b/, /\b(?:results?|see (?:a )?(?:change|difference|muscle|abs)|build muscle|visible|show)\b/], words: 'results result see seeing change changes difference muscle muscles build visible show until till long take gym training notice',
+    id: 'results', need: [/\b(?:how long|\w+ weeks (?:in|now)|nothing|no (?:visible )?(?:change|results?|difference)|when|how many (?:weeks|months|days))\b/, /\b(?:results?|see (?:a )?(?:change|difference|muscle|abs)|build muscle|visible|mirror|show(?:s|ing)?)\b/], words: 'mirror shows showing nothing no in now two three four five six eight weeks 2 3 4 5 6 8 10 12 wrong doing yet results result see seeing change changes difference muscle muscles build visible show until till long take gym training notice',
     not: /\b(?:creatine|abs)\b/,
     fact: 'No exact date for results. Strength in the log rises first; visible muscle takes longer (in one study of older beginners growth was measurable after 9 weeks). Give no other number of weeks.',
     answer: `Nobody can give you an exact date, but the order is usually the same.
@@ -295,16 +306,16 @@ Take a photo now and one every 4 weeks, in the same light. If your log goes up a
     source: 'Lixandrão, Journal of Strength and Conditioning Research, 2016',
   },
   {
-    id: 'not-sore', need: [/\b(?:not|no|never|don't|without|need|have to|must)\b/, /\bsore(?:ness)?\b/], words: "not no never don't without must sore soreness feel feeling workout workouts gym training session sessions muscle muscles grow growth growing working effective next mean means pain they",
-    not: /\b(?:still|very|legs?|chest|back|arms?|shoulders?|can i (?:train|work ?out)|should i (?:train|work ?out|rest)|pain)\b/, anyone: true,
+    id: 'not-sore', need: [/\b(?:not|no|never|don't|without|need|have to|must)\b/, /\bsore(?:ness)?\b|\bno pain (?:at all )?(?:the )?(?:next|after)\b/], words: "at all the session waste wasted pain not no never don't without must sore soreness feel feeling workout workouts gym training session sessions muscle muscles grow growth growing working effective next mean means pain they",
+    not: /\b(?:still|very|legs?|chest|back|arms?|shoulders?|can i (?:train|work ?out)|should i (?:train|work ?out|rest)|(?<!no )pain)\b/, anyone: true,
     fact: 'Soreness is no sign of a good session: training that causes little muscle damage builds as much muscle. Judge by reps and weight in the log.',
-    answer: `Yes, they can work just as well. Soreness mostly tells you that something was new or unusually hard, not that it built muscle. Training that causes little muscle damage builds about as much muscle as training that causes a lot.
+    answer: `A session without soreness can work just as well. Soreness mostly tells you that something was new or unusually hard, not that it built muscle. Training that causes little muscle damage builds about as much muscle as training that causes a lot.
 
 Look at your log instead: if your reps or weights go up over the weeks, your sessions are working. Being less sore than at the start is a normal sign that your body has adapted.`,
     source: 'Damas, European Journal of Applied Physiology, 2018',
   },
   {
-    id: 'reps', need: [/\breps?\b|\b(?:heavy|light) weights?\b/, /\b(?:low|high|heavy|light|how many|range)\b/, /\b(?:muscles?|size|grow\w*|hypertrophy|strength|build\w*|better|best)\b/], words: 'rep reps low high heavy light weight weights range muscle muscles size grow growth hypertrophy strength build building sets lifting lift mass',
+    id: 'reps', need: [/\breps?\b|\b(?:heavy|light) (?:weights?|dumbbells?)\b/, /\b(?:low|high|heavy|light|how many|range)\b/, /\b(?:muscles?|size|grow\w*|hypertrophy|strength|build\w*|better|best|anything|work)\b/], words: 'dumbbell dumbbells anything 15 20 25 30 8 10 12 5 rep reps low high heavy light weight weights range muscle muscles size grow growth hypertrophy strength build building sets lifting lift mass',
     fact: 'Muscle grows across a wide range of reps when sets are hard; heavy, low reps are best for maximal strength. Do the reps the plan sets.',
     answer: `Both build muscle. Muscle grows across a wide range of reps, as long as the set is hard at the end. For maximal strength, heavier weights with fewer reps work best.
 
@@ -357,13 +368,13 @@ Pick the one that fits what is left of your calories and protein today, and keep
   {
     id: 'warm-up', need: [/\bwarm(?:ing)?[- ]?ups?\b/, /\b(?:need|necessary|skip|important|have to|must|why|worth)\b/], words: 'warm warming up warmup warm-up skip skipping must need gym workout workouts training session lifting weights',
     fact: 'A warm-up improved performance in 79% of the measures studied and there is little sign that it harms. The session in the app starts with one.',
-    answer: `Yes, do it. In a review of 32 studies, warming up improved performance in most of the measures tested, and there was little sign that it ever does harm.
+    answer: `Do the warm-up. In a review of 32 studies, warming up improved performance in most of the measures tested, and there was little sign that it ever does harm.
 
 It does not have to be long. Do the short warm-up at the top of your session in the app, then one or two light sets of your first exercise before the working weight. If time is short, drop the last exercise rather than the warm-up.`,
     source: 'Fradkin, Journal of Strength and Conditioning Research, 2010',
   },
   {
-    id: 'stretch', need: [/\bstretch(?:es|ing)?\b/, /\b(?:before|after|or|need|necessary|should)\b/], words: 'stretch stretches stretching static dynamic training workout workouts gym session lifting exercise need',
+    id: 'stretch', need: [/\bstretch(?:es|ing)?\b|\byoga\b/, /\b(?:before|after|first|then|or|need|necessary|should)\b/], words: 'yoga first then poses asanas stretch stretches stretching static dynamic training workout workouts gym session lifting exercise need',
     not: /\b(?:pain|hurts?|which)\b/,
     fact: 'Long still stretches right before lifting lower performance slightly (under 60 s per muscle about 1%, longer about 5%). Moving stretches fit before. Still stretches fit after or at another time. They are not proven to raise or prevent overuse injury, and do not prevent soreness.',
     answer: `Before training, use moving stretches: arm circles, hip circles, easy squats. The warm-up in your session has them.
@@ -376,7 +387,7 @@ Stretching is good for how far you can move. You do not have to do it after ever
   {
     id: 'failure', need: [/\b(?:to|till|until) failure\b/], words: 'failure train training set sets till until muscle muscles growth go lift lifting last exercise exercises',
     fact: 'Training to failure has not been shown to be clearly better: one review found no advantage over stopping short, a later one slightly more growth closer to failure. 1 to 3 reps in reserve is right for most sets.',
-    answer: `No, not on every set. Stop with 1 to 3 good reps left on most of them.
+    answer: `You do not need failure on every set. Stop with 1 to 3 good reps left on most of them.
 
 The research is not fully settled. One review found no advantage of going to failure over stopping short. A later one found slightly more muscle growth the closer sets came to failure, but no difference for strength. Failure also tires you more, and that costs you on the next sets.
 
@@ -384,7 +395,8 @@ If you like it, take the last set of a small, safe exercise such as curls to fai
     source: 'Refalo, Sports Medicine, 2023; Robinson, Sports Medicine, 2024',
   },
   {
-    id: 'deload', need: [/\bde-?load\w*\b/], words: 'deload deloading week weeks take plan need rest lighter training',
+    id: 'deload', need: [/\bde-?load\w*\b|\b(?:everything|weights?|sets?|bar) feels? (?:so |very |really |too )?heav(?:y|ier)\b|\bgetting weaker\b|\b(?:my )?(?:weights|lifts?|strength) (?:went|are going|is going|going|dropped|is dropping|keeps? dropping)(?: down)?\b/], words: 'everything feels feel heavy heavier since last weights weight went down lifts lift dropped dropping getting weaker strength going deload deloading week weeks take plan need rest lighter training',
+    not: /\b(?:body ?weight|scale|kg)\b/,
     fact: 'Deload: coaches commonly plan one every 4 to 6 weeks for about 7 days, by experience, not proven by trials. Do fewer sets; the weight may stay the same or drop a little.',
     answer: `When your body asks for it: your reps or weights drop for a week or more, sessions feel heavier than they should, or you stay tired and sore. Many coaches also plan one every 4 to 6 weeks. That is common practice, not something trials have proven, so you do not have to.
 
@@ -397,17 +409,17 @@ If you are still exhausted after an easy week, look at your sleep and food first
     source: 'Bell, Sports Medicine Open, 2023',
   },
   {
-    id: 'height', need: [/\b(?:height|taller|short(?:er)?|stunt\w*|growing)\b/, /\b(?:gym|weights?|lift\w*|training|exercis\w+|work-?outs?)\b/], words: 'height taller shorter stunt stunts growing grow growth gym weight weights lift lifting training exercise workout workouts stop stops stopped reduce affect increase teen teenager teenagers kids',
+    id: 'height', need: [/\b(?:height|taller|stay short|short(?:er)?|stunt\w*|growing)\b/, /\b(?:gym|weights?|lift\w*|training|exercis\w+|work-?outs?)\b/], words: 'son daughter child boy girl stay 10 11 12 13 14 15 16 17 old wants join allow start short height taller shorter stunt stunts growing grow growth gym weight weights lift lifting training exercise workout workouts stop stops stopped reduce affect increase teen teenager teenagers kids',
     fact: 'WHO advises muscle and bone strengthening activity at least 3 days a week for ages 5 to 17. Lifting does not make adults taller or shorter. Under 18: a coach or trainer who teaches form.',
-    answer: `No, that is a myth. The World Health Organization even advises activity that strengthens muscle and bone on at least 3 days a week for children and teenagers from 5 to 17.
+    answer: `That lifting stops growth is a myth. The World Health Organization even advises activity that strengthens muscle and bone on at least 3 days a week for children and teenagers from 5 to 17.
 
 Under 18, learn the moves with a good coach, start light and leave attempts at a maximum weight for later. In adults, whose bones have stopped growing, training makes you neither taller nor shorter.`,
     source: 'World Health Organization, physical activity guidelines, 2020',
   },
   {
-    id: 'bulky', need: [/\bbulky\b|\btoo muscular\b|\blook like a man\b/], words: 'bulky muscular lift lifting weights weight gym training women woman girls girl look looking man like heavy',
+    id: 'bulky', need: [/\bbulky\b|\btoo muscular\b|\blook like a man\b|\b(?:huge|big|thick|manly) (?:legs|thighs|arms|shoulders|muscles)\b|\bmanly\b/], words: 'huge big thick manly legs thighs arms shoulders squats squat scared afraid give bulky muscular lift lifting weights weight gym training women woman girls girl look looking man like heavy',
     fact: 'Lifting makes women clearly stronger and adds muscle over months; nobody gets bulky by accident. No comparison with men\'s rates.',
-    answer: `No. Muscle comes slowly, over months of steady training and eating for it, so nobody wakes up bulky by accident. You see it coming and can hold it where you like it.
+    answer: `Muscle comes slowly, over months of steady training and eating for it, so nobody wakes up bulky by accident. You see it coming and can hold it where you like it.
 
 What you can expect: in studies lasting 4 weeks to 12 months, women who lifted got much stronger and gained some muscle. That is what most people mean by looking toned.
 
@@ -415,10 +427,10 @@ So lift weights that feel hard at the end of a set. Light weights are not safer 
     source: 'Hagstrom, Sports Medicine, 2020',
   },
   {
-    id: 'period', need: [/\b(?:periods?|menstruat\w+|time of the month)\b/, /\b(?:train\w*|gym|work ?-?outs?|exercis\w+|lift\w*)\b/], words: 'period periods menstruation menstruating time month train training gym workout workouts work out exercise lift lifting cramps during',
+    id: 'period', need: [/\b(?:periods?|menstruat\w+|time of the month)\b/, /\b(?:train\w*|gym|work ?-?outs?|session|exercis\w+|lift\w*)\b/], words: 'got morning skip session started heavy period periods menstruation menstruating time month train training gym workout workouts work out exercise lift lifting cramps during',
     not: /\b(?:missed|late|irregular|stopped|heavy|periods? of)\b/,
     fact: 'Training during a period is fine; the effect on performance is tiny and differs per woman. Gentle exercise may ease cramps (NHS). Lighter or rest is also fine. Very heavy bleeding, fainting or severe pain: doctor.',
-    answer: `Yes, if you feel up to it. On average a period changes performance hardly at all, but it differs from person to person, so go by how you feel.
+    answer: `You can train if you feel up to it. On average a period changes performance hardly at all, but it differs from person to person, so go by how you feel.
 
 - **You feel fine:** do your session as planned.
 - **Cramps or tired:** make it lighter, with fewer sets, or go for an easy walk. Gentle exercise such as walking, swimming or yoga can ease the cramps.
@@ -428,16 +440,16 @@ See a doctor if the pain stops you from normal things, the bleeding is very heav
     source: 'McNulty, Sports Medicine, 2020; NHS, period pain',
   },
   {
-    id: 'sweat', need: [/\bsweat(?:ing|s)?\b|\bsauna\b|\bsweat (?:suit|belt)\b/, /\b(?:fat|weight|calories|burn\w*|lose|loss|effective|good workout)\b/], words: 'sweat sweating sweats sauna suit belt fat weight calories burn burns burning lose losing loss effective workout workouts training gym',
+    id: 'sweat', need: [/\bsweat(?:ing|s)?\b|\bsauna\b|\bsweat (?:suit|belt)\b|\b(?:plastic|cling film)\b/, /\b(?:fat|weight|calories|burn\w*|lose|loss|effective|good workout|melt)\b/], words: 'plastic wrap wrapping cling film around stomach belly running run while melt melts sweat sweating sweats sauna suit belt fat weight calories burn burns burning lose losing loss effective workout workouts training gym',
     anyone: true,
     fact: 'Sweat is water, not fat. Weight lost by sweating comes back with drinking. Sweating more is no sign of a better session.',
-    answer: `No. Sweat is water, not fat. The scale may show less right after a hot session, but that comes back as soon as you drink, and it should.
+    answer: `Sweat is water, not fat. The scale may show less right after a hot session, but that comes back as soon as you drink, and it should.
 
 How much you sweat depends mostly on the heat and on you, so it says little about how good the session was. Look at your log instead. Do not train in a sweat suit or sit in a sauna to lose weight: you only lose water.`,
     source: "Levlofit's own Handbook, hydration",
   },
   {
-    id: 'cheat', need: [/\bcheat (?:days?|meals?)\b/], words: 'cheat day days meal meals week weekly once weight loss lose losing fat diet sunday weekend allowed eat',
+    id: 'cheat', need: [/\bcheat (?:days?|meals?)\b|\beat (?:whatever|anything|everything) i (?:want|like)\b/], words: 'whatever want like sundays saturday saturdays pizza ice cream biryani burger everything anything cheat day days meal meals week weekly once weight loss lose losing fat diet sunday weekend allowed eat',
     fact: 'One bigger meal a week fits; a whole day of overeating can cancel the week\'s calorie gap. No fasting or extra cardio to pay it back.',
     answer: `A meal, yes. A whole day, better not. One bigger meal hardly changes a week. A full day of eating everything can cancel the calorie gap you built on the other days.
 
@@ -464,20 +476,22 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
     source: 'NHS, the vegetarian diet; Singla, Indian Journal of Endocrinology and Metabolism, 2019',
   },
   {
-    id: 'soya-men', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:testosterone|hormones?|estrogen|oestrogen|men|man|male|boobs|females?)\b/], words: 'soya soy soybean soybeans chunks tofu milk testosterone hormone hormones estrogen oestrogen men man male males lower lowers low reduce reduces increase affect affects eat eating females',
+    id: 'soya-men', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:testosterone|hormones?|estrogen|oestrogen|men|man|male|boobs|breasts?|females?)\b/], words: 'breast breasts boobs friends give gives grow soya soy soybean soybeans chunks tofu milk testosterone hormone hormones estrogen oestrogen men man male males lower lowers low reduce reduces increase affect affects eat eating females',
     fact: 'Soya does not lower testosterone or change male hormones: meta-analyses of clinical studies found no effect at any dose tested.',
-    answer: `No. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
+    answer: `Soya does not do that. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
 
 It is one of the richest vegetarian proteins, so keep it. In your plan I count at most 50 g of dry chunks a day, to leave room for other foods.`,
     source: 'Hamilton-Reeves, Fertility and Sterility, 2010; Reed, Reproductive Toxicology, 2021',
   },
   {
-    id: 'sleep', need: [/\bsleep\b/, /\b(?:how (?:much|many|long)|hours|enough)\b/], words: 'sleep sleeping hours night muscle muscles growth recovery need enough 6 7 8',
+    id: 'sleep', need: [/\bsle(?:ep|ept|eping)\b/, /\b(?:how (?:much|many|long)|\d ?(?:hours|hrs)|hours|enough|more)\b/], words: 'slept hrs train training more less 3 4 5 gym matter muscle work out sleep sleeping hours night muscle muscles growth recovery need enough 6 7 8',
     fact: 'Adults 18 to 60: 7 or more hours of sleep a night, regularly (AASM and SRS consensus). More training does not replace it.',
     answer: `7 or more hours a night, regularly. That is the joint advice of two American sleep societies for adults from 18 to 60.
 
-If you are below that, add time in bed before you add training. A steady wake-up time, also at weekends, is the easiest place to start.`,
-    source: 'American Academy of Sleep Medicine and Sleep Research Society, 2015',
+If you are below that, add time in bed before you add training. A steady wake-up time, also at weekends, is the easiest place to start.
+
+Too little sleep also costs you in the gym: reviews found that losing sleep lowers performance.`,
+    source: 'American Academy of Sleep Medicine and Sleep Research Society, 2015; Craven, Sports Medicine, 2022',
   },
   {
     id: 'weigh-in', need: [/\bweigh (?:myself|in|my ?self)\b|\bcheck my weight\b|\bstep on the scale\b/, /\b(?:how often|daily|every ?day|when|what time|should)\b/], words: 'weigh weighing myself self in check weight step scale time morning often everyday',
@@ -492,7 +506,7 @@ If you are below that, add time in bed before you add training. A steady wake-up
   {
     id: 'supersets', need: [/\bsuper ?-?sets?\b/], words: 'superset supersets super set sets save time training train session workout muscle muscles short',
     fact: 'Supersets save time without losing strength or muscle, but feel harder and need more recovery. Pair opposite muscles (push with pull), not two for the same muscle, and not heavy squats or deadlifts.',
-    answer: `Yes, that is a good way to save time. In a review of studies, supersets made sessions shorter with the same gains in strength and muscle. They do feel harder.
+    answer: `Supersets are a good way to save time. In a review of studies, supersets made sessions shorter with the same gains in strength and muscle. They do feel harder.
 
 - **Pair opposites:** a press with a row, or biceps with triceps. While one works, the other rests.
 - **Do not pair** two exercises for the same muscle: you get fewer reps.
@@ -502,7 +516,8 @@ Rest after each pair as long as the app shows for one exercise.`,
     source: 'Zhang, Sports Medicine, 2025',
   },
   {
-    id: 'belly-fat', need: [/\b(?:belly|stomach|tummy|love handles|side|spot|face|chest|arm|thigh)s?\b/, /\b(?:fat|reduc\w+)\b/], words: 'belly stomach tummy love handles side spot face chest arm arms thigh thighs fat reduce reducing reduction lose losing loss burn remove exercise exercises crunches abs ab situps sit-ups plank fast quickly target',
+    id: 'belly-fat', need: [/\b(?:belly|stomach|tummy|pet|love handles|side|spot|face|chest|arm|thigh)s?\b/, /\b(?:fat|charbi|reduc\w+|useless)\b/], words: 'pet ki charbi kam kare karu kaise ko only get rid off belly stomach tummy love handles side spot face chest arm arms thigh thighs fat reduce reducing reduction lose losing loss burn remove exercise exercises crunches abs ab situps sit-ups plank fast quickly target',
+    anyone: true,
     fact: 'Fat cannot be lost from one chosen place: training a body part did not take fat off that part in studies. It comes off all over with a calorie gap, strength training and walking.',
     answer: `You cannot choose where fat comes off first. In a study, six weeks of ab exercises alone did not reduce belly fat, and in another, training one leg took no extra fat off that leg.
 
@@ -515,7 +530,7 @@ Ab exercises are still good for a strong middle. They just do not melt the fat o
     source: 'Vispute, 2011, and Ramírez-Campillo, 2013, Journal of Strength and Conditioning Research',
   },
   {
-    id: 'sitting', need: [/\b(?:sit|sitting|desk|office)\b/, /\b(?:hours?|job|work|all day|long)\b/], words: 'sit sitting desk office job work hours hour long 6 7 8 9 10 12 stand move moving healthy',
+    id: 'sitting', need: [/\b(?:sit|sitting|desk|office)\b/, /\b(?:hours?|stiff|job|work|all day|long)\b/], words: '9to5 feel stiff tips from tight sit sitting desk office job work hours hour long 6 7 8 9 10 12 stand move moving healthy',
     not: /\b(?:lunch|snacks?|eat|pain|sit-?ups?)\b/,
     fact: 'WHO: sit less; replacing sitting with any movement helps, no exact limit is known. More activity helps to offset long sitting.',
     answer: `Break it up, and move more in the rest of the day. The World Health Organization advises less sitting for everyone. There is no proven limit in hours, but any movement in place of sitting helps.
@@ -528,33 +543,148 @@ Pick one of these and do it tomorrow.`,
     source: 'World Health Organization, physical activity guidelines, 2020',
   },
   {
-    id: 'kidneys', need: [/\bprotein\b/, /\bkidneys?\b/], words: 'whey powder powders shake shakes protein high kidney kidneys damage damages harm harms harmful hurt diet eating',
+    id: 'kidneys', need: [/\b(?:protein|whey)\b/, /\bkidneys?\b/], words: 'spoil spoils ruin ruins bad whey powder powders shake shakes protein high kidney kidneys damage damages harm harms harmful hurt diet eating',
     fact: 'In healthy active people, more protein shows no sign of kidney harm (ISSN 2017). With kidney disease, protein is set by the doctor.',
     answer: `Not in healthy people. Reviews of active people who eat more protein found no sign of kidney damage.
 
 It is different if you have kidney disease: then your doctor sets how much protein you may have. If you are not sure about your kidneys, or it runs in your family, a simple blood test tells you.`,
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
   },
+  {
+    id: 'stop-rice', need: [/\b(?:rice|chawal|rotis?|chapatis?|bread|wheat|carbs?|carbohydrates?|maida)\b/, /\b(?:stop|quit|give up|avoid|cut out|cut|leave|chhod|chod|band|fatten\w*|make me fat|makes? you fat)\b/], words: 'rice chawal roti rotis chapati chapatis bread wheat carb carbs carbohydrates stop quit give up avoid cut out leave chhod chod band du dun kar aur fat weight loss lose losing eating eat fattening makes completely fully white',
+    not: /\b(?:night|evening|dinner|before|after|late|diabet\w*|gluten|coeliac|celiac)\b/,
+    fact: 'Nobody has to give up rice or roti to lose fat. ISSN 2017: a sustained calorie gap decides, and low-carb and low-fat diets work about equally well.',
+    answer: `No single food makes you gain fat, so you do not have to give up rice or roti. What decides is how much you eat over the whole day, and studies found that low-carb and low-fat diets work about equally well for losing fat.
+
+- **Keep your rice or roti,** in the portions of your plan.
+- **Put a protein food first,** such as dal, curd, paneer or eggs, and fill up with vegetables.
+- **Measure it for a week,** the second serving too. Then you know whether rice is really where your calories come from.
+
+If you feel better with less of it, eat less of it. That is a matter of taste, not a must.`,
+    other: `No single food makes you gain fat, so you do not have to give up rice or roti. What decides is how much you eat over the whole day, and studies found that low-carb and low-fat diets work about equally well for losing fat.
+
+- **Keep your rice,** in the portions of your plan.
+- **Put a protein food you eat first,** and fill up with vegetables.
+- **Measure it for a week,** the second serving too.`,
+    source: 'International Society of Sports Nutrition, diets and body composition, 2017',
+  },
+  {
+    id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
+    not: /\b(?:son|daughter|child|kids?|month|weeks?|kg)\b/,
+    fact: 'Strength training suits older adults; WHO: from 65, varied activity with balance and strength on 3 or more days a week, because it helps prevent falls. It is never too late to start.',
+    answer: `Strength training suits you too, and it is not too late to start. The World Health Organization advises it for older adults because it helps to prevent falls and keeps you able to do things yourself. From 65 it asks for strength and balance work on 3 or more days a week.
+
+- **Start light:** choose weights you control easily and add a little only when every rep is steady.
+- **Do the warm-up** at the top of your session each time.
+- **Hold on to something** for the balance moves until you feel safe.
+
+Ask your doctor before you start if you have a heart condition, get chest pain or dizziness when you move, or fell recently.`,
+    source: 'World Health Organization, physical activity guidelines, 2020',
+  },
+  {
+    id: 'run-walk', need: [/\b(?:run(?:ning)?|jog(?:ging)?)\b/, /\bwalk(?:ing)?\b/, /\b(?:or|vs|versus|better|more|than)\b/], words: 'run running jog jogging walk walking versus vs fat burn burns weight loss lose losing calories cardio brisk which',
+    fact: 'Per minute, easy running uses about twice the energy of a moderate walk (Compendium: 7.5 against 3.8 MET). Fat loss follows the whole day, not the kind of cardio.',
+    answer: `Minute for minute, running burns more: an easy run uses about twice the energy of a normal walk. But walking is easier to do often and for longer, and fat loss follows what you eat and do over the whole week, not the kind of cardio.
+
+- **Short on time and used to running?** Run.
+- **New to it, tired from your sessions, or heavier?** Walk briskly, most days.
+- **Or mix them:** a minute of easy running, two minutes of walking, and repeat.
+
+The one you will still do next month is the better one.`,
+    source: 'Compendium of Physical Activities, 2024',
+  },
+  {
+    id: 'motivation', need: [/\b(?:motivation|motivated|lazy|give up|giving up|don'?t feel like (?:training|it|going|working out))\b/], words: "motivation motivated lazy give giving up don't feel like training going working gym train workout workouts no not lost lose more any anymore longer stay keep zero feeling lately",
+    not: /\b(?:life|living|everything|myself|depress\w*|hopeless)\b/, anyone: true,
+    fact: 'Motivation: a review of 66 studies links enjoying the activity and choosing it yourself with keeping it up. Make the next step small.',
+    answer: `That happens to almost everyone, and you do not need to feel motivated to do the next small thing.
+
+- **Make it tiny:** do only the warm-up and the first exercise of your next session. Stop there if you want to.
+- **Fix one time:** the same days and the same hour, so you do not have to decide each time.
+- **Pick what you enjoy:** in a review of 66 studies, people who enjoyed their exercise were more likely to keep it up. If a move bores you, tell me and we swap it.
+
+What makes it hard right now: time, tiredness, or the workouts themselves? I can change the plan for each of these. If you have felt low for more than two weeks, also outside training, talk to a doctor or someone you trust.`,
+    source: 'Teixeira, International Journal of Behavioral Nutrition and Physical Activity, 2012',
+  },
+  {
+    id: 'bp-food', need: [/\b(?:bp|blood pressure|hypertension)\b/, /\b(?:eat|food|foods|diet|lower|reduce|bring|control)\b/], words: 'bp blood pressure hypertension eat eating food foods diet lower reduce bring down control high',
+    not: /\b(?:medicine|tablets?|pills?|stop|now|headache|\d)\b/, anyone: true,
+    fact: 'Blood pressure (WHO): less salt, more vegetables and fruit, less saturated fat and alcohol, a healthy weight, 150 minutes of activity a week. Medicine is never changed without the doctor.',
+    answer: `Less salt is the first step. The World Health Organization also names these for lowering high blood pressure:
+
+- **Salt:** stay under 5 g a day in all, about one level teaspoon. Pickle, papad, namkeen, instant noodles and packaged sauces hold a lot of it.
+- **Vegetables and fruit:** some at every meal.
+- **Fat:** less fried food, butter and ghee.
+- **Move:** at least 150 minutes a week, for example a brisk walk on 5 days.
+- **Little or no alcohol, and no tobacco.**
+
+Food works next to your medicine, not in place of it. Never stop or change a tablet yourself, and ask your doctor before you use a salt substitute: many contain potassium, which is not safe for everyone.`,
+    source: 'World Health Organization, hypertension, and healthy diet',
+  },
+  {
+    id: 'squat-how', need: [/\bsquats?\b/, /\b(?:how (?:do|to|should)|form|technique|properly|correctly)\b/], words: 'squat squats barbell bodyweight form technique proper properly correctly perform', not: /\b(?:many|much|often|deep|goblet|split|jump|knees?|pain|hurts?)\b/,
+    fact: 'Squat: feet about shoulder width, toes slightly out, back straight, knees in line with the toes, down under control, push through the whole foot.',
+    answer: `1. Stand with your feet about shoulder width apart, toes turned out a little.
+2. Breathe in, and bend knees and hips together, as if you sit down between your heels.
+3. Go down slowly, as low as your back stays straight. Let your knees point the same way as your toes.
+4. Push the floor away with your whole foot, and breathe out on the way up.
+
+**Check yourself:** film one light set from the side. If your heels lift or your back rounds, go less deep or lighter. Stop if anything hurts.
+
+You can see the movement in your session: tap the exercise in the **Workout** tab.`,
+    source: 'Free Exercise DB, barbell squat',
+  },
+  {
+    id: 'rdl-how', need: [/\b(?:rdls?|romanian dead ?lifts?)\b/, /\b(?:how (?:do|to|should)|form|technique|properly|correctly)\b/], words: 'rdl rdls romanian deadlift deadlifts dead lift lifts form technique proper properly correctly perform dumbbell barbell', not: /\b(?:many|much|often|pain|hurts?)\b/,
+    fact: 'Romanian deadlift: knees slightly bent and still, back straight, push the hips back, weight close to the legs, stop when the back would round, hips forward to stand up.',
+    answer: `1. Stand tall with the weight in front of your thighs, knees slightly bent.
+2. Push your hips straight back, as if you close a door with them. Your knees hardly bend further.
+3. Keep your back straight and the weight close to your legs on the way down.
+4. Stop when you feel a stretch in the back of your thighs, or just before your back would round. For most people that is somewhere below the knee.
+5. Push your hips forward to stand up, and breathe out.
+
+**Check yourself:** film one light set from the side. It is a movement of the hips, not a squat, and not a bend in the back. Stop if anything hurts.
+
+You can see the movement in your session: tap the exercise in the **Workout** tab.`,
+    source: 'Free Exercise DB, Romanian deadlift',
+  },
 ];
 
-const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
-const topicsOf = (t: string) => { const all = COMMON.filter((c) => c.need.every((re) => re.test(t)) && !c.not?.test(t)); return all.some((c) => c.id === 'fruit-after') ? all.filter((c) => c.id !== 'fruit') : all; };
+const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+  // "Mummy says rice at night makes you fat. Is she right?": who said it changes nothing about the answer.
+  .replace(/^(?:but |and )?(?:(?:my|the|a|some|our|most|many) )?(?:\w+ )?(?:trainer|coach|friends?|mummy|mum|mom|mother|papa|dad|father|brother|sister|colleague|cousin|wife|husband|uncle|aunty?|people|they|someone|instagram|youtube|google|parents|roommate) (?:always |also |keeps? )?(?:says?|said|saying|told me|tells? me|thinks?|claims?|believes?)(?: that)? /, '')
+  .replace(/[.,!?]*\s+(?:is (?:she|he|that|it|this|they) (?:right|true|correct)|are they right|(?:is it )?true|right|no|na|correct|or not|isn'?t it|what now|any tips|tips)\s*\?*$/, '');
+const topicsOf = (t: string) => { const all = COMMON.filter((c) => c.need.every((re) => re.test(t)) && !c.not?.test(t)); const first = (id: string, over: string) => all.some((c) => c.id === id) && all.some((c) => c.id === over);
+  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey'))); };
 
-const SUGARS = 'No. For your blood sugar, jaggery and honey are sugar. They raise it just as white sugar does, so they are no safer choice with diabetes.\n\n- Count them as sugar, in the same way and with the same care.\n- In tea, try a little less each week until you like it without.\n- For something sweet, plain curd or a piece of whole fruit with a meal is the better habit.\n\nHow much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, always follow their advice for treating a low.';
+const SUGARS = 'For your blood sugar, jaggery and honey are sugar. They raise it just as white sugar does, so they are no safer choice with diabetes.\n\n- Count them as sugar, in the same way and with the same care.\n- In tea, try a little less each week until you like it without.\n- For something sweet, plain curd or a piece of whole fruit with a meal is the better habit.\n\nHow much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, always follow their advice for treating a low.';
+
+const RICE_SUGAR = 'The hour is not the problem, the portion is. Rice raises your blood sugar at night as it does at noon.\n\n- **Keep the portion small** and the same each time, so your readings tell you what it does.\n- **Eat it with** dal, curd or another protein food and plenty of vegetables, not on its own.\n- **Check your sugar** the way your doctor told you, and take your readings along.\n\nHow much rice fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, never drop your dinner carbs on your own.';
+// What turns one of these questions into another one: a number, an illness or medicine, a body signal, a comparison, their own data.
+const CHANGES = /^(?:water|juice|soda|cola|lassi|chaas|buttermilk|tea|chai|oil|salt|oats|poha|idli|dosa|sprouts?|nuts?|almonds?|peanuts?|dates|potato\w*|salad|vegetables?|tofu|fish|vitamins?|iron|zinc|omega\S*|collagen|not|no|never|none|without|instead|vs|versus|or|than|except|if|because|recipe|recipes|plan|table|list|log|logged|today|tonight|tomorrow|yesterday|pain|painful|hurts?|hurting|ache|aches|sick|ill|fever|cold|cough|dizzy|faint|vomit\w*|nause\w*|bleed\w*|blood|heart|chest|pressure|bp|sugar|diabet\w*|disease|conditions?|problems?|stones?|failure|attack|stroke|epilep\w*|hernia|arthritis|migraine|thyroid|pcos|pcod|cholesterol|kidney\w*|liver|asthma|cancer|gout|uric|acidity|gas|ibs|allerg\w*|intoleran\w*|pregnan\w*|breastfeed\w*|baby|surgery|operation|injur\w*|fracture\w*|doctor|medicines?|medication|tablets?|pills?|insulin|antibiotics?|steroids?|child|children|kids?|son|daughter|teen\w*|father|mother|parents|dog|marathon|competition|show|depress\w*|anxi\w*|stress\w*|starv\w*|purge|laxative\w*|cost|price|brand|rupees|rs|cheap\w*|chicken|paneer|eggs?|milk|curd|dal|creatine|kcal|calories|protein|grams?|much|many)$/;
+
+// A word one of the other questions is about: "how much water should I drink on running days?" is not about alcohol.
+const ELSEWHERE = new Set(COMMON.flatMap((c) => c.words.split(' ')));
 
 /** The checked answer when the whole message is one of the questions above, else null. */
 export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
-  if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have|am) i\b/i.test(message)) return null;
+  if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
   // "Is whey safe for my kidneys?", then "When should I drink it?"
   const t = flat(message).replace(/\bit\b/, (it) => (/\bwhey\b/i.test(before) && /\b(?:drink|take|have|need|use)\b/i.test(message) ? 'whey' : it)), said = topicsOf(t);
   if (said.length !== 1) return null;
+  // "I like running before sunrise.": told, not asked.
+  if (!message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
   const c = said[0], own = new Set(c.words.split(' '));
-  if (!(t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')).every((w) => FILL.has(w) || own.has(w))) return null;
-  if (c.id === 'jaggery' && p.conditions.includes('diabetes')) return `${SUGARS}\n\n*Source: American Diabetes Association, carbohydrates; World Health Organization, healthy diet.*`;
+  const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w));
+  // A word or two it does not know leave the question what it is, unless they could change the answer.
+  if (odd.length && (odd.length > 2 || odd.length * 4 > all.length || c.not === undefined && all.length < 5 || odd.some((w) => /\d/.test(w) || CHANGES.test(w) || ELSEWHERE.has(w)))) return null;
+  const sugar = p.conditions.includes('diabetes');
+  if (/^(?:carbs-night|stop-rice)$/.test(c.id) && sugar) return `${RICE_SUGAR}\n\n*Source: American Diabetes Association, carbohydrates.*`;
+  if (c.id === 'jaggery' && sugar) return `${SUGARS}\n\n*Source: American Diabetes Association, carbohydrates; World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
-  return `${answer}\n\n*Source: ${c.source}.*`;
+  return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : ''}\n\n*Source: ${c.source}.*`;
 }
 
 /** What is known about the topics the message touches, for the AI. At most two, or the free limit suffers. */

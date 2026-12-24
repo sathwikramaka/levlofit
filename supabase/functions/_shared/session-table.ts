@@ -172,13 +172,15 @@ const SORE_JOINT = new RegExp(`\\b${JOINT}\\b[^.?!]{0,25}\\b(?:sore|stiff|ach\\w
 const EASIER = /\b(?:give|make|do|want|have) (?:me |it )?(?:an? )?(?:easier|lighter|easy) (?:one|session|workout|day|version)\b/i;
 const MISSED = /\b(?:missed|skipped|couldn['’]?t (?:do|go|make|train)|did ?n['’]?o?t (?:do|go|make|train))\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|train|leg day)\b/i;
 /** One missed session: the next one as planned, from their week. Longer breaks and questions about reasons stay with the AI. */
+const MISSED_WEEK = /\bmissed\b[^.?!]{0,20}\b(?:the|a|one|this|last|my) (?:whole |entire |full |last )?week\b(?! of (?:food|meals))/i;
 function missedAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
-  if (!MISSED.test(message) || unwell(message) || /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
+  const week = MISSED_WEEK.test(message) && !/\b(?:sick|ill|fever|injur\w*|surgery|food|meals?|eat|diet)\b/i.test(message);
+  if (!week && !MISSED.test(message) || unwell(message) || !week && /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = days.findIndex((d, i) => i >= at && d.moves.length > 0);
   const when = at < 0 || next < 0 ? 'Do the next session in your Workout tab as planned.'
     : next === at ? `Today is a training day: do ${days[at].title!.replace(/, level.*$/, '')} as planned (${days[at].moves.map((m) => m.name).join(', ')}).`
     : `Today is a rest day, so rest. Your next session is ${days[next].label}: ${days[next].title!.replace(/, level.*$/, '')} (${days[next].moves.map((m) => m.name).join(', ')}).`;
-  return `Leave it and go on: one missed session costs you almost nothing.\n\n${when} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\nWhat got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`;
+  return `${week ? 'You do not start over. One week away costs you very little, and your plan goes on where it stopped.' : 'Leave it and go on: one missed session costs you almost nothing.'}\n\n${when}${week ? ' Start a little lighter than last time.' : ''} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\n${week ? 'If such weeks come often, tell me how many days you can really train, and I will change the plan.' : `What got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`}`;
 }
 
 // "I can't train for 3 weeks" lies ahead; only what is behind them counts.
@@ -380,7 +382,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
 }
 
 // "wat shud i do in gym tody"
-const TYPOS: [RegExp, string][] = [[/\b(?:wat|wht|wt)\b/gi, 'what'], [/\b(?:shud|shld|shoud)\b/gi, 'should'], [/\b(?:tody|2day|tdy|todya|toda)\b/gi, 'today'], [/\b(?:tmrw|tmr|tmrow|tomorow|tommorow|2moro)\b/gi, 'tomorrow'], [/\b(?:wrkout|workot|worktout|wrk ?out)\b/gi, 'workout'], [/\b(?:exersises?|excercises?|exercices?)\b/gi, 'exercises'], [/\btrainin\b/gi, 'training'], [/\b(?:aftr|aftar)\b/gi, 'after'], [/\b(?:befor|bfor|bfr|b4)\b/gi, 'before']];
+const TYPOS: [RegExp, string][] = [[/\baaj (?:gym|workout|jim) ?(?:me|mein|main)? kya (?:karna|karu|karun|karoon|karein)(?: hai| chahiye| h)?\b/gi, 'what is my workout today'], [/\b(?:wat|wht|wt)\b/gi, 'what'], [/\b(?:shud|shld|shoud)\b/gi, 'should'], [/\b(?:tody|2day|tdy|todya|toda)\b/gi, 'today'], [/\b(?:tmrw|tmr|tmrow|tomorow|tommorow|2moro)\b/gi, 'tomorrow'], [/\b(?:wrkout|workot|worktout|wrk ?out)\b/gi, 'workout'], [/\b(?:exersises?|excercises?|exercices?)\b/gi, 'exercises'], [/\btrainin\b/gi, 'training'], [/\b(?:aftr|aftar)\b/gi, 'after'], [/\b(?:befor|bfor|bfr|b4)\b/gi, 'before']];
 export const spelled = (message: string) => TYPOS.reduce((m, [re, to]) => m.replace(re, to), message);
 
 /** "Your plan targets 2-4 reps in reserve" where their week says 1-3: said beside no table, it is as wrong. */

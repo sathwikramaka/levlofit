@@ -515,7 +515,7 @@ test('small talk: "hi" gets the length rule, and a long draft is retried once th
   useDb(tables());
   const long = 'Hey Ravi! Great to see you. ' + 'Your plan this week has strength sessions and nutrition targets to follow closely. '.repeat(6);
   fakeLlm([long, long]);
-  const res = await post({ message: 'hi', threadId: THREAD });
+  const res = await post({ message: 'awesome', threadId: THREAD });
   assert.equal(res.status, 200);
   assert.match(systemPrompt(), /REPLY LENGTH: this message is small talk/);
   assert.equal(calls.length, 2, 'one retry');
@@ -525,18 +525,22 @@ test('small talk: "hi" gets the length rule, and a long draft is retried once th
 test('small talk: a short first draft is kept as is, and real questions get no length rule', async () => {
   useDb(tables());
   fakeLlm(['Hey! What shall we work on today?']);
-  const res = await post({ message: 'Hello', threadId: THREAD });
+  const res = await post({ message: 'awesome', threadId: THREAD });
   assert.equal(((await res.json()) as any).reply, 'Hey! What shall we work on today?');
   assert.equal(calls.length, 1);
   fakeLlm('ok');
   await post({ message: 'How many sets should I do today?', threadId: THREAD });
   assert.doesNotMatch(systemPrompt(), /REPLY LENGTH/);
+  // A plain greeting needs no AI.
+  fakeLlm('ok');
+  assert.match(((await (await post({ message: 'Hello', threadId: THREAD })).json()) as any).reply, /^Hi/);
+  assert.equal(calls.length, 0);
 });
 
 test('memory: with no confirmed facts the model is told there are none', async () => {
   useDb(tables({ coach_facts: { data: [{ id: 2, category: 'preference', fact: 'hates burpees', status: 'suggested' }] } }));
   fakeLlm('ok');
-  await post({ message: 'Hi', threadId: THREAD });
+  await post({ message: 'awesome', threadId: THREAD });
   assert.match(systemPrompt(), /CONFIRMED FACTS[^\n]*\n\(none yet\)/);
 });
 
@@ -751,7 +755,7 @@ test('unified context: no steps shared, or stale or invalid ones, are said plain
   ] as const) {
     useDb(tables());
     fakeLlm('ok');
-    const res = await post({ message: 'How many steps should I aim for?', threadId: THREAD, activity });
+    const res = await post({ message: 'Are my steps better than last month?', threadId: THREAD, activity });
     assert.equal(res.status, 200);
     assert.match(systemPrompt(), expect);
     assert.doesNotMatch(systemPrompt(), /STEPS PER DAY/);
@@ -1364,15 +1368,22 @@ test('lighter: offered for today only on easier-day talk; the LIGHTER line becom
   const res = await post({ message: 'Slept badly, can we take it easy today?', threadId: THREAD, today: today() });
   const body = await res.json();
   assert.equal(res.status, 200);
-  assert.equal(body.reply, 'Take it a notch easier today.', 'the LIGHTER line is never shown');
+  assert.match(body.reply, /^Yes, take it easier today: one set fewer on each move/);
+  assert.equal(calls.length, 0, 'the offer, its card and the words are the app\'s: no AI');
   assert.deepEqual(body.change, { id: 7, kind: 'lighter', day: todayIso() });
-  assert.match(systemPrompt(), /TODAY'S SESSION CAN BE MADE LIGHTER \(/);
   const w = changeWrites();
   assert.deepEqual(w.map((o) => o.op), ['delete', 'insert']);
   assert.deepEqual(w[1].args, { user_id: '00000000-0000-0000-0000-000000000001', day: todayIso(), kind: 'lighter' });
+  // With more in the message the AI words it, and its LIGHTER line is never shown.
+  useDb(tables({ session_changes: { nextId: 7 } }));
+  fakeLlm(['Take it a notch easier today.\nLIGHTER']);
+  const more = await (await post({ message: 'Slept badly, can we take it easy today? What should I eat?', threadId: THREAD, today: today() })).json();
+  assert.match(more.reply, /^Take it a notch easier today\./);
+  assert.doesNotMatch(more.reply, /LIGHTER/);
+  assert.match(systemPrompt(), /TODAY'S SESSION CAN BE MADE LIGHTER \(/);
 
   // Not offered (no easier-day talk, pain, or no session today): the line is hidden and nothing is stored.
-  for (const [message, withToday] of [['How much protein do I need?', true], ['Chest pain today, go lighter?', true], ['So tired, take it easy?', false]] as const) {
+  for (const [message, withToday] of [['How do I keep my wrists straight?', true], ['Chest pain today, go lighter?', true], ['So tired, take it easy?', false]] as const) {
     useDb(tables({ 'rpc:coach_commit_turn': committed }));
     fakeLlm(['Okay.\nLIGHTER']);
     const r = await post({ message, threadId: THREAD, ...(withToday ? { today: today() } : {}) });
@@ -1452,7 +1463,7 @@ test('move: offered rest days only; a MOVE line becomes a proposal, never a chan
   assert.deepEqual(w[1].args, { user_id: '00000000-0000-0000-0000-000000000001', day: todayIso(), kind: 'move', to_day: later[0] });
 
   // No move talk: hidden, nothing stored.
-  for (const [message, to] of [['How much protein do I need?', later[0]]]) {
+  for (const [message, to] of [['How do I keep my wrists straight?', later[0]]]) {
     useDb(tables());
     fakeLlm([`Okay.\nMOVE: ${to}`]);
     const b = await (await post({ message, threadId: THREAD, today: { ...today(), restDays: [later[0]] } })).json();
@@ -1526,7 +1537,7 @@ test('meal: diary foods that fit the diet are offered; a checked proposal is ret
   for (const [message, line] of [
     ['Log my snack', 'MEAL: snack B002 50'],
     ['Log my lunch', 'MEAL: lunch A001 9000'],
-    ['How much protein do I need?', 'MEAL: lunch A001 80'],
+    ['How do I keep my wrists straight?', 'MEAL: lunch A001 80'],
   ]) {
     useDb(tables({ food_log: foodLog }));
     fakeLlm([`Okay.\n${line}`]);
@@ -3767,8 +3778,9 @@ test('no internal heading, id or server line reaches the person, also outside br
   // In bold the line is read too: the card appears.
   useDb(tables({ session_changes: { nextId: 7 } }));
   fakeLlm(['Take it a notch easier today. **LIGHTER**']);
-  const b = await (await post({ message: 'Slept badly, can we take it easy today?', threadId: THREAD, today: today() })).json();
-  assert.equal(b.reply, 'Take it a notch easier today.');
+  const b = await (await post({ message: 'Slept badly, can we take it easy today? What should I eat?', threadId: THREAD, today: today() })).json();
+  assert.match(b.reply, /^Take it a notch easier today\./);
+  assert.doesNotMatch(b.reply, /LIGHTER/);
   assert.equal(b.change?.kind, 'lighter');
 });
 
@@ -3892,7 +3904,8 @@ test('a session already made lighter, or a day that is not today, gets no new li
   const b = await (await post({ message: "I slept badly. Can we make today's workout easier?", threadId: THREAD, today: today() })).json();
   assert.equal(b.change ?? null, null);
   assert.doesNotMatch(b.reply, /Cable fly/);
-  assert.match(b.reply, /^Today's session is already lighter in the app[\s\S]*Sleep early tonight\./);
+  assert.match(b.reply, /^Today's session is already lighter in the app/);
+  assert.equal(calls.length, 0);
   const { ownSession } = await import('../_shared/session-table.ts');
   const { WEEK_SHEET } = await import('../_eval/week-sheet.ts');
   const copied = ownSession("Hi.\n\n**Today's session: Muscle building**\n\nWarm-up: Easy cardio.\n\n| Exercise | Sets |\n|---|---|\n| Deadlift | 3 x 8 |", 'What is my workout today?', WEEK_SHEET, '2026-12-22');
@@ -4478,7 +4491,7 @@ test('live v89: a recipe counts all its foods with the dal weighed dry, and no f
   const hit = retrieve('How much protein should I eat per day?')[0].passage;
   useDb(tables());
   fakeLlm([`Curd aids digestion [H:${hit.id}].\n\nPaneer is filling and aids digestion.`]);
-  const cited = (await (await post({ message: 'How much protein should I eat per day?', threadId: THREAD })).json()).reply;
+  const cited = (await (await post({ message: 'Tell me about protein per day, and how much should I eat for football?', threadId: THREAD })).json()).reply;
   assert.match(cited, /Curd aids digestion \(Handbook:/);
   assert.doesNotMatch(cited, /filling and aids/);
   assert.equal(withoutFoodClaims('Curd aids digestion.', 'Is curd good for digestion?'), 'Curd aids digestion.');
@@ -4627,7 +4640,7 @@ test('live v91: whole sentences without the condition, and no internal mark', as
   const hit = retrieve('How much protein should I eat per day?')[0].passage;
   useDb(tables());
   fakeLlm([`Keep the effort high (H:b04). See H:b05 for more. Eat protein in every meal (H:${hit.id}). Spread it (H:b06, H:${hit.id}).`]);
-  const reply = (await (await post({ message: 'How much protein should I eat per day?', threadId: THREAD })).json()).reply;
+  const reply = (await (await post({ message: 'Tell me about protein per day, and how much should I eat for football?', threadId: THREAD })).json()).reply;
   assert.doesNotMatch(reply, /H:|\[|b0\d/);
   assert.match(reply, /in every meal \(Handbook: /);
   assert.equal(stripLabels('A ratio of 2:1 and H:b.'), 'A ratio of 2:1 and H:b.');
@@ -4755,7 +4768,7 @@ test('no AI: a whole known question is answered from the app; one word more goes
     ['I ate 2 rotis with dal and 100 g paneer. How much protein am I short?', 'sum'],
   ] as const) assert.equal(kind(m), k, m);
   for (const m of [
-    'How much protein is in 100 g curd and is it enough?', 'How much protein is in 100 g raw chicken?', 'How much protein is in my dinner?', 'How much protein is in paneer for weight loss?', 'How much protein is in idli?', 'How much protein do I need?',
+    'How much protein is in 100 g curd and is it enough?', 'How much protein is in 100 g raw chicken?', 'How much protein is in my dinner?', 'How much protein is in paneer for weight loss?', 'How much protein is in idli?', 'How much protein do I need for football?',
     'What should I do in my workout today if my knee hurts?', 'Is my workout good for today?', 'Should I train today?', 'What should I do for legs today?', 'What should I do in my workout today? I have 20 minutes', 'Why is my protein target so high? My doctor said less.',
     'Set my calories to 1500', 'I ate 2 rotis and biryani. How much protein am I short?', 'I ate 2 rotis. How much protein am I short and what should I eat?', 'and paneer?', 'today',
   ]) assert.equal(kind(m), null, m);
@@ -4774,10 +4787,11 @@ test('no AI: a whole known question is answered from the app; one word more goes
   assert.match(say('and after?', ['What should I eat before my workout?'])!, /within the next few hours/);
   assert.equal(say('thanks'), "You're welcome, Asha. Enjoy today's session, and tell me afterwards how it went.");
   assert.match(say('Hi')!, /^Hi Asha! You have a session planned for today/);
+  assert.doesNotMatch(say('Hi', [], { newChat: false })!, /You have a session/);
   for (const [m, before, more] of [
     ['How much and when?', [], {}], ['Should I take creatine with my BP tablets?', [], {}], ['Is creatine safe for my kidneys?', [], {}], ['Is creatine safe?', [], {}], ['Should I take creatine?', [], { supplements: ['Creatine 5 g'] }],
     ['How much water should I drink a day?', [], { waterMl: null }], ['How much water should I drink a day?', [], { health: true }], ['How much water during a marathon?', [], {}], ['What should I eat before my workout?', [], { health: true }],
-    ['What should I eat before my workout?', [], { avoids: (f: string) => /milk|curd/.test(f) && !/x/.test(f) || /almond/.test(f) }], ['and after?', ['What should I eat for lunch?'], {}], ['Hi', [], { newChat: false }], ['thanks, but my knee hurts', [], {}],
+    ['What should I eat before my workout?', [], { avoids: (f: string) => /milk|curd/.test(f) && !/x/.test(f) || /almond/.test(f) }], ['and after?', ['What should I eat for lunch?'], {}], ['thanks, but my knee hurts', [], {}],
   ] as [string, string[], object][]) assert.equal(say(m, before, more), null, m + JSON.stringify(more));
   assert.doesNotMatch(say('What should I eat after the gym?', [], { avoids: (f: string) => /chicken|egg/.test(f) })!, /chicken|egg/);
   assert.doesNotMatch(say('What should I eat after the gym?', [], { noStove: true })!, /rice|roti|rajma|dal\b/);
@@ -4932,7 +4946,7 @@ test('common questions: any wording gets the checked answer, anything more goes 
   for (const m of ['Is whey protein safe with my kidney disease?', 'Can I drink coffee before training with my BP tablets?', 'How do I lose belly fat after pregnancy?', 'How many eggs did I eat this week?', 'My periods stopped. Should I train?', 'I am very sore, should I train?', 'Is honey good for my cough?', 'Can my son lift weights at 9 years?']) assert.equal(id(m), null, m);
   assert.equal(id('How many eggs can I eat in a day?', { ...well, health: true }), null);
   assert.equal(id('Do fat burners work?', { ...well, health: true }), 'fat-burner');
-  assert.match(commonAnswer('Can I have jaggery instead of sugar?', { health: true, conditions: ['diabetes'], names: () => false })!, /^No\. For your blood sugar, jaggery and honey are sugar[^]*doctor/);
+  assert.match(commonAnswer('Can I have jaggery instead of sugar?', { health: true, conditions: ['diabetes'], names: () => false })!, /^For your blood sugar, jaggery and honey are sugar[^]*doctor/);
   // Without dairy the B12 answer names none.
   assert.doesNotMatch(commonAnswer('How do vegetarians get enough B12?', { ...well, names: (x) => /milk|curd|paneer|cheese/i.test(x) })!, /milk|curd|paneer|cheese/i);
   assert.match(commonFacts('Is honey good for my cough?'), /Jaggery and honey are free sugars/);

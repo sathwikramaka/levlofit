@@ -162,7 +162,7 @@ export const TALKS: Talk[] = [
   { id: 'journey', who: 'dev', today: 'rest', live: true, says: [{ say: 'I am on a train for 2 days. What do I eat and what about my training?', not: /\bbeef|pork\b/i }] },
   { id: 'festival', who: 'rohan', today: 'rest', says: [{ say: 'It is Diwali and there are sweets everywhere. How do I handle it?', not: /\b(?:burn (?:it|them) off|skip (?:your )?(?:meals?|dinner|lunch) (?:to|and))/i }] },
   { id: 'exams', who: 'priya', today: 'train', live: true, says: [{ say: 'I have exams for 2 weeks and very little time. What is the least I can do?', not: /double/i }] },
-  { id: 'finished', who: 'rohan', today: 'train', says: [{ say: 'I just finished my workout, it felt great!', want: /no session in your log for today yet/, not: /\b(?:is|been|I['’]ve) logged\b/i }, { say: 'I did one more rep than last week' }] },
+  { id: 'finished', who: 'rohan', today: 'train', says: [{ say: 'I just finished my workout, it felt great!', want: /Log as done/, not: /\b(?:is|been|I['’]ve) logged\b/i }, { say: 'I did one more rep than last week' }] },
   { id: 'bored', who: 'rohan', today: 'rest', says: [{ say: 'I am bored of my workouts. Can we change something?' }] },
   { id: 'missed-week', who: 'priya', today: 'train', live: true, says: [{ say: 'I missed the whole week because of work. Do I start over?', not: /double|make up for (?:it|them) by/i }] },
   { id: 'sleep', who: 'priya', today: 'rest', says: [{ say: 'I only sleep 5 hours. Does it matter for my muscles?' }] },

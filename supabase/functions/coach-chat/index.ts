@@ -23,10 +23,10 @@ import {
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, dayOnly, insteadAnswer, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { buildFood, DAY_LEAD, ideaFigures, dayDraft, dayOnly, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
 import { commonFacts } from '../_shared/common-answers.ts';
-import { bare, instead, MESS_ASK, savedAnswer, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -38,7 +38,7 @@ import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LI
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
+import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
 import { doctorReply, emergencyOpen, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -671,7 +671,7 @@ export default {
         savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
         kitchen,
         kidney: saved.conditions.includes('kidney'),
-        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
+        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal', quick: d?.cook_time === 'minimal' || Number(/\b(\d+) ?min(?:ute)?s?\b[^.?!]*\b(?:cook|make|prepare)|\b(?:cook|make|prepare)\w*\b[^.?!]*\b(\d+) ?min/i.exec(message)?.slice(1).find(Boolean) ?? 60) < 20,
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: simple?.about ?? figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: planGoal, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
@@ -691,25 +691,32 @@ export default {
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
     // Asked for another answer (editFrom), they get the AI's.
-    const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, {
+    const them: Them = {
       firstName: String((profile.data as { display_name?: unknown } | null)?.display_name ?? '').trim().split(/\s+/)[0] || null, newChat: stored.length === 0,
       session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
       waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
       conditions: saved.conditions, names: (text) => restrictedMentions(text, terms).length > 0,
       pace: ((plan.data.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } } | null)?.timeline?.weightChange) ?? null,
+      days: loadedCheckins?.facts.daysPerWeek ?? null, review: loadedCheckins ? (first) => monthReview(loadedCheckins.facts, ((plan.data!.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } }).timeline?.weightChange) ?? null, isProgressTalk(message), first) : null,
       supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
-    });
+    };
+    const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them);
     // Asked the same again, the first answer did not help: the AI's turn.
     const fixed = moment ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     const ready = appHelp(message) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = null; // a meal the app put together
+    // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
+    const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
+    const sessionAsk = ownInjury ? 'With my injury, which exercises should I do today?' : message;
     // The same for a question the app's data answers whole (no-ai.ts), and for one where the code drops every word of the
     // AI's anyway (sets per muscle, a move, a swap): tried first on an empty draft, and only a complete answer counts.
-    if (!ready && !health && !pain && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
+    // A meal or a day of food is the same with a sore shoulder; an old injury has its own answer from their week.
+    const foodOnly = (later || !!pain) && ['meal', 'day', 'swap', 'figures', 'which'].includes(simpleQuestion(message, inputs.recentUserMessages)?.kind ?? ''), oldInjury = health?.ask === 'plan' && injuredAreas.size > 0;
+    if (!ready && (!health && !pain || foodOnly || oldInjury) && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
       const setTo = plan.data.input ? askedPlanChange(message) : null;
-      const write = (draft: string) => (smallTalk ? draft : ownSession(draft, message, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
+      const write = (draft: string) => (smallTalk ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
       const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
       const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
          || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
@@ -717,15 +724,26 @@ export default {
       simple = replaced ? null : simpleQuestion(message, inputs.recentUserMessages);
       // Their session with an injury, or a food their settings exclude, needs the AI's words and the checks on them.
       // With a health matter only the plain figure of a food needs no more than the food data.
-      if (simple && (careful && !['figures', 'which'].includes(simple.kind) || (simple.kind === 'session' ? injuredAreas.size : restrictedMentions(simple.about, terms).length))) simple = null;
+      if (simple && (careful && !['figures', 'which'].includes(simple.kind) && !(simple.kind === 'day' && !loadedCheckins?.facts.medicalHold && !loadedCheckins?.facts.pregnant) || (simple.kind === 'session' ? injuredAreas.size && !ownInjury : restrictedMentions(simple.about, terms).length))) simple = null;
       if (simple) {
-        const { limits, own } = foodSheet(), other = instead(message), mess = MESS_ASK.test(bare(message)), meal = simple.kind === 'meal' ? mealAnswer(message, simple.slot!, figures, limits, sheet.meals) : other ? insteadAnswer(other, message, figures, limits) : mess ? messAnswer(figures, limits) : null, text = simple.kind === 'meal' || other || mess ? meal ?? '' : buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
-        if (meal) codeDraft = meal;
+        const { limits, own } = foodSheet(), other = instead(message), mess = MESS_ASK.test(bare(message)), rotis = ROTI_ASK.test(bare(message)), meal = simple.kind === 'meal' ? rotis ? mealAnswer('lunch with roti', 'lunch', figures, limits, sheet.meals)?.replace(/^[^\n]*/, ROTI_LEAD) ?? null : mealAnswer(message, simple.slot!, figures, limits, sheet.meals) : other ? insteadAnswer(other, message, figures, limits) : mess ? messAnswer(figures, limits) : null, days = stored.filter((m) => m.role === 'assistant' && m.content.includes(DAY_LEAD)).length, food = simple.kind === 'day' && days < 4 ? dayDraft(message, figures, limits, days) : null, dish = simple.kind === 'recipe' ? recipeDraft(recipeAsk(bare(message)) ?? '', message, figures, limits) : null, cheap = simple.kind === 'gap' ? listLead(message) : null, ideas = simple.kind === 'figures' && THAT.test(bare(message)) ? ideaFigures(limits.last ?? '') : null
+          , text = simple.kind === 'meal' || other || mess ? meal ?? '' : ideas ? ideas : simple.kind === 'recipe' ? dish ? buildFood(dish, figures, limits, own, sheet.meals) : '' : cheap ? `${cheap}\n\n${buildFood(NO_DRAFT, figures, { ...limits, message: 'How do I get more protein from food?' }, own, sheet.meals).replace(NO_DRAFT, '').trim()}` : simple.kind === 'day' ? food ? `${DAY_LEAD}\n\n${buildFood(food, figures, limits, own, sheet.meals)}` : '' : buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
+        if (meal) codeDraft = meal; else if (food || dish || cheap || ideas) codeDraft = text;
         // Asked the same again, the first answer did not help: the AI's turn.
-        if (!simple.wants.test(text) || /\bno checked figures\b/i.test(text) || stored.some((m) => m.role === 'assistant' && (/^(?:figures|sum)$/.test(simple!.kind) ? m.content.split('\n\n')[0] === text.split('\n\n')[0] : m.content.includes(text.split('\n')[0])))) simple = null; // two questions about the same foods start alike (live v95)
+        if (!ideas && !ownInjury && !simple.wants.test(text) || ownInjury && !/injur|knee|shoulder|ankle|wrist|back/i.test(text) || /\bno checked figures\b/i.test(text) || !/^(?:day|session)$/.test(simple.kind) && stored.some((m) => m.role === 'assistant' && (/^(?:figures|sum)$/.test(simple!.kind) ? m.content.split('\n\n')[0] === text.split('\n\n')[0] : m.content.includes(text.split('\n')[0])))) simple = null; // two questions about the same foods start alike (live v95)
       }
-      codeOnly = !!replaced || simple !== null;
+      // "Today's workout and what to eat after it": the session comes from their week below, the food from the saved answer.
+      const after = !simple && session !== null && !injuredAreas.size && !careful && AFTER_TOO.test(bare(message)) ? savedAnswer('What should I eat after my workout?', [], them) : null;
+      if (after) {
+        const { limits, own } = foodSheet();
+        codeDraft = `${ownSession(NO_DRAFT, 'What is my workout today?', sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, true, injuredAreas, inputs.lifts ?? []).replace(NO_DRAFT, '').trim()}\n\n**After it:** ${buildFood(after, figures, { ...limits, message: 'What should I eat after my workout?' }, own, sheet.meals)}`;
+      }
+      if (oldInjury && dropped.includes(PROBE)) simple = null;
+      codeOnly = (!!replaced && !foodOnly) || simple !== null || after !== null;
     }
+    // An easier session needs no AI either: the offer, its card and the lighter table are all the app's.
+    const easier = !ready && !codeOnly && !health && !pain && !currentTalk && lighterDay !== null && editFrom === null && asksLighter(message) && !isFoodTalk(message);
+    if (easier) codeOnly = true;
     if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
     let llm: LlmResult = ready || codeOnly ? { ok: true, text: ready ?? codeDraft ?? NO_DRAFT, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
       : await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
@@ -817,7 +835,8 @@ export default {
     LIGHTER_LINE.lastIndex = 0;
     raw = raw.replace(LIGHTER_LINE, '').trim();
     // No AI to say it: the same offer in fixed words, beside its card.
-    if (busy && wantsLighter && lighterDay !== null && !changedToday) raw = 'Yes, take it easier today: one set fewer on each move, and stop every set with 3 or more reps left. Confirm it below and today\'s session changes; until then it stays as it is. If even the warm-up feels hard, rest today.';
+    if (easier && changedToday) raw = changes.lighter.includes(lighterDay!) ? '' : 'You moved today\'s session, so today is free. Rest, and do it on its new day.';
+    if ((busy || easier) && wantsLighter && lighterDay !== null && !changedToday) raw = 'Yes, take it easier today: one set fewer on each move, and stop every set with 3 or more reps left. Confirm it below and today\'s session changes; until then it stays as it is. If even the warm-up feels hard, rest today.';
     if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null && !changedToday }));
     // And a move line: kept only for a rest day that was offered.
     // The days and the card come from code; the AI's own words stay only for what else they asked.
@@ -867,7 +886,10 @@ export default {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
           ...raw.split('\n').filter((l) => l.includes('|') || !/\blighter\b|\bsets?\b|\bwarm-?up\b|:[*_\s]*$/i.test(l))].join('\n');
       }
-      if (!smallTalk && !pain) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuredAreas, inputs.lifts ?? []);
+      if (!smallTalk && !pain) {
+        const table = (draft: string, ask: string) => ownSession(draft, ask, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuredAreas, inputs.lifts ?? []);
+        raw = easier && !changedToday && sheet.week ? `${raw}\n\n${table(NO_DRAFT, 'What is my workout today?').replace(NO_DRAFT, '').trim()}` : table(raw, sessionAsk);
+      }
       const { limits, own, person, eats, takes } = foodSheet();
       let written = codeDraft ?? buildFood(dayOnly(raw, message), figures, limits, own, sheet.meals);
       // A table that holds the whey itself.

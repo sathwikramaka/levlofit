@@ -917,6 +917,26 @@ export function withLogFacts(reply: string, f: Pick<CheckinFacts, 'today' | 'day
     .replace(/\b(train|training|work out|exercise)( \*{0,2})every (?:single )?(?:week)?day\b/gi, (m, verb: string, gap: string) => (f.daysPerWeek > 0 && f.daysPerWeek < 5 ? `${verb}${gap}on your ${f.daysPerWeek} planned days a week` : m));
 }
 
+/**
+ * "How am I doing this month?", "What should I improve first?": counted from their logs. The AI told someone with half
+ * their sessions done that Health Connect was the thing to fix (question rounds 2026-12-24). [weights]: weigh-ins were read.
+ */
+export function monthReview(f: CheckinFacts, pace: { direction: string; kgPerWeek: number[] } | null, weights: boolean, firstOnly = false): string {
+  const days = Math.max(1, Math.min(28, daysBetween(dayOf(f.planCreatedAt), f.today) + 1)), recent = (d: string) => { const ago = daysBetween(d.slice(0, 10), f.today); return ago >= 0 && ago < days; };
+  const done = f.workouts.filter((w) => recent(w.day)).length, planned = Math.max(1, Math.round((f.daysPerWeek * days) / 7)), pts = f.weights.filter((w) => recent(w.day)), pct = weeklyTrendPct(pts);
+  const kg = pct === null ? null : Math.round(pct * (pts.at(-1)?.kg ?? 0) / 10) / 10, food = f.foodDays.filter((d) => recent(d.day)).length, steady = kg !== null && Math.abs(kg) < 0.1;
+  const aim = pace && /^(?:gain|loss|lose)$/.test(pace.direction) && pace.kgPerWeek.length === 2 ? ` Your plan aims to ${pace.direction === 'gain' ? 'gain' : 'lose'} ${pace.kgPerWeek[0]} to ${pace.kgPerWeek[1]} kg a week.` : '';
+  const first = done < planned * 0.75 ? `**Improve first: getting to your sessions.** You logged ${done} of about ${planned}, and nothing else on this list matters as much. If the days do not fit your week, tell me how many you can really do, and I will change the plan.`
+    : weights && pts.length < 4 ? '**Improve first: weigh in more regularly.** Once or twice a week in the morning is enough. Without it nobody can see whether your food fits your goal.'
+    : food < days / 4 ? '**Improve first: log your food on a few days.** Three ordinary days a week show whether you reach your protein.'
+    : '**Improve first: small steps in your log.** Your sessions and your logging are on track, so add a rep here and there, and a little weight when you reach the top of the range in every set.';
+  if (firstOnly) return `Going by your logs of the ${days === 28 ? 'last 4 weeks' : `${days} days since your plan started`}:\n\n${first}`;
+  const span = days === 28 ? 'last 4 weeks' : `${days} days since your plan started`;
+  return [`**Your ${span}, from your logs**`, '', `- **Training:** ${done} ${done === 1 ? 'session' : 'sessions'} logged. Your plan has ${f.daysPerWeek} a week, so about ${planned}.`,
+    ...(weights ? [`- **Weight:** ${kg === null ? `too few weigh-ins to see a trend (${pts.length}).` : steady ? 'about steady.' : `${kg > 0 ? 'up' : 'down'} by about ${Math.abs(kg)} kg a week.`}${aim}`] : []),
+    `- **Food diary:** ${food} of ${days} days logged.`, '', first].join('\n');
+}
+
 export const COACH_RULES = `COACH BRIEF is computed by the app from this person's own logs; use it as a coach who watched their week, never recompute it.
 - Only logged things happened. A day with nothing logged is unknown: never assume a session, a meal or a weigh-in that is not in the brief, and never praise or judge training you cannot see.
 - When the answer needs data the brief does not have, ask them to log it (a session, 3 weigh-ins over 2 weeks, a full day of food) instead of guessing.
