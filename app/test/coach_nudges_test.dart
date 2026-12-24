@@ -120,6 +120,13 @@ void main() {
     expect(on(l, 0).length, 2);
   });
 
+  test('the weigh-in is asked for after a missed session, at one message a day, and on a Sunday', () {
+    bool asked(List<Nudge> l, int day) => l.any((n) => n.at.day == 4 + day && n.body.contains('Weigh in'));
+    expect(asked(planNudges(facts(weighIn: DateTime.tuesday), prefs(), at(0, 20)), 1), isTrue, reason: 'Monday was missed');
+    expect(asked(planNudges(facts(weighIn: DateTime.monday), prefs(perDay: 1), at(0, 6)), 0), isTrue);
+    expect(asked(planNudges(facts(weighIn: DateTime.sunday, logged: {0, 2, 4}, active: 4), prefs(perDay: 1), at(5, 6)), 6), isTrue);
+  });
+
   test('switched-off kinds never come', () {
     final l = planNudges(facts(), prefs(perDay: 4, off: {...NudgeKind.values}..remove(NudgeKind.water)), at(0, 6));
     expect(l.map((n) => n.kind).toSet(), {NudgeKind.water});

@@ -180,8 +180,8 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
           NudgeKind.missed,
           missed >= 2 ? hi('two sessions slipped') : hi('yesterday\'s session is still open'),
           missed >= 2
-              ? 'That happens. Start again small${next == null ? '' : ': $next'}, one set fewer on each move. If you trained, log it.'
-              : 'One missed day changes nothing.${next == null ? '' : ' Do ${next == 'today' ? 'today\'s session' : '$next\'s session'} as planned, without adding extra.'} If you trained, log it.');
+              ? 'That happens. Start again small${next == null ? '' : ': $next'}, one set fewer on each move. If you trained, log it.$weigh'
+              : 'One missed day changes nothing.${next == null ? '' : ' Do ${next == 'today' ? 'today\'s session' : '$next\'s session'} as planned, without adding extra.'} If you trained, log it.$weigh');
     } else if (!done) {
       final breakfast = meals['Breakfast'], w = f.workoutAt;
       // The day ahead; what they lifted last time comes with the workout's own message, when there is one.
@@ -208,6 +208,11 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
           : '${n == 0 ? 'A quiet week.' : '$n of $planned sessions done.'}${next == null ? '' : ' Next up: $next.'} Two minutes to look back.';
       add(NudgeKind.weekly, hi('how was your week?'), weekly);
       if (todo.isNotEmpty && todo.last.kind == NudgeKind.weekly) todo.insert(0, todo.removeLast()); // first on a Sunday
+    }
+    // The weigh-in was asked for on this day, so the message that carries it is not the one the daily number drops.
+    if (weigh.isNotEmpty) {
+      final i = todo.indexWhere((n) => n.kind == NudgeKind.morning || n.kind == NudgeKind.missed);
+      if (i > 0) todo.insert(0, todo.removeAt(i));
     }
     if (today && done && !f.noTraining) {
       final monday = _plus(day, 1 - wd), n = f.logged.where((d) => !d.isBefore(monday)).length;

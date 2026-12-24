@@ -40,6 +40,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 1. Two a day by default, one to four by choice. A message that was sent counts even when its subject is done later.
 2. Most useful first: the week (on Sunday), the session, a missed session or the morning plan, a best, dinner, water, lunch.
 3. Each message carries at least one fact of theirs: name, session, last lift, planned meal, litres, sessions done.
+   On the weigh-in day the morning message, or the one after a missed session, asks for it and goes first.
 4. What is done is never asked for: every log writes the coming days again.
 5. Nothing about body weight, health, injury or pregnancy: a lock screen can be read by others. With a medical hold,
    pregnancy or pain logged in the last 7 days there is no training message, and the reason is not said.

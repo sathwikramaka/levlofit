@@ -531,7 +531,7 @@ export function withoutFalseLogged(reply: string, message: string, logged: boole
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   if (!cut && !(finished && logged === false)) return reply;
   const opened = cut && finished && !/^(?:great|well|nice|good|congrat|awesome|strong)/i.test(text) ? `Well done.${text ? `\n\n${text}` : ''}` : text;
-  return logged === false ? `${opened}\n\nI see no session in your log for today yet. If you have not logged it, tap **Log as done** on today's workout in the **Today** tab, so it counts.`.trim() : opened || 'Well done.';
+  return logged === false ? `${opened}\n\nI see no session in your log for today yet. If you have not logged it, open the **Today** tab and tap **Log as done**, so it counts.`.trim() : opened || 'Well done.';
 }
 /** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
 export function overateAnswer(message: string, gaining: boolean): string | null {

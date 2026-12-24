@@ -941,7 +941,11 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                         ],
                         const SizedBox(height: 14),
                         Text('Weigh-in day', style: t.titleMedium),
-                        Text('Asked in that morning\'s message.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        Text(
+                            _nudges.off.contains(NudgeKind.morning) || inQuietHours(_nudges, nudgeTime(_nudges, NudgeKind.morning))
+                                ? 'Asked in the Morning plan message, which is off or in your quiet hours.'
+                                : 'Asked in that morning\'s message.',
+                            style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         const SizedBox(height: 6),
                         Wrap(spacing: 6, runSpacing: 6, children: [
                           for (final d in const [null, 1, 2, 3, 4, 5, 6, 7])
