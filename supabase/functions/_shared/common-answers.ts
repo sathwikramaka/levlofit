@@ -569,6 +569,176 @@ If you feel better with less of it, eat less of it. That is a matter of taste, n
     source: 'International Society of Sports Nutrition, diets and body composition, 2017',
   },
   {
+    id: 'overload', need: [/\bprogressive(?:ly)? overload\w*\b|\b(?:when|how) (?:do|should|can|to|must) (?:i )?(?:add|increase|raise|go up in) (?:more |the |my )?(?:weights?|load)\b/], words: 'progressive overload overloading mean meaning important explain when add increase raise go up more weight weights load lifts exercise exercises gym training lifting',
+    not: /\b(?:body\w*|gain|protein|my weight|kgs?|kilos?)\b/,
+    fact: 'Progressive overload: the hard, well-performed work a muscle does goes up over time. Default: same load, add reps until every set reaches the top of the range, then the smallest load step.',
+    answer: `Progressive overload means that the hard, well-done work of a muscle goes up over time. Without that, the same work only keeps what you have.
+
+1. **Keep the weight** and add reps until every set reaches the top of your range with good form.
+2. **Then add the smallest step** your gym has. Your reps drop back to the bottom of the range, and that is the method working.
+3. **Start again.** Your log tells you when it is time.
+
+Cutting your rest, adding more exercises or doing half reps with more weight feels harder, but it is not progress.`,
+    source: 'Levlofit Handbook, Progressive overload',
+  },
+  {
+    id: 'rir', need: [/\brir\b|\breps? (?:in reserve|left in the tank)\b|\bleft in the tank\b/], words: 'rir rep reps reserve left tank mean meaning stand stands 1-3 1 2 3 explain in the what does number training plan set sets',
+    fact: 'RIR = reps in reserve: how many more good reps the person could have done at the end of a set. 0 is failure.',
+    answer: `RIR means reps in reserve: how many more good reps you could have done when you stopped the set.
+
+- **3 left:** you stop while it is still fairly comfortable.
+- **1 left:** one more good rep, and that would have been all.
+- **0 left:** the next rep would not go up. That is training to failure.
+
+Your plan writes it as "left in the tank". If you are unsure, do the last set of an exercise until your form is about to change, and see how far off your guess was.`,
+    source: 'Levlofit Handbook, Welcome',
+  },
+  {
+    id: 'free-weights', need: [/\b(?:machines?|smith)\b|\bdumbbells?\b[^.?!]*\bbar(?:bell)?s?\b|\bbar(?:bell)?s?\b[^.?!]*\bdumbbells?\b/, /\b(?:better|worse|best|vs|versus|or|difference|than|as good|build|enough)\b/], words: 'machine machines smith dumbbell dumbbells barbell barbells bar free weight weights better worse best vs versus or difference than as good build enough chest back legs shoulders press bench muscle muscles strength growth training exercises work',
+    fact: 'ACSM 2026: strength gains did not depend on free weights versus machines; for muscle growth there is not enough data to pick one.',
+    answer: `Neither is clearly better. The American College of Sports Medicine compared free weights and machines: strength did not depend on which one people used, and for muscle growth there is not enough data to name a winner.
+
+So choose by what helps you most:
+
+- **You can move well and add weight step by step:** that exercise is the right one.
+- **Barbell:** small steps and heavy loads are easy to set up.
+- **Dumbbells:** each arm has to do its own share.
+- **Machine:** easy to learn, and practical when you train alone.
+
+Stay with one version for several weeks, so your log can show progress.`,
+    source: 'American College of Sports Medicine, resistance training, 2026; Levlofit Handbook, Building a push session',
+  },
+  {
+    id: 'fasted', need: [/\b(?:empty stomach|khali pet|fasted|without (?:eating|food|breakfast)|before breakfast)\b/, /\b(?:train\w*|work-?out|gym|exercis\w*|run|running|lift\w*|cardio)\b/], words: 'empty stomach khali pet fasted without eating food breakfast before train training workout work gym exercise exercising run running lift lifting cardio morning early subah sakte sakta sakti hai hu fine burn more fat better',
+    not: /\b(?:faint\w*|dizzy|shaky|ramadan|vrat)\b/,
+    fact: 'Training without eating first is a choice of schedule. Eat a protein meal soon after; the day\'s total matters most.',
+    answer: `You can. Training without eating first is a question of what fits your morning, not of better or worse results. What you eat over the whole day decides.
+
+- **Afterwards:** have a meal with protein soon, because the last one was the evening before.
+- **If you feel weak or your sets get worse,** eat something small first, such as a banana.
+- **If you feel dizzy or shaky,** stop, sit down and eat something. If it happens again, see a doctor.`,
+    source: 'Levlofit Handbook, Meal timing and Training answers; International Society of Sports Nutrition, nutrient timing, 2017',
+  },
+  {
+    id: 'meal-count', need: [/\b(?:(?:\d|two|three|four|five|six|small|more|many|frequent) (?:small |big |large )?meals?|meal frequency|eat every (?:\d|two|three|four|few) hours|eat (?:more )?often)\b/, /\b(?:better|best|metabolism|should|how many|need|lose|burn|good|faster)\b/], words: '2 3 4 5 6 two three four five six small big large more many frequent meals meal frequency eat eating every often hours 3 better best metabolism should how need lose burn good faster fat weight loss muscle or than day speed up times',
+    not: /\b(?:protein|sugar|diabet\w*)\b/,
+    fact: 'The number of meals is a practical choice: it has shown limited effect on weight and body composition. Protein is best spread over three or four meals.',
+    answer: `The number of meals is up to you. Changing it has shown little effect on weight and body fat, so six small meals do not beat three normal ones.
+
+- **Most people do well with three meals and a snack.** That also spreads your protein over the day.
+- **Choose what keeps you full:** if small meals leave you hungry all day, eat fewer and bigger ones.
+- **What counts** is your total for the day, not the number of plates.`,
+    source: 'International Society of Sports Nutrition, nutrient timing, 2017',
+  },
+  {
+    id: 'why-sore', need: [/\b(?:sore|soreness|doms)\b/, /\b(?:why|normal|what is|mean|reason)\b/], words: 'why so sore soreness doms normal what is mean reason muscles muscle after workout gym training leg legs day always every very still two days later',
+    not: /\b(?:not sore|never sore|no soreness|knee|back|shoulder|joint|chest pain|throat|neck|eyes?|week|weeks)\b/,
+    fact: 'Soreness a day or two after training comes from hard or unfamiliar exercise. It is less after the same session is repeated, and it is no score for a good workout.',
+    answer: `That ache a day or two after training comes from exercise that was hard or new for your body. It is normal, and it is not a score for how good the session was.
+
+- **It gets better by itself:** when you repeat the same session a week or two later, you will usually be less sore.
+- **Sore today?** Train another muscle, or do an easier session.
+- **Do not chase it.** Look at your log to see whether you are getting better.
+
+A sharp pain, a swollen joint or an ache that does not fade within a week is something else: see a doctor.`,
+    source: 'Wiecha, Sports Medicine, 2025; Levlofit Handbook, Muscle soreness',
+  },
+  {
+    id: 'easy-run', need: [/\b(?:easy|slow|long) (?:runs?|running|jog\w*)\b|\b(?:run\w*|jog\w*) (?:easy|slow\w*)\b/, /\b(?:pace|fast|slow|speed|how)\b/], words: 'easy slow slowly long run runs running jog jogging pace fast speed how',
+    not: /\bhow (?:long|far|many|often)\b/,
+    fact: 'Easy runs: a pace where the person can still talk in full sentences. Most running in a week is easy.',
+    answer: `Slow enough to talk in full sentences. If you can only get out single words, slow down, or walk for a minute.
+
+It will feel too slow at first, and that is right: most of a running week is easy running, with a little faster work added once that feels steady. I cannot give you a pace per kilometre without knowing your recent runs.`,
+    source: 'Levlofit Handbook, Running and Endurance training',
+  },
+  {
+    id: 'hungry', need: [/\b(?:hungry|hunger|starving|bhook)\b/, /\b(?:always|constantly|all (?:the time|day)|so|still|very|stop|feel\w*|control|reduce|night)\b/], words: 'hungry hunger starving bhook always constantly all time day so still very stop feel feeling control reduce at night evening diet cutting losing weight while on after dinner',
+    not: /\b(?:not|never|thirst\w*|shak\w*|dizz\w*)\b/,
+    fact: 'Some hunger is normal in a calorie deficit; protein, vegetables, fibre and enough sleep help. Constant hunger with low energy is a sign to slow the diet.',
+    answer: `Some hunger is normal, most of all while you lose weight. These help most:
+
+- **Protein in every meal,** also at breakfast.
+- **Fill half the plate with vegetables,** and choose whole fruit and pulses often. The fibre keeps you full.
+- **Do not save calories for the evening.** Eat your planned meals at regular times.
+- **Sleep enough.** Short nights make a diet harder.
+
+If you are hungry all day for more than a week, with poor sleep or little energy, your diet is too strict. Tell me, and we slow it down.`,
+    source: 'Levlofit Handbook, Weight change answers and Under-eating',
+  },
+  {
+    id: 'iron', need: [/\biron\b/, /\b(?:enough|more|get|foods?|sources?|rich|increase)\b/], words: 'iron enough more get getting food foods source sources rich increase vegetarian vegan diet from which what',
+    not: /\b(?:tablets?|supplements?|deficien\w*|anaemi\w*|anemi\w*|low|pills?|pumping)\b/,
+    fact: 'Iron from plants is less well absorbed; a vitamin C source with the meal helps, tea or coffee with it reduces absorption. Iron tablets only for a confirmed deficiency.',
+    answer: `Eat iron-rich plant foods often, and help your body to take the iron up:
+
+- **Foods:** dal, chana, rajma, green leafy vegetables and whole grains.
+- **Add vitamin C to that meal:** lemon juice on the dal, a tomato salad or a guava. Iron from plants is taken up less well, and this helps.
+- **Keep tea and coffee away from the meal.** They reduce how much you take up.
+
+Do not take iron tablets on a guess: too much iron is harmful. If you are often tired or short of breath, or have heavy periods, ask a doctor for a blood test.`,
+    source: 'Levlofit Handbook, Nutrition fundamentals and Supplements',
+  },
+  {
+    id: 'multivitamin', need: [/\bmulti-?vitamins?\b/], words: 'multivitamin multivitamins multi-vitamin tablet tablets take need daily every day worth necessary gym',
+    fact: 'A multivitamin is at most low-cost cover for a narrow diet; it does not replace food.',
+    answer: `Most people who eat a varied diet do not need one. A multivitamin is at best a cheap safety net when your diet is narrow, and it does not replace food.
+
+- **Better first step:** different vegetables, fruit, pulses and whole grains over the week.
+- **B12 is the exception:** if you eat no animal foods at all, you need foods with added B12 or a supplement.
+- **Not sure whether you lack something?** A blood test through your doctor tells you more than a tablet.
+
+If you take medicines, are pregnant or have a health condition, ask your doctor or pharmacist first.`,
+    source: 'Levlofit Handbook, Supplements',
+  },
+  {
+    id: 'weak-side', need: [/\b(?:one|left|right) (?:arm|leg|side|hand|chest|shoulder|biceps?)\b/, /\b(?:weaker|stronger|smaller|bigger|imbalance|uneven)\b/], words: 'one left right arm leg side hand chest shoulder bicep biceps weaker stronger smaller bigger imbalance uneven other than fix',
+    not: /\b(?:pain|hurts?|numb\w*|suddenly|tingl\w*|injur\w*|surgery)\b/,
+    fact: 'For a weaker side: single-arm and single-leg moves, weaker side first; it sets reps and weight, the stronger side matches.',
+    answer: `A small difference between the sides is common. This evens it out:
+
+- **Use single-arm and single-leg moves,** such as a one-arm dumbbell row or lunges.
+- **Start with the weaker side.** It sets the weight and the reps, and the stronger side does the same and no more.
+- **Film your barbell lifts** now and then, so you see whether you lean or twist to the stronger side.
+
+If the weakness came on suddenly, or with numbness, tingling or pain, see a doctor.`,
+    source: 'Levlofit Handbook, Your muscles, mapped',
+  },
+  {
+    id: 'lift-warmup', need: [/\bwarm(?:ing)?[ -]?up\b/, /\b(?:deadlifts?|squats?|bench|press\w*|rows?|lifting|lift|weights?|gym|leg day|heavy)\b/], words: 'warm up warming warmup warm-up deadlift deadlifts squat squats bench press presses rows row lifting lift weights gym leg day heavy sets good proper right before',
+    not: /\b(?:skip|run\w*|how long)\b/,
+    fact: 'Warm-up: a few minutes of light activity, moving stretches, then warm-up sets of the lift itself with rising loads. The warm-up sets matter most.',
+    answer: `The best warm-up for a lift is the lift itself, with less weight.
+
+1. **Get warm:** 3 to 5 minutes of easy movement, such as a brisk walk or cycling.
+2. **Move the joints you need:** easy squats, hip circles or arm circles. No long, still stretches now.
+3. **Warm-up sets:** first the empty bar or a light weight, then two or three sets with more weight and fewer reps, until you are at your working weight.
+
+Later exercises in the session need only one or two light sets. Short of time? Cut step 1, not the warm-up sets. They also show you how the day is going: if a normal weight feels heavy, go lighter today.`,
+    source: 'Levlofit Handbook, Warm-up and mobility',
+  },
+  {
+    id: 'sugar-limit', need: [/\b(?:sugars?|sweets?|cheeni)\b/, /\b(?:how much|limit|max\w*|per day|a day|daily|allowed)\b/], words: 'how much sugar sugars sweets cheeni added free limit maximum max per day a daily allowed ok okay healthy can eat have take in one tea teaspoons spoons',
+    not: /\b(?:blood|fasting|level|low|my sugar|diabet\w*|fruit|jaggery|honey|did|today)\b/,
+    fact: 'WHO: free sugars under 10% of the day\'s energy, about 50 g or 12 level teaspoons at 2,000 kcal. Fruit juice counts, whole fruit does not.',
+    answer: `Keep it under 10% of your day's energy. That is the World Health Organization's limit: about 50 g, or 12 level teaspoons, for someone who eats about 2,000 kcal. Less is fine.
+
+- **It counts all of these:** sugar in tea and sweets, honey, jaggery, soft drinks and also fruit juice.
+- **It does not count** whole fruit and plain milk.
+- **Easiest place to start:** sweet drinks, and one spoon less in every cup of tea.`,
+    source: 'World Health Organization, healthy diet',
+  },
+  {
+    id: 'salt-limit', need: [/\b(?:salt|sodium|namak)\b/, /\b(?:how much|limit|max\w*|per day|a day|daily|allowed|too much)\b/], words: 'how much salt sodium namak limit maximum max per day a daily allowed ok okay healthy can eat have take in one too teaspoons',
+    not: /\b(?:before|after|during|training|workout|sweat\w*|did|today)\b/, anyone: true,
+    fact: 'WHO: under 5 g of salt a day for adults, just under a teaspoon, all food included.',
+    answer: `Less than 5 g of salt a day, just under a teaspoon. That is the World Health Organization's limit for adults, and it includes the salt that is already in your food.
+
+- **Where it hides:** pickles, papad, namkeen, instant noodles, sauces and ready meals.
+- **At home:** cook with less, and use lemon, jeera, garlic and herbs for taste. Taste first, then salt.`,
+    source: 'World Health Organization, sodium reduction',
+  },
+  {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
     not: /\b(?:son|daughter|child|kids?|month|weeks?|kg)\b/,
     fact: 'Strength training suits older adults; WHO: from 65, varied activity with balance and strength on 3 or more days a week, because it helps prevent falls. It is never too late to start.',
@@ -684,7 +854,7 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (c.id === 'jaggery' && sugar) return `${SUGARS}\n\n*Source: American Diabetes Association, carbohydrates; World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
-  return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : ''}\n\n*Source: ${c.source}.*`;
+  return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;
 }
 
 /** What is known about the topics the message touches, for the AI. At most two, or the free limit suffers. */

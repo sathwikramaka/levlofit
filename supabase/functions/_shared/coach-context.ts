@@ -449,7 +449,7 @@ export function crashAnswer(message: string, kcal: number, pace: unknown, gainin
  */
 export function eventAnswer(message: string, gaining: boolean, terms: string[], eatsMeat: boolean): string | null {
   const m = message.toLowerCase(), festival = !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet)\b/.test(m);
-  if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|diwali|deepavali|holi|eid|christmas|onam|pongal|festival)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|everywhere|is here|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|sweets?|manage|handle)\b/.test(m)
+  if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|diwali|deepavali|holi|eid|christmas|onam|pongal|festival)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|at (?:a|an|the|my)|everywhere|is here|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|sweets?|manage|handle)\b/.test(m)
     || /\b(?:work-?out|train\w*|alcohol|drink\w*|beer|wine|yesterday|ate|overate|recipe|cook|host\w*|pain|sugar|diabet\w*|insulin|medicine|allerg\w*)\b/.test(m)) return null;
   const foods = [...(eatsMeat ? ['tandoori chicken', 'grilled fish'] : []), 'paneer tikka', 'dal', 'chana', 'rajma', 'curd'].filter((f) => !restrictedMentions(f, terms).length).slice(0, 4);
   if (festival) return ['Enjoy the festival. A few sweets do not undo your plan, so there is nothing to pay back after them.',
@@ -580,7 +580,7 @@ export function weightJumpAnswer(message: string, goal: string | null, health: b
   if (m.length > 200 || !/\b(?:weight|scales?|wazan|vajan|wajan|kgs?|kilos?)\b/.test(m)) return null;
   const up = /\b(?:weight|scales?|i|i'm|i've|am|have)\b[^.?!]*\b(?:went up|gone up|going up|goes up|jumped|increased|rose|shot up|is up|up (?:by )?\d|gained|put on|heavier)\b|\bdid i (?:gain|put on)\b|\b(?:wazan|vajan|wajan|weight)\b[^.?!]*\b(?:badh|bad|barh)\w*\b/.test(m);
   const soon = /\b(?:this|a|one|in a|last) week\b|\bovernight\b|\b(?:since )?yesterday\b|\btoday\b|\b(?:in|over|within) (?:a |one |two |three |four |five |six |1|2|3|4|5|6|a few |few |couple )?\s*(?:days?|day)\b|\bsuddenly\b|\bhafte\b|\bek din\b/.test(m);
-  const why = /\b(?:why|what happened|is (?:it|that|this) (?:normal|fat|bad|ok|okay)|normal\?|worried|should i worry|kyu|kyun|kyon|even though|but i)\b/.test(m);
+  const why = /\b(?:why|what happened|is (?:it|that|this) (?:normal|fat|bad|ok|okay)|normal\?|worried|should i worry|overnight|kyu|kyun|kyon|even though|but i)\b/.test(m);
   const kg = [...m.matchAll(/(\d+(?:\.\d+)?)\s*(?:kgs?|kilos?)\b/g)].map((x) => Number(x[1]));
   // Other causes or a bigger change are not for a saved answer.
   if (!up || !soon || !why || kg.some((n) => n > 2) || /\b(?:swell\w*|swollen|breath\w*|pregnan\w*|pills?|tablets?|medic\w*|steroids?|thyroid|pcos|periods?|creatine|muscle|waist|months?|years?|calori\w*|kcal|protein|(?:how much|what) (?:should|can|do|must) i eat|plan (?:my|a)|menu|change my)\b/.test(m)) return null;

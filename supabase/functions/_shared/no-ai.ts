@@ -6,13 +6,13 @@ import { commonAnswer } from './common-answers.ts';
 import { SUPPLEMENTS } from './coach-context.ts';
 import { onlyFoods, readPlate, recipeAsk } from './food-facts.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
-import { isOwnSession, spelled } from './session-table.ts';
+import { english, isOwnSession, spelled } from './session-table.ts';
 
 /** `about`: the question in full words, for a follow-up like "and paneer?". `wants`: what a complete answer has. */
 export type Simple = { kind: 'day' | 'recipe' | 'swap' | 'session' | 'figures' | 'sum' | 'why' | 'which' | 'meal' | 'gap'; about: string; wants: RegExp; slot?: string };
 
 /** The question without a greeting before it or a thank you after it. */
-export const bare = (message: string) => message.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+export const bare = (message: string) => english(message).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
   .replace(/^(?:(?:hi|hey|hello|namaste|ok|okay|so|and|also|now|then|well|coach|bro|please|pls|plz|actually|bhai|yaar|fine|(?:please )?forget (?:that|it|about (?:that|it)))[\s,!.]+)+/, '')
   .replace(/^(?:can|could|will|would) you (?:please )?(?=(?:tell|show|give) me\b)/, '').replace(/^(?:tell|give) me (?:please )?/, '')
   .replace(/(?:[\s,.!?]+(?:please|pls|plz|thanks|thank you|bro|coach|yaar))*[\s?.!]*$/, '');
@@ -71,6 +71,14 @@ export function dayAsk(message: string): boolean {
 }
 // "I don't like oats. Change breakfast.", "Swap the lunch for something without rice."
 const SWAP_MEAL = /^(?:(?:i (?:do not|don['’]?t|dont) (?:like|want|eat|have) [a-z ]{3,20}[.,!]? (?:so |please )?)?(?:please )?(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner)|(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner) (?:for|to|with) (?:something|one|a meal|anything) without (?:any )?[a-z ]{3,20})$/;
+/** "Is peanut butter good for me?" from someone who leaves peanuts out: the AI told them to log a spoon of it (fresh questions 2026-12-24). */
+export function excludedAnswer(message: string, foods: string[]): string | null {
+  if (!foods.length || message.length > 90 || !/^(?:is|are|can|could|should|may|how about|what about|do i need)\b/.test(bare(message)) || /\b(?:instead|replac\w*|without|recipe|allerg\w*|why|remove|change|settings?)\b/i.test(message)) return null;
+  const all = foods.filter((f) => !foods.some((x) => x !== f && x.includes(f))), one = all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
+  return `Your food settings leave out ${one}, so I do not suggest it. If you are allergic, stay away from it, also in small amounts, and read the label of ready-made food.
+
+Has that changed? Update it under Food in **Build my plate**, and I plan with it from then on. Or ask me what to have in its place.`;
+}
 export const AFTER_TOO = /^(?:show|what(?:'s| is))? ?(?:me )?(?:my |the )?(?:today's )?(?:work-?out|session)(?: (?:for )?today)? and what (?:to|should i|can i|do i) eat after(?:wards?| it| that)?$/;
 export const ROTI_ASK = /^(?:how many (?:rotis?|chapatis?) (?:should|can|do|must) i (?:eat|have|take)|(?:rotis?|chapatis?) kitni (?:khau|khaun|khaani chahiye|khani chahiye|khana chahiye)|kitni (?:rotis?|chapatis?) (?:khau|khaun|khaani chahiye|khani chahiye))(?: (?:at|for|in|per|a) (?:a |one )?(?:lunch|dinner|meal|day)| daily)*$/;
 export const ROTI_LEAD = 'There is no fixed number: it depends on what else is on the plate and on your calories for the day. Your protein food comes first, then 2 to 4 rotis next to it. For example:';
@@ -185,6 +193,24 @@ export function savedAnswer(message: string, before: string[], p: Them): string 
   }
   if (!p.newChat && /^(?:(?:ok(?:ay)?|fine|sure|alright)[., !]+)?(?:hi+|hey+|hello+|namaste)(?: (?:coach|there|bro))*$/.test(raw)) return 'Hi! What can I help you with: training, food or recovery?';
   if (/^(?:please |can you |could you )?(?:write|make|create|generate|fix|debug|give me|solve|translate)\b.*\b(?:python|java(?:script)?|html|css|sql|c\+\+|code|program|essay|poem|story|song|lyrics|homework|maths?|equation|cover letter|resume|cv)\b/.test(raw) && !/\b(?:workouts?|training|gym|exercis\w*|diet|meals?|food|protein)\b/.test(raw)) return 'That is outside what I can help with. I am here for your training, food and recovery, so ask me anything about those.';
+  if (/^(?:who|what) are you$|^(?:are you|is this) (?:an? )?(?:real|human|person|bot|robot|ai|machine)(?: (?:person|human|coach|trainer))?(?: or (?:an? )?(?:real |human )?(?:bot|robot|ai|human|person))?$|^am i (?:talking|chatting) (?:to|with) (?:an? )?(?:real |human )?(?:person|human|bot|robot|ai)$/.test(t)) {
+    return 'I am Levlofit AI, the coach in this app: a computer program, not a person. I know what you entered here, such as your plan, your logs and what you let me remember, and I use it to help with your training, food and recovery. I can make mistakes, and I am no doctor.';
+  }
+  if (/^(?:can|should|how can|how do) i trust (?:you|your answers?|this|the app)$|^are (?:you|your answers) (?:always )?(?:right|correct|reliable|accurate)$|^how (?:accurate|reliable) (?:are you|are your answers|is this)$/.test(t)) {
+    return `Trust, but check. This is what stands behind my answers:
+
+- **Food figures** come from food databases, never from a guess. If a food is not in there, I say so.
+- **Your sessions and targets** come from your plan in the app.
+- **General advice:** where I name a source, you can look it up. Without one, take it as a coach's advice, not as proof.
+
+I can still be wrong. If something sounds off, ask me where it comes from. For pain, illness or medicines, ask a doctor, not me.`;
+  }
+  if (/^(?:what do you|what does (?:the|this) app|what all do you) (?:know|remember|store)(?: about me)?$/.test(t)) {
+    return 'What you entered in the app: your profile and plan, your logs and check-ins, your food settings, and the facts you let me remember. To see or change those facts, open the menu in this chat and tap **Memory**. I do not know anything about you from outside this app.';
+  }
+  if (/^(?:please |can you |how (?:do|can) i |i want to )?(?:delete|remove|erase|wipe) (?:all )?(?:of )?(?:my )?(?:data|account|profile|information)$/.test(t)) {
+    return 'I cannot do that from the chat. Open the **More** tab and tap **Delete account** at the bottom. That is final, so save anything you want to keep first. To remove only what I remember about you, open the menu in this chat and tap **Memory**.';
+  }
   if (!before.length && VAGUE.test(t)) return 'What do you mean: a food, a drink, an exercise or a supplement? Tell me its name and what you hope it does for you, and I will tell you what is known about it.';
   const plainName = VAGUE.test(bare(before[0] ?? '')) && t.split(' ').length < 4 ? commonAnswer(`is ${t.replace(/^(?:the|a|an) /, '')} good for weight loss`, p) : null;
   if (plainName) return plainName;

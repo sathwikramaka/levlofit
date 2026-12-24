@@ -4,8 +4,8 @@ import { HANDBOOK, tokens } from './handbook.ts';
 import { COMMON } from './common-answers.ts';
 import { renumbered, withoutEmptyHeadings } from './red-flags.ts';
 
-const DOES = /\b(?:improv\w*|increas\w*|boost\w*|enhanc\w*|reduc\w*|lower(?:s|ed|ing)?|rais(?:es|ed|ing)|rise[sn]?|prevent\w*|protect\w*|promot\w*|speed(?:s|ing)?|stimulat\w*|trigger\w*|caus(?:es?|ed|ing)|leads? to|mak(?:es|ing)|allow(?:s|ing)|lets|keeps|keeping|helps?|helping|support(?:s|ing)?|fuel(?:s|ing)?|burn(?:s|ing)|builds?|building|maintain\w*|preserv\w*|recruit\w*|activat\w*|replenish\w*|restor\w*|refill\w*|drain\w*|deplet\w*|spik\w*|slow(?:s|ing)|affect\w*|interfer\w*|provid(?:es|ing)|gives|giving|suppl(?:y|ies|ying)|needs?|requires?|strengthen\w*|loosen\w*|relax\w*|flush\w*|relie\w*|eas(?:es|ing)|minimi[sz]\w*|maximi[sz]\w*|optimi[sz]\w*|ensur\w*|contribut\w*|due to|because|damag\w*|compromis\w*|impair\w*|hinder\w*|balanc(?:es|ing)|stabili[sz]\w*|target(?:s|ing)|(?:can|will|to) (?:only |also )?use|uses|absorb\w*|repairs?|grows?|adapts?|challeng\w*|engag\w*|work(?:s|ing) (?:the|your)|hits?)\b/i;
-const BODY = /\b(?:(?:your|the) body|muscles?|muscular|fat|metaboli\w*|recover\w*|sleep\w*|blood|glycogen|energy|hormon\w*|joints?|spine|spinal|tendons?|ligaments?|bones?|injur\w*|immun\w*|hunger|hungry|appetite|satiety|full(?:er|ness)?|crav\w*|fib(?:re|er)s?|hypertrophy|strength|endurance|stamina|core|digest\w*|gut|inflam\w*|sore(?:ness)?|water retention|bloat\w*|mood|stress|perform\w*|calories?|tissue|circulation|oxygen|lactic|fatigue|tired\w*|range of motion|flexibility|mobility|postur\w*|stability|growth|adaptation|heart|lungs?|brain|focus|alert\w*|hydrat\w*|cramp\w*|protein synthesis|breakdown|pressure|nutrients?|vitamins?|minerals?|antioxidants?|weight loss|weight gain|leaner?|gains|risk|load\w*|imbalances?|testosterone|cortisol|insulin|swelling|stiff\w*)\b/i;
+const DOES = /\b(?:improv\w*|increas\w*|boost\w*|enhanc\w*|reduc\w*|lower(?:s|ed|ing)?|rais(?:es|ed|ing)|rise[sn]?|prevent\w*|protect\w*|promot\w*|speed(?:s|ing)?|stimulat\w*|trigger\w*|caus(?:es?|ed|ing)|leads? to|mak(?:es|ing)|allow(?:s|ing)|lets|keeps|keeping|helps?|helping|support(?:s|ing)?|fuel(?:s|ing)?|burn(?:s|ing)|builds?|building|maintain\w*|preserv\w*|recruit\w*|activat\w*|replenish\w*|restor\w*|refill\w*|drain\w*|deplet\w*|spik\w*|slow(?:s|ing)|affect\w*|interfer\w*|provid(?:es|ing)|gives|giving|suppl(?:y|ies|ying)|needs?|requires?|strengthen\w*|loosen\w*|relax\w*|flush\w*|relie\w*|eas(?:es|ing)|minimi[sz]\w*|maximi[sz]\w*|optimi[sz]\w*|ensur\w*|contribut\w*|due to|because|damag\w*|compromis\w*|impair\w*|hinder\w*|balanc(?:es|ing)|stabili[sz]\w*|target(?:s|ing)|(?:can|will|to) (?:only |also )?use|uses|absorb\w*|repairs?|grows?|adapts?|challeng\w*|engag\w*|work(?:s|ing) (?:the|your)|hits?|best|greatest|superior|(?:more|most|less|least) effective|ideal|optimal|better (?:for|than)|safer|gentler|easier on)\b/i;
+const BODY = /\b(?:(?:your|the) body|muscles?|muscular|chest|glutes?|hamstrings?|quads?|quadriceps|calves|biceps|triceps|shoulders?|lats?|abs|abdominals?|fat|metaboli\w*|recover\w*|sleep\w*|blood|glycogen|energy|hormon\w*|joints?|spine|spinal|tendons?|ligaments?|bones?|injur\w*|immun\w*|hunger|hungry|appetite|satiety|full(?:er|ness)?|crav\w*|fib(?:re|er)s?|hypertrophy|strength|endurance|stamina|core|digest\w*|gut|inflam\w*|sore(?:ness)?|water retention|bloat\w*|mood|stress|perform\w*|calories?|tissue|circulation|oxygen|lactic|fatigue|tired\w*|range of motion|flexibility|mobility|postur\w*|stability|growth|adaptation|heart|lungs?|brain|focus|alert\w*|hydrat\w*|cramp\w*|protein synthesis|breakdown|pressure|nutrients?|vitamins?|minerals?|antioxidants?|weight loss|weight gain|leaner?|gains|risk|load\w*|imbalances?|testosterone|cortisol|insulin|swelling|stiff\w*)\b/i;
 const NOT = /\b(?:no|not|never|nor|without|cannot|neither|hardly|myth)\b|n['’]t\b/i;
 const SOURCED = /\[(?:H:|R\d|W\d)|\(Handbook: |https?:/i;
 const SPLIT = /(?<=[.!?:][*_)]*)\s+(?![a-z])/;
@@ -44,6 +44,8 @@ function withoutReason(s: string, bad: (x: string) => boolean): string {
     const head = s.slice(0, m.index).replace(/[\s,;:–—-]+$/, '');
     if (bad(head)) continue;
     const words = head.replace(/^\W*(?:\*\*[^*]*\*\*:?|[^:]{0,30}:)\s*/, '').split(/\s+/).filter(Boolean).length;
+    // "is the principle that.", "consider adding a rest day or."
+    if (/\b(?:that|which|or|and|to|of|with|by|an?|the|for|as|is|are|was|be|will|can|may|than|so|but|from|in|on|at|your|if|when|while|it|not|more|less)$/i.test(head)) continue;
     return words >= 3 && !/^\W*(?:this|that|it|these|those|they|if|when|while|because|since)\b/i.test(head) && (head.match(/\*\*/g) ?? []).length % 2 === 0 ? head + (end || '.') : '';
   }
   return '';
@@ -56,6 +58,8 @@ const unit = (u: string) => UNITS.find(([re]) => re.test(u))?.[1] ?? u.toLowerCa
 const tidy = (s: string) => s.replace(/[*_]/g, '').replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/(\d) (?=\d{3}\b)/g, '$1');
 // "0.5 kg a week" is held to their plan's pace elsewhere (withPlanPace); "before the 8 pm cut-off" is a time somebody must have named.
 const amounts = (s: string) => [...[...tidy(s).matchAll(/\b(\d{1,2})(?::(\d\d))? ?([ap])\.?m\b/gi)].map((m) => `${m[1]}${m[2] && m[2] !== '00' ? `:${m[2]}` : ''} ${m[3].toLowerCase()}m`), ...[...tidy(s).replace(/\bkg(?= (?:per|a|each|every) week)/gi, '').matchAll(MEASURE)].flatMap((m) => [m[1], m[2]].filter(Boolean).map((n) => `${n.replace(/,(?=\d{3})/g, '').replace(/[.,]+$/, '')} ${unit(m[3])}`))];
+// A daily limit is a figure too: "less than 10 g of added sugar" (fresh questions 2026-12-24).
+const LIMIT = /\b(\d[\d.,]*) ?(m?g|grams?|tsp|teaspoons?)\b[^.?!]{0,30}\b(?:sugars?|salt|sodium|fib(?:re|er)|caffeine)\b/gi;
 const COOKING = /\b(?:boil\w*|simmer\w*|soak\w*|fry|saut\w+|steam\w*|pressure|whistles?|blend\w*|bak(?:e|ing)|roast\w*|knead\w*|heat|cook\w*|kettle|microwave|marinat\w*|stir\w*|cover|simmering)\b/i, STORE = /\b(?:fridge|refrigerat\w*|stor(?:e|ed|age)|keeps?|room temperature|freez\w*|leftovers?|safe)\b/i;
 // Small doses inside an instruction: "hold for 20 seconds", "walk for 10 minutes".
 const small = (a: string) => { const [n, u] = a.split(' '); return u === 's' && Number(n) <= 90 || u === 'min' && Number(n) <= 15; };
@@ -66,9 +70,12 @@ const small = (a: string) => { const [n, u] = a.split(' '); return u === 's' && 
  * [cited] tells whether a Handbook mark is real. Runs on the AI's text before the app adds its own.
  */
 export function withoutUnsupported(reply: string, known: string, cited: (id: string) => boolean): string {
+  reply = withoutWhyColumn(reply);
   const given = new Set(amounts(known));
   const real = (s: string) => [...s.matchAll(/\[H:([^\]]+)\]/g)].some((m) => cited(m[1].split(/[,\s]/)[0])) || /\[[RW]\d|https?:/i.test(s);
-  const number = (s: string) => { const a = amounts(s); return a.length > 0 && !(COOKING.test(s) && !STORE.test(s)) && a.some((x) => !given.has(x) && !small(x)); };
+  const number = (s: string) => { const a = amounts(s);
+    if ([...tidy(s).matchAll(LIMIT)].some((m) => !new RegExp(`(?<![\\d.])${m[1].replace('.', '\\.')} ?${m[2][0]}`, 'i').test(tidy(known)))) return true;
+    return a.length > 0 && !(COOKING.test(s) && !STORE.test(s)) && a.some((x) => !given.has(x) && !small(x)); };
   const claim = (s: string) => isClaim(s) && !/\b(?:doctor|physio\w*|dietitian|stop|(?:not|un)[ -]?safe|unhealthy|risky|dangerous)\b/i.test(s) && support(s) < 0.6;
   const bad = (s: string) => claim(s) || number(s);
   const out: string[] = [];
@@ -78,8 +85,9 @@ export function withoutUnsupported(reply: string, known: string, cited: (id: str
     if (under >= 0 && l.trim()) { if (deep > under) continue; under = -1; }
     // Under "Why this works:" every line is a claim.
     if (/^\s*(?:#+ .*|\*\*[^*]+\*\*:?\s*|[A-Z][^.!?]{2,50}:\s*)$/.test(l)) why = /\bwhy\b|\bbenefits?\b|\bhow it (?:works|helps)\b/i.test(l);
-    if (/^\s*\||^\W*[A-Z]{4,}:|^\W*NOTE\b/.test(l) || real(l)) { out.push(l); continue; }
-    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(SPLIT), now = all.map((s) => {
+    if (/^\s*\||^\W*[A-Z]{4,}:|^\W*NOTE\b/.test(l)) { out.push(l); continue; }
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(SPLIT), now = all.map((s, at) => {
+      if (real(s) || /^\W*\[(?:H:|[RW]\d)/.test(all[at + 1] ?? '') && real(all[at + 1])) return s; // its own mark, or the one right after it
       if (why && /[a-z]{3}.* .* /i.test(s) && !/\b(?:your|plan|goal|log\w*)\b/i.test(s) && support(s) < 0.6) return '';
       if (!bad(s)) return s;
       const t = s.replace(/\s*\([^()]*\)/g, (m) => (bad(m) ? '' : m));
@@ -91,7 +99,23 @@ export function withoutUnsupported(reply: string, known: string, cited: (id: str
     if (/[a-z]{3}/i.test(now.join(' ').replace(/^\W*(?:\*\*[^*]*\*\*\s*[:–—-]?|[^:.]{0,40}:[*_]*)\s*$/, ''))) out.push(mark + now.join(' '));
     else if (/^\s*(?:[-*•]|\d+[.)])/.test(l)) under = deep;
   }
-  return cut ? renumbered(withoutEmptyHeadings(reply.split('\n'), out)).join('\n').replace(/\n{3,}/g, '\n\n').trim() : reply;
+  if (!cut) return reply;
+  // "Pick one of these:" whose list went, and "It uses the same lifts" with nothing before it.
+  const was = reply.split('\n'), LIST = /^\s*(?:[-*•|]|\d+[.)])/, after = (x: string[], i: number) => x.slice(i + 1).find((y) => y.trim()) ?? '';
+  const led = out.filter((l, i) => !(/:[*_\s]*$/.test(l) && !LIST.test(after(out, i)) && was.includes(l) && LIST.test(after(was, was.indexOf(l)))));
+  const text = renumbered(withoutEmptyHeadings(was, led)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return text.startsWith(reply.trim().slice(0, 25)) ? text : text.replace(/^(?:it|this|that|they|these|those|instead|also|however|but|so|otherwise)\b[^.!?\n]*[.!?][*_)]*\s*/i, '').trim();
+}
+/** A table's "Why it matters" column holds nothing but claims. */
+function withoutWhyColumn(reply: string): string {
+  const rows = reply.split('\n');
+  for (let i = 0; i < rows.length; i++) {
+    if (!/^\s*\|/.test(rows[i]) || i && /^\s*\|/.test(rows[i - 1])) continue;
+    const cells = (r: string) => r.trim().replace(/^\||\|$/g, '').split('|'), head = cells(rows[i]), drop = head.findIndex((h, c) => c > 0 && /\bwhy\b|\bbenefits?\b|\breason\b|\bhow it helps\b/i.test(h));
+    if (drop < 0 || head.length < 3) continue;
+    for (let k = i; k < rows.length && /^\s*\|/.test(rows[k]); k++) if (cells(rows[k]).length === head.length) rows[k] = `|${cells(rows[k]).filter((_x, c) => c !== drop).join('|')}|`;
+  }
+  return rows.join('\n');
 }
 /** Whether an answer still says anything: a greeting, a heading or a question back is not enough. */
 export const saysLittle = (text: string) => text.split('\n').filter((l) => !/^\s*(?:\*\*[^*]*\*\*|#+ .*)\s*:?\s*$/.test(l) && !/\?\s*$/.test(l)).join(' ').split(/\s+/).filter((w) => /[a-z]/i.test(w)).length < 14;

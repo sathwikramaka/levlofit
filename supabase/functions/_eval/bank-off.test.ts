@@ -59,6 +59,14 @@ test('no AI: everyday questions, in English and Hinglish, get the app\'s own ans
     ['rohan', ['How do I do a deadlift?', 'I feel it only in my lower back'], /Hips first[^]*see a doctor/],
     ['rohan', ['Should I do cardio before or after weights?'], /^Do your weights first/],
     ['rohan', ['what is a good dinner?', 'and how much protein is in that'], /ideas have about this much/],
+    // Fresh questions of 2026-12-24, nobody had tuned anything for them.
+    ['rohan', ['What is progressive overload?'], /hard, well-done work[^]*Handbook, Progressive overload/], ['rohan', ['What does RIR mean?'], /reps in reserve/], ['rohan', ['Which is better, dumbbells or barbell for chest?'], /^Neither is clearly better/],
+    ['rohan', ['Is it fine to train on an empty stomach?'], /^You can\./], ['rohan', ['subah khali pet running kar sakte hai'], /^You can\./], ['rohan', ['Is it better to eat 6 small meals?'], /number of meals is up to you/], ['rohan', ['Why am I so sore?'], /hard or new for your body/],
+    ['arjun', ['How fast should my easy run be?'], /talk in full sentences/], ['arjun', ['I am always hungry'], /Some hunger is normal/], ['priya', ['How do I get enough iron?'], /vitamin C/], ['rohan', ['Do I need multivitamins?'], /do not need one/],
+    ['rohan', ['My left arm is weaker than my right'], /Start with the weaker side/], ['rohan', ['What is a good warm up for deadlifts?'], /Warm-up sets/], ['rohan', ['How much sugar is ok per day?'], /about 50 g/], ['farah', ['How much salt can I have?'], /Less than 5 g[^]*Ask your doctor/],
+    ['priya', ['Is peanut butter good for me?'], /leave out peanut/], ['lata', ['Is curd ok for me?'], /leave out curd/], ['rohan', ['My gym has no squat rack'], /in place of \*\*Squat\*\*/], ['rohan', ['Give me a 20 minute home workout'], /20-minute session, no equipment/],
+    ['rohan', ['ghar pe workout bata do'], /no equipment/], ['rohan', ['kal gym nahi gaya'], /one missed session/], ['dev', ['I missed 3 days, should I do double?'], /You do not start over/], ['rohan', ['bhai pet kaise kam kare'], /cannot choose where fat comes off/],
+    ['rohan', ['protein powder kidney kharab karta hai kya'], /kidney/], ['rohan', ['Who are you?'], /computer program, not a person/], ['rohan', ['Delete my data'], /Delete account/], ['rohan', ['What should I eat at a wedding?'], /One meal does not undo/], ['rohan', ['My weight went up 1 kg overnight'], /water and food still in your body/],
   ] as [string, string[], RegExp][]) {
     const a = await ask(who, 'train', ...say);
     assert.match(a.reply, want, say.join(' / '));
@@ -75,6 +83,7 @@ test('near-misses: a word that changes the question, or a statement, is not give
     ['rohan', 'How much water should I drink on running days?'], ['rohan', 'Is whey protein safe with my kidney disease?'], ['rohan', 'Should I drink lemon water in the morning?'], ['rohan', 'Is it ok to eat curd at night?'],
     ['rohan', 'Does green tea have caffeine?'], ['rohan', 'Should I eat fruit before bed?'], ['rohan', 'I like running before sunrise.'], ['rohan', 'Is whey ok with my thyroid tablets?'], ['rohan', 'Can my 14 year old son take whey?'],
     ['rohan', 'Can I lose belly fat with a hernia?'], ['rohan', 'How do I train for a marathon?'], ['rohan', 'Is honey safe for my baby?'],
+    ['rohan', 'Why is my throat sore?'], ['rohan', 'How do I add weight to my body?'], ['rohan', 'Can I iron my gym clothes?'], ['rohan', 'My left arm hurts and is weaker'], ['rohan', 'I am always hungry and shaky'], ['rohan', 'Is my blood sugar too much?'], ['rohan', 'How much salt do I lose when I sweat in training?'],
   ]) {
     const a = await ask(who, 'rest', say);
     // The AI's turn, or the fixed doctor or water line; never a topic's answer with its source.
