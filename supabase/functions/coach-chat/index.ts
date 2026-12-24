@@ -695,7 +695,7 @@ export default {
     if (named.length && !ready) {
       const again = buildCoachContext({ ...ctxIn, forceDiet: true });
       sentKeys += again.text;
-      const fix = `\n\nYOUR DRAFT named ${named.join(', ')}, which this person must not eat. Answer again without naming or recommending any food outside FOOD SETTINGS.`;
+      const fix = `\n\nYOUR DRAFT named ${named.join(', ')}, which this person must not eat. Answer again without naming or recommending any food outside FOOD SETTINGS. Keep every other food they asked about, also what was eaten with it.`;
       llm = await completeWithFallback(chain, { system: `${head}\n\n${again.text}${swapText}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
       if (!llm.ok && llm.kind === 'rate_limit') {
         // Two full requests rarely fit one minute of Groq's free plan (a vegetarian was left with eggs, Docker test
@@ -862,7 +862,7 @@ export default {
     // "I don't want whey" is no question about supplements; "no whey, but is creatine safe?" is one.
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
-      const leftOut = fixed || smallTalk || named.length ? '' : leftOutLine(message, answer, terms);
+      const leftOut = fixed || smallTalk || named.length ? '' : leftOutLine(message, answer, theirDiet);
       const text = tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy ? (a: string) => a : (a: string) => withoutUnsourced(a, message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message)));
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       return citeWeb(sourced.text, web).text + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '') + (named.length ? restrictedFooter(named) : '');

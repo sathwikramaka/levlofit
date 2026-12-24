@@ -789,11 +789,14 @@ export function withoutAvoided(reply: string, terms: string[]): string {
 /** What they asked about and their food settings rule out, when the answer leaves it out without a word: the bread with
  * peanut butter of someone allergic to peanuts was gone from the table (live v91). '' when there is nothing to say. */
 export function leftOutLine(message: string, reply: string, terms: string[]): string {
-  if (!/\d|\b(?:protein|calori\w*|kcal|macros?|recipe|plan|make|cook|give|how (?:much|many))\b/i.test(message) || /\b(?:ate|had|eaten|logged|drank)\b/i.test(message)) return '';
-  const asked = restrictedMentions(message, terms), foods = asked.filter((t) => !asked.some((x) => x !== t && x.includes(t)));
+  if (!/\d|\b(?:protein|calori\w*|kcal|macros?|recipe|plan|make|cook|give|how (?:much|many))\b/i.test(message) || /\b(?:ate|had|eaten|logged|drank|instead|replac\w*|substitut\w*|alternatives?)\b/i.test(message)) return '';
+  // Beef and pork are never named, whoever asks, and they are no setting of theirs.
+  const asked = restrictedMentions(message, terms.filter((t) => !ALWAYS.includes(t))), foods = asked.filter((t) => !asked.some((x) => x !== t && x.includes(t)));
   const told = (t: string) => reply.split(/(?<=[.!?])\s+|\n+/).some((s) => new RegExp(`\\b${escape(t)}`, 'i').test(s) && /\b(?:allerg\w*|avoid\w*|skip\w*|le(?:ft|ave) (?:it |them )?out|settings?|exclud\w*|cannot|not (?:eat|suit\w*|include\w*|fit))\b|n['’]t\b/i.test(s));
   const left = foods.filter((t) => !told(t) && !(t.includes(' ') && told(t.split(' ')[0])));
-  return left.length ? `I left out ${left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left.at(-1)}` : left[0]}, because your food settings exclude ${left.length > 1 ? 'them' : 'it'}.` : '';
+  // "2 slices of bread with peanut butter": when the bread went with it, they are told how to get its figure.
+  const base = message.split(/,|\?|\band\b/i).filter((x) => left.some((t) => new RegExp(`\\b${escape(t)}`, 'i').test(x))).map((x) => x.split(/\bwith\b/i)[0].trim()).find((x) => /^\d/.test(x) && !restrictedMentions(x, terms).length && !new RegExp(`\\b${escape(x.split(/\s+/).at(-1)!)}`, 'i').test(reply));
+  return left.length ? `I left out ${left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left.at(-1)}` : left[0]}, because your food settings exclude ${left.length > 1 ? 'them' : 'it'}.${base ? ` Ask me about ${base} alone, and I count it.` : ''}` : '';
 }
 /** "**You cannot eat paneer.** I must correct that assumption.", to a vegan who never named it (live v91). A sentence that
  * says more ("so use tofu", "check labels") stays, and so does the answer when [said] names the food. */

@@ -1830,7 +1830,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   // With a table, a food that went with its sentence is not named again, unless they asked about it.
   const shown = plainText(`${text} ${l.message}`).toLowerCase();
   // Nor a food the table has counted under another word ("toast" is its bread), nor one a note has named already.
-  const counted = (m: string) => used.some((f) => f.re.test(m) || /\b(?:bread|toast)\b/i.test(m) && /\bbread\b/.test(f.name)), noted = [...text.matchAll(/no checked figures for[^.\n]*/gi)].join(' ').toLowerCase();
+  const counted = (m: string) => !UNCHECKED.test(m) && used.some((f) => f.re.test(m) && !f.not?.test(m) || /^(?:\w+ of )?(?:whole[- ]?wheat )?(?:bread|toast)s?$/i.test(m) && /\bbread\b/.test(f.name)), noted = [...text.matchAll(/no checked figures for[^.\n]*/gi)].join(' ').toLowerCase();
   const unsaid = [...new Set(missing)].filter((m) => !(tables && counted(m)) && !noted.includes(m.toLowerCase()) && !(l.person?.powder === 'no' && POWDER.test(m)) && (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
   const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');

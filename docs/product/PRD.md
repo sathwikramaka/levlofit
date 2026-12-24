@@ -272,7 +272,7 @@ through the web app. People with medical conditions are told to involve a doctor
   - A full day of food always has three main meals that add up; one far below the target is replaced from the food data.
 - 2026-12-24 (waits for a coach deploy): the faults of the v91 live test.
   - Sent to a doctor for an illness, someone may ask what to eat once they are well: the coach answers and says to follow the doctor until then. What to eat now, to get better or until then, training, medicines and named conditions still get only the doctor line, also right after such an answer.
-  - A food they ask about and their settings exclude is left out with a sentence that says so; the bread under the peanut butter stays. Nobody is told "you cannot eat paneer" about a food they never named.
+  - A food they ask about and their settings exclude is left out with a sentence that says so; the bread under the peanut butter stays, or the coach says how to get its figure. Nobody is told "you cannot eat paneer" about a food they never named.
   - No study without a source, no claim about named hormones unless they asked, no protein sum of the AI's own in other words ("10 g of high-quality protein"), no internal marks.
   - A smoothie's milk and fruit count in the day; a food counted in the table is not called unknown under another word (toast); a list has no food twice.
   - Soya chunks and poha are never soaked overnight. A next session is named only on a day that has one.

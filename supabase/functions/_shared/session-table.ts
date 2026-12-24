@@ -396,7 +396,7 @@ function planDoses(reply: string, sheet: string | null): string {
 export function nextNotTomorrow(reply: string, sheet: string | null, today: string, changes: SessionChanges = { lighter: [], moved: [], swaps: [] }): string {
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5));
   // "Your next session (Thursday 24 Dec)" with nothing on Thursday: the day the app has.
-  const next = at < 0 ? undefined : days.slice(at).find((d) => d.moves.length);
+  const next = at < 0 ? undefined : days.slice(at + 1).find((d) => d.moves.length);
   if (next) reply = reply.replace(/\b((?:your|the) next (?:scheduled |planned )?(?:session|workout|training day|workout day)(?: (?:is|falls))?(?: on)?\s*[*_]*\(?[*_]*)((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow)\b(?!['’]s)([*_]*)((?:,? \d{1,2} [A-Z][a-z]{2,8})?)/gi, (m, lead: string, said: string, bold: string, date: string) => {
     const named = /^today$/i.test(said) ? at : /^tomorrow$/i.test(said) ? at + 1 : days.findIndex((d, i) => i >= at && d.label.toLowerCase() === said.toLowerCase());
     if (!days[named] || days[named].moves.length) return m; // next week's days are not in the sheet

@@ -4493,7 +4493,7 @@ test('live v91: a lunch for when they are well again is answered; everything abo
   for (const m of ['what should I eat then?', 'what do I eat to get better?', 'what can I eat until I am better?', 'when will I be better?', "when I'm better can I train?", 'when I am better can I stop my medicines and eat rice?', 'when I am better what do I eat, and what can I eat now?']) assert.equal(healthFollowUp(m, ill, none)?.ask, 'doctor', m);
   // The answer about later does not end the illness, and a named condition is never released.
   assert.equal(healthFollowUp('what can I eat now?', [...turn('When I am better, what is a high protein lunch?', `Dal and rice.\n\n${WELL_LINE}`), ...ill], none)?.ask, 'doctor');
-  assert.equal(healthFollowUp('When I am better, what is a good lunch?', turn('I have an eating disorder and feel weak', DOCTOR_REPLY), none)?.ask ?? 'doctor', 'doctor');
+  assert.equal(healthFollowUp('When I am better, what is a good lunch?', turn('I have an eating disorder and feel weak', DOCTOR_REPLY), none)?.ask, 'doctor');
 
   useDb(tables({ 'rpc:coach_commit_turn': committed, coach_messages: { data: ill } }));
   fakeLlm(['Have chickpeas with rice and salad. It is gentle on your stomach.']);
@@ -4511,9 +4511,25 @@ test('live v91: the bread stays when its peanut butter goes, and the person is t
   assert.match(table, /\| 2 slices of bread \|/);
   assert.doesNotMatch(table, /peanut/i);
   // "peanut-free" is no explanation; a sentence about the allergy is.
-  assert.equal(leftOutLine(asked, 'If you like a substitute that is peanut-free, let me know.', terms), 'I left out peanut butter, because your food settings exclude it.');
+  assert.equal(leftOutLine(asked, '2 slices of bread: 5 g. If you like a substitute that is peanut-free, let me know.', terms), 'I left out peanut butter, because your food settings exclude it.');
   assert.equal(leftOutLine(asked, 'I skipped the peanut butter because of your allergy.', terms), '');
   for (const m of ["I don't eat peanuts, what else has protein?", 'I ate peanut butter yesterday, was that much protein?', 'How much protein is in paneer?']) assert.equal(leftOutLine(m, 'Paneer works.', terms), '', m);
+  assert.equal(leftOutLine('How much protein is in 100 g steak?', 'Chicken works.', restrictedTerms({ diet_type: 'non_vegetarian' })), '');
+  assert.equal(leftOutLine('What can I have instead of eggs for protein?', 'Paneer.', restrictedTerms({ diet_type: 'vegetarian' })), '');
+
+  // Through the whole coach: the retry still names it, or drops the bread with it.
+  const draft = (bread: string) => `| Food | P (g) |\n|---|---|\n| 100 g firm tofu | 9 |\n| 150 g hung curd | 14 |${bread}`;
+  for (const [second, bread] of [[draft('\n| 2 slices of bread with peanut butter | 12 |'), true], [draft(''), false]] as const) {
+    const t = tables({ 'rpc:coach_commit_turn': committed }) as any;
+    t.dietary_profiles = { data: { ...t.dietary_profiles?.data, diet_type: 'vegetarian', restrictions: ['peanut'] } };
+    t.foods = { data: DATA_ROWS };
+    useDb(t);
+    fakeLlm([draft('\n| 2 slices of bread with peanut butter | 12 |'), second]);
+    const reply = (await (await post({ message: asked, threadId: THREAD })).json()).reply;
+    assert.match(reply, /I left out peanut butter, because your food settings exclude it\./, reply);
+    if (bread) assert.match(reply, /\| 2 slices of bread \(30 g each\) \| 1[56]\d \| 5 \|/, reply);
+    else assert.match(reply, /Ask me about 2 slices of bread alone, and I count it\./, reply);
+  }
 });
 
 test('live v91: nobody is told they cannot eat a food they never named; an answer or advice about it stays', async () => {
@@ -4540,6 +4556,8 @@ test('live v91: the next session is one the week has', async () => {
   const fix = (s: string, sheet = rest, changes?: never) => nextNotTomorrow(s, sheet, '2026-12-24', changes);
   assert.equal(fix('Resume the next scheduled session (Thursday 24 Dec) at the same load.'), 'Resume the next scheduled session (Friday 25 Dec) at the same load.');
   assert.equal(fix('Your next session is today.'), 'Your next session is Friday.');
+  const training = [day('THU 24 Dec (today)', true), day('FRI 25 Dec', false), day('SAT 26 Dec', true)].join('\n');
+  assert.equal(fix('Your next session is tomorrow.', training), 'Your next session is Saturday.');
   // Right as it is: a day with a session, next week, and the live answer itself, whose Thursday was a training day.
   for (const s of ['Your next session is Friday.', 'Your next session is Tuesday.', 'Rest the next day.']) assert.equal(fix(s), s);
   const live = 'resume the next scheduled session (Thursday 24 Dec)';
@@ -4552,6 +4570,8 @@ test('live v91: bread called toast is not called unknown, a drink counts its foo
   const toast = built('| Meal | Foods |\n|---|---|\n| Pre-workout | 1 banana + 1 slice of whole wheat bread + 15 g peanut butter |\n\n**Tip** – swap the toast for 150 g cooked rice.', ask);
   assert.match(toast, /This meal has about/);
   assert.doesNotMatch(toast, /no checked figures for toast/);
+  const other = built('| Meal | Foods |\n|---|---|\n| Pre-workout | 1 banana + 1 slice of bread |\n\n**Tip** – multigrain bread has 12 g of protein.', { message: 'Is multigrain bread better before my workout?', person: {} });
+  assert.match(other, /no checked figures for multigrain bread/, other);
   assert.match(built('How about 2 slices of rye loaf and tempeh? Tempeh has 19 g of protein.', { message: 'How much protein is in tempeh?', person: {} }), /no checked figures for tempeh/);
   for (const drink of ['Smoothie: 1 banana + 300 ml milk', '300 ml smoothie (1 banana + 300 ml milk', '300 ml smoothie (1 banana + 300 ml milk)']) {
     const out = built(`| Meal | Foods |\n|---|---|\n| Snack | ${drink} |`, { message: 'Give me a snack', person: {} });
@@ -4589,6 +4609,7 @@ test('live v91: no study nobody can look up and no hormone claim; the advice in 
     ['Chronic sleep loss can blunt recovery, raise cortisol, and impair motivation.', 'Chronic sleep loss can blunt recovery and impair motivation.'],
     ['Sleep helps muscle repair, protein synthesis and hormone balance.', 'Sleep helps muscle repair and protein synthesis.'],
     ['1. A Cochrane review found that training lowered fall risk by 23%.\n2. Start light.\n3. Rest well.', '1. Start light.\n2. Rest well.'],
+    ['1. Squat.\n- slow\n2. Press. Research shows it works.\n- steady\n3. Row.', '1. Squat.\n- slow\n2. Press.\n- steady\n3. Row.'],
     ['Train. The app’s safety notice is off, so the routine is appropriate.', 'Train.'],
     ['Let me know and I can estimate its protein content for you.*\nPaneer works.', 'Paneer works.'],
   ]) assert.equal(withoutUnsourced(said, 'help me'), right);

@@ -496,8 +496,13 @@ function withoutHormone(s: string): string {
 }
 /** Numbered lists that lost a line count on from 1. */
 export function renumbered(lines: string[]): string[] {
-  let n = 0;
-  return lines.map((l) => (/^\d+[.)]\s/.test(l) ? l.replace(/^\d+/, String(++n)) : (/^\s*$|^\s+/.test(l) || (n = 0), l)));
+  let was = 0, now = 0; // a new list starts where the numbers go back; points between the steps do not end one
+  return lines.map((l) => {
+    const n = Number(/^(\d+)[.)]\s/.exec(l)?.[1] ?? 0);
+    if (!n) return l;
+    now = n > was ? now + 1 : 1, was = n;
+    return l.replace(/^\d+/, String(now));
+  });
 }
 /**
  * A study nobody can look up ("a Cochrane review found 23%") and hormone talk without a source, sentence by sentence;
