@@ -516,7 +516,7 @@ Rest after each pair as long as the app shows for one exercise.`,
     source: 'Zhang, Sports Medicine, 2025',
   },
   {
-    id: 'belly-fat', need: [/\b(?:belly|stomach|tummy|pet|love handles|side|spot|face|chest|arm|thigh)s?\b/, /\b(?:fat|charbi|reduc\w+|useless)\b/], words: 'pet ki charbi kam kare karu kaise ko only get rid off belly stomach tummy love handles side spot face chest arm arms thigh thighs fat reduce reducing reduction lose losing loss burn remove exercise exercises crunches abs ab situps sit-ups plank fast quickly target',
+    id: 'belly-fat', need: [/\b(?:belly|stomach|tummy|pet|love handles|side|spot|face|chest|arm|thigh)s?\b/, /\b(?:fat|charbi|reduc\w+|useless|love handles)\b/], words: 'pet ki charbi kam kare karu kaise ko only get rid off belly stomach tummy love handles side spot face chest arm arms thigh thighs fat reduce reducing reduction lose losing loss burn remove exercise exercises crunches abs ab situps sit-ups plank fast quickly target',
     anyone: true,
     fact: 'Fat cannot be lost from one chosen place: training a body part did not take fat off that part in studies. It comes off all over with a calorie gap, strength training and walking.',
     answer: `You cannot choose where fat comes off first. In a study, six weeks of ab exercises alone did not reduce belly fat, and in another, training one leg took no extra fat off that leg.
@@ -948,6 +948,90 @@ const CHANGES = /^(?:water|juice|soda|cola|lassi|chaas|buttermilk|tea|chai|oil|s
 // A word one of the other questions is about: "how much water should I drink on running days?" is not about alcohol.
 const ELSEWHERE = new Set(COMMON.flatMap((c) => c.words.split(' ')));
 
+// What someone with a saved condition asks about it. The AI's own answers here were wrong or cut to pieces: training on the
+// morning of a fasting blood test, sugar limits from nowhere, "blackberries keep your sugar steady" (fresh questions 2026-12-24).
+const CARBS = /\b(?:rice|chawal|rotis?|chapatis?|parathas?|naan|bread|toast|poha|upma|idlis?|dosas?|biryani|pulao|khichdi|oats|pasta|noodles|maggi|potato(?:es)?|aloo|corn|dal|daal|chana|rajma|bananas?|mango(?:es)?|grapes?|dates|khajur|raisins|chikoo|apples?|oranges?|papaya|guavas?|watermelon|fruits?|juice)\b/;
+const TRAINING = /\b(?:train\w*|work ?-?outs?|exercis\w*|gym|walk\w*|run\w*|sessions?|lift\w*)\b/;
+function conditionAnswer(t: string, conditions: string[]): string | null {
+  if (/\bblood tests?\b/.test(t) && /\b(?:fast\w*|empty stomach|before|morning)\b/.test(t) && (TRAINING.test(t) || /\b(?:drink|water|coffee|eat)\b/.test(t))) return `Train after the blood test, not before it. If you were told to fast, that means no exercise, no food and nothing to drink but plain water until the blood is taken.
+
+- **Before:** ask how many hours to fast. For many tests it is 8 to 12.
+- **After:** eat first, then train later that day if you feel well. If you feel weak or dizzy, move the session to tomorrow.
+- **Medicines:** ask whether to take them as usual that morning. Do not stop one on your own.${conditions.includes('diabetes') ? '\n- **With diabetes:** ask before the day how to fast safely. Low blood sugar needs sugar at once, test or no test.' : ''}
+
+*Source: MedlinePlus, fasting for a blood test.*`;
+  if (conditions.includes('diabetes')) {
+    const sugar = /\b(?:sugars?|glucose|readings?)\b/.test(t);
+    if (sugar && /\b(?:check|test|measure|monitor)\b/.test(t) && TRAINING.test(t)) return `Yes. Check it before you train, right after, and once more later on.
+
+- **During:** also check when you train for more than 45 minutes, above all if the training is new to you.
+- **Later:** exercise can lower your sugar for up to 12 hours or more, so a low can come in the evening or at night.
+- **Keep fast sugar with you,** such as fruit juice or sweets, and tell someone in the gym that you have diabetes.
+
+Ask your doctor two things: from which reading you should not train, and whether your medicine or insulin needs a change on training days.
+
+*Source: MedlinePlus, diabetes and exercise; American Diabetes Association, blood glucose and exercise.*`;
+    if (sugar && /\b(?:up|high\w*|rise[sn]?|rising|spikes?|increas\w*|jumps?|goes|go)\b/.test(t) && TRAINING.test(t) && !/\b(?:down|low\w*|drops?|now)\b/.test(t)) return `It can happen. Different kinds of exercise can make blood sugar go up or down, and your body usually reacts the same way to the same exercise.
+
+- **Write it down:** your sugar before, right after and a few hours later, together with what you did.
+- **Later it can still fall,** for up to 12 hours or more. So check again in the evening.
+- **Show the notes to your doctor,** and soon if it gets very high or stays high. They can tell you which reading is too high to train.
+
+Do not change your medicine on your own because of one reading.
+
+*Source: MedlinePlus, diabetes and exercise.*`;
+    if (/\bbiryani|pulao|pizza|burgers?|naan|parathas?|samosas?|ice ?cream|mithai|cake\b/.test(t) && /^(?:can|is|are|could|may|should) /.test(t) && !/\b(?:or|gym|workout|calories|protein|recipe)\b/.test(t)) return `Now and then a small portion can fit, but how much depends on your medicine and your readings, so agree on it with your doctor or dietitian.
+
+- **One small plate, no second helping,** and no other rice, bread or sweet drink with it.
+- **Eat it with** curd or another protein food you can have, and plenty of vegetables.
+- **Look at your reading** the way your doctor told you. It shows what that portion does to you.
+
+I have no checked figures for it, so I give none.
+
+*Source: American Diabetes Association, carbohydrates.*`;
+    if (/\bfruits?\b/.test(t) && !/\b(?:juice|pain|allerg\w*)\b/.test(t) && /\b(?:what|which|can|is|are|how much|how many|best|good|ok|okay)\b/.test(t)) return `Yes, you can eat fruit with diabetes. The portion matters more than the kind or the hour.
+
+- **One portion:** a small whole fruit, or about a cup of papaya, watermelon or berries. That has about 15 g of carbs.
+- **Take it in place of other carbs,** for example with one roti less, not on top of the meal.
+- **Whole fruit, not juice.** Dried fruit such as dates or raisins is small but full of sugar: two tablespoons already make a portion.
+- **Spread it over the day,** and look at your readings to see how a fruit suits you.
+
+How many portions fit you depends on your medicine and your readings, so ask your doctor or dietitian.
+
+*Source: American Diabetes Association, fruit; Diabetes UK, fruit and diabetes.*`;
+  }
+  if (conditions.includes('hypertension') || conditions.includes('heart_condition')) {
+    const heart = conditions.includes('heart_condition');
+    if (/\b(?:bp|blood pressure|hypertension)\b/.test(t) && TRAINING.test(t) && /\b(?:which|what|can|is|are|safe|good|best|should)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|now|headache|dizz\w*|\d+)\b/.test(t)) return `${heart ? 'With your heart condition, let your doctor say first what is safe for you. In general, for high blood pressure:' : 'For almost everyone, regular exercise is safe with high blood pressure, and it helps to lower it.'}
+
+- **Good choices:** brisk walking, cycling, swimming, and lighter weights for many clean reps.
+- **Goal:** 150 minutes a week at a pace where you can still talk. Build up slowly.
+- **Never hold your breath** in a hard rep. It raises your blood pressure.
+- **Warm up, and slow down at the end** for some minutes, so your pressure does not drop.
+
+Ask your doctor before heavy lifting, or if your readings are still high. **Stop and get help at once** with chest pain, trouble breathing or fainting.
+
+*Source: American Heart Association, getting active to control high blood pressure.*`;
+    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
+
+- **Count all of it:** coffee, tea, cola and energy drinks.
+- **Watch your own readings:** if they are higher on days with more of it, tell your doctor and cut down.${conditions.includes('diabetes') ? '\n- **Leave out the sugar,** or use a little less each week.' : ''}
+- **Not late in the day:** it can disturb your sleep.
+
+Your doctor can tell you how many cups are fine for you.
+
+*Source: NHS, high blood pressure.*`;
+  }
+  return /\b(?:legs?|calf|calves|feet|foot)\b/.test(t) && /\b(?:heavy|cramps?|cramping|tight|weak|cold)\b/.test(t) && /\bwalk\w*\b/.test(t) && conditions.some((c) => /^(?:diabetes|hypertension|heart_condition)$/.test(c))
+    ? `Please tell your doctor about it. With your health condition, legs that feel heavy or hurt when you walk can come from the blood flow in the legs, and that should be checked.
+
+Until then, walk at an easy pace on flat ground and rest when it starts. **Do not wait** if a foot turns cold or pale, goes numb, or has a sore that does not heal, or if one leg swells.
+
+*Source: NHS, peripheral arterial disease.*` : null;
+}
+/** Whether one food suits them, with diabetes: the figures and the doctor's part, from food-facts.ts. */
+export const asksCarbs = (message: string, conditions: string[]) => conditions.includes('diabetes') && message.length < 80 && CARBS.test(flat(message)) && /^(?:can|could|may|is|are|should) (?:i |we )?/.test(flat(message)) && !/\b(?:protein|calories|kcal|how much|better|or|and|instead|recipe|did|gym|workout|training)\b/.test(flat(message));
+
 /** The checked answer when the whole message is one of the questions above, else null. */
 export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
@@ -955,6 +1039,8 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   // "Is whey safe for my kidneys?", then "When should I drink it?"
   const t = flat(message).replace(/\bit\b/, (it) => (/\bwhey\b/i.test(before) && /\b(?:drink|take|have|need|use)\b/i.test(message) ? 'whey' : it)), said = topicsOf(t);
   if (p.conditions.includes('diabetes') && /^(?:what|which|how much|can i (?:eat|have)|is) (?:kind of |type of |much )?(?:brown |white |basmati )?(?:rice|chawal)\b/.test(t) && t.length < 60) return `Rice raises your blood sugar, so the portion matters more than the kind.${RICE_SUGAR.slice(RICE_SUGAR.indexOf('\n\n'))}\n\n*Source: American Diabetes Association, carbohydrates.*`;
+  const theirs = message.length < 110 ? conditionAnswer(t, p.conditions) : null;
+  if (theirs) return theirs;
   if (said.length !== 1) return null;
   // "I like running before sunrise.": told, not asked.
   if (!message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;

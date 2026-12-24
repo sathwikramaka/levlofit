@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
@@ -26,7 +26,7 @@ import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCit
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { commonFacts } from '../_shared/common-answers.ts';
+import { asksCarbs, commonFacts } from '../_shared/common-answers.ts';
 import { excludedAnswer, THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
@@ -680,7 +680,7 @@ export default {
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
       const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: simple?.about ?? figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: planGoal, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
-        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0,
+        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0, askedCarbs: asksCarbs(message, saved.conditions),
         proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
         energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
       // The words may state their targets and what a cited source says; every other figure is written by code.
@@ -707,7 +707,7 @@ export default {
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
     const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them);
-    const leftOutFood = byPace || moment || editFrom !== null || kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0);
+    const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0));
     // Asked the same again, the first answer did not help: the AI's turn.
     const fixed = moment ?? leftOutFood ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
@@ -727,7 +727,7 @@ export default {
       const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
          || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
         || (setTo && checkPlanChange(plan.data.input, setTo.field, setTo.value, settings).ok) || (!smallTalk && !dropped.includes(PROBE) && !isFoodTalk(message));
-      simple = replaced ? null : simpleQuestion(message, inputs.recentUserMessages);
+      simple = replaced ? null : asksCarbs(message, saved.conditions) ? { kind: 'figures', about: message, wants: /so I will not say yes or no/ } : simpleQuestion(message, inputs.recentUserMessages);
       // Their session with an injury, or a food their settings exclude, needs the AI's words and the checks on them.
       // With a health matter only the plain figure of a food needs no more than the food data.
       if (simple && (careful && !['figures', 'which'].includes(simple.kind) && !(simple.kind === 'day' && !loadedCheckins?.facts.medicalHold && !loadedCheckins?.facts.pregnant) || (simple.kind === 'session' ? injuredAreas.size && !ownInjury : restrictedMentions(simple.about, terms).length))) simple = null;
@@ -814,11 +814,26 @@ export default {
     // Its own claims about the body and its own times and distances stay only when something checked says them too.
     let poor = false, lost = false; // hardly anything of it was left, or not the answer itself
     if (!busy && !codeOnly && !fixed && !smallTalk) {
-      const kept = withoutUnsupported(raw, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, (id) => hits.some((h) => h.passage.id === id));
-      if (kept !== raw) console.log(JSON.stringify({ event: 'claims_cut', from: raw.length, to: kept.length }));
-      lost = kept !== raw && lostAnswer(raw, kept);
-      poor = kept !== raw && (lost || saysLittle(kept.replace(NOTE, ''))) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
-      raw = kept;
+      const known = `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, near = hits.filter((h) => h.passage.evidence !== 'disputed').map((h) => h.passage.text);
+      const check = (draft: string) => {
+        const kept = withoutUnsupported(draft, known, (id) => hits.some((h) => h.passage.id === id), near);
+        if (kept !== draft) console.log(JSON.stringify({ event: 'claims_cut', from: draft.length, to: kept.length }));
+        // A sentence with a real Handbook mark still answers them.
+        lost = kept !== draft && lostAnswer(draft, kept) && !validateCitations(kept, hits).cited.length;
+        poor = kept !== draft && (lost || saysLittle(kept.replace(NOTE, ''))) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
+        return kept;
+      };
+      const kept = check(raw);
+      if (poor && !named.length && !pain) {
+        // One more try before "I have no checked source": the same question, told what went wrong.
+        const fix = '\n\nYOUR DRAFT rested on claims or figures that stand nowhere above, so it was not used. Answer again in 2 to 6 short sentences. Say what to do, using only their plan, their logs, the CHECKED FACTS and the HANDBOOK passages above. Do not say what a food, drink, habit or exercise does to the body or to an illness unless it stands there, and give no figure that is not above. If that is not enough to answer, say in one sentence that you have no checked source for it, and what you can help with instead.';
+        const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+        console.log(JSON.stringify({ event: 'claims_retry', ok: retry.ok }));
+        if (retry.ok && !replyProblem(retry.text, NOTE) && !restrictedMentions(retry.text.replace(NOTE, ''), terms).length) {
+          const second = check(retry.text);
+          if (!poor) { wrote = retry.text; raw = second; } else raw = kept;
+        } else raw = kept;
+      } else raw = kept;
     }
 
     raw = bareCommands(raw);
@@ -846,7 +861,7 @@ export default {
       changes.swaps = ((swapped.data ?? []) as Record<string, string>[]).map((r) => ({ day: r.day, from: r.from_exercise, to: r.to_exercise }));
     }
     const changedToday = lighterDay !== null && (changes.lighter.includes(lighterDay) || changes.moved.some((m) => m.day === lighterDay));
-    const wantsLighter = LIGHTER_LINE.test(raw) || !smallTalk && asksLighter(message);
+    const wantsLighter = LIGHTER_LINE.test(raw) || !smallTalk && (asksLighter(message) || lighterDay !== null && /\b(?:lighter (?:session|version|workout|day)|one set (?:fewer|less)|(?:remove|drop|skip) one set)\b/i.test(raw)); // its text says lighter, so the table is too
     LIGHTER_LINE.lastIndex = 0;
     raw = raw.replace(LIGHTER_LINE, '').trim();
     // No AI to say it: the same offer in fixed words, beside its card.
@@ -945,7 +960,7 @@ export default {
       if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
     }
     // The checks after it can take the answering sentence too ("Diet Coke is fine" to someone with diabetes left "Pair it with a meal").
-    if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && saysLittle(raw.replace(NOTE, '')) && lostAnswer(wrote, raw)) poor = lost = true;
+    if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && !/\d ?(?:g|ml|kcal)\b/.test(raw) && !saysLittle(wrote.replace(NOTE, '')) && saysLittle(raw.replace(NOTE, '')) && lostAnswer(wrote, raw)) poor = lost = true;
     // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
     if (poor && !pain && !raw.includes('|') && (lost || saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
       raw = handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
@@ -963,8 +978,8 @@ export default {
       const guessed = (a: string) => (fixed || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
       const text = (fixed || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
-      if (named.length) return restrictedReply(named);
-      return citeWeb(sourced.text, web).text + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
+      if (named.length && !leftOutFood) return restrictedReply(named);
+      return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     // Over the 4,000 characters a message may hold: the answer is shortened at a sentence, never the safety lines and

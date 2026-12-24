@@ -784,6 +784,47 @@ export function restrictedTerms(diet: Json | null): string[] {
 export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));
 /** The foods in a message that their settings name as an allergy or intolerance (not the diet they chose). Milk and wheat are more
  * often badly digested than an allergy, so with those alone only a mistake counts ("I had curd for lunch" is no alarm). */
+// What a dish is often made with, though its name does not say so. "Can I eat my friend's pad thai?" with a peanut allergy
+// got tofu and noodle tips and no word about peanuts (fresh questions 2026-12-24).
+const HIDDEN: Record<string, RegExp> = {
+  peanut: /\b(?:pad thai|trail mix|granola|poha|sabudana(?: khichdi| vada)?|namkeen|chivda|bhel(?: ?puri)?|misal(?: pav)?|chutneys?|gajak|thecha|(?:energy|protein|granola|muesli) bars?|muesli|thai curry|kung pao)\b/gi,
+  almond: /\b(?:trail mix|granola|muesli|korma|kheer|barfi|burfi|halwa|ladd?oos?|ladd?us?|baklava|pesto|mithai|thandai|(?:energy|protein|granola|muesli) bars?|shahi paneer|butter chicken|paneer butter masala)\b/gi,
+  egg: /\b(?:cakes?|mayo(?:nnaise)?|pancakes?|cookies|muffins?|brownies?|fried rice|hakka noodles|waffles?|pastr(?:y|ies))\b/gi,
+  soy: /\b(?:manchurian|fried rice|hakka noodles|chow ?mein|chilli paneer|momos?|teriyaki|pad thai|veggie burgers?|sushi)\b/gi,
+  prawn: /\b(?:pad thai|thai curry|kimchi|paella|laksa)\b/gi,
+  fish: /\b(?:pad thai|thai curry|kimchi|caesar (?:salad|dressing)|laksa)\b/gi,
+  milk: /\b(?:naan|pizza|korma|butter chicken|mithai|barfi|burfi|kofta|cakes?|halwa|gulab jamun|rasgulla|mashed potato(?:es)?)\b/gi,
+  wheat: /\b(?:pizza|burgers?|cakes?|biscuits?|cookies|momos?|manchurian|soy sauce|pakoras?|cutlets?|pancakes?|sandwich(?:es)?|wraps?|pav bhaji|vada pav|beer|gulab jamun)\b/gi,
+};
+const HIDDEN_NAME: Record<string, string> = { peanut: 'peanuts', almond: 'nuts', egg: 'egg', soy: 'soy', prawn: 'shrimp', fish: 'fish', milk: 'dairy', wheat: 'wheat' };
+/** Dishes in the text that often hold a food this person leaves out, with that food. */
+export function hiddenFoods(text: string, diet: Json | null): { dish: string; food: string }[] {
+  const own = allergyTerms(diet);
+  return Object.entries(HIDDEN).filter(([food]) => own.includes(food)).flatMap(([food, re]) => [...text.matchAll(re)].map((m) => ({ dish: m[0].toLowerCase(), food: HIDDEN_NAME[food] })));
+}
+/** "Is granola healthy?", "can I eat it?" about such a dish: what may be in it comes first. */
+export function hiddenAnswer(message: string, diet: Json | null): string | null {
+  if (message.length > 120 || !/\b(?:can i|could i|may i|should i|is|are|ok(?:ay)?|safe|good|healthy|kha)\b/i.test(message) || /\b(?:recipe|make|cook|instead|calories|protein|allerg\w*|without|free)\b/i.test(message.replace(/\b(?:friend|mother|mom|wife|husband|sister|brother|aunty?|neighbou?r)s? (?:made|cooked)\b/i, ''))) return null;
+  const all = hiddenFoods(message, diet), foods = [...new Set(all.map((x) => x.food))], dish = all[0]?.dish;
+  if (!dish) return null;
+  const what = foods.length > 1 ? `${foods.slice(0, -1).join(', ')} and ${foods.at(-1)}` : foods[0], one = /s$/.test(dish) ? 'are' : 'is', it = one === 'are' ? 'them' : 'it';
+  return `Not before you know what is in ${it}. ${dish[0].toUpperCase()}${dish.slice(1)} ${one} often made with ${what}, and your food settings leave that out.
+
+- **Home-made or from a restaurant?** Ask the person who cooked ${it}, also about the oil, the sauce and shared pans.
+- **From a packet?** Read the ingredients and the allergy line every time. Recipes change.
+- **Nobody is sure?** Leave ${it}. With an allergy, a very small amount can be enough for a bad reaction.
+
+Tell me which meal it is for, and I will give you something that fits.
+
+*Source: NHS, food allergy.*`;
+}
+/** Under an answer that offers such a dish on its own. */
+export function hiddenNote(answer: string, diet: Json | null): string {
+  // "50 g dry poha" is the plain ingredient they cook themselves.
+  const all = hiddenFoods(answer.replace(/\*Food figures[^\n]*/g, '').replace(/\bdry poha\b/gi, ''), diet).filter((x) => !new RegExp(`\\b${x.food.split(' ')[0].replace(/s$/, '')}`, 'i').test(answer));
+  if (!all.length) return '';
+  return `\n\n**Check first:** take ${all[0].dish} only without ${all[0].food}. It is often made with some, so read the label or ask.`;
+}
 export function ateExcluded(message: string, diet: Json | null): string | null {
   if (!/\b(?:ate|eaten|had(?! to\b)|drank|drunk|swallowed|finished|consumed|tasted)\b|\bkha (?:li|liya|liye|gaya|gayi)\b|\bkhaya\b|\bpee? (?:li|liya)\b|\bpi (?:li|liya)\b/i.test(message) || /\b(?:never|used to|last (?:year|month)|as a (?:child|kid)|years ago|if i had|before i)\b/i.test(message)) return null;
   const own = allergyTerms(diet);

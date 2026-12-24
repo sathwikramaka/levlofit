@@ -268,6 +268,7 @@ export type Limits = {
   reachNote?: string | null; // the plan's own note that food alone will hardly reach the protein target
   proteinRule?: { perKg: number; kg: number; top: number } | null; // how the protein target was worked out
   conditions?: boolean; // a saved health condition
+  askedCarbs?: boolean; // with diabetes, whether a food with carbs suits them
   weightGoal?: string | null; easyPace?: boolean; // on a cut, going over the energy is no daily habit
 };
 /** Who the day is for. [terms]: food words they must not be offered (restrictedTerms). [saved]: foods in their diary and planned meals. */
@@ -1543,10 +1544,10 @@ function proteinWhy(l: Limits): string | null {
 
 /** "Is rice ok for me at night?" with a saved condition: a doctor's question, with what the food data does say. */
 function okForThem(l: Limits, facts: FoodFacts): { text: string; items: Item[] } | null {
-  const m = plainText(l.message), items = itemsOf(m).map((x) => readItem(x, facts)).filter((x) => x !== null);
-  if (!l.conditions || !items.length || !/\b(?:is|are|can i|could i|may i|should i)\b[^.?!]*\b(?:ok(?:ay)?|safe|fine|good|bad|allowed|harmful|avoid|(?:eat|have|drink)\b[^.?!]*\bat night)\b/i.test(m) || /\b(?:protein|k?cal\w*)\b/i.test(m)) return null;
+  const m = plainText(l.message).replace(/\b(?:for )?my (?:blood )?(?:sugar|glucose)\b/gi, 'for me'), items = itemsOf(m).map((x) => readItem(x, facts)).filter((x) => x !== null);
+  if (!l.conditions || !items.length || !l.askedCarbs && !/\b(?:is|are|can i|could i|may i|should i)\b[^.?!]*\b(?:ok(?:ay)?|safe|fine|good|bad|allowed|harmful|avoid|(?:eat|have|drink)\b[^.?!]*\bat night)\b/i.test(m) || /\b(?:protein|k?cal\w*)\b/i.test(m)) return null;
   const names = list([...new Set(items.map((i) => i.food.name.replace(/^(?:cooked|boiled|dry|raw) | \(.*/g, '')))]);
-  return { items, text: `With the health condition you saved, whether ${names} suits you, how much and at what time is a question for your doctor or dietitian, so I will not say yes or no. For your next visit, the figures: ${items.map((i) => `${label(i)}, ${tidy(value(facts, i, 'kcal'))} kcal, ${tidy(value(facts, i, 'carb_g'))} g of carbs and ${tidy(value(facts, i, 'protein_g'))} g of protein`).join('; ')}.` };
+  return { items, text: `With the health condition you saved, whether ${names} ${/s$/.test(names) && !/(?:hummus|couscous)$/.test(names) || items.length > 1 ? 'suit' : 'suits'} you, how much and at what time is a question for your doctor or dietitian, so I will not say yes or no. For your next visit, the figures: ${items.map((i) => `${label(i)}, ${tidy(value(facts, i, 'kcal'))} kcal, ${tidy(value(facts, i, 'carb_g'))} g of carbs and ${tidy(value(facts, i, 'protein_g'))} g of protein`).join('; ')}.${l.askedCarbs ? '\n\nThe portion counts more than the hour. Until you have asked, keep it small and the same each time, eat it with a protein food and vegetables, and look at your readings.\n\n*Source: American Diabetes Association, carbohydrates.*' : ''}` };
 }
 
 /** A meal they want changed for one food in it ("the lunch without rice"): the last table's meal with that food replaced. */

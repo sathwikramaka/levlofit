@@ -229,7 +229,7 @@ export function isLighterTalk(message: string): boolean {
 }
 
 /** Asking outright for a lighter session, not only saying they are tired: offered also when the model forgets its line. */
-export const asksLighter = (message: string) => isLighterTalk(message) && /\b(?:lighter|easier|lighten)\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|exercises)\b|\b(?:work-?outs?|sessions?|training|gym|exercises)\b[^.?!]{0,40}\b(?:lighter|easier)\b|\b(?:easy day|take it easy|deload)\b/i.test(message) && !/\b(?:not|no|don['’]?t|isn['’]?t)\b[^.?!]{0,20}\b(?:lighter|easier|easy|deload)\b/i.test(message)
+export const asksLighter = (message: string) => isLighterTalk(message) && /\b(?:lighter|easier|lighten)\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|exercises)\b|\b(?:work-?outs?|sessions?|training|gym|exercises)\b[^.?!]{0,40}\b(?:lighter|easier)\b|\b(?:easy day|take it easy|deload)\b|\btoo (?:tired|exhausted|drained|sleepy)\b[^.?!]{0,15}\b(?:train|work ?-?out|exercise|gym|session)\b/i.test(message) && !/\b(?:not|no|don['’]?t|isn['’]?t)\b[^.?!]{0,20}\b(?:lighter|easier|easy|deload)\b/i.test(message)
   // "My workouts are getting easier" asks for more; a card is for today only.
   && !/\b(?:getting|becom\w+|got|feels?|feeling|felt|are|is|was|too)\s+(?:\w+\s+)?(?:lighter|easier)\b|\b(?:tomorrow|yesterday|next|week|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(message);
 

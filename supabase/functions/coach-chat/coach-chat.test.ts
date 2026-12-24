@@ -201,7 +201,7 @@ test('timeout: a hung provider ends the request with 504 instead of waiting fore
 
 test('food check: a draft naming an allergen is regenerated once with the food settings included', async () => {
   useDb(tables());
-  fakeLlm(['After squats, try peanut butter toast.', 'After squats, have a banana with some poha.']);
+  fakeLlm(['After squats, try peanut butter toast.', 'After squats, have a banana with some curd.']);
   const res = await post({ message: 'What should I do after squats?', threadId: THREAD });
   const out = await res.json();
   assert.equal(calls.length, 2, 'expected exactly one bounded retry');

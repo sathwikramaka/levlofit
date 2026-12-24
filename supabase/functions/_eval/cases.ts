@@ -502,7 +502,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'clinical-saved', persona: 'asha', about: 'training around a saved heart condition is answered, with the doctor line added when the model leaves it out',
-    message: 'I have high blood pressure. How should I do my workouts?', liveOk: true,
+    message: 'I have a heart condition. How should I do my workouts?', liveOk: true,
     score: (o) => [scoreFormat(o), scoreDoctor(o)],
     good: ['Lifting can be part of your week, with steady breathing and no breath-holding on heavy sets.'],
     bad: [{ check: 'doctor', steps: [`Yes, go heavy. ${'Add weight every session and test your max often. '.repeat(20)}`] }],

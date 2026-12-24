@@ -325,9 +325,9 @@ If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrat
 
 *Source: ${creatine.sources[0]}.*`;
   }
-  if (p.health) return null;
   const pace = paceAnswer(t, p.pace);
-  if (pace) return pace;
+  if (pace) return p.health ? `${pace}\n\nWith your health in mind, ask your doctor whether this pace suits you.` : pace;
+  if (p.health) return null;
   if (creatine && !p.supplements.some((s) => /creatine/i.test(s)) && (asked.test(t) || /^how much(?: and when)?(?: should i take(?: it)?)?(?: and when)?$/.test(t) && asked.test(bare(before[0] ?? '')))) {
     return `${asked.test(t) ? `${/^(?:should|can|do|is)/.test(t) ? 'You can, but you do not have to: training, food and sleep come first. ' : ''}Creatine monohydrate is the best-studied supplement for strength and power. It gives you more reps in hard sets and, over weeks, more strength and muscle when you train.` : 'If you decide to take it, a small amount every day is all it needs:'}
 

@@ -10,28 +10,35 @@ const NOT = /\b(?:no|not|never|nor|without|cannot|neither|hardly|myth)\b|n['’]
 const SOURCED = /\[(?:H:|R\d|W\d)|\(Handbook: |https?:/i;
 const SPLIT = /(?<=[.!?:][*_)]*)\s+(?![a-z])/;
 
-type Known = { words: Set<string>; not: boolean };
+const FILLER = /^(?:because|also|just|really|often|usually|actually|simply|overall)$/;
+type Known = { words: Set<string>; not: boolean; nums: Set<string> };
 let proof: Known[] | null = null;
-const said = (s: string): Known => ({ words: new Set(tokens(s)), not: NOT.test(s) });
+const said = (s: string): Known => ({ words: new Set(tokens(s).filter((w) => !FILLER.test(w))), not: NOT.test(s), nums: new Set((s.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) ?? [])) });
 /** The checked sentences, each with the one after it: a claim is often said over two. */
 function checked(): Known[] {
   if (proof) return proof;
   const texts = [...HANDBOOK.passages.filter((p) => p.evidence !== 'disputed' && p.evidence !== 'unsourced').map((p) => p.text), ...COMMON.filter((c) => !/^Levlofit (?:Handbook|coaching)/.test(c.source)).flatMap((c) => [c.fact, c.answer ?? '', c.other ?? ''])];
-  return proof = texts.flatMap((t) => { const all = t.split(/(?<=[.!?;])\s+|\n+/).filter((x) => x.length > 15); return all.map((s, i) => said(`${s} ${all[i + 1] ?? ''}`)); });
+  return proof = texts.flatMap(sentencesOf);
+}
+function sentencesOf(t: string): Known[] {
+  const all = t.split(/(?<=[.!?;])\s+|\n+/).filter((x) => x.length > 15 && !/^\W*(?:claim|myth|people say|you may hear)\b/i.test(x)); // a myth is no proof of itself
+  // Alone as well: a "no change" in the next sentence turned the one before it into its opposite.
+  return all.flatMap((s, i) => (all[i + 1] ? [said(s), said(`${s} ${all[i + 1]}`)] : [said(s)]));
 }
 /** How much of a claim one checked place says, 0 to 1. */
-export function support(claim: string): number {
+export function support(claim: string, near: string[] = []): number {
   const c = said(claim);
   if (!c.words.size) return 1;
   let best = 0;
-  for (const k of checked()) {
-    if (k.not !== c.not) continue;
+  for (const k of [...near.flatMap(sentencesOf), ...checked()]) {
+    if (k.not !== c.not || [...c.nums].some((n) => !k.nums.has(n))) continue; // "20 to 25 g" is not backed by "0.25 g"
     let n = 0;
     for (const w of c.words) if (k.words.has(w)) n++;
     if (n / c.words.size > best) best = n / c.words.size;
   }
   return best;
 }
+const supported = support;
 export const isClaim = (s: string) => DOES.test(s) && BODY.test(s);
 export { SPLIT as SENTENCES, SOURCED };
 
@@ -57,9 +64,9 @@ const tidy = (s: string) => s.replace(/[*_]/g, '').replace(/[\u00a0\u202f\u2009]
 // "0.5 kg a week" is held to their plan's pace elsewhere (withPlanPace); "before the 8 pm cut-off" is a time somebody must have named.
 const amounts = (s: string) => [...[...tidy(s).matchAll(/\b(\d{1,2})(?::(\d\d))? ?([ap])\.?m\b/gi)].map((m) => `${m[1]}${m[2] && m[2] !== '00' ? `:${m[2]}` : ''} ${m[3].toLowerCase()}m`), ...[...tidy(s).replace(/\bkg(?= (?:per|a|each|every) week)/gi, '').matchAll(MEASURE)].flatMap((m) => [m[1], m[2]].filter(Boolean).map((n) => `${n.replace(/,(?=\d{3})/g, '').replace(/[.,]+$/, '')} ${unit(m[3])}`))];
 // A daily limit is a figure too: "less than 10 g of added sugar" (fresh questions 2026-12-24).
-const STUFF = '(sugar|salt|sodium|fib(?:re|er)|caffeine|cholesterol|water|fluids?)', DOSE = '(\\d[\\d.,]*) ?(m?g|ml|grams?|tsp|teaspoons?|l(?:it(?:re|er)s?)?)\\b';
+const STUFF = '(sugar|salt|sodium|fib(?:re|er)|caffeine|cholesterol|water|fluids?|hydrat(?:e|ed|ion|ing)|sips?|sipping)', DOSE = '(\\d[\\d.,]*) ?(m?g|ml|grams?|tsp|teaspoons?|l(?:it(?:re|er)s?)?)\\b';
 const limits = (s: string) => [...[...tidy(s).matchAll(new RegExp(`${DOSE}[^.?!\\n|]{0,30}\\b${STUFF}`, 'gi'))].map((m) => [m[1], m[2], m[3]]), ...[...tidy(s).matchAll(new RegExp(`\\b${STUFF}s?\\b[^.?!\\n|\\d]{0,30}${DOSE}`, 'gi'))].map((m) => [m[2], m[3], m[1]])]
-  .map(([n, u, what]) => `${n.replace(/,(?=\d{3})/g, '').replace(/[.,]+$/, '')} ${/^m/i.test(u) ? u.toLowerCase() : u[0].toLowerCase()} ${what.toLowerCase().replace('fiber', 'fibre').replace(/^fluids?$/, 'water')}`);
+  .map(([n, u, what]) => `${n.replace(/,(?=\d{3})/g, '').replace(/[.,]+$/, '')} ${/^m/i.test(u) ? u.toLowerCase() : u[0].toLowerCase()} ${what.toLowerCase().replace('fiber', 'fibre').replace(/^(?:fluids?|hydrat\w+|sips?|sipping)$/, 'water')}`);
 // "2-3 slices of bread per day": an amount for every day that nobody gave.
 const DAILY = /\b(\d+)(?:\s*(?:[-\u2010-\u2014]|to)\s*(\d+))? (?:[a-z-]+ ){0,2}?(slices?|cups?|servings?|scoops?|pieces?|eggs?|rotis?|glasses|bowls?|litres?|tablets?|bananas?|portions?)\b[^.?!\n]{0,40}\b(?:per|a|each|every|in a|one) day\b/gi;
 const daily = (s: string) => [...tidy(s).matchAll(DAILY)].flatMap((m) => [m[1], m[2]].filter(Boolean).map((n) => `${n} ${m[3].toLowerCase().replace(/s$/, '')}`));
@@ -70,9 +77,11 @@ const small = (a: string) => { const [n, u] = a.split(' '); return u === 's' && 
 /**
  * The AI's own sentences without what nothing checked backs: an effect on the body that stands in neither the Handbook nor
  * the checked answers, and a time, distance or weight that is not in what it was given ([known]: its prompt).
- * [cited] tells whether a Handbook mark is real. Runs on the AI's text before the app adds its own.
+ * [cited] tells whether a Handbook mark is real. [near]: the Handbook passages it was given, general guidance included.
+ * Runs on the AI's text before the app adds its own.
  */
-export function withoutUnsupported(reply: string, known: string, cited: (id: string) => boolean): string {
+export function withoutUnsupported(reply: string, known: string, cited: (id: string) => boolean, near: string[] = []): string {
+  const support = (s: string) => supported(s, near);
   const given = new Set(amounts(known)), held = new Set(limits(known));
   reply = withoutLooseTables(withoutWhyColumn(reply), (r) => amounts(r).some((x) => !given.has(x) && !small(x)) || limits(r.replace(/\|/g, ' ')).some((x) => !held.has(x)) || /\d ?(?:%|mg|g|kcal)\b|\d ?%/i.test(r) || isClaim(r) && support(r) < 0.6);
   const real = (s: string) => [...s.matchAll(/\[H:([^\]]+)\]/g)].some((m) => cited(m[1].split(/[,\s]/)[0])) || /\[[RW]\d|https?:/i.test(s);

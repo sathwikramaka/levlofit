@@ -113,3 +113,34 @@ test('answers from the app itself: lifts, a day of food, the mess, the month, a 
     assert.equal(a.calls, 0, say.join(' / '));
   }
 });
+
+test('a saved condition: what they ask about it gets a checked answer, never the AI\'s guess', async () => {
+  for (const [say, want, not] of [
+    ['Can I fast before a blood test and still train?', /^Train after the blood test/, /^Yes/], ['Should I check my sugar before training?', /^Yes\. Check it before you train[^]*from which reading you should not train/, /mg\/dL/],
+    ['Is it normal that my sugar goes up after exercise?', /^It can happen/, /mg\/dL/], ['What fruit can I have after dinner?', /^Yes, you can eat fruit[^]*doctor or dietitian/, /steady/], ['Are dates ok in the evening?', /dates suit you[^]*question for your doctor/, /^Yes/],
+    ['Is dal good for my sugar?', /whether dal suits you/, /slows?/], ['Which exercise is safe with high blood pressure?', /Never hold your breath/, /1RM/], ['Can I drink coffee?', /not to have too much caffeine/, /30[–-]60 min/],
+    ['My legs feel heavy after walking', /^Please tell your doctor/, /dehydrat/], ['I am too tired to train today', /lighter version[^]*2 sets/, /\| 3 sets/], ['How much weight should I lose each month?', /^Your plan aims for[^]*ask your doctor/, /Handbook says/],
+  ] as [string, RegExp, RegExp][]) {
+    const a = await ask('farah', 'train', say);
+    assert.match(a.reply, want, say);
+    assert.doesNotMatch(a.reply, not, say);
+    assert.equal(a.calls, 0, say);
+  }
+  // Low now, or somebody without the condition: another answer.
+  assert.match((await ask('farah', 'train', 'My sugar is low after training')).reply, /take something sugary right away/);
+  assert.doesNotMatch((await ask('rohan', 'train', 'Are dates ok in the evening?')).reply, /health condition you saved/);
+});
+
+test('a dish that often hides a food they leave out is named as such, for them only', async () => {
+  const { hiddenNote } = await import('../_shared/coach-context.ts'), peanut = { restrictions: ['peanut'] };
+  for (const say of ['My friend made pad thai, can I eat it?', 'Is trail mix a good snack?', 'Is granola healthy?']) {
+    const a = await ask('priya', 'train', say);
+    assert.match(a.reply, /often made with peanuts[^]*Nobody is sure\?\*\* Leave it/, say);
+    assert.equal(a.calls, 0, say);
+    assert.doesNotMatch((await ask('rohan', 'train', say)).reply, /often made with peanuts/, say);
+  }
+  assert.match(hiddenNote('Try poha with vegetables.', peanut), /poha only without peanuts/);
+  assert.equal(hiddenNote('Try poha with vegetables, without peanuts.', peanut), '');
+  assert.equal(hiddenNote('| Dinner | 50 g dry poha + 100 g tomato |', peanut), '');
+  assert.equal(hiddenNote('Try poha with vegetables.', { restrictions: ['lactose'] }), '');
+});
