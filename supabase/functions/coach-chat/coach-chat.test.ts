@@ -4891,6 +4891,10 @@ test('the mess lunch adds up however it is asked, and names what it could not co
   const amount = built(draft, { message: 'How much protein is in my mess lunch of 1 bowl dal, rice and curd?', person: {} });
   assert.match(amount, /Together that is about \d+ kcal and 14 g of protein\./, amount);
   assert.doesNotMatch(amount, /short|enough/, amount);
+  const barred = built(draft, { message: 'Is dal, 100 g paneer and 2 rotis enough protein for dinner?', person: { terms: ['paneer'] } });
+  assert.match(barred, / g short\.\nNot counted: paneer, because your food settings exclude it\./, barred);
+  // A dish is not split into its words: "paneer sabzi" is not 100 g of paneer.
+  for (const m of ['Is paneer sabzi and 2 rotis enough protein for dinner?', 'Is paneer rice enough protein for lunch?', 'Is rajma salad enough protein for lunch?', 'Is curd rice enough protein for lunch?']) { assert.equal(simpleQuestion(m), null, m); assert.doesNotMatch(built('It depends on the amount.', { message: m, person: {} }), /this meal is about|enough for one meal/, m); }
   // A dish without figures, or anything else in the message, is not one plate read whole.
   for (const m of ['Is dal and khandvi enough protein for lunch?', 'Is dal, rice and curd at lunch enough protein with kidney disease?', 'Is dal and rice at lunch enough or should I add eggs?', 'What should I eat for lunch to get enough protein?']) assert.equal(simpleQuestion(m), null, m);
 });
@@ -4901,5 +4905,5 @@ test('live v94: no "ideal window" for a snack, also when they name the hour them
   const line = 'Have 1 banana. One hour is the ideal window; it gives your body time to digest the carbs. Drink some water.';
   assert.equal(withoutUnsourced(line, ask), 'Have 1 banana. No exact timing is proven, so go by what sits well with you. Drink some water.');
   assert.equal(withoutUnsourced('- The perfect time to eat is 45 minutes before training.\n- The best time for a snack is 1 hour before the gym.\n- 1 banana', ask).match(/No exact timing/g)?.length, 1);
-  for (const keep of ['A small snack an hour before the gym is fine.', 'There is no ideal window of an hour after training.', 'The best time to train is when you can keep it up.', 'Rest 2 minutes between sets.']) assert.equal(withoutUnsourced(keep, ask), keep);
+  for (const keep of ['A small snack an hour before the gym is fine.', 'There is no ideal window of an hour after training.', 'The best time to train is when you can keep it up.', 'Rest 2 minutes between sets.', 'The ideal rest time between sets is 2 to 3 minutes for heavy lifts.', 'The best time to check your blood sugar is 2 hours after a meal.', 'The best time for your 45 minute workout is early morning.']) assert.equal(withoutUnsourced(keep, ask), keep);
 });

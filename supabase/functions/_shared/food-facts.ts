@@ -383,11 +383,12 @@ export const onlyFoods = (text: string): boolean => {
  */
 const PLATE = /\b(?:breakfast|lunch|dinner|meal|thali|plate)\b/i;
 const PLATE_SIDE = /^(?:(?:\d+|an?|one|two|some|mixed|green) )*(?:(?:cups?|bowls?|katoris?|pieces?) (?:of )?)?(?:(?:mixed|green|veg|aloo|seasonal) )*(?:sabzi|sabji|subzi|bhaji|vegetables?|veggies|veg|salad|papad|pickle|achar|chutney|sambar|rasam|buttermilk|chaas)$/i;
-const PLAIN = '(?:dal|rice|curd|dahi|rotis?|chapatis?|sabzi|sabji|rajma|chole|paneer|sambar|salad)';
+// Foods said in a row, "dal rice curd sabzi". Curd rice, paneer sabzi and rajma salad are dishes: never split.
+const ROW = /\b(dal|rice|rotis?|chapatis?) (?=(?:dal|rice|curd|dahi|rotis?|chapatis?|sabzi|sabji|rajma|chole|sambar)\b)|\b(rajma|chole|sabzi|sabji|curd|dahi) (?=(?:dal|rotis?|chapatis?|curd|dahi)\b)|\b(rajma|chole) (?=rice\b)/g;
 export function readPlate(message: string): { foods: string[]; sides: string[]; verdict: boolean } | null {
   const text = plainText(message).toLowerCase().replace(/['’]s\b/g, ' is'), verdict = /\benough\b/.test(text);
   if (message.length > 200 || !PLATE.test(text) || !verdict && !/\bhow (?:much|many)\b[^.?!]*\b(?:protein|calories|kcal)\b/.test(text)) return null;
-  const parts = text.replace(/[.?!:;\n]+/g, ', ').replace(new RegExp(`\\b(?!curd rice)(${PLAIN}) (?=${PLAIN}\\b)`, 'g'), '$1, ') // "dal rice curd"; curd rice is a dish
+  const parts = text.replace(/[.?!:;\n]+/g, ', ').replace(ROW, (x) => x.trim() + ', ')
     .replace(/\bhow (?:much|many)\b|\b(?:hi|hey|coach|please|is|are|was|were|will|be|it|its|this|that|these|the|my|our|there|in|at|from|for|of|on|to|me|i|we|do|does|did|get|had|have|has|ate|got|only|just|today|enough|protein|calories|kcal|mess|canteen|hostel|pg|breakfast|lunch|dinner|meal|thali|plate)\b/g, ' ')
     .split(/,|\+|&|\b(?:and|with|plus)\b/).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const sides = parts.filter((x) => PLATE_SIDE.test(x)), foods = parts.filter((x) => !PLATE_SIDE.test(x));
@@ -1784,6 +1785,8 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
         : protein >= goal ? `That reaches your plan's target of ${goal} g.` : `Your plan's target is ${goal} g a day, so about ${goal - protein} g is left.`}`.trim());
       // The AI's own verdict on the same question goes: it called a full meal "above the limit".
       if (enough || plate) out.splice(2);
+      const barred = plate ? items.filter((x) => !open.includes(x)).map((x) => x.food.name) : [];
+      if (barred.length) out.splice(2, 0, `Not counted: ${list(barred)}, because your food settings exclude ${barred.length > 1 ? 'them' : 'it'}.`);
       if (plate?.sides.length) out.splice(2, 0, `Not counted: ${list(plate.sides)}, because I have no checked figure for ${plate.sides.length > 1 ? 'them' : 'it'}, so the real total is a little higher.`);
       if (/ g (?:is left|short)|That reaches/.test(out[1])) for (let i = out.length - 1; i > 1; i--) out[i] = out[i].split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((x) => !/\b(?:above|below|under|over|exceed\w*|short|limit|enough|remaining|left)\b/i.test(plainText(x)) || /^\s*\|/.test(out[i])).join(' ');
     }

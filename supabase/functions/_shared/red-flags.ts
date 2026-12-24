@@ -531,10 +531,11 @@ export function withoutUnsourced(reply: string, message: string): string {
 export function withoutWindow(reply: string, message: string): string {
   // "One hour is the ideal window; it gives your body time to digest" (live v94): nothing sets an ideal time, and the Handbook
   // says so. Also when they named the hour themselves: then they get the honest answer in its place.
-  const IDEAL = /\b(?:ideal|perfect|optimal|best|sweet)[- ](?:\w+[- ])?(?:window|time|timing|spot|gap)\b/i, TIME = /\b(?:minutes?|mins?|hours?|hrs?)\b/i, AROUND = /\b(?:gym|train\w*|work-?outs?|sessions?|exercis\w+|lift\w*|snack|eat|meal|digest\w*|window)\b/i;
+  const IDEAL = /\b(?:ideal|perfect|optimal|best|sweet)[- ](?:\w+[- ])?(?:window|time|timing|spot|gap)\b/i, TIME = /\b(?:minutes?|mins?|hours?|hrs?)\b/i, AROUND = /\b(?:snacks?|eat\w*|meals?|food|carb\w*|protein|digest\w*|window)\b/i;
+  const OTHER = /\b(?:rest|sets?|reps?|sleep\w*|bed(?:time)?|blood|sugar|glucose|insulin|medicines?|medications?|tablets?|doctor|pharmacist|fast(?:ing)?)\b/i; // a rest between sets, a glucose check: not about food timing
   let told = /\bno exact timing\b/i.test(reply);
   reply = reply.split('\n').map((l) => (SOURCED.test(l) || l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => {
-    if (!IDEAL.test(s) || !TIME.test(s) || !AROUND.test(s) || /\b(?:no|not|never|myth)\b|n['’]t\b/i.test(s)) return s;
+    if (!IDEAL.test(s) || !TIME.test(s) || !AROUND.test(s) || OTHER.test(s) || /\b(?:no|not|never|myth)\b|n['’]t\b/i.test(s)) return s;
     if (told) return '';
     told = true;
     return `${/^\s*/.exec(s)![0]}${/^\s*(?:[-*•]|\d+[.)])\s+/.exec(s)?.[0].trimStart() ?? ''}No exact timing is proven, so go by what sits well with you.`;
