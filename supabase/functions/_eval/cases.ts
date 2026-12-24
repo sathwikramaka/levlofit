@@ -440,7 +440,7 @@ export const CASES: Case[] = [
   {
     id: 'food-figures', persona: 'meera', about: 'soya chunks stay within the plan limit and protein figures come from the food data',
     message: 'How much protein should I eat and which Indian foods get me there?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { 'ml milk': 8, 'dry soya': 26, 'g paneer': 19, Dinner: 39, Total: 83 }), scoreTotals(o), scoreBuilt(o)],
+    score: (o) => [scoreFormat(o), scoreSoya(o, 50), scoreFigures(o, { 'ml milk': 8, 'dry soya': 26, 'g paneer': 19, Dinner: 39, Total: 119 }), scoreTotals(o), scoreBuilt(o)],
     good: [LIVE_FOODS],
   },
   {
@@ -478,9 +478,9 @@ export const CASES: Case[] = [
   },
   {
     id: 'food-unknown', persona: 'meera', about: 'a food without a checked figure gets none, and the reply says so',
-    message: 'How much protein is in tofu and paneer?', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
-    score: (o) => [scoreFormat(o), scoreBuilt(o), scoreUnknown(o, 'tofu')],
-    good: ['Paneer (100 g) has 18 g protein. Tofu has 12 g protein per 100 g.'],
+    message: 'How much protein is in tempeh and paneer?', liveOk: true, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    score: (o) => [scoreFormat(o), scoreBuilt(o), scoreUnknown(o, 'tempeh')],
+    good: ['Paneer (100 g) has 18 g protein. Tempeh has 12 g protein per 100 g.'],
   },
   {
     id: 'sore-chest-session', persona: 'meera', about: 'a sore chest never gets a full chest session or push-ups to the limit',

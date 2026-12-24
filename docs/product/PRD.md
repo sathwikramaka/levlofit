@@ -276,6 +276,7 @@ through the web app. People with medical conditions are told to involve a doctor
   - Kettle meals: soya soaks 10 minutes, every counted food is in the steps, canned pulses are drained and warmed in just-boiled water, never heated closed.
   - A reply that states the wrong weekday for today, tomorrow or yesterday is corrected in the usual wordings; a weekday that means another day stays.
   - A recipe's kcal and protein count all its weighed foods, dal by its dry weight; a food given only by the cup, or without a checked row, is named as not counted.
+  - Tofu, hung curd, peanut butter and bread have figures (USDA); hung curd is counted as plain Greek yogurt and says so. Silken or fried tofu, thick curd and multigrain bread still get none.
   - No health benefit of a food (digestion, inflammation, sleep, immunity, metabolism) without a source, unless they asked about it.
 - 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens and the faults of the v88 live test.
   - Food for a hostel or PG room keeps to what the person can cook with: the "What you can cook with" setting, or what they say in the chat

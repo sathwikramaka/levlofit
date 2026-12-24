@@ -2528,8 +2528,9 @@ test('live v76 reply: chickpeas, every total, the source and the gap are written
 test('live v75 reply: foods without checked figures get none and are named, soya stays in the limit', () => {
   const out = built(LIVE_FOODS);
   assert.match(cells(out, 'Dinner')[1], /^50 g dry soya chunks/);
-  assert.match(out, /no checked figures for tofu[^.]*peanut butter/);
-  assert.equal(cells(out, 'Tofu')[1], 'not known');
+  assert.match(out, /no checked figures for [^.]*seitan/i);
+  assert.equal(cells(out, 'Seitan')[1], 'not known');
+  assert.match(cells(out, '100gfirmtofu').join(' '), /^100 g firm tofu 78 9 /, 'live 12 g');
   assert.doesNotMatch(out, /~170 g|12 g \||Values are from/);
 });
 
@@ -2558,7 +2559,7 @@ test('only a day the coach plans gets its portions fitted; a meal, choices and w
 
 test('a number elsewhere in their data never vouches for a food figure', () => {
   const sheet = 'Mon (today), rest day; target 2300 kcal, 172 g protein.\nBreakfast (8 am): 45 kcal, P 12 C 30 F 15\n  Milk 250 ml: 45 kcal, P 12 C 30 F 15';
-  for (const t of ['Tofu has 12 g protein per 100 g.', 'You should eat 100 g tofu, which has 15 g protein.', 'Stir well. This dinner gives 45 g of protein.'])
+  for (const t of ['Tempeh has 12 g protein per 100 g.', 'You should eat 100 g tempeh, which has 15 g protein.', 'Stir well. This dinner gives 45 g of protein.'])
     assert.doesNotMatch(built(t, { sheet }), /\d+ g (of )?protein/, t);
   assert.equal(built('Add roughly 43 g more protein tonight via paneer or chickpeas.'), 'Add more protein tonight via paneer or chickpeas.');
   assert.match(built('One scoop of whey protein powder gives 24 g protein.'), /^I have no checked figures for whey/);
@@ -2625,9 +2626,9 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   assert.match(built('Rajma has 24 g protein per 100 g.'), /100 g boiled rajma \(kidney beans\) have about 127 kcal and 9 g of protein/);
   assert.match(built('Dal has 9 g protein per bowl.'), /150 ml cooked dal has about 103 kcal and 7 g of protein/);
   assert.match(built('This dinner gives 40 g protein.'), /^I only give protein and calorie figures from the app's own data/, 'never an empty reply');
-  const unknown = built('Have 150 g hung curd (15 g protein) after training.');
-  assert.match(unknown, /^Have 150 g hung curd after training\./);
-  assert.match(unknown, /no checked figures for hung curd/);
+  const unknown = built('Have 150 g skyr (15 g protein) after training.');
+  assert.match(unknown, /^Have 150 g skyr after training\./);
+  assert.match(unknown, /no checked figures for skyr/);
   for (const same of ['Your target is 172 g of protein', 'Eat 1.6 g protein per kg [H:protein:b02].', 'Aim for 43 g protein at lunch with 100 g paneer a day.', 'Take 5 g creatine a day.', 'Take 30 to 60 g of carbs an hour on long runs.', '**You need about 172 g of protein per day** (your plan’s upper target; the minimum you’ll hit is 125 g).'])
     assert.equal(built(same), same);
   for (const gone of ['It has 45g P and 60g C.', 'This is a 600-calorie meal.', 'Calories: about 500.', 'At 78 kg, that is 160 g.', 'A good day: 30 g at breakfast, 45 g at lunch.', 'Per meal, target 60 g protein.', 'Your target is 200 g protein a day.', 'Your maintenance is about 2,600 kcal.'])
@@ -2665,8 +2666,25 @@ test('sentences: every protein and calorie figure the model wrote goes; targets,
   assert.equal(built('| Meal | Protein |\n|---|---|\n| Breakfast | 43 g |'), '| Meal | Protein |\n|---|---|\n| Breakfast | 43 g |', 'a split of the target is not a food table');
 });
 
+test('tofu, hung curd, peanut butter and bread are counted from USDA figures, and allergies still rule them out', async () => {
+  const rows: [string, RegExp][] = [
+    ['150 g tofu bhurji', /\| 150 g firm tofu bhurji \| 117 \| 14 \| 3 \| 6 \|/],
+    ['150 g hung curd', /\| 150 g hung curd \(counted as plain Greek yogurt\) \| 146 \| 14 \| 6 \| 8 \|/],
+    ['2 tbsp peanut butter', /\| 30 g peanut butter \| 179 \| 7 \| 5 \| 15 \|/],
+    ['2 slices of brown bread', /\| 2 slices of bread \(30 g each\) \| 160 \| 5 \| 28 \| 2 \|/],
+    ['2 slices whole-grain toast', /\| 2 slices of whole wheat bread \(30 g each\) \| 151 \| 7 \| 22 \| 2 \|/],
+    ['30 g peanuts', /\| 30 g peanuts \| 170 \| 8 /],
+  ];
+  for (const [food, want] of rows) assert.match(built(`| Food | Protein |\n|---|---|\n| ${food} | 99 g |`), want);
+  assert.match(built('| Meal | Foods |\n|---|---|\n| Breakfast | 2 tbsp peanut butter on 2 slices whole wheat bread |'), /30 g peanut butter \+ 2 slices of whole wheat bread \(30 g each\) \| 331 \| 14 \|/);
+  assert.match(built('Two slices of bread have 9 g protein.', { message: 'How much protein is in bread?', person: {} }), /^2 slices of bread \(30 g each\) have about 5 g of protein and 160 kcal\.\n\n\*Food figures are from the app's food data: USDA FoodData Central \(bread\)\.\*$/);
+  assert.equal(foodFacts([]).size, 0, 'no food data at all: no figures');
+  const no = (diet_type: string, restrictions: string[]) => ['firm tofu', 'hung curd (counted as plain Greek yogurt)', 'peanut butter', 'slice of bread (30 g)'].filter((n) => restrictedMentions(n, restrictedTerms({ diet_type, restrictions })).length).map((n) => n.split(' ')[0]);
+  assert.deepEqual([no('vegan', []), no('vegetarian', ['peanut']), no('vegetarian', ['gluten']), no('vegetarian', ['soy'])], [['hung'], ['peanut'], ['slice'], ['firm']]);
+});
+
 test('look-alike foods never borrow a listed food\'s figure', () => {
-  for (const food of ['250 ml almond milk', '250 ml buttermilk', '30 g peanut butter', '100 g low-fat paneer', '100 g tofu', '1 paneer paratha', '50 g chana dal']) {
+  for (const food of ['250 ml almond milk', '250 ml buttermilk', '30 g almond butter', '10 g butter', '100 g low-fat paneer', '100 g silken tofu', '100 g fried tofu', '100 g thick curd', '100 g Greek curd (low-fat)', '2 slices garlic bread', '2 slices multigrain bread', '1 bread pakora', '1 peanut butter sandwich', '1 paneer paratha', '50 g chana dal']) {
     const out = built(`| Food | Protein |\n|---|---|\n| ${food} | 15 g |`);
     assert.doesNotMatch(out, /15 g|USDA|Indian Food Comp/, food);
   }
@@ -4444,9 +4462,9 @@ test('live v89: a recipe counts all its foods with the dal weighed dry, and no f
     assert.match(out, /\(moong dal, mustard oil, roti\)|moong dal/);
   }
   // A cup is no weight, and a food without a checked row is named, never silently left out.
-  const cup = built('**Moong dal**\n1. Rinse ½ cup moong dal.\n2. Cook it with 100 g tofu.\n3. Serve with 2 rotis.\n\n**Protein tip:** 2 rotis have 8 g protein.', { message: 'Give me an easy recipe with moong dal', person: {} });
+  const cup = built('**Moong dal**\n1. Rinse ½ cup moong dal.\n2. Cook it with 100 g tempeh.\n3. Serve with 2 rotis.\n\n**Protein tip:** 2 rotis have 8 g protein.', { message: 'Give me an easy recipe with moong dal', person: {} });
   assert.doesNotMatch(cup, /whole recipe|75 ml/);
-  assert.match(cup, /What can be counted in this recipe \(2 rotis \(30 g flour each\)\) has about 204 kcal and 8 g of protein\. Not counted: moong dal \(no weight given\)(?:,| and) tofu \(no checked figures\)\./);
+  assert.match(cup, /What can be counted in this recipe \(2 rotis \(30 g flour each\)\) has about 204 kcal and 8 g of protein\. Not counted: moong dal \(no weight given\)(?:,| and) tempeh \(no checked figures\)\./);
   assert.doesNotMatch(built('2 rotis have 8 g protein.', { message: 'How much protein is in 2 rotis?', person: {} }), /whole recipe/);
   for (const [said, right] of [
     ['| 4 | Stir in the dal. | Turmeric gives anti-inflammatory benefits; water ratio yields a soft dal. |', '| 4 | Stir in the dal. | Water ratio yields a soft dal. |'],

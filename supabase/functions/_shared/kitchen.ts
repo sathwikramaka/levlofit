@@ -47,7 +47,7 @@ export function kitchenOf(d: Record<string, unknown> | null, said: string[]): Ki
 }
 
 const WAYS: [RegExp, string[]][] = [ // any one of the tools is enough; [] needs none
-  [/^(?:milk|curd|paneer|roasted chana|peanuts|almonds|cashews|walnuts|pistachios|sunflower|sesame|dry oats|muesli|corn flakes|carrot|cucumber|tomato|banana|apple|orange|guava|papaya|mango|ripe jackfruit|dates)/, []],
+  [/^(?:milk|curd|hung curd|paneer|firm tofu|peanut butter|slices? of (?:whole wheat )?bread|roasted chana|peanuts|almonds|cashews|walnuts|pistachios|sunflower|sesame|dry oats|muesli|corn flakes|carrot|cucumber|tomato|banana|apple|orange|guava|papaya|mango|ripe jackfruit|dates)/, []],
   [/^(?:dry soya chunks|dry poha)/, ['kettle', 'multi_kettle', 'microwave']],
   [/^(?:cooked (?:brown )?rice|raw rice|cooked quinoa)/, ['multi_kettle', 'microwave']],
   [/^(?:(?:cooked|dry) (?:moong|masoor) dal|boiled egg)/, ['multi_kettle']],
@@ -89,7 +89,7 @@ export function howTo(names: string[], k: Kitchen, dairy = true, before = '', on
     has(/^(?:cooked (?:brown )?rice|cooked (?:moong|masoor) dal|boiled egg)/) && k.have.has('multi_kettle') && 'Rice, dal and eggs: cook them in the multi-purpose kettle; its manual gives the water and time.',
     has(/^(?:cooked (?:brown )?rice|boiled potato|sweet potato|green peas|mushrooms|spinach|cabbage|cauliflower|okra)/) && k.have.has('microwave') && !k.have.has('multi_kettle') && 'Rice and vegetables: microwave covered with a little water, and stir halfway.',
     has(/^milk/) && has(/^(?:banana|apple|mango|papaya)/) && k.have.has('blender') && 'Blend the milk and fruit into a smoothie.',
-    has(/^(?:milk|curd|paneer)/) && !k.have.has('fridge') && 'Without a fridge, buy milk, curd and paneer on the day you eat them.',
+    has(/^(?:milk|curd|hung curd|paneer|firm tofu)/) && !k.have.has('fridge') && `Without a fridge, buy milk, curd${has(/^firm tofu/) ? ', tofu' : ''} and paneer on the day you eat them.`,
   ].filter((x) => x && !before.includes(x));
   // One meal gets a last step, so the AI's own steps, with food the table never counted, are not needed (live v90, 2026-12-24).
   if (oneMeal && names.length > 1 && !tips.some((t) => /^(?:Blend|Rice)/.test(String(t)))) tips.push('Then put everything together in a bowl and mix.');
