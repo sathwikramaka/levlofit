@@ -108,7 +108,7 @@ void main() {
         ], sets: [set(14, 20), set(7, 22.5), set(0, 30)]),
       ));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.textContaining(': 10 kg more'), findsWidgets);
+      expect(find.textContaining(': 10\u00a0kg more'), findsWidgets);
       await tester.scrollUntilVisible(find.text('Weight and measurements'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.textContaining('71.3'), findsNothing, reason: 'weight is shown to those who open it');
       expect(tester.takeException(), isNull);
@@ -117,8 +117,8 @@ void main() {
 
   test('the Progress heading: weight added, more reps, steady, and nothing yet', () {
     lift(double? a, int ar, double? b, int br) => (id: 'qXTaZnJ', from: DateTime(2026, 12, 3), first: (reps: ar, kg: a), to: DateTime(2026, 12, 20), latest: (reps: br, kg: b));
-    expect(progressHead([lift(20, 8, 22.5, 8)], 5).line, 'From 20 kg to 22.5 kg since 3 December.');
-    expect(progressHead([lift(20, 8, 20, 11)], 5).line, 'From 8 to 11 at 20 kg since 3 December.');
+    expect(progressHead([lift(20, 8, 22.5, 8)], 5).line, 'From 20\u00a0kg to 22.5\u00a0kg since 3 December.');
+    expect(progressHead([lift(20, 8, 20, 11)], 5).line, 'From 8 to 11 at 20\u00a0kg since 3 December.');
     expect(progressHead([lift(null, 8, null, 9)], 5).title, endsWith('1 more rep'));
     expect(progressHead([lift(20, 8, 17.5, 12)], 5), (title: 'Five sessions done', line: 'Holding steady. A flat week is normal; look at the change over a month.', lift: null), reason: 'less weight is never sold as a gain');
     expect(progressHead(const [], 0).title, 'Your first session starts this page');

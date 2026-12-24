@@ -760,7 +760,7 @@ class _DashboardState extends State<Dashboard> {
       ),
       StepsCard(target: born != null && DateTime.now().year - born >= 60 ? 6000 : 8000),
       const GameCard(celebrate: false, hero: 'progress'),
-      _levelCard(d, _logged, _minutes),
+      _challenge(d, _logged),
     ]);
   }
 
@@ -848,25 +848,10 @@ String weekSheetForTest(Map<String, dynamic> plan) => _weekSheet(
     (name: 'Asha Rao', profile: const {}, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.gym, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: const []));
 
 
-/// Rank, rating and the 66-day challenge, from the last [levelUpWindow] days.
-Widget _levelCard(_Data data, Set<DateTime> logged, Map<DateTime, int> minutes) {
-  final today = _day(DateTime.now());
-  final perWeek = (data.plan['trainingDaysPerWeek'] as int).clamp(1, 7);
+/// The 66-day challenge: which days had the whole daily goal.
+Widget _challenge(_Data data, Set<DateTime> logged) {
   final tasks = {for (final h in _habitList(data, logged, data.habits, data.water)) h.$1: h.$5};
-  bool complete(DateTime d) => dayComplete(tasks, defaultDailyTasks, d);
-  bool waterMet(DateTime d) => (data.water[d] ?? 0) >= waterTarget(data.profile);
-  final from = today.subtract(const Duration(days: levelUpWindow - 1));
-  final window = [for (var d = from; !d.isAfter(today); d = d.add(const Duration(days: 1))) d];
-  return LevelUpCard(
-    xp: xpFor(
-      sessions: logged.where((d) => !d.isBefore(from)).length,
-      completeDays: window.where(complete).length,
-      waterDays: window.where(waterMet).length,
-      activeMinutes: minutes.entries.where((e) => !e.key.isBefore(from)).fold(0, (s, e) => s + e.value),
-    ),
-    ratings: ratingsFor(today: today, trained: logged, minutes: minutes, sessionsPerWeek: perWeek, waterMet: waterMet, dayComplete: complete),
-    dayComplete: complete,
-  );
+  return LevelUpCard(dayComplete: (d) => dayComplete(tasks, defaultDailyTasks, d));
 }
 
 /// The sessions that keep a week: one planned day may always be missed.

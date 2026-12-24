@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'game.dart' show ExpBar, GameState, rankName, syncGame;
-import 'icons.dart';
 import 'muscle_map.dart' show MuscleHeat;
 import 'share_card.dart';
 import 'theme.dart';
@@ -95,17 +94,41 @@ class _SessionRecapState extends State<SessionRecap> {
       // A personal best is news; none is not: the third fact is then the moves done.
       if (x.bests > 0) ('${x.bests}', x.bests == 1 ? 'Personal best' : 'Personal bests') else ('${x.moves}', x.moves == 1 ? 'Move' : 'Moves'),
     ];
+    final unit = x.minutes == 1 ? 'minute' : 'minutes';
+    Widget label(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text)); // two buttons fit side by side at 200% text
     return Scaffold(
+      // Always in reach: the body map alone fills a small phone.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+          child: Row(children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => showShareSheet(
+                  context,
+                  ShareCard(kicker: 'Session done', big: '${x.minutes} min', line: widget.title, facts: facts),
+                  fileName: 'session.png',
+                  text: '${widget.title}: ${x.minutes} min, ${x.sets} ${x.sets == 1 ? 'set' : 'sets'}.',
+                ),
+                child: label('Share'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: FilledButton(onPressed: () => Navigator.pop(context), child: label('Done'))),
+          ]),
+        ),
+      ),
       body: SafeArea(
+        bottom: false,
         child: ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 24), children: [
           Text('Session done', style: t.titleMedium),
           const SizedBox(height: 8),
           Semantics(
-            label: '${x.minutes} minutes',
+            label: '${x.minutes} $unit',
             excludeSemantics: true,
             child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
               CountUp('${x.minutes}', style: GoogleFonts.unbounded(fontSize: 56, fontWeight: FontWeight.w700, letterSpacing: -1.5, color: c.onSurface, height: 1)),
-              Padding(padding: const EdgeInsets.only(left: 8, bottom: 8), child: Text('minutes', style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
+              Padding(padding: const EdgeInsets.only(left: 8, bottom: 8), child: Text(unit, style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))),
             ])),
           ),
           const SizedBox(height: 4),
@@ -150,19 +173,6 @@ class _SessionRecapState extends State<SessionRecap> {
                     ]),
                   ),
           ),
-          const SizedBox(height: 24),
-          OutlinedButton.icon(
-            icon: const Icon(LvIcons.shareNetwork, size: 18),
-            label: const Text('Share'),
-            onPressed: () => showShareSheet(
-              context,
-              ShareCard(kicker: 'Session done', big: '${x.minutes} min', line: widget.title, facts: facts),
-              fileName: 'session.png',
-              text: '${widget.title}: ${x.minutes} min, ${x.sets} sets.',
-            ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
         ]),
       ),
     );

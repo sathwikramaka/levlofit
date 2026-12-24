@@ -25,7 +25,7 @@ class _MoreScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(title, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)), ...rows]),
         );
     final name = data?.name ?? '';
-    return _Page(title: name.isEmpty ? 'You' : name, bar: 'You', children: [
+    return _Page(title: name.isEmpty ? 'You' : name, bar: 'You', remember: true, children: [
       InkWell(
         onTap: () => onOpen(_Tab.profile),
         child: Semantics(
@@ -77,10 +77,11 @@ class _MoreScreen extends StatelessWidget {
 /// Shared page frame: big title, content, readable width. As the page scrolls, the big title fades away and the
 /// same title settles into the top bar, so the page always says where you are (a large-title collapse).
 class _Page extends StatefulWidget {
-  const _Page({required this.title, required this.children, this.subtitle, this.bar});
+  const _Page({required this.title, required this.children, this.subtitle, this.bar, this.remember = false});
   final String title;
   final String? bar; // the short name for the bar once a sentence of a title has scrolled away
   final String? subtitle;
+  final bool remember; // back from a page opened here returns to the same row
   final List<Widget> children;
 
   @override
@@ -112,12 +113,15 @@ class _PageState extends State<_Page> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: NotificationListener<ScrollUpdateNotification>(
+          child: NotificationListener<Notification>(
             onNotification: (n) {
-              if (n.depth == 0 && n.metrics.axis == Axis.vertical) _collapse.value = (n.metrics.pixels / 44).clamp(0.0, 1.0);
+              // The metrics notification is the only one when the list opens at a remembered place.
+              final m = switch (n) { ScrollUpdateNotification(depth: 0) => n.metrics, ScrollMetricsNotification(depth: 0) => n.metrics, _ => null };
+              if (m != null && m.axis == Axis.vertical) _collapse.value = (m.pixels / 44).clamp(0.0, 1.0);
               return false;
             },
             child: ListView(
+              key: widget.remember ? PageStorageKey(widget.bar ?? title) : null,
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: staggered([
                 ValueListenableBuilder(

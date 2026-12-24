@@ -26,7 +26,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       <nav aria-label="Breadcrumb" className="text-[14px] text-muted">
         <Link href="/handbook" className="underline underline-offset-4">The Handbook</Link>
         <span aria-hidden> / </span>
-        {c.volume ? `${c.volume}, chapter ${c.number}` : `Part ${c.part}. ${c.partTitle}`}
+        {c.volume ? `${c.volume.replace(" · ", ": ")}, chapter ${c.number}` : `Part ${c.part}. ${c.partTitle}`}
       </nav>
       {/* The title flies in from the chapter list (shared element), where the browser supports view transitions. */}
       <ViewTransition name={`chapter-${c.slug}`}>
@@ -53,13 +53,13 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       <nav aria-label="Chapters" className="mt-10 flex justify-between gap-3 text-[15px]">
         {prev ? (
           <Link href={`/handbook/${prev.slug}`} className="flex-1 rounded-2xl border border-line p-4 transition-colors hover:border-ink">
-            <span className="block font-mono text-[11px] tracking-wide text-muted">← PREVIOUS CHAPTER</span>
+            <span className="block text-[14px] text-muted">Previous chapter</span>
             <span className="mt-1 block font-semibold">{prev.title}</span>
           </Link>
         ) : <span className="flex-1" />}
         {next ? (
           <Link href={`/handbook/${next.slug}`} className="flex-1 rounded-2xl border border-line p-4 transition-colors hover:border-ink text-right">
-            <span className="block font-mono text-[11px] tracking-wide text-muted">NEXT CHAPTER →</span>
+            <span className="block text-[14px] text-muted">Next chapter</span>
             <span className="mt-1 block font-semibold">{next.title}</span>
           </Link>
         ) : <span className="flex-1" />}

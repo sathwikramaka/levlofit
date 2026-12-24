@@ -133,7 +133,7 @@ export function Contact() {
       >
         <div className="flex items-start justify-between">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Contact</p>
+            <p className="text-[14px] font-semibold text-muted">Contact</p>
             <h2 id="contact-title" className="mt-2 text-[24px] font-bold tracking-tight">
               Talk to us
             </h2>

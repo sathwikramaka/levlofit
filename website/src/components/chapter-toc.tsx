@@ -25,7 +25,7 @@ export function ChapterToc({ sections }: { sections: { id: string; text: string 
   if (sections.length < 2) return null;
   return (
     <nav aria-label="In this chapter" className="sticky top-28">
-      <p className="font-mono text-[11px] tracking-[0.15em] text-muted uppercase">In this chapter</p>
+      <p className="text-[14px] font-semibold text-muted">In this chapter</p>
       <ol className="mt-4 space-y-1 border-l border-line">
         {sections.map((s) => (
           <li key={s.id}>

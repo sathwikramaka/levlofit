@@ -18,7 +18,7 @@ What the review changed:
 | Google Health: a weekly target beside the day's plan | Two weekly rings, training days and active minutes (WHO), with plain numbers beside them |
 | Hevy and Strong: open, tap the routine, start lifting | Workout opens on today's session. A session opens on its exercises, with warm-up folded |
 | Coach inside the app, not on top of it | Levlofit AI is the middle tab; nothing floats over content |
-| Rank and rating belong with results | Rank, rating and the 66-day challenge moved from Today to Progress |
+| One score, not three | The game level is the only one: the older XP rank and the 0 to 100 rating are gone (2026-12-24); the 66-day challenge stays on Progress |
 
 Not copied: Apple's three coloured rings, Google's names, any layouts or artwork.
 

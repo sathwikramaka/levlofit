@@ -131,7 +131,7 @@ export default function Home() {
           <div className="mt-14 sm:mt-20">
             <TodayChapter spines={spines} />
           </div>
-          <div className="mt-14 sm:mt-20">
+          <div className="mt-10 sm:mt-12">
             <Shelf spines={spines} />
           </div>
         </div>

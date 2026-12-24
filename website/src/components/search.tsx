@@ -130,7 +130,7 @@ export function Search({ extra = [] }: { extra?: Entry[] }) {
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition-colors duration-200 ${i === active ? "bg-surface-2" : ""}`}
               >
                 <span className="text-[15px] font-semibold">{r.title}</span>
-                <span className="font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{r.hint}</span>
+                <span className="text-[13px] text-muted">{r.hint}</span>
               </button>
             </li>
           ))}

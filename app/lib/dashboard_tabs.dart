@@ -1584,7 +1584,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Goals and order', style: monoLabel(context)),
                 const SizedBox(height: 4),
-                Text(goals.map((g) => '${g['name'] ?? g['goal']} , level ${g['startLevel']}').join('\n'), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                Text(goals.map((g) => '${g['name'] ?? g['goal']}, level ${g['startLevel']}').join('\n'), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
               ]),
             ),
             Icon(LvIcons.pencilSimple, size: 18, color: c.onSurfaceVariant),

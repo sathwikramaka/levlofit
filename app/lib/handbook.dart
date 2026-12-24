@@ -106,18 +106,14 @@ class _HandbookScreenState extends State<HandbookScreen> {
           ),
           const SizedBox(height: 14),
           // Quick reference beside the book: every common supplement, its timing, safe amounts and sources.
-          Card(
-            elevation: 0,
-            color: Theme.of(context).colorScheme.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
-            child: ListTile(
-              leading: Icon(LvIcons.pill, color: Theme.of(context).colorScheme.tertiary),
-              title: const Text('Supplement guide'),
-              subtitle: Text('${suppGuide.items.length} supplements: what they do, when to take them, how much is safe'),
-              trailing: const Icon(LvIcons.caretRight, size: 16),
-              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SuppGuideScreen())),
-            ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Supplement guide'),
+            subtitle: Text('${suppGuide.items.length} supplements: what they do, when to take them, how much is safe'),
+            trailing: const Icon(LvIcons.caretRight, size: 16),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SuppGuideScreen())),
           ),
+          const Divider(height: 1),
           const SizedBox(height: 24),
           FutureBuilder(
             future: _chapters,
@@ -143,7 +139,7 @@ class _HandbookScreenState extends State<HandbookScreen> {
                     const SizedBox(height: 10),
                   ]);
                 }
-                out.addAll([_ChapterTile(r), const SizedBox(height: 10)]);
+                out.addAll([_ChapterTile(r), const Divider(height: 1)]);
               }
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: staggered(out));
             },
@@ -205,12 +201,10 @@ class _ChapterTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     return Pressable(
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+      child: InkWell(
           onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ChapterScreen(id: row['id'] as int, preview: row))),
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: 36, child: _ChapterNumber(id: row['id'] as int, size: 18, color: c.tertiary)),
               Expanded(
@@ -226,7 +220,6 @@ class _ChapterTile extends StatelessWidget {
             ]),
           ),
         ),
-      ),
     );
   }
 }

@@ -73,7 +73,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
       return (
         // DESIGN.md: rule and evidence boxes take a full hairline border and a mono label, never a coloured stripe.
         <aside className={`rounded-2xl border bg-surface p-5 ${NOTE[s(b.kind)] ?? "border-line"}`}>
-          {NOTE_LABEL[s(b.kind)] && <p className="mb-2 font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{NOTE_LABEL[s(b.kind)]}</p>}
+          {NOTE_LABEL[s(b.kind)] && <p className="mb-2 text-[14px] font-semibold text-muted">{NOTE_LABEL[s(b.kind)]}</p>}
           <p className="font-sans text-[15px] font-bold">{s(b.title)}</p>
           {list(b.paras).map((p, n) => <p key={n} className="mt-2 font-serif text-[17px] leading-[1.7]">{rich(p, sources)}</p>)}
         </aside>

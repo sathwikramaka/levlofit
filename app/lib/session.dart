@@ -1390,7 +1390,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final lift = id != null && isLift(id);
     final next = id == null ? null : _next(id);
     // No "add weight" hints while a doctor has not cleared harder training.
-    String? hintFor(String id) => !widget.medicalHold && isLift(id) ? liftHint(_last[id] ?? const [], _advice) : null;
+    String? hintFor(String id) => !widget.medicalHold && isLift(id) ? liftHint(_last[id] ?? const [], _advice, lighter: _light) : null;
     final finish = widget.onFinish == null || _done ? null : (_saving ? () {} : _finish);
 
     return LevelPage(
@@ -1448,7 +1448,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 ),
                 const SizedBox(height: 10),
               ],
-              Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light)}', style: t.bodyMedium?.copyWith(color: tone.ink)),
+              Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
             ],
       actions: [
         if (id != null) ...[
