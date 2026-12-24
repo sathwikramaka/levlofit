@@ -11,7 +11,7 @@ Intended use: a free initial launch (owner decision 2026-10-18), with possible c
 | Asset | Where used | Licence (exact) | Verified at | Attribution | Redistribution | Commercial use | Action |
 |---|---|---|---|---|---|---|---|
 | ExerciseDB free V1 (AscendAPI): exercise names, muscles, instructions, 180p GIFs | public.exercises (catalogue imported once); GIFs hot-linked from static.exercisedb.dev | Usage Restrictions: allowed for "Personal projects, prototypes, educational tools, non-commercial apps, community-driven fitness platforms"; not allowed for "Commercial products, SaaS platforms, or any monetised use without a paid plan via RapidAPI"; "Credit to AscendAPI is required" | https://oss.exercisedb.dev/swagger (Usage Restrictions) | Required; the app shows the AscendAPI credit on every exercise screen | Not addressed (caching/redistribution of GIFs not stated) | **Not allowed without a paid plan** | Keep for the free launch with the credit. Before any revenue: paid plan, or replace media (see alternatives) |
-| IFCT 2017 food composition (National Institute of Nutrition, ICMR): 543 foods, macros, 8 micronutrients | foods table (migrations 20260929170000, 20261016200000) | Book: "Copyright © 2017 by National Institute of Nutrition, Indian Council of Medical Research"; no open licence found. The ifct2017 GitHub project's own code is AGPL-3.0 since 1 May 2025 (earlier MIT) and does not license NIN's data | https://nin.res.in/ebooks/IFCT2017.pdf ; https://github.com/ifct2017/ifct2017.github.io [S: search summary of both] | Cite as "Indian Food Composition Tables 2017, National Institute of Nutrition, ICMR, Hyderabad" | **Not granted** | **Not granted** | Ask NIN in writing (nin@ap.nic.in, ifct2017@gmail.com) before release, even a free one; owner sends the request. Fallback: USDA FDC for non-Indian foods |
+| IFCT 2017 food composition (National Institute of Nutrition, ICMR): 543 foods, macros, 8 micronutrients | foods table (migrations 20260929170000, 20261016200000) | Book: "Copyright © 2017 by National Institute of Nutrition, Indian Council of Medical Research"; no open licence found. The ifct2017 GitHub project's own code is AGPL-3.0 since 1 May 2025 (earlier MIT) and does not license NIN's data | https://nin.res.in/ebooks/IFCT2017.pdf ; https://github.com/ifct2017/ifct2017.github.io [S: search summary of both] | Cite as "Indian Food Composition Tables 2017, National Institute of Nutrition, ICMR, Hyderabad" | **Not granted** | **Not granted** | Ask NIN in writing (nin@ap.nic.in, ifct2017@gmail.com) before release, even a free one; owner sends the request. Fallback: USDA FDC, see "Food table check 2026-12-24" below |
 | Phosphor icon font (Phosphor-Light.ttf) | app/assets/fonts | MIT ("Copyright (c) 2020-2021 Phosphor Icons") | app/assets/fonts/PHOSPHOR-LICENSE | Notice must ship with the font | Yes | Yes | **Done 2026-10-18**: licence bundled as an asset and registered on the in-app licence page (registerBundledLicenses in main.dart; test in backend_guard_test.dart) |
 | Geist, Unbounded and Noto Serif fonts (bundled 2026-12-02, `app/assets/google_fonts`: Geist Regular, Medium, SemiBold, Bold, ExtraBold from vercel/geist-font v1.9.2; Unbounded Bold and Noto Serif Regular and Bold made as static instances of the google/fonts variable files with fontTools) | app (bundled, read first by google_fonts; the licence page lists all three OFL texts from `app/assets/licenses`); website via next/font/google | SIL Open Font License 1.1 for all three: "This Font Software is licensed under the SIL Open Font License, Version 1.1." (Geist: Copyright 2024 The Geist Project Authors; Unbounded: Copyright 2022 The Unbounded Project Authors) | google/fonts repository: ofl/geist, ofl/geistmono, ofl/unbounded OFL.txt (read 2026-10-22) | OFL notice | Yes (not sold alone) | Yes | Done for the app: OFL texts ship in `app/assets/licenses` and show on the licence page; the fonts are not sold alone and keep their names |
 | Reminder sound levlo_chime.wav | app/assets/sounds, Android raw | Levlofit's own: synthesised by data/make_chime.py | repository | none | yes | yes | Keep |
@@ -50,7 +50,7 @@ Intended use: a free initial launch (owner decision 2026-10-18), with possible c
 
 | Model | Licence | Verified at | Note |
 |---|---|---|---|
-| gpt-oss-120b / 20b (OpenAI) | Apache-2.0 | https://huggingface.co/openai/gpt-oss-120b | Open weights under an OSI licence; used via Groq today |
+| gpt-oss-120b / 20b (OpenAI) | Apache-2.0 | https://huggingface.co/openai/gpt-oss-120b | Open weights under an OSI licence; used via Groq today; Cloudflare Workers AI hosts the same model as a possible backup (not switched on, 2026-12-24) |
 | Qwen3 | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-30B-A3B | Self-hosting candidate |
 | Sarvam-M | Apache-2.0 | https://huggingface.co/sarvamai/sarvam-m | Self-hosting candidate |
 | Gemma | Gemma Terms of Use (custom, prohibited-use policy, remote restriction right) | https://ai.google.dev/gemma/terms | Open weights, not open source |
@@ -61,3 +61,19 @@ Intended use: a free initial launch (owner decision 2026-10-18), with possible c
 1. Write to NIN for IFCT 2017 reuse permission (applies even to a free app: no open licence was found).
 2. Before any revenue: ExerciseDB paid plan, or a replacement media set with documented rights.
 3. Whether to show a licences screen in the app (Flutter's built-in licence page) and add the USDA and IFCT credits.
+
+## Food table check 2026-12-24 (done early, before the other licences)
+
+- **What NIN says** (copyright page of nin.res.in/ebooks/IFCT2017.pdf, read that day): personal use with credit is allowed; storing the data electronically
+  to make a product needs NIN's prior written permission. That covers a free app too. So the values shown today have no permission.
+- **USDA FoodData Central** (fdc.nal.usda.gov/api-guide, read again that day): public domain, CC0 1.0, no permission needed, credit requested.
+- **Meal planner without the Indian table:** 8 test profiles over 7 days each gave the same number of days on target with and without it
+  (7 of 7 in six profiles, 0 of 7 in the same two hard ones: 1,450 kcal with 110 g of protein, vegetarian, low budget; and 1,760 kcal with 140 g, no dairy).
+  Poha, ragi, paneer and rohu dishes drop out of the plans unless they get a free record.
+- **Coach:** 17 of its foods use the Indian table. 13 have a USDA record (almonds, cashews, walnuts, pistachios, sunflower and sesame seeds, sweet potato,
+  green peas, mushrooms, mango, jackfruit, dates, ghee). Paneer has one in the USDA survey foods (FDC 2705740: 299 kcal, 15.9 g protein, 22.5 g carbohydrate,
+  15.5 g fat; the Indian table has 258, 18.9, 12.4 and 14.8), so it needs a disclosure. Rohu has only carp as a near match. Poha and ragi have none.
+- **Food search in the diary:** this is the real loss, about 540 Indian foods against about 60 USDA ones today. More USDA foods can be imported.
+- **Handbook:** some chapters quote single values with the source named. These need the same permission or a USDA value.
+- **Way out:** the owner sends the letter (NIN_PERMISSION_LETTER.md). Without a yes in time, the release switches the Indian table off
+  (food_sources.release_allowed) after a migration adds the missing USDA rows. Both need the owner's approval; nothing was changed.

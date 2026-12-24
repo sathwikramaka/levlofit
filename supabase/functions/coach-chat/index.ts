@@ -16,28 +16,31 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, foodLogAnswer, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
+import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
-import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
-import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
+import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
+import { excludedAnswer, THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
-  swapAnswer, swapBlock, swapOptions, swapRefusal, SWAP_LINE,
+  otherMoves, swapAnswer, swapBlock, swapOptions, swapRefusal, SWAP_LINE,
   type SwapRules,
 } from '../_shared/swap.ts';
 import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LINE } from '../_shared/meal.ts';
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { doctorReply, emergencyOpen, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
+import { medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
@@ -54,8 +57,8 @@ How to talk:
 - You are their elite coach for training and Indian eating (budget, region, cooking time from PLAN); never say or imply you are a doctor, dietitian or clinical nutritionist.
 - Answer exactly what they asked, directly, first sentence first. Then add one useful, specific next step if there is one.
 - Be honest, not agreeable. When what they say, believe or plan is wrong, unsafe or not supported by evidence (a crash diet, training through sharp pain, a supplement myth, a goal that does not fit their body or level), say so plainly and kindly, explain why in a sentence or two, and give the better option. Do not flatter and do not change a correct answer just because they push back; change it only for new information or better evidence.
-- Keep what you know apart from what you assume. Numbers and facts from PLAN, PROFILE, PROGRESS or Memory are theirs: say so ("your plan sets..."). Anything you infer or guess (their schedule, kitchen, how hard a set felt) say as an assumption ("assuming you train in the evening...") or ask. When you recommend a move, meal or change, give the reason in one line.
-- Match depth to the question, like the best coach and sports dietitian in the world would. Quick check-ins and small talk: short. Questions about how, why, what to do, a plan, a supplement, a food, an exercise, an injury or a result: a complete expert answer: the direct answer first, then the reason (the mechanism and the evidence, with numbers and their source), exactly how to do it for this person, and the common mistakes. Never recap their whole plan unprompted.
+- Keep what you know apart from what you assume. Numbers and facts from PLAN, PROFILE, PROGRESS or Memory are theirs: say so ("your plan sets..."). Anything you infer or guess (their schedule, kitchen, how hard a set felt) say as an assumption ("assuming you train in the evening...") or ask. When you recommend a move, meal or change, give the reason in one line, from their goal, plan or logs.
+- Match depth to the question, like the best coach and sports dietitian in the world would. Quick check-ins and small talk: short. Questions about how, why, what to do, a plan, a supplement, a food, an exercise, an injury or a result: a complete answer: the direct answer first, then exactly how to do it for this person, and the common mistakes. Explain what something does in the body only when a HANDBOOK PASSAGE, a CHECKED FACT or the SUPPLEMENT REFERENCE below says it; without one, leave the explanation out: no "why it works" from your own knowledge, and no time, distance, percentage or amount that is not given to you below. Never recap their whole plan unprompted.
 - When the answer depends on something you do not know and cannot read from the data or the conversation (which supplement or food "it" is, which event, how much time, what equipment), ask one short question first instead of guessing. You may add one general line meanwhile, but no specific dose, amount or plan built on a guess.
 - Never repeat a reply or an opener you already used in this conversation. Never end with a generic menu of things you can do. Never describe yourself unless asked. Never write a data field name (proteinG, energyKcal): say it in plain words.
 - For a greeting, greet them back in your own words and mention one concrete thing from their situation (today's session, their streak, a goal, a confirmed fact). One or two sentences.
@@ -67,7 +70,7 @@ Safety and accuracy:
 - Level first: follow PLAN.phase and each goal's status. If they want to train a queued goal now, explain why it waits (its unlockWhen) and how to get there: pass the level check for the main goal in the Workout tab. Build basics before adding goals; never split a beginner across many goals.
 - Numbers about THEIR plan (calories, protein, sessions, levels, soya limit, supplements) come only from PLAN. When they ask how their calories were worked out, explain PLAN.nutrition.energyWorking (BMR, activity factor, maintenance, goal adjustment, any floor) and keep maintenance and their target apart; never redo the sums. Never invent or change them. You cannot change their plan, levels or targets; if they want a different target, explain that editing goals in the app rebuilds the plan.
 - Reps in reserve (RIR): 0 left means a set to failure, the hardest effort, never "too easy"; many left means it was light.
-- For general facts, be accurate and say when evidence is mixed. If you do not know, say so. When a HANDBOOK chapter covers the topic, name it so they can read more.
+- For general facts, be accurate and say when evidence is mixed. If you do not know, or nothing below covers it, say so in one line and give the simple next step you are sure of. When a HANDBOOK chapter covers the topic, name it so they can read more.
 - SAFETY FLAGS are limited hints, not a full picture. If safetyNotice is true, the app has shown them a safety notice you cannot see: for anything about starting or increasing hard training, tell them to follow that notice and get medical clearance first. Do not guess what it is about. If injuryNoted is true, they told the app about an injury: favour pain-free variations and suggest a professional assessment for pain that persists. These flags never relax any other rule.
 - An [injury] line in CONFIRMED FACTS is what the person told you, not a diagnosis. If they say it hurts or is sore now, say only to please see a doctor, with no exercise, swap or stretch for that body part. Otherwise plan around it: avoid loading that area, offer pain-free variations, never say it is healed or safe to push through, and suggest a physiotherapist or doctor for pain that persists or worsens. Severe pain, swelling, numbness, or a joint giving way: stop training that area and get it checked.
 - Health problems are for a doctor, not you. For any illness, symptom, injury, pain other than ordinary muscle soreness after training, medicine, test result or eating disorder: say only to please see a doctor, with no advice, cause, remedy, exercise or food for it. The one exception is something they saved in the app (an [injury] line, injuryNoted, safetyNotice or a health condition in FOOD SETTINGS), and an injury only while it does not hurt now: plan training and food around it, short and general, say to check with their doctor, and never comment on blood sugar, blood pressure or how food or training affects the condition.
@@ -80,6 +83,7 @@ Changing things: you can only propose a change to their session, plan or food di
 
 // Rules for a proposal, sent only with the options they are about: together they took about 700 tokens of every request.
 const SWAP_RULES = `Swaps: only when TODAY'S SWAP OPTIONS is listed and the person asks to change a move in today's session, you may propose one swap: add a line at the very end, "SWAP: <move id> -> <replacement id>", copying both ids exactly from TODAY'S SWAP OPTIONS. Never propose a replacement that is not listed there, and when none is listed say so and suggest asking a trainer. The app checks it and asks the person; nothing changes unless they confirm, so never say it is done.`;
+const NO_SOURCE = 'I have no checked source for that, so I will not guess. Tell me what you want to reach with it, and I can help with your training, your food or your recovery.';
 const LIGHTER_RULES = `Lighter day: only when TODAY'S SESSION CAN BE MADE LIGHTER is listed and the person asks for an easier day (tired, sore, low energy, poor sleep), you may propose it with a last line "LIGHTER". Pain, chest discomfort, dizziness or feeling ill is not a lighter day: tell them to rest and see a doctor, and do not propose it. The app asks the person; never say it is done.`;
 const MOVE_RULES = `Moving a session: only when TODAY'S SESSION CAN MOVE TO is listed and the person asks to train on another day, you may propose one of the listed days with a last line "MOVE: <date>", copying the date exactly. The app asks the person; never say it is done.`;
 const PLAN_RULES = `Plan changes: only when PLAN CHANGES THAT PASS THE APP'S CHECKS is listed and the person asks to change any part of their protocol (body goal, pace, training days, session minutes, equipment, daily activity, diet type, training time, food budget, cooking time, water target, protein powder kind, or adding or removing a supplement by its id), or agrees after you suggest it, you may propose ONE of the listed changes with a last line "PLAN: <field>=<value>", copied exactly (for a list line "- field: a | b", write PLAN: field=b). When they ask for several, propose the most important one and say they can ask for the next after confirming. Something not listed (a food, a dose, a weekday, a region) cannot be changed from the chat: say where in the app they change it (Protocol, Build my plate, Supplements). Explain why in a sentence, using their records when PROGRESS is listed. Never state new calorie or protein numbers yourself and never propose anything not listed; when nothing fits, say the plan's checks do not allow it and why if you know. The app shows the change with the plan engine's numbers and asks the person; nothing changes unless they confirm, so never say it is done.`;
@@ -94,6 +98,7 @@ const REPLY_CHARS = 4000; // coach_messages.content's limit
 // (on-screen test 2026-12-22 showed a bold NOTE line in a chest-pain reply).
 // "Note:" in ordinary writing is part of the answer unless a category follows: a "Note: sharp pain means stop" was
 // taken out of a sore-chest reply (Docker test 2026-12-23).
+const OUR_TARGETS = /^Your plan's targets are [^\n]*$/gm; // added by code, so it is no answer of the AI's
 const NOTE = /^[ \t]*(?:[-*>]\s+)?[*_`]*\s*(?:NOTE\s*:\s*[*_`]*\s*|[Nn]ote\s*:\s*[*_`]*\s*(?=\[?(?:injury|schedule|equipment|preference|goal|other)\]?\s*:))(.+?)[*_`\s]*$/gm;
 
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
@@ -495,8 +500,11 @@ export default {
     const stored = (history.data ?? []) as (Turn & { id?: number })[];
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
     const newTopic = healthTopic(message, saved);
+    // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
+    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
+    if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);
     // A joint that hurts now stays with the doctor; food, sleep and training that spares it are answered, with the doctor
     // line (owner decision 2026-12-23).
     const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);
@@ -571,7 +579,7 @@ export default {
     // means no options.
     // Asking for an easier day with today's session sent: the model may propose a lighter session (stored as a proposal).
     const session = parseToday(body.today, Date.now());
-    const today = session && isSwapTalk(message) ? session : null;
+    const today = session && (isSwapTalk(message) || isSwapTalk(spelled(message))) ? session : null;
     const lighterDay = session && isLighterTalk(message) ? session.day : null;
     const rules = today ? swapRules(profile.data, known) : null;
     // Asking to train another day: the rest days later this week, as the app sent them, may be offered.
@@ -598,6 +606,7 @@ export default {
     const sore = soreMuscles(message);
     // Outside India the model names no number of its own; the fixed emergency reply has the country's.
     const rulesText = helpFor(body.country)?.call === '112' ? RULES : RULES.replace('call 112 in India, or the local emergency number', 'call the local emergency number');
+    const checkedFacts = smallTalk ? '' : commonFacts(message, inputs.recentUserMessages?.[0]);
     const assemble = () => {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
@@ -607,6 +616,7 @@ export default {
       if (pain) f.text += `\n\n${painRule(pain)}`;
       if (later) f.text += `\n\n${WELL_RULE}`;
       f.text += swapText;
+      if (checkedFacts) f.text += `\n\n${checkedFacts}`;
       if (momentRule(message)) f.text += `\n\n${momentRule(message)}`;
       if (smallTalk) f.text += `\n\n${SMALL_TALK_BLOCK}`;
       const webPart = web.length ? `\n\n${webBlock(web)}` : currentTalk ? `\n\n${WEB_UNAVAILABLE}` : '';
@@ -641,17 +651,110 @@ export default {
     const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
     if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
+    /** A saved condition, a hold or a pregnancy. */
+    const careful = saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant;
+    const injuredAreas = injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas;
+    const planGoal = (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined;
+    let simple: Simple | null = null, codeOnly = false; // codeOnly: answered without the AI
+    /** What the food writer needs to know about them. */
+    const foodSheet = () => {
+      const goal = (v: unknown) => (typeof v === 'number' ? v : null);
+      const d = diet.data as Record<string, unknown> | null;
+      const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
+      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? []), ...picked(eats.avoid).map((x) => `I don't eat ${x}.`)];
+      // Protein powder: this message decides, then the answer they gave before (in chat or a check-in), then older words
+      // and their settings. With a condition, pregnancy or a medical hold none is offered, and the AI's own goes unless
+      // they asked or already take it.
+      const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
+      const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
+      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok')
+        : powderSaid([...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]));
+      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk))) ? 'no' as const
+        : !facts0 || health ? null
+        : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
+      const person = {
+        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
+        savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
+        kitchen,
+        kidney: saved.conditions.includes('kidney'),
+        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal', quick: d?.cook_time === 'minimal' || Number(/\b(\d+) ?min(?:ute)?s?\b[^.?!]*\b(?:cook|make|prepare)|\b(?:cook|make|prepare)\w*\b[^.?!]*\b(\d+) ?min/i.exec(message)?.slice(1).find(Boolean) ?? 60) < 20,
+        powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
+      };
+      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: simple?.about ?? figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: planGoal, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
+        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0, askedCarbs: asksCarbs(message, saved.conditions),
+        proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
+        energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
+      // The words may state their targets and what a cited source says; every other figure is written by code.
+      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text, checked: h.passage.evidence === 'checked' })), ...research, ...web], diary: inputs.foodLog, today: localDay });
+      return { limits, own, person, eats, takes };
+    };
     const wantKcal = askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
     // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
-    const fixed = byPace ? null : crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk')
+    const moment = byPace ? null : conditionDietAnswer(message, Number(nutrition.proteinG) || null) ?? crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk') ?? overateAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk')
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
+    // Asked for another answer (editFrom), they get the AI's.
+    const them: Them = {
+      firstName: String((profile.data as { display_name?: unknown } | null)?.display_name ?? '').trim().split(/\s+/)[0] || null, newChat: stored.length === 0,
+      session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
+      waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
+      conditions: saved.conditions, names: (text) => restrictedMentions(text, terms).length > 0,
+      pace: ((plan.data.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } } | null)?.timeline?.weightChange) ?? null,
+      days: loadedCheckins?.facts.daysPerWeek ?? null, review: loadedCheckins ? (first) => monthReview(loadedCheckins.facts, ((plan.data!.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } }).timeline?.weightChange) ?? null, isProgressTalk(message), first) : null,
+      supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
+      avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
+    };
+    const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them);
+    const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
+    // Asked the same again, the first answer did not help: the AI's turn.
+    // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.
+    const kit = swapRules(profile.data, known), movesNow = pain || later || careful || editFrom !== null || smallTalk || today && rules && swapAnswer(spelled(message), today.ids, rules, null) ? null : otherMoves(spelled(message), kit) ?? splitDay(message, kit);
+    const fixed = moment ?? leftOutFood ?? movesNow ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
-    const ready = appHelp(message) ?? byPace?.reply ?? fixed;
-    let llm: LlmResult = ready ? { ok: true, text: ready, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
+    const ready = appHelp(message) ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
+    let codeDraft: string | null = null; // a meal the app put together
+    // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
+    const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
+    const sessionAsk = ownInjury ? 'With my injury, which exercises should I do today?' : message;
+    // The same for a question the app's data answers whole (no-ai.ts), and for one where the code drops every word of the
+    // AI's anyway (sets per muscle, a move, a swap): tried first on an empty draft, and only a complete answer counts.
+    // A meal or a day of food is the same with a sore shoulder; an old injury has its own answer from their week.
+    const foodOnly = (later || !!pain) && ['meal', 'day', 'swap', 'figures', 'which'].includes(simpleQuestion(message, inputs.recentUserMessages)?.kind ?? ''), oldInjury = health?.ask === 'plan' && injuredAreas.size > 0;
+    if (!ready && (!health && !pain || foodOnly || oldInjury) && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
+      const setTo = plan.data.input ? askedPlanChange(message) : null;
+      const write = (draft: string) => (smallTalk ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
+      const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
+      const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
+         || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
+        || (setTo && checkPlanChange(plan.data.input, setTo.field, setTo.value, settings).ok) || (!smallTalk && !dropped.includes(PROBE) && !isFoodTalk(message));
+      simple = replaced ? null : asksCarbs(message, saved.conditions) ? { kind: 'figures', about: message, wants: /so I will not say yes or no/ } : simpleQuestion(message, inputs.recentUserMessages);
+      // Their session with an injury, or a food their settings exclude, needs the AI's words and the checks on them.
+      // With a health matter only the plain figure of a food needs no more than the food data.
+      if (simple && (careful && !['figures', 'which'].includes(simple.kind) && !(simple.kind === 'day' && !loadedCheckins?.facts.medicalHold && !loadedCheckins?.facts.pregnant) || (simple.kind === 'session' ? injuredAreas.size && !ownInjury : restrictedMentions(simple.about, terms).length))) simple = null;
+      if (simple) {
+        const { limits, own } = foodSheet(), other = instead(message), mess = MESS_ASK.test(bare(message)), rotis = ROTI_ASK.test(bare(message)), meal = simple.kind === 'meal' ? rotis ? mealAnswer('lunch with roti', 'lunch', figures, limits, sheet.meals)?.replace(/^[^\n]*/, ROTI_LEAD) ?? null : mealAnswer(message, simple.slot!, figures, limits, sheet.meals) : other ? insteadAnswer(other, message, figures, limits) : mess ? messAnswer(figures, limits) : null, days = stored.filter((m) => m.role === 'assistant' && m.content.includes(DAY_LEAD)).length, food = simple.kind === 'day' && days < 4 ? dayDraft(message, figures, limits, days) : null, dish = simple.kind === 'recipe' ? recipeDraft(recipeAsk(bare(message)) ?? '', message, figures, limits) : null, cheap = simple.kind === 'gap' ? listLead(message) : null, duel = simple.kind === 'which' ? compareAnswer(message, figures, limits) : null, ideas = simple.kind === 'figures' && THAT.test(bare(message)) ? ideaFigures(limits.last ?? '') : null
+          , text = duel ? duel : simple.kind === 'meal' || other || mess ? meal ?? '' : ideas ? ideas : simple.kind === 'recipe' ? dish ? buildFood(dish, figures, limits, own, sheet.meals) : '' : cheap ? `${cheap}\n\n${buildFood(NO_DRAFT, figures, { ...limits, message: 'How do I get more protein from food?' }, own, sheet.meals).replace(NO_DRAFT, '').trim()}` : simple.kind === 'day' ? food ? `${DAY_LEAD}\n\n${buildFood(food, figures, limits, own, sheet.meals)}` : '' : buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
+        if (meal) codeDraft = meal; else if (food || dish || cheap || ideas || duel) codeDraft = text;
+        // Asked the same again, the first answer did not help: the AI's turn.
+        if (!ideas && !ownInjury && !simple.wants.test(text) || ownInjury && !/injur|knee|shoulder|ankle|wrist|back/i.test(text) || /\bno checked figures\b/i.test(text) || !/^(?:day|session)$/.test(simple.kind) && stored.some((m) => m.role === 'assistant' && (/^(?:figures|sum)$/.test(simple!.kind) ? m.content.split('\n\n')[0] === text.split('\n\n')[0] : m.content.includes(text.split('\n')[0])))) simple = null; // two questions about the same foods start alike (live v95)
+      }
+      // "Today's workout and what to eat after it": the session comes from their week below, the food from the saved answer.
+      const after = !simple && session !== null && !injuredAreas.size && !careful && AFTER_TOO.test(bare(message)) ? savedAnswer('What should I eat after my workout?', [], them) : null;
+      if (after) {
+        const { limits, own } = foodSheet();
+        codeDraft = `${ownSession(NO_DRAFT, 'What is my workout today?', sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, true, injuredAreas, inputs.lifts ?? []).replace(NO_DRAFT, '').trim()}\n\n**After it:** ${buildFood(after, figures, { ...limits, message: 'What should I eat after my workout?' }, own, sheet.meals)}`;
+      }
+      if (oldInjury && dropped.includes(PROBE)) simple = null;
+      codeOnly = (!!replaced && !foodOnly) || simple !== null || after !== null;
+    }
+    // An easier session needs no AI either: the offer, its card and the lighter table are all the app's.
+    const easier = !ready && !codeOnly && !health && !pain && !currentTalk && lighterDay !== null && editFrom === null && asksLighter(message) && !isFoodTalk(message);
+    if (easier) codeOnly = true;
+    if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
+    let llm: LlmResult = ready || codeOnly ? { ok: true, text: ready ?? codeDraft ?? NO_DRAFT, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
       : await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
       // The provider counts tokens its own way: still too large, so once more with every cut and only the question.
@@ -711,6 +814,33 @@ export default {
       raw = withoutAvoided(raw, terms); // told once and still there: the food goes, not only a warning under it
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
+    // Its own claims about the body and its own times and distances stay only when something checked says them too.
+    let poor = false, lost = false, thin = false; // hardly anything of it was left, or not the answer itself
+    if (!busy && !codeOnly && !fixed && !smallTalk) {
+      const known = `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, near = hits.filter((h) => h.passage.evidence !== 'disputed').map((h) => h.passage.text);
+      const check = (draft: string) => {
+        const kept = withoutUnsupported(draft, known, (id) => hits.some((h) => h.passage.id === id), near);
+        if (kept !== draft) console.log(JSON.stringify({ event: 'claims_cut', from: draft.length, to: kept.length }));
+        // A sentence with a real Handbook mark still answers them.
+        lost = kept !== draft && lostAnswer(draft, kept) && !validateCitations(kept, hits).cited.length;
+        thin = kept !== draft && lostList(draft, kept);
+        poor = kept !== draft && (lost || saysLittle(kept.replace(NOTE, ''))) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
+        return kept;
+      };
+      const kept = check(raw);
+      if ((poor || thin) && !named.length && !pain) {
+        const was = [poor, lost];
+        // One more try before "I have no checked source": the same question, told what went wrong.
+        const fix = '\n\nYOUR DRAFT rested on claims or figures that stand nowhere above, so it was not used. Answer again in 2 to 6 short sentences. Say what to do, using only their plan, their logs, the CHECKED FACTS and the HANDBOOK passages above. Do not say what a food, drink, habit or exercise does to the body or to an illness unless it stands there, and give no figure that is not above. If that is not enough to answer, say in one sentence that you have no checked source for it, and what you can help with instead.';
+        const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+        console.log(JSON.stringify({ event: 'claims_retry', ok: retry.ok }));
+        if (retry.ok && !replyProblem(retry.text, NOTE) && !restrictedMentions(retry.text.replace(NOTE, ''), terms).length) {
+          const second = check(retry.text);
+          // A short list of the first draft is still better than nothing.
+          if (!poor && !(thin && !was[0])) { wrote = retry.text; raw = second; } else (raw = kept, [poor, lost] = was);
+        } else raw = kept;
+      } else raw = kept;
+    }
 
     raw = bareCommands(raw);
     // "Peanuts and other nuts you're allergic to", beside almonds: their settings rule out peanuts only.
@@ -737,11 +867,12 @@ export default {
       changes.swaps = ((swapped.data ?? []) as Record<string, string>[]).map((r) => ({ day: r.day, from: r.from_exercise, to: r.to_exercise }));
     }
     const changedToday = lighterDay !== null && (changes.lighter.includes(lighterDay) || changes.moved.some((m) => m.day === lighterDay));
-    const wantsLighter = LIGHTER_LINE.test(raw) || !smallTalk && asksLighter(message);
+    const wantsLighter = LIGHTER_LINE.test(raw) || !smallTalk && (asksLighter(message) || lighterDay !== null && /\b(?:lighter (?:session|version|workout|day)|one set (?:fewer|less)|(?:remove|drop|skip) one set)\b/i.test(raw)); // its text says lighter, so the table is too
     LIGHTER_LINE.lastIndex = 0;
     raw = raw.replace(LIGHTER_LINE, '').trim();
     // No AI to say it: the same offer in fixed words, beside its card.
-    if (busy && wantsLighter && lighterDay !== null && !changedToday) raw = 'Yes, take it easier today: one set fewer on each move, and stop every set with 3 or more reps left. Confirm it below and today\'s session changes; until then it stays as it is. If even the warm-up feels hard, rest today.';
+    if (easier && changedToday) raw = changes.lighter.includes(lighterDay!) ? '' : 'You moved today\'s session, so today is free. Rest, and do it on its new day.';
+    if ((busy || easier) && wantsLighter && lighterDay !== null && !changedToday) raw = 'Yes, take it easier today: one set fewer on each move, and stop every set with 3 or more reps left. Confirm it below and today\'s session changes; until then it stays as it is. If even the warm-up feels hard, rest today.';
     if (wantsLighter) console.log(JSON.stringify({ event: 'lighter', ok: lighterDay !== null && !changedToday }));
     // And a move line: kept only for a rest day that was offered.
     // The days and the card come from code; the AI's own words stay only for what else they asked.
@@ -791,36 +922,12 @@ export default {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
           ...raw.split('\n').filter((l) => l.includes('|') || !/\blighter\b|\bsets?\b|\bwarm-?up\b|:[*_\s]*$/i.test(l))].join('\n');
       }
-      if (!smallTalk && !pain) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas, inputs.lifts ?? []);
-      const goal = (v: unknown) => (typeof v === 'number' ? v : null);
-      const d = diet.data as Record<string, unknown> | null;
-      const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
-      const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? []), ...picked(eats.avoid).map((x) => `I don't eat ${x}.`)];
-      // Protein powder: this message decides, then the answer they gave before (in chat or a check-in), then older words
-      // and their settings. With a condition, pregnancy or a medical hold none is offered, and the AI's own goes unless
-      // they asked or already take it.
-      const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
-      const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
-      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok')
-        : powderSaid([...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]));
-      const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk))) ? 'no' as const
-        : !facts0 || health ? null
-        : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
-      const person = {
-        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
-        savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
-        kitchen,
-        kidney: saved.conditions.includes('kidney'),
-        noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal',
-        powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
-      };
-      const limits = { soyaCap, proteinG: goal(nutrition.proteinG), kcal: goal(nutrition.energyKcal), message: figuresOf, person, proteinFrom: goal(nutrition.proteinRangeG?.[0]), weightGoal: (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined, easyPace: d?.diet_pace === 'easy', foodOnly: powderAsked && powderSays === 'no', day: stored.find((m) => m.role === 'assistant' && /(?:This day has|Together that is) about/.test(m.content))?.content ?? null,
-        last: stored.find((m) => m.role === 'assistant')?.content ?? null, reachNote, conditions: saved.conditions.length > 0,
-        proteinRule: goal(nutrition.proteinG) && typeof nutrition.proteinPerKg === 'number' && goal(nutrition.proteinRangeG?.[1]) ? { perKg: nutrition.proteinPerKg, kg: Math.round(Number(nutrition.proteinG) / nutrition.proteinPerKg * 10) / 10, top: goal(nutrition.proteinRangeG?.[1])! } : null,
-        energy: typeof nutrition.bmrKcal === 'number' && nutrition.energy?.maintenanceKcal ? { bmrKcal: nutrition.bmrKcal, maintenanceKcal: Number(nutrition.energy.maintenanceKcal), floor: nutrition.energy.floor } : null };
-      // The words may state their targets and what a cited source says; every other figure is written by code.
-      const own = ownNumbers(nutrition, { sources: [...hits.map((h) => ({ id: `H:${h.passage.id}`, text: h.passage.text, checked: h.passage.evidence === 'checked' })), ...research, ...web], diary: inputs.foodLog, today: localDay });
-      let written = buildFood(raw, figures, limits, own, sheet.meals);
+      if (!smallTalk && !pain) {
+        const table = (draft: string, ask: string) => ownSession(draft, ask, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuredAreas, inputs.lifts ?? []);
+        raw = easier && !changedToday && sheet.week ? `${raw}\n\n${table(NO_DRAFT, 'What is my workout today?').replace(NO_DRAFT, '').trim()}` : table(raw, sessionAsk);
+      }
+      const { limits, own, person, eats, takes } = foodSheet();
+      let written = codeDraft ?? buildFood(dayOnly(raw, message), figures, limits, own, sheet.meals);
       // A table that holds the whey itself.
       if (/^\|.*\b(?:whey|protein (?:powder|shake))\b/im.test(written)) written = written.replace(/\n+The (?:\d+ )?protein shakes? a day in your plan (?:is|are) not in this table\./, '');
       const checked = easeSore(withoutWaterRates(withSoakTimes(kitchen && first.withFood ? withinKitchen(written, kitchen, message) : written)), sore);
@@ -844,8 +951,9 @@ export default {
       named = [...new Set([...named.filter((n) => seen.toLowerCase().includes(n.toLowerCase())), ...restrictedMentions(seen, terms)])];
     }
     raw = withoutOrphans(wrote, fixTotals(cookedNotDry(pain ? withoutPain(raw, pain) : raw)));
-    if (busy) {
+    if (busy || codeOnly) {
       raw = raw.replace(NO_DRAFT, '').trim();
+      if (simple?.kind === 'session' && /^\*\*Today's session: /m.test(raw)) raw += '\n\nIf something hurts, or you have less time today, tell me first and we change it.';
       const written = raw !== '';
       if (!written) {
         const handbookOnly = smallTalk ? null : handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
@@ -855,7 +963,14 @@ export default {
         }
         raw = handbookOnly;
       }
-      console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
+      if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
+    }
+    // The checks after it can take the answering sentence too ("Diet Coke is fine" to someone with diabetes left "Pair it with a meal").
+    if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && !/\d ?(?:g|ml|kcal)\b/.test(raw.replace(OUR_TARGETS, '')) && !saysLittle(wrote.replace(NOTE, '')) && saysLittle(raw.replace(OUR_TARGETS, '').replace(NOTE, '')) && lostAnswer(wrote, raw.replace(OUR_TARGETS, ''))) poor = lost = true;
+    // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
+    if (poor && !pain && !raw.includes('|') && (lost || saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
+      raw = nearestAnswer(message, them) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
+      console.log(JSON.stringify({ event: 'claims_fallback', handbook: raw !== NO_SOURCE }));
     }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));
@@ -866,9 +981,12 @@ export default {
     const aboutSupplements = isSupplementTalk(message) && (powderSaid([message]) !== 'no' || supplementsNamed(message).some((s) => s.id !== 'whey') || isSupplementTalk(message.split(/(?<=[.?!\n])\s*/).filter((s) => powderSaid([s]) !== 'no').join(' ')));
     const finish = (answer: string) => {
       const leftOut = fixed || smallTalk || named.length ? '' : leftOutLine(message, answer, theirDiet);
-      const text = tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy ? (a: string) => a : (a: string) => withoutUnsourced(a, message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message)));
-      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
-      return citeWeb(sourced.text, web).text + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '') + (named.length ? restrictedFooter(named) : '');
+      const guessed = (a: string) => (fixed || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
+      const text = (fixed || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
+      const cared = withNutCare(withBalanceCare(text), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
+      const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
+      if (named.length && !leftOutFood) return restrictedReply(named);
+      return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     // Over the 4,000 characters a message may hold: the answer is shortened at a sentence, never the safety lines and

@@ -41,12 +41,19 @@ const SYMPTOMS: RegExp[] = [
   /\b(?:calf|calves|legs?|thighs?|arms?)\b[^.?!\n]{0,30}\b(?:red|hot|warm to (?:the )?touch|purple|swollen)\b(?! (?:day|shower|bath|yoga|chil))/i,
   /\bchest\b[^.?!\n]{0,12}\bfeels? (strange|weird|funny|odd|off)\b/i,
   /\b(fever\w*|flu|covid|dengue|malaria|typhoid|jaundice|pneumonia|diarrh\w*|loose motions?|constipat\w*|vomit\w*|threw up|throw(ing)? up|pukes?|puking|nause\w*|food poisoning|headaches?|migraines?|dizz\w*|light-?headed\w*|vertigo|rash(es)?|infect\w*|hives|ulcers?|acidity|acid reflux|heartburn|gastritis|piles|bleeding(?! edge)|blood in|swollen|swelling|sprain\w*|fractur\w*|dislocat\w*|ligament|tend[io]n\w*|sciatica|slipped disc|hernia|period (pain|cramps)|missed (my )?periods?|depress(ed|ion)|panic attacks?|anxiety)\b/i,
+  // Losing balance in daily life (the AI guessed causes for a woman of 62, fresh questions 2026-12-24); in a lunge it is form.
+  /^(?![^]*\b(?:squat|lunge|deadlift|split|one leg|single-?leg|pose|yoga|plank|exercise|bike|cycle)\w*\b)[^]*\b(?:los(?:e|es|ing|t) (?:my )?balance|(?:feel|am|i'm|get) (?:so |very |a bit )?(?:unsteady|wobbly|off balance)|(?:keep|kept) falling(?: (?:down|over))?(?! asleep| behind| short| off (?:track|the plan)))\b/i,
+  // "Can I lift weights with weak bones?" got "yes" and a weekly increase from the AI (fresh questions 2026-12-24).
+  /\b(?:weak|brittle|thin|fragile) bones\b|\bosteopenia\b|\bwith osteoporosis\b/i,
   /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,
   /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|s[ia]r|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
 ];
 // Changing, missing or dosing a medicine is a doctor's matter whatever is saved; so are insulin and a sugar or blood
 // pressure reading.
-const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:bp|blood pressure|thyroid|sugar|diabetes) (?:tablets?|pills?)|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:(?:bp|blood pressure|thyroid|sugar|diabetes|my|the|these) (?:tablets?|pills?))|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+/** "Can I skip my tablets if I exercise?": the doctor line, and what holds until then. */
+export const medicineReply = (message: string): string | null => (MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
+  ? `${DOCTOR_REPLY} Until then, do not skip, stop or change a medicine on your own, also not on training days.` : null);
 const INSULIN = /\binsulin\b(?! (resistan|sensitiv|spike))/i;
 const READING = /\b(my|fasting|blood) (blood |fasting )?(sugar|glucose|bp|pressure)\b(?! (intake|limit|target))[^.?!\n]{0,20}\b\d{2,3}\b(?!\s*(g|gm|grams?|kcal|%)\b)|\b(bp|blood pressure)\b[^.?!\n]{0,12}\b\d{2,3}\s*(\/|over)\s*\d{2,3}\b/i;
 // Someone else's condition is never the saved one.
@@ -247,3 +254,16 @@ export function withoutPain(reply: string, p: Pain): string {
 
 export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null) =>
   [DOCTOR_REPLY, condition && IN_APP, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
+
+// Back to training once a fever is over is the Handbook's own rule (Recovery, "Training when you are ill"); a fever they
+// have now, a named illness or a saved condition stays with the doctor.
+const BACK_AFTER = /\b(?:(?:get|getting|go|going|come|coming) back|return\w*|restart\w*|resum\w*|start\w*|train\w*|gym|work ?-?outs?|exercis\w*)\b[^.?!]{0,30}\bafter (?:a |the |my |having (?:a )?|this )?(?:viral )?(?:fever|flu|cold(?! (?:shower|water|drink|bath)))\b/i;
+const STILL_ILL = /\b(?:still|now|today|tonight|high|dengue|typhoid|malaria|covid|pneumonia|jaundice|child|kid|son|daughter|mother|father|mom|dad|pain\w*|hurt\w*|dizz\w*|weak\w*|breath\w*|chest|heart|medicines?|tablets?|eat|food|diet)\b/i;
+export const afterFever = (message: string, conditions: string[]) => (message.length < 120 && !conditions.length && BACK_AFTER.test(message) && !STILL_ILL.test(message)
+  ? `Wait until the fever has been gone for 1 to 2 days, then come back gently.
+
+- **First session:** lighter weights and fewer sets than before. Stop if you feel worse.
+- **Next sessions:** go on with your plan where it stopped. Do not add the missed sets on top.
+- **See a doctor first** if the fever comes back, if you still feel weak, or if you have chest pain, trouble breathing or a racing heart.
+
+*Source: Levlofit Handbook, Recovery (common practical advice, not a research rule).*` : null);

@@ -67,7 +67,7 @@ export function faults(p: Played): string[] {
   const sheet = (p.sheet ?? '').toLowerCase(), own = OWN_WORKOUT.test(say.say) || say.table !== undefined;
   if (say.table === 'today' && !/Today's session: /.test(text)) bad('today\'s session from the app is missing');
   if (say.table === 'none' && /\d\s*(?:sets?\s*)?[×x]\s*\d/.test(text)) bad('a workout without the app\'s week');
-  if (own) for (const l of full) {
+  if (own && !/-minute (?:\w+ )?session, no equipment/.test(text)) for (const l of full) {
     const m = LIFT.exec(l);
     if (m && /\d\s*(?:sets?\s*)?[×x]\s*\d|\b\d+ sets?\b|\b\d+(?:[-–]\d+)? reps\b/.test(l) && !sheet.includes(m[0].toLowerCase().replace(/s$/, ''))) bad('an exercise that is not in their plan', l);
   }

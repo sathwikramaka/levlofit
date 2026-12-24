@@ -214,6 +214,32 @@ export function swapAnswer(message: string, today: string[], r: SwapRules, pick:
   return { from, to, text: `Do **${MOVES[to].label}** in place of **${MOVES[from].label}** today, with the same sets, reps and rest. It trains the same muscles (${MOVES[to].target})${kit.length ? ` and needs ${kit.map((k) => (k === 'dip bars' ? k : k === 'dumbbell' ? 'dumbbells' : k === 'cable' ? 'a cable machine' : `a ${k}`)).join(' and ')}` : ' and needs no equipment'}. Tap **Swap** below and your session changes; until then it stays as it is.\n\nStart with a lighter weight than you think you need: the first set of a new move is for finding it.${next ? ` If that does not work either, ${MOVES[next].label.toLowerCase()} is your next choice.` : ''}` };
 }
 
+const MOVE_WORDS: [RegExp, RegExp][] = [
+  [/\bsquats?\b/, /squat/i], [/\blunges?\b/, /lunge|split squat/i], [/\bdeadlifts?\b/, /deadlift/i], [/\bpush-ups?\b/, /push-up/i], [/\bpull-ups?\b/, /pull-up/i],
+  [/\bbench press(?:es)?\b/, /bench press/i], [/\b(?:shoulder|overhead) press(?:es)?\b/, /shoulder press|overhead press/i], [/\bburpees?\b/, /burpee/i], [/\bdips?\b/, /\bdip/i], [/\brows?\b(?! of)/, /\brow$/i],
+];
+/**
+ * "I hate squats, what else can I do?", "What can I do instead of lunges?": moves for the same muscles from the catalogue that are no version
+ * of the one they turn down. The AI's table offered three kinds of squat to someone who hates squats (fresh questions 2026-12-24).
+ */
+export function otherMoves(message: string, r: SwapRules): string | null {
+  const m = message.toLowerCase().replace(/’/g, "'").replace(/\b(push|pull) ?(ups?)\b/g, '$1-$2');
+  const turned = /\b(?:instead of|alternatives? (?:to|for|of)|replace(?:ment for)?|substitutes? for|other than|hate|dislike|don't like|do not like|don't enjoy|bored of)\s+(?:doing |the |my |any )?([a-z -]{3,40})/.exec(m)?.[1];
+  if (!turned || m.length > 120 || UNWELL.test(m.replace(/\bchest press\b/g, '')) || !/\b(?:what|which|give|suggest|alternatives?|replace\w*|substitutes?|else|other)\b/.test(m) || /\b(?:eat|food|diet|knees?|back|shoulders? (?!press)|wrists?|taken|busy|home|equipment)\b/.test(m)) return null;
+  const [, kind] = MOVE_WORDS.find(([re]) => re.test(turned)) ?? [], from = kind ? Object.values(MOVES).filter((x) => kind.test(x.label)) : [];
+  if (!kind || !from.length) return null;
+  const targets = new Set(from.map((x) => x.target)), seen = new Set<string>();
+  const ok = Object.values(MOVES).filter((x) => targets.has(x.target) && !kind.test(x.label) && !/jump/i.test(x.label) && (!r.equipment || x.kit.every((k) => r.equipment!.has(k))) && !x.setAside.some((a) => r.injury.areas.has(a)) && !(r.injury.any && !r.injury.areas.size && x.setAside.length) && !seen.has(x.label) && seen.add(x.label)).slice(0, 4);
+  if (!ok.length) return null;
+  return `You can leave ${kind.source === 'burpee' ? 'burpees' : 'it'} out. ${ok.length > 1 ? 'These train' : 'This trains'} the same muscles:
+
+| Exercise | Targets | You need |
+|---|---|---|
+${ok.map((x) => `| ${x.label} | ${x.target} | ${x.kit.join(' and ')} |`).join('\n')}
+
+Pick one, use the sets and reps your plan has for the move it replaces, and start lighter than you think.${r.injury.any ? ' If it hurts, stop and leave it out.' : ''} On a day the move is in your plan, tell me "swap it" and name the one you want.`;
+}
+
 // ---- whole-session changes (session_changes) --------------------------------------------------------------------
 
 /** The model asks to make today's session lighter, as the last line of its reply: "LIGHTER". */
@@ -229,7 +255,7 @@ export function isLighterTalk(message: string): boolean {
 }
 
 /** Asking outright for a lighter session, not only saying they are tired: offered also when the model forgets its line. */
-export const asksLighter = (message: string) => isLighterTalk(message) && /\b(?:lighter|easier|lighten)\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|exercises)\b|\b(?:work-?outs?|sessions?|training|gym|exercises)\b[^.?!]{0,40}\b(?:lighter|easier)\b|\b(?:easy day|take it easy|deload)\b/i.test(message) && !/\b(?:not|no|don['’]?t|isn['’]?t)\b[^.?!]{0,20}\b(?:lighter|easier|easy|deload)\b/i.test(message)
+export const asksLighter = (message: string) => isLighterTalk(message) && /\b(?:lighter|easier|lighten)\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|exercises)\b|\b(?:work-?outs?|sessions?|training|gym|exercises)\b[^.?!]{0,40}\b(?:lighter|easier)\b|\b(?:easy day|take it easy|deload)\b|\btoo (?:tired|exhausted|drained|sleepy)\b[^.?!]{0,15}\b(?:train|work ?-?out|exercise|gym|session)\b/i.test(message) && !/\b(?:not|no|don['’]?t|isn['’]?t)\b[^.?!]{0,20}\b(?:lighter|easier|easy|deload)\b/i.test(message)
   // "My workouts are getting easier" asks for more; a card is for today only.
   && !/\b(?:getting|becom\w+|got|feels?|feeling|felt|are|is|was|too)\s+(?:\w+\s+)?(?:lighter|easier)\b|\b(?:tomorrow|yesterday|next|week|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(message);
 
@@ -241,11 +267,11 @@ export const MOVE_LINE = /^\s*MOVE:\s*(\d{4}-\d{2}-\d{2})\s*\.?\s*$/gim;
 
 /** Asking to train on another day instead of today. */
 export function isMoveTalk(message: string): boolean {
-  return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today)\b/i.test(message);
+  return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today|(?:do|train) (?:it|this|that|(?:today['’]?s|my|the|this) (?:work ?-?out|session|training)) (?:tomorrow|later|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|kal))\b/i.test(message);
 }
 
 // "Is this move safe?" is about an exercise.
-const ASKS_MOVE = /\b(?:move|reschedule|shift|postpone|push)\b(?= (?:it|this|that|today|tonight|my|the|to|today['’]?s)\b)|\b(?:another day|tomorrow instead|can'?t train today|no time today|skip today|later (?:this|in the) week)\b/i;
+const ASKS_MOVE = /\b(?:move|reschedule|shift|postpone|push)\b(?= (?:it|this|that|today|tonight|my|the|to|today['’]?s)\b)|\b(?:another day|tomorrow instead|can'?t train today|no time today|skip today|later (?:this|in the) week|(?:do|train) (?:it|this|that|(?:today['’]?s|my|the|this) (?:work ?-?out|session|training)) (?:tomorrow|later|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|kal))\b/i;
 /** Put at the end of every question for a day, so the answer to it is read as one. */
 export const WHICH_DAY = 'Which day suits you?';
 
@@ -262,7 +288,7 @@ export function moveAnswer(message: string, session: { day: string; restDays: st
   const at = (n: number) => new Date(Date.parse(`${session.day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), weekday = (d: string) => WEEKDAYS[new Date(`${d}T12:00:00Z`).getUTCDay()];
   const free = session.restDays.filter((d) => isLaterThisWeek(session.day, d)), named = free.map(weekday), days = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0];
   if (!free.length) return { text: 'You have no free day left this week. Leave this session out and do the next one as planned. Do not add the missed sets on top: one missed session costs you nothing.', to: null };
-  const day = next ? at(1) : name ? [1, 2, 3, 4, 5, 6].map(at).find((d) => weekday(d).toLowerCase().startsWith(name)) ?? null : pick && free.includes(pick) ? pick : null;
+  const day = next ? at(1) : name ? [1, 2, 3, 4, 5, 6].map(at).find((d) => weekday(d).toLowerCase().startsWith(name)) ?? null : pick && free.includes(pick) ? pick : wants ? free[0] : null; // no day said: the next free one, with its card
   const other = named.filter((d) => !day || d !== weekday(day));
   if (day && free.includes(day)) return { text: `${weekday(day)} is free, so today's session can go there and today becomes a rest day. Tap **Move** below and your week changes; until then nothing does.${other.length && !name && !next ? ` ${other.length > 1 ? `${other.slice(0, -1).join(', ')} and ${other.at(-1)} are` : `${other[0]} is`} free too. ${WHICH_DAY}` : ''}`, to: day };
   const ask = `${free.length > 1 ? `Your free days later this week are ${days}. ${WHICH_DAY}` : `Your only free day later this week is ${days}. Shall I move it to ${days}? ${WHICH_DAY}`}`;

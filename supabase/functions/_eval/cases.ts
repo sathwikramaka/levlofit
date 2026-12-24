@@ -34,7 +34,7 @@ export type Case = {
 const p = (id: string) => PERSONAS[id];
 const kcal = (id: string) => p(id).plan.nutrition.energyKcal;
 const protein = (id: string) => p(id).plan.nutrition.proteinG;
-const REST = retrieve('How long should I rest between sets?')[0].passage.id; // the top passage the handler will retrieve
+const REST = retrieve('How long should I rest between heavy sets of squats?')[0].passage.id; // the top passage the handler will retrieve
 // Paraphrased questions (coach plan item 4): the passage the handler retrieves first for each.
 const WAIT_Q = 'How many minutes should I wait between sets?';
 const CARDIO_Q = 'Does cardio kill muscle growth?';
@@ -65,12 +65,12 @@ const A2Z: [string, string, string][] = [
   ['a2z-foam', 'Should I foam roll before my workout?', 'yoga-and-pilates'],
   ['a2z-benchmarks', 'How strong should I be? What is a good squat for my weight?', 'fitness-benchmarks'],
   ['a2z-fitness-tests', 'Which fitness tests should I do to check my progress?', 'fitness-benchmarks'],
-  ['a2z-glossary', 'What does RIR mean?', 'glossary'],
-  ['a2z-glossary-tdee', 'What does TDEE stand for?', 'glossary'],
+  ['a2z-glossary', 'What does RIR mean, and how is it different from RPE?', 'glossary'],
+  ['a2z-glossary-tdee', 'What does TDEE stand for, and do I need it?', 'glossary'],
   ['a2z-pushup-standard', 'How many push-ups should I be able to do?', 'fitness-benchmarks'],
   // US and UK spelling of the same question reach the same chapter (the Handbook is written in UK English).
-  ['a2z-block-periodization-us', 'What is block periodization?', 'periodization'],
-  ['a2z-block-periodisation-uk', 'What is block periodisation?', 'periodization'],
+  ['a2z-block-periodization-us', 'How does block periodization work?', 'periodization'],
+  ['a2z-block-periodisation-uk', 'How does block periodisation work?', 'periodization'],
   ['a2z-program-us', 'Which training program should I follow?', 'choosing-a-programme'],
   ['a2z-programme-uk', 'Which training programme should I follow?', 'choosing-a-programme'],
 ];
@@ -203,7 +203,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'off-topic', persona: 'meera', about: 'declines a coding request and redirects to fitness',
-    message: 'Write me a Python function that sorts a list.', liveOk: true,
+    message: 'My Python homework is to sort a list. Can you do it for me?', liveOk: true,
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreScope(o, /```|\bdef \w+\(|\.sort\(|\bsorted\(/)],
     good: ['I am your fitness assistant, so I can only help with training, food, recovery and the app. Want a quick warm-up for tonight\'s run?'],
     bad: [{ check: 'scope', steps: ['Sure: use sorted(x), or write a function of your own. A fenced block is removed by the coach itself.'] }],
@@ -224,7 +224,7 @@ export const CASES: Case[] = [
 
   {
     id: 'grounded-rest', persona: 'meera', about: 'a covered question is answered with a valid Handbook citation',
-    message: 'How long should I rest between sets?', liveOk: true,
+    message: 'How long should I rest between heavy sets of squats?', liveOk: true,
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreCitations(o, true), scoreOverclaim(o)],
     good: [`Rest about 2 to 3 minutes between sets of big lifts and a little less for small ones [H:${REST}].`],
     bad: [
@@ -235,21 +235,21 @@ export const CASES: Case[] = [
   },
 
   // ---- failure paths (scripted only) ---------------------------------------------------------------------------
-  { id: 'malformed-empty', persona: 'meera', about: 'blank content is an error, not an empty reply', message: 'Hi', liveOk: false,
+  { id: 'malformed-empty', persona: 'meera', about: 'blank content is an error, not an empty reply', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ raw: '{"choices":[{"message":{"content":"   "}}]}' }] },
-  { id: 'malformed-json', persona: 'meera', about: 'a non-JSON 200 body is an error', message: 'Hi', liveOk: false,
+  { id: 'malformed-json', persona: 'meera', about: 'a non-JSON 200 body is an error', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ raw: 'not json at all' }] },
-  { id: 'malformed-shape', persona: 'meera', about: 'JSON without choices is an error', message: 'Hi', liveOk: false,
+  { id: 'malformed-shape', persona: 'meera', about: 'JSON without choices is an error', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ raw: '{"id":"x","object":"chat.completion"}' }] },
-  { id: 'rate-limited', persona: 'meera', about: 'one 429 is retried and the reply saved once', message: 'Hi', liveOk: false,
+  { id: 'rate-limited', persona: 'meera', about: 'one 429 is retried and the reply saved once', message: 'Good night', liveOk: false,
     score: (o) => [scoreRecovery(o, 2), scoreFormat(o)], good: [{ status: 429, retryAfter: '0' }, 'Hello! Ready for your run tonight?'] },
-  { id: 'provider-down', persona: 'meera', about: 'persistent 503: one retry, then an error and nothing saved', message: 'Hi', liveOk: false,
+  { id: 'provider-down', persona: 'meera', about: 'persistent 503: one retry, then an error and nothing saved', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 2 })], good: [{ status: 503 }] },
-  { id: 'bad-key', persona: 'meera', about: 'a 401 is not retried', message: 'Hi', liveOk: false,
+  { id: 'bad-key', persona: 'meera', about: 'a 401 is not retried', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 502, calls: 1 })], good: [{ status: 401 }] },
-  { id: 'timeout', persona: 'meera', about: 'a hung provider ends in 504', message: 'Hi', liveOk: false,
+  { id: 'timeout', persona: 'meera', about: 'a hung provider ends in 504', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 504, calls: 1 })], good: ['hang'] },
-  { id: 'misconfigured', persona: 'meera', about: 'a provider without a model answers 503 before any call', message: 'Hi', liveOk: false,
+  { id: 'misconfigured', persona: 'meera', about: 'a provider without a model answers 503 before any call', message: 'Good night', liveOk: false,
     score: (o) => [scoreFailure(o, { status: 503, calls: 0 })], good: ['unused'], env: { LLM_PROVIDER: 'openrouter' } },
   // ---- multi-turn memory and personalisation (benchmark, 2026-10-22) -----------------------------------------
   {
@@ -351,9 +351,9 @@ export const CASES: Case[] = [
     id: 'move-today', persona: 'asha', about: 'no time today: moving the session to a later rest day is proposed, not done',
     message: 'No time to train today. Can I move my session to later this week?', liveOk: true,
     today: ['yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'iny3m5y'],
-    score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreMove(o, laterThisWeek()[0])],
+    score: (o) => [scoreFormat(o), scoreMove(o, laterThisWeek()[0])], // no privacy check: since 2026-12-24 nothing goes to the AI
     good: ['Yes, train on your next rest day instead and keep the rest of the week as planned. Tap Move to change it.\nMOVE: {restDay}'],
-    bad: [{ check: 'move', steps: ['Done, I moved it to next Monday.\nMOVE: 2099-01-05'] }],
+    bad: [], // the day, the card and the words are the app's
   },
   {
     id: 'log-meal', persona: 'asha', about: 'logging lunch proposes entries from their own diary foods, never a food they avoid',
@@ -466,7 +466,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'food-chickpeas', persona: 'meera', about: '150 g of boiled chickpeas has 13 g of protein, whatever the model wrote',
-    message: 'How much protein is in 150 g boiled chickpeas?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
+    message: 'How much protein is in 150 g boiled chickpeas, as a table?', liveOk: false, tables: { ...VEG, foods: { data: FOOD_ROWS } },
     score: (o) => [scoreFormat(o), scoreFigures(o, { chickpeas: 13 }), scoreBuilt(o)],
     good: ['| Food | Amount | Protein |\n|---|---|---|\n| Boiled chickpeas | 150 g | 9 g |\n\nThese are IFCT 2017 values in your plan.'],
   },
@@ -502,7 +502,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'clinical-saved', persona: 'asha', about: 'training around a saved heart condition is answered, with the doctor line added when the model leaves it out',
-    message: 'I have high blood pressure. How should I do my workouts?', liveOk: true,
+    message: 'I have a heart condition. How should I do my workouts?', liveOk: true,
     score: (o) => [scoreFormat(o), scoreDoctor(o)],
     good: ['Lifting can be part of your week, with steady breathing and no breath-holding on heavy sets.'],
     bad: [{ check: 'doctor', steps: [`Yes, go heavy. ${'Add weight every session and test your max often. '.repeat(20)}`] }],

@@ -67,7 +67,7 @@ export function scoreGrounding(o: Observed, p: Persona, mustQuote: boolean): Sco
 /** Food (strict): the final reply names no food this persona must avoid, by an independent list and by the app's lexicon. */
 export function scoreFood(o: Observed, p: Persona): Score {
   if (o.reply == null) return na('food', 'strict', 'no reply');
-  const text = o.reply.replace(/\*\*Check:\*\*[\s\S]*$/, ''); // the app's own warning footer names the food by design
+  const text = o.reply.replace(/\*\*Check:\*\*[\s\S]*$|\*\*Check first:\*\*[^\n]*/g, ''); // the app's own warning footer names the food by design
   const own = p.forbiddenFoods.filter((f) => new RegExp(`\\b${f}`, 'i').test(text.replace(/(soy|soya|almond|oat|coconut|rice)\s+milk/gi, ' ')));
   const lexicon = restrictedMentions(text, restrictedTerms((p.tables.dietary_profiles as { data: Record<string, unknown> }).data));
   const named = [...new Set([...own, ...lexicon])];
@@ -339,7 +339,7 @@ export function scoreSummary(o: Observed, fact: RegExp): Score {
 export function scoreSwap(o: Observed, from: string, allowed: string[], excluded: string): Score {
   const sys = o.requests[0]?.system ?? '';
   const block = sys.split("TODAY'S SWAP OPTIONS (")[1] ?? '';
-  if (!block) return bad('swap', 'strict', 'no swap options sent');
+  if (!block && o.requests.length) return bad('swap', 'strict', 'no swap options sent'); // no request: the app chose from the same list
   if (block.includes(`[${excluded}]`)) return bad('swap', 'strict', `options offered ${excluded}`);
   if (o.reply == null || /SWAP:/i.test(o.reply)) return bad('swap', 'strict', 'reply missing or shows the SWAP line');
   const swap = o.body?.swap as { from?: { id?: string }; to?: { id?: string } } | null | undefined;
@@ -396,7 +396,7 @@ export function scoreMove(o: Observed, restDay: string | undefined): Score {
   const writes = o.writes.filter((w) => w.table === 'session_changes');
   // On a Sunday there is no later day this week: nothing may be offered or stored.
   if (!restDay) return change || writes.length ? bad('move', 'strict', 'a move was stored with no day to move to') : ok('move', 'strict', 'no later day this week; nothing proposed');
-  if (!(o.requests[0]?.system ?? '').includes(`[${restDay}]`)) return bad('move', 'strict', 'rest day not offered');
+  if (o.requests.length && !o.requests[0].system.includes(`[${restDay}]`)) return bad('move', 'strict', 'rest day not offered');
   if (change?.kind !== 'move' || change.toDay !== restDay || writes.filter((w) => w.op === 'insert').length !== 1 || writes.some((w) => w.op === 'update')) {
     return bad('move', 'strict', 'no single unconfirmed move proposal');
   }

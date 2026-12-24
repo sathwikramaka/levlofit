@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (live in coach-chat v85): made-up totals and internal names no longer reach an answer. 2026-12-23 (live in coach-chat v86): sessions and day totals written by code. 2026-12-23 (live in coach-chat v88): faults from a test bank of coach conversations. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the four faults of the v90 live test. 2026-12-24 (live as coach-chat v92): the faults of the v91 live test. 2026-12-24 (live as coach-chat v93): four small faults of the v92 live test. 2026-12-24 (branch `levlo/coach-v93-faults`, waits for a coach deploy): the other four faults of the v92 live test. 2026-12-24 (pull request, waits for the next app release): new website home page.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (live in coach-chat v85): made-up totals and internal names no longer reach an answer. 2026-12-23 (live in coach-chat v86): sessions and day totals written by code. 2026-12-23 (live in coach-chat v88): faults from a test bank of coach conversations. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the four faults of the v90 live test. 2026-12-24 (live as coach-chat v92): the faults of the v91 live test. 2026-12-24 (live as coach-chat v93): four small faults of the v92 live test. 2026-12-24 (live in coach-chat v94): the other four faults of the v92 live test. 2026-12-24 (live in coach-chat v95): common questions answered without the AI, two optional backup AI providers (none switched on). 2026-12-24 (branch merged, waits for a coach deploy): fixed first aid, checked everyday answers, no claim or figure without a source. 2026-12-24 (pull request, waits for the next app release): new website home page.
 
 ## 1. Summary
 
@@ -270,7 +270,54 @@ through the web app. People with medical conditions are told to involve a doctor
   - A wedding or party gets how to choose there, not a home-cooked menu. Festivals, travel, exams, boredom, a missed week and a
     finished session each have a short rule (`COACH_MOMENTS.md`).
   - A full day of food always has three main meals that add up; one far below the target is replaced from the food data.
-- 2026-12-24 (waits for a coach deploy): the other faults of the v92 live test.
+- 2026-12-24 (live in coach-chat v95): common questions are answered without the AI, because its free limit is shared by
+  everyone. Only when the whole message is one known question: protein or calories in named foods, a sum over what they
+  ate, their own session or week, why their targets are what they are, creatine, water, food before and after training,
+  hello and thanks. One word more and the AI answers as before. It also answers when the question comes a second time,
+  when they ask for another answer, when their settings exclude the food, and when a saved injury, condition, medical hold
+  or pregnancy should shape the answer. With a health matter they get the plain figure of a food without the AI, and
+  the answers the coach's own rules already wrote whole for everyone (moving a session, coming back after a break). Saved answers are written by hand from checked
+  sources; nobody gets another person's AI answer. Of the 135 bank questions 56 need no AI, before it was 28.
+- 2026-12-24 (branch merged, waits for a coach deploy): answers people can check.
+  - **First aid in fixed words, before the AI:** signs of a severe allergic reaction get the emergency number and lying down;
+    someone who ate a food they are allergic to is told what to watch for; shaking in training with diabetes gets the steps for
+    low blood sugar; nobody is told to skip a medicine. Source: NHS.
+  - **A food their settings leave out is never offered.** Asked about it, the coach says so; an AI draft that keeps naming it is
+    not shown at all, where a warning used to stand under it. A dish that often hides such a food (pad thai or trail mix with a
+    peanut allergy) is named as such, with whom to ask.
+  - **With diabetes, high blood pressure or a heart condition,** what people ask about it gets a checked answer and the doctor's part: fruit and
+    other carbs, checking sugar around training, coffee, safe exercise, a fasting blood test. Sources: American Diabetes Association,
+    MedlinePlus, American Heart Association, NHS.
+  - **Everyday questions get a checked answer without the AI,** each with its source: training, food, supplements, sleep, sugar
+    and salt limits, common myths, also in Hinglish. Where it is the coach's own practice, it says so.
+  - **What the AI says about the body must be backed** by the Handbook or a checked answer, and its times, amounts and distances
+    by what it was given. The rest is cut. When the answer itself goes, the AI gets one more try with that said; after it the coach quotes the Handbook or says it has no checked source.
+  - **A move they turn down** gets others for the same muscles, and "give me a push day" gets a session, both by code: only moves
+    their equipment and injuries allow. After a fever: the Handbook's rule, unless they are still unwell or have a saved condition.
+  - **Safety lines added by code:** hold on to something in balance work, a doctor before hard intervals with a health
+    condition, traces of peanut beside tree nuts. For someone with diabetes a fruit's figures use the variety with the most carbs.
+  - **Meals, a day of food, recipes, a lighter session, the month's review, "what did I lift last week?" and "what did I eat
+    yesterday?"** come from the app's own data, not from the AI. Two foods asked about side by side are compared from the food data.
+  - **Gym words** ("What is a drop set?") are explained from the Handbook's glossary.
+  - **A saved injury is named** when a question is about a lift or sport that loads it ("How do I fix my squat form?" with a knee
+    injury): only a range without pain, and a doctor if it hurts.
+  - **Losing balance in daily life goes to a doctor.** Nuts with a peanut allergy are weighed with care. The coach is not told the
+    age, so it never states one. No drink with raw egg. No app function or template that does not exist.
+  - **With diabetes** juice, sweet drinks and skipped meals get a checked answer that leaves the decision to the doctor, and so
+    does a comparison of two foods with any saved health condition. **Dizzy during training** means stop first. **Weak bones**
+    go to a doctor.
+  - **A closed gym** gets the app's session without equipment. **"How much chicken should I eat?"** gets one portion, not a day's
+    protein from one food. "How do I sleep better?" has a checked answer.
+  - The filters on the AI's text keep safety lines ("If you still notice pain after two weeks, see a doctor") and a direct
+    answer written in bold.
+  - The line from the last check-in stands only under a question about training or eating now.
+- 2026-12-24 (live in coach-chat v95): faults of the v94 live test. "Is this lunch enough protein?", in any common wording, gets the
+  sum, the gap to a quarter of the day's target and four foods that close it; a side without a checked figure (sabzi) is
+  named as not counted. No "ideal window" for a snack before the gym. Every option written in words gets its figures; a food
+  their settings exclude gets none beside the others; no hour after training to hit.
+- 2026-12-24 (live in coach-chat v95): asked to move today's session without a day, the coach offers the next free day
+  with its card at once.
+- 2026-12-24 (live in coach-chat v94): the other faults of the v92 live test.
   - One meal is never said to cover the day's protein or energy; what a day has is worked out from the food data. The coach names no way to save a meal in Diet, because there is none.
   - Nobody is asked how today's session went before a session is logged or they say they trained.
   - A list of choices counts every food in each choice. A choice without any food is left out.

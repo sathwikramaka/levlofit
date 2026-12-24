@@ -260,6 +260,37 @@ test('chain: the same Groq key goes on with its other free models; a second prov
   }
 });
 
+test('chain: Cloudflare and OpenRouter as two backups, each with its own key, account and approval', async () => {
+  const ACCOUNT = '0123456789abcdef0123456789abcdef';
+  const vars = { LLM_API_KEY: 'primary', LLM_DATA_APPROVED: 'groq,cloudflare,openrouter', LLM_FALLBACK_PROVIDER: 'cloudflare', LLM_FALLBACK_API_KEY: 'cf-key', LLM_FALLBACK_ACCOUNT_ID: ACCOUNT, LLM_FALLBACK2_PROVIDER: 'openrouter', LLM_FALLBACK2_API_KEY: 'or-key', LLM_FALLBACK2_MODEL: 'z/m:free' };
+  const chain = (v: Record<string, string>) => { const c = chainFromEnv(env(v)); assert.ok(c.ok); return c; };
+  const both = chain(vars);
+  assert.deepEqual(both.chain.slice(3).map((c) => [c.provider, c.model, c.apiKey, c.baseUrl]), [
+    ['cloudflare', '@cf/openai/gpt-oss-120b', 'cf-key', `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1`],
+    ['openrouter', 'z/m:free', 'or-key', 'https://openrouter.ai/api/v1'],
+  ]);
+  assert.equal(both.skipped, null);
+  // One backup without its approval, key or account is left out and named; the other still stands in.
+  for (const [change, why] of [[{ LLM_DATA_APPROVED: 'groq,openrouter' }, /not approved for "cloudflare"/], [{ LLM_FALLBACK_ACCOUNT_ID: '' }, /LLM_FALLBACK_ACCOUNT_ID/], [{ LLM_FALLBACK_ACCOUNT_ID: 'x/../../evil' }, /LLM_FALLBACK_ACCOUNT_ID/], [{ LLM_FALLBACK_API_KEY: '' }, /LLM_FALLBACK_API_KEY/]] as [Record<string, string>, RegExp][]) {
+    const c = chain({ ...vars, ...change });
+    assert.deepEqual(c.chain.slice(3).map((x) => x.provider), ['openrouter'], JSON.stringify(change));
+    assert.match(c.skipped ?? '', why);
+  }
+  const second = chain({ ...vars, LLM_DATA_APPROVED: 'groq,cloudflare' });
+  assert.deepEqual(second.chain.slice(3).map((x) => x.provider), ['cloudflare']);
+  // The request itself: Cloudflare's address, its own key, and the same thinking level as on Groq.
+  let sent: { url: string; key: string; body: Record<string, unknown> } | null = null;
+  const answer = await complete(both.chain[3], { system: 'S', turns: [{ role: 'user', content: 'Q' }] }, { log: () => {}, fetch: (async (url: string, init: RequestInit) => {
+    sent = { url, key: (init.headers as Record<string, string>).authorization, body: JSON.parse(String(init.body)) };
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'A' } }] }), { status: 200 });
+  }) as typeof fetch });
+  assert.ok(answer.ok);
+  assert.equal(sent!.url, `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1/chat/completions`);
+  assert.equal(sent!.key, 'Bearer cf-key');
+  assert.equal(sent!.body.model, '@cf/openai/gpt-oss-120b');
+  assert.equal(sent!.body.reasoning_effort, 'medium');
+});
+
 test('chain: a spent limit, an outage, a retired model or a bad key moves on to the next model at once', async () => {
   const chain = [cfg(), cfg({ model: 'openai/gpt-oss-20b' }), cfg({ model: 'qwen/qwen3.8-27b' })];
   for (const failure of [
