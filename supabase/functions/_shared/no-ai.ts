@@ -4,7 +4,7 @@
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { commonAnswer } from './common-answers.ts';
 import { plurals, SUPPLEMENTS } from './coach-context.ts';
-import { onlyFoods, readPlate, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
+import { onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
 import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
 import { english, isOwnSession, spelled } from './session-table.ts';
@@ -73,8 +73,17 @@ export function dayAsk(message: string): boolean {
 // "I don't like oats. Change breakfast.", "Swap the lunch for something without rice."
 const SWAP_MEAL = /^(?:(?:i (?:do not|don['’]?t|dont) (?:like|want|eat|have) [a-z ]{3,20}[.,!]? (?:so |please )?)?(?:please )?(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner)|(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner) (?:for|to|with) (?:something|one|a meal|anything) without (?:any )?[a-z ]{3,20})$/;
 /** "Is peanut butter good for me?" from someone who leaves peanuts out: the AI told them to log a spoon of it (fresh questions 2026-12-24). */
-export function excludedAnswer(message: string, foods: string[], allergy: boolean): string | null {
+export function excludedAnswer(message: string, foods: string[], allergy: boolean, soya = false): string | null {
   const t = bare(message);
+  // "Which milk can I drink?" from someone who leaves milk out got a refusal (fresh questions 2026-12-24).
+  if (foods.includes('milk') && /^(?:which|what) (?:kind of |type of |other |plant )?milk\b/.test(t) && !/\b(?:powder|tea|coffee|brand)\b/.test(t)) return `${soya ? 'Your food settings leave out milk and soya, so look at drinks made from oats or rice, and check the label: most have little protein, so it has to come from your other food.' : 'Your food settings leave out milk, so take a plant drink. Unsweetened soya milk is the one to start with, because it brings protein along. Drinks from oats or rice mostly have little.'}
+
+- **Read the label:** choose one without added sugar and with added calcium.
+- **Try a small glass first** and see how your stomach takes it.${allergy ? '\n- **With a milk allergy,** check that the pack does not name milk among its traces. A lactose-free cow\'s milk still is milk.' : ''}
+
+If you leave milk out because it upsets your stomach and no doctor has looked at it, have it checked before you cut out more foods.
+
+*Source: NHS, lactose intolerance; Levlofit coaching guidance.*`;
   if (!foods.length || message.length > 90 || /\b(?:instead|replac\w*|without|recipe|allerg\w*|why|remove|change|settings?|ate|had|eaten|and|with|or|vs|than|plus)\b|[,+&]/i.test(t)
     || !/^(?:is|are|can|could|should|may|how about|what about|do i need|how (?:much|many)|what is the|when|which|protein|calories)\b|\bkha(?:na|u|un|o|yu)?\b|\b(?:sakt[aei]|acch?[aie]|theek|sahi|le lu)\b/i.test(t)) return null;
   const one = plurals(foods.filter((f) => !foods.some((x) => x !== f && x.includes(f)))), them = /s$/.test(one) ? 'them' : 'it';
@@ -115,7 +124,7 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (ate && onlyFoods(ate[1].replace(/ with (?=(?:\d|dal|curd|milk|paneer|an? ))/g, ', '))) return { kind: 'sum', about: message, wants: /\b(?:Together that is about|is left|(?:has|have) about \d)/ };
   if (dayAsk(message)) return { kind: 'day', about: message, wants: /This day has about/ };
   if (recipeAsk(t)) return { kind: 'recipe', about: message, wants: /\*\*How to make it:\*\*/ };
-  if (twoFoods(message) || oneFoodAmount(message)) return { kind: 'which', about: message, wants: /^One usual portion has:/m };
+  if (twoFoods(message) || oneFoodAmount(message) || dishAsk(message)) return { kind: 'which', about: message, wants: /^One usual portion has:|^100 g of /m };
   if (SWAP_MEAL.test(t)) return { kind: 'swap', about: message, wants: /With this in place of the|in my last table has no/ };
   const plate = readPlate(message);
   if (plate) return { kind: 'sum', about: message, wants: plate.verdict ? /That is enough for one meal|this meal is about \d+ g short/ : /\bhas about \d|\bhave about \d/ };

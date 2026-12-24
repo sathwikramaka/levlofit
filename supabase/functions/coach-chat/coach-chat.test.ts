@@ -4769,7 +4769,7 @@ test('no AI: a whole known question is answered from the app; one word more goes
     ['I ate 2 rotis with dal and 100 g paneer. How much protein am I short?', 'sum'],
   ] as const) assert.equal(kind(m), k, m);
   for (const m of [
-    'How much protein is in 100 g curd and is it enough?', 'How much protein is in 100 g raw chicken?', 'How much protein is in my dinner?', 'How much protein is in paneer for weight loss?', 'How much protein is in idli?', 'How much protein do I need for football?',
+    'How much protein is in 100 g curd and is it enough?', 'How much protein is in 100 g raw chicken?', 'How much protein is in my dinner?', 'How much protein is in paneer for weight loss?', 'How much protein is in dhokla?', 'How much protein do I need for football?',
     'What should I do in my workout today if my knee hurts?', 'Is my workout good for today?', 'Should I train today?', 'What should I do for legs today?', 'What should I do in my workout today? I have 20 minutes', 'Why is my protein target so high? My doctor said less.',
     'Set my calories to 1500', 'I ate 2 rotis and biryani. How much protein am I short?', 'I ate 2 rotis. How much protein am I short and what should I eat?', 'and paneer?', 'today',
   ]) assert.equal(kind(m), null, m);

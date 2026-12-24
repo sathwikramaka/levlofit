@@ -707,7 +707,7 @@ export default {
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
     const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them);
-    const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0));
+    const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
     // Asked the same again, the first answer did not help: the AI's turn.
     const fixed = moment ?? leftOutFood ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.

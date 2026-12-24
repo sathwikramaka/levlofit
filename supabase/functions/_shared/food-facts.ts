@@ -124,7 +124,20 @@ const FOODS: Food[] = [
   g('cooking oil', 'FDC171025', /\boil\b/i, 5, 15, 5, { not: /\b(mustard|fish|coconut|olive)\b/i }),
   g('ghee', 'T013', /\bghee\b/i, 5, 15, 5),
 ];
-export const FOOD_CODES = [...new Set(FOODS.map((f) => f.code))];
+// Dishes with figures from USDA's survey recipes: asked for only, never planned with.
+const COOKED_DISHES: { name: string; code: string; re: RegExp }[] = [
+  { name: 'samosa', code: 'FDC2708730', re: /\bsamosas?\b/ }, { name: 'pakora', code: 'FDC2710066', re: /\b(?:pakor[ai]s?|bhajiy?as?)\b/ }, { name: 'idli', code: 'FDC2708346', re: /\bidl(?:i|y|is|ies)\b/ },
+  { name: 'masala dosa', code: 'FDC2709129', re: /\bmasala dosas?\b/ }, { name: 'plain dosa', code: 'FDC2708347', re: /\b(?<!masala )dosas?\b/ }, { name: 'upma', code: 'FDC2709128', re: /\bupma\b/ },
+  { name: 'paratha', code: 'FDC2707715', re: /\b(?<!(?:aloo|gobi|paneer|egg) )parathas?\b/ }, { name: 'naan', code: 'FDC2707613', re: /\b(?<!(?:garlic|butter|cheese) )naans?\b/ },
+  { name: 'chicken biryani', code: 'FDC2706538', re: /\bchicken biryani\b/ }, { name: 'vegetable biryani', code: 'FDC2708985', re: /\bveg(?:etable)? biryani\b/ },
+];
+const DISH_ASK = /^(?:so )?(?:how (?:much|many) (?:protein|calories|kcal|carbs|fat)(?: and (?:protein|calories))? (?:is |are |does |do )?(?:there )?(?:in )?|(?:protein|calories|kcal) (?:in|of) )(?:(?:a|an|one|two|three|four|five|\d+|1 plate|a plate|one plate|plate) (?:plate )?(?:of )?)?([a-z ]{4,20}?)(?: have| has| contain)?$/;
+/** "How much protein is in 3 samosas?" */
+export function dishAsk(message: string): string | null {
+  const x = DISH_ASK.exec(plainText(message).toLowerCase().replace(/[?.!\s]+$/, ''))?.[1], d = x && COOKED_DISHES.find((y) => y.re.test(x));
+  return d && x!.replace(d.re, '').trim() === '' ? d.name : null;
+}
+export const FOOD_CODES = [...new Set([...FOODS, ...COOKED_DISHES].map((f) => f.code))];
 
 const num = (facts: FoodFacts, code: string, m: Macro): number | null => {
   const v = facts.get(code)?.[m];
@@ -942,6 +955,12 @@ function howMuchAnswer(food: string, facts: FoodFacts, l: Limits): string | null
   return [l.conditions ? `With the health condition you saved, how much ${name} fits you is a question for your doctor or dietitian. These are the figures to take along.` : `There is no fixed daily amount of ${name}.${day}`, '', 'One usual portion has:', '', `- **${label(i)}**: about ${of('kcal')} kcal, ${of('protein_g')} g of protein, ${of('carb_g')} g of carbs and ${of('fat_g')} g of fat`, '', l.conditions ? 'Until you have asked, keep to one portion.' : 'So plan one such portion at a meal, and take other protein foods for the rest of the day. Ask me for a day of food, and I add it up for you.', '', `*Food figures are from the app's food data: ${sourcesOf([i.food], facts).join('; ')}.*`].join('\n');
 }
 export function compareAnswer(message: string, facts: FoodFacts, l: Limits): string | null {
+  const dish = COOKED_DISHES.find((d) => d.name === dishAsk(message));
+  if (dish) {
+    const n = (m: Macro) => { const v = num(facts, dish.code, m); return v === null ? null : tidy(v); };
+    if (MACROS.some((m) => n(m) === null)) return null;
+    return `100 g of ${dish.name} has about ${n('kcal')} kcal, ${n('protein_g')} g of protein, ${n('carb_g')} g of carbs and ${n('fat_g')} g of fat.\n\nPieces and plates differ a lot in size, so weigh yours once and work it out from that. Oil, ghee and filling change it too: this is the USDA's recipe, not yours.${l.conditions ? '\n\nHow much of it fits you is a question for your doctor or dietitian.' : n('protein_g')! < 8 ? '\n\nIt is no protein food, so have one of your protein foods next to it.' : ''}\n\n*Food figures are from the app's food data: USDA FoodData Central (${dish.name}).*`;
+  }
   const one = oneFoodAmount(message);
   if (one) return howMuchAnswer(one, facts, l);
   const two = twoFoods(message)?.map((x) => readItem(x, facts));

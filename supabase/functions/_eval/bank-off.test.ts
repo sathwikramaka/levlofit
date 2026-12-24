@@ -275,3 +275,16 @@ test('low sugar with "not dizzy" keeps the first aid, dizzy in training goes to 
   assert.doesNotMatch((await ask('rohan', 'train', 'My gym is closed for two weeks, change my plan')).reply, /session, no equipment/);
   assert.match((await ask('rohan', 'train', 'kya raat ko kela kha sakte hai')).reply, /^Yes, you can\.|^Fruit is good for you/);
 });
+
+test('the gaps left after the fresh questions: milk with lactose, cramps today, iron tablets, dishes, a push day', async () => {
+  const none = async (who: string, q: string) => { const a = await ask(who, 'train', q); assert.equal(a.calls, 0, q); return a.reply; };
+  assert.match(await none('lata', 'Which milk can I drink?'), /soya milk/);
+  assert.doesNotMatch(await none('arjun', 'Which milk can I drink?'), /soya milk is|almond/);
+  assert.match(await none('priya', 'I have cramps today, can I train?'), /Period cramps:[^]*A cramp in a muscle:/);
+  assert.match(await none('arjun', 'Do I need iron tablets as a vegan?'), /^Not on a guess/);
+  assert.match(await none('rohan', 'How much protein is in 3 samosas?'), /^100 g of samosa has about 310 kcal, 5 g of protein/);
+  const push = await none('rohan', 'Give me a push day'), knee = await none('dev', 'Give me a leg day workout');
+  assert.match(push, /\| Bench press \| chest \| 3 × 8–12 \|/);
+  assert.match(knee, /Leave out any move that hurts/);
+  assert.doesNotMatch(await none('dev', 'Which exercises are on push day in my plan?').catch(() => ''), /^\*\*Push day/);
+});

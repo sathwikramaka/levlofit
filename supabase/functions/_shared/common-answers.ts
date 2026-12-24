@@ -427,6 +427,29 @@ So lift weights that feel hard at the end of a set. Light weights are not safer 
     source: 'Hagstrom, Sports Medicine, 2020',
   },
   {
+    id: 'cramps-today', need: [/\bcramps?\b/, /\b(?:train|gym|work ?-?out|exercise|lift|session)\b/, /\b(?:can|should|ok|okay|skip|still)\b/], words: 'i have having got cramps cramp today now bad so can should still do train go to the gym workout work out exercise lift lifting my session skip is it ok okay with am and',
+    not: /\b(?:periods?|chest|calf|calves|legs?|foot|feet|side|severe)\b/,
+    fact: 'Cramps: gentle exercise can ease period cramps; a muscle cramp is stretched and massaged; long or repeated cramps, swelling or numbness: doctor.',
+    answer: `Usually yes, lighter than planned. It depends on which cramps you have.
+
+- **Period cramps:** train if you feel up to it, with fewer sets, or go for an easy walk. Gentle exercise can ease them. Resting today is fine too.
+- **A cramp in a muscle:** stretch it slowly, massage it and wait until it is gone. Then warm up longer and leave out the move that brings it back.
+
+See a doctor if the pain stops you from normal things, if a muscle cramp lasts longer than 10 minutes, or if there is swelling or numbness.`,
+    source: 'NHS, period pain; NHS, leg cramps',
+  },
+  {
+    id: 'iron-tablets', need: [/\biron\b/, /\b(?:tablets?|supplements?|pills?|capsules?)\b/], words: 'do i need iron tablets tablet supplements supplement pills pill capsules capsule as a an vegan vegetarian should can take taking is are it good safe for me to woman women man the what about if train training',
+    not: /\b(?:pregnan\w*|deficien\w*|anaemi\w*|anemi\w*|child\w*|ferritin|haemoglobin|hemoglobin|period)\b/,
+    fact: 'Iron tablets: not on a guess; most people get enough from food; a blood test shows a shortage; high doses can harm.',
+    answer: `Not on a guess. Most people get enough iron from varied food, and only a blood test shows whether you are short.
+
+- **Ask a doctor for that test** if you are often tired, out of breath or have heavy periods.
+- **Take tablets only in the dose your doctor names.** Too much can upset your stomach, and very high doses are dangerous, above all for children.
+- **From food:** dal, chana, rajma, dark green vegetables, nuts and dried fruit, with something rich in vitamin C such as lemon, tomato or guava. Keep tea and coffee away from that meal.`,
+    source: 'NHS, iron; NHS, the vegan diet',
+  },
+  {
     id: 'period', need: [/\b(?:periods?|menstruat\w+|time of the month)\b/, /\b(?:train\w*|gym|work ?-?outs?|session|exercis\w+|lift\w*)\b/], words: 'got morning skip session started heavy period periods menstruation menstruating time month train training gym workout workouts work out exercise lift lifting cramps during',
     not: /\b(?:missed|late|irregular|stopped|heavy|periods? of)\b/,
     fact: 'Training during a period is fine; the effect on performance is tiny and differs per woman. Gentle exercise may ease cramps (NHS). Lighter or rest is also fine. Very heavy bleeding, fainting or severe pain: doctor.',
