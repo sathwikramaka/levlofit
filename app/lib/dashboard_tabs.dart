@@ -789,16 +789,18 @@ class _SettingsScreenState extends State<_SettingsScreen> {
     final on = workout ? prefs.workout != null : !_nudges.off.contains(k);
     final at = workout ? prefs.workout ?? defaultPrefs.workout : nudgeTime(_nudges, k);
     final quiet = on && inQuietHours(_nudges, at);
+    // The coach adds no water message to the fixed ones (dashboard.dart _nudgeFacts), so the row says so.
+    final fixed = on && k == NudgeKind.water && prefs.waterEveryH != null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: t.bodyLarge),
-            Text(quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet ? c.error : c.onSurfaceVariant)),
+            Text(fixed ? 'Not sent while "Water all day" is on' : quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet && !fixed ? c.error : c.onSurfaceVariant)),
           ]),
         ),
-        if (on && k != NudgeKind.missed)
+        if (on && !fixed && k != NudgeKind.missed)
           TextButton(
             onPressed: () async {
               final picked = await showTimePicker(context: context, initialTime: at, helpText: label);
@@ -912,7 +914,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                         ]),
                         const SizedBox(height: 14),
                         Text('Water all day', style: t.titleMedium),
-                        Text('On top of the messages above, at fixed hours.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                        Text('At fixed hours, in place of the one Water message above.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                         const SizedBox(height: 6),
                         Wrap(spacing: 8, children: [
                           for (final h in const [null, 1, 2, 3])
@@ -943,7 +945,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                         const SizedBox(height: 6),
                         Wrap(spacing: 6, runSpacing: 6, children: [
                           for (final d in const [null, 1, 2, 3, 4, 5, 6, 7])
-                            ChoiceChip(label: Text(d == null ? 'Off' : _days[d - 1]), selected: prefs.weighInWeekday == d, onSelected: (_) => _save(with_(weighIn: d))),
+                            ChoiceChip(label: Text(d == null ? 'Off' : describeDays({d})), selected: prefs.weighInWeekday == d, onSelected: (_) => _save(with_(weighIn: d))),
                         ]),
                       ]),
                     ),
@@ -2076,7 +2078,7 @@ Future<void> _policySheet(BuildContext context, String title, List<(String, Stri
       maxChildSize: 0.95,
       builder: (s, scroll) => ListView(
         controller: scroll,
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+        padding: EdgeInsets.fromLTRB(24, 0, 24, 32 + MediaQuery.paddingOf(s).bottom),
         children: [
           Text(title, style: t.titleLarge),
           const SizedBox(height: 16),

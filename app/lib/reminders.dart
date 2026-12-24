@@ -579,7 +579,7 @@ class _CustomReminderEditorState extends State<CustomReminderEditor> {
     final t = Theme.of(context).textTheme;
     final ok = _name.text.trim().isNotEmpty;
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, 8, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(24, 8, 24, 24 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(widget.initial == null ? 'New reminder' : 'Edit reminder', style: t.titleLarge),
         const SizedBox(height: 16),

@@ -45,7 +45,8 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
    pregnancy or pain logged in the last 7 days there is no training message, and the reason is not said.
 6. No guilt and no streak threats. After two messages about missed sessions the coach goes quiet.
 7. Nothing comes in quiet hours (10 pm to 7 am unless changed). Each kind has its own switch and time.
-8. The person's own reminders and fixed water reminders are theirs: they come on top, at the times they chose.
+8. The person's own reminders and fixed water reminders are theirs: they come on top, at the times they chose. With
+   fixed water reminders the coach sends no water message of its own, and its row says so.
 
 In chat, a rule of one or two sentences for the day goes to the AI only with a message about that day (`momentRule`).
 

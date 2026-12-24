@@ -274,6 +274,21 @@ Eat **150 g** protein.
     expect(find.text('Allow exact timing'), findsNothing);
   });
 
+  testWidgets('reminders: with fixed water reminders the coach Water row says it is not sent', (tester) async {
+    tester.view.physicalSize = const Size(390, 3000) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() => Reminders.prefsOverride = null);
+    for (final every in [null, 2]) {
+      Reminders.prefsOverride = (enabled: true, workout: null, waterEveryH: every, weighInWeekday: 3, waterWindow: null);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(MaterialApp(home: tabForTest('reminders', _plan)));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Not sent while "Water all day" is on'), every == null ? findsNothing : findsOneWidget);
+      expect(find.text('Wed'), findsOneWidget);
+    }
+  });
+
   testWidgets('reminders: no timing row where timing is unknown (web, iOS, or the platform cannot be asked)', (tester) async {
     addTearDown(() => Reminders.timingOverride = null);
     Reminders.timingOverride = () async => null;
