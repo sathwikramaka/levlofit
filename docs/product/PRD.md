@@ -258,6 +258,7 @@ through the web app. People with medical conditions are told to involve a doctor
   collagen or whey is not offered to a person whose diet rules it out (2026-12-23, live in coach-chat v78).
 - 2026-12-24 (next app release): Swap on a meal fits the portions of the new meal to the day (451 of 504 tested swaps end on target, 313 before) and offers those first, then the others, then the
   day's own meal. A session opened today and not finished shows as "Continue" on Today, also after the phone closed the app.
+- 2026-12-24 (waits for a coach deploy): asked what to eat, the coach shows the planned meal as a list, each amount once, before its other ideas.
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.

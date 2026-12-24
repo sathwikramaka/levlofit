@@ -192,6 +192,8 @@ const MICRO = /\b(?:calcium|iron|zinc|magnesium|potassium|sodium|iodine|folate|f
 // "One tablespoon of sesame gives nearly 80% of your daily needs": the app has no figures for these, so the AI's are guesses.
 const MICRO_FIGURE = /\d[\d.,]*\s*(?:[-–]\s*\d[\d.,]*\s*)?(?:mg|mcg|µg|μg|iu)\b|\d+\s*(?:%|percent)[^.!?]{0,20}\b(?:daily|day['’]?s|needs?|requirements?|rda|value)\b/i;
 const MEASURE = new RegExp(String.raw`${N}\s+(?:[a-z-]+\s+){0,2}?(bowls?|cups?|katoris?|glass(?:es)?|servings?|portions?|tbsp|tablespoons?|tsp|teaspoons?|handfuls?|scoops?|slices?)\b`, 'i');
+/** A planned meal as a list. The app writes an amount twice ("(150 g raw) (150 g raw)") and says what a roti is: once is enough. */
+export const plannedList = (s: string) => plainText(s).split(' + ').map((x) => `- ${x.replace(/ \([^()\d]*\)(?= \()/, '').replace(/( \((\d+ (?:g|ml))[^()]*\)) \(\2[^()]*\)/, '$1').replace(/^[a-z]/, (c) => c.toUpperCase())}`).join('\n');
 const plainText = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u00a0\u2009\u202f]/g, ' ').replace(/[\u2010\u2011]/g, '-');
 
 /** The checked food in one item, its portion, and whether the text gave the amount; null when there is none. */
@@ -819,7 +821,7 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
   if (options.length < 2) return null;
   const all = options.flat(), names = all.map((i) => i.food.name), sum = (o: Item[], m: Macro) => Math.round(o.reduce((n, i) => n + value(facts, i, m), 0)), how = p.kitchen ? howTo([...new Set(names)], p.kitchen, !restrictedMentions('milk', p.terms).length) : '';
   const planned = plannedTable(sheet)?.slice(2).map((x) => cellsOf(x)).find((c) => new RegExp(slot, 'i').test(c[0]));
-  return [planned ? `Your Diet tab has ${plainText(planned[1])} planned for ${slot}. If you want something else:` : `Two ${slot} ideas that fit your food settings:`, '', ...options.map((o) => `- **${o.map(label).join(' + ')}**: about ${sum(o, 'kcal')} kcal and ${sum(o, 'protein_g')} g of protein`), '',
+  return [planned ? `Your Diet tab has this planned for ${slot}:\n\n${plannedList(planned[1])}\n\nIf you want something else:` : `Two ${slot} ideas that fit your food settings:`, '', ...options.map((o) => `- **${o.map(label).join(' + ')}**: about ${sum(o, 'kcal')} kcal and ${sum(o, 'protein_g')} g of protein`), '',
     ...(how ? [how, ''] : []), snack ? 'Pick one, and log it in the Diet tab.' : 'Pick one and add vegetables or salad to it. Log what you eat in the Diet tab.', '', `*Food figures are from the app's food data: ${sourcesOf(all.map((i) => i.food), facts).join('; ')}.*`].join('\n');
 }
 
