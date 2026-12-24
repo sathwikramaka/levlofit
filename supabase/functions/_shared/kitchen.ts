@@ -80,7 +80,7 @@ const homeFoods = (h: Set<string>) => ['oats (stirred into boiling water, or soa
 export const kitchenRule = (k: Kitchen) => `KITCHEN (this goes before every other food idea): they have ${kit(k) ? `only: ${kit(k)}` : 'no cooking equipment'}. No stove, pan, oven or pressure cooker. What they can make: ${homeFoods(k.have).join('; ')} (keep to their diet, allergies and dislikes). Suggest nothing else for a meal they make, and no frying, roasting, grilling, simmering or tempering: no roti, no curry${k.have.has('multi_kettle') ? '' : ', no dal, no boiled eggs'}, no chicken. If they ask to cook something that needs a stove, say it does and give the closest food they can make.${k.mess.length ? ` Their ${k.mess.join(', ')} ${k.mess.length > 1 ? 'come' : 'comes'} from the mess: there, name what to pick from a normal mess meal (dal, rice, roti, sabzi, curd).` : ''}`;
 
 /** How to make the foods of a table, in fixed words (the app's prepNote). [names]: foods made at home. [before]: the last answer, whose tips are not said again. */
-export function howTo(names: string[], k: Kitchen, dairy = true, before = ''): string {
+export function howTo(names: string[], k: Kitchen, dairy = true, before = '', oneMeal = false): string {
   const has = (re: RegExp) => names.some((n) => re.test(n)), hot = k.have.has('kettle') || k.have.has('multi_kettle');
   const tips = [
     has(/^dry oats/) && (hot || k.have.has('microwave') ? `Oats: stir into just-boiled water${dairy && (k.have.has('multi_kettle') || k.have.has('microwave')) ? ' or hot milk' : ''} and cover for 3 to 4 minutes.` : `Oats: soak overnight in ${dairy ? 'milk, curd or ' : ''}water in a covered bowl and eat them cold.`),
@@ -91,6 +91,8 @@ export function howTo(names: string[], k: Kitchen, dairy = true, before = ''): s
     has(/^milk/) && has(/^(?:banana|apple|mango|papaya)/) && k.have.has('blender') && 'Blend the milk and fruit into a smoothie.',
     has(/^(?:milk|curd|paneer)/) && !k.have.has('fridge') && 'Without a fridge, buy milk, curd and paneer on the day you eat them.',
   ].filter((x) => x && !before.includes(x));
+  // One meal gets a last step, so the AI's own steps, with food the table never counted, are not needed (live v90, 2026-12-24).
+  if (oneMeal && names.length > 1 && !tips.some((t) => /^(?:Blend|Rice)/.test(String(t)))) tips.push('Then put everything together in a bowl and mix.');
   return tips.length ? `**How to make it:** ${tips.join(' ')}` : '';
 }
 export const ASSUMED = 'I planned this without a stove, because hostel and PG rooms rarely have one. If you do have one, tell me.';
@@ -107,13 +109,18 @@ export function withinKitchen(reply: string, k: Kitchen, message: string): strin
   reply = reply.replace(/\b(soya? chunks?\b[^.|\n]{0,40}\bin )(?:cold|room-temperature|plain) water\b/gi, '$1hot water');
   if (eatsOut(message)) return reply;
   // The code wrote how to make it: the AI's own steps ("150 g of rice" raw beside 150 g cooked) are a second answer.
-  if (/^\*\*How to make it:\*\* \S/m.test(reply)) reply = reply.replace(/^\W*(?:how to (?:make|prepare|cook)(?: it| this)?|method|preparation|steps)\W*\n(?:\s*(?:[-*•]|\d+[.)])\s.*(?:\n|$)|\s*\n(?=\s*(?:[-*•]|\d+[.)])\s))+/gim, '');
+  if (/^\*\*How to make it:\*\* \S/m.test(reply)) reply = reply.replace(/^\W*(?:how to (?:make|prepare|cook|assemble|put)\b[^\n:|(]{0,40}|method|preparation|assembly|steps|instructions)(?:\s*\([^)\n]*\))?\W*\n(?:\s*(?:[-*•]|\d+[.)])\s.*(?:\n|$)|\s*\n(?=\s*(?:[-*•]|\d+[.)])\s))+/gim, '');
+  // Soya chunks need the app's 10 minutes, whatever the AI says (live v90, 2026-12-24: 5).
+  reply = reply.split('\n').map((l, i, all) => (/^\s*\|/.test(l) || !/\b(?:soak\w*|sit|stand|rest|cover\w*|rehydrat\w*)\b/i.test(l) || !/\bsoya?\b/i.test(l) && !/\bsoya?\b/i.test(all[i - 1] ?? '') && !/\bsoya?\b/i.test(all[i - 2] ?? '') || /\b(?:poha|oats)\b/i.test(l) ? l : l.replace(/\b[1-9](?:\s*(?:[-\u2010-\u2014]|to)\s*\d{1,2})?(\s*)min(?:utes?)?\b/gi, '10$1minutes'))).join('\n');
   const h = k.have, mess = k.mess.length ? new RegExp(`\\b(?:${k.mess.join('|')})\\b`, 'i') : null;
   // A plain kettle is for water only: "just warm the dal in the kettle" (test bank 2026-12-23).
   const inKettle = (s: string) => !h.has('multi_kettle') && /\b(?:warm|heat|reheat|cook|boil|simmer|make)\b(?! (?:\w+ ){0,3}water\b)[^.]*\b(?:in|inside) (?:the|your|a|an) (?:electric )?kettle\b/i.test(s) && !/\b(?:not|never|no|cannot)\b|n['’]t\b/i.test(s);
   // Boiling water softens soya chunks and poha; it does not cook dried pulses, and half-cooked beans make people ill (test bank 2026-12-24).
   const soaked = (s: string) => /\b(?:chickpeas?|rajma|(?:kidney |black |dried )?beans?|lentils?|(?<!roasted )chana)\b/i.test(s) && /\b(?:soak\w*|steep\w*|cover\w*|pour\w*)\b[^.]*\b(?:boil(?:ing|ed)|hot) water\b/i.test(s) && !/\b(?:not|never|cannot|canned|tinned)\b|n['’]t\b/i.test(s);
-  const wrong = (s: string) => soaked(s) || inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
+  // Canned pulses are cooked already, but "heat for a minute" is no step for a kettle: the code says how (live v90, 2026-12-24).
+  const CAN = /\b(?:canned|tinned|cans? of|tins? of|ready-to-eat)\b/i, PULSE = /\b(?:dals?|lentils?|beans?|chickpeas?|rajma|chole|chana)\b/i, own = h.has('multi_kettle') || h.has('microwave');
+  const canned = !own && reply.split('\n').some((l) => !/^\s*\|/.test(l) && CAN.test(l) && PULSE.test(l) && !/\b(?:avoid|not|never|no)\b|n['’]t\b/i.test(l));
+  const wrong = (s: string) => canned && /\b(?:heat|warm|reheat|simmer|boil)\w*\b[^.]*\b(?:a|one|two|few|\d+)(?:[-\u2013]\d+)? ?min/i.test(s) && !/\b(?:oats|soya?|poha)\b/i.test(s) || !(canned && CAN.test(s) && PULSE.test(s)) && soaked(s) || inKettle(s) || ((ON_HEAT.test(s) || COOKED.test(s) || !h.has('multi_kettle') && /\b(?:dals?|lentils?|(?:boiled |hard-boiled |\d )eggs?)\b/i.test(s) || !h.has('multi_kettle') && !h.has('microwave') && /\b(?:rice(?! (?:flakes|cakes?))|quinoa|potato(?:es)?)\b/i.test(s) && !/\b(?:puffed|flattened) rice\b/i.test(s) || !h.has('blender') && /\b(?:blend(?:er|ed|ing)?|smoothies?)\b/i.test(s) || !h.has('microwave') && /\bmicrowav\w*/i.test(s))
     || /\bavoid suggesting\b/i.test(s)) // its own instructions, read out
     && !(NOT_THIS.test(s) && !/\bavoid suggesting\b/i.test(s)) && !EATS_OUT.test(!h.has('microwave') && /microwav/i.test(s) ? s.replace(/\b(?:ready|pre)[- ]?(?:made|cooked)\b/gi, '') : s) && !mess?.test(s) && !/\byou (?:had|ate|logged|have logged)\b/i.test(s);
   if (!h.has('multi_kettle') && !h.has('microwave')) reply = reply.replace(/\bhot milk\b/gi, 'milk');
@@ -126,11 +133,12 @@ export function withinKitchen(reply: string, k: Kitchen, message: string): strin
     cut = true;
     return /[a-z]{3}/i.test(left.replace(/\*\*[^*]*:?\*\*:?/g, '')) ? [mark + left] : [];
   });
-  if (!cut) return reply;
+  const cans = (t: string) => (!t.split('\n').some((l) => !/^\s*\|/.test(l) && CAN.test(l) && PULSE.test(l)) || !canned ? '' : `\n\n**Canned lentils or beans:** they are cooked already. Empty the can into a sieve or bowl, never heat it closed, and rinse with drinking water. ${h.has('kettle') ? 'Pour just-boiled water from the kettle over them, wait 2 to 3 minutes and drain. ' : ''}Add salt, lemon and masala, and eat them the same day.`);
+  if (!cut) return reply + cans(reply);
   // A heading whose lines went goes too, and steps are numbered again.
   const title = (x: string) => /^\s*(?:#+\s|\*\*[^*]+\*\*:?\s*$)|:[*_\s]*$/.test(x) && !/^\s*\|/.test(x);
   const kept = lines.filter((x, n) => { const next = lines.slice(n + 1).find((y) => y.trim()); return !title(x) || next !== undefined && !title(next); });
   let step = 0;
   const text = kept.map((x) => (/^\d+[.)]\s/.test(x) ? x.replace(/^\d+/, String(++step)) : (/^\s*$|^\s+/.test(x) || (step = 0), x))).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  return (text.match(/[a-z]{2,}/gi) ?? []).length > 5 ? text : `That needs a stove. ${kit(k) ? `With your ${kit(k)}` : 'Without cooking'} you can have ${homeFoods(h).slice(0, 5).join(', ')}. Tell me which meal you want, and I will write it with amounts.`;
+  return (text.match(/[a-z]{2,}/gi) ?? []).length > 5 ? text + cans(text) : `That needs a stove. ${kit(k) ? `With your ${kit(k)}` : 'Without cooking'} you can have ${homeFoods(h).slice(0, 5).join(', ')}. Tell me which meal you want, and I will write it with amounts.`;
 }

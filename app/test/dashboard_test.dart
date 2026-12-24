@@ -260,7 +260,7 @@ Eat **150 g** protein.
     await tester.pumpWidget(MaterialApp(home: tabForTest('reminders', _plan)));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Exact timing: off'), findsOneWidget);
-    expect(find.textContaining('may arrive a few minutes late'), findsOneWidget);
+    expect(find.textContaining('may arrive a few minutes late. To have your own reminders'), findsOneWidget);
     // Tapping asks Android once; if the settings page cannot open (as here, in a test) nothing breaks.
     await tester.tap(find.text('Allow exact timing'));
     await tester.pump(const Duration(seconds: 1));

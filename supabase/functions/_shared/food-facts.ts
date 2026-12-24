@@ -1429,7 +1429,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     out.push(...b.lines);
     used.push(...b.used);
     // How to make it without a stove, once per answer.
-    const k = l.person?.kitchen, how = k && !b.planned && b.homeMade?.length && !out.some((x) => x.startsWith('**How to make it:**')) ? howTo(b.homeMade, k, !restrictedMentions('milk', l.person!.terms).length, l.last ?? '') : '';
+    const k = l.person?.kitchen, single = b.lines.some((x) => x.startsWith('This meal has about')), how = k && !b.planned && b.homeMade?.length && !out.some((x) => x.startsWith('**How to make it:**')) ? howTo(b.homeMade, k, !restrictedMentions('milk', l.person!.terms).length, single ? '' : l.last ?? '', single) : '';
     if (how) out.push('', how, ...(k!.assumed && !l.last?.includes(ASSUMED) ? ['', ASSUMED] : []), '');
     if (b.tips && !coached) (coached = true, out.push(...b.tips.lines, ''), used.push(...b.tips.used)); // once per answer
     soya = Math.max(soya, (b.items ?? []).reduce((n, i) => n + (i.food.code === SOYA ? i.amount : 0), 0));

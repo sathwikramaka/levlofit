@@ -2151,7 +2151,7 @@ const _privacyPolicy = [
   ('Packaged foods (optional)', 'When you scan or type a barcode in the food diary, the camera image is read on this phone and never leaves it; only '
       'the barcode number is sent to Open Food Facts to look the product up. Products you save (name, brand, values per 100 g, barcode, source) are '
       'stored with your account and deleted with it.'),
-  ('Permissions', 'Notifications, only for the reminders you turn on. On Android, Alarms and reminders, only if you allow it, so reminders arrive at the time you set; without it they can arrive a few minutes late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
+  ('Permissions', 'Notifications, only if you allow them: messages from your coach and the reminders you add, each with its own switch. On Android, Alarms and reminders, only if you allow it, so the reminders you add arrive at the time you set; without it they can arrive a few minutes late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
   // REVIEW GATE (legal): Health Connect steps text; ships only with builds made with -Plevlofit.healthConnect=true.
   ('Steps from Health Connect', 'Only if you connect it on Today (Android). Levlofit reads your daily step '
       'totals for the last 7 days while you look at Today. They stay on this phone: they are not stored on our servers. If you switch on '
@@ -2260,8 +2260,8 @@ class _ExactTimingRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               exact
-                  ? 'Reminders are set for the exact minute. Some phones, including OnePlus, can still hold them for a minute or more to save battery.'
-                  : 'Reminders may arrive a few minutes late. Allow "Alarms & reminders" for Levlofit to have them on time.',
+                  ? 'Your own reminders and "Water all day" come at the exact minute. Coach messages may come a few minutes later. Some phones, including OnePlus, can still hold a reminder for a minute or more to save battery.'
+                  : 'Messages may arrive a few minutes late. To have your own reminders and "Water all day" on the minute, allow "Alarms & reminders" for Levlofit.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
             ),
             if (!exact) TextButton(onPressed: onAllow, style: TextButton.styleFrom(padding: EdgeInsets.zero), child: const Text('Allow exact timing')),

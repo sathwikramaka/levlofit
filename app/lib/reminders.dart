@@ -23,6 +23,9 @@ const defaultWaterWindow = (from: 9, to: 21);
 /// Until someone saves their own: the coach messages alone (coach_nudges.dart, two a day), no fixed water reminders.
 const defaultPrefs = (enabled: true, workout: TimeOfDay(hour: 18, minute: 0), waterEveryH: null, weighInWeekday: 1, waterWindow: null);
 
+/// The mark alone: Android draws only an icon's shape, so the launcher icon was an empty square (emulator, 2026-12-24).
+const notificationIcon = 'ic_notification';
+
 /// Everything off: applying it cancels every Levlofit reminder on this phone and nothing else.
 const remindersOff = (enabled: false, workout: null, waterEveryH: null, weighInWeekday: null, waterWindow: null);
 
@@ -156,20 +159,21 @@ abstract final class Reminders {
   // there is no window. A per-alarm "fired" record would remove that edge if it ever matters.
   static bool _refreshedThisLaunch = false;
 
-  static const _android = AndroidNotificationDetails(
-    'levlo_reminders_v1', // a channel's sound is fixed once created; bump the id to change it
-    'Reminders',
-    channelDescription: 'Coach messages, water and your own reminders',
-    importance: Importance.high,
-    priority: Priority.high,
-    playSound: true,
-    sound: RawResourceAndroidNotificationSound('levlo_chime'),
-    color: Color(0xFFFF6A1A),
-  );
-  static const _details = NotificationDetails(
-    android: _android,
-    iOS: DarwinNotificationDetails(sound: 'levlo_chime.wav', presentAlert: true, presentSound: true, presentBanner: true),
-  );
+  /// The whole [body] when the message is opened: Android cuts a plain one after its first line.
+  static NotificationDetails _details(String body) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'levlo_reminders_v1', // a channel's sound is fixed once created; bump the id to change it
+          'Reminders',
+          channelDescription: 'Coach messages, water and your own reminders',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          sound: const RawResourceAndroidNotificationSound('levlo_chime'),
+          color: const Color(0xFFFF6A1A),
+          styleInformation: BigTextStyleInformation(body),
+        ),
+        iOS: const DarwinNotificationDetails(sound: 'levlo_chime.wav', presentAlert: true, presentSound: true, presentBanner: true),
+      );
 
   /// The Levlofit sound, also used by the rest timer.
   static Future<void> chime() async {
@@ -204,7 +208,7 @@ abstract final class Reminders {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings(notificationIcon),
         iOS: DarwinInitializationSettings(requestAlertPermission: false, requestSoundPermission: false, requestBadgePermission: false),
       ),
       onDidReceiveNotificationResponse: (r) => tapped.value = payloadTitle(r.payload),
@@ -339,7 +343,7 @@ abstract final class Reminders {
         await _plugin.zonedSchedule(
           id: nudgeId(n),
           scheduledDate: tz.TZDateTime(tz.local, n.at.year, n.at.month, n.at.day, n.at.hour, n.at.minute),
-          notificationDetails: _details,
+          notificationDetails: _details(n.body),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           title: n.title,
           body: n.body,
@@ -359,7 +363,7 @@ abstract final class Reminders {
     Future<void> at(ReminderTiming t) => _plugin.zonedSchedule(
           id: s.id,
           scheduledDate: _next(s),
-          notificationDetails: _details,
+          notificationDetails: _details(s.body),
           // Exact: Android's alarm-clock alarm (setAlarmClock), the one type power saving never delays; owner choice
           // 2026-10-28 after exact-while-idle reminders arrived about 24 s late on ColorOS. Shows the status-bar alarm icon.
           androidScheduleMode: t == ReminderTiming.exact ? AndroidScheduleMode.alarmClock : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -399,7 +403,7 @@ abstract final class Reminders {
       await _plugin.zonedSchedule(
         id: slot.id,
         scheduledDate: when,
-        notificationDetails: _details,
+        notificationDetails: _details(slot.body),
         androidScheduleMode: AndroidScheduleMode.alarmClock,
         title: slot.title,
         body: slot.body,
@@ -430,7 +434,7 @@ abstract final class Reminders {
       return;
     }
     await _init();
-    await _plugin.show(id: 1, title: title, body: body, notificationDetails: _details);
+    await _plugin.show(id: 1, title: title, body: body, notificationDetails: _details(body));
   }
 
   static tz.TZDateTime _next(Slot s) => nextOccurrence(s, tz.TZDateTime.now(tz.local));

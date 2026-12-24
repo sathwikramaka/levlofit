@@ -340,7 +340,7 @@ export function cookedNotDry(text: string): string {
 }
 
 /** "Keep it lighter, 1-2 reps in reserve" is harder than the plan's own 1 to 3: a lighter session leaves 3 or more (test bank 2026-12-24). */
-export const lighterMeansLighter = (reply: string) => reply.split('\n').map((l) => (/\blight(?:er)?\b/i.test(l) && !/^\s*\|/.test(l) ? l.replace(/\b[01]\s*(?:[-\u2010-\u2014]|to)\s*[23](?=\s*(?:(?:good )?reps? (?:left )?in (?:reserve|the tank)|(?:good )?reps? left|RIR))/gi, '3 or more') : l)).join('\n');
+export const lighterMeansLighter = (reply: string) => { const all = /\b(?:keep|make|take) (?:it|things|the session|your session|training) (?:\w+ )?light(?:er)?\b/i.test(reply); return reply.split('\n').map((l) => ((all || /\blight(?:er)?\b/i.test(l)) && !/^\s*\|/.test(l) ? l.replace(/\b(RIR|reps in reserve)( of)? ?\(?[012]\s*(?:[-\u2010-\u2014]|to)\s*[23]\)?/gi, '$1$2 (3 or more)').replace(/\b[01]\s*(?:[-\u2010-\u2014]|to)\s*[23](?=\s*(?:(?:good )?reps? (?:left )?in (?:reserve|the tank)|(?:good )?reps? left|RIR))/gi, '3 or more') : l)).join('\n'); };
 
 /** A list whose line went counts on (1, 3 becomes 1, 2), and no answer ends in a bare "---" (test bank 2026-12-24). */
 export function tidyLists(text: string): string {

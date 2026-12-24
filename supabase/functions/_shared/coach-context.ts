@@ -478,6 +478,26 @@ export function fastAnswer(message: string, condition: boolean, terms: string[])
     ['| When | Foods |', '|---|---|', ...rows.map(([meal, foods]) => `| ${meal} | ${foods.join(' + ')} |`), '| **Total** | |'].join('\n'),
     `- **Protein:** ${restrictedMentions('milk', terms).length ? 'nuts and peanuts carry most of it here' : 'milk, curd and paneer carry most of it, so have one of them in every meal'}. You may end below your usual target for these days; that is fine.\n- **For energy:** sabudana, makhana, or kuttu or singhara flour, if your fast allows them.\n- **Water:** keep drinking through the day unless your fast leaves it out.`].join('\n\n');
 }
+/**
+ * "Should I still train?" on a religious fast, in fixed words: the AI gave 2-3 reps in reserve as a light session and an
+ * injury risk without a source (live v90, 2026-12-24). [before]: what they wrote just before in this chat. [doctor]: a saved
+ * condition, a pregnancy or a medical hold.
+ */
+export function fastTrainAnswer(message: string, before: string[], doctor: boolean): string | null {
+  const over = /\bfasting (?:blood|sugar|glucose|insulin)\b|\b(?:broke|ended|finished|over|yesterday|intermittent)\b/i;
+  const fast = [message, ...before].find((m) => FAST.test(m));
+  if (!fast || over.test(fast) || over.test(message) || message.length > 200
+    || !/\b(?:train(?:ing)?|work(?:ing)? ?-?out|exercis\w*|gym|lift(?:ing)?|my session)\b/i.test(message) || !/\b(?:should|can|could|may|do|is it|ok(?:ay)?|how|what about)\b/i.test(message)
+    || /\b(?:pain\w*|hurts?|dizz\w*|faint\w*|sick|fever|ill|injur\w*|eat\w*|foods?|meals?|protein|menu)\b/i.test(message)) return null;
+  const stop = '**Stop** if you feel dizzy, shaky, faint or unwell. Then eat and drink something, and leave training for that day.';
+  if (doctor) return `Ask your doctor first whether you should train on fasting days, and leave hard sessions until they have said yes.\n\n**If they say yes:** keep it light and close to a meal.\n\n${stop}`;
+  return ['Yes, if you feel well. Make it a lighter session while you fast.',
+    ['- **How hard:** your planned session with one set fewer on each move, and stop every set with 3 or more reps left. No new bests this week.',
+      '- **When:** an hour or two after a meal, or shortly before the one that ends your fast.',
+      '- **Without water:** if your fast leaves out water too, keep it to an easy walk or some stretching until you can drink.'].join('\n'), stop,
+    'A few lighter or missed sessions cost you nothing. After the fast, go on with your next planned session.'].join('\n\n');
+}
+
 /** What a good coach does on the days people write about (docs/product/COACH_MOMENTS.md): one short rule, sent only with a message about that day. */
 const MOMENTS: [RegExp, string][] = [
   [/\b(?:on|by|in) (?:a|the) (?:train|bus|flight|plane|car)\b|\btravel(?:l?ing)?\b|\bjourney\b|\bhotel\b|\btrip\b|\bflight\b/i, 'They are travelling. Food: name 4 or 5 things that fit their diet and keep without a fridge, and what to pick at a station or stop; no food table and no plan for a whole day. Training: a couple of days off costs nothing, so name rest or a 10 minute walk or bodyweight routine that respects their injuries, in one line; no gym moves, no exercise table. Then the next planned session as usual.'],
@@ -488,6 +508,31 @@ const MOMENTS: [RegExp, string][] = [
   [/\b(?:just |have |i )?(?:finished|completed|done with) (?:my |the |today'?s )?(?:work-?out|session|training|gym)\b/i, 'They have finished a session. Be glad with them in two or three sentences: one real fact from their log if there is one, never moves or numbers you cannot see; then food with protein at the next meal and rest. No advice for a session that is over.'],
 ];
 export const momentRule = (message: string): string => { const m = message.length <= 300 ? MOMENTS.find(([re]) => re.test(message)) : undefined; return m ? `THIS MOMENT: ${m[1]}` : ''; };
+const FINISHED = MOMENTS[MOMENTS.length - 1][0];
+/**
+ * "Your workout from today is logged" to someone who only said they had finished (live v90, 2026-12-24): they would leave the
+ * app thinking it is saved. [logged]: whether today has a session in their log; null when the log could not be read.
+ */
+export function withoutFalseLogged(reply: string, message: string, logged: boolean | null): string {
+  if (logged) return reply;
+  const finished = message.length <= 300 && FINISHED.test(message);
+  const saved = /\b(?:logged|saved|recorded|tracked|(?:in|on|added to) (?:your|the) log)\b/i, session = /\b(?:work-?outs?|sessions?|training|sets?|reps?|lifts?|it|this|that|everything)\b/i;
+  const claim = (s: string) => session.test(s) && saved.test(s)
+    && /\b(?:is|are|was|been|got|I|I['’]ve|have|has|now|see)\b[^.?!]{0,40}\b(?:logged|saved|recorded|tracked|(?:in|on|added to) (?:your|the) log)\b|['’]s (?:now |all |already )?(?:logged|saved|recorded)\b/i.test(s)
+    && (finished || /\btoday\b/i.test(s)) && !/\b(?:last|yesterday|week|month|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(s)
+    && !/\b(?:not|no|never|once|if|when|after|until|unless|make sure|check|so)\b|n['’]t\b|\?/i.test(s);
+  let cut = false;
+  const text = reply.split('\n').map((l) => {
+    if (l.includes('|')) return l;
+    const all = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !claim(s));
+    if (kept.length === all.length) return l;
+    cut = true;
+    return kept.join(' ');
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (!cut && !(finished && logged === false)) return reply;
+  const opened = cut && finished && !/^(?:great|well|nice|good|congrat|awesome|strong)/i.test(text) ? `Well done.${text ? `\n\n${text}` : ''}` : text;
+  return logged === false ? `${opened}\n\nI see no session in your log for today yet. If you have not logged it, tap **Log as done** on today's workout in the **Today** tab, so it counts.`.trim() : opened || 'Well done.';
+}
 /** "I overate yesterday. Should I skip meals today?" (test bank 2026-12-23: the AI said no, then told them to cut their protein food). */
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();

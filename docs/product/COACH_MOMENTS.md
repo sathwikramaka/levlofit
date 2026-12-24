@@ -27,7 +27,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Bad sleep, low energy | Lightens the session | Day-after advice, lighter session card, check-in after 3 low days | No |
 | Plateau | Looks at sessions, food and sleep before changing anything | Stall check-in after 6 sessions or 3 weeks of weigh-ins | No |
 | Travel or a long journey | Gives a version that needs nothing | Answered by code: food that keeps without a fridge, what to buy, rest or a short routine | Yes |
-| Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu (both by code) | Yes |
+| Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu; training while fasting is lighter, 3 or more reps left (all by code) | Yes |
 | Exams, a heavy work spell | Cuts to the least that keeps the habit | Answered by code: one or two short sessions a week, the first three moves | Yes |
 | Bored | Changes a few moves, keeps the plan | The coach in chat, by its own rule: swaps, never longer sessions | Yes |
 | Pain, illness, pregnancy | Stops and sends to a doctor | Doctor line, pain check-in; no training message is sent at all | No |

@@ -4302,7 +4302,7 @@ test('bank: words cut from an answer leave whole sentences', async () => {
 
 test('the last faults of the gpt-oss:20b run stay fixed (test bank 2026-12-24)', async () => {
   const { crashAnswer, withoutFalseAppClaims, withRightDays } = await import('../_shared/coach-context.ts');
-  const { withinKitchen } = await import('../_shared/kitchen.ts');
+
   const { ownSession } = await import('../_shared/session-table.ts');
   const { withoutMedicalTips, withoutOrphans, withoutPainFixes } = await import('../_shared/red-flags.ts');
   // someone who is gaining is not told that their plan loses weight
@@ -4342,4 +4342,56 @@ test('the last faults of the gpt-oss:20b run stay fixed (test bank 2026-12-24)',
   const whole = { person: {}, message: 'Hostel me rehta hu, sirf kettle hai. Aaj kya khau?' };
   for (const raw of ['Sure, what foods do you have?', '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats + 200 ml milk |'])
     assert.match(built(raw, whole), /\| Dinner \|[\s\S]*This day has about/, raw);
+});
+
+test('live v90: nothing is called logged that is not, and the person is told how to log it', async () => {
+  const { withoutFalseLogged } = await import('../_shared/coach-context.ts');
+  const live = 'Great job, Rohan—your workout from today is logged as a full 60-minute muscle-building session, and you’ve kept the plan’s four-day rhythm going strong.\n\n**Next step:** aim for about 30 g of protein at your next meal.';
+  const done = 'I just finished my workout, it felt great!';
+  const out = withoutFalseLogged(live, done, false);
+  assert.doesNotMatch(out, /is logged/);
+  assert.match(out, /^Well done\.\n\n\*\*Next step:\*\*[\s\S]*no session in your log for today yet\. [^\n]*\*\*Log as done\*\*/);
+  assert.equal(withoutFalseLogged(live, done, true), live, 'it is in the log: true');
+  assert.doesNotMatch(withoutFalseLogged(live, done, null), /logged|in your log/, 'the log could not be read: no claim either way');
+  for (const s of ['I’ve logged your workout.', 'Your session has been saved.', 'It’s now logged!', 'Your sets are recorded in the app.']) assert.doesNotMatch(withoutFalseLogged(`${s} Rest well.`, done, false), /I’ve logged|been saved|now logged|are recorded/, s);
+  for (const s of ['Your session on Monday is logged.', 'Once it is logged, the app shows the trend.', 'Is today’s session logged?', 'Your last workout was logged at 50 minutes.']) assert.equal(withoutFalseLogged(s, 'How am I doing?', false), s);
+});
+
+test('live v90: training on a religious fast comes from code, also as a follow-up', async () => {
+  const { fastTrainAnswer } = await import('../_shared/coach-context.ts');
+  const { lighterMeansLighter } = await import('../_shared/red-flags.ts');
+  const vrat = ['I am fasting for Navratri this week, no grains or dal. What can I eat to keep my protein up?'];
+  assert.match(fastTrainAnswer('Should I still train?', vrat, false)!, /^Yes, if you feel well\.[\s\S]*3 or more reps left[\s\S]*dizzy/);
+  assert.match(fastTrainAnswer('Can I work out during Ramadan?', [], false)!, /Without water/);
+  assert.match(fastTrainAnswer('Should I still train?', vrat, true)!, /^Ask your doctor first/);
+  for (const [m, before] of [['Should I still train?', []], ['What should I eat before my workout?', vrat], ['Should I train? I feel dizzy', vrat], ['Should I still train?', ['I broke my fast yesterday']], ['Is intermittent fasting ok when I train?', []], ['Give me a dinner', vrat]] as [string, string[]][]) assert.equal(fastTrainAnswer(m, before, false), null, m);
+  assert.equal(lighterMeansLighter('Yes, but keep it light.\n- Squats with low reps and plenty of RIR (2-3).'), 'Yes, but keep it light.\n- Squats with low reps and plenty of RIR (3 or more).');
+  assert.equal(lighterMeansLighter('Plan: RIR 1-3 on each set.'), 'Plan: RIR 1-3 on each set.');
+});
+
+test('live v90: one kettle meal has the app\'s own steps, 10 minutes for soya, and no food the table does not count', async () => {
+  const kitchen = kitchenOf({ kitchen_equipment: ['kettle'] }, [])!;
+
+  const raw = '**Quick 10-minute dinner (kettle-only)**\n\n| Meal | Foods |\n|---|---|\n| Dinner | 25 g dry soya chunks + 100 g paneer + 100 g tomato + 50 g dry poha |\n\n**How to assemble (≈10 min)**\n\n1. **Soak the soya:** Place the dry soya chunks in a bowl, pour boiling water over them, cover and let sit 5 min. Drain excess water.\n2. **Mix protein:** Add the paneer cubes and tomato.\n   - Drizzle 1 tsp olive oil.\n3. **Dress:** Stir in the curd, lemon juice and salt.\n\n**Next step:** Log this dinner in the **Diet** tab.';
+  const message = 'What can I make for dinner in 10 minutes?';
+  for (const last of [null, '**How to make it:** Soya chunks: soak in boiling water for 10 minutes, squeeze the water out, then add salt, lemon and masala. Poha: cover with just-boiled water for 3 to 4 minutes, drain, then add lemon, salt and onion.']) {
+    const out = withinKitchen(built(raw, { message, last, person: { diet: 'vegetarian', kitchen } }), kitchen, message);
+    assert.match(out, /How to make it:\*\* Soya chunks: soak in boiling water for 10 minutes[^\n]*Poha: cover[^\n]*mix\./, 'also when the last answer said it');
+    assert.doesNotMatch(out, /5 min|olive oil|\bcurd\b(?! and paneer on)|assemble/);
+    assert.match(out, /Next step/);
+  }
+  // Loose words: the time is the app's, other foods keep theirs.
+  assert.match(withinKitchen('Soak the soya chunks in boiling water for 5 minutes and drain them well.\nCover the poha for 3 minutes.', kitchen, 'dinner?'), /for 10 minutes[\s\S]*3 minutes/);
+  assert.match(withinKitchen('1. **Rehydrate the soya chunks**\n   - Put them in a bowl.\n   - Pour boiling water over them, cover, and let sit 5 min.', kitchen, 'dinner?'), /sit 10 minutes/);
+});
+
+test('live v90: canned lentils with only a kettle come with steps that work', async () => {
+
+  const at = (tools: string[], s: string) => withinKitchen(s, kitchenOf({ kitchen_equipment: tools }, [])!, 'Can I make dal in it?');
+  const live = 'A kettle alone can’t cook lentils.\n\n1. **Use a ready-made instant dal mix** (the kind that just needs hot water).\n2. **Prep pre-cooked canned lentils** (if you can access a grocery store). Rinse, add hot water, and heat for a minute; they’re ready to eat.';
+  const out = at(['kettle'], live);
+  assert.doesNotMatch(out, /heat for a minute/);
+  assert.match(out, /canned lentils\*\*[\s\S]*Canned lentils or beans:\*\*[^\n]*never heat it closed[^\n]*just-boiled water from the kettle[^\n]*2 to 3 minutes/);
+  assert.doesNotMatch(at(['none'], live), /from the kettle over them/);
+  assert.doesNotMatch(at(['kettle'], 'You can have oats, milk and roasted chana in your room.'), /Canned/);
 });
