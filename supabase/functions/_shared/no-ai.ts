@@ -2,17 +2,19 @@
 // for these the app's own data already holds the whole answer. Nothing is guessed: the WHOLE message has to be one known
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
-import { SUPPLEMENTS } from './coach-context.ts';
-import { onlyFoods, readPlate } from './food-facts.ts';
+import { commonAnswer } from './common-answers.ts';
+import { plurals, SUPPLEMENTS } from './coach-context.ts';
+import { onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
+import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
-import { isOwnSession, spelled } from './session-table.ts';
+import { english, isOwnSession, spelled } from './session-table.ts';
 
 /** `about`: the question in full words, for a follow-up like "and paneer?". `wants`: what a complete answer has. */
-export type Simple = { kind: 'session' | 'figures' | 'sum' | 'why' | 'which'; about: string; wants: RegExp };
+export type Simple = { kind: 'day' | 'recipe' | 'swap' | 'session' | 'figures' | 'sum' | 'why' | 'which' | 'meal' | 'gap'; about: string; wants: RegExp; slot?: string };
 
 /** The question without a greeting before it or a thank you after it. */
-export const bare = (message: string) => message.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
-  .replace(/^(?:(?:hi|hey|hello|namaste|ok|okay|so|and|also|now|then|well|coach|bro|please|pls|plz|actually)[\s,!.]+)+/, '')
+export const bare = (message: string) => english(message).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+  .replace(/^(?:(?:hi|hey|hello|namaste|ok|okay|so|and|also|now|then|well|coach|bro|please|pls|plz|actually|bhai|yaar|fine|(?:please )?forget (?:that|it|about (?:that|it)))[\s,!.]+)+/, '')
   .replace(/^(?:can|could|will|would) you (?:please )?(?=(?:tell|show|give) me\b)/, '').replace(/^(?:tell|give) me (?:please )?/, '')
   .replace(/(?:[\s,.!?]+(?:please|pls|plz|thanks|thank you|bro|coach|yaar))*[\s?.!]*$/, '');
 
@@ -21,13 +23,16 @@ const NUTRIENTS = `${N}(?:(?:,| and| &) ${N})?`;
 // "how much protein is there in", "calories in", "what is the protein content of"
 const FIGURES = new RegExp(`^(?:how (?:much|many) ${NUTRIENTS} (?:is |are |does |do )?(?:there )?(?:in )?|(?:what(?:'s| is| are) the )?${NUTRIENTS}(?: content| value)? (?:in|of) )(.+?)(?: (?:have|has|contain|contains|give|gives|got))?$`);
 const FOLLOW = /^(?:and |what about |how about |or )+(.+)$/;
-const THAT = new RegExp(`^how (?:much|many) ${NUTRIENTS} (?:is|are|does|do) (?:there )?(?:in )?(?:that|this|it|that meal|this meal)(?: (?:have|has))?(?: in total)?$`);
+export const THAT = new RegExp(`^how (?:much|many) ${NUTRIENTS} (?:is|are|does|do) (?:there )?(?:in )?(?:that|this|it|that meal|this meal)(?: (?:have|has))?(?: in total)?$`);
 
 /** The figures question in full, also behind "and paneer?" after one. */
 function figures(message: string, before: string[]): string | null {
   const t = bare(message), foods = FIGURES.exec(t)?.[1];
   if (foods) return onlyFoods(foods) ? message : null;
   const next = FOLLOW.exec(message.toLowerCase().replace(/\s+/g, ' ').replace(/[\s?.!]+$/, '').trim())?.[1];
+  // "and with 2 rotis?": the same plate with something more on it.
+  const more = /^with (.+)$/.exec(next ?? '')?.[1], plate = FIGURES.exec(bare(before[0] ?? ''))?.[1];
+  if (more) return plate && onlyFoods(plate) && onlyFoods(more) ? `How much protein is in ${plate} and ${more}?` : null;
   if (!next || !onlyFoods(next)) return null;
   // The question it follows: the last one that was no follow-up itself, a few messages back at most.
   for (const b of before.slice(0, 4)) {
@@ -39,7 +44,72 @@ function figures(message: string, before: string[]): string | null {
 }
 
 // "What should I do in my workout today?", "show me my training week", "aaj ka workout": nothing but these words.
-const SESSION_WORDS = new Set("what what's whats is are my the show me which should do i in for at of to workout workouts session sessions training train exercise exercises gym run today today's todays tomorrow tomorrow's tomorrows this week plan schedule have will on moves aaj ka kal mera kya hai see".split(' '));
+const SESSION_WORDS = new Set("what what's whats is are my the show me which should do i in for at of to workout workouts session sessions training train exercise exercises gym run today today's todays tomorrow tomorrow's tomorrows this week plan schedule have will on moves aaj ka ki kal mera meri mujhe kya hai karna karu karun karoon me mein see".split(' '));
+
+// "What can I make for dinner in 10 minutes?", "just give me a breakfast with 30 g protein", "and a snack for the evening?".
+const SLOT = '(?<slot>breakfast|lunch|dinner|supper|(?:(?:evening|afternoon|morning|mid-?morning) )?snacks?)', KIND = '(?:(?:a|an|my|some|one|the|quick|easy|simple|good|nice|healthy|light|high|high-protein|protein|protein-rich|fast) )*';
+const WHEN = '(?: (?:today|tonight|now|then|in \\d+ min(?:ute)?s?|for (?:the |this )?(?:evening|today|tonight)|with (?:about |at least )?\\d+ ?g (?:of )?protein|with (?:eggs?|paneer|chicken|curd|soya chunks|dal)|ideas?|options?))*';
+const MEAL_ASK = new RegExp(`^what should (?:my |the )?(?:breakfast|lunch|dinner) be${WHEN}$|^(?:(?:what|which) (?:can|should|could|shall|do) i (?:eat|have|make|cook|prepare) (?:for|as) |what(?:'s| is) |(?:just )?(?:(?:give|suggest|show|get)(?: me)?|suggest|plan|make(?: me)?) )?${KIND}${SLOT}${WHEN}$`);
+// "How do I get more protein in my hostel room?": the foods that fit them, from the food data.
+const GAP_ASK = /^how (?:do|can|should|to) (?:i )?(?:get|eat|add|reach|hit|increase|raise|meet|complete) (?:more |enough |my |all my )*(?:daily )?protein(?: intake| target| goal| needs?)?(?: (?:in|from) (?:my |a |the )?(?:hostel|pg|room|hostel room|pg room|kitchen|food)| (?:every|each|a|per) day| daily| from food(?: only)?| today)*$/;
+function mealAsk(t: string, before: string[]): string | null {
+  if (/^(?:aur )?(?:raat|dinner) (?:ko|me|mein|ke liye)(?: kya (?:khau|khaun|khaaun|khana))?$/.test(t) && (/khau|khaun|khana/.test(t) || /\b(?:khau|khaun|khana|eat|food|diet|meal)\b/i.test(before[0] ?? ''))) return 'dinner';
+  const ask = MEAL_ASK.exec(t), slot = ask?.groups?.slot ?? (ask ? /breakfast|lunch|dinner/.exec(t)![0] : undefined);
+  // "ok and what about dinner?" in talk of food.
+  const also = new RegExp(`^(?:what|how) about (?:the |my )?${SLOT}$`).exec(t)?.groups?.slot;
+  if (also) return /\b(?:breakfast|lunch|dinner|snack|food|eat(?:ing)?|meals?|diet)\b/i.test(before[0] ?? '') ? /snack/.test(also) ? 'snack' : also === 'supper' ? 'dinner' : also : null;
+  // "dinner?" and "my lunch" alone may ask for anything; "a snack for the evening" asks for one.
+  return !slot || new RegExp(`^(?:the |my )?${SLOT}$`).test(t) || /\bmy\b/.test(t) && !/^(?:plan|what should)/.test(t) ? null : /snack/.test(slot) ? 'snack' : slot === 'supper' ? 'dinner' : slot;
+}
+
+// "Plan my full day of eating. I live in a hostel.", "aaj kya khau?": a day of food and nothing else asked.
+const DAY_WORDS = new Set("you your i i'm im me my a an the and for of to in on at with so that is it this what whats what's should can do could please just only have has got live stay hostel pg room kitchen no stove kettle blender microwave mess cook cooking cooked minutes minute mins min hour plan make give tell show suggest create build write full whole one 1 entire day days today today's tomorrow eating eat food foods meal meals diet menu chart simple easy good healthy quick high low protein calories target goal reach hit meet get enough need want gain lose weight fat muscle vegetarian veg vegan non-veg nonveg non eggetarian eggitarian indian home aaj kal kya khau khaun khaaun khana chahiye mera ka ke ki din me mein rehta rehti hu hun hoon sirf hai mujhe batao bata do kam pad raha yaar".split(' '));
+const DAY = /\b(?:full|whole|one|1|entire)[- ]day\b|\b(?:food|meals?|diet|menu|eating|eat)\b[^.?!]*\b(?:today|tomorrow|the day|my day)\b|\b(?:day|today['’]?s)(?: of| meal| diet| food)* (?:eating|food|meals?|diet|menu|plan)\b|\b(?:aaj|kal)\b[^.?!]*\bkya kha/;
+export function dayAsk(message: string): boolean {
+  const t = spelled(message).toLowerCase().replace(/[’‘]/g, "'");
+  return t.length < 160 && DAY.test(t) && !/^(?:should|can|could|may|is|are|do|does|did|will) (?:i|we|it|this|that|my)\b/.test(t) && !/\b(?:raat|subah|breakfast|lunch|dinner|snacks?|before|after|burn|week|did i|have i|why|which|or)\b/.test(t)
+    && (t.match(/[a-z0-9][a-z0-9'-]*/g) ?? []).every((w) => DAY_WORDS.has(w) || /^\d+$/.test(w) || onlyFoods(w));
+}
+// "I don't like oats. Change breakfast.", "Swap the lunch for something without rice."
+const SWAP_MEAL = /^(?:(?:i (?:do not|don['’]?t|dont) (?:like|want|eat|have) [a-z ]{3,20}[.,!]? (?:so |please )?)?(?:please )?(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner)|(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner) (?:for|to|with) (?:something|one|a meal|anything) without (?:any )?[a-z ]{3,20})$/;
+/** "Is peanut butter good for me?" from someone who leaves peanuts out: the AI told them to log a spoon of it (fresh questions 2026-12-24). */
+export function excludedAnswer(message: string, foods: string[], allergy: boolean, soya = false): string | null {
+  const t = bare(message);
+  // "Which milk can I drink?" from someone who leaves milk out got a refusal (fresh questions 2026-12-24).
+  if (foods.includes('milk') && /^(?:which|what) (?:kind of |type of |other |plant )?milk\b/.test(t) && !/\b(?:powder|tea|coffee|brand)\b/.test(t)) return `${soya ? 'Your food settings leave out milk and soya, so look at drinks made from oats or rice, and check the label: most have little protein, so it has to come from your other food.' : 'Your food settings leave out milk, so take a plant drink. Unsweetened soya milk is the one to start with, because it brings protein along. Drinks from oats or rice mostly have little.'}
+
+- **Read the label:** choose one without added sugar and with added calcium.
+- **Try a small glass first** and see how your stomach takes it.${allergy ? '\n- **With a milk allergy,** check that the pack does not name milk among its traces. A lactose-free cow\'s milk still is milk.' : ''}
+
+If you leave milk out because it upsets your stomach and no doctor has looked at it, have it checked before you cut out more foods.
+
+*Source: NHS, lactose intolerance; Levlofit coaching guidance.*`;
+  if (!foods.length || message.length > 90 || /\b(?:instead|replac\w*|without|recipe|allerg\w*|why|remove|change|settings?|ate|had|eaten|and|with|or|vs|than|plus)\b|[,+&]/i.test(t)
+    || !/^(?:is|are|can|could|should|may|how about|what about|do i need|how (?:much|many)|what is the|when|which|protein|calories)\b|\bkha(?:na|u|un|o|yu)?\b|\b(?:sakt[aei]|acch?[aie]|theek|sahi|le lu)\b/i.test(t)) return null;
+  const one = plurals(foods.filter((f) => !foods.some((x) => x !== f && x.includes(f)))), them = /s$/.test(one) ? 'them' : 'it';
+  return `Your food settings leave out ${one}, so I do not suggest ${them}.${allergy ? ` If you are allergic, stay away from ${them}, also in small amounts, and read the label of ready-made food.` : ''}
+
+Has that changed? Update it under Food in **Build my plate**, and I plan with it from then on. Or ask me for a snack or a meal that fits you.`;
+}
+export const AFTER_TOO = /^(?:show|what(?:'s| is))? ?(?:me )?(?:my |the )?(?:today's )?(?:work-?out|session)(?: (?:for )?today)? and what (?:to|should i|can i|do i) eat after(?:wards?| it| that)?$/;
+export const ROTI_ASK = /^(?:how many (?:rotis?|chapatis?) (?:should|can|do|must) i (?:eat|have|take)|(?:rotis?|chapatis?) kitni (?:khau|khaun|khaani chahiye|khani chahiye|khana chahiye)|kitni (?:rotis?|chapatis?) (?:khau|khaun|khaani chahiye|khani chahiye))(?: (?:at|for|in|per|a) (?:a |one )?(?:lunch|dinner|meal|day)| daily)*$/;
+export const ROTI_LEAD = 'There is no fixed number: it depends on what else is on the plate and on your calories for the day. Your protein food comes first, then 2 to 4 rotis next to it. For example:';
+export const MESS_ASK = /^what (?:should|can|do|could) i (?:pick|eat|take|choose|have|get) (?:from|at|in) (?:the |my |our )?(?:hostel |college |office )?(?:mess|canteen)(?: (?:at|for) (?:lunch|dinner))?$/;
+/** The food they want something else for: "Paneer is too costly for me. What can I use instead?", "what can I eat instead of paneer?". */
+export function instead(message: string): string | null {
+  const t = bare(message);
+  const food = /^(?:the )?([a-z ]{3,24}?) (?:is|are)(?: (?:too|so|very|really|getting))* (?:costly|expensive|pricey|boring)(?: (?:for me|here|now|these days))*[.!,]? (?:so )?(?:what|which food) (?:can|should|do) i (?:use|eat|have|take|buy) (?:instead|in its place)$/.exec(t)?.[1]
+    ?? /^(?:what|which food) (?:can|should|do) i (?:use|eat|have|take) (?:instead of|in place of) ([a-z ]{3,24})$/.exec(t)?.[1];
+  return food && onlyFoods(food) ? food : null;
+}
+
+const CHEAP_WORDS = new Set("give me show tell suggest list some what whats what's is are the a an of in for to my i can way ways get eat reach hit protein proteins high high-protein rich source sources food foods snack snacks option options meal cheap cheapest budget affordable low cost low-cost inexpensive most hostel room pg vegetarian veg vegan student students with on from day daily target".split(' '));
+/** Protein for little money, and nothing else asked. */
+export const cheapProtein = (message: string) => { const t = bare(message); return /\bprotein\b/.test(t) && /\b(?:cheap(?:est)?|budget|affordable|inexpensive|low[- ]cost)\b/.test(t) && t.split(/[\s,?.!]+/).filter(Boolean).every((w) => CHEAP_WORDS.has(w)); };
+const SKIP_SHAKE = /^(?:(?:what (?:if|happens if|happens when)|can|is it ok(?:ay)?(?: if| to)?) )(?:i )?(?:skip|leave out|miss|do not take|don't take|stop)(?: taking)? (?:the |my |a )?(?:protein |whey )?(?:shakes?|whey|powder)(?: today| sometimes| one day)?$/;
+/** The line over the protein foods that fit them, for a question the list answers. */
+export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
+const CHEAP_LEAD = 'I have no shop prices, so compare them where you buy: the pack price divided by its grams of protein. These foods fit your settings.';
 
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {
@@ -51,12 +121,34 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (THAT.test(t)) return { kind: 'figures', about: message, wants: /^(?:That|This|The|Together|In that|Your)[^\n]* (?:has|have|is|comes to) about \d[^\n]*\bprotein\b/m };
   // "I ate 2 rotis with dal and 100 g paneer. How much protein am I short?"
   const ate = /^i (?:ate|had|have eaten|have had|'ve had|'ve eaten) (.+?)(?: (?:today|so far|till now|until now))*[.,!]? (?:so |and )?how much (?:more )?protein (?:am i short|is left|do i (?:still )?need|is (?:that|it|this)|did i (?:get|eat|have)|have i (?:had|eaten|got)|is missing)(?: (?:today|now|so far|still|in total))*$/.exec(t);
-  if (ate && onlyFoods(ate[1])) return { kind: 'sum', about: message, wants: /\b(?:Together that is about|is left|(?:has|have) about \d)/ };
+  if (ate && onlyFoods(ate[1].replace(/ with (?=(?:\d|dal|curd|milk|paneer|an? ))/g, ', '))) return { kind: 'sum', about: message, wants: /\b(?:Together that is about|is left|(?:has|have) about \d)/ };
+  if (dayAsk(message)) return { kind: 'day', about: message, wants: /This day has about/ };
+  if (recipeAsk(t)) return { kind: 'recipe', about: message, wants: /\*\*How to make it:\*\*/ };
+  if (twoFoods(message) || oneFoodAmount(message) || dishAsk(message)) return { kind: 'which', about: message, wants: /^One usual portion has:|^100 g of /m };
+  if (SWAP_MEAL.test(t)) return { kind: 'swap', about: message, wants: /With this in place of the|in my last table has no/ };
   const plate = readPlate(message);
   if (plate) return { kind: 'sum', about: message, wants: plate.verdict ? /That is enough for one meal|this meal is about \d+ g short/ : /\bhas about \d|\bhave about \d/ };
+  // "roti kitni khau?": no fixed number, so a plate that fits them.
+  if (ROTI_ASK.test(t)) return { kind: 'meal', slot: 'lunch', about: message, wants: /^- .*about \d[^]*^- .*about \d/m };
+  const slot = mealAsk(bare(spelled(message).replace(/^(?:ok[.,]? )?when i am (?:better|well|fit)(?: again)?,? /i, '').replace(/^(?:i (?:finish|end|leave|come (?:back|home) from) [^.?!]{0,40}|.{0,80}\b(?:hostel|pg|kettle|stove)\b[^.?!]*)[.!]\s+/i, '')), before);
+  if (slot) return { kind: 'meal', slot, about: message, wants: /^- .*about \d[^]*^- .*about \d/m };
+  const same = /^how much of (?:that|this|it|those|them|these) (?:equals|is equal to|matches|has the same protein as|is the same as|replaces) (.+?)(?: in protein| for protein)?$/.exec(t);
+  if (same && /protein/.test(t) && onlyFoods(same[1])) return { kind: 'which', about: message, wants: /For the same protein you need about/ };
+  if (/^what (?:can|should|do) i (?:eat|have|add|take) (?:now |next |today |tonight )*(?:to )?(?:close|cover|fill|make up|finish)(?: (?:it|that|the gap|the rest|this gap))?(?: (?:now|today|tonight))*$/.test(typo)) return { kind: 'gap', about: message, wants: /^About \d+ g of protein is left today/m };
+  // "I don't want whey or any protein powder. How do I reach my protein?", "I live in a hostel, mess food only, dal chawal and sabzi. How to get protein?"
+  const [, lead, ask] = /^([^.?!]{3,120})[.!] +([^.?!]+)[?!. ]*$/.exec(message.trim()) ?? [];
+  if (ask && GAP_ASK.test(bare(ask)) && (/^i (?:do not|don['’]?t) (?:want|like|take|use)(?: to (?:take|use|buy))? (?:any )?(?:whey|protein|powders?|supplements?|or|any| )+$/i.test(lead) || /^i (?:live|stay|am) in (?:a |the |my )?(?:hostel|pg)\b[a-z, ]*$/i.test(lead))) return { kind: 'gap', about: message, wants: /^\*\*Protein foods that fit you/m };
+  // "Give me cheap high protein snacks for my hostel room", "the cheapest way to get my protein": the same list, and no price made up.
+  if (listLead(message)) return { kind: 'gap', about: message, wants: /^\*\*Protein foods that fit you/m };
+  if (GAP_ASK.test(typo)) return { kind: 'gap', about: message, wants: /^\*\*Protein foods that fit you/m };
   const add = /^if i add (.+?) to (?:that|it|this|my day),? how much protein (?:do i have|will i have|is (?:that|it))(?: (?:in total|then|now|total))*$/.exec(t);
   if (add && onlyFoods(add[1])) return { kind: 'sum', about: message, wants: /then comes to about \d/ };
   if (/^which (?:one |food |meal |of (?:these|them|those) )?has the (?:most|highest) protein$/.test(t)) return { kind: 'which', about: message, wants: /^The most protein in/m };
+  if (MESS_ASK.test(typo)) return { kind: 'gap', about: message, wants: /^Build the plate around protein first/ };
+  // "Paneer is too costly for me. What can I use instead?"
+  if (instead(message)) return { kind: 'gap', about: message, wants: /^For the protein in \d/m };
+  if (/^how much protein (?:should|do|must|shall) i (?:eat|need|have|take|get)(?: (?:a|per|every|each|in a) day| daily)?$|^(?:protein kitna|kitna protein) (?:(?:lena|khana|chahiye|mujhe|roz|din me|hai) ?)+$/.test(t)
+    || /\b\d{2,3} ?g(?:rams?)?(?: of protein)?(?: (?:a|per) day)? (?:is|are) (?:enough|too much|plenty)$/.test(t) && /\b(?:friends?|trainer|brother|sister|father|mother|dad|mom|mummy|papa|google|internet) (?:says?|said|told me|thinks?)\b/.test(t) && /protein/i.test(`${t} ${before[0] ?? ''}`)) return { kind: 'why', about: message, wants: /Your target is \d/ };
   if (/^why (?:is|are) my protein (?:target |goal )?(?:so |that |this )?(?:high|much|big)$|^how (?:did|do|have) you (?:work(?:ed)? out|calculated?|got|get|decided?|set) my protein(?: target| goal)?$/.test(t)) return { kind: 'why', about: message, wants: /^Your target is \d/m };
   if (/^how (?:did|do|have) you (?:work(?:ed)? out|calculated?|got|get|decided?|set) my (?:calories|calorie (?:target|goal)|kcal|energy target)$/.test(t)) return { kind: 'why', about: message, wants: /^It takes three steps/m };
   return null;
@@ -67,7 +159,11 @@ export type Them = {
   session: boolean | null; // today has a session; null when the app sent none and it is not known
   logged: boolean | null; waterMl: number | null;
   health: boolean; // a saved condition, pregnancy or a medical hold
+  conditions: string[];
+  names: (text: string) => boolean; // the text names a food they must not eat
+  pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
   supplements: string[];
+  days: number | null; review: ((firstOnly: boolean) => string) | null; // days: training days a week in the plan
   noStove: boolean; avoids: (food: string) => boolean; // avoids: their diet, allergies, and what they told the coach about a food
 };
 
@@ -77,23 +173,176 @@ const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '3 boiled eggs
 const AFTER_NO_STOVE = ['200 g curd + 1 banana + 30 g roasted chana', '300 ml milk + 1 banana + 20 g almonds', '100 g paneer + 1 apple', '60 g roasted chana + 1 banana'];
 const AROUND = /^what (?:should|can|do|could) i (?:eat|have) (before|after) (?:my |the |a )?(?:work-?outs?|gym|training|sessions?|exercis\w+)(?: sessions?)?(?: today)?$|^(pre|post)[- ]?work-?out (?:meals?|foods?|snacks?)(?: ideas?)?$/;
 
+// "What snack should I have one hour before the gym today?" went to the AI, which made up a window for it (live v95).
+const FOOD_WORDS = new Set("what what's which whats should can do could would i me my room hostel eat have take a an the good best ideal quick light small meal meals food foods snack snacks something is are to for in at on it of be idea ideas give suggest just right hour hours hr hrs minutes minute mins min half one two an before after pre post about around gym workout workouts work out training session sessions train lifting exercise exercising today tonight tomorrow morning evening my go going hit lift need fuel empty stomach without having eating i'm am pm 1 2 3 15 20 30 45 60 90".split(' '));
+/** 'before' or 'after' when the whole message asks what to eat around training, else null. */
+function aroundTraining(t: string): 'before' | 'after' | null {
+  const said = AROUND.exec(t);
+  if (said) return said[1] === 'before' || said[2] === 'pre' ? 'before' : 'after';
+  const when = [...t.matchAll(/\b(before|after|pre|post)\b/g)].map((m) => (/before|pre/.test(m[1]) ? 'before' as const : 'after' as const));
+  return new Set(when).size === 1 && /\b(?:eat|have|snacks?|meals?|foods?|fuel)\b/.test(t) && /\b(?:what|which|give|suggest|ideas?|good|best|should i eat|do i need to eat)\b/.test(t) && /\b(?:gym|work ?-?outs?|training|sessions?|train|lift(?:ing)?|exercis\w+)\b/.test(t)
+    && t.replace(/-/g, ' ').split(/[\s,?.!]+/).filter(Boolean).every((w) => FOOD_WORDS.has(w) || /^\d{1,2}(?::\d\d)?(?:am|pm)?$/.test(w)) ? when[0] : null;
+}
+/** "How much weight can I lose in a month safely?": the plan's own pace, by code. The AI called the slow end "too fast". */
+function paceAnswer(t: string, pace: Them['pace']): string | null {
+  const m = /^how (?:much|many) (?:weight|kgs?|kilos?|fat)? ?(?:can|should|could|will|do) i (?:safely )?(lose|gain|drop|put on)(?: safely| healthily)?(?: in| per| every| each)? (?:a|one|1|the)? ?(month|week)(?: safely| healthily| with (?:my|this) plan)?$/.exec(t), up = m && /gain|put on/.test(m[1]);
+  if (!m || !pace || pace.kgPerWeek.length !== 2 || up !== (pace.direction === 'gain')) return null;
+  const [lo, hi] = pace.kgPerWeek, month = (n: number) => (Math.round(n * 30.4 / 7 * 10) / 10).toFixed(1);
+  return `Your plan aims for ${lo} to ${hi} kg a week${m[2] === 'month' ? `. That makes about ${month(lo)} to ${month(hi)} kg in a month` : `, or about ${month(lo)} to ${month(hi)} kg in a month`}.
+
+${up ? 'Faster mostly adds fat, not more muscle.' : 'Faster is not better. In a study of athletes who lifted while losing weight, those who lost more slowly gained some muscle, and those who lost faster did not.'}
+
+- **Compare 7-day averages,** not single days: water moves the scale more than fat does.
+- **Slower than ${lo} kg a week for 3 weeks?** Tell me, and we look at your meals first.${up ? '' : `
+- **Faster than ${hi} kg a week after the first two weeks?** Eat a little more, and see a doctor if you did not intend it.`}${up ? '' : '\n\n*Source: Garthe, International Journal of Sport Nutrition and Exercise Metabolism, 2011.*'}`;
+}
+
+const VAGUE = /^(?:is (?:it|this|that) (?:good|ok|okay|bad|safe|healthy|fine|worth it)(?: for me)?|should i (?:take|eat|do|buy|try) (?:it|this|that)|does (?:it|this|that) work)$/;
 /** A saved answer to a whole message, or null. Words from this file only; the figures are theirs or the source's. */
 export function savedAnswer(message: string, before: string[], p: Them): string | null {
   const t = bare(message), raw = message.toLowerCase().replace(/[\s!.,?🙏🙂😊👍]+$/u, '').trim(), name = p.firstName ? `, ${p.firstName}` : '';
   if (/^(?:ok(?:ay)? |great |cool |nice )?(?:thanks?|thank you|thx|ty|shukriya|dhanyavaad)(?: (?:coach|bro|so much|a lot|again|buddy))*$/.test(raw)) {
     return p.session && p.logged === false ? `You're welcome${name}. Enjoy today's session, and tell me afterwards how it went.` : `You're welcome${name}. I am here when you need me.`;
   }
+  if (!p.newChat && /^(?:(?:ok(?:ay)?|fine|sure|alright)[., !]+)?(?:hi+|hey+|hello+|namaste)(?: (?:coach|there|bro))*$/.test(raw)) return 'Hi! What can I help you with: training, food or recovery?';
+  if (/^(?:please |can you |could you )?(?:write|make|create|generate|fix|debug|give me|solve|translate)\b.*\b(?:python|java(?:script)?|html|css|sql|c\+\+|code|program|essay|poem|story|song|lyrics|homework|maths?|equation|cover letter|resume|cv)\b/.test(raw) && !/\b(?:workouts?|training|gym|exercis\w*|diet|meals?|food|protein)\b/.test(raw)) return 'That is outside what I can help with. I am here for your training, food and recovery, so ask me anything about those.';
+  if (/^(?:who|what) are you$|^(?:are you|is this) (?:an? )?(?:real|human|person|bot|robot|ai|machine)(?: (?:person|human|coach|trainer))?(?: or (?:an? )?(?:real |human )?(?:bot|robot|ai|human|person))?$|^am i (?:talking|chatting) (?:to|with) (?:an? )?(?:real |human )?(?:person|human|bot|robot|ai)$/.test(t)) {
+    return 'I am Levlofit AI, the coach in this app: a computer program, not a person. I know what you entered here, such as your plan, your logs and what you let me remember, and I use it to help with your training, food and recovery. I can make mistakes, and I am no doctor.';
+  }
+  if (/^(?:can|should|how can|how do) i trust (?:you|your answers?|this|the app)$|^are (?:you|your answers) (?:always )?(?:right|correct|reliable|accurate)$|^how (?:accurate|reliable) (?:are you|are your answers|is this)$/.test(t)) {
+    return `Trust, but check. This is what stands behind my answers:
+
+- **Food figures** come from food databases, never from a guess. If a food is not in there, I say so.
+- **Your sessions and targets** come from your plan in the app.
+- **General advice:** where I name a source, you can look it up. Without one, take it as a coach's advice, not as proof.
+
+I can still be wrong. If something sounds off, ask me where it comes from. For pain, illness or medicines, ask a doctor, not me.`;
+  }
+  if (/^(?:what do you|what does (?:the|this) app|what all do you) (?:know|remember|store)(?: about me)?$/.test(t)) {
+    return 'What you entered in the app: your profile and plan, your logs and check-ins, your food settings, and the facts you let me remember. To see or change those facts, open the menu in this chat and tap **Memory**. I do not know anything about you from outside this app.';
+  }
+  if (/^(?:please |can you |how (?:do|can) i |i want to )?(?:delete|remove|erase|wipe) (?:all )?(?:of )?(?:my )?(?:data|account|profile|information)$/.test(t)) {
+    return 'I cannot do that from the chat. Open the **More** tab and tap **Delete account** at the bottom. That is final, so save anything you want to keep first. To remove only what I remember about you, open the menu in this chat and tap **Memory**.';
+  }
+  if (!before.length && VAGUE.test(t)) return 'What do you mean: a food, a drink, an exercise or a supplement? Tell me its name and what you hope it does for you, and I will tell you what is known about it.';
+  const plainName = VAGUE.test(bare(before[0] ?? '')) && t.split(' ').length < 4 ? commonAnswer(`is ${t.replace(/^(?:the|a|an) /, '')} good for weight loss`, p) : null;
+  if (plainName) return plainName;
+  if (/^i(?:'ve| have)? ?(?:just )?(?:finished|completed|done with|did) (?:my |the |today'?s )?(?:work-?out|session|training|gym)(?: (?:now|today|already))?(?:[,.! ]+(?:and )?(?:it|that) (?:felt|was|went) (?:so |really |very )?(?:great|good|amazing|awesome|nice|well|easy|fun))?$/.test(raw)) {
+    return `Well done${name}!${p.logged === false ? ' If it is not in your log yet, open the **Today** tab and tap **Log as done**, so it counts.' : ''}
+
+Now have a meal with protein in the next few hours, drink when you are thirsty, and sleep well tonight. That is all the recovery needs.
+
+Was any exercise too easy or too hard? Tell me, and I will tell you what to do with it next time.`;
+  }
+  if (/^i (?:did|got|managed|lifted|made|could do) (?:one|two|three|\d+|a few|some)? ?more (?:reps?|kgs?|kilos?|weight|sets?)(?: (?:than|this|today|on)\b[a-z ]{0,40})?$/.test(raw)) {
+    return `That is real progress${name}. More reps with the same weight means you got stronger, and it shows here long before it shows in the mirror.
+
+- **Log it,** so you know what to beat next time.
+- **Next time:** try for the same reps in every set. When you reach the top of the range in all of them, add a little weight and start again at the bottom of the range.`;
+  }
+  if (/^i (?:am |'m |feel |am feeling |'m feeling )?(?:so |very |really |bit |a bit )?(?:feel )?(?:guilty|bad|ashamed|like a failure)(?: about (?:it|that|this|missing it|skipping it))?$/.test(t) && /\b(?:missed|skipped|miss|skip)\b/i.test(before[0] ?? '')) {
+    return 'You do not need to. Everyone who trains for years misses sessions, and one of them changes nothing you would notice. What counts is the next one.\n\nSo no punishment: no extra sets, no smaller meals. Turn up for your next planned session and do it as it is written.';
+  }
+  if (/\b(?:bored (?:of|with|by)|sick of|tired of) (?:my |the |these |this )?(?:same )?(?:work-?outs?|exercises|routine|training|sessions?|plan)\b/.test(t) && !/\b(?:pain|hurts?|life)\b/.test(t) && t.length < 100) {
+    return `Yes, we can. Keep the big moves, because your progress on them is easiest to see, and change one or two of the smaller ones for others that train the same muscles.
+
+**Which exercise bores you most?** On a training day, write "swap" and its name here, and I show you what fits in its place.
+
+If it is not the exercises but the length or the days, tell me that instead. I can change both in your plan.`;
+  }
+  if (/^(?:so )?(?:are )?(?:crunches|sit-?ups|ab exercises|abs exercises)(?: are)? (?:useless|a waste|pointless|not needed)$|^(?:so )?should i (?:stop|skip) (?:doing )?(?:crunches|sit-?ups)$/.test(t)) {
+    return 'Not useless, they just have another job. Crunches make your middle stronger, but they do not take the fat off on top of it.\n\nSo keep the ab exercise your plan has and do not add more for fat loss. A walk or your next strength session does more for that.\n\n*Source: Vispute, Journal of Strength and Conditioning Research, 2011.*';
+  }
+  if (/\bkettle\b/i.test(before.slice(0, 2).join(' ')) && /^can i (?:make|cook|boil|heat|warm)(?: up)? (?:dal|rice|milk|soup|maggi|noodles|eggs?|pasta|khichdi|vegetables|oats)(?: (?:in (?:it|the kettle|a kettle|my kettle)|too|also))?$/.test(t)) {
+    return `Not in a plain electric kettle. It is made for water only: food burns onto the heating plate, foams over, and is hard to clean out.
+
+- **What works:** boil water in it and pour that over dry oats, poha or soya chunks in a bowl with a lid.
+- **For dal or rice** you need a multi-purpose cooking kettle or a small rice cooker. Its manual gives the water and time.
+
+If you have one of those, tell me, and I will count it in when I plan your meals.`;
+  }
+  if (p.days && /^(?:and )?how (?:many|often)(?: days| times)?(?: (?:a|per|in a|every|each) week)?(?: (?:should|do|must) i (?:train|exercise|work ?out|lift|go))?(?: (?:a|per|in a|every|each) week)?$/.test(t) && /\b(?:train\w*|strength|gym|weights?|exercis\w*|work-?outs?|lift\w*)\b/i.test(`${message} ${before[0] ?? ''}`)) {
+    return `Your plan has ${p.days} training ${p.days === 1 ? 'day' : 'days'} a week. It comes from the days and the time you gave me, so start with that.
+
+For health, the World Health Organization advises adults to train their muscles on at least 2 days a week, with 150 minutes of brisk walking or similar spread over the week. If your number does not fit your life, tell me how many days you can really do, and I will change the plan.
+
+*Source: World Health Organization, physical activity guidelines, 2020.*`;
+  }
+  if (/^i (?:only |just |mostly )?feel (?:it|this|that) (?:only |just |mostly |more )?in my (?:lower )?back(?:,? (?:and )?not (?:in )?(?:my |the )?(?:hamstrings?|glutes?|legs?|lats?))?$/.test(t) && /\b(?:dead ?lifts?|rdls?|squats?|rows?|good mornings?|hinge)\b/i.test(before[0] ?? '')) {
+    return `Then your back is doing work that your hips and legs should do. Take clearly less weight for two or three sessions and fix the movement first.
+
+- **Hips first:** push them straight back. If you bend forward instead, the load goes to your back.
+- **Weight close:** let it slide down along your legs. The further away it is, the more your back has to hold.
+- **Stop earlier:** go down only as far as your back stays straight.
+- **Film one set** from the side and compare it with the movement in the app.
+
+Tired back muscles can feel warm or worked. A sharp pain, or one that is still there the next day or runs into your leg, is something else: leave the exercise out and see a doctor.`;
+  }
+  if (/^(?:my )?(?:body ?)?weight (?:is |has |does |just )*(?:not|n't|isn't|hasn't|doesn't|won't|kam nahi|stuck|stopped)\b[a-z ]*(?:(?:going|go|moving|moved|change|changing|budge|budging|dropping|coming) ?(?:down)?|ho raha|for \d weeks?|stuck)?(?: (?:hai|for (?:\d|two|three|four) weeks))?[.,?! ]*(?:kya karu|kya karun|kya karna chahiye|what (?:should|can|do) i do|what now|why|help)?$|^i(?:'m| am) not losing (?:any )?weight[.,?! ]*(?:what (?:should|can|do) i do|why|help)?$/.test(t) && p.pace?.direction !== 'gain') {
+    return `First check if it is a real standstill. Water, salt and a late meal hide fat loss for days, so compare your 7-day average with the one from two or three weeks ago, not single mornings.
+
+**If the average has not moved for two weeks or more, change one thing:**
+1. **Count what slips through:** log everything for 7 days, also oil, chai with sugar, snacks and weekends. One teaspoon of oil is already 44 kcal.
+2. **If the log is right,** walk a little more every day, for example 10 minutes after two of your meals.
+3. **Only then eat a little less.** Ask me for a new calorie target, and I check that it is not too low for you.
+
+Give each change two weeks. Keep your protein and your strength sessions as they are, so that what you lose is fat. If you gain or lose weight fast without a reason, see a doctor.
+
+*Source: Levlofit Handbook, monthly reviews; International Society of Sports Nutrition, diets and body composition, 2017.*`;
+  }
+  if (/^how fast (?:should|do|must|can) i (?:go|run|jog|walk|cycle)(?: then| today)?$/.test(t)) {
+    return `Slow enough to talk. On an easy run or walk you can speak in whole sentences, but you could not sing. If you have to gasp between words, slow down or walk for a minute.
+
+That is no lazy pace: it is what counts as moderate activity, and you can add a few minutes each week. You need no number on a watch for it.
+
+*Source: NHS, physical activity guidelines.*`;
+  }
+  if (p.review && /^how (?:am i doing|is my progress|did i do|have i done|have i been doing)(?: (?:this|the last|last|in the last|over the last) (?:month|4 weeks|four weeks|few weeks))?(?: so far)?$|^(?:show me )?my (?:monthly )?progress(?: this month)?$/.test(t)) return p.review(false);
+  if (p.review && /^what (?:should|can|do) i (?:improve|fix|work on|change)(?: first| next| now)*$/.test(t)) return p.review(true);
+  if (p.conditions.some((c) => /diabetes|hypertension|blood_pressure/.test(c)) && /^(?:i have (?:diabetes|high bp|bp|hypertension|sugar|high blood pressure)[.,!]? (?:so )?)?(?:what|which)(?: kind of| type of)? (?:exercises?|training|work-?outs?|activity) (?:is|are|should i do|can i do)(?: (?:good|best|safe|right))?(?: for (?:me|it|that|diabetes|bp))?$/.test(t)) {
+    return `Both kinds help: brisk walking and strength training. For people living with diabetes or high blood pressure the World Health Organization advises about the same as for everyone:
+
+- **Walking, cycling or similar:** 150 to 300 minutes a week, for example 30 minutes on 5 days. You should still be able to talk.
+- **Strength training:** at least 2 days a week for all big muscles. Your plan covers this.
+- **Less sitting:** stand up and move a little whenever you can.
+
+**Ask your doctor first** which intensity is right for you, and, if you take insulin or tablets that can cause low sugar, what to eat and check around training. Breathe out as you lift and do not hold your breath. Stop and get help if you feel chest pain, faintness or unusual breathlessness.
+
+*Source: World Health Organization, physical activity guidelines, 2020.*`;
+  }
+  if (/^(?:what (?:would|should|can|do) i eat (?:in|during|within) (?:the|those|these|my) (?:8 hours?|eating (?:window|hours)|window)|what to eat in (?:the|those) (?:8 hours|window))$/.test(t) && !p.health) {
+    return `The same food as on any other day, in fewer meals. Your calories and your protein target do not change because the window is short.
+
+- **First meal:** a full plate with a protein food, not only fruit or tea.
+- **In between:** a snack with protein, such as ${['curd', 'roasted chana', 'nuts'].filter((f) => !p.avoids(f)).slice(0, 2).join(' or ') || 'roasted chana'}.
+- **Last meal:** another full plate, before your hours end.
+
+Ask me for a full day of food, and put those meals inside your hours. If you cannot reach your protein in the time, make the window longer.`;
+  }
   if (p.newChat && /^(?:hi+|hey+|hello+|namaste|good (?:morning|afternoon|evening))(?: (?:coach|there|bro|levlofit))*$/.test(raw)) {
     const hi = `Hi${p.firstName ? ` ${p.firstName}` : ''}!`;
     return p.logged ? `${hi} Today's session is in your log, well done. What can I help with: food, recovery or your next session?`
       : p.session ? `${hi} You have a session planned for today. Shall we go through it, or is it about food?` : `${hi} What can I help you with today: training, food or recovery?`;
   }
+  const common = commonAnswer(message, p, before[0]);
+  if (common) return common;
+  const term = glossaryAnswer(message);
+  if (term) return term;
   // The rest is general advice for healthy adults: with a health matter the AI answers, with the doctor line.
-  if (p.health) return null;
   const creatine = SUPPLEMENTS.find((s) => s.id === 'creatine');
   const asked = /^(?:(?:should|can|do) i (?:need to )?(?:take|use|start|try|need) creatine|is creatine (?:good|worth it|useful|necessary)(?: for me)?|(?:how much|when should i take|how (?:do|should) i (?:take|use)) creatine(?: (?:should|do) i take)?(?: (?:a|per) day| daily)?(?: and when)?|creatine dose)$/;
+  if (p.health && creatine && /^(?:should|can|do|is)\b/.test(t) && asked.test(t)) {
+    return `Ask your doctor first. With your health in mind I will not tell you to start a supplement on my own, and you lose nothing by waiting: creatine is optional, and training, food and sleep do most of the work.
+
+If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrate a day, at any time. Tell them about every medicine you take.
+
+*Source: ${creatine.sources[0]}.*`;
+  }
+  const pace = paceAnswer(t, p.pace);
+  if (pace) return p.health ? `${pace}\n\nWith your health in mind, ask your doctor whether this pace suits you.` : pace;
+  if (p.health) return null;
   if (creatine && !p.supplements.some((s) => /creatine/i.test(s)) && (asked.test(t) || /^how much(?: and when)?(?: should i take(?: it)?)?(?: and when)?$/.test(t) && asked.test(bare(before[0] ?? '')))) {
-    return `${/^(?:should|can|do|is)/.test(t) ? 'You can, but you do not have to: training, food and sleep come first. ' : ''}Creatine monohydrate is the best-studied supplement for strength and power. It gives you more reps in hard sets and, over weeks, more strength and muscle when you train.
+    return `${asked.test(t) ? `${/^(?:should|can|do|is)/.test(t) ? 'You can, but you do not have to: training, food and sleep come first. ' : ''}Creatine monohydrate is the best-studied supplement for strength and power. It gives you more reps in hard sets and, over weeks, more strength and muscle when you train.` : 'If you decide to take it, a small amount every day is all it needs:'}
 
 - **How much:** 3 to 5 g a day. A loading phase is optional.
 - **When:** every day, training or not, at any time. With a meal is easy to remember.
@@ -104,9 +353,12 @@ ${SUPPLEMENT_SAFETY_LINE}
 
 *Source: ${creatine.sources[0]}.*`;
   }
-  const around = AROUND.exec(t) ?? (/^after(?: (?:it|that|the gym|my workout|training))?$/.test(t) && AROUND.exec(bare(before[0] ?? ''))?.slice(1).some((x) => x === 'before' || x === 'pre') ? ['', 'after'] : null);
+  // "n wat to eat aftr", right after today's session.
+  const plain = bare(spelled(message)).replace(/^n /, ''), last = before[0] ?? '';
+  const lead = plain.replace(/^(?:the |my |our |today's )*(?:mess|hostel|canteen)(?: (?:lunch|dinner|breakfast|food))? (?:was|is|had) (?:only |just )?[a-z, ]{3,40}\. /, ''), which = /^which (?:one|of (?:these|them|those))(?: is (?:best|good|better))?(?: (?:to eat|to have))? (before|after) (?:the |my )?(?:gym|work-?outs?|training|session)$/.exec(plain)?.[1] as 'before' | 'after' | undefined;
+  const around = which ?? aroundTraining(lead) ?? (/^after(?: (?:it|that|the gym|my workout|training))?$/.test(plain) && aroundTraining(bare(last)) === 'before' || /^what (?:to|should i|can i|do i) eat after(?: (?:it|that))?$/.test(plain) && (isOwnSession(spelled(last)) || aroundTraining(bare(last)) === 'before') ? 'after' : null);
   if (around) {
-    const first = around[1] === 'before' || around[2] === 'pre';
+    const first = around === 'before';
     const fits = (first ? BEFORE : p.noStove ? AFTER_NO_STOVE : AFTER).filter((x) => x.split(' + ').every((f) => !p.avoids(f))).slice(0, 3);
     if (fits.length < 2) return null;
     const table = `| Option | Foods |\n|---|---|\n${fits.map((x, i) => `| Option ${i + 1} | ${x} |`).join('\n')}`;
@@ -123,10 +375,10 @@ ${table}
 
 What you ate before training counts as well.`;
   }
-  if (p.waterMl && /^how much water (?:should|do|must) i (?:drink|need|have)(?: to drink)?(?: (?:a|per|every|each) day| daily| today| in a day)?$|^(?:what is|what's) my water (?:target|goal)$/.test(t)) {
-    return `Your water goal in the app is ${p.waterMl.toLocaleString('en-US')} ml a day. Treat it as a reminder, not a rule: no single number fits everyone.
+  if (p.waterMl && /^how much water (?:should|do|must) i (?:drink|need|have)(?: to drink)?(?: (?:a|per|every|each) day| daily| today| in a day| (?:on|for|during) (?:my |a |the )?(?:running|training|gym|work-?out|hot|rest)(?: days?| sessions?)?| when i (?:train|run|work out|exercise)| (?:after|before|during|while) (?:my |the |a )?(?:exercis\w*|training|gym|work-?outs?|running|a run|sessions?))?$|^(?:when|can|should) (?:should |do |must )?i drink water (?:after|before|during|while|in|at) (?:my |the |a )?(?:exercis\w*|training|gym|work-?outs?|running|a run|sessions?)$|^(?:what is|what's) my water (?:target|goal)$/.test(t)) {
+    return `${/\b(?:after|before|during|while) (?:my |the |a )?(?:exercis|training|gym|work|run|session)/.test(t) ? 'Before, during and after: drink whenever you are thirsty, in small sips while you train. You do not have to wait after a session. ' : ''}Your water goal in the app is ${p.waterMl.toLocaleString('en-US')} ml a day. Treat it as a reminder, not a rule: no single number fits everyone.
 
-- Drink across the day. Tea, coffee, milk, dal and curd count too.
+- Drink across the day. ${p.avoids('milk') || p.avoids('curd') ? 'Tea, coffee and dal' : 'Tea, coffee, milk, dal and curd'} count too.
 - Drink more in the heat and around longer or harder sessions.
 - Pale yellow urine suggests you are drinking enough; if it stays dark, drink more.
 - More is not always safer, so do not force it.`;

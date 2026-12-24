@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: coach-chat v95 (common questions without the AI, mess lunch and snack faults; owner-approved: merge, this deploy and live questions)
+
+- Pull request 58 merged into `levlo/handbook-book` (`a315d62`) after all GitHub checks passed. No migration; no secret changed by this deploy.
+- Deployed coach-chat only. Signed out it answers 401, and all 22 downloaded live files (`--use-api`) equal the commit.
+- The function list shows every version two higher since the owner saved three secrets the same day (coach-chat 97, generate-plan 63, body-check 35, delete-account 43, send-feedback 27). The code of the others is unchanged.
+- Live questions from three temporary accounts; all deleted since, nothing left, other users unchanged. The coach was busy at times (the free AI limit was nearly used up), so the last account waited.
+- Right live: the mess lunch is added up (359 kcal, 14 g of protein, about 10 g short for one meal); every snack option has its figures; the answers without the AI come at once.
+- Found, fixed in code, waiting for a coach deploy: a second question about the same foods went to the AI; a warm-up written twice; creatine with a health condition said "yes" first and the doctor last. The two backup AI providers are off.
+
 ## 2026-12-24: coach-chat v94 (the other four faults of the v92 live test; owner-approved: merge, this deploy and live questions)
 
 - Pull request 57 merged into `levlo/handbook-book` (`6c6b7e8`) after all 12 GitHub checks passed. No migration, no secret changed.

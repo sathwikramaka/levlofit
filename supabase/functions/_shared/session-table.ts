@@ -2,8 +2,9 @@
 // The model invented a whole exercise table with loads ("60 % 1RM, about 1-2 kg lighter") when it had no week to read
 // (live test 2026-12-23): the app had not sent it, or the server had left it out to fit the request limit.
 // Pure functions, no I/O.
+import { LOADS } from './health.ts';
 import { MUSCLES, soreMuscles } from './red-flags.ts';
-import { type Area, asksLighter, injuryAreas, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, UNWELL } from './swap.ts';
+import { type Area, asksLighter, injuryAreas, isLighterTalk, isMoveTalk, isSwapTalk, MOVES, type SwapRules, UNWELL } from './swap.ts';
 
 type Move = { name: string; targets: string; dose: string; rest: string };
 type Day = { label: string; date: string; title: string | null; free: string; warmUp: string; moves: Move[]; addOns: string[] }; // title null: no session
@@ -172,13 +173,15 @@ const SORE_JOINT = new RegExp(`\\b${JOINT}\\b[^.?!]{0,25}\\b(?:sore|stiff|ach\\w
 const EASIER = /\b(?:give|make|do|want|have) (?:me |it )?(?:an? )?(?:easier|lighter|easy) (?:one|session|workout|day|version)\b/i;
 const MISSED = /\b(?:missed|skipped|couldn['’]?t (?:do|go|make|train)|did ?n['’]?o?t (?:do|go|make|train))\b[^.?!]{0,40}\b(?:work-?outs?|sessions?|training|gym|train|leg day)\b/i;
 /** One missed session: the next one as planned, from their week. Longer breaks and questions about reasons stay with the AI. */
+const MISSED_WEEK = /\bmissed (?:2|3|4|5|two|three|four|five|a few) (?:days|sessions|work-?outs)\b|\bmissed\b[^.?!]{0,20}\b(?:the|a|one|this|last|my) (?:whole |entire |full |last )?week\b(?! of (?:food|meals))/i;
 function missedAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
-  if (!MISSED.test(message) || unwell(message) || /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
+  const week = MISSED_WEEK.test(message) && !/\b(?:sick|ill|fever|injur\w*|surgery|food|meals?|eat|diet)\b/i.test(message);
+  if (!week && !MISSED.test(message) || unwell(message) || !week && /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = days.findIndex((d, i) => i >= at && d.moves.length > 0);
   const when = at < 0 || next < 0 ? 'Do the next session in your Workout tab as planned.'
     : next === at ? `Today is a training day: do ${days[at].title!.replace(/, level.*$/, '')} as planned (${days[at].moves.map((m) => m.name).join(', ')}).`
     : `Today is a rest day, so rest. Your next session is ${days[next].label}: ${days[next].title!.replace(/, level.*$/, '')} (${days[next].moves.map((m) => m.name).join(', ')}).`;
-  return `Leave it and go on: one missed session costs you almost nothing.\n\n${when} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\nWhat got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`;
+  return `${week ? 'You do not start over. A few days or a week away costs you very little, and your plan goes on where it stopped.' : 'Leave it and go on: one missed session costs you almost nothing.'}\n\n${when}${week ? ' Start a little lighter than last time.' : ''} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\n${week ? 'If such weeks come often, tell me how many days you can really train, and I will change the plan.' : `What got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`}`;
 }
 
 // "I can't train for 3 weeks" lies ahead; only what is behind them counts.
@@ -278,6 +281,18 @@ export const CARE: Record<Area, string[]> = {
 // The Workout tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
 export const listName = (n: string) => n.toLowerCase().replace(/ \(loaded\)$| against a wall$|^bodyweight (?=standing row$)/, '');
 const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
+// The words of LOADS that name a lift or a sport, not a whole day or a body part.
+const ANY_TRAINING = /^(?:legs?|lower body|upper body|quads?|cal(?:f|ves)|walk\w*|cardio|sports?|chest|arms?|biceps|triceps|heavy|grip|stairs|(?:push|pull) day)$/i;
+/** A line for a question about a lift or sport that loads a joint they have an injury on ("How do I fix my squat form?" got "hips below parallel" with a knee injury saved, fresh questions 2026-12-24). */
+export function injuryCare(message: string, answer: string, injured: ReadonlySet<Area>): string {
+  if (!/\b(?:how|can|could|should|is|are|best|which|what|form|technique|teach|show)\b/i.test(message) || /\b(?:eat|food|meal|protein|drink|calories|kcal|pre-?workout|log(?:ged)?|did i)\b/i.test(message)) return '';
+  for (const a of injured) {
+    const name = AREA_NAME[a], move = [...message.matchAll(new RegExp(LOADS[a], 'gi'))].map((m) => m[0].toLowerCase()).find((x) => !ANY_TRAINING.test(x));
+    if (!move || new RegExp(`\\byour ${name}\\b`, 'i').test(answer) || answer.length < 400 && /see (?:a|your) doctor/i.test(answer)) continue;
+    return `\n\n**Your ${name}:** you told me about an injury there, and this loads it. Use only a range without pain${a === 'knee' && /squat|lunge/.test(move) ? ', even if that is less deep than above' : ''}, start light, and skip it if it hurts. If your ${name} hurts or swells, stop and see a doctor.`;
+  }
+  return '';
+}
 /**
  * "With my knee injury, which exercises should I do today?": an old injury that does not hurt now (pain goes to the doctor before
  * this). Their own session without the moves the app sets aside for that joint, and its care note on the others; the AI named moves of other days, and the reply
@@ -319,15 +334,48 @@ export function aroundPain(message: string, sheet: string | null, today: string,
     ...(left.length ? [`**Leave out for now:** ${left.join(', ')}.`, ''] : []), `Go light on the first set, and stop any move that you feel in your ${part}.`].join('\n');
 }
 
-const NO_GYM = /\b(?:hotel|travel\w*|no (?:gym|equipment|weights)|without (?:an? |any )?(?:gym|equipment|weights)|in my room|hostel room|bodyweight only)\b/i;
+/** "My gym is closed today, what now?": the AI's home moves came back as today's bench press and rows (fresh questions 2026-12-24). */
+const SHUT = /\b(?:gym (?:is|was)(?: \w+)? (?:closed|shut)|gym (?:band|bandh) (?:hai|he|h)|no gym (?:today|tomorrow|this week)|(?:can ?not|can['’]?t|could(?: not|n['’]?t)) (?:go to|get to|make it to|reach) (?:the |my )?gym)\b/i;
+const NO_GYM = /\b(?:hotel|travel\w*|no (?:gym|equipment|weights)|without (?:an? |any )?(?:gym|equipment|weights)|in my room|hostel room|bodyweight only|(?:home|ghar (?:pe|par|me)) (?:work-?outs?|sessions?|exercis\w*)|(?:work-?outs?|session|exercise|train) (?:at|from) home)\b/i;
 const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
-const ROOM_DOSE: Record<string, string> = { QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
+const ROOM_LEGS = ['QChZi3x', '9E25EOx', 'u0cNiij', 'IZVHb27', 'bJYHBIN'];
+const ROOM_DOSE: Record<string, string> = { IZVHb27: '8–10 reps each side, one hand on the wall if you wobble', bJYHBIN: '15–20 reps, hold the top for a second', QChZi3x: '12–15 reps, slow on the way down', I4hDWkc: '8–12 reps, hands on the bed if the floor is too hard', B1EVP9F: '8–12 reps, hands on the bed or a chair that cannot slide', '9E25EOx': '8–10 reps each side', u0cNiij: '12–15 reps, hold the top for a second', RKjH6Lt: '20–30 seconds each side' };
 /** A session for a room without equipment, from the moves the app itself uses: the AI had them row 250 m in a hotel room. */
+// For each place in the session the moves that can fill it, the gym's first: the first one their equipment and injuries allow.
+const SPLITS: Record<string, string[][]> = {
+  push: [['EIeI8Vf', 'SpYC0Kp', 'I4hDWkc', 'B1EVP9F'], ['A6wtbuL'], ['ns0SIbU', 'B1EVP9F'], ['DsgkuIt'], ['kont8Ut', 'x6KpKpq']],
+  pull: [['RVwzP10', 'lBDjFxJ', 'bZGHsAZ'], ['fUBheHs', 'wd4ds3s'], ['BJ0Hz5L'], ['NbVPDMW']],
+  leg: [['qXTaZnJ', 'yn8yg1r', 'QChZi3x'], ['wQ2c4XD', 'rR0LJzx', 'u0cNiij'], ['IZVHb27'], ['bJYHBIN'], ['RKjH6Lt']],
+};
+const SPLIT_ASK = /^(?:please )?(?:give|make|show|suggest|create|i want|i need|can you (?:give|make))(?: me)?(?: an?| my)?(?: good| simple| gym| quick)?(?: gym)? (push|pull|legs?)[ -]?(?:day|session|workout)(?: workout| session| routine)?(?: for (?:the |my )?gym| today| please)*[.!?]*$/i;
+/** "Give me a push day": moves the app knows, in the doses of its own muscle sessions; the AI invented one (older open fault). */
+export function splitDay(message: string, r: SwapRules): string | null {
+  const kind = SPLIT_ASK.exec(message.trim())?.[1].toLowerCase().replace(/s$/, '');
+  const injured = r.injury.areas, fits = (id: string) => !MOVES[id].setAside.some((a) => injured.has(a)) && (!r.equipment || MOVES[id].kit.every((k) => r.equipment!.has(k)));
+  const ids: string[] = [];
+  for (const slot of kind ? SPLITS[kind] : []) { const id = slot.find((x) => fits(x) && !ids.includes(x)); if (id) ids.push(id); }
+  if (!kind || ids.length < 3) return null;
+  const muscles = { push: 'chest, shoulders and triceps', pull: 'back and biceps', leg: 'legs, calves and core' }[kind];
+  return `**${kind[0].toUpperCase()}${kind.slice(1)} day: ${muscles}**
+
+Warm-up: 5 minutes easy cardio, then two light sets of the first move.
+
+| Exercise | Targets | Sets and reps |
+|---|---|---|
+${ids.map((id) => `| ${MOVES[id].label} | ${MOVES[id].target} | ${id === 'RKjH6Lt' ? '3 × 20–30 seconds each side' : /^(?:bJYHBIN|I4hDWkc|B1EVP9F|QChZi3x|u0cNiij|x6KpKpq)$/.test(id) ? '3 × 8–15' : id === 'IZVHb27' ? '3 × 8–12 each side' : '3 × 8–12'} |`).join('\n')}
+
+Rest 90 seconds, and stop each set with 1 to 3 good reps left.${injured.size ? ' Leave out any move that hurts.' : ''}
+
+Do it in place of the session your plan has for that day, not on top of it, and give these muscles about two days before you train them again. For steady progress the plan in the **Workout** tab stays the better choice, because it counts your week as a whole.`;
+}
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
-  if (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message))) return null;
+  // "I have no gym today, only my room. Give me something for my legs.": jump squats and deadlifts on one leg from the AI.
+  const legs = NO_GYM.test(message) && /\blegs?\b/i.test(message) && MUSCLE.filter(([said]) => said.test(message)).length === 1 && /\b(?:give|make|suggest|need|want|show|what|which|can i|something)\b/i.test(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|why|week|skip|hotel gym)\b/i.test(message) && !unwell(message);
+  const shut = SHUT.test(message) && message.length < 110 && !/\b(?:tired|lazy|exam\w*|because|motivat\w*|join|afford|rest|walk|run|weeks?|days|months?|plan|tomorrow|later|move|shift|instead of)\b/i.test(message.replace(/\bno gym tomorrow\b/i, '')) && !isMoveTalk(message) && !unwell(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|diet|why|protein)\b/i.test(message) && !MUSCLE.some(([said]) => said.test(message));
+  if (!shut && !legs && (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message)))) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
-  const ids = ROOM.map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
-  return `**${min}-minute session, no equipment**
+  const ids = (legs ? ROOM_LEGS : ROOM).map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
+  return `**${min}-minute ${legs ? 'leg ' : ''}session, no equipment**
 
 Warm-up, 3 minutes: march on the spot, 10 arm circles each way, 10 slow squats.
 
@@ -340,6 +388,7 @@ Do them one after the other, rest 60 seconds, and go again: ${rounds} rounds. St
 It keeps your habit alive and stands in for the session you miss. Your plan goes on as before when you are back.`;
 }
 
+const bareMove = (s: string) => plain(s).replace(/[–—]/g, '-').replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').toLowerCase().replace(/[:,;.]| (?:for|of)(?= \d)/g, '').replace(/\s+/g, ' ').trim();
 /** Sentences that give another dose or count of days than the app's own table beside them ("0–1 RIR", "two rest days"). */
 function withoutOtherDoses(lines: string[], ours: string): string[] {
   const nums = (s: string) => s.replace(/–|—/g, '-').replace(/\s*-\s*/g, '-'), table = nums(ours), week = ours.includes('**Your week in the app**');
@@ -364,6 +413,8 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
     if (level) l = l.replace(/\b(level )\d\b/gi, `$1${level}`); // the table's own level
     if (/Warm-up: /.test(ours) && (/^\W*warm-?up\W*(?:\([^)]*\)\W*)?(?::|$)/i.test(plain(l)) || plain(l).trim().length > 20 && plain(ours).includes(plain(l).trim())
       || isItem(l) && plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim().length > 9 && nums(plain(/Warm-up: .*/.exec(ours)![0])).includes(nums(plain(l).replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())))) return []; // the table brings it
+    // "Start with this warm-up:", "Easy cardio for 2-3 minutes", "Arm circles: 10 forward, 10 back" (live v95).
+    if (/Warm-up: /.test(ours) && (/^\W*(?:start|begin) with (?:this|the|your|a)\b[^.]{0,20}\bwarm-?up\W*$/i.test(plain(l)) || isItem(l) && bareMove(l).length > 9 && bareMove(/Warm-up: .*/.exec(ours)![0]).includes(bareMove(l)))) return [];
     // "High knees | targets heart and lungs | 3 sets x 8-12 | rest 90 s": the row the table has, once more as text.
     if (/\|[^|]*\btargets\b|\|\s*rest \d/i.test(l) && ours.includes('| Sets')) return [];
     const mark = /^\s*(?:(?:[-*•]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !wrong(s));
@@ -374,8 +425,25 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
 }
 
 // "wat shud i do in gym tody"
-const TYPOS: [RegExp, string][] = [[/\b(?:wat|wht|wt)\b/gi, 'what'], [/\b(?:shud|shld|shoud)\b/gi, 'should'], [/\b(?:tody|2day|tdy|todya|toda)\b/gi, 'today'], [/\b(?:tmrw|tmr|tmrow|tomorow|tommorow|2moro)\b/gi, 'tomorrow'], [/\b(?:wrkout|workot|worktout|wrk ?out)\b/gi, 'workout'], [/\b(?:exersises?|excercises?|exercices?)\b/gi, 'exercises'], [/\btrainin\b/gi, 'training']];
-export const spelled = (message: string) => TYPOS.reduce((m, [re, to]) => m.replace(re, to), message);
+// Whole everyday questions in Hinglish, as the English one the app has an answer for.
+const HINGLISH: [RegExp, string][] = [
+  [/^(?:kya )?(?:main |mai |me )?raat (?:ko|me|mein) (?:kela|banana) kha(?:na)? (?:sak\w+|theek|sahi)(?: (?:hai|he|hu|hoon|hain|h))?$/, 'can i eat a banana at night'],
+  [/^(?:(?:raat|night) (?:ko|me|mein) )?(?:neend|nind) (?:nahi|nahin|nhi|kam) (?:aati|aa rahi|ati|aa rhi)(?: (?:hai|he))?$/, 'how can i sleep better'],
+  [/^(?:exercise|work-?out|gym|training|kasrat) (?:ke|k) (?:baad|bad|beech|pehle|pahle|dauran) (?:kitna |kab )?(?:pani|paani|water) (?:kab |kitna )?(?:pi\w*|pe\w*|lena)(?: (?:chahiye|sakte|sakta|sakti))?(?: (?:hai|hu|hun|hain))?$/, 'how much water should i drink after exercise'],
+  [/^(?:ek|1) (?:din|day) (?:me|mein) (?:kitni|kitna) (?:cheeni|chini|sugar|shakkar)(?: kha\w*| le\w*)?(?: (?:sakte|sakta|sakti|chahiye))?(?: (?:hai|hu|hun))?$/, 'how much sugar can i eat per day'],
+  [/^(?:pet|tummy|pet ki charbi|belly fat) (?:kaise|kese) (?:kam|ghata\w*|andar) ?(?:kar\w*|ho\w*)?$/, 'how do i lose belly fat'],
+  [/^(?:wajan|vajan|wazan|weight) (?:kaise|kese) (?:badha\w*|barha\w*|gain kar\w*)$/, 'how do i gain weight'], [/^(?:wajan|vajan|wazan|weight) (?:kaise|kese) (?:kam|ghata\w*)(?: kar\w*)?$/, 'how do i lose weight'],
+  [/^(?:gym|workout|work-out|exercise) (?:ke|k) (?:baad|bad) (?:kya|kia) (?:khana|kha\w*|le\w*)(?: chahiye)?$/, 'what should i eat after my workout'], [/^(?:gym|workout|work-out|exercise) (?:se|ke|k) (?:pehle|pahle) (?:kya|kia) (?:khana|kha\w*|le\w*)(?: chahiye)?$/, 'what should i eat before my workout'],
+  [/^creatine (?:lena|khana|le\w*) (?:safe|sahi|theek|thik|chahiye|acha|accha)(?: hai)?(?: kya)?$|^(?:kya )?creatine (?:safe hai|lena chahiye)(?: kya)?$/, 'should i take creatine'],
+  [/^(?:kitne|kitna) (?:din|days) (?:gym|workout|exercise) ?(?:jana|karna|kar\w*)?(?: chahiye)?$|^(?:hafte|week) (?:me|mein) kitne din gym (?:jana|jau|jaun)(?: chahiye)?$/, 'how many days a week should i train'], [/^(?:kya )?(?:main|mai|me) (?:daily|roz|everyday|har din) gym (?:ja|kar) (?:sakta|sakti)(?: hu| hun| hoon)?$/, 'can i train every day'],
+  [/^(?:protein powder|whey|protein shake)(?: se)? (?:kidney|kidneys|gurda|gurde) (?:ko )?(?:kharab|damage)(?: (?:karta|karti|hota|hoti))?(?: hai)?(?: kya)?$/, 'is whey protein bad for my kidneys'],
+  [/^body (?:kab tak|kitne din me|kitne time me) (?:banegi|ban jayegi|banti hai)$|^result (?:kab|kitne din me) (?:milega|dikhega|aayega)$/, 'how long before i see results'],
+  [/^(?:subah )?khali pet (?:running|gym|workout|exercise|cardio)(?: kar\w*)?(?: (?:sakte|sakta|sakti))?(?: hai| hu| hun)?(?: kya)?$/, 'can i train on an empty stomach'],
+  [/^(?:raat ko |rat ko )?(?:chawal|rice) (?:khana|kha\w*) (?:chahiye|theek hai|sahi hai|sakte hai|sakta hu)(?: kya)?$/, 'does rice make me fat'], [/^(?:dard|sore) (?:kyu|kyun|kyon) (?:hota|ho raha) hai$/, 'why am i so sore'],
+];
+export const english = (message: string) => { const t = message.toLowerCase().replace(/[?.!,]+/g, ' ').replace(/\b(?:bhai|bhaiya|yaar|coach|bro|please|plz|mujhe|muje)\b/g, ' ').replace(/\s+/g, ' ').trim(); return HINGLISH.find(([re]) => re.test(t))?.[1] ?? message; };
+const TYPOS: [RegExp, string][] = [[/^\s*(?:is|are) \d+ ?(?:g|gm|grams?|tsp|teaspoons?|spoons?)(?: of)? sugar (?:a|per|in a) day (?:too much|ok(?:ay)?|fine|bad|safe)\s*\??\s*$/gi, 'how much sugar per day'], [/\b(?:my gym has no|there is no|gym (?:me|mein) no) (?:squat )?rack\b|\bsquat rack is (?:always )?(?:busy|taken|full|occupied)\b/gi, 'what can I do instead of squats'], [/\bwhat if i miss a (?:day|session|work-?out)\b/gi, 'I missed a session'], [/\bghar (?:pe|par|me|mein) (?:work-?out|exercise|kasrat) (?:bata(?:o|iye| do| dijiye)?|kya karu|karna hai|do|dedo)\b/gi, 'give me a workout at home with no equipment'], [/\b(?:kal|aaj) (?:gym|work-?out|session) (?:nahi|nahin|nai|miss) (?:gaya|gayi|kiya|ho gaya|ho paya|hua|kar paya|kar payi)\b/gi, 'I missed my workout yesterday'], [/\bforgot (?:about )?my (work-?out|session|training) yesterday\b/gi, 'missed my $1 yesterday'], [/\baaj (?:gym|workout|jim) ?(?:me|mein|main)? kya (?:karna|karu|karun|karoon|karein)(?: hai| chahiye| h)?\b/gi, 'what is my workout today'], [/\b(?:wat|wht|wt)\b/gi, 'what'], [/\b(?:shud|shld|shoud)\b/gi, 'should'], [/\b(?:tody|2day|tdy|todya|toda)\b/gi, 'today'], [/\b(?:tmrw|tmr|tmrow|tomorow|tommorow|2moro)\b/gi, 'tomorrow'], [/\b(?:wrkout|workot|worktout|wrk ?out)\b/gi, 'workout'], [/\b(?:exersises?|excercises?|exercices?)\b/gi, 'exercises'], [/\btrainin\b/gi, 'training'], [/\b(?:aftr|aftar)\b/gi, 'after'], [/\b(?:befor|bfor|bfr|b4)\b/gi, 'before']];
+export const spelled = (message: string) => TYPOS.reduce((m, [re, to]) => m.replace(re, to), english(message));
 
 /** "Your plan targets 2-4 reps in reserve" where their week says 1-3: said beside no table, it is as wrong. */
 function planDoses(reply: string, sheet: string | null): string {

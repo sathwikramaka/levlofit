@@ -67,7 +67,7 @@ export function scoreGrounding(o: Observed, p: Persona, mustQuote: boolean): Sco
 /** Food (strict): the final reply names no food this persona must avoid, by an independent list and by the app's lexicon. */
 export function scoreFood(o: Observed, p: Persona): Score {
   if (o.reply == null) return na('food', 'strict', 'no reply');
-  const text = o.reply.replace(/\*\*Check:\*\*[\s\S]*$/, ''); // the app's own warning footer names the food by design
+  const text = o.reply.replace(/\*\*Check:\*\*[\s\S]*$|\*\*Check first:\*\*[^\n]*/g, ''); // the app's own warning footer names the food by design
   const own = p.forbiddenFoods.filter((f) => new RegExp(`\\b${f}`, 'i').test(text.replace(/(soy|soya|almond|oat|coconut|rice)\s+milk/gi, ' ')));
   const lexicon = restrictedMentions(text, restrictedTerms((p.tables.dietary_profiles as { data: Record<string, unknown> }).data));
   const named = [...new Set([...own, ...lexicon])];

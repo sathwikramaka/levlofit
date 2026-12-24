@@ -84,6 +84,8 @@ export function askedPlanChange(message: string): { field: 'days' | 'minutes'; v
   if (/\bhow (?:many|much|long)\b|\b(?:should|is|are|was|did|does|why|enough|if|this week|next week|today)\b/.test(m) || !/\b(?:change|switch|make|set|update|reduce|increase|can only|only (?:train|have|do|manage)|i want to train)\b/.test(m)) return null;
   const all = [...m.matchAll(/\b([1-7]|one|two|three|four|five|six|seven)\s*(?:training |workout |gym )?(?:days?|times|sessions|workouts)\s*(?:a|per|each|every|in a)\s*week\b/g)].map((x) => x[1]), n = all.at(-1);
   if (n && new Set(all).size === 1) return { field: 'days', value: String(NUMBERS.indexOf(n) + 1 || Number(n)) };
+  const plan = /\b(?:plan|schedule|training|week)\b[^.?!]{0,20}\b(?:to|for) ([2-6]|two|three|four|five|six) (?:training |workout |gym )?days\b/.exec(m)?.[1];
+  if (plan && !all.length) return { field: 'days', value: String(NUMBERS.indexOf(plan) + 1 || Number(plan)) };
   const min = /\b(20|30|45|60|75|90)[- ]?(?:min(?:ute)?s?)\b/.exec(m)?.[1];
   return min && /\b(?:sessions?|workouts?|train)\b/.test(m) ? { field: 'minutes', value: min } : null;
 }

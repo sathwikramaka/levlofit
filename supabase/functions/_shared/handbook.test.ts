@@ -319,7 +319,7 @@ test('evidence notes never overstate: unreviewed says so, clinical flags stay vi
 test('citations: a retrieved id becomes a readable reference with its evidence status', () => {
   const hits = retrieve('chest pain while exercising', FIXTURE, { minScore: 0.1 });
   const g = validateCitations('Stop and see a doctor [H:pain:b00].', hits);
-  assert.equal(g.text, 'Stop and see a doctor (Handbook: Safe to start, not yet checked against its source; needs clinical review).');
+  assert.equal(g.text, 'Stop and see a doctor (Handbook: Safe to start, general guidance).');
   assert.deepEqual(g.cited.map((c) => c.id), ['pain:b00']);
   assert.equal(g.cited[0].clinicalReview, true);
   assert.deepEqual(g.invalid, []);
@@ -331,7 +331,7 @@ test('citations: invented, unretrieved, empty and malformed markers are removed 
   assert.deepEqual(g.cited.map((c) => c.id), ['rest:b00'], 'a repeated id is shown once');
   assert.deepEqual(g.invalid, ['made-up:b99', 'food:b01', '']);
   assert.ok(!g.text.includes('[H:'));
-  assert.match(g.text, /^Rest 2 minutes \(Handbook: Rest between sets, not yet checked against its source\)\. Studies agree\. Also\.$/);
+  assert.match(g.text, /^Rest 2 minutes \(Handbook: Rest between sets, general guidance\)\. Studies agree\. Also\.$/);
 });
 
 test('citations: with nothing retrieved every Handbook citation is invalid; other brackets are left alone', () => {

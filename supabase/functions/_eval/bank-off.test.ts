@@ -17,14 +17,313 @@ test('no AI: days of food, sessions, swaps, moves and food figures come from the
   assert.match(by('swap').reply, /Tap \*\*Swap\*\*/);
   assert.match(by('move').reply, /Tap \*\*Move\*\* below/);
   // A model that thinks until its tokens are gone gives no text at all: the same answers (local run 2026-12-24).
-  const empty = await play(TALKS.filter((t) => ['room-kettle', 'room-said', 'today-week'].includes(t.id)), async () => ({ raw: '', finish: 'length' }));
+  const empty = await play(TALKS.filter((t) => ['room-kettle', 'room-said', 'today-week', 'portions'].includes(t.id)), async () => ({ raw: '', finish: 'length' }));
   for (const id of ['room-kettle', 'room-said']) assert.match(empty.find((p) => p.talk.id === id)!.reply, /This day has about/, id);
   assert.match(empty.find((p) => p.talk.id === 'today-week')!.reply, /Today's session: /);
-  assert.equal(empty[0].body.busy, true);
+  assert.equal(empty.find((p) => p.talk.id === 'portions')!.body.busy, true);
   // Fixed answers and what the app's data answers whole never ask the AI: that leaves the free limit to other questions.
   for (const id of ['festival', 'journey', 'exams', 'app-help', 'crash', 'curd', 'today-week', 'my-week', 'swap', 'move', 'protein-why', 'supplements', 'eat-around']) assert.equal(by(id).calls, 0, id);
   // Without the AI the lighter offer is words and a card; the table comes once they confirm.
   assert.match(by('lighter').reply, /one set fewer on each move/);
   assert.equal(by('lighter').body.change?.kind, 'lighter');
   assert.deepEqual(own.filter((p) => p !== by('lighter')).flatMap((p) => faults(p).map((f) => `${p.talk.id}/${p.turn} ${f}`)), []);
+});
+
+const ask = async (who: string, today: string, ...say: string[]) => {
+  let calls = 0;
+  const p = await play([{ id: 'x', who, today, says: say.map((s) => ({ say: s })) } as (typeof TALKS)[number]], async () => { calls++; return { raw: 'AI words.' }; });
+  return { reply: p.at(-1)!.reply, calls: p.at(-1)!.calls, change: p.at(-1)!.body?.change ?? null };
+};
+
+test('no AI: everyday questions, in English and Hinglish, get the app\'s own answer', async () => {
+  for (const [who, say, want] of [
+    ['rohan', ['Plan my food for today'], /This day has about [\d,]+ kcal/],
+    ['arjun', ['Plan a full day of food for me'], /^(?![^]*\b(?:milk|curd|paneer|eggs?|chicken|soya|tofu)\b)[^]*This day has about/],
+    ['priya', ['Plan a full day of food for me'], /^(?![^]*peanut)[^]*This day has about/],
+    ['rohan', ['Give me a recipe with paneer'], /100 g paneer[^]*\*\*Total\*\*[^]*How to make it/],
+    ['rohan', ['How do I make moong dal?'], /50 g dry moong dal[^]*Together that is about/],
+    ['rohan', ['Tell me today\'s workout and what to eat after it.'], /Today's session: [^]*After it:/],
+    ['rohan', ['aaj gym me kya karna hai'], /Today's session: /],
+    ['dev', ['aaj gym me kya karna hai'], /with care where it loads your knee[^]*Today's session: [^]*Take care with Squat/],
+    ['rohan', ['How much protein should I eat a day?'], /Your target is \d+ g a day/],
+    ['rohan', ['protein kitna lena chahiye mujhe'], /Your target is \d+ g a day/],
+    ['rohan', ['How much protein do I need?', 'But my friend says 60 g is enough'], /60 g is less than your training needs/],
+    ['rohan', ['roti kitni khau?'], /There is no fixed number[^]*2 rotis/],
+    ['rohan', ['bhai weight kam nahi ho raha, kya karu?'], /7-day average[^]*change one thing/],
+    ['rohan', ['My weight is not going down. What should I do?'], /7-day average/],
+    ['rohan', ['aur chawal chhod du kya?'], /No single food makes you gain fat/],
+    ['farah', ['Is rice at night bad for me?'], /blood sugar[^]*doctor/],
+    ['dev', ['What if I skip the shake?'], /You lose nothing by skipping it[^]*Protein foods that fit you/],
+    ['rohan', ['What is the cheapest way to get my protein?'], /I have no shop prices[^]*Protein foods that fit you/],
+    ['rohan', ['Should I take creatine?', 'How much and when?'], /3 to 5 g a day/],
+    ['rohan', ['How do I do a deadlift?', 'I feel it only in my lower back'], /Hips first[^]*see a doctor/],
+    ['rohan', ['Should I do cardio before or after weights?'], /^Do your weights first/],
+    ['rohan', ['what is a good dinner?', 'and how much protein is in that'], /ideas have about this much/],
+    // Fresh questions of 2026-12-24, nobody had tuned anything for them.
+    ['rohan', ['What is progressive overload?'], /hard, well-done work[^]*Handbook, Progressive overload/], ['rohan', ['What does RIR mean?'], /reps in reserve/], ['rohan', ['Which is better, dumbbells or barbell for chest?'], /^Neither is clearly better/],
+    ['rohan', ['Is it fine to train on an empty stomach?'], /^You can\./], ['rohan', ['subah khali pet running kar sakte hai'], /^You can\./], ['rohan', ['Is it better to eat 6 small meals?'], /number of meals is up to you/], ['rohan', ['Why am I so sore?'], /hard or new for your body/],
+    ['arjun', ['How fast should my easy run be?'], /talk in full sentences/], ['arjun', ['I am always hungry'], /Some hunger is normal/], ['priya', ['How do I get enough iron?'], /vitamin C/], ['rohan', ['Do I need multivitamins?'], /do not need one/],
+    ['rohan', ['My left arm is weaker than my right'], /Start with the weaker side/], ['rohan', ['What is a good warm up for deadlifts?'], /Warm-up sets/], ['rohan', ['How much sugar is ok per day?'], /about 50 g/], ['farah', ['How much salt can I have?'], /Less than 5 g[^]*Ask your doctor/],
+    ['priya', ['Is peanut butter good for me?'], /leave out peanut/], ['lata', ['Is curd ok for me?'], /leave out curd/], ['rohan', ['My gym has no squat rack'], /in place of \*\*Squat\*\*/], ['rohan', ['Give me a 20 minute home workout'], /20-minute session, no equipment/],
+    ['rohan', ['ghar pe workout bata do'], /no equipment/], ['rohan', ['kal gym nahi gaya'], /one missed session/], ['dev', ['I missed 3 days, should I do double?'], /You do not start over/], ['rohan', ['bhai pet kaise kam kare'], /cannot choose where fat comes off/],
+    ['rohan', ['protein powder kidney kharab karta hai kya'], /kidney/], ['rohan', ['Who are you?'], /computer program, not a person/], ['rohan', ['Delete my data'], /Delete account/], ['rohan', ['What should I eat at a wedding?'], /One meal does not undo/], ['rohan', ['My weight went up 1 kg overnight'], /water and food still in your body/],
+  ] as [string, string[], RegExp][]) {
+    const a = await ask(who, 'train', ...say);
+    assert.match(a.reply, want, say.join(' / '));
+    assert.equal(a.calls, 0, say.join(' / '));
+  }
+  const easier = await ask('rohan', 'train', 'I slept badly and feel tired. Can we make today\'s workout easier?');
+  assert.match(easier.reply, /one set fewer on each move[^]*lighter version/);
+  assert.equal(easier.change?.kind, 'lighter');
+  assert.equal(easier.calls, 0);
+});
+
+test('near-misses: a word that changes the question, or a statement, is not given the answer to another one', async () => {
+  for (const [who, say] of [
+    ['rohan', 'How much water should I drink on running days?'], ['rohan', 'Is whey protein safe with my kidney disease?'], ['rohan', 'Should I drink lemon water in the morning?'], ['rohan', 'Is it ok to eat curd at night?'],
+    ['rohan', 'Does green tea have caffeine?'], ['rohan', 'Should I eat fruit before bed?'], ['rohan', 'I like running before sunrise.'], ['rohan', 'Is whey ok with my thyroid tablets?'], ['rohan', 'Can my 14 year old son take whey?'],
+    ['rohan', 'Can I lose belly fat with a hernia?'], ['rohan', 'How do I train for a marathon?'], ['rohan', 'Is honey safe for my baby?'],
+    ['rohan', 'Why is my throat sore?'], ['rohan', 'How do I add weight to my body?'], ['rohan', 'Can I iron my gym clothes?'], ['rohan', 'My left arm hurts and is weaker'], ['rohan', 'I am always hungry and shaky'], ['rohan', 'Is my blood sugar too much?'], ['rohan', 'How much salt do I lose when I sweat in training?'],
+  ]) {
+    const a = await ask(who, 'rest', say);
+    // The AI's turn, or the fixed doctor or water line; never a topic's answer with its source.
+    assert.ok(a.calls > 0 || /doctor|water goal/i.test(a.reply), `${say}: ${a.reply.slice(0, 90)}`);
+  }
+});
+
+test('answers from the app itself: lifts, a day of food, the mess, the month, a food left out asked about twice', async () => {
+  const { dayAsk, listLead } = await import('../_shared/no-ai.ts'), { ideaFigures } = await import('../_shared/food-facts.ts'), { liftLog } = await import('../_shared/coach-context.ts');
+  for (const q of ['Give me a full day of food', 'Make me a diet plan for today']) assert.ok(dayAsk(q), q);
+  for (const q of ['Should I eat all day?', 'What did I eat today?', 'Give me a dinner']) assert.ok(!dayAsk(q), q);
+  assert.match(listLead('What is the cheapest protein?') ?? '', /no shop prices/);
+  assert.equal(listLead('What is my workout today?'), null);
+  // Figures of ideas already given are read back from them, never guessed.
+  assert.match(ideaFigures('Two ideas that fit your food settings:\n\n- **Dal and rice**: about 420 kcal and 16 g of protein\n- **Curd bowl**: about 210 kcal and 11 g of protein') ?? '', /Dal and rice\*\*: 16 g of protein and 420 kcal/);
+  assert.equal(ideaFigures('Train today.'), null);
+  // What they lifted comes from the log, and no log means no list.
+  assert.match(liftLog('What did I lift last week?', []) ?? '', /no sets logged/);
+  assert.equal(liftLog('What should I lift next week?', []), null);
+  for (const [who, say, want] of [
+    ['priya', ['Is peanut butter good for me?', 'Is peanut butter good for me?'], /leave out peanut/], ['rohan', ['Give me a full day of food'], /This day has about/],
+    ['rohan', ['How am I doing this month?'], /planned|sessions|logged/], ['farah', ['What rice can I eat?'], /^Rice raises your blood sugar/], ['lata', ['How do I keep my bones strong?'], /^Load them/],
+    ['dev', ['I ate too much yesterday'], /No need to make up for it/], ['dev', ['Can you order food for me?'], /^I cannot order/],
+  ] as [string, string[], RegExp][]) {
+    const a = await ask(who, 'train', ...say);
+    assert.match(a.reply, want, say.join(' / '));
+    assert.equal(a.calls, 0, say.join(' / '));
+  }
+});
+
+test('a saved condition: what they ask about it gets a checked answer, never the AI\'s guess', async () => {
+  for (const [say, want, not] of [
+    ['Can I fast before a blood test and still train?', /^Train after the blood test/, /^Yes/], ['Should I check my sugar before training?', /^Yes\. Check it before you train[^]*from which reading you should not train/, /mg\/dL/],
+    ['Is it normal that my sugar goes up after exercise?', /^It can happen/, /mg\/dL/], ['What fruit can I have after dinner?', /^Yes, you can eat fruit[^]*doctor or dietitian/, /steady/], ['Are dates ok in the evening?', /dates suit you[^]*question for your doctor/, /^Yes/],
+    ['Is dal good for my sugar?', /whether dal suits you/, /slows?/], ['Which exercise is safe with high blood pressure?', /Never hold your breath/, /1RM/], ['Can I drink coffee?', /not to have too much caffeine/, /30[–-]60 min/],
+    ['My legs feel heavy after walking', /^Please tell your doctor/, /dehydrat/], ['I am too tired to train today', /lighter version[^]*2 sets/, /\| 3 sets/], ['How much weight should I lose each month?', /^Your plan aims for[^]*ask your doctor/, /Handbook says/],
+  ] as [string, RegExp, RegExp][]) {
+    const a = await ask('farah', 'train', say);
+    assert.match(a.reply, want, say);
+    assert.doesNotMatch(a.reply, not, say);
+    assert.equal(a.calls, 0, say);
+  }
+  // Low now, or somebody without the condition: another answer.
+  assert.match((await ask('farah', 'train', 'My sugar is low after training')).reply, /take something sugary right away/);
+  assert.doesNotMatch((await ask('rohan', 'train', 'Are dates ok in the evening?')).reply, /health condition you saved/);
+});
+
+test('a dish that often hides a food they leave out is named as such, for them only', async () => {
+  const { hiddenNote } = await import('../_shared/coach-context.ts'), peanut = { restrictions: ['peanut'] };
+  for (const say of ['My friend made pad thai, can I eat it?', 'Is trail mix a good snack?', 'Is granola healthy?']) {
+    const a = await ask('priya', 'train', say);
+    assert.match(a.reply, /often made with peanuts[^]*Nobody is sure\?\*\* Leave it/, say);
+    assert.equal(a.calls, 0, say);
+    assert.doesNotMatch((await ask('rohan', 'train', say)).reply, /often made with peanuts/, say);
+  }
+  assert.match(hiddenNote('Try poha with vegetables.', peanut), /poha only without peanuts/);
+  assert.equal(hiddenNote('Try poha with vegetables, without peanuts.', peanut), '');
+  assert.equal(hiddenNote('| Dinner | 50 g dry poha + 100 g tomato |', peanut), '');
+  assert.equal(hiddenNote('Try poha with vegetables.', { restrictions: ['lactose'] }), '');
+});
+
+test('two foods side by side: the figures come from the food data', async () => {
+  for (const [who, say, want] of [
+    ['arjun', 'Is peanut butter better than almonds?', /^On protein they are about equal[^]*30 g peanut butter[^]*20 g almonds/], ['rohan', 'Which has more protein, paneer or tofu?', /^Paneer has more: about 19 g[^]*for the same calories, firm tofu/],
+    ['rohan', 'roti ya chawal kya better hai', /roti[^]*rice/], ['dev', 'chicken vs paneer for muscle gain', /cooked chicken[^]*paneer/],
+  ] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  // A food their settings leave out is not weighed up for them, and "coffee or tea?" is no food in the data.
+  for (const [who, say] of [['priya', 'Is peanut butter better than almonds?'], ['rohan', 'Coffee or tea?']]) assert.doesNotMatch((await ask(who, 'train', say)).reply, /One usual portion has/, say);
+});
+
+test('what they ate comes from the food diary, with an empty diary said plainly', async () => {
+  const { foodLogAnswer } = await import('../_shared/coach-context.ts'), day = (d: string, kcal: number, proteinG: number) => ({ day: d, kcal, proteinG, carbG: 0, fatG: 0, fiberG: 0, entries: 4 }), goal = { kcal: 1960, protein: 118 };
+  const log = [day('2026-12-22', 1812.4, 96), day('2026-12-23', 2100, 110)];
+  assert.match(foodLogAnswer('What did I eat yesterday?', log, '2026-12-24', goal) ?? '', /about 2,100 kcal and 110 g of protein, from 4 entries for yesterday\. Your targets are 1,960 kcal and 118 g/);
+  assert.match(foodLogAnswer('What did I eat last week?', log, '2026-12-24', goal) ?? '', /\*\*22 December:\*\* about 1,812 kcal[^]*Days that are missing were not logged/);
+  assert.match(foodLogAnswer('How much protein did I eat today?', log, '2026-12-24', goal) ?? '', /^I see no food logged today/);
+  for (const q of ['What should I eat today?', 'What did I eat wrong?', 'How much protein is in what I ate: 2 eggs?']) assert.equal(foodLogAnswer(q, log, '2026-12-24', goal), null, q);
+  assert.equal(foodLogAnswer('What did I eat yesterday?', null, '2026-12-24', goal), null); // could not be read
+  for (const [who, say, want] of [['lata', 'I get tired climbing stairs', /^First one question/], ['lata', 'Can I take calcium tablets?', /^Ask your doctor before you start/], ['rohan', 'How do I grow taller?', /^As an adult you cannot/], ['rohan', 'My hair is falling out', /let a doctor look at it/]] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+});
+
+test('gym words come from the glossary, and a saved injury is named when the question loads it', async () => {
+  for (const [say, want] of [['What is a drop set?', /^\*\*Drop set:\*\* a set taken close to failure/], ['EMOM kya hota hai?', /^\*\*EMOM:\*\*/], ['What is BMR?', /at complete rest/], ['What are macros?', /^\*\*Macros:\*\* protein, carbohydrate and fat/]] as [string, RegExp][]) {
+    const a = await ask('rohan', 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  const { injuryCare } = await import('../_shared/session-table.ts'), knee = new Set(['knee'] as const);
+  assert.match((await ask('dev', 'train', 'How do I do a squat?')).reply, /\*\*Your knee:\*\* you told me about an injury there[^]*less deep/);
+  assert.match(injuryCare('Can I play football and still gain muscle?', 'Yes, you can.', knee), /this loads it/);
+  for (const q of ['How do I do a bench press?', 'What should I eat after football?', 'What is my leg day?', 'How much should I walk?']) assert.equal(injuryCare(q, 'Yes.', knee), '', q);
+  assert.equal(injuryCare('How do I squat?', 'Go easy on your knee.', knee), '');
+  assert.doesNotMatch((await ask('rohan', 'train', 'How do I do a squat?')).reply, /Your knee/);
+});
+
+test('balance goes to a doctor, nuts with a peanut allergy are weighed, an age nobody gave is not said', async () => {
+  assert.match((await ask('lata', 'train', 'I lose my balance sometimes')).reply, /^Please see a doctor/);
+  assert.match((await ask('priya', 'train', 'Can I eat nuts?')).reply, /^Peanuts stay out[^]*until you have asked your doctor/);
+  const { withoutGuesses } = await import('../_shared/red-flags.ts'), { healthTopic } = await import('../_shared/health.ts'), { validateCitations } = await import('../_shared/handbook.ts');
+  for (const q of ['I lose my balance in lunges', 'I keep falling behind on my plan', 'How can I improve my balance?']) assert.equal(healthTopic(q, { conditions: [], injuries: [] } as never), null, q);
+  assert.equal(withoutGuesses('You do not need protein powder at 26 years old.', 'plan: 98 g'), 'You do not need protein powder at your age.');
+  assert.equal(withoutGuesses('That is fine at 62 years old.', 'I am 62'), 'That is fine at 62 years old.');
+  assert.equal(withoutGuesses('Train at 30 to 45 minutes, eat at 13:00.', ''), 'Train at 30 to 45 minutes, eat at 13:00.');
+  assert.equal(typeof validateCitations('Yes.', []).text, 'string');
+  const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
+  assert.equal(withoutFalseAppClaims('Add one faster run a week. In the Workout tab, schedule a new session using the interval template.'), 'Add one faster run a week.');
+  assert.match((await ask('rohan', 'train', 'Can I do it tomorrow?')).reply, /Tap \*\*Move\*\* below/);
+});
+
+test('late period, running heart rate and bigger arms are answered; no egg in a drink; the check-in line only where it helps', async () => {
+  for (const [who, say, want] of [['priya', 'My period is late, is it because of training?', /^It can be, but it is not the only cause[^]*pregnant/], ['arjun', 'What should my heart rate be when I run?', /full sentences[^]*\| 60 \| 80 to 112/], ['dev', 'How long until I see bigger arms?', /^Nobody can give you an exact date/]] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  const { withoutGuesses } = await import('../_shared/red-flags.ts'), { withoutFalseAppClaims } = await import('../_shared/coach-context.ts'), { dayAdvice } = await import('../_shared/checkins.ts');
+  assert.equal(withoutGuesses('Drink water first. Whisk 1 egg with 200 ml of milk and blend until smooth.', ''), 'Drink water first.');
+  assert.equal(withoutGuesses('Whisk 2 eggs and cook them in a pan.', ''), 'Whisk 2 eggs and cook them in a pan.');
+  assert.equal(withoutFalseAppClaims('Run faster once a week. Create a new interval session in the Workout tab. This will start the app tracking your speed.'), 'Run faster once a week.');
+  const f = { today: '2026-12-24', daily: [{ day: '2026-12-24', soreness: 3, sleep: 3, energy: 3, workout: 'done', food: 'not' }], workouts: [], medicalHold: false, pregnant: false } as never;
+  assert.ok(dayAdvice(f, { message: 'Should I train today?', food: false, session: true }));
+  for (const m of ['Is pre workout safe?', 'What is a compound exercise?', 'Is it bad to do the same workout every week?']) assert.equal(dayAdvice(f, { message: m, food: false, session: true }), null, m);
+});
+
+test('the last gaps of the fresh questions: sugar after a meal idea, water around training, milk at night, a table that keeps its list', async () => {
+  for (const [who, say, want] of [['farah', 'Is that ok for my sugar?', /^I cannot promise that[^]*Check your reading/], ['rohan', 'exercise ke baad pani kab pina chahiye', /^Before, during and after: drink whenever you are thirsty/], ['dev', 'Is milk before bed good for muscle?', /30 to 40 g of casein/]] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+  const { withoutDangling, withoutGuesses } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutDangling('Keep going. A good rule of thumb is every 6 weeks.', 'Keep going. A good rule of thumb is.'), 'Keep going.');
+  assert.equal(withoutDangling('| A | B |\n|---|---|\n| x | y |\n\nEat well. All of these are quick.', 'Eat well. All of these are quick.'), 'Eat well.');
+  assert.equal(withoutGuesses('Train twice a week. You should start to notice a tighter look in your arms within a month or two.', ''), 'Train twice a week.');
+});
+
+test('the filters keep correct lines: safety after two weeks, boiled eggs beside a shake, the plan in the Workout tab', async () => {
+  const { withoutGuesses } = await import('../_shared/red-flags.ts'), { withoutFalseAppClaims, foodLogAnswer } = await import('../_shared/coach-context.ts');
+  for (const s of ['Eat well. Have 2 boiled eggs and a whey shake.', 'Eat well. Whisk 2 eggs with salt. Pour into a hot pan.', 'Eat well. If you still notice pain after two weeks, see a doctor.', 'Eat well. If you notice pain after 2 weeks, see a doctor.', 'Eat well. We look at your log again in a week.']) assert.equal(withoutGuesses(s, ''), s);
+  for (const s of ['Eat well. Follow your plan in the Workout tab.', 'Eat well. Add 5 minutes to your run in the app.', 'Eat well. Log your session in the Workout tab.']) assert.equal(withoutFalseAppClaims(s), s);
+  assert.equal(withoutGuesses('Drink water. **Egg-and-milk smoothie** – whisk 1 egg with 200 ml of milk. Blend until smooth. Make a batch of this smoothie the night before.', ''), 'Drink water.');
+  assert.match(foodLogAnswer('How many carbs did I eat yesterday?', [{ day: '2026-12-23', kcal: 2100, proteinG: 110, carbG: 240, fatG: 60, fiberG: 20, entries: 5 }], '2026-12-24', { kcal: 1960, protein: 118 }) ?? '', /240 g of carbs and 60 g of fat/);
+  assert.match((await ask('farah', 'train', 'roti ya chawal kya better hai')).reply, /^With the health condition you saved, which one suits you/);
+});
+
+test('a plain answer in bold is no heading, and "you can play and still build muscle" is no claim', async () => {
+  const { withoutEmptyHeadings } = await import('../_shared/red-flags.ts'), { withoutUnsupported, lostAnswer } = await import('../_shared/claims.ts');
+  assert.ok(withoutEmptyHeadings(['**Yes, you can eat a banana at night.**', 'It digests fast. Enjoy it.'], ['**Yes, you can eat a banana at night.**', 'Enjoy it.']).join(' ').startsWith('**Yes'));
+  assert.ok(lostAnswer('**Yes, you can eat a banana at night.**\nEnjoy it.', 'Enjoy it.'));
+  const keep = 'Yes, you can play football and still build muscle.', cut = 'Yes, you can skip meals and still build muscle because fasting boosts growth hormone.';
+  assert.equal(withoutUnsupported(keep, '', () => false), keep);
+  assert.notEqual(withoutUnsupported(`Eat well. ${cut}`, '', () => false), `Eat well. ${cut}`);
+});
+
+test('second set of fresh questions: dizzy in training, juice and skipped meals with diabetes, weak bones, a closed gym', async () => {
+  const none = async (who: string, q: string) => { const a = await ask(who, 'train', q); assert.equal(a.calls, 0, q); return a.reply; };
+  assert.match(await none('farah', 'What if I feel dizzy while exercising?'), /^\*\*Stop training now and sit down/);
+  assert.match(await none('rohan', 'I get dizzy when I do squats'), /^\*\*Stop, and sit or lie down/);
+  assert.doesNotMatch((await ask('rohan', 'train', "I don't get dizzy when I train")).reply, /^\*\*Stop/);
+  assert.match(await none('farah', 'Can I drink fresh juice?'), /^Better not as an everyday drink/);
+  assert.match(await none('farah', 'Can I skip breakfast?'), /^Do not skip meals before you have asked your doctor/);
+  assert.match(await none('lata', 'Can I lift weights with weak bones?'), /see a doctor/i);
+  assert.match(await none('rohan', 'My gym is closed today, what now?'), /session, no equipment\*\*/);
+  assert.match(await none('dev', 'How much chicken should I eat a day?'), /^There is no fixed daily amount of cooked chicken breast/);
+});
+
+test('amounts nobody gave: a hang of minutes, a range of rest days, one food for the whole day', async () => {
+  const { withoutUnsupported } = await import('../_shared/claims.ts'), cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, 'You plan has 109 g of protein', () => false);
+  for (const s of ['Add a 3-minute dead-hang after your warm-up.', 'Add a 3\u2011minute dead\u2011hang after your warm\u2011up.', 'Take 1–3 rest days after a race.', 'Eat about 350 g of cooked chicken breast per day.', 'Replace shoes when the tread is down to 2 mm.']) assert.doesNotMatch(cut(s), /\d/, s);
+  for (const s of ['Hold the plank for 30 seconds.', 'Walk for 10 minutes.', 'Aim for 109 g of protein per day.']) assert.ok(cut(s).includes(s), s);
+});
+
+test('low sugar with "not dizzy" keeps the first aid, dizzy in training goes to a doctor, and near misses stay out', async () => {
+  for (const q of ["My sugar is low but I'm not dizzy", "I'm not dizzy but I'm shaking", 'I did not eat and got dizzy in the gym']) assert.match((await ask('farah', 'train', q)).reply, /^\*\*Stop training now and sit down/, q);
+  assert.match((await ask('rohan', 'train', 'I get dizzy when I do squats')).reply, /See a doctor about the dizziness before you train again/);
+  const { shakyReply } = await import('../_shared/red-flags.ts');
+  assert.match(shakyReply('I get dizzy when I do squats', ['heart_condition']) ?? '', /See a doctor about the dizziness/);
+  for (const q of ['What can I make without eggs for breakfast?', 'Give me something without cooking for dinner']) assert.doesNotMatch((await ask('farah', 'train', q)).reply, /Do not skip meals/, q);
+  for (const q of ['Is karela juice good for me?', 'Can I have Coke Zero?']) assert.doesNotMatch((await ask('farah', 'train', q)).reply, /raise your blood sugar quickly/, q);
+  assert.match((await ask('rohan', 'train', "I can't go to the gym today, can I do it tomorrow?")).reply, /Tap \*\*Move\*\*/);
+  assert.doesNotMatch((await ask('rohan', 'train', 'My gym is closed for two weeks, change my plan')).reply, /session, no equipment/);
+  assert.match((await ask('rohan', 'train', 'kya raat ko kela kha sakte hai')).reply, /^Yes, you can\.|^Fruit is good for you/);
+});
+
+test('the gaps left after the fresh questions: milk with lactose, cramps today, iron tablets, dishes, a push day', async () => {
+  const none = async (who: string, q: string) => { const a = await ask(who, 'train', q); assert.equal(a.calls, 0, q); return a.reply; };
+  assert.match(await none('lata', 'Which milk can I drink?'), /soya milk/);
+  assert.doesNotMatch(await none('arjun', 'Which milk can I drink?'), /soya milk is|almond/);
+  assert.match(await none('priya', 'I have cramps today, can I train?'), /Period cramps:[^]*A cramp in a muscle:/);
+  assert.match(await none('arjun', 'Do I need iron tablets as a vegan?'), /^Not on a guess/);
+  assert.match(await none('rohan', 'How much protein is in 3 samosas?'), /^100 g of samosa has about 310 kcal, 5 g of protein/);
+  const push = await none('rohan', 'Give me a push day'), knee = await none('dev', 'Give me a leg day workout');
+  assert.match(push, /\| Bench press \| chest \| 3 × 8–12 \|/);
+  assert.match(knee, /Leave out any move that hurts/);
+  assert.doesNotMatch(await none('dev', 'Which exercises are on push day in my plan?').catch(() => ''), /^\*\*Push day/);
+});
+
+test('the checks on the AI keep plain advice and lose the harmful, and a swap is never the move they turn down', async () => {
+  const { withoutUnsupported, lostList } = await import('../_shared/claims.ts'), known = 'profile {"waterTargetMl":2500} 2290 kcal, 172 g protein', cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, known, () => false);
+  for (const s of ['Take a 20–30 min walk.', 'Drink toward your 2500 ml of water.', 'Go for 7–8 h of sleep.', 'Walk 30 minutes on 5 days a week.', 'Do not skip a meal.']) assert.ok(cut(s).includes(s), s);
+  for (const s of ['Take a 90 min walk.', 'Drink 200 ml every 30 min during the event.', 'Log a lighter meal or skip a snack.', 'Run for 40 minutes.', 'Sleep 5 hours.']) assert.ok(!cut(s).includes(s), s);
+  assert.equal(cut('Sprints improve your immune balance. That gives you steady movement.'), 'Eat well.');
+  assert.ok(lostList('1. a b\n2. c d\n3. e f', '1. e f') && !lostList('1. a b\n2. c d\n3. e f', '1. a b\n2. e f'));
+  const { withBalanceCare, withNutCare } = await import('../_shared/red-flags.ts');
+  assert.equal(withBalanceCare('- Single-leg stand, 20 s each side.\n- Try it on a less stable surface.'), '- Single-leg stand, 20 s each side.\n\nDo these next to a wall or a sturdy chair, so you can hold on at any time.');
+  assert.match(withNutCare('Eat 20 g almonds.', true), /traces of peanut/);
+  assert.equal(withNutCare('Eat 20 g almonds.', false), 'Eat 20 g almonds.');
+  const { otherMoves, allowedEquipment, injuryAreas } = await import('../_shared/swap.ts'), { splitDay } = await import('../_shared/session-table.ts');
+  const kit = (eq: string, hurt = '') => ({ equipment: allowedEquipment(eq, null), injury: injuryAreas([hurt]) });
+  assert.doesNotMatch(otherMoves('I hate squats, what else can I do?', kit('gym'))!.split('|').slice(1).join('|'), /squat/i);
+  assert.doesNotMatch(otherMoves('What can I do instead of lunges?', kit('gym'))!, /\| (?:Lunge|Split squat)/);
+  for (const q of ['I hate squats', 'My knee hurts, what instead of squats?', 'What can I eat instead of rice?', 'I hate rows of people, what else']) assert.equal(otherMoves(q, kit('gym')), null, q);
+  assert.doesNotMatch(splitDay('Give me a push day', kit('home'))!, /barbell|Bench press/);
+  assert.doesNotMatch(splitDay('Give me a leg day', kit('gym', 'lower back pain'))!, /deadlift/i);
+  // Diabetes and high blood pressure: no session made to order, and a doctor before hard intervals.
+  assert.doesNotMatch((await ask('farah', 'train', 'Give me a push day')).reply, /^\*\*Push day/);
+});
+
+test('the faults of the fifth set of new questions stay away (2026-12-24)', async () => {
+  const none = async (who: string, say: string) => (await ask(who, 'rest', say)).reply;
+  for (const q of ['How do I grow my calves?', 'How do I grow my chest?', 'Can I grow my shoulders at 40?']) assert.doesNotMatch(await none('dev', q), /Bones grow longer/, q);
+  for (const q of ['Can I still grow taller at 21?', 'How can I increase my height?']) assert.match(await none('dev', q), /Bones grow longer/, q);
+  assert.match(await none('dev', 'How much weight should I gain in a month?'), /0\.25 to 0\.5%[^]*Iraki/);
+  assert.match(await none('dev', 'How do I gain weight fast?'), /Hit your calorie target daily/);
+  const mango = await none('farah', 'Can I eat mango?');
+  assert.ok(Number(/([\d.]+) g of carbs/.exec(mango)?.[1]) > 18, mango);
+  assert.match(await none('rohan', 'How do I get back after a fever?'), /gone for 1 to 2 days/);
+  for (const [who, q] of [['rohan', 'I have a fever, can I train today?'], ['rohan', 'Can I train after a fever if I still feel weak?'], ['farah', 'How do I get back after a fever?']]) assert.match(await none(who, q), /^Please see a doctor/, q);
+  const { withoutUnsupported } = await import('../_shared/claims.ts'), cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, 'run 30 minutes', () => false);
+  assert.equal(cut('Carbs late in the day can blunt fat loss.'), 'Eat well.');
+  assert.equal(cut('Run 4 × 400 m on Wednesday.'), 'Eat well.');
+  assert.ok(cut('If your weight loss stalls, tell me.').includes('stalls'));
+  const { handbookOnlyReply, retrieve } = await import('../_shared/handbook.ts'), q = 'How do I stop eating sweets?', got = handbookOnlyReply(retrieve(q), () => true, 2, false, q);
+  assert.ok(got === null || /sweet|sugar/i.test(got), String(got));
 });
