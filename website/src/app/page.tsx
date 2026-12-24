@@ -10,8 +10,8 @@ import { Week } from "@/components/week";
 import { chapters } from "@/lib/handbook";
 
 const shots = [
-  ["focus", "One set at a time", "The weight in big type, the rest counting down, last time’s numbers under it.", "Focus mode during a session: Lunge, set 2 of 3, 10 kg, with 1 minute 26 of rest left"],
-  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "Session recap: 49 minutes, 10 sets, 3.1 tonnes lifted, with back, thighs and shoulders marked"],
+  ["focus", "One set at a time", "The weight in big type, the rest counting down, last time’s numbers under it.", "Focus mode during a session: loaded squat, set 2 of 3, 62.5 kg, last time’s 62.5 kg × 8 under it, with 1 minute 56 of rest left"],
+  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "Session recap: 52 minutes, 18 sets, 5.3 tonnes lifted, with thighs, arms, chest and back marked"],
   ["story", "Your week, played back", "Every Sunday, a short story made of your own numbers.", "The weekly story: 4 of 4, every planned session done"],
 ] as const;
 
@@ -94,7 +94,7 @@ export default function Home() {
         </div>
         <div className="mx-auto mt-14 grid max-w-[1360px] gap-14 px-5 sm:mt-20 sm:px-8 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-24">
           <div className="phone mx-auto w-full max-w-[300px] lg:max-w-none">
-            <Image src="/screens/diet.webp" alt="The Diet screen: breakfast of 3 dosas, milk and papaya as a table with kcal, protein, carbs and fat, and the day’s total against the target" width={640} height={1385} unoptimized className="h-auto w-full" />
+            <Image src="/screens/diet.webp" alt="The Diet screen: the day’s kcal and protein against the target, and breakfast of besan chillas, paneer, milk and a guava with its kcal, protein, carbs and fat" width={640} height={1385} unoptimized className="h-auto w-full" />
           </div>
           <div className="self-center">
             <p className="max-w-[36ch] text-[clamp(22px,2.6vw,34px)] leading-[1.25] font-semibold tracking-[-0.02em]">

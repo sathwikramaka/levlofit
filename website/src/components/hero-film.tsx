@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/** The film behind the hero: three phones on a balance with the chalk ball rolling along it, a 3D scene made in Blender
+ * (media/hero-film). Their screens are the app's own recordings with a sample account. Wide and tall versions; plays
+ * only while on screen, can be paused, and the still underneath is the page with reduced motion or before it loads. */
+export function HeroFilm() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting && !paused ? v.play().catch(() => {}) : v.pause()), { threshold: 0.1 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [paused]);
+
+  return (
+    <>
+      <div className="hero-film">
+        <picture>
+          <source media="(min-width: 1200px)" srcSet="/film/level-wide.webp" />
+          <img src="/film/level-tall.webp" alt="Levlofit on three phones: the session recap with the muscles it worked, today's workout, and the day's meals" fetchPriority="high" />
+        </picture>
+        <video ref={ref} className="motion-only" muted loop playsInline preload="none" aria-hidden tabIndex={-1}>
+          <source media="(min-width: 1200px)" src="/film/level-wide.mp4" type="video/mp4" />
+          <source src="/film/level-tall.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <button
+        type="button"
+        onClick={() => setPaused((p) => !p)}
+        aria-label={paused ? "Play the background film" : "Pause the background film"}
+        className="motion-only press absolute right-4 bottom-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-ink text-accent sm:right-8 sm:bottom-6"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+          {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
+        </svg>
+      </button>
+    </>
+  );
+}

@@ -126,14 +126,46 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
 const FOLLOW_UP = /\b(then|instead|still|anyway|it|that|this(?! (week|month|exercise|move|session|workout|plan|meal))|until|meanwhile|rest|started|since|ago|better|worse|light|easy|gentle|today|tomorrow|now|medicines?|home remed\w*)\b|\b(can|should|could|may|shall) i\b|\bwhat (should|can|do|could) i (do|eat|take|drink)\b/i;
 const THANKS = /^\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
 
+// "When I am better, what is a high protein lunch?" (live v91): a meal for later is food talk. What to eat now, to get
+// better or until then stays with the doctor, and so do training, medicines and a condition by name.
+const WHEN_WELL = /\b(?:when|once|after|as soon as) i(?:['’]?m| am| get| feel| have)?(?: (?:fully|all|completely|feeling))? (?:better|well|fine|ok(?:ay)?|recover(?:ed)?|healthy)(?: again)?\b(?! enough)/i;
+const NOT_LATER = /\b(?:now|today|tonight|still|until|till|meanwhile|instead|to (?:get|feel|become|be) (?:better|well)|medicines?|tablets?|pills?|remed\w*)\b/i;
+/** Whether they ask only about food for when they are well again, after being sent to a doctor for [about]. */
+export const asksForWhenWell = (message: string, about: string) => WHEN_WELL.test(message) && EATING.test(message) && !TRAINING.test(message) && !NOT_LATER.test(message)
+  && !CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(`${about}\n${message}`));
+// "How much protein is in that?" right after that meal, or after they named a food: a figure from the food table, no advice
+// about the illness. "How much of it can I eat?" and anything about now stay with the doctor.
+const FIGURES_OF_IT = /\b(?:protein|k?cal(?:orie)?s?|carb(?:s|ohydrates?)?|fat|fib(?:re|er)|energy)\b[^.?!]{0,25}\b(?:that|this|it|these|those|them)\b|\b(?:that|this|it|these|those|they)\b[^.?!]{0,15}\b(?:have|has|give|gives|contain|contains)\b[^.?!]{0,15}\b(?:protein|k?cal(?:orie)?s?|carbs?|fat|fib(?:re|er)|energy)\b/i;
+const MAY_I = /\b(?:can|should|could|may|shall|must|do) (?:i|we)\b|\bi (?:need|eat|have|take|drink)\b|\b(?:help|good|bad|safe|ok(?:ay)?|fine|enough|fever|ill(?:ness)?|sick|stomach|symptoms?|pain)\b/i;
+const asksFiguresOfIt = (message: string, about: string) => FIGURES_OF_IT.test(message) && !MAY_I.test(message) && !NOT_LATER.test(message) && !TRAINING.test(message)
+  && !CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(`${about}\n${message}`));
+export const WELL_RULE = 'THEY WERE TOLD TO SEE A DOCTOR and now ask only about food for when they are well again, or for the figures of a food or meal already named. Answer that for a normal healthy day. Say nothing about the illness, its cause, or food or drink for it.';
+export const WELL_LINE = 'This is for when you are well again. Until then, follow what your doctor tells you.';
+/** The AI's answer without a word on the illness; the line about the doctor is added by code. */
+export const withoutIllness = (reply: string) => reply.split('\n').flatMap((l) => {
+  if (l.includes('|')) return [l];
+  const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
+  const left = all.filter((s) => !/\b(?:loose motions?|diarrh\w*|stomach|tummy|gut|fever|vomit\w*|nausea|illness|infection|sick(?:ness)?|electrolytes?|ors|rehydrat\w*|gentle on|easy to digest|bland|recover\w* from)\b/i.test(s) || /\bsoya?\b/i.test(s) && /\brehydrat/i.test(s));
+  return left.length === all.length ? [l] : left.length ? [mark + left.join(' ')] : [];
+}).join('\n').trim() || 'Tell me the foods you want and how much of each, and I will work out the protein and calories. A normal plate works: a protein food you like, a grain such as rice, and vegetables.';
+
+const FOOD_NAMED = /\b(?:rice|rotis?|chapatis?|bread|toast|oats|poha|upma|idlis?|dosas?|khichdi|dal|chana|chickpeas|rajma|sprouts|soya|tofu|paneer|curd|yogh?urt|milk|buttermilk|chaas|lassi|whey|eggs?|chicken|fish|bananas?|apples?|papaya|potato(?:es)?|peanuts?|almonds?|ghee|soup)\b/gi;
 /** The health topic a follow-up still belongs to, right after a "see a doctor" reply; [rows] newest first. Read again
  * with what is saved now, so adding the condition in the app opens the coach. The prompt alone did not hold here: the
  * model answered "what should I eat then?" after a fever (Docker test 2026-12-23). */
-export function healthFollowUp(message: string, rows: { role: string; content: string }[], saved: Saved): ReturnType<typeof healthTopic> {
-  if (!FOLLOW_UP.test(message) || THANKS.test(message)) return null;
-  for (let i = 0; rows[i]?.role === 'assistant' && rows[i].content.startsWith(DOCTOR_REPLY); i += 2) {
-    const t = rows[i + 1]?.role === 'user' ? healthTopic(rows[i + 1].content, saved) : null;
-    if (t) return t;
+export function healthFollowUp(message: string, rows: { role: string; content: string }[], saved: Saved): ReturnType<typeof healthTopic> | { ask: 'later'; condition?: undefined; about?: string } {
+  if (!FOLLOW_UP.test(message) && !WHEN_WELL.test(message) || THANKS.test(message)) return null;
+  for (let i = 0; rows[i]?.role === 'assistant'; i += 2) {
+    const asked = rows[i + 1]?.role === 'user' ? rows[i + 1].content : '';
+    // An answer about food for later does not end it: "what can I eat now?" right after it is still about the illness.
+    if (!rows[i].content.startsWith(DOCTOR_REPLY)) { if (rows[i].content.includes(WELL_LINE)) continue; break; }
+    const t = healthTopic(asked, saved);
+    // "That" is the meal of the last answer, or a food they named themselves; without either there is nothing to count.
+    const foods = i > 0 ? [] : [...new Set((asked.match(FOOD_NAMED) ?? []).map((f) => f.toLowerCase()))];
+    if (t?.ask !== 'doctor' || t.condition) { if (t) return t; continue; }
+    if (asksForWhenWell(message, asked)) return { ask: 'later' };
+    if ((i > 0 || foods.length) && asksFiguresOfIt(message, asked)) return { ask: 'later', ...(foods.length ? { about: `How much protein is in ${foods.join(' and ')}?` } : {}) };
+    return t;
   }
   return null;
 }

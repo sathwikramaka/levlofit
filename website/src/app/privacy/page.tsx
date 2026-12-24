@@ -55,6 +55,10 @@ const sections: LegalSection[] = [
           diary when you tap Log it.
         </p>
         <p>
+          <strong>Coach check-ins:</strong> now and then the coach asks a few short questions, for example which foods you like or how a week went. Your answers are
+          stored with your account. You can dismiss any of them.
+        </p>
+        <p>
           <strong>Feedback:</strong> anything you send with Send feedback in the app. Each feedback is emailed to the Levlofit team through Brevo, with your account email so we can reply.
         </p>
         <p>
@@ -122,6 +126,14 @@ const sections: LegalSection[] = [
             <strong>Groq</strong> runs Levlofit AI and may process your messages outside India. See below for exactly what it receives.
           </li>
           <li>
+            <strong>Tavily</strong> runs the web search behind Levlofit AI&rsquo;s answers about recent things. It receives a few topic words, never your account or
+            profile, and may process them outside India. See &ldquo;Web search&rdquo; below.
+          </li>
+          <li>
+            <strong>Europe PMC, MedlinePlus and Wikipedia</strong> receive a few topic words when you ask a question about facts or evidence. See &ldquo;Research
+            search&rdquo; below.
+          </li>
+          <li>
             <strong>Open Food Facts</strong> receives a barcode number, and your IP address, only when you look up a packaged food.
           </li>
           <li>
@@ -153,7 +165,7 @@ const sections: LegalSection[] = [
         <p>
           <strong>What Levlofit AI sends to Groq.</strong> Each time you send a message, our server sends Groq: your message as you typed it (trimmed, up to 2,000 characters), and up to 12
           earlier messages from that chat; your first name; your equipment, training days, session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date,
-          goal and minutes of each workout logged in the last 14 days; a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
+          goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins and the foods you told it you can eat more of or will not eat (answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
           calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); this week&rsquo;s sessions as the Workout tab shows them (moves, sets, reps, rest); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
           suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your health check asks you to see a doctor first, and
           whether you noted an injury (in your health check or as a confirmed Memory fact). Only when your chat is about food, or a reply has to be checked against your food settings, it also sends the day of planned meals you last opened in Diet, your diet type,
@@ -190,6 +202,13 @@ const sections: LegalSection[] = [
           Numbers, names inside a sentence and common personal words are removed first, and nothing from your profile, plan, logs or Memory is sent.
           The search comes from our server, so those services do not see your IP address. A word that opens a sentence is searched as written, so
           leave out details you do not want searched.
+        </p>
+        <p>
+          <strong>Web search.</strong> When you ask Levlofit AI about something recent, such as news, prices, a launch or a new study, our server may send a few topic
+          words from your question to Tavily, a web search service, and use the pages it finds in the answer, with links. The words are picked the same way as for
+          research search: numbers, names inside a sentence and common personal words are removed first, and nothing from your profile, plan, logs or Memory is sent.
+          The search comes from our server, so Tavily does not see your IP address or who asked. We allow up to 5 of these searches a day for each person. When web
+          search is off or the day&rsquo;s searches are used up, nothing is sent and the coach answers from the Handbook.
         </p>
         {/* REVIEW GATE: publish only once the owner has decided whether a second provider is configured (LLM_FALLBACK_*). */}
         <p>
@@ -276,7 +295,7 @@ export default function Privacy() {
     <LegalPage
       title="Privacy policy"
       intro="What Levlofit collects, why, who processes it, and how you delete it. Written to be read, not skimmed past."
-      updated="12 November 2026"
+      updated="24 December 2026"
       sections={sections}
     />
   );

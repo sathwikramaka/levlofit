@@ -11,8 +11,9 @@ const groups: [string, React.ReactNode][] = [
   [
     "Food data",
     <>
-      USDA FoodData Central, U.S. Department of Agriculture, public domain (CC0 1.0). Indian food names and groups follow the Indian Food Composition Tables
-      2017 (National Institute of Nutrition, ICMR), cited, not copied. Packaged food lookups: Open Food Facts (openfoodfacts.org), Open Database License
+      USDA FoodData Central, U.S. Department of Agriculture, public domain (CC0 1.0). For 509 Indian foods, the names, groups and figures (energy, protein, carbohydrate, fat, fibre
+      and eight vitamins and minerals) are taken from the Indian Food Composition Tables 2017, National Institute of Nutrition (ICMR), Hyderabad, through the
+      open-source @ifct2017/compositions package (code: MIT). The tables are the Institute&rsquo;s work; it has not reviewed or endorsed Levlofit. Packaged food lookups: Open Food Facts (openfoodfacts.org), Open Database License
       (ODbL 1.0); a product is shown only to the person who looked it up and saved with the values they checked against the pack.
     </>,
   ],
@@ -26,7 +27,7 @@ const groups: [string, React.ReactNode][] = [
   [
     "Research, fonts and software",
     <>
-      Research search: Europe PMC (EMBL-EBI) and Wikipedia (CC BY-SA 4.0); articles stay with their authors. Fonts: Geist, Geist Mono and Unbounded (SIL
+      Research search: Europe PMC (EMBL-EBI), MedlinePlus (US National Library of Medicine) and Wikipedia (CC BY-SA 4.0). Web search: Tavily. Articles and pages stay with their authors. Fonts: Geist, Geist Mono and Unbounded (SIL
       OFL 1.1). Icons: Phosphor (MIT). Built with Flutter, Supabase, Next.js and React under BSD, MIT and Apache 2.0 licences; full texts are in the app
       under Profile, Levlofit 1.0, Licences.
     </>,

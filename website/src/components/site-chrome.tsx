@@ -88,7 +88,7 @@ export function SiteChrome() {
           <Link href="/" className="shrink-0">
             <Wordmark />
           </Link>
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-1 lg:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="inline-flex min-h-11 items-center px-3 text-[15px] font-medium underline-offset-[6px] hover:underline">
@@ -130,7 +130,7 @@ export function SiteChrome() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="relative grid h-11 w-11 place-items-center rounded-xl md:hidden"
+              className="relative grid h-11 w-11 place-items-center rounded-xl lg:hidden"
             >
               <span className={`absolute h-[1.5px] w-5 bg-ink transition-transform duration-300 ease-spring ${open ? "rotate-45" : "-translate-y-[4px]"}`} />
               <span className={`absolute h-[1.5px] w-5 bg-ink transition-transform duration-300 ease-spring ${open ? "-rotate-45" : "translate-y-[4px]"}`} />
@@ -141,7 +141,7 @@ export function SiteChrome() {
 
       <div
         id="mobile-menu"
-        className={`fixed inset-0 z-30 bg-bg transition-opacity duration-200 md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-30 bg-bg transition-opacity duration-200 lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
         aria-hidden={!open}
       >
         <ul className="flex h-full flex-col justify-center gap-2 px-8">
