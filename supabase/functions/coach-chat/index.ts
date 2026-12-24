@@ -27,7 +27,7 @@ import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
-import { excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { againAnswer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -695,6 +695,7 @@ export default {
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
+      ?? againAnswer(message, turns.filter((t) => t.role === 'assistant').at(-1)?.content, loadedCheckins?.facts.medicalHold ? null : Number(nutrition.proteinG) || null)
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
     // Asked for another answer (editFrom), they get the AI's.
     const them: Them = {

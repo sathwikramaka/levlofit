@@ -1128,6 +1128,83 @@ You can see the movement in your session: tap the exercise in the **Workout** ta
 You can see the movement in your session: tap the exercise in the **Workout** tab.`,
     source: 'Free Exercise DB, Romanian deadlift',
   },
+  {
+    id: 'run-shoes', need: [/\b(?:shoes?|sneakers?|footwear)\b/, /\b(?:run\w*|jog\w*)\b/], words: 'shoe shoes sneakers footwear run running jog jogging runner beginner new buy buying choose pick which type kind pair',
+    not: /\b(?:squat\w*|lift\w*|gym|pain|hurts?|blisters?|flat|cricket|football|badminton)\b/, anyone: true,
+    fact: 'Running shoes: comfort and fit decide. Choosing them by foot type or arch probably makes little or no difference to injuries (Cochrane 2022). The app has no foot test and names no brand.',
+    answer: `Buy the pair that feels comfortable from the first step. You do not need a special type for your foot: a Cochrane review found that choosing running shoes by the shape of the foot probably makes little or no difference to injuries.
+
+- **Fit:** your heel stays in place and your toes can move. Try them on with the socks you run in.
+- **Test:** jog a few steps in the shop. If they rub or press there, leave them.
+- **Price:** a dearer shoe is not a safer one, so stay in your budget.
+- **First runs:** wear new shoes on short, easy runs first.
+
+If your feet or shins keep hurting when you run, tell me before the next run.`,
+    source: 'Relph, Cochrane Database of Systematic Reviews, 2022',
+  },
+  {
+    id: 'late-gym', need: [/\b(?:\d{1,2} ?(?:pm|p\.m)|late|night|evening|before (?:bed|sleep\w*))\b/, /\b(?:gym|train\w*|work(?:ing)?[- ]?outs?|exercis\w*|lift\w*)\b/, /\bsleep\w*\b/], words: 'i reach go gym at 8 9 10 11 pm p.m late night evening before bed sleep sleeping spoil spoils disturb disturbs affect affects ruin bad train training workout workouts work out exercise exercising lift lifting my',
+    not: /\b(?:morning|eat|food|protein|coffee|pre-?workout|can't sleep|cannot sleep|hours?)\b/, anyone: true,
+    fact: 'Evening exercise did not harm sleep in a review of 23 studies. Only hard exercise ending an hour or less before bed might.',
+    answer: `For most people, no. A review of 23 studies found that exercise in the evening did not harm sleep. The exception might be hard training that ends an hour or less before bed.
+
+- **Leave an hour or more** between your last set and bed if you can.
+- **Finish easy:** keep 1 to 3 good reps left in your last sets, then walk slowly for a few minutes.
+- **No coffee or pre-workout** before a late session.
+
+Watch your own nights for two weeks. If you lie awake after training, tell me and we move your sessions or make the late ones shorter.`,
+    source: 'Stutz, Sports Medicine, 2019',
+  },
+  {
+    id: 'floor-rise', need: [/\b(?:get(?:ting)?|stand(?:ing)?|rise|rising) up\b/, /\b(?:from|off) (?:the )?(?:floor|ground)\b/, /\b(?:hard|difficult\w*|trouble|struggle|cannot|can't|practi[sc]e|exercis\w*|help|easier)\b/], words: "find it hard difficult difficulty trouble struggle cannot can't stand standing get getting rise rising up from off floor ground without hands practise practice exercise exercises easier improve",
+    not: /\b(?:fell|fallen|fall|falls|dizzy|pain|hurts?|numb|suddenly)\b/,
+    fact: 'Hard to get up from the floor: practise standing up from a chair, then the way up in steps with a heavy chair to hold (side, hands and knees, one foot flat, stand slowly). Do not name a cause. New or sudden trouble, or a fall: doctor.',
+    answer: `Practise the two parts of it: leg strength from a chair, and the way up itself.
+
+1. **Stand up from a chair:** sit on a firm chair against a wall, lean forward, stand up, and sit down slowly. Use your hands as much as you need, and less over the weeks.
+2. **Then the way up,** beside heavy furniture you can hold: roll onto your side, push up onto your hands and knees, hold the furniture, put one foot flat on the floor and stand up slowly. Sit down and rest after it.
+
+Do the chair part on two or more days a week. For the floor part, have someone with you at first and a cushion under your knees. Leave it out if kneeling hurts.
+
+**See your doctor** if this trouble is new or getting worse, if you have had a fall, or if you worry about your balance.`,
+    source: "NHS, falls; Levlofit's own guidance",
+  },
+  {
+    id: 'belt', need: [/\b(?:lifting|weight ?lifting|gym|squat|deadlift|weights?) belts?\b|\bbelts? (?:for|when|while|in|during) (?:the )?(?:gym|squat\w*|dead ?lift\w*|lift\w*|training)\b/], words: 'lifting weightlifting weight lift gym belt belts squat squats deadlift deadlifts wear wearing buy training for during beginner when while',
+    not: /\b(?:sweat|slim\w*|pain|hurts?|hernia)\b/,
+    fact: 'Lifting belt: not needed. Learn to brace without one first. It is an option for very heavy sets later and no protection against bad form or pain.',
+    answer: `No. You can do your whole plan without one.
+
+- **Learn to brace first:** breathe in, make your belly firm as if someone will poke it, lift, then breathe out. A belt cannot do that for you.
+- **Later:** some lifters like a belt for their heaviest squats and deadlifts. It is a choice, not a must.
+- **Not for pain:** if your back hurts when you lift, a belt is not the answer. Stop that lift and tell me.`,
+    source: "Levlofit's own guidance",
+  },
+  {
+    id: 'maggi', need: [/\b(?:maggi|instant noodles?|noodles|ramen)\b/, /\b(?:ok|okay|okey|fine|bad|good|healthy|unhealthy|once|sometimes|often|can i|should i|how much|every day|daily)\b/], words: 'maggi noodles noodle instant ramen once sometimes while occasionally healthy unhealthy eat eating packet late',
+    not: /\b(?:recipe|make|cook|kettle|protein|calories|kcal|pregnan\w*)\b/,
+    fact: 'Instant noodles once in a while are fine. They are salty and have little protein, so add a protein food and vegetables. WHO: under 5 g of salt a day.',
+    answer: `Yes, once in a while is fine. Just do not let it stand in for a real meal every day: it is mostly refined flour, it has little protein and the spice sachet is salty.
+
+- **Use half the sachet.** The World Health Organization's limit is less than 5 g of salt a day, all food included.
+- **Add vegetables** such as peas, carrot, onion or capsicum.
+- **Add a protein food** you eat, or have one beside it.
+- **Eat the rest of the day** to your plan. There is nothing to pay back.`,
+    source: "World Health Organization, sodium reduction; Levlofit's own guidance",
+  },
+  {
+    id: 'belly-stuck', need: [/\b(?:belly|tummy|stomach|pet)\b/, /\b(?:not|isn't|won't|doesn't|still)\b[^.?!]*\b(?:going|go|reduc\w*|there|shrink\w*|coming down|moving|same)\b/, /\b(?:gym|train\w*|work-?outs?|exercis\w*|weeks?|months?|diet)\b/], words: 'belly tummy stomach fat not is going go away reducing reduced reduce shrinking still there same coming down even after since 1 2 3 4 5 6 8 10 12 two three four six months month weeks gym training workout workouts exercise exercising diet dieting',
+    not: /\b(?:pain|hurts?|bloat\w*|gas|pregnan\w*|delivery|baby|swollen|swelling|gastric)\b/,
+    fact: 'Belly not going after weeks of gym: training alone rarely does it and nobody chooses where fat leaves first. Compare weekly average weight, log all food for one week, then change one thing. Do not say they reach their targets unless the log shows it.',
+    answer: `That is common, and it does not mean your training fails. You cannot choose where fat comes off first, and for many people the belly is late. Whether fat comes off at all depends mostly on food.
+
+1. **Look at the trend:** compare your average weight of this week with three or four weeks ago in the **Progress** tab. One day says nothing.
+2. **Log everything for one week** in the **Diet** tab, also oil, tea with sugar, snacks and weekend food. That is where the missing calories usually are.
+3. **Keep lifting and walk more.** Extra ab exercises do not take fat off the belly.
+
+If fat loss is your goal and the average has not moved for three to four weeks, tell me your week of food and we change one thing. If your lifts go up while your weight stays the same, you are getting stronger, so stay with it.`,
+    source: "Levlofit's own guidance",
+  },
 ];
 
 const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()

@@ -113,6 +113,15 @@ const SKIP_SHAKE = /^(?:(?:what (?:if|happens if|happens when)|can|is it ok(?:ay
 export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
 const CHEAP_LEAD = 'I have no shop prices, so compare them where you buy: the pack price divided by its grams of protein. These foods fit your settings.';
 
+/** "And if I eat the same thing at night too?" after a meal the app has added up: both together (live v98). */
+export function againAnswer(message: string, last: string | undefined, target: number | null): string | null {
+  if (!/^(?:and |ok(?:ay)? |so )?(?:what )?(?:if|when) i (?:eat|have|take) (?:the )?same (?:thing |food |meal |plate )?(?:again )?(?:(?:at|for|in the) )?(?:night|dinner|evening|lunch|breakfast)?(?: (?:too|also|again|as well))*$/.test(bare(message))) return null;
+  const m = /^(?:Together that is|That is) about ([\d,]+) kcal and (\d+) g of protein/m.exec(last ?? '');
+  if (!m) return null;
+  const kcal = Number(m[1].replace(/,/g, '')) * 2, protein = Number(m[2]) * 2, left = target ? target - protein : 0;
+  return `The same meal twice is about ${kcal.toLocaleString('en-US')} kcal and ${protein} g of protein together.${target ? left > 0 ? `\n\nYour target is ${target} g of protein a day, so about ${left} g has to come from the rest of the day. That is ${left > target / 2 ? 'a lot, so add a protein food to both meals' : 'possible with a protein food at your other meals'}.` : `\n\nThat covers your target of ${target} g of protein a day.` : ''} Eating the same thing twice is fine in itself. Change the vegetable or the dal now and then.`;
+}
+
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {
   if (message.length > 300 || /\n/.test(message.trim())) return null;

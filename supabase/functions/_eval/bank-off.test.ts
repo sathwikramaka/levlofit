@@ -345,3 +345,20 @@ test('the warm-up of today is the app\'s own, and an answer that loses its table
   assert.equal(lostList(table + '\n**Next step:** start.', '**Next step:** start.'), true);
   assert.equal(lostList(table, table), false);
 });
+
+test('the other faults of the live v98 questions', async () => {
+  for (const [who, say, want] of [
+    ['rohan', ['What shoes should I buy for running?'], /^(?![^]*(?:Foot type|pronation))[^]*comfortable from the first step/], ['rohan', ['I reach the gym at 10 pm, will it spoil my sleep?'], /did not harm sleep/],
+    ['rohan', ['I find it hard to stand up from the floor, what should I practise?'], /Stand up from a chair/], ['rohan', ['Do I need a lifting belt?'], /whole plan without one/], ['rohan', ['Is maggi okay once in a while?'], /once in a while is fine/],
+    ['rohan', ['My belly is not going even after 2 months of gym'], /Look at the trend/], ['rohan', ['I have to attend a wedding for three days, what about my diet and gym?'], /A few days do not[^]*Every day:[^]*Gym:/],
+    ['rohan', ['Is dal, rice and curd from the mess at lunch enough protein?', 'And if I eat the same thing at night too?'], /The same meal twice is about \d+ kcal and \d+ g/],
+  ] as const) {
+    const r = await ask(who, 'train', ...say);
+    assert.match(r.reply, want, say.at(-1)); assert.equal(r.calls, 0, say.at(-1));
+  }
+  const { stripLabels } = await import('../_shared/red-flags.ts'), { withoutFalseAppClaims, withoutEarlyReview } = await import('../_shared/coach-context.ts');
+  assert.equal(stripLabels('*How are you feeling about your sleep this week?* (This is the first Check-in question.)'), '*How are you feeling about your sleep this week?*');
+  assert.equal(withoutFalseAppClaims('Pick a pair that fits. Open the “Workout” tab and check the “Foot type” section for a quick self-assessment.'), 'Pick a pair that fits.');
+  assert.equal(withoutFalseAppClaims('Log your food. If that is hard, start with a simple photo of each plate and add the numbers later.'), 'Log your food.');
+  assert.equal(withoutEarlyReview('Add 25 g dry soya chunks.\n*Check-in:* How did the added protein feel in your evening meal?', 'What do I add at night?', true), 'Add 25 g dry soya chunks.');
+});
