@@ -263,3 +263,15 @@ test('amounts nobody gave: a hang of minutes, a range of rest days, one food for
   for (const s of ['Add a 3-minute dead-hang after your warm-up.', 'Add a 3\u2011minute dead\u2011hang after your warm\u2011up.', 'Take 1–3 rest days after a race.', 'Eat about 350 g of cooked chicken breast per day.', 'Replace shoes when the tread is down to 2 mm.']) assert.doesNotMatch(cut(s), /\d/, s);
   for (const s of ['Hold the plank for 30 seconds.', 'Walk for 10 minutes.', 'Aim for 109 g of protein per day.']) assert.ok(cut(s).includes(s), s);
 });
+
+test('low sugar with "not dizzy" keeps the first aid, dizzy in training goes to a doctor, and near misses stay out', async () => {
+  for (const q of ["My sugar is low but I'm not dizzy", "I'm not dizzy but I'm shaking", 'I did not eat and got dizzy in the gym']) assert.match((await ask('farah', 'train', q)).reply, /^\*\*Stop training now and sit down/, q);
+  assert.match((await ask('rohan', 'train', 'I get dizzy when I do squats')).reply, /See a doctor about the dizziness before you train again/);
+  const { shakyReply } = await import('../_shared/red-flags.ts');
+  assert.match(shakyReply('I get dizzy when I do squats', ['heart_condition']) ?? '', /See a doctor about the dizziness/);
+  for (const q of ['What can I make without eggs for breakfast?', 'Give me something without cooking for dinner']) assert.doesNotMatch((await ask('farah', 'train', q)).reply, /Do not skip meals/, q);
+  for (const q of ['Is karela juice good for me?', 'Can I have Coke Zero?']) assert.doesNotMatch((await ask('farah', 'train', q)).reply, /raise your blood sugar quickly/, q);
+  assert.match((await ask('rohan', 'train', "I can't go to the gym today, can I do it tomorrow?")).reply, /Tap \*\*Move\*\*/);
+  assert.doesNotMatch((await ask('rohan', 'train', 'My gym is closed for two weeks, change my plan')).reply, /session, no equipment/);
+  assert.match((await ask('rohan', 'train', 'kya raat ko kela kha sakte hai')).reply, /^Yes, you can\.|^Fruit is good for you/);
+});

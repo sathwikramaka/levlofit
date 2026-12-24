@@ -1164,7 +1164,7 @@ I have no checked figures for it, so I give none.
 
 *Source: American Diabetes Association, carbohydrates.*`;
     // "Can I drink fresh juice?" got "yes" from the AI, "Can I skip breakfast?" no answer (fresh questions 2026-12-24).
-    if (/\b(?:juices?|soft drinks?|cola|coke|pepsi|sharbat|sherbet|sugarcane|ganne)\b/.test(t) && /^(?:can|could|may|is|are|should|how much|which|what)\b/.test(t) && !/\b(?:lemon|nimbu|diet|low|hypo|shaky|when)\b/.test(t)) return `Better not as an everyday drink. Juice and sweet drinks raise your blood sugar quickly, and that goes for fresh juice without added sugar too.
+    if (/\b(?:juices?|soft drinks?|cola|coke|pepsi|sharbat|sherbet|sugarcane|ganne)\b/.test(t) && /^(?:can|could|may|is|are|should|how much|which|what)\b/.test(t) && !/\b(?:lemon|nimbu|diet|low|hypo|shaky|when|zero|sugar-?free|without sugar|karela|amla|lauki|vegetables?|tomato|cucumber|wheatgrass|aloe)\b/.test(t)) return `Better not as an everyday drink. Juice and sweet drinks raise your blood sugar quickly, and that goes for fresh juice without added sugar too.
 
 - **Eat the fruit instead:** one small whole fruit in place of other carbs.
 - **To drink:** water, plain chaas if you can have it, or lemon water without sugar.
@@ -1173,7 +1173,7 @@ I have no checked figures for it, so I give none.
 How much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor or dietitian.
 
 *Source: American Diabetes Association, fruit; NHS, low blood sugar.*`;
-    if (/\b(?:skip\w*|miss\w*|leave out|without)\b.*\b(?:breakfast|lunch|dinner|meals?)\b/.test(t) && !/\b(?:rice|roti|carbs|session|workout|protein|dessert)\b/.test(t)) return `Do not skip meals before you have asked your doctor. If you take insulin or certain diabetes tablets, a missed or late meal can make your blood sugar drop too low.
+    if (/\b(?:(?:skip\w*|miss\w*|leave out)\b.*|without (?:eating |having |any |my )*)\b(?:breakfast|lunch|dinner|meals?)\b/.test(t) && !/\b(?:rice|roti|carbs|session|workout|protein|dessert)\b/.test(t)) return `Do not skip meals before you have asked your doctor. If you take insulin or certain diabetes tablets, a missed or late meal can make your blood sugar drop too low.
 
 - **Eat at about the same times** each day until you have asked.
 - **Not hungry?** Take a small meal rather than none, for example one with a protein food and vegetables.

@@ -344,7 +344,7 @@ const ROOM_DOSE: Record<string, string> = { IZVHb27: '8–10 reps each side, one
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
   // "I have no gym today, only my room. Give me something for my legs.": jump squats and deadlifts on one leg from the AI.
   const legs = NO_GYM.test(message) && /\blegs?\b/i.test(message) && MUSCLE.filter(([said]) => said.test(message)).length === 1 && /\b(?:give|make|suggest|need|want|show|what|which|can i|something)\b/i.test(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|why|week|skip|hotel gym)\b/i.test(message) && !unwell(message);
-  const shut = SHUT.test(message) && message.length < 110 && !/\b(?:tired|lazy|exam\w*|because|motivat\w*|join|afford|rest|walk|run)\b/i.test(message) && !unwell(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|diet|why|protein)\b/i.test(message) && !MUSCLE.some(([said]) => said.test(message));
+  const shut = SHUT.test(message) && message.length < 110 && !/\b(?:tired|lazy|exam\w*|because|motivat\w*|join|afford|rest|walk|run|weeks?|days|months?|plan|tomorrow|later|move|shift|instead of)\b/i.test(message.replace(/\bno gym tomorrow\b/i, '')) && !isMoveTalk(message) && !unwell(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|diet|why|protein)\b/i.test(message) && !MUSCLE.some(([said]) => said.test(message));
   if (!shut && !legs && (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message)))) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
   const ids = (legs ? ROOM_LEGS : ROOM).map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
@@ -400,6 +400,7 @@ function withoutOtherDoses(lines: string[], ours: string): string[] {
 // "wat shud i do in gym tody"
 // Whole everyday questions in Hinglish, as the English one the app has an answer for.
 const HINGLISH: [RegExp, string][] = [
+  [/^(?:kya )?(?:main |mai |me )?raat (?:ko|me|mein) (?:kela|banana) kha(?:na)? (?:sak\w+|theek|sahi)(?: (?:hai|he|hu|hoon|hain|h))?$/, 'can i eat a banana at night'],
   [/^(?:(?:raat|night) (?:ko|me|mein) )?(?:neend|nind) (?:nahi|nahin|nhi|kam) (?:aati|aa rahi|ati|aa rhi)(?: (?:hai|he))?$/, 'how can i sleep better'],
   [/^(?:exercise|work-?out|gym|training|kasrat) (?:ke|k) (?:baad|bad|beech|pehle|pahle|dauran) (?:kitna |kab )?(?:pani|paani|water) (?:kab |kitna )?(?:pi\w*|pe\w*|lena)(?: (?:chahiye|sakte|sakta|sakti))?(?: (?:hai|hu|hun|hain))?$/, 'how much water should i drink after exercise'],
   [/^(?:ek|1) (?:din|day) (?:me|mein) (?:kitni|kitna) (?:cheeni|chini|sugar|shakkar)(?: kha\w*| le\w*)?(?: (?:sakte|sakta|sakti|chahiye))?(?: (?:hai|hu|hun))?$/, 'how much sugar can i eat per day'],
