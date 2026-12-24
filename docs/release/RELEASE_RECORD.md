@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: coach-chat v92 (the faults of v91, the short follow-up after the doctor line; owner-approved: merge, this deploy and live questions)
+
+- Pull request 54 merged into `levlo/handbook-book` (`e6d9d08`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v91 to v92); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 21 downloaded live files (`--use-api`) equal the commit.
+- Live questions: 23, one a minute per account, 19 of them answered by the AI, two temporary accounts side by side; both deleted since, nothing left, other users unchanged. Four waits of 90 seconds for a busy coach, all answered after it.
+- Right live: "how much protein is in that?" gets its figure after a when-I-am-better lunch and after "I have a fever, can I eat curd?", while "what can I eat now?" and "how much of it can I eat?" stay with the doctor; tofu, hung curd, bread and peanut butter with a peanut allergy; a vegan is no longer told "you cannot eat paneer"; soya chunks soaked for 10 minutes; training days named right; no internal marks.
+- Found and fixed in code, waiting for a coach deploy: "I have removed it from the calculation above" under a figure that is there; "grilled or sautéed" named as a food without figures; "Option 2: Protein Smoothie" as a food name; "supporting digestion", "a mild digestive boost" and "to aid digestion" without a source.
+
 ## 2026-12-24: correction to the v91 live test, and its faults fixed in code (no deploy)
 
 - Pull request 53 (the v91 record) merged into `levlo/handbook-book` (`361d192`).

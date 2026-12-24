@@ -800,8 +800,20 @@ export function leftOutLine(message: string, reply: string, terms: string[]): st
 }
 /** "**You cannot eat paneer.** I must correct that assumption.", to a vegan who never named it (live v91). A sentence that
  * says more ("so use tofu", "check labels") stays, and so does the answer when [said] names the food. */
+const LEFT_OUT = /\bI (?:have |['’]ve )?(?:removed|excluded|left) (?:it|them|this|that|the [\w ]{3,30}) (?:out of|from) the (?:calculation|figures|numbers|total)s?\b/i;
+const BESIDE_IT = /\bI can(?:not|['’]t) (?:recommend|discuss)(?: or (?:recommend|discuss))? (?!a doctor)[\w ]+[.*]*$|\bprotein for the other \w+ items?\b|^\W*would you like those options\b/i;
+function withoutSentencesLike(reply: string, bad: RegExp): string {
+  return reply.split('\n').flatMap((l) => {
+    if (l.includes('|')) return [l];
+    const mark = /^\s*(?:(?:[-*•>]|\d+[.)])\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), left = all.filter((s) => !bad.test(s));
+    return left.length === all.length ? [l] : left.length ? [mark + left.join(' ')] : [];
+  }).join('\n').trim() || reply;
+}
 export function withoutNeedlessRefusals(reply: string, terms: string[], said: string): string {
-  const asked = restrictedMentions(said, terms, false), word = terms.filter((t) => !asked.includes(t)).map((t) => `${escape(t)}(?:e?s)?`).sort((a, b) => b.length - a.length).join('|');
+  const asked = restrictedMentions(said, terms, false);
+  // They asked for its figures and got them: no "I have removed it from the calculation above" beside them (live v92).
+  if (asked.length && LEFT_OUT.test(reply) && restrictedMentions(reply.split('\n')[0], asked, false).length) return withoutSentencesLike(withoutSentencesLike(reply, LEFT_OUT), BESIDE_IT);
+  const word = terms.filter((t) => !asked.includes(t)).map((t) => `${escape(t)}(?:e?s)?`).sort((a, b) => b.length - a.length).join('|');
   if (!word) return reply;
   const refusal = new RegExp(`^[\\W_]*(?:(?:note|remember|also|so)[:,]? (?:that )?)?you (?:can(?:not|['’]t| not)|must not|should not|shouldn['’]t|do not|don['’]t) (?:eat|have|use|consume) (?:any )?(?:${word})(?:(?:,? (?:and|or)|,) (?:${word}))*[\\W_]*$`, 'i');
   const fluff = /\bcorrect (?:that|this|the|my) (?:assumption|mistake|error)\b|^\W*(?:this|that|it) is an? (?:\w+ )?(?:exclusion|restriction)\b|^\W*you must (?:stick|keep) to [\w -]+ only\W*$/i;
