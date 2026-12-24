@@ -1168,7 +1168,7 @@ test('food diary: packaged foods count in the daily totals like table foods', as
 test('food diary: a food question carries the logged totals', async () => {
   useDb(tables({ food_log: { data: FOOD_ROWS } }));
   fakeLlm('ok');
-  const res = await post({ message: 'How much protein did I eat yesterday?', threadId: THREAD });
+  const res = await post({ message: 'Was my protein yesterday enough for my goal?', threadId: THREAD });
   assert.equal(res.status, 200);
   const prompt = systemPrompt();
   assert.match(prompt, /FOOD LOGGED, LAST 7 DAYS/);

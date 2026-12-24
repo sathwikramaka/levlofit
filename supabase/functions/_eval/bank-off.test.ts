@@ -157,3 +157,18 @@ test('two foods side by side: the figures come from the food data', async () => 
   // A food their settings leave out is not weighed up for them, and "coffee or tea?" is no food in the data.
   for (const [who, say] of [['priya', 'Is peanut butter better than almonds?'], ['rohan', 'Coffee or tea?']]) assert.doesNotMatch((await ask(who, 'train', say)).reply, /One usual portion has/, say);
 });
+
+test('what they ate comes from the food diary, with an empty diary said plainly', async () => {
+  const { foodLogAnswer } = await import('../_shared/coach-context.ts'), day = (d: string, kcal: number, proteinG: number) => ({ day: d, kcal, proteinG, carbG: 0, fatG: 0, fiberG: 0, entries: 4 }), goal = { kcal: 1960, protein: 118 };
+  const log = [day('2026-12-22', 1812.4, 96), day('2026-12-23', 2100, 110)];
+  assert.match(foodLogAnswer('What did I eat yesterday?', log, '2026-12-24', goal) ?? '', /about 2,100 kcal and 110 g of protein, from 4 entries for yesterday\. Your targets are 1,960 kcal and 118 g/);
+  assert.match(foodLogAnswer('What did I eat last week?', log, '2026-12-24', goal) ?? '', /\*\*22\.12\.:\*\* about 1,812 kcal[^]*Days that are missing were not logged/);
+  assert.match(foodLogAnswer('How much protein did I eat today?', log, '2026-12-24', goal) ?? '', /^I see no food logged today/);
+  for (const q of ['What should I eat today?', 'What did I eat wrong?', 'How much protein is in what I ate: 2 eggs?']) assert.equal(foodLogAnswer(q, log, '2026-12-24', goal), null, q);
+  assert.equal(foodLogAnswer('What did I eat yesterday?', null, '2026-12-24', goal), null); // could not be read
+  for (const [who, say, want] of [['lata', 'I get tired climbing stairs', /^First one question/], ['lata', 'Can I take calcium tablets?', /^Ask your doctor before you start/], ['rohan', 'How do I grow taller?', /^As an adult you cannot/], ['rohan', 'My hair is falling out', /let a doctor look at it/]] as [string, string, RegExp][]) {
+    const a = await ask(who, 'train', say);
+    assert.match(a.reply, want, say);
+    assert.equal(a.calls, 0, say);
+  }
+});

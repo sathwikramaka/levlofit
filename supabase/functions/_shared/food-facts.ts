@@ -2112,7 +2112,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     const total = (d: { kcal: number; proteinG: number }) => `${Math.round(d.kcal).toLocaleString('en-US')} kcal and ${Math.round(d.proteinG)} g of protein`;
     const now = own.diary.find((d) => d.day === own.today), day = own.diary.filter((d) => d.day < own.today).pop();
     if (now) lines2.push(`Logged today: ${total(now)}.${l.proteinG && now.proteinG < l.proteinG ? ` ${Math.round(l.proteinG - now.proteinG)} g of protein is left to your target.` : ''}`);
-    else lines2.push('Nothing is logged in your food diary today.');
+    else if (!/\bno food logged\b/.test(reply)) lines2.push('Nothing is logged in your food diary today.');
     if (day && (!now || says(/\byesterday\b/i))) lines2.push(`Last logged day before that (${day.day}): ${total(day)}.`);
     if (own.diary.length > 1 && says(/\b(average[ds]?|week)\b/i)) lines2.push(`Average over the ${own.diary.length} days you logged in the last week: ${total({ kcal: own.diary.reduce((n, d) => n + d.kcal, 0) / own.diary.length, proteinG: own.diary.reduce((n, d) => n + d.proteinG, 0) / own.diary.length })}.`);
   }

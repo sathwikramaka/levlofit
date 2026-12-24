@@ -346,7 +346,7 @@ If your sessions take too long, tell me how many minutes you have and I will sho
   },
   {
     id: 'calcium', need: [/\bcalcium\b/], words: 'calcium without milk dairy curd paneer sources source foods food vegetarian vegan rich which good best more enough lactose',
-    not: /\b(?:tablets?|supplements?|dose|mg|deficien\w*|bones?|\d)/,
+    not: /\b(?:tablets?|pills?|capsules?|supplements?|dose|mg|deficien\w*|bones?|\d)/,
     fact: 'Calcium without dairy: soya drinks with added calcium, okra and leafy greens other than spinach, foods made with fortified flour, and fish eaten with the bones. Spinach has calcium the body mostly cannot use.',
     answer: `These give calcium without milk:
 
@@ -902,6 +902,58 @@ You do not need a six-pack to be fit or strong. Going very lean is hard to keep 
 
 You do not need to fail a rep to grow. The plan wants you to stop while you could still do 1 to 3 more.`,
     source: 'Levlofit coaching, from your plan\'s effort rule',
+  },
+  {
+    id: 'calcium-tablets', need: [/\bcalcium\b/, /\b(?:tablets?|pills?|supplements?|capsules?)\b/], words: 'calcium tablet tablets pill pills supplement supplements capsule capsules take need should can start good safe bones daily every day my for are', anyone: true,
+    fact: 'Calcium: adults can get enough (about 700 mg a day by the NHS) from food; more than 1,500 mg a day from tablets can upset the stomach; ask a doctor first with medicines or a condition.',
+    answer: `Ask your doctor before you start. Most adults can get enough calcium from food, and too much from tablets can cause stomach pain and diarrhoea.
+
+- **From food:** dairy if you have it, otherwise okra, leafy greens other than spinach, and soya drinks with added calcium.
+- **Worth asking about:** you eat no dairy at all, you are over 60, you had a fracture from a small fall, or you were told your bones are thin.
+- **Tell them** about every medicine you take, and about kidney stones if you had any.
+
+If a doctor already gave you calcium, keep taking it the way they told you.`,
+    source: 'NHS, calcium',
+  },
+  {
+    id: 'grow-taller', need: [/\b(?:taller|height|grow)\b/, /\b(?:taller|increase|grow|gain|add)\b/], words: 'how do can i grow taller height increase gain add more inches at after age 18 19 20 21 22 23 24 25 30 hanging stretching exercise exercises become get my',
+    not: /\b(?:muscles?|son|daughter|child|kid|boy|girl|hair|weights?|gym|chest|arms?|legs?)\b/, anyone: true,
+    fact: 'Height: about 80 percent is inherited; bones grow in length only while growth plates are open; no exercise, stretch or food makes an adult taller.',
+    answer: `As an adult you cannot. Bones grow longer only while you are growing up, and about 80% of your height comes from your genes.
+
+- **Hanging, stretching, special powders:** none of them makes adult bones longer. Save the money.
+- **What you can change:** stand and sit upright, and build your back and shoulders. That changes how tall you look.
+- **Still growing?** Eat enough, with protein in every meal, sleep well and train with good form.
+
+If you are under 18 and worried about your height, ask a doctor.`,
+    source: 'MedlinePlus Genetics, is height determined by genetics?',
+  },
+  {
+    id: 'hair-loss', need: [/\bhair\b/, /\b(?:fall\w*|loss|losing|lose|thin\w*|bald\w*|shed\w*)\b/], words: 'my hair is falling out fall loss losing lose thinning thin bald balding shedding shed why how to stop because of diet training gym creatine whey protein weight a lot too much am i does cause',
+    not: /\b(?:chemo\w*|cancer|creatine|whey|protein|steroids?)\b/, anyone: true,
+    fact: 'Hair loss: 50 to 100 hairs a day is normal; causes include family pattern, illness, stress, weight loss and low iron; a doctor finds the cause.',
+    answer: `Losing 50 to 100 hairs a day is normal. If it is clearly more, let a doctor look at it, because the cause decides what helps.
+
+- **Often it is in the family,** and has nothing to do with training.
+- **It can also be for a while,** after an illness, stress, fast weight loss or with too little iron.
+- **What you can do now:** do not eat less than your plan says, have protein in every meal, and do not lose weight faster than planned.
+- **Do not buy** tablets or oils before you know the cause. For iron, ask for a blood test first.`,
+    source: 'NHS, hair loss',
+  },
+  {
+    id: 'stairs', need: [/\b(?:stairs|steps|climb\w*|walking uphill)\b/, /\b(?:tired|breathless|out of breath|breath|exhausted|puff\w*|winded)\b/], words: 'i get tired breathless out of breath exhausted puffed winded when climbing climb stairs steps walking uphill up the why do so quickly easily after one floor am is it normal',
+    not: /\b(?:chest|pain|faint\w*|dizzy|pregnan\w*|legs? hurt)\b/, anyone: true,
+    fact: 'Breathless on stairs: common when unfit, but new or worsening breathlessness in everyday activity needs a doctor; chest tightness needs emergency help.',
+    answer: `First one question: is this new, or getting worse? Then see your doctor before you train harder. Getting out of breath in things you do every day can have a cause that should be checked.
+
+If it has been the same for a long time and you feel well otherwise, it is often fitness, and that you can train:
+
+- **Walk on most days,** at a pace where you can still talk. Add a few minutes each week.
+- **Use the stairs as practice:** one floor, slowly, with the rail, and a rest at the top. Add a floor when it feels easy.
+- **Your strength sessions** make each step cost you less.
+
+**Get emergency help at once** if you cannot get words out, your chest feels tight or heavy, or your lips turn blue or grey.`,
+    source: 'NHS, shortness of breath',
   },
   {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,

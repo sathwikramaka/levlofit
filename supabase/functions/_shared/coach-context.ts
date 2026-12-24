@@ -606,6 +606,18 @@ export function overateAnswer(message: string, gaining: boolean): string | null 
   return `No need to make up for it. Eat your normal planned meals today, with protein in each one, and train as planned.\n\nOne big day changes very little; what you do over the week counts.${gaining ? ' You are gaining weight, so it hardly matters at all.' : ''} Skipping meals or doing extra cardio to pay for it mostly leaves you hungry, and the next big meal comes sooner.`;
 }
 /** "What did I lift last week?": from their log, never from the plan (the AI read the plan out as if it had been done, 2026-12-24). */
+export function foodLogAnswer(message: string, days: FoodDay[] | null | undefined, today: string, target: { kcal: number | null; protein: number | null }): string | null {
+  const m = message.toLowerCase().replace(/[’‘]/g, "'").trim();
+  if (m.length > 80 || !days || !/^\W*(?:what (?:all )?did i eat|what have i eaten|how (?:much|many) (?:protein|calories|kcal|carbs|fat)(?: and (?:protein|calories))? (?:did i (?:eat|get|have)|have i (?:eaten|had))|show (?:me )?my food (?:log|diary))\b[a-z' ]*\W*$/.test(m)) return null;
+  const back = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
+  const when = /\byesterday\b/.test(m) ? [back(1)] : /\b(?:today|so far)\b/.test(m) ? [today] : /\b(?:week|days|log|diary)\b/.test(m) ? null : undefined;
+  if (when === undefined) return null;
+  const mine = days.filter((d) => !when || when.includes(d.day)), named = when?.[0] === today ? 'today' : when ? 'yesterday' : 'in the last 7 days', goal = target.kcal && target.protein ? ` Your targets are ${target.kcal.toLocaleString('en-US')} kcal and ${target.protein} g of protein a day.` : '';
+  if (!mine.length) return `I see no food logged ${named}, so I cannot tell you. I only know what stands in your food diary.\n\nTell me what you ate and I add it up for you, or log it in the **Diet** tab.`;
+  const line = (d: FoodDay) => `about ${Math.round(d.kcal).toLocaleString('en-US')} kcal and ${Math.round(d.proteinG)} g of protein, from ${d.entries} ${d.entries === 1 ? 'entry' : 'entries'}`;
+  return `${when ? `Your food diary has ${line(mine[0])} for ${named}.${goal}` : `This is what your food diary holds for the last 7 days:\n\n${mine.map((d) => `- **${d.day.slice(8)}.${d.day.slice(5, 7)}.:** ${line(d)}`).join('\n')}\n\n${goal.trim()}${mine.length < 7 ? ' Days that are missing were not logged.' : ''}`}\n\nI see the totals here, not each dish. The dishes are in the **Diet** tab.`.replace(/\n\n +/g, '\n\n');
+}
+/** "What did I lift last week?": from their log, or that there is none. */
 export function liftLog(message: string, lifts: LiftSummary[] | null | undefined): string | null {
   if (message.length > 90 || !/^\W*(?:what|which|how much|show)\b[^.?!]*\b(?:did i|have i|i)\b[^.?!]*\b(?:lift|lifted|bench|benched|squat|squatted|train|trained|do|done)\b[^.?!]*\b(?:last (?:week|time|session)|yesterday|this week)\b/i.test(message) || !/\b(?:lift\w*|bench\w*|squat\w*|sets?|weights?|exercises?|deadlift\w*)\b/i.test(message) || !lifts) return null;
   if (!lifts.length) return 'I see no sets logged in the last two weeks, so I cannot tell you. Your plan only shows what was meant to be done, not what you lifted.\n\nNext time, start the session in the **Workout** tab and log each set. Then I can compare your weights from week to week.';
