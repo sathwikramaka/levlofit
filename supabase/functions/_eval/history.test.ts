@@ -19,5 +19,5 @@ test('every follow-up of the bank carries the last question and answer, within 7
     assert.deepEqual(body.messages.slice(-3).map((m) => m.role), ['user', 'assistant', 'user'], key);
     assert.equal(body.messages.at(-3)!.content, before, key);
   }
-  assert.ok(followUps > 30, `${followUps} follow-ups`);
+  assert.ok(followUps > 20, `${followUps} follow-ups`);
 });

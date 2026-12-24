@@ -323,6 +323,38 @@ Your session in the app shows the rest for each exercise.`,
     source: 'Singer, Frontiers in Sports and Active Living, 2024',
   },
   {
+    id: 'rest-why', need: [/\brest\b/, /\bwhy\b/, /\b(?:so much|this much|that much|so long|too much|so many|long)\b/], words: 'why rest resting there so much this that long too many days day between sets set in my plan week workout session',
+    fact: 'Rest between sets: resting more than 60 seconds is slightly better for muscle than less, with no clear gain beyond 90 seconds. Rest days: the body adapts between sessions, not during them.',
+    answer: `Both kinds of rest are part of the training.
+
+- **Between sets:** resting longer than a minute was slightly better for muscle in a review of studies, and beyond 90 seconds it made no clear difference. You lift better in the next set.
+- **Rest days:** your body adapts between sessions, not during them. A walk or light stretching on those days is fine.
+
+If your sessions take too long, tell me how many minutes you have and I will shorten one.`,
+    source: 'Singer, Frontiers in Sports and Active Living, 2024; Levlofit Handbook',
+  },
+  {
+    id: 'calcium', need: [/\bcalcium\b/], words: 'calcium without milk dairy curd paneer sources source foods food vegetarian vegan rich which good best more enough lactose',
+    not: /\b(?:tablets?|supplements?|dose|mg|deficien\w*|bones?|\d)/,
+    fact: 'Calcium without dairy: soya drinks with added calcium, okra and leafy greens other than spinach, foods made with fortified flour, and fish eaten with the bones. Spinach has calcium the body mostly cannot use.',
+    answer: `These give calcium without milk:
+
+- **Soya drink with added calcium:** the label has to say calcium is added.
+- **Okra (bhindi) and leafy greens such as kale:** spinach does not count, because your body can use little of its calcium.
+- **Bread and other foods made with fortified flour:** check the label.
+
+The app has no calcium figures for food, so I cannot add up your day. If you have avoided dairy for a long time, ask your doctor whether you get enough.`,
+    source: 'NHS, vitamins and minerals: calcium',
+  },
+  {
+    id: 'night-food', need: [/\b(?:which|what)\b/, /\b(?:better|best|good)\b/, /\b(?:at night|before (?:bed|sleep(?:ing)?)|bedtime)\b/], words: 'which one what is better best good at night before bed sleep sleeping bedtime for me to eat food have',
+    fact: 'No food is proven better at night. The day as a whole counts.',
+    answer: `Either is fine at night. The hour does not make one food better than another: what counts is your food over the whole day.
+
+Pick the one that fits what is left of your calories and protein today, and keep it small if a full stomach keeps you awake.`,
+    source: 'Kinsey and Ormsbee, Nutrients, 2015',
+  },
+  {
     id: 'warm-up', need: [/\bwarm(?:ing)?[- ]?ups?\b/, /\b(?:need|necessary|skip|important|have to|must|why|worth)\b/], words: 'warm warming up warmup warm-up skip skipping must need gym workout workouts training session lifting weights',
     fact: 'A warm-up improved performance in 79% of the measures studied and there is little sign that it harms. The session in the app starts with one.',
     answer: `Yes, do it. In a review of 32 studies, warming up improved performance in most of the measures tested, and there was little sign that it ever does harm.

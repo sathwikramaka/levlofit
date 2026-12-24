@@ -82,6 +82,7 @@ export const kitchenRule = (k: Kitchen) => `KITCHEN (this goes before every othe
 /** How to make the foods of a table, in fixed words (the app's prepNote). [names]: foods made at home. [before]: the last answer, whose tips are not said again. */
 export function howTo(names: string[], k: Kitchen, dairy = true, before = '', oneMeal = false): string {
   const has = (re: RegExp) => names.some((n) => re.test(n)), hot = k.have.has('kettle') || k.have.has('multi_kettle');
+  const fresh = [[/^milk/, 'milk'], [/^(?:hung )?curd/, 'curd'], [/^firm tofu/, 'tofu'], [/^paneer/, 'paneer']].filter(([re]) => has(re as RegExp)).map(([, n]) => n as string);
   const tips = [
     has(/^dry oats/) && (hot || k.have.has('microwave') ? `Oats: stir into just-boiled water${dairy && (k.have.has('multi_kettle') || k.have.has('microwave')) ? ' or hot milk' : ''} and cover for 3 to 4 minutes.` : `Oats: soak overnight in ${dairy ? 'milk, curd or ' : ''}water in a covered bowl and eat them cold.`),
     has(/^dry soya chunks/) && 'Soya chunks: soak in boiling water for 10 minutes, squeeze the water out, then add salt, lemon and masala.',
@@ -89,7 +90,7 @@ export function howTo(names: string[], k: Kitchen, dairy = true, before = '', on
     has(/^(?:cooked (?:brown )?rice|cooked (?:moong|masoor) dal|boiled egg)/) && k.have.has('multi_kettle') && 'Rice, dal and eggs: cook them in the multi-purpose kettle; its manual gives the water and time.',
     has(/^(?:cooked (?:brown )?rice|boiled potato|sweet potato|green peas|mushrooms|spinach|cabbage|cauliflower|okra)/) && k.have.has('microwave') && !k.have.has('multi_kettle') && 'Rice and vegetables: microwave covered with a little water, and stir halfway.',
     has(/^milk/) && has(/^(?:banana|apple|mango|papaya)/) && k.have.has('blender') && 'Blend the milk and fruit into a smoothie.',
-    has(/^(?:milk|curd|hung curd|paneer|firm tofu)/) && !k.have.has('fridge') && `Without a fridge, buy milk, curd${has(/^firm tofu/) ? ', tofu' : ''} and paneer on the day you eat them.`,
+    has(/^(?:milk|curd|hung curd|paneer|firm tofu)/) && !k.have.has('fridge') && `Without a fridge, buy ${fresh.length > 1 ? `${fresh.slice(0, -1).join(', ')} and ${fresh.at(-1)}` : fresh[0]} on the day you eat ${fresh.length > 1 ? 'them' : 'it'}.`,
   ].filter((x) => x && !before.includes(x));
   // One meal gets a last step, so the AI's own steps, with food the table never counted, are not needed (live v90, 2026-12-24).
   if (oneMeal && names.length > 1 && !tips.some((t) => /^(?:Blend|Rice)/.test(String(t)))) tips.push('Then put everything together in a bowl and mix.');

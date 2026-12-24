@@ -4980,6 +4980,29 @@ test('"a 30-g roti" is no 30 rotis, and a plate of foods gets its total', async 
   assert.equal(say('What snack should I have before the gym with my acidity?'), null);
 });
 
+test("one meal, more protein, and rest come from the app, and only when the whole message asks for that", async () => {
+  const { mealAnswer } = await import("../_shared/food-facts.ts"), { simpleQuestion } = await import("../_shared/no-ai.ts"), { withoutDangling, withoutUnsourced } = await import("../_shared/red-flags.ts");
+  const slot = (m: string, before: string[] = []) => simpleQuestion(m, before)?.slot ?? null;
+  for (const [m, want] of [["What can I make for dinner in 10 minutes?", "dinner"], ["Just give me a breakfast with 30 g protein.", "breakfast"], ["And a snack for the evening?", "snack"], ["what should i eat for lunch today", "lunch"], ["I live in a hostel but I have an induction stove. Plan my dinner.", "dinner"]]) assert.equal(slot(m), want, m);
+  assert.equal(slot("aur raat ko?", ["Aaj kya khau?"]), "dinner");
+  for (const m of ["aur raat ko?", "What about my dinner?", "dinner?", "Swap the lunch for something without rice.", "What should I pick from the mess at lunch?", "I skipped lunch, what should I eat for dinner?", "What should I eat for dinner before my surgery?", "Should I skip dinner?"]) assert.equal(slot(m), null, m);
+  assert.equal(simpleQuestion("How do I get more protein in my hostel room?")?.kind, "gap");
+  assert.equal(simpleQuestion("How do I get more protein with kidney stones?"), null);
+  const who = (over: any = {}): any => ({ message: "What should I eat for dinner?", kcal: 2300, proteinG: 140, soyaCap: 50, last: "", person: { diet: "vegetarian", terms: [], saved: "", savedCodes: [], said: [], kitchen: null, kidney: false, ...over } });
+  const veg = mealAnswer("What should I eat for dinner?", "dinner", FACTS, who())!;
+  assert.match(veg, /^- \*\*2 rotis[^\n]*about \d+ kcal and \d+ g of protein$/m);
+  assert.doesNotMatch(veg, /chicken|egg|fish/i);
+  assert.equal(veg.match(/^- /gm)!.length, 2);
+  assert.doesNotMatch(mealAnswer("x", "dinner", FACTS, who({ terms: ["milk", "curd", "paneer"], said: ["I hate rajma"] })) ?? "", /milk|curd|paneer|rajma/i);
+  assert.doesNotMatch(mealAnswer("x", "dinner", FACTS, who({ kitchen: { have: new Set(["kettle"]), mess: [], assumed: false } })) ?? "roti", /roti|cooked rice|dal\b/i);
+  assert.equal(mealAnswer("x", "lunch", FACTS, who({ kitchen: { have: new Set(["kettle"]), mess: ["lunch"], assumed: false } })), null);
+  assert.equal(mealAnswer("x", "dinner", FACTS, who({ kidney: true })), null);
+  assert.equal(withoutDangling("Since you haven't logged meals yet, here is a plan to reach 172 g:\n\n| Meal |", "Since you haven't logged meals yet.\n\n| Meal |").trim(), "| Meal |");
+  assert.equal(withoutDangling("If it hurts.", "If it hurts."), "If it hurts.");
+  assert.equal(withoutUnsourced("Research from the ACSM indicates that resting under one minute doesn't improve strength. Rest longer.", "why?").trim(), "Rest longer.");
+  assert.match(withoutUnsourced("There is little evidence that a study found green tea helps.", "tea?"), /little evidence/);
+});
+
 test("our own clean-up leaves the dose, the paneer step and the recipe amounts in", async () => {
   const f = await import("../_shared/food-facts.ts"), { withinKitchen } = await import("../_shared/kitchen.ts"), { savedAnswer } = await import("../_shared/no-ai.ts");
   const l = (message: string): any => ({ message, kcal: 2500, proteinG: 109, soyaCap: 50, last: "", person: { terms: [] } });

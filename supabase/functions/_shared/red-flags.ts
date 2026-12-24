@@ -368,6 +368,8 @@ export function withoutOrphans(before: string, after: string): string {
   const flat = (s: string) => s.replace(/[*_`]/g, '').trim(), ITEM_MARK = /^\s*(?:[-*•]|\d+[.)])\s+/;
   const named = before.split('\n').filter((l) => ITEM_MARK.test(l) && /^\*\*[^*]+\*\*/.test(l.replace(ITEM_MARK, ''))).map((l) => ({ head: flat(/^\*\*([^*]+)\*\*/.exec(l.replace(ITEM_MARK, ''))![1]), text: flat(l.replace(ITEM_MARK, '')) }));
   let gone = false;
+  // "Quick nutrition (approx.):" whose figures the app wrote elsewhere.
+  after = after.split('\n').filter((l, i, all) => !/^\W*(?:quick |approx\w* )?nutrition(?:al)?(?: (?:info|facts|values?|summary|breakdown))?\W*(?:\([^)]*\))?\W*$/i.test(l) || /^\s*(?:[-*•|]|\d+[.)])/.test(all.slice(i + 1).find((x) => x.trim()) ?? '')).join('\n');
   const kept = after.split('\n').filter((l) => {
     const t = ITEM_MARK.test(l) ? flat(l.replace(ITEM_MARK, '')) : '';
     // "The apple adds fibre" after "**Why it works**:" says what it is about by itself.
@@ -514,8 +516,9 @@ export function withoutUnsourced(reply: string, message: string): string {
   reply = withoutPrices(withoutWindow(UNITS(reply), message), message);
   // "Finish your usual 2-litre daily target before the workout" (live v95): a day's water at once is too much.
   const FLOOD = /\b(?:finish|drink|complete|reach|hit|get)\b[^.!?]*\b(?:daily|day['’]s|whole|usual|full)\b[^.!?]*\b(?:water|target|goal|litres?|ml)\b[^.!?]*\bbefore (?:the |your |you )?(?:work-?out|session|gym|train\w*)/i;
+  const WAKING = /\bwithin \*{0,2}(?:an?|\d+(?:\s*(?:-|\u2013|to)\s*\d+)?)[ -]?(?:hours?|hrs?|min(?:ute)?s?)\*{0,2} (?:of|after) (?:waking|you wake|getting up|rising)\b/i;
   const RISK = /\b(?:increas\w*|rais\w*|higher|greater|more) (?:the |your )?(?:risk of (?:injur\w*)|injury risk)\b/i;
-  const bad = (s: string) => RISK.test(s) && !SOURCED.test(s) || FLOOD.test(s) || STUDY.test(s) && !/\b(?:no|not|limited|mixed|unclear|little|weak)\b|n['’]t\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
+  const bad = (s: string) => (RISK.test(s) || WAKING.test(s)) && !SOURCED.test(s) || FLOOD.test(s) || STUDY.test(s) && !/\b(?:no|not enough|limited|mixed|unclear|little|weak) (?:\w+ ){0,2}(?:evidence|research|stud(?:y|ies)|data|proof|results?)\b|\b(?:evidence|research|results?|data) (?:is|are) (?:still )?(?:limited|mixed|unclear|weak|thin)\b|\b(?:do(?:es)?(?: not|n['’]t)) (?:support|show|prove|suggest)\b/i.test(s) || /\bsafety notice (?:is|was) (?:off|on|not|false|true)\b/i.test(s) || /\bI (?:can|could|will|would)\b[^.!?]{0,20}\bestimate\b[^.!?]*\b(?:protein|calori\w*|macros?|kcal|figures?)\b/i.test(s);
   const out: string[] = [];
   for (const l of reply.split('\n')) {
     if (l.includes('|') || SOURCED.test(l)) { out.push(l); continue; }
@@ -614,6 +617,8 @@ export function withoutDangling(before: string, after: string): string {
   const BACK = /^\W*(?:that(?:['’]s| is| will) (?:enough|give|plenty|why)|beyond that|above that|below that|after that amount|(?:in )?that way|this way|this means|that means|these numbers|those numbers|with that|that combo)\b|\bthat (?:range|amount|number|limit)\b/i;
   const text = eachSentence(after, (s) => {
     if (/^\W*(?:add|sum) (?:them|these|it) (?:all )?(?:together|up)\W*$/i.test(s)) return '';
+    // "Since you haven't logged meals yet, here is a plan to reach 172 g" lost its main part with the figure.
+    if (/^\W*(?:since|because|although|though|while|as|if|when)\b[^,:?]*\.[*_)]*$/i.test(s) && s.split(/\s+/).length < 16 && !was.includes(flat(s))) return '';
     if (!BACK.test(s)) return s;
     const at = was.findIndex((x) => x === flat(s) || x.startsWith(flat(s).slice(0, 40)));
     return at > 0 && !now.includes(was[at - 1].slice(0, 30)) ? '' : s;

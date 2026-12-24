@@ -9,7 +9,7 @@ import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
 import { isOwnSession, spelled } from './session-table.ts';
 
 /** `about`: the question in full words, for a follow-up like "and paneer?". `wants`: what a complete answer has. */
-export type Simple = { kind: 'session' | 'figures' | 'sum' | 'why' | 'which'; about: string; wants: RegExp };
+export type Simple = { kind: 'session' | 'figures' | 'sum' | 'why' | 'which' | 'meal' | 'gap'; about: string; wants: RegExp; slot?: string };
 
 /** The question without a greeting before it or a thank you after it. */
 export const bare = (message: string) => message.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
@@ -45,6 +45,31 @@ function figures(message: string, before: string[]): string | null {
 // "What should I do in my workout today?", "show me my training week", "aaj ka workout": nothing but these words.
 const SESSION_WORDS = new Set("what what's whats is are my the show me which should do i in for at of to workout workouts session sessions training train exercise exercises gym run today today's todays tomorrow tomorrow's tomorrows this week plan schedule have will on moves aaj ka kal mera kya hai see".split(' '));
 
+// "What can I make for dinner in 10 minutes?", "just give me a breakfast with 30 g protein", "and a snack for the evening?".
+const SLOT = '(?<slot>breakfast|lunch|dinner|supper|(?:(?:evening|afternoon|morning|mid-?morning) )?snacks?)', KIND = '(?:(?:a|an|my|some|one|the|quick|easy|simple|good|nice|healthy|light|high|high-protein|protein|protein-rich|fast) )*';
+const WHEN = '(?: (?:today|tonight|now|then|in \\d+ min(?:ute)?s?|for (?:the |this )?(?:evening|today|tonight)|with (?:about |at least )?\\d+ ?g (?:of )?protein|with (?:eggs?|paneer|chicken|curd|soya chunks|dal)|ideas?|options?))*';
+const MEAL_ASK = new RegExp(`^(?:(?:what|which) (?:can|should|could|shall|do) i (?:eat|have|make|cook|prepare) (?:for|as) |what(?:'s| is) |(?:just )?(?:(?:give|suggest|show|get)(?: me)?|suggest|plan|make(?: me)?) )?${KIND}${SLOT}${WHEN}$`);
+// "How do I get more protein in my hostel room?": the foods that fit them, from the food data.
+const GAP_ASK = /^how (?:do|can|should|to) (?:i )?(?:get|eat|add|reach|hit|increase|raise|meet|complete) (?:more |enough |my |all my )*(?:daily )?protein(?: intake| target| goal| needs?)?(?: (?:in|from) (?:my |a |the )?(?:hostel|pg|room|hostel room|pg room|kitchen|food)| (?:every|each|a|per) day| daily| from food(?: only)?| today)*$/;
+function mealAsk(t: string, before: string[]): string | null {
+  if (/^(?:aur )?(?:raat|dinner) (?:ko|me|mein|ke liye)(?: kya (?:khau|khaun|khaaun|khana))?$/.test(t) && (/khau|khaun|khana/.test(t) || /\b(?:khau|khaun|khana|eat|food|diet|meal)\b/i.test(before[0] ?? ''))) return 'dinner';
+  const slot = MEAL_ASK.exec(t)?.groups?.slot;
+  // "ok and what about dinner?" in talk of food.
+  const also = new RegExp(`^(?:what|how) about (?:the |my )?${SLOT}$`).exec(t)?.groups?.slot;
+  if (also) return /\b(?:breakfast|lunch|dinner|snack|food|eat(?:ing)?|meals?|diet)\b/i.test(before[0] ?? '') ? /snack/.test(also) ? 'snack' : also === 'supper' ? 'dinner' : also : null;
+  // "dinner?" and "my lunch" alone may ask for anything; "a snack for the evening" asks for one.
+  return !slot || new RegExp(`^(?:the |my )?${SLOT}$`).test(t) || /\bmy\b/.test(t) && !/^plan/.test(t) ? null : /snack/.test(slot) ? 'snack' : slot === 'supper' ? 'dinner' : slot;
+}
+
+export const MESS_ASK = /^what (?:should|can|do|could) i (?:pick|eat|take|choose|have|get) (?:from|at|in) (?:the |my |our )?(?:hostel |college |office )?(?:mess|canteen)(?: (?:at|for) (?:lunch|dinner))?$/;
+/** The food they want something else for: "Paneer is too costly for me. What can I use instead?", "what can I eat instead of paneer?". */
+export function instead(message: string): string | null {
+  const t = bare(message);
+  const food = /^(?:the )?([a-z ]{3,24}?) (?:is|are)(?: (?:too|so|very|really|getting))* (?:costly|expensive|pricey|boring)(?: (?:for me|here|now|these days))*[.!,]? (?:so )?(?:what|which food) (?:can|should|do) i (?:use|eat|have|take|buy) (?:instead|in its place)$/.exec(t)?.[1]
+    ?? /^(?:what|which food) (?:can|should|do) i (?:use|eat|have|take) (?:instead of|in place of) ([a-z ]{3,24})$/.exec(t)?.[1];
+  return food && onlyFoods(food) ? food : null;
+}
+
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {
   if (message.length > 300 || /\n/.test(message.trim())) return null;
@@ -58,9 +83,21 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (ate && onlyFoods(ate[1])) return { kind: 'sum', about: message, wants: /\b(?:Together that is about|is left|(?:has|have) about \d)/ };
   const plate = readPlate(message);
   if (plate) return { kind: 'sum', about: message, wants: plate.verdict ? /That is enough for one meal|this meal is about \d+ g short/ : /\bhas about \d|\bhave about \d/ };
+  const slot = mealAsk(bare(spelled(message).replace(/^.{0,80}\b(?:hostel|pg|kettle|stove)\b[^.?!]*[.!]\s+/i, '')), before);
+  if (slot) return { kind: 'meal', slot, about: message, wants: /^- .*about \d[^]*^- .*about \d/m };
+  const same = /^how much of (?:that|this|it|those|them|these) (?:equals|is equal to|matches|has the same protein as|is the same as|replaces) (.+?)(?: in protein| for protein)?$/.exec(t);
+  if (same && /protein/.test(t) && onlyFoods(same[1])) return { kind: 'which', about: message, wants: /For the same protein you need about/ };
+  if (/^what (?:can|should|do) i (?:eat|have|add|take) (?:now |next |today |tonight )*(?:to )?(?:close|cover|fill|make up|finish)(?: (?:it|that|the gap|the rest|this gap))?(?: (?:now|today|tonight))*$/.test(typo)) return { kind: 'gap', about: message, wants: /^About \d+ g of protein is left today/m };
+  // "I don't want whey or any protein powder. How do I reach my protein?", "I live in a hostel, mess food only, dal chawal and sabzi. How to get protein?"
+  const [, lead, ask] = /^([^.?!]{3,120})[.!] +([^.?!]+)[?!. ]*$/.exec(message.trim()) ?? [];
+  if (ask && GAP_ASK.test(bare(ask)) && (/^i (?:do not|don['’]?t) (?:want|like|take|use)(?: to (?:take|use|buy))? (?:any )?(?:whey|protein|powders?|supplements?|or|any| )+$/i.test(lead) || /^i (?:live|stay|am) in (?:a |the |my )?(?:hostel|pg)\b[a-z, ]*$/i.test(lead))) return { kind: 'gap', about: message, wants: /^\*\*Protein foods that fit you/m };
+  if (GAP_ASK.test(typo)) return { kind: 'gap', about: message, wants: /^\*\*Protein foods that fit you/m };
   const add = /^if i add (.+?) to (?:that|it|this|my day),? how much protein (?:do i have|will i have|is (?:that|it))(?: (?:in total|then|now|total))*$/.exec(t);
   if (add && onlyFoods(add[1])) return { kind: 'sum', about: message, wants: /then comes to about \d/ };
   if (/^which (?:one |food |meal |of (?:these|them|those) )?has the (?:most|highest) protein$/.test(t)) return { kind: 'which', about: message, wants: /^The most protein in/m };
+  if (MESS_ASK.test(typo)) return { kind: 'gap', about: message, wants: /^Build the plate around protein first/ };
+  // "Paneer is too costly for me. What can I use instead?"
+  if (instead(message)) return { kind: 'gap', about: message, wants: /^For the protein in \d/m };
   if (/^why (?:is|are) my protein (?:target |goal )?(?:so |that |this )?(?:high|much|big)$|^how (?:did|do|have) you (?:work(?:ed)? out|calculated?|got|get|decided?|set) my protein(?: target| goal)?$/.test(t)) return { kind: 'why', about: message, wants: /^Your target is \d/m };
   if (/^how (?:did|do|have) you (?:work(?:ed)? out|calculated?|got|get|decided?|set) my (?:calories|calorie (?:target|goal)|kcal|energy target)$/.test(t)) return { kind: 'why', about: message, wants: /^It takes three steps/m };
   return null;

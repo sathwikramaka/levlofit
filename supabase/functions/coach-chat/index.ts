@@ -23,10 +23,10 @@ import {
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { buildFood, dayOnly, insteadAnswer, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
 import { commonFacts } from '../_shared/common-answers.ts';
-import { savedAnswer, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { bare, instead, MESS_ASK, savedAnswer, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -704,6 +704,7 @@ export default {
     const fixed = moment ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     const ready = appHelp(message) ?? byPace?.reply ?? fixed;
+    let codeDraft: string | null = null; // a meal the app put together
     // The same for a question the app's data answers whole (no-ai.ts), and for one where the code drops every word of the
     // AI's anyway (sets per muscle, a move, a swap): tried first on an empty draft, and only a complete answer counts.
     if (!ready && !health && !pain && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
@@ -718,14 +719,15 @@ export default {
       // With a health matter only the plain figure of a food needs no more than the food data.
       if (simple && (careful && !['figures', 'which'].includes(simple.kind) || (simple.kind === 'session' ? injuredAreas.size : restrictedMentions(simple.about, terms).length))) simple = null;
       if (simple) {
-        const { limits, own } = foodSheet(), text = buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
+        const { limits, own } = foodSheet(), other = instead(message), mess = MESS_ASK.test(bare(message)), meal = simple.kind === 'meal' ? mealAnswer(message, simple.slot!, figures, limits, sheet.meals) : other ? insteadAnswer(other, message, figures, limits) : mess ? messAnswer(figures, limits) : null, text = simple.kind === 'meal' || other || mess ? meal ?? '' : buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
+        if (meal) codeDraft = meal;
         // Asked the same again, the first answer did not help: the AI's turn.
         if (!simple.wants.test(text) || /\bno checked figures\b/i.test(text) || stored.some((m) => m.role === 'assistant' && (/^(?:figures|sum)$/.test(simple!.kind) ? m.content.split('\n\n')[0] === text.split('\n\n')[0] : m.content.includes(text.split('\n')[0])))) simple = null; // two questions about the same foods start alike (live v95)
       }
       codeOnly = !!replaced || simple !== null;
     }
     if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
-    let llm: LlmResult = ready || codeOnly ? { ok: true, text: ready ?? NO_DRAFT, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
+    let llm: LlmResult = ready || codeOnly ? { ok: true, text: ready ?? codeDraft ?? NO_DRAFT, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
       : await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
       // The provider counts tokens its own way: still too large, so once more with every cut and only the question.
@@ -867,7 +869,7 @@ export default {
       }
       if (!smallTalk && !pain) raw = ownSession(raw, message, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuredAreas, inputs.lifts ?? []);
       const { limits, own, person, eats, takes } = foodSheet();
-      let written = buildFood(raw, figures, limits, own, sheet.meals);
+      let written = codeDraft ?? buildFood(dayOnly(raw, message), figures, limits, own, sheet.meals);
       // A table that holds the whey itself.
       if (/^\|.*\b(?:whey|protein (?:powder|shake))\b/im.test(written)) written = written.replace(/\n+The (?:\d+ )?protein shakes? a day in your plan (?:is|are) not in this table\./, '');
       const checked = easeSore(withoutWaterRates(withSoakTimes(kitchen && first.withFood ? withinKitchen(written, kitchen, message) : written)), sore);
