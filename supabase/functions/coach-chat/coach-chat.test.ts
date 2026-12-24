@@ -4796,6 +4796,9 @@ test('no AI: the whole coach answers without a call, and hands over when the ans
   // Asked again after that very answer: the first one did not help, so the AI answers.
   const again = (t: any) => { t.coach_messages = { data: [{ role: 'assistant', content: curd.reply }, { role: 'user', content: 'How much protein is in 100 g curd?' }] }; };
   assert.ok((await run('How much protein is in 100 g curd?', again)).calls > 0, 'same question again');
+  // Another question about the same foods starts with the same line and is still the app's to answer (live v95).
+  const plate = (t: any) => { t.coach_messages = { data: [{ role: 'assistant', content: '100 g curd has about 3.5 g of protein and 61 kcal.\nYour target is not reached with it alone.\n\n*Food figures*' }, { role: 'user', content: 'Is 100 g curd enough protein for lunch?' }] }; };
+  assert.equal((await run('How much protein is in 100 g curd?', plate)).calls, 0, 'another question about the same food');
   // A food their settings exclude, a food table that did not load, a food without a figure.
   assert.ok((await run('How much protein is in 100 g curd?', (t) => { t.dietary_profiles = { data: { ...t.dietary_profiles?.data, restrictions: ['lactose', 'milk', 'curd'] } }; })).calls > 0, 'excluded food');
   assert.ok((await run('How much protein is in 100 g khandvi?')).calls > 0, 'unknown food');

@@ -715,7 +715,7 @@ export default {
       if (simple) {
         const { limits, own } = foodSheet(), text = buildFood(write(NO_DRAFT), figures, limits, own, sheet.meals).replace(NO_DRAFT, '').trim();
         // Asked the same again, the first answer did not help: the AI's turn.
-        if (!simple.wants.test(text) || /\bno checked figures\b/i.test(text) || stored.some((m) => m.role === 'assistant' && m.content.includes(text.split('\n')[0]))) simple = null;
+        if (!simple.wants.test(text) || /\bno checked figures\b/i.test(text) || stored.some((m) => m.role === 'assistant' && (/^(?:figures|sum)$/.test(simple!.kind) ? m.content.split('\n\n')[0] === text.split('\n\n')[0] : m.content.includes(text.split('\n')[0])))) simple = null; // two questions about the same foods start alike (live v95)
       }
       codeOnly = !!replaced || simple !== null;
     }
