@@ -1076,7 +1076,7 @@ class _SessionScreenState extends State<SessionScreen> {
                   controller: kg,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}(\.\d?)?$'))],
-                  decoration: const InputDecoration(labelText: 'Weight (empty for bodyweight)', suffixText: 'kg'),
+                  decoration: const InputDecoration(labelText: 'Weight in kg (empty for bodyweight)', suffixText: 'kg'),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(sheet, true), child: const Text('Log set'))),
@@ -1168,6 +1168,7 @@ class _SessionScreenState extends State<SessionScreen> {
   /// Unticks back to [setNo] and removes those sets from today's log.
   Future<void> _undoSet(String id, int setNo) async {
     final ticked = _ticked[id], sets = _today[id];
+    _stopRest(); // the rest belonged to the set that is being removed
     setState(() {
       _ticked[id] = setNo - 1;
       _today[id] = [...?_today[id]].take(setNo - 1).toList();

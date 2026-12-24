@@ -20,6 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:text="Weeks"
         android:textColor="#F0EEE9"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -28,6 +29,7 @@
         android:id="@+id/streak_level"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:text="kept"
         android:textColor="#9A9690"
         android:textSize="11sp" />
 </LinearLayout>

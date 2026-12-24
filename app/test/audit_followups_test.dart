@@ -74,6 +74,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Mark session done'), findsOneWidget);
       expect(prefs.getString('session_ticks'), isNull, reason: 'nothing left to keep');
+
+      await tester.tap(find.text('1').last);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Skip'), findsOneWidget, reason: 'resting after the set');
+      await tester.tap(find.byIcon(LvIcons.check));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Skip'), findsNothing, reason: 'the rest goes with the set it belonged to');
       await tester.pumpWidget(const SizedBox()); // stops the rest timer
     });
   });

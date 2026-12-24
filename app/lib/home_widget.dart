@@ -12,7 +12,8 @@ const _channel = MethodChannel('levlofit/widget');
 /// The widget's two lines for a day.
 ({String today, String week}) widgetLines({required String? session, required bool done, int? minutes, required int doneThisWeek, required int perWeek, required int weeksKept}) => (
       today: session == null ? (done ? 'Extra session, done' : 'Rest day') : done ? '$session, done' : [session, if (minutes != null) '$minutes minutes'].join(', '),
-      week: '$doneThisWeek of $perWeek sessions this week${weeksKept > 0 ? ', $weeksKept ${weeksKept == 1 ? 'week' : 'weeks'} kept' : ''}',
+      // No zero to look at before the week's first session.
+      week: '${doneThisWeek == 0 ? '' : '$doneThisWeek of '}$perWeek ${perWeek == 1 ? 'session' : 'sessions'}${doneThisWeek == 0 ? ' planned' : ''} this week${weeksKept > 0 ? ', $weeksKept ${weeksKept == 1 ? 'week' : 'weeks'} kept' : ''}',
     );
 
 /// Saves the lines and redraws the widget when they changed. Android only.
