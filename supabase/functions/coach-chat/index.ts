@@ -16,19 +16,19 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedFooter, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
-import { saysLittle, withoutUnsupported } from '../_shared/claims.ts';
+import { lostAnswer, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
 import { commonFacts } from '../_shared/common-answers.ts';
 import { excludedAnswer, THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
-import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { asksIfOk, cookedNotDry, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -40,7 +40,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { doctorReply, emergencyOpen, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { medicineReply, doctorReply, emergencyOpen, healthFollowUp, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
@@ -499,8 +499,11 @@ export default {
     const stored = (history.data ?? []) as (Turn & { id?: number })[];
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
     const newTopic = healthTopic(message, saved);
+    // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
+    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? medicineReply(message);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
+    if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);
     // A joint that hurts now stays with the doctor; food, sleep and training that spares it are answered, with the doctor
     // line (owner decision 2026-12-23).
     const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);
@@ -703,11 +706,12 @@ export default {
       supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
-    const kept = byPace || moment || editFrom !== null ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f))) ?? savedAnswer(message, inputs.recentUserMessages, them);
+    const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them);
+    const leftOutFood = byPace || moment || editFrom !== null || kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0);
     // Asked the same again, the first answer did not help: the AI's turn.
-    const fixed = moment ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
+    const fixed = moment ?? leftOutFood ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
-    const ready = appHelp(message) ?? byPace?.reply ?? fixed;
+    const ready = appHelp(message) ?? liftLog(message, inputs.lifts) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = null; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
     const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
@@ -808,11 +812,12 @@ export default {
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
     // Its own claims about the body and its own times and distances stay only when something checked says them too.
-    let poor = false; // hardly anything of it was left
+    let poor = false, lost = false; // hardly anything of it was left, or not the answer itself
     if (!busy && !codeOnly && !fixed && !smallTalk) {
       const kept = withoutUnsupported(raw, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, (id) => hits.some((h) => h.passage.id === id));
       if (kept !== raw) console.log(JSON.stringify({ event: 'claims_cut', from: raw.length, to: kept.length }));
-      poor = kept !== raw && saysLittle(kept.replace(NOTE, '')) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
+      lost = kept !== raw && lostAnswer(raw, kept);
+      poor = kept !== raw && (lost || saysLittle(kept.replace(NOTE, ''))) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
       raw = kept;
     }
 
@@ -939,9 +944,11 @@ export default {
       }
       if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
     }
+    // The checks after it can take the answering sentence too ("Diet Coke is fine" to someone with diabetes left "Pair it with a meal").
+    if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && saysLittle(raw.replace(NOTE, '')) && lostAnswer(wrote, raw)) poor = lost = true;
     // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
-    if (poor && !health && !pain && !raw.includes('|') && (saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
-      raw = handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false) ?? NO_SOURCE;
+    if (poor && !pain && !raw.includes('|') && (lost || saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
+      raw = handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
       console.log(JSON.stringify({ event: 'claims_fallback', handbook: raw !== NO_SOURCE }));
     }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
@@ -956,7 +963,8 @@ export default {
       const guessed = (a: string) => (fixed || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
       const text = (fixed || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(text, aboutSupplements), health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
-      return citeWeb(sourced.text, web).text + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '') + (named.length ? restrictedFooter(named) : '');
+      if (named.length) return restrictedReply(named);
+      return citeWeb(sourced.text, web).text + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     // Over the 4,000 characters a message may hold: the answer is shortened at a sentence, never the safety lines and

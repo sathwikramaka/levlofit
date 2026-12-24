@@ -655,16 +655,15 @@ It will feel too slow at first, and that is right: most of a running week is eas
   {
     id: 'hungry', need: [/\b(?:hungry|hunger|starving|bhook)\b/, /\b(?:always|constantly|all (?:the time|day)|so|still|very|stop|feel\w*|control|reduce|night)\b/], words: 'hungry hunger starving bhook always constantly all time day so still very stop feel feeling control reduce at night evening diet cutting losing weight while on after dinner',
     not: /\b(?:not|never|thirst\w*|shak\w*|dizz\w*)\b/,
-    fact: 'Some hunger is normal in a calorie deficit; protein, vegetables, fibre and enough sleep help. Constant hunger with low energy is a sign to slow the diet.',
+    fact: 'Some hunger is normal in a calorie deficit; regular meals and food with fibre help. Constant hunger with low energy is a sign to slow the diet.',
     answer: `Some hunger is normal, most of all while you lose weight. These help most:
 
 - **Protein in every meal,** also at breakfast.
-- **Fill half the plate with vegetables,** and choose whole fruit and pulses often. The fibre keeps you full.
+- **Fill half the plate with vegetables,** and choose whole fruit and pulses often. Whole grains and other food with fibre keep you full for longer.
 - **Do not save calories for the evening.** Eat your planned meals at regular times.
-- **Sleep enough.** Short nights make a diet harder.
 
 If you are hungry all day for more than a week, with poor sleep or little energy, your diet is too strict. Tell me, and we slow it down.`,
-    source: 'Levlofit Handbook, Weight change answers and Under-eating',
+    source: 'NHS, eight tips for healthy eating; Levlofit coaching guidance',
   },
   {
     id: 'iron', need: [/\biron\b/, /\b(?:enough|more|get|foods?|sources?|rich|increase)\b/], words: 'iron enough more get getting food foods source sources rich increase vegetarian vegan diet from which what',
@@ -672,12 +671,12 @@ If you are hungry all day for more than a week, with poor sleep or little energy
     fact: 'Iron from plants is less well absorbed; a vitamin C source with the meal helps, tea or coffee with it reduces absorption. Iron tablets only for a confirmed deficiency.',
     answer: `Eat iron-rich plant foods often, and help your body to take the iron up:
 
-- **Foods:** dal, chana, rajma, green leafy vegetables and whole grains.
+- **Foods:** dal, chana, rajma, dark green vegetables, wholemeal flour, nuts and dried fruit.
 - **Add vitamin C to that meal:** lemon juice on the dal, a tomato salad or a guava. Iron from plants is taken up less well, and this helps.
-- **Keep tea and coffee away from the meal.** They reduce how much you take up.
+- **Keep tea and coffee away from the meal.** Have them between meals.
 
-Do not take iron tablets on a guess: too much iron is harmful. If you are often tired or short of breath, or have heavy periods, ask a doctor for a blood test.`,
-    source: 'Levlofit Handbook, Nutrition fundamentals and Supplements',
+Do not take iron tablets on a guess: too much can be harmful. If you are often tired or have heavy periods, ask a doctor for a blood test.`,
+    source: 'NHS, the vegan diet; NHS, iron',
   },
   {
     id: 'multivitamin', need: [/\bmulti-?vitamins?\b/], words: 'multivitamin multivitamins multi-vitamin tablet tablets take need daily every day worth necessary gym',
@@ -689,7 +688,7 @@ Do not take iron tablets on a guess: too much iron is harmful. If you are often 
 - **Not sure whether you lack something?** A blood test through your doctor tells you more than a tablet.
 
 If you take medicines, are pregnant or have a health condition, ask your doctor or pharmacist first.`,
-    source: 'Levlofit Handbook, Supplements',
+    source: 'NHS, vitamins and minerals; NHS, the vegan diet',
   },
   {
     id: 'weak-side', need: [/\b(?:one|left|right) (?:arm|leg|side|hand|chest|shoulder|biceps?)\b/, /\b(?:weaker|stronger|smaller|bigger|imbalance|uneven)\b/], words: 'one left right arm leg side hand chest shoulder bicep biceps weaker stronger smaller bigger imbalance uneven other than fix',
@@ -737,6 +736,119 @@ Later exercises in the session need only one or two light sets. Short of time? C
 - **Where it hides:** pickles, papad, namkeen, instant noodles, sauces and ready meals.
 - **At home:** cook with less, and use lemon, jeera, garlic and herbs for taste. Taste first, then salt.`,
     source: 'World Health Organization, sodium reduction',
+  },
+  {
+    id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body',
+    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|\d+)\b/,
+    fact: 'Weight gain: eat a little more than you use, every day, with strength training. Slow gain, weekly check on the scale.',
+    answer: `Eat a little more than you use, every day, and lift. Fast gain is mostly fat, so go for slow and steady.
+
+- **Hit your calorie target daily.** It is in the Diet tab, and it already includes the extra food.
+- **Eat more often** if big plates are hard: a snack in the morning and one in the evening.
+- **Add food that is small but rich:** nuts, milk or curd if you have them, a spoon more oil or an extra roti.
+- **Train as planned,** so that more of the gain is muscle.
+- **Weigh in once a week.** No change after two weeks? Tell me, and we add food.`,
+    source: 'Levlofit Handbook, Weight change answers',
+  },
+  {
+    id: 'gym-time', need: [/\b(?:best|good|better|right|ideal) time\b|\b(?:morning|evening|night)\b[^.?!]*\b(?:or|better|best|vs)\b/, /\b(?:gym|train\w*|work-?out|exercis\w*|lift\w*)\b/], words: 'what is the best good better right ideal time go to gym train training workout work out exercise exercising lift lifting morning or evening night vs day of for',
+    not: /\b(?:eat|food|meal|protein|creatine|after|before|cardio|run\w*|fat|weight|long|hours?|sleep)\b/,
+    fact: 'Best time to train: the time the person can keep. In one review, habits formed more strongly in the morning and when self-chosen.',
+    answer: `The best time is the one you can keep every week. Choose it yourself, and make it the same time on each training day.
+
+If you are free to pick, the morning has one advantage: in a review of studies on habits, morning routines and routines people chose themselves became stronger habits. So if evenings often go wrong for you, try mornings.
+
+If you train late, leave some time to wind down before bed.`,
+    source: 'Smith, Healthcare, 2024; Levlofit Handbook, Sustainable habits',
+  },
+  {
+    id: 'breathing', need: [/\bbreath\w*\b/, /\b(?:squat\w*|deadlift\w*|bench|press\w*|lift\w*|reps?|sets?|weights?|training)\b/], words: 'how do i should breathe breathing breath during while when squat squats squatting deadlift deadlifts deadlifting bench press pressing lift lifting rep reps set sets weights heavy training in out hold correctly properly right way',
+    not: /\b(?:can\W?t|cannot|short\w*|out of|trouble|hard|pain|dizzy|run\w*)\b/,
+    fact: 'Breathing in lifts: in on the way down, out on the way up; no long breath holds, above all with high blood pressure.',
+    answer: `Breathe in on the way down and out on the way up, on every rep.
+
+1. **Before you move:** take a breath into your belly and make your middle firm.
+2. **Going down:** stay firm, still breathing in or with that breath.
+3. **Coming up:** breathe out as you push through the hardest part.
+
+Do not hold your breath over several reps. If you feel light-headed, stop the set and sit down. Practise it with a light weight first.`,
+    source: 'Levlofit coaching guidance',
+  },
+  {
+    id: 'cravings', need: [/\bcrav\w*\b|\bsweet tooth\b|\b(?:stop|quit) (?:eating )?(?:sweets|sugar|chocolate)\b/], words: 'how do i stop craving cravings crave sweets sweet sugar chocolate tooth quit eating at night after dinner always control have get',
+    not: /\b(?:pregnan\w*|binge\w*)\b/,
+    fact: 'Cravings: regular meals, plan the sweet instead of banning it, do not keep it within reach.',
+    answer: `You do not have to ban sweets. Plan them, and they lose much of their pull.
+
+- **Eat your planned meals at regular times.** Cravings are hardest to handle when you are very hungry.
+- **Do not keep sweets within reach** at home or at your desk.
+- **Decide on a small portion** and have it after a meal, on a plate, not from the packet.
+- **Have an easy swap ready:** a whole fruit is sweet too.
+
+When does it hit you most? Tell me the time of day, and we plan something for it.`,
+    source: 'Levlofit coaching guidance',
+  },
+  {
+    id: 'gainer', need: [/\b(?:mass|weight) gainers?\b/], words: 'is are mass weight gainer gainers good bad worth should i take buy need for me powder',
+    fact: 'A mass gainer is mostly powdered carbohydrate and protein. Food does the same.',
+    answer: `You do not need one. A mass gainer is a powder that brings calories and protein, and normal food does that too.
+
+- **Try food first:** one more snack a day, or a bigger portion of rice, roti or dal at two meals.
+- **If you still want a powder,** read the label for sugar and for the protein per serving, and count it in your day.
+
+Tell me what you eat now, and I show you where the extra food fits.`,
+    source: 'Levlofit Handbook, Supplements',
+  },
+  {
+    id: 'yoga-swap', need: [/\b(?:yoga|pilates|zumba|swim\w*|dance|dancing|cycling)\b/, /\binstead\b|\breplace\b|\bcount\w*\b|\benough\b/], words: 'can i do is yoga pilates zumba swimming dance dancing cycling instead of today today\'s my the workout session training gym count counts as enough replace alone only for me',
+    not: /\b(?:lose|weight|back|pain|pregnan\w*)\b/,
+    fact: 'Yoga, swimming and the like are fine extras but do not replace progressive strength training.',
+    answer: `Once in a while, yes. Moving is better than skipping, so enjoy it.
+
+As a fixed replacement, no: it does not load your muscles step by step the way your plan does. So keep your strength sessions as the base, and use the other as an extra on a rest day.
+
+- **Today:** do it, and take your planned session on your next free day, or just go on with the next one in your plan.
+- **If you would rather do this every week,** tell me on which day, and we see how it fits.`,
+    source: 'Levlofit Handbook, Yoga, Pilates and foam rolling',
+  },
+  {
+    id: 'fast-loss', need: [/\b\d+ ?(?:kgs?|kilos?)\b/, /\b(?:in|within) (?:a|one|1|2|two|3|three|4|four) (?:month|months|weeks?|days)\b/, /\b(?:lose|lost|loss|losing)\b/], words: 'my friend brother sister lost lose loss losing kg kgs kilo kilos in within a one 1 2 3 4 5 6 7 8 9 10 12 15 20 two three four month months week weeks days how can i want to possible safe did he she',
+    fact: 'Fast loss: much of it is water, and too strict a diet costs muscle. 0.5 to 1% of body weight a week is a sensible pace.',
+    answer: `Nobody can say how your body will do, but such fast loss is not a goal I would set. A good part of a quick drop is water, and a very strict diet costs muscle.
+
+- **A sensible pace** is 0.5 to 1% of your weight each week. At 80 kg that is about 0.4 to 0.8 kg.
+- **It lasts better** when you can still train, sleep and eat with others.
+- **Do not copy another person's diet.** You do not know what else was going on.
+
+Your plan already has a pace for your goal. Keep to it, and we look at your weight every week.`,
+    source: 'Helms, Journal of the International Society of Sports Nutrition, 2014',
+  },
+  {
+    id: 'bones', need: [/\bbones?\b/, /\b(?:strong\w*|strength\w*|healthy|weak|protect|good for|density)\b/], words: 'how do i keep my bones bone strong stronger strengthen healthy weak protect good for old age older density what exercise exercises food foods best',
+    not: /\b(?:broke\w*|fractur\w*|pain|broth|osteopor\w*|tablets?|supplements?)\b/, anyone: true,
+    fact: 'Bones: weight-bearing exercise and progressive strength training have a small but real effect on bone density in women after menopause; calcium and vitamin D from food and sun.',
+    answer: `Load them, and feed them. A review of 75 studies found that exercise helps bone density at the spine and hip in women after menopause. The effect is small, but real.
+
+- **Strength training:** your plan's sessions, with a little more weight over time.
+- **Exercise on your feet:** brisk walking or stairs on the other days.
+- **Calcium every day:** from dairy if you have it, otherwise from okra, leafy greens other than spinach and drinks with added calcium.
+- **Vitamin D:** sunlight is the main source. If you are rarely outside, ask your doctor about a test.
+
+If you have broken a bone from a small fall, or have been told your bones are thin, see your doctor before you lift heavier.`,
+    source: 'Shojaa, Frontiers in Physiology, 2020; Levlofit Handbook, Training for women',
+  },
+  {
+    id: 'whey-amount', need: [/\b(?:whey|protein (?:powder|shakes?))\b/, /\bhow (?:many|much)\b|\b\d (?:scoops?|shakes?)\b/], words: 'how many much scoops scoop whey protein powder shake shakes can should i take have drink per a day daily 1 2 3 4 is are ok safe too',
+    not: /\b(?:in|does|contain\w*|cost|price|kidneys?)\b/,
+    fact: 'Protein powder: only as much as closes the gap to the day\'s protein target; food first.',
+    answer: `Only as many as you need to close the gap to your protein target. Powder has no extra effect beyond the protein in it.
+
+1. **Look at your day:** the Diet tab shows your target and what your meals bring.
+2. **Read the label** for the protein in one scoop. Tubs differ.
+3. **Fill what is missing,** and no more. If you need several scoops every day, your meals need the change, not the shaker.
+
+Is your plan set up with a powder? Then it already counts it. You can see that under Food in **Build my plate**.`,
+    source: 'International Society of Sports Nutrition, protein and exercise, 2017',
   },
   {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
@@ -842,6 +954,7 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
   // "Is whey safe for my kidneys?", then "When should I drink it?"
   const t = flat(message).replace(/\bit\b/, (it) => (/\bwhey\b/i.test(before) && /\b(?:drink|take|have|need|use)\b/i.test(message) ? 'whey' : it)), said = topicsOf(t);
+  if (p.conditions.includes('diabetes') && /^(?:what|which|how much|can i (?:eat|have)|is) (?:kind of |type of |much )?(?:brown |white |basmati )?(?:rice|chawal)\b/.test(t) && t.length < 60) return `Rice raises your blood sugar, so the portion matters more than the kind.${RICE_SUGAR.slice(RICE_SUGAR.indexOf('\n\n'))}\n\n*Source: American Diabetes Association, carbohydrates.*`;
   if (said.length !== 1) return null;
   // "I like running before sunrise.": told, not asked.
   if (!message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
@@ -852,6 +965,7 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   const sugar = p.conditions.includes('diabetes');
   if (/^(?:carbs-night|stop-rice)$/.test(c.id) && sugar) return `${RICE_SUGAR}\n\n*Source: American Diabetes Association, carbohydrates.*`;
   if (c.id === 'jaggery' && sugar) return `${SUGARS}\n\n*Source: American Diabetes Association, carbohydrates; World Health Organization, healthy diet.*`;
+  if (c.id === 'sugar-limit' && p.health) return `${sugar ? 'With diabetes, your limit is your own. It depends on your medicine and your readings, so agree on it with your doctor or dietitian.' : 'With your health condition, ask your doctor whether your own limit is lower.'}\n\nFor everyone, the World Health Organization sets the upper limit at 10% of the day\'s energy, and less is fine.\n\n- **It counts all of these:** sugar in tea and sweets, honey, jaggery, soft drinks and also fruit juice.\n- **Easiest place to start:** sweet drinks, and one spoon less in every cup of tea.${sugar ? '\n\nOnly low blood sugar is different: then follow what your doctor told you.' : ''}\n\n*Source: World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;

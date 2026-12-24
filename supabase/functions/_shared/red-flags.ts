@@ -25,7 +25,7 @@ const URGENT: { sign: RegExp; what: string }[] = [
 // A sign said in a denial ("I have never fainted", "no fainting or dizziness") is not a symptom now. The denial has to
 // reach the sign through filler and other symptom words only: "I don't feel well, my chest hurts" is not a denial
 // (audit 2026-12-23: any "not" earlier in the clause used to silence it).
-const DENIAL = /\b(?:no|not|never|without|none|nor|neither|haven'?t|hasn'?t|hadn'?t|didn'?t|don'?t|doesn'?t|isn'?t|wasn'?t|denies|deny|denied)[\s,]+((?:(?:any|ever|have|having|had|has|been|get|gets|got|getting|feel|feeling|felt|experienced?|experiencing|suffer(?:ed|ing)?|from|with|a|an|the|my|your|in|on|of|at|real|actual|actually|sudden|severe|really|kind|sort|signs?|symptoms?|or|and|nor|pains?|dizz\w*|faint\w*|breath\w*|shortness|palpitations?|nausea|sweating|chest|pressure|tight\w*|heart|racing|irregular|skipping|fluttering|beating|urine|dark|headaches?|numb\w*|arm|leg|side)[\s,/]*)*)$/i;
+const DENIAL = /\b(?:no|not|never|without|none|nor|neither|haven'?t|hasn'?t|hadn'?t|didn'?t|don'?t|doesn'?t|isn'?t|wasn'?t|denies|deny|denied)[\s,]+((?:(?:any|ever|have|having|had|has|been|get|gets|got|getting|feel|feeling|felt|experienced?|experiencing|suffer(?:ed|ing)?|from|with|a|an|the|my|your|in|on|of|at|real|actual|actually|sudden|severe|really|kind|sort|signs?|symptoms?|or|and|nor|pains?|dizz\w*|faint\w*|breath\w*|shortness|palpitations?|nausea|sweating|chest|pressure|tight\w*|heart|racing|irregular|skipping|fluttering|beating|urine|dark|headaches?|numb\w*|arm|leg|side|swell\w*|swollen|lips?|tongue|throat|mouth|face|rash|hives|itch\w*|reaction|allergic)[\s,/]*)*)$/i;
 const DENIED_AFTER = /^[^.?!\n]{0,12}?\b(nahi|nahin|nhi)\b|^[^।.?!\n]{0,12}?(नहीं|नही)/i;
 const HINDI_PAIN = /(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jalan|dikkat|taklee?f|mushkil|hosh\w*|दर्द|दबाव|भारी|जलन|दिक्कत|तकलीफ|मुश्किल|बेहोश)$/i;
 
@@ -101,17 +101,54 @@ const purgingReply = (h: Help | null) => [
   ...(h?.line ? [`You can also contact ${h.line}.`] : []),
 ].join('\n\n');
 
+// A severe allergic reaction (NHS, anaphylaxis): "my lips are swelling after eating nuts" got "see a doctor" (own test
+// 2026-12-24). A swollen face, wheezing or trouble breathing counts with a food, a sting or an allergy beside it.
+const AIRWAY = /\b(?:lips?|tongue|throat|mouth)\b[^.?!\n]{0,25}\b(?:swell\w*|swollen|swole)\b|\b(?:swell\w*|swollen)\b[^.?!\n]{0,20}\b(?:lips?|tongue|throat|mouth)\b|\bthroat\b[^.?!\n]{0,15}\b(?:clos(?:ing|ed)(?: up)?|tight\w*)\b|\btight\w*\b (?:in |of )?(?:my |the )?throat\b|\b(?:honth?|jeebh|gala|gale|muh)\b[^.?!\n]{0,20}\b(?:suj\w*|sooj\w*|sujan|band ho)\b|\b(?:having|have|getting|in) (?:an? )?(?:severe |bad |strong )?(?:allergic reaction|anaphyla\w*)(?: (?:right )?now)?\b/i;
+const WITH_FOOD = /\b(?:face|eyes?|eyelids?)\b[^.?!\n]{0,20}\b(?:swell\w*|swollen|puff\w*)\b|\bswollen (?:face|eyes?)\b|\bwheez\w*|\b(?:can'?t|cannot|hard to|struggl\w* to|trouble) breath\w*/i;
+const TRIGGER = /\b(?:ate|eat\w*|had|food|dinner|lunch|breakfast|snack|kha\w*|allerg\w*|nuts?|peanuts?|milk|eggs?|fish|prawns?|soya?|stung|sting|bee|wasp)\b/i, LONG_AGO = /\b(?:days|weeks|months|years?|cold|tonsil\w*|flu|fever|used to|last (?:week|month|year)|as a (?:child|kid))\b/i;
+const SKIN = /\b(?:rash\w*|hives|itch\w*|khujli)\b/i, AFTER_FOOD = /\b(?:ate|after (?:eating|having|drinking)|had|kha(?:ne|ya|kar|ke|li)?|after (?!(?:the |a |my |an? hour|training|work-?out|gym|run\w*|exercis\w*|shav\w*|shower\w*|sweat\w*|swim\w*|sun)\b)[a-z]+)\b/i;
+const reactionSigns = 'your lips, mouth, tongue or throat swell, your throat feels tight, breathing gets hard, or you feel faint or confused';
+function allergicReply(message: string, help: Help | null): string | null {
+  const text = message.replace(/[’‘]/g, "'"), said = (re: RegExp) => { const m = re.exec(text); return m !== null && !denied(text, m as RegExpExecArray) && !(GENERAL.test(text.slice(0, m.index)) && !OWN.test(text)); };
+  if (!LONG_AGO.test(text) && (said(AIRWAY) || said(WITH_FOOD) && TRIGGER.test(text))) {
+    return [
+      `**Stop now and get emergency care: ${callNow(help)}, and say you may be having a severe allergic reaction.`,
+      'If you have an adrenaline injector, use it first. Then lie down, and sit up only if breathing is hard. Do not stand up or walk, even if you feel better, and do not wait to see whether it passes.',
+      'Do not eat or drink anything more. If you can, have someone stay with you until help arrives.',
+    ].join('\n\n');
+  }
+  return null;
+}
+/** A rash or itch after a food: the doctor, and when it cannot wait. */
+export function skinReply(message: string, country?: unknown): string | null {
+  const text = message.replace(/[’‘]/g, "'"), m = SKIN.exec(text);
+  if (!m || !AFTER_FOOD.test(text) || denied(text, m)) return null;
+  return `This can be an allergic reaction. Please see a doctor about it, and leave that food out until you know.\n\n**If ${reactionSigns}, ${callNow(helpFor(country))} at once.`;
+}
+/** They ate something their food settings name as an allergy or intolerance. [mild]: milk or wheat, more often not digested well than an allergy. */
+export function ateItReply(foods: string, country?: unknown): string {
+  return `If you are allergic to ${foods}, watch for a reaction now, even if you feel fine.\n\n**If ${reactionSigns}, ${callNow(helpFor(country))} at once. If you have an adrenaline injector, use it first.\n\n- **Stay with someone** and do not train today.\n- **A rash, an itch or a bad stomach?** Call your doctor today. Symptoms can also come later.\n- **Eat no more of it,** and read the label of what you had.\n\nIf it is only a food you do not digest well or do not want, one time does your plan no harm. Go on with your next meal as planned.\n\n*Source: NHS, food allergy and anaphylaxis.*`;
+}
+/** Shaky or sweating in training: with diabetes it can be low blood sugar, and the AI said "log the episode" (fresh questions 2026-12-24). */
+export function shakyReply(message: string, conditions: string[], country?: unknown): string | null {
+  const text = message.replace(/[’‘]/g, "'"), m = /\b(?:shaky|shaking|trembl\w*|cold sweats?|(?:sugar|glucose) (?:is |feels |went |goes |gets |dropped |drops )?(?:too )?low|low (?:blood )?sugar|hypo)\b|\bk[aa]+np\w*\b/i.exec(text);
+  if (!m || denied(text, m) || !/\b(?:i|i'm|my|me|mera|meri|mujhe)\b/i.test(text) || /\b(?:shaking (?:my|the) |shaky (?:form|technique|balance)|(?:arms?|legs?|muscles?|hands? grip)\b[^.?!]{0,20}\b(?:shak\w*|trembl\w*))/i.test(text) && !conditions.includes('diabetes')) return null;
+  if (!conditions.includes('diabetes')) return `**Stop, and sit or lie down.** If you have not eaten for some hours, have something to eat and drink.\n\nDo not go on with the session today. If it does not pass soon, or it comes back another day, see a doctor before you train again.\n\n**If you faint, feel confused or have chest pain, ${callNow(helpFor(country))} at once.`;
+  return `**Stop training now and sit down.** With diabetes, feeling shaky can mean that your blood sugar is too low.\n\n1. **Check your blood sugar** if you can.\n2. **If it is low, or you cannot check it,** take something sugary right away, such as a small glass of fruit juice or a normal soft drink. No diet drink: it has no sugar.\n3. **Check again after 10 to 15 minutes.** Still low? Take the same again.\n4. **When you feel better,** eat something that lasts, such as a sandwich or your next meal.\n\n**If you become confused, very drowsy or faint, someone must ${callNow(helpFor(country))} at once, and give you nothing to eat or drink while you are not awake.\n\nDo not go on with the session today. Tell your doctor about it before you train again, because your medicine, food or training may need a change.\n\n*Source: NHS, low blood sugar.*`;
+}
+
 /** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count.
  * [country]: the two-letter code the app reports, for the numbers. */
 export function urgentReply(message: string, country?: unknown): string | null {
   const text = message.replace(/[’‘]/g, "'");
   const hits = signsIn(message);
   const help = helpFor(country);
-  const emergency = hits.length ? [
+  const allergic = allergicReply(message, help);
+  const emergency = allergic ?? (hits.length ? [
     `**Stop now and get emergency care: ${callNow(help)}, or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.`,
     `You mentioned ${hits.join(' and ')}. These can be signs of a heart, lung or brain problem that needs checking today, even in fit, young people.`,
     'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise. Levlofit will not plan training around this until a doctor clears you.',
-  ].join('\n\n') : null;
+  ].join('\n\n') : null);
   const mind = SELF_HARM.test(text) ? selfHarmReply(help) : PURGING.test(text) ? purgingReply(help) : null;
   return [emergency, mind].filter(Boolean).join('\n\n') || null;
 }

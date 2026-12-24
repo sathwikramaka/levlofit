@@ -3,7 +3,7 @@
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { commonAnswer } from './common-answers.ts';
-import { SUPPLEMENTS } from './coach-context.ts';
+import { plurals, SUPPLEMENTS } from './coach-context.ts';
 import { onlyFoods, readPlate, recipeAsk } from './food-facts.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
 import { english, isOwnSession, spelled } from './session-table.ts';
@@ -72,12 +72,14 @@ export function dayAsk(message: string): boolean {
 // "I don't like oats. Change breakfast.", "Swap the lunch for something without rice."
 const SWAP_MEAL = /^(?:(?:i (?:do not|don['’]?t|dont) (?:like|want|eat|have) [a-z ]{3,20}[.,!]? (?:so |please )?)?(?:please )?(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner)|(?:change|swap|replace)(?: the| my)? (?:breakfast|lunch|dinner) (?:for|to|with) (?:something|one|a meal|anything) without (?:any )?[a-z ]{3,20})$/;
 /** "Is peanut butter good for me?" from someone who leaves peanuts out: the AI told them to log a spoon of it (fresh questions 2026-12-24). */
-export function excludedAnswer(message: string, foods: string[]): string | null {
-  if (!foods.length || message.length > 90 || !/^(?:is|are|can|could|should|may|how about|what about|do i need)\b/.test(bare(message)) || /\b(?:instead|replac\w*|without|recipe|allerg\w*|why|remove|change|settings?)\b/i.test(message)) return null;
-  const all = foods.filter((f) => !foods.some((x) => x !== f && x.includes(f))), one = all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
-  return `Your food settings leave out ${one}, so I do not suggest it. If you are allergic, stay away from it, also in small amounts, and read the label of ready-made food.
+export function excludedAnswer(message: string, foods: string[], allergy: boolean): string | null {
+  const t = bare(message);
+  if (!foods.length || message.length > 90 || /\b(?:instead|replac\w*|without|recipe|allerg\w*|why|remove|change|settings?|ate|had|eaten|and|with|or|vs|than|plus)\b|[,+&]/i.test(t)
+    || !/^(?:is|are|can|could|should|may|how about|what about|do i need|how (?:much|many)|what is the|when|which|protein|calories)\b|\bkha(?:na|u|un|o|yu)?\b|\b(?:sakt[aei]|acch?[aie]|theek|sahi|le lu)\b/i.test(t)) return null;
+  const one = plurals(foods.filter((f) => !foods.some((x) => x !== f && x.includes(f)))), them = /s$/.test(one) ? 'them' : 'it';
+  return `Your food settings leave out ${one}, so I do not suggest ${them}.${allergy ? ` If you are allergic, stay away from ${them}, also in small amounts, and read the label of ready-made food.` : ''}
 
-Has that changed? Update it under Food in **Build my plate**, and I plan with it from then on. Or ask me what to have in its place.`;
+Has that changed? Update it under Food in **Build my plate**, and I plan with it from then on. Or ask me for a snack or a meal that fits you.`;
 }
 export const AFTER_TOO = /^(?:show|what(?:'s| is))? ?(?:me )?(?:my |the )?(?:today's )?(?:work-?out|session)(?: (?:for )?today)? and what (?:to|should i|can i|do i) eat after(?:wards?| it| that)?$/;
 export const ROTI_ASK = /^(?:how many (?:rotis?|chapatis?) (?:should|can|do|must) i (?:eat|have|take)|(?:rotis?|chapatis?) kitni (?:khau|khaun|khaani chahiye|khani chahiye|khana chahiye)|kitni (?:rotis?|chapatis?) (?:khau|khaun|khaani chahiye|khani chahiye))(?: (?:at|for|in|per|a) (?:a |one )?(?:lunch|dinner|meal|day)| daily)*$/;

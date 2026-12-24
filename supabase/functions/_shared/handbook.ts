@@ -360,9 +360,12 @@ function trimToSentence(text: string, max: number): string {
  * review, and never one that [allowed] rejects (for example a food this person must not eat). Null when nothing fits,
  * so the caller keeps its normal "busy" answer.
  */
-export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2, busy = true): string | null {
+export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2, busy = true, ask = ''): string | null {
+  // Outside a busy hour a passage has to be about the question: "is mass gainer good?" got one on sweat.
+  const want = [...new Set(tokens(ask))].filter((w) => !/^(?:good|bad|best|better|need|want|time|way|day|today|much|many|work|start|help|make|know|feel|thing|okay|really)$/.test(w));
+  const about = (p: { text: string }) => { const has = new Set(tokens(p.text)); return want.filter((w) => has.has(w)).length > want.length / 2; };
   const use = hits
-    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text))
+    .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text) && (busy || about(p)))
     .slice(0, max);
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);

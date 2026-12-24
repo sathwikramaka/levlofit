@@ -46,7 +46,10 @@ const SYMPTOMS: RegExp[] = [
 ];
 // Changing, missing or dosing a medicine is a doctor's matter whatever is saved; so are insulin and a sugar or blood
 // pressure reading.
-const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:bp|blood pressure|thyroid|sugar|diabetes) (?:tablets?|pills?)|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:(?:bp|blood pressure|thyroid|sugar|diabetes|my|the|these) (?:tablets?|pills?))|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+/** "Can I skip my tablets if I exercise?": the doctor line, and what holds until then. */
+export const medicineReply = (message: string): string | null => (MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
+  ? `${DOCTOR_REPLY} Until then, do not skip, stop or change a medicine on your own, also not on training days.` : null);
 const INSULIN = /\binsulin\b(?! (resistan|sensitiv|spike))/i;
 const READING = /\b(my|fasting|blood) (blood |fasting )?(sugar|glucose|bp|pressure)\b(?! (intake|limit|target))[^.?!\n]{0,20}\b\d{2,3}\b(?!\s*(g|gm|grams?|kcal|%)\b)|\b(bp|blood pressure)\b[^.?!\n]{0,12}\b\d{2,3}\s*(\/|over)\s*\d{2,3}\b/i;
 // Someone else's condition is never the saved one.

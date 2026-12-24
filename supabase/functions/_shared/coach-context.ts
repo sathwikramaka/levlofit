@@ -398,6 +398,7 @@ const FOOD =
 /** Where things are logged: the app's own steps (docs/product/APP_FLOW.md), as the AI made up icons and options. */
 export function appHelp(message: string): string | null {
   const m = message.toLowerCase();
+  if (m.length < 90 && /^\W*(?:please |can you |could you |will you )*(?:order|buy|book|deliver)\b[^.?!]*\b(?:food|meals?|lunch|dinner|breakfast|snacks?|groceries|pizza|supplements?|whey|gym|trainer|for me)\b/.test(m)) return 'I cannot order, buy or book anything. I can plan the meal for you, though: tell me which one it is and where you will get it, at home, in a mess or from a restaurant.';
   if (m.length <= 140 && /\b(?:it|app|levlofit|you)\b[^.?!]*\b(?:track|measure|show|count|monitor|record|read)\b[^.?!]*\b(?:heart ?rate|pulse|calories (?:i )?burn\w*|distance|sleep|steps)\b/.test(m) && !/\bhow (?:much|many|do|can)\b/.test(m)) return `${/\bsteps\b/.test(m) ? 'Yes, your steps.' : 'No.'} The app shows your daily steps from Health Connect once you allow it. It does not measure heart rate, calories burnt, distance or sleep. In a session go by effort: how many good reps you had left, or whether you could still talk on a run.`;
   if (m.length > 140 || !/\b(?:where|how)\b[^.?!]*\b(?:log|add|enter|record|track|save|put|note)\b/.test(m) || /\bhow (?:much|many|often)\b|\bnot in the app\b|\b(?:can['’]?t|cannot|can not) find\b|\bput on\b|\b(?:more|some|extra) weight\b|\badd weight\b/.test(m)) return null;
   if (/\b(?:food|meals?|breakfast|lunch|dinner|snacks?|calories|protein|what i (?:eat|ate))\b/.test(m)) return 'For a meal from your plan, open the **Diet** tab and tap **Ate it** on that meal. For anything else, open **More**, then **Food diary**: pick the meal, search the food or scan its barcode, and enter the grams.';
@@ -601,8 +602,14 @@ ${next}${health ? '\n\nBecause you have a health condition saved, tell your doct
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();
   if (m.length > 200 || !/\b(?:over ?ate|ate (?:way |far |so )?too much|binged|(?:had|ate) (?:a |my )?(?:big |huge )?cheat (?:day|meal)|zyada kha (?:liya|li))\b/.test(m) || /\b(?:stop|avoid|why|always|every|often|keep|purge\w*|vomit\w*|guilty)\b/.test(m)
-    || !/\b(?:skip\w*|fast(?:ing)?|starve|eat less|compensate|make up|burn|what (?:should|do|can|now)|should i|now)\b/.test(m)) return null;
+    || !/\b(?:skip\w*|fast(?:ing)?|starve|eat less|compensate|make up|burn|what (?:should|do|can|now)|should i|now)\b/.test(m) && !/^\W*(?:i|we) (?:over ?ate|ate (?:way |far |so )?too much|binged)(?: (?:yesterday|today|last night|at [\w ]{3,25}|on (?:sun|satur)day))?\W*$/.test(m)) return null;
   return `No need to make up for it. Eat your normal planned meals today, with protein in each one, and train as planned.\n\nOne big day changes very little; what you do over the week counts.${gaining ? ' You are gaining weight, so it hardly matters at all.' : ''} Skipping meals or doing extra cardio to pay for it mostly leaves you hungry, and the next big meal comes sooner.`;
+}
+/** "What did I lift last week?": from their log, never from the plan (the AI read the plan out as if it had been done, 2026-12-24). */
+export function liftLog(message: string, lifts: LiftSummary[] | null | undefined): string | null {
+  if (message.length > 90 || !/^\W*(?:what|which|how much|show)\b[^.?!]*\b(?:did i|have i|i)\b[^.?!]*\b(?:lift|lifted|bench|benched|squat|squatted|train|trained|do|done)\b[^.?!]*\b(?:last (?:week|time|session)|yesterday|this week)\b/i.test(message) || !/\b(?:lift\w*|bench\w*|squat\w*|sets?|weights?|exercises?|deadlift\w*)\b/i.test(message) || !lifts) return null;
+  if (!lifts.length) return 'I see no sets logged in the last two weeks, so I cannot tell you. Your plan only shows what was meant to be done, not what you lifted.\n\nNext time, start the session in the **Workout** tab and log each set. Then I can compare your weights from week to week.';
+  return `Your best set of each move you logged in the last two weeks:\n\n${lifts.map((l) => `- **${l.move}:** ${l.bestSet} (last trained ${l.lastDate.slice(8)}.${l.lastDate.slice(5, 7)}.${l.sessions > 1 ? `, ${l.sessions} sessions` : ''})`).join('\n')}\n\nNext session, aim for one more rep on one of them, or the next small weight once every set reaches the top of your range.`;
 }
 export const APP_LIMITS = 'Food is logged with Ate it on a planned meal in Diet, or in Food diary in More; training by starting the session in Workout; weight in Progress. The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep: never say it does.';
 const TABS = new Set(['today', 'workout', 'diet', 'progress', 'more', 'protocol', 'handbook', 'five']); // Protocol and Handbook are pages in More
@@ -718,7 +725,7 @@ export function isFoodTalk(question: string, recentUserMessages: string[] = []):
 const RESTRICTION_TERMS: Record<string, string[]> = {
   lactose: ['milk', 'curd', 'dahi', 'paneer', 'cheese', 'yogurt', 'yoghurt', 'whey', 'lassi', 'buttermilk', 'khoa', 'casein', 'ice cream', 'ghee', 'butter', 'cream', 'kheer', 'raita', 'chaas', 'chaach', 'kadhi', 'rabri', 'malai', 'mawa', 'shrikhand', 'milkshake', 'custard'],
   gluten: ['wheat', 'atta', 'maida', 'roti', 'chapati', 'paratha', 'naan', 'bread', 'barley', 'rye', 'seitan', 'pasta', 'suji', 'rava', 'dalia', 'sooji', 'semolina', 'daliya', 'vermicelli', 'seviyan', 'phulka', 'puri', 'poori', 'kulcha', 'bhatura', 'toast', 'oats', 'oatmeal', 'oat flour', 'oat bran', 'oat milk', 'muesli', 'granola', 'noodles', 'bulgur', 'couscous', 'rusk', 'upma', 'samosa'],
-  peanut: ['peanut', 'groundnut', 'moongphali', 'peanut butter', 'nut butter', 'mixed nuts'],
+  peanut: ['peanut', 'groundnut', 'moongphali', 'moongfali', 'mungfali', 'mungphali', 'singdana', 'shengdana', 'chikki', 'satay', 'peanut butter', 'nut butter', 'mixed nuts'],
   tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot', 'pista', 'nuts', 'nut butter', 'macadamia', 'nutella'],
   soy: ['soy', 'soya', 'tofu', 'edamame', 'soya chunks', 'tempeh', 'soybean', 'soyabean', 'meal maker', 'mealmaker', 'miso', 'nutrela'],
   egg: ['egg', 'omelette', 'omelet', 'bhurji', 'anda'],
@@ -773,6 +780,20 @@ export function restrictedTerms(diet: Json | null): string[] {
   return [...terms];
 }
 
+/** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
+export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));
+/** The foods in a message that their settings name as an allergy or intolerance (not the diet they chose). Milk and wheat are more
+ * often badly digested than an allergy, so with those alone only a mistake counts ("I had curd for lunch" is no alarm). */
+export function ateExcluded(message: string, diet: Json | null): string | null {
+  if (!/\b(?:ate|eaten|had|drank|drunk|swallowed|finished|consumed|tasted)\b|\bkha (?:li|liya|liye|gaya|gayi)\b|\bkhaya\b|\bpee? (?:li|liya)\b|\bpi (?:li|liya)\b/i.test(message) || /\b(?:never|used to|last (?:year|month)|as a (?:child|kid)|years ago|if i had|before i)\b/i.test(message)) return null;
+  const own = allergyTerms(diet);
+  const foods = restrictedMentions(message, own, false), told = foods.filter((f) => !foods.some((x) => x !== f && x.includes(f)));
+  const mild = foods.every((f) => [...RESTRICTION_TERMS.lactose, ...RESTRICTION_TERMS.gluten].includes(f));
+  if (!told.length || mild && !/\b(?:mistake\w*|accident\w*|galti|oops|by error|did ?n['’]?t know|is (?:that|it) (?:ok\w*|bad|fine|a problem)|what (?:now|should i do))\b/i.test(message)) return null;
+  return plurals(told);
+}
+/** "peanut, egg" as people say it: "peanuts and eggs". */
+export const plurals = (foods: string[]) => { const all = foods.map((f) => (/(?:nut|almond|cashew|pistachio|pecan|egg|prawn|shrimp|crab|oyster|mussel|clam|soybean|soyabean)$/.test(f) ? `${f}s` : f)); return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]; };
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A food that is turned down ("Levlofit never suggests beef", "skip the pork") is a refusal, not a suggestion (live
@@ -901,8 +922,9 @@ export function withoutNeedlessRefusals(reply: string, terms: string[], said: st
   const text = renumbered(out).join('\n').trim();
   return text || reply;
 }
-export function restrictedFooter(mentions: string[]): string {
-  return `\n\n**Check:** this reply mentions ${mentions.join(', ')}, which your food settings exclude. Skip ${mentions.length > 1 ? 'them' : 'it'} and pick something you can eat.`;
+/** In place of a draft that keeps offering what they must not eat: a warning under it was not enough (a peanut allergy and "log a tablespoon of peanut butter", 2026-12-24). */
+export function restrictedReply(mentions: string[]): string {
+  return `Your food settings leave out ${plurals(mentions.filter((f) => !mentions.some((x) => x !== f && x.includes(f))))}, and my answer kept coming back to that, so I am not showing it.\n\nAsk me for a meal, a snack or a protein food that fits you, and I plan it from what you do eat.`;
 }
 
 // ---- memory: facts the coach suggests and the person confirms --------------------------------------------
