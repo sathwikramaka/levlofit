@@ -4857,7 +4857,22 @@ test('no AI: with a health matter only the plain figure of a food skips the AI',
   assert.equal(await run('Can I swap the goblet squat today?', () => {}), 0, 'healthy');
   assert.equal(await run('Should I take creatine?', () => {}), 0, 'healthy');
   for (const [who, over] of people) {
-    for (const m of ['Can I swap the goblet squat today?', 'Should I take creatine?', 'What should I eat before my workout?', 'Why is my protein target so high?']) assert.ok(await run(m, over) > 0, who + ': ' + m);
+    for (const m of ['What should I do in my workout today?', 'Can I swap the goblet squat today?', 'Should I take creatine?', 'What should I eat before my workout?', 'Why is my protein target so high?']) assert.ok(await run(m, over) > 0, who + ': ' + m);
     assert.equal(await run('How much protein is in 100 g curd?', over), 0, who + ': a figure');
   }
+});
+
+test('live v94: "is this lunch enough protein?" gets the sum, the gap and what closes it', async () => {
+  const { simpleQuestion } = await import('../_shared/no-ai.ts');
+  const m = 'Is dal, rice and curd from the mess at lunch enough protein?', limits = { message: m, person: {} };
+  const reply = built('**No – a typical mess plate will fall short.**\n- **Dal (≈200 g cooked)** – about 14 g protein\n- **Rice (≈150 g cooked)** – about 4 g\n- **Curd** – 3 g\nThe mess plate is close, but the margin is thin.', limits);
+  assert.match(reply, /dal has[^\n]*rice has[^\n]*curd has[^\n]*\nTogether that is about \d+ kcal and 14 g of protein\. Your target of 172 g over 4 meals is about 43 g each, so this meal is about 29 g short\./, reply);
+  assert.doesNotMatch(reply, /^- [^\n]*(?:curd|dal):/m, 'what is on the plate is not offered again');
+  assert.match(reply, /Protein foods that fit you, per serving/);
+  assert.doesNotMatch(reply, /is close|margin/);
+  assert.match(built('Yes.', { ...limits, message: 'Is 150 g boiled chickpeas, 100 g paneer, 2 rotis and 200 ml milk enough protein for lunch?' }), /That is enough for one meal: your target of 172 g over 4 meals is about 43 g each\./);
+  // Another question about "enough" is not one meal.
+  for (const other of ['Is 94 g enough protein?', 'Is paneer enough protein for a day?', 'Is dal at lunch enough protein for the whole day?', 'Is dal and khandvi enough protein for lunch?']) assert.doesNotMatch(built('It depends on the rest of your day.', { ...limits, message: other }), /this meal is about|enough for one meal/, other);
+  assert.equal(simpleQuestion(m)?.kind, 'sum');
+  for (const other of ['Is 94 g enough protein?', 'Is paneer enough protein for a day?', 'Is my lunch enough protein?', 'Is dal enough protein for lunch or should I add eggs?']) assert.equal(simpleQuestion(other), null, other);
 });

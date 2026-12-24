@@ -7,8 +7,9 @@ One row per check of what users actually get. Add a new dated section for every 
 - Pull request 57 merged into `levlo/handbook-book` (`6c6b7e8`) after all 12 GitHub checks passed. No migration, no secret changed.
 - Deployed coach-chat (v93 to v94); generate-plan v61, body-check v33, delete-account v41 and send-feedback v25 unchanged. Signed out it answers 401, and all 21 downloaded live files (`--use-api`) equal the commit.
 - Live questions: 13, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. Three waits of 90 seconds for a busy coach, all answered after it.
-- Right live: a mess lunch is no longer said to cover the day; nobody is asked about a session still to come; a week up on the scale is explained without made-up water or salt figures; both snack options after the gym name their foods.
-- Found, fixed in code, waiting for a coach deploy: only the first of two options got its figures; with a peanut allergy the peanut butter in the question still got a figure before the warning; "within an hour after training" and "keeps muscle breakdown low" without a source; "to help with digestion and satiety".
+- Right live: nobody is asked about a session still to come; a week up on the scale is explained without made-up water or salt figures; both snack options after the gym name their foods.
+- Found, fixed in code, waiting for a coach deploy: "is dal, rice and curd from the mess at lunch enough protein?" no longer said it covers the day, but was not added up ("will fall short", then "is close"); only the first of two options got its figures; with a peanut allergy the peanut butter in the question still got a figure before the warning; "within an hour after training" and "keeps muscle breakdown low" without a source; "to help with digestion and satiety".
+- Found, not fixed: "one hour is the ideal window" for a snack, in an answer to a question that names the hour itself.
 
 ## 2026-12-24: coach-chat v93 (four small faults of the v92 live test; owner-approved: merge and this deploy)
 

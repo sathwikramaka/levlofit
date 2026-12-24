@@ -1231,7 +1231,7 @@ export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its ow
  */
 // "If I add 20 g almonds to that, how much protein in total?": the day added up earlier in this chat plus that food, by code.
 // "How much protein is in 100 g curd?" is about curd, not "protein curd".
-const foodAsked = (message: string) => plainText(message).replace(/\b(?:protein|k?cal(?:ories)?)\b(?=\s+(?:is|are|in|do|does|from|there|total|will|would|have|has|if)\b)/gi, ' ');
+const foodAsked = (message: string) => plainText(message).replace(/\benough protein\b/gi, ' ').replace(/\b(?:protein|k?cal(?:ories)?)\b(?=\s+(?:is|are|in|do|does|from|there|total|will|would|have|has|if)\b)/gi, ' ');
 const PLUS = /\b(?:add|adding|plus|include|including|on top of|along with|(?:also|then) (?:have|eat))\b/i;
 export const DAY_SUM = /(This day has|Together that is) about ([\d,]+) kcal and ([\d,]+) g of protein/g;
 // "I don't have the list of foods, so I can't give an exact total", under the total; "I can't recommend almonds with your allergy" stays.
@@ -1731,7 +1731,10 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     used.push(...most.map((x) => x.i.food));
   }
   const enough = /\benough\b/i.test(limits.message) && /\bprotein\b/i.test(limits.message);
-  const asks = onDay !== null || enough && theirDay(limits.message) || /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
+  // "Is dal, rice and curd from the mess at lunch enough protein?": one named meal, added up against a quarter of the day (live v94).
+  const oneOf = enough && /\b(?:breakfast|lunch|dinner)\b|\b(?:one|this|per|each|a|my) meal\b/i.test(limits.message) && !/\b(?:day|daily|week)\b/i.test(limits.message)
+    && itemsOf(foodAsked(limits.message)).every((x) => readItem(x, facts)); // a food without figures left out makes the verdict wrong
+  const asks = onDay !== null || enough && theirDay(limits.message) || oneOf || /\bhow (?:much|many)\b[^.?!]*\b(protein|k?cal(?:ories)?)\b/i.test(limits.message) && !/\bshould\b|\bdo i need\b/i.test(limits.message);
   const items = asks ? itemsOf(foodAsked(limits.message)).map((x) => readItem(x, facts)).filter((x) => x !== null) : [];
   // A food their settings exclude gets no figure beside the others (live v94: "30 g peanut butter has about 7 g of protein",
   // then "avoid all peanuts"); the reply says it was left out (leftOutLine). What they ate already is counted.
@@ -1757,9 +1760,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
       used.push(...swaps.map((x) => x.food));
     }
     if (onDay) out.splice(1, 0, onDay);
-    else if (theirDay(limits.message)) {
+    else if (theirDay(limits.message) || oneOf) {
       // What they ate, added up, and what is left: "how much protein am I short?" had only the figures of each food.
-      const sum = (k: Macro) => Math.round(open.reduce((n, i) => n + value(facts, i, k), 0)), protein = sum('protein_g'), meal = /\b(?:one|this|per|each|a|my) meal\b|\bat (?:breakfast|lunch|dinner)\b/i.test(limits.message), goal = limits.proteinG && (meal ? Math.round(limits.proteinG / 4) : limits.proteinG);
+      const sum = (k: Macro) => Math.round(open.reduce((n, i) => n + value(facts, i, k), 0)), protein = sum('protein_g'), meal = oneOf || /\b(?:one|this|per|each|a|my) meal\b|\bat (?:breakfast|lunch|dinner)\b/i.test(limits.message), goal = limits.proteinG && (meal ? Math.round(limits.proteinG / 4) : limits.proteinG);
       const asksDay = enough || /\b(?:short|left|remaining|need|missing|so far|today|target|goal|enough)\b/i.test(limits.message);
       out.splice(1, 0, `${open.length > 1 ? `Together that is about ${sum('kcal').toLocaleString('en-US')} kcal and ${protein} g of protein. ` : ''}${!goal || !asksDay || open.length < 2 && !/\b(?:short|left|remaining|missing|enough)\b/i.test(limits.message) ? '' : meal ? (protein >= goal ? `That is enough for one meal: your target of ${limits.proteinG} g over 4 meals is about ${goal} g each.` : `Your target of ${limits.proteinG} g over 4 meals is about ${goal} g each, so this meal is about ${goal - protein} g short.`)
         : protein >= goal ? `That reaches your plan's target of ${goal} g.` : `Your plan's target is ${goal} g a day, so about ${goal - protein} g is left.`}`.trim());
@@ -1818,9 +1821,9 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     }
   }
   // "I can't hit my protein, what do I do?" without a whole day or three protein foods in the answer: the foods that fit them, per serving.
-  if (!coached && !out.some((x) => x.includes('This day has about')) && new Set(used.filter((f) => f.fit === 'protein').map((f) => f.name)).size < 3 && l.person && !l.person.kidney && (gapAsk(l.message) && !why || l.foodOnly || closeIt)) {
-    const best = addable([], facts, l.person).map((food) => ({ food, amount: food.portion, prep: '' })).filter((i) => i.food.code !== SOYA || (l.soyaCap ?? 0) >= i.amount).sort((a, b) => value(facts, b, 'protein_g') - value(facts, a, 'protein_g')).slice(0, 10);
-    if (best.length) lines2.push(`**Protein foods that fit you, per serving:**\n${best.map((i) => `- ${spoken(i)}: ${tidy(value(facts, i, 'protein_g'))} g of protein, ${tidy(value(facts, i, 'kcal'))} kcal`).join('\n')}`, 'Add one as a snack, or have it in place of some rice or roti, and put one in every main meal.', ...(l.person.askPowder ? powderLine(l.person) : []));
+  if (!coached && !out.some((x) => x.includes('This day has about')) && new Set(used.filter((f) => f.fit === 'protein').map((f) => f.name)).size < 3 && l.person && !l.person.kidney && (gapAsk(l.message) && !why || l.foodOnly || closeIt || oneOf && / g short\.$/m.test(out[1] ?? ''))) {
+    const best = addable(oneOf ? open : [], facts, l.person).map((food) => ({ food, amount: food.portion, prep: '' })).filter((i) => i.food.code !== SOYA || (l.soyaCap ?? 0) >= i.amount).sort((a, b) => value(facts, b, 'protein_g') - value(facts, a, 'protein_g')).slice(0, oneOf ? 4 : 10);
+    if (best.length) lines2.push(`**Protein foods that fit you, per serving:**\n${best.map((i) => `- ${spoken(i)}: ${tidy(value(facts, i, 'protein_g'))} g of protein, ${tidy(value(facts, i, 'kcal'))} kcal`).join('\n')}`, oneOf ? 'Add one of them to this meal, or have it as a snack later: the day counts, not one plate.' : 'Add one as a snack, or have it in place of some rice or roti, and put one in every main meal.', ...(l.person.askPowder ? powderLine(l.person) : []));
     used.push(...best.map((i) => i.food));
   }
   // Someone short of protein hears what food can reach, from the plan's own note, never that food covers it all.
