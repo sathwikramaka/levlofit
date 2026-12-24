@@ -264,8 +264,8 @@ through the web app. People with medical conditions are told to involve a doctor
   - In chat once per check-in; on Today under "Your day" from the next app release.
 - 2026-12-23 (live in coach-chat v84): a plan whose protein target comes from older rules is flagged once per chat about food, with how to rebuild it;
   that target alone no longer raises "Your food is under target". The coach cannot say the app measures heart rate or calories burnt.
-- 2026-12-24 (on `levlo/coach-moments`, not live): when the free AI limit is used up, the coach still gives a day of food, today's workout, a swap, a move or a food figure from the app's own data.
-- 2026-12-24 (on `levlo/coach-moments`, not live): days people write to a coach about.
+- 2026-12-24 (live in coach-chat v90): when the free AI limit is used up, the coach still gives a day of food, today's workout, a swap, a move or a food figure from the app's own data.
+- 2026-12-24 (live in coach-chat v90): days people write to a coach about.
   - A religious fast: with a saved health condition the doctor comes before any menu; a vrat gets a day without grains or pulses.
   - A wedding or party gets how to choose there, not a home-cooked menu. Festivals, travel, exams, boredom, a missed week and a
     finished session each have a short rule (`COACH_MOMENTS.md`).
