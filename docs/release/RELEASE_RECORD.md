@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 99 (today's warm-up and the other faults of version 98; owner-approved: merge, this deploy, live questions)
+
+- Pull request 61 merged into `levlo/handbook-book` (`82e94e9`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat only (function list 98 to 99); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 23, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. One wait of 90 seconds for a busy coach, answered after it.
+- Right live: "How should I warm up today?" with all its steps for five invented people, also with a sore knee and with diabetes; the same meal twice added up; three days of weddings with the training; shoes, late training, belt, getting up from the floor, instant noodles and a belly that stays, each with its source; low blood sugar in training.
+- Found, fixed in code, waiting for a coach deploy: a warm-up given on a rest day without a word that it is one; "before my run" not seen as the same question, and then "How did the high-knee intervals feel?" about a run still to come; one meal measured against 172 g of protein when the plan says to aim for 125 g first.
+- Found, not fixed: a warm-up for the bench press with percentages that name no source; "swap rice for dal" for a dinner without rice, and one table row without its name; the deadlift form answer still has no source.
+
 ## 2026-12-24: coach-chat, function list version 98 (checked everyday answers, fixed first aid, planned meal as a list; owner-approved: merge, this deploy, live questions, Cloudflare key test)
 
 - Pull requests 59 (`545ebb1`) and 60 (`b5da7aa`) merged into `levlo/handbook-book` after all 12 GitHub checks passed. No migration, no secret changed.

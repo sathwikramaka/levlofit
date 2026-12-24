@@ -338,9 +338,11 @@ test('a planned meal is a list, each amount once', async () => {
 test('the warm-up of today is the app\'s own, and an answer that loses its table is written again (live v98)', async () => {
   for (const say of ['How should I warm up today?', 'What is my warm-up?', 'Show me my warm up for today']) {
     const r = await ask('rohan', 'train', say);
-    assert.match(r.reply, /- Easy cardio 2–3 minutes\n- Arm circles[^]*light sets of squat/, say); assert.equal(r.calls, 0, say);
+    assert.match(r.reply, /- Easy cardio 2–3 minutes\n- Arm circles[^]*easy sets of squat/, say); assert.equal(r.calls, 0, say);
   }
-  assert.ok((await ask('rohan', 'rest', 'How should I warm up today?')).calls > 0); // no session today: nothing of theirs to show
+  const rest = await ask('rohan', 'rest', 'How should I warm up today?'); assert.match(rest.reply, /rest day in your plan, so there is nothing to warm up for/); assert.equal(rest.calls, 0);
+  assert.ok((await ask('rohan', 'none', 'How should I warm up today?')).calls > 0); // the app sent no week
+  const run = await ask('arjun', 'train', 'How should I warm up before my run?'); assert.match(run.reply, /- Bodyweight squat[^]*Then start [a-z ]+, your first move, slowly/); assert.equal(run.calls, 0);
   const { lostList } = await import('../_shared/claims.ts'), table = 'Your warm-up:\n\n| Step | Time |\n|---|---|\n| Easy cardio | 5 min |\n| Leg swings | 12 each |\n';
   assert.equal(lostList(table + '\n**Next step:** start.', '**Next step:** start.'), true);
   assert.equal(lostList(table, table), false);
@@ -361,4 +363,16 @@ test('the other faults of the live v98 questions', async () => {
   assert.equal(withoutFalseAppClaims('Pick a pair that fits. Open the “Workout” tab and check the “Foot type” section for a quick self-assessment.'), 'Pick a pair that fits.');
   assert.equal(withoutFalseAppClaims('Log your food. If that is hard, start with a simple photo of each plate and add the numbers later.'), 'Log your food.');
   assert.equal(withoutEarlyReview('Add 25 g dry soya chunks.\n*Check-in:* How did the added protein feel in your evening meal?', 'What do I add at night?', true), 'Add 25 g dry soya chunks.');
+});
+
+test('the faults of the live v99 questions', async () => {
+  const { againAnswer } = await import('../_shared/no-ai.ts'), { withoutEarlyReview } = await import('../_shared/coach-context.ts');
+  const last = 'Together that is about 359 kcal and 14 g of protein.', note = 'a day of vegetarian food reaches about 135 g. Aim for 125 g first: from there on it supports muscle.';
+  assert.match(againAnswer('And if I eat the same thing at night too?', last, 172, note)!, /Aim for 125 g of protein a day first, so about 97 g/);
+  assert.match(againAnswer('And if I eat the same thing at night too?', last, 172)!, /Your target is 172 g of protein a day, so about 144 g/);
+  assert.match((await ask('rohan', 'none', 'Is dal, rice and curd from the mess at lunch enough protein?')).reply, /A first aim of \d+ g a day over 4 meals is about \d+ g each, so this meal is/);
+  const early = 'Start easy.\n**Check-in:** How did the high-knee intervals feel—were you able to maintain good form throughout?';
+  assert.equal(withoutEarlyReview(early, 'How should I warm up before my run?', false), 'Start easy.');
+  for (const kept of ['How did the run on Monday feel?', 'How did your last run feel?', 'How did the food feel?']) assert.equal(withoutEarlyReview(kept, 'How should I warm up?', false), kept);
+  assert.equal(withoutEarlyReview(early, 'I finished my run', false), early);
 });

@@ -115,11 +115,13 @@ function dayTable(day: Day, title: string, lighter: boolean): string {
   ].join('\n');
 }
 
-/** The warm-up of today's session as a list, then light sets of its first move; null when the app sent none. */
+/** The warm-up of today's session as a list, then easy sets of its first move; on a rest day, that there is none (live v99). Null when the app sent no week. */
 export function ownWarmUp(sheet: string | null, today: string): string | null {
   const day = parseWeek(sheet).find((d) => d.date === today.slice(5));
+  if (day?.free === 'Rest day') return 'Today is a rest day in your plan, so there is nothing to warm up for. An easy walk is enough.\n\nOn a training day the warm-up is at the top of the session in the **Workout** tab. If you train something else today, tell me what it is and I give you a warm-up for it.';
   if (!day?.warmUp || !day.moves.length) return null;
-  return `Your warm-up for today's session:\n\n${day.warmUp.split(/;\s*/).map((s) => `- ${s.trim()}`).join('\n')}\n\nThen do one or two light sets of ${day.moves[0].name.toLowerCase()}, your first move, before the working weight. Start the session in the **Workout** tab and the warm-up is at the top. If something hurts while you warm up, tell me before you go on.`;
+  const first = day.moves[0], name = first.name.toLowerCase();
+  return `Your warm-up for today's session:\n\n${day.warmUp.split(/;\s*/).map((s) => `- ${s.trim()}`).join('\n')}\n\n${/heart and lungs/.test(first.targets) ? `Then start ${name}, your first move, slowly and build up over the first minutes.` : `Then do one or two easy sets of ${name}, your first move, before the hard ones.`} Start the session in the **Workout** tab and the warm-up is at the top. If something hurts while you warm up, tell me before you go on.`;
 }
 
 /** Without the AI's own drawing of the week, which stood under the app's: the same seven days twice (fresh run 2026-12-23). */
