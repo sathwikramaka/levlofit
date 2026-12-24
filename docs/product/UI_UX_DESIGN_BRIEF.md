@@ -1,6 +1,6 @@
 # Levlofit: UI/UX Design Brief
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (branch `levlo/coach-v90-faults`; the coach part waits for a deploy, the app part for the next app release): the notification icon is the mark alone, in one colour.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (waits for the next app release): the coach check-in card. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the notification icon is the mark alone, in one colour.
 Tokens and logo rules in full: `DESIGN.md`. Code: `app/lib/theme.dart`.
 
 ## 1. Direction

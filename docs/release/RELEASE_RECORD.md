@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-24: coach-chat v91 (faults of v89 and v90, figures for tofu, hung curd, peanut butter and bread; owner-approved: merge, this deploy and live questions)
+
+- Pull request 52 merged into `levlo/handbook-book` (`68f3083`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat (v90 to v91); generate-plan v61 and body-check v33 unchanged. Signed out it answers 401, and all 21 downloaded live files (`--use-api`) equal the commit. The notification fixes wait for the next app release.
+- Live questions: the rest of the test bank and one on the new foods, one a minute per account, two temporary accounts side by side and a third for the last question; all deleted since, nothing left, other users unchanged. Two waits for a busy coach, both answered or explained: one after 90 seconds, one was the app's own limit of 30 questions an hour per account.
+- Right live: figures for tofu, hung curd, peanut butter and whole-wheat bread, a full day with only a kettle, emergency and doctor replies, Ramadan with diabetes, swap, move, fewer days, the lighter comeback.
+- Found, not fixed: "no checked figures for toast" under a table that counts it as bread; bread with peanut butter left out without a word for someone allergic to peanuts; "For someone , low-to-moderate" with a word missing; an internal mark "(H:b04)" shown.
+- Found, not fixed: the next session named as today on a rest day; bench days that differ from the shown week when the app sends no week; "soak the soya chunks overnight" beside the 10 minutes; protein sums of the AI's own ("about 10 g", "~20 g"); "to improve digestion" and "support metabolism" without a source; the same food twice in a list.
+- Found, not fixed: a vegan asked about protein was told "You cannot eat paneer" and "soya chunks" as a correction; "when I am better, what is a high protein lunch?" after a stomach problem still gets only the doctor line; "the app's safety notice is off" is internal talk, and a fall-risk figure was given without a source the app knows.
+
 ## 2026-12-24: coach-chat v90 (everyday coach situations, answers without the AI, the faults of v89; owner-approved: merge, this deploy and live questions)
 
 - Pull request 51 merged into `levlo/handbook-book` (`dc59ccc`) after all 12 GitHub checks passed. The merged code equals the tested code. No migration, no secret changed.
