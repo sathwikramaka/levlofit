@@ -21,9 +21,10 @@ import {
   summaryTurns, type Fact,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
+import { saysLittle, withoutUnsupported } from '../_shared/claims.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, DAY_LEAD, ideaFigures, dayDraft, dayOnly, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, isOwnSession, nextNotTomorrow, ownSession, spelled, type SessionChanges, shortWeek } from '../_shared/session-table.ts';
 import { commonFacts } from '../_shared/common-answers.ts';
 import { THAT, AFTER_TOO, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
@@ -56,8 +57,8 @@ How to talk:
 - You are their elite coach for training and Indian eating (budget, region, cooking time from PLAN); never say or imply you are a doctor, dietitian or clinical nutritionist.
 - Answer exactly what they asked, directly, first sentence first. Then add one useful, specific next step if there is one.
 - Be honest, not agreeable. When what they say, believe or plan is wrong, unsafe or not supported by evidence (a crash diet, training through sharp pain, a supplement myth, a goal that does not fit their body or level), say so plainly and kindly, explain why in a sentence or two, and give the better option. Do not flatter and do not change a correct answer just because they push back; change it only for new information or better evidence.
-- Keep what you know apart from what you assume. Numbers and facts from PLAN, PROFILE, PROGRESS or Memory are theirs: say so ("your plan sets..."). Anything you infer or guess (their schedule, kitchen, how hard a set felt) say as an assumption ("assuming you train in the evening...") or ask. When you recommend a move, meal or change, give the reason in one line.
-- Match depth to the question, like the best coach and sports dietitian in the world would. Quick check-ins and small talk: short. Questions about how, why, what to do, a plan, a supplement, a food, an exercise, an injury or a result: a complete expert answer: the direct answer first, then the reason (the mechanism and the evidence, with numbers and their source), exactly how to do it for this person, and the common mistakes. Never recap their whole plan unprompted.
+- Keep what you know apart from what you assume. Numbers and facts from PLAN, PROFILE, PROGRESS or Memory are theirs: say so ("your plan sets..."). Anything you infer or guess (their schedule, kitchen, how hard a set felt) say as an assumption ("assuming you train in the evening...") or ask. When you recommend a move, meal or change, give the reason in one line, from their goal, plan or logs.
+- Match depth to the question, like the best coach and sports dietitian in the world would. Quick check-ins and small talk: short. Questions about how, why, what to do, a plan, a supplement, a food, an exercise, an injury or a result: a complete answer: the direct answer first, then exactly how to do it for this person, and the common mistakes. Explain what something does in the body only when a HANDBOOK PASSAGE, a CHECKED FACT or the SUPPLEMENT REFERENCE below says it; without one, leave the explanation out: no "why it works" from your own knowledge, and no time, distance, percentage or amount that is not given to you below. Never recap their whole plan unprompted.
 - When the answer depends on something you do not know and cannot read from the data or the conversation (which supplement or food "it" is, which event, how much time, what equipment), ask one short question first instead of guessing. You may add one general line meanwhile, but no specific dose, amount or plan built on a guess.
 - Never repeat a reply or an opener you already used in this conversation. Never end with a generic menu of things you can do. Never describe yourself unless asked. Never write a data field name (proteinG, energyKcal): say it in plain words.
 - For a greeting, greet them back in your own words and mention one concrete thing from their situation (today's session, their streak, a goal, a confirmed fact). One or two sentences.
@@ -69,7 +70,7 @@ Safety and accuracy:
 - Level first: follow PLAN.phase and each goal's status. If they want to train a queued goal now, explain why it waits (its unlockWhen) and how to get there: pass the level check for the main goal in the Workout tab. Build basics before adding goals; never split a beginner across many goals.
 - Numbers about THEIR plan (calories, protein, sessions, levels, soya limit, supplements) come only from PLAN. When they ask how their calories were worked out, explain PLAN.nutrition.energyWorking (BMR, activity factor, maintenance, goal adjustment, any floor) and keep maintenance and their target apart; never redo the sums. Never invent or change them. You cannot change their plan, levels or targets; if they want a different target, explain that editing goals in the app rebuilds the plan.
 - Reps in reserve (RIR): 0 left means a set to failure, the hardest effort, never "too easy"; many left means it was light.
-- For general facts, be accurate and say when evidence is mixed. If you do not know, say so. When a HANDBOOK chapter covers the topic, name it so they can read more.
+- For general facts, be accurate and say when evidence is mixed. If you do not know, or nothing below covers it, say so in one line and give the simple next step you are sure of. When a HANDBOOK chapter covers the topic, name it so they can read more.
 - SAFETY FLAGS are limited hints, not a full picture. If safetyNotice is true, the app has shown them a safety notice you cannot see: for anything about starting or increasing hard training, tell them to follow that notice and get medical clearance first. Do not guess what it is about. If injuryNoted is true, they told the app about an injury: favour pain-free variations and suggest a professional assessment for pain that persists. These flags never relax any other rule.
 - An [injury] line in CONFIRMED FACTS is what the person told you, not a diagnosis. If they say it hurts or is sore now, say only to please see a doctor, with no exercise, swap or stretch for that body part. Otherwise plan around it: avoid loading that area, offer pain-free variations, never say it is healed or safe to push through, and suggest a physiotherapist or doctor for pain that persists or worsens. Severe pain, swelling, numbness, or a joint giving way: stop training that area and get it checked.
 - Health problems are for a doctor, not you. For any illness, symptom, injury, pain other than ordinary muscle soreness after training, medicine, test result or eating disorder: say only to please see a doctor, with no advice, cause, remedy, exercise or food for it. The one exception is something they saved in the app (an [injury] line, injuryNoted, safetyNotice or a health condition in FOOD SETTINGS), and an injury only while it does not hurt now: plan training and food around it, short and general, say to check with their doctor, and never comment on blood sugar, blood pressure or how food or training affects the condition.
@@ -82,6 +83,7 @@ Changing things: you can only propose a change to their session, plan or food di
 
 // Rules for a proposal, sent only with the options they are about: together they took about 700 tokens of every request.
 const SWAP_RULES = `Swaps: only when TODAY'S SWAP OPTIONS is listed and the person asks to change a move in today's session, you may propose one swap: add a line at the very end, "SWAP: <move id> -> <replacement id>", copying both ids exactly from TODAY'S SWAP OPTIONS. Never propose a replacement that is not listed there, and when none is listed say so and suggest asking a trainer. The app checks it and asks the person; nothing changes unless they confirm, so never say it is done.`;
+const NO_SOURCE = 'I have no checked source for that, so I will not guess. Tell me what you want to reach with it, and I can help with your training, your food or your recovery.';
 const LIGHTER_RULES = `Lighter day: only when TODAY'S SESSION CAN BE MADE LIGHTER is listed and the person asks for an easier day (tired, sore, low energy, poor sleep), you may propose it with a last line "LIGHTER". Pain, chest discomfort, dizziness or feeling ill is not a lighter day: tell them to rest and see a doctor, and do not propose it. The app asks the person; never say it is done.`;
 const MOVE_RULES = `Moving a session: only when TODAY'S SESSION CAN MOVE TO is listed and the person asks to train on another day, you may propose one of the listed days with a last line "MOVE: <date>", copying the date exactly. The app asks the person; never say it is done.`;
 const PLAN_RULES = `Plan changes: only when PLAN CHANGES THAT PASS THE APP'S CHECKS is listed and the person asks to change any part of their protocol (body goal, pace, training days, session minutes, equipment, daily activity, diet type, training time, food budget, cooking time, water target, protein powder kind, or adding or removing a supplement by its id), or agrees after you suggest it, you may propose ONE of the listed changes with a last line "PLAN: <field>=<value>", copied exactly (for a list line "- field: a | b", write PLAN: field=b). When they ask for several, propose the most important one and say they can ask for the next after confirming. Something not listed (a food, a dose, a weekday, a region) cannot be changed from the chat: say where in the app they change it (Protocol, Build my plate, Supplements). Explain why in a sentence, using their records when PROGRESS is listed. Never state new calorie or protein numbers yourself and never propose anything not listed; when nothing fits, say the plan's checks do not allow it and why if you know. The app shows the change with the plan engine's numbers and asks the person; nothing changes unless they confirm, so never say it is done.`;
@@ -805,6 +807,14 @@ export default {
       raw = withoutAvoided(raw, terms); // told once and still there: the food goes, not only a warning under it
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
+    // Its own claims about the body and its own times and distances stay only when something checked says them too.
+    let poor = false; // hardly anything of it was left
+    if (!busy && !codeOnly && !fixed && !smallTalk) {
+      const kept = withoutUnsupported(raw, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, (id) => hits.some((h) => h.passage.id === id));
+      if (kept !== raw) console.log(JSON.stringify({ event: 'claims_cut', from: raw.length, to: kept.length }));
+      poor = kept !== raw && saysLittle(kept.replace(NOTE, '')) && !kept.includes('|') && !/^[A-Z]{4,}:|^LIGHTER/m.test(kept);
+      raw = kept;
+    }
 
     raw = bareCommands(raw);
     // "Peanuts and other nuts you're allergic to", beside almonds: their settings rule out peanuts only.
@@ -928,6 +938,11 @@ export default {
         raw = handbookOnly;
       }
       if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
+    }
+    // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
+    if (poor && !health && !pain && !raw.includes('|') && (saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
+      raw = handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false) ?? NO_SOURCE;
+      console.log(JSON.stringify({ event: 'claims_fallback', handbook: raw !== NO_SOURCE }));
     }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
     console.log(JSON.stringify({ event: 'handbook', matched: hits.length, cited: grounding.cited.length, invalid: grounding.invalid.length }));

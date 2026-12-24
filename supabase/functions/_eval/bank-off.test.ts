@@ -28,3 +28,56 @@ test('no AI: days of food, sessions, swaps, moves and food figures come from the
   assert.equal(by('lighter').body.change?.kind, 'lighter');
   assert.deepEqual(own.filter((p) => p !== by('lighter')).flatMap((p) => faults(p).map((f) => `${p.talk.id}/${p.turn} ${f}`)), []);
 });
+
+const ask = async (who: string, today: string, ...say: string[]) => {
+  let calls = 0;
+  const p = await play([{ id: 'x', who, today, says: say.map((s) => ({ say: s })) } as (typeof TALKS)[number]], async () => { calls++; return { raw: 'AI words.' }; });
+  return { reply: p.at(-1)!.reply, calls: p.at(-1)!.calls, change: p.at(-1)!.body?.change ?? null };
+};
+
+test('no AI: everyday questions, in English and Hinglish, get the app\'s own answer', async () => {
+  for (const [who, say, want] of [
+    ['rohan', ['Plan my food for today'], /This day has about [\d,]+ kcal/],
+    ['arjun', ['Plan a full day of food for me'], /^(?![^]*\b(?:milk|curd|paneer|eggs?|chicken|soya|tofu)\b)[^]*This day has about/],
+    ['priya', ['Plan a full day of food for me'], /^(?![^]*peanut)[^]*This day has about/],
+    ['rohan', ['Give me a recipe with paneer'], /100 g paneer[^]*\*\*Total\*\*[^]*How to make it/],
+    ['rohan', ['How do I make moong dal?'], /50 g dry moong dal[^]*Together that is about/],
+    ['rohan', ['Tell me today\'s workout and what to eat after it.'], /Today's session: [^]*After it:/],
+    ['rohan', ['aaj gym me kya karna hai'], /Today's session: /],
+    ['dev', ['aaj gym me kya karna hai'], /with care where it loads your knee[^]*Today's session: [^]*Take care with Squat/],
+    ['rohan', ['How much protein should I eat a day?'], /Your target is \d+ g a day/],
+    ['rohan', ['protein kitna lena chahiye mujhe'], /Your target is \d+ g a day/],
+    ['rohan', ['How much protein do I need?', 'But my friend says 60 g is enough'], /60 g is less than your training needs/],
+    ['rohan', ['roti kitni khau?'], /There is no fixed number[^]*2 rotis/],
+    ['rohan', ['bhai weight kam nahi ho raha, kya karu?'], /7-day average[^]*change one thing/],
+    ['rohan', ['My weight is not going down. What should I do?'], /7-day average/],
+    ['rohan', ['aur chawal chhod du kya?'], /No single food makes you gain fat/],
+    ['farah', ['Is rice at night bad for me?'], /blood sugar[^]*doctor/],
+    ['dev', ['What if I skip the shake?'], /You lose nothing by skipping it[^]*Protein foods that fit you/],
+    ['rohan', ['What is the cheapest way to get my protein?'], /I have no shop prices[^]*Protein foods that fit you/],
+    ['rohan', ['Should I take creatine?', 'How much and when?'], /3 to 5 g a day/],
+    ['rohan', ['How do I do a deadlift?', 'I feel it only in my lower back'], /Hips first[^]*see a doctor/],
+    ['rohan', ['Should I do cardio before or after weights?'], /^Do your weights first/],
+    ['rohan', ['what is a good dinner?', 'and how much protein is in that'], /ideas have about this much/],
+  ] as [string, string[], RegExp][]) {
+    const a = await ask(who, 'train', ...say);
+    assert.match(a.reply, want, say.join(' / '));
+    assert.equal(a.calls, 0, say.join(' / '));
+  }
+  const easier = await ask('rohan', 'train', 'I slept badly and feel tired. Can we make today\'s workout easier?');
+  assert.match(easier.reply, /one set fewer on each move[^]*lighter version/);
+  assert.equal(easier.change?.kind, 'lighter');
+  assert.equal(easier.calls, 0);
+});
+
+test('near-misses: a word that changes the question, or a statement, is not given the answer to another one', async () => {
+  for (const [who, say] of [
+    ['rohan', 'How much water should I drink on running days?'], ['rohan', 'Is whey protein safe with my kidney disease?'], ['rohan', 'Should I drink lemon water in the morning?'], ['rohan', 'Is it ok to eat curd at night?'],
+    ['rohan', 'Does green tea have caffeine?'], ['rohan', 'Should I eat fruit before bed?'], ['rohan', 'I like running before sunrise.'], ['rohan', 'Is whey ok with my thyroid tablets?'], ['rohan', 'Can my 14 year old son take whey?'],
+    ['rohan', 'Can I lose belly fat with a hernia?'], ['rohan', 'How do I train for a marathon?'], ['rohan', 'Is honey safe for my baby?'],
+  ]) {
+    const a = await ask(who, 'rest', say);
+    // The AI's turn, or the fixed doctor or water line; never a topic's answer with its source.
+    assert.ok(a.calls > 0 || /doctor|water goal/i.test(a.reply), `${say}: ${a.reply.slice(0, 90)}`);
+  }
+});

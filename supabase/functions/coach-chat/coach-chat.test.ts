@@ -5029,3 +5029,32 @@ test("our own clean-up leaves the dose, the paneer step and the recipe amounts i
   assert.match(savedAnswer("How much water should I drink on running days?", [], p)!, /2,500 ml a day(?![^]*(?:milk|curd))/);
   assert.match(savedAnswer("n wat to eat aftr", ["wat shud i do in gym tody"], { ...p, avoids: () => false })!, /within the next few hours/);
 });
+
+test('claims: an effect on the body or a figure that nothing checked backs is cut, instructions stay', async () => {
+  const { support, isClaim, saysLittle, withoutUnsupported } = await import('../_shared/claims.ts');
+  const cut = (s: string, known = '') => withoutUnsupported(s, known, (id) => id === 'real:b01');
+  // Fresh questions 2026-12-24, as the local model wrote them.
+  assert.equal(cut('Keep it light.\n\n- Light cardio before lifts improves blood flow without draining glycogen, so you can still hit your reps.\n- Early-morning runs also boost mood and sleep quality.'), 'Keep it light.');
+  assert.equal(cut('Your body can use roughly 20–25 g of protein per meal for muscle repair and growth. Eat protein in every meal.'), 'Eat protein in every meal.');
+  assert.equal(cut('Start with the lighter dumbbell, so your joints are protected.'), 'Start with the lighter dumbbell.');
+  assert.equal(cut('Keep the run to 1–2 km. Walk home afterwards.'), 'Walk home afterwards.');
+  assert.equal(cut('Keep the run to 1–2 km.', 'I run 1 to 2 km'), 'Keep the run to 1–2 km.', 'a figure they gave');
+  assert.equal(cut('Do it like this.\n\n**Why it helps**\n- The weaker side gets the full set count, so everything evens out.\n\n**Next step**\n- Start with the left arm.'), 'Do it like this.\n\n**Next step**\n- Start with the left arm.');
+  for (const s of ['Hold for 20 seconds.', 'Boil the dal for 25 minutes.', '| 45 minutes | builds muscle |', 'Stop and see a doctor if it causes more pain in the joint.', 'Sprinting builds bone density in weeks [H:real:b01].', 'MEAL: lunch A001 80', 'PLAN: session_minutes=45', 'Log your sets in the app.']) assert.equal(cut(s), s, s);
+  assert.notEqual(cut('Sprinting builds bone and muscle strength fast [H:made-up:b09].'), 'Sprinting builds bone and muscle strength fast [H:made-up:b09].', 'an invented Handbook mark is no source');
+  assert.equal(cut('Leftover dal keeps for 5 days in the fridge.'), '');
+  assert.equal(cut('Be there early. Arrive before the 8 pm cut-off.', 'My gym closes at 9 pm'), 'Be there early.');
+  assert.equal(cut('Before the gym:\n- **Snack:** eat 45 minutes before to fuel your muscles.\n   - 1 banana\n- Drink water.'), 'Before the gym:\n- Drink water.');
+  // What the Handbook says is backed; its opposite is not.
+  assert.ok(support('No single food makes you gain fat.') >= 0.6);
+  assert.ok(support('Running at night melts belly fat through the lymph.') < 0.6);
+  assert.ok(isClaim('Bananas prevent cramps') && !isClaim('Eat a banana before the gym'));
+  assert.ok(saysLittle('**Why it works**\nWant a plan?') && !saysLittle('Take less weight for two sessions, push your hips back first and keep the bar close to your legs all the way down.'));
+
+  // In the handler: the claims go; with nothing left the Handbook speaks, or the coach says it has no source.
+  useDb(tables());
+  fakeLlm(['Cold showers boost testosterone and speed up fat burning. They also improve circulation and reduce muscle soreness for hours.']);
+  const b = await (await post({ message: 'Are cold showers after football useful?', threadId: THREAD })).json();
+  assert.doesNotMatch(b.reply, /testosterone|circulation|fat burning/);
+  assert.match(b.reply, /^(?:This is what the Levlofit Handbook says about it:|I have no checked source for that)/);
+});

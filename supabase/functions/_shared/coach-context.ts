@@ -685,6 +685,8 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // "Add the run to your Today tab as a separate Cardio entry": an extra activity has no entry there.
+      if (/\b(?:log|record|add|enter)\b[^.]*\b(?:run|walk|swim|ride|yoga|cardio|class|activity|sport|game)\b[^.]*\b(?:today|workout|progress)\b[*_"”']* tab\b|\b(?:separate|custom|extra|new) ["“']?\w*["”']? ?(?:entry|activity)\b/i.test(s) && !NO.test(s)) return false;
       // Creatine in the Food diary, stretching under "Warm-up", calories shown for a run: the app has none of these.
       if (/\b(?:log|record|track|add|note)\b[^.]*\b(?:creatine|supplements?|stretch\w*|warm-?ups?|(?:this |a )?routine|["“']?cardio["”']? session)\b[^.]*\b(?:app|tab|diary)\b|\b(?:log|record|track|add)\b[^.]*\b(?:app|tab|diary)\b[^.]*\b(?:creatine|supplements?|stretch\w*|["“']?warm-?up["”']?|["“']?cardio["”']? session)\b/i.test(s) && !NO.test(s)) return false;
       if (/\b(?:estimated )?(?:calories|kcal)\b[^.]*\b(?:shown|shows|displayed|displays|appears?)\b/i.test(s) && /\b(?:run|walk|session|workout|cardio|burn\w*|ride)\b/i.test(s) && !NO.test(s)) return false;

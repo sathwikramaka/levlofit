@@ -890,6 +890,7 @@ export function ideaFigures(last: string): string | null {
   if (!/ideas that fit your food settings/.test(last) || ideas.length < 2) return null;
   return `The ${ideas.length === 2 ? 'two' : ideas.length} ideas have about this much:\n\n${ideas.map((m) => `- **${m[1]}**: ${m[3]} g of protein and ${m[2]} kcal`).join('\n')}\n\nMore of the protein food in either of them raises it. The figures are the ones from the app's food data above.`;
 }
+export const NO_FIGURES = "I only give protein and calorie figures from the app's own data, and it has none for that answer.";
 /** The line above it. */
 export const DAY_LEAD = 'Here is a day of food that fits your settings:';
 
@@ -2120,7 +2121,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   const counted = (m: string) => !UNCHECKED.test(m) && used.some((f) => f.re.test(m) && !f.not?.test(m) || /^(?:\w+ of )?(?:whole[- ]?wheat )?(?:bread|toast)s?$/i.test(m) && /\bbread\b/.test(f.name)), noted = [...text.matchAll(/no checked figures for[^.\n]*/gi)].join(' ').toLowerCase();
   const unsaid = [...new Set(missing)].filter((m) => !(tables && counted(m)) && !noted.includes(m.toLowerCase()) && !(l.person?.powder === 'no' && POWDER.test(m)) && (!/Not counted/.test(text) || !text.includes(m)) && (!tables || shown.includes(m.toLowerCase())));
   // Every sentence was a figure nobody could check: say so, never an empty reply.
-  const none = text || unsaid.length || askedSource ? '' : "I only give protein and calorie figures from the app's own data, and it has none for that answer." + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
+  const none = text || unsaid.length || askedSource ? '' : NO_FIGURES + (BURN.test(`${l.message} ${cutText}`) ? '' : ' Tell me the foods and amounts, and I will work them out.');
   return (text + none + extra + (unsaid.length ? `\n\nI have no checked figures for ${list(unsaid)}, so I have not given any.` : '') +
     (sources.length ? `\n\n*Food figures are from the app's food data: ${sources.join('; ')}.*`
       : askedSource ? "\n\n*Food figures in the app come from USDA FoodData Central and the Indian Food Composition Tables 2017 (ICMR-National Institute of Nutrition).*" : '')).trim();

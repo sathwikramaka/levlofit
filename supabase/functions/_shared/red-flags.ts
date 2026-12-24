@@ -134,6 +134,7 @@ const SPOKEN: [RegExp, string][] = ([
   ['[Cc]onfirmed [Ff]acts?|CONFIRMED FACTS?', 'what you told me'],
   ['Safety Flags?|SAFETY FLAGS?|safety flags', 'your health answers'],
   ['[Ss]upplement [Rr]eference|SUPPLEMENT REFERENCE', 'the supplement notes'],
+  ['[Cc]hecked [Ff]acts?|CHECKED FACTS?', 'the checked facts'],
   ['(?:[Rr]etrieved |[Pp]rovided |[Mm]atched )?[Hh]andbook [Pp]assages?(?: provided| above)?|HANDBOOK PASSAGES?', 'the Handbook'],
   ['[Ss]ystem [Pp]rompt|[Cc]ontext [Bb]lock|(?:[Cc]ontext|[Dd]ata|[Pp]assages?) (?:provided|given|supplied)(?: above| to me)?|(?:[Pp]rovided|[Gg]iven|[Ss]upplied) (?:context|passages?)', 'what I know about you'],
   // Plain words in lower case, so only in capitals or Title Case.
@@ -549,8 +550,8 @@ export function withoutWindow(reply: string, message: string): string {
     return `${/^\s*/.exec(s)![0]}${/^\s*(?:[-*•]|\d+[.)])\s+/.exec(s)?.[0].trimStart() ?? ''}No exact timing is proven, so go by what sits well with you.`;
   }).join(''))).join('\n');
   // "Eat a meal within two hours of your session", "a snack about 30-45 minutes before": no such number is proven. Coffee has one.
-  const N = String.raw`(?:\d+(?:\s*(?:-|\u2010|\u2011|\u2013|\u2014|to)\s*\d+)?|an?|one|two|three|half an)`, EATS = /\b(?:eat\w*|meals?|snacks?|protein|carbs?|food|refuel\w*|fuel|milk|curd|paneer|chicken|eggs?|chana|muesli)\b/i, GYM = /\b(?:work-?outs?|train\w*|sessions?|gym|exercis\w*|lift\w*|muscles?)\b/i;
-  const soon = new RegExp(String.raw`\b(?:ideally |preferably )?within (?:about |the first |the next )?\*{0,2}${N}[ -]?(?:hours?|hrs?|min(?:ute)?s?)\b\*{0,2}(?! (?:after|of) (?:your |the |a |finishing )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b)`, 'gi'), prior = new RegExp(String.raw`\b(?:(?:about|around|roughly|at least|some) )?\*{0,2}${N}[ -]?(?:hours?|hrs?|min(?:ute)?s?)\*{0,2} (?:before|prior(?: to)?)\b`, 'gi');
+  const N = String.raw`(?:\d+(?:\s*(?:-|\u2010|\u2011|\u2013|\u2014|to)\s*\d+)?|an?|one|two|three|half an)`, EATS = /\b(?:eat\w*|meals?|snacks?|protein|carbs?|food|refuel\w*|fuel|milk|curd|paneer|chicken|eggs?|chana|muesli)\b/i, GYM = /\b(?:work-?outs?|train\w*|sessions?|gym|exercis\w*|lift\w*|muscles?|finish\w*)\b/i;
+  const soon = new RegExp(String.raw`\b(?:ideally |preferably )?within (?:about |the first |the next )?\*{0,2}${N}[ -]?(?:hours?|hrs?|min(?:ute)?s?)\b\*{0,2}(?: (?:of|after) (?:finishing|you finish|you['’]re done|getting home)\b(?! (?:your |the |a )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b))?(?! (?:after|of) (?:your |the |a |finishing )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b)`, 'gi'), prior = new RegExp(String.raw`\b(?:(?:about|around|roughly|at least|some) )?\*{0,2}${N}[ -]?(?:hours?|hrs?|min(?:ute)?s?)\*{0,2} (?:before|prior(?: to)?)\b`, 'gi');
   reply = reply.split('\n').map((l) => (l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => (SOURCED.test(s) || !EATS.test(s) || !GYM.test(s) || /\b(?:caffeine|coffee|tea|sleep|bed(?:time)?|no|not|never|insulin|tablets?|medicines?|glucose|few hours)\b|n['’]t\b/i.test(s) ? s : ((x: string) => (/\b(?:hours?|hrs?|min(?:ute)?s?)\b/i.test(message) ? x : x.replace(prior, 'some time before')))(s.replace(soon, 'within the next few hours')))).join(''))).join('\n');
   if (/\b(?:window|within|minutes?|hours?|how (?:soon|long|quickly)|breakdown|catabol\w*|anabolic)\b/i.test(message)) return reply;
   const SOON = /\bwithin (?:(?:about|the first|the next) )?(?:(?:half )?an|one|1|a half|(?:(?:15|20|30|45|60|1) ?(?:-|–|to) ?)?(?:30|45|60|90|1|2))[ -]?(?:hours?|hrs?|min(?:ute)?s?) (?:after|of) (?=(?:your |the |a |finishing )?(?:training|work-?outs?|gym|sessions?|exercise|lifting)\b)/gi;

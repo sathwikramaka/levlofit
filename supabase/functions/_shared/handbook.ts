@@ -360,12 +360,13 @@ function trimToSentence(text: string, max: number): string {
  * review, and never one that [allowed] rejects (for example a food this person must not eat). Null when nothing fits,
  * so the caller keeps its normal "busy" answer.
  */
-export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2): string | null {
+export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolean = () => true, max = 2, busy = true): string | null {
   const use = hits
     .filter(({ passage: p }) => !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text))
     .slice(0, max);
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);
+  if (!busy) return ['This is what the Levlofit Handbook says about it:', ...parts].join('\n\n');
   return [
     "Levlofit AI is very busy right now, so I can't fit an answer to your plan and logs yet. Here is what the Levlofit Handbook says:",
     ...parts,
