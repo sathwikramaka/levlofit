@@ -1163,6 +1163,25 @@ Do not change your medicine on your own because of one reading.
 I have no checked figures for it, so I give none.
 
 *Source: American Diabetes Association, carbohydrates.*`;
+    // "Can I drink fresh juice?" got "yes" from the AI, "Can I skip breakfast?" no answer (fresh questions 2026-12-24).
+    if (/\b(?:juices?|soft drinks?|cola|coke|pepsi|sharbat|sherbet|sugarcane|ganne)\b/.test(t) && /^(?:can|could|may|is|are|should|how much|which|what)\b/.test(t) && !/\b(?:lemon|nimbu|diet|low|hypo|shaky|when)\b/.test(t)) return `Better not as an everyday drink. Juice and sweet drinks raise your blood sugar quickly, and that goes for fresh juice without added sugar too.
+
+- **Eat the fruit instead:** one small whole fruit in place of other carbs.
+- **To drink:** water, plain chaas if you can have it, or lemon water without sugar.
+- **One exception:** when your blood sugar is too low, a small glass of juice is the quick help.
+
+How much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor or dietitian.
+
+*Source: American Diabetes Association, fruit; NHS, low blood sugar.*`;
+    if (/\b(?:skip\w*|miss\w*|leave out|without)\b.*\b(?:breakfast|lunch|dinner|meals?)\b/.test(t) && !/\b(?:rice|roti|carbs|session|workout|protein|dessert)\b/.test(t)) return `Do not skip meals before you have asked your doctor. If you take insulin or certain diabetes tablets, a missed or late meal can make your blood sugar drop too low.
+
+- **Eat at about the same times** each day until you have asked.
+- **Not hungry?** Take a small meal rather than none, for example one with a protein food and vegetables.
+- **Never leave out a medicine** on your own because you did not eat.
+
+**Shaky, sweaty or confused?** Check your blood sugar and take something sugary right away.
+
+*Source: NHS, low blood sugar.*`;
     if (/\bfruits?\b/.test(t) && !/\b(?:juice|pain|allerg\w*)\b/.test(t) && /\b(?:what|which|can|is|are|how much|how many|best|good|ok|okay)\b/.test(t)) return `Yes, you can eat fruit with diabetes. The portion matters more than the kind or the hour.
 
 - **One portion:** a small whole fruit, or about a cup of papaya, watermelon or berries. That has about 15 g of carbs.

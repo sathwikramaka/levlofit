@@ -299,6 +299,13 @@ through the web app. People with medical conditions are told to involve a doctor
     injury): only a range without pain, and a doctor if it hurts.
   - **Losing balance in daily life goes to a doctor.** Nuts with a peanut allergy are weighed with care. The coach is not told the
     age, so it never states one. No drink with raw egg. No app function or template that does not exist.
+  - **With diabetes** juice, sweet drinks and skipped meals get a checked answer that leaves the decision to the doctor, and so
+    does a comparison of two foods with any saved health condition. **Dizzy during training** means stop first. **Weak bones**
+    go to a doctor.
+  - **A closed gym** gets the app's session without equipment. **"How much chicken should I eat?"** gets one portion, not a day's
+    protein from one food. "How do I sleep better?" has a checked answer.
+  - The filters on the AI's text keep safety lines ("If you still notice pain after two weeks, see a doctor") and a direct
+    answer written in bold.
   - The line from the last check-in stands only under a question about training or eating now.
 - 2026-12-24 (live in coach-chat v95): faults of the v94 live test. "Is this lunch enough protein?", in any common wording, gets the
   sum, the gap to a quarter of the day's target and four foods that close it; a side without a checked figure (sabzi) is

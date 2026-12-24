@@ -4,7 +4,7 @@
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { commonAnswer } from './common-answers.ts';
 import { plurals, SUPPLEMENTS } from './coach-context.ts';
-import { onlyFoods, readPlate, recipeAsk, twoFoods } from './food-facts.ts';
+import { onlyFoods, readPlate, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
 import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
 import { english, isOwnSession, spelled } from './session-table.ts';
@@ -115,7 +115,7 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (ate && onlyFoods(ate[1].replace(/ with (?=(?:\d|dal|curd|milk|paneer|an? ))/g, ', '))) return { kind: 'sum', about: message, wants: /\b(?:Together that is about|is left|(?:has|have) about \d)/ };
   if (dayAsk(message)) return { kind: 'day', about: message, wants: /This day has about/ };
   if (recipeAsk(t)) return { kind: 'recipe', about: message, wants: /\*\*How to make it:\*\*/ };
-  if (twoFoods(message)) return { kind: 'which', about: message, wants: /^One usual portion has:/m };
+  if (twoFoods(message) || oneFoodAmount(message)) return { kind: 'which', about: message, wants: /^One usual portion has:/m };
   if (SWAP_MEAL.test(t)) return { kind: 'swap', about: message, wants: /With this in place of the|in my last table has no/ };
   const plate = readPlate(message);
   if (plate) return { kind: 'sum', about: message, wants: plate.verdict ? /That is enough for one meal|this meal is about \d+ g short/ : /\bhas about \d|\bhave about \d/ };

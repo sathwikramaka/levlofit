@@ -932,7 +932,18 @@ export function twoFoods(message: string): [string, string] | null {
   return m && onlyFoods(m[1]) && onlyFoods(m[2]) ? [m[1], m[2]] : null;
 }
 /** Two foods side by side from the food data. The AI said almonds have "a bit more protein per gram (21 g against 25 g)" (fresh questions 2026-12-24). */
+/** "How much chicken should I eat a day?": the AI put the whole day's protein into one food (fresh questions 2026-12-24). */
+const HOW_MUCH = /^(?:so )?how (?:much|many grams of) ([a-z ]{3,24}?) (?:should|can|do|must|could) i (?:eat|have|take|need)(?: (?:a|per|each|every|in a|in one|for one) (?:day|meal)| daily)?$/;
+export const oneFoodAmount = (message: string): string | null => { const x = HOW_MUCH.exec(plainText(message).toLowerCase().replace(/[?.!\s]+$/, ''))?.[1], f = x && FOODS.find((y) => y.re.test(x) && !y.not?.test(x)); return f && (f.fit === 'protein' || /\b(?:dal|rajma|chickpeas)\b/.test(f.name)) && f.unit === 'g' && f.code !== SOYA && !/powder|whey/.test(f.name) ? x : null; };
+function howMuchAnswer(food: string, facts: FoodFacts, l: Limits): string | null {
+  const x = readItem(food, facts); if (!x || !known(facts, x.food) || l.person?.kidney) return null;
+  const i: Item = { food: x.food, prep: '', amount: x.food.portion }, of = (m: Macro) => tidy(value(facts, i, m)), name = i.food.name.replace(/ \(.*/, '');
+  const day = l.proteinG && !l.conditions ? ` Your plan aims for ${l.proteinG} g of protein a day, and that should come from several foods over your meals.` : '';
+  return [l.conditions ? `With the health condition you saved, how much ${name} fits you is a question for your doctor or dietitian. These are the figures to take along.` : `There is no fixed daily amount of ${name}.${day}`, '', 'One usual portion has:', '', `- **${label(i)}**: about ${of('kcal')} kcal, ${of('protein_g')} g of protein, ${of('carb_g')} g of carbs and ${of('fat_g')} g of fat`, '', l.conditions ? 'Until you have asked, keep to one portion.' : 'So plan one such portion at a meal, and take other protein foods for the rest of the day. Ask me for a day of food, and I add it up for you.', '', `*Food figures are from the app's food data: ${sourcesOf([i.food], facts).join('; ')}.*`].join('\n');
+}
 export function compareAnswer(message: string, facts: FoodFacts, l: Limits): string | null {
+  const one = oneFoodAmount(message);
+  if (one) return howMuchAnswer(one, facts, l);
   const two = twoFoods(message)?.map((x) => readItem(x, facts));
   if (!two || !two[0] || !two[1] || two[0].food === two[1].food || !two.every((x) => known(facts, x!.food))) return null;
   const items = two.map((x): Item => ({ food: x!.food, prep: '', amount: x!.food.portion })), of = (i: Item, m: Macro) => value(facts, i, m), dense = (i: Item) => (of(i, 'protein_g') / of(i, 'kcal')) * 100;

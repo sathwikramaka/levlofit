@@ -334,6 +334,8 @@ export function aroundPain(message: string, sheet: string | null, today: string,
     ...(left.length ? [`**Leave out for now:** ${left.join(', ')}.`, ''] : []), `Go light on the first set, and stop any move that you feel in your ${part}.`].join('\n');
 }
 
+/** "My gym is closed today, what now?": the AI's home moves came back as today's bench press and rows (fresh questions 2026-12-24). */
+const SHUT = /\b(?:gym (?:is|was)(?: \w+)? (?:closed|shut)|gym (?:band|bandh) (?:hai|he|h)|no gym (?:today|tomorrow|this week)|(?:can ?not|can['’]?t|could(?: not|n['’]?t)) (?:go to|get to|make it to|reach) (?:the |my )?gym)\b/i;
 const NO_GYM = /\b(?:hotel|travel\w*|no (?:gym|equipment|weights)|without (?:an? |any )?(?:gym|equipment|weights)|in my room|hostel room|bodyweight only|(?:home|ghar (?:pe|par|me)) (?:work-?outs?|sessions?|exercis\w*)|(?:work-?outs?|session|exercise|train) (?:at|from) home)\b/i;
 const ROOM = ['QChZi3x', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'];
 const ROOM_LEGS = ['QChZi3x', '9E25EOx', 'u0cNiij', 'IZVHb27', 'bJYHBIN'];
@@ -342,7 +344,8 @@ const ROOM_DOSE: Record<string, string> = { IZVHb27: '8–10 reps each side, one
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
   // "I have no gym today, only my room. Give me something for my legs.": jump squats and deadlifts on one leg from the AI.
   const legs = NO_GYM.test(message) && /\blegs?\b/i.test(message) && MUSCLE.filter(([said]) => said.test(message)).length === 1 && /\b(?:give|make|suggest|need|want|show|what|which|can i|something)\b/i.test(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|why|week|skip|hotel gym)\b/i.test(message) && !unwell(message);
-  if (!legs && (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message)))) return null;
+  const shut = SHUT.test(message) && message.length < 110 && !/\b(?:tired|lazy|exam\w*|because|motivat\w*|join|afford|rest|walk|run)\b/i.test(message) && !unwell(message) && !/\b(?:pain|hurts?|ache|sore|injur\w*|eat|foods?|diet|why|protein)\b/i.test(message) && !MUSCLE.some(([said]) => said.test(message));
+  if (!shut && !legs && (!NO_GYM.test(message) || !new RegExp(String.raw`\b(?:give|make|suggest|need|want|plan|show|what|which|can i|do)\b[^.?!]*\b${SESSION}\b`, 'i').test(message) || unwell(message) || isMoveTalk(message) || SHOW.test(message) && !/\b(?:hotel|travel\w*|room)\b/i.test(message) || /\b(?:eat|foods?|meals?|mess|lunch|dinner|breakfast|snacks?|protein|why|week|days|skip|my plan|hotel gym)\b/i.test(message) || MUSCLE.some(([said]) => said.test(message)))) return null;
   const min = Number(/\b(\d{1,2})[- ]?min/i.exec(message)?.[1] ?? 20), rounds = min < 13 ? 2 : min < 26 ? 3 : 4;
   const ids = (legs ? ROOM_LEGS : ROOM).map((id) => (id === 'I4hDWkc' && (injured.size || /\bbeginner\b/i.test(message)) ? 'B1EVP9F' : id)).filter((id) => !MOVES[id].setAside.some((a) => injured.has(a)));
   return `**${min}-minute ${legs ? 'leg ' : ''}session, no equipment**

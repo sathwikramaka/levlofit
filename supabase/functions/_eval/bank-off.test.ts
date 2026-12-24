@@ -245,3 +245,21 @@ test('a plain answer in bold is no heading, and "you can play and still build mu
   assert.equal(withoutUnsupported(keep, '', () => false), keep);
   assert.notEqual(withoutUnsupported(`Eat well. ${cut}`, '', () => false), `Eat well. ${cut}`);
 });
+
+test('second set of fresh questions: dizzy in training, juice and skipped meals with diabetes, weak bones, a closed gym', async () => {
+  const none = async (who: string, q: string) => { const a = await ask(who, 'train', q); assert.equal(a.calls, 0, q); return a.reply; };
+  assert.match(await none('farah', 'What if I feel dizzy while exercising?'), /^\*\*Stop training now and sit down/);
+  assert.match(await none('rohan', 'I get dizzy when I do squats'), /^\*\*Stop, and sit or lie down/);
+  assert.doesNotMatch((await ask('rohan', 'train', "I don't get dizzy when I train")).reply, /^\*\*Stop/);
+  assert.match(await none('farah', 'Can I drink fresh juice?'), /^Better not as an everyday drink/);
+  assert.match(await none('farah', 'Can I skip breakfast?'), /^Do not skip meals before you have asked your doctor/);
+  assert.match(await none('lata', 'Can I lift weights with weak bones?'), /see a doctor/i);
+  assert.match(await none('rohan', 'My gym is closed today, what now?'), /session, no equipment\*\*/);
+  assert.match(await none('dev', 'How much chicken should I eat a day?'), /^There is no fixed daily amount of cooked chicken breast/);
+});
+
+test('amounts nobody gave: a hang of minutes, a range of rest days, one food for the whole day', async () => {
+  const { withoutUnsupported } = await import('../_shared/claims.ts'), cut = (s: string) => withoutUnsupported(`Eat well. ${s}`, 'You plan has 109 g of protein', () => false);
+  for (const s of ['Add a 3-minute dead-hang after your warm-up.', 'Add a 3\u2011minute dead\u2011hang after your warm\u2011up.', 'Take 1–3 rest days after a race.', 'Eat about 350 g of cooked chicken breast per day.', 'Replace shoes when the tread is down to 2 mm.']) assert.doesNotMatch(cut(s), /\d/, s);
+  for (const s of ['Hold the plank for 30 seconds.', 'Walk for 10 minutes.', 'Aim for 109 g of protein per day.']) assert.ok(cut(s).includes(s), s);
+});

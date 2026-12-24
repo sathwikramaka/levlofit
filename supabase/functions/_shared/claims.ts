@@ -57,10 +57,10 @@ function withoutReason(s: string, bad: (x: string) => boolean): string {
 }
 
 const N = '(\\d[\\d.,]*)', TO = '\\s*(?:[-\u2010-\u2014−]|to)\\s*';
-const UNITS: [RegExp, string][] = [[/^(?:min|minutes?|mins)$/i, 'min'], [/^(?:h|hours?|hrs?)$/i, 'h'], [/^(?:seconds?|secs?|s)$/i, 's'], [/^days?$/i, 'day'], [/^(?:weeks?|wks?)$/i, 'week'], [/^months?$/i, 'month'], [/^(?:km|kilomet\w+)$/i, 'km'], [/^(?:kg|kilos?)$/i, 'kg'], [/^(?:°c|degrees)$/i, 'deg'], [/^steps$/i, 'step'], [/^(?:l|litres?|liters?)$/i, 'l'], [/^(?:km\/h|kmph)$/i, 'kmh']];
-const MEASURE = new RegExp(`(?<![\\d.,])${N}(?:${TO}${N})?[\\s-]*(km\\/h|kmph|minutes?|mins?|hours?|hrs?|h|seconds?|secs?|s|days?|weeks?|wks?|months?|km|kilomet\\w+|kg|kilos?|°c|degrees|steps|litres?|liters?|l)\\b`, 'gi');
+const UNITS: [RegExp, string][] = [[/^(?:min|minutes?|mins)$/i, 'min'], [/^(?:h|hours?|hrs?)$/i, 'h'], [/^(?:seconds?|secs?|s)$/i, 's'], [/^days?$/i, 'day'], [/^(?:weeks?|wks?)$/i, 'week'], [/^months?$/i, 'month'], [/^(?:km|kilomet\w+)$/i, 'km'], [/^(?:kg|kilos?)$/i, 'kg'], [/^(?:°c|degrees)$/i, 'deg'], [/^steps$/i, 'step'], [/^(?:l|litres?|liters?)$/i, 'l'], [/^(?:km\/h|kmph)$/i, 'kmh'], [/^mm$/i, 'mm']];
+const MEASURE = new RegExp(`(?<![\\d.,])${N}(?:${TO}${N})?[\\s-]*(km\\/h|kmph|minutes?|mins?|hours?|hrs?|h|seconds?|secs?|s|days?|weeks?|wks?|months?|km|kilomet\\w+|kg|kilos?|°c|degrees|steps|litres?|liters?|mm|l)\\b`, 'gi');
 const unit = (u: string) => UNITS.find(([re]) => re.test(u))?.[1] ?? u.toLowerCase();
-const tidy = (s: string) => s.replace(/[*_]/g, '').replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/(\d) (?=\d{3}\b)/g, '$1');
+const tidy = (s: string) => s.replace(/[*_]/g, '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/(\d) (?=\d{3}\b)/g, '$1');
 // "0.5 kg a week" is held to their plan's pace elsewhere (withPlanPace); "before the 8 pm cut-off" is a time somebody must have named.
 const amounts = (s: string) => [...[...tidy(s).matchAll(/\b(\d{1,2})(?::(\d\d))? ?([ap])\.?m\b/gi)].map((m) => `${m[1]}${m[2] && m[2] !== '00' ? `:${m[2]}` : ''} ${m[3].toLowerCase()}m`), ...[...tidy(s).replace(/\bkg(?= (?:per|a|each|every) week)/gi, '').matchAll(MEASURE)].flatMap((m) => [m[1], m[2]].filter(Boolean).map((n) => `${n.replace(/,(?=\d{3})/g, '').replace(/[.,]+$/, '')} ${unit(m[3])}`))];
 // A daily limit is a figure too: "less than 10 g of added sugar" (fresh questions 2026-12-24).
@@ -86,6 +86,10 @@ export function withoutUnsupported(reply: string, known: string, cited: (id: str
   reply = withoutLooseTables(withoutWhyColumn(reply), (r) => amounts(r).some((x) => !given.has(x) && !small(x)) || limits(r.replace(/\|/g, ' ')).some((x) => !held.has(x)) || /\d ?(?:%|mg|g|kcal)\b|\d ?%/i.test(r) || isClaim(r) && support(r) < 0.6);
   const real = (s: string) => [...s.matchAll(/\[H:([^\]]+)\]/g)].some((m) => cited(m[1].split(/[,\s]/)[0])) || /\[[RW]\d|https?:/i.test(s);
   const number = (s: string) => { const a = amounts(s);
+    // "A 3-minute dead hang", "1–3 rest days after a race", "350 g of chicken per day" (fresh questions 2026-12-24).
+    if (/\b(?:hangs?|hanging|planks?|wall sits?|holds?|carr(?:y|ies))\b/i.test(s) && a.some((x) => / min$/.test(x) && !given.has(x))) return true;
+    if ([...tidy(s).matchAll(/\b\d+ ?(?:[-\u2010-\u2014]|to) ?\d+ (?:full |complete )?rest days\b/gi)].some((m) => !known.includes(m[0]))) return true;
+    if ([...tidy(s).matchAll(/\b(\d{2,4}) ?g(?:rams?)? (?:of )?((?:[a-z-]+ ){1,4}?)(?:per|a|each|every) day\b/gi)].some((m) => !/\b(?:protein|carb\w*|fat|fib\w*|sugar|salt)\b/i.test(m[2]) && !new RegExp(`\\b${m[1]} ?g\\b`).test(known))) return true;
     if (daily(s).some((x) => !new RegExp(`\\b${x}`, 'i').test(known))) return true;
     if (limits(s).some((x) => !held.has(x)) && !(COOKING.test(s) && !STORE.test(s))) return true;
     return a.length > 0 && !(COOKING.test(s) && !STORE.test(s)) && a.some((x) => !given.has(x) && !small(x)); };
