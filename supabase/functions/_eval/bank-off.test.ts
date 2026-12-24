@@ -147,7 +147,7 @@ test('a dish that often hides a food they leave out is named as such, for them o
 
 test('two foods side by side: the figures come from the food data', async () => {
   for (const [who, say, want] of [
-    ['arjun', 'Is peanut butter better than almonds?', /^Neither is clearly better[^]*30 g peanut butter[^]*20 g almonds/], ['rohan', 'Which has more protein, paneer or tofu?', /^Paneer has more: about 19 g[^]*for the same calories, firm tofu/],
+    ['arjun', 'Is peanut butter better than almonds?', /^On protein they are about equal[^]*30 g peanut butter[^]*20 g almonds/], ['rohan', 'Which has more protein, paneer or tofu?', /^Paneer has more: about 19 g[^]*for the same calories, firm tofu/],
     ['rohan', 'roti ya chawal kya better hai', /roti[^]*rice/], ['dev', 'chicken vs paneer for muscle gain', /cooked chicken[^]*paneer/],
   ] as [string, string, RegExp][]) {
     const a = await ask(who, 'train', say);
@@ -162,7 +162,7 @@ test('what they ate comes from the food diary, with an empty diary said plainly'
   const { foodLogAnswer } = await import('../_shared/coach-context.ts'), day = (d: string, kcal: number, proteinG: number) => ({ day: d, kcal, proteinG, carbG: 0, fatG: 0, fiberG: 0, entries: 4 }), goal = { kcal: 1960, protein: 118 };
   const log = [day('2026-12-22', 1812.4, 96), day('2026-12-23', 2100, 110)];
   assert.match(foodLogAnswer('What did I eat yesterday?', log, '2026-12-24', goal) ?? '', /about 2,100 kcal and 110 g of protein, from 4 entries for yesterday\. Your targets are 1,960 kcal and 118 g/);
-  assert.match(foodLogAnswer('What did I eat last week?', log, '2026-12-24', goal) ?? '', /\*\*22\.12\.:\*\* about 1,812 kcal[^]*Days that are missing were not logged/);
+  assert.match(foodLogAnswer('What did I eat last week?', log, '2026-12-24', goal) ?? '', /\*\*22 December:\*\* about 1,812 kcal[^]*Days that are missing were not logged/);
   assert.match(foodLogAnswer('How much protein did I eat today?', log, '2026-12-24', goal) ?? '', /^I see no food logged today/);
   for (const q of ['What should I eat today?', 'What did I eat wrong?', 'How much protein is in what I ate: 2 eggs?']) assert.equal(foodLogAnswer(q, log, '2026-12-24', goal), null, q);
   assert.equal(foodLogAnswer('What did I eat yesterday?', null, '2026-12-24', goal), null); // could not be read
@@ -226,4 +226,22 @@ test('the last gaps of the fresh questions: sugar after a meal idea, water aroun
   assert.equal(withoutDangling('Keep going. A good rule of thumb is every 6 weeks.', 'Keep going. A good rule of thumb is.'), 'Keep going.');
   assert.equal(withoutDangling('| A | B |\n|---|---|\n| x | y |\n\nEat well. All of these are quick.', 'Eat well. All of these are quick.'), 'Eat well.');
   assert.equal(withoutGuesses('Train twice a week. You should start to notice a tighter look in your arms within a month or two.', ''), 'Train twice a week.');
+});
+
+test('the filters keep correct lines: safety after two weeks, boiled eggs beside a shake, the plan in the Workout tab', async () => {
+  const { withoutGuesses } = await import('../_shared/red-flags.ts'), { withoutFalseAppClaims, foodLogAnswer } = await import('../_shared/coach-context.ts');
+  for (const s of ['Eat well. Have 2 boiled eggs and a whey shake.', 'Eat well. Whisk 2 eggs with salt. Pour into a hot pan.', 'Eat well. If you still notice pain after two weeks, see a doctor.', 'Eat well. If you notice pain after 2 weeks, see a doctor.', 'Eat well. We look at your log again in a week.']) assert.equal(withoutGuesses(s, ''), s);
+  for (const s of ['Eat well. Follow your plan in the Workout tab.', 'Eat well. Add 5 minutes to your run in the app.', 'Eat well. Log your session in the Workout tab.']) assert.equal(withoutFalseAppClaims(s), s);
+  assert.equal(withoutGuesses('Drink water. **Egg-and-milk smoothie** – whisk 1 egg with 200 ml of milk. Blend until smooth. Make a batch of this smoothie the night before.', ''), 'Drink water.');
+  assert.match(foodLogAnswer('How many carbs did I eat yesterday?', [{ day: '2026-12-23', kcal: 2100, proteinG: 110, carbG: 240, fatG: 60, fiberG: 20, entries: 5 }], '2026-12-24', { kcal: 1960, protein: 118 }) ?? '', /240 g of carbs and 60 g of fat/);
+  assert.match((await ask('farah', 'train', 'roti ya chawal kya better hai')).reply, /^With the health condition you saved, which one suits you/);
+});
+
+test('a plain answer in bold is no heading, and "you can play and still build muscle" is no claim', async () => {
+  const { withoutEmptyHeadings } = await import('../_shared/red-flags.ts'), { withoutUnsupported, lostAnswer } = await import('../_shared/claims.ts');
+  assert.ok(withoutEmptyHeadings(['**Yes, you can eat a banana at night.**', 'It digests fast. Enjoy it.'], ['**Yes, you can eat a banana at night.**', 'Enjoy it.']).join(' ').startsWith('**Yes'));
+  assert.ok(lostAnswer('**Yes, you can eat a banana at night.**\nEnjoy it.', 'Enjoy it.'));
+  const keep = 'Yes, you can play football and still build muscle.', cut = 'Yes, you can skip meals and still build muscle because fasting boosts growth hormone.';
+  assert.equal(withoutUnsupported(keep, '', () => false), keep);
+  assert.notEqual(withoutUnsupported(`Eat well. ${cut}`, '', () => false), `Eat well. ${cut}`);
 });

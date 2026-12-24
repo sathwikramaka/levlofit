@@ -614,8 +614,9 @@ export function foodLogAnswer(message: string, days: FoodDay[] | null | undefine
   if (when === undefined) return null;
   const mine = days.filter((d) => !when || when.includes(d.day)), named = when?.[0] === today ? 'today' : when ? 'yesterday' : 'in the last 7 days', goal = target.kcal && target.protein ? ` Your targets are ${target.kcal.toLocaleString('en-US')} kcal and ${target.protein} g of protein a day.` : '';
   if (!mine.length) return `I see no food logged ${named}, so I cannot tell you. I only know what stands in your food diary.\n\nTell me what you ate and I add it up for you, or log it in the **Diet** tab.`;
-  const line = (d: FoodDay) => `about ${Math.round(d.kcal).toLocaleString('en-US')} kcal and ${Math.round(d.proteinG)} g of protein, from ${d.entries} ${d.entries === 1 ? 'entry' : 'entries'}`;
-  return `${when ? `Your food diary has ${line(mine[0])} for ${named}.${goal}` : `This is what your food diary holds for the last 7 days:\n\n${mine.map((d) => `- **${d.day.slice(8)}.${d.day.slice(5, 7)}.:** ${line(d)}`).join('\n')}\n\n${goal.trim()}${mine.length < 7 ? ' Days that are missing were not logged.' : ''}`}\n\nI see the totals here, not each dish. The dishes are in the **Diet** tab.`.replace(/\n\n +/g, '\n\n');
+  const more = /\b(?:carbs|fat)\b/.test(m);
+  const line = (d: FoodDay) => `about ${Math.round(d.kcal).toLocaleString('en-US')} kcal${more ? `, ${Math.round(d.proteinG)} g of protein, ${Math.round(d.carbG)} g of carbs and ${Math.round(d.fatG)} g of fat` : ` and ${Math.round(d.proteinG)} g of protein`}, from ${d.entries} ${d.entries === 1 ? 'entry' : 'entries'}`;
+  return `${when ? `Your food diary has ${line(mine[0])} for ${named}.${goal}` : `This is what your food diary holds for the last 7 days:\n\n${mine.map((d) => `- **${new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}:** ${line(d)}`).join('\n')}\n\n${goal.trim()}${mine.length < 7 ? ' Days that are missing were not logged.' : ''}`}\n\nI see the totals here, not each dish. The dishes are in the **Diet** tab.`.replace(/\n\n +/g, '\n\n');
 }
 /** "What did I lift last week?": from their log, or that there is none. */
 export function liftLog(message: string, lifts: LiftSummary[] | null | undefined): string | null {
@@ -706,7 +707,7 @@ export function withoutFalseAppClaims(reply: string): string {
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
       // "In the Workout tab, schedule a new session using the 'High-intensity interval' template": the plan makes the sessions, there are no templates.
-      if (/\b(?:schedule|create|set up|build|plan|add)\b[^.]*\b(?:session|workout|run|intervals?|circuit)\b/i.test(s) && /\b(?:workout|today|protocol|progress)\b[*_"”']* tab\b|\btemplates?\b|\bin (?:the|your) app\b/i.test(s) && !NO.test(s)) return false;
+      if (/\b(?:schedule|create|set up|build|add)\b[^.]*\b(?:(?:new|extra|second|another|separate|custom)\b[^.]*\b(?:session|workout|run|circuit)|templates?)\b/i.test(s) && /\b(?:workout|today|protocol|progress)\b[*_"”']* tab\b|\btemplates?\b|\bin (?:the|your) app\b/i.test(s) && !NO.test(s)) return false;
       // "Add the run to your Today tab as a separate Cardio entry": an extra activity has no entry there.
       if (/\b(?:log|record|add|enter)\b[^.]*\b(?:run|walk|swim|ride|yoga|cardio|class|activity|sport|game)\b[^.]*\b(?:today|workout|progress)\b[*_"”']* tab\b|\b(?:separate|custom|extra|new) ["“']?\w*["”']? ?(?:entry|activity)\b/i.test(s) && !NO.test(s)) return false;
       // Creatine in the Food diary, stretching under "Warm-up", calories shown for a run: the app has none of these.

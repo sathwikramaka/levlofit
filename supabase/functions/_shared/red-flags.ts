@@ -343,8 +343,10 @@ const SORE_MOVES = 2;
 // A line that only opens what follows it: "## Tips", "**Why it works**", "Common mistakes:". Its level, or 0.
 // "**You need 172 g a day**" says something itself, so it is no heading; "**How to reach 172 g a day**" is one.
 const SAYS = /[.!]\**\s*$|^\W*(?!how|why|what|when|where|which)\w.*\d\s*(?:g|kcal)\b/i;
+/** "**Yes, you can eat a banana at night.**" on a line of its own is the answer in bold, no heading (fresh questions 2026-12-24). */
+export const BOLD_ANSWER = /^\s*\*\*(?:(?:yes|no|absolutely|sure)\b[^*]{12,}|[^*]*\S+(?:\s+[^*\s]+){4,}[.!])\*\*\s*$/i;
 export const headingLevel = (line: string) => /^\s*(#+)\s/.exec(line)?.[1].length
-  ?? (SAYS.test(line) ? 0 : /^\s*\*\*[^*]+\*\*:?\s*$/.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
+  ?? (SAYS.test(line) ? 0 : /^\s*\*\*[^*]+\*\*:?\s*$/.test(line) && !BOLD_ANSWER.test(line) ? 7 : /^\s*[A-Z][^.!?|]{0,60}:\s*$/.test(line) ? 8 : 0);
 const ITEM = /^\s*(?:[-*•|]\s|\|)|^\s*\d+[.)]\s/;
 // Lines the app adds after the answer are no content of the heading above them.
 const ADDED = /^\s*(\*Food figures|\*Planned meals|From the app's food data:|Your plan's |I have no checked|\*\*(Check|Keep the sore)\b|This touches on a health condition)/;
@@ -628,10 +630,13 @@ export function withoutGuesses(reply: string, known: string): string {
   const RESULT = /\b(?:see|notic\w*|visible|results?|gains?|progress|changes?|difference|stronger|leaner)\b/i, SPAN = new RegExp(`(${N})(?:${TO}(${N}))?[ -]?(weeks?|months?)\\b`, 'gi'), WORDED = /\b(?:a|one|two|three|four|six|eight) (?:(?:or|to) (?:\w+ ))?(?:weeks?|months?)\b/i;
   const dated = (s: string) => RESULT.test(s) && /\b(?:in|after|within|takes?|expect|about|around)\b/i.test(s) && !/\b(?:log|check|compare|photos?|review|average|every|last|past|per)\b/i.test(s) && [...s.replace(/[*_]/g, '').matchAll(SPAN)].some((m) => !new RegExp(`(?<![\\d.])${m[2] ?? m[1]}[ -]?${m[3].replace(/s$/i, '')}`, 'i').test(k));
   // "Egg-and-milk smoothie: whisk 1 egg ... blend until smooth": no drink with egg in it, raw egg can make them ill.
-  const eggDrink = (s: string) => /\beggs?\b/i.test(s) && /\b(?:smoothies?|shakes?|blend\w*|whisk\w*)\b/i.test(s) && !/\b(?:omelette|omelet|pan|cook\w*|fry|scrambl\w*|bhurji|never|not|no)\b/i.test(s) && !/\|/.test(s);
-  const worded = (s: string) => /\b(?:notic\w*|visible|see (?:a |real |clear )?(?:results?|change\w*|difference)|look)\b/i.test(s) && /\b(?:in|after|within|takes?|expect)\b/i.test(s) && WORDED.test(s) && !/\b(?:compare|photos?|review|average|last|past)\b|\bevery (?:\w+ )?(?:weeks?|months?)\b/i.test(s);
+  // "2 boiled eggs and a whey shake" and an omelette's "whisk 2 eggs" stay.
+  const eggDrink = (s: string) => !/\|/.test(s) && /\begg(?!s? and an? )(?:-based|-and-\w+)?[\w -]{0,16}\b(?:smoothies?|shakes?|drinks?)\b|\b(?:smoothies?|shakes?)\b (?:with|of|made (?:with|from)|from)\b[^.!?]*\beggs?\b|\bblend\w*\b[^.!?]*\beggs?\b|\beggs?\b[^.!?]*\bblend(?:ed|er)?\b/i.test(s) && !/\b(?:never|not|no|pan|cook\w*|omelett?e|bhurji)\b/i.test(s);
+  const hadEggDrink = reply.split(/(?<=[.!?:])\s+/).some(eggDrink);
+  const SAFETY = /\b(?:doctor|pain\w*|hurts?|swell\w*|swollen|dizz\w*|injur\w*|sore\w*|numb\w*)\b/i;
+  const worded = (s: string) => /\b(?:notic\w*|see|visible|expect)\b/i.test(s) && /\b(?:results?|(?:visible |real |clear )?(?:changes?|difference)|(?:tighter|leaner|better|different|new) look|definition|visible|bigger|leaner|stronger)\b/i.test(s) && WORDED.test(s) && !SAFETY.test(s) && !/\b(?:compare|photos?|review|average|last|past)\b|\bevery (?:\w+ )?(?:weeks?|months?)\b/i.test(s);
   return eachSentence(reply, (s) => {
-    if (dated(s) || worded(s) || eggDrink(s)) return '';
+    if (dated(s) && !SAFETY.test(s) || worded(s) || eggDrink(s) || hadEggDrink && /\bblend until\b|\b(?:this|the) (?:smoothie|shake|drink)\b/i.test(s)) return '';
     if (!guessed(s)) return s;
     const t = s.replace(/\s*\([^()]*\)/g, (m) => (guessed(m) ? '' : m)).replace(new RegExp(`,? by (?:(?:about|around|roughly|up to|some|only|just|approximately)\\s+|[~≈])*${N}(?:${TO}${N})?\\s*${UNIT}`, 'gi'), (m) => (guessed(m) ? '' : m));
     return guessed(t) ? '' : t;

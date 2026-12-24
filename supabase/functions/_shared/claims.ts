@@ -2,7 +2,7 @@
 // checked answers. What stands in neither is left out ("light cardio improves blood flow without draining glycogen").
 import { HANDBOOK, tokens } from './handbook.ts';
 import { COMMON } from './common-answers.ts';
-import { renumbered, withoutEmptyHeadings } from './red-flags.ts';
+import { BOLD_ANSWER, renumbered, withoutEmptyHeadings } from './red-flags.ts';
 
 const DOES = /\b(?:improv\w*|increas\w*|boost\w*|enhanc\w*|reduc\w*|lower(?:s|ed|ing)?|rais(?:es|ed|ing)|rise[sn]?|prevent\w*|protect\w*|promot\w*|speed(?:s|ing)?|stimulat\w*|trigger\w*|caus(?:es?|ed|ing)|leads? to|mak(?:es|ing)|allow(?:s|ing)|lets|keeps|keeping|helps?|helping|support(?:s|ing)?|fuel(?:s|ing)?|burn(?:s|ing)|builds?|building|maintain\w*|preserv\w*|recruit\w*|activat\w*|replenish\w*|restor\w*|refill\w*|drain\w*|deplet\w*|spik\w*|slow(?:s|ing)|affect\w*|interfer\w*|provid(?:es|ing)|gives|giving|suppl(?:y|ies|ying)|needs?|requires?|strengthen\w*|loosen\w*|relax\w*|flush\w*|relie\w*|eas(?:es|ing)|minimi[sz]\w*|maximi[sz]\w*|optimi[sz]\w*|ensur\w*|contribut\w*|due to|because|damag\w*|compromis\w*|impair\w*|hinder\w*|balanc(?:es|ing)|stabili[sz]\w*|target(?:s|ing)|(?:can|will|to) (?:only |also )?use|uses|absorb\w*|repairs?|grows?|adapts?|challeng\w*|engag\w*|work(?:s|ing) (?:the|your)|hits?|best|greatest|superior|(?:more|most|less|least) effective|ideal|optimal|better (?:for|than)|safer|gentler|easier on)\b/i;
 const BODY = /\b(?:(?:your|the) body|muscles?|muscular|chest|glutes?|hamstrings?|quads?|quadriceps|calves|biceps|triceps|shoulders?|lats?|abs|abdominals?|fat|metaboli\w*|recover\w*|sleep\w*|blood|glycogen|energy|hormon\w*|probiotic\w*|joints?|spine|spinal|tendons?|ligaments?|bones?|injur\w*|immun\w*|hunger|hungry|appetite|satiety|full(?:er|ness)?|crav\w*|fib(?:re|er)s?|hypertrophy|strength|endurance|stamina|core|digest\w*|gut|inflam\w*|sore(?:ness)?|water retention|bloat\w*|mood|stress|perform\w*|calories?|tissue|circulation|oxygen|lactic|fatigue|tired\w*|range of motion|flexibility|mobility|postur\w*|stability|growth|adaptation|heart|lungs?|brain|focus|alert\w*|hydrat\w*|cramp\w*|protein synthesis|breakdown|pressure|nutrients?|vitamins?|minerals?|antioxidants?|weight loss|weight gain|leaner?|gains|risk|load\w*|imbalances?|testosterone|cortisol|insulin|swelling|stiff\w*)\b/i;
@@ -89,7 +89,9 @@ export function withoutUnsupported(reply: string, known: string, cited: (id: str
     if (daily(s).some((x) => !new RegExp(`\\b${x}`, 'i').test(known))) return true;
     if (limits(s).some((x) => !held.has(x)) && !(COOKING.test(s) && !STORE.test(s))) return true;
     return a.length > 0 && !(COOKING.test(s) && !STORE.test(s)) && a.some((x) => !given.has(x) && !small(x)); };
-  const claim = (s: string) => isClaim(s) && !/\b(?:doctor|physio\w*|dietitian|stop|(?:not|un)[ -]?safe|unhealthy|risky|dangerous)\b/i.test(s) && support(s) < 0.6;
+  // "Yes, you can play football and still build muscle" is the coach's answer, no effect on the body.
+  const plain = (s: string) => /^\W*(?:yes|sure|absolutely)?\W*you can\b[^.;:]{0,60}\b(?:and|while) (?:still )?(?:build(?:ing)?|gain(?:ing)?|los(?:e|ing)|keep(?:ing)?)\b/i.test(s) && !/\d|\b(?:because|since|which|thanks to|supplement\w*|fast\w*|starv\w*|skip\w*|only|without)\b/i.test(s);
+  const claim = (s: string) => isClaim(s) && !plain(s) && !/\b(?:doctor|physio\w*|dietitian|stop|(?:not|un)[ -]?safe|unhealthy|risky|dangerous)\b/i.test(s) && support(s) < 0.6;
   const bad = (s: string) => claim(s) || number(s);
   const out: string[] = [];
   let cut = false, why = false, under = -1; // under: how far in the line stood that went; what hangs under it goes too
@@ -141,14 +143,14 @@ function withoutLooseTables(reply: string, bad: (row: string) => boolean): strin
     const cells = rows.slice(i, end).map((r) => r.trim().replace(/^\||\|$/g, '').split('|')), clean = cells[0].map((_h, c) => c).filter((c) => !cells.slice(2).some((r) => bad(`| ${r[c] ?? ''} |`)));
     if (own || !rows.slice(i, end).some(bad)) out.push(...rows.slice(i, end));
     else if (clean[0] === 0 && clean.length > 1 && clean.length < cells[0].length) out.push(...cells.map((r) => `|${clean.map((c) => r[c] ?? '').join('|')}|`));
-    else while (out.length && (!out.at(-1)!.trim() || /:[*_\s]*$|^\s*(?:#+ .*|\*\*[^*]+\*\*)\s*$/.test(out.at(-1)!))) out.pop();
+    else while (out.length && (!out.at(-1)!.trim() || !BOLD_ANSWER.test(out.at(-1)!) && /:[*_\s]*$|^\s*(?:#+ .*|\*\*[^*]+\*\*)\s*$/.test(out.at(-1)!))) out.pop();
     i = end - 1;
   }
   return out.join('\n');
 }
 /** Whether the sentence that answers them is gone or cut short: what hangs under it is no answer ("Next step: check the label"). */
 export function lostAnswer(before: string, after: string): boolean {
-  const first = before.split('\n').filter((l) => l.trim() && !/^\s*(?:#+ .*|\*\*[^*]+\*\*:?|\|.*)\s*$/.test(l)).flatMap((l) => l.split(SPLIT))
+  const first = before.split('\n').filter((l) => l.trim() && (BOLD_ANSWER.test(l) || !/^\s*(?:#+ .*|\*\*[^*]+\*\*:?|\|.*)\s*$/.test(l))).flatMap((l) => l.split(SPLIT))
     .find((s) => !/^\W*(?:hi|hey|hello|sure|great|good (?:question|morning)|ok|absolutely|got it|thanks)\b[^.!?]{0,60}[.!?,]?$/i.test(s) && !/[?:][*_\s]*$/.test(s) && s.split(/\s+/).length > 2);
   return first !== undefined && !after.includes(first.trim());
 }
