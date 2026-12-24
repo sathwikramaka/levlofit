@@ -176,7 +176,7 @@ class _MemorySheetState extends State<MemorySheet> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('MEMORY', style: monoLabel(context)),
+          Text('Memory', style: monoLabel(context)),
           const SizedBox(height: 6),
           Text('What Levlofit AI remembers about you', style: t.titleLarge),
           const SizedBox(height: 4),
@@ -198,8 +198,8 @@ class _MemorySheetState extends State<MemorySheet> {
                         padding: const EdgeInsets.only(top: 16),
                         child: const EmptyState(art: EmptyArt.chat, text: 'Nothing yet. When you mention your schedule, equipment, likes or an injury, Levlofit AI will ask whether to remember it.'),
                       ),
-                    if (confirmed.isNotEmpty) section('REMEMBERED', 'Used in your chats.', confirmed),
-                    if (waiting.isNotEmpty) section('WAITING FOR YOUR OK', 'Suggested by Levlofit AI. Not used until you confirm.', waiting),
+                    if (confirmed.isNotEmpty) section('Remembered', 'Used in your chats.', confirmed),
+                    if (waiting.isNotEmpty) section('Waiting for your OK', 'Suggested by Levlofit AI. Not used until you confirm.', waiting),
                   ]),
                 ),
               ),
@@ -254,7 +254,7 @@ class _FactSuggestionsState extends State<FactSuggestions> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('REMEMBER THIS? · ${f.category.toUpperCase()}', style: monoLabel(context)),
+            Text('Remember this? · ${f.category}', style: monoLabel(context)),
             const SizedBox(height: 4),
             Text(f.fact, style: t.bodyMedium),
             if (f.category == 'injury' && _outcome[f.id] == null)

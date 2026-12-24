@@ -97,10 +97,10 @@ void main() {
     ));
     expect(tester.takeException(), isNull);
     expect(find.text('1 bowl oats porridge (40 g dry)'), findsOneWidget);
-    expect(find.text('IN YOUR DIARY'), findsOneWidget);
+    expect(find.text('In your diary'), findsOneWidget);
     expect(find.text('Ate it'), findsOneWidget, reason: 'only the card with onAte offers it');
     expect(find.textContaining('40 g dry rolled oats'), findsNothing);
-    expect(find.text('CARB'), findsNothing, reason: 'closed, a meal lists food and energy only');
+    expect(find.text('Carb'), findsNothing, reason: 'closed, a meal lists food and energy only');
     await tester.tap(find.text('Swap'));
     await tester.tap(find.text('Ate it'));
     await tester.pump();
@@ -108,7 +108,7 @@ void main() {
     await tester.tap(find.text('Breakfast'));
     await tester.pump();
     expect(find.textContaining('40 g dry rolled oats'), findsOneWidget);
-    expect(find.text('CARB'), findsOneWidget, reason: 'open, the full table with macros');
+    expect(find.text('Carb'), findsOneWidget, reason: 'open, the full table with macros');
     expect(tester.takeException(), isNull);
   });
 

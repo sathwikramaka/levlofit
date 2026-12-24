@@ -50,7 +50,7 @@ void main() {
           restTotal: () => 120,
         ),
     'week story': () => StoryViewer(cards: weekStory(report, game: game, weekExp: 1240)),
-    'level up': () => LevelUpMoment(goalName: 'Platinum rank', level: 35, title: 'New rank', kicker: 'RANK UP', emblem: RankReveal(rank: 'platinum'), practice: const ['Badge: 100-day streak', '12,400 EXP in all, 124-day streak']),
+    'level up': () => LevelUpMoment(goalName: 'Platinum rank', level: 35, title: 'New rank', kicker: 'Rank up', emblem: RankReveal(rank: 'platinum'), practice: const ['Badge: 100-day streak', '12,400 EXP in all, 124-day streak']),
   };
 
   for (final dark in [false, true]) {

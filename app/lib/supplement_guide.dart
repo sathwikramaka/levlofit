@@ -153,12 +153,12 @@ Future<void> showSuppSheet(BuildContext context, Supp s) => showModalBottomSheet
           const SizedBox(height: 4),
           Text(_grade[s.evidence] ?? s.evidence, style: monoLabel(sheet).copyWith(color: Theme.of(sheet).colorScheme.tertiary)),
           for (final (label, text) in [
-            ('WHAT IT DOES', s.what),
-            ('WHEN TO TAKE IT', s.when),
-            ('HOW MUCH', s.reference),
-            ('WHO IT SUITS', s.who),
-            ('CAUTION', s.caution),
-            if (suppGuide.vegLabels[s.veg] case final v?) ('VEGETARIAN?', v),
+            ('What it does', s.what),
+            ('When to take it', s.when),
+            ('How much', s.reference),
+            ('Who it suits', s.who),
+            ('Caution', s.caution),
+            if (suppGuide.vegLabels[s.veg] case final v?) ('Vegetarian?', v),
           ]) ...[
             const SizedBox(height: 16),
             Text(label, style: monoLabel(sheet)),
@@ -166,7 +166,7 @@ Future<void> showSuppSheet(BuildContext context, Supp s) => showModalBottomSheet
             Text(text, style: Theme.of(sheet).textTheme.bodyLarge),
           ],
           const SizedBox(height: 16),
-          Text('SOURCES', style: monoLabel(sheet)),
+          Text('Sources', style: monoLabel(sheet)),
           for (final src in s.sources) Padding(padding: const EdgeInsets.only(top: 4), child: Text(src, style: Theme.of(sheet).textTheme.bodySmall)),
           const SizedBox(height: 14),
           Text('General information, not a prescription, and always optional. If you are pregnant or breastfeeding, have kidney or liver disease, take regular medicines or are under 18, ask your doctor or pharmacist first.',
@@ -205,7 +205,7 @@ class SuppGuideScreen extends StatelessWidget {
           ),
         if (suppGuide.notWorthIt.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('PROBABLY NOT WORTH IT', style: monoLabel(context)),
+          Text('Probably not worth it', style: monoLabel(context)),
           for (final n in suppGuide.notWorthIt) ...[
             const SizedBox(height: 10),
             Text(n.name, style: t.titleMedium),

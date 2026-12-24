@@ -184,10 +184,10 @@ void main() {
       ));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(find.text('STRENGTH + RUNNING'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Strength + running'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      expect(find.text('STRENGTH + RUNNING'), findsOneWidget);
+      expect(find.text('Strength + running'), findsOneWidget);
       expect(find.text('Strength: 0 of 3 sessions'), findsOneWidget);
       expect(find.text('Running: 0 of 1 run'), findsOneWidget);
       expect(find.textContaining('Levlofit tips'), findsOneWidget);

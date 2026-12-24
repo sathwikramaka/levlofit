@@ -192,7 +192,7 @@ class _HydrationScreenState extends State<_HydrationScreen> {
         const SizedBox(height: 20),
         _Tile(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _Label('LAST 7 DAYS', trailing: Text('TARGET ${(_target / 1000).toStringAsFixed(1)} L', style: monoLabel(context))),
+            _Label('Last 7 days', trailing: Text('Target ${(_target / 1000).toStringAsFixed(1)} L', style: monoLabel(context))),
             const SizedBox(height: 14),
             Semantics(
               label: 'Water on each of the last 7 days, oldest first: ${[for (final ml in week) '${(ml / 1000).toStringAsFixed(1)} L'].join(', ')}. Target ${(_target / 1000).toStringAsFixed(1)} L.',
@@ -215,7 +215,7 @@ class _HydrationScreenState extends State<_HydrationScreen> {
           const SizedBox(height: 12),
           _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const _Label('TODAY'),
+              const _Label('Today'),
               for (final r in todays)
                 Row(children: [
                   Icon(LvIcons.drop, size: 16, color: c.primary),
@@ -278,7 +278,7 @@ class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderState
               child: Padding(
                 padding: const EdgeInsets.all(22),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('TODAY', style: monoLabel(context)),
+                  Text('Today', style: monoLabel(context)),
                   const Spacer(),
                   // Scales down rather than overflowing at 200% text on a 320 dp phone (layout_sweep_test.dart).
                   FittedBox(
@@ -420,7 +420,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
               const SizedBox(width: 18),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('TODAY', style: monoLabel(context)),
+                  Text('Today', style: monoLabel(context)),
                   Text('$doneToday of ${habits.length}', style: monoNumber(context, size: 32)),
                   Text(doneToday == habits.length ? 'A full day. Well done.' : 'Tick them off as you go.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                 ]),
@@ -544,7 +544,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('GOOD FOR ${(f['group'] as String).toUpperCase()}', style: monoLabel(context)),
+            Text('Good for ${(f['group'] as String)}', style: monoLabel(context)),
             const SizedBox(height: 4),
             Text(f['label'] as String, style: t.titleLarge),
             if (f['name_hi'] != null) Text(f['name_hi'] as String, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -862,7 +862,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                   : const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator(minHeight: 2)))
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    const Expanded(child: _Label('REMINDERS')),
+                    const Expanded(child: _Label('Reminders')),
                     Semantics(label: 'Reminders', child: Switch(value: prefs.enabled, onChanged: (on) => _save(with_(enabled: on)))),
                   ]),
                   Text('Written for you from your plan and what you log. When you have done it, the message about it goes away.',
@@ -975,7 +975,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
         const SizedBox(height: 14),
         _Tile(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const _Label('YOUR OWN'),
+            const _Label('Your own'),
             const SizedBox(height: 6),
             if (_custom == null)
               const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator(minHeight: 2))
@@ -1169,7 +1169,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
             practice: ((row['practice'] as List?) ?? const []).cast<String>(),
             onShare: () => showShareSheet(
               context,
-              ShareCard(kicker: 'LEVEL UP', big: 'Level $_level', line: [widget.goalName, ?row['title'] as String?].join('  ·  ')),
+              ShareCard(kicker: 'Level up', big: 'Level $_level', line: [widget.goalName, ?row['title'] as String?].join('  ·  ')),
               fileName: 'levlofit-level.png',
               text: 'Level $_level in ${widget.goalName} on Levlofit',
             ),
@@ -1193,7 +1193,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text('LEVEL CHECK  ·  ${widget.goalName.toUpperCase()}', style: monoLabel(context))),
+      appBar: AppBar(title: Text('Level check, ${widget.goalName}', style: monoLabel(context))),
       body: FutureBuilder(
         future: _ladder,
         builder: (context, snap) {
@@ -1241,7 +1241,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return Column(key: ValueKey(_level), crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('LEVEL ${row['level']}  ·  ${(row['title'] as String).toUpperCase()}', style: monoLabel(context).copyWith(color: c.tertiary)),
+      Text('Level ${row['level']}, ${(row['title'] as String)}', style: monoLabel(context).copyWith(color: c.tertiary)),
       const SizedBox(height: 10),
       Text('Can you already do this?', style: t.headlineMedium),
       const SizedBox(height: 16),
@@ -1251,7 +1251,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
       const SizedBox(height: 16),
       _Tile(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('IF YOU TEST IT NOW', style: monoLabel(context)),
+          Text('If you test it now', style: monoLabel(context)),
           const SizedBox(height: 8),
           for (final line in levelCheckGuide) ...[
             Text(line, style: t.bodyMedium?.copyWith(height: 1.45)),
@@ -1285,7 +1285,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
     final row = ladder.firstWhere((r) => r['level'] == _level, orElse: () => const {});
     final change = _level - widget.current;
     return Column(key: const ValueKey('result'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('YOUR LEVEL', style: monoLabel(context)),
+      Text('Your level', style: monoLabel(context)),
       const SizedBox(height: 6),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text('L', style: monoNumber(context, size: 28).copyWith(color: c.onSurfaceVariant)),
@@ -1308,7 +1308,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
       ],
       if (row['practice'] is List) ...[
         const SizedBox(height: 20),
-        Text('WHAT YOU WILL PRACTISE', style: monoLabel(context)),
+        Text('What you will practise', style: monoLabel(context)),
         const SizedBox(height: 8),
         for (final p in (row['practice'] as List).cast<String>())
           Padding(
@@ -1359,7 +1359,7 @@ class _HydrationTile extends StatelessWidget {
     return _Tile(
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('WATER', trailing: IconTile(LvIcons.drop, area: Area.water, size: 28)),
+        const _Label('Water', trailing: IconTile(LvIcons.drop, area: Area.water, size: 28)),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp((ml / 1000).toStringAsFixed(ml % 100 == 0 ? 1 : 2), style: monoNumber(context, size: 26)),
@@ -1395,7 +1395,7 @@ class _HabitsTile extends StatelessWidget {
     return _Tile(
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('HABITS', trailing: IconTile(LvIcons.moonStars, area: Area.sleep, size: 28)),
+        const _Label('Habits', trailing: IconTile(LvIcons.moonStars, area: Area.sleep, size: 28)),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp('$done', style: monoNumber(context, size: 26)),
@@ -1425,7 +1425,7 @@ class _HabitsTile extends StatelessWidget {
         ),
         ),
         const SizedBox(height: 6),
-        Text('LAST 7 DAYS', style: monoLabel(context).copyWith(fontSize: 10)),
+        Text('Last 7 days', style: monoLabel(context).copyWith(fontSize: 10)),
       ]),
     );
   }
@@ -1654,7 +1654,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('GOALS AND ORDER', style: monoLabel(context)),
+                Text('Goals and order', style: monoLabel(context)),
                 const SizedBox(height: 4),
                 Text(goals.map((g) => '${g['name'] ?? g['goal']} (L${g['startLevel']})').join('  ·  '), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
               ]),
@@ -1663,7 +1663,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
           ]),
         ),
         const SizedBox(height: 20),
-        Text('TRAINING', style: monoLabel(context)),
+        Text('Training', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<int>('Days a week', 'At least one full rest day is kept.', p['days_per_week'] as int?, [for (var i = 1; i <= 7; i++) (i, '$i')], (v) => p['days_per_week'] = v),
         _weekdays(p),
@@ -1676,7 +1676,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         _chips<String>('Daily activity outside training', null, p['daily_activity'] as String?,
             const [('sedentary', 'Mostly sitting'), ('light', 'Light'), ('active', 'On my feet'), ('very_active', 'Very active')], (v) => p['daily_activity'] = v),
         const SizedBox(height: 4),
-        Text('FOOD', style: monoLabel(context)),
+        Text('Food', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<String>('Diet', null, d['diet_type'] as String?, const [('vegan', 'Vegan'), ('vegetarian', 'Vegetarian'), ('eggitarian', 'Eggitarian'), ('non_vegetarian', 'Non-veg')], (v) => d['diet_type'] = v),
         _chips<String?>('Protein powder', 'The kind on your tub; Diet names it. Scoops are set in Build my plate.', d['protein_powder'] as String?,
@@ -1708,7 +1708,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
             d['cuisine_region'] as String? ?? 'any',
             [for (final (k, title, _) in regionOptions) (k, title)], (v) => d['cuisine_region'] = toggleRegion(d['cuisine_region'] as String?, v),
             isSelected: (k) => regionSelected(d['cuisine_region'] as String?, k)),
-        Text('WATER', style: monoLabel(context)),
+        Text('Water', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<bool>('Daily water target', 'Auto follows EFSA guidance and adds water on training days.', p['water_target_ml'] != null, const [(false, 'Auto'), (true, 'My own')],
             (own) => p['water_target_ml'] = own ? (int.tryParse(_water.text) ?? waterTarget(widget.data.profile)) : null),
@@ -1819,9 +1819,9 @@ class _ProfileScreen extends StatelessWidget {
             Expanded(
               child: Wrap(spacing: 18, runSpacing: 8, children: [
                 for (final (label, value) in [
-                  ('HEIGHT', data.profile['height_cm'] == null ? null : '${data.profile['height_cm']} cm'),
-                  ('WEIGHT', data.profile['weight_kg'] == null ? null : '${data.profile['weight_kg']} kg'),
-                  ('PHASE', (data.plan['phase'] as _Json?)?['title'] as String?),
+                  ('Height', data.profile['height_cm'] == null ? null : '${data.profile['height_cm']} cm'),
+                  ('Weight', data.profile['weight_kg'] == null ? null : '${data.profile['weight_kg']} kg'),
+                  ('Phase', (data.plan['phase'] as _Json?)?['title'] as String?),
                 ])
                   if (value != null)
                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: monoLabel(context).copyWith(fontSize: 10)), Text(value, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))]),
@@ -1837,7 +1837,7 @@ class _ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 14),
           child: _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('LEVELS EARNED', style: monoLabel(context)),
+              Text('Levels earned', style: monoLabel(context)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final g in ((data.plan['goals'] as List?) ?? const []).cast<_Json>())
@@ -1854,7 +1854,7 @@ class _ProfileScreen extends StatelessWidget {
             ]),
           ),
         ),
-        _section(context, 'YOU', [
+        _section(context, 'You', [
           _row(context, LvIcons.userCircle, 'Profile picture', change, trailing: 'Avatar or your photo'),
           _row(context, LvIcons.pencilSimple, 'Edit name, height and weight', onEditDetails),
           _row(context, LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
@@ -1885,7 +1885,7 @@ class _AppSettingsScreen extends StatelessWidget {
           child: _Tile(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('APPEARANCE', style: monoLabel(context)),
+              Text('Appearance', style: monoLabel(context)),
               const SizedBox(height: 10),
               ValueListenableBuilder(
                 valueListenable: themeMode,
@@ -1932,17 +1932,17 @@ class _AppSettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        _section(context, 'HELP', [
+        _section(context, 'Help', [
           _row(context, LvIcons.chatCircle, 'Contact support', _contactSupport, trailing: supportEmail),
           _row(context, LvIcons.notePencil, 'Send feedback', () => _sendFeedback(context), trailing: 'Ideas, bugs, praise'),
           _row(context, LvIcons.lightbulb, 'Glossary of training terms', () => onOpen(_Tab.glossary)),
           _row(context, LvIcons.timer, 'Notifications and reminders', () => onOpen(_Tab.reminders), trailing: 'Permissions, times'),
         ]),
-        _section(context, 'PRIVACY', [
+        _section(context, 'Privacy', [
           _row(context, LvIcons.brain, 'How we use your data', () => sheet('How we use your data', _dataUse)),
           _row(context, LvIcons.bookOpen, 'Privacy policy', () => sheet('Privacy policy', _privacyPolicy)),
         ]),
-        _section(context, 'ABOUT', [
+        _section(context, 'About', [
           _row(context, LvIcons.sparkle, 'Levlofit $appVersion', () => showLicensePage(context: context, applicationName: 'Levlofit', applicationVersion: '$appVersion (build $appBuild)', applicationLegalese: '© 2026 Levlofit. All rights reserved.'
               '\nTerms: levlofit.pages.dev/terms  ·  Credits: levlofit.pages.dev/#licences'), trailing: 'Licences'),
         ]),
@@ -2348,7 +2348,7 @@ class _AlarmClockTestTileState extends State<_AlarmClockTestTile> {
     final t = Theme.of(context).textTheme;
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('TIMING EXPERIMENT  ·  TEST BUILDS ONLY'),
+        const _Label('Timing experiment, test builds only'),
         const SizedBox(height: 6),
         Text('Schedules one alarm-clock notification, separate from your reminders, to measure on-time delivery.',
             style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),

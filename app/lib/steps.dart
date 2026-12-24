@@ -279,7 +279,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
     Widget line(String s) => Text(s, style: muted);
     final children = <Widget>[
-      Text('STEPS  ·  HEALTH CONNECT', style: monoLabel(context)),
+      Text('Steps, Health Connect', style: monoLabel(context)),
       const SizedBox(height: 8),
       ...switch (_state) {
         _State.loading => [const LinearProgressIndicator(minHeight: 2)],

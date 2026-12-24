@@ -86,8 +86,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home: tabForTest('reminders', const {'trainingDaysPerWeek': 3, 'goals': []})));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.textContaining('TIMING EXPERIMENT'), findsOneWidget);
-    expect(find.text('YOUR OWN'), findsOneWidget);
+    expect(find.textContaining('Timing experiment'), findsOneWidget);
+    expect(find.text('Your own'), findsOneWidget);
     await tester.tap(find.text('Schedule test alarm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));

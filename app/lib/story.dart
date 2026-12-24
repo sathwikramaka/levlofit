@@ -20,40 +20,40 @@ final openWeekStory = ValueNotifier(false);
 List<StoryCard> weekStory(WeekReport r, {GameState? game, int? weekExp}) {
   final span = weekSpan(r.monday);
   final sessions = (
-    kicker: 'YOUR WEEK  ·  $span',
+    kicker: 'Your week, $span',
     big: '${r.done} of ${r.planned}',
     line: r.done >= r.planned ? 'Every planned session done.' : (r.done == 0 ? 'No session logged this week.' : 'Sessions logged against your plan.'),
     art: _Ring(share: r.planned == 0 ? 0 : r.done / r.planned),
-    share: ShareCard(kicker: 'MY WEEK  ·  $span', big: '${r.done} of ${r.planned} sessions', line: 'Showing up, one session at a time.'),
+    share: ShareCard(kicker: 'My week, $span', big: '${r.done} of ${r.planned} sessions', line: 'Showing up, one session at a time.'),
   );
   return [
     sessions,
     if (r.strength case final s?)
       (
-        kicker: 'LIFTS',
+        kicker: 'Lifts',
         big: '${s.up} up',
         line: '${s.same} held, ${s.down} down, each against its last session.',
         art: _Lifts(up: s.up, same: s.same, down: s.down),
-        share: ShareCard(kicker: 'MY LIFTS  ·  $span', big: '${s.up} lifts up', line: 'Stronger than last time.', facts: [('${s.up}', 'UP'), ('${s.same}', 'HELD')]),
+        share: ShareCard(kicker: 'My lifts, $span', big: '${s.up} lifts up', line: 'Stronger than last time.', facts: [('${s.up}', 'UP'), ('${s.same}', 'Held')]),
       ),
-    if (r.checkinDays case final d? when d > 0) (kicker: 'CHECK-INS', big: '$d of 7', line: 'Days you told the app how it went.', art: _Days(done: d), share: null),
+    if (r.checkinDays case final d? when d > 0) (kicker: 'Check-ins', big: '$d of 7', line: 'Days you told the app how it went.', art: _Days(done: d), share: null),
     if (game != null)
       (
-        kicker: 'STREAK',
+        kicker: 'Streak',
         big: '${game.streak} days',
         line: game.freezes > 0 ? 'Days in a row with EXP. ${game.freezes} ${game.freezes == 1 ? 'freeze' : 'freezes'} held.' : 'Days in a row with EXP.',
         art: StreakFlame(days: game.streak, lit: true, size: 96),
-        share: ShareCard(kicker: 'MY STREAK', big: '${game.streak} days', line: 'In a row, and counting.'),
+        share: ShareCard(kicker: 'My streak', big: '${game.streak} days', line: 'In a row, and counting.'),
       ),
     if (game != null)
       (
-        kicker: 'WHERE YOU ARE',
+        kicker: 'Where you are',
         big: 'Level ${game.level}',
         line: '${rankName(game.rank)} rank${weekExp != null && weekExp > 0 ? '. +$weekExp EXP this week.' : '.'}',
         art: RankReveal(rank: game.rank, size: 110, delay: const Duration(milliseconds: 200)),
-        share: ShareCard(kicker: 'MY LEVEL', big: 'Level ${game.level}', line: '${rankName(game.rank)} rank', facts: [if (weekExp != null) ('$weekExp', 'EXP THIS WEEK')]),
+        share: ShareCard(kicker: 'My level', big: 'Level ${game.level}', line: '${rankName(game.rank)} rank', facts: [if (weekExp != null) ('$weekExp', 'EXP this week')]),
       ),
-    (kicker: 'NEXT WEEK', big: 'One thing', line: r.nextStep, art: null, share: null),
+    (kicker: 'Next week', big: 'One thing', line: r.nextStep, art: null, share: null),
   ];
 }
 
@@ -68,15 +68,15 @@ List<StoryCard> seasonStory(GameState g, String month) {
   ];
   final name = monthName(month);
   return [
-    (kicker: 'SEASON  ·  ${name.toUpperCase()}', big: '$exp EXP', line: 'Everything you logged in $name, counted.', art: null, share: null),
+    (kicker: 'Season, $name', big: '$exp EXP', line: 'Everything you logged in $name, counted.', art: null, share: null),
     (
-      kicker: 'SEASON RANK',
+      kicker: 'Season rank',
       big: rankName(rank),
       line: 'Your $name rank. The new season starts from zero; your level does not.',
       art: RankReveal(rank: rank, size: 110, delay: const Duration(milliseconds: 200)),
-      share: ShareCard(kicker: 'MY SEASON  ·  ${name.toUpperCase()}', big: '${rankName(rank)} rank', line: '$exp EXP in $name.'),
+      share: ShareCard(kicker: 'My season, $name', big: '${rankName(rank)} rank', line: '$exp EXP in $name.'),
     ),
-    if (earned.isNotEmpty) (kicker: 'BADGES', big: '${earned.length} new', line: earned.join(', '), art: null, share: null),
+    if (earned.isNotEmpty) (kicker: 'Badges', big: '${earned.length} new', line: earned.join(', '), art: null, share: null),
   ];
 }
 

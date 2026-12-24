@@ -57,7 +57,7 @@ void main() {
     final r = report(trained: {day(0)}, weights: [(day: day(-6), kg: 70), (day: day(-2), kg: 70), (day: day(1), kg: 70.5), (day: day(3), kg: 70.5)]);
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: WeeklyReportCard(report: r)))));
     expect(tester.takeException(), isNull);
-    expect(find.text('LAST WEEK  ·  26 OCT TO 1 NOV'), findsOneWidget);
+    expect(find.text('Last week, 26 Oct to 1 Nov'), findsOneWidget);
     expect(find.text('+0.5 kg'), findsOneWidget);
     expect(find.textContaining('6-week trend'), findsOneWidget);
   });

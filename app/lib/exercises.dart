@@ -505,13 +505,13 @@ class ExerciseScreen extends StatelessWidget {
                         if (guide != null && guide.main.isNotEmpty)
                           _GuideTags(guide)
                         else ...[
-                          _Tags('WORKS', (row['target_muscles'] as List).cast<String>(), strong: true),
-                          _Tags('ALSO', (row['secondary_muscles'] as List).cast<String>()),
+                          _Tags('Works', (row['target_muscles'] as List).cast<String>(), strong: true),
+                          _Tags('Also', (row['secondary_muscles'] as List).cast<String>()),
                         ],
-                        _Tags('EQUIPMENT', (row['equipment'] as List).cast<String>()),
+                        _Tags('Equipment', (row['equipment'] as List).cast<String>()),
                         if (guide != null && guide.versions.isNotEmpty) _Versions(guide.versions),
                         const SizedBox(height: 12),
-                        Text('HOW TO DO IT', style: monoLabel(context)),
+                        Text('How to do it', style: monoLabel(context)),
                         const SizedBox(height: 12),
                         _Steps((row['instructions'] as List).cast<String>()),
                         const SizedBox(height: 8),
@@ -593,7 +593,7 @@ Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget foote
     if (guide.versions.isNotEmpty) _Versions(guide.versions),
     if (moveCues[id] case final cues?) ...[
       const SizedBox(height: 12),
-      Text('HOW TO DO IT', style: monoLabel(context)),
+      Text('How to do it', style: monoLabel(context)),
       const SizedBox(height: 12),
       _Steps(cues),
       Text(
@@ -704,10 +704,10 @@ class _GuideTags extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _Tags('GROUP', [g.group], strong: true, titleCase: false),
-      _Tags(g.group == 'Mobility' ? 'STRETCHES' : 'WORKS', g.main, titleCase: false),
-      _Tags('HELPS', g.assist, titleCase: false),
-      if (g.equipment != null) _Tags('NEEDS', [g.equipment!], titleCase: false),
+      _Tags('Group', [g.group], strong: true, titleCase: false),
+      _Tags(g.group == 'Mobility' ? 'Stretches' : 'Works', g.main, titleCase: false),
+      _Tags('Helps', g.assist, titleCase: false),
+      if (g.equipment != null) _Tags('Needs', [g.equipment!], titleCase: false),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Text(
@@ -734,7 +734,7 @@ class _Versions extends StatelessWidget {
           width: 96,
           child: Padding(
             padding: const EdgeInsets.only(top: 7),
-            child: Text('VERSIONS', style: monoLabel(context)),
+            child: Text('Versions', style: monoLabel(context)),
           ),
         ),
         Expanded(
@@ -801,7 +801,7 @@ class _MuscleGuideState extends State<_MuscleGuide> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('LEVLOFIT MOVES BY MUSCLE', style: monoLabel(context)),
+        Text('Levlofit moves by muscle', style: monoLabel(context)),
         const SizedBox(height: 4),
         Text('Tap a muscle to see its exercises, or pick a group below.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 12),
@@ -825,11 +825,11 @@ class _MuscleGuideState extends State<_MuscleGuide> {
           ],
         ),
         const SizedBox(height: 14),
-        Text('EQUIPMENT', style: monoLabel(context)),
+        Text('Equipment', style: monoLabel(context)),
         const SizedBox(height: 8),
         _chips(equipmentKinds, _equipment, (v) => setState(() => _equipment = v)),
         const SizedBox(height: 14),
-        Text('DIFFICULTY', style: monoLabel(context)),
+        Text('Difficulty', style: monoLabel(context)),
         const SizedBox(height: 8),
         _chips(difficultyLevels, _difficulty, (v) => setState(() => _difficulty = v)),
         const SizedBox(height: 4),
@@ -916,7 +916,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
           sliver: SliverList.list(children: [
-            Text('LEVLOFIT MOVES', style: monoLabel(context)),
+            Text('Levlofit moves', style: monoLabel(context)),
             const SizedBox(height: 8),
             if (moves.isEmpty) Text('No Levlofit move trains this muscle yet.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
             for (final (id, m) in moves)
@@ -942,7 +942,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(snap.connectionState != ConnectionState.done ? 'MORE EXERCISES' : 'MORE EXERCISES  ·  ${rows.length}', style: monoLabel(context)),
+                      child: Text(snap.connectionState != ConnectionState.done ? 'More exercises' : 'More exercises, ${rows.length}', style: monoLabel(context)),
                     ),
                   ),
                   if (snap.connectionState != ConnectionState.done)

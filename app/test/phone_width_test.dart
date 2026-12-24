@@ -45,7 +45,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('YOUR OWN'), findsOneWidget);
+    expect(find.text('Your own'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

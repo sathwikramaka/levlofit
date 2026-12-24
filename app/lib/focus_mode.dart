@@ -112,7 +112,7 @@ class _FocusModeState extends State<FocusMode> {
                       animation: _pages,
                       builder: (_, _) {
                         final at = _pages.hasClients ? (_pages.page ?? _firstOpen.toDouble()).round() : _firstOpen;
-                        return Text('SET ${at + 1} OF ${widget.sets.length}', textAlign: TextAlign.center, style: monoLabel(context));
+                        return Text('Set ${at + 1} of ${widget.sets.length}', textAlign: TextAlign.center, style: monoLabel(context));
                       },
                     ),
                   ),
@@ -140,7 +140,7 @@ class _FocusModeState extends State<FocusMode> {
                         key: const ValueKey('rest'),
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Column(children: [
-                          Text('REST', style: monoLabel(context)),
+                          Text('Rest', style: monoLabel(context)),
                           const SizedBox(height: 8),
                           Semantics(
                             label: 'Rest, $left seconds left',
@@ -189,7 +189,7 @@ class _SetPage extends StatelessWidget {
       child: FillOrScroll(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(set.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.headlineMedium?.copyWith(color: cloud)),
         const SizedBox(height: 8),
-        Text('SET ${set.setNo} OF ${set.of}', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('Set ${set.setNo} of ${set.of}', style: monoLabel(context).copyWith(color: c.tertiary)),
         const Spacer(),
         if (demo != null)
           Center(
@@ -207,7 +207,7 @@ class _SetPage extends StatelessWidget {
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(headline, style: big)),
         const SizedBox(height: 12),
         if (lastTime != null)
-          Text('LAST TIME  ${lastTime!.kg == null || lastTime!.kg == 0 ? '${lastTime!.reps} reps' : '${kgText(lastTime!.kg!)} kg × ${lastTime!.reps}'}',
+          Text('Last time  ${lastTime!.kg == null || lastTime!.kg == 0 ? '${lastTime!.reps} reps' : '${kgText(lastTime!.kg!)} kg × ${lastTime!.reps}'}',
               style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.4), fontSize: 14)),
         const SizedBox(height: 8),
         Text(set.dose, style: t.bodyMedium?.copyWith(color: cloud.withValues(alpha: 0.6))),
@@ -278,7 +278,7 @@ class _PlateSheetState extends State<_PlateSheet> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('PLATE CALCULATOR', style: monoLabel(context)),
+            Text('Plate calculator', style: monoLabel(context)),
             const SizedBox(height: 12),
             TextField(
               controller: _kg,

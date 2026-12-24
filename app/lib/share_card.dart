@@ -32,7 +32,7 @@ class ShareCard extends StatelessWidget {
     this.format = ShareFormat.square,
     this.photo,
   });
-  final String kicker; // e.g. 'MY WEEK  ·  3 TO 9 NOV'
+  final String kicker; // e.g. 'My week, 3 to 9 Nov'
   final String big; // e.g. '4 of 4 sessions'
   final String line;
   final List<(String, String)> facts; // (value, label)

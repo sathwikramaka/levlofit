@@ -21,7 +21,7 @@ void main() {
     expect(find.text('2'), findsOneWidget, reason: 'the number has rolled up from 1 to 2');
     expect(find.text('Muscle building  ·  Build volume'), findsOneWidget);
     expect(find.text('Direct shoulder and arm work'), findsOneWidget);
-    expect(find.text('WHAT YOU TRAIN NOW'), findsOneWidget, reason: 'a level check lists what the level trains');
+    expect(find.text('What you train now'), findsOneWidget, reason: 'a level check lists what the level trains');
     expect(find.text('Share'), findsNothing, reason: 'no share button without a share action');
     expect(tester.takeException(), isNull);
   });
@@ -30,11 +30,11 @@ void main() {
     for (final still in [false, true]) {
       await tester.pumpWidget(MediaQuery(
         data: MediaQueryData(disableAnimations: still),
-        child: MaterialApp(theme: lightTheme, home: LevelUpMoment(goalName: 'Gold rank', level: 20, title: 'New rank', kicker: 'RANK UP', emblem: RankReveal(key: ValueKey(still), rank: 'gold'))),
+        child: MaterialApp(theme: lightTheme, home: LevelUpMoment(goalName: 'Gold rank', level: 20, title: 'New rank', kicker: 'Rank up', emblem: RankReveal(key: ValueKey(still), rank: 'gold'))),
       ));
       await tester.pump(const Duration(milliseconds: 600)); // the delay before drawing
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('RANK UP'), findsOneWidget);
+      expect(find.text('Rank up'), findsOneWidget);
       expect(find.bySemanticsLabel('Gold rank'), findsOneWidget);
       expect(tester.widget<RankBadge>(find.byType(RankBadge)).progress, 1, reason: 'the badge finishes drawing');
       expect(tester.takeException(), isNull);

@@ -115,7 +115,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(sent.single['today'], {'day': '2026-10-24', 'ids': ['yn8yg1r', 'SpYC0Kp'], 'restDays': ['2026-10-25']});
-    expect(find.text('SWAP TODAY\'S MOVE?'), findsOneWidget);
+    expect(find.text('Swap today\'s move?'), findsOneWidget);
     expect(f.calls, isEmpty, reason: 'the reply alone changes nothing');
   });
 
@@ -178,7 +178,7 @@ void main() {
   testWidgets('move card: says the day and writes nothing until Move is tapped', (tester) async {
     final f = fake();
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: LighterCard(proposal: (id: 9, kind: 'move', day: '2026-10-21', toDay: '2026-10-23'), api: f.api))));
-    expect(find.text("MOVE TODAY'S SESSION?"), findsOneWidget);
+    expect(find.text("Move today's session?"), findsOneWidget);
     expect(find.textContaining('Train on Friday instead'), findsOneWidget);
     expect(f.calls, isEmpty);
     await tester.tap(find.text('Move'));
@@ -190,7 +190,7 @@ void main() {
   testWidgets('lighter card: writes nothing until tapped; confirm and Not now call the server', (tester) async {
     final f = fake();
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: LighterCard(proposal: (id: 7, kind: 'lighter', day: '2026-10-24', toDay: null), api: f.api))));
-    expect(find.text('MAKE TODAY LIGHTER?'), findsOneWidget);
+    expect(find.text('Make today lighter?'), findsOneWidget);
     expect(f.calls, isEmpty);
     await tester.tap(find.text('Make it lighter'));
     await tester.pump();

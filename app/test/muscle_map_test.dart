@@ -135,7 +135,7 @@ void main() {
     await tester.pump();
     expect(find.text('Trapezius'), findsOneWidget);
     expect(find.byType(ListTile), findsWidgets);
-    expect(find.text('MORE EXERCISES  ·  1'), findsOneWidget);
+    expect(find.text('More exercises, 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     String? opened;
@@ -157,9 +157,9 @@ void main() {
         ];
     await tester.pumpWidget(MaterialApp(home: MuscleExercisesScreen(muscle: 'Rear shoulders', loadCatalogue: catalogue)));
     await tester.pump();
-    expect(find.text('MORE EXERCISES  ·  1'), findsOneWidget);
+    expect(find.text('More exercises, 1'), findsOneWidget);
     await tester.pumpWidget(MaterialApp(home: MuscleExercisesScreen(muscle: 'Front shoulders', loadCatalogue: catalogue)));
     await tester.pump();
-    expect(find.text('MORE EXERCISES  ·  1'), findsOneWidget);
+    expect(find.text('More exercises, 1'), findsOneWidget);
   });
 }

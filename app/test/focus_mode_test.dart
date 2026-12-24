@@ -39,9 +39,9 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('SET 2 OF 3'), findsOneWidget, reason: 'set 1 is already logged');
+    expect(find.text('Set 2 of 3'), findsOneWidget, reason: 'set 1 is already logged');
     expect(find.text('20 kg'), findsOneWidget, reason: 'aims at the weight used today');
-    expect(find.textContaining('LAST TIME'), findsOneWidget);
+    expect(find.textContaining('Last time'), findsOneWidget);
     await tester.tap(find.text('Log set'));
     await tester.pumpAndSettle();
     expect(find.text('Plank'), findsOneWidget, reason: 'moved on by itself');

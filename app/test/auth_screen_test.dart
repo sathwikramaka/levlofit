@@ -32,7 +32,7 @@ void main() {
     await open(tester);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('OR USE EMAIL'), findsOneWidget);
+    expect(find.text('Or use email'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
     expect(find.text('New to Levlofit? Create an account'), findsOneWidget);

@@ -63,9 +63,9 @@ final darkTheme = _build(_dark, graphite);
 /// "Open hybrid training" in from the text above them (seen on an emulator, 2026-12-03). Height stays 44 dp.
 final flushTextButton = TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 8));
 
-/// Small section label in Geist, 12 px with light tracking. Pass the text already uppercased.
+/// Small section label: sentence case, never capitals (redesign 2026-12-24).
 TextStyle monoLabel(BuildContext context) =>
-    GoogleFonts.geist(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurfaceVariant);
+    GoogleFonts.geist(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant);
 
 /// Geist with tabular figures, for numbers that change.
 TextStyle monoNumber(BuildContext context, {double size = 28}) => GoogleFonts.geist(

@@ -132,7 +132,7 @@ class _CheckInCardState extends State<CheckInCard> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DAILY CHECK-IN', style: monoLabel(context)),
+            Text('Daily check-in', style: monoLabel(context)),
             const SizedBox(height: 2),
             if (_loading)
               Text('Loading…', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))

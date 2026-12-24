@@ -175,7 +175,7 @@ class _UpdateBannerState extends State<UpdateBanner> {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(u.required ? 'UPDATE NEEDED' : 'UPDATE READY', style: monoLabel(context)),
+                    Text(u.required ? 'Update needed' : 'Update ready', style: monoLabel(context)),
                     const SizedBox(height: 2),
                     Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
                         style: t.bodyMedium),

@@ -102,13 +102,13 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       // The week's story card leads Progress now, so the stat tiles sit further down: bring them into view.
       // With the bundled Geist (narrower than the test font) the page may already show them: scroll only when it does not.
-      if (find.text('WEEK STREAK').evaluate().isEmpty) await tester.scrollUntilVisible(find.text('WEEK STREAK'), 200, scrollable: find.byType(Scrollable).first);
+      if (find.text('Week streak').evaluate().isEmpty) await tester.scrollUntilVisible(find.text('Week streak'), 200, scrollable: find.byType(Scrollable).first);
       await tester.pump(const Duration(seconds: 1));
-      for (final label in ['ADHERENCE %', 'SESSIONS', 'WEEK STREAK']) {
+      for (final label in ['Adherence %', 'Sessions', 'Week streak']) {
         expect(tester.renderObject<RenderParagraph>(find.text(label)).didExceedMaxLines, isFalse, reason: '$label at $w');
       }
       final heights = {
-        for (final label in ['ADHERENCE %', 'SESSIONS', 'WEEK STREAK'])
+        for (final label in ['Adherence %', 'Sessions', 'Week streak'])
           tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(Material)).first).height,
       };
       expect(heights, hasLength(1), reason: 'equal tile heights at $w: $heights');

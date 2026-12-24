@@ -211,7 +211,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tape ? 'MEASUREMENTS' : 'WEIGH-IN', style: monoLabel(sheet)),
+                  Text(tape ? 'Measurements' : 'Weigh-in', style: monoLabel(sheet)),
                   const SizedBox(height: 6),
                   Text(tape ? 'Log measurements' : 'Log your weight', style: t.titleLarge),
                   const SizedBox(height: 4),
@@ -444,7 +444,7 @@ List<Widget> _progressBody(
 
   final weightTile = _Tile(
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('WEIGHT TREND  ·  LAST 6 WEEKS', style: monoLabel(context)),
+      Text('Weight trend, last 6 weeks', style: monoLabel(context)),
       const SizedBox(height: 8),
       Text(v.title, style: t.titleLarge),
       const SizedBox(height: 4),
@@ -466,24 +466,24 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: adherence == null ? '–' : '$adherence', label: 'ADHERENCE %')),
+        Expanded(child: _Stat(value: adherence == null ? '–' : '$adherence', label: 'Adherence %')),
         const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${days.length}', label: 'SESSIONS')),
+        Expanded(child: _Stat(value: '${days.length}', label: 'Sessions')),
         const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${weekStreak(days, monday, perWeek).weeks}', label: 'WEEK STREAK')),
+        Expanded(child: _Stat(value: '${weekStreak(days, monday, perWeek).weeks}', label: 'Week streak')),
       ]),
     ),
     const SizedBox(height: 10),
     IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: '${days.where((d) => d.year == now.year && d.month == now.month).length}', label: 'THIS MONTH')),
+        Expanded(child: _Stat(value: '${days.where((d) => d.year == now.year && d.month == now.month).length}', label: 'This month')),
         const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${minutes ~/ 60}', label: 'HOURS TRAINED')),
+        Expanded(child: _Stat(value: '${minutes ~/ 60}', label: 'Hours trained')),
         const SizedBox(width: 10),
         Expanded(
           child: _Stat(
             value: switch (weightChange(weights, now, 30)) { final d? => '${d > 0 ? '+' : ''}${d.toStringAsFixed(1)}', _ => '–' },
-            label: 'KG, 30 DAYS',
+            label: 'kg, 30 days',
           ),
         ),
       ]),
@@ -493,7 +493,7 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label(joinedDay() == null ? 'ACTIVITY  ·  LAST 12 MONTHS' : 'ACTIVITY  ·  SINCE YOU JOINED'),
+        _Label(joinedDay() == null ? 'Activity, last 12 months' : 'Activity, since you joined'),
         const SizedBox(height: 8),
         ActivityHeatmap(minutes: minutesByDay(logs), today: _day(now), since: joinedDay()),
       ]),
@@ -501,7 +501,7 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('STRENGTH  ·  LAST 12 WEEKS'),
+        const _Label('Strength, last 12 weeks'),
         if (lifts.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -528,7 +528,7 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('BODY WEIGHT', trailing: TextButton.icon(onPressed: onLogWeight, icon: const Icon(LvIcons.plus, size: 16), label: const Text('Log'))),
+        _Label('Body weight', trailing: TextButton.icon(onPressed: onLogWeight, icon: const Icon(LvIcons.plus, size: 16), label: const Text('Log'))),
         if (weights.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -540,7 +540,7 @@ List<Widget> _progressBody(
             const SizedBox(width: 6),
             Padding(padding: const EdgeInsets.only(bottom: 5), child: Text('kg', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
             const SizedBox(width: 12),
-            if (change != null) Expanded(child: Text('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} KG SINCE START', textAlign: TextAlign.right, style: monoLabel(context))),
+            if (change != null) Expanded(child: Text('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg since start', textAlign: TextAlign.right, style: monoLabel(context))),
           ]),
           if (fat != null) Text('Body fat $fat %', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           if (weights.length > 1) ...[
@@ -553,7 +553,7 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('MEASUREMENTS', trailing: TextButton.icon(onPressed: onLogTape, icon: const Icon(LvIcons.ruler, size: 16), label: const Text('Log'))),
+        _Label('Measurements', trailing: TextButton.icon(onPressed: onLogTape, icon: const Icon(LvIcons.ruler, size: 16), label: const Text('Log'))),
         if (tape.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -583,7 +583,7 @@ List<Widget> _progressBody(
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Label(
-          'PHOTOS',
+          'Photos',
           trailing: TextButton.icon(
             onPressed: uploading ? null : onAddPhoto,
             icon: uploading ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LvIcons.camera, size: 16),
@@ -601,7 +601,7 @@ List<Widget> _progressBody(
             // First and latest side by side: change you cannot see day to day. At 4, 8 and 12 weeks apart, a one-time reveal.
             // The grid sits inside the reveal too, so the covered pair is not shown below it.
             _PhotoReveal(weeks: photoMilestone(photos.last.day, photos.first.day), child: Column(children: [Row(children: [
-              for (final (label, p) in [('FIRST', photos.last), ('LATEST', photos.first)]) ...[
+              for (final (label, p) in [('First', photos.last), ('Latest', photos.first)]) ...[
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     AspectRatio(aspectRatio: 3 / 4, child: photo(p, radius: 14)),
@@ -609,7 +609,7 @@ List<Widget> _progressBody(
                     Text('$label  ·  ${p.day.day} ${_months[p.day.month - 1].toUpperCase()}', style: monoLabel(context).copyWith(fontSize: 10)),
                   ]),
                 ),
-                if (label == 'FIRST') const SizedBox(width: 10),
+                if (label == 'First') const SizedBox(width: 10),
               ],
             ]), const SizedBox(height: 12), grid])),
           ],
@@ -620,7 +620,7 @@ List<Widget> _progressBody(
     const SizedBox(height: 12),
     _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('TRAINING, LAST 12 WEEKS', trailing: Text('TARGET $perWeek / WK', style: monoLabel(context))),
+        _Label('Training, last 12 weeks', trailing: Text('Target $perWeek / wk', style: monoLabel(context))),
         const SizedBox(height: 16),
         Semantics(
           label: 'Sessions a week for the last 12 weeks, oldest first: ${weeks.join(', ')}. Target $perWeek a week.',
@@ -632,7 +632,7 @@ List<Widget> _progressBody(
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [Text('12 WK AGO', style: monoLabel(context)), const Spacer(), Text('THIS WEEK', style: monoLabel(context))]),
+        Row(children: [Text('12 wk ago', style: monoLabel(context)), const Spacer(), Text('This week', style: monoLabel(context))]),
         if (minutes > 0) ...[
           const SizedBox(height: 12),
           Text('${(minutes / 60).toStringAsFixed(1)} hours trained in total', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -670,7 +670,7 @@ class _PhotoRevealState extends State<_PhotoReveal> {
     final c = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (widget.weeks case final w?) ...[
-        Text('$w WEEKS APART', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('$w weeks apart', style: monoLabel(context).copyWith(color: c.tertiary)),
         const SizedBox(height: 8),
       ],
       AnimatedSwitcher(

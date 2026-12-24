@@ -37,7 +37,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     expect(find.bySemanticsLabel('42 minutes'), findsOneWidget);
     expect(find.text('300 kg'), findsOneWidget);
-    expect(find.text('PERSONAL BEST'), findsOneWidget);
+    expect(find.text('Personal best'), findsOneWidget);
     expect(find.bySemanticsLabel('Muscles worked: Thighs'), findsOneWidget);
     expect(find.text('+60 EXP from this session'), findsOneWidget, reason: 'the session and its best, not the water');
     expect(tester.takeException(), isNull);

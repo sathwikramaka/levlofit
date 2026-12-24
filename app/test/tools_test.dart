@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: BmiScreen(heightCm: 170, weightKg: 70, age: 30)));
     await tester.pumpAndSettle();
     expect(find.text('24.2'), findsOneWidget);
-    expect(find.text('NORMAL'), findsOneWidget);
+    expect(find.text('Normal'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, '170'), '90');
     await tester.pumpAndSettle();
     expect(find.text('Enter a height between 120 and 230 cm'), findsOneWidget);

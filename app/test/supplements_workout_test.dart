@@ -85,9 +85,9 @@ void main() {
 
     test('summary line: training day names the meals and times; rest day says so', () {
       final s = trainingSummary(workoutDay(day, 'evening'));
-      expect(s.title, 'TRAINING DAY');
+      expect(s.title, 'Training day');
       expect(s.lines, ['Pre-workout: Evening snack, 5 pm', 'Post-workout: Dinner, 8 pm']);
-      expect(trainingSummary(null).title, 'REST DAY');
+      expect(trainingSummary(null).title, 'Rest day');
     });
 
     test('a shake is never lost when a day has no snack: it is still counted and shown', () {
@@ -104,10 +104,10 @@ void main() {
     addTearDown(tester.view.reset);
     final lines = supplementLines(advice: [], chosen: ['creatine'], own: ['A very long supplement name from a tub'], scoops: 3, plant: false);
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: PlateInfoCard(title: 'SUPPLEMENTS', lines: [for (final l in lines) (name: l.name, text: l.how)]))),
+      home: Scaffold(body: SingleChildScrollView(child: PlateInfoCard(title: 'Supplements', lines: [for (final l in lines) (name: l.name, text: l.how)]))),
     ));
     expect(tester.takeException(), isNull);
-    expect(find.text('SUPPLEMENTS'), findsOneWidget);
+    expect(find.text('Supplements'), findsOneWidget);
     expect(find.text('Whey protein'), findsOneWidget);
     expect(find.text('Creatine'), findsOneWidget);
   });

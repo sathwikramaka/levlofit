@@ -90,15 +90,15 @@ class _SessionRecapState extends State<SessionRecap> {
     final g = _g;
     final workout = g?.earned.where((e) => e['action'] == 'workout' || e['action'] == 'pb').fold<int>(0, (n, e) => n + ((e['exp'] as num?)?.toInt() ?? 0));
     final facts = <(String, String)>[
-      ('${x.sets}', x.sets == 1 ? 'SET' : 'SETS'),
-      if (x.kg > 0) (_kg(x.kg), 'LIFTED') else ('${x.reps}', 'REPS'),
+      ('${x.sets}', x.sets == 1 ? 'Set' : 'Sets'),
+      if (x.kg > 0) (_kg(x.kg), 'Lifted') else ('${x.reps}', 'Reps'),
       // A personal best is news; none is not: the third fact is then the moves done.
-      if (x.bests > 0) ('${x.bests}', x.bests == 1 ? 'PERSONAL BEST' : 'PERSONAL BESTS') else ('${x.moves}', x.moves == 1 ? 'MOVE' : 'MOVES'),
+      if (x.bests > 0) ('${x.bests}', x.bests == 1 ? 'Personal best' : 'Personal bests') else ('${x.moves}', x.moves == 1 ? 'Move' : 'Moves'),
     ];
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 24), children: [
-          Text('SESSION DONE', style: monoLabel(context).copyWith(color: c.tertiary)),
+          Text('Session done', style: monoLabel(context).copyWith(color: c.tertiary)),
           const SizedBox(height: 8),
           Semantics(
             label: '${x.minutes} minutes',
@@ -117,7 +117,7 @@ class _SessionRecapState extends State<SessionRecap> {
                 child: _beat(
                   i + 1,
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(value, style: monoNumber(context, size: 26).copyWith(color: label.startsWith('PERSONAL') && x.bests > 0 ? c.primary : null)),
+                    Text(value, style: monoNumber(context, size: 26).copyWith(color: label.startsWith('Personal') && x.bests > 0 ? c.primary : null)),
                     Text(label, style: monoLabel(context).copyWith(fontSize: 11)),
                   ]),
                 ),
@@ -125,7 +125,7 @@ class _SessionRecapState extends State<SessionRecap> {
           ]),
           const SizedBox(height: 24),
           if (x.groups.isNotEmpty) ...[
-            _beat(4, Text('WORKED TODAY', style: monoLabel(context))),
+            _beat(4, Text('Worked today', style: monoLabel(context))),
             const SizedBox(height: 12),
             SizedBox(height: 260, child: MuscleHeat(groups: x.groups, delay: motion(context, 1100))),
             const SizedBox(height: 8),
@@ -143,7 +143,7 @@ class _SessionRecapState extends State<SessionRecap> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text('+${workout ?? 0} EXP from this session', style: t.titleSmall)),
-                        Text('LEVEL ${g.level}  ·  ${rankName(g.rank).toUpperCase()}', style: monoLabel(context)),
+                        Text('Level ${g.level}, ${rankName(g.rank)}', style: monoLabel(context)),
                       ]),
                       const SizedBox(height: 12),
                       ExpBar(into: g.into, need: g.need, level: g.level),
@@ -156,7 +156,7 @@ class _SessionRecapState extends State<SessionRecap> {
             label: const Text('Share'),
             onPressed: () => showShareSheet(
               context,
-              ShareCard(kicker: 'SESSION DONE', big: '${x.minutes} min', line: widget.title, facts: facts),
+              ShareCard(kicker: 'Session done', big: '${x.minutes} min', line: widget.title, facts: facts),
               fileName: 'session.png',
               text: '${widget.title}: ${x.minutes} min, ${x.sets} sets.',
             ),

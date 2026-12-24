@@ -175,18 +175,18 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 /// '3 NOV TO 9 NOV' for the week starting [monday].
 String weekSpan(DateTime monday) {
   final sun = monday.add(const Duration(days: 6));
-  return '${monday.day} ${_months[monday.month - 1].toUpperCase()} TO ${sun.day} ${_months[sun.month - 1].toUpperCase()}';
+  return '${monday.day} ${_months[monday.month - 1]} to ${sun.day} ${_months[sun.month - 1]}';
 }
 
 /// The shareable picture of a week: sessions, the streak and lifts up. Food and weight stay private.
 ShareCard weekShareCard(WeekReport r, {required int streakWeeks}) => ShareCard(
-      kicker: 'MY WEEK  ·  ${weekSpan(r.monday)}',
+      kicker: 'My week, ${weekSpan(r.monday)}',
       big: '${r.done} of ${r.planned} sessions',
       line: r.done >= r.planned ? 'Every planned session done.' : 'Showing up, one session at a time.',
       facts: [
-        ('$streakWeeks', 'WEEK STREAK'),
-        if (r.strength case final s?) ('${s.up}', 'LIFTS UP'),
-        if (r.checkinDays case final d?) ('$d / 7', 'CHECK-INS'),
+        ('$streakWeeks', 'Week streak'),
+        if (r.strength case final s?) ('${s.up}', 'Lifts up'),
+        if (r.checkinDays case final d?) ('$d / 7', 'Check-ins'),
       ],
     );
 
@@ -215,7 +215,7 @@ class WeeklyReportCard extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text('${sun.isBefore(_d(DateTime.now())) ? 'LAST' : 'THIS'} WEEK  ·  ${weekSpan(r.monday)}', style: monoLabel(context))),
+          Expanded(child: Text('${sun.isBefore(_d(DateTime.now())) ? 'Last' : 'This'} week, ${weekSpan(r.monday)}', style: monoLabel(context))),
           if (onShare != null)
             IconButton(onPressed: onShare, tooltip: 'Share your week', visualDensity: VisualDensity.compact, icon: const Icon(LvIcons.shareNetwork, size: 20)),
         ]),
@@ -240,7 +240,7 @@ class WeeklyReportCard extends StatelessWidget {
           Text('One week of weight moves with water and food; the 6-week trend above is the one to judge by.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 10),
-        Text('NEXT STEP', style: monoLabel(context)),
+        Text('Next step', style: monoLabel(context)),
         const SizedBox(height: 4),
         Text(r.nextStep, style: t.bodyMedium),
         if (r.missing.isNotEmpty) ...[

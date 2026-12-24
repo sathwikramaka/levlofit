@@ -755,7 +755,7 @@ class SessionPlanList extends StatelessWidget {
         final found = {for (final m in snap.data?.found ?? const <Map<String, dynamic>>[]) m['id'] as String: m};
         final names = {for (final e in found.entries) e.key: moveName(e.value)};
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('WARM-UP  ·  ABOUT 5 MIN', style: monoLabel(context)),
+          Text('Warm-up, about 5 min', style: monoLabel(context)),
           const SizedBox(height: 6),
           for (final w in warmUpFor(kind: kind, level: level, gym: gym, injury: injury, light: lighter))
             Padding(
@@ -766,7 +766,7 @@ class SessionPlanList extends StatelessWidget {
               ]),
             ),
           const SizedBox(height: 14),
-          Text('MAIN SESSION  ·  ${check.ids.length} MOVES', style: monoLabel(context)),
+          Text('Main session, ${check.ids.length} moves', style: monoLabel(context)),
           const SizedBox(height: 4),
           for (final (i, id) in check.ids.indexed)
             Container(
@@ -1053,7 +1053,7 @@ class _SessionScreenState extends State<SessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('SET $setNo', style: monoLabel(sheet)),
+                Text('Set $setNo', style: monoLabel(sheet)),
                 const SizedBox(height: 12),
                 Row(children: [
                   Text('Reps', style: Theme.of(sheet).textTheme.titleMedium),
@@ -1382,7 +1382,7 @@ class _SessionScreenState extends State<SessionScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
                 children: staggered([
-                  Text('${moves.length} MOVES  ·  $_doneSets OF $_totalSets SETS', style: monoLabel(context)),
+                  Text('${moves.length} moves, $_doneSets of $_totalSets sets', style: monoLabel(context)),
                   const SizedBox(height: 14),
                   if (_advice.isNotEmpty) ...[
                     _CoachNotes(advice: _advice),
@@ -1410,7 +1410,7 @@ class _SessionScreenState extends State<SessionScreen> {
                     const SizedBox(height: 12),
                   ],
                   if (widget.medicalHold) ...[
-                    _InjuryNotice(label: 'SEE A DOCTOR FIRST', lines: const [medicalHoldNotice]),
+                    _InjuryNotice(label: 'See a doctor first', lines: const [medicalHoldNotice]),
                     const SizedBox(height: 12),
                   ] else if (widget.lighter) ...[
                     Text(lighterNotice, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -1427,18 +1427,18 @@ class _SessionScreenState extends State<SessionScreen> {
                   _WarmUp(steps: warmUpFor(kind: _lead.isEmpty ? widget.kind : 'strength', level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
                   const SizedBox(height: 12),
                   if (_lead.isEmpty) ...[
-                    Text('MAIN SESSION', style: monoLabel(context)),
+                    Text('Main session', style: monoLabel(context)),
                     const SizedBox(height: 10),
                   ],
                   for (final (i, m) in moves.indexed) ...[
                     if (_lead.isNotEmpty && m['id'] == firstMainId) ...[
                       const SizedBox(height: 8),
-                      Text('THEN  ·  MAIN SESSION', style: monoLabel(context)),
+                      Text('Then, main session', style: monoLabel(context)),
                       const SizedBox(height: 10),
                     ],
                     if (headers[m['id']] case final b?) ...[
                       const SizedBox(height: 8),
-                      Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+                      Text(blockSummary(b), style: monoLabel(context)),
                       const SizedBox(height: 10),
                     ],
                     _MoveCard(
@@ -1470,7 +1470,7 @@ class _SessionScreenState extends State<SessionScreen> {
                     ErrorLine('${missingMovesText(missing.length)} Your other moves and sets still count.'),
                     const SizedBox(height: 12),
                   ],
-                  _WarmUp(steps: cooldownFor(kind: widget.kind), title: 'COOLDOWN  ·  ABOUT 5 MIN', note: 'After your last set. Not counted in your sets.'),
+                  _WarmUp(steps: cooldownFor(kind: widget.kind), title: 'Cooldown, about 5 min', note: 'After your last set. Not counted in your sets.'),
                   const SizedBox(height: 12),
                   Text('Warm up first, stop any move that hurts, and rest long enough to repeat good reps. $exerciseMediaCredit.',
                       style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -1542,7 +1542,7 @@ class _CoachNotes extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('FROM YOUR LAST SESSIONS', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('From your last sessions', style: monoLabel(context).copyWith(color: c.tertiary)),
         const SizedBox(height: 6),
         for (final a in advice) Padding(padding: const EdgeInsets.only(top: 4), child: Text(a.text, style: t.bodySmall)),
       ]),
@@ -1645,7 +1645,7 @@ class HowItWentSheetState extends State<HowItWentSheet> {
 /// The injury check's notes at the top of a session.
 /// The warm-up section above the main moves: about 5 minutes, nothing to tick.
 class _WarmUp extends StatelessWidget {
-  const _WarmUp({required this.steps, this.title = 'WARM-UP  ·  ABOUT 5 MIN', this.note = 'Not counted in your sets. Stop any move that hurts.'});
+  const _WarmUp({required this.steps, this.title = 'Warm-up, about 5 min', this.note = 'Not counted in your sets. Stop any move that hurts.'});
   final List<WarmUpStep> steps;
   final String title, note;
 
@@ -1681,7 +1681,7 @@ class _WarmUp extends StatelessWidget {
 }
 
 class _InjuryNotice extends StatelessWidget {
-  const _InjuryNotice({required this.lines, this.label = 'INJURY CHECK'});
+  const _InjuryNotice({required this.lines, this.label = 'Injury check'});
   final List<String> lines;
   final String label;
 
@@ -1815,7 +1815,7 @@ class _RestBar extends StatelessWidget {
           child: Row(children: [
             Semantics(label: 'Rest, ${_clock(left)} left', excludeSemantics: true, child: RestRing(left: left, total: total, label: _clock(left), color: accent, track: onInk.withValues(alpha: 0.18))),
             const SizedBox(width: 10),
-            Text('REST', style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.6), fontSize: 10)),
+            Text('Rest', style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.6), fontSize: 10)),
             const Spacer(),
             TextButton(onPressed: () => onAdjust(-15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('-15s')),
             TextButton(onPressed: () => onAdjust(15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('+15s')),

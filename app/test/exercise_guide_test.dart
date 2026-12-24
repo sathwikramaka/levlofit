@@ -171,7 +171,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'I4hDWkc', load: () => throw StateError('catalogue read'))));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Push-up'), findsOneWidget);
-      expect(find.text('HOW TO DO IT'), findsOneWidget, reason: 'Levlofit cues, not catalogue steps');
+      expect(find.text('How to do it'), findsOneWidget, reason: 'Levlofit cues, not catalogue steps');
       expect(find.text(moveCues['I4hDWkc']!.first), findsOneWidget);
       expect(find.textContaining('ExerciseDB'), findsNothing);
       await tester.pumpWidget(const MaterialApp(home: ExerciseScreen(id: 'zzzzzzz')));

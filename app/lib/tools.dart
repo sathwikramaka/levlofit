@@ -134,7 +134,7 @@ class _BmiScreenState extends State<BmiScreen> {
     return _ToolPage(
       leading: widget.leading,
       title: 'BMI',
-      eyebrow: 'TOOLS  ·  BODY MASS INDEX',
+      eyebrow: 'Tools, body mass index',
       children: [
         SegmentedButton<bool>(
           segments: const [ButtonSegment(value: false, label: Text('cm, kg')), ButtonSegment(value: true, label: Text('ft in, lb'))],
@@ -296,7 +296,7 @@ class _Result extends StatelessWidget {
                   Row(children: [
                     Container(width: 8, height: 8, decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle)),
                     const SizedBox(width: 8),
-                    Text(band!.toUpperCase(), style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.8))),
+                    Text(band!, style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.8))),
                   ]),
                   if (s != null) ...[
                     const SizedBox(height: 18),

@@ -696,7 +696,7 @@ class _GameCardState extends State<GameCard> with WidgetsBindingObserver {
           const SizedBox(width: 16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('EXP LEVEL ${s.level}  ·  ${rankName(s.rank).toUpperCase()}', style: monoLabel(context)),
+              Text('EXP level ${s.level}, ${rankName(s.rank)}', style: monoLabel(context)),
               const SizedBox(height: 8),
               ExpBar(into: s.into, need: s.need, level: s.level),
               const SizedBox(height: 8),
@@ -791,11 +791,11 @@ Future<void> openSeason(BuildContext context, GameState s, String month) {
 Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String> newBadges) => LevelUpMoment(
       goalName: '${rankName(s.rank)} rank',
       level: s.level,
-      kicker: rankUp ? 'RANK UP' : 'LEVEL UP', // the kicker already says it is a new rank
+      kicker: rankUp ? 'Rank up' : 'Level up', // the kicker already says it is a new rank
       emblem: rankUp ? RankReveal(rank: s.rank, size: 140) : null,
       burstAt: rankUp ? const Duration(milliseconds: 2100) : const Duration(milliseconds: 520), // as the badge's bubble lands
       footer: RankLadder(rank: s.rank),
-      practiceLabel: 'WHAT IS NEW', // a game level-up lists news, not training, with or without a new rank
+      practiceLabel: 'What is new', // a game level-up lists news, not training, with or without a new rank
       practice: [
         if (rankUp) 'You reached ${rankName(s.rank)}. Next rank at level ${rankFromLevel.firstWhere((l) => l > s.level, orElse: () => s.level)}.',
         for (final b in newBadges) 'Badge: ${badges[b]!.$1}',
@@ -804,10 +804,10 @@ Widget gameUpMoment(BuildContext context, GameState s, bool rankUp, List<String>
       onShare: () => showShareSheet(
         context,
         ShareCard(
-          kicker: rankUp ? 'RANK UP' : 'LEVEL UP',
+          kicker: rankUp ? 'Rank up' : 'Level up',
           big: 'Level ${s.level}',
           line: '${rankName(s.rank)} rank',
-          facts: [('${s.streak}', 'DAY STREAK'), ('${s.badgeCodes.length}', 'BADGES'), (_n(s.total), 'EXP')],
+          facts: [('${s.streak}', 'Day streak'), ('${s.badgeCodes.length}', 'Badges'), (_n(s.total), 'EXP')],
         ),
         fileName: 'level-${s.level}.png',
         text: 'Level ${s.level}, ${rankName(s.rank)} rank.',
@@ -846,7 +846,7 @@ class _GameScreenState extends State<GameScreen> {
     final nextSeason = seasonFrom.entries.where((e) => e.value > seasonExp).firstOrNull;
     Widget label(String text) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(text, style: monoLabel(context)));
     return Scaffold(
-      appBar: AppBar(title: Text('LEVEL AND RANK', style: monoLabel(context))),
+      appBar: AppBar(title: Text('Level and rank', style: monoLabel(context))),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: Center(
@@ -873,7 +873,7 @@ class _GameScreenState extends State<GameScreen> {
               ])),
               const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                label('DAILY STREAK'),
+                label('Daily streak'),
                 Row(children: [
                   _Streak(days: s.streak, lit: s.doneToday, freezes: s.freezes),
                   const SizedBox(width: 8),
@@ -889,7 +889,7 @@ class _GameScreenState extends State<GameScreen> {
               ])),
               const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                label('TODAY\'S QUESTS  ·  +${s.todayExp} EXP'),
+                label('Today\'s quests, +${s.todayExp} EXP'),
                 _QuestList(earned: s.earned),
                 const SizedBox(height: 8),
                 Text('EXP is counted from what you log, once a day each. Eating under your target earns nothing.',
@@ -897,7 +897,7 @@ class _GameScreenState extends State<GameScreen> {
               ])),
               const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                label('WEEKLY CHALLENGE  ·  +100 EXP'),
+                label('Weekly challenge, +100 EXP'),
                 Text(challengeText[ch['kind']] ?? 'This week\'s challenge', style: t.titleSmall),
                 const SizedBox(height: 12),
                 ClipRRect(
@@ -910,7 +910,7 @@ class _GameScreenState extends State<GameScreen> {
               ])),
               const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                label('SEASON  ·  ${monthName(s.season['month'] as String? ?? '').toUpperCase()}'),
+                label('Season, ${monthName(s.season['month'] as String? ?? '')}'),
                 Row(children: [
                   RankBadge(rank: seasonRank, size: 32),
                   const SizedBox(width: 12),
@@ -943,7 +943,7 @@ class _GameScreenState extends State<GameScreen> {
               ])),
               const SizedBox(height: 16),
               _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                label('BADGES  ·  ${s.badgeCodes.length} OF ${badges.length}'),
+                label('Badges, ${s.badgeCodes.length} of ${badges.length}'),
                 for (final e in badges.entries)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5),
@@ -1174,7 +1174,7 @@ class _FriendsBoardState extends State<FriendsBoard> {
     final t = Theme.of(context).textTheme;
     final code = widget.board?['code'] as String?;
     return _tile(context, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('FRIENDS BOARD', style: monoLabel(context)),
+      Text('Friends board', style: monoLabel(context)),
       const SizedBox(height: 12),
       if (!_on) ...[
         Text('Compare levels and this month\'s EXP with friends. Off unless you join. Friends see only the name you pick here, your level, rank, month EXP and streak.',

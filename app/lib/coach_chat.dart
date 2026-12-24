@@ -444,7 +444,7 @@ class _CoachScreenState extends State<CoachScreen> {
         leading: Builder(builder: (context) => IconButton(tooltip: 'Your chats', icon: const Icon(LvIcons.list, size: 22), onPressed: () => Scaffold.of(context).openDrawer())),
         titleSpacing: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('LEVLOFIT AI', style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.75))),
+          Text('Levlofit AI', style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.75))),
           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleMedium?.copyWith(color: cloud)),
         ]),
         actions: [
@@ -537,7 +537,7 @@ class _ChatList extends StatelessWidget {
 
   static String _when(DateTime d) {
     final days = DateTime.now().difference(d).inDays;
-    return days == 0 ? 'TODAY' : days == 1 ? 'YESTERDAY' : days < 7 ? '$days DAYS AGO' : '${d.day}/${d.month}/${d.year}';
+    return days == 0 ? 'Today' : days == 1 ? 'Yesterday' : days < 7 ? '$days days ago' : '${d.day}/${d.month}/${d.year}';
   }
 
   @override
@@ -553,7 +553,7 @@ class _ChatList extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: FilledButton.icon(onPressed: () => onOpen(null), icon: const Icon(LvIcons.notePencil, size: 18), label: const Text('New chat')),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 8), child: Text('YOUR CHATS', style: monoLabel(context))),
+          Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 8), child: Text('Your chats', style: monoLabel(context))),
           Expanded(
             child: threads.isEmpty
                 ? Padding(padding: const EdgeInsets.all(24), child: Text('Your chats will appear here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)))

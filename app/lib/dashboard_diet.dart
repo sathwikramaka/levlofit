@@ -262,7 +262,7 @@ class _DietScreenState extends State<_DietScreen> {
     // The day shown, for Levlofit AI: each meal's foods with kcal and macros (coach-chat PLANNED MEALS IN THE APP).
     String g1(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
     coachMealSheet = [
-      '${_days[_day]}${today ? ' (today)' : ''}, ${dayKind.title.toLowerCase()}; target ${kcal.round()} kcal, ${protein.round()} g protein; planned ${shown.kcal.round()} kcal, ${shown.protein.round()} g protein.',
+      '${_days[_day].toUpperCase()}${today ? ' (today)' : ''}, ${dayKind.title.toLowerCase()}; target ${kcal.round()} kcal, ${protein.round()} g protein; planned ${shown.kcal.round()} kcal, ${shown.protein.round()} g protein.',
       for (final m in training?.meals ?? meals) ...[
         '${m.name} (${m.time}): ${m.items.fold(0.0, (s, i) => s + i.kcal).round()} kcal, P ${g1(m.items.fold(0.0, (s, i) => s + i.protein))} C ${g1(m.items.fold(0.0, (s, i) => s + i.carb))} F ${g1(m.items.fold(0.0, (s, i) => s + i.fat))}',
         for (final i in m.items) '  ${i.unit == 'oil' ? 'cooking oil ${i.grams.round()} g' : '${servingLabel(i)} (${exactLabel(i)})'}: ${i.kcal.round()} kcal, P ${g1(i.protein)} C ${g1(i.carb)} F ${g1(i.fat)}',
@@ -326,7 +326,7 @@ class _DietScreenState extends State<_DietScreen> {
           // Training days: the meals around the session get their own section (ISSN nutrient timing, Kerksick 2017).
           if (training != null && (mi == training.pre || mi == training.post))
             _SectionHead(
-              title: mi == training.pre ? 'BEFORE TRAINING' : 'AFTER TRAINING',
+              title: mi == training.pre ? 'Before training' : 'After training',
               line: mi == training.pre
                   ? 'Eat 1 to 3 hours before: carbs for energy, some protein, little fat and fibre so it sits light.'
                   : 'Within about 2 hours after: 20 to 40 g protein to rebuild and carbs to refill.',
@@ -335,9 +335,9 @@ class _DietScreenState extends State<_DietScreen> {
           PlateMealCard(
             meal: m,
             tag: switch ([
-              if (training != null && mi == training.pre) 'PRE-WORKOUT',
-              if (training != null && mi == training.post) 'POST-WORKOUT',
-              if (messMeals.contains(_messKeyOf(m.name))) 'FROM THE MESS',
+              if (training != null && mi == training.pre) 'Pre-workout',
+              if (training != null && mi == training.post) 'Post-workout',
+              if (messMeals.contains(_messKeyOf(m.name))) 'From the mess',
             ]) {
               [] => null,
               final tags => tags.join('  ·  '),
@@ -374,14 +374,14 @@ class _DietScreenState extends State<_DietScreen> {
               );
           return _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('TOTAL FOR THE DAY', style: monoLabel(context)),
+              Text('Total for the day', style: monoLabel(context)),
               const SizedBox(height: 8),
               Table(
                 columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(50), 2: FixedColumnWidth(44), 3: FixedColumnWidth(44), 4: FixedColumnWidth(40), 5: FixedColumnWidth(44)},
                 border: TableBorder(horizontalInside: BorderSide(color: c.outline)),
                 children: [
                   TableRow(children: [
-                    for (final (i, h) in ['', 'KCAL', 'PRO', 'CARB', 'FAT', 'FIBRE'].indexed)
+                    for (final (i, h) in ['', 'kcal', 'Pro', 'Carb', 'Fat', 'Fibre'].indexed)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
                         child: Text(h, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: monoLabel(context).copyWith(fontSize: 10)),
@@ -409,7 +409,7 @@ class _DietScreenState extends State<_DietScreen> {
           _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text('YOUR SUPPLEMENTS', style: monoLabel(context))),
+                Expanded(child: Text('Your supplements', style: monoLabel(context))),
                 TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SuppGuideScreen())), child: const Text('Guide')),
               ]),
               for (final r in suppRef)
@@ -446,7 +446,7 @@ class _DietScreenState extends State<_DietScreen> {
         if (suggestions.isNotEmpty) ...[
           _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('YOU COULD CONSIDER  ·  OPTIONAL', style: monoLabel(context)),
+              Text('You could consider, optional', style: monoLabel(context)),
               const SizedBox(height: 4),
               Text('Food comes first and none of these is required. Add one only if it suits you.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               for (final x in suggestions)
@@ -480,7 +480,7 @@ class _DietScreenState extends State<_DietScreen> {
             child: ExpansionTile(
               tilePadding: const EdgeInsets.symmetric(horizontal: 4),
               initiallyExpanded: !within,
-              title: Text('NOTES FOR THIS DAY  ·  ${notes.length}', style: monoLabel(context)),
+              title: Text('Notes for this day, ${notes.length}', style: monoLabel(context)),
               childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
               children: [for (final n in notes) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(n, style: t.bodyMedium))],
@@ -490,7 +490,7 @@ class _DietScreenState extends State<_DietScreen> {
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-            title: Text('TARGETS, SUPPLEMENTS AND PROTEIN FOODS', style: monoLabel(context)),
+            title: Text('Targets, supplements and protein foods', style: monoLabel(context)),
             childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: _fuelDetails(context, widget.data.plan, widget.data.proteins),
@@ -657,7 +657,7 @@ class _PlateChoices extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('BUILD MY PLATE', style: monoLabel(context)),
+            Text('Build my plate', style: monoLabel(context)),
             const SizedBox(height: 4),
             Text(line, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
           ]),
@@ -851,7 +851,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
             _ => 'Chicken, fish and eggs',
           })]),
           const SizedBox(height: 8),
-          Text('FOOD FROM', style: monoLabel(context)),
+          Text('Food from', style: monoLabel(context)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final (k, title, _) in regionOptions)
@@ -867,7 +867,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
       _ => [
           Text('All optional.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 14),
-          Text('HEALTH', style: monoLabel(context)),
+          Text('Health', style: monoLabel(context)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final (k, title, _) in _foodConditions)
@@ -887,7 +887,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           Text('Milk and gluten change your food. The others add a note to check the plan with your doctor.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 20),
-          Text('PROTEIN POWDER A DAY', style: monoLabel(context)),
+          Text('Protein powder a day', style: monoLabel(context)),
           const SizedBox(height: 8),
           SegmentedButton<int>(
             showSelectedIcon: false,
@@ -899,7 +899,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           Text('Added after training on training days, otherwise to your evening snack, with meals planned around it. '
               'A typical 30 g scoop: 120 kcal and 24 g protein; check your tub\'s label.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 20),
-          Text('OTHER SUPPLEMENTS', style: monoLabel(context)),
+          Text('Other supplements', style: monoLabel(context)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilterChip(
@@ -929,7 +929,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           const SizedBox(height: 6),
           Text('Your own are listed on your plate. Levlofit does not check them or count them in your targets.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 20),
-          Text('PACE', style: monoLabel(context)),
+          Text('Pace', style: monoLabel(context)),
           const SizedBox(height: 8),
           SegmentedButton<String>(
             showSelectedIcon: false,
@@ -945,7 +945,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
       appBar: AppBar(title: const Text('Build my plate')),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(24, 8, 24, 32), children: [
-          Text('STEP ${_step + 1} OF ${_titles.length}', style: monoLabel(context).copyWith(color: c.tertiary)),
+          Text('Step ${_step + 1} of ${_titles.length}', style: monoLabel(context).copyWith(color: c.tertiary)),
           const SizedBox(height: 6),
           LinearProgressIndicator(value: (_step + 1) / _titles.length, minHeight: 3),
           const SizedBox(height: 18),

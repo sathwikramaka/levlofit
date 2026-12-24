@@ -129,7 +129,7 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('FROM YOUR COACH', style: monoLabel(context)),
+                  Text('From your coach', style: monoLabel(context)),
                   const SizedBox(height: 2),
                   Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
                 ]),
@@ -147,7 +147,7 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
             ]),
           ])
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('FROM YOUR COACH', style: monoLabel(context)),
+            Text('From your coach', style: monoLabel(context)),
             const SizedBox(height: 4),
             Text(note!, style: t.bodyMedium),
             Row(children: [

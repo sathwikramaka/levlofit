@@ -10,10 +10,10 @@ void main() {
   testWidgets('plan so far: each answer lands as a chip; nothing shows before the first', (tester) async {
     Widget strip(List<String> parts) => MaterialApp(theme: lightTheme, home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: PlanSoFar(parts: parts))));
     await tester.pumpWidget(strip(const []));
-    expect(find.text('YOUR PLAN SO FAR'), findsNothing);
+    expect(find.text('Your plan so far'), findsNothing);
     await tester.pumpWidget(strip(const ['Strength', '4 days × 60 min']));
     await tester.pumpAndSettle();
-    expect(find.text('YOUR PLAN SO FAR'), findsOneWidget);
+    expect(find.text('Your plan so far'), findsOneWidget);
     expect(find.text('4 days × 60 min'), findsOneWidget);
   });
 }

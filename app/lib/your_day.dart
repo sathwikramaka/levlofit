@@ -160,7 +160,7 @@ class _YourDayCardState extends State<YourDayCard> with WidgetsBindingObserver {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(left: 6, bottom: 12), child: Text('YOUR DAY', style: monoLabel(context))),
+          Padding(padding: const EdgeInsets.only(left: 6, bottom: 12), child: Text('Your day', style: monoLabel(context))),
           Row(children: [for (final r in rings) Expanded(child: r)]),
           if (advice != null)
             Padding(padding: const EdgeInsets.fromLTRB(6, 12, 6, 2), child: Text(advice, style: Theme.of(context).textTheme.bodyMedium)),

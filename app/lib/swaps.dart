@@ -113,7 +113,7 @@ class MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final meal = '${proposal.meal[0].toUpperCase()}${proposal.meal.substring(1)}';
     return _ActionCard(
-      label: 'LOG THIS MEAL?',
+      label: 'Log this meal?',
       line: '$meal: ${proposal.items.map((i) => '${i.name} ${_grams(i.grams)}').join(', ')}',
       note: 'Amounts are estimates: change them in your food diary any time.',
       confirmText: 'Log it',
@@ -156,7 +156,7 @@ class SwapCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _ActionCard(
         key: ValueKey('swap-${proposal.id}'),
-        label: "SWAP TODAY'S MOVE?",
+        label: "Swap today's move?",
         line: '${proposal.fromName} → ${proposal.toName}',
         note: 'Checked against your equipment and injury notes. Stop any move that hurts.',
         confirmText: 'Swap',
@@ -255,7 +255,7 @@ class PlanChangeCard extends StatelessWidget {
     ].join(' · ');
     return _ActionCard(
       key: ValueKey('plan-change-${p.id}'),
-      label: 'CHANGE YOUR PLAN?',
+      label: 'Change your plan?',
       line: p.field.startsWith('supplement_')
           ? '${planFieldNames[p.field]}: ${planValueName(p.field, p.value)}'
           : '${planFieldNames[p.field]}: ${planValueName(p.field, p.from)} → ${planValueName(p.field, p.value)}',
@@ -283,7 +283,7 @@ class LighterCard extends StatelessWidget {
   Widget build(BuildContext context) => proposal.kind == 'move'
       ? _ActionCard(
           key: ValueKey('change-${proposal.id}'),
-          label: "MOVE TODAY'S SESSION?",
+          label: "Move today's session?",
           line: 'Train on ${weekdayName(proposal.toDay!)} instead; today becomes a rest day.',
           note: 'Only this week changes. Your reminders keep the usual days.',
           confirmText: 'Move',
@@ -293,7 +293,7 @@ class LighterCard extends StatelessWidget {
         )
       : _ActionCard(
           key: ValueKey('change-${proposal.id}'),
-          label: 'MAKE TODAY LIGHTER?',
+          label: 'Make today lighter?',
           line: 'One set fewer on each move, 3 or more reps in reserve.',
           note: 'Pain, dizziness or feeling ill: rest instead and see a doctor.',
           confirmText: 'Make it lighter',

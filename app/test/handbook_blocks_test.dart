@@ -19,13 +19,13 @@ void main() {
 
   testWidgets('part opener shows the part title and what the part covers', (tester) async {
     await _show(tester, {'t': 'part', 'title': 'Part B. Getting better', 'text': 'Progress comes from doing the basics for months.'});
-    expect(find.text('PART B. GETTING BETTER'), findsOneWidget);
+    expect(find.text('Part B. Getting better'), findsOneWidget);
     expect(find.text('Progress comes from doing the basics for months.'), findsOneWidget);
   });
 
   testWidgets('key points list every point', (tester) async {
     await _show(tester, {'t': 'keypoints', 'title': 'Key points', 'items': ['First point.', 'Second point.', 'Third point.']});
-    expect(find.text('KEY POINTS'), findsOneWidget);
+    expect(find.text('Key points'), findsOneWidget);
     for (final p in ['First point.', 'Second point.', 'Third point.']) {
       expect(find.text(p), findsOneWidget);
     }
@@ -40,7 +40,7 @@ void main() {
         {'ref': 'running', 'title': 'Running', 'why': 'For endurance, jump to Running.'},
       ],
     });
-    expect(find.text('UP NEXT'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
     expect(find.text('Warming up'), findsOneWidget);
     expect(find.text('For endurance, jump to Running.'), findsOneWidget);
     expect(find.text('warm-up'), findsNothing);
@@ -61,7 +61,7 @@ void main() {
         };
     await tester.pumpWidget(MaterialApp(home: ChapterScreen(slug: 'warm-up', load: load)));
     await tester.pumpAndSettle();
-    expect(find.text('CHAPTER 08'), findsOneWidget);
+    expect(find.text('Chapter 08'), findsOneWidget);
     expect(find.text('Warming up'), findsOneWidget);
   });
 
@@ -73,7 +73,7 @@ void main() {
           'blocks': {'sources': <String, String>{}, 'blocks': <Map<String, dynamic>>[]},
         };
     await tester.pumpWidget(MaterialApp(home: ChapterScreen(id: 3, load: load)));
-    expect(find.text('CHAPTER 03'), findsOneWidget);
+    expect(find.text('Chapter 03'), findsOneWidget);
     await tester.pumpAndSettle();
   });
 
@@ -87,37 +87,37 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: ChapterScreen(id: 8, load: load, neighbours: (c) async => [{'id': 7, 'title': 'Technique'}, {'id': 9, 'title': 'Sessions'}])));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('NEXT CHAPTER'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('PREVIOUS CHAPTER'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Next chapter'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Previous chapter'), findsOneWidget);
     expect(find.text('Technique'), findsOneWidget);
     expect(find.text('Sessions'), findsOneWidget);
 
     await tester.pumpWidget(MaterialApp(home: ChapterScreen(id: 69, load: () async => {...await load(), 'id': 69}, neighbours: (c) async => [{'id': 68, 'title': 'Training after 40'}])));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('PREVIOUS CHAPTER'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('NEXT CHAPTER'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Previous chapter'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Next chapter'), findsNothing);
   });
 
   test('chapter label pads the number and has a plain fallback', () {
-    expect(ChapterScreen.label(7), 'CHAPTER 07');
-    expect(ChapterScreen.label(43), 'CHAPTER 43');
-    expect(ChapterScreen.label(null), 'CHAPTER');
+    expect(ChapterScreen.label(7), 'Chapter 07');
+    expect(ChapterScreen.label(43), 'Chapter 43');
+    expect(ChapterScreen.label(null), 'Chapter');
   });
 
   testWidgets('evidence grades: unverified shows NOT YET VERIFIED; strong, moderate and consensus are unchanged', (tester) async {
     const labels = {
-      'strong': 'STRONG EVIDENCE',
-      'moderate': 'MODERATE EVIDENCE',
-      'consensus': 'EXPERT CONSENSUS',
-      'unverified': 'NOT YET VERIFIED',
+      'strong': 'Strong evidence',
+      'moderate': 'Moderate evidence',
+      'consensus': 'Expert consensus',
+      'unverified': 'Not yet verified',
     };
     const filled = {'strong': 3, 'moderate': 2, 'consensus': 1, 'unverified': 0};
     for (final grade in labels.keys) {
       await _show(tester, {'t': 'evidence', 'text': 'Note $grade.', 'source': 'x', 'grade': grade});
-      expect(find.text('EVIDENCE'), findsOneWidget, reason: grade);
+      expect(find.text('Evidence'), findsOneWidget, reason: grade);
       expect(find.text(labels[grade]!), findsOneWidget, reason: grade);
       // The signal meter: three bars, the first [filled] in the primary colour.
-      final primary = Theme.of(tester.element(find.text('EVIDENCE'))).colorScheme.primary;
+      final primary = Theme.of(tester.element(find.text('Evidence'))).colorScheme.primary;
       final bars = tester.widgetList<Container>(find.byWidgetPredicate(
           (w) => w is Container && w.constraints?.maxWidth == 14 && w.constraints?.maxHeight == 6));
       expect(bars.length, 3, reason: grade);
@@ -129,7 +129,7 @@ void main() {
   testWidgets('an evidence note with an unknown grade shows no grade label', (tester) async {
     await _show(tester, {'t': 'evidence', 'text': 'No grade.', 'source': 'x', 'grade': 'something-else'});
     expect(find.text('No grade.'), findsOneWidget);
-    expect(find.text('NOT YET VERIFIED'), findsNothing);
+    expect(find.text('Not yet verified'), findsNothing);
   });
 
   group('book blocks', () {
@@ -213,11 +213,11 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('VOLUME I  ·  TRAINING'), findsOneWidget);
+      expect(find.text('Volume I, Training'), findsOneWidget);
       expect(find.text('7 min  ·  3 sources'), findsOneWidget);
       expect(find.text('The dose'), findsNWidgets(2)); // contents line and heading
       expect(find.text('Why training works.'), findsOneWidget);
-      expect(richText(tester, 'Volume'), 'Volume matters. [1]');
+      expect(richText(tester, 'Volume matters'), 'Volume matters. [1]');
       expect(find.text('Second paper.'), findsOneWidget);
     });
 
@@ -250,8 +250,8 @@ void main() {
     });
 
     test('part labels: Roman numerals are volumes, letters are parts', () {
-      expect(partLabel('II'), 'VOLUME II');
-      expect(partLabel('C'), 'PART C');
+      expect(partLabel('II'), 'Volume II');
+      expect(partLabel('C'), 'Part C');
     });
   });
 

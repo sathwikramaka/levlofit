@@ -1648,9 +1648,9 @@ List<SupplementLine> supplementLines({
 
 /// The line above the meals: whether the day is a training day, and which meals go around the session.
 ({String title, List<String> lines}) trainingSummary(WorkoutDay? w) {
-  if (w == null) return (title: 'REST DAY', lines: const ['No pre- or post-workout meal today. Eat your meals as usual.']);
+  if (w == null) return (title: 'Rest day', lines: const ['No pre- or post-workout meal today. Eat your meals as usual.']);
   String of(int? i) => i == null ? 'none needed' : '${w.meals[i].name}, ${w.meals[i].time}';
-  return (title: 'TRAINING DAY', lines: ['Pre-workout: ${of(w.pre)}', 'Post-workout: ${of(w.post)}']);
+  return (title: 'Training day', lines: ['Pre-workout: ${of(w.pre)}', 'Post-workout: ${of(w.post)}']);
 }
 
 /// [d], planned for the targets minus [scoops] shakes, with the shake added to the evening snack (after training for

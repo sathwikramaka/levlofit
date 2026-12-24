@@ -56,7 +56,7 @@ void main() {
       expect(find.text('Done today'), findsOneWidget); // today is logged, so the workout card shows the done state
       expect(find.text('Training'), findsOneWidget);
       // The list builds lazily: scroll each section in and check nothing throws on the way.
-      for (final label in ['THIS WEEK', 'FUEL', 'BODY  ·  BMI']) {
+      for (final label in ['This week', 'Fuel', 'Body, BMI']) {
         await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
         await tester.pump(const Duration(seconds: 1));
         expect(find.text(label), findsWidgets, reason: label);
@@ -73,7 +73,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(theme: darkTheme, home: Scaffold(body: dashboardBentoForTest(_plan))));
     await tester.pump(const Duration(seconds: 2));
-    await tester.scrollUntilVisible(find.text('THIS WEEK'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('This week'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pump(const Duration(seconds: 1));
     final labels = find.text('Strength');
     expect(labels, findsWidgets);
@@ -102,7 +102,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(theme: darkTheme, home: progressBodyForTest({..._plan, 'weightGoal': 'cut'}, logs, body)));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      for (final label in ['BODY WEIGHT', 'MEASUREMENTS', 'PHOTOS', 'TRAINING, LAST 12 WEEKS']) {
+      for (final label in ['Body weight', 'Measurements', 'Photos', 'Training, last 12 weeks']) {
         await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull, reason: 'while showing $label');
@@ -118,7 +118,7 @@ void main() {
     final now = DateTime.now();
     await tester.pumpWidget(MaterialApp(home: progressBodyForTest(_plan, const [], const [], photoDays: [now, now.subtract(const Duration(days: 60))])));
     await tester.pump(const Duration(seconds: 2));
-    await tester.scrollUntilVisible(find.text('8 WEEKS APART'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('8 weeks apart'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.byType(GridView), findsNothing, reason: 'nothing to spoil the reveal');
     await tester.tap(find.text('See your 8-week change'));
     await tester.pump(const Duration(seconds: 1));
@@ -226,9 +226,9 @@ Eat **150 g** protein.
     final hide = {'rings', 'week', 'fuel'};
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, layout: [for (final c in defaultLayout) (id: c.id, visible: !hide.contains(c.id))]))));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('THIS WEEK'), findsNothing);
-    expect(find.text('FUEL'), findsNothing);
-    expect(find.text('DAILY GOAL'), findsOneWidget);
+    expect(find.text('This week'), findsNothing);
+    expect(find.text('Fuel'), findsNothing);
+    expect(find.text('Daily goal'), findsOneWidget);
     expect(find.text('Customise dashboard'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -305,7 +305,7 @@ Eat **150 g** protein.
     final today = DateTime(now.year, now.month, now.day);
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, planSince: today.subtract(const Duration(days: 1))))));
     await tester.pump(const Duration(seconds: 2));
-    final training = find.text("TODAY'S WORKOUT").evaluate().isNotEmpty;
+    final training = find.text("Today's workout").evaluate().isNotEmpty;
     expect(find.textContaining('short starter'), training ? findsOneWidget : findsNothing);
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, logged: {today.subtract(const Duration(days: 1))}, planSince: today.subtract(const Duration(days: 3))))));
     await tester.pump(const Duration(seconds: 2));
@@ -354,11 +354,11 @@ Eat **150 g** protein.
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, logged: {last}, planSince: today.subtract(const Duration(days: 90))))));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Good to see you. Your last session was 20 days ago.'), findsOneWidget);
-    expect(find.text('PLAN FIT'), findsNothing);
+    expect(find.text('Plan fit'), findsNothing);
     await tester.scrollUntilVisible(find.text('Got it'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Got it'));
     await tester.pump();
-    expect(find.text('WELCOME BACK'), findsNothing);
+    expect(find.text('Welcome back'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

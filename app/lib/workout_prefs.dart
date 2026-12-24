@@ -71,7 +71,7 @@ class _WorkoutPrefsSectionState extends State<WorkoutPrefsSection> {
     WorkoutPrefs w({bool? awake, int? rest, bool restSet = false, bool? sounds, bool? flash, Animations? animations}) =>
         (awake: awake ?? p.awake, rest: restSet ? rest : p.rest, sounds: sounds ?? p.sounds, flash: flash ?? p.flash, animations: animations ?? p.animations);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('DURING A WORKOUT', style: monoLabel(context)),
+      Text('During a workout', style: monoLabel(context)),
       const SizedBox(height: 4),
       toggle('Keep screen on', 'No unlocking the phone between sets while a session is open.', p.awake, (x) => w(awake: x)),
       toggle('Sound when rest ends', 'A short chime; the phone always vibrates.', p.sounds, (x) => w(sounds: x)),

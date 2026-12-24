@@ -451,9 +451,9 @@ class _OnboardingState extends State<Onboarding> {
       if (food['energyKcal'] is num)
         Row(children: [
           for (final (value, label) in [
-            ('${(food['energyKcal'] as num).round()}', 'KCAL A DAY'),
-            if (food['proteinG'] is num) ('${(food['proteinG'] as num).round()}', 'G PROTEIN'),
-            if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'DAYS A WEEK'),
+            ('${(food['energyKcal'] as num).round()}', 'kcal a day'),
+            if (food['proteinG'] is num) ('${(food['proteinG'] as num).round()}', 'g protein'),
+            if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'Days a week'),
           ])
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -463,7 +463,7 @@ class _OnboardingState extends State<Onboarding> {
             ),
         ]),
       if (food['energyKcal'] is num) const SizedBox(height: 24),
-      Text('WHERE YOU ARE NOW', style: monoLabel(context)),
+      Text('Where you are now', style: monoLabel(context)),
       const SizedBox(height: 8),
       if (bmi != null) _Fact('BMI', '${bmi['value']}, ${bmi['category']}'),
       if (strengths.isNotEmpty) _Fact('Strengths', strengths.join(', ')),
@@ -476,7 +476,7 @@ class _OnboardingState extends State<Onboarding> {
       ),
       if (findings.isNotEmpty) ...[
         const SizedBox(height: 20),
-        Text('WHAT I FOUND', style: monoLabel(context)),
+        Text('What I found', style: monoLabel(context)),
         const SizedBox(height: 8),
         for (final f in findings) ...[FindingCard(f), const SizedBox(height: 10)],
       ],
@@ -705,7 +705,7 @@ class _OnboardingState extends State<Onboarding> {
     for (final g in shown) {
       if (g.category != category) {
         category = g.category;
-        widgets.addAll([const SizedBox(height: 20), Text(category.toUpperCase(), style: monoLabel(context)), const SizedBox(height: 10)]);
+        widgets.addAll([const SizedBox(height: 20), Text(category, style: monoLabel(context)), const SizedBox(height: 10)]);
       }
       widgets.addAll([tileFor(g), const SizedBox(height: 10)]);
     }
@@ -753,7 +753,7 @@ class _OnboardingState extends State<Onboarding> {
             tileFor: (g) => ChoiceTile(
               title: g.name,
               selected: _goals.isNotEmpty && _goals.first == g.id,
-              tag: _goals.isNotEmpty && _goals.first == g.id ? 'PRIMARY' : null,
+              tag: _goals.isNotEmpty && _goals.first == g.id ? 'Primary' : null,
               onTap: () => setState(() {
                 if (_goals.isNotEmpty) _goals.removeAt(0); // replace the old primary
                 _goals.remove(g.id); // if it was an extra, it moves up
@@ -767,7 +767,7 @@ class _OnboardingState extends State<Onboarding> {
         final extras = _goals.skip(1).toList();
         return _goalList(
           context,
-          header: '${extras.length} OF $_maxExtras ADDED  ·  OPTIONAL',
+          header: '${extras.length} of $_maxExtras added, optional',
           exclude: _goals.first,
           tileFor: (g) => ChoiceTile(
             title: g.name,
@@ -821,7 +821,7 @@ class _OnboardingState extends State<Onboarding> {
             }),
           ),
           const SizedBox(height: 20),
-          Text('OR PICK ALL THAT APPLY', style: monoLabel(context)),
+          Text('Or pick all that apply', style: monoLabel(context)),
           const SizedBox(height: 12),
           for (final MapEntry(key: r, value: label) in _restrictions.entries) ...[
             ChoiceTile(
@@ -897,7 +897,7 @@ class _OnboardingState extends State<Onboarding> {
           if (_assessBusy) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator(minHeight: 3)),
           if (_assessError != null) ...[ErrorLine(_assessError!), gap],
           if (_assessLevels != null) ...[
-            Text('YOUR STARTING LEVELS', style: monoLabel(context)),
+            Text('Your starting levels', style: monoLabel(context)),
             const SizedBox(height: 6),
             for (final g in _goals) Text('${_nameOf(g)}: Level ${_assessLevels![g]}', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
@@ -1427,7 +1427,7 @@ class FindingCard extends StatelessWidget {
   const FindingCard(this.finding, {super.key});
   final Map<String, dynamic> finding;
 
-  static const _labels = {'stop': 'SEE A DOCTOR FIRST', 'change': 'CHANGED', 'advice': 'ADVICE', 'info': 'NOTE'};
+  static const _labels = {'stop': 'See a doctor first', 'change': 'Changed', 'advice': 'Advice', 'info': 'Note'};
 
   @override
   Widget build(BuildContext context) {
@@ -1445,7 +1445,7 @@ class FindingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_labels[level] ?? 'NOTE', style: monoLabel(context).copyWith(color: level == 'stop' ? c.error : null)),
+          Text(_labels[level] ?? 'Note', style: monoLabel(context).copyWith(color: level == 'stop' ? c.error : null)),
           const SizedBox(height: 6),
           Text(finding['title'] as String? ?? '', style: t.titleMedium),
           const SizedBox(height: 6),
@@ -1547,7 +1547,7 @@ class PlanSoFar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
               decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('YOUR PLAN SO FAR', style: monoLabel(context).copyWith(fontSize: 11)),
+                Text('Your plan so far', style: monoLabel(context).copyWith(fontSize: 11)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final p in parts)

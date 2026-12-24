@@ -8,10 +8,10 @@
 /// How well a line is backed: [cited] by the named sources, [contested] where they disagree, [limited] when it rests on
 /// one trial or a small body of work, [tip] when it is Levlofit's own practical advice.
 enum Evidence {
-  cited('CITED'),
-  contested('EXPERTS DIFFER'),
-  limited('LIMITED EVIDENCE'),
-  tip('LEVLOFIT TIP');
+  cited('Cited'),
+  contested('Experts differ'),
+  limited('Limited evidence'),
+  tip('Levlofit tip');
 
   const Evidence(this.label);
   final String label;

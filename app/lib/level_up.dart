@@ -132,7 +132,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
       decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(24), border: Border.all(color: c.outline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // XP rank, not a curriculum level: goal Levels 0 to 5 are earned only through level checks (audit F16).
-        Text('YOUR RANK', style: monoLabel(context)),
+        Text('Your rank', style: monoLabel(context)),
         const SizedBox(height: 12),
         // Wraps at large text instead of overflowing (layout_sweep_test.dart).
         SizedBox(
@@ -154,7 +154,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
         SizedBox(
           width: double.infinity,
           child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text('YOUR RATING', style: monoLabel(context)),
+            Text('Your rating', style: monoLabel(context)),
             Text('${overall(r)}', style: monoNumber(context, size: 22).copyWith(color: c.primary)),
           ]),
         ),
@@ -165,7 +165,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
         stat('Consistency', r.consistency),
         Text('Last 28 days, out of 100.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 16),
-        Text('66-DAY CHALLENGE', style: monoLabel(context)),
+        Text('66-day challenge', style: monoLabel(context)),
         const SizedBox(height: 8),
         if (status == null) ...[
           Text('New habits take about 66 days to feel automatic. Complete your daily goal each day and watch the run fill up.',
@@ -214,8 +214,8 @@ class LevelUpMoment extends StatefulWidget {
     this.practice = const [],
     this.onShare,
     this.emblem,
-    this.kicker = 'LEVEL UP',
-    this.practiceLabel = 'WHAT YOU TRAIN NOW',
+    this.kicker = 'Level up',
+    this.practiceLabel = 'What you train now',
     this.footer,
     this.burstAt = const Duration(milliseconds: 520),
   });

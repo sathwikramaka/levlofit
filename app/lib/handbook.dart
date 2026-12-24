@@ -21,7 +21,7 @@ typedef _Json = Map<String, dynamic>;
 Color _success(BuildContext context) => successColor(context);
 
 /// Book volumes are numbered in Roman numerals (Volume I); the short chapters use Part A to E.
-String partLabel(String part) => RegExp(r'^[IVX]+$').hasMatch(part) ? 'VOLUME $part' : 'PART $part';
+String partLabel(String part) => RegExp(r'^[IVX]+$').hasMatch(part) ? 'Volume $part' : 'Part $part';
 
 class HandbookScreen extends StatefulWidget {
   const HandbookScreen({super.key, this.leading});
@@ -139,7 +139,7 @@ class _HandbookScreenState extends State<HandbookScreen> {
                   part = r['part'] as String;
                   out.addAll([
                     if (out.isNotEmpty) const SizedBox(height: 16),
-                    Text('${partLabel(part)}  ·  ${(r['part_title'] as String? ?? '').toUpperCase()}', style: monoLabel(context)),
+                    Text('${partLabel(part)}, ${(r['part_title'] as String? ?? '')}', style: monoLabel(context)),
                     const SizedBox(height: 10),
                   ]);
                 }
@@ -219,7 +219,7 @@ class _ChapterTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(row['summary'] as String? ?? '', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                   const SizedBox(height: 8),
-                  Text('${row['minutes'] ?? 3} MIN', style: monoLabel(context)),
+                  Text('${row['minutes'] ?? 3} min', style: monoLabel(context)),
                 ]),
               ),
               Icon(LvIcons.caretRight, size: 18, color: c.onSurfaceVariant),
@@ -240,7 +240,7 @@ class ChapterScreen extends StatelessWidget {
   final Future<Map<String, dynamic>> Function()? load; // tests only: replaces the database read
   final Future<List<Map<String, dynamic>>> Function(int chapter)? neighbours; // tests only: the chapters either side
 
-  static String label(int? id) => id == null ? 'CHAPTER' : 'CHAPTER ${id.toString().padLeft(2, '0')}';
+  static String label(int? id) => id == null ? 'Chapter' : 'Chapter ${id.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +328,7 @@ class ChapterScreen extends StatelessWidget {
                 for (final b in next) ...[handbookBlock(context, b, cite), const SizedBox(height: 24)],
                 const Divider(),
                 const SizedBox(height: 16),
-                Text('REFERENCES', style: monoLabel(context)),
+                Text('References', style: monoLabel(context)),
               const SizedBox(height: 10),
               if (keys.isEmpty && isBook) Text('This chapter is guidance on using the Handbook, so it cites no studies.', style: t.bodySmall?.copyWith(color: muted)),
               for (final (i, k) in keys.indexed)
@@ -384,7 +384,7 @@ class _ChapterNavState extends State<_ChapterNav> {
                     child: Column(crossAxisAlignment: forward ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         if (!forward) const Icon(LvIcons.caretLeft, size: 14),
-                        Text(forward ? 'NEXT CHAPTER' : 'PREVIOUS CHAPTER', style: monoLabel(context).copyWith(fontSize: 10)),
+                        Text(forward ? 'Next chapter' : 'Previous chapter', style: monoLabel(context).copyWith(fontSize: 10)),
                         if (forward) const Icon(LvIcons.caretRight, size: 14),
                       ]),
                       const SizedBox(height: 4),
@@ -414,8 +414,8 @@ Widget handbookBlock(BuildContext context, Map<String, dynamic> b, String? Funct
         'keypoints' => _KeyPoints(b),
         'next' => _UpNext(b),
         'lead' => _Lead(b['text'] as String),
-        'rule' => _Note(label: 'RULE', text: b['text'] as String, filled: false),
-        'evidence' => _Note(label: 'EVIDENCE', text: b['text'] as String, filled: true, cite: cite(b['source']), grade: b['grade'] as String?),
+        'rule' => _Note(label: 'Rule', text: b['text'] as String, filled: false),
+        'evidence' => _Note(label: 'Evidence', text: b['text'] as String, filled: true, cite: cite(b['source']), grade: b['grade'] as String?),
         'stats' => _Stats(b, cite),
         'steps' => _Steps(b, cite),
         'compare' => _Compare(b, cite),
@@ -492,7 +492,7 @@ class _ChapterOpener extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
-    final partLine = part == null ? null : (partTitle == null ? partLabel(part!) : '${partLabel(part!)}  ·  ${partTitle!.toUpperCase()}');
+    final partLine = part == null ? null : (partTitle == null ? partLabel(part!) : '${partLabel(part!)}, $partTitle');
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (partLine != null) Text(partLine, style: monoLabel(context).copyWith(color: c.tertiary)),
       const SizedBox(height: 10),
@@ -540,13 +540,13 @@ class _InThisChapter extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('IN THIS CHAPTER', style: monoLabel(context)),
+        Text('In this chapter', style: monoLabel(context)),
         if (lead != null) ...[const SizedBox(height: 8), Text(lead!, style: t.titleMedium?.copyWith(height: 1.45))],
         // Sections first (the chapter's outline), then the figures that have a title: an untitled "Figure 2.1" alone
         // tells the reader nothing.
         if (sections.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('SECTIONS', style: monoLabel(context).copyWith(fontSize: 11)),
+          Text('Sections', style: monoLabel(context).copyWith(fontSize: 11)),
           const SizedBox(height: 8),
           for (final (i, s) in sections.indexed)
             Padding(
@@ -559,7 +559,7 @@ class _InThisChapter extends StatelessWidget {
         ],
         if (figures.any((f) => f.$2.isNotEmpty)) ...[
           const SizedBox(height: 16),
-          Text('FIGURES', style: monoLabel(context).copyWith(fontSize: 11)),
+          Text('Figures', style: monoLabel(context).copyWith(fontSize: 11)),
           const SizedBox(height: 8),
           for (final (no, title) in figures)
             if (title.isNotEmpty)
@@ -586,7 +586,7 @@ class _Figure extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('FIGURE $number', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('Figure $number', style: monoLabel(context).copyWith(color: c.tertiary)),
         const SizedBox(height: 10),
         child,
       ]),
@@ -609,7 +609,7 @@ class _PartOpener extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: _box(context, filled: true),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text((b['title'] as String).toUpperCase(), style: monoLabel(context)),
+        Text((b['title'] as String), style: monoLabel(context)),
         const SizedBox(height: 8),
         Text(b['text'] as String, style: t.bodyLarge),
       ]),
@@ -630,7 +630,7 @@ class _KeyPoints extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: _box(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('KEY POINTS', style: monoLabel(context)),
+        Text('Key points', style: monoLabel(context)),
         const SizedBox(height: 10),
         for (final p in (b['items'] as List).cast<String>())
           Padding(
@@ -655,7 +655,7 @@ class _UpNext extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('UP NEXT', style: monoLabel(context)),
+      Text('Up next', style: monoLabel(context)),
       const SizedBox(height: 10),
       for (final i in (b['items'] as List).cast<_Json>())
         Padding(
@@ -872,7 +872,7 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text(text.toUpperCase(), style: monoLabel(context))),
+          Expanded(child: Text(text, style: monoLabel(context))),
           if (cite != null) Text(cite!, style: monoLabel(context).copyWith(color: Theme.of(context).colorScheme.tertiary)),
         ]),
       );
@@ -927,10 +927,10 @@ class _Note extends StatelessWidget {
   // How sure the science is: filled bars, like a signal meter, plus the word so it never relies on shape alone.
   // 'unverified' (Handbook v4): the cited source has not been read yet, so no bar is filled.
   static const _grades = {
-    'strong': (3, 'STRONG EVIDENCE'),
-    'moderate': (2, 'MODERATE EVIDENCE'),
-    'consensus': (1, 'EXPERT CONSENSUS'),
-    'unverified': (0, 'NOT YET VERIFIED'),
+    'strong': (3, 'Strong evidence'),
+    'moderate': (2, 'Moderate evidence'),
+    'consensus': (1, 'Expert consensus'),
+    'unverified': (0, 'Not yet verified'),
   };
 
   @override
@@ -1228,7 +1228,7 @@ class _Week extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
                     decoration: BoxDecoration(color: tone(d['kind'] as String).$1, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.outline)),
                     child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text((d['day'] as String).toUpperCase(), style: monoLabel(context).copyWith(color: tone(d['kind'] as String).$2, fontSize: 10)),
+                      Text((d['day'] as String), style: monoLabel(context).copyWith(color: tone(d['kind'] as String).$2, fontSize: 10)),
                       Text(
                         d['label'] as String,
                         textAlign: TextAlign.center,
@@ -1481,7 +1481,7 @@ class _Flow extends StatelessWidget {
             const SizedBox(height: 12),
             IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                answer('YES', s['yes'] as String, c.error),
+                answer('Yes', s['yes'] as String, c.error),
                 const SizedBox(width: 8),
                 answer('NO', s['no'] as String, _success(context)),
               ]),

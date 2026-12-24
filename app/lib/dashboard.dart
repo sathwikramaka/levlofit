@@ -65,7 +65,7 @@ part 'dashboard_tabs.dart';
 
 typedef _Json = Map<String, dynamic>;
 
-const _days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -1115,7 +1115,7 @@ class _Bento extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${_days[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}'.toUpperCase(), style: monoLabel(context)),
+                  Text('${_days[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}', style: monoLabel(context)),
                   const SizedBox(height: 2),
                   // Scaled down rather than cut: "Almost bedtime, Arjun" must keep the name at 390 dp.
                   FittedBox(
@@ -1233,7 +1233,7 @@ class _Rings extends StatelessWidget {
           const SizedBox(width: 20),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('YOUR WEEK', style: monoLabel(context)),
+              Text('Your week', style: monoLabel(context)),
               const SizedBox(height: 4),
               stat(c.primary, 'Training', '$days', 'of $daysTarget ${daysTarget == 1 ? 'day' : 'days'}'),
               stat(progressColor(context), 'Active', '$minutes', 'of $minutesTarget min'),
@@ -1334,8 +1334,8 @@ class _TodayCard extends StatelessWidget {
         Row(children: [
           Container(width: 8, height: 8, decoration: BoxDecoration(color: isTrainingDay ? c.primary : c.onSurfaceVariant, shape: BoxShape.circle)),
           const SizedBox(width: 8),
-          Expanded(child: Text(isTrainingDay ? 'TODAY\'S WORKOUT' : 'TODAY', style: monoLabel(context))),
-          if (done) Text('DONE', style: monoLabel(context).copyWith(color: successColor(context))),
+          Expanded(child: Text(isTrainingDay ? 'Today\'s workout' : 'Today', style: monoLabel(context))),
+          if (done) Text('Done', style: monoLabel(context).copyWith(color: successColor(context))),
         ]),
         const SizedBox(height: 10),
         // A session logged on a planned rest day counts: the card says so instead of still showing "Rest day".
@@ -1347,20 +1347,20 @@ class _TodayCard extends StatelessWidget {
           // A run day's strength add-on comes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) ...[
             const SizedBox(height: 16),
-            Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+            Text(blockSummary(b), style: monoLabel(context)),
             const SizedBox(height: 8),
             MoveStrip(ids: b.ids, level: b.level, tile: 88, injury: injury, lighter: lighter || medicalHold, dose: false),
           ],
           const SizedBox(height: 16),
           if (lead.isNotEmpty) ...[
-            Text('THEN  ·  ${name.toUpperCase()}', style: monoLabel(context)),
+            Text('Then, $name', style: monoLabel(context)),
             const SizedBox(height: 8),
           ],
           MoveStrip(ids: ids, level: level, tile: 112, injury: injury, lighter: lighter || medicalHold, dose: false),
         ],
         for (final b in blocks.where((b) => !lead.contains(b))) ...[
           const SizedBox(height: 12),
-          Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+          Text(blockSummary(b), style: monoLabel(context)),
           if (b.ids.isNotEmpty) ...[
             const SizedBox(height: 8),
             MoveStrip(ids: b.ids, level: b.level, tile: 88, injury: injury, lighter: lighter || medicalHold, dose: false),
@@ -1439,7 +1439,7 @@ class _WelcomeBackCardState extends State<_WelcomeBackCard> {
     return _Tile(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('WELCOME BACK', style: monoLabel(context)),
+        Text('Welcome back', style: monoLabel(context)),
         const SizedBox(height: 4),
         Text(d == null ? 'Good to see you.' : 'Good to see you. Your last session was $d days ago.', style: t.titleMedium),
         const SizedBox(height: 4),
@@ -1508,7 +1508,7 @@ class _FewerDaysCardState extends State<_FewerDaysCard> {
     return _Tile(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('PLAN FIT', style: monoLabel(context)),
+        Text('Plan fit', style: monoLabel(context)),
         const SizedBox(height: 4),
         Text('Try ${o.suggested} training ${o.suggested == 1 ? 'day' : 'days'} a week?', style: t.titleMedium),
         const SizedBox(height: 4),
@@ -1685,7 +1685,7 @@ class _ReadCardState extends State<_ReadCard> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text("TODAY'S READ${r['minutes'] is int ? '  ·  ${r['minutes']} MIN' : ''}", style: monoLabel(context)),
+                    Text("Today's read${r['minutes'] is int ? ', ${r['minutes']} min' : ''}", style: monoLabel(context)),
                     const SizedBox(height: 4),
                     Text(r['title'] as String, style: t.titleMedium),
                     if (r['summary'] case final String s) Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -1712,8 +1712,8 @@ class _WeekStrip extends StatelessWidget {
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Label(
-          'THIS WEEK',
-          trailing: Text('PLANNED  ·  DONE', style: monoLabel(context)),
+          'This week',
+          trailing: Text('Planned, done', style: monoLabel(context)),
         ),
         const SizedBox(height: 14),
         Row(children: [
@@ -1801,7 +1801,7 @@ class _FuelTile extends StatelessWidget {
     return _Tile(
       onTap: () => _showFuel(context, plan, proteins),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('FUEL', trailing: IconTile(LvIcons.forkKnife, area: Area.food, size: 28)),
+        const _Label('Fuel', trailing: IconTile(LvIcons.forkKnife, area: Area.food, size: 28)),
         const SizedBox(height: 14),
         CountUp('${food['energyKcal']}', style: monoNumber(context, size: 34)),
         Text('kcal a day', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -1835,7 +1835,7 @@ class _FuelTile extends StatelessWidget {
           ],
         ]),
         const SizedBox(height: 6),
-        Text('4 MEALS  ·  ~$perMeal G EACH', style: monoLabel(context)),
+        Text('4 meals, ~$perMeal g each', style: monoLabel(context)),
       ]),
     );
   }
@@ -1857,7 +1857,7 @@ class _BodyTile extends StatelessWidget {
     final success = successColor(context);
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('BODY  ·  BMI'),
+        const _Label('Body, BMI'),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp('${bmi['value']}', style: monoNumber(context, size: 26)),
@@ -1885,7 +1885,7 @@ class _BodyTile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text('WHO BANDS', style: monoLabel(context)),
+        Text('WHO bands', style: monoLabel(context)),
       ]),
     );
   }
@@ -1923,7 +1923,7 @@ class _Sources extends StatelessWidget {
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-        title: Text('SOURCES BEHIND YOUR PLAN', style: monoLabel(context)),
+        title: Text('Sources behind your plan', style: monoLabel(context)),
         childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1947,7 +1947,7 @@ void _showReview(BuildContext context, List<_Json> review) => showModalBottomShe
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             children: [
-              Text('WHAT YOUR COACH FOUND', style: monoLabel(context)),
+              Text('What your coach found', style: monoLabel(context)),
               const SizedBox(height: 12),
               for (final f in review) ...[FindingCard(f), const SizedBox(height: 10)],
             ],
@@ -1986,7 +1986,7 @@ List<Widget> _fuelDetails(BuildContext context, _Json plan, List<_Json> proteins
         ]),
       );
   return [
-    Text('FUEL, DAILY', style: monoLabel(context)),
+    Text('Fuel, daily', style: monoLabel(context)),
     const SizedBox(height: 6),
     Text('${food['energyKcal']} kcal', style: t.headlineMedium),
     Text('Your daily target. Maintenance is what keeps your weight steady; the target adds your goal.', style: t.bodySmall?.copyWith(color: muted)),
@@ -2009,7 +2009,7 @@ List<Widget> _fuelDetails(BuildContext context, _Json plan, List<_Json> proteins
     ],
     if (proteins.isNotEmpty) ...[
       const SizedBox(height: 20),
-      Text('BEST PROTEIN SOURCES FOR YOU', style: monoLabel(context)),
+      Text('Best protein sources for you', style: monoLabel(context)),
       const SizedBox(height: 4),
       for (final f in proteins) row(f['name_hi'] == null ? f['name'] as String : '${f['name']} (${f['name_hi']})', '${f['kcal']} kcal', '${(f['protein_g'] as num).round()} g'),
       const SizedBox(height: 8),
@@ -2029,11 +2029,11 @@ void _showLevel(BuildContext context, String goalName, _Json row) {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${goalName.toUpperCase()}  ·  LEVEL ${row['level']}', style: monoLabel(context)),
+          Text('$goalName, level ${row['level']}', style: monoLabel(context)),
           const SizedBox(height: 6),
           Text(row['title'] as String, style: t.titleLarge),
           const SizedBox(height: 20),
-          Text('PRACTISE', style: monoLabel(context)),
+          Text('Practise', style: monoLabel(context)),
           const SizedBox(height: 8),
           for (final item in (row['practice'] as List).cast<String>())
             Padding(
@@ -2045,7 +2045,7 @@ void _showLevel(BuildContext context, String goalName, _Json row) {
               ]),
             ),
           const SizedBox(height: 12),
-          Text('MOVE UP WHEN', style: monoLabel(context)),
+          Text('Move up when', style: monoLabel(context)),
           const SizedBox(height: 8),
           Text(row['advance_when'] as String, style: t.bodyMedium),
           if (row['coach_recommended'] == true) ...[
@@ -2112,7 +2112,7 @@ class _RewardsCardState extends State<_RewardsCard> {
     return _Tile(
       onTap: widget.onChoose,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('DAILY GOAL', trailing: Text('Change', style: t.bodySmall?.copyWith(color: c.primary))),
+        _Label('Daily goal', trailing: Text('Change', style: t.bodySmall?.copyWith(color: c.primary))),
         const SizedBox(height: 10),
         Row(children: [
           AnimatedScale(

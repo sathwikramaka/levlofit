@@ -515,7 +515,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
               const SizedBox(height: 12),
               for (final meal in diaryMeals) ...[
                 Row(children: [
-                  Expanded(child: Text(diaryMealNames[meal]!.toUpperCase(), style: monoLabel(context))),
+                  Expanded(child: Text(diaryMealNames[meal]!, style: monoLabel(context))),
                   TextButton.icon(onPressed: () => _add(meal), icon: const Icon(Icons.add, size: 18), label: const Text('Add')),
                 ]),
                 for (final e in entries.where((e) => e.meal == meal))
@@ -1032,7 +1032,7 @@ class _RecipeEditorState extends State<_RecipeEditor> {
         ),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: Text('INGREDIENTS', style: monoLabel(context))),
+          Expanded(child: Text('Ingredients', style: monoLabel(context))),
           TextButton.icon(onPressed: _items.length >= 30 ? null : _addItem, icon: const Icon(Icons.add, size: 18), label: const Text('Add ingredient')),
         ]),
         for (final (i, (f, g)) in _items.indexed)

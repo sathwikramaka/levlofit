@@ -174,7 +174,7 @@ class MacroTable extends StatelessWidget {
       border: TableBorder(horizontalInside: BorderSide(color: c.outline)),
       children: [
         TableRow(children: [
-          for (final (i, h) in ['ITEM', 'KCAL', 'PRO', 'CARB', 'FAT'].indexed)
+          for (final (i, h) in ['Item', 'kcal', 'Pro', 'Carb', 'Fat'].indexed)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
               child: Text(h, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: monoLabel(context).copyWith(fontSize: 10)),
@@ -307,7 +307,7 @@ class _PlateMealCardState extends State<PlateMealCard> {
                           children: [
                             Icon(LvIcons.checkCircle, size: 18, color: c.primary),
                             const SizedBox(width: 6),
-                            Text('IN YOUR DIARY', style: monoLabel(context)),
+                            Text('In your diary', style: monoLabel(context)),
                           ],
                         ),
                       )
@@ -369,7 +369,7 @@ class HealthyPlateCheck extends StatelessWidget {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('HEALTHY PLATE CHECK, BY WEIGHT', style: monoLabel(context)),
+      Text('Healthy plate check, by weight', style: monoLabel(context)),
       const SizedBox(height: 6),
       bar('Vegetables and fruit', p.vegFruit, 0.4, 1, 'aim about half'),
       bar('Grains', p.grains, 0.15, 0.35, 'aim about a quarter'),

@@ -81,7 +81,7 @@ void main() {
     final s = state();
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: ListView(children: [GameCard(load: () async => s)]))));
     await tester.pump(const Duration(seconds: 2)); // the lit flame keeps flickering, so the tree never settles
-    expect(find.text('EXP LEVEL 12  ·  SILVER'), findsOneWidget);
+    expect(find.text('EXP level 12, Silver'), findsOneWidget);
     expect(find.text('570 EXP to level 13'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
     expect(find.textContaining('quests left'), findsOneWidget, reason: 'one quiet line points to the quest list');
@@ -124,8 +124,8 @@ void main() {
     for (final rankUp in [false, true]) {
       await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Builder(builder: (c) => gameUpMoment(c, state(), rankUp, const []))));
       await tester.pump(const Duration(seconds: 3));
-      expect(find.text('WHAT IS NEW'), findsOneWidget, reason: rankUp ? 'rank-up' : 'level-up without a new rank');
-      expect(find.text('WHAT YOU TRAIN NOW'), findsNothing);
+      expect(find.text('What is new'), findsOneWidget, reason: rankUp ? 'rank-up' : 'level-up without a new rank');
+      expect(find.text('What you train now'), findsNothing);
     }
   });
 
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: lightTheme, home: Scaffold(body: GameCard(load: () async => null))));
     await tester.pumpAndSettle();
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.textContaining('LEVEL'), findsNothing);
+    expect(find.textContaining('Level'), findsNothing);
   });
 
   testWidgets('game screen: every section fits at phone width, in light and dark', (tester) async {
@@ -145,7 +145,7 @@ void main() {
       expect(find.text('Level 12'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('October 2026'), 300);
       await tester.scrollUntilVisible(find.text('Join the board'), 300);
-      expect(find.text('FRIENDS BOARD'), findsOneWidget, reason: 'the board is off until joined');
+      expect(find.text('Friends board'), findsOneWidget, reason: 'the board is off until joined');
       expect(tester.takeException(), isNull);
     }
   });

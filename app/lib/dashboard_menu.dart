@@ -132,25 +132,25 @@ class _MoreScreen extends StatelessWidget {
           ]),
         );
     return _Page(title: 'More', children: [
-      group('COACH AND LEARN', [
+      group('Coach and learn', [
         row(LvIcons.sparkle, 'Levlofit AI', () => openCoach(context), Area.reward),
         row(LvIcons.bookOpen, 'Handbook', () => onOpen(_Tab.handbook), Area.sleep),
         row(LvIcons.personSimpleRun, 'Exercise library', () => onOpen(_Tab.library), Area.move),
         row(LvIcons.lightbulb, 'Glossary', () => onOpen(_Tab.glossary), Area.mind),
       ]),
-      group('TRAINING', [
+      group('Training', [
         row(LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), Area.move),
         row(LvIcons.barbell, 'Hybrid training', () => onOpen(_Tab.hybrid), Area.move),
         row(LvIcons.calendarBlank, 'Calendar', () => onOpen(_Tab.calendar), Area.move),
         row(LvIcons.checkCircle, 'Habits', () => onOpen(_Tab.habits), Area.mind),
       ]),
-      group('FOOD AND BODY', [
+      group('Food and body', [
         row(LvIcons.forkKnife, 'Food diary', () => onOpen(_Tab.foodDiary), Area.food),
         row(LvIcons.bowlFood, 'Food library', () => onOpen(_Tab.foods), Area.food),
         row(LvIcons.drop, 'Water', () => onOpen(_Tab.hydration), Area.water),
         row(LvIcons.scales, 'BMI calculator', () => onOpen(_Tab.bmi), Area.water),
       ]),
-      group('ACCOUNT', [
+      group('Account', [
         row(LvIcons.timer, 'Reminders', () => onOpen(_Tab.reminders)),
         row(LvIcons.userCircle, 'Profile', () => onOpen(_Tab.profile)),
         row(LvIcons.gear, 'Settings', () => onOpen(_Tab.settings)), // its own row, not inside Profile (owner, 2026-11-12)
@@ -246,7 +246,7 @@ class _HybridCard extends StatelessWidget {
         container: true,
         label: 'Strength and running this week. Strength ${b.strengthDone} of ${b.strengthPlanned}. Running $run.',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('STRENGTH + RUNNING', style: monoLabel(context)),
+          Text('Strength + running', style: monoLabel(context)),
           const SizedBox(height: 8),
           Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleMedium),
           const SizedBox(height: 2),
@@ -307,7 +307,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     return _Page(
       title: 'Workout',
       children: [
-        Text('THIS WEEK  ·  ${dayGoal.length} DAYS${minutes == null ? '' : '  ·  $minutes MIN'}${switch (trainingTimeLabel(plan)) { final l? => '  ·  ${l.toUpperCase()}', _ => '' }}',
+        Text('THIS WEEK  ·  ${dayGoal.length} DAYS${minutes == null ? '' : ', $minutes min'}${switch (trainingTimeLabel(plan)) { final l? => '  ·  ${l.toUpperCase()}', _ => '' }}',
             style: monoLabel(context)),
         const SizedBox(height: 8),
         // Day picker, as on the owner's own workout page: any day opens its whole plan below.
@@ -394,7 +394,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         SizedBox(
           width: double.infinity,
           child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text('YOUR GOALS', style: monoLabel(context)),
+            Text('Your goals', style: monoLabel(context)),
             TextButton.icon(onPressed: widget.onEditGoals, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit goals')),
           ]),
         ),
@@ -436,7 +436,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     final own = src == null && movedTo == null && dayGoal[i + 1] == null ? week.addOns.where((a) => a.day == i + 1).firstOrNull : null;
     final ownBlock = own == null ? null : blocksFor(week, i + 1, data.tier, kitOf(data.profile), const []).first;
     final g = own == null ? dayGoal[src] : {...own.session, 'name': '${own.name} add-on', 'startLevel': ownBlock!.level};
-    final label = '${isToday ? 'TODAY' : _days[i].toUpperCase()}  ·  ${day.day} ${_months[day.month - 1].toUpperCase()}';
+    final label = '${isToday ? 'Today' : _days[i]}, ${day.day} ${_months[day.month - 1]}';
     if (g == null) {
       final line = movedTo != null ? 'Session moved to ${_days[movedTo - 1]}' : dayGoal.containsKey(i + 1) ? 'Open session' : 'Rest and recover';
       return _Tile(
@@ -499,7 +499,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         const SizedBox(height: 6),
         Row(children: [
           Expanded(child: Text(name, style: t.titleLarge)),
-          if (done) Text('DONE', style: monoLabel(context).copyWith(color: successColor(context))),
+          if (done) Text('Done', style: monoLabel(context).copyWith(color: successColor(context))),
         ]),
         const SizedBox(height: 2),
         Text(meta, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -509,13 +509,13 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         const SizedBox(height: 16),
         // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
         for (final b in lead) ...[
-          Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+          Text(blockSummary(b), style: monoLabel(context)),
           const SizedBox(height: 6),
           MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: data.profile['injuries'] as String?, lighter: light),
           const SizedBox(height: 14),
         ],
         if (lead.isNotEmpty) ...[
-          Text('THEN  ·  ${name.toUpperCase()}', style: monoLabel(context)),
+          Text('Then, $name', style: monoLabel(context)),
           const SizedBox(height: 8),
         ],
         SessionPlanList(
@@ -528,7 +528,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         ),
         for (final b in blocks.where((b) => !lead.contains(b))) ...[
           const SizedBox(height: 10),
-          Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
+          Text(blockSummary(b), style: monoLabel(context)),
           if (b.ids.isNotEmpty) ...[
             const SizedBox(height: 6),
             MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: data.profile['injuries'] as String?, lighter: light),
@@ -582,11 +582,11 @@ String _weekSheet(_Data data) {
   ];
   for (var i = 0; i < 7; i++) {
     final day = monday.add(Duration(days: i));
-    final head = '${_days[i]} ${day.day} ${_months[day.month - 1]}${day == today ? ' (today)' : ''}';
+    final head = '${_days[i].toUpperCase()} ${day.day} ${_months[day.month - 1]}${day == today ? ' (today)' : ''}';
     final session = _sessionOn(data, week, i + 1, data.moves);
     if (session == null) {
       final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
-      out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1]}' : 'rest day'}');
+      out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1].toUpperCase()}' : 'rest day'}');
       continue;
     }
     final (goal: g, :ids, :own) = session;
@@ -626,8 +626,8 @@ class _GoalCard extends StatelessWidget {
         onTap: onOpen,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: primary ? c.tertiary : null))),
-            if (!queued) Text((goal['sessionsPerWeek'] as int) > 0 ? '${goal['sessionsPerWeek']}x / WK' : '+20 MIN', style: monoLabel(context)),
+            Expanded(child: Text(primary ? 'Main goal' : (queued ? 'Waiting' : 'Also training'), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: primary ? c.tertiary : null))),
+            if (!queued) Text((goal['sessionsPerWeek'] as int) > 0 ? '${goal['sessionsPerWeek']}x / WK' : '+20 min', style: monoLabel(context)),
           ]),
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
