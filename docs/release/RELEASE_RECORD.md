@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 100 (the small faults of version 99; owner-approved: merge, this deploy, live questions)
+
+- Pull request 63 merged into `levlo/handbook-book` (`99a5627`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat only (function list 99 to 100); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 17, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. One wait of 90 seconds for a busy coach, answered after it.
+- Right live: the warm-up on a rest day, on a training day, before a run and for the bench press; one meal measured against the 125 g to aim for first; the same meal twice; the planned dinner; the deadlift form with its source.
+- Found with new questions, fixed in code, waiting for a coach deploy: salt and a sports drink for cramps at night, which the NHS page does not name; better digestion from a walk after dinner, without a source, and "How did the walk feel today?" about a walk not taken; no answer for a bench press that is stuck, for travel food with a vegetarian setting, and for training before breakfast with diabetes; an example dinner cut to one line; "10 g less protein" as a tip for more; a loose heading "Your planned meals" at the end.
+
 ## 2026-12-25: coach-chat, function list version 99 (today's warm-up and the other faults of version 98; owner-approved: merge, this deploy, live questions)
 
 - Pull request 61 merged into `levlo/handbook-book` (`82e94e9`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.

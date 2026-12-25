@@ -409,7 +409,22 @@ export function tidyLists(text: string): string {
  * List items that lost the bold name they began with ("1. **Canned beans** – Grab a can. Rinse and eat." left as "1. Rinse
  * and eat."): what they are about is gone, so they go, and the list counts on from 1. [before] is the AI's answer.
  */
+/** What a cut list leaves at the end: a heading with nothing under it, or one line of an example that had several (live v100). */
+function withoutLooseEnd(before: string, after: string): string {
+  const ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/, items = (all: string[], i: number) => { let n = 0; for (const l of all.slice(i + 1)) { if (ITEM.test(l)) n++; else if (l.trim()) break; } return n; };
+  const was = before.split('\n'), now = after.split('\n');
+  for (let i = now.length - 1; i >= 0; i--) {
+    if (!/\bexample\b[^.!?|]{0,40}:\W*$/i.test(now[i]) || ITEM.test(now[i]) || items(now, i) !== 1) continue;
+    const at = was.findIndex((l) => l.trim() === now[i].trim());
+    if (at >= 0 && items(was, at) >= 3) now.splice(i, now.findIndex((l, k) => k > i && ITEM.test(l)) - i + 1);
+  }
+  while (now.length && (!now.at(-1)!.trim() || /^\W*(?:(?:your|the|today['’]s) )*planned meals(?: table)?\W*$/i.test(now.at(-1)!))) now.pop();
+  return now.join('\n');
+}
+/** "Swap the paneer for tofu, 10 g less protein" is no answer to "how do I get more protein?" (live v100). */
+export const withoutLessProtein = (reply: string, message: string) => (/\bmore protein\b/i.test(message) ? renumbered(reply.split('\n').filter((l) => l.includes('|') || !/^\s*(?:[-*•]|\d+[.)])\s.*\bless protein\b/i.test(l))).join('\n') : reply);
 export function withoutOrphans(before: string, after: string): string {
+  after = withoutLooseEnd(before, after);
   const flat = (s: string) => s.replace(/[*_`]/g, '').trim(), ITEM_MARK = /^\s*(?:[-*•]|\d+[.)])\s+/;
   const named = before.split('\n').filter((l) => ITEM_MARK.test(l) && /^\*\*[^*]+\*\*/.test(l.replace(ITEM_MARK, ''))).map((l) => ({ head: flat(/^\*\*([^*]+)\*\*/.exec(l.replace(ITEM_MARK, ''))![1]), text: flat(l.replace(ITEM_MARK, '')) }));
   let gone = false;
