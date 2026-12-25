@@ -18,7 +18,6 @@ import 'package:workmanager/workmanager.dart';
 import 'app_version.dart';
 import 'main.dart' show backendChoice, prefs;
 import 'reminders.dart' show notificationIcon;
-import 'theme.dart';
 
 const updateUrl = String.fromEnvironment('LEVLOFIT_UPDATE_URL',
     defaultValue: backendChoice == 'production' ? 'https://levlofit.pages.dev/version.json' : '');
@@ -170,18 +169,18 @@ class _UpdateBannerState extends State<UpdateBanner> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
               decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.primary)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(u.required ? 'Update needed' : 'Update ready', style: monoLabel(context)),
-                    const SizedBox(height: 2),
-                    Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
-                        style: t.bodyMedium),
-                    if (_note != null) ...[const SizedBox(height: 4), Text(_note!, style: t.bodySmall)],
-                  ]),
-                ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
+                    style: t.titleMedium),
+                if (_note != null) ...[const SizedBox(height: 4), Text(_note!, style: t.bodySmall)],
+                const SizedBox(height: 12),
+                // The buttons sit under the text and wrap, so large text on a narrow phone never squeezes either.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (!u.required) TextButton(
                   onPressed: () {
                     setState(() => _hidden = true);
@@ -208,6 +207,8 @@ class _UpdateBannerState extends State<UpdateBanner> {
                           }
                         },
                   child: Text(_installing ? 'Downloading...' : 'Update'),
+                ),
+                  ]),
                 ),
               ]),
             ),

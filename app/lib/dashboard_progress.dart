@@ -194,7 +194,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
   }
 
   Future<void> _logBody({required bool tape}) async {
-    final fields = tape ? _measureFields : const [('weight_kg', 'Weight, kg'), ('body_fat_pct', 'Body fat %, if you had it measured')];
+    final fields = tape ? _measureFields : const [('weight_kg', 'Weight, kg'), ('body_fat_pct', 'Body fat %')];
     final lastWeight = _body.lastWhere((b) => b['weight_kg'] != null, orElse: () => const {})['weight_kg'];
     // Every field starts empty: a pre-filled last weight would be saved as a new reading when only body fat is logged.
     final controllers = {for (final (k, _) in fields) k: TextEditingController()};
@@ -238,7 +238,12 @@ class _ProgressScreenState extends State<_ProgressScreen> {
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}(\.\d?)?$'))],
                           style: monoNumber(sheet, size: 18),
-                          decoration: InputDecoration(labelText: label, hintText: k == 'weight_kg' && lastWeight != null ? 'Last: $lastWeight' : null),
+                          decoration: InputDecoration(
+                            labelText: label,
+                            hintText: k == 'weight_kg' && lastWeight != null ? 'Last: $lastWeight' : null,
+                            helperText: k == 'body_fat_pct' ? 'Only if you had it measured' : null,
+                            helperMaxLines: 3,
+                          ),
                         ),
                       ),
                   ]),

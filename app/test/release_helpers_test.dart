@@ -70,6 +70,19 @@ void main() {
     expect(find.text('Update'), findsOneWidget);
   });
 
+  testWidgets('the update card fits at 320 dp and 200% text, its buttons under its text', (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
+      home: Scaffold(body: Padding(padding: const EdgeInsets.all(20), child: UpdateBanner(check: () async => (version: '1.0.4', build: 6, url: 'https://x.test/a.apk', required: false, sha256: '')))),
+    ));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.byType(FilledButton)).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.textContaining('is available')).dy));
+  });
+
   testWidgets('update card shows, and Later hides it', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: UpdateBanner(check: () async => (version: '1.0.1', build: 2, url: 'https://x.test/a.apk', required: false, sha256: ''))),

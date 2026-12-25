@@ -456,7 +456,7 @@ class _OnboardingState extends State<Onboarding> {
           for (final (value, label) in [
             ('${(food['energyKcal'] as num).round()}', 'kcal a day'),
             if (food['proteinG'] is num) ('${(food['proteinG'] as num).round()}', 'g protein'),
-            if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'Days a week'),
+            if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'days a week'),
           ])
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
