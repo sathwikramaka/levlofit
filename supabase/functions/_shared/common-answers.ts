@@ -727,7 +727,7 @@ If the weakness came on suddenly, or with numbness, tingling or pain, see a doct
     source: 'Levlofit Handbook, Your muscles, mapped',
   },
   {
-    id: 'lift-warmup', need: [/\bwarm(?:ing)?[ -]?up\b/, /\b(?:deadlifts?|squats?|bench|press\w*|rows?|lifting|lift|weights?|gym|leg day|heavy)\b/], words: 'warm up warming warmup warm-up deadlift deadlifts squat squats bench press presses rows row lifting lift weights gym leg day heavy sets good proper right before',
+    id: 'lift-warmup', need: [/\bwarm(?:ing)?[ -]?up\b/, /\b(?:deadlifts?|squats?|bench|press\w*|rows?|lifting|lift|weights?|gym|leg day|heavy)\b/], words: 'warm up warming warmup warm-up deadlift deadlifts squat squats bench press presses rows row lifting lift weights gym leg day heavy sets good proper right before give show',
     not: /\b(?:skip|run\w*|how long)\b/,
     fact: 'Warm-up: a few minutes of light activity, moving stretches, then warm-up sets of the lift itself with rising loads. The warm-up sets matter most.',
     answer: `The best warm-up for a lift is the lift itself, with less weight.
@@ -1113,6 +1113,21 @@ Food works next to your medicine, not in place of it. Never stop or change a tab
 
 You can see the movement in your session: tap the exercise in the **Workout** tab.`,
     source: 'Free Exercise DB, barbell squat',
+  },
+  {
+    id: 'deadlift-how', need: [/\bdead ?lift(?:s|ing)?\b/, /\b(?:how (?:do|to|should|can)|form|technique|properly|correctly|(?:back|spine) (?:straight|flat|neutral)|(?:straight|flat|neutral) (?:back|spine))\b/], words: 'deadlift deadlifts deadlifting dead lift lifts barbell bar conventional form technique proper properly correct correctly perform keep keeping back spine straight flat neutral',
+    not: /\b(?:rdls?|romanian|sumo|trap|single|many|much|often|heavy|pain|hurts?|sore|warm\w*|breath\w*|belts?|instead|replace|swap)\b/,
+    fact: 'Deadlift: bar close to the legs, back straight, push the floor away with the legs while the chest comes up, stand tall, then bend knees and hips to lower it with a straight back.',
+    answer: `1. **Set up:** stand close to the bar. Bend your knees and hips and take the bar with your hands about shoulder-width apart.
+2. **Back straight before you pull:** lift your chest until your back is flat.
+3. **Push the floor away** with your legs while your chest comes up. Keep the bar close to you, and breathe out.
+4. **Stand tall** with your chest up and shoulders back.
+5. **Lower it the same way:** bend your knees and hips with your back straight, until the weights touch the floor.
+
+**Check yourself:** film one light set from the side. If your back rounds, take less weight. Stop if anything hurts.
+
+You can see the movement in your session: tap the exercise in the **Workout** tab.`,
+    source: 'Free Exercise DB, barbell deadlift; Levlofit Handbook, Getting stronger and powerlifting',
   },
   {
     id: 'rdl-how', need: [/\b(?:rdls?|romanian dead ?lifts?)\b/, /\b(?:how (?:do|to|should)|form|technique|properly|correctly)\b/], words: 'rdl rdls romanian deadlift deadlifts dead lift lifts form technique proper properly correctly perform dumbbell barbell', not: /\b(?:many|much|often|pain|hurts?)\b/,

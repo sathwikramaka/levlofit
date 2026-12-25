@@ -695,7 +695,7 @@ export default {
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, (plan.data.input as { weightGoal?: unknown } | null)?.weightGoal === 'bulk', terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
-      ?? againAnswer(message, turns.filter((t) => t.role === 'assistant').at(-1)?.content, loadedCheckins?.facts.medicalHold ? null : Number(nutrition.proteinG) || null)
+      ?? againAnswer(message, turns.filter((t) => t.role === 'assistant').at(-1)?.content, loadedCheckins?.facts.medicalHold ? null : Number(nutrition.proteinG) || null, reachNote)
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
     // Asked for another answer (editFrom), they get the AI's.
     const them: Them = {
