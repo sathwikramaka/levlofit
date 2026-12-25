@@ -86,6 +86,18 @@ class Build(unittest.TestCase):
         codes = lambda f: set(re.findall(r"'(FDC\d+)'", (root / f).read_text(encoding="utf-8")))
         self.assertEqual(codes("20261222600000_foods_fdc_dishes.sql"), codes("20261222500000_remove_empty_fdc_dishes.sql"))
 
+    def test_the_everyday_foods_have_the_same_figures_as_the_coach(self):
+        root = Path(__file__).resolve().parents[2]
+        sql = (root / "supabase/migrations/20261225200000_foods_fdc_everyday.sql").read_text(encoding="utf-8")
+        coach = (root / "supabase/functions/_shared/food-facts.ts").read_text(encoding="utf-8")
+        rows = b.read_map(b.EVERYDAY[0])
+        self.assertEqual(sql.count("\n('FDC"), len(rows))
+        for r in rows:
+            m = re.search(r"\('(FDC\d+)', '" + re.escape(r["levlofit_name"]) + r"',.*?::text\[\], ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+), [\d.]+, false, false", sql)
+            c = re.search(rf"code: '{m[1]}'.*?kcal: ([\d.]+), protein_g: ([\d.]+), carb_g: ([\d.]+), fat_g: ([\d.]+)", coach)
+            kcal, protein, fat, carb = map(float, m.groups()[1:])
+            self.assertEqual((kcal, protein, carb, fat), tuple(map(float, c.groups())), r["levlofit_name"])
+
     def test_a_description_must_match_exactly_once(self):
         with self.assertRaises(SystemExit):
             self.run_build([(1, "sr_legacy_food", "Lentils, raw")], [])

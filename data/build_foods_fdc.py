@@ -13,6 +13,9 @@ building from raw ingredients, so plans do not change.
     python -I data/build_foods_fdc.py --dishes <FNDDS survey folder>
 builds data/fdc/dishes_map.csv (the 16 Indian dishes again, 2026-12-22, now with values) into
 20261222600000_foods_fdc_dishes.sql. Diary only too. Every dish needs kcal, protein, fat and carbohydrate, or it stops.
+    python -I data/build_foods_fdc.py --everyday <SR Legacy folder>
+builds data/fdc/everyday_map.csv (2026-12-25: tofu, hung curd, peanut butter, bread, egg white, which the coach knew and
+the diary search did not) into 20261225200000_foods_fdc_everyday.sql. Diary only too, and every food needs its macros.
 
 Rules:
 - Only rows of data/fdc/planner_map.csv with match "exact" or "close" are built; "none" rows are reported, never
@@ -39,6 +42,7 @@ OUT = ROOT / "supabase/migrations/20261025200000_foods_usda_fdc.sql"
 BREAKFAST = (ROOT / "data/fdc/breakfast_map.csv", ROOT / "supabase/migrations/20261103100000_foods_fdc_breakfast.sql")
 COOKED = (ROOT / "data/fdc/cooked_map.csv", ROOT / "supabase/migrations/20261129200000_foods_fdc_cooked.sql")
 DISHES = (ROOT / "data/fdc/dishes_map.csv", ROOT / "supabase/migrations/20261222600000_foods_fdc_dishes.sql")
+EVERYDAY = (ROOT / "data/fdc/everyday_map.csv", ROOT / "supabase/migrations/20261225200000_foods_fdc_everyday.sql")
 
 MACROS = {"protein_g": 1003, "fat_g": 1004, "carb_g": 1005, "fiber_g": 1079}
 MICROS = {"calcium_mg": 1087, "iron_mg": 1089, "zinc_mg": 1095, "sodium_mg": 1093, "potassium_mg": 1092,
@@ -166,12 +170,12 @@ def to_sql(rows, missing, suggestible=True):
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    mode = {"--breakfast": BREAKFAST, "--cooked": COOKED, "--dishes": DISHES}.get(argv[1])
+    mode = {"--breakfast": BREAKFAST, "--cooked": COOKED, "--dishes": DISHES, "--everyday": EVERYDAY}.get(argv[1])
     (path, out), folders = (mode, argv[2:]) if mode else ((MAP, OUT), argv[1:])
     rows, missing = build(read_map(path), *read_release(folders))
-    if mode is DISHES:
+    if mode in (DISHES, EVERYDAY):
         require_macros(rows)
-    out.write_text(to_sql(rows, missing, suggestible=mode not in (COOKED, DISHES)), encoding="utf-8")
+    out.write_text(to_sql(rows, missing, suggestible=mode not in (COOKED, DISHES, EVERYDAY)), encoding="utf-8")
     print(f"{len(rows)} foods written to {out.name}; not covered: {', '.join(missing) or 'none'}")
 
 
