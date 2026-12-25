@@ -172,7 +172,7 @@ export type Them = {
   session: boolean | null; // today has a session; null when the app sent none and it is not known
   logged: boolean | null; waterMl: number | null;
   health: boolean; // a saved condition, pregnancy or a medical hold
-  conditions: string[]; badBack?: boolean; // a saved back injury
+  conditions: string[]; badBack?: boolean; injured?: boolean; // a saved back injury; any saved injury
   names: (text: string) => boolean; // the text names a food they must not eat
   pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
   supplements: string[];
@@ -344,6 +344,28 @@ Ask me for a full day of food, and put those meals inside your hours. If you can
   // The rest is general advice for healthy adults: with a health matter the AI answers, with the doctor line.
   const creatine = SUPPLEMENTS.find((s) => s.id === 'creatine');
   const asked = /^(?:(?:should|can|do) i (?:need to )?(?:take|use|start|try|need) creatine|is creatine (?:good|worth it|useful|necessary)(?: for me)?|(?:how much|when should i take|how (?:do|should) i (?:take|use)) creatine(?: (?:should|do) i take)?(?: (?:a|per) day| daily)?(?: and when)?|creatine dose)$/;
+  // "I skipped creatine for 2 weeks": the AI had the stores back at the start after two weeks (live v105); it takes 4 to 6.
+  // A reason for stopping that is not plainly harmless, a problem they had, or a doctor's word: the doctor first ("my creatinine was high").
+  if (creatine && t.length < 160 && /\bcreatine\b/.test(t) && !/\b(?:hair|weight|bloat\w*|taste)\b/.test(t) && (
+    /\b(?:doctor|doc|physician|nephrologist|urologist)\b[^.?!]*\b(?:told|said|says|asked|advised|stopped)\b[^.?!]*\b(?:stop\w*|not|avoid|off|no|creatine)\b/.test(t)
+    || /\bi (?:got|had|have|get|noticed|felt|developed) (?:\w+ ){0,3}(?:side effects?|(?:kidney|urine) \w+|creatinine)\b/.test(t)
+    || /\b(?:stopped|skipped|quit|paused|been off|was off)\b/.test(t) && (/\b(?:creatinine|kidneys?|urine|report|blood tests?)\b/.test(t)
+      || /\b(?:because|due to|as my|since my|after (?:my|a|an|the)|cause|coz)\b/.test(t) && !/\b(?:travel\w*|trip|holidays?|vacation|exams?|forgot\w*|ran out|finished|money|cost|expensive|budget|busy|lazy|work|hostel|mov(?:ed|ing)|wedding|festival|out|away|time|late|break)\b/.test(t)))) {
+    return `Please ask your doctor before you take creatine again, and tell them why you stopped and how much you took. Do not take it until then: you lose nothing by waiting, because creatine is optional.`;
+  }
+  if (creatine && t.length < 110 && /\bcreatine\b/.test(t) && /\b(?:skipped|missed|forgot|stopped|(?:not|n't) (?:taken|take|had)|been off|was off|ran out)\b/.test(t) && /\b(?:days?|weeks?|months?|yesterday|today|again|restart|resume|double|extra)\b/.test(t)
+    && !/\b(?:why|happens?|effects?|pain|hair|kidneys?|cramps?|bloat\w*|weight|doctor|sick|ill|lose|lost|work-?outs?|training|session|gym|protein|whey)\b/.test(t)) {
+    if (p.health) return `Ask your doctor before you start it again. With your health in mind I will not tell you to take a supplement on my own, and you lose nothing by waiting: creatine is optional.\n\n*Source: ${creatine.sources[0]}.*`;
+    return `A gap does no harm. If you want to go on, just take your usual 3 to 5 g a day again. No double dose and no loading phase needed.
+
+- **After a few days or two weeks,** part of what you built up is still there: it takes about 4 to 6 weeks without it until the stores in your muscles are back where they began.
+- **After a longer break,** 3 g a day fills them again in about four weeks.
+- **So you do not forget:** take it with the same meal every day. The time of day does not matter.
+
+It stays optional. Training, food and sleep do most of the work.
+
+*Source: ${creatine.sources[0]}.*`;
+  }
   if (p.health && creatine && /^(?:should|can|do|is)\b/.test(t) && asked.test(t)) {
     return `Ask your doctor first. With your health in mind I will not tell you to start a supplement on my own, and you lose nothing by waiting: creatine is optional, and training, food and sleep do most of the work.
 
