@@ -98,7 +98,7 @@ typedef _Data = ({
 });
 
 /// Every page of the shell. The shell swaps the body; the bar stays the same everywhere.
-enum _Tab { home, more, workout, coach, hybrid, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile }
+enum _Tab { home, more, workout, coach, hybrid, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile, talks }
 
 /// A back arrow on every page that is not on the bottom bar; the bar's own tabs need none.
 class _ShellMenu extends StatelessWidget {
@@ -106,31 +106,30 @@ class _ShellMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final back = context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBack;
+    final back = _BackScope.of(context);
     return back == null ? const SizedBox.shrink() : Center(child: BackButton(onPressed: back));
   }
 }
 
 class _BackScope extends InheritedWidget {
-  const _BackScope({required this.onBack, this.profile, required super.child});
+  const _BackScope({required this.onBack, required super.child});
   final VoidCallback? onBack;
-  final Widget? profile; // on the bar's own tabs, once the person's details are there
 
-  static Widget? profileOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_BackScope>()?.profile;
+  static VoidCallback? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBack;
 
   @override
-  bool updateShouldNotify(_BackScope old) => old.onBack != onBack || old.profile != profile;
+  bool updateShouldNotify(_BackScope old) => old.onBack != onBack;
 }
 
 /// The bottom bar: five places, always in the same spot, always named. Pages above it never slide under it.
-const _barTabs = [(_Tab.home, 'Today', LvIcons.house), (_Tab.workout, 'Train', LvIcons.barbell), (_Tab.coach, 'Coach', LvIcons.chatCircle), (_Tab.diet, 'Food', LvIcons.forkKnife), (_Tab.progress, 'Progress', LvIcons.chartLineUp)];
+const _barTabs = [(_Tab.home, 'Today', LvIcons.house), (_Tab.workout, 'Train', LvIcons.barbell), (_Tab.diet, 'Food', LvIcons.forkKnife), (_Tab.progress, 'Progress', LvIcons.chartLineUp), (_Tab.more, 'More', LvIcons.list)];
 
 bool _onBar(_Tab tab) => _barTabs.any((b) => b.$1 == tab);
 
 /// The bar tab to light for [tab], given the pages the user came from ([back], oldest first): a bar page lights itself;
 /// another page lights the bar page it was opened from (Train's link to Hybrid training keeps Train lit), and otherwise
-/// Today, whose profile button leads to it.
-_Tab _litBarTab(_Tab tab, List<_Tab> back) => _onBar(tab) ? tab : (back.isNotEmpty && _onBar(back.first) ? back.first : _Tab.home);
+/// More, where every other page is listed.
+_Tab _litBarTab(_Tab tab, List<_Tab> back) => _onBar(tab) ? tab : (back.isNotEmpty && _onBar(back.first) ? back.first : _Tab.more);
 
 /// [_litBarTab] by name, for tests (the page enum is private).
 @visibleForTesting
@@ -181,6 +180,35 @@ class _BottomBar extends StatelessWidget {
     );
   }
 }
+
+/// Levlofit AI, one tap away on every page of the bar: the robot of the earlier versions, small and still, so it stays out
+/// of the way (owner 2026-12-26: no big "Ask your coach" button).
+class _CoachButton extends StatelessWidget {
+  const _CoachButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: 'Levlofit AI',
+        excludeFromSemantics: true,
+        child: Semantics(
+          button: true,
+          label: 'Ask Levlofit AI, your coach',
+          excludeSemantics: true,
+          child: InkResponse(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            radius: 28,
+            child: const FitBot(size: 48),
+          ),
+        ),
+      );
+}
+
+@visibleForTesting
+Widget coachButtonForTest({VoidCallback? onTap}) => _CoachButton(onTap: onTap ?? () {});
 
 @visibleForTesting
 Widget bottomBarForTest({ValueChanged<String>? onTap}) => _BottomBar(current: _Tab.home, onSelect: (t) => onTap?.call(t.name));
@@ -271,7 +299,7 @@ class _DashboardState extends State<Dashboard> {
   }
 
   void _onCoachAsk() {
-    if (coachAsk.value != null) _go(_Tab.coach);
+    if (coachAsk.value != null) _open(_Tab.coach); // back returns to the page the question came from
   }
 
   // A log, a new week of meals or coming back to the app: the coach messages are written again. On a new day everything is.
@@ -633,6 +661,8 @@ class _DashboardState extends State<Dashboard> {
           bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
               ? null
               : _BottomBar(current: _litBarTab(_tab, _back), onSelect: _go),
+          floatingActionButton: _onBar(_tab) && MediaQuery.viewInsetsOf(context).bottom == 0 ? _CoachButton(onTap: () => _open(_Tab.coach)) : null,
+          floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
           body: Stack(children: [
             // Out of sight: it plays a new level or badge on any page and keeps the home screen widget's level current.
             const Offstage(child: GameCard()),
@@ -643,19 +673,17 @@ class _DashboardState extends State<Dashboard> {
               switchOutCurve: const Interval(0.7, 1, curve: Curves.easeIn),
               child: KeyedSubtree(
                 key: ValueKey(_tab),
-                child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_onBar(_tab) ? null : () => _go(_Tab.home)), profile: _onBar(_tab) ? _profileButton() : null, child: _body(context)),
+                child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_onBar(_tab) ? null : () => _go(_Tab.home)), child: _body(context)),
               ),
             ),
             // Out of sight until the Food tab has been open today: the coach answers "What should I eat today?" with these meals.
             if (_loaded case final d? when _tab != _Tab.diet && _offlineAt == null && !(coachMealSheet?.contains('(today)') ?? false))
               Offstage(child: TickerMode(enabled: false, child: _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () {}, onChanged: () {}))),
             if (_coachOpened)
-              Offstage(offstage: _tab != _Tab.coach, child: TickerMode(enabled: _tab == _Tab.coach, child: CoachScreen(inTab: true, trailing: _profileButton()))),
+              Offstage(offstage: _tab != _Tab.coach, child: TickerMode(enabled: _tab == _Tab.coach, child: CoachScreen(inTab: true, onBack: _back.isNotEmpty ? _pop : () => _go(_Tab.home)))),
           ]),
         ),
       );
-
-  Widget? _profileButton() => switch (_loaded) { final d? => _ProfileButton(data: d, onTap: () => _open(_Tab.more)), _ => null };
 
   Widget _body(BuildContext context) {
     return switch (_tab) {
@@ -664,6 +692,7 @@ class _DashboardState extends State<Dashboard> {
       _Tab.more => _MoreScreen(data: _loaded, onOpen: _open),
       _Tab.glossary => const _GlossaryScreen(),
       _Tab.settings => _AppSettingsScreen(onOpen: _open),
+      _Tab.talks => _TalksScreen(since: joinedDay() ?? _planSince, light: _loaded == null || _keepLight(_loaded!)),
       // The calculators work without the plan, but prefill from the profile once it has loaded (keyed, so the
       // fields refill when the load finishes after the tab was opened).
       _Tab.bmi => FutureBuilder(

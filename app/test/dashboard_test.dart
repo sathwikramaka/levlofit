@@ -268,13 +268,13 @@ Eat **150 g** protein.
       ));
       expect(tester.takeException(), isNull);
       expect(find.text('Today'), findsOneWidget);
-      for (final label in ['Train', 'Coach', 'Food', 'Progress']) {
+      for (final label in ['Train', 'Food', 'Progress', 'More']) {
         final target = find.widgetWithText(InkWell, label);
         expect(target, findsOneWidget);
         expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
         await tester.tap(target);
       }
-      expect(tapped, ['workout', 'coach', 'diet', 'progress']);
+      expect(tapped, ['workout', 'diet', 'progress', 'more']);
     });
   }
 }

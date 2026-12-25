@@ -321,7 +321,6 @@ class _DietScreenState extends State<_DietScreen> {
       off: head.off,
       band: head.band ? (from: 0.42, to: 0.62) : null,
       leading: _back(context, LevelTone.food.ink),
-      trailing: _BackScope.profileOf(context),
       kicker: today ? 'Food today' : 'Food on $daySheet',
       title: head.title,
       subtitle: head.line,

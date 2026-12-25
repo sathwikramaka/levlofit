@@ -89,6 +89,46 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
       },
     );
 
+/// Levlofit AI's face: a robot head with a sweatband, a visor with two eyes and an antenna, on a round charcoal badge.
+class FitBot extends StatelessWidget {
+  const FitBot({super.key, required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          // The thin light edge keeps the badge apart from a dark page.
+          decoration: BoxDecoration(shape: BoxShape.circle, color: charcoal, border: Border.all(color: cloud.withValues(alpha: 0.35))),
+          child: const CustomPaint(painter: _FitBotPainter()),
+        ),
+      );
+}
+
+class _FitBotPainter extends CustomPainter {
+  const _FitBotPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 64); // drawn on a 64-unit grid
+    final fill = Paint()..isAntiAlias = true;
+    void box(double x, double y, double w, double h, double r, Color color) => canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)), fill..color = color);
+    box(31, 12, 2, 7, 1, cloud); // antenna
+    canvas.drawCircle(const Offset(32, 11), 2.6, fill..color = accent);
+    box(13, 21, 4, 12, 2, cloud); // ears
+    box(47, 21, 4, 12, 2, cloud);
+    box(16, 18, 32, 28, 10, cloud); // head
+    box(16, 22.5, 32, 4.5, 0, accent); // sweatband
+    box(20, 29, 24, 12, 6, charcoal); // visor
+    box(25.5, 32.5, 4, 5, 2, accent); // eyes
+    box(34.5, 32.5, 4, 5, 2, accent);
+  }
+
+  @override
+  bool shouldRepaint(_FitBotPainter old) => false;
+}
+
 class _Msg {
   _Msg(this.role, this.text, {this.id, this.fresh = false, this.suggestions = const [], this.swap, this.change, this.meal, this.planChange});
   final String role;
@@ -129,10 +169,10 @@ final CoachApi supabaseCoach = (
 );
 
 class CoachScreen extends StatefulWidget {
-  const CoachScreen({super.key, this.prompt, this.inTab = false, this.trailing, this.api, this.memory, this.swaps});
+  const CoachScreen({super.key, this.prompt, this.inTab = false, this.onBack, this.api, this.memory, this.swaps});
   final String? prompt;
-  final bool inTab; // the Coach tab: nothing to close, and questions come from [coachAsk]
-  final Widget? trailing; // the profile button, in the same corner as on the other tabs
+  final bool inTab; // a page of the shell: a back arrow instead of a close button, and questions come from [coachAsk]
+  final VoidCallback? onBack; // to the page the coach was opened from
   final CoachApi? api; // tests only; the app uses Supabase
   final MemoryApi? memory; // tests only
   final SwapApi? swaps; // tests only
@@ -417,16 +457,22 @@ class _CoachScreenState extends State<CoachScreen> {
       appBar: AppBar(
         backgroundColor: header,
         foregroundColor: cloud,
-        leading: Builder(builder: (context) => IconButton(tooltip: 'Your chats', icon: const Icon(LvIcons.list, size: 22), onPressed: () => Scaffold.of(context).openDrawer())),
+        leading: widget.inTab ? BackButton(onPressed: widget.onBack) : const SizedBox.shrink(),
+        leadingWidth: widget.inTab ? null : 16,
         titleSpacing: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Coach', style: t.titleLarge?.copyWith(color: cloud)),
-          Text(_messages.isEmpty ? 'AI, not a doctor' : title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.75))),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const FitBot(size: 32),
+            const SizedBox(width: 8),
+            Flexible(child: Text('Levlofit AI', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleLarge?.copyWith(color: cloud))),
+          ]),
+          Text(_messages.isEmpty ? 'Your coach, not a doctor' : title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.75))),
         ]),
         actions: [
+          Builder(builder: (context) => IconButton(tooltip: 'Your chats', icon: const Icon(LvIcons.clockCounterClockwise, size: 22), onPressed: () => Scaffold.of(context).openDrawer())),
           IconButton(tooltip: 'New chat', icon: const Icon(LvIcons.notePencil, size: 22), onPressed: _busy ? null : () => _openThread(null)),
           if (!widget.inTab) IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
-          if (widget.trailing case final you?) Padding(padding: const EdgeInsets.only(left: 4, right: 12), child: you) else const SizedBox(width: 4),
+          const SizedBox(width: 4),
         ],
       ),
       body: Column(children: [

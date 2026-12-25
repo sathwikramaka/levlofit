@@ -119,6 +119,7 @@ abstract final class LvIcons {
   static const arrowsClockwise = IconData(0xe094, fontFamily: _f);
   static const brain = IconData(0xe74e, fontFamily: _f);
   static const camera = IconData(0xe10e, fontFamily: _f);
+  static const clockCounterClockwise = IconData(0xe1a0, fontFamily: _f);
   static const chatCircle = IconData(0xe168, fontFamily: _f);
   static const checkCircle = IconData(0xe184, fontFamily: _f);
   static const copy = IconData(0xe1ca, fontFamily: _f);

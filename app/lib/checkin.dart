@@ -63,6 +63,20 @@ String? dayAfterAdvice(CheckIn? y, {required bool training}) {
   return null;
 }
 
+/// The coach's answer to a check-in, the moment it is saved: a question without a reply is a form. By the rules of
+/// [dayAfterAdvice], so tonight and tomorrow never disagree. The note is not read: only the person sees it. [light]: a doctor's hold, pain in a
+/// session or a pregnancy, where nothing may push. [ownMeals]: kidney disease, where the app plans no meals.
+String? checkInReply(CheckIn? c, {bool light = false, bool ownMeals = false}) {
+  if (c == null || c.entries.every((e) => e.key == 'note' || e.value == null)) return null;
+  final sleep = c['sleep'] as num? ?? 5, energy = c['energy'] as num? ?? 5;
+  if (light) return 'Thanks for telling me. We keep it light, and rest is always fine.';
+  if (c['soreness'] == 3 || sleep == 1 || energy == 1 || sleep <= 2 && energy <= 2) return 'Thanks for telling me. If you train tomorrow, we go lighter.';
+  if (c['workout'] == 'skipped') return 'Thanks for telling me. Tomorrow goes on as planned; nothing is added on top.';
+  if (!ownMeals && (c['food'] == 'not' || c['food'] == 'partly')) return 'Thanks for telling me. Tomorrow, back to your planned meals, and no eating less to make up for today.';
+  if (c['workout'] == 'done') return 'You trained today, and that is what moves you on. Rest well.';
+  return 'Thanks, I have that. See you tomorrow.';
+}
+
 /// True when nothing in the check-in is answered (an empty save is not worth a row).
 bool checkInEmpty(CheckIn c) => c.values.every((v) => v == null || (v is String && v.trim().isEmpty));
 

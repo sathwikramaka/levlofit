@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       theme: lightTheme,
       builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
-      home: Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: PlanAhead(plan: plan, minutes: 30, equipment: 'none'))),
+      home: Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(children: [PlanWeek(plan: plan, minutes: 30, equipment: 'none'), PlanAhead(plan: plan)]))),
     ));
   }
 
@@ -47,7 +47,7 @@ void main() {
       expect(find.text(d), findsOneWidget);
     }
     expect(find.text('Tuesday'), findsNothing);
-    expect(find.text('General fitness, 30 minutes'), findsNWidgets(3));
+    expect(find.text('General fitness, 30 min'), findsNWidgets(3));
     expect(find.textContaining('about 0.3 to 0.7 kg down a week'), findsOneWidget);
     expect(find.textContaining('about two months'), findsOneWidget);
     expect(find.text('You move on when: you can do 3 sets of 10.'), findsOneWidget);

@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account.dart';
+import 'coach_nudges.dart' show lookBackDay, nextLookBack;
 import 'country.dart';
 import 'diet_plan.dart' show budgetOptions, cookTimeOptions, dailyFromMonthly, equipmentList, kitchenEquipmentOptions, legacyKitchen, messMealOptions, minProteinShare, regionOptions, regionSelected, toggleRegion;
 import 'icons.dart';
@@ -392,7 +393,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.kitchen => (title: 'Where does your food come from?', why: 'I only plan meals you can really get or make where you live.'),
     _Step.diet => (title: 'How do you eat, and what can you spend?', why: 'Levlofit never suggests beef or pork.'),
     _Step.assess => (title: 'Let me check where you really are', why: 'A few short questions before I build anything.'),
-    _Step.body => (title: 'What are your body numbers?', why: 'They set your energy and protein. Only you can see them.'),
+    _Step.body => (title: 'What are your body numbers?', why: 'Your numbers set your energy and protein. Only you can see them.'),
     _Step.phase => (title: 'And your weight?', why: 'It decides how much you eat. I check it against your numbers before building anything.'),
     _Step.schedule => (title: 'How much time can you give?', why: 'Pick what a normal week allows, not your best one. After your first week I ask how it fits.'),
     _Step.health => (title: 'Does any of these apply to you now?', why: 'A quick safety check. It decides how gently your plan starts.'),
@@ -400,9 +401,13 @@ class _OnboardingState extends State<Onboarding> {
     _Step.build => _error == null ? (title: 'Building your plan', why: 'Checking your answers first.') : (title: 'That did not work', why: 'Your answers are safe.'),
     _Step.review => (
         title: _first.isEmpty ? 'Your plan is ready' : '$_first, your plan is ready',
-        why: ((_plan?['review'] as List?) ?? const []).isEmpty
-            ? 'Your week, what to expect, and where you start. Your choices fit your numbers, so nothing needed changing.'
-            : 'Your week, what to expect, and what I found when I checked your answers.',
+        why: _smaller
+            ? 'Smaller now. You can add it back any day, under More, in Your plan.'
+            : ((_plan?['review'] as List?) ?? const []).isEmpty
+                ? '$_ask Your choices fit your numbers, so nothing needed changing.'
+                : _plan?['medicalHold'] == true
+                    ? 'Your doctor comes first. Until then we keep it light.'
+                    : '$_ask Below is what I found when I checked your answers.',
       ),
   };
 
@@ -534,16 +539,81 @@ class _OnboardingState extends State<Onboarding> {
     });
   }
 
-  /// What is known of the plan so far, in answer order: main goal, other goals, phase, time, place, food.
-  List<String> get _soFar => [
-        if (_goals.isNotEmpty) mainGoalOf(_goals, _weightGoal)?.title ?? _nameOf(_goals.first),
-        if (_goals.length > 1 && !isStrengthRunning(_goals)) '+${_goals.length - 1} more',
-        if (_weightGoal != null && !_weightSaid) _phases[_weightGoal]?.$1 ?? '',
-        if (_days != null && _minutes != null) '$_days ${_days == 1 ? 'day' : 'days'} a week, $_minutes minutes each',
-        if (_gear != null) _equipment[_gear]?.$1 ?? '',
-        if (_diet != null) _diets[_diet]?.$1 ?? '',
-        if (_mess.isNotEmpty) 'meals from a mess',
-      ].where((p) => p.isNotEmpty).toList();
+  /// What the coach took from the answer before this question, in one short sentence: a coach who only asks is a form
+  /// (docs/design/COACH_JOURNEY_2027.md). Read from the answers, so it is right after Back too. It says what was heard,
+  /// never what the plan will do with it, and nothing about a body or an illness.
+  String? get _heard {
+    if (widget.goalsOnly || _index < 1) return null;
+    return switch (_steps[_index - 1]) {
+      _Step.primary => '${mainGoalOf(_goals, _weightGoal)?.title ?? _nameOf(_goals.first)}: that is what we build on.',
+      _Step.experience => switch (_level[_goals.first]) {
+          'none' => 'New to this: good to know.',
+          'beginner' => 'A little behind you already: good to know.',
+          _ => 'Real training behind you: good to know.',
+        },
+      _Step.body => 'Thanks, I have your numbers.',
+      _Step.phase => '${_phases[_weightGoal]?.$1}: noted.',
+      _Step.schedule => '$_days ${_days == 1 ? 'day' : 'days'} a week, $_minutes minutes each: I have that.',
+      _Step.health => heardHealth(none: _noHealth, injury: _injuries.text),
+      _Step.equipment => '${_equipment[_gear]?.$1}: got it.',
+      _Step.restrictions => _avoid.isNotEmpty || _other.isNotEmpty ? 'I keep those out of every meal.' : '${_diets[_diet]?.$1}: got it.',
+      _ => null,
+    };
+  }
+
+  /// The part of the talk this question belongs to.
+  String get _chapter => switch (_step) {
+        _Step.schedule || _Step.health || _Step.equipment => 'Your training',
+        _Step.restrictions || _Step.kitchen || _Step.diet => 'Your food',
+        _ => 'About you',
+      };
+
+  String get _ask => widget.goalsOnly ? 'Here is your week.' : 'Read your week and tell me if you can do it.';
+
+  bool _smaller = false; // they took a smaller week on the plan page
+  String? _smallerError;
+
+  /// A smaller week, from the plan page. The plan they have stays when it cannot be rebuilt: never a dead end.
+  Future<void> _makeSmaller({int? days, int? minutes}) async {
+    final wasDays = _days, wasMinutes = _minutes, wasSmaller = _smaller;
+    setState(() {
+      _days = days ?? _days;
+      _minutes = minutes ?? _minutes;
+      _smaller = true;
+      _smallerError = null;
+    });
+    await _submit();
+    if (_error == null || !mounted) return;
+    setState(() {
+      _days = wasDays;
+      _minutes = wasMinutes;
+      _smaller = wasSmaller;
+      _error = null;
+      _step = _Step.review;
+      _smallerError = 'I could not make it smaller now. Your plan stands as it was. Try again, or change it later under More, in Your plan.';
+    });
+    try {
+      // The new days may be saved already while the plan is not: put back what the plan was built from.
+      await supabase.from('profiles').update({'days_per_week': _days, 'session_minutes': _minutes}).eq('id', supabase.auth.currentUser!.id);
+    } catch (_) {
+      // Offline: then the smaller days did not reach the server either.
+    }
+  }
+
+  /// When the coach is back. Contact that comes when it was promised is what makes it a coach.
+  List<Widget> _whenWeTalk(BuildContext context) {
+    final t = Theme.of(context).textTheme, now = DateTime.now();
+    final back = nextLookBack(const [], now, now);
+    return [
+      Text('When we talk', style: t.titleMedium),
+      const SizedBox(height: 8),
+      _Fact('Every day', 'One thing to do, on Today. Tell me how it went, and I answer.'),
+      _Fact('First days', 'A few more short questions, one a day at most.'),
+      if (back != null) _Fact('Your week', 'We look back at it around ${lookBackDay(back, now)}, if you logged something in it.'),
+      _Fact('Any time', 'Tap the small robot on any main page. That is Levlofit AI, me.'),
+      const SizedBox(height: 24),
+    ];
+  }
 
   /// Coach review: where you are now, and what the engine found or changed, with sources.
   List<Widget> _reviewAnswers(BuildContext context) {
@@ -558,6 +628,13 @@ class _OnboardingState extends State<Onboarding> {
     String phase(Object? k) => _phases[k]?.$1 ?? '$k';
     final food = (plan['nutrition'] as Map?) ?? const {};
     return [
+      for (final f in stops) ...[FindingCard(f), const SizedBox(height: 20)],
+      // The agreement first: the week, whether it can be done, and when they talk. The numbers and reasons are below it.
+      PlanWeek(plan: plan, minutes: _minutes, equipment: _gear, items: _items.toList()),
+      if (_smallerError != null) ...[ErrorLine(_smallerError!), const SizedBox(height: 16)],
+      if (!widget.goalsOnly) WeekAgreement(plan: plan, minutes: _minutes, onSmaller: _busy ? null : _makeSmaller),
+      if (!widget.goalsOnly) ..._whenWeTalk(context),
+      if (food['energyKcal'] is num) ...[Text('Your numbers', style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 10)],
       // The plan's own numbers, counting up as they arrive from the server (never worked out on the phone).
       if (food['energyKcal'] is num)
         Row(children: [
@@ -576,8 +653,7 @@ class _OnboardingState extends State<Onboarding> {
         ]),
       if (planInWords(plan) case final words?) ...[const SizedBox(height: 16), Text(words, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.45))],
       if (food['energyKcal'] is num) const SizedBox(height: 24),
-      for (final f in stops) ...[FindingCard(f), const SizedBox(height: 20)],
-      PlanAhead(plan: plan, minutes: _minutes, equipment: _gear, items: _items.toList()),
+      PlanAhead(plan: plan),
       Text('Where you are now', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       if (bmi != null) _Fact('BMI', '${bmi['value']}, ${bmi['category']}'),
@@ -737,11 +813,12 @@ class _OnboardingState extends State<Onboarding> {
               off: _step == _Step.review ? 0 : 1 - _index / questions,
               kicker: switch (_step) { _Step.review => 'Your plan', _Step.build => 'Last step', 
                 // Some goals answer the weight question too, so the count is only sure once a goal is picked.
-                _ when !widget.goalsOnly && _index < 2 => 'Question ${_index + 1} of about 10',
+                _ when !widget.goalsOnly && _index < 2 => '$_chapter, ${_index + 1} of about 10',
+                _ when !widget.goalsOnly => '$_chapter, ${_index + 1} of $questions',
                 _ => 'Question ${_index + 1} of $questions' },
               small: true,
               title: _question.title,
-              subtitle: _question.why,
+              subtitle: switch ([?_heard, ?_question.why].join(' ')) { '' => null, final s => s },
               leading: canGoBack
                   ? IconButton(tooltip: 'Back', color: LevelTone.today.ink, icon: const Icon(LvIcons.arrowLeft), onPressed: _back)
                   : canClose
@@ -762,8 +839,6 @@ class _OnboardingState extends State<Onboarding> {
                     ),
               children: [
                 Column(key: ValueKey(_step), crossAxisAlignment: CrossAxisAlignment.stretch, children: _answers(context)),
-                // The plan taking shape as the answers come in (first run; not while editing goals).
-                if (!widget.goalsOnly && _step != _Step.review && _step != _Step.build) PlanSoFar(parts: _soFar),
               ],
             ),
           ),
@@ -1457,7 +1532,19 @@ class _OnboardingState extends State<Onboarding> {
 
       case _Step.build:
         return [
-          if (_busy) const LinearProgressIndicator(minHeight: 4),
+          if (_busy) ...[
+            const LinearProgressIndicator(minHeight: 4),
+            const SizedBox(height: 24),
+            // What happens to their answers now. Each line is a real part of the build; no made-up progress.
+            for (final s in [
+              'Your health answers, before anything else',
+              'Your energy and protein, from your numbers',
+              if (_equipment[_gear]?.$1 case final place?) 'Moves for: ${place.toLowerCase()}',
+              if (_days != null && _minutes != null) 'What fits in $_days ${_days == 1 ? 'day' : 'days'} of $_minutes minutes',
+              if (_avoid.isNotEmpty || _other.isNotEmpty) 'Your allergies, kept out of every meal',
+            ])
+              Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(s, style: Theme.of(context).textTheme.bodyLarge)),
+          ],
           if (_error != null) ...[
             ErrorLine(_error!),
             const SizedBox(height: 20),
@@ -1653,7 +1740,9 @@ String? planInWords(Map<String, dynamic> plan) {
       : 'You use about ${burn.round()} kcal a day. I set your food to ${eat.round()}, which is ${off.abs()} ${off > 0 ? 'more, so you gain' : 'less, so the fat goes and the muscle stays'}.';
   // Kidney disease: the Food page plans no meals, so nothing here may send them to eat more.
   if (((plan['review'] as List?) ?? const []).any((f) => f is Map && f['id'] == 'kidney_protein')) return '$what Ask your kidney doctor or a renal dietitian before you change what you eat.';
-  final week = plan['medicalHold'] == true || !const {'cut', 'bulk', 'gain'}.contains(goal)
+  final week = plan['medicalHold'] == true
+      ? 'Until a doctor has cleared you, keep every session light. Eat your meals. That is enough to start.'
+      : !const {'cut', 'bulk', 'gain'}.contains(goal)
       ? 'This week, do the sessions and eat your meals. That is enough to start.'
       : goal == 'gain'
           ? 'This week, eat every planned meal, the snack too, and split a meal in two if you get full. Do the sessions, and weigh yourself on two or three mornings.'
@@ -1661,10 +1750,71 @@ String? planInWords(Map<String, dynamic> plan) {
   return '$what $week';
 }
 
-/// What a coach says when handing over a plan: which days, what to expect and when, and the first step to reach. Every
-/// line is the plan's own (weekPlan, timeline, roadmap); nothing is worked out here.
-class PlanAhead extends StatelessWidget {
-  const PlanAhead({super.key, required this.plan, this.minutes, this.equipment, this.items = const []});
+/// What the coach says after the health question. "None of those" only when nothing at all was told: an injury goes in a
+/// box of its own beside "None of these conditions".
+@visibleForTesting
+String heardHealth({required bool none, required String injury}) => none && injury.trim().isEmpty ? 'None of those: good to know.' : 'Thank you for telling me.';
+
+/// The plan is agreed, not handed over: a coach asks whether it can be done, and makes it smaller when it cannot. Not where
+/// a doctor decides what is safe (medicalHold).
+class WeekAgreement extends StatefulWidget {
+  const WeekAgreement({super.key, required this.plan, required this.minutes, required this.onSmaller});
+  final Map<String, dynamic> plan;
+  final int? minutes;
+  final void Function({int? days, int? minutes})? onSmaller;
+
+  @override
+  State<WeekAgreement> createState() => _WeekAgreementState();
+}
+
+class _WeekAgreementState extends State<WeekAgreement> {
+  String? _sure; // yes, mostly or no
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final days = widget.plan['trainingDaysPerWeek']; // what it trains, which can be fewer than they offered
+    if (widget.plan['medicalHold'] == true || days is! int) return const SizedBox.shrink();
+    final shorter = _minuteOptions.where((m) => m < (widget.minutes ?? 0)).lastOrNull, take = widget.onSmaller;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Can you do this week?', style: t.titleMedium),
+      const SizedBox(height: 4),
+      Text('A normal week, not your best one.', style: t.bodyMedium),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final (k, label) in const [('yes', 'Yes'), ('mostly', 'Mostly'), ('no', 'Not sure')]) _Pill(label, selected: _sure == k, onTap: () => setState(() => _sure = k)),
+      ]),
+      if (_sure != null) ...[
+        const SizedBox(height: 12),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _sure == 'yes'
+                ? 'Good. Then that is what we agreed.'
+                : days <= 1 && shorter == null
+                    ? 'It is as small as it gets. Do the first session, then tell me how it went.'
+                    : _sure == 'mostly'
+                        ? 'That is enough to start. Or we make it smaller now.'
+                        : 'Then we make it smaller. You can add it back any day.',
+            style: t.bodyMedium,
+          ),
+        ),
+        if (_sure != 'yes') ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (days > 1) OutlinedButton(onPressed: take == null ? null : () => take(days: days - 1), child: Text('${days - 1} ${days == 2 ? 'day' : 'days'} a week')),
+            if (shorter != null) OutlinedButton(onPressed: take == null ? null : () => take(minutes: shorter), child: Text('$shorter minutes a session')),
+          ]),
+        ],
+      ],
+      const SizedBox(height: 24),
+    ]);
+  }
+}
+
+/// The first week, day by day, as Train will show it (weekPlan).
+class PlanWeek extends StatelessWidget {
+  const PlanWeek({super.key, required this.plan, this.minutes, this.equipment, this.items = const []});
   final Map<String, dynamic> plan;
   final int? minutes;
   final String? equipment;
@@ -1677,6 +1827,27 @@ class PlanAhead extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     if (plan['goals'] is! List) return const SizedBox.shrink();
     final week = weekPlan(plan, sessionMinutes: minutes, estimate: sessionEstimator(tierFor(equipment, items), kitFor(equipment, items)));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Your week', style: t.titleMedium),
+      const SizedBox(height: 8),
+      for (final d in week.days.keys.toList()..sort())
+        _Fact(_days[d - 1], ['${week.days[d]!['name'] ?? week.days[d]!['goal']}', if (minutes != null) '$minutes min'].join(', ')),
+      Text('The other days are for rest, sleep and an easy walk.', style: t.bodyMedium),
+      const SizedBox(height: 24),
+    ]);
+  }
+}
+
+/// What to expect and when, and the first step to reach. Every line is the plan's own (timeline, roadmap); nothing is
+/// worked out here.
+class PlanAhead extends StatelessWidget {
+  const PlanAhead({super.key, required this.plan});
+  final Map<String, dynamic> plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    if (plan['goals'] is! List) return const SizedBox.shrink();
     final timeline = (plan['timeline'] as Map?) ?? const {};
     final change = timeline['weightChange'] as Map?;
     final expect = ((timeline['expectations'] as List?) ?? const []).cast<Map>();
@@ -1685,12 +1856,6 @@ class PlanAhead extends StatelessWidget {
     String short(num x) => x == 0.25 ? '0.25' : x.toStringAsFixed(1); // the weight gain aim, as the coach says it everywhere else
     Widget line(String s) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s, style: t.bodyMedium));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Your week', style: t.titleMedium),
-      const SizedBox(height: 8),
-      for (final d in week.days.keys.toList()..sort())
-        _Fact(_days[d - 1], ['${week.days[d]!['name'] ?? week.days[d]!['goal']}', if (minutes != null) '$minutes minutes'].join(', ')),
-      line('The other days are for rest, sleep and an easy walk.'),
-      const SizedBox(height: 12),
       if (kg.length == 2 || expect.isNotEmpty) ...[
         Text('What to expect', style: t.titleMedium),
         const SizedBox(height: 8),
@@ -1782,30 +1947,6 @@ class _Pill extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// "Your plan so far": under the question, what the answers have settled already, so the plan visibly takes shape before
-/// it is built. Nothing is calculated here.
-class PlanSoFar extends StatelessWidget {
-  const PlanSoFar({super.key, required this.parts});
-  final List<String> parts;
-
-  @override
-  Widget build(BuildContext context) {
-    if (parts.isEmpty) return const SizedBox.shrink();
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return Container(
-      margin: const EdgeInsets.only(top: 22),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(14)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Your plan so far', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
-        const SizedBox(height: 2),
-        Text(parts.join(', '), style: t.titleMedium),
-      ]),
     );
   }
 }

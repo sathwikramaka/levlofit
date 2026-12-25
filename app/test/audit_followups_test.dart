@@ -98,13 +98,13 @@ void main() {
     });
   });
 
-  test('the bottom bar lights the page the user came from, and Today for pages behind the profile button', () {
+  test('the bottom bar lights the page the user came from, and More for the pages listed there', () {
     expect(litBarTabForTest('workout', const []), 'workout');
     expect(litBarTabForTest('hybrid', const ['workout']), 'workout', reason: 'Workout links to Hybrid training');
-    expect(litBarTabForTest('coach', const []), 'coach');
-    expect(litBarTabForTest('hybrid', const []), 'home');
-    expect(litBarTabForTest('settings', const ['home', 'more', 'profile']), 'home');
-    expect(litBarTabForTest('profile', const ['home']), 'home');
+    expect(litBarTabForTest('coach', const ['diet']), 'diet', reason: 'the coach is beside the page, not a place of its own');
+    expect(litBarTabForTest('hybrid', const []), 'more');
+    expect(litBarTabForTest('settings', const ['more', 'profile']), 'more');
+    expect(litBarTabForTest('hydration', const ['home']), 'home');
   });
 
   group('a new account is not graded on weeks before it existed', () {

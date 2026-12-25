@@ -124,6 +124,37 @@ Set<DateTime> questionDays(List<Map<String, dynamic>> raised, DateTime? since, D
   return out;
 }
 
+/// The Sunday around which the coach next looks back at the week with them, by the rules of dueReview in _shared/reviews.ts
+/// (change them together): the first one 5 days or more after they began that has not been looked at yet. The look back
+/// also needs something logged that week, so every text that uses this says so. Null after three "Not now" in a row.
+DateTime? nextLookBack(List<Map<String, dynamic>> raised, DateTime since, DateTime now) {
+  DateTime made(Map<String, dynamic> r) => _day(DateTime.parse(r['created_at'] as String).toLocal());
+  final reviews = [for (final r in raised) if (r['kind'] == 'weekly_review' || r['kind'] == 'monthly_review') r]..sort((a, b) => made(b).compareTo(made(a)));
+  final weekly = reviews.where((r) => r['kind'] == 'weekly_review').take(3);
+  if (weekly.length == 3 && weekly.every((r) => r['dismissed_at'] != null)) return null;
+  final from = _plus(_day(since), 5), last = reviews.isEmpty ? null : made(reviews.first);
+  var d = _day(now);
+  while (d.weekday != DateTime.sunday || d.isBefore(from) || last != null && !last.isBefore(d)) {
+    d = _plus(d, 1);
+  }
+  return d;
+}
+
+/// What the two of them agreed at the last look back (answers.focus, written by _shared/reviews.ts), for the week it is about.
+String? agreedNow(List<Map<String, dynamic>> raised, DateTime now) {
+  for (final r in raised) {
+    if ((r['kind'] != 'weekly_review' && r['kind'] != 'monthly_review') || r['answered_at'] == null) continue;
+    final made = _day(DateTime.parse(r['created_at'] as String).toLocal()), sunday = _plus(made, -(made.weekday % 7));
+    return _day(now).isAfter(_plus(sunday, 7)) ? null : (r['answers'] as Map?)?['focus'] as String?;
+  }
+  return null;
+}
+
+const _monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/// "Sunday" within the week, "Sunday 3 January" further off.
+String lookBackDay(DateTime d, DateTime now) => d.isBefore(_plus(_day(now), 7)) ? (d == _day(now) ? 'today' : 'Sunday') : 'Sunday ${d.day} ${_monthNames[d.month - 1]}';
+
 /// From set_logs rows (exercise_id, performed_on, reps, kg): each lift's heaviest set on its last day before [today], and
 /// a lift of today heavier than any before it.
 ({Map<String, String> last, ({String id, String kg})? best}) liftFacts(Iterable<Map<String, dynamic>> rows, String today) {

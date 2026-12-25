@@ -277,6 +277,11 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _swap() => setState(() {
+        _signUp = !_signUp;
+        _error = null;
+      });
+
   Widget _formView(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return AutofillGroup(
@@ -286,15 +291,35 @@ class _AuthScreenState extends State<AuthScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: staggered([
-            const Align(alignment: Alignment.centerLeft, child: LevloWordmark()),
-            const SizedBox(height: 48),
-            Text(_signUp ? 'Create your account' : 'Welcome back', style: t.headlineMedium),
-            const SizedBox(height: 8),
-            Text(
-              _signUp ? 'Your coach asks a few questions, then builds your plan.' : 'Sign in to pick up where you left off.',
-              style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 32),
+            Row(children: [
+              const Expanded(child: Align(alignment: Alignment.centerLeft, child: LevloWordmark())),
+              // Someone with an account finds the way in without scrolling past the form.
+              if (_signUp) TextButton(onPressed: _busy ? null : _swap, child: const Text('Sign in')),
+            ]),
+            SizedBox(height: _signUp ? 28 : 48),
+            // How working together goes, before anyone is asked for an address (docs/design/COACH_JOURNEY_2027.md).
+            if (_signUp) ...[
+              Text('Meet your coach', style: t.headlineMedium),
+              const SizedBox(height: 14),
+              for (final (what, how) in const [
+                ('Asks', 'about your goal, your week, your health and your food.'),
+                ('Plans', 'your training and your meals around the answers.'),
+                ('Stays', 'with you: one thing to do each day, and a look back at your week.'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text.rich(TextSpan(children: [TextSpan(text: '$what ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: how)]), style: t.bodyLarge),
+                ),
+              Text('It is an AI, and it sends you to a doctor when a doctor should decide.', style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 28),
+              Text('Create your account', style: t.titleLarge),
+              const SizedBox(height: 14),
+            ] else ...[
+              Text('Welcome back', style: t.headlineMedium),
+              const SizedBox(height: 8),
+              Text('Sign in to pick up where you left off.', style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 32),
+            ],
             ...[
               OutlinedButton(
                 onPressed: _busy ? null : _google,
@@ -356,12 +381,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                      _signUp = !_signUp;
-                      _error = null;
-                    }),
+              onPressed: _busy ? null : _swap,
               child: Text(_signUp ? 'I already have an account' : 'New to Levlofit? Create an account'),
             ),
             // DPDP Act notice before consent: the policy is readable before an account exists.

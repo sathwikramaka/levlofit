@@ -1519,6 +1519,11 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
     return _Page(
       title: 'Your plan',
       subtitle: 'The settings your plan is built from. Change any of them and the plan, sessions, meals, reminders and Levlofit AI all adapt.',
+      // In view all the way: at the end of this long page it was missed, and the changes with it (2026-12-26).
+      foot: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorLine(_error!)),
+        FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Rebuilding your plan...' : 'Save and rebuild my plan')),
+      ]),
       children: [
         _Tile(
           onTap: widget.onEditGoals,
@@ -1593,9 +1598,6 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
               decoration: const InputDecoration(labelText: 'Millilitres a day', suffixText: 'ml'),
             ),
           ),
-        if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorLine(_error!)),
-        FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Rebuilding your plan...' : 'Save and rebuild my plan')),
-        const SizedBox(height: 10),
         Text('Your training levels change through level checks in Train, so progress stays earned.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ],
     );

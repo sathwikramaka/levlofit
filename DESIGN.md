@@ -88,7 +88,8 @@ Tabular numbers everywhere a number changes (`font-variant-numeric: tabular-nums
 - **Loading and empty (app):** loading shows the shape of what is coming in `surface-2` blocks that breathe; an empty list shows a small line drawing with the orange bubble at its edge and one plain line. No spinners on content.
 - **Rank badges (app):** a drawn shield with one to four chevrons, Iron to Gold in `ink` outline, Platinum to Legend filled `ink` with the orange bubble on top. Ranks never get their own colours. The EXP bar is a progress bar (green in the app).
 - **Rule and evidence boxes:** full hairline border (rule) or `surface-2` fill (evidence) with an uppercase Geist Mono label. Never a coloured left stripe.
-- **Bottom nav:** 5 items maximum, icon plus label, active item `ink` and bold.
+- **Bottom nav:** 5 items maximum, icon plus label, active item `ink` and bold. App: Today, Train, Food, Progress, More.
+- **Coach button (app):** the Levlofit AI robot on a 48 px round charcoal badge above the bottom nav, still, no text.
 - **Icons:** Phosphor (MIT), Light weight for actions and plain rows, 20 to 22 px. Icon-only buttons need `aria-label`. No emoji.
 - **Icons that name an area (app):** Phosphor Fill in `ink`, 22 to 24 px, no tile and no area colours (tiles removed 2026-12-24). An earned badge is an orange medal, one still to earn a grey one. The current bottom-bar tab shows its icon filled.
 - **Modals:** confirmation required for destructive actions (delete account, clear logs); destructive button uses `danger`.
