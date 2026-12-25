@@ -133,6 +133,9 @@ const _growthExtras = {
 const _skillBasics = ['bZGHsAZ', 'B1EVP9F', '9RT8oQW', 'QChZi3x', 'iny3m5y']; // levels 0 and 1
 const _skillBuilt = ['lBDjFxJ', 'I4hDWkc', '9WTm7dq', '9E25EOx', 'I3tsCnC']; // pull-up, push-up, dip, split squat, leg raise
 const _endurance = ['ealLwvX', 'DFGXwZr', 'oLrKqDH', 'bJYHBIN', '0mB6wHO']; // drills, run, calf raise, stretch
+// Levels 0 and 1 as Curriculum ch. 21 has them (squat, lunge, push-up, carry, easy running). Until 2026-12-25 a beginner, also one
+// waiting for a doctor's yes, got swings, burpees and jump squats on day one.
+const _hybridBasics = ['QChZi3x', 'IZVHb27', 'I4hDWkc', 'qPEzJjA', 'oLrKqDH'];
 const _hybridKit = ['UHJlbu3', 'IZVHb27', 'dK9394r', 'qPEzJjA', 'oLrKqDH']; // swing, lunge, burpee, carry, run
 const _hybridBody = ['LIlE5Tn', 'IZVHb27', 'dK9394r', 'RJgzwny', 'oLrKqDH']; // jump squat, lunge, burpee, climber, run
 const _mobility = ['DFGXwZr', '0mB6wHO', '99rWm7w', 'DeDThfG', 'f38OEuO', 'JbC2iaV'];
@@ -323,6 +326,7 @@ List<String> sessionIds(String kind, Tier tier, int level, int index, {String? g
         _ when goal == 'yoga' => _yoga,
         'skill' => level <= 1 ? _skillBasics : _skillBuilt,
         'endurance' => _endurance,
+        'hybrid' when level <= 1 => [for (final id in _hybridBasics) if (tier != Tier.none || !_carries.contains(id)) id],
         'hybrid' => tier == Tier.none ? _hybridBody : _hybridKit,
         'mobility' => _mobility,
         _ => [

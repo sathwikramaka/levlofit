@@ -462,7 +462,9 @@ class _OnboardingState extends State<Onboarding> {
     final bmi = snap['bmi'] as Map?;
     final strengths = ((snap['strengths'] as List?) ?? const []).cast<String>();
     final gaps = ((snap['gaps'] as List?) ?? const []).cast<String>();
-    final findings = ((plan['review'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final all = ((plan['review'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    // "See a doctor first" comes before the week, not at the end of the page.
+    final (stops, findings) = (all.where((f) => f['level'] == 'stop').toList(), all.where((f) => f['level'] != 'stop').toList());
     String phase(Object? k) => _phases[k]?.$1 ?? '$k';
     final food = (plan['nutrition'] as Map?) ?? const {};
     return [
@@ -483,6 +485,7 @@ class _OnboardingState extends State<Onboarding> {
             ),
         ]),
       if (food['energyKcal'] is num) const SizedBox(height: 24),
+      for (final f in stops) ...[FindingCard(f), const SizedBox(height: 20)],
       PlanAhead(plan: plan, minutes: _minutes, equipment: _gear, items: _items.toList()),
       Text('Where you are now', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
@@ -1494,8 +1497,12 @@ class PlanAhead extends StatelessWidget {
       if (step != null) ...[
         Text('Your first step', style: t.titleMedium),
         const SizedBox(height: 8),
-        line('${step['focus']}'),
-        line('You move on when: ${step['moveOnWhen']}'),
+        if (plan['medicalHold'] == true)
+          line('Ask your doctor which training is safe for you, and show them your meals. Until then keep to these light sessions and add nothing.')
+        else ...[
+          line('${step['focus']}'),
+          line('You move on when: ${step['moveOnWhen']}'),
+        ],
         const SizedBox(height: 12),
       ],
     ]);

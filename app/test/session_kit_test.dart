@@ -15,6 +15,7 @@ const _before = {
   'skill/basics': ['bZGHsAZ', 'B1EVP9F', '9RT8oQW', 'QChZi3x', 'iny3m5y'],
   'skill/built': ['lBDjFxJ', 'I4hDWkc', '9WTm7dq', '9E25EOx', 'I3tsCnC'],
   'endurance': ['ealLwvX', 'DFGXwZr', 'oLrKqDH', 'bJYHBIN', '0mB6wHO'],
+  'hybrid/basics': ['QChZi3x', 'IZVHb27', 'I4hDWkc', 'qPEzJjA', 'oLrKqDH'], // levels 0 and 1 since 2026-12-25
   'hybrid/kit': ['UHJlbu3', 'IZVHb27', 'dK9394r', 'qPEzJjA', 'oLrKqDH'],
   'hybrid/body': ['LIlE5Tn', 'IZVHb27', 'dK9394r', 'RJgzwny', 'oLrKqDH'],
   'mobility': ['DFGXwZr', '0mB6wHO', '99rWm7w', 'DeDThfG', 'f38OEuO', 'JbC2iaV'],
@@ -26,6 +27,7 @@ List<String> _expectedBefore(String kind, Tier tier, int level, int index, Strin
   return switch (kind) {
     'skill' => _before[level <= 1 ? 'skill/basics' : 'skill/built']!,
     'endurance' => _before['endurance']!,
+    'hybrid' when level <= 1 => [for (final id in _before['hybrid/basics']!) if (tier != Tier.none || id != 'qPEzJjA') id],
     'hybrid' => _before[tier == Tier.none ? 'hybrid/body' : 'hybrid/kit']!,
     'mobility' => _before['mobility']!,
     _ => _before['strength/${tier.name}/${index.isEven ? 'A' : 'B'}']!,

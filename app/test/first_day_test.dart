@@ -60,6 +60,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('before a doctor has cleared them, the first step is the doctor, not adding more', (tester) async {
+    await show(tester, {..._plan(), 'medicalHold': true});
+    expect(find.textContaining('Ask your doctor which training is safe'), findsOneWidget);
+    expect(find.textContaining('You move on when'), findsNothing);
+  });
+
   test('other ways to do a move need only the kit the person has', () {
     for (final id in ['fUBheHs', 'BJ0Hz5L', 'yn8yg1r', 'EIeI8Vf', 'RVwzP10', 'lBDjFxJ']) {
       expect(canDoMove(id, Tier.none, const {}), isFalse, reason: '$id without equipment');
