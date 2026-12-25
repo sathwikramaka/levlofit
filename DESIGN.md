@@ -41,6 +41,7 @@ One accent only. No gradients, no second accent colour.
 
 Rules:
 - Website: about 60 % graphite or white, 30 % ink and surfaces, 10 % orange at most, outside its two orange scenes.
+- App: one filled main button a page; anything that repeats down the page ("Ate it") or can wait (Allow, Connect) is outlined (usability audit, 2026-12-26).
 - App: orange, green and graphite fill the level field at the top of a page. On an orange field the action is graphite, never orange on orange. Below the field orange is only the ball and a mark that needs action.
 - Meaning is never colour alone: pair it with an icon or label.
 
