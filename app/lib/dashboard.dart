@@ -387,7 +387,8 @@ class _DashboardState extends State<Dashboard> {
           if (goals.any((g) => g['goal'] == r['goal'] && g['startLevel'] == r['level'])) r['goal'] as String: r,
       },
       proteins: (results[1] as List).cast<_Json>(),
-      tier: tierFor(profile['equipment'] as String?, profile['equipment_items'] as List?),
+      // "No added weight" until a doctor clears them, so the moves are the ones without weights, whatever they own.
+      tier: plan['medicalHold'] == true ? Tier.none : tierFor(profile['equipment'] as String?, profile['equipment_items'] as List?),
       assessed: {for (final r in (results[3] as List).cast<_Json>()) r['goal'] as String},
       water: water,
       habits: {for (final r in (results[5] as List).cast<_Json>()) (DateTime.parse(r['day'] as String), r['habit'] as String)},
@@ -674,7 +675,7 @@ class _DashboardState extends State<Dashboard> {
                 goalByDay: _goalByDay,
                 onSwitch: (goals) => _editGoals(context, d.plan, goals: goals),
               ),
-            _Tab.diet => _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () => _open(_Tab.hydration), onOpenDiary: () => _open(_Tab.foodDiary), onChanged: () => setState(() { _data = _load(); })),
+            _Tab.diet => _DietScreen(data: d, onOpenKitchen: () => _open(_Tab.protocol), onAddWater: _addWater, onOpenWater: () => _open(_Tab.hydration), onOpenDiary: () => _open(_Tab.foodDiary), onChanged: () => setState(() { _data = _load(); })),
             _Tab.protocol => _ProtocolScreen(data: d, onEditGoals: () => _editGoals(context, d.plan), onSaved: () => setState(() { _data = _load(); })),
             _Tab.profile => _ProfileScreen(
                 data: d,
@@ -1097,8 +1098,9 @@ class _Grow extends StatelessWidget {
 }
 
 /// Handbook chapters for Today's read: training ones on a training day, recovery and food ones on a rest day.
-List<String> readsFor({required bool trainingDay}) => trainingDay
-    ? const ['progressive-overload', 'exercise-science', 'protein', 'deload-week', 'plateaus']
+/// In the first weeks ([fresh]) none about easing off or a stall: a beginner on day one was given "Deload week".
+List<String> readsFor({required bool trainingDay, bool fresh = false}) => trainingDay
+    ? fresh ? const ['exercise-science', 'progressive-overload', 'protein'] : const ['progressive-overload', 'exercise-science', 'protein', 'deload-week', 'plateaus']
     : const ['sleep-guide', 'hydration', 'nutrition-fundamentals', 'calories-body-composition', 'supplements-guide'];
 
 /// One chapter a day from [slugs], rotating by date, picked from the ones the Handbook has. Hidden when none load.

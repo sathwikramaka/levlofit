@@ -85,6 +85,17 @@ List<String> fitKit(List<String> ids, Set<Kit>? kit) {
   return out;
 }
 
+/// Whether someone who trains with [tier] and [kit] can do move [id]: "No equipment" was offered a seated row and a dumbbell
+/// row as another way (walk of 2026-12-25). Gym lifts need a gym, dumbbell lifts dumbbells, the rest their one piece of kit.
+bool canDoMove(String id, Tier tier, Set<Kit>? kit) {
+  if (tier == Tier.gym) return true;
+  Set<String> of(Tier t) => {for (final s in _strength[t]!) ...s, for (final s in _growthExtras[t]!) ...s};
+  final body = of(Tier.none), home = of(Tier.home);
+  if (of(Tier.gym).difference(home).difference(body).contains(id)) return false;
+  if (tier == Tier.none && home.difference(body).contains(id)) return false;
+  return fitKit([id], kit ?? (tier == Tier.none ? const {} : null)).first == id;
+}
+
 // ExerciseDB ids (public.exercises), all with working animations. Two sessions, A and B, alternate within a week.
 const _strength = {
   Tier.gym: [
@@ -621,7 +632,7 @@ List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym =
   final knee = has(['knee', 'ankle', 'hip']), upper = has(['shoulder', 'wrist', 'elbow']), back = has(['back', 'spine', 'disc']);
   final pulse = (
     move: 'Easy cardio',
-    dose: '${light ? 3 : 2}–3 minutes',
+    dose: light ? '3 minutes' : '2–3 minutes',
     how: gym
         ? 'Walk briskly, or use a bike, rower or treadmill at an easy pace, until you feel warm and breathe a little faster.'
         : 'Brisk walking or marching on the spot at an easy pace, until you feel warm and breathe a little faster.',
@@ -743,11 +754,13 @@ String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['i
 /// as a list, then each move numbered with its sets, reps and rest. The same moves, doses and injury check as the
 /// session screen; nothing here is ticked.
 class SessionPlanList extends StatelessWidget {
-  const SessionPlanList({super.key, required this.ids, required this.level, required this.kind, this.gym = false, this.injury, this.lighter = false});
+  const SessionPlanList({super.key, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false});
   final List<String> ids;
   final int level;
   final String kind;
-  final bool gym, lighter;
+  final Tier tier;
+  final Set<Kit>? kit;
+  final bool lighter;
   final String? injury;
 
   @override
@@ -764,7 +777,7 @@ class SessionPlanList extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Warm-up, about 5 min', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          for (final w in warmUpFor(kind: kind, level: level, gym: gym, injury: injury, light: lighter))
+          for (final w in warmUpFor(kind: kind, level: level, gym: tier == Tier.gym, injury: injury, light: lighter))
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -801,10 +814,12 @@ class SessionPlanList extends StatelessWidget {
                       [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
                       style: t.bodyMedium,
                     ),
+                    // The injury note, said where they plan the session and not only once it has started.
+                    if (check.care[id] case final areas?) Text(careNote(areas), style: t.bodyMedium),
                     if (moveGuide[id]?.main case final m? when m.isNotEmpty)
                       Text('Targets ${m.map(plainMuscle).join(', ')}', style: muted),
                     // Same muscles, another way: any one of these does the job (Levlofit AI can make a swap stick).
-                    if ([for (final v in moveGuide[id]?.versions ?? const <String>[]) ?moveGuide[v]?.name].take(3).toList() case final alt when alt.isNotEmpty)
+                    if ([for (final v in moveGuide[id]?.versions ?? const <String>[]) if (canDoMove(v, tier, kit) && checkInjury([v], injury).ids.isNotEmpty) ?moveGuide[v]?.name].take(3).toList() case final alt when alt.isNotEmpty)
                       Text('Or: ${alt.join(', ')}', style: muted),
                   ]),
                 ),

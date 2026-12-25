@@ -44,7 +44,7 @@ void main() {
   testWidgets('the first question asks for a name, and Continue waits for one (spaces do not count)', (tester) async {
     await open(tester);
     expect(find.text('What should I call you?'), findsOneWidget);
-    expect(find.text('Question 1 of 9'), findsOneWidget);
+    expect(find.text('Question 1 of 10'), findsOneWidget);
     expect(enabled(tester), isFalse);
     await tester.enterText(find.byType(TextField).first, '    ');
     await tester.pump();
@@ -62,7 +62,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await catalogueFailed(tester);
     expect(find.textContaining('Good to meet you, Asha.'), findsOneWidget);
-    expect(find.text('Question 2 of 9'), findsOneWidget);
+    expect(find.text('Question 2 of 10'), findsOneWidget);
     expect(find.text('Could not load the list of sports. Check your connection.'), findsOneWidget);
     expect(enabled(tester), isFalse, reason: 'no goal picked, nothing to continue with');
     await tester.tap(find.text('Try again'));

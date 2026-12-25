@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, waits for the next app release): the app redesign, see `docs/design/APP_REDESIGN_2027.md`. 2026-12-25 (branch `levlo/app-redesign`, waits for the next app release): the pages behind You, the libraries and the exercise page in the new style. 2026-12-25 (website, waits for its next release): the menu's Handbook link opens the chapter list, which has links to its seven parts, today's chapter and search; each chapter ends with the next one; the site search only lists places that exist.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, waits for the next app release): the app redesign, see `docs/design/APP_REDESIGN_2027.md`. 2026-12-25 (branch `levlo/app-redesign`, waits for the next app release): the pages behind You, the libraries and the exercise page in the new style. 2026-12-25 (website, waits for its next release): the menu's Handbook link opens the chapter list, which has links to its seven parts, today's chapter and search; each chapter ends with the next one; the site search only lists places that exist. 2026-12-25 (branch `levlo/first-day-coach`, waits for the next app release): the first day walked as four new people; the kitchen question, the week and timeline on the plan page, and the condition and kitchen lines on the Food tab.
 
 ## 1. First run
 
@@ -18,22 +18,24 @@ answer "please update".
 
 ## 2. Onboarding (`onboarding.dart`)
 
-Day one asks only what the first plan and safety need (2026-12-22, pull request): 9 questions, then the plan.
+Day one asks only what the first plan and safety need (2026-12-22, pull request): 10 questions, then the plan.
 
 1. Name
-2. Main goal, from 12, or the "Strength + running" preset (Strength main, Running extra)
+2. Main goal, from 12, "Lose fat" (General fitness with a cut, the weight question then comes answered), or the "Strength + running" preset (Strength main, Running extra)
 3. Experience in each goal
 4. Body: year of birth (18 to 80), sex, height, weight
-5. Phase: cut, bulk, recomp, maintain, general
+5. Weight aim in plain words: lose fat, gain muscle, both slowly, keep my weight, just feel better
 6. Schedule: days a week, minutes
 7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; optional pain line
 8. Equipment
 9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), allergies and foods to avoid
-10. Build: `generate-plan` saves the plan in one transaction
-11. Review: what the plan changed and why, with sources
+10. Kitchen: a home kitchen, or what they have ("Nothing to cook with" too), and the meals a hostel or PG mess gives. Nothing is preselected
+11. Build: `generate-plan` saves the plan in one transaction
+12. Review: kcal, protein range and days; **your week** (each training day), **what to expect** (weekly weight range when there is a weight aim, and
+    the plan's own expectations), **your first step** and when to move on; then what the plan changed and why, sources behind a tap
 
 Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, daily
-activity, sleep, budget (medium), region (any), kitchen and cooking time, supplements (food only). The level-check chat
+activity, sleep, budget (medium), region (any), cooking time, supplements (food only). The level-check chat
 is replaced by the quick test in the first workout. Edit goals keeps its own steps (goals, extras, experience, level
 check).
 

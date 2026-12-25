@@ -146,7 +146,7 @@ export function Estimate() {
           </div>
         </div>
         <p className="mt-14 max-w-[80ch] text-[14px] leading-relaxed text-muted">
-          An estimate for a vegetarian beginner training for strength, not medical advice. Nothing you type here leaves this page. The app asks nine questions, a health
+          An estimate for a vegetarian beginner training for strength, not medical advice. Nothing you type here leaves this page. The app asks ten questions, a health
           check and allergies among them, and your first workout sets your starting level. Its rules come from WHO, ACSM, ISSN and ICMR-NIN, or are
           Levlofit’s own coaching rules, and every change it makes says which.
         </p>

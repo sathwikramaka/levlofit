@@ -3,10 +3,11 @@
 part of 'dashboard.dart';
 
 class _DietScreen extends StatefulWidget {
-  const _DietScreen({required this.data, required this.onChanged, required this.onAddWater, required this.onOpenWater, this.onOpenDiary});
+  const _DietScreen({required this.data, required this.onChanged, required this.onAddWater, required this.onOpenWater, this.onOpenDiary, this.onOpenKitchen});
   final _Data data;
   final VoidCallback onAddWater, onOpenWater;
   final VoidCallback? onOpenDiary; // add anything that was not on the plan
+  final VoidCallback? onOpenKitchen; // the settings with the kitchen and mess answers
   final VoidCallback onChanged; // Build my plate saved new choices and rebuilt the plan
 
   @override
@@ -168,10 +169,15 @@ class _DietScreenState extends State<_DietScreen> {
     }
     final supps = ((food['supplements'] as List?) ?? const []).cast<_Json>();
     final excluded = {...(food['excludedFoodTags'] as List).cast<String>()};
-    final custom = ((food['customExclusions'] as List?) ?? const []).cast<String>();
+    final conditions = foodConditionsOf(_choices, widget.data.profile);
+    final custom = [
+      ...((food['customExclusions'] as List?) ?? const []).cast<String>(),
+      // The American Diabetes Association puts refined grains such as white bread and sugary cereal among the foods to limit,
+      // and corn flakes are a refined cereal. Anything more is a dietitian's call.
+      if (conditions.contains('diabetes')) 'corn flakes',
+    ];
     // Protein powder: the food is planned around the shakes (Build my plate, or chosen at sign-up).
     final chosenSupps = ((_choices['supplements'] as List?) ?? const []).cast<String>();
-    final conditions = ((_choices['health_conditions'] as List?) ?? const []).cast<String>();
     final scoops = effectiveScoops(saved: _choices['whey_scoops'] as int? ?? 0, supplements: chosenSupps, conditions: conditions);
     // Kitchen and mess: meals made at home use only what the equipment and time allow; mess meals are not limited.
     final have = equipmentOf(_choices['kitchen'] as String?, _choices['kitchen_equipment'] as List?, _choices['kitchen_other'] as String?, _choices['mess_meals'] as List?);
@@ -266,9 +272,6 @@ class _DietScreenState extends State<_DietScreen> {
       if (training != null) training.note,
       if (dayOilGrams(shown) > 0) dayOilLabel(shown),
       ?kitchenNote(have, cookTime, messMeals),
-      if (conditions.isNotEmpty)
-        'You told Build my plate about ${conditions.map((k) => _conditionNames[k] ?? k).join(', ').toLowerCase()}. '
-            'This plan is not adjusted for ${conditions.length == 1 ? 'it' : 'them'}: show it to your doctor or a registered dietitian before you follow it.',
     ];
     // The day shown, for Levlofit AI: each meal's foods with kcal and macros (coach-chat PLANNED MEALS IN THE APP).
     String g1(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
@@ -308,6 +311,15 @@ class _DietScreenState extends State<_DietScreen> {
         LevelLink('Recipes', tone: LevelTone.food, onPressed: () => coachAsk.value = 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.'),
       ],
       children: [
+        if (conditions.isNotEmpty) ...[
+          Text(conditionLine(conditions), style: t.bodyMedium),
+          const SizedBox(height: 14),
+        ],
+        // Accounts from before the kitchen question: say what the meals assume, and let them put it right.
+        if (((_choices['kitchen_equipment'] as List?) ?? const []).isEmpty && messMeals.isEmpty && widget.onOpenKitchen != null) ...[
+          _LinkRow(title: 'What can you cook with?', detail: 'These meals assume a gas stove and a pressure cooker.', onTap: widget.onOpenKitchen!),
+          const SizedBox(height: 14),
+        ],
         // Day picker: each day rotates the foods so the week does not repeat.
         Row(children: [
           for (var d = 0; d < 7; d++)
@@ -732,6 +744,19 @@ const _conditionNames = {
   'ibs': 'IBS or gut problems',
   'pregnancy': 'Pregnancy',
 };
+
+/// Conditions the food page must respect: Build my plate's, and those from the health check at sign-up, which it never read.
+@visibleForTesting
+List<String> foodConditionsOf(Map<String, dynamic> diet, Map<String, dynamic> profile) {
+  final flags = ((profile['health_flags'] as List?) ?? const []).whereType<String>();
+  return {...((diet['health_conditions'] as List?) ?? const []).cast<String>(), for (final f in flags) if (const {'diabetes', 'thyroid', 'pregnancy'}.contains(f)) f}.toList();
+}
+
+/// Said above the meals, never only in the notes: these meals are not made for a condition.
+@visibleForTesting
+String conditionLine(List<String> conditions) =>
+    'You told me about ${conditions.map((k) => _conditionNames[k] == 'IBS or gut problems' || _conditionNames[k] == 'PCOD or PCOS' ? _conditionNames[k]! : (_conditionNames[k] ?? k).toLowerCase()).join(', ')}. '
+    'These meals are a general plan, not made for ${conditions.length == 1 ? 'it' : 'them'}: show them to your doctor or a registered dietitian before you follow them.';
 
 const _dietNames = {'vegetarian': 'Vegetarian', 'eggitarian': 'Eggitarian', 'non_vegetarian': 'Non-vegetarian', 'vegan': 'Vegan'};
 const _paceNames = {'easy': 'Easy', 'balanced': 'Balanced', 'hard': 'Hard'};

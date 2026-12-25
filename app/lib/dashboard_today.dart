@@ -424,7 +424,7 @@ class _TodayState extends State<_Today> {
               _FewerDaysCard(planned: perWeek, planSince: since, offer: offer, onChanged: widget.onPlanChanged),
               gap,
             ],
-        if (widget.now == null) _ReadCard(slugs: readsFor(trainingDay: p.training), day: today),
+        if (widget.now == null) _ReadCard(slugs: readsFor(trainingDay: p.training, fresh: fresh), day: today),
       ],
     );
   }

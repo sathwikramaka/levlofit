@@ -39,7 +39,7 @@ void main() {
   });
 
   testWidgets('session plan list: the warm-up, then each move with its dose and rest', (tester) async {
-    await phone(tester, const SessionPlanList(ids: ['qXTaZnJ', 'iny3m5y'], level: 2, kind: 'strength', gym: true));
+    await phone(tester, const SessionPlanList(ids: ['qXTaZnJ', 'iny3m5y'], level: 2, kind: 'strength'));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.text('Warm-up, about 5 min'), findsOneWidget);
