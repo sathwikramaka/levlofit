@@ -704,7 +704,7 @@ export default {
       firstName: String((profile.data as { display_name?: unknown } | null)?.display_name ?? '').trim().split(/\s+/)[0] || null, newChat: stored.length === 0,
       session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
       waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
-      conditions: saved.conditions, badBack: injuredAreas.has('lowerBack'), names: (text) => restrictedMentions(text, terms).length > 0,
+      conditions: saved.conditions, badBack: injuredAreas.has('lowerBack'), injured: injuredAreas.size > 0, names: (text) => restrictedMentions(text, terms).length > 0,
       pace: ((plan.data.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } } | null)?.timeline?.weightChange) ?? null,
       days: loadedCheckins?.facts.daysPerWeek ?? null, review: loadedCheckins ? (first) => monthReview(loadedCheckins.facts, ((plan.data!.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } }).timeline?.weightChange) ?? null, isProgressTalk(message), first) : null,
       supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,

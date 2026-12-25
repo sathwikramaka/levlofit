@@ -1326,7 +1326,7 @@ Within 2 to 12 weeks your blood circulation gets better, and your training can f
   },
   {
     id: 'hyrox', need: [/\bhyrox\b/], words: 'hyrox race i am i\'m training train for prepare preparing preparation want to do how should can what is a an the my first start starting beginner make me ready race 4 6 8 10 12 16 weeks days per mix combine balance running run runs and with weights lifting strength gym plan week in months month stations station',
-    not: /\b(?:eat|food|diet|calories|protein|weight|shoes?|cost|price|ticket|when|where|time|knee|pain|injur\w*)\b/,
+    not: /\b(?:eat|food|diet|calories|protein|weight|shoes?|cost|price|ticket|when|where|time|knees?|back|pain|hurts?|injur\w*)\b/,
     fact: 'HYROX: 1 km run and one station, eight times; stations SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges, wall balls. Build up in stages. Never invent distances, weights or a week.',
     answer: `HYROX is always the same: a 1 km run and then one station, eight times. The stations, in order: SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges, wall balls.
 
@@ -1342,16 +1342,16 @@ Within 2 to 12 weeks your blood circulation gets better, and your training can f
 2. Then half the format, and later all eight, each time when the shorter version feels comfortable.
 3. Hold a pace you can keep for all eight runs.
 
-No sled or SkiErg? A rower or a bike, and walking lunges, are fair substitutes. Weights and distances can change, so check the official rules before you race.
+No SkiErg? A rower or a bike comes closest. No sandbag? Do the lunges with your body weight. Weights and distances can change, so check the official rules before you race.
 
 Want your plan built around it? Open Workout, tap Edit goals and choose HYROX.`,
     source: 'Levlofit Handbook, HYROX and combining training; hyrox.com, race format; Eddens, Sports Medicine, 2018',
   },
   {
     id: 'mix-running', need: [/\b(?:running|run|runs|cardio)\b/, /\b(?:weights?|lifting|lift|strength|gym|weight training)\b/, /\b(?:mix|combine|combining|balance|fit|both|hybrid|schedule|split|same week|(?:run|running) and (?:lift|lifting|weights|gym|strength))\b/], words: 'same many days per how do should can i to mix combine combining balance fit both hybrid schedule split running run runs cardio and with weights weight lifting lift strength gym training train in a one my the week weekly plan do want',
-    not: /\b(?:hyrox|before|after|first|order|same day|together|kill|gains?|lose|loss|fat|eat|food|knee|pain|marathon)\b/,
+    not: /\b(?:hyrox|before|after|first|order|same day|together|kill|gains?|lose|loss|fat|eat|food|knees?|back|pain|hurts?|marathon)\b/,
     fact: 'Running and lifting in one week: different days when possible, lift first on one day, no hard run next to the heaviest leg day, most runs easy.',
-    answer: `Both fit in one week. In the largest review, 43 studies, cardio next to lifting did not take away muscle or maximal strength.
+    answer: `Both fit in one week. In the largest review, 43 studies, cardio next to lifting did not take away muscle or maximal strength. Only explosive strength, such as jumping, grew a little less.
 
 - **Different days** when you can. If both fall on one day, lift first.
 - **Keep hard days apart:** no hard or long run next to your heaviest leg day.
@@ -1361,7 +1361,7 @@ Want your plan built around it? Open Workout, tap Edit goals and choose HYROX.`,
 
 An example with three lifting days: lift on Monday, Wednesday and Friday, an easy run of 20 to 30 minutes on Tuesday, a slightly longer easy one on Saturday, and rest on the other days.
 
-Which matters more to you now, strength or running?`,
+Want your plan built around both? Open Workout, tap Edit goals and choose strength and running.`,
     source: 'Schumann, Sports Medicine, 2022; Eddens, Sports Medicine, 2018; the example week is Levlofit guidance',
   },
   {
@@ -1688,7 +1688,7 @@ Until then, eat your planned meals and do not cut anything.`;
 *Source: Helms, Journal of the International Society of Sports Nutrition, 2014.*`;
 }
 
-export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; badBack?: boolean; names: (text: string) => boolean }, before = ''): string | null {
+export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; badBack?: boolean; injured?: boolean; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
   if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
   // "Is whey safe for my kidneys?", then "When should I drink it?"
@@ -1714,6 +1714,7 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
   const aqi = c.id === 'bad-air' ? Number(/\b(?:aqi|air quality)(?: (?:index|level|is|was|of|at|around|about|over|above|today|now|here|shows?|says?))* (\d{2,3})\b(?! (?:am|pm|min\w*|km|k|years?)\b)/.exec(t)?.[1] ?? /\b(\d{2,3}) aqi\b/.exec(t)?.[1] ?? 0) : 0; // "at 10 am, aqi is 300"
+  if (p.injured && /^(?:hyrox|mix-running)$/.test(c.id)) return `**You have an injury saved,** so ask your doctor or physio first which of these runs and moves are fine for you. Leave out what hurts.\n\n${answer}\n\n*Source: ${c.source}.*`;
   // Two possible numbers ("80 yesterday, 320 today"): the table alone. The scale is not known, so the stricter one counts.
   const others = (t.match(/(?<!\bi(?:'m| am) )\b\d{2,3}\b(?! ?(?:am|pm|min\w*|km|k|years?|days?)\b)/g) ?? []).length;
   if (aqi >= 10 && others === 1) {
