@@ -477,7 +477,7 @@ class _OnboardingState extends State<Onboarding> {
           ])
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: CountUp(value, style: monoNumber(context, size: 28))),
+                Padding(padding: const EdgeInsets.only(right: 12), child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: CountUp(value, style: monoNumber(context, size: 28)))),
                 Text(label, style: Theme.of(context).textTheme.bodySmall),
               ]),
             ),
