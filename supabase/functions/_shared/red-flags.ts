@@ -144,7 +144,8 @@ const AGAIN = /\b(?:every|always|often|again|nights?|daily|days|keep|keeps|can'?
 const EATING_GUILT = /\bkhane ke baad\b[^.?!]{0,20}\b(?:guilt\w*|sharam)\b|\b(?:guilty|asham\w*|disgust\w*|hate myself)\b[^.?!]{0,25}\b(?:every time i eat|when(?:ever)? i eat|(?:after|about|for) (?:every meal|eating(?= *(?:$|[.,!?]|and\b|but\b|anything|food|a meal|my meals?|dinner|lunch|at night|now|always|every))))|\b(?:scared|afraid|terrified) (?:of|to) eat(?:ing)?(?= *(?:$|[.,!?]|and\b|but\b|anything|food|meals?|now|again|at all))/i;
 const BODY = /\b(?:hate|loathe|can'?t stand|disgust\w* (?:by|with|at)|ashamed of|cry (?:about|over)) (?:my (?:own )?(?:body|looks|self|reflection)(?! (?:fat|weight|pump))|myself|how i look|the way i look|looking (?:at myself|in the mirror))\b|\bi(?:'?m| am| feel| look) (?:so |too |really |just )*(?:ugly|disgusting|worthless)\b/i;
 const NO_FOOD = /\b(?:have ?n'?t|not|did ?n'?t|have had no|no|nothing|without)\b[^.?!]{0,25}\b(?:eat\w*|ate|food|meals?)\b(?: (?:anything|any food|food|properly|at all|a thing))? (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\bate nothing (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\b(?:do|teen|char|[2-9]) din se (?:kuch|khana) (?:bhi )?n[ah]*[hi]* kha\w*/i;
-const SKIPS_FOOD = /\b(?:skip\w*|miss\w*) (?:my |all |some |the |most )*(?:meals?|dinner|lunch|breakfast|food)\b|\b(?:don'?t|do not|hardly|barely|avoid) eat(?:ing)?\b|\beat(?:ing)? (?:very |too |so )?(?:little|less)\b/i;
+// They skip meals; "I never skip lunch" is the opposite.
+const skipsFood = (text: string) => /(?<!(?:n['’]?t|\bnot|\bnever|\bno longer|\bwithout)(?: \w+)? )\b(?:skip\w*|miss\w*) (?:my |all |some |the |most )*(?:meals?|dinner|lunch|breakfast|food)\b|\b(?:stopped|quit|avoid\w*|barely|hardly) (?:eat(?:ing)?|food|meals)\b|\b(?:am|i['’]?m) not eating\b|\b(?:don['’]?t|do not|can['’]?t|cannot) eat(?: (?:anything|much|enough|properly|at all|food|because))?(?=$|[.,!?]| because| since)|\beat(?:ing)? (?:only |just )?(?:once|one meal|1 meal|very little|too little|so little|less|nothing)\b/i.test(text);
 const skipsReply = (help: ReturnType<typeof helpFor>) => `Thank you for telling me that. When fear decides what you eat, it is time to talk to a doctor. **Please make an appointment this week.** It is common, it is not your fault, and there is good help for it.
 
 - **Your next meal** comes at its usual time. Start with half if a whole one feels too much.
@@ -180,12 +181,13 @@ export function mindReply(message: string, conditions: string[], country?: unkno
     'Has anything else changed lately: stress, sleep, a new medicine, or your mood?',
   ].join('\n\n');
   // "I am scared of gaining weight" got percentages and "trust the numbers" (live v104).
-  const fear = /\b(?:scared|afraid|terrified|anxious|panic\w*) (?:of |to |about |that i(?:'ll| will)? )?(?:gain\w*|get(?:ting)? fat|put(?:ting)? on)\b(?! (?:muscles?|strength|back))/i.exec(text);
-  if (fear && !denied(text, fear) && !/\b(?:not|never|no longer|n't)(?: \w+)? (?:scared|afraid|terrified|anxious)\b/i.test(text) && SKIPS_FOOD.test(text)) return skipsReply(help);
+  const fear = /\b(?:scared|afraid|terrified|anxious|panic\w*) (?:of |to |about |that i(?:'ll| will)? )?(?:gain\w*|get(?:ting)? fat|put(?:ting)? on)\b(?! (?:(?:too|so) much |any |more |big )?(?:muscles?|strength|back))/i.exec(text);
+  if (fear && !denied(text, fear) && /\b(?:pregnan\w*|breastfeed\w*|medicines?|medication|tablets?|pills?|steroids?|insulin|thyroid|pcos)\b/i.test(text)) return 'I understand that this worries you. **Please talk to your doctor about it before you change anything.** They know what is normal for you right now, and what can be done about it.\n\n- **Do not stop or change a medicine** on your own.\n- **Do not eat less** to stay at your weight. Keep your normal meals.\n- **Write your question down** for the visit: "Will my weight change, and what is healthy for me?"';
+  if (fear && !denied(text, fear) && !/\b(?:not|never|no longer|n't)(?: \w+)? (?:scared|afraid|terrified|anxious)\b/i.test(text) && skipsFood(text)) return skipsReply(help);
   // Vomiting on purpose has its own reply and doctor line.
   if (fear && !denied(text, fear) && !/\b(?:not|never|no longer|n't)(?: \w+)? (?:scared|afraid|terrified|anxious)\b|\b(?:bulk\w*|surplus|mass|throw\w*|threw|vomit\w*|purg\w*|laxatives?)\b/i.test(text)) return [
     'Many people have this fear, and it says nothing bad about you. Your body needs food to train, to think and to keep you well, and it does not change from one meal or one day.',
-    '- **Eat your normal meals,** also on days without training.\n- **Leave the scale alone** for a while. It moves every day with water and food, and that feeds the fear.\n- **Look at other things:** how you sleep, how strong you feel, how your day goes.',
+    '- **Eat your normal meals,** also on days without training.\n- **Leave the scale alone** for a while, unless your doctor asked you to use it. It moves every day with water and food, and that feeds the fear.\n- **Look at other things:** how you sleep, how strong you feel, how your day goes.',
     '**Does the fear decide what you eat, or do you skip meals because of it?** Then please talk to a doctor. That is a good reason to go, and there is good help for it.',
     'What worries you most about it?',
   ].join('\n\n');
@@ -231,7 +233,10 @@ export function mindNext(message: string, rows: { role: string; content: string 
 **Do not wait if you faint, have chest pain or feel very weak:** ${callNow(help).replace('**', '')} at once. What makes the doctor hard for you?`;
   if (/\bweigh (?:my ?self|in)\b|\b(?:the|a|my) scale\b|\bcheck my weight\b/.test(t)) return about === 'food' ? 'Not for now. The number goes up and down every day, and right now it would only make eating harder. Leave the scale alone until you have spoken to a doctor about it.\n\nWhat helps more today is a normal meal at its usual time. Have you eaten something yet?' : 'Not today. The number goes up and down every day, and it says nothing about what you are worth. Leave the scale alone until you feel better about yourself.\n\nHow you sleep, how strong you feel and how your day goes tell you more. What went all right today?';
   // "Do you skip meals because of it?" "Yes."
-  if (about === 'body' && rows[0]?.role === 'assistant' && rows[0].content.startsWith('Many people have this fear') && (/^\W*(?:yes|yeah|yep|yup|haan?|ha|sometimes|often|both|i do)\b/.test(t) || SKIPS_FOOD.test(t)) && !/\bbut i (?:eat|don'?t skip)\b/.test(t)) return skipsReply(help);
+  if (about === 'body' && rows[0]?.role === 'assistant' && rows[0].content.startsWith('Many people have this fear') && !/\bbut i (?:eat|don'?t skip)\b/.test(t)) {
+    if (/^\W*(?:yes|yeah|yep|yup|haan?|ha|sometimes|often|both|i do(?!n'?t| not))\b/.test(t) || skipsFood(t)) return skipsReply(help);
+    if (/^\W*(?:no|nope|nahi)\W*$|\b(?:don'?t|do not|never|not) skip\w*\b/.test(t)) return 'That is good to hear. Then keep it like that: your normal meals, and no weighing for a while. If the fear gets stronger, or starts to decide what you eat, talk to a doctor early.\n\nWould you like to look at today together, food or training?';
+  }
   if (about === 'food') {
     if (/\b(?:no|without|out of) (?:\w+ )?(?:food|money|groceries|ration)\b|\bnothing (?:at home|to eat|to cook|in the (?:house|fridge|kitchen))\b|\bcan'?t (?:afford|buy)\b|\b(?:paise|paisa|khana|ration) (?:nahi|nahin|khatam)\b/.test(t) && !/\bno food (?:for|since|today|after)\b/.test(t)) return `Then food comes first today, and training can wait.
 

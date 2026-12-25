@@ -1251,23 +1251,23 @@ If you feel like this on most days, or it changes how you eat, please talk to a 
     source: 'Levlofit coaching guidance',
   },
   {
-    id: 'bad-air', need: [/\b(?:aqi|air quality|bad air|air (?:is |feels |looks )?(?:so |very |really |too )?(?:bad|dirty|poor|polluted)|pollut\w*|smog)\b/, /\b(?:run\w*|jog\w*|walk\w*|train\w*|work-?outs?|exercis\w*|cycl\w*|outside|outdoors?|session)\b/], words: 'min mins minutes minute am pm km morning evening skip should poor dirty really too today\'s aqi air quality is it bad pollution polluted smog very high so today now outside outdoors outdoor run running jog jogging walk walking train training workout exercise cycle cycling session can should i do my in the when how to safe ok go for a with mask or indoors inside delhi mumbai city what about over above',
+    id: 'bad-air', need: [/\b(?:aqi|air quality|bad air|air (?:is |feels |looks )?(?:so |very |really |too )?(?:bad|dirty|poor|polluted)|pollut\w*|smog)\b/, /\b(?:run\w*|jog\w*|walk\w*|train\w*|work-?outs?|exercis\w*|cycl\w*|outside|outdoors?|session)\b/], words: 'yesterday tomorrow was were will be indian india us american scale min mins minutes minute am pm km morning evening skip should poor dirty really too today\'s aqi air quality is it bad pollution polluted smog very high so today now outside outdoors outdoor run running jog jogging walk walking train training workout exercise cycle cycling session can should i do my in the when how to safe ok go for a with mask or indoors inside delhi mumbai city what about over above',
     not: /\b(?:asthma|wheez\w*|cough\w*|breathless|chest|pregnan\w*)\b/, anyone: true,
-    fact: 'AQI (US scale): up to 100 fine for most; 101-150 sensitive people shorter and easier; 151-200 everyone shorter and easier; 201-300 no long or hard session outside; over 300 nobody trains outside (AirNow).',
-    answer: `It depends on the number your air app shows today:
+    // The two scales differ: fine dust of 60 is 100 in India and over 150 in the US, so both columns, from both governments' limits.
+    fact: 'AQI: everyone shorter and easier from 151 on the US scale or 101 on the Indian one; indoors above 200 (US) or 300 (India) (AirNow; Government of India).',
+    answer: `It depends on the number your air app shows today, and on its scale:
 
-- **Up to 100:** fine for most people.
-- **101 to 150:** fine for most, but shorter and easier if you have a heart or lung disease, are pregnant or older.
-- **151 to 200:** make it shorter and easier, with more breaks. The people named above train indoors.
-- **201 to 300:** no long or hard session outside. Train indoors, or wait for better air. The people named above do nothing active outside.
-- **Over 300:** nobody trains outside.
+| Outside training | US scale | Indian scale |
+|---|---|---|
+| Fine for most people | up to 100 | up to 50 |
+| Shorter and easier with a heart or lung disease, in pregnancy or when older | 101 to 150 | 51 to 100 |
+| Shorter and easier for everyone, indoors for the people above | 151 to 200 | 101 to 300 |
+| Train indoors | above 200 | above 300 |
 
-These limits are for the US scale. Some apps show the Indian scale, which counts differently, so check which one yours uses.
+The same air gets a lower number on the Indian scale. If you do not know which one your app uses, go by the Indian column.
 
-**Coughing or short of breath?** Stop and go inside. With asthma or a heart disease, follow what your doctor told you.
-
-Your strength session works indoors on any day. Shall I give you one for home?`,
-    source: 'AirNow, US Environmental Protection Agency, air quality guide for particle pollution',
+**Coughing or short of breath?** Stop and go inside. With asthma or a heart disease, follow what your doctor told you.`,
+    source: 'AirNow, air quality guide; US Environmental Protection Agency, 2024, and Government of India, 2014, limits for fine dust; the match of the scales is Levlofit guidance',
   },
   {
     id: 'run-fuel', need: [/\b(?:eat|food|fuel\w*|drink|have|breakfast|gels?|carbs?)\b/, /\b(?:(?:\d+|ten) ?(?:km?|kilometers?|kilometres?)|half ?marathon|marathon|long runs?|race)\b/], words: 'what to should i can eat food fuel fuelling drink have take breakfast gel gels carbs before during on for a an my the 10 15 20 21 42 5 ten km k kilometers half marathon halfmarathon full long run runs running race day morning tomorrow in and while',
@@ -1321,9 +1321,7 @@ If you want to stop, ask me how to quit smoking.`,
 - **Know your moments,** such as tea breaks or stress, and decide now what you do instead: a short walk, water, a call.
 - **A slip is not the end.** Go on from there the same day.
 
-Within 2 to 12 weeks your blood circulation gets better, and your training can feel easier.
-
-When do you usually smoke the first one of the day?`,
+Within 2 to 12 weeks your blood circulation gets better, and your training can feel easier.`,
     source: 'World Health Organization, tobacco; NHS, quit smoking; the tips are Levlofit coaching guidance',
   },
   {
@@ -1676,19 +1674,24 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
   const aqi = c.id === 'bad-air' ? Number(/\b(?:aqi|air quality)(?: (?:index|level|is|was|of|at|around|about|over|above|today|now|here|shows?|says?))* (\d{2,3})\b(?! (?:am|pm|min\w*|km|k|years?)\b)/.exec(t)?.[1] ?? /\b(\d{2,3}) aqi\b/.exec(t)?.[1] ?? 0) : 0; // "at 10 am, aqi is 300"
-  // A saved health condition: the guide's limits for sensitive people.
-  if (aqi > 100 && p.health) return `**At ${aqi}, ${aqi > 150 ? 'train indoors today' : 'only a shorter and easier session outside, with more breaks'}.** With a health condition, the limits are lower for you.${aqi > 150 ? '' : ' Go inside if you cough or get short of breath.'}\n\n${answer.replace('It depends on the number your air app shows today:', 'The limits:')}\n\n*Source: ${c.source}.*`;
-  if (aqi >= 10 && aqi <= 100 && !p.health) return `**At ${aqi}, yes.** Up to 100 is fine for most people. If you cough or get short of breath, make it shorter and easier.\n\nThat is on the US scale. Some apps show the Indian scale, which counts differently.\n\n*Source: ${c.source}.*`;
-  if (aqi > 150) return `**${aqi > 300 ? `At ${aqi}, do not train outside.` : aqi > 200 ? `At ${aqi}, no long or hard session outside.` : `At ${aqi}, only a shorter and easier session outside.`}** ${aqi > 200 ? 'Train indoors today, or wait for better air.' : 'Indoors is the better choice.'}\n\n${answer.replace('It depends on the number your air app shows today:', 'The limits:')}\n\n*Source: ${c.source}.*`;
+  // Two possible numbers ("80 yesterday, 320 today"): the table alone. The scale is not known, so the stricter one counts.
+  const others = (t.match(/(?<!\bi(?:'m| am) )\b\d{2,3}\b(?! ?(?:am|pm|min\w*|km|k|years?|days?)\b)/g) ?? []).length;
+  if (aqi >= 10 && others === 1) {
+    const level = aqi > 300 ? 4 : aqi > 200 ? 3 : aqi > 100 ? 2 : aqi > 50 ? 1 : 0;
+    const say = p.health
+      ? level === 4 ? 'stay indoors and keep today light.' : level >= 2 ? 'train indoors today.' : level ? 'only a shorter and easier session outside.' : 'yes, if you feel well.'
+      : level >= 3 ? 'train indoors today.' : level === 2 ? 'only a shorter and easier session outside, or train indoors.' : level ? 'yes for most people.' : 'yes.';
+    return `**At ${aqi}, ${say}**${p.health ? ' With a health condition, the limits are lower for you.' : ''} I take the stricter of the two scales, because I do not know which one your app uses.\n\n${answer.slice(answer.indexOf('|'))}\n\n*Source: ${c.source}.*`;
+  }
   // "Which fruit has the least sugar?" is not answered by "fruit is good for you" alone.
   if (c.id === 'fruit' && /\b(?:least|lowest|less|low|most|highest)\b/.test(t) && /\bsugar\b/.test(t)) return `I have no checked sugar figures fruit by fruit, and you do not need them to choose. Take the whole fruit you like and can get.\n\n${answer}\n\n*Source: ${c.source}.*`;
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;
 }
 
 /** When the AI had nothing checked to say: the answer to the one checked topic their question touches, said to be the closest and no more. */
-export function nearestAnswer(message: string, p: { health: boolean; names: (text: string) => boolean }): string | null {
+export function nearestAnswer(message: string, p: { health: boolean; badBack?: boolean; names: (text: string) => boolean }): string | null {
   const said = topicsOf(flat(message)), c = said.length === 1 ? said[0] : null, answer = c && [c.answer, c.other].find((a) => a && !p.names(a));
-  return !c || !answer || p.health && !c.anyone ? null : `This is the closest I have checked:\n\n${answer}\n\n*Source: ${c.source}.*`;
+  return !c || !answer || p.health && !c.anyone || p.badBack && c.id === 'stiff-back' ? null : `This is the closest I have checked:\n\n${answer}\n\n*Source: ${c.source}.*`;
 }
 
 /** What is known about the topics the message touches, for the AI. At most two, or the free limit suffers. */
