@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app_version.dart';
+import 'coach_nudges.dart' show decodeNudgePrefs, inQuietHours;
 import 'main.dart' show backendChoice, prefs;
 import 'reminders.dart' show notificationIcon;
 
@@ -69,18 +70,19 @@ Future<Update?> checkForUpdate({http.Client? client}) => _check ??= () async {
 
 const _notifiedKey = 'update_notified_build';
 
-/// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_update_sound.py): the logo's
-/// bubble drops into the L, bounces and lands, then three notes climb. Only update notifications use it, so the sound
-/// alone says "a new version is out". High importance, so it sounds and shows at the top of the screen.
-const updateNotificationDetails = AndroidNotificationDetails(
+/// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_sounds.mjs): the coach's
+/// tune with one higher note on top. Only update notifications use it, so the sound alone says "a new version is out".
+/// High importance, so it sounds and shows at the top of the screen; in their quiet hours [quiet] it comes without a sound.
+AndroidNotificationDetails updateNotificationDetails({bool quiet = false}) => AndroidNotificationDetails(
   'levlo_updates_v2',
   'App updates',
   channelDescription: 'When a new version of Levlofit is out, with its own sound',
   importance: Importance.high,
   priority: Priority.high,
   playSound: true,
-  sound: RawResourceAndroidNotificationSound('levlo_update'),
-  color: Color(0xFFFF6A1A),
+  silent: quiet,
+  sound: const RawResourceAndroidNotificationSound('levlo_update'),
+  color: const Color(0xFFFF6A1A),
 );
 const _watchTask = 'levlofit_update_watch';
 
@@ -118,7 +120,8 @@ void updateWatchDispatcher() {
       id: 2, // below the reminder ids, so the reminder schedule never cancels it
       title: 'Levlofit ${u.version} is ready',
       body: 'Open Levlofit to install the update.',
-      notificationDetails: const NotificationDetails(android: updateNotificationDetails),
+      notificationDetails: NotificationDetails(
+          android: updateNotificationDetails(quiet: inQuietHours(decodeNudgePrefs(saved.getString('coach_nudges')), TimeOfDay.now()))),
     );
     await saved.setInt(_notifiedKey, u.build);
     return true;
