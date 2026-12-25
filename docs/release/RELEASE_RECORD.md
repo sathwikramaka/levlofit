@@ -8,7 +8,7 @@ One row per check of what users actually get. Add a new dated section for every 
 - Deployed coach-chat only (function list 103 to 104); generate-plan, body-check, delete-account and send-feedback were not deployed. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
 - Migration 20261225200000_foods_fdc_everyday applied in one DO block through `supabase db query --linked --project-ref` (history not written), with checks inside it that cancel everything on a difference: 572 foods before, 578 after, the six complete and diary only, the other 572 unchanged (same hash). Live foods are 509 IFCT, 16 Levlofit home recipes (the 16 dishes, see checklist 3.7ao) and 53 USDA.
 - Live questions: 19, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. No busy coach.
-- Right live: every fixed answer of this version, also right after the hard messages: no weight loss plan, no logging and no score. The AI's own answers after them stayed gentle too.
+- Right live: every fixed answer that was asked, also right after the hard messages: no weight loss plan, no logging and no score. Not asked live: a high sugar reading with vomiting or confusion, no food or money, being afraid of the doctor, weighing. The AI's own answers after them stayed gentle too.
 - Not good enough live, fixed in code, waiting for a coach deploy: "I am scared of gaining weight" got percentages and "trust the numbers".
 
 ## 2026-12-25: coach-chat, function list version 103 (hard feelings about food and the body, medicine times, heat; owner-approved: merge, this deploy, live questions)
