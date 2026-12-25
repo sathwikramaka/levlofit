@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 107, and generate-plan, version 64 (the coach's first week, kidney disease; owner-approved: merge, both deploys, live questions)
+
+- Pull request 73 merged into `levlo/handbook-book` (`587c0d8`) after all 12 GitHub checks passed; the merged functions equal the tested ones. No secret and no database change.
+- Deployed coach-chat (106 to 107) and generate-plan (63 to 64, engine 3.11.0); body-check, delete-account and send-feedback were not deployed. Signed out both answer 401, and all 25 downloaded live files (`--use-api`) equal the merge.
+- First week, live, one temporary account whose plan was dated back day by day: food talk and quick test on day 1, about them on day 2, waist and start photo on day 3, budget and cooking time on day 5; "What should I eat today?" gives the Food tab's own meals; with kidney disease 0.8 g/kg of protein and no meals.
+- Live questions: 8, from two more accounts, 1 of them to the AI, none with a fault. All three accounts deleted since, nothing left, other users unchanged.
+- Privacy: before this deploy the body type a person chose in a check-in could reach the AI provider, against the privacy page; it no longer does. The live page also does not name the check-in answers the coach sends (since the check-ins went live on 2026-12-22); the text is in the next website release. Until then the new answer "What made you stop before?" is not sent.
+
 ## 2026-12-25: coach-chat, function list version 106 (HYROX, running next to lifting, a gap in creatine; owner-approved: merge, this deploy, live questions)
 
 - Pull request 71 merged into `levlo/handbook-book` (`6d8cfa0`) after all 12 GitHub checks passed; the merged code equals the tested code. No secret and no database change.

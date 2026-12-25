@@ -48,7 +48,16 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   );
 }
 
-/** Floating contact button, message panel with success and error states, and a discard confirmation. */
+/** Opens the message panel, from the footer and the phone menu. */
+export function ContactLink({ className = "" }: { className?: string }) {
+  return (
+    <button type="button" onClick={() => dispatchEvent(new Event("open-contact"))} className={className}>
+      Contact
+    </button>
+  );
+}
+
+/** The message panel with success and error states, and a discard confirmation. */
 export function Contact() {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -109,22 +118,10 @@ export function Contact() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Contact Levlofit"
-        className="no-print group fixed right-4 bottom-4 z-30 flex h-12 w-12 items-center justify-center gap-2.5 rounded-xl bg-ink text-[14px] sm:right-6 sm:bottom-6 sm:w-auto sm:justify-start sm:pr-4 sm:pl-3.5 font-semibold text-on-ink transition-transform duration-500 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-          <path d="M4 5h16v11H8l-4 3.5V5Z" />
-        </svg>
-        <span className="hidden sm:inline">Contact</span>
-      </button>
-
       <div
         onClick={requestClose}
         aria-hidden={!open}
-        className={`fixed inset-0 z-[56] bg-bg/60 backdrop-blur-sm transition-opacity duration-300 ease-spring ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-[56] bg-[#0e0e10]/60 transition-opacity duration-200 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
         role="dialog"
@@ -132,11 +129,11 @@ export function Contact() {
         aria-labelledby="contact-title"
         aria-hidden={!open}
         inert={!open}
-        className={`fixed right-0 bottom-0 z-[57] flex w-full flex-col rounded-t-3xl border border-line bg-surface p-6 transition-transform duration-700 ease-spring sm:right-6 sm:bottom-6 sm:w-[420px] sm:rounded-3xl ${open ? "translate-y-0" : "pointer-events-none translate-y-[110%]"}`}
+        className={`fixed right-0 bottom-0 z-[57] flex w-full flex-col rounded-t-3xl border border-line bg-surface p-6 transition-transform duration-[450ms] ease-spring sm:right-6 sm:bottom-6 sm:w-[420px] sm:rounded-3xl ${open ? "translate-y-0" : "pointer-events-none translate-y-[110%]"}`}
       >
         <div className="flex items-start justify-between">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Contact</p>
+            <p className="text-[14px] font-semibold text-muted">Contact</p>
             <h2 id="contact-title" className="mt-2 text-[24px] font-bold tracking-tight">
               Talk to us
             </h2>
@@ -211,7 +208,7 @@ export function Contact() {
               type="submit"
               tabIndex={open ? 0 : -1}
               disabled={state.kind === "sending"}
-              className="h-12 rounded-xl bg-accent text-[16px] font-bold text-on-accent transition-transform duration-300 ease-spring active:scale-[0.98] disabled:opacity-60"
+              className="press h-12 rounded-full bg-accent text-[16px] font-bold text-on-accent transition-transform duration-300 ease-spring active:scale-[0.98] disabled:opacity-60"
             >
               {state.kind === "sending" ? "Sending" : "Send message"}
             </button>
@@ -225,7 +222,7 @@ export function Contact() {
         aria-modal="true"
         aria-labelledby="discard-title"
         aria-hidden={!confirm}
-        className={`fixed inset-0 z-[58] grid place-items-center bg-bg/60 px-4 backdrop-blur-sm transition-opacity duration-300 ease-spring ${confirm ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-[58] grid place-items-center bg-bg/90 px-4 transition-opacity duration-300 ease-spring ${confirm ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <div className={`w-full max-w-sm rounded-2xl border border-line bg-surface p-6 transition-transform duration-500 ease-spring ${confirm ? "scale-100" : "scale-95"}`}>
           <h3 id="discard-title" className="text-[20px] font-bold tracking-tight">
@@ -233,10 +230,10 @@ export function Contact() {
           </h3>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">What you typed has not been sent. It will be lost.</p>
           <div className="mt-6 flex justify-end gap-3">
-            <button type="button" tabIndex={confirm ? 0 : -1} onClick={() => setConfirm(false)} className="h-11 rounded-xl border border-ink px-4 text-[15px] font-semibold">
+            <button type="button" tabIndex={confirm ? 0 : -1} onClick={() => setConfirm(false)} className="press h-11 rounded-full border border-ink px-5 text-[15px] font-semibold">
               Keep writing
             </button>
-            <button type="button" tabIndex={confirm ? 0 : -1} onClick={reset} className="h-11 rounded-xl bg-danger px-4 text-[15px] font-semibold text-bg">
+            <button type="button" tabIndex={confirm ? 0 : -1} onClick={reset} className="press h-11 rounded-full bg-danger px-5 text-[15px] font-semibold text-bg">
               Discard
             </button>
           </div>

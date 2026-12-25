@@ -171,21 +171,21 @@ void main() {
       await _show(tester, tabForTest('hybrid', hybridPlan, logged: {mon}, goalByDay: {mon: 'strength'}));
       expect(find.text('Hybrid training'), findsWidgets);
       expect(find.text('Strength and running in one week.'), findsOneWidget);
-      expect(find.text('YOUR HYBRID WEEK'), findsOneWidget);
+      expect(find.text('Your hybrid week'), findsOneWidget);
       expect(find.text('Lift'), findsNWidgets(3));
       expect(find.text('Run'), findsOneWidget);
       expect(find.text('Rest'), findsNWidgets(3));
       expect(find.text('Strength: 1 of 3 sessions'), findsOneWidget);
       expect(find.text('Running: 0 of 1 run'), findsOneWidget);
-      for (final g in ['WHAT THE RESEARCH SAYS', 'LEVLOFIT TIPS', 'SAFETY', 'GO DEEPER IN THE HANDBOOK', 'SOURCES']) {
+      for (final g in ['What the research says', 'Levlofit tips', 'Safety', 'Go deeper in the Handbook', 'Sources']) {
         expect(find.text(g), findsOneWidget, reason: g);
       }
       expect(find.text(hybridNotReviewed), findsOneWidget);
       // Evidence tags: 8 cited (6 research and 2 safety lines), 1 experts differ, 1 limited, 6 tips.
-      expect(find.text('CITED'), findsNWidgets(8));
-      expect(find.text('EXPERTS DIFFER'), findsOneWidget);
-      expect(find.text('LIMITED EVIDENCE'), findsOneWidget);
-      expect(find.text('LEVLOFIT TIP'), findsNWidgets(6));
+      expect(find.text('Cited'), findsNWidgets(8));
+      expect(find.text('Experts differ'), findsOneWidget);
+      expect(find.text('Limited evidence'), findsOneWidget);
+      expect(find.text('Levlofit tip'), findsNWidgets(6));
       // The hybrid plan offers no switch.
       expect(find.byType(FilledButton), findsNothing);
     });
@@ -195,7 +195,7 @@ void main() {
       await _show(tester, tabForTest('hybrid', strengthOnly, onSwitch: (g) => asked = g));
       expect(find.text('Add running to your strength plan'), findsOneWidget);
       expect(find.textContaining('Running is added to your goals for you.'), findsOneWidget);
-      expect(find.text('YOUR HYBRID WEEK'), findsNothing);
+      expect(find.text('Your hybrid week'), findsNothing);
       expect(find.byType(FilledButton), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Add running to my plan'));
       expect(asked, ['strength', 'running']);
@@ -225,7 +225,7 @@ void main() {
 
     testWidgets('the sources list opens with full citations', (tester) async {
       await _show(tester, tabForTest('hybrid', hybridPlan));
-      await tester.tap(find.text('SOURCES'));
+      await tester.tap(find.text('Sources'));
       await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('doi:10.1007/s40279-021-01587-7'), findsOneWidget);
       expect(find.textContaining('doi:10.1136/bjsports-2020-102955'), findsOneWidget);
@@ -254,7 +254,7 @@ void main() {
           testWidgets('lays out at 360 dp, ${scale}x text, ${dark ? 'dark' : 'light'}: ${plan.key}', (tester) async {
             await _show(tester, tabForTest('hybrid', plan.value), scale: scale, dark: dark);
             expect(tester.takeException(), isNull);
-            await tester.tap(find.text('SOURCES'));
+            await tester.tap(find.text('Sources'));
             await tester.pump(const Duration(seconds: 1));
             expect(tester.takeException(), isNull);
           });

@@ -13,6 +13,9 @@ void main() {
     expect(sessionStart(DateTime(2026, 11, 11, 14, 0).toIso8601String(), now), now);
     expect(sessionStart(null, now), now);
     expect(sessionStart('rubbish', now), now);
+    expect(sessionOpen(DateTime(2026, 11, 11, 18, 0).toIso8601String(), now), isTrue, reason: 'Today says Continue');
+    expect(sessionOpen(DateTime(2026, 11, 10, 18, 0).toIso8601String(), now), isFalse);
+    expect(sessionOpen(null, now), isFalse);
   });
 
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);

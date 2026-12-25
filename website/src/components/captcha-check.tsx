@@ -81,7 +81,7 @@ export function CaptchaCheck() {
         {state === "off" && "The check is not switched on yet. Go back to Levlofit and try again later."}
       </p>
       {state === "done-app" && (
-        <a href={link} className="mt-4 inline-block rounded-xl bg-accent px-5 py-3 font-semibold text-on-accent">
+        <a href={link} className="mt-4 inline-block rounded-full bg-accent px-6 py-3 font-semibold text-on-accent">
           Back to Levlofit
         </a>
       )}

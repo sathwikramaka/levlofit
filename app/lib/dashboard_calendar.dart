@@ -202,7 +202,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
                 if (trained) Align(alignment: Alignment.centerLeft, child: TextButton.icon(style: flushTextButton, onPressed: () => _editHowItWent(day), icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit length, effort and pain'))),
                 if (measures.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Text('BODY', style: monoLabel(context)),
+                  Text('Body', style: monoLabel(context)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 18, runSpacing: 6, children: [
                     for (final (label, v) in measures)
@@ -238,7 +238,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
       subtitle: 'Every day you trained, weighed in, measured or took a photo. Tap a day for details.',
       children: [
         SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('Month')), ButtonSegment(value: true, label: Text('Week'))],
+          segments: const [ButtonSegment(value: false, label: SegmentLabel('Month')), ButtonSegment(value: true, label: SegmentLabel('Week'))],
           selected: {_week},
           showSelectedIcon: false,
           onSelectionChanged: (s) {
@@ -254,7 +254,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(label, style: t.titleMedium),
-                  Text(_loading ? ' ' : '$training SESSION${training == 1 ? '' : 'S'}', style: monoLabel(context).copyWith(fontSize: 10, color: c.tertiary)),
+                  Text(_loading ? ' ' : '$training session${training == 1 ? '' : 's'}', style: monoLabel(context).copyWith(fontSize: 10, color: c.tertiary)),
                 ]),
               ),
               IconButton(tooltip: 'Previous', onPressed: () => _shift(-1), icon: const Icon(LvIcons.caretLeft, size: 20)),

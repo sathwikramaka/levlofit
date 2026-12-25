@@ -20,19 +20,19 @@ const DownloadIcon = () => (
   </svg>
 );
 
-/** The main download button; [compact] for the hero. */
-export function DownloadButton({ compact = false }: { compact?: boolean }) {
-  const base = `inline-flex h-12 items-center gap-3 rounded-xl px-5 text-[16px] font-bold transition-transform duration-300 ease-spring ${compact ? "" : "sm:h-14 sm:px-7 sm:text-[17px]"}`;
+/** The main download button: orange on the page, graphite on an orange scene. */
+export function DownloadButton({ onOrange = false }: { onOrange?: boolean }) {
+  const base = "press inline-flex h-14 items-center gap-3 rounded-full px-7 text-[17px] font-bold";
   if (!apk.url) {
     return (
-      <span aria-disabled className={`${base} cursor-not-allowed border border-line bg-surface text-muted`}>
+      <span aria-disabled className={`${base} cursor-not-allowed border border-line text-muted`}>
         <DownloadIcon />
         Android download coming soon
       </span>
     );
   }
   return (
-    <a href={apk.url} download className={`${base} bg-accent text-on-accent active:scale-[0.98]`}>
+    <a href={apk.url} download className={`${base} ${onOrange ? "bg-ink text-on-ink" : "bg-accent text-on-accent"}`}>
       <DownloadIcon />
       Download for Android
     </a>
@@ -45,7 +45,7 @@ export function IPhoneButton() {
   return (
     <a
       href={webAppUrl}
-      className="inline-flex h-12 items-center rounded-xl border border-ink px-5 text-[16px] font-semibold transition-colors duration-300 ease-spring hover:bg-ink hover:text-on-ink"
+      className="press inline-flex h-14 items-center rounded-full border-2 border-ink px-7 text-[17px] font-bold hover:bg-ink hover:text-on-ink"
     >
       Open on iPhone
     </a>
@@ -54,35 +54,36 @@ export function IPhoneButton() {
 
 export function DownloadSection() {
   return (
-    <section id="download" className="border-y border-line bg-surface/50">
-      <div data-reveal className="mx-auto max-w-6xl px-4 py-28 text-center sm:px-6 sm:py-36">
-        <p className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Get the app</p>
-        <h2 className="mx-auto mt-4 max-w-[16ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">
-          {webAppUrl ? "Get Levlofit on Android or iPhone." : "Download Levlofit for Android."}
+    <section id="download" className="scene-orange" data-tone="orange" aria-labelledby="download-title">
+      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-36">
+        <h2 id="download-title" className="font-display text-[clamp(44px,10.5vw,150px)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance">
+          Start where you are
         </h2>
-        <div className="mt-10 flex justify-center">
-          <DownloadButton />
-        </div>
+        <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-2 lg:gap-20">
+        <div>
+        <h3 className="mb-6 text-[22px] font-bold">On Android</h3>
+        <DownloadButton onOrange />
         {(apk.version || apk.size) && (
-          <p className="mt-5 text-[14px] text-muted">{[apk.version && `Version ${apk.version}`, apk.size].filter(Boolean).join("  ·  ")}</p>
+          <p className="mt-6 text-[15px] font-semibold">{[apk.version && `Version ${apk.version}`, apk.size].filter(Boolean).join(", ")}</p>
         )}
         {apk.url && (
-          <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed">
             Needs Android 7.0 or newer. Open the file after it downloads and allow your browser to install apps when Android asks. Updates install over it
             and keep your data.{" "}
-            <a href="/privacy" className="underline underline-offset-4">Privacy</a> ·{" "}
+            <a href="/privacy" className="underline underline-offset-4">Privacy</a>,{" "}
             <a href="/delete-account" className="underline underline-offset-4">Delete your account</a>
           </p>
         )}
         {apk.sha256 && (
-          <p className="mx-auto mt-3 max-w-md text-[12px] leading-relaxed break-all text-muted">
-            SHA-256: <span className="font-mono">{apk.sha256}</span>
+          <p className="mt-3 max-w-md text-[12px] leading-relaxed break-all">
+            SHA-256: {apk.sha256}
           </p>
         )}
+        </div>
         {webAppUrl && (
-          <div className="mx-auto mt-14 max-w-md rounded-2xl border border-line bg-surface p-6 text-left">
-            <h3 className="text-[18px] font-bold">On iPhone or iPad</h3>
-            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed text-muted">
+          <div>
+            <h3 className="text-[22px] font-bold">On iPhone or iPad</h3>
+            <ol className="mt-3 list-decimal max-w-md space-y-1.5 pl-5 text-[17px] leading-relaxed">
               <li>
                 Open{" "}
                 <a href={webAppUrl} className="font-semibold text-ink underline underline-offset-4">
@@ -93,11 +94,12 @@ export function DownloadSection() {
               <li>Tap Share, then Add to Home Screen.</li>
               <li>Open Levlofit from your Home Screen and sign in with the same account.</li>
             </ol>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted">
-              Same plans, account and data as Android. Not on iPhone yet: phone reminders when the app is closed, and step counts.
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed">
+              Same plans, account and data as Android. Not on iPhone yet: the coach’s messages, other phone reminders, and step counts.
             </p>
           </div>
         )}
+        </div>
       </div>
     </section>
   );

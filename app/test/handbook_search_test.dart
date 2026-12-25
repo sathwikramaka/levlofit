@@ -10,7 +10,7 @@ void main() {
     ];
     expect(searchChapters(rows, '').length, 3);
     expect(searchChapters(rows, 'protein').map((r) => r['id']), [2, 3], reason: 'title match first, then text');
-    expect(searchChapters(rows, 'WARM').map((r) => r['id']), [1]);
+    expect(searchChapters(rows, 'Warm').map((r) => r['id']), [1]);
     expect(searchChapters(rows, 'warm-up').map((r) => r['id']), [1]);
     expect(searchChapters(rows, 'creatine powder').map((r) => r['id']), [3]);
     expect(searchChapters(rows, 'rein'), isEmpty, reason: 'a word matches from its start, not inside another');

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb, kReleaseMode, visibleForTesting;
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode, visibleForTesting;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show MethodChannel, SystemUiOverlayStyle, rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -117,6 +117,40 @@ void setThemeMode(ThemeMode mode) {
   prefs.setString('theme', mode.name);
 }
 
+/// The phone's own bars in the app's theme: without it, Android draws a dark bar under a light screen on phones with
+/// the three-button bar.
+SystemUiOverlayStyle systemBars(ThemeData t) => (t.brightness == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: t.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: t.brightness == Brightness.light ? Brightness.dark : Brightness.light,
+    );
+
+class SystemBars extends StatefulWidget {
+  const SystemBars({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<SystemBars> createState() => _SystemBarsState();
+}
+
+class _SystemBarsState extends State<SystemBars> {
+  Brightness? _sent;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final b = Theme.of(context).brightness;
+    if (b == _sent || kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    _sent = b;
+    final page = (b == Brightness.light ? lightTheme : darkTheme).scaffoldBackgroundColor;
+    // Android 15 and newer colour the three-button bar from the window's background (MainActivity.kt).
+    unawaited(const MethodChannel('levlofit/window').invokeMethod<void>('background', page.toARGB32()).catchError((_) {}));
+  }
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion(value: systemBars(Theme.of(context)), child: widget.child);
+}
+
 class LevloApp extends StatelessWidget {
   const LevloApp({super.key});
 
@@ -130,7 +164,7 @@ class LevloApp extends StatelessWidget {
           darkTheme: darkTheme,
           themeMode: mode,
           // The splash sits over the app while the Gate loads underneath, so it never adds waiting time.
-          builder: (context, child) => Splash(child: child!),
+          builder: (context, child) => SystemBars(child: Splash(child: child!)),
           home: const Gate(),
         ),
       );
@@ -183,17 +217,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     Widget row(IconData icon, String title, String body, Widget action) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: EdgeInsets.zero,
           child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, color: c.onSurface, size: 20),
-              ),
+              Icon(icon, color: c.onSurface, size: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -242,9 +271,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 row(
                   Icons.alarm,
                   'Reminders on time',
-                  'So the reminders you add yourself arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
+                  'So your coach\'s messages and your own reminders arrive on the minute. This is a system setting, not a pop-up: the button opens Android\'s '
                       'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
-                      'possibly a few minutes late, and some phones may hold them briefly to save battery either way.',
+                      'possibly late, now and then by up to an hour, and some phones may hold them briefly to save battery either way.',
                   timing == ReminderTiming.exact
                       ? Text('On', style: t.labelLarge?.copyWith(color: c.tertiary))
                       : OutlinedButton(onPressed: Reminders.requestExactTiming, child: const Text('Open Alarms & reminders')),
@@ -253,7 +282,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   Text('Asked when needed', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
               row(Icons.lock_outline, 'Your data', 'Your plan, logs and photos are stored in your own account, protected so only you can read them. Delete your account any time from Profile.',
                   Text('Always on', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
-              const SizedBox(height: 10),
+              const SizedBox(height: 24),
               FilledButton(onPressed: _finish, child: const Text('Continue')),
             ])),
           ),
@@ -337,7 +366,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
 /// What the start screen says when the account could not be loaded. Only a network failure is "could not reach"; a
 /// server refusal (for example an account that no longer exists) says so and points to signing out.
 @visibleForTesting
-String gateLoadError(Object error) => error is PostgrestException || error is AuthException
+String gateLoadError(Object error) => serverAnswered(error)
     ? 'Could not load your account. Try again, or sign out and sign in again.'
     : 'Could not reach Levlofit. Check your connection.';
 
@@ -385,15 +414,32 @@ class _GateState extends State<Gate> {
   }
 
   Future<bool> _loadOnboarded() async {
+    final id = _userId!;
+    final server = _serverOnboarded(id);
     try {
-      // Self-heal a missing profile row (RLS: own id only, id column only; no-op when it exists).
-      await supabase.from('profiles').upsert({'id': _userId}, ignoreDuplicates: true).timeout(const Duration(seconds: 8));
-      return (await supabase.from('profiles').select('onboarding_complete').eq('id', _userId!).single())['onboarding_complete'] as bool;
+      return await server.timeout(savedCopyAfter);
     } catch (e) {
-      // No connection, but this phone holds a plan from an earlier visit: open it read-only (offline_cache.dart).
-      if (e is! PostgrestException && e is! AuthException && await hasOfflineRows(_userId!)) return true;
-      rethrow;
+      if (serverAnswered(e)) rethrow;
+      // No or slow connection, but this phone holds a plan from an earlier visit: open it (offline_cache.dart). What the
+      // server says later still counts, such as an account that is gone.
+      if (!await hasOfflineRows(id)) return server;
+      void answer(Future<bool> Function() said) {
+        if (mounted && _userId == id) setState(() { _onboarded = said(); });
+      }
+
+      unawaited(server.then((done) {
+        if (!done) answer(() async => false);
+      }, onError: (Object e) {
+        if (serverAnswered(e)) answer(() async => throw e);
+      }));
+      return true;
     }
+  }
+
+  Future<bool> _serverOnboarded(String id) async {
+    // Self-heal a missing profile row (RLS: own id only, id column only; no-op when it exists).
+    await supabase.from('profiles').upsert({'id': id}, ignoreDuplicates: true).timeout(const Duration(seconds: 8));
+    return (await supabase.from('profiles').select('onboarding_complete').eq('id', id).single().timeout(const Duration(seconds: 8)))['onboarding_complete'] as bool;
   }
 
   @override

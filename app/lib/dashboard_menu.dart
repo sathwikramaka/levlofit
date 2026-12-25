@@ -1,159 +1,72 @@
-// The side menu and the Workout page, plus the shared page frame. Diet, Calendar and Progress live in dashboard_diet.dart,
+// The person's own page ("You") and the Workout page, plus the shared page frame. Diet, Calendar and Progress live in dashboard_diet.dart,
 // dashboard_calendar.dart and dashboard_progress.dart (split out on 2026-12-03, code unchanged).
 // A part of dashboard.dart so the pages share its plan helpers (schedule, tiles, sheets) without exporting them.
 // Calendar and Progress take their shape from the owner's earlier APS project (ideas only, rebuilt here):
 // a calendar of marks with a day drawer, and a progress page that answers "is this working?" before anything else.
 part of 'dashboard.dart';
 
-/// Three lines of unequal length; the short ones stretch under the finger.
-/// Levlofit AI, from the top of the main pages. It never floats over content.
-/// Whether the floating Levlofit AI button shows (Settings); Levlofit AI stays in More either way.
-final coachFabShown = ValueNotifier<bool>(() {
-  try {
-    return prefs.getBool('coach_fab_shown') ?? true;
-  } catch (_) {
-    return true;
-  }
-}());
-
-/// The floating Levlofit AI button on Today, Workout, Diet and Progress: the Levlofit AI robot (FitBotPainter, the
-/// same one that greets you in the chat) on a round dark badge, bobbing and blinking, with a soft orange ring that
-/// pulses out now and then (owner request 2026-11-12: the AI icon as before, no text). Still with reduced motion.
-class CoachFab extends StatefulWidget {
-  const CoachFab({super.key});
-
-  @override
-  State<CoachFab> createState() => _CoachFabState();
-}
-
-class _CoachFabState extends State<CoachFab> with SingleTickerProviderStateMixin {
-  late final _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    MediaQuery.disableAnimationsOf(context) ? _loop.stop() : _loop.repeat();
-  }
-
-  @override
-  void dispose() {
-    _loop.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    const size = 62.0;
-    return Tooltip(
-      message: 'Levlofit AI',
-      child: Semantics(
-        button: true,
-        label: 'Ask Levlofit AI',
-        excludeSemantics: true,
-        child: SizedBox(
-          width: size + 22,
-          height: size + 22,
-          child: AnimatedBuilder(
-            animation: _loop,
-            builder: (context, _) {
-              final p = (_loop.value * 2).clamp(0.0, 1.0); // the ring grows in the first half of each loop
-              return Stack(alignment: Alignment.center, children: [
-                Container(
-                  width: size + 20 * p,
-                  height: size + 20 * p,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent.withValues(alpha: 0.5 * (1 - p)), width: 2)),
-                ),
-                Material(
-                  color: c.secondary,
-                  shape: const CircleBorder(),
-                  elevation: 6,
-                  shadowColor: Colors.black.withValues(alpha: 0.4),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      openCoach(context);
-                    },
-                    child: SizedBox(
-                      width: size,
-                      height: size,
-                      child: CustomPaint(painter: FitBotPainter(t: _loop.value, face: c.surface, ink: c.secondary)),
-                    ),
-                  ),
-                ),
-              ]);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Everything that is not used every day, in plain groups. Tabs on the bottom bar are not repeated here.
+/// "You", behind the profile button on Today: the profile, and everything that is not used every day, in plain groups.
+/// The five tabs are not repeated here.
 class _MoreScreen extends StatelessWidget {
-  const _MoreScreen({required this.onOpen});
+  const _MoreScreen({this.data, required this.onOpen});
+  final _Data? data; // null until the plan has loaded
   final ValueChanged<_Tab> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    Widget row(IconData icon, String label, VoidCallback onTap, [Area area = Area.neutral]) => InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    final t = Theme.of(context).textTheme;
+    Widget row(String label, String detail, _Tab tab) => _LinkRow(title: label, detail: detail, onTap: () {
+          HapticFeedback.selectionClick();
+          onOpen(tab);
+        });
+    Widget group(String title, List<Widget> rows) => Padding(
+          padding: const EdgeInsets.only(top: 32),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(title, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)), ...rows]),
+        );
+    final name = data?.name ?? '';
+    return _Page(title: name.isEmpty ? 'You' : name, bar: 'You', remember: true, children: [
+      InkWell(
+        onTap: () => onOpen(_Tab.profile),
+        child: Semantics(
+          button: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
             child: Row(children: [
-              IconTile(icon, area: area, size: 36),
-              const SizedBox(width: 14),
-              Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
+              UserAvatar(name: name, avatar: data?.profile['avatar'] as String?, photoUrl: data?.profile['avatar_url'] as String?, size: 56),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Your profile', style: t.titleMedium),
+                  Text('Details, picture and account', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+                ]),
+              ),
               Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
             ]),
           ),
-        );
-    Widget group(String title, List<Widget> rows) => Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(title, style: monoLabel(context))),
-            Material(
-              color: c.surface,
-              borderRadius: BorderRadius.circular(cardRadius),
-              clipBehavior: Clip.antiAlias,
-              child: Column(children: [
-                for (final (i, r) in rows.indexed) ...[
-                  if (i > 0) Divider(height: 1, indent: 66, color: c.outline),
-                  r,
-                ],
-              ]),
-            ),
-          ]),
-        );
-    return _Page(title: 'More', children: [
-      group('COACH AND LEARN', [
-        row(LvIcons.sparkle, 'Levlofit AI', () => openCoach(context), Area.reward),
-        row(LvIcons.bookOpen, 'Handbook', () => onOpen(_Tab.handbook), Area.sleep),
-        row(LvIcons.personSimpleRun, 'Exercise library', () => onOpen(_Tab.library), Area.move),
-        row(LvIcons.lightbulb, 'Glossary', () => onOpen(_Tab.glossary), Area.mind),
+        ),
+      ),
+      group('Learn', [
+        row('Handbook', 'Why the plan is built this way', _Tab.handbook),
+        row('Exercise library', 'Every move, with pictures', _Tab.library),
+        row('Glossary', 'Gym words in plain English', _Tab.glossary),
       ]),
-      group('TRAINING', [
-        row(LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), Area.move),
-        row(LvIcons.barbell, 'Hybrid training', () => onOpen(_Tab.hybrid), Area.move),
-        row(LvIcons.calendarBlank, 'Calendar', () => onOpen(_Tab.calendar), Area.move),
-        row(LvIcons.checkCircle, 'Habits', () => onOpen(_Tab.habits), Area.mind),
+      group('Training', [
+        row('Protocol', 'The rules behind your sessions', _Tab.protocol),
+        row('Hybrid training', 'Strength and running in one week', _Tab.hybrid),
+        row('Calendar', 'Every day you have logged', _Tab.calendar),
+        row('Habits', 'Small things, ticked by the day', _Tab.habits),
       ]),
-      group('FOOD AND BODY', [
-        row(LvIcons.forkKnife, 'Food diary', () => onOpen(_Tab.foodDiary), Area.food),
-        row(LvIcons.bowlFood, 'Food library', () => onOpen(_Tab.foods), Area.food),
-        row(LvIcons.drop, 'Water', () => onOpen(_Tab.hydration), Area.water),
-        row(LvIcons.scales, 'BMI calculator', () => onOpen(_Tab.bmi), Area.water),
+      group('Food and body', [
+        row('Food diary', 'What you ate, in grams', _Tab.foodDiary),
+        row('Food library', 'Indian foods with their numbers', _Tab.foods),
+        row('Water', 'Glasses today', _Tab.hydration),
+        row('BMI calculator', 'And what it cannot tell you', _Tab.bmi),
       ]),
-      group('ACCOUNT', [
-        row(LvIcons.timer, 'Reminders', () => onOpen(_Tab.reminders)),
-        row(LvIcons.userCircle, 'Profile', () => onOpen(_Tab.profile)),
-        row(LvIcons.gear, 'Settings', () => onOpen(_Tab.settings)), // its own row, not inside Profile (owner, 2026-11-12)
+      group('App', [
+        row('Reminders', 'Which messages, and when', _Tab.reminders),
+        row('Settings', 'Look, privacy and your data', _Tab.settings), // its own row, not inside Profile (owner, 2026-11-12)
       ]),
     ]);
   }
@@ -164,9 +77,11 @@ class _MoreScreen extends StatelessWidget {
 /// Shared page frame: big title, content, readable width. As the page scrolls, the big title fades away and the
 /// same title settles into the top bar, so the page always says where you are (a large-title collapse).
 class _Page extends StatefulWidget {
-  const _Page({required this.title, required this.children, this.subtitle});
+  const _Page({required this.title, required this.children, this.subtitle, this.bar, this.remember = false});
   final String title;
+  final String? bar; // the short name for the bar once a sentence of a title has scrolled away
   final String? subtitle;
+  final bool remember; // back from a page opened here returns to the same row
   final List<Widget> children;
 
   @override
@@ -186,27 +101,28 @@ class _PageState extends State<_Page> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final title = widget.title, subtitle = widget.subtitle;
-    final onBar = context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBar ?? false;
     return Scaffold(
       appBar: AppBar(
         leading: const _ShellMenu(),
         title: ValueListenableBuilder(
           valueListenable: _collapse,
           builder: (_, p, child) => Opacity(opacity: p, child: Transform.translate(offset: Offset(0, 8 * (1 - p)), child: child)),
-          child: Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          child: Text(widget.bar ?? title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         ),
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: NotificationListener<ScrollUpdateNotification>(
+          child: NotificationListener<Notification>(
             onNotification: (n) {
-              if (n.depth == 0 && n.metrics.axis == Axis.vertical) _collapse.value = (n.metrics.pixels / 44).clamp(0.0, 1.0);
+              // The metrics notification is the only one when the list opens at a remembered place.
+              final m = switch (n) { ScrollUpdateNotification(depth: 0) => n.metrics, ScrollMetricsNotification(depth: 0) => n.metrics, _ => null };
+              if (m != null && m.axis == Axis.vertical) _collapse.value = (m.pixels / 44).clamp(0.0, 1.0);
               return false;
             },
             child: ListView(
-              // Room at the end for the floating Levlofit AI button on the bar's pages.
-              padding: EdgeInsets.fromLTRB(20, 0, 20, onBar && title != 'More' ? 104 : 32),
+              key: widget.remember ? PageStorageKey(widget.bar ?? title) : null,
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: staggered([
                 ValueListenableBuilder(
                   valueListenable: _collapse,
@@ -246,7 +162,7 @@ class _HybridCard extends StatelessWidget {
         container: true,
         label: 'Strength and running this week. Strength ${b.strengthDone} of ${b.strengthPlanned}. Running $run.',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('STRENGTH + RUNNING', style: monoLabel(context)),
+          Text('Strength + running', style: monoLabel(context)),
           const SizedBox(height: 8),
           Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleMedium),
           const SizedBox(height: 2),
@@ -289,10 +205,25 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     if (changed == true) widget.onPlanChanged();
   }
 
+  /// The session of day [i] (0 = Monday) with its moves and what joins it, or null on a rest day.
+  ({_Json goal, String name, int level, List<String> ids, List<AddOnBlock> blocks})? _session(int i, WeekPlan week) {
+    final data = widget.data;
+    final s = _sessionOn(data, week, i + 1, data.moves);
+    if (s == null) return null;
+    return (
+      goal: s.goal,
+      name: (s.goal['name'] ?? s.goal['goal']) as String,
+      level: s.goal['startLevel'] as int,
+      ids: s.ids,
+      blocks: s.own ? const [] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), s.ids),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
     final data = widget.data;
     final plan = data.plan;
     final now = DateTime.now();
@@ -300,106 +231,121 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     final today = _day(now);
     final minutes = data.input['sessionMinutes'] as int?;
     final week = weekPlan(plan, sessionMinutes: minutes, estimate: sessionEstimator(data.tier, kitOf(data.profile)));
-    final dayGoal = week.days;
     final goals = (plan['goals'] as List).cast<_Json>();
     final phase = plan['phase'] as _Json?;
     final roadmap = plan['roadmap'] as _Json?;
-    return _Page(
-      title: 'Workout',
-      children: [
-        Text('THIS WEEK  ·  ${dayGoal.length} DAYS${minutes == null ? '' : '  ·  $minutes MIN'}${switch (trainingTimeLabel(plan)) { final l? => '  ·  ${l.toUpperCase()}', _ => '' }}',
-            style: monoLabel(context)),
-        const SizedBox(height: 8),
-        // Day picker, as on the owner's own workout page: any day opens its whole plan below.
-        Row(children: [
-          for (var i = 0; i < 7; i++)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Semantics(
-                  button: true,
-                  selected: _sel == i,
-                  label: '${_days[i]} ${monday.add(Duration(days: i)).day}${dayGoal.containsKey(i + 1) ? ', training' : ', rest'}',
-                  excludeSemantics: true,
-                  child: Material(
-                    color: _sel == i ? c.secondary : c.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _sel = i);
-                      },
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 60), // grows with large text instead of overflowing
-                        child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(_days[i].substring(0, 1), style: t.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: _sel == i ? c.onSecondary : c.onSurfaceVariant)),
-                          Text('${monday.add(Duration(days: i)).day}', style: t.titleSmall?.copyWith(color: _sel == i ? c.onSecondary : c.onSurface)),
-                          const SizedBox(height: 3),
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _logged.contains(monday.add(Duration(days: i)))
-                                  ? progressColor(context)
-                                  : dayGoal.containsKey(i + 1)
-                                  ? c.primary
-                                  : Colors.transparent,
-                            ),
-                          ),
-                        ])),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+    final light = plan['medicalHold'] == true;
+    final injury = data.profile['injuries'] as String?;
+
+    // The week, and the day picked in it.
+    final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
+    final doneWeek = _logged.where((d) => !d.isBefore(monday) && d.isBefore(DateTime(monday.year, monday.month, monday.day + 7))).length;
+    final target = firstWeekTarget(perWeek, doneWeek, week.days.keys, monday, joinedDay());
+    final marks = _weekMarks(logged: _logged, planned: (d) => _sessionOn(data, week, d, data.moves) != null, now: now, since: joinedDay());
+    final day = DateTime(monday.year, monday.month, monday.day + _sel);
+    final isToday = day == today, done = _logged.contains(day);
+    final s = _session(_sel, week);
+    final movedTo = data.moves.where((m) => m.$1 == _sel + 1).map((m) => m.$2).firstOrNull;
+    final kind = s?.goal['kind'] as String? ?? 'strength';
+
+    void open() => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => SessionScreen(
+              title: s!.name,
+              ids: s.ids,
+              level: s.level,
+              blocks: s.blocks,
+              done: done,
+              preview: !isToday,
+              injury: injury,
+              sessionMinutes: minutes,
+              medicalHold: light,
+              kind: kind,
+              gym: data.tier == Tier.gym,
+              onFinish: isToday && !done
+                  ? (spent) async {
+                      final saved = await widget.onToggleToday(s.goal['goal'] as String, spent);
+                      if (saved && mounted) setState(() => _logged = {..._logged, today});
+                      return saved;
+                    }
+                  : null,
             ),
-        ]),
-        const SizedBox(height: 10),
-        _dayTile(context, _sel, week, monday, today, minutes),
-        const SizedBox(height: 8),
-        for (final a in week.addOns)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text(addOnLine(a), style: t.bodyMedium),
           ),
-        for (final n in week.notices)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Text(n, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          ),
+        );
+
+    Widget block(AddOnBlock b) => Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(blockSummary(b), style: t.titleSmall),
+            if (b.ids.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: injury, lighter: light),
+            ],
+          ]),
+        );
+    final lead = s == null ? const <AddOnBlock>[] : liftFirstBlocks(kind, s.blocks);
+
+    return LevelPage(
+      tone: LevelTone.train,
+      off: ((target - doneWeek) / target).clamp(0.0, 1.0),
+      leading: _back(context, LevelTone.train.ink),
+      kicker: '${isToday ? 'Today' : LevelWeek.names[_sel]}, ${day.day} ${_months[day.month - 1]}',
+      title: s != null
+          ? (minutes == null ? s.name : '${s.name}, $minutes\u00a0minutes')
+          : movedTo != null
+              ? 'Session moved to ${LevelWeek.names[movedTo - 1]}'
+              : 'Rest and recover',
+      subtitle: s == null
+          ? (movedTo != null ? null : 'Walk, stretch, sleep well and eat your plan.')
+          : [
+              if (done) 'Done.',
+              s.goal['levelAssessed'] == false ? 'Level not checked yet, so the lightest dose.' : 'Level ${s.level} of 5${switch (data.levels[s.goal['goal']]?['title']) { final String l => ', ${l.toLowerCase()}', _ => '' }}.',
+              ?switch (trainingTimeLabel(plan)) { final l? => 'You train ${l == 'Night' || l == 'Midday' ? 'at' : 'in the'} ${l.toLowerCase()}.', _ => null },
+            ].join(' '),
+      actions: [
+        if (s != null)
+          isToday && !done
+              ? LevelButton(sessionOpen(openSessionStart, now) ? 'Continue' : 'Start workout', tone: LevelTone.train, onPressed: open)
+              : LevelLink('View session', tone: LevelTone.train, onPressed: open),
+      ],
+      children: [
+        LevelHeading('This week', fact: weekSessions(doneWeek, target)),
+        LevelWeek(
+          marks: marks,
+          today: now.weekday - 1,
+          selected: _sel,
+          onDay: (i) {
+            HapticFeedback.selectionClick();
+            setState(() => _sel = i);
+          },
+        ),
+        const SizedBox(height: 14),
+        if (s != null) ...[
+          Text(light ? medicalHoldNotice : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
+          for (final b in lead) block(b),
+          const SizedBox(height: 18),
+          SessionPlanList(ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
+          for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
+          const SizedBox(height: 8),
+        ],
+        for (final a in week.addOns) Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(addOnLine(a), style: t.bodyMedium)),
+        for (final n in week.notices) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(n, style: muted)),
         if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday), days: week.days, monday: monday, since: joinedDay()) case final b?) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           _HybridCard(balance: b, onOpen: widget.onOpenHybrid),
         ] else if (widget.onOpenHybrid != null) ...[
-          const SizedBox(height: 12),
-          _Tile(
-            onTap: widget.onOpenHybrid,
-            child: Row(children: [
-              const IconTile(LvIcons.barbell, area: Area.move, size: 36),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Hybrid training', style: t.titleMedium),
-                  Text('Strength and running in one week', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                ]),
-              ),
-              Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
-            ]),
-          ),
+          const SizedBox(height: 8),
+          _LinkRow(title: 'Hybrid training', detail: 'Strength and running in one week', onTap: widget.onOpenHybrid!),
         ],
-        const SizedBox(height: 16),
-        // A Wrap, so at large text on a narrow phone the button drops under the label instead of overflowing.
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text('YOUR GOALS', style: monoLabel(context)),
-            TextButton.icon(onPressed: widget.onEditGoals, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit goals')),
-          ]),
-        ),
-        const SizedBox(height: 4),
-        for (final (i, g) in goals.indexed) ...[
+        const SizedBox(height: 22),
+        // A Wrap, so at large text on a narrow phone the button drops under the heading instead of overflowing.
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Semantics(header: true, child: Text('Your goals', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+          LevelLink('Edit goals', onPressed: widget.onEditGoals),
+        ]),
+        for (final (i, g) in goals.indexed)
           _GoalCard(
             goal: g,
             primary: i == 0,
@@ -408,8 +354,6 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             onOpen: data.levels[g['goal']] == null ? null : () => _showLevel(context, (g['name'] ?? g['goal']) as String, data.levels[g['goal']]!),
             onCheck: data.levels.containsKey(g['goal']) && g['status'] != 'queued' ? () => _checkLevel(g) : null,
           ),
-          const SizedBox(height: 8),
-        ],
         if (roadmap != null || phase != null) ...[
           const SizedBox(height: 16),
           _Roadmap(roadmap: roadmap, phase: phase),
@@ -419,127 +363,45 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       ],
     );
   }
+}
 
-  /// Today gets the full card with its moves and Start; every other day is one line that opens the session.
-  Widget _dayTile(BuildContext context, int i, WeekPlan week, DateTime monday, DateTime today, int? minutes) {
+/// The back arrow of a level page, only when the page was opened from another one.
+Widget? _back(BuildContext context, Color ink) {
+  final back = context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBack;
+  return back == null ? null : Padding(padding: const EdgeInsets.only(right: 4), child: Transform.translate(offset: const Offset(-12, 0), child: BackButton(color: ink, onPressed: back)));
+}
+
+/// A line that opens another page: words, a hairline and a small arrow, no box.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.title, this.detail, required this.onTap});
+  final String title;
+  final String? detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final data = widget.data;
-    final dayGoal = week.days;
-    final day = monday.add(Duration(days: i));
-    final done = _logged.contains(day);
-    final isToday = day == today;
-    // A session moved with Levlofit AI shows on its new day; the day it left says where it went (swaps.dart).
-    final src = sessionDayFor(i + 1, dayGoal.keys.toSet(), data.moves);
-    final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
-    // A rest day may carry an add-on as its own short session; a training day may carry blocks after it.
-    final own = src == null && movedTo == null && dayGoal[i + 1] == null ? week.addOns.where((a) => a.day == i + 1).firstOrNull : null;
-    final ownBlock = own == null ? null : blocksFor(week, i + 1, data.tier, kitOf(data.profile), const []).first;
-    final g = own == null ? dayGoal[src] : {...own.session, 'name': '${own.name} add-on', 'startLevel': ownBlock!.level};
-    final label = '${isToday ? 'TODAY' : _days[i].toUpperCase()}  ·  ${day.day} ${_months[day.month - 1].toUpperCase()}';
-    if (g == null) {
-      final line = movedTo != null ? 'Session moved to ${_days[movedTo - 1]}' : dayGoal.containsKey(i + 1) ? 'Open session' : 'Rest and recover';
-      return _Tile(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: monoLabel(context)),
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(child: Text(line, style: t.titleLarge)),
-            if (done) Icon(LvIcons.checkCircle, size: 20, color: progressColor(context)),
-          ]),
-          if (movedTo == null && !dayGoal.containsKey(i + 1)) ...[
-            const SizedBox(height: 4),
-            Text('Walk, stretch, sleep well and eat your plan. Training anyway still counts: log it from Today.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          ],
-        ]),
-      );
-    }
-    final name = (g['name'] ?? g['goal']) as String;
-    final level = g['startLevel'] as int;
-    final List<String> ids;
-    if (ownBlock != null) {
-      ids = ownBlock.ids;
-    } else {
-      // Which session of this goal it is (by its planned day), so A and B alternate as on the dashboard.
-      final nth = [for (var d = 1; d < src!; d++) if (dayGoal[d]?['goal'] == g['goal']) d].length;
-      ids = sessionIds(g['kind'] as String? ?? 'strength', data.tier, level, nth, goal: g['goal'] as String?, kit: kitOf(data.profile));
-    }
-    final blocks = own != null ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids);
-    final levelRow = data.levels[g['goal']];
-    final meta = [g['levelAssessed'] == false ? 'Level not assessed, lightest dose' : 'Level $level', if (levelRow != null) levelRow['title'] as String, if (minutes != null) '$minutes min'].join('  ·  ');
-    void open() => Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (_) => SessionScreen(
-              title: name,
-              ids: ids,
-              level: level,
-              blocks: blocks,
-              done: done,
-              injury: data.profile['injuries'] as String?,
-              sessionMinutes: minutes,
-              medicalHold: data.plan['medicalHold'] == true,
-              kind: g['kind'] as String? ?? 'strength',
-              gym: data.tier == Tier.gym,
-              onFinish: isToday && !done
-                  ? (spent) async {
-                      final saved = await widget.onToggleToday(g['goal'] as String, spent);
-                      if (saved && mounted) setState(() => _logged = {..._logged, today});
-                      return saved;
-                    }
-                  : null,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(title, style: t.titleMedium),
+                if (detail != null) Text(detail!, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+              ]),
             ),
-          ),
-        );
-    final light = data.plan['medicalHold'] == true;
-    final lead = liftFirstBlocks(g['kind'] as String? ?? 'strength', blocks);
-    return _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: monoLabel(context)),
-        const SizedBox(height: 6),
-        Row(children: [
-          Expanded(child: Text(name, style: t.titleLarge)),
-          if (done) Text('DONE', style: monoLabel(context).copyWith(color: successColor(context))),
-        ]),
-        const SizedBox(height: 2),
-        Text(meta, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-        const SizedBox(height: 6),
-        Text(light ? medicalHoldNotice : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.',
-            style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        const SizedBox(height: 16),
-        // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
-        for (final b in lead) ...[
-          Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
-          const SizedBox(height: 6),
-          MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: data.profile['injuries'] as String?, lighter: light),
-          const SizedBox(height: 14),
-        ],
-        if (lead.isNotEmpty) ...[
-          Text('THEN  ·  ${name.toUpperCase()}', style: monoLabel(context)),
-          const SizedBox(height: 8),
-        ],
-        SessionPlanList(
-          ids: ids,
-          level: level,
-          kind: g['kind'] as String? ?? 'strength',
-          gym: data.tier == Tier.gym,
-          injury: data.profile['injuries'] as String?,
-          lighter: light,
+            const SizedBox(width: 12),
+            Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
+          ]),
         ),
-        for (final b in blocks.where((b) => !lead.contains(b))) ...[
-          const SizedBox(height: 10),
-          Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
-          if (b.ids.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: data.profile['injuries'] as String?, lighter: light),
-          ],
-        ],
-        const SizedBox(height: 14),
-        SizedBox(
-          width: double.infinity,
-          child: isToday && !done ? FilledButton(onPressed: open, child: const Text('Start workout')) : OutlinedButton(onPressed: open, child: const Text('View session')),
-        ),
-      ]),
+      ),
     );
   }
 }
@@ -582,11 +444,11 @@ String _weekSheet(_Data data) {
   ];
   for (var i = 0; i < 7; i++) {
     final day = monday.add(Duration(days: i));
-    final head = '${_days[i]} ${day.day} ${_months[day.month - 1]}${day == today ? ' (today)' : ''}';
+    final head = '${_days[i].toUpperCase()} ${day.day} ${_months[day.month - 1]}${day == today ? ' (today)' : ''}';
     final session = _sessionOn(data, week, i + 1, data.moves);
     if (session == null) {
       final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
-      out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1]}' : 'rest day'}');
+      out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1].toUpperCase()}' : 'rest day'}');
       continue;
     }
     final (goal: g, :ids, :own) = session;
@@ -618,69 +480,61 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final muted = t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant);
     final queued = goal['status'] == 'queued';
     final level = goal['startLevel'] as int;
-    return Opacity(
-      opacity: queued ? 0.72 : 1,
-      child: _Tile(
-        onTap: onOpen,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: primary ? c.tertiary : null))),
-            if (!queued) Text((goal['sessionsPerWeek'] as int) > 0 ? '${goal['sessionsPerWeek']}x / WK' : '+20 MIN', style: monoLabel(context)),
-          ]),
-          const SizedBox(height: 8),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('L', style: monoNumber(context, size: 16).copyWith(color: c.onSurfaceVariant)),
-            Text('$level', style: monoNumber(context, size: 30)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text((goal['name'] ?? goal['goal']) as String, style: t.titleMedium),
-                if (levelRow != null) Text(levelRow!['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-              ]),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          // Six levels, 0 to 5: where you stand on the ladder.
-          Row(children: [
-            for (var l = 0; l <= 5; l++) ...[
+    final often = goal['sessionsPerWeek'] as int;
+    return Container(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(children: [
               Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(color: l <= level && !queued ? c.primary : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(2)),
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text((goal['name'] ?? goal['goal']) as String, style: t.titleMedium),
+                  Text(
+                    queued
+                        ? 'Waiting. Unlocks when ${goal['unlockWhen']}'
+                        : ['${primary ? 'Main goal' : 'Also training'}, ${often == 0 ? '20 minutes more' : often == 1 ? 'once a week' : '$often times a week'}', if (levelRow != null) levelRow!['title'] as String].join('. '),
+                    style: muted,
+                  ),
+                  if (!queued) ...[
+                    const SizedBox(height: 10),
+                    // Six levels, 0 to 5: where you stand on the ladder.
+                    Semantics(
+                      label: 'Level $level of 5',
+                      excludeSemantics: true,
+                      child: Row(children: [
+                        Text('Level $level', style: t.labelLarge),
+                        const SizedBox(width: 12),
+                        for (var l = 1; l <= 5; l++)
+                          Expanded(
+                            child: Container(
+                              height: 5,
+                              margin: const EdgeInsets.only(right: 4),
+                              decoration: BoxDecoration(color: l <= level ? c.onSurface : c.outlineVariant, borderRadius: BorderRadius.circular(3)),
+                            ),
+                          ),
+                      ]),
+                    ),
+                  ],
+                ]),
               ),
-              if (l < 5) const SizedBox(width: 3),
-            ],
-          ]),
-          if (queued) ...[
-            const SizedBox(height: 10),
-            Row(children: [
-              Icon(LvIcons.timer, size: 16, color: c.onSurfaceVariant),
-              const SizedBox(width: 8),
-              Expanded(child: Text('Unlocks when ${goal['unlockWhen']}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
+              if (onOpen != null) ...[const SizedBox(width: 12), Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant)],
             ]),
-          ],
-          if (onCheck != null) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                style: flushTextButton,
-                onPressed: onCheck,
-                icon: Icon(assessed ? LvIcons.trendUp : LvIcons.checkCircle, size: 16),
-                label: Text(assessed ? 'Ready to level up? Check again' : 'Check my real level'),
-              ),
-            ),
-          ],
-        ]),
-      ),
+          ),
+        ),
+        if (onCheck != null)
+          Transform.translate(offset: const Offset(-10, 0), child: LevelLink(assessed ? 'Ready to level up? Check again' : 'Check my real level', onPressed: onCheck)),
+      ]),
     );
   }
 }
 
-/// The personal step-by-step path, written by Levlofit AI from the plan and the curriculum level checks.
+// The personal step-by-step path, written by Levlofit AI from the plan and the curriculum level checks.
 class _Roadmap extends StatelessWidget {
   const _Roadmap({required this.roadmap, required this.phase});
   final _Json? roadmap, phase;
@@ -691,15 +545,14 @@ class _Roadmap extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final steps = ((roadmap?['steps'] as List?) ?? const []).cast<_Json>();
     return Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(cardRadius),
-      clipBehavior: Clip.antiAlias,
+      type: MaterialType.transparency,
       child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
         shape: const Border(),
         collapsedShape: const Border(),
         title: Text('Your path', style: t.titleMedium),
         subtitle: phase == null ? null : Text(phase!['title'] as String, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: const EdgeInsets.only(bottom: 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (phase?['why'] != null) ...[Text(phase!['why'] as String, style: t.bodyMedium), const SizedBox(height: 14)],

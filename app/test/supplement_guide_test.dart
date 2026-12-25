@@ -43,7 +43,7 @@ void main() {
     expect(id('Omega 3 capsules'), 'omega3');
     expect(id('fish oil'), 'omega3');
     expect(id('Creatine monohydrate'), 'creatine');
-    expect(id('ORS'), 'electrolytes');
+    expect(id('Ors'), 'electrolytes');
     expect(id('Folic acid'), 'folate');
     expect(id('Shilajit'), isNull, reason: 'not in the reference: shown as the person\'s own, unchecked');
   });

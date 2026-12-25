@@ -2,7 +2,9 @@
 // across them, replies that write themselves in, and any sent message can be edited or a reply regenerated.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,14 +14,22 @@ import 'icons.dart';
 import 'main.dart';
 import 'steps.dart' show coachStepsPayload, latestSteps, stepsShareWithCoach;
 import 'swaps.dart';
+import 'tab_names.dart';
 import 'theme.dart';
 
 /// The week's sessions and the day's planned meals as the app shows them, for Levlofit AI (coach-chat parseSheet).
 /// Set by the dashboard (week) and the Diet tab (meals); null until then.
 String? coachWeekSheet, coachMealSheet;
 
-/// Opens Levlofit AI as a floating panel over the current screen, rising from the corner where the
-/// launcher sits. [prompt] starts a new chat with that message already sent.
+/// A question for the coach's tab: the shell opens the tab, and the chat there takes the question, sends it in a new
+/// chat and sets this back to null.
+final coachAsk = ValueNotifier<String?>(null);
+
+/// The tab's chat, so the system back gesture can close its list of chats first (dashboard.dart).
+final coachTab = GlobalKey<ScaffoldState>();
+
+/// Opens Levlofit AI as a panel over a screen that is not one of the tabs, such as a running session.
+/// [prompt] starts a new chat with that message already sent.
 Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -79,60 +89,6 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
       },
     );
 
-/// Levlofit's fitness bot: a rounded head with a sweatband, a dark visor with two eyes that blink, and an
-/// antenna tipped in Levlofit orange. [t] runs 0 to 1 over one idle loop (bob, blink, antenna glow).
-class FitBotPainter extends CustomPainter {
-  const FitBotPainter({required this.t, required this.face, required this.ink});
-  final double t;
-  final Color face, ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final u = size.width / 64; // drawn on a 64-unit grid
-    final bob = math.sin(t * 2 * math.pi) * 1.6 * u;
-    canvas.translate(0, bob);
-    final fill = Paint()..isAntiAlias = true;
-
-    // Antenna with a glowing tip.
-    fill.color = face;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(31 * u, 12 * u, 2 * u, 7 * u), Radius.circular(u)), fill);
-    final glow = 0.5 + 0.5 * math.sin(t * 4 * math.pi);
-    canvas.drawCircle(Offset(32 * u, 11 * u), (3.2 + 1.6 * glow) * u, Paint()..color = accent.withValues(alpha: 0.25 * glow));
-    canvas.drawCircle(Offset(32 * u, 11 * u), 2.6 * u, fill..color = accent);
-
-    // Head and side bolts (ears).
-    fill.color = face;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(13 * u, 21 * u, 4 * u, 12 * u), Radius.circular(2 * u)), fill);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(47 * u, 21 * u, 4 * u, 12 * u), Radius.circular(2 * u)), fill);
-    final head = RRect.fromRectAndRadius(Rect.fromLTWH(16 * u, 18 * u, 32 * u, 28 * u), Radius.circular(10 * u));
-    canvas.drawRRect(head, fill);
-
-    // Sweatband across the forehead.
-    canvas.save();
-    canvas.clipRRect(head);
-    canvas.drawRect(Rect.fromLTWH(16 * u, 22.5 * u, 32 * u, 4.5 * u), fill..color = accent);
-    canvas.restore();
-
-    // Visor with two eyes; a blink near the end of each loop.
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(20 * u, 29 * u, 24 * u, 12 * u), Radius.circular(6 * u)), fill..color = ink);
-    final blink = t > 0.9 && t < 0.95 ? 0.15 : 1.0;
-    final eyeH = 5 * u * blink;
-    for (final x in [25.5 * u, 34.5 * u]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 35 * u - eyeH / 2, 4 * u, eyeH), Radius.circular(2 * u)), fill..color = accent);
-    }
-    // A small smile under the visor.
-    canvas.drawArc(Rect.fromLTWH(28.5 * u, 41.5 * u, 7 * u, 3 * u), 0.2, math.pi - 0.4, false,
-        Paint()
-          ..color = ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6 * u
-          ..strokeCap = StrokeCap.round);
-  }
-
-  @override
-  bool shouldRepaint(FitBotPainter old) => old.t != t || old.face != face || old.ink != ink;
-}
-
 class _Msg {
   _Msg(this.role, this.text, {this.id, this.fresh = false, this.suggestions = const [], this.swap, this.change, this.meal, this.planChange});
   final String role;
@@ -143,6 +99,7 @@ class _Msg {
   final MealProposal? meal; // diary entries for a meal, logged only after the person taps Log it
   final PlanChangeProposal? planChange; // a body goal, pace or days change, applied only after the person confirms
   int? id; // set once the server has saved it; only saved messages can be edited
+  final key = GlobalKey(); // finds the reply on screen (_toEnd)
   bool fresh; // a reply that has just arrived writes itself in once
 
   bool get mine => role == 'user';
@@ -172,8 +129,9 @@ final CoachApi supabaseCoach = (
 );
 
 class CoachScreen extends StatefulWidget {
-  const CoachScreen({super.key, this.prompt, this.api, this.memory, this.swaps});
+  const CoachScreen({super.key, this.prompt, this.inTab = false, this.api, this.memory, this.swaps});
   final String? prompt;
+  final bool inTab; // the Coach tab: nothing to close, and questions come from [coachAsk]
   final CoachApi? api; // tests only; the app uses Supabase
   final MemoryApi? memory; // tests only
   final SwapApi? swaps; // tests only
@@ -196,6 +154,7 @@ class _CoachScreenState extends State<CoachScreen> {
   ({String text, int? editFrom, int cut, String clientMsgId})? _failed; // what to resend after an error, with the same id
   String? _error;
   String? _deleting; // the chat whose deletion is on its way
+  bool _booted = false;
 
   late final CoachApi _api = widget.api ?? supabaseCoach;
   late final MemoryApi _memory = widget.memory ?? supabaseMemory;
@@ -203,21 +162,24 @@ class _CoachScreenState extends State<CoachScreen> {
   bool get _deletingCurrent => _deleting != null && _deleting == _threadId;
 
   static const _starters = [
-    (LvIcons.barbell, 'Walk me through today\'s session'),
-    (LvIcons.forkKnife, 'What should I eat today?'),
-    (LvIcons.lightbulb, 'Why is my plan built this way?'),
-    (LvIcons.arrowsClockwise, 'I missed a session. What now?'),
+    'Walk me through today\'s session',
+    'What should I eat today?',
+    'I missed a session. What now?',
+    'I slept badly. Should I train?',
+    'Why is my plan built this way?',
   ];
 
   @override
   void initState() {
     super.initState();
     _input.addListener(() => setState(() {}));
+    if (widget.inTab) coachAsk.addListener(_onAsk);
     _boot();
   }
 
   @override
   void dispose() {
+    coachAsk.removeListener(_onAsk);
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -235,6 +197,21 @@ class _CoachScreenState extends State<CoachScreen> {
     if (!mounted) return;
     setState(() {});
     if (widget.prompt != null) _send(widget.prompt!);
+    _booted = true;
+    if (widget.inTab) _onAsk();
+  }
+
+  /// A question from another page: its own new chat. While a reply is on its way it waits in the message field.
+  void _onAsk() {
+    final ask = coachAsk.value;
+    if (ask == null || !_booted) return;
+    coachAsk.value = null;
+    if (_busy) {
+      _input.text = ask;
+    } else {
+      _openThread(null);
+      _send(ask);
+    }
   }
 
   /// Phone step totals for this message: only if the person switched on sharing on Today and they were read in
@@ -299,6 +276,7 @@ class _CoachScreenState extends State<CoachScreen> {
     }
     final id = clientMsgId ?? newClientMsgId();
     HapticFeedback.selectionClick();
+    if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) _focus.unfocus(); // room to read the answer
     final at = cut ?? _messages.length;
     setState(() {
       _messages.removeRange(at, _messages.length);
@@ -397,10 +375,20 @@ class _CoachScreenState extends State<CoachScreen> {
         builder: (_) => MemorySheet(api: _memory),
       );
 
-  void _toEnd({bool jump = false}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+  /// To the newest message. A reply longer than the screen stops at its first line, so it is read from the start.
+  /// [grow]: the reply is being written; never pulls back someone who scrolled ahead.
+  void _toEnd({bool jump = false, bool grow = false}) => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_scroll.hasClients) return;
-        if (jump) return _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        _scroll.animateTo(_scroll.position.maxScrollExtent + 120, duration: motion(context, Motion.long), curve: spring);
+        final p = _scroll.position;
+        final last = _messages.lastOrNull;
+        final reply = last == null || last.mine ? null : last.key.currentContext?.findRenderObject();
+        final top = reply == null ? double.infinity : RenderAbstractViewport.of(reply).getOffsetToReveal(reply, 0).offset;
+        if (grow || jump) {
+          final to = math.min(p.maxScrollExtent, top);
+          if (jump || to > p.pixels) _scroll.jumpTo(to);
+          return;
+        }
+        _scroll.animateTo(math.min(p.maxScrollExtent + 120, top), duration: motion(context, Motion.long), curve: spring);
       });
 
   @override
@@ -408,13 +396,10 @@ class _CoachScreenState extends State<CoachScreen> {
     final t = Theme.of(context).textTheme;
     final title = _threadId == null ? 'New chat' : _threads.where((x) => x.id == _threadId).map((x) => x.title).firstOrNull ?? 'Chat';
     final lastAssistant = _messages.lastIndexWhere((m) => !m.mine);
-    // One soft fade from charcoal behind the header into the page (owner request 2026-11-07).
-    final page = Theme.of(context).scaffoldBackgroundColor;
-    final fade = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2E) : charcoal;
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [fade, Color.lerp(page, fade, 0.8)!, Color.lerp(page, fade, 0.35)!, Color.lerp(page, fade, 0.08)!, page], stops: const [0, 0.07, 0.15, 0.22, 0.3])),
-      child: Scaffold(
-      backgroundColor: Colors.transparent,
+    // One flat dark header, no fade: on a small phone the fade ended under the title, pale text on a pale page.
+    final header = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2E) : charcoal;
+    return Scaffold(
+      key: widget.inTab ? coachTab : null,
       drawer: _ChatList(
         threads: _threads,
         current: _threadId,
@@ -429,17 +414,17 @@ class _CoachScreenState extends State<CoachScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: header,
         foregroundColor: cloud,
         leading: Builder(builder: (context) => IconButton(tooltip: 'Your chats', icon: const Icon(LvIcons.list, size: 22), onPressed: () => Scaffold.of(context).openDrawer())),
         titleSpacing: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('LEVLOFIT AI', style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.75))),
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleMedium?.copyWith(color: cloud)),
+          Text('Coach', style: t.titleLarge?.copyWith(color: cloud)),
+          Text(_messages.isEmpty ? 'AI, not a doctor' : title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.75))),
         ]),
         actions: [
           IconButton(tooltip: 'New chat', icon: const Icon(LvIcons.notePencil, size: 22), onPressed: _busy ? null : () => _openThread(null)),
-          IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
+          if (!widget.inTab) IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
           const SizedBox(width: 4),
         ],
       ),
@@ -462,10 +447,11 @@ class _CoachScreenState extends State<CoachScreen> {
                             return m.mine
                                 ? _UserBubble(msg: m, editing: _editing == i, onEdit: m.id == null || _busy ? null : () => _startEdit(i))
                                 : _Reply(
+                                    key: m.key,
                                     msg: m,
                                     onRegenerate: i == lastAssistant && !_busy ? _regenerate : null,
                                     onTyped: () => m.fresh = false,
-                                    onGrow: () => _toEnd(jump: true),
+                                    onGrow: () => _toEnd(grow: true),
                                     below: m.suggestions.isEmpty && m.swap == null && m.change == null && m.meal == null && m.planChange == null
                                         ? null
                                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -493,13 +479,12 @@ class _CoachScreenState extends State<CoachScreen> {
           onSend: _submit,
         ),
       ]),
-      ),
     );
   }
 
   /// Under the last message: the thinking dots, or the error with a retry.
   Widget _tail() {
-    if (_busy) return const Padding(padding: EdgeInsets.only(left: 38, top: 4), child: _Typing());
+    if (_busy) return const Padding(padding: EdgeInsets.only(top: 4), child: _Typing());
     if (_error == null) return const SizedBox.shrink();
     final f = _failed;
     return Padding(
@@ -527,7 +512,7 @@ class _ChatList extends StatelessWidget {
 
   static String _when(DateTime d) {
     final days = DateTime.now().difference(d).inDays;
-    return days == 0 ? 'TODAY' : days == 1 ? 'YESTERDAY' : days < 7 ? '$days DAYS AGO' : '${d.day}/${d.month}/${d.year}';
+    return days == 0 ? 'Today' : days == 1 ? 'Yesterday' : days < 7 ? '$days days ago' : '${d.day}/${d.month}/${d.year}';
   }
 
   @override
@@ -543,7 +528,7 @@ class _ChatList extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: FilledButton.icon(onPressed: () => onOpen(null), icon: const Icon(LvIcons.notePencil, size: 18), label: const Text('New chat')),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 8), child: Text('YOUR CHATS', style: monoLabel(context))),
+          Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 8), child: Text('Your chats', style: t.titleMedium)),
           Expanded(
             child: threads.isEmpty
                 ? Padding(padding: const EdgeInsets.all(24), child: Text('Your chats will appear here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)))
@@ -554,8 +539,8 @@ class _ChatList extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         child: ListTile(
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          title: Text(th.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                          subtitle: Text(_when(th.updated), style: monoLabel(context).copyWith(fontSize: 10)),
+                          title: Text(th.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                          subtitle: Text(_when(th.updated), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                           onTap: () => onOpen(th.id),
                           trailing: IconButton(tooltip: 'Delete chat', icon: Icon(LvIcons.trash, size: 18, color: c.onSurfaceVariant), onPressed: () => onDelete(th)),
                         ),
@@ -563,7 +548,7 @@ class _ChatList extends StatelessWidget {
                   ]),
           ),
           Divider(height: 1, color: c.outline),
-          ListTile(leading: const Icon(LvIcons.brain), title: const Text('Memory'), subtitle: const Text('What it knows about you'), onTap: onMemory),
+          ListTile(leading: const Icon(LvIcons.brain), title: const Text('Memory'), subtitle: const Text('What your coach remembers'), onTap: onMemory),
         ]),
       ),
     );
@@ -573,7 +558,7 @@ class _ChatList extends StatelessWidget {
 class _Empty extends StatelessWidget {
   const _Empty({required this.first, required this.starters, required this.onPick});
   final String first;
-  final List<(IconData, String)> starters;
+  final List<String> starters;
   final void Function(String) onPick;
 
   @override
@@ -581,52 +566,27 @@ class _Empty extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 112, 24, 24),
-      children: staggered([
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.secondary, shape: BoxShape.circle),
-            child: CustomPaint(painter: FitBotPainter(t: 0, face: Theme.of(context).colorScheme.surface, ink: Theme.of(context).colorScheme.secondary)),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(first.isEmpty ? 'What are we working on?' : 'What are we working on, $first?', style: t.headlineMedium),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      children: [
+        Text(first.isEmpty ? 'What do you need today?' : 'What do you need today, $first?', style: t.headlineMedium),
         const SizedBox(height: 8),
-        Text('I know your plan and your training, and I remember what you tell me.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-        const SizedBox(height: 28),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 1.2,
-          children: [
-            for (final (icon, text) in starters)
-              Pressable(
-                child: Material(
-                  color: c.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: c.outline)),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onPick(text),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(icon, size: 20, color: c.tertiary),
-                        const Spacer(),
-                        Text(text, maxLines: 3, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.3)),
-                      ]),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ]),
+        Text('I know your plan and what you have logged, and I remember what you tell me.', style: t.bodyLarge?.copyWith(color: c.onSurfaceVariant)),
+        const SizedBox(height: 20),
+        for (final text in starters)
+          InkWell(
+            onTap: () => onPick(text),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+              child: Row(children: [
+                Expanded(child: Text(text, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
+                const SizedBox(width: 10),
+                Icon(LvIcons.arrowUp, size: 18, color: c.onSurfaceVariant),
+              ]),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -670,7 +630,7 @@ class _UserBubble extends StatelessWidget {
 
 /// The assistant's turn: no bubble, full width, formatted, with actions underneath.
 class _Reply extends StatelessWidget {
-  const _Reply({required this.msg, required this.onRegenerate, required this.onTyped, required this.onGrow, this.below});
+  const _Reply({super.key, required this.msg, required this.onRegenerate, required this.onTyped, required this.onGrow, this.below});
   final _Msg msg;
   final VoidCallback? onRegenerate;
   final VoidCallback onTyped, onGrow;
@@ -678,34 +638,21 @@ class _Reply extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
+    final text = newTabNames(msg.text);
     return _Arrive(
       child: Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 26,
-            height: 26,
-            margin: const EdgeInsets.only(top: 2, right: 12),
-            decoration: BoxDecoration(color: c.secondary, shape: BoxShape.circle),
-            child: Center(child: Container(width: 8, height: 8, decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle))),
-          ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
-                child: msg.fresh ? _Typewriter(text: msg.text, onDone: onTyped, onGrow: onGrow) : Markdown(msg.text),
-              ),
-              const SizedBox(height: 4),
-              Row(children: [
-                _Action(icon: LvIcons.copy, label: 'Copy', onTap: () => _copy(context, msg.text)),
-                if (onRegenerate != null) _Action(icon: LvIcons.arrowsClockwise, label: 'Regenerate', onTap: onRegenerate!),
-              ]),
-              ?below,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          msg.fresh ? _Typewriter(text: text, onDone: onTyped, onGrow: onGrow) : Markdown(text),
+          // The icons line up with the text: the button's own padding hangs outside it.
+          Transform.translate(
+            offset: const Offset(-12, 0),
+            child: Row(children: [
+              _Action(icon: LvIcons.copy, label: 'Copy', onTap: () => _copy(context, text)),
+              if (onRegenerate != null) _Action(icon: LvIcons.arrowsClockwise, label: 'Regenerate', onTap: onRegenerate!),
             ]),
           ),
+          ?below,
         ]),
       ),
     );
@@ -785,12 +732,12 @@ class _TypewriterState extends State<_Typewriter> with SingleTickerProviderState
   Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (_, _) => Markdown(_visible));
 }
 
-/// Just enough Markdown for chat replies: headings, bullet and numbered lists, tables, **bold**, `code`, paragraphs.
+/// Just enough Markdown for chat replies: headings, bullet and numbered lists, tables, **bold**, `code`, *small print*, paragraphs.
 class Markdown extends StatelessWidget {
   const Markdown(this.text, {super.key});
   final String text;
 
-  static final _inline = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`');
+  static final _inline = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`|(?<![\w*])\*([^\s*](?:[^*]*[^\s*])?)\*(?![\w*])');
   static final _heading = RegExp(r'^#{1,4}\s+(.*)');
   static final _bullet = RegExp(r'^(\s*)[-*•]\s+(.*)');
   static final _number = RegExp(r'^(\s*)(\d+)[.)]\s+(.*)');
@@ -812,7 +759,9 @@ class Markdown extends StatelessWidget {
       if (m.start > at) out.add(TextSpan(text: s.substring(at, m.start)));
       out.add(m[1] != null
           ? TextSpan(text: m[1], style: const TextStyle(fontWeight: FontWeight.w700))
-          : TextSpan(text: m[2], style: monoNumber(context, size: 14).copyWith(backgroundColor: c.surfaceContainerHighest)));
+          : m[2] != null
+              ? TextSpan(text: m[2], style: monoNumber(context, size: 14).copyWith(backgroundColor: c.surfaceContainerHighest))
+              : TextSpan(text: m[3], style: TextStyle(fontSize: 13, color: c.onSurfaceVariant))); // *small print*: food sources
       at = m.end;
     }
     if (at < s.length) out.add(TextSpan(text: s.substring(at)));
@@ -942,7 +891,7 @@ class _Composer extends StatelessWidget {
                         maxLines: 6,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
-                          hintText: 'Message Levlofit AI',
+                          hintText: 'Ask or tell the coach',
                           counterText: '',
                           filled: false,
                           border: InputBorder.none,

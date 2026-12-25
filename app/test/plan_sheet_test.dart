@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:levlo/dashboard.dart' show CoachFab;
 import 'package:levlo/diet_view.dart';
 import 'package:levlo/exercises.dart' show ExerciseGif;
 import 'package:levlo/main.dart' show prefs;
 import 'package:levlo/session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// The plan-sheet views asked for on 2026-11-12: meal macro tables, the written-out session and the floating coach.
+// The plan-sheet views asked for on 2026-11-12: meal macro tables and the written-out session.
 void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
   setUpAll(() async {
@@ -39,26 +38,16 @@ void main() {
     expect(find.text('4.5'), findsOneWidget, reason: '4.2 + 0.3 g fat');
   });
 
-  testWidgets('session plan list: the warm-up, then each move numbered with its dose and rest', (tester) async {
-    await phone(tester, const SessionPlanList(ids: ['qXTaZnJ', 'iny3m5y'], level: 2, kind: 'strength', gym: true));
+  testWidgets('session plan list: the warm-up, then each move with its dose and rest', (tester) async {
+    await phone(tester, const SessionPlanList(ids: ['qXTaZnJ', 'iny3m5y'], level: 2, kind: 'strength'));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    expect(find.text('WARM-UP  ·  ABOUT 5 MIN'), findsOneWidget);
-    expect(find.text('MAIN SESSION  ·  2 MOVES'), findsOneWidget);
-    expect(find.text('01'), findsOneWidget);
-    expect(find.text('02'), findsOneWidget);
+    expect(find.text('Warm-up, about 5 min'), findsOneWidget);
+    expect(find.text('Main session, 2 moves'), findsOneWidget);
     expect(find.textContaining('rest 2 min'), findsOneWidget, reason: 'a main lift rests 120 s');
     expect(find.textContaining('rest 90 s'), findsOneWidget);
     // Each move shows its animation beside its name (owner report 2026-11-22: names only), and opens its page.
     expect(find.byType(ExerciseGif), findsNWidgets(2));
     expect(find.bySemanticsLabel(RegExp(r'open how to do it')), findsNWidgets(2));
-  });
-
-  testWidgets('floating coach: a round icon with no text label, its name spoken and on long press', (tester) async {
-    await phone(tester, const Align(alignment: Alignment.centerRight, child: CoachFab()));
-    expect(tester.takeException(), isNull);
-    expect(find.text('Ask Levlofit AI'), findsNothing, reason: 'an icon, not a labelled pill');
-    expect(find.bySemanticsLabel('Ask Levlofit AI'), findsOneWidget);
-    expect(find.byTooltip('Levlofit AI'), findsOneWidget);
   });
 }

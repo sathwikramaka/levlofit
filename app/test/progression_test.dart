@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:levlo/progression.dart';
+import 'package:levlo/session.dart' show SetLog;
 
 // Session-to-session coaching rules (progression.dart). These test the software behaviour of Levlofit's rules; they
 // say nothing about whether the thresholds are right for a given person (that needs qualified review).
@@ -89,6 +90,14 @@ void main() {
       final hard = sessionAdvice([s(2, rpe: 9)], today);
       expect(liftHint(top, hard), 'Last time: 20 kg, and the session felt very hard. Keep 20 kg today.');
       expect(liftHint(mid, hard), contains('Same weight today'), reason: 'a hold step stays a hold step');
+    });
+
+    test('a lighter day never adds weight and always asks for 3 or more reps left', () {
+      for (final last in [top, mid, const <SetLog>[]]) {
+        final hint = liftHint(last, const [], lighter: true);
+        expect(hint, contains('3 or more reps'));
+        expect(hint, isNot(anyOf(contains('add the smallest weight step'), contains('beat at least'), contains('1 to 3 reps'))));
+      }
     });
 
     test('pain or a long break never suggests adding weight', () {

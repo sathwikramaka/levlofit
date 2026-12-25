@@ -314,7 +314,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Expanded(child: Divider()),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('OR USE EMAIL', style: monoLabel(context)),
+                    child: Text('Or use email', style: monoLabel(context)),
                   ),
                   const Expanded(child: Divider()),
                 ],

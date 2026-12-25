@@ -61,7 +61,7 @@ List<_Habit> _habitList(_Data data, Set<DateTime> logged, Set<(DateTime, String)
   final todayTarget = waterTarget(p, training: planned.containsKey(DateTime.now().weekday));
   return [
     ('train', LvIcons.barbell, 'Train or rest as planned', 'A logged session, or a planned rest day', (d) => logged.contains(d) || !planned.containsKey(d.weekday), false),
-    ('water', LvIcons.drop, 'Drink ${(todayTarget / 1000).toStringAsFixed(1)} L', 'Counted from Hydration', (d) => (water[d] ?? 0) >= waterTarget(p, training: planned.containsKey(d.weekday)), false),
+    ('water', LvIcons.drop, 'Drink ${(todayTarget / 1000).toStringAsFixed(1)} L', 'Counted from Water', (d) => (water[d] ?? 0) >= waterTarget(p, training: planned.containsKey(d.weekday)), false),
     ('protein', LvIcons.forkKnife, 'Eat $protein g protein', 'Your plan target', (d) => done.contains((d, 'protein')), true),
     ('sleep', LvIcons.brain, 'Sleep 7 hours or more', 'AASM and SRS consensus, 2015', (d) => done.contains((d, 'sleep')), true),
     ('steps', LvIcons.personSimpleRun, 'Walk ${age != null && age >= 60 ? '6,000' : '8,000'}+ steps', 'Where the benefit levels off (Paluch 2022)', (d) => done.contains((d, 'steps')), true),
@@ -166,9 +166,9 @@ class _HydrationScreenState extends State<_HydrationScreen> {
       for (var i = 6; i >= 0; i--) drinks.where((r) => dayOf(r) == today.subtract(Duration(days: i))).fold<int>(0, (s, r) => s + (r['ml'] as int)),
     ];
     return _Page(
-      title: 'Water today',
+      title: 'Water',
       children: [
-        _WaterGlass(ml: total, target: _target),
+        _WaterLevel(ml: total, target: _target),
         const SizedBox(height: 14),
         Row(children: [
           for (final ml in const [150, 250, 500]) ...[
@@ -190,9 +190,9 @@ class _HydrationScreenState extends State<_HydrationScreen> {
           ),
         ]),
         const SizedBox(height: 20),
-        _Tile(
+        if (week.any((ml) => ml > 0)) _Tile( // seven empty bars say nothing on the first day
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _Label('LAST 7 DAYS', trailing: Text('TARGET ${(_target / 1000).toStringAsFixed(1)} L', style: monoLabel(context))),
+            _Label('Last 7 days', trailing: Text('Target ${(_target / 1000).toStringAsFixed(1)} L', style: monoLabel(context))),
             const SizedBox(height: 14),
             Semantics(
               label: 'Water on each of the last 7 days, oldest first: ${[for (final ml in week) '${(ml / 1000).toStringAsFixed(1)} L'].join(', ')}. Target ${(_target / 1000).toStringAsFixed(1)} L.',
@@ -215,7 +215,7 @@ class _HydrationScreenState extends State<_HydrationScreen> {
           const SizedBox(height: 12),
           _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const _Label('TODAY'),
+              const _Label('Today'),
               for (final r in todays)
                 Row(children: [
                   Icon(LvIcons.drop, size: 16, color: c.primary),
@@ -240,87 +240,33 @@ class _HydrationScreenState extends State<_HydrationScreen> {
   }
 }
 
-/// A glass that fills with a gently moving surface as the day's water adds up.
-class _WaterGlass extends StatefulWidget {
-  const _WaterGlass({required this.ml, required this.target});
+/// The day's water as a level: every glass brings it closer to flat, and it holds still in between.
+class _WaterLevel extends StatelessWidget {
+  const _WaterLevel({required this.ml, required this.target});
   final int ml, target;
 
   @override
-  State<_WaterGlass> createState() => _WaterGlassState();
-}
-
-class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderStateMixin {
-  late final _wave = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
-
-  @override
-  void dispose() {
-    _wave.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final fill = (widget.ml / widget.target).clamp(0.0, 1.0);
-    return Container(
-        height: MediaQuery.textScalerOf(context).scale(220).clamp(220.0, 380.0), // 220 at normal text, taller for large text
-        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius)),
-        clipBehavior: Clip.antiAlias,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: fill),
-          duration: motion(context, Motion.moment),
-          curve: spring,
-          builder: (_, v, _) => AnimatedBuilder(
-            animation: _wave,
-            builder: (_, _) => CustomPaint(
-              painter: _WavePainter(level: v, phase: MediaQuery.disableAnimationsOf(context) ? 0 : _wave.value, color: c.primary.withValues(alpha: 0.3)),
-              child: Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('TODAY', style: monoLabel(context)),
-                  const Spacer(),
-                  // Scales down rather than overflowing at 200% text on a 320 dp phone (layout_sweep_test.dart).
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      CountUp('${widget.ml}', style: monoNumber(context, size: 48)),
-                      const SizedBox(width: 8),
-                      Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('of ${widget.target} ml', style: t.bodySmall)),
-                    ]),
-                  ),
-                  Text(fill >= 1 ? 'Target reached. Keep sipping with meals.' : '${widget.target - widget.ml} ml to go', style: t.bodyMedium),
-                ]),
-              ),
-            ),
-          ),
+    final ink = LevelTone.food.ink, left = target - ml;
+    final litres = '${(target / 1000).toStringAsFixed(1).replaceFirst('.0', '')} litres';
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(cardRadius)),
+      child: LevelField(
+        tone: LevelTone.food,
+        off: 1 - (ml / target).clamp(0.0, 1.0),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SizedBox(height: 12),
+            ml == 0 ? Text('$litres today', style: t.headlineMedium?.copyWith(color: ink)) : CountUp('$ml ml', style: t.headlineMedium!.copyWith(color: ink)),
+            const SizedBox(height: 6),
+            Text(ml == 0 ? 'Start with a glass now.' : left > 0 ? '$left ml to go, of $litres.' : 'Target reached. Keep sipping with meals.', style: t.bodyMedium?.copyWith(color: ink)),
+          ]),
         ),
+      ),
     );
   }
-}
-
-class _WavePainter extends CustomPainter {
-  _WavePainter({required this.level, required this.phase, required this.color});
-  final double level, phase;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (level <= 0) return;
-    final top = size.height * (1 - level);
-    final path = Path()..moveTo(0, size.height);
-    for (var x = 0.0; x <= size.width; x += 4) {
-      path.lineTo(x, top + 6 * math.sin(2 * math.pi * (x / size.width + phase)));
-    }
-    path
-      ..lineTo(size.width, size.height)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.85));
-  }
-
-  @override
-  bool shouldRepaint(_WavePainter old) => old.level != level || old.phase != phase;
 }
 
 // ---------------------------------------------------------------- habits
@@ -400,36 +346,13 @@ class _HabitsScreenState extends State<_HabitsScreen> {
     final doneToday = habits.where((h) => h.$5(today)).length;
 
     return _Page(
-      title: 'Small things, every day',
+      title: 'Habits',
       subtitle: 'Habits take about two months to feel automatic, and one missed day does not undo them (Lally 2010).',
       children: [
-        Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius)),
-            child: Row(children: [
-              SizedBox(
-                width: 88,
-                height: 88,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: doneToday / habits.length),
-                  duration: motion(context, Motion.moment),
-                  curve: spring,
-                  builder: (_, v, _) => CustomPaint(painter: _RingsPainter(outer: v, inner: 0, outerColor: c.primary, innerColor: Colors.transparent, track: cloud.withValues(alpha: 0.12))),
-                ),
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('TODAY', style: monoLabel(context)),
-                  Text('$doneToday of ${habits.length}', style: monoNumber(context, size: 32)),
-                  Text(doneToday == habits.length ? 'A full day. Well done.' : 'Tick them off as you go.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                ]),
-              ),
-            ]),
-          ),
-        const SizedBox(height: 14),
+        Text(doneToday == habits.length ? 'All ${habits.length} today. Well done.' : doneToday == 0 ? 'Tick them off as you go.' : '$doneToday of ${habits.length} today', style: t.titleLarge),
+        const SizedBox(height: 8),
         if (_loading) const LinearProgressIndicator(minHeight: 2),
-        for (final (id, icon, label, why, doneOn, manual) in habits) ...[
+        for (final (id, _, label, why, doneOn, manual) in habits) ...[
           _Tile(
             onTap: manual ? () => _toggle(id) : null,
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -439,14 +362,14 @@ class _HabitsScreenState extends State<_HabitsScreen> {
                   duration: motion(context, Motion.medium),
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(color: doneOn(today) ? progressColor(context) : c.surface, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? progressColor(context) : c.outline, width: 1.5)),
-                  child: Icon(doneOn(today) ? LvIcons.check : icon, size: 17, color: doneOn(today) ? graphite : c.onSurfaceVariant),
+                  decoration: BoxDecoration(color: doneOn(today) ? progressColor(context) : null, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? progressColor(context) : manual ? c.onSurface : c.onSurfaceVariant, width: 2)),
+                  child: doneOn(today) ? const Icon(LvIcons.check, size: 17, color: graphite) : null,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(label, style: t.titleMedium?.copyWith(fontSize: 15)),
-                    Text(manual ? why : '$why  ·  automatic', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant, fontSize: 12)),
+                    Text(manual ? why : '$why, automatic', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant, fontSize: 12)),
                   ]),
                 ),
               ]),
@@ -544,7 +467,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('GOOD FOR ${(f['group'] as String).toUpperCase()}', style: monoLabel(context)),
+            Text('Good for ${(f['group'] as String)}', style: monoLabel(context)),
             const SizedBox(height: 4),
             Text(f['label'] as String, style: t.titleLarge),
             if (f['name_hi'] != null) Text(f['name_hi'] as String, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -593,7 +516,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
     final unit = switch (_group) { 'Fibre' => 'fibre', 'Carbs' => 'carbs', 'Fats' => 'fat', _ => 'protein' };
     if (_group != null) rows?.sort((a, b) => ((b[key] as num?) ?? 0).compareTo((a[key] as num?) ?? 0));
     return _Page(
-      title: 'Foods that matter',
+      title: 'Food library',
       subtitle: 'Everyday foods for protein, fibre, good carbs and healthy fats, per 100 g.',
       children: [
         TextField(
@@ -602,7 +525,12 @@ class _FoodsScreenState extends State<_FoodsScreen> {
           decoration: const InputDecoration(hintText: 'Search dal, paneer, ragi...', prefixIcon: Icon(LvIcons.magnifyingGlass, size: 20)),
         ),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        ChipRow(children: [
+          for (final g in const [null, 'Protein', 'Fibre', 'Carbs', 'Fats'])
+            ChoiceChip(label: Text(g ?? 'All'), selected: _group == g, onSelected: (_) => setState(() => _group = g)),
+        ]),
+        const SizedBox(height: 4),
+        ChipRow(children: [
           for (final (id, label) in const [('vegan', 'Vegan'), ('vegetarian', 'Vegetarian'), ('eggitarian', 'Eggitarian'), ('non_vegetarian', 'Non-veg')])
             ChoiceChip(
               label: Text(label),
@@ -612,9 +540,6 @@ class _FoodsScreenState extends State<_FoodsScreen> {
                 _run();
               },
             ),
-        ]),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
           FilterChip(
             label: const Text('Hide my allergens'),
             selected: _hideAllergens,
@@ -623,11 +548,6 @@ class _FoodsScreenState extends State<_FoodsScreen> {
               _run();
             },
           ),
-        ]),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final g in const [null, 'Protein', 'Fibre', 'Carbs', 'Fats'])
-            ChoiceChip(label: Text(g ?? 'All'), selected: _group == g, onSelected: (_) => setState(() => _group = g)),
         ]),
         const SizedBox(height: 12),
         if (rows == null)
@@ -646,12 +566,12 @@ class _FoodsScreenState extends State<_FoodsScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(f['label'] as String, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                      Text([if (f['name_hi'] != null) f['name_hi'], f['group']].join('  ·  '), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                      Text([if (f['name_hi'] != null) f['name_hi'], f['group']].join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                     ]),
                   ),
                   const SizedBox(width: 12),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('${((f[key] as num?) ?? 0).toStringAsFixed(1)} g $unit', style: monoNumber(context, size: 15).copyWith(color: c.tertiary)),
+                    Text('${((f[key] as num?) ?? 0).toStringAsFixed(1)} g $unit', style: monoNumber(context, size: 15)),
                     Text('${f['kcal'] ?? '-'} kcal', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                   ]),
                 ]),
@@ -788,7 +708,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
     final workout = k == NudgeKind.workout;
     final on = workout ? prefs.workout != null : !_nudges.off.contains(k);
     final at = workout ? prefs.workout ?? defaultPrefs.workout : nudgeTime(_nudges, k);
-    final quiet = on && inQuietHours(_nudges, at);
+    final quiet = on && inQuietHours(_nudges, at), early = workout && at.hour < _nudges.from;
     // The coach adds no water message to the fixed ones (dashboard.dart _nudgeFacts), so the row says so.
     final fixed = on && k == NudgeKind.water && prefs.waterEveryH != null;
     return Padding(
@@ -797,7 +717,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: t.bodyLarge),
-            Text(fixed ? 'Not sent while "Water all day" is on' : quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet && !fixed ? c.error : c.onSurfaceVariant)),
+            Text(fixed ? 'Not sent while "Water all day" is on' : quiet ? (early ? 'In your quiet hours, so it comes the evening before' : 'In your quiet hours, so it will not come') : what, style: t.bodySmall?.copyWith(color: quiet && !fixed && !early ? c.error : c.onSurfaceVariant)),
           ]),
         ),
         if (on && !fixed && k != NudgeKind.missed)
@@ -862,7 +782,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                   : const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator(minHeight: 2)))
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    const Expanded(child: _Label('REMINDERS')),
+                    const Expanded(child: _Label('Reminders')),
                     Semantics(label: 'Reminders', child: Switch(value: prefs.enabled, onChanged: (on) => _save(with_(enabled: on)))),
                   ]),
                   Text('Written for you from your plan and what you log. When you have done it, the message about it goes away.',
@@ -975,7 +895,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
         const SizedBox(height: 14),
         _Tile(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const _Label('YOUR OWN'),
+            const _Label('Your own'),
             const SizedBox(height: 6),
             if (_custom == null)
               const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator(minHeight: 2))
@@ -989,7 +909,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(r.name),
-                  subtitle: Text('${r.at.format(context)}  ·  ${describeDays(r.weekdays)}'),
+                  subtitle: Text('${r.at.format(context)}, ${describeDays(r.weekdays)}'),
                   onTap: () => _edit(r),
                   trailing: Semantics(label: 'Remind me: ${r.name}', child: Switch(value: r.enabled, onChanged: (on) => _toggle(r, on))),
                 ),
@@ -1169,7 +1089,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
             practice: ((row['practice'] as List?) ?? const []).cast<String>(),
             onShare: () => showShareSheet(
               context,
-              ShareCard(kicker: 'LEVEL UP', big: 'Level $_level', line: [widget.goalName, ?row['title'] as String?].join('  ·  ')),
+              ShareCard(kicker: 'Level up', big: 'Level $_level', line: [widget.goalName, ?row['title'] as String?].join(', ')),
               fileName: 'levlofit-level.png',
               text: 'Level $_level in ${widget.goalName} on Levlofit',
             ),
@@ -1193,7 +1113,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text('LEVEL CHECK  ·  ${widget.goalName.toUpperCase()}', style: monoLabel(context))),
+      appBar: AppBar(title: Text('Level check, ${widget.goalName}', style: monoLabel(context))),
       body: FutureBuilder(
         future: _ladder,
         builder: (context, snap) {
@@ -1241,7 +1161,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return Column(key: ValueKey(_level), crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('LEVEL ${row['level']}  ·  ${(row['title'] as String).toUpperCase()}', style: monoLabel(context).copyWith(color: c.tertiary)),
+      Text('Level ${row['level']}, ${(row['title'] as String)}', style: monoLabel(context).copyWith(color: c.tertiary)),
       const SizedBox(height: 10),
       Text('Can you already do this?', style: t.headlineMedium),
       const SizedBox(height: 16),
@@ -1251,7 +1171,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
       const SizedBox(height: 16),
       _Tile(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('IF YOU TEST IT NOW', style: monoLabel(context)),
+          Text('If you test it now', style: monoLabel(context)),
           const SizedBox(height: 8),
           for (final line in levelCheckGuide) ...[
             Text(line, style: t.bodyMedium?.copyWith(height: 1.45)),
@@ -1285,7 +1205,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
     final row = ladder.firstWhere((r) => r['level'] == _level, orElse: () => const {});
     final change = _level - widget.current;
     return Column(key: const ValueKey('result'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('YOUR LEVEL', style: monoLabel(context)),
+      Text('Your level', style: monoLabel(context)),
       const SizedBox(height: 6),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text('L', style: monoNumber(context, size: 28).copyWith(color: c.onSurfaceVariant)),
@@ -1308,7 +1228,7 @@ class _LevelCheckScreenState extends State<_LevelCheckScreen> {
       ],
       if (row['practice'] is List) ...[
         const SizedBox(height: 20),
-        Text('WHAT YOU WILL PRACTISE', style: monoLabel(context)),
+        Text('What you will practise', style: monoLabel(context)),
         const SizedBox(height: 8),
         for (final p in (row['practice'] as List).cast<String>())
           Padding(
@@ -1359,7 +1279,7 @@ class _HydrationTile extends StatelessWidget {
     return _Tile(
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('WATER', trailing: IconTile(LvIcons.drop, area: Area.water, size: 28)),
+        const _Label('Water'),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           CountUp((ml / 1000).toStringAsFixed(ml % 100 == 0 ? 1 : 2), style: monoNumber(context, size: 26)),
@@ -1377,55 +1297,6 @@ class _HydrationTile extends StatelessWidget {
             child: const FittedBox(child: Text('+250 ml')),
           ),
         ),
-      ]),
-    );
-  }
-}
-
-class _HabitsTile extends StatelessWidget {
-  const _HabitsTile({required this.done, required this.total, required this.week, required this.onOpen});
-  final int done, total;
-  final List<int> week; // habits done on each of the last 7 days, oldest first
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return _Tile(
-      onTap: onOpen,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('HABITS', trailing: IconTile(LvIcons.moonStars, area: Area.sleep, size: 28)),
-        const SizedBox(height: 10),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          CountUp('$done', style: monoNumber(context, size: 26)),
-          const SizedBox(width: 4),
-          Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('of $total today', overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)))),
-        ]),
-        const SizedBox(height: 12),
-        Semantics(
-          label: 'Habits done on each of the last 7 days, oldest first: ${week.join(', ')} of $total.',
-          excludeSemantics: true,
-          child: SizedBox(
-          height: 44,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            for (final (i, n) in week.indexed) ...[
-              Expanded(
-                child: _Grow(
-                  delay: i * 0.06,
-                  builder: (v) => Container(
-                    height: 6 + 38 * (n / total) * v,
-                    decoration: BoxDecoration(color: i == week.length - 1 ? c.primary : c.primary.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(4)),
-                  ),
-                ),
-              ),
-              if (i < week.length - 1) const SizedBox(width: 4),
-            ],
-          ]),
-        ),
-        ),
-        const SizedBox(height: 6),
-        Text('LAST 7 DAYS', style: monoLabel(context).copyWith(fontSize: 10)),
       ]),
     );
   }
@@ -1654,16 +1525,16 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('GOALS AND ORDER', style: monoLabel(context)),
+                Text('Goals and order', style: monoLabel(context)),
                 const SizedBox(height: 4),
-                Text(goals.map((g) => '${g['name'] ?? g['goal']} (L${g['startLevel']})').join('  ·  '), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                Text(goals.map((g) => '${g['name'] ?? g['goal']}, level ${g['startLevel']}').join('\n'), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
               ]),
             ),
             Icon(LvIcons.pencilSimple, size: 18, color: c.onSurfaceVariant),
           ]),
         ),
         const SizedBox(height: 20),
-        Text('TRAINING', style: monoLabel(context)),
+        Text('Training', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<int>('Days a week', 'At least one full rest day is kept.', p['days_per_week'] as int?, [for (var i = 1; i <= 7; i++) (i, '$i')], (v) => p['days_per_week'] = v),
         _weekdays(p),
@@ -1676,10 +1547,10 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         _chips<String>('Daily activity outside training', null, p['daily_activity'] as String?,
             const [('sedentary', 'Mostly sitting'), ('light', 'Light'), ('active', 'On my feet'), ('very_active', 'Very active')], (v) => p['daily_activity'] = v),
         const SizedBox(height: 4),
-        Text('FOOD', style: monoLabel(context)),
+        Text('Food', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<String>('Diet', null, d['diet_type'] as String?, const [('vegan', 'Vegan'), ('vegetarian', 'Vegetarian'), ('eggitarian', 'Eggitarian'), ('non_vegetarian', 'Non-veg')], (v) => d['diet_type'] = v),
-        _chips<String?>('Protein powder', 'The kind on your tub; Diet names it. Scoops are set in Build my plate.', d['protein_powder'] as String?,
+        _chips<String?>('Protein powder', 'The kind on your tub; Food names it. Scoops are set in Build my plate.', d['protein_powder'] as String?,
             [(null, 'By my diet'), for (final e in powderNames.entries) (e.key, e.value.replaceAll(' powder', ''))], (v) => d['protein_powder'] = v),
         _chips<String>('Food budget', 'What you can spend on food in a month. The lowest band keeps to dals, grains, eggs, milk and seasonal produce; the middle adds paneer, chicken and fish.',
             d['budget_tier'] as String?, [for (final (k, title, _) in budgetOptions) (k, title), ('custom', 'My own amount')], (v) => d['budget_tier'] = v),
@@ -1708,7 +1579,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
             d['cuisine_region'] as String? ?? 'any',
             [for (final (k, title, _) in regionOptions) (k, title)], (v) => d['cuisine_region'] = toggleRegion(d['cuisine_region'] as String?, v),
             isSelected: (k) => regionSelected(d['cuisine_region'] as String?, k)),
-        Text('WATER', style: monoLabel(context)),
+        Text('Water', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<bool>('Daily water target', 'Auto follows EFSA guidance and adds water on training days.', p['water_target_ml'] != null, const [(false, 'Auto'), (true, 'My own')],
             (own) => p['water_target_ml'] = own ? (int.tryParse(_water.text) ?? waterTarget(widget.data.profile)) : null),
@@ -1725,7 +1596,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorLine(_error!)),
         FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Rebuilding your plan...' : 'Save and rebuild my plan')),
         const SizedBox(height: 10),
-        Text('Your training levels change through level checks in Workout, so progress stays earned.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        Text('Your training levels change through level checks in Train, so progress stays earned.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ],
     );
   }
@@ -1734,17 +1605,16 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
 // ---------------------------------------------------------------- profile and settings
 
 /// A tappable list row used by Profile and Settings.
-Widget _row(BuildContext context, IconData icon, String label, VoidCallback onTap, {String? trailing, Color? color}) {
+/// The same plain row as on the You page: a title, a line under it, an arrow.
+Widget _row(BuildContext context, String label, VoidCallback onTap, {String? trailing, Color? color}) {
   final c = Theme.of(context).colorScheme;
   final t = Theme.of(context).textTheme;
   return InkWell(
     borderRadius: BorderRadius.circular(14),
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(children: [
-        Icon(icon, size: 20, color: color ?? c.onSurface),
-        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: color)),
@@ -1819,9 +1689,9 @@ class _ProfileScreen extends StatelessWidget {
             Expanded(
               child: Wrap(spacing: 18, runSpacing: 8, children: [
                 for (final (label, value) in [
-                  ('HEIGHT', data.profile['height_cm'] == null ? null : '${data.profile['height_cm']} cm'),
-                  ('WEIGHT', data.profile['weight_kg'] == null ? null : '${data.profile['weight_kg']} kg'),
-                  ('PHASE', (data.plan['phase'] as _Json?)?['title'] as String?),
+                  ('Height', data.profile['height_cm'] == null ? null : '${'${data.profile['height_cm']}'.replaceFirst(RegExp(r'\.0$'), '')} cm'),
+                  ('Weight', data.profile['weight_kg'] == null ? null : '${'${data.profile['weight_kg']}'.replaceFirst(RegExp(r'\.0$'), '')} kg'),
+                  ('Phase', (data.plan['phase'] as _Json?)?['title'] as String?),
                 ])
                   if (value != null)
                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: monoLabel(context).copyWith(fontSize: 10)), Text(value, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))]),
@@ -1837,7 +1707,7 @@ class _ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 14),
           child: _Tile(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('LEVELS EARNED', style: monoLabel(context)),
+              Text('Levels earned', style: monoLabel(context)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final g in ((data.plan['goals'] as List?) ?? const []).cast<_Json>())
@@ -1854,14 +1724,14 @@ class _ProfileScreen extends StatelessWidget {
             ]),
           ),
         ),
-        _section(context, 'YOU', [
-          _row(context, LvIcons.userCircle, 'Profile picture', change, trailing: 'Avatar or your photo'),
-          _row(context, LvIcons.pencilSimple, 'Edit name, height and weight', onEditDetails),
-          _row(context, LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
+        _section(context, 'You', [
+          _row(context, 'Profile picture', change, trailing: 'Avatar or your photo'),
+          _row(context, 'Edit name, height and weight', onEditDetails),
+          _row(context, 'Protocol', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
         ]),
         _section(context, '', [
-          _row(context, LvIcons.signOut, 'Sign out', onSignOut),
-          _row(context, LvIcons.trash, 'Delete account', onDelete, color: c.error),
+          _row(context, 'Sign out', onSignOut),
+          _row(context, 'Delete account', onDelete, color: c.error),
         ]),
       ],
     );
@@ -1885,7 +1755,7 @@ class _AppSettingsScreen extends StatelessWidget {
           child: _Tile(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('APPEARANCE', style: monoLabel(context)),
+              Text('Appearance', style: monoLabel(context)),
               const SizedBox(height: 10),
               ValueListenableBuilder(
                 valueListenable: themeMode,
@@ -1893,9 +1763,9 @@ class _AppSettingsScreen extends StatelessWidget {
                   width: double.infinity,
                   child: SegmentedButton<ThemeMode>(
                     segments: const [
-                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
-                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                      ButtonSegment(value: ThemeMode.system, label: SegmentLabel('System')),
+                      ButtonSegment(value: ThemeMode.light, label: SegmentLabel('Light')),
+                      ButtonSegment(value: ThemeMode.dark, label: SegmentLabel('Dark')),
                     ],
                     selected: {mode},
                     showSelectedIcon: false,
@@ -1913,38 +1783,19 @@ class _AppSettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 14),
           child: _Tile(padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), child: const WorkoutPrefsSection()),
         ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: _Tile(
-            padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-            child: ValueListenableBuilder(
-              valueListenable: coachFabShown,
-              builder: (context, shown, _) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Levlofit AI button', style: t.bodyLarge),
-                subtitle: Text('Float it over Today, Workout, Diet and Progress. It stays in More either way.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                value: shown,
-                onChanged: (v) {
-                  coachFabShown.value = v;
-                  prefs.setBool('coach_fab_shown', v);
-                },
-              ),
-            ),
-          ),
-        ),
-        _section(context, 'HELP', [
-          _row(context, LvIcons.chatCircle, 'Contact support', _contactSupport, trailing: supportEmail),
-          _row(context, LvIcons.notePencil, 'Send feedback', () => _sendFeedback(context), trailing: 'Ideas, bugs, praise'),
-          _row(context, LvIcons.lightbulb, 'Glossary of training terms', () => onOpen(_Tab.glossary)),
-          _row(context, LvIcons.timer, 'Notifications and reminders', () => onOpen(_Tab.reminders), trailing: 'Permissions, times'),
+        _section(context, 'Help', [
+          _row(context, 'Contact support', _contactSupport, trailing: supportEmail),
+          _row(context, 'Send feedback', () => _sendFeedback(context), trailing: 'Ideas, bugs, praise'),
+          _row(context, 'Glossary of training terms', () => onOpen(_Tab.glossary)),
+          _row(context, 'Notifications and reminders', () => onOpen(_Tab.reminders), trailing: 'Permissions, times'),
         ]),
-        _section(context, 'PRIVACY', [
-          _row(context, LvIcons.brain, 'How we use your data', () => sheet('How we use your data', _dataUse)),
-          _row(context, LvIcons.bookOpen, 'Privacy policy', () => sheet('Privacy policy', _privacyPolicy)),
+        _section(context, 'Privacy', [
+          _row(context, 'How we use your data', () => sheet('How we use your data', _dataUse)),
+          _row(context, 'Privacy policy', () => sheet('Privacy policy', _privacyPolicy)),
         ]),
-        _section(context, 'ABOUT', [
-          _row(context, LvIcons.sparkle, 'Levlofit $appVersion', () => showLicensePage(context: context, applicationName: 'Levlofit', applicationVersion: '$appVersion (build $appBuild)', applicationLegalese: '© 2026 Levlofit. All rights reserved.'
-              '\nTerms: levlofit.pages.dev/terms  ·  Credits: levlofit.pages.dev/#licences'), trailing: 'Licences'),
+        _section(context, 'About', [
+          _row(context, 'Levlofit $appVersion', () => showLicensePage(context: context, applicationName: 'Levlofit', applicationVersion: '$appVersion (build $appBuild)', applicationLegalese: '© 2026 Levlofit. All rights reserved.'
+              '\nTerms: levlofit.pages.dev/terms\nCredits: levlofit.pages.dev/#licences'), trailing: 'Licences'),
         ]),
         FoodCredit(lead: '$exerciseMediaCredit. ', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ],
@@ -2108,7 +1959,7 @@ const _privacyPolicy = [
       'sign-up and in Protocol, including your weight goal, food budget and exclusions, supplements you choose or add, equipment, water target and the health check. '
       'What you log: workouts and sets (reps and weight), body weight and measurements, water, habits, your level in each goal and your '
       'reminder settings (including the names you give your own reminders), the foods and weights you log in the food diary and the recipes you save, how hard each session felt and whether pain stopped you, if you answer after a session, and your optional daily check-in (training, food plan, energy, sleep, soreness and a note; never sent to the AI provider). Progress photos, and your profile picture if you upload your own. Your chats with Levlofit AI, the facts you confirm in its Memory, '
-      'and its suggestions waiting for your OK. Feedback you send. Error reports when the app hits an unexpected error while you are signed in (the error message, where in the app code it happened, app version and phone type; email addresses masked; kept up to 90 days). For abuse protection: when you send chat messages or rebuild your plan (times only, no content), and a random ID on each chat message so a resent one is not saved twice; feedback is limited by counting the feedback you have sent. On this phone only: your sign-in session, light or dark choice, dashboard layout and daily goals, which permission prompts you have seen, downloaded fonts, the reminders scheduled on the phone, and a copy of your latest plan, profile answers and recent logs so the app opens without a connection. We do not collect your location, contacts or '
+      'and its suggestions waiting for your OK. Your answers to the coach’s own short check-ins. Feedback you send. Error reports when the app hits an unexpected error while you are signed in (the error message, where in the app code it happened, app version and phone type; email addresses masked; kept up to 90 days). For abuse protection: when you send chat messages or rebuild your plan (times only, no content), and a random ID on each chat message so a resent one is not saved twice; feedback is limited by counting the feedback you have sent. On this phone only: your sign-in session, light or dark choice, dashboard layout and daily goals, which permission prompts you have seen, downloaded fonts, the reminders scheduled on the phone, and a copy of your latest plan, profile answers and recent logs so the app opens without a connection. We do not collect your location, contacts or '
       'data from other apps.'),
   ('How we use it', 'To build your plan, track your progress, send reminders you choose and answer your questions. Nothing else.'),
   ('Where it is stored', 'With Supabase, our database and file storage provider. Photos are kept in private storage only your account '
@@ -2117,8 +1968,8 @@ const _privacyPolicy = [
   // coach-chat function is confirmed to match it and LLM_BASE_URL is confirmed unset or pointing at Groq.
   ('What Levlofit AI sends', 'Groq runs Levlofit AI and may process your messages outside India. Each time you send a message, Groq gets: '
       'your message as you typed it (trimmed, up to 2,000 characters) and up to 12 earlier messages from that chat; your first name; your equipment, training days, '
-      'session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date, goal and minutes of workouts logged in the last 14 days; a '
-      'summary of your plan (phase, weight goal, goals and levels, sessions, next steps, calorie and protein targets with the BMR, activity factor and maintenance estimate behind them); this week’s sessions as the Workout tab shows them, and for food chats the day of planned meals you last opened in Diet; the facts you confirmed in Memory (an injury fact only when the chat is about training, movement or pain, at most three; '
+      'session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date, goal and minutes of workouts logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins and the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (answers about health, pain or pregnancy are left out); a '
+      'summary of your plan (phase, weight goal, goals and levels, sessions, next steps, calorie and protein targets with the BMR, activity factor and maintenance estimate behind them); this week’s sessions as the Train tab shows them, and for food chats the day of planned meals you last opened in Food; the facts you confirmed in Memory (an injury fact only when the chat is about training, movement or pain, at most three; '
       'suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your '
       'health check asks you to see a doctor first, and whether you noted an injury (in the health check or as a confirmed Memory fact). Only when the chat is about food, or a reply has to be '
       'checked against your food settings: your diet type, allergies and intolerances, foods you exclude, food budget and suggested supplements, the health conditions and protein shakes a day you chose in Build my plate, your kitchen equipment, cooking time, meals from a hostel or PG mess and your own kitchen notes, and your food diary totals '
@@ -2130,8 +1981,10 @@ const _privacyPolicy = [
       'averages against your targets. Only when the chat is about steps or walking, and only if you switched on sharing on Today: your daily step totals '
       'for the last 7 days from Health Connect. The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not saved or sent to Groq.'),
   // REVIEW GATE (legal): a second AI provider is used only if the owner sets one up and approves its data terms.
-  ('If Groq is unavailable', 'We may set up a second AI provider that answers when Groq is down or busy. It would receive exactly what Groq '
-      'receives for that message. We name it here before it is switched on.'),
+  // Must be in the released app before LLM_DATA_APPROVED names cloudflare (TRD section 4).
+  ('If Groq is busy or down', 'Cloudflare (its Workers AI service) may answer instead. It then gets exactly what Groq would have got for that message or '
+      'level check, and may process it outside India. Cloudflare says it neither stores this nor trains AI models on it. Your body check photo never '
+      'goes to Cloudflare. We name any other AI provider here before it is switched on.'),
   // REVIEW GATE (legal): level check and research search (2026-10-28); ship with the coach-chat deploy that adds them.
   ('Level check', 'Only during setup or when you edit your goals, if you do the level check: Groq gets your age, sex, height, weight, body type, body goal, '
       'daily activity, training days and session length, equipment, your goals and how you rated yourself in each, two yes-or-no flags (whether '
@@ -2142,6 +1995,10 @@ const _privacyPolicy = [
       'names inside a sentence and common personal words are removed first, and nothing from your profile, plan, logs or Memory is sent. '
       'The search comes from our server, so those services do not see your IP address. A word that opens a sentence is searched as written, '
       'so leave out details you do not want searched.'),
+  ('Web search', 'When you ask Levlofit AI about something recent, such as news, prices, a launch or a new study, our server may send a few topic words '
+      'from your question to Tavily, a web search service that may process them outside India, and use the pages it finds in the answer, with links. The words are picked the same way as for '
+      'research search, and nothing from your profile, plan, logs or Memory is sent. Tavily does not see your IP address or who asked. We allow up to '
+      '5 of these searches a day for each person. When web search is off or used up for the day, nothing is sent and the coach answers from the Handbook.'),
   ('What Groq does not get', 'Outside the level check: your email, account ID, year of birth, sex, height, weight, waist or other measurements, body type, health '
       'check answers, the injury you described in the health check (an injury fact you confirm in Memory is sent as above), photos, set logs outside lifting questions, water or habit logs, your effort or pain answers, or feedback. It does get '
       "passages from Levlofit's Handbook that match your question, which are our text, not yours. Your calorie and protein targets are "
@@ -2157,7 +2014,7 @@ const _privacyPolicy = [
   ('Packaged foods (optional)', 'When you scan or type a barcode in the food diary, the camera image is read on this phone and never leaves it; only '
       'the barcode number is sent to Open Food Facts to look the product up. Products you save (name, brand, values per 100 g, barcode, source) are '
       'stored with your account and deleted with it.'),
-  ('Permissions', 'Notifications, only if you allow them: messages from your coach and the reminders you add, each with its own switch. On Android, Alarms and reminders, only if you allow it, so the reminders you add arrive at the time you set; without it they can arrive a few minutes late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
+  ('Permissions', 'Notifications, only if you allow them: messages from your coach and the reminders you add, each with its own switch. On Android, Alarms and reminders, only if you allow it, so the reminders you add arrive at the time you set; without it they can arrive late. Photos, only when you add a progress photo or profile picture. Camera, only while you scan a barcode.'),
   // REVIEW GATE (legal): Health Connect steps text; ships only with builds made with -Plevlofit.healthConnect=true.
   ('Steps from Health Connect', 'Only if you connect it on Today (Android). Levlofit reads your daily step '
       'totals for the last 7 days while you look at Today. They stay on this phone: they are not stored on our servers. If you switch on '
@@ -2244,7 +2101,7 @@ class _GlossaryScreenState extends State<_GlossaryScreen> {
 }
 
 /// Android only: whether reminders can arrive at the exact time. Asking happens only when the user taps; a "no"
-/// leaves reminders working, just possibly a few minutes late.
+/// leaves reminders working, just possibly late.
 class _ExactTimingRow extends StatelessWidget {
   const _ExactTimingRow({required this.timing, required this.onAllow});
   final ReminderTiming timing;
@@ -2266,8 +2123,8 @@ class _ExactTimingRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               exact
-                  ? 'Your own reminders and "Water all day" come at the exact minute. Coach messages may come a few minutes later. Some phones, including OnePlus, can still hold a reminder for a minute or more to save battery.'
-                  : 'Messages may arrive a few minutes late. To have your own reminders and "Water all day" on the minute, allow "Alarms & reminders" for Levlofit.',
+                  ? 'Your own reminders and "Water all day" come at the exact minute. Coach messages may come later, now and then by up to an hour. Some phones, including OnePlus, can still hold a reminder for a minute or more to save battery.'
+                  : 'Messages may arrive late: mostly by minutes, now and then by up to an hour. To have your own reminders and "Water all day" on the minute, allow "Alarms & reminders" for Levlofit.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
             ),
             if (!exact) TextButton(onPressed: onAllow, style: TextButton.styleFrom(padding: EdgeInsets.zero), child: const Text('Allow exact timing')),
@@ -2342,7 +2199,7 @@ class _AlarmClockTestTileState extends State<_AlarmClockTestTile> {
     final t = Theme.of(context).textTheme;
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('TIMING EXPERIMENT  ·  TEST BUILDS ONLY'),
+        const _Label('Timing experiment, test builds only'),
         const SizedBox(height: 6),
         Text('Schedules one alarm-clock notification, separate from your reminders, to measure on-time delivery.',
             style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),

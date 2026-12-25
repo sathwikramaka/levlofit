@@ -6,21 +6,31 @@ export type Entry = { title: string; hint: string; href: string; words?: string 
 
 // Everything on the site worth finding. Keep in step with page.tsx, privacy and terms.
 const INDEX: Entry[] = [
-  { title: "How it works", hint: "Home", href: "/#how", words: "answer check explain plan review" },
+  { title: "A day in three steps", hint: "Home", href: "/#day", words: "how it works move eat recover today" },
+  { title: "One week with the coach", hint: "Home", href: "/#week", words: "messages reminders notifications" },
   { title: "The Handbook", hint: "All chapters", href: "/handbook", words: "chapters form exercise search guide" },
   { title: "Indian food", hint: "Home", href: "/#food", words: "ifct dal paneer rajma mess hostel allergy nutrition" },
-  { title: "Where the rules come from", hint: "Home", href: "/#how", words: "who acsm issn icmr nin lally science source" },
-  { title: "Estimate your daily target", hint: "Home", href: "/#estimate", words: "calories tdee protein maintenance calculator kcal" },
+  { title: "Estimate your daily target", hint: "Home", href: "/#how", words: "calories tdee protein maintenance calculator kcal rules who acsm issn icmr nin source plan check" },
   { title: "Download the Android app", hint: "Home", href: "/#download", words: "download apk android install app get" },
-  { title: "Inside the app", hint: "Home", href: "/#also", words: "features muscle map meals rank up level challenge body check reminders ai kitchen mess warm-up" },
-  { title: "Where do the numbers come from?", hint: "FAQ", href: "/#faq", words: "protein calories rules" },
-  { title: "What does Levlofit AI do?", hint: "FAQ", href: "/#faq", words: "assistant chat bot doctor" },
+  { title: "In the gym", hint: "Home", href: "/#gym", words: "inside the app features workout muscle map progress sets rest timer" },
+  { title: "Is the coach a person?", hint: "FAQ", href: "/#faq", words: "levlofit ai assistant chat bot doctor" },
   { title: "Allergies and intolerances", hint: "FAQ", href: "/#faq", words: "lactose gluten peanut" },
+  { title: "Health conditions", hint: "FAQ", href: "/#faq", words: "kidney diabetes heart pregnancy doctor illness" },
+  { title: "Delete your account", hint: "Legal", href: "/delete-account", words: "remove data erase" },
   { title: "Privacy policy", hint: "Legal", href: "/privacy", words: "data personal information dpdp groq supabase delete" },
   { title: "Terms and conditions", hint: "Legal", href: "/terms", words: "rules use medical liability" },
   { title: "Licences and credits", hint: "Legal", href: "/#licences", words: "licence license copyright credits open source exercisedb usda fonts" },
   { title: "Contact us", hint: "Help", href: "#contact", words: "email message support help" },
 ];
+
+/** Opens the site search from a page. */
+export function SearchButton() {
+  return (
+    <button type="button" onClick={() => dispatchEvent(new Event("open-search"))} className="press mt-8 inline-flex h-14 items-center rounded-full bg-ink px-7 text-[17px] font-bold text-on-ink">
+      Search the site
+    </button>
+  );
+}
 
 /** Site search: a keyboard-first dialog (Ctrl or Cmd + K, or the header button). */
 export function Search({ extra = [] }: { extra?: Entry[] }) {
@@ -76,7 +86,7 @@ export function Search({ extra = [] }: { extra?: Entry[] }) {
       aria-label="Search Levlofit"
       aria-hidden={!open}
       onClick={close}
-      className={`fixed inset-0 z-[55] flex items-start justify-center bg-bg/70 px-4 pt-[14vh] backdrop-blur-md transition-opacity duration-300 ease-spring ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`fixed inset-0 z-[55] flex items-start justify-center bg-bg/90 px-4 pt-[14vh] transition-opacity duration-300 ease-spring ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -130,7 +140,7 @@ export function Search({ extra = [] }: { extra?: Entry[] }) {
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition-colors duration-200 ${i === active ? "bg-surface-2" : ""}`}
               >
                 <span className="text-[15px] font-semibold">{r.title}</span>
-                <span className="font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{r.hint}</span>
+                <span className="text-[13px] text-muted">{r.hint}</span>
               </button>
             </li>
           ))}

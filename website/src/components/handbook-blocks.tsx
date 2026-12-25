@@ -43,7 +43,7 @@ export const sectionId = (text: string) => "s-" + text.toLowerCase().replace(/[^
 /** A numbered-style figure frame: title, the drawing, and its source mark (the same figures as the app's Handbook). */
 function Figure({ title, source, sources, children }: { title?: unknown; source?: unknown; sources: Record<string, string>; children: React.ReactNode }) {
   return (
-    <figure data-reveal className="rounded-2xl border border-line bg-surface p-5">
+    <figure className="rounded-2xl border border-line bg-surface p-5">
       {s(title) && (
         <figcaption className="mb-4 font-sans text-[15px] font-bold">
           {s(title)}
@@ -58,7 +58,7 @@ function Figure({ title, source, sources, children }: { title?: unknown; source?
 export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string, string> }) {
   switch (b.t) {
     case "h2":
-      return <h2 id={sectionId(s(b.text))} className="scroll-mt-28 border-t border-line pt-8 font-sans text-[24px] leading-tight font-bold tracking-[-0.02em]">{s(b.text)}</h2>;
+      return <h2 id={sectionId(s(b.text))} className="border-t border-line pt-8 font-sans text-[24px] leading-tight font-bold tracking-[-0.02em]">{s(b.text)}</h2>;
     case "h3":
       return <h3 className="pt-2 font-sans text-[18px] font-bold">{s(b.text)}</h3>;
     case "p":
@@ -73,7 +73,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
       return (
         // DESIGN.md: rule and evidence boxes take a full hairline border and a mono label, never a coloured stripe.
         <aside className={`rounded-2xl border bg-surface p-5 ${NOTE[s(b.kind)] ?? "border-line"}`}>
-          {NOTE_LABEL[s(b.kind)] && <p className="mb-2 font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{NOTE_LABEL[s(b.kind)]}</p>}
+          {NOTE_LABEL[s(b.kind)] && !s(b.title).startsWith(NOTE_LABEL[s(b.kind)]) && <p className="mb-2 text-[14px] font-semibold text-muted">{NOTE_LABEL[s(b.kind)]}</p>}
           <p className="font-sans text-[15px] font-bold">{s(b.title)}</p>
           {list(b.paras).map((p, n) => <p key={n} className="mt-2 font-serif text-[17px] leading-[1.7]">{rich(p, sources)}</p>)}
         </aside>
@@ -128,15 +128,16 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
         </Figure>
       );
     case "compare": {
-      const side = (v: unknown, good: boolean) => {
+      // The left side is the better one unless the book marks the panel neutral; then neither gets a mark.
+      const side = (v: unknown, good: boolean | null) => {
         const o = (typeof v === "object" && v ? v : {}) as Item;
         return (
           <div className={`rounded-2xl border p-4 ${good ? "border-success" : "border-line"}`}>
-            <p className={`mb-2 font-sans text-[14px] font-bold ${good ? "text-success" : "text-muted"}`}>{s(o.title)}</p>
+            <p className={`mb-2 font-sans text-[15px] font-bold ${good ? "text-success" : good === null ? "" : "text-muted"}`}>{s(o.title)}</p>
             <ul className="space-y-2">
               {list(o.items).map((x, n) => (
                 <li key={n} className="flex gap-2 font-sans text-[15px] leading-relaxed">
-                  <span aria-hidden className={good ? "text-success" : "text-muted"}>{good ? "✓" : "×"}</span>
+                  <span aria-hidden className={good ? "text-success" : "text-muted"}>{good === null ? "•" : good ? "✓" : "×"}</span>
                   <span>{rich(x, sources)}</span>
                 </li>
               ))}
@@ -144,13 +145,13 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
           </div>
         );
       };
-      return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{side(b.do, true)}{side(b.dont, false)}</div>;
+      return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{side(b.do, b.neutral ? null : true)}{side(b.dont, b.neutral ? null : false)}</div>;
     }
     case "bars": {
       const rows = items(b.items);
       const top = Math.max(...rows.map((r) => num(r.value)), 1);
       return (
-        <Figure title={`${s(b.title)} · ${s(b.unit)}`} source={b.source} sources={sources}>
+        <Figure title={`${s(b.title)} (${s(b.unit)})`} source={b.source} sources={sources}>
           <div className="space-y-3">
             {rows.map((r, n) => (
               <div key={n}>
@@ -183,7 +184,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
                 <li key={n} className="flex gap-3 font-sans text-[15px]">
                   <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: shades[n % shades.length] }} />
                   <span>
-                    <strong className="font-semibold">{s(r.label)}</strong> · {Math.round(num(r.share) * 100)}%
+                    <strong className="font-semibold">{s(r.label)}</strong>, {Math.round(num(r.share) * 100)}%
                     {s(r.note) && <span className="block text-[13px] text-muted">{s(r.note)}</span>}
                   </span>
                 </li>
@@ -211,7 +212,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
       const ranges = list(b.ranges).filter((x): x is Item => typeof x === "object" && x !== null);
       const lo = Math.min(...ranges.map((r) => num(r.from))), hi = Math.max(...ranges.map((r) => num(r.to)));
       return (
-        <Figure title={`${s(b.title)} · ${s(b.unit)}`} source={b.source} sources={sources}>
+        <Figure title={`${s(b.title)} (${s(b.unit)})`} source={b.source} sources={sources}>
           <div className="flex h-4 overflow-hidden rounded-full" aria-hidden>
             {ranges.map((r, n) => (
               <div key={n} style={{ flex: num(r.to) - num(r.from), background: TONE[s(r.tone)] ?? "var(--accent)", opacity: 0.35 + 0.65 * ((n + 1) / ranges.length) }} />
@@ -222,7 +223,7 @@ export function HandbookBlock({ b, sources }: { b: Block; sources: Record<string
             {ranges.map((r, n) => (
               <li key={n} className="flex gap-3 font-sans text-[15px]">
                 <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: TONE[s(r.tone)] ?? "var(--accent)" }} />
-                <span><span className="tabular-nums font-semibold">{s(r.from)} to {s(r.to)}</span> · {s(r.label)}</span>
+                <span><span className="tabular-nums font-semibold">{s(r.from)} to {s(r.to)}</span>: {s(r.label)}</span>
               </li>
             ))}
           </ul>

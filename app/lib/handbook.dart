@@ -13,6 +13,7 @@ import 'motion_widgets.dart' show EmptyArt, EmptyState, Skeleton;
 import 'icons.dart';
 import 'main.dart';
 import 'supplement_guide.dart';
+import 'tab_names.dart';
 import 'theme.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -21,7 +22,7 @@ typedef _Json = Map<String, dynamic>;
 Color _success(BuildContext context) => successColor(context);
 
 /// Book volumes are numbered in Roman numerals (Volume I); the short chapters use Part A to E.
-String partLabel(String part) => RegExp(r'^[IVX]+$').hasMatch(part) ? 'VOLUME $part' : 'PART $part';
+String partLabel(String part) => RegExp(r'^[IVX]+$').hasMatch(part) ? 'Volume $part' : 'Part $part';
 
 class HandbookScreen extends StatefulWidget {
   const HandbookScreen({super.key, this.leading});
@@ -106,18 +107,14 @@ class _HandbookScreenState extends State<HandbookScreen> {
           ),
           const SizedBox(height: 14),
           // Quick reference beside the book: every common supplement, its timing, safe amounts and sources.
-          Card(
-            elevation: 0,
-            color: Theme.of(context).colorScheme.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
-            child: ListTile(
-              leading: Icon(LvIcons.pill, color: Theme.of(context).colorScheme.tertiary),
-              title: const Text('Supplement guide'),
-              subtitle: Text('${suppGuide.items.length} supplements: what they do, when to take them, how much is safe'),
-              trailing: const Icon(LvIcons.caretRight, size: 16),
-              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SuppGuideScreen())),
-            ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Supplement guide'),
+            subtitle: Text('${suppGuide.items.length} supplements: what they do, when to take them, how much is safe'),
+            trailing: const Icon(LvIcons.caretRight, size: 16),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SuppGuideScreen())),
           ),
+          const Divider(height: 1),
           const SizedBox(height: 24),
           FutureBuilder(
             future: _chapters,
@@ -139,11 +136,11 @@ class _HandbookScreenState extends State<HandbookScreen> {
                   part = r['part'] as String;
                   out.addAll([
                     if (out.isNotEmpty) const SizedBox(height: 16),
-                    Text('${partLabel(part)}  ·  ${(r['part_title'] as String? ?? '').toUpperCase()}', style: monoLabel(context)),
+                    Text('${partLabel(part)}, ${(r['part_title'] as String? ?? '')}', style: monoLabel(context)),
                     const SizedBox(height: 10),
                   ]);
                 }
-                out.addAll([_ChapterTile(r), const SizedBox(height: 10)]);
+                out.addAll([_ChapterTile(r), const Divider(height: 1)]);
               }
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: staggered(out));
             },
@@ -205,12 +202,10 @@ class _ChapterTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     return Pressable(
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+      child: InkWell(
           onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ChapterScreen(id: row['id'] as int, preview: row))),
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: 36, child: _ChapterNumber(id: row['id'] as int, size: 18, color: c.tertiary)),
               Expanded(
@@ -219,14 +214,13 @@ class _ChapterTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(row['summary'] as String? ?? '', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                   const SizedBox(height: 8),
-                  Text('${row['minutes'] ?? 3} MIN', style: monoLabel(context)),
+                  Text('${row['minutes'] ?? 3} min', style: monoLabel(context)),
                 ]),
               ),
               Icon(LvIcons.caretRight, size: 18, color: c.onSurfaceVariant),
             ]),
           ),
         ),
-      ),
     );
   }
 }
@@ -240,7 +234,7 @@ class ChapterScreen extends StatelessWidget {
   final Future<Map<String, dynamic>> Function()? load; // tests only: replaces the database read
   final Future<List<Map<String, dynamic>>> Function(int chapter)? neighbours; // tests only: the chapters either side
 
-  static String label(int? id) => id == null ? 'CHAPTER' : 'CHAPTER ${id.toString().padLeft(2, '0')}';
+  static String label(int? id) => id == null ? 'Chapter' : 'Chapter ${id.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -272,7 +266,7 @@ class ChapterScreen extends StatelessWidget {
             ]);
           }
           final row = snap.data!;
-          final data = row['blocks'] as _Json;
+          final data = jsonDecode(newTabNames(jsonEncode(row['blocks']))) as _Json; // three chapters name a tab
           final sources = (data['sources'] as Map).cast<String, String>();
           final blocks = (data['blocks'] as List).cast<_Json>();
           // jsonb does not keep key order, so number sources by first appearance in the chapter.
@@ -310,8 +304,8 @@ class ChapterScreen extends StatelessWidget {
                   number: chapter,
                   title: row['title'] as String,
                   meta: isBook
-                      ? '${row['minutes'] ?? 3} min  ·  ${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'
-                      : '${row['minutes'] ?? 3} min  ·  $figureCount ${figureCount == 1 ? 'figure' : 'figures'}  ·  ${keys.length} sources',
+                      ? '${row['minutes'] ?? 3} min, ${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'
+                      : '${row['minutes'] ?? 3} min, $figureCount ${figureCount == 1 ? 'figure' : 'figures'}, ${keys.length} sources',
                 ),
                 const SizedBox(height: 22),
                 _InThisChapter(
@@ -328,7 +322,7 @@ class ChapterScreen extends StatelessWidget {
                 for (final b in next) ...[handbookBlock(context, b, cite), const SizedBox(height: 24)],
                 const Divider(),
                 const SizedBox(height: 16),
-                Text('REFERENCES', style: monoLabel(context)),
+                Text('References', style: monoLabel(context)),
               const SizedBox(height: 10),
               if (keys.isEmpty && isBook) Text('This chapter is guidance on using the Handbook, so it cites no studies.', style: t.bodySmall?.copyWith(color: muted)),
               for (final (i, k) in keys.indexed)
@@ -384,7 +378,7 @@ class _ChapterNavState extends State<_ChapterNav> {
                     child: Column(crossAxisAlignment: forward ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         if (!forward) const Icon(LvIcons.caretLeft, size: 14),
-                        Text(forward ? 'NEXT CHAPTER' : 'PREVIOUS CHAPTER', style: monoLabel(context).copyWith(fontSize: 10)),
+                        Text(forward ? 'Next chapter' : 'Previous chapter', style: monoLabel(context).copyWith(fontSize: 10)),
                         if (forward) const Icon(LvIcons.caretRight, size: 14),
                       ]),
                       const SizedBox(height: 4),
@@ -414,8 +408,8 @@ Widget handbookBlock(BuildContext context, Map<String, dynamic> b, String? Funct
         'keypoints' => _KeyPoints(b),
         'next' => _UpNext(b),
         'lead' => _Lead(b['text'] as String),
-        'rule' => _Note(label: 'RULE', text: b['text'] as String, filled: false),
-        'evidence' => _Note(label: 'EVIDENCE', text: b['text'] as String, filled: true, cite: cite(b['source']), grade: b['grade'] as String?),
+        'rule' => _Note(label: 'Rule', text: b['text'] as String, filled: false),
+        'evidence' => _Note(label: 'Evidence', text: b['text'] as String, filled: true, cite: cite(b['source']), grade: b['grade'] as String?),
         'stats' => _Stats(b, cite),
         'steps' => _Steps(b, cite),
         'compare' => _Compare(b, cite),
@@ -492,7 +486,7 @@ class _ChapterOpener extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
-    final partLine = part == null ? null : (partTitle == null ? partLabel(part!) : '${partLabel(part!)}  ·  ${partTitle!.toUpperCase()}');
+    final partLine = part == null ? null : (partTitle == null ? partLabel(part!) : '${partLabel(part!)}, $partTitle');
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (partLine != null) Text(partLine, style: monoLabel(context).copyWith(color: c.tertiary)),
       const SizedBox(height: 10),
@@ -538,15 +532,15 @@ class _InThisChapter extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('IN THIS CHAPTER', style: monoLabel(context)),
+        Text('In this chapter', style: monoLabel(context)),
         if (lead != null) ...[const SizedBox(height: 8), Text(lead!, style: t.titleMedium?.copyWith(height: 1.45))],
         // Sections first (the chapter's outline), then the figures that have a title: an untitled "Figure 2.1" alone
         // tells the reader nothing.
         if (sections.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('SECTIONS', style: monoLabel(context).copyWith(fontSize: 11)),
+          Text('Sections', style: monoLabel(context).copyWith(fontSize: 11)),
           const SizedBox(height: 8),
           for (final (i, s) in sections.indexed)
             Padding(
@@ -559,13 +553,13 @@ class _InThisChapter extends StatelessWidget {
         ],
         if (figures.any((f) => f.$2.isNotEmpty)) ...[
           const SizedBox(height: 16),
-          Text('FIGURES', style: monoLabel(context).copyWith(fontSize: 11)),
+          Text('Figures', style: monoLabel(context).copyWith(fontSize: 11)),
           const SizedBox(height: 8),
           for (final (no, title) in figures)
             if (title.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('$no  ·  $title', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                child: Text('$no: $title', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ),
         ],
       ]),
@@ -586,7 +580,7 @@ class _Figure extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('FIGURE $number', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('Figure $number', style: monoLabel(context).copyWith(color: c.tertiary)),
         const SizedBox(height: 10),
         child,
       ]),
@@ -609,7 +603,7 @@ class _PartOpener extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: _box(context, filled: true),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text((b['title'] as String).toUpperCase(), style: monoLabel(context)),
+        Text((b['title'] as String), style: monoLabel(context)),
         const SizedBox(height: 8),
         Text(b['text'] as String, style: t.bodyLarge),
       ]),
@@ -630,7 +624,7 @@ class _KeyPoints extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: _box(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('KEY POINTS', style: monoLabel(context)),
+        Text('Key points', style: monoLabel(context)),
         const SizedBox(height: 10),
         for (final p in (b['items'] as List).cast<String>())
           Padding(
@@ -655,7 +649,7 @@ class _UpNext extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('UP NEXT', style: monoLabel(context)),
+      Text('Up next', style: monoLabel(context)),
       const SizedBox(height: 10),
       for (final i in (b['items'] as List).cast<_Json>())
         Padding(
@@ -790,7 +784,7 @@ class _BookNote extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: warn ? c.primary : c.outline)),
+      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(20), border: warn ? Border.all(color: c.primary) : null),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(b['title'] as String, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: warn ? c.primary : null)),
         for (final p in (b['paras'] as List).cast<String>()) ...[
@@ -872,7 +866,7 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text(text.toUpperCase(), style: monoLabel(context))),
+          Expanded(child: Text(text, style: monoLabel(context))),
           if (cite != null) Text(cite!, style: monoLabel(context).copyWith(color: Theme.of(context).colorScheme.tertiary)),
         ]),
       );
@@ -927,10 +921,10 @@ class _Note extends StatelessWidget {
   // How sure the science is: filled bars, like a signal meter, plus the word so it never relies on shape alone.
   // 'unverified' (Handbook v4): the cited source has not been read yet, so no bar is filled.
   static const _grades = {
-    'strong': (3, 'STRONG EVIDENCE'),
-    'moderate': (2, 'MODERATE EVIDENCE'),
-    'consensus': (1, 'EXPERT CONSENSUS'),
-    'unverified': (0, 'NOT YET VERIFIED'),
+    'strong': (3, 'Strong evidence'),
+    'moderate': (2, 'Moderate evidence'),
+    'consensus': (1, 'Expert consensus'),
+    'unverified': (0, 'Not yet verified'),
   };
 
   @override
@@ -1059,22 +1053,25 @@ class _Compare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget side(_Json s, bool ok) {
+    // The left side is the better one, unless the book marks the panel neutral: then neither side gets a tick or a cross.
+    Widget side(_Json s, bool? ok) {
       final c = Theme.of(context).colorScheme;
-      final tone = ok ? _success(context) : c.error;
+      final tone = switch (ok) { true => _success(context), false => c.error, null => c.onSurfaceVariant };
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: 0.5))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-              child: Icon(ok ? LvIcons.check : LvIcons.x, size: 14, color: c.surface),
-            ),
-            const SizedBox(width: 10),
+            if (ok != null) ...[
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                child: Icon(ok ? LvIcons.check : LvIcons.x, size: 14, color: c.surface),
+              ),
+              const SizedBox(width: 10),
+            ],
             Expanded(child: Text(s['title'] as String, style: Theme.of(context).textTheme.titleMedium)),
           ]),
           const SizedBox(height: 12),
@@ -1090,8 +1087,9 @@ class _Compare extends StatelessWidget {
       );
     }
 
-    final good = side(b['do'] as _Json, true);
-    final bad = side(b['dont'] as _Json, false);
+    final neutral = b['neutral'] == true;
+    final good = side(b['do'] as _Json, neutral ? null : true);
+    final bad = side(b['dont'] as _Json, neutral ? null : false);
     return LayoutBuilder(
       builder: (context, box) => box.maxWidth > 520
           ? IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: good), const SizedBox(width: 12), Expanded(child: bad)]))
@@ -1228,7 +1226,7 @@ class _Week extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
                     decoration: BoxDecoration(color: tone(d['kind'] as String).$1, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.outline)),
                     child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text((d['day'] as String).toUpperCase(), style: monoLabel(context).copyWith(color: tone(d['kind'] as String).$2, fontSize: 10)),
+                      Text((d['day'] as String), style: monoLabel(context).copyWith(color: tone(d['kind'] as String).$2, fontSize: 10)),
                       Text(
                         d['label'] as String,
                         textAlign: TextAlign.center,
@@ -1430,7 +1428,7 @@ class _Table extends StatelessWidget {
             horizontalMargin: 16,
             columnSpacing: 20,
             headingTextStyle: monoLabel(context),
-            columns: [for (final h in head) DataColumn(label: Text(h.toUpperCase()))],
+            columns: [for (final h in head) DataColumn(label: Text(h))],
             rows: [
               for (final (i, r) in rows.indexed)
                 DataRow(
@@ -1481,7 +1479,7 @@ class _Flow extends StatelessWidget {
             const SizedBox(height: 12),
             IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                answer('YES', s['yes'] as String, c.error),
+                answer('Yes', s['yes'] as String, c.error),
                 const SizedBox(width: 8),
                 answer('NO', s['no'] as String, _success(context)),
               ]),
@@ -1521,7 +1519,7 @@ class _Band extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: _box(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Title('${b['title']}  ·  ${b['unit']}', cite: cite),
+        _Title('${b['title']} (${b['unit']})', cite: cite),
         _Grow(
           ms: 1000,
           builder: (v) => ClipRRect(

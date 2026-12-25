@@ -1,6 +1,6 @@
 # Levlofit: Product Requirements Document
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. 2026-12-25 (live as version 106): HYROX, running next to lifting, a gap in creatine. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (live in coach-chat v85): made-up totals and internal names no longer reach an answer. 2026-12-23 (live in coach-chat v86): sessions and day totals written by code. 2026-12-23 (live in coach-chat v88): faults from a test bank of coach conversations. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the four faults of the v90 live test. 2026-12-24 (live as coach-chat v92): the faults of the v91 live test. 2026-12-24 (live as coach-chat v93): four small faults of the v92 live test. 2026-12-24 (live in coach-chat v94): the other four faults of the v92 live test. 2026-12-24 (live in coach-chat v95): common questions answered without the AI, two optional backup AI providers (none switched on). 2026-12-24 (live as coach-chat list version 98): fixed first aid, checked everyday answers, no claim or figure without a source. 2026-12-25 (live as coach-chat list version 99): the app's own warm-up and the other faults of the v98 live test. 2026-12-25 (live as version 100): warm-up on a rest day and before a run, more checked answers. 2026-12-25 (live as version 101): cramps at night, a walk after a meal, a stuck lift, travel food, training unfed with diabetes. 2026-12-25 (live as version 102): a safety round of the coach, and the Handbook correction. 2026-12-25 (live as version 103): kind fixed words for a hard time with food or the body, medicine times, heat, low sugar. 2026-12-25 (live as version 104): what the coach says after such a message, and high sugar readings. Six everyday foods for the food search are live since 2026-12-25 (`20261225200000_foods_fdc_everyday`). 2026-12-25 (branch `levlo/first-week-coach`, waits for the owner's deploy): "What should I eat today?" gives the Food tab's own meals; with kidney disease no meals, a renal dietitian instead; body type, waist and photos never reach the AI.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-25 (waits for the next app release): new notification sounds, and a silent update alert in quiet hours. 2026-12-22: plan engine 3.7.0 and the Handbook review fixes are live since 2026-12-22. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23: coach answer fixes live as coach-chat v75; soya limit, food figures and sore-muscle advice live as v76; food numbers written by the app, live as v77. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): emergency replies with numbers by country, other health problems only sent to a doctor, allergy check, food numbers. 2026-12-23 (live as coach-chat v79): food text beside tables, no tips on a saved condition. 2026-12-23 (live as coach-chat v80): no sentence under a food table adds foods up, hidden characters removed. 2026-12-23 (live as coach-chat v81): portions raised to the protein target, no meal or day totals in the text. 2026-12-23 (live as coach-chat v82): every protein and calorie figure in a coach answer written by code, dish names kept whole, one protein food added to a day that stays short. 2026-12-23 (live as coach-chat v83): a total never passes as a target, headings with nothing left under them removed. 2026-12-23 (live in coach-chat v84 and generate-plan v61): a day short of protein is coached with food changes, powder only for someone who has not said no. The same pull request: the coach has a dietitian's food talk at the start and about every 4 weeks, remembers a yes or no to protein powder, and plan engine 3.10 says when food will hardly reach the protein target; the check-in cards wait for the next app release. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. 2026-12-25 (live as version 106): HYROX, running next to lifting, a gap in creatine. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-23 (live in coach-chat v85): made-up totals and internal names no longer reach an answer. 2026-12-23 (live in coach-chat v86): sessions and day totals written by code. 2026-12-23 (live in coach-chat v88): faults from a test bank of coach conversations. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-24 (coach part live in coach-chat v91, app part waits for the next app release): the four faults of the v90 live test. 2026-12-24 (live as coach-chat v92): the faults of the v91 live test. 2026-12-24 (live as coach-chat v93): four small faults of the v92 live test. 2026-12-24 (live in coach-chat v94): the other four faults of the v92 live test. 2026-12-24 (live in coach-chat v95): common questions answered without the AI, two optional backup AI providers (none switched on). 2026-12-24 (live as coach-chat list version 98): fixed first aid, checked everyday answers, no claim or figure without a source. 2026-12-25 (live as coach-chat list version 99): the app's own warm-up and the other faults of the v98 live test. 2026-12-25 (live as version 100): warm-up on a rest day and before a run, more checked answers. 2026-12-25 (live as version 101): cramps at night, a walk after a meal, a stuck lift, travel food, training unfed with diabetes. 2026-12-25 (live as version 102): a safety round of the coach, and the Handbook correction. 2026-12-25 (live as version 103): kind fixed words for a hard time with food or the body, medicine times, heat, low sugar. 2026-12-25 (live as version 104): what the coach says after such a message, and high sugar readings. Six everyday foods for the food search are live since 2026-12-25 (`20261225200000_foods_fdc_everyday`). 2026-12-25 (live as coach-chat v107): "What should I eat today?" gives the Food tab's own meals; with kidney disease no meals, a renal dietitian instead; body type, waist and photos never reach the AI. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (pull request, waits for the next app release): new website home page. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, waits for the next app release): the app redesign, see `docs/design/APP_REDESIGN_2027.md`. 2026-12-25 (branch `levlo/app-redesign`, waits for the next release): on the Food tab the meals around training say what the Handbook and the coach say: no fixed window after training. 2026-12-25 (branch `levlo/first-day-coach`, waits for the next release): the first day as a coach would give it. 2026-12-25 (next release): no planned meals with kidney disease; the coach always gets today's meals from the app.
 
 ## 1. Summary
 
@@ -28,8 +28,13 @@ through the web app. People with medical conditions are told to involve a doctor
 ## 4. Requirements: live in 1.1.1
 
 ### Plan and training
-- Onboarding builds a plan from goals, body, schedule, health check, equipment, food settings and a level check.
-  2026-12-22 (pull request, owner decision "behave like a real coach"): day one asks 9 questions (name, main goal,
+- Onboarding builds a plan from goals, body, schedule, health check, equipment, food settings, the kitchen or mess someone has, and a level check. The plan page
+  says which days they train, what to expect and when, and the first step to reach (2026-12-25, next release).
+- While a doctor has to clear someone, their sessions use only moves without weights, whatever they own; "Or:" lists only moves they have the kit for
+  and that their injury note does not set aside; with kidney disease the app plans no meals (they ran up to 60% above the protein limit) and sends the
+  person to a renal dietitian, while the food diary stays open; diabetes, thyroid trouble or a pregnancy named at sign-up is said above the meals, and with diabetes
+  corn flakes are not planned (2026-12-25, next release).
+  2026-12-22 (pull request, owner decision "behave like a real coach"): day one asks 10 questions since 2026-12-25 (9 before; the kitchen or mess is new) (name, main goal,
   experience, body numbers, phase, days and minutes, the PAR-Q+ and India health screen, equipment, diet type and
   allergies); the rest keeps defaults until a coach check-in asks. Check-ins are raised only by logged data, at most one a
   day, at most 3 questions; someone who stops logging gets two gentle nudges, then none. The first workout is a quick
@@ -99,20 +104,23 @@ through the web app. People with medical conditions are told to involve a doctor
 - Food diary with search, packaged foods by barcode, recipes, whole-meal logging, raw-weight warnings.
 
 ### Daily use and progress
-- Dashboard: activity arcs, today's session, steps (Health Connect, Android: today against 8,000, or 6,000 from 60, and
-  the last 7 days), optional daily check-in, daily goal, rank and rating, week strip, Today's read (one Handbook chapter a
-  day, by training or rest day), water, habits, food targets, BMI. Customisable. From the 2026-11-29 redesign Today
-  leads with the session, the level card and "Your day" (water, food, steps, check-in as four rings); after a session a
-  recap shows minutes, sets, weight lifted, bests, the muscles worked and the EXP earned, with a share picture.
-- Design Phase 2 (2026-11-29): focus mode in a session (one set per screen in big type, swipe on, last time's numbers
-  faintly under, rest as a big ring, plate calculator for 20, 15 and 10 kg bars with 25 to 1.25 kg plates); "Play your
+- Today (redesign 2026-12-24): the day's plan in one line, one button, and three steps a person ticks: Move (or Rest),
+  Eat, Recover. A rest day is a finished step. The day after a missed session offers a 25-minute start and "I am unwell"
+  (asks the coach); after 14 days away it says welcome back and starts lighter. Below: the coach's question when there is
+  one, the week by day, the weeks kept, Today's read. Never on Today: weight, calories, a zero or a day streak.
+- Progress opens on one lift: what it was at the start and what it is now, then up to three more, then the weeks kept (a week
+  is kept with one planned session missed). Last week's report, the calendar, weight and photos follow; this week's days and
+  minutes, steps (Health Connect, Android: against 8,000, or 6,000 from 60), level and EXP come last. Water is on Food. After a session a recap shows minutes, sets, weight lifted, bests, the muscles
+  worked and the EXP earned, with a share picture.
+- The workout screen (2026-12-24, replaces focus mode) shows one move at a time: weight and reps with minus and plus, one
+  "Set done", last time's sets beside today's, then the rest countdown; the plate calculator (20, 15 and 10 kg bars, 25 to
+  1.25 kg plates) and the list of all moves stay one tap away. Finishing early is allowed and counts in full. "Play your
   week" on Progress (the weekly report as full-screen story cards, each shareable; the Sunday recap opens it) and a
   month's season as a story (first week of the next month, and from any trophy); onboarding shows "your plan so far"
   as answers come in and counts up the plan's own numbers when it arrives; loading shows the shape of what is coming;
-  empty lists get a small line drawing; the Today widget shows the streak and level, and a new small streak widget;
+  empty lists get a small line drawing; the Today widget shows the session, the week and the level, and a small widget the weeks kept;
   Android 12+ launch shows the mark with its bubble settling.
-- Levlofit AI floats over Today, Workout, Diet and Progress as its robot (the one that greets you in the chat) on a round
-  dark badge, bobbing and blinking, with a soft orange ring that pulses; no text, name on a long press.
+- The coach is a tab of its own, in the middle of the bar. It opens with the questions people ask most and says what it knows.
 - Workout: a Monday-to-Sunday picker; each day written out as a plan sheet: warm-up list, then each move with sets,
   reps, reps in reserve and rest. Diet: each meal as a table of items with kcal, protein, carbs and fat and a subtotal,
   and a total for the day against the targets (after the owner's own plan sheet, 2026-11-12).
@@ -131,15 +139,15 @@ through the web app. People with medical conditions are told to involve a doctor
 - Levlofit AI answers in full depth for how and why questions, uses the supplement reference with the person's own
   list, and its live research adds MedlinePlus (US National Library of Medicine) to Europe PMC and Wikipedia.
 - Plan sheets name each move's target muscles and up to three other moves for the same muscles (any one does the job).
-- Levlofit AI receives the week as the Workout tab shows it and, for food chats, the day of meals last opened in Diet,
+- Levlofit AI receives the week as the Train tab shows it and, for food chats, the day of meals last opened in Food,
   and answers plan questions with tables (exercise, targets, sets and reps, rest; meal, foods, kcal and macros).
 - Settings: during a workout (keep screen on, rest length by move or 60 s to 3 min, sound and orange flash when rest
-  ends, animations full, small or hidden), and a switch for the floating Levlofit AI button. All kept on the phone.
+  ends, animations full, small or hidden). All kept on the phone.
 - Progress: sessions this month, hours trained, weight change over 30 days, a 12-month activity map by minutes, and a
   weight chart over 1 month, 3 months, a year or all, with an optional goal-weight line kept on the phone.
 - Active minutes are the minutes a session took (opened to finished), not the planned length.
-- Weekly streak: weeks that met the plan; one short week in any 4 is let off when a met week follows. Never a weight or
-  calorie streak.
+- Weeks kept: a week with at most one planned session missed counts as kept; one short week in any 4 is let off when a kept
+  week follows. Never a weight or calorie streak.
 - First win: a new plan with no session yet offers a short starter (a 25-minute setting, one set lighter).
 - Moments: a new best (heaviest, or most reps at a weight) shows while logging; passing a level check opens a level-up
   screen; Profile lists the level earned per goal. Week and level can be shared as a picture (sessions, streak, lifts,
@@ -170,13 +178,14 @@ through the web app. People with medical conditions are told to involve a doctor
   can change; a deleted log takes its EXP back.
 - Levels: level n needs 200 + 50 x (n - 1) EXP. Ranks by level: Iron 1, Bronze 5, Silver 10, Gold 20, Platinum 35,
   Diamond 50, Elite 75, Legend 100.
-- Daily streak: days in a row with any EXP. Every 7th day earns a freeze (2 at most) that covers one missed day; each
-  full streak week adds 10% to the day's EXP, up to 50%.
+- Days in a row with any EXP still count on the server (every 7th day earns a freeze, 2 at most, that covers one missed day;
+  each full week adds 10% to the day's EXP, up to 50%), but the app shows no day streak and nothing to lose (2026-12-24).
+  What it shows is weeks kept.
 - Daily quests (the EXP list), one weekly challenge in a fixed six-week rotation, a monthly season with its own ranks
   (Bronze 500 to Diamond 6,000 EXP) and past months kept as trophies; the level never resets.
 - Friends board, opt-in: a chosen name (not the profile name) and an 8-character code; friends see name, level, rank,
   month EXP and streak only. 20 add tries a day, 50 friends. Leaving clears every friendship.
-- Level and rank card on Today and Profile; game screen with streak, quests, challenge, season, badges and the board;
+- Level and rank on Progress; a zero is never shown; game screen with quests, challenge, season, badges and the board;
   the level-up screen and a share picture on a new level or rank; a banner for a new badge.
 
 ### Levlofit AI
@@ -253,6 +262,8 @@ through the web app. People with medical conditions are told to involve a doctor
   hot dogs and buffalo meat like beef. A held plan (health flag, or BMI under 17 or 40 and over) is never offered more training;
   collagen or whey is not offered to a person whose diet rules it out (2026-12-23, live in coach-chat v78).
 - 2026-12-24 (live since 2026-12-24 as function list version 98): asked what to eat, the coach shows the planned meal as a list, each amount once, before its other ideas.
+- 2026-12-24 (next app release): Swap on a meal fits the portions of the new meal to the day (451 of 504 tested swaps end on target, 313 before) and offers those first, then the others, then the
+  day's own meal. A session opened today and not finished shows as "Continue" on Today, also after the phone closed the app.
 - Coach chat with history, memory the person confirms, swaps and plan changes they must accept. Plan changes cover any
   Protocol setting, the protein powder kind and adding or removing a supplement; each is checked and shown on a card first. Answers explain the stored
   plan and Handbook; it does not set calories or macros, or diagnose.
@@ -422,10 +433,18 @@ through the web app. People with medical conditions are told to involve a doctor
   body-fat tools.
 - Google or email sign-in, Terms and Privacy at sign-up, delete account, send feedback (saved and emailed), in-app update, and an Android
   notification when a new version is out (checked about every 12 hours, once per version), with Levlofit's own update
-  sound: the logo's bubble drops into the L, bounces and lands, then three notes climb (owner request 2026-12-01).
+  sound. In the person's quiet hours it comes without a sound. Two sounds, one tune (owner request 2026-12-25): three
+  soft notes that swell in like a breath for coach messages, reminders and the rest timer, and the same notes with one step higher
+  for a new version. Coach messages carry Start and Only 25 min on training days, name the coach's question when one is waiting, and come
+  at the training time asked at sign-up.
 
 ### Website
 - Marketing pages, Handbook pages, privacy, terms, delete-account, APK download, web app at `/app/`.
+- Home page (2026-12-24, waits for the next app release): a sample week of the coach's own messages, four of its fixed
+  answers word for word, the plan engine run live on the visitor's numbers (nothing leaves the page), real app screens,
+  the food data, the Handbook as a shelf, ranks, questions and the download. The messages and answers are generated from
+  the app's code and a test fails when they differ. It must not go live before the app version whose coach writes first.
+  Its opening film shows the app on three phones: our own recordings in a scene made in Blender, no generated footage.
 
 ## 5. Rules that do not bend
 
@@ -447,7 +466,10 @@ subscriptions. iOS native (no Mac); Ironman or triathlon content (no sourced swi
 - Diary has raw and dry values only; cooked rice and dal need a verified import.
 - Protein uses actual body weight; adjusted weight for higher BMI needs a dietitian (`docs/legal/OUTSTANDING_REVIEWS.md`).
 - High-calorie plans can show large counts (7 rotis, 10 idlis at a meal).
-- Offline is read-only: the last plan opens; logging needs a connection.
+- Offline is read-only: the last plan and the Diet tab's meals open, with that day's swaps; logging needs a connection.
+  On a slow network the saved copy opens after about 2 seconds a step, and fresh data takes its place when it comes
+  (2026-12-24, waits for the next app release).
+- A meal already in the diary has no Swap: the diary would keep the old food.
 - Age is from birth year only: someone turning 18 this year starts on 1 January.
 
 ## 8. Before any revenue

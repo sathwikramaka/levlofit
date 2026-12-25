@@ -21,8 +21,8 @@ void main() {
   test('the week card shares sessions, streak and check-ins, never food or weight', () {
     final card = weekShareCard(week(), streakWeeks: 5);
     expect(card.big, '3 of 4 sessions');
-    expect(card.kicker, 'MY WEEK  ·  2 NOV TO 8 NOV');
-    expect(card.facts.map((f) => f.$2), ['WEEK STREAK', 'CHECK-INS']);
+    expect(card.kicker, 'My week, 2 Nov to 8 Nov');
+    expect(card.facts.map((f) => f.$2), ['Weeks kept', 'Check-ins']);
     expect([card.big, card.line, ...card.facts.expand((f) => [f.$1, f.$2])].join(' '), isNot(matches(RegExp('kcal|kg|weight|calor', caseSensitive: false))));
     expect(weekShareCard(week(done: 4), streakWeeks: 1).line, 'Every planned session done.');
   });
@@ -34,7 +34,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: Center(
-          child: ShareCard(kicker: 'LEVEL UP', big: 'Level 12 and some more long words', line: 'Strength  ·  ' * 6, facts: const [('12', 'A'), ('3 / 7', 'B'), ('99', 'C')]),
+          child: ShareCard(kicker: 'Level up', big: 'Level 12 and some more long words', line: 'Strength, ' * 6, facts: const [('12', 'A'), ('3 / 7', 'B'), ('99', 'C')]),
         ),
       ),
     ));

@@ -372,6 +372,9 @@ int firstWeekTarget(int target, int done, Iterable<int> plannedWeekdays, DateTim
   return (capped < target ? capped : target).clamp(1, 7);
 }
 
+/// The week's sessions in words, for Today, Train and the home screen widget. Before the first one: what is planned, no zero.
+String weekSessions(int done, int target) => '${done == 0 ? '' : '$done of '}$target ${target == 1 ? 'session' : 'sessions'}${done == 0 ? ' planned' : ''}';
+
 /// A plan goal's session kind. Plans from before the engine stored a kind: Running is endurance, anything else strength
 /// (strength is also what the rest of the app assumes for a missing kind).
 String goalKind(Json g) => (g['kind'] as String?) ?? (g['goal'] == 'running' ? 'endurance' : 'strength');

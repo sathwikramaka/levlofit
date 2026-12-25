@@ -11,8 +11,9 @@ const groups: [string, React.ReactNode][] = [
   [
     "Food data",
     <>
-      USDA FoodData Central, U.S. Department of Agriculture, public domain (CC0 1.0). Indian food names and groups follow the Indian Food Composition Tables
-      2017 (National Institute of Nutrition, ICMR), cited, not copied. Packaged food lookups: Open Food Facts (openfoodfacts.org), Open Database License
+      USDA FoodData Central, U.S. Department of Agriculture, public domain (CC0 1.0). For 509 Indian foods, the names, groups and figures (energy, protein, carbohydrate, fat, fibre
+      and eight vitamins and minerals) are taken from the Indian Food Composition Tables 2017, National Institute of Nutrition (ICMR), Hyderabad, through the
+      open-source @ifct2017/compositions package (code: MIT). The tables are the Institute&rsquo;s work; it has not reviewed or endorsed Levlofit. Packaged food lookups: Open Food Facts (openfoodfacts.org), Open Database License
       (ODbL 1.0); a product is shown only to the person who looked it up and saved with the values they checked against the pack.
     </>,
   ],
@@ -26,9 +27,9 @@ const groups: [string, React.ReactNode][] = [
   [
     "Research, fonts and software",
     <>
-      Research search: Europe PMC (EMBL-EBI) and Wikipedia (CC BY-SA 4.0); articles stay with their authors. Fonts: Geist, Geist Mono and Unbounded (SIL
+      Research search: Europe PMC (EMBL-EBI), MedlinePlus (US National Library of Medicine) and Wikipedia (CC BY-SA 4.0). Web search: Tavily. Articles and pages stay with their authors. Fonts: Geist, Geist Mono and Unbounded (SIL
       OFL 1.1). Icons: Phosphor (MIT). Built with Flutter, Supabase, Next.js and React under BSD, MIT and Apache 2.0 licences; full texts are in the app
-      under Profile, Levlofit 1.0, Licences.
+      under Settings, About, Licences.
     </>,
   ],
 ];
@@ -36,8 +37,8 @@ const groups: [string, React.ReactNode][] = [
 /** Licences and credits at the bottom of every page (the footer), so nothing needs a separate page. */
 export function Credits() {
   return (
-    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-6xl scroll-mt-28 border-t border-line px-4 py-10 sm:px-6">
-      <h2 id="licences-title" className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">
+    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-[1360px] border-t border-line px-5 py-10 sm:px-8">
+      <h2 id="licences-title" className="text-[15px] font-bold">
         Licences and credits
       </h2>
       <dl className="mt-5 grid gap-6 text-[13px] leading-relaxed text-muted sm:grid-cols-2">

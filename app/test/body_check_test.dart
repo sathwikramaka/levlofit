@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.text('I agree, choose photo'));
     await tester.pumpAndSettle();
     expect(sent.single, {'image': 'AQID', 'mime': 'image/jpeg'});
-    expect(find.text('·  Shoulders sit level.'), findsOneWidget);
+    expect(find.text('Shoulders sit level.'), findsOneWidget);
     expect(find.text(focusAdvice['upper body']!), findsOneWidget);
     expect(find.text('Adjust my plan with Levlofit AI'), findsOneWidget);
     expect(tester.takeException(), isNull);

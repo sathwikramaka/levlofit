@@ -406,7 +406,7 @@ String? prepNote(PlanMeal m, Set<String> have) {
 // ---- pre- and post-workout meals ----------------------------------------------------------------------------------
 
 /// When a session usually starts for each profiles.training_time, in hours (Levlofit conventions).
-const _trainingHour = {'early_morning': 6.0, 'morning': 10.0, 'midday': 13.0, 'evening': 18.0, 'night': 20.5};
+const trainingHour = {'early_morning': 6.0, 'morning': 10.0, 'midday': 13.0, 'evening': 18.0, 'night': 20.5};
 
 double _hourOf(String time) {
   final m = RegExp(r'^(\d+)(?::(\d+))? (am|pm)$').firstMatch(time);
@@ -430,8 +430,8 @@ typedef WorkoutDay = ({List<PlanMeal> meals, int? pre, int? post, String note});
 WorkoutDay workoutDay(List<PlanMeal> meals, String? trainingTime) {
   const why = 'They are part of your planned food, not extra. When your daily calories and protein are met, exact timing matters little.';
   // No fixed time ("It varies", or an older plan): mark the meals for the most common session, and say so.
-  final known = _trainingHour.containsKey(trainingTime);
-  final start = _trainingHour[trainingTime] ?? _trainingHour['evening']!;
+  final known = trainingHour.containsKey(trainingTime);
+  final start = trainingHour[trainingTime] ?? trainingHour['evening']!;
   final list = [...meals];
   int? pre = list.lastIndexWhere((m) => _hourOf(m.time) >= start - 3 && _hourOf(m.time) <= start - 1);
   if (pre < 0) {
@@ -642,6 +642,19 @@ typedef DayCheck = ({
   double? fatEnergyShare,
   List<String> guidance,
 });
+/// Whether a day's food lands on its targets, by the planner's own tolerances.
+bool dayOnTarget({required double eatenKcal, required double eatenProtein, required double kcal, required double protein}) =>
+    ((eatenKcal - kcal) / kcal).abs() <= kcalTolerance && eatenProtein / protein >= minProteinShare;
+
+/// The weekday the next swap takes a meal from, [now] being the one shown and [own] the day itself. Goes round: first
+/// every meal of the week that keeps the day on its targets, then the others, then the day's own meal again.
+int nextSwap({required int now, required int own, required String Function(int) title, required bool Function(int) fits}) {
+  final seen = {'', title(own)};
+  final others = [for (var k = 1; k < 7; k++) (own + k) % 7].where((d) => seen.add(title(d))).toList();
+  final round = [own, ...others.where(fits), ...others.where((d) => !fits(d))];
+  return round[(round.indexWhere((d) => title(d) == title(now)) + 1) % round.length];
+}
+
 typedef DayPlan = ({List<PlanMeal> meals, double kcal, double protein, double carb, double fat, double fiber, DayCheck check});
 
 PlanItem _item(Food f, double g) {
@@ -673,6 +686,45 @@ double _floorFor(String code, _Slot s) {
   if (s.floor <= 0) return 0;
   final step = _stepFor(code, s);
   return (math.max(s.floor, _minServing[code] ?? 0) / step).ceil() * step;
+}
+
+/// The meals of [day] with its swaps ([swaps]: meal -> the weekday it comes from). A swapped meal keeps its foods; its
+/// portions move by kitchen steps, inside the planner's servings and limits, until the day is back on its targets.
+List<PlanMeal> swappedMeals(List<DayPlan> days, int day, Map<int, int> swaps, {required double kcal, required double protein}) {
+  final meals = [for (final (mi, m) in days[day].meals.indexed) days[swaps[mi] ?? day].meals.elementAtOrNull(mi) ?? m];
+  double sum(double Function(PlanItem) f) => meals.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
+  bool onTarget() => dayOnTarget(eatenKcal: sum((i) => i.kcal), eatenProtein: sum((i) => i.protein), kcal: kcal, protein: protein);
+  for (var turn = 0; turn < 60 && !onTarget(); turn++) {
+    final dayKcal = sum((i) => i.kcal), dayProtein = sum((i) => i.protein);
+    final up = dayKcal < kcal;
+    (int, int, double)? best; // meal, item, new grams
+    var gap = (dayKcal - kcal).abs();
+    for (final mi in swaps.keys.where((mi) => mi < meals.length)) {
+      final slots = _meals.where((x) => x.$1 == meals[mi].name).expand((x) => x.$3);
+      for (final (ii, i) in meals[mi].items.indexed) {
+        final slot = i.unit == 'oil' || i.unit == 'scoop' || i.grams <= 0 ? null : slots.where((s) => s.codes.contains(i.code) && i.grams <= _capFor(i.code, s)).firstOrNull;
+        if (slot == null || (up && i.code == 'X001')) continue; // soya stays under the day's own limit
+        final step = _stepFor(i.code, slot);
+        var g = i.grams + (up ? step : -step);
+        if (g < math.max(_floorFor(i.code, slot), _minServing[i.code] ?? step)) {
+          if (slot.floor > 0) continue;
+          g = 0; // an extra that may be left out, never a spoonful of it
+        }
+        if (g > _capFor(i.code, slot)) continue;
+        final change = g / i.grams - 1;
+        final left = (dayKcal + i.kcal * change - kcal).abs();
+        if (left >= gap || (!up && (dayProtein + i.protein * change) / protein < minProteinShare)) continue;
+        gap = left;
+        best = (mi, ii, g);
+      }
+    }
+    if (best == null) break;
+    final (mi, ii, g) = best;
+    final m = meals[mi], i = m.items[ii], k = g / i.grams;
+    final PlanItem item = (code: i.code, name: i.name, grams: g, unit: i.unit, kcal: i.kcal * k, protein: i.protein * k, carb: i.carb * k, fat: i.fat * k, fiber: i.fiber * k);
+    meals[mi] = (name: m.name, time: m.time, items: [for (final (n, x) in m.items.indexed) if (n != ii) x else if (g > 0) item]);
+  }
+  return meals;
 }
 
 /// Foods served as whole pieces (rotis, bhakris, idlis, dosas, chillas, theplas): portions move one piece at a time,
@@ -1387,23 +1439,6 @@ String mealTitle(PlanMeal m) {
   return m.items.where((i) => i.unit != 'oil').map(name).toSet().join(' + ');
 }
 
-/// The plate picture's four parts (grain, protein, veg, fruit and milk) as shares of the meal's energy, oil left out.
-/// Zero parts stay in the map so the picture keeps its order.
-Map<String, double> plateShares(PlanMeal m) {
-  final kcal = {'grain': 0.0, 'protein': 0.0, 'veg': 0.0, 'fruit': 0.0};
-  for (final i in m.items.where((i) => i.unit != 'oil')) {
-    final part = switch (itemRole(i)) {
-      'GRAIN' || 'BREAKFAST DISH' || 'BREAKFAST CEREAL' => 'grain',
-      'VEGETABLE' || 'SALAD' => 'veg',
-      'FRUIT' || 'DAIRY' => 'fruit',
-      _ => 'protein', // dal, protein foods, peanuts, sprouts, shakes
-    };
-    kcal[part] = kcal[part]! + i.kcal;
-  }
-  final total = kcal.values.fold(0.0, (s, v) => s + v);
-  return {for (final e in kcal.entries) e.key: total <= 0 ? 0.0 : e.value / total};
-}
-
 /// The day's food on the healthy plate (Harvard's Healthy Eating Plate, ICMR-NIN 2024), by weight: vegetables and fruit,
 /// grains, protein foods. Milk, curd, oil and shakes sit beside the plate, so they are left out. Shares of 0 to 1.
 ({double vegFruit, double grains, double protein}) plateCheck(List<PlanMeal> meals) {
@@ -1445,6 +1480,21 @@ Map<String, String> plannerRowCodes(Iterable<Map<String, dynamic>> rows) {
 
 /// One line for the whole meal, oil left out: "2 rotis (whole-wheat flatbreads) + 1 bowl (150 ml) moong dal + ...".
 String mealSummary(PlanMeal m) => m.items.where((i) => i.unit != 'oil').map(servingLabel).join(' + ');
+
+/// The meal as a coach texts it, foods only: "rava upma, milk and banana". The amounts are on the Food tab.
+String mealSpoken(PlanMeal m) {
+  final foods = {
+    for (final i in m.items)
+      if (i.unit != 'oil')
+        servingLabel(i)
+            .replaceAll(RegExp(r'\s*\(.*?\)'), '')
+            .split(',')
+            .first
+            .replaceFirst(RegExp(r'^[\d½]+ (g cooked |g |(bowl|katori|serving|glasse?|cup|plate|scoop)s? )?'), '')
+            .toLowerCase(),
+  }.toList();
+  return foods.length < 2 ? foods.join() : '${foods.take(foods.length - 1).join(', ')} and ${foods.last}';
+}
 
 /// Cooking oil for the whole day in teaspoons, shown once rather than per meal, as a dietitian writes it.
 double dayOilGrams(DayPlan d) => d.meals.expand((m) => m.items).where((i) => i.unit == 'oil').fold(0.0, (s, i) => s + i.grams);
@@ -1596,9 +1646,9 @@ List<SupplementLine> supplementLines({
 
 /// The line above the meals: whether the day is a training day, and which meals go around the session.
 ({String title, List<String> lines}) trainingSummary(WorkoutDay? w) {
-  if (w == null) return (title: 'REST DAY', lines: const ['No pre- or post-workout meal today. Eat your meals as usual.']);
+  if (w == null) return (title: 'Rest day', lines: const ['No pre- or post-workout meal today. Eat your meals as usual.']);
   String of(int? i) => i == null ? 'none needed' : '${w.meals[i].name}, ${w.meals[i].time}';
-  return (title: 'TRAINING DAY', lines: ['Pre-workout: ${of(w.pre)}', 'Post-workout: ${of(w.post)}']);
+  return (title: 'Training day', lines: ['Pre-workout: ${of(w.pre)}', 'Post-workout: ${of(w.post)}']);
 }
 
 /// [d], planned for the targets minus [scoops] shakes, with the shake added to the evening snack (after training for

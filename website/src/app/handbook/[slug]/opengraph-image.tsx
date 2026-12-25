@@ -14,8 +14,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#0E0E10", color: "#F0EEE9", padding: 72 }}>
-        <div style={{ display: "flex", alignItems: "center", fontSize: 28, letterSpacing: 4, color: "#9A9690" }}>
-          THE HANDBOOK · CHAPTER {n}
+        <div style={{ display: "flex", alignItems: "center", fontSize: 30, color: "#9A9690" }}>
+          Handbook, chapter {Number(n)}
         </div>
         <div style={{ display: "flex", fontSize: (c?.title.length ?? 0) > 42 ? 64 : 80, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, maxWidth: 1000 }}>
           {c?.title ?? "The Handbook"}

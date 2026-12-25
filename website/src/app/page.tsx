@@ -1,310 +1,167 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Answers } from "@/components/answers";
+import { DownloadSection, webAppUrl } from "@/components/download";
+import { Day } from "@/components/day";
 import { Estimate } from "@/components/estimate";
-import { GameSection } from "@/components/game-section";
-import { PlanStory } from "@/components/plan-story";
-import { chapters } from "@/lib/handbook";
-import { DownloadButton, DownloadSection, IPhoneButton, webAppUrl } from "@/components/download";
-import { Vial } from "@/components/vial";
-import { Wordmark } from "@/components/wordmark";
+import { Hero } from "@/components/hero";
+import { Shelf } from "@/components/shelf";
+import { TodayChapter } from "@/components/today-chapter";
+import { Week } from "@/components/week";
+import { WeeksKept } from "@/components/weeks-kept";
+import { chapters, spines } from "@/lib/handbook";
 
-/** Splits a headline into words that rise one by one (see .word in globals.css). */
-function Rise({ text, offset = 0 }: { text: string; offset?: number }) {
-  return text.split(" ").map((w, i) => (
-    <span key={i} className="word">
-      <span style={{ "--i": i + offset } as React.CSSProperties}>{w}&nbsp;</span>
-    </span>
-  ));
-}
+const shots = [
+  ["focus", "One set at a time", "The weight in big type, last time’s numbers under it, and the rest counting down.", "The workout screen: loaded squat, set 2 of 3 at 62.5 kg, a new best of 62.5 kg × 8 beside last time’s 60 kg × 8, with the rest timer running"],
+  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "The end of a session: 51 minutes, 18 sets, 6.4 tonnes lifted, with thighs, arms, chest and back marked on the body"],
+  ["progress", "Stronger, in plain numbers", "What each lift was when you began and what it is now, and the weeks you kept.", "The Progress screen: squat from 50 to 62.5 kg since 9 November, three more lifts, and 7 of the last 8 weeks kept"],
+] as const;
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">{children}</p>;
-}
-
-/** Double-bezel frame from DESIGN.md: an outer tray holding an inner core. */
-function Bezel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={`rounded-[28px] border border-line bg-surface-2/60 p-1.5 ${className}`}>
-      <div className="h-full rounded-[22px] border border-line bg-surface p-6 sm:p-8">{children}</div>
-    </div>
-  );
-}
-
-/** The app in use, recorded from its own web build with a sample account on a local test stack at 7 am: Today, focus
- * mode with the rest timer, the session recap, the streak and a level-up, looping in a phone frame (13 s, silent). Its first frame sits underneath as a still, which is all that shows with reduced motion. */
-function PhoneMock() {
-  return (
-    <figure className="float relative w-[220px] sm:w-[250px]">
-      <div className="rounded-[48px] border border-line bg-surface-2 p-2.5">
-        <div className="relative aspect-[480/1040] overflow-hidden rounded-[40px] border border-line bg-bg">
-          <Image src="/screens/app-loop-poster.webp" alt="" fill sizes="340px" unoptimized priority className="object-cover" />
-          <video
-            className="hero-video absolute inset-0 h-full w-full object-cover"
-            src="/screens/app-loop.mp4"
-            poster="/screens/app-loop-poster.webp"
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-label="Levlofit in use with the sample account Anand on a weekday morning: today's session, focus mode with the rest timer, the session recap with the muscles it worked, a 24-day streak and a level-up to Level 8"
-          />
-        </div>
-      </div>
-      <figcaption className="mt-3 text-center font-mono text-[10px] tracking-[0.2em] whitespace-nowrap text-muted">THE REAL APP, SAMPLE ACCOUNT</figcaption>
-    </figure>
-  );
-}
-
-/** The hero's scene: a tall window onto a training morning (corridor, stairs, rooftop sun; generated footage of places,
- * no people), with the real app in front of it. Reduced motion shows the first frame only. */
-function HeroScene() {
-  return (
-    <div className="relative mx-auto w-full max-w-[500px] pb-14 sm:pb-16">
-      <div className="parallax-far relative ml-auto aspect-[9/16] w-[80%] overflow-hidden rounded-[40px] border border-line">
-        <Image src="/screens/hero-world-poster.webp" alt="" fill sizes="360px" unoptimized priority className="object-cover" />
-        <video className="hero-video world-video absolute inset-0 h-full w-full object-cover" src="/screens/hero-world.mp4" poster="/screens/hero-world-poster.webp" autoPlay muted loop playsInline aria-hidden />
-        <div className="absolute inset-0 bg-bg/25" />
-      </div>
-      <div className="parallax-near absolute bottom-0 left-0">
-        <PhoneMock />
-      </div>
-    </div>
-  );
-}
-
-const sources = [
-  ["WHO", "Physical activity guidelines, 2020"],
-  ["ACSM", "Exercise testing and prescription"],
-  ["ISSN", "Position stands on protein and creatine"],
-  ["ICMR-NIN", "Indian Food Composition Tables, 2017"],
-  ["Lally et al.", "How long habits take to form, 2010"],
+// Names as the Indian Food Composition Tables 2017 give them (supabase/migrations/20260929170000_foods_ifct2017.sql).
+const foods = [
+  ["Rajmah", "Bajra", "Drumstick", "Amla", "Lotus root", "Khoa"],
+  ["Horse gram", "Ragi", "Curry leaves", "Paneer", "Sapota", "Jowar"],
+  ["Moth bean", "Custard apple", "Mustard leaves", "Jaggery", "Tamarind"],
 ];
 
-const also = [
-  ["Levlofit AI", "Remembers what you tell it, reads the progress you log, explains your plan in plain words, and changes it only after you say yes."],
-  ["Muscle map", "Tap a muscle on the body to see the moves that train it, each with an animated demo."],
-  ["Body check, if you want it", "One photo gives posture notes and what to train more. The photo is never saved."],
-  ["Strength and running", "Lift and run in one week: easy runs, lifting first, hard days apart. Every rule shows its source and how strong the evidence is."],
+const kitchen = [
+  ["Your kitchen, or none", "A full stove, a kettle in a hostel room, or a mess where you do not choose. The plan uses what you have and fills the gaps."],
+  ["Allergies come first", "They are asked before anything is planned and taken out of every suggestion, also the ones you type in yourself."],
+  ["Portions you can serve", "Rotis, bowls and glasses, with the grams beside them. Vegetarian, eggitarian, vegan or non-vegetarian."],
 ];
 
 const faqs = [
   [
-    "Where do the numbers come from?",
-    "From published sources, not from an AI. Protein, calories, activity minutes and food limits are calculated by fixed rules, and each rule names its source.",
+    "Will it message me all day?",
+    "No. Two messages a day unless you change it, from one to four. You choose which kinds, at what times, and the hours it must stay quiet. If you miss sessions and go silent, it stops writing.",
   ],
   [
-    "What does Levlofit AI do?",
-    "It explains your plan in plain words, answers questions about it and reads the progress you log. It never sets your numbers itself: when a different body goal, pace or number of training days makes sense, it proposes it, and the plan is rebuilt by its fixed rules only after you say yes. It is not a doctor. If your health check needs a doctor, it says so.",
+    "Is the coach a person?",
+    "No. Levlofit AI is software. Your calories, protein and sessions are set by fixed rules, not by the AI. It explains them, answers your questions, and changes the plan only after you say yes. It is not a doctor, and it says so when you need one.",
   ],
   ["I have an allergy. Is that covered?", "Allergies and intolerances are asked before your diet. Foods that contain them are removed from every suggestion, including ones you type in yourself."],
+  [
+    "I have a health condition. Can I use it?",
+    "Tell it when you sign up. Heart symptoms, pregnancy and conditions that limit exercise put a doctor’s visit first. With kidney disease it does not plan your meals at all: a renal dietitian should, and the app keeps your food diary to show them.",
+  ],
   ["Can I delete my account?", "Yes, from the account menu at any time. Your profile, plans and logs are deleted with it."],
   ["Why is it not on the Play Store?", "We share the app straight from this website first. A store listing may follow."],
   [
     "Is the download safe?",
-    "It comes only from this website, signed with Levlofit's own key. Android installs updates only when they carry the same signature, and the SHA-256 checksum next to the button lets you check the file.",
+    "It comes only from this website, signed with Levlofit’s own key. Android installs updates only when they carry the same signature, and the SHA-256 checksum next to the button lets you check the file.",
   ],
   [
     "Does it work on iPhone?",
     webAppUrl
-      ? "Yes. iPhones cannot install Android apps, so on iPhone you open Levlofit in Safari and add it to your Home Screen. Same account, plans and data. Reminders while the app is closed and step counts are Android only for now."
+      ? "Yes. iPhones cannot install Android apps, so on iPhone you open Levlofit in Safari and add it to your Home Screen. Same account, plans and data. The coach’s messages, other reminders and step counts are Android only for now."
       : "Not yet. Levlofit is Android only for now.",
   ],
 ];
 
 export default function Home() {
   return (
-    <>
-      <div className="intro" aria-hidden>
-        <Wordmark className="text-[34px]" />
-      </div>
-      <main id="main" className="overflow-x-clip">
-        {/* Hero */}
-        {/* The hero is a dark scene in both themes: the footage and the phone are lit like a film still. */}
-        <div className="scene-dark">
-        <section id="top" className="relative mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-16 px-4 pt-36 pb-24 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
-          <div>
-            <p className="inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-muted uppercase">
-              <Vial />
-              Find your level
-            </p>
-            <h1 className="mt-7 text-[clamp(44px,8vw,92px)] leading-[0.95] font-bold tracking-[-0.045em]">
-              <Rise text="Train with" />
-              <br />
-              <span className="text-accent-text">
-                <Rise text="reasons." offset={2} />
-              </span>
-            </h1>
-            <p data-reveal style={{ "--i": 3 } as React.CSSProperties} className="mt-7 max-w-[34ch] text-[18px] leading-relaxed text-muted">
-              Levlofit checks your answers before it builds anything, then shows you why. Every rule comes from a source you can read.
-            </p>
-            <div data-reveal style={{ "--i": 4 } as React.CSSProperties} className="mt-9 flex flex-wrap gap-3">
-              <DownloadButton compact />
-              <IPhoneButton />
-              <a
-                href="#how"
-                className="inline-flex h-12 items-center rounded-xl border border-ink px-5 text-[16px] font-semibold transition-colors duration-300 ease-spring hover:bg-ink hover:text-on-ink"
-              >
-                See how it works
-              </a>
-            </div>
-          </div>
-          <div data-reveal style={{ "--i": 2 } as React.CSSProperties}>
-            <HeroScene />
-          </div>
-          {/* Scroll cue and the brand idea: the bubble finds its level as the page moves. */}
-          <div aria-hidden className="absolute bottom-10 left-1/2 hidden w-[220px] -translate-x-1/2 sm:block">
-            <div className="relative h-[18px] overflow-hidden rounded-full border border-line bg-surface-2">
-              <span className="absolute inset-y-0 left-1/2 w-px bg-muted/50" />
-              <span className="absolute inset-y-0 left-[38%] w-px bg-muted/25" />
-              <span className="absolute inset-y-0 left-[62%] w-px bg-muted/25" />
-              <span className="level-bubble absolute top-1/2 left-1/2 h-[10px] w-[22px] rounded-full bg-accent" />
-            </div>
-          </div>
-        </section>
+    <main id="main" className="overflow-x-clip">
+      <Hero />
+      <Day />
+      <Week />
+      <Answers />
+      <Estimate />
+
+      <section id="gym" className="scene-dark" data-tone="dark" aria-labelledby="gym-title">
+        <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-36">
+          <h2 id="gym-title" className="section-title max-w-[14ch]">
+            In the gym it stays out of the way.
+          </h2>
+          <ul className="shots mt-14 lg:mt-24" tabIndex={0} aria-label="Screens of the app">
+            {shots.map(([file, title, text, alt]) => (
+              <li key={file}>
+                <div className="phone">
+                  <Image src={`/screens/${file}.webp`} alt={alt} width={960} height={2132} unoptimized className="h-auto w-full" />
+                </div>
+                <h3 className="mt-6 text-[21px] font-bold tracking-[-0.015em]">{title}</h3>
+                <p className="mt-1.5 max-w-[34ch] text-[16px] leading-relaxed text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-12 max-w-[60ch] text-[14px] leading-relaxed text-muted">Sample account. Exercise animations by AscendAPI (ExerciseDB).</p>
         </div>
+      </section>
 
-        {/* How it works */}
-        <section id="how" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-36">
-          <div data-reveal>
-            <Eyebrow>How it works</Eyebrow>
-            <h2 className="mt-4 max-w-[18ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">It does not just take your word for it.</h2>
+      <section id="food" className="py-24 sm:py-36" aria-labelledby="food-title">
+        <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
+          <h2 id="food-title" className="section-title max-w-[13ch]">
+            It knows what is in your kitchen.
+          </h2>
+        </div>
+        <div aria-hidden className="names mt-14 sm:mt-20">
+          {foods.map((row) => (
+            <p key={row[0]}>{row.join("\u2003")}</p>
+          ))}
+        </div>
+        <div className="mx-auto mt-14 grid max-w-[1360px] gap-14 px-5 sm:mt-20 sm:px-8 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-24">
+          <div className="phone mx-auto w-full max-w-[300px] lg:max-w-none">
+            <Image src="/screens/diet.webp" alt="The Food screen: 34 g protein so far, with breakfast of a besan chilla, paneer, milk and a guava already in the diary, and lunch next" width={960} height={2132} unoptimized className="h-auto w-full" />
           </div>
-          <PlanStory />
-          <div className="mt-20 border-t border-line pt-10">
-            <div data-reveal>
-              <Eyebrow>Where the rules come from</Eyebrow>
-            </div>
-            <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
-              {sources.map(([org, what], i) => (
-                <li key={org} data-reveal style={{ "--i": i } as React.CSSProperties}>
-                  <p className="text-[17px] font-bold">{org}</p>
-                  <p className="mt-1 text-[14px] leading-snug text-muted">{what}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <GameSection />
-
-        {/* Also inside: one graphite band, four columns, no cards. */}
-        <section id="also" className="bg-ink text-on-ink">
-          <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28">
-            <div data-reveal>
-              <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-60">Also inside</p>
-            </div>
-            <ul className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-              {also.map(([t, b], i) => (
-                <li key={t} data-reveal style={{ "--i": i } as React.CSSProperties} className="border-t border-current/20 pt-6">
-                  <p className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</p>
-                  <p className="mt-4 text-[20px] font-bold tracking-tight">{t}</p>
-                  <p className="mt-2 text-[15px] leading-relaxed opacity-70">{b}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* Handbook */}
-        <section id="handbook" className="border-y border-line bg-surface/50">
-          <div className="mx-auto grid max-w-6xl gap-14 px-4 py-28 sm:px-6 sm:py-36 lg:grid-cols-[1fr_1.1fr]">
-            <div data-reveal>
-              <Eyebrow>The Handbook</Eyebrow>
-              <h2 className="mt-4 text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">Know why, not just what.</h2>
-              <p className="mt-6 max-w-[42ch] text-[17px] leading-relaxed text-muted">
-                A chapter-wise guide to training and food. Why an exercise matters, how to do it with good form, what it is good and bad for. Visual, searchable,
-                and cited.
-              </p>
-            </div>
-            <div data-reveal style={{ "--i": 1 } as React.CSSProperties}>
-              <Bezel>
-                <p className="mb-3 font-mono text-[11px] tracking-[0.15em] text-muted uppercase">{chapters.length} chapters, here and in the app</p>
-                <ol>
-                  {chapters.filter((c, i) => i === 0 || chapters[i - 1].part !== c.part).map((c) => (
-                    <li key={c.slug} className="border-t border-line first:border-t-0">
-                      <Link href={`/handbook/${c.slug}`} className="group flex items-center gap-4 py-3.5">
-                        <span className="w-6 font-mono text-[12px] text-muted">{c.part}</span>
-                        <span className="flex-1 text-[15px] font-semibold group-hover:underline group-hover:underline-offset-4">{c.title}</span>
-                        <span className="font-mono text-[12px] text-muted">{c.minutes} min</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-                <Link href="/handbook" className="mt-4 inline-block text-[15px] font-semibold underline underline-offset-4">
-                  All chapters
-                </Link>
-              </Bezel>
-            </div>
-          </div>
-        </section>
-
-        {/* Indian food */}
-        <section id="food" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-36">
-          <div data-reveal>
-            <Eyebrow>Built for Indian kitchens</Eyebrow>
-            <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">Dal, paneer and rajma. Measured properly.</h2>
-          </div>
-          <div className="mt-14 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-            <div data-reveal>
-              <Bezel className="h-full">
-                <p className="font-mono text-[64px] leading-none font-medium tracking-tight sm:text-[88px]">542</p>
-                <p className="mt-4 max-w-[40ch] text-[16px] leading-relaxed text-muted">
-                  Indian foods from the Indian Food Composition Tables 2017, by the ICMR National Institute of Nutrition. Protein, energy and more per 100 g.
-                </p>
-              </Bezel>
-            </div>
-            <div className="grid gap-4">
-              {[
-                ["Allergies first", "Asked before your diet, and removed from every suggestion."],
-                ["Hostel or PG mess", "Tell it which meals come from the mess. The plan works around them and fills the gaps."],
-                ["Veg, egg or non-veg", "Vegetarian, eggitarian, vegan or non-vegetarian: your choice shapes every meal."],
-              ].map(([t, b], i) => (
-                <div key={t} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className="rounded-2xl border border-line bg-surface p-5">
-                  <p className="text-[16px] font-bold">{t}</p>
-                  <p className="mt-1 text-[14px] leading-relaxed text-muted">{b}</p>
+          <div className="self-center">
+            <p className="max-w-[36ch] text-[clamp(22px,2.6vw,34px)] leading-[1.25] font-semibold tracking-[-0.02em]">
+              509 Indian foods from the Indian Food Composition Tables 2017 of the National Institute of Nutrition, more everyday foods from the USDA, and 16 home-cooked dishes added up from their ingredients.
+            </p>
+            <dl className="mt-10 border-b border-line">
+              {kitchen.map(([t, d]) => (
+                <div key={t} className="grid gap-1.5 border-t border-line py-6 sm:grid-cols-[210px_1fr] sm:gap-8">
+                  <dt className="text-[17px] font-bold">{t}</dt>
+                  <dd className="text-[16px] leading-relaxed text-muted">{d}</dd>
                 </div>
               ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="handbook" className="bg-surface" aria-labelledby="handbook-title">
+        <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-20 sm:px-8 sm:pt-36">
+          <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,380px)] lg:items-end lg:gap-20">
+            <div>
+              <h2 id="handbook-title" className="section-title max-w-[12ch]">
+                {chapters.length} chapters of why.
+              </h2>
+              <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted">
+                Training, food, recovery and habits in plain words, with sources named. Read it here or in the app.{" "}
+                <Link href="/handbook" className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
+                  Open the Handbook
+                </Link>
+              </p>
             </div>
+            <TodayChapter spines={spines} />
           </div>
-        </section>
+          <div className="mt-10 sm:mt-12">
+            <Shelf spines={spines} />
+          </div>
+        </div>
+      </section>
 
-        {/* Estimate */}
-        <section id="estimate" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-36">
-          <div data-reveal>
-            <Eyebrow>Try the numbers</Eyebrow>
-            <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">See your daily target before you install.</h2>
-          </div>
-          <div data-reveal className="mt-14" style={{ "--i": 1 } as React.CSSProperties}>
-            <Estimate />
-          </div>
-        </section>
+      <WeeksKept />
 
-        <DownloadSection />
-
-        {/* FAQ */}
-        <section id="faq" className="mx-auto max-w-3xl px-4 py-28 sm:px-6 sm:py-36">
-          <div data-reveal>
-            <Eyebrow>Questions</Eyebrow>
-            <h2 className="mt-4 text-[clamp(32px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">Straight answers.</h2>
-          </div>
-          <div className="mt-12">
-            {faqs.map(([q, a], i) => (
-              <details key={q} data-reveal style={{ "--i": i } as React.CSSProperties} className="group border-t border-line last:border-b">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+      <section id="faq" className="mx-auto max-w-[1360px] px-5 pb-24 sm:px-8 sm:pb-36" aria-labelledby="faq-title">
+        <div className="grid gap-12 border-t border-line pt-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+          <h2 id="faq-title" className="text-[clamp(30px,3.6vw,46px)] leading-[1.05] font-bold tracking-[-0.03em]">
+            Before you install
+          </h2>
+          <div>
+            {faqs.map(([q, a]) => (
+              <details key={q} className="faq group border-t border-line first:border-t-0">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 text-[19px] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
                   {q}
-                  <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line transition-colors duration-300 group-open:bg-ink group-open:text-on-ink">
-                    <span className="absolute h-[1.5px] w-3 bg-current" />
-                    <span className="absolute h-3 w-[1.5px] bg-current transition-transform duration-500 ease-spring group-open:rotate-90" />
-                  </span>
+                  <span aria-hidden className="faq-dot" />
                 </summary>
-                <p className="pb-6 text-[16px] leading-relaxed text-muted">{a}</p>
+                <p className="max-w-[62ch] pb-7 text-[16px] leading-relaxed text-muted">{a}</p>
               </details>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-      </main>
-
-    </>
+      <DownloadSection />
+    </main>
   );
 }

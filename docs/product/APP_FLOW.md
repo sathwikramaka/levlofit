@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-03, for release 1.2.2. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-25 (branch `levlo/first-week-coach`, waits for the owner's deploy): the coach's first week.
+Last updated: 2026-12-03, for release 1.2.2. 2026-12-25 (waits for the next app release): sign-up asks when they usually train (same page as days and minutes); a morning, workout or missed-session message opens Today, and its Start or Only 25 min button opens the session itself. 2026-12-22 (live that day; the app parts wait for the next app release): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part waits for the next app release): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards wait for the next app release): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, waits for the next app release): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts wait for the next app release): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-25 (live as coach-chat v107): the coach's first week. 2026-12-24 (waits for the next app release): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, waits for the next app release): the app redesign, see `docs/design/APP_REDESIGN_2027.md`. 2026-12-25 (branch `levlo/app-redesign`, waits for the next app release): the pages behind You, the libraries and the exercise page in the new style. 2026-12-25 (website, waits for its next release): the menu's Handbook link opens the chapter list, which has links to its seven parts, today's chapter and search; each chapter ends with the next one; the site search only lists places that exist. 2026-12-25 (branch `levlo/first-day-coach`, waits for the next app release): the first day walked as four new people; the kitchen question, the week and timeline on the plan page, and the condition and kitchen lines on the Food tab. 2026-12-25: "Add photos" on the coach's card opens Progress at its photos; Food with kidney disease shows the way to a renal dietitian and the diary.
 
 ## 1. First run
 
@@ -18,22 +18,24 @@ answer "please update".
 
 ## 2. Onboarding (`onboarding.dart`)
 
-Day one asks only what the first plan and safety need (2026-12-22, pull request): 9 questions, then the plan.
+Day one asks only what the first plan and safety need (2026-12-22, pull request): 10 questions, then the plan.
 
 1. Name
-2. Main goal, from 12, or the "Strength + running" preset (Strength main, Running extra)
+2. Main goal, from 12, "Lose fat" (General fitness with a cut, the weight question then comes answered), or the "Strength + running" preset (Strength main, Running extra)
 3. Experience in each goal
 4. Body: year of birth (18 to 80), sex, height, weight
-5. Phase: cut, bulk, recomp, maintain, general
-6. Schedule: days a week, minutes
-7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; optional pain line
+5. Weight aim in plain words: lose fat, gain muscle, both slowly, keep my weight, just feel better
+6. Schedule: days a week, minutes, and the day outside training (it sets the calories)
+7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; kidney disease, PCOS, cholesterol and gut problems for the food; optional pain line
 8. Equipment
-9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), allergies and foods to avoid
-10. Build: `generate-plan` saves the plan in one transaction
-11. Review: what the plan changed and why, with sources
+9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), the region's food they eat most, allergies and foods to avoid
+10. Kitchen: a home kitchen, or what they have ("Nothing to cook with" too), and the meals a hostel or PG mess gives. Nothing is preselected
+11. Build: `generate-plan` saves the plan in one transaction
+12. Review: kcal, protein range and days; **your week** (each training day), **what to expect** (weekly weight range when there is a weight aim, and
+    the plan's own expectations), **your first step** and when to move on; then what the plan changed and why, sources behind a tap
 
-Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, daily
-activity, sleep, budget (medium), region (any), kitchen and cooking time, supplements (food only). The level-check chat
+Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, sleep,
+budget (medium), cooking time, supplements (food only). The level-check chat
 is replaced by the quick test in the first workout. Edit goals keeps its own steps (goals, extras, experience, level
 check).
 
@@ -65,53 +67,66 @@ none). An answer that changes the plan rebuilds it, then the card says what chan
 
 ## 3. Main navigation
 
-Docked bottom bar with five named tabs in fixed positions, hidden while typing: **Today, Workout, Diet, Progress, More**.
-Pages opened from another page have a back arrow and keep the tab they were opened from lit (Hybrid training opened from Workout keeps Workout lit); pages reached only from More keep More lit.
+Docked bottom bar with five named tabs in fixed positions, hidden while typing: **Today, Train, Coach, Food, Progress**.
+Pages opened from another page have a back arrow and keep the tab they were opened from lit (Hybrid training opened from Train
+keeps Train lit); pages opened from You keep Today lit.
 
-Levlofit AI: a button at the top of Today, Workout, Diet and Progress, and a row in More.
+Coach is Levlofit AI. Its chat stays as it was left when another tab opens, with a draft or a reply on its way. A question
+from another page ("I am unwell", recipes) opens the Coach tab in a new chat; during a session or a body check the chat opens over
+the screen instead. System back closes the list of chats first, then goes to Today.
 
-More is a page of groups: coach and learn (Levlofit AI, Handbook, Exercise library, Glossary); training (Protocol, Hybrid training,
-Calendar, Habits); food and body (Food diary, Food library, Water, BMI calculator); account (Reminders, Profile, Settings).
+**You** (the avatar on Today): profile on top, then learn (Handbook, Exercise library, Glossary); training (Protocol, Hybrid
+training, Calendar, Habits); food and body (Food diary, Food library, Water, BMI calculator); app (Reminders, Settings).
 
 ## 4. Today
 
-Header (date, greeting, avatar opening Profile), then cards the person can reorder or hide; the Levlofit AI button
-floats bottom right and slides away while the page scrolls down. Shown by default, in order (redesign 2026-11-29): today's session, level and rank (game card),
-**Your day** (water, food, steps and check-in as four rings), weekly rings, week, Today's read, food targets. Off by
-default, on from Customise: steps, daily check-in and water as their own cards, daily goal, rank and rating, habits,
-body. A card new to a saved layout is placed after the card it follows by default. A new plan with no session yet shows "Try a short starter" (25 minutes, one set lighter) under
-Start workout.
-Under today's session when they apply: level prompt, safety notes, then **welcome back** (14+ days away) or **plan fit**
-(three short weeks).
+One coloured field (orange on a training day, green on a rest day) with the day's plan and one button, its lower edge tilted
+until the day's steps are done; then the three steps, the coach's question when there is one, the week, notes that need
+attention, and Today's read.
+
+| Day | Heading | Button |
+|---|---|---|
+| Training | "Strength today, 45 minutes", the first move and last time's set | Start workout; "Only 25 min?" |
+| Session open within 4 hours | the same | Continue |
+| Day after a missed session | "Wednesday slipped. Start small today." | Start 25 minutes; "I am unwell" asks the coach |
+| After 14 days away | "Good to see you. Start small today." | the same |
+| Rest | "Rest is the plan today" and the next session | "I feel like moving" (25 minutes) |
+| Joined today, and it is a rest day | "Start light today, or rest" | Start 25 minutes (not on a medical hold, in pain or pregnant) |
+| All three steps done | "Level. That is today done." | none |
+
+Order below the steps: safety note first when a doctor is needed, then the coach's question, the week, the level prompt, notes,
+**plan fit** (three short weeks), Today's read. Pain in the last days or a medical hold replaces any line that would push.
 
 | Action | Result |
 |---|---|
-| Start session | Session screen ─> warm-up, sets (a lift's sets are saved one by one; ticks on other moves are kept on the phone until Finish, for the same session within 4 hours), rest ring ─> Finish ─> how it went (effort, pain) ─> logged ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
+| Start workout | Workout screen: one move at a time ─> set weight and reps, **Set done** (a lift's sets are saved one by one; ticks on other moves are kept on the phone until Finish, for the same session within 4 hours) ─> rest ─> the next set or move by itself. Tap a set to correct or undo it; Next move skips; Plates opens the calculator; the list of all moves is below. "Every set is done" ─> Finish and log session (Finish at the top asks first when sets are left) ─> how it went (effort, pain) ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
 | Run day with a strength add-on | Today card and plan sheet: the add-on first, then "Then: <run>"; session screen: "Lift first, then run" note, strength warm-up, the add-on moves, "Then: main session", the run |
-| Your day ring | Water ─> Water screen; Food ─> Food diary; Check-in ─> check-in sheet. Under the rings, the day after a hard check-in, one line of advice (next app release) |
-| Session: Focus (play icon) | One set per page ─> Log set (lifts ask reps and load) ─> moves to the next set; swipe either way; calculator icon ─> plate calculator; X ─> back to the list |
-| Progress: Play your week | Story cards (sessions, lifts, check-ins, streak, level, next step); tap left or right, hold to pause, Share this; closes after the last |
+| Step: tick | Move logs the planned session (removing it asks first); Eat ticks the protein habit; Recover opens three ways: slept, stretched, or the check-in |
+| Step: tap the row | Move ─> Train; Eat ─> Food; Recover ─> check-in |
+| Profile button | You |
+| Progress: Play your week | Story cards (sessions, lifts, check-ins, level, next step); tap left or right, hold to pause, Share this; closes after the last |
 | Weekly check-in message (Sunday) | Progress ─> the week's story opens by itself |
 | Level card, first week of a month | "Your <month> season is in" ─> season story (EXP, season rank drawn, badges); also from any trophy on the game screen |
 | Tick the session done | Logged for today; tap again to undo |
+| Tap a set that is done | The set is removed, its rest ends, and the workout goes back to that move |
 | Check-in | Sheet of optional answers; a second save the same day edits it |
 | Plan fit: Switch | Sets days per week, rebuilds the plan. Keep hides it for 4 weeks |
 | Welcome back: Got it | Hidden until the next break |
 | Log a set that beats the last best | Haptic, a "New best" note, the move card marked |
 | Any Share (week, level, recap, story card) | Sheet: Square / Story / Your photo (gallery picker; cancel keeps the last choice) ─> preview ─> Share ─> system share sheet with the picture and the site link |
 | Pass a level check | Level-up screen ─> Share (picture) or Continue |
-| Tap a coach message (next app release) | Morning, workout or missed session ─> Workout; lunch or dinner ─> Diet; water ─> Water; week or progress ─> Progress |
-| More ─> Reminders | How many a day (1 to 4), each kind with its switch and time, quiet hours, water at fixed hours, weigh-in day, your own reminders |
+| Tap a coach message (next app release) | Morning, workout or missed session ─> Train; lunch or dinner ─> Food; water ─> Water; week or progress ─> Progress |
+| You ─> Reminders | How many a day (1 to 4), each kind with its switch and time, quiet hours, water at fixed hours, weigh-in day, your own reminders |
 | Today's read | Opens the chapter |
-| Level and rank card | Game screen: rank ladder, daily streak and freezes, today's quests, weekly challenge, season and trophies, badges, friends board. Pull to refresh |
+| Level and rank (Progress) | Game screen: rank ladder, today's quests, weekly challenge, season and trophies, badges, friends board. Pull to refresh |
 | Earn enough EXP for a level | Next time the card syncs: level-up screen (new rank named) ─> Share or Continue; a new badge shows a banner |
 | Friends board | Join (name) ─> own code to copy or share ─> add a friend's code ─> list by month EXP; remove a friend; Leave clears all |
 | Read a chapter to the end | Counts once for the Handbook quest |
 
-## 5. Diet
+## 5. Food
 
-Day chips ─> training-day or rest-day card ─> meal cards ─> Supplements card ─> plate key ─> Build my plate ─> notes ─>
-targets and protein foods ─> recipes with AI.
+One green field: protein so far and how much is enough, **Add what you ate**, Recipes. Then day chips ─> meals ─> Supplements ─>
+plate key ─> Build my plate ─> notes ─> targets and protein foods ─> recipes with AI.
 
 - Each meal lists its foods with their kcal; tap a meal for the table (grams, protein, carbs, fat, subtotal). A total-for-the-day table follows the meals. **Swap** takes that meal from another day. **Ate it** logs it to the diary (today only).
 - **Build my plate** has 3 steps: budget; diet and regions; health, protein scoops, creatine and own supplements, pace.
@@ -119,25 +134,28 @@ targets and protein foods ─> recipes with AI.
 
 ## 6. Other flows
 
-- **Workout:** the week's days come from the plan (weekdays the person chose, else the fewest back-to-back hard days; see PRD); day picker (today first) ─> that day's plan sheet: warm-up list, moves each with its animation (tap for the move's page), sets, reps and rest, Start
-  (today) or View session; then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips, "Open hybrid training"), otherwise a quiet "Hybrid training" row; then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
+- **Train:** the week's days come from the plan (weekdays the person chose, else the fewest back-to-back hard days; see PRD); the day's session on one graphite field with Start workout ─> the week (tap a day) ─> warm-up and moves in words, each with sets, reps and rest (tap for the move's page)
+  ─> then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips, "Open hybrid training"), otherwise a quiet "Hybrid training" row; then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
+- **View session** (Train, another day): the moves, doses and last time's numbers to read; nothing to tick.
 - **Search:** Handbook and Exercise library search as you type (no Enter needed); the Handbook searches titles, summaries and chapter text on the phone.
+- **Tab names in coach answers:** the server still says Workout, Diet and More for phones with app 1.2.2 or older. This app shows its own names
+  instead (`app/lib/tab_names.dart`; a test reads every fixed answer). Change the server only when no old app is left.
+- **Exercise library:** search first, then the body map with muscle groups, equipment and difficulty; while something is typed, only the results show. An exercise page starts with how to do it.
 - **Exercise library filters:** each matching move lists with its animation thumbnail, name, muscles, difficulty and equipment.
 - **Exercise page:** the move's animation by its catalogue id even when the catalogue row is missing, then the guide.
 - **Handbook chapter:** figures drawn in the page (no images); ends with Previous chapter and Next chapter, each naming its chapter.
 - **Diet:** the day's totals end with the healthy plate check (three bars by weight).
 - **Session:** exercises first; warm-up and cooldown fold away.
-- **Progress:** the weekly report first (Share as a picture; on Sundays the week now ending; not shown for a week that ended before the account was created), with "Play your week as a story" under its headline; weight verdict (once there is a trend; before that the "weigh in more" card waits after the stats), stats (adherence over full weeks since joining, shown as a dash until one has passed; sessions, streak, this month, hours, 30-day weight), activity map since the account was created (scrolls sideways once it is wider than the screen), strength, weight, measurements, body check, photos (a one-time reveal at 4, 8 and 12 weeks), 12-week chart, steps
-  where the phone supports them, then rank, rating and the 66-day challenge.
+- **Progress:** the lift that grew most since the start with its line ─> three more lifts ─> weeks kept ─> last week's report (Share as a picture; on Sundays the week now ending; not shown for a week that ended before the account was created) with "Play your week as a story" ─> folded: training days since joining, weight and measurements, photos and body check ─> this week's days and minutes, steps where the phone supports them, level and EXP, and the 66-day challenge.
 - **Calendar:** tap a day to log or remove training, or edit its length, effort and pain.
 - **Protocol:** days, minutes, weekdays, time, equipment, goal, activity, water; saving rebuilds the plan.
-- **Hybrid training** (More, Training; also from Workout): hybrid week strip, balance card, then "What the research says", "Levlofit tips", "Safety", "Go deeper in the Handbook" (six chapters) and "Sources". Without both kinds of goal the top is one action, "Add running to my plan", "Add strength to my plan" or "Switch to Strength + running", which opens Edit goals with those goals; nothing changes until Update my plan. A goal waiting for a level shows when it starts.
+- **Hybrid training** (You, Training; also from Train): hybrid week strip, balance card, then "What the research says", "Levlofit tips", "Safety", "Go deeper in the Handbook" (six chapters) and "Sources". Without both kinds of goal the top is one action, "Add running to my plan", "Add strength to my plan" or "Switch to Strength + running", which opens Edit goals with those goals; nothing changes until Update my plan. A goal waiting for a level shows when it starts.
 - **Coach:** chats, memory, edit and regenerate; proposals (swap, lighter day, moved session, plan change for any Protocol setting or supplement, meal log) apply
   only after the person confirms.
 - **Food diary:** day, meal, search or barcode, grams with a raw-weight warning; edit, remove, recipes.
-- **Settings** (its own row in More, not inside Profile): theme, during a workout (screen on, rest, sound, flash, animations), Levlofit AI button, (light by default), support, feedback, glossary, notifications (coach messages, quiet hours, own reminders), data use, privacy, licences.
+- **Settings** (its own row in You, not inside Profile): theme, during a workout (screen on, rest, sound, flash, animations), (light by default), support, feedback, glossary, notifications (coach messages, quiet hours, own reminders), data use, privacy, licences.
 - **Profile:** details, avatar, levels earned, sign out, delete account.
-- **Home screen widget (Android):** today's session and the week; a tap opens the app.
+- **Home screen widgets (Android):** today's session, the week (the same count as Today: "3 sessions planned" before the first, never "0 of 3") and the level, once there is one; empty after signing out; a small one with the weeks kept. A tap opens the app.
 
 ## 7. Failure behaviour
 

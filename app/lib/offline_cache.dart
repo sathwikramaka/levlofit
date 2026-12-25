@@ -10,31 +10,41 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, AuthRetryableFetchException, PostgrestException;
 
 import 'main.dart';
 
 const _key = 'offline_dashboard';
+const offlineDiet = 'offline_diet'; // the Diet tab's foods and choices, a copy of its own
+
+/// How long the server may take before the saved copy opens: on a weak network the plan is there in seconds, and fresh
+/// data takes its place when it comes.
+const savedCopyAfter = Duration(seconds: 2);
 const _version = 1;
 
 /// How long a saved copy may still be shown offline. Older plans and logs are more misleading than helpful.
 const offlineMaxAge = Duration(days: 14);
 
+/// Whether [e] is the server's own answer rather than no connection. A session older than an hour is renewed before the
+/// first request; without internet that renewal fails as an [AuthRetryableFetchException], which is no answer.
+bool serverAnswered(Object e) => e is PostgrestException || (e is AuthException && e is! AuthRetryableFetchException);
+
 FlutterSecureStorage offlineStore = const FlutterSecureStorage();
 
 /// Saves [rows] (plain JSON from Supabase) for [uid], with the time they were read. Replaces any other account's copy.
-Future<void> saveOfflineRows(String uid, Map<String, Object?> rows) async {
+Future<void> saveOfflineRows(String uid, Map<String, Object?> rows, {String key = _key}) async {
   try {
     await offlineStore.write(
-      key: _key,
+      key: key,
       value: jsonEncode({'v': _version, 'uid': uid, 'at': DateTime.now().toUtc().toIso8601String(), 'rows': rows}),
     );
   } catch (_) {} // a full or broken store only loses the offline copy
 }
 
 /// The saved rows for [uid] and when they were read, or null when there is no usable copy for this account.
-Future<({DateTime at, Map<String, dynamic> rows})?> readOfflineRows(String uid, {DateTime? now}) async {
+Future<({DateTime at, Map<String, dynamic> rows})?> readOfflineRows(String uid, {DateTime? now, String key = _key}) async {
   try {
-    final raw = await offlineStore.read(key: _key);
+    final raw = await offlineStore.read(key: key);
     if (raw == null) return null;
     final j = jsonDecode(raw) as Map<String, dynamic>;
     final at = DateTime.parse(j['at'] as String).toLocal();
@@ -51,9 +61,11 @@ Future<bool> hasOfflineRows(String uid) async => await readOfflineRows(uid) != n
 
 /// Removes the offline copy from this phone, plus any plain-text copy an older version left in SharedPreferences.
 Future<void> clearOfflineRows() async {
-  try {
-    await offlineStore.delete(key: _key);
-  } catch (_) {}
+  for (final key in const [_key, offlineDiet]) {
+    try {
+      await offlineStore.delete(key: key);
+    } catch (_) {}
+  }
   for (final k in prefs.getKeys().where((k) => k.startsWith('offline_dashboard_')).toList()) {
     await prefs.remove(k);
   }

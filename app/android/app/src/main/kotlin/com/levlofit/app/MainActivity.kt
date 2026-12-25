@@ -1,5 +1,6 @@
 package com.levlofit.app
 
+import android.graphics.drawable.ColorDrawable
 import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -22,6 +23,12 @@ class MainActivity : FlutterActivity() {
             if (call.method != "country") return@setMethodCallHandler result.notImplemented()
             val phone = getSystemService(TelephonyManager::class.java)
             result.success(runCatching { phone.networkCountryIso.ifEmpty { phone.simCountryIso } }.getOrNull())
+        }
+        // The page colour behind the app: from Android 15 the three-button bar takes its colour from here, not from the app.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "levlofit/window").setMethodCallHandler { call, result ->
+            if (call.method != "background") return@setMethodCallHandler result.notImplemented()
+            window.setBackgroundDrawable(ColorDrawable((call.arguments as Number).toInt()))
+            result.success(null)
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TodayWidget.CHANNEL).setMethodCallHandler { call, result ->
             if (call.method != "refresh") return@setMethodCallHandler result.notImplemented()

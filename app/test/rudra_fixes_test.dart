@@ -72,9 +72,9 @@ void main() {
     final rows = {for (final id in ids) id: {'id': id, 'name': 'move $id', 'gif_url': 'https://media.invalid/$id.gif', 'target_muscles': <String>[]}};
     await tester.pumpWidget(MaterialApp(home: SessionScreen(title: 'Strength', ids: ids, level: 1, moves: (x) async => resolveMoves(x, rows))));
     await tester.pump(const Duration(seconds: 2));
-    final warm = tester.getTopLeft(find.text('WARM-UP  ·  ABOUT 5 MIN')).dy;
-    final main = tester.getTopLeft(find.text('MAIN SESSION')).dy;
-    final cool = tester.getTopLeft(find.text('COOLDOWN  ·  ABOUT 5 MIN')).dy;
+    final warm = tester.getTopLeft(find.text('Warm-up, about 5 min')).dy;
+    final main = tester.getTopLeft(find.text('Main session')).dy;
+    final cool = tester.getTopLeft(find.text('Cooldown, about 5 min')).dy;
     expect(warm < main && main < cool, isTrue);
     expect(find.textContaining('Easy cardio', skipOffstage: false), findsOneWidget);
     expect(find.textContaining('Gentle stretches', skipOffstage: false), findsOneWidget);
