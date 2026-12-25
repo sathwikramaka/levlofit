@@ -465,7 +465,7 @@ Start with ten easy minutes after dinner. More is fine when you like it.`,
     source: 'Levlofit Handbook, Daily steps; Bellini, Nutrients, 2022',
   },
   {
-    id: 'stuck', need: [/\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/, /\b(?:bench(?: press)?|squats?|deadlifts?|press|lifts?|rows?|curls?|pull-?ups?|strength|exercises?|weights?)\b/], words: 'stuck plateau plateaued plateauing stall stalled stalling same not going increasing improving progressing moving bench press squat squats deadlift deadlifts overhead shoulder lift lifts row rows curl curls pull-up pull-ups pullup pullups strength exercise exercises weight weights since last past two three four change break through increase been has have at',
+    id: 'stuck', need: [/\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/, /\b(?:bench(?: press)?|squats?|deadlifts?|press|lifts?|rows?|curls?|pull-?ups?|strength|exercises?|weights?)\b/], words: 'stuck plateau plateaued plateauing stall stalled stalling same not going up increasing improving progressing moving bench press squat squats deadlift deadlifts overhead shoulder lift lifts row rows curl curls pull-up pull-ups pullup pullups strength exercise exercises weight weights since from last past two three four 2 3 4 5 6 8 change break through increase been has have at',
     not: /\b(?:pain|hurts?|scale|fat|belly|body ?weight|my weight|lose|losing|loss|gain\w*|kgs?|kilos?|diet|calories)\b/,
     fact: 'One lift flat for weeks while others rise: a problem of that exercise. Most lifts flat: recovery, so do less, not more. Check sleep, food, missed sessions and effort first; do not replace the plan.',
     answer: `First look at your other lifts, because the answer is a different one:
@@ -804,8 +804,8 @@ Later exercises in the session need only one or two light sets. Short of time? C
     source: 'World Health Organization, sodium reduction',
   },
   {
-    id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body',
-    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|\d+)\b/,
+    id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body cannot can\'t cant eat so much food small appetite',
+    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|today|what (?:should|can|do|to) (?:i )?eat|\d+)\b/,
     fact: 'Weight gain: eat a little more than you use, every day, with strength training. Slow gain, weekly check on the scale.',
     answer: `Eat a little more than you use, every day, and lift. Fast gain is mostly fat, so go for slow and steady.
 
@@ -1201,8 +1201,21 @@ If your feet or shins keep hurting when you run, tell me before the next run.`,
     source: 'Relph, Cochrane Database of Systematic Reviews, 2022',
   },
   {
+    id: 'short-night', need: [/\b(?:slept|sleep\w*|sleepy)\b/, /\b(?:late|bad(?:ly)?|poor(?:ly)?|little|less|only|tired|barely|hardly|not|no|didn'?t|sleepy)\b/, /\b(?:still|skip|should|can|ok|okay|or rest)\b/, /\b(?:train\w*|work-?out|gym|exercise|session)\b/], words: 'slept sleep sleepy late bad badly poor poorly little less only tired barely hardly not no didn\'t still skip should rest train training workout work out gym exercise session wake waking up woke last night yesterday today early hours 3 4 5 6',
+    not: /\b(?:pm|p\.m|before (?:bed|sleep\w*)|affects?|spoils?|disturbs?|ruins?|insomnia|snor\w*|months?|dizzy|faint|sick|ill|fever|pain|eat|food|coffee|caffeine|pre-?workout|muscles?|fat|weight)\b/,
+    fact: 'After a short night: train if they can, expect it to feel harder, take it easier; morning sessions suffer less than afternoon and evening ones (Craven 2022). Skip when they feel unwell. Tonight\'s sleep comes first; adults need 7 hours or more.',
+    answer: `Train if you feel well. Expect it to feel harder, and take it a little easier than planned.
+
+- **Earlier is better.** In a review of 69 publications, afternoon and evening sessions suffered after a poor night, and morning sessions hardly did.
+- **Keep the session, lower the load:** a little less weight, and stop each set with 3 good reps left.
+- **Go home** if you feel unwell or cannot hold your form. One missed session costs you nothing.
+
+If most nights are short, that is the thing to change first. Go to bed 30 minutes earlier for a week: adults need 7 hours or more. If you sleep enough and still wake up tired for some weeks, see a doctor.`,
+    source: 'Craven, Sports Medicine, 2022; American Academy of Sleep Medicine, 2015',
+  },
+  {
     id: 'late-gym', need: [/\b(?:\d{1,2} ?(?:pm|p\.m)|late|night|evening|before (?:bed|sleep\w*))\b/, /\b(?:gym|train\w*|work(?:ing)?[- ]?outs?|exercis\w*|lift\w*)\b/, /\bsleep\w*\b/], words: 'i reach go gym at 8 9 10 11 pm p.m late night evening before bed sleep sleeping spoil spoils disturb disturbs affect affects ruin bad train training workout workouts work out exercise exercising lift lifting my',
-    not: /\b(?:morning|eat|food|protein|coffee|pre-?workout|can't sleep|cannot sleep|hours?)\b/, anyone: true,
+    not: /\b(?:morning|eat|food|protein|coffee|pre-?workout|can't sleep|cannot sleep|hours?|tired|sleepy|slept)\b/, anyone: true,
     fact: 'Evening exercise did not harm sleep in a review of 23 studies. Only hard exercise ending an hour or less before bed might.',
     answer: `For most people, no. A review of 23 studies found that exercise in the evening did not harm sleep. The exception might be hard training that ends an hour or less before bed.
 

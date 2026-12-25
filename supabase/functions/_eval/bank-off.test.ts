@@ -406,3 +406,34 @@ test('live v100: nothing is left hanging where a list was cut, and more protein 
   assert.equal(withoutEarlyReview('Walk.\n**Check-in:** How did the walk feel today, and did you notice any change?', 'Is walking good?', true), 'Walk.');
   assert.match(withoutEarlyReview('How did the walk feel today?', 'I walked after dinner', true), /walk feel/);
 });
+
+test('live v101: a stuck squat in other words, a short night, food after a run and more protein into a planned dinner are checked answers', async () => {
+  for (const [who, q, want] of [
+    ['rohan', 'My squat is not going up since 3 weeks, what to do?', /Only this one is stuck/],
+    ['lata', 'I sleep late and wake up tired, should I still train?', /^Train if you feel well[^]*Craven/], ['rohan', 'I slept badly, should I skip the gym today?', /^Train if you feel well/], ['rohan', 'I slept badly. Should I train?', /^Train if you feel well/],
+    ['arjun', 'What should I eat after my run?', /There is no rush[^]*Option 1/], ['rohan', 'How do I get more protein into my dinner?', /Protein foods that fit you/],
+  ] as const) { const r = await ask(who, 'none', q); assert.match(r.reply, want, q); assert.equal(r.calls, 0, q); }
+  const { commonAnswer } = await import('../_shared/common-answers.ts'), say = (q: string) => commonAnswer(q, { health: false, conditions: [], names: () => false }) ?? '';
+  assert.match(say('I reach the gym at 9 pm, does it spoil my sleep?'), /23 studies/);
+  for (const q of ['I sleep 5 hours, is it bad for muscle growth?', 'I feel dizzy and slept badly, can I train?']) assert.doesNotMatch(say(q), /Go home/, q);
+  const { noMorePaneer } = await import('../_shared/no-ai.ts'), list = '**Protein foods that fit you, per serving:**\n- 100 g paneer: 19 g of protein, 258 kcal\n- 100 g curd: 3.5 g of protein, 61 kcal';
+  assert.doesNotMatch(noMorePaneer(list, '- Paneer, cooked with vegetables (100 g paneer)'), /paneer/); assert.equal(noMorePaneer(list, '- 2 rotis'), list);
+});
+
+test('live v101: no time window in a table, and no colon left without its list', async () => {
+  const { withoutWindow, withoutDangling } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutWindow('| Snack (within 60 min) | 1 banana |', 'What should I eat after my run?'), '| Snack | 1 banana |');
+  const next = '**Next step:** Train earlier in the day.', before = `Train easy. Since you are new, keep your sessions controlled:\n- 2 sets of 8\n\n${next}`;
+  assert.equal(withoutDangling(before, `Train easy. Since you are new, keep your sessions controlled:\n${next}`), `Train easy.\n${next}`);
+  assert.equal(withoutDangling(before, before), before);
+  assert.equal((await import('../_shared/red-flags.ts')).tidyLists('2. Mix it into a banana smoothie;.\n3. Eat'), '2. Mix it into a banana smoothie.\n3. Eat');
+});
+
+test('live v101: a high-protein snack has protein in it, and a small appetite gets a checked answer', async () => {
+  for (const who of ['priya', 'rohan', 'dev', 'arjun', 'lata'] as const) {
+    const r = await ask(who, 'none', 'Give me a high protein evening snack'), grams = [...r.reply.matchAll(/kcal and (\d+) g of protein/g)].map((m) => +m[1]);
+    if (r.calls === 0) assert.ok(grams.length === 2 && Math.max(...grams) >= (who === 'arjun' ? 8 : 10) && Math.min(...grams) >= 7, who + ': ' + r.reply); else assert.equal(who, 'arjun');
+  }
+  const small = await ask('dev', 'none', 'I cannot eat so much food, how do I gain weight?');
+  assert.match(small.reply, /Eat more often[^]*Add food that is small but rich/); assert.equal(small.calls, 0);
+});
