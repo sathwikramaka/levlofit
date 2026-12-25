@@ -1325,6 +1325,46 @@ Within 2 to 12 weeks your blood circulation gets better, and your training can f
     source: 'World Health Organization, tobacco; NHS, quit smoking; the tips are Levlofit coaching guidance',
   },
   {
+    id: 'hyrox', need: [/\bhyrox\b/], words: 'hyrox race i am i\'m training train for prepare preparing preparation want to do how should can what is a an the my first start starting beginner make me ready race 4 6 8 10 12 16 weeks days per mix combine balance running run runs and with weights lifting strength gym plan week in months month stations station',
+    not: /\b(?:eat|food|diet|calories|protein|weight|shoes?|cost|price|ticket|when|where|time|knee|pain|injur\w*)\b/,
+    fact: 'HYROX: 1 km run and one station, eight times; stations SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges, wall balls. Build up in stages. Never invent distances, weights or a week.',
+    answer: `HYROX is always the same: a 1 km run and then one station, eight times. The stations, in order: SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges, wall balls.
+
+**In your week**
+
+- **Lift and run on different days** when you can. If both fall on one day, lift first.
+- **Keep hard days apart:** no hard or long run next to your heaviest leg day.
+- **Keep most runs easy,** and add distance in small steps.
+
+**Towards the race**
+
+1. One run and one station.
+2. Then half the format, and later all eight, each time when the shorter version feels comfortable.
+3. Hold a pace you can keep for all eight runs.
+
+No sled or SkiErg? A rower or a bike, and walking lunges, are fair substitutes. Weights and distances can change, so check the official rules before you race.
+
+Want your plan built around it? Open Workout, tap Edit goals and choose HYROX.`,
+    source: 'Levlofit Handbook, HYROX and combining training; hyrox.com, race format; Eddens, Sports Medicine, 2018',
+  },
+  {
+    id: 'mix-running', need: [/\b(?:running|run|runs|cardio)\b/, /\b(?:weights?|lifting|lift|strength|gym|weight training)\b/, /\b(?:mix|combine|combining|balance|fit|both|hybrid|schedule|split|same week|(?:run|running) and (?:lift|lifting|weights|gym|strength))\b/], words: 'same many days per how do should can i to mix combine combining balance fit both hybrid schedule split running run runs cardio and with weights weight lifting lift strength gym training train in a one my the week weekly plan do want',
+    not: /\b(?:hyrox|before|after|first|order|same day|together|kill|gains?|lose|loss|fat|eat|food|knee|pain|marathon)\b/,
+    fact: 'Running and lifting in one week: different days when possible, lift first on one day, no hard run next to the heaviest leg day, most runs easy.',
+    answer: `Both fit in one week. In the largest review, 43 studies, cardio next to lifting did not take away muscle or maximal strength.
+
+- **Different days** when you can. If both fall on one day, lift first.
+- **Keep hard days apart:** no hard or long run next to your heaviest leg day.
+- **Most runs easy,** and at most one harder run a week while strength leads.
+- **Pick one main goal.** It gets your training days first, and the other one stays small and steady.
+- **Add running slowly,** one change at a time, and eat a little more if you feel flat.
+
+An example with three lifting days: lift on Monday, Wednesday and Friday, an easy run of 20 to 30 minutes on Tuesday, a slightly longer easy one on Saturday, and rest on the other days.
+
+Which matters more to you now, strength or running?`,
+    source: 'Schumann, Sports Medicine, 2022; Eddens, Sports Medicine, 2018; the example week is Levlofit guidance',
+  },
+  {
     id: 'heat-train', need: [/\b(?:heat|heat ?wave|hot|humid\w*|garmi|summers?|\d\d ?(?:degrees?|deg|c|celsius))\b/, /\b(?:train\w*|work-?outs?|gym|exercis\w*|run\w*|jog\w*|walk\w*|session|cricket|football|outside|outdoors?)\b/], words: 'heat heatwave heat-wave wave hot humid humidity garmi summer summers degree degrees deg celsius c 35 36 37 38 39 40 41 42 43 44 45 46 47 48 train training workout workouts gym exercise exercising run running jog jogging walk walking session cricket football outside outdoor outdoors weather sun afternoon it when its safely so very today skip no ac fan has have my or not rest',
     not: /\b(?:hot (?:yoga|water|shower|bath|milk|tea|coffee|drinks?)|heat ?strokes?|exhaustion|heat (?:pack|pad|therapy)|sore\w*|food|eat|clothes|wear|fat|calories|belly|pregnant)\b/, anyone: true,
     fact: 'Training in the heat: early morning or late evening, less on very hot days, shade and rest, drink before, during and after; confusion, a very hot body or fainting is an emergency.',

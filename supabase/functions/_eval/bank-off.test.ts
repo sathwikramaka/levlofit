@@ -192,6 +192,9 @@ test('bad air, food for a long run, a stiff back, smoking and coming back after 
   assert.match(commonAnswer('my back is stiff in the morning', them) ?? '', /Moving helps/);
   assert.equal(commonAnswer('my back is stiff in the morning', { ...them, badBack: true }), null);
   assert.equal(commonAnswer('my back is stiff in the morning', { ...them, health: true }), null);
+  for (const [q, want] of [['i am training for hyrox, how do i mix running and weights', /^HYROX is always the same[^]*lift first/], ['how to prepare for hyrox', /^HYROX is always/], ['hyrox race in 8 weeks, make me a plan', /^HYROX is always/], ['can i run and lift in the same week', /^Both fit/], ['i missed creatine today', /No double dose/], ['i stopped creatine because of kidney pain, start again?', /^Please see a doctor/], ['how do i mix running and weights', /^Both fit in one week/], ['how to balance gym and running in a week', /^Both fit/],
+    ['i skipped creatine for 2 weeks, should i start again', /4 to 6 weeks/], ['i forgot my creatine yesterday, should i take double today', /No double dose/]] as [string, RegExp][]) { const r = await ask('rohan', 'none', q); assert.match(r.reply, want, q); assert.equal(r.calls, 0, q); }
+  assert.match((await ask('farah', 'none', 'i skipped creatine for 2 weeks, should i start again')).reply, /doctor/);
   // Pain, illness and diabetes are not for these answers.
   for (const next of ['yes', 'yes i skip meals', 'can i skip dinner then']) assert.match((await ask('priya', 'none', 'i am scared of gaining weight', next)).reply, /^Thank you for telling me that[^]*appointment/, next);
   for (const next of ['no i don\'t skip meals', 'i do not skip meals', 'i never skip lunch', 'no']) assert.match((await ask('priya', 'none', 'i am scared of gaining weight', next)).reply, /^That is good to hear/, next);

@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 105 (bad air, long runs, stiff back, smoking, fear of gaining weight; owner-approved: merge, this deploy, live questions)
+
+- Pull request 69 merged into `levlo/handbook-book` (`3d16c77`) after all 12 GitHub checks passed (the database check once failed to start its container and passed when run again); the merged code equals the tested code. No secret and no database change.
+- Deployed coach-chat only (function list 104 to 105); generate-plan, body-check, delete-account and send-feedback were not deployed. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 19, from two temporary accounts side by side, 2 of them to the AI; both accounts deleted since, nothing left, other users unchanged. No busy coach.
+- Right live: every fixed answer that was asked, among them 350 with vomiting (emergency number first), the air number next to a time of day, lower air limits with a saved condition, and the fear of gaining weight followed by "yes", by "no i don't skip meals" and by a wish to lose weight.
+- Not good enough live, both from the AI, fixed in code, waiting for a coach deploy: creatine stores "back to baseline" after two weeks (it takes 4 to 6), and a HYROX week with an invented "200 m wall ball".
+- Same day, no live change: the file of migration 20261222700000_foods_home_recipes (live since 2026-12-22) was added to this repository on the owner's yes.
+
 ## 2026-12-25: coach-chat, function list version 104, and six foods (what comes after a hard message, high sugar readings; owner-approved: merge, this deploy, live questions, this migration)
 
 - Pull request 68 merged into `levlo/handbook-book` (`30cc106`) after all 12 GitHub checks passed; the merged code equals the tested code. No secret changed.

@@ -344,6 +344,23 @@ Ask me for a full day of food, and put those meals inside your hours. If you can
   // The rest is general advice for healthy adults: with a health matter the AI answers, with the doctor line.
   const creatine = SUPPLEMENTS.find((s) => s.id === 'creatine');
   const asked = /^(?:(?:should|can|do) i (?:need to )?(?:take|use|start|try|need) creatine|is creatine (?:good|worth it|useful|necessary)(?: for me)?|(?:how much|when should i take|how (?:do|should) i (?:take|use)) creatine(?: (?:should|do) i take)?(?: (?:a|per) day| daily)?(?: and when)?|creatine dose)$/;
+  // "I skipped creatine for 2 weeks": the AI had the stores back at the start after two weeks (live v105); it takes 4 to 6.
+  if (creatine && t.length < 140 && /\bcreatine\b/.test(t) && /\b(?:kidneys?|urine|side effects?)\b/.test(t) && /\bi\b[^.?!]*\b(?:have|had|got|stopped|because|after|feel|with)\b/.test(t) && !/\b(?:heard|read|does|is it true|don't|no)\b/.test(t)) {
+    return `Please see a doctor before you take creatine again, and tell them what you noticed and how much you took. Do not take it until then: you lose nothing by waiting, because creatine is optional.`;
+  }
+  if (creatine && t.length < 110 && /\bcreatine\b/.test(t) && /\b(?:skipped|missed|forgot|stopped|(?:not|n't) (?:taken|take|had)|been off|was off|ran out)\b/.test(t) && /\b(?:days?|weeks?|months?|yesterday|today|again|restart|resume|double|extra)\b/.test(t)
+    && !/\b(?:why|happens?|effects?|pain|hair|kidneys?|cramps?|bloat\w*|weight|doctor|sick|ill|lose|lost|work-?outs?|training|session|gym|protein|whey)\b/.test(t)) {
+    if (p.health) return `Ask your doctor before you start it again. With your health in mind I will not tell you to take a supplement on my own, and you lose nothing by waiting: creatine is optional.\n\n*Source: ${creatine.sources[0]}.*`;
+    return `A gap does no harm. If you want to go on, just take your usual 3 to 5 g a day again. No double dose and no loading phase needed.
+
+- **After a few days or two weeks,** part of what you built up is still there: it takes about 4 to 6 weeks without it until the stores in your muscles are back where they began.
+- **After a longer break,** 3 g a day fills them again in about four weeks.
+- **So you do not forget:** take it with the same meal every day. The time of day does not matter.
+
+It stays optional. Training, food and sleep do most of the work.
+
+*Source: ${creatine.sources[0]}.*`;
+  }
   if (p.health && creatine && /^(?:should|can|do|is)\b/.test(t) && asked.test(t)) {
     return `Ask your doctor first. With your health in mind I will not tell you to start a supplement on my own, and you lose nothing by waiting: creatine is optional, and training, food and sleep do most of the work.
 
