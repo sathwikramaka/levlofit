@@ -36,13 +36,15 @@ class LevelField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = tone.of(context);
+    // The marked stretch lies between the area and the page, so it takes the colour that shows on both.
+    final mark = Theme.of(context).brightness == Brightness.dark ? cloud : tone.ink;
     return Semantics(
       container: true,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: off, end: off),
         duration: motion(context, 450),
         curve: const Cubic(0.2, 0, 0, 1),
-        builder: (_, v, child) => CustomPaint(painter: _LevelPainter(color, tone.ball, tone.ink, v, band), child: child),
+        builder: (_, v, child) => CustomPaint(painter: _LevelPainter(color, tone.ball, mark, v, band), child: child),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: tone.ink),
           child: IconTheme.merge(
@@ -56,8 +58,8 @@ class LevelField extends StatelessWidget {
 }
 
 class _LevelPainter extends CustomPainter {
-  _LevelPainter(this.color, this.ball, this.ink, this.off, this.band);
-  final Color color, ball, ink;
+  _LevelPainter(this.color, this.ball, this.mark, this.off, this.band);
+  final Color color, ball, mark;
   final double off;
   final ({double from, double to})? band;
 
@@ -83,7 +85,7 @@ class _LevelPainter extends CustomPainter {
           ..lineTo(z, edge(z))
           ..lineTo(a, edge(a))
           ..close(),
-        Paint()..color = ink,
+        Paint()..color = mark,
       );
     }
     final x = s.width * (0.5 - 0.28 * off);
@@ -91,7 +93,7 @@ class _LevelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LevelPainter o) => o.off != off || o.color != color || o.ball != ball || o.band != band;
+  bool shouldRepaint(_LevelPainter o) => o.off != off || o.color != color || o.ball != ball || o.mark != mark || o.band != band;
 }
 
 /// A main page: the level on top with one plain sentence and one action, then the page. The area scrolls away with it;
@@ -235,6 +237,9 @@ SystemUiOverlayStyle levelBars(BuildContext context, LevelTone? tone) {
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: light ? Brightness.light : Brightness.dark,
     statusBarBrightness: light ? Brightness.dark : Brightness.light,
+    // Android's own buttons sit on the page, not on the field; the preset leaves them pale in both themes.
+    systemNavigationBarColor: Theme.of(context).scaffoldBackgroundColor,
+    systemNavigationBarIconBrightness: Theme.of(context).brightness == Brightness.light ? Brightness.dark : Brightness.light,
   );
 }
 

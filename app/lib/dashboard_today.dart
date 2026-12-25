@@ -325,7 +325,7 @@ class _TodayState extends State<_Today> {
                       : fresh
                           ? 'Your first session. It is easy on purpose: it shows the coach where you start.'
                           : _facts?.last != null && first != null
-                              ? '$first comes first. Last time: ${_facts!.last}.'
+                              ? '$first comes first. Last time: ${_facts!.last!.replaceAll(' ', '\u00A0')}.'
                               : first != null
                                   ? '$first comes first.'
                                   : 'Your plan for ${_weekdayNames[now.weekday - 1]}.');

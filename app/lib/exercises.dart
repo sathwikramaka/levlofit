@@ -503,8 +503,8 @@ class ExerciseScreen extends StatelessWidget {
                         Text(guide?.name ?? _title(row['name'] as String), style: t.headlineMedium),
                         const SizedBox(height: 16),
                         // How to do it comes first: that is what they opened the page for.
-                        if ((row['instructions'] as List).isNotEmpty) ...[
-                          _Steps((row['instructions'] as List).cast<String>()),
+                        if ((row['instructions'] as List).isNotEmpty || moveCues[id] != null) ...[
+                          _Steps((row['instructions'] as List).isEmpty ? moveCues[id]! : (row['instructions'] as List).cast<String>()),
                           const SizedBox(height: 12),
                         ],
                         if (guide != null && guide.main.isNotEmpty)

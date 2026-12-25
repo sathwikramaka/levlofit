@@ -1,10 +1,12 @@
 // Fixes from the emulator run of 2026-12-03 (docs/operations/AUDIT_2026-12-02.md): each test names the behaviour a phone
 // showed and a widget or unit test could not see before.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart' show litBarTabForTest;
 import 'package:levlo/icons.dart';
+import 'package:levlo/level.dart';
 import 'package:levlo/main.dart' show prefs, systemBars;
 import 'package:levlo/session.dart';
 import 'package:levlo/theme.dart';
@@ -13,6 +15,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
+  testWidgets('a page with a level keeps Android\'s own buttons readable, light and dark', (tester) async {
+    for (final t in [lightTheme, darkTheme]) {
+      late SystemUiOverlayStyle bars;
+      await tester.pumpWidget(Theme(data: t, child: Builder(builder: (c) {
+        bars = levelBars(c, LevelTone.food);
+        return const SizedBox();
+      })));
+      expect(bars.systemNavigationBarIconBrightness, isNot(t.brightness));
+    }
+  });
+
   test('the phone\'s button bar follows the app\'s theme, light and dark', () {
     for (final t in [lightTheme, darkTheme]) {
       final bars = systemBars(t);

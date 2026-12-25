@@ -52,7 +52,7 @@ void main() {
   testWidgets('training day: the plan in the heading, one button, three open steps', (tester) async {
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg × 10')));
     expect(find.text('Strength today, 45\u00a0minutes'), findsOneWidget);
-    expect(find.textContaining('comes first. Last time: 12.5 kg × 10.'), findsOneWidget);
+    expect(find.textContaining('comes first. Last time: 12.5\u00A0kg\u00A0×\u00A010.'), findsOneWidget);
     expect(find.text('Start workout'), findsOneWidget);
     expect(find.text('Only 25 min?'), findsOneWidget);
     expect(find.text('Move'), findsOneWidget);
