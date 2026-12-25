@@ -49,6 +49,14 @@ const COOLDOWN_DAYS: Partial<Record<CheckinKind, number>> = { stall: 21, too_har
 
 // The food talk, as a dietitian has it with a client (owner request 2026-12-23): the same questions at the start and about
 // every 4 weeks. All of it is the kind 'food_setup'; the stored reason tells the talks apart, so no new kind is needed.
+/** The first days, as a coach picks up the rest after the first talk (owner decision 2026-12-25): one short card a day, whether or not
+ * anything is logged yet. Before, someone who had not trained heard nothing until day 8, and nobody was asked for a start photo. */
+export const ABOUT_AFTER_DAYS = 1;
+export const START_POINT_AFTER_DAYS = 2;
+export const START_POINT_UNTIL_DAYS = 21; // later it is no longer where they started
+export const KITCHEN_AFTER_DAYS = 4;
+export const START_POINT = 'Your first days are the best time to note where you start.';
+
 export const FOOD_START = 'A few questions about how you eat, so your food fits you.';
 /** A powder answer given in chat, kept as an answered row so the coach and the check-ins never ask twice. It is no check-in: the rules below skip it. */
 export const FOOD_CHAT = 'You told me in chat.';
@@ -280,8 +288,12 @@ export function triggered(all: CheckinFacts): Due[] {
   if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one')) out.set('week_one', `You have logged ${n} workouts.`);
   // About you (2026-12-22, the owner's own coach prompt asks these first): where they start, their day and their sleep,
   // once, after the first logged session, only while one of them is unknown. Day one stays short.
-  if (n >= 1 && f.about && aboutQuestions(f.about).length > 0 && !everRaised(f.past, 'about_you')) {
-    out.set('about_you', 'You logged your first session. A few things about you sharpen your plan.');
+  const planAge = daysBetween(planDay, f.today);
+  // Two "Not now" in a row: the setup questions wait 3 days.
+  const newest = [...f.past].sort((a, b) => ms(b.created_at) - ms(a.created_at)).slice(0, 2);
+  const quiet = newest.length === 2 && newest.every((p) => p.dismissed_at) && daysBetween(newest[0].created_at, f.today) < 3;
+  if ((n >= 1 || planAge >= ABOUT_AFTER_DAYS) && !quiet && f.about && aboutQuestions(f.about).length > 0 && !everRaised(f.past, 'about_you')) {
+    out.set('about_you', n >= 1 ? 'You logged your first session. A few things about you sharpen your plan.' : 'I know your goal. Now a little about you.');
   }
   // The food talk: at the start; budget and cooking time once food is logged or the first week is done; then again about
   // every 4 weeks for someone who logs, so the food keeps fitting them.
@@ -289,12 +301,14 @@ export function triggered(all: CheckinFacts): Due[] {
   const foodTalks = f.past.filter((p) => p.kind === 'food_setup'), lastTalk = lastRaised(f.past, 'food_setup');
   const active = f.foodDays.length >= 3 || workouts.filter((w) => daysBetween(w.day, f.today) <= 14).length >= 3;
   if (!lastTalk) out.set('food_setup', FOOD_START);
-  else if ((f.foodDays.length >= 1 || weekOneDone) && daysBetween(lastTalk.created_at, f.today) >= 3 && !foodTalks.some((p) => foodStage(p.reason) === 'kitchen')) {
-    out.set('food_setup', f.foodDays.length >= 1 ? 'You started logging food.' : 'You finished your first training week.');
+  else if (!quiet && (f.foodDays.length >= 1 || weekOneDone || planAge >= KITCHEN_AFTER_DAYS) && daysBetween(lastTalk.created_at, f.today) >= 3 && !foodTalks.some((p) => foodStage(p.reason) === 'kitchen')) {
+    out.set('food_setup', f.foodDays.length >= 1 ? 'You started logging food.' : weekOneDone ? 'You finished your first training week.' : 'A few days of meals are behind you.');
   } else if (active && daysBetween(lastTalk.created_at, f.today) >= FOOD_REVIEW_DAYS) {
     out.set('food_setup', `It has been ${daysBetween(lastTalk.created_at, f.today)} days ${FOOD_REVIEW}`);
   }
-  if (n >= EXTRAS_WORKOUTS && f.weights.length >= EXTRAS_WEIGH_INS && !everRaised(f.past, 'extras_body')) {
+  const extras = f.past.filter((p) => p.kind === 'extras_body');
+  if (!extras.length && !quiet && planAge >= START_POINT_AFTER_DAYS && planAge <= START_POINT_UNTIL_DAYS) out.set('extras_body', START_POINT);
+  else if (n >= EXTRAS_WORKOUTS && f.weights.length >= EXTRAS_WEIGH_INS && extras.every((p) => p.reason === START_POINT)) {
     out.set('extras_body', `You have logged ${n} workouts and ${f.weights.length} weigh-ins.`);
   }
 
@@ -409,6 +423,16 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
   ];
 }
 
+/** What ended earlier tries: the answer picks the coach's first advice and stays in the brief. No health option: this goes to the AI. */
+const OBSTACLE_QUESTION: Question = { id: 'obstacle', text: 'What made you stop before?', type: 'choice', options: [yes('time', 'No time'), yes('results', 'Saw no results'), yes('food', 'The food was hard'), yes('bored', 'Lost interest'), yes('first', 'This is my first try')], optional: true };
+const OBSTACLE_ADVICE: Record<string, string> = {
+  time: 'On a full day tap "Only 25 min?" on Today: a short session keeps the habit.',
+  results: 'This time I look at your logs every week, and we change one thing at a time when progress stops.',
+  food: 'We change one meal at a time. Swap any meal you do not like on the Food tab.',
+  bored: 'Ask me to swap a move any time, and watch your numbers go up from session to session.',
+  first: 'Good. For the first two weeks showing up is the whole job; the weights can wait.',
+};
+
 type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget'>;
 const POWDER_QUESTION: Question = { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true };
 /** A condition, a medical hold or pregnancy: powder and a protein target are for their doctor, so neither is asked. */
@@ -455,7 +479,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
     case 'about_you':
       return {
         kind, title: 'A little about you', intro: 'One tap each, so your energy and your plan fit you. Skip any you like.',
-        questions: aboutQuestions(f.about),
+        questions: [...aboutQuestions(f.about), OBSTACLE_QUESTION].slice(0, 3),
       };
     case 'food_setup':
       if (foodStage(reason) !== 'kitchen') {
@@ -472,6 +496,15 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
         ],
       };
     case 'extras_body':
+      if (reason === START_POINT) {
+        return {
+          kind, title: 'Where you start', intro: 'In a few weeks you will want to see how far you came. Both are optional, and only you can see them.',
+          questions: [
+            ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. Your weight can stand still while your waist gets smaller.' }]),
+            { id: 'photos', text: 'Take start photos: front, side and back?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Not for me')], optional: true, help: 'Same place, same light, relaxed. They are private: no AI sees them.' },
+          ],
+        };
+      }
       return {
         kind, title: 'Ready for more?', intro: 'You have been consistent. Two optional things that sharpen your plan.',
         questions: [
@@ -557,7 +590,7 @@ export interface Effects {
   tests: { test: string; value: number; variant: string | null }[];
   levels: Record<string, number>; // goal -> 0..3
   rebuild: boolean; // generate-plan should run (the app calls it, as after any settings change)
-  next: 'edit_goals' | 'log_workout' | null; // a screen the app may open after the answer
+  next: 'edit_goals' | 'log_workout' | 'start_photos' | null; // a screen the app may open after the answer
   note: string; // one line the card shows after the answer
 }
 
@@ -717,7 +750,8 @@ export function applyAnswers(
       if (typeof a.build === 'string') e.profile.body_type = a.build;
       if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
       if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
-      e.note = a.build === 'slim_soft' ? 'Saved. For a slim-but-soft start, lifting with high protein usually adds muscle and trims fat together.' : 'Saved. Your plan is rebuilt with it.';
+      const tip = OBSTACLE_ADVICE[String(a.obstacle)];
+      e.note = tip ? `Saved. ${tip}` : a.build === 'slim_soft' ? 'Saved. For a slim-but-soft start, lifting with high protein usually adds muscle and trims fat together.' : 'Saved. Your plan is rebuilt with it.';
       break;
     }
     case 'food_setup': {
@@ -743,7 +777,8 @@ export function applyAnswers(
     case 'extras_body': {
       if (typeof a.waist === 'number') e.profile.waist_cm = a.waist;
       if (a.extra_goal === 'yes') e.next = 'edit_goals';
-      e.note = a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : 'Saved.';
+      if (a.photos === 'yes') e.next = 'start_photos'; // builds before 1.2.3 show the note only
+      e.note = a.photos === 'yes' ? 'Saved. Open Progress and add your photos there. Then weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : 'Saved.';
       return { ...e, rebuild: Object.keys(e.profile).length > 0 };
     }
     case 'too_hard': {
