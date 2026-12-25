@@ -1,6 +1,6 @@
 # Coach moments
 
-Last updated: 2026-12-24 (on branch `levlo/coach-moments`, not released).
+Last updated: 2026-12-25 (waits for the app release): messages people want to open.
 
 What a good human coach does on the days that matter, and what does it here. Owner request 2026-12-23: the coach guides
 each person day by day and writes first, in messages that feel written for them, about two a day.
@@ -13,7 +13,8 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Moment | What a real coach does | What does it here | New |
 |---|---|---|---|
 | Start of the day | Says what today holds, in one line | Morning message: session, first move and time, or rest; breakfast from their plan | Yes |
-| Before a session | Reminds at their training time, with what they did last time | Workout message with the first move and the last heaviest set | Yes |
+| Before a session | Reminds at their training time, with what they did last time | Workout message at the time they gave at sign-up, with the first move, the last heaviest set, and two buttons: Start, Only 25 min. Someone who trains before the quiet hours end hears it the evening before | Yes |
+| The first week | Asks one short thing a day | The morning message opens with "Your coach has a short question for you" on the days one is waiting on Today, and on no other day | Yes |
 | Just finished | Notices it, says something specific | Session summary; the evening message names a new best or a finished week; in chat no advice for a session that is over | Partly |
 | One missed session | Writes the next day without blame; no doubling up | Next-morning message; the coach answers the same in chat | Yes |
 | Two missed in a row | Makes the return smaller | Message: one set fewer on each move | Yes |
@@ -53,6 +54,11 @@ In chat, a rule of one or two sentences for the day goes to the AI only with a m
 
 All thresholds are Levlofit rules. Messages are written by code on the phone: no server push, no key, no AI text.
 
+9. What matters comes first: a small phone cuts a title after about 25 letters and the text after about 35.
+10. Something real to open: a plan, a question, a button that starts the session. No teaser that hides what it is about.
+11. Meals are named as people say them ("Rava upma, milk and banana"); amounts stay on Food.
+12. A new version's alert comes without a sound in quiet hours.
+
 ## What the studies say
 
 - Suggestions fitted to the moment raised steps in the next 30 minutes by 14% on average (not quite significant), with a
@@ -64,6 +70,15 @@ All thresholds are Levlofit rules. Messages are written by code on the phone: no
   [doi 10.2196/78218](https://doi.org/10.2196/78218)). So: messages help someone come back to a plan; no claim that they make anyone fitter.
 - Missing one chance to do a new habit did not materially change how it formed (96 volunteers, 12 weeks;
   [doi 10.1002/ejsp.674](https://doi.org/10.1002/ejsp.674)). So: "One missed day changes nothing."
+
+- Phone-guessed "smart" timing did no better than fixed daily times (small trial, 77 people;
+  [doi 10.1371/journal.pone.0169162](https://doi.org/10.1371/journal.pone.0169162)). So: ask people their time, track nothing.
+- A plan for when to exercise raised exercise more when text reminders came with it than the plan or the texts alone (155 people, self-reported, 4 weeks, 2009;
+  [doi 10.1080/08870440802040715](https://doi.org/10.1080/08870440802040715)). So: sign-up asks when they train, and the message repeats their plan.
+- Headlines that hide the point do not reliably win: adding detail won clicks when the others were vague, and lost them when they already told a lot (8,977 tests;
+  [doi 10.1038/s41598-024-81575-9](https://doi.org/10.1038/s41598-024-81575-9)). News, not health messages. So: say what it is, and leave the rest inside.
+- A daily message raised the chance of opening an app in the next hour, 3.5 times, but people did not stay longer with the app (Drink Less, 350 adults;
+  [doi 10.2196/38342](https://doi.org/10.2196/38342)). So: messages bring someone back once; what they find has to be worth it.
 
 Practice: use check-ins to find what got in the way and solve that, and plan outreach ahead
 ([NFPT](https://nfpt.com/client-check-ins-checking-in-is-good-for-business-and-results/)).

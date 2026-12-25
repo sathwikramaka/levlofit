@@ -5,6 +5,8 @@
 // Rules (docs/product/COACH_MOMENTS.md):
 // - Two a day unless they choose otherwise, the most useful first, never inside quiet hours.
 // - One real fact of theirs in each message. Never weight, health, injury or pregnancy: a lock screen is public.
+// - They come at the time the person trains, and name the coach's question on the days one is waiting: something real to
+//   open, never a teaser.
 // - No guilt. One missed session changes nothing; after three in a row with nothing logged the coach goes quiet.
 import 'dart:convert';
 
@@ -75,6 +77,7 @@ typedef NudgeFacts = ({
   String? name,
   Map<DateTime, NudgeSession> sessions, // planned sessions by date: this week as moved, and the next
   Set<DateTime> logged, // days with a logged session
+  Set<DateTime> questions, // days the coach has a question on Today (questionDays)
   DateTime? active, // the newest day with anything logged
   DateTime? since, // the day the plan was made: nothing up to it was missed
   String? best, // today's new best lift: "Squat, 42.5 kg"
@@ -84,10 +87,42 @@ typedef NudgeFacts = ({
   Set<String> eaten, // meals in today's food diary: "lunch", "dinner"
   int waterMl,
   int waterTarget,
+  bool short, // the session is longer than the 25-minute one, so that can be offered
   bool noTraining, // medical hold, pregnancy or recent pain: nothing about training
 });
 
-typedef Nudge = ({DateTime at, NudgeKind kind, String title, String body});
+/// [buttons]: what the message can start straight away, "start" and "short".
+typedef Nudge = ({DateTime at, NudgeKind kind, String title, String body, List<String> buttons});
+
+/// The coming days on which the coach will have a question on Today, by the first-weeks rules of _shared/checkins.ts (change
+/// them together). [raised]: this person's coach_checkins rows, newest first. Only days that are sure: a message never
+/// promises a question that is not there.
+Set<DateTime> questionDays(List<Map<String, dynamic>> raised, DateTime? since, DateTime now, {required bool aboutKnown, required bool noTraining}) {
+  if (since == null || raised.length > 1 && raised.take(2).every((r) => r['dismissed_at'] != null)) return const {}; // two "Not now": space
+  int days(DateTime a, DateTime b) => DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+  DateTime made(Map<String, dynamic> r) => DateTime.parse(r['created_at'] as String).toLocal();
+  final kinds = {for (final r in raised) r['kind']}, food = [for (final r in raised) if (r['kind'] == 'food_setup') r];
+  final talk = food.isEmpty ? now : made(food.first);
+  var about = !aboutKnown && !kinds.contains('about_you'), start = !noTraining && !kinds.contains('extras_body'), kitchen = food.length < 2;
+  // Today's card, left open, is still there in the morning; it is named once.
+  final open = raised.any((r) => r['answered_at'] == null && r['dismissed_at'] == null && days(made(r), now) == 0);
+  final out = <DateTime>{};
+  for (var i = 1; i < 7; i++) {
+    final day = _plus(_day(now), i), age = days(since, day);
+    if (i == 1 && open) {
+    } else if (about && age >= 1) {
+      about = false;
+    } else if (kitchen && age >= 4 && days(talk, day) >= 3) {
+      kitchen = false;
+    } else if (start && age >= 2 && age <= 21) {
+      start = false;
+    } else {
+      continue;
+    }
+    out.add(day);
+  }
+  return out;
+}
 
 /// From set_logs rows (exercise_id, performed_on, reps, kg): each lift's heaviest set on its last day before [today], and
 /// a lift of today heavier than any before it.
@@ -112,6 +147,9 @@ typedef Nudge = ({DateTime at, NudgeKind kind, String title, String body});
 }
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+String _cap(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+int _min(TimeOfDay t) => t.hour * 60 + t.minute;
+String _clock(TimeOfDay t) => '${t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod}:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'am' : 'pm'}';
 DateTime _at(DateTime d, TimeOfDay t) => DateTime(d.year, d.month, d.day, t.hour, t.minute);
 DateTime _plus(DateTime d, int days) => DateTime(d.year, d.month, d.day + days);
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -150,49 +188,67 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
     final missed = f.noTraining ? 0 : missedBefore(f, day);
     final quietFor = f.active == null ? null : day.difference(_day(f.active!)).inHours / 24;
     if (missed >= 3 && (quietFor == null || quietFor >= 5)) continue; // two messages were sent about it; now silence
+    // A small phone cuts a title after about 25 letters and the text after about 35 (emulator, 2026-12-25), so what matters is said
+    // first and a workout's name, which can be long, stays out of the title of its own message.
     // Variants change by date, so a week never reads the same line twice in a row.
     String pick(List<String> v) => v[(DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/ 864e5) % v.length];
     final meals = f.meals[wd] ?? const <String, String>{};
     final todo = <Nudge>[]; // most useful first
-    void add(NudgeKind k, String title, String body, {TimeOfDay? time}) {
+    void add(NudgeKind k, String title, String body, {TimeOfDay? time, List<String> buttons = const []}) {
       final t = time ?? nudgeTime(p, k);
-      if (!p.off.contains(k) && !inQuietHours(p, t)) todo.add((at: _at(day, t), kind: k, title: title, body: body));
+      if (!p.off.contains(k) && !inQuietHours(p, t)) todo.add((at: _at(day, t), kind: k, title: title, body: body, buttons: buttons));
     }
 
     final yesterday = f.sessions[_plus(day, -1)];
     final slipped = missed > 0 && yesterday != null && !f.logged.contains(_plus(day, -1)) && _plus(day, -1).isAfter(_day(f.since!));
     final weigh = f.weighIn == wd ? ' Weigh in before breakfast and log it.' : '';
+    final ask = f.questions.contains(day) ? 'Your coach has a short question for you. ' : ''; // first: the line that shows
+    final w = f.workoutAt;
+    // They train within an hour of the morning plan, or before it: one message says both.
+    final both = session != null && w != null && !p.off.contains(NudgeKind.workout) && !inQuietHours(p, w) && _min(w) <= _min(nudgeTime(p, NudgeKind.morning)) + 60;
     final start = session == null
         ? null
         : session.first == null
             ? null
             : session.last == null
-                ? 'It starts with ${session.first}.'
+                ? '${session.first} first.'
                 : '${session.first} first. Last time: ${session.last}.';
 
-    if (session != null && f.workoutAt != null) {
-      add(NudgeKind.workout, hi('time to train'), time: f.workoutAt,
-          '${session.name} today. ${start ?? 'Your moves are ready.'}${session.last == null ? '' : pick([' Match it, then try one more rep.', ' Same weight, cleaner reps counts too.', ' Beat it only if the form holds.'])}');
+    if (session != null && w != null) {
+      final how = missed >= 2
+          ? ' One set fewer on each move is enough today.'
+          : f.logged.isEmpty && session.last == null
+              ? ' Easy on purpose: it shows your coach where you start.'
+              : session.last == null
+                  ? ''
+                  : pick([' Match it, then try one more rep.', ' Same weight, cleaner reps counts too.', ' Beat it only if the form holds.']);
+      add(NudgeKind.workout, hi('ready to train?'), '${both ? ask : ''}${start ?? 'Your moves are ready.'}$how${both ? weigh : ''}',
+          time: w, buttons: ['start', if (f.short) 'short']);
+    }
+    // They train before the messages of the day may come: the evening before, while there is time to get ready.
+    if (f.sessions[_plus(day, 1)] case final next? when !f.noTraining && w != null && w.hour < p.from) {
+      add(NudgeKind.workout, hi('tomorrow at ${_clock(w)}'), '${next.name}${next.first == null ? '' : ', ${next.first} first'}. Put your training clothes out tonight.',
+          time: TimeOfDay(hour: p.to - 1, minute: 0));
     }
     if (slipped && !p.off.contains(NudgeKind.missed)) {
       final next = session != null ? 'today' : _nextSession(f, day);
       add(
           NudgeKind.missed,
           missed >= 2 ? hi('two sessions slipped') : hi('yesterday\'s session is still open'),
-          missed >= 2
+          '$ask${missed >= 2
               ? 'That happens. Start again small${next == null ? '' : ': $next'}, one set fewer on each move. If you trained, log it.$weigh'
-              : 'One missed day changes nothing.${next == null ? '' : ' Do ${next == 'today' ? 'today\'s session' : '$next\'s session'} as planned, without adding extra.'} If you trained, log it.$weigh');
-    } else if (!done) {
-      final breakfast = meals['Breakfast'], w = f.workoutAt;
+              : 'One missed day changes nothing.${next == null ? '' : ' Do ${next == 'today' ? 'today\'s session' : '$next\'s session'} as planned, without adding extra.'} If you trained, log it.$weigh'}');
+    } else if (!done && !both) {
+      final breakfast = meals['Breakfast'];
       // The day ahead; what they lifted last time comes with the workout's own message, when there is one.
-      final plan = w == null
+      final plan = w == null || _min(w) <= _min(nudgeTime(p, NudgeKind.morning))
           ? start ?? 'Your moves are ready in Train.'
-          : '${session?.first == null ? 'Set for' : '${session!.first} first, at'} ${w.hourOfPeriod == 0 ? 12 : w.hourOfPeriod}:${w.minute.toString().padLeft(2, '0')} ${w.hour < 12 ? 'am' : 'pm'}.';
+          : '${session?.first == null ? 'Set for' : '${session!.first} first, at'} ${_clock(w)}.';
       final eat = breakfast == null ? null : 'Breakfast on your plan: $breakfast.';
       add(
           NudgeKind.morning,
           session != null ? hi('${session.name} today') : hi(f.noTraining || f.sessions.isEmpty ? 'your plan for today' : 'rest day today'),
-          '${session != null ? [plan, ?eat].join(' ') : eat ?? (f.noTraining || f.sessions.isEmpty ? 'Protein in every meal and your water. That is the whole job today.' : pick([
+          '$ask${session != null ? [plan, ?eat].join(' ') : eat ?? (f.noTraining || f.sessions.isEmpty ? 'Protein in every meal and your water. That is the whole job today.' : pick([
                   'Muscle is built today. Eat your planned meals and sleep on time.',
                   'Nothing to lift. A walk, your planned meals, an early night.',
                   'Rest is part of the plan. Keep your protein up.',
@@ -211,7 +267,7 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
     }
     // The weigh-in was asked for on this day, so the message that carries it is not the one the daily number drops.
     if (weigh.isNotEmpty) {
-      final i = todo.indexWhere((n) => n.kind == NudgeKind.morning || n.kind == NudgeKind.missed);
+      final i = todo.indexWhere((n) => n.kind == NudgeKind.morning || n.kind == NudgeKind.missed || both && n.kind == NudgeKind.workout);
       if (i > 0) todo.insert(0, todo.removeAt(i));
     }
     if (today && done && !f.noTraining) {
@@ -223,16 +279,21 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
         add(NudgeKind.progress, hi('that is your training week'), '$n sessions done, none left. Rest well, your next one is ${_nextSession(f, day) ?? 'in the plan'}.');
       }
     }
+    final log = pick(['One tap in Food logs it.', 'Eating something else? Swap it in Food.', 'Log it once you have eaten, and your day adds up.']);
     if (meals['Dinner'] case final dinner? when !(today && f.eaten.contains('dinner'))) {
-      add(NudgeKind.dinner, hi('dinner is planned'), '$dinner. One tap in Food logs it.');
+      add(NudgeKind.dinner, hi('dinner is planned'), '${_cap(dinner)}. $log');
     }
     if (f.waterTarget > 0 && !(today && f.waterMl >= f.waterTarget)) {
       String litres(int ml) => (ml / 1000).toStringAsFixed(1);
       add(NudgeKind.water, hi('time for water'),
-          today && f.waterMl > 0 ? '${litres(f.waterMl)} of ${litres(f.waterTarget)} L so far. A glass now and one with dinner.' : 'A glass now, one with each meal, and ${litres(f.waterTarget)} L is easy.');
+          today && f.waterMl > 0 ? '${litres(f.waterMl)} of ${litres(f.waterTarget)} L so far. A glass now and one with dinner.' : pick([
+                  'A glass now, one with each meal, and ${litres(f.waterTarget)} L is easy.',
+                  'Keep a bottle where you sit. ${litres(f.waterTarget)} L is the whole day.',
+                  'Have a glass before you go on. ${litres(f.waterTarget)} L by tonight.',
+                ]));
     }
     if (meals['Lunch'] case final lunch? when !(today && f.eaten.contains('lunch'))) {
-      add(NudgeKind.lunch, hi('lunch on your plan'), '$lunch. One tap in Food logs it.');
+      add(NudgeKind.lunch, hi('lunch on your plan'), '${_cap(lunch)}. $log');
     }
     final ahead = [for (final n in todo) if (n.at.isAfter(now) && !(today && sent.contains(n.kind))) n];
     final left = p.perDay.clamp(1, maxNudgesPerDay) - (today ? sent.length : 0);

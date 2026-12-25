@@ -119,7 +119,7 @@ void updateWatchDispatcher() {
     await plugin.show(
       id: 2, // below the reminder ids, so the reminder schedule never cancels it
       title: 'Levlofit ${u.version} is ready',
-      body: 'Open Levlofit to install the update.',
+      body: 'It takes about a minute. Your plan and logs stay as they are.',
       notificationDetails: NotificationDetails(
           android: updateNotificationDetails(quiet: inQuietHours(decodeNudgePrefs(saved.getString('coach_nudges')), TimeOfDay.now()))),
     );

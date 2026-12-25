@@ -13,6 +13,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'coach_nudges.dart';
+import 'diet_plan.dart' show trainingHour;
 import 'main.dart';
 
 /// [waterWindow]: the hours water reminders run (quiet outside them); null means the default 09:00 to 21:00.
@@ -72,6 +73,9 @@ String? payloadTitle(String? payload) {
   final parts = payload?.split('|');
   return parts != null && parts.length >= 8 ? parts[6] : null;
 }
+
+/// What a tap opens: the [payloadTitle], with the button that was tapped, if one was ("coach:workout:short").
+String? tapTarget(String? payload, String? button) => switch (payloadTitle(payload)) { final t? when button != null => '$t:$button', final t => t };
 
 /// A coach message's alarm: one-off, on its own date. One of each kind a day at most, so a week's ids never collide.
 int nudgeId(Nudge n) => 500 + 10 * n.at.weekday + n.kind.index;
@@ -160,7 +164,7 @@ abstract final class Reminders {
   static bool _refreshedThisLaunch = false;
 
   /// The whole [body] when the message is opened: Android cuts a plain one after its first line.
-  static NotificationDetails _details(String body) => NotificationDetails(
+  static NotificationDetails _details(String body, {List<String> buttons = const []}) => NotificationDetails(
         android: AndroidNotificationDetails(
           'levlo_reminders_v1', // a channel's sound is fixed once created; bump the id to change it
           'Reminders',
@@ -171,6 +175,8 @@ abstract final class Reminders {
           sound: const RawResourceAndroidNotificationSound('levlo_chime'),
           color: const Color(0xFFFF6A1A),
           styleInformation: BigTextStyleInformation(body),
+          category: AndroidNotificationCategory.reminder,
+          actions: [for (final b in buttons) AndroidNotificationAction(b, b == 'short' ? 'Only 25 min' : 'Start', showsUserInterface: true)],
         ),
         iOS: const DarwinNotificationDetails(sound: 'levlo_chime.wav', presentAlert: true, presentSound: true, presentBanner: true),
       );
@@ -195,7 +201,7 @@ abstract final class Reminders {
     _launchRead = true;
     await _init();
     final d = await _plugin.getNotificationAppLaunchDetails();
-    return d?.didNotificationLaunchApp == true ? payloadTitle(d!.notificationResponse?.payload) : null;
+    return d?.didNotificationLaunchApp == true ? tapTarget(d!.notificationResponse?.payload, d.notificationResponse?.actionId) : null;
   }
 
   static Future<void> _init() async {
@@ -211,7 +217,7 @@ abstract final class Reminders {
         android: AndroidInitializationSettings(notificationIcon),
         iOS: DarwinInitializationSettings(requestAlertPermission: false, requestSoundPermission: false, requestBadgePermission: false),
       ),
-      onDidReceiveNotificationResponse: (r) => tapped.value = payloadTitle(r.payload),
+      onDidReceiveNotificationResponse: (r) => tapped.value = tapTarget(r.payload, r.actionId),
     );
     _ready = true;
   }
@@ -339,16 +345,22 @@ abstract final class Reminders {
       for (final n in nudges) {
         final key = nudgeKey(n, zone);
         if (_refreshedThisLaunch && coach[nudgeId(n)] == key) continue;
-        // Inexact: a message may come some minutes late, and never shows the alarm icon.
-        await _plugin.zonedSchedule(
-          id: nudgeId(n),
-          scheduledDate: tz.TZDateTime(tz.local, n.at.year, n.at.month, n.at.day, n.at.hour, n.at.minute),
-          notificationDetails: _details(n.body),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          title: n.title,
-          body: n.body,
-          payload: key,
-        );
+        // Neither mode shows the alarm icon. Inexact may come up to an hour late (seen on the emulator, 2026-12-25), so a
+        // message goes out on the minute where the person allowed exact alarms.
+        Future<void> at(AndroidScheduleMode mode) => _plugin.zonedSchedule(
+              id: nudgeId(n),
+              scheduledDate: tz.TZDateTime(tz.local, n.at.year, n.at.month, n.at.day, n.at.hour, n.at.minute),
+              notificationDetails: _details(n.body, buttons: n.buttons),
+              androidScheduleMode: mode,
+              title: n.title,
+              body: n.body,
+              payload: key,
+            );
+        try {
+          await at(timing == ReminderTiming.exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle);
+        } on PlatformException {
+          await at(AndroidScheduleMode.inexactAllowWhileIdle); // permission taken back since the check
+        }
       }
     }
     _refreshedThisLaunch = true;
@@ -478,11 +490,21 @@ abstract final class Reminders {
   }
 }
 
+/// The defaults, at the time of day they train (profiles.training_time).
+ReminderPrefs firstPrefs(String? trainingTime) => switch (trainingHour[trainingTime]) {
+      final h? => (enabled: true, workout: TimeOfDay(hour: h.floor(), minute: ((h % 1) * 60).round()), waterEveryH: null, weighInWeekday: 1, waterWindow: null),
+      null => defaultPrefs,
+    };
+
 /// Loads saved settings, or the defaults for someone who has never opened them.
 Future<ReminderPrefs> loadReminderPrefs() async {
   if (Reminders.prefsOverride case final p?) return p;
   final row = await supabase.from('reminder_prefs').select().eq('user_id', supabase.auth.currentUser!.id).maybeSingle();
-  if (row == null) return defaultPrefs;
+  if (row == null) {
+    // Nothing saved yet: the time they said they train, not 6 pm for everyone.
+    final said = await supabase.from('profiles').select('training_time').eq('id', supabase.auth.currentUser!.id).maybeSingle();
+    return firstPrefs(said?['training_time'] as String?);
+  }
   TimeOfDay? time(Object? v) {
     if (v is! String) return null;
     final parts = v.split(':');

@@ -143,6 +143,9 @@ class _Today extends StatefulWidget {
   State<_Today> createState() => _TodayState();
 }
 
+/// Set by a message's Start button: false for the whole session, true for the short one. Today starts it once.
+final startAsked = ValueNotifier<bool?>(null);
+
 class _TodayState extends State<_Today> {
   DayFacts? _facts;
   DateTime? _factsFor;
@@ -154,7 +157,26 @@ class _TodayState extends State<_Today> {
   void initState() {
     super.initState();
     _read();
+    startAsked.addListener(_startAsked);
+    if (startAsked.value != null) _startAsked();
   }
+
+  @override
+  void dispose() {
+    startAsked.removeListener(_startAsked);
+    super.dispose();
+  }
+
+  void _startAsked() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final short = startAsked.value;
+        if (short == null || !mounted) return;
+        startAsked.value = null;
+        final p = _todayPlan(widget.data, _week(), _now), profile = widget.data.profile;
+        // An old message, a rest day, a session already done or open on top, or something to read first: Today is enough.
+        if (!p.training || widget.logged.contains(_day(_now)) || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        if (widget.data.plan['medicalHold'] == true || profile['recent_pain'] == true || ((profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return;
+        _start(p, short: short);
+      });
 
   @override
   void didUpdateWidget(_Today old) {

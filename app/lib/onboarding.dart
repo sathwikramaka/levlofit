@@ -19,7 +19,7 @@ import 'level.dart';
 import 'main.dart';
 import 'session.dart' show kitFor, sessionEstimator, tierFor;
 import 'theme.dart';
-import 'week_schedule.dart' show weekPlan;
+import 'week_schedule.dart' show trainingTimeOptions, weekPlan;
 
 typedef _Goal = ({String id, String name, String category});
 
@@ -223,7 +223,7 @@ class _OnboardingState extends State<Onboarding> {
   String _region = 'any';
   // B6 constraints, with the database defaults preselected so the steps stay quick.
   final Set<int> _trainDays = {}; // none = any day
-  final String _trainTime = 'varies'; // not asked on day one: the week-one check-in asks when they train
+  String? _trainTime; // the coach's messages and the meals around training go by it from the first day
   final Set<String> _equip = {}; // nothing assumed: they say what they cook with
   final Set<String> _mess = {};
   String _cookTime = 'plenty';
@@ -315,7 +315,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.assess => !_assessBusy && (_assessLevels != null || _assessSkipped),
     _Step.body => _sex != null,
     _Step.phase => _weightGoal != null,
-    _Step.schedule => _days != null && _minutes != null && _activityLevel != null,
+    _Step.schedule => _days != null && _minutes != null && _trainTime != null && _activityLevel != null,
     _Step.health => _noHealth || _health.isNotEmpty || _cond.isNotEmpty,
     _Step.equipment => _gear != null && (_gear != 'custom' || _items.isNotEmpty),
     _Step.build || _Step.review => false,
@@ -569,7 +569,7 @@ class _OnboardingState extends State<Onboarding> {
   }
 
   Future<void> _saveProfileAndDiet(String uid) async {
-    final extra = constraintFields(trainingDays: _trainDays, trainingTime: _trainTime, equipment: _equip, cookTime: _cookTime, messMeals: _mess.toList());
+    final extra = constraintFields(trainingDays: _trainDays, trainingTime: _trainTime ?? 'varies', equipment: _equip, cookTime: _cookTime, messMeals: _mess.toList());
     await supabase
         .from('profiles')
         .update({
@@ -1206,6 +1206,11 @@ class _OnboardingState extends State<Onboarding> {
             runSpacing: 8,
             children: [for (final m in _minuteOptions) _Pill('$m min', selected: _minutes == m, onTap: () => setState(() => _minutes = m))],
           ),
+          const SizedBox(height: 20),
+          const FieldLabel('When you usually train'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (k, label) in trainingTimeOptions) _Pill(label, selected: _trainTime == k, onTap: () => setState(() => _trainTime = k)),
+          ]),
           const SizedBox(height: 20),
           const FieldLabel('Outside training, your day is'),
           Wrap(spacing: 8, runSpacing: 8, children: [

@@ -435,7 +435,8 @@ through the web app. People with medical conditions are told to involve a doctor
   notification when a new version is out (checked about every 12 hours, once per version), with Levlofit's own update
   sound. In the person's quiet hours it comes without a sound. Two sounds, one tune (owner request 2026-12-25): the coach's
   three soft wooden notes for coach messages, reminders and the rest timer, and the same tune with one higher note on top for
-  a new version.
+  a new version. Coach messages carry Start and Only 25 min on training days, name the coach's question when one is waiting, and come
+  at the training time asked at sign-up.
 
 ### Website
 - Marketing pages, Handbook pages, privacy, terms, delete-account, APK download, web app at `/app/`.

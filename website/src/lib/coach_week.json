@@ -11,8 +11,8 @@
       {
         "at": "6:00 pm",
         "kind": "workout",
-        "title": "Anand, time to train",
-        "body": "Strength today. Squat first. Last time: 40 kg × 8. Beat it only if the form holds."
+        "title": "Anand, ready to train?",
+        "body": "Squat first. Last time: 40 kg × 8. Beat it only if the form holds."
       }
     ]
   },
@@ -45,8 +45,8 @@
       {
         "at": "6:00 pm",
         "kind": "workout",
-        "title": "Anand, time to train",
-        "body": "Strength today. Squat first. Last time: 42.5 kg × 6. Same weight, cleaner reps counts too."
+        "title": "Anand, ready to train?",
+        "body": "Squat first. Last time: 42.5 kg × 6. Same weight, cleaner reps counts too."
       }
     ]
   },
@@ -63,7 +63,7 @@
         "at": "7:45 pm",
         "kind": "dinner",
         "title": "Anand, dinner is planned",
-        "body": "Rajma, 2 rotis and salad. One tap in Food logs it."
+        "body": "Rajma, 2 rotis and salad. Log it once you have eaten, and your day adds up."
       }
     ]
   },
@@ -79,8 +79,8 @@
       {
         "at": "6:00 pm",
         "kind": "workout",
-        "title": "Anand, time to train",
-        "body": "Strength today. Squat first. Last time: 42.5 kg × 6. Match it, then try one more rep."
+        "title": "Anand, ready to train?",
+        "body": "Squat first. Last time: 42.5 kg × 6. Match it, then try one more rep."
       }
     ]
   },
@@ -97,7 +97,7 @@
         "at": "7:45 pm",
         "kind": "dinner",
         "title": "Anand, dinner is planned",
-        "body": "Rajma, 2 rotis and salad. One tap in Food logs it."
+        "body": "Rajma, 2 rotis and salad. Eating something else? Swap it in Food."
       }
     ]
   },

@@ -238,7 +238,10 @@ class _DashboardState extends State<Dashboard> {
     // A coach message: "coach:<kind>" (reminders.dart).
     switch (title) {
       case 'coach:morning' || 'coach:workout' || 'coach:missed':
-        _go(_Tab.workout);
+        _go(_Tab.home); // the plan, the coach's question and Start are all here
+      case 'coach:workout:start' || 'coach:workout:short':
+        _go(_Tab.home);
+        startAsked.value = title.endsWith('short'); // Today starts it when it is on screen
       case 'coach:lunch' || 'coach:dinner':
         _go(_Tab.diet);
       case 'coach:water':
@@ -451,11 +454,14 @@ class _DashboardState extends State<Dashboard> {
   /// What the coach messages may use (coach_nudges.dart): last week, this one and the next, and what is logged so far.
   Future<NudgeFacts> _nudgeFacts(_Data d, ReminderPrefs settings) async {
     final now = DateTime.now(), today = _day(now), monday = _monday(now);
-    final [sets as List, food as List, water as List] = await Future.wait<dynamic>([
+    final [sets as List, food as List, water as List, raised as List, you as _Json] = await Future.wait<dynamic>([
       supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', _uid).order('performed_on', ascending: false).limit(300),
       supabase.from('food_log').select('day, meal').eq('user_id', _uid).order('day', ascending: false).limit(30),
       supabase.from('water_intake').select('ml').eq('user_id', _uid).gte('taken_at', today.toUtc().toIso8601String()),
+      supabase.from('coach_checkins').select('kind, created_at, answered_at, dismissed_at').eq('user_id', _uid).order('created_at', ascending: false).limit(100),
+      supabase.from('profiles').select('body_type, daily_activity, sleep_hours').eq('id', _uid).single(),
     ]);
+    final noTraining = d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
     final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile)));
     final sessions = <DateTime, NudgeSession>{};
@@ -472,6 +478,7 @@ class _DashboardState extends State<Dashboard> {
       name: d.name,
       sessions: sessions,
       logged: _logged,
+      questions: questionDays(raised.cast<_Json>(), _planSince, now, aboutKnown: you.values.every((v) => v != null), noTraining: noTraining),
       active: active.lastOrNull,
       since: _planSince,
       best: lifts.best == null ? null : '${moveGuide[lifts.best!.id]?.name ?? 'Your lift'}, ${lifts.best!.kg}',
@@ -482,7 +489,8 @@ class _DashboardState extends State<Dashboard> {
       waterMl: water.fold(0, (n, r) => n + (r['ml'] as int)),
       // Fixed water reminders chosen: the coach adds none.
       waterTarget: settings.waterEveryH != null ? 0 : waterTarget(d.profile),
-      noTraining: d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy'),
+      short: (d.input['sessionMinutes'] as int? ?? 60) > starterMinutes,
+      noTraining: noTraining,
     );
   }
 

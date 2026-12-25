@@ -8,7 +8,7 @@ import 'package:levlo/reminders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  Nudge nudge(NudgeKind k, int day) => (at: DateTime(2027, 1, 4 + day, 7, 30), kind: k, title: 'Asha, rest day | today', body: 'b');
+  Nudge nudge(NudgeKind k, int day) => (at: DateTime(2027, 1, 4 + day, 7, 30), kind: k, title: 'Asha, rest day | today', body: 'b', buttons: const []);
 
   test('coach messages: a week of every kind has its own ids, clear of the fixed and own reminders', () {
     final ids = [for (var d = 0; d < 7; d++) for (final k in NudgeKind.values) nudgeId(nudge(k, d))];
@@ -23,6 +23,14 @@ void main() {
     expect(payloadTitle(slotKey(old, ReminderTiming.exact, 'Asia/Kolkata')), recapTitle);
     expect(payloadTitle('lvtest|alarmClock|7|30'), isNull);
     expect(payloadTitle(null), isNull);
+    final workout = nudgeKey(nudge(NudgeKind.workout, 0), 'Asia/Kolkata');
+    expect([tapTarget(workout, null), tapTarget(workout, 'short'), tapTarget(null, 'start')], ['coach:workout', 'coach:workout:short', null]);
+  });
+
+  test('nothing saved yet: the workout message comes when they said they train', () {
+    expect(firstPrefs('early_morning').workout, const TimeOfDay(hour: 6, minute: 0));
+    expect(firstPrefs('night').workout, const TimeOfDay(hour: 20, minute: 30));
+    expect((firstPrefs('varies'), firstPrefs(null)), (defaultPrefs, defaultPrefs));
   });
 
   test('the date is part of what a message stands for, so next week\'s never passes for this week\'s', () {

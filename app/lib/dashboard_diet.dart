@@ -622,7 +622,7 @@ class _DietScreenState extends State<_DietScreen> {
           for (var d = 0; d < 7; d++)
             '${d + 1}': {
               for (final m in swappedMeals(days, d, _swapsFor(week, d), kcal: kcal, protein: protein))
-                if (!messMeals.contains(_messKeyOf(m.name))) m.name: mealSummary(m),
+                if (!messMeals.contains(_messKeyOf(m.name))) m.name: mealSpoken(m),
             },
         },
       });
