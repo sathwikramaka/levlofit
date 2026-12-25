@@ -2,7 +2,7 @@
 
 Test build of the redesigned app, about 20 minutes on a cheap Android phone. It installs over the app you have and keeps
 your data. You (the round button on Today) > Settings still shows 1.2.2: that number changes only in the real release. The
-app talks to the live service, so the coach on the phone is the live coach (v98), not a newer one that waits for a deploy.
+app talks to the live service, so the coach on the phone is the live coach (v100), not a newer one that waits for a deploy.
 
 Which file: the one named `most-phones` for almost every phone. If Android says the app is not compatible, the phone runs
 32-bit Android: use the one named `old-32bit-phones`. (The website offers only the 64-bit file today.)
