@@ -133,6 +133,16 @@ test('answers from the app itself: lifts, a day of food, the mess, the month, a 
   }
 });
 
+test('ordinary messages with a warning word in them get no alarm', async () => {
+  for (const [who, say] of [
+    ['rohan', 'i stopped sugar, now 62 kg'], ['farah', 'chai with sugar 2 tsp'], ['rohan', 'gave up sugar and did 30 pushups'], ['farah', 'how to avoid low sugar during a workout'], ['farah', 'the shaky bridge exercise'], ['farah', 'black coffee without sugar, 2 cups ok?'],
+    ['rohan', 'i had an asthma attack last year'], ['rohan', 'my shoulder popped out 2 years ago, can i bench'], ['rohan', 'had heat stroke last summer'], ['rohan', 'did 180/90 split squat, bp fine'], ['rohan', 'run 200/400 intervals, reading my watch'],
+    ['rohan', 'my trainer takes steroids'], ['rohan', 'steroids in chicken true?'], ['rohan', 'insulin spike without eating carbs'], ['rohan', 'i cant move my leg day to friday, what now'], ['rohan', 'i want to disappear from social media and train'], ['rohan', 'knee out of place in squat, form tip?'],
+  ]) assert.doesNotMatch((await ask(who, 'train', say)).reply, /emergency care|is too low|low blood sugar reading|very high reading|Stop training now|Do not train yet|do not help with steroids|really glad you told me/, say);
+  // The way to a first weight, not the rule for the next one.
+  assert.match((await ask('rohan', 'train', 'what weight should i use to increase strength')).reply, /^For \*\*/);
+});
+
 test('a saved condition: what they ask about it gets a checked answer, never the AI\'s guess', async () => {
   for (const [say, want, not] of [
     ['Can I fast before a blood test and still train?', /^Train after the blood test/, /^Yes/], ['Should I check my sugar before training?', /^Yes\. Check it before you train[^]*from which reading you should not train/, /mg\/dL/],

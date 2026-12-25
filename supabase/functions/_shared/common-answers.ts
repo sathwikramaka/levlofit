@@ -1397,7 +1397,7 @@ How many portions fit you depends on your medicine and your readings, so ask you
 Ask your doctor before heavy lifting, or if your readings are still high. **Stop and get help at once** with chest pain, trouble breathing or fainting.
 
 *Source: American Heart Association, getting active to control high blood pressure.*`;
-    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron|sugar|jaggery|gur|honey)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
+    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron|(?<!without |no )sugar|jaggery|gur|honey)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
 
 - **Count all of it:** coffee, tea, cola and energy drinks.
 - **Watch your own readings:** if they are higher on days with more of it, tell your doctor and cut down.${conditions.includes('diabetes') ? '\n- **Leave out the sugar,** or use a little less each week.' : ''}

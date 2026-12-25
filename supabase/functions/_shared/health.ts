@@ -45,7 +45,7 @@ const SYMPTOMS: RegExp[] = [
   /\b(?:heard|felt|had) (?:a |something )?(?:loud )?(?:pop|snap|crack|tear)\b[^.?!\n]{0,25}\b(?:knee|ankle|shoulder|elbow|wrist|hip|back|neck|calf|hamstring|thigh|chest|biceps?|arm|leg|heel)\b/i,
   /\b(?:hit|bang\w*|bump\w*|knock\w*|blow)\b[^.?!\n]{0,15}\b(?:on|to|in) (?:the |my )?head\b|\b(?:hit|bang\w*|bump\w*|knocked) my head\b|\bconcuss\w*|\bhead injur\w*/i,
   // Only the wound is the match: "not healing" is no denial of it.
-  /\b(?:wound|sore|cut|blister|ulcer)\b(?=[^.?!\n]{0,25}(?:\b(?:not|never|slow\w*)|n'?t) (?:to )?heal)/i,
+  /\b(?:wound|sore|(?:a|the|my|this) cut|cut (?:on|in)|blister|ulcer)\b(?=[^.?!\n]{0,25}(?:\b(?:not|never|slow\w*)|n'?t) (?:to )?heal)/i,
   /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\bsore\b/i,
   // A sore chest that no training explains, and a limb that is red, hot or swollen, are not muscle soreness.
   /\bchest\b[^.?!\n]{0,50}\b(?:when(?:ever)?|while|if|as) i (?:climb|walk|breathe|cough|lie|rest|sit|(?:take|go up) (?:the )?stairs)|\b(?:sore chest|chest\b[^.?!\n]{0,15}\bsore)\b[^.?!\n]{0,30}\b(?:no reason|out of nowhere|without (?:training|exercis\w*|a reason)|(?:did ?n['’]?t|have ?n['’]?t|did not|have not) (?:train\w*|exercis\w*|work))/i,
