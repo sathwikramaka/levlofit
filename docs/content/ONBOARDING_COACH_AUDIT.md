@@ -67,10 +67,10 @@ Apps: [MacroFactor](https://macrofactor.com/goal-features/) (read) asks lose, ma
 ## 4. Before users get it (each needs the owner's yes)
 
 1. Migration `20261225300000_gain_weight_goal`: applied 2026-12-25.
-2. The website: its privacy page names the new questions, so it comes before anyone is asked them.
-3. Migration `20261225400000_checkin_reviews`: not applied. Without it the coach raises no reviews.
-4. Functions `generate-plan` (engine 3.12.0) and `coach-chat`. Phones still on 1.2.3 get the reviews from here on; that app shows the reply too.
-5. App release. The older app keeps working with 1 to 4 in place.
+2. The website: its privacy page names the new questions, so it comes before anyone is asked them. Live 2026-12-26.
+3. Migration `20261225400000_checkin_reviews`: applied 2026-12-26.
+4. Live 2026-12-26: functions `generate-plan` (engine 3.12.0) and `coach-chat`. Phones still on 1.2.3 get the reviews from here on; that app shows the reply too.
+5. App release: open. The older app keeps working with 1 to 4 in place.
 
 People who already have a plan keep it until they change a goal or rebuild it.
 

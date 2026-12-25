@@ -224,9 +224,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-12-26
+## Pending production items (0), updated 2026-12-26
 
-20261225400000_checkin_reviews (checklist 3.7az): **not applied**, waits for the owner's yes. Widens one check, no data. Before coach-chat, which comes before the app.
+20261225400000_checkin_reviews (checklist 3.7az): applied 2026-12-26 (RELEASE_RECORD.md). Widens one check, no data. Before coach-chat, which comes before the app.
 
 20261225300000_gain_weight_goal (checklist 3.7ay): applied 2026-12-25 (RELEASE_RECORD.md). Widens three checks, no data. Before generate-plan 3.12.0 and coach-chat, which come before the app.
 

@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-26: weekly and monthly coach reviews: website, database, coach-chat (function list version 109) and generate-plan (66) (owner-approved: pull request, publish the website, this migration, both deploys)
+
+- Pull request 75, all 12 GitHub checks passed on `6ac2519`, not merged yet. Everything below was published from that commit; no Android release, `/version.json` stays 1.2.3 (build 28) with the same file.
+- Website first: the privacy page names the questions about hunger, stress and energy and says which answers never reach the AI provider. The web app under `/app/` is the live 1.2.3 one, byte for byte. Nine addresses answer 200.
+- Migration 20261225400000_checkin_reviews in one DO block through `supabase db query --linked --project-ref` (history not written), with checks inside it that cancel everything on a difference. No row changed; the check was read back and names both reviews.
+- coach-chat 107 to 109 and generate-plan 64 to 66 (engine 3.12.0: Gain weight, and the hold after weight lost without trying). Signed out both answer 401; all 26 downloaded live files equal the commit.
+- Checked before, on a throwaway backend with this code: the real 1.2.3 app shows a monthly review, saves the answers, rebuilds the plan and shows the coach's reply; a weekly review opens in it too. So people on 1.2.3 get the reviews from now on. The new goal screen comes with the next app release.
+- Not checked: a live account (none was made), and how the live AI model words Gain weight.
+
 ## 2026-12-25: database only, Gain weight allowed (owner-approved: this migration)
 
 - Migration 20261225300000_gain_weight_goal applied in one DO block through `supabase db query --linked --project-ref` (history not written), with checks inside it that cancel everything on a difference. `weight_goal` and the coach's proposals also take `gain`; `health_flags` also takes `unplanned_loss`. No row changed (same hash of both tables), and the three checks were read back afterwards.
