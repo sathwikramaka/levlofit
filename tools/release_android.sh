@@ -14,7 +14,7 @@ source "$(dirname "$0")/next_version.sh"   # before the cd, so a relative $0 sti
 cd "$(dirname "$0")/.."
 
 SITE=https://levlofit.pages.dev
-live_build=$(curl -fsS "$SITE/version.json" | python -I -c 'import json, sys; print(json.load(sys.stdin)["build"])')
+live_build=$(curl -fsS "$SITE/version.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).build')
 
 V=$(sed -n 's/^version: *//p' app/pubspec.yaml | tr -d '\r')
 VERSION=${V%+*}
@@ -37,7 +37,7 @@ npx --yes wrangler pages deploy website/out --project-name levlofit --branch mai
 
 # The CDN can take a minute to serve the new file (release 1.1.6 stopped here once), so wait up to 2 minutes.
 for try in $(seq 1 24); do
-  served=$(curl -fsS "$SITE/version.json?$(date +%s)" | python -I -c 'import json, sys; print(json.load(sys.stdin)["build"])')
+  served=$(curl -fsS "$SITE/version.json?$(date +%s)" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).build')
   [ "$served" = "$BUILD" ] && break
   sleep 5
 done
