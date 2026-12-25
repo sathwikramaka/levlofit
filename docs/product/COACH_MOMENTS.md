@@ -1,6 +1,6 @@
 # Coach moments
 
-Last updated: 2026-12-25 (waits for the app release): messages people want to open.
+Last updated: 2026-12-25 (live since release 1.2.3): messages people want to open.
 
 What a good human coach does on the days that matter, and what does it here. Owner request 2026-12-23: the coach guides
 each person day by day and writes first, in messages that feel written for them, about two a day.

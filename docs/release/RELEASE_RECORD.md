@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: Android 1.2.3 (build 28), the new website and the iPhone web app (owner-approved: merge 72, 62 and 55, publish all, every older version must update, GitHub release)
+
+- Pull requests 72, 62 and 55 merged into `levlo/handbook-book` (`7b5c74d`), each after all 12 GitHub checks passed on its own head. The conflict of 55 went away with the merges before it. The merged code equals the tested code (same tree `e80ec6f`). No database change and no Edge Function deploy.
+- Published with `tools/release_android.sh`: `levlofit-1.2.3.apk`, 15.4 MB, SHA-256 `c5e5d80d08b1a025fd2284d623d9520a1f5a4ed09da9e266eae67e8c50a831f9`. The live download, `/version.json` and the build are the same file; same signing certificate as 1.2.2. `min_build` and the `MIN_APP_BUILD` secret are 28, so every older version is told to update. GitHub release v1.2.3 with the same file.
+- New for users: the redesigned app, the coach's first week, sign-up asks when they usually train, coach messages at that time with Start and Only 25 min, new sounds ("Breath"), a silent update alert in quiet hours, the redesigned website with a sample week of messages, and the new privacy page (it names the check-in answers the coach sends).
+- Checked before: 941 app tests; on the emulator a new sign-up, real deliveries of the messages, both buttons with the app open and closed, an old message leaving when the next one comes, and the new coach sound playing to its end.
+- Checked live: home, verify, privacy, terms, Handbook, delete-account and `/app/` answer 200; the home page offers 1.2.3; the sign-up check loads its key.
+- Not checked: a real phone, Google sign-in, the email code, installing over 1.2.2 from the website, the update alert's own sound on a phone. The alert for this release still plays the old sound, because the old app posts it.
+- Open: "What made you stop before?" may go to the AI from the next coach deploy on, now that the privacy page names it.
+
 ## 2026-12-25: coach-chat, function list version 107, and generate-plan, version 64 (the coach's first week, kidney disease; owner-approved: merge, both deploys, live questions)
 
 - Pull request 73 merged into `levlo/handbook-book` (`587c0d8`) after all 12 GitHub checks passed; the merged functions equal the tested ones. No secret and no database change.
