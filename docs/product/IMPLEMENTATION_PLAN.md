@@ -80,7 +80,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 | 2 | Add `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`; run "Daily Storage backup" once | Owner | Photos are not backed up automatically; the job fails nightly |
 | 3 | Finish the 2026-11-07 redesign review (not shipped): later onboarding, Build my plate, coach replies, then a release build on a phone | Claude, owner for the phone | Main screens tested on a phone with a debug build |
 | 6 | Enforce the website CSP after a signed-in web app check | Owner, Claude | Report-only today |
-| 7 | Handbook book review: 135 of 3,311 claims left (407 reviewed on 2026-12-25), all in the 60 passages with a health warning, which stay hidden from the coach. One mistake found and corrected in the text (leg press and the outer thigh, chapters 16 and 18): its database file waits for the owner's approval. No clinical review of the book, which is live since 2026-11-12 | Clinician; owner for the correction | A doctor or dietitian has to read the health passages |
+| 7 | Handbook book review: 135 of 3,311 claims left (407 reviewed on 2026-12-25), all in the 60 passages with a health warning, which stay hidden from the coach. One mistake found and corrected in the text (leg press and the outer thigh, chapters 16 and 18), and eight comparison panels drew ticks on the wrong side or where neither side is better (chapters 2, 11, 14, 26, 30, 48): the database file waits for the owner's approval. No clinical review of the book, which is live since 2026-11-12 | Clinician; owner for the correction | A doctor or dietitian has to read the health passages |
 
 ## 3. Decisions waiting on the owner
 

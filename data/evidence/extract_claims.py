@@ -42,7 +42,7 @@ CLAIMS_CSV = BOOK / "claims_register.csv"
 SOURCES_CSV = BOOK / "sources_register.csv"
 
 # Block fields that carry layout or references, not statements.
-META = {"t", "source", "kind", "tone", "grade", "ref"}  # ref: a chapter link in Handbook v4 "Up next" blocks
+META = {"t", "source", "kind", "tone", "grade", "ref", "neutral"}  # ref: a chapter link in Handbook v4 "Up next" blocks
 
 CLAIM_COLUMNS = [
     "claim_id", "chapter", "part", "block", "block_type", "field", "auto_kind", "text", "text_sha", "numbers",

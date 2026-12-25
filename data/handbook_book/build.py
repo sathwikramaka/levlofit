@@ -14,7 +14,8 @@ Chapter file format:
   figure's source. Kinds and their rows:
     stats                               value | unit | label | {key}
     steps Title                         step | text
-    compare Do title | Avoid title      do item | avoid item   (- for an empty side)
+    compare Do title | Avoid title      do item | avoid item   (- for an empty side). The left side is drawn with ticks,
+                                       the right with crosses; add ` | neutral` to the header when neither side is better
     bars Title | unit | {key}           label | number | note
     plate Title | {key}                 label | share 0 to 1 | note
     flow Title | {key}                  question | if yes | if no
@@ -36,10 +37,14 @@ MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261225100000_handbo
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
     "push-sessions", "leg-sessions",
+    # Comparison panels drew ticks on the wrong side, or on a side where neither is better.
+    "start-here", "gym-first-weeks", "choosing-a-programme", "healthy-plate", "weight-change-answers", "training-answers",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
 RELEASE_NOTE = """correction (2026-12-25): Building a push session (16) and Building a leg session (18) said the vastus
 -- lateralis grew about the same with leg press and leg extension; the study (Burke 2025) favoured leg press.
+-- Chapters 11, 26, 30 and 48: comparison panels had the wrong idea on the side that is drawn with ticks; the sides are
+-- swapped. Chapters 2, 14 and 30: a panel where neither side is better is marked neutral (drawn without ticks).
 -- Order at release: any time after the round 5 file; needs no function deploy."""
 REDIRECTS = HERE.parents[1] / "website" / "public" / "_redirects"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
@@ -80,8 +85,10 @@ def visual(kind, head, rows, where):
         return {"t": "steps", "title": parts[0], "items": [{"title": a, "text": b} for a, b in rows]}
     if kind == "compare":
         need(2)
+        assert parts[2:] in ([], ["neutral"]), f"{where}: a compare header is 'left | right', then 'neutral' at most: {head}"
+        assert not re.match(r"myth|common belief", parts[0], re.I), f"{where}: the left side gets the ticks, so the wrong idea goes right: {head}"
         return {"t": "compare", "do": {"title": parts[0], "items": [a for a, _ in rows if a != "-"]},
-                "dont": {"title": parts[1], "items": [b for _, b in rows if b != "-"]}}
+                "dont": {"title": parts[1], "items": [b for _, b in rows if b != "-"]}, **({"neutral": True} if parts[2:] else {})}
     if kind == "bars":
         need(3)
         return {"t": "bars", "title": parts[0], "unit": parts[1], "items": [{"label": a, "value": num(b), "note": c} for a, b, c in rows], "source": src}
