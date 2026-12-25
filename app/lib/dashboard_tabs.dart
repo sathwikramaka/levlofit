@@ -61,7 +61,7 @@ List<_Habit> _habitList(_Data data, Set<DateTime> logged, Set<(DateTime, String)
   final todayTarget = waterTarget(p, training: planned.containsKey(DateTime.now().weekday));
   return [
     ('train', LvIcons.barbell, 'Train or rest as planned', 'A logged session, or a planned rest day', (d) => logged.contains(d) || !planned.containsKey(d.weekday), false),
-    ('water', LvIcons.drop, 'Drink ${(todayTarget / 1000).toStringAsFixed(1)} L', 'Counted from Hydration', (d) => (water[d] ?? 0) >= waterTarget(p, training: planned.containsKey(d.weekday)), false),
+    ('water', LvIcons.drop, 'Drink ${(todayTarget / 1000).toStringAsFixed(1)} L', 'Counted from Water', (d) => (water[d] ?? 0) >= waterTarget(p, training: planned.containsKey(d.weekday)), false),
     ('protein', LvIcons.forkKnife, 'Eat $protein g protein', 'Your plan target', (d) => done.contains((d, 'protein')), true),
     ('sleep', LvIcons.brain, 'Sleep 7 hours or more', 'AASM and SRS consensus, 2015', (d) => done.contains((d, 'sleep')), true),
     ('steps', LvIcons.personSimpleRun, 'Walk ${age != null && age >= 60 ? '6,000' : '8,000'}+ steps', 'Where the benefit levels off (Paluch 2022)', (d) => done.contains((d, 'steps')), true),
@@ -1550,7 +1550,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         Text('Food', style: monoLabel(context)),
         const SizedBox(height: 10),
         _chips<String>('Diet', null, d['diet_type'] as String?, const [('vegan', 'Vegan'), ('vegetarian', 'Vegetarian'), ('eggitarian', 'Eggitarian'), ('non_vegetarian', 'Non-veg')], (v) => d['diet_type'] = v),
-        _chips<String?>('Protein powder', 'The kind on your tub; Diet names it. Scoops are set in Build my plate.', d['protein_powder'] as String?,
+        _chips<String?>('Protein powder', 'The kind on your tub; Food names it. Scoops are set in Build my plate.', d['protein_powder'] as String?,
             [(null, 'By my diet'), for (final e in powderNames.entries) (e.key, e.value.replaceAll(' powder', ''))], (v) => d['protein_powder'] = v),
         _chips<String>('Food budget', 'What you can spend on food in a month. The lowest band keeps to dals, grains, eggs, milk and seasonal produce; the middle adds paneer, chicken and fish.',
             d['budget_tier'] as String?, [for (final (k, title, _) in budgetOptions) (k, title), ('custom', 'My own amount')], (v) => d['budget_tier'] = v),
@@ -1596,7 +1596,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorLine(_error!)),
         FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Rebuilding your plan...' : 'Save and rebuild my plan')),
         const SizedBox(height: 10),
-        Text('Your training levels change through level checks in Workout, so progress stays earned.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        Text('Your training levels change through level checks in Train, so progress stays earned.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ],
     );
   }
@@ -1969,7 +1969,7 @@ const _privacyPolicy = [
   ('What Levlofit AI sends', 'Groq runs Levlofit AI and may process your messages outside India. Each time you send a message, Groq gets: '
       'your message as you typed it (trimmed, up to 2,000 characters) and up to 12 earlier messages from that chat; your first name; your equipment, training days, '
       'session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date, goal and minutes of workouts logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins and the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (answers about health, pain or pregnancy are left out); a '
-      'summary of your plan (phase, weight goal, goals and levels, sessions, next steps, calorie and protein targets with the BMR, activity factor and maintenance estimate behind them); this week’s sessions as the Workout tab shows them, and for food chats the day of planned meals you last opened in Diet; the facts you confirmed in Memory (an injury fact only when the chat is about training, movement or pain, at most three; '
+      'summary of your plan (phase, weight goal, goals and levels, sessions, next steps, calorie and protein targets with the BMR, activity factor and maintenance estimate behind them); this week’s sessions as the Train tab shows them, and for food chats the day of planned meals you last opened in Diet; the facts you confirmed in Memory (an injury fact only when the chat is about training, movement or pain, at most three; '
       'suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your '
       'health check asks you to see a doctor first, and whether you noted an injury (in the health check or as a confirmed Memory fact). Only when the chat is about food, or a reply has to be '
       'checked against your food settings: your diet type, allergies and intolerances, foods you exclude, food budget and suggested supplements, the health conditions and protein shakes a day you chose in Build my plate, your kitchen equipment, cooking time, meals from a hostel or PG mess and your own kitchen notes, and your food diary totals '

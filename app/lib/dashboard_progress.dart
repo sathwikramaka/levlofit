@@ -525,7 +525,7 @@ class _Closed extends StatelessWidget {
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(top: 6, bottom: 14),
-      shape: Border(bottom: line),
+      shape: children.last is _Tile ? const Border() : Border(bottom: line), // a part ends with its own line
       collapsedShape: Border(bottom: line),
       title: Text(title, style: Theme.of(context).textTheme.titleMedium),
       children: children,

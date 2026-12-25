@@ -13,6 +13,7 @@ import 'motion_widgets.dart' show EmptyArt, EmptyState, Skeleton;
 import 'icons.dart';
 import 'main.dart';
 import 'supplement_guide.dart';
+import 'tab_names.dart';
 import 'theme.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -265,7 +266,7 @@ class ChapterScreen extends StatelessWidget {
             ]);
           }
           final row = snap.data!;
-          final data = row['blocks'] as _Json;
+          final data = jsonDecode(newTabNames(jsonEncode(row['blocks']))) as _Json; // three chapters name a tab
           final sources = (data['sources'] as Map).cast<String, String>();
           final blocks = (data['blocks'] as List).cast<_Json>();
           // jsonb does not keep key order, so number sources by first appearance in the chapter.

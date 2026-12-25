@@ -14,6 +14,7 @@ import 'icons.dart';
 import 'main.dart';
 import 'steps.dart' show coachStepsPayload, latestSteps, stepsShareWithCoach;
 import 'swaps.dart';
+import 'tab_names.dart';
 import 'theme.dart';
 
 /// The week's sessions and the day's planned meals as the app shows them, for Levlofit AI (coach-chat parseSheet).
@@ -547,7 +548,7 @@ class _ChatList extends StatelessWidget {
                   ]),
           ),
           Divider(height: 1, color: c.outline),
-          ListTile(leading: const Icon(LvIcons.brain), title: const Text('Memory'), subtitle: const Text('What it knows about you'), onTap: onMemory),
+          ListTile(leading: const Icon(LvIcons.brain), title: const Text('Memory'), subtitle: const Text('What your coach remembers'), onTap: onMemory),
         ]),
       ),
     );
@@ -637,16 +638,17 @@ class _Reply extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = newTabNames(msg.text);
     return _Arrive(
       child: Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          msg.fresh ? _Typewriter(text: msg.text, onDone: onTyped, onGrow: onGrow) : Markdown(msg.text),
+          msg.fresh ? _Typewriter(text: text, onDone: onTyped, onGrow: onGrow) : Markdown(text),
           // The icons line up with the text: the button's own padding hangs outside it.
           Transform.translate(
             offset: const Offset(-12, 0),
             child: Row(children: [
-              _Action(icon: LvIcons.copy, label: 'Copy', onTap: () => _copy(context, msg.text)),
+              _Action(icon: LvIcons.copy, label: 'Copy', onTap: () => _copy(context, text)),
               if (onRegenerate != null) _Action(icon: LvIcons.arrowsClockwise, label: 'Regenerate', onTap: onRegenerate!),
             ]),
           ),

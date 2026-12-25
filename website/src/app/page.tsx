@@ -13,8 +13,8 @@ import { chapters } from "@/lib/handbook";
 
 const shots = [
   ["focus", "One set at a time", "The weight in big type, last time’s numbers under it, and the rest counting down.", "The workout screen: loaded squat, set 2 of 3 at 62.5 kg, a new best of 62.5 kg × 8 beside last time’s 60 kg × 8, with the rest timer running"],
-  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "The end of a session: 51 minutes, 18 sets, 6.5 tonnes lifted, with thighs, arms, chest and back marked on the body"],
-  ["progress", "Stronger, in plain numbers", "What each lift was when you began and what it is now, and the weeks you kept.", "The Progress screen: squat from 50 to 62.5 kg since 9 November, three more lifts, and 6 of the last 8 weeks kept"],
+  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "The end of a session: 51 minutes, 18 sets, 6.4 tonnes lifted, with thighs, arms, chest and back marked on the body"],
+  ["progress", "Stronger, in plain numbers", "What each lift was when you began and what it is now, and the weeks you kept.", "The Progress screen: squat from 50 to 62.5 kg since 9 November, three more lifts, and 7 of the last 8 weeks kept"],
 ] as const;
 
 // Names as the Indian Food Composition Tables 2017 give them (supabase/migrations/20260929170000_foods_ifct2017.sql).

@@ -29,7 +29,7 @@ class _HybridScreen extends StatelessWidget {
     Widget group(String title, List<Widget> body) => Padding(
           padding: const EdgeInsets.only(top: 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text(title, style: monoLabel(context))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(title, style: monoLabel(context))),
             ...body,
           ]),
         );

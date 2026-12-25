@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'main.dart';
 import 'swaps.dart' show localDayNow;
+import 'tab_names.dart';
 import 'theme.dart';
 
 typedef CoachCheckin = Map<String, dynamic>; // { id, kind, title, intro, reason, questions: [{ id, text, type, options, unit, min, max, help, optional }] }
@@ -33,7 +34,7 @@ final CoachCheckinApi supabaseCoachCheckins = (
   },
   answer: (id, answers) async {
     final r = _data(await supabase.functions.invoke('coach-chat', body: {'answerCheckin': {'id': id, 'answers': answers}, 'localDay': localDayNow()}));
-    return (note: (r['note'] as String?) ?? 'Saved.', rebuild: r['rebuild'] == true, next: r['next'] as String?);
+    return (note: newTabNames((r['note'] as String?) ?? 'Saved.'), rebuild: r['rebuild'] == true, next: r['next'] as String?);
   },
   dismiss: (id) async {
     await supabase.functions.invoke('coach-chat', body: {'dismissCheckin': id});

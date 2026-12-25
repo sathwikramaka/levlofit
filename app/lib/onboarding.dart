@@ -880,7 +880,7 @@ class _OnboardingState extends State<Onboarding> {
             const SizedBox(height: 6),
             for (final g in _goals) Text('${_nameOf(g)}: Level ${_assessLevels![g]}', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            Text('You can move up any time by passing the level check in Workout.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            Text('You can move up any time by passing the level check in Train.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ] else if (!_assessSkipped) ...[
             Row(children: [
               Expanded(

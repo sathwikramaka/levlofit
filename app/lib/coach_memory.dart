@@ -177,11 +177,9 @@ class _MemorySheetState extends State<MemorySheet> {
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Memory', style: t.titleLarge),
-          const SizedBox(height: 6),
-          Text('What Levlofit AI remembers about you', style: t.titleLarge),
           const SizedBox(height: 4),
           Text(
-            'Only you can see these. A fact is used only after you confirm it: confirmed facts go to our AI provider with your messages to '
+            'What your coach remembers about you. Only you can see it. A fact is used only after you confirm it: confirmed facts go to our AI provider with your messages to '
             'personalise replies, and an injury fact only when you ask about training, movement or pain. Suggestions waiting for your OK are never sent.',
             style: t.bodySmall?.copyWith(color: muted),
           ),

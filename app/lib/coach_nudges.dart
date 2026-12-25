@@ -186,7 +186,7 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
       final breakfast = meals['Breakfast'], w = f.workoutAt;
       // The day ahead; what they lifted last time comes with the workout's own message, when there is one.
       final plan = w == null
-          ? start ?? 'Your moves are ready in Workout.'
+          ? start ?? 'Your moves are ready in Train.'
           : '${session?.first == null ? 'Set for' : '${session!.first} first, at'} ${w.hourOfPeriod == 0 ? 12 : w.hourOfPeriod}:${w.minute.toString().padLeft(2, '0')} ${w.hour < 12 ? 'am' : 'pm'}.';
       final eat = breakfast == null ? null : 'Breakfast on your plan: $breakfast.';
       add(
@@ -224,7 +224,7 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
       }
     }
     if (meals['Dinner'] case final dinner? when !(today && f.eaten.contains('dinner'))) {
-      add(NudgeKind.dinner, hi('dinner is planned'), '$dinner. One tap in Diet logs it.');
+      add(NudgeKind.dinner, hi('dinner is planned'), '$dinner. One tap in Food logs it.');
     }
     if (f.waterTarget > 0 && !(today && f.waterMl >= f.waterTarget)) {
       String litres(int ml) => (ml / 1000).toStringAsFixed(1);
@@ -232,7 +232,7 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
           today && f.waterMl > 0 ? '${litres(f.waterMl)} of ${litres(f.waterTarget)} L so far. A glass now and one with dinner.' : 'A glass now, one with each meal, and ${litres(f.waterTarget)} L is easy.');
     }
     if (meals['Lunch'] case final lunch? when !(today && f.eaten.contains('lunch'))) {
-      add(NudgeKind.lunch, hi('lunch on your plan'), '$lunch. One tap in Diet logs it.');
+      add(NudgeKind.lunch, hi('lunch on your plan'), '$lunch. One tap in Food logs it.');
     }
     final ahead = [for (final n in todo) if (n.at.isAfter(now) && !(today && sent.contains(n.kind))) n];
     final left = p.perDay.clamp(1, maxNudgesPerDay) - (today ? sent.length : 0);

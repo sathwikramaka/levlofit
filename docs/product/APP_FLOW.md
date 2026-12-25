@@ -134,6 +134,8 @@ plate key ─> Build my plate ─> notes ─> targets and protein foods ─> rec
   ─> then, for a plan with both an active strength and an active running goal, the Strength + running card (sessions done against plan, running minutes, tips, "Open hybrid training"), otherwise a quiet "Hybrid training" row; then goals and levels, edit goals, level check (a pass rebuilds the plan), "Your path" folded.
 - **View session** (Train, another day): the moves, doses and last time's numbers to read; nothing to tick.
 - **Search:** Handbook and Exercise library search as you type (no Enter needed); the Handbook searches titles, summaries and chapter text on the phone.
+- **Tab names in coach answers:** the server still says Workout, Diet and More for phones with app 1.2.2 or older. This app shows its own names
+  instead (`app/lib/tab_names.dart`; a test reads every fixed answer). Change the server only when no old app is left.
 - **Exercise library:** search first, then the body map with muscle groups, equipment and difficulty; while something is typed, only the results show. An exercise page starts with how to do it.
 - **Exercise library filters:** each matching move lists with its animation thumbnail, name, muscles, difficulty and equipment.
 - **Exercise page:** the move's animation by its catalogue id even when the catalogue row is missing, then the guide.

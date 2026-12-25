@@ -58,7 +58,7 @@ void main() {
     await sheet(tester, f.api);
     expect(find.text('Remembered'), findsOneWidget);
     expect(find.text('Waiting for your OK'), findsOneWidget);
-    expect(find.textContaining('Only you can see these'), findsOneWidget);
+    expect(find.textContaining('Only you can see it'), findsOneWidget);
     expect(find.textContaining('Not used until you confirm'), findsOneWidget);
     expect(find.textContaining('confirmed facts go to our AI provider'), findsOneWidget);
     expect(find.textContaining('an injury fact only when you ask about training, movement or pain'), findsOneWidget);

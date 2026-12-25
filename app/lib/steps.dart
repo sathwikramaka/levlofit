@@ -294,6 +294,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
           ],
         _State.notConnected => [
             line('See your daily steps next to your training. Read only while you look at this page.'),
+            const SizedBox(height: 12),
             Align(alignment: Alignment.centerLeft, child: FilledButton.tonal(onPressed: _busy ? null : _connect, child: const Text('Connect'))),
           ],
         _State.denied => [

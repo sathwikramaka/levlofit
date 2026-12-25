@@ -389,6 +389,7 @@ ThemeData _build(ColorScheme c, Color bg) {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.surface,
+      titleTextStyle: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: c.onSurface),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
