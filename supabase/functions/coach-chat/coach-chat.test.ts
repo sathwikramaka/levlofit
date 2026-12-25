@@ -3041,7 +3041,8 @@ test('after a chest-pain emergency nothing is planned until a doctor has cleared
   assert.equal(calls.length, 0);
 });
 
-test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async () => {
+test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async (t) => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-23T08:00:00Z')); // the week below is this one: the server takes no local day further off than one
   const { painAsk, painNow, withoutPain } = await import('../_shared/health.ts');
   const none = { conditions: [], injuries: [] };
   const after = (said: string) => [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: said }];
