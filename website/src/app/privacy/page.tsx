@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
           your food budget, your water target, whether you are open to supplements, and any supplements you add.
         </p>
         <p>
-          <strong>Health check:</strong> what you tell us about a heart condition, chest pain, fainting or dizziness, pregnancy or another condition that limits exercise, and any
+          <strong>Health check:</strong> what you tell us about a heart condition, chest pain, fainting or dizziness, pregnancy or another condition that limits exercise, conditions that change what you should eat (such as kidney disease or PCOS), and any
           injury you describe. We use this only to keep your plan safe, for example by asking you to see a doctor first.
         </p>
         <p>
@@ -170,7 +170,8 @@ const sections: LegalSection[] = [
           earlier messages from that chat; your first name; your equipment, training days, session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date,
           goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins and the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
           calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); this week&rsquo;s sessions as the Train tab shows them (moves, sets, reps, rest); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
-          suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your health check asks you to see a doctor first, and
+          suggestions you have not confirmed are never sent); your last three answers to the coach&rsquo;s short questions on Today, such as how your first week went, foods you like or avoid and what made you stop before (never your
+          body type, waist, photos, or answers about health, pain or pregnancy); and two yes-or-no flags: whether your health check asks you to see a doctor first, and
           whether you noted an injury (in your health check or as a confirmed Memory fact).
         </p>
         <p>

@@ -401,6 +401,7 @@ class _DashboardState extends State<Dashboard> {
     _shareToday();
     _scheduleReminders(_loaded!);
     try {
+      coachMealSheet = null; // a new plan has new meals
       coachWeekSheet = _weekSheet(_loaded!);
     } catch (_) {} // the coach then says to open Workout; never blocks the dashboard
     return _loaded!;
@@ -633,6 +634,9 @@ class _DashboardState extends State<Dashboard> {
                 child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_onBar(_tab) ? null : () => _go(_Tab.home)), child: _body(context)),
               ),
             ),
+            // Out of sight until the Food tab has been open today: the coach answers "What should I eat today?" with these meals.
+            if (_loaded case final d? when _tab != _Tab.diet && _offlineAt == null && !(coachMealSheet?.contains('(today)') ?? false))
+              Offstage(child: TickerMode(enabled: false, child: _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () {}, onChanged: () {}))),
             if (_coachOpened)
               Offstage(offstage: _tab != _Tab.coach, child: TickerMode(enabled: _tab == _Tab.coach, child: const CoachScreen(inTab: true))),
           ]),

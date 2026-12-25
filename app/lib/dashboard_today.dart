@@ -381,7 +381,7 @@ class _TodayState extends State<_Today> {
           onTick: (p.training || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
           onOpen: () => widget.onOpen(_Tab.workout),
         ),
-        LevelStep(title: 'Eat', detail: 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
+        LevelStep(title: 'Eat', detail: review.any((f) => f['id'] == 'kidney_protein') ? 'The meals your doctor or dietitian gave you' : 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
         LevelStep(
           title: 'Recover',
           detail: ticked('sleep')
@@ -397,7 +397,10 @@ class _TodayState extends State<_Today> {
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).
         if (widget.checkins case final api?)
-          CoachCheckinCard(api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar), onPhotos: () => widget.onOpen(_Tab.progress)),
+          CoachCheckinCard(api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar), onPhotos: () {
+            _openPhotos = true;
+            widget.onOpen(_Tab.progress);
+          }),
         const SizedBox(height: 22),
         LevelHeading('This week', fact: weekSessions(done, target)),
         LevelWeek(marks: marks, today: now.weekday - 1, onDay: (_) => widget.onOpen(_Tab.calendar)),

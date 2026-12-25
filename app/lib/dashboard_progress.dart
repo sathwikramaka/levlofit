@@ -75,6 +75,9 @@ Future<bool> confirmPlanWeight(BuildContext context, {required num fromKg, requi
     ) ??
     false;
 
+/// Set by "Add photos" on the coach's card: Progress opens once with its photos in view.
+bool _openPhotos = false;
+
 class _ProgressScreen extends StatefulWidget {
   const _ProgressScreen({required this.data, this.level, required this.onPlanChanged});
   final Widget? level; // rank, rating and the challenge
@@ -94,12 +97,14 @@ class _ProgressScreenState extends State<_ProgressScreen> {
   List<_Photo> _photos = [];
   String? _error;
   bool _uploading = false;
+  final _photosOpen = _openPhotos;
 
   String get _uid => supabase.auth.currentUser!.id;
 
   @override
   void initState() {
     super.initState();
+    _openPhotos = false;
     _fetch();
   }
 
@@ -353,6 +358,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
         food: _food,
         checkinDays: _checkinDays,
         photos: _photos,
+        photosOpen: _photosOpen,
         uploading: _uploading,
         onLogWeight: () => _logBody(tape: false),
         onLogTape: () => _logBody(tape: true),
@@ -518,14 +524,16 @@ class _WeeksKept extends StatelessWidget {
 
 /// A part of the page that stays closed until someone wants it.
 class _Closed extends StatelessWidget {
-  const _Closed({required this.title, required this.children});
+  const _Closed({required this.title, this.open = false, required this.children});
   final String title;
+  final bool open;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final line = BorderSide(color: Theme.of(context).colorScheme.outline);
     return ExpansionTile(
+      initiallyExpanded: open,
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(top: 6, bottom: 14),
       shape: children.last is _Tile ? const Border() : Border(bottom: line), // a part ends with its own line
@@ -545,6 +553,7 @@ List<Widget> _progressBody(
   Map<DateTime, DayFood>? food = const {},
   Set<DateTime>? checkinDays = const {},
   required List<_Photo> photos,
+  bool photosOpen = false,
   required bool uploading,
   required VoidCallback onLogWeight,
   required VoidCallback onLogTape,
@@ -713,9 +722,7 @@ List<Widget> _progressBody(
       const SizedBox(height: 12),
       Text('Trend targets: ISSN position stand on diets and body composition (Aragon et al., 2017); off-season gain rates (Iraki et al., 2019).', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
     ]),
-    _Closed(title: 'Photos and body check', children: [
-      const BodyCheckCard(),
-      const SizedBox(height: 12),
+    _Closed(title: 'Photos and body check', open: photosOpen, children: [
       _Tile(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Label(
@@ -753,6 +760,8 @@ List<Widget> _progressBody(
           ],
         ]),
       ),
+      const SizedBox(height: 12),
+      const BodyCheckCard(),
     ]),
   ];
 }

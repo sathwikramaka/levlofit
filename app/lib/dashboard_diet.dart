@@ -170,6 +170,24 @@ class _DietScreenState extends State<_DietScreen> {
     final supps = ((food['supplements'] as List?) ?? const []).cast<_Json>();
     final excluded = {...(food['excludedFoodTags'] as List).cast<String>()};
     final conditions = foodConditionsOf(_choices, widget.data.profile);
+    // No meals for kidney disease: the planner builds up to a protein target, and measured over whole weeks its days ran up
+    // to 60% above a kidney limit (2026-12-25). Protein, salt, potassium and phosphate are a renal dietitian's to set.
+    if (conditions.contains('kidney')) {
+      coachMealSheet = null;
+      return LevelPage(
+        tone: LevelTone.food,
+        off: 0,
+        leading: _back(context, LevelTone.food.ink),
+        kicker: 'Food',
+        title: kidneyFoodTitle,
+        actions: [if (widget.onOpenDiary case final open?) LevelButton('Add what you ate', tone: LevelTone.food, onPressed: open)],
+        children: [
+          Text(kidneyFoodText, style: t.bodyMedium),
+          const SizedBox(height: 14),
+          _LinkRow(title: 'Not right?', detail: 'Change your food and health answers.', onTap: _openBuilder),
+        ],
+      );
+    }
     final custom = [
       ...((food['customExclusions'] as List?) ?? const []).cast<String>(),
       // The American Diabetes Association puts refined grains such as white bread and sugary cereal among the foods to limit,
@@ -752,6 +770,11 @@ List<String> foodConditionsOf(Map<String, dynamic> diet, Map<String, dynamic> pr
   final flags = ((profile['health_flags'] as List?) ?? const []).whereType<String>();
   return {...((diet['health_conditions'] as List?) ?? const []).cast<String>(), for (final f in flags) if (const {'heart_condition', 'diabetes', 'thyroid', 'pregnancy'}.contains(f)) f}.toList();
 }
+
+const kidneyFoodTitle = 'Your kidney doctor sets your meals';
+const kidneyFoodText = 'With kidney disease, the right protein, salt, potassium and phosphate depend on your blood tests, so I do not plan your meals. '
+    'Ask your doctor to send you to a renal dietitian, and follow the meals they give you. '
+    'Your food diary works as usual: show it at your next visit.';
 
 /// Said above the meals, never only in the notes: these meals are not made for a condition.
 @visibleForTesting
