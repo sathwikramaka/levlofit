@@ -202,7 +202,7 @@ export function mindNext(message: string, rows: { role: string; content: string 
 
 Is someone with you right now?`;
     if (/\bweigh (?:my ?self|in)\b|\b(?:the|a|my) scale\b|\bcheck my weight\b/.test(t)) return 'Not for now. The number goes up and down every day, and right now it would only make eating harder. Leave the scale alone until you have spoken to a doctor about it.\n\nWhat helps more today is a normal meal at its usual time. Have you eaten something yet?';
-    if (/\b(?:los(?:e|ing) (?:\w+ ){0,3}(?:weight|fat|kgs?|kilos?|belly)|weight ?loss|fat ?loss|cut(?:ting)?|deficit|slim\w*|thin(?:ner)?|skinny|burn\w*|fast(?:ing)?|skip\w*|starv\w*|less calories|low(?:er)? calorie|extra (?:cardio|workout|session)|make up for|compensate)\b/.test(t)) return `I will not plan any weight loss now, and no extra training to make up for food. Eating too little is part of what makes this so hard.
+    if (/\b(?:los(?:e|ing) (?:\w+ ){0,3}(?:weight|fat|kgs?|kilos?|belly)|weight ?loss|fat ?loss|cut(?:ting)?|deficit|slim\w*|thin(?:ner)?|skinny|burn(?:ing)? (?:\w+ ){0,2}(?:fat|calories|it off)|intermittent fast\w*|(?:can|should|shall|will|start|do) (?:i |a |more |to )?fast(?:ing)?|skip\w*|starv\w*|less calories|low(?:er)? calorie|extra (?:cardio|workout|session)|make up for|compensate)\b/.test(t)) return `I will not plan any weight loss now, and no extra training to make up for food. Eating too little is part of what makes this so hard.
 
 **First comes eating normally again, and a talk with a doctor.** After that we can look at your goal together, slowly and with enough food. The goal does not run away.
 
