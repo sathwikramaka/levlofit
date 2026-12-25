@@ -101,9 +101,9 @@ void main() {
 
   testWidgets('empty day: zero totals against the plan targets, every meal empty', (tester) async {
     await show(tester, fake().api);
-    expect(find.text('0 of 2000 kcal'), findsOneWidget);
-    expect(find.text('0.0 of 100 g protein'), findsOneWidget);
-    expect(find.text('Nothing logged.'), findsNWidgets(4));
+    expect(find.text('Nothing logged yet'), findsOneWidget); // never a row of zeros
+    expect(find.textContaining('2000 kcal and 100 g of protein'), findsOneWidget);
+    expect(find.text('Add'), findsNWidgets(4));
   });
 
   testWidgets('a failed load says so and offers a retry', (tester) async {
@@ -157,7 +157,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
     await tester.pumpAndSettle();
     expect(f.removed, ['n0']);
-    expect(find.text('Nothing logged.'), findsNWidgets(4));
+    expect(find.text('Add'), findsNWidgets(4));
   });
 
   testWidgets('edit: tap an entry, change weight and meal; a bad weight is refused; no change sends nothing', (tester) async {

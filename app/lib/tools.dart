@@ -134,7 +134,6 @@ class _BmiScreenState extends State<BmiScreen> {
     return _ToolPage(
       leading: widget.leading,
       title: 'BMI',
-      eyebrow: 'Tools, body mass index',
       children: [
         SegmentedButton<bool>(
           segments: const [ButtonSegment(value: false, label: SegmentLabel('cm, kg')), ButtonSegment(value: true, label: SegmentLabel('ft in, lb'))],
@@ -210,8 +209,8 @@ String _fmt(num? v) => v == null ? '' : (v == v.roundToDouble() ? '${v.round()}'
 double? _num(String s) => double.tryParse(s.trim());
 
 class _ToolPage extends StatelessWidget {
-  const _ToolPage({required this.title, required this.eyebrow, required this.children, this.leading});
-  final String title, eyebrow;
+  const _ToolPage({required this.title, required this.children, this.leading});
+  final String title;
   final Widget? leading;
   final List<Widget> children;
 
@@ -224,8 +223,6 @@ class _ToolPage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
               children: staggered([
-                Text(eyebrow, style: monoLabel(context)),
-                const SizedBox(height: 6),
                 Text(title, style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 24),
                 ...children,
@@ -261,7 +258,7 @@ class _Field extends StatelessWidget {
       );
 }
 
-/// The answer plate: big number, its band, and where it sits on the scale.
+/// The answer: a big number, its band, and where it sits on the scale.
 class _Result extends StatelessWidget {
   const _Result({required this.value, required this.unit, required this.band, required this.scale});
   final String? value, band;
@@ -272,49 +269,38 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final ink = c.secondary, onInk = c.onSecondary;
     final s = scale;
-    return Container(
-      margin: const EdgeInsets.only(top: 8, bottom: 24),
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(28), border: Border.all(color: c.outline)),
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(23)),
-        child: AnimatedSwitcher(
-          duration: motion(context, Motion.long),
-          switchInCurve: spring,
-          transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
-          child: value == null
-              ? Text('Enter your measurements', key: const ValueKey('empty'), style: t.titleMedium?.copyWith(color: onInk.withValues(alpha: 0.6)))
-              : Column(key: const ValueKey('value'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(value!, style: monoNumber(context, size: 48).copyWith(color: onInk)),
-                    const SizedBox(width: 8),
-                    Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(unit, style: t.bodySmall?.copyWith(color: onInk.withValues(alpha: 0.6)))),
-                  ]),
-                  Row(children: [
-                    Container(width: 8, height: 8, decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle)),
-                    const SizedBox(width: 8),
-                    Text(band!, style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.8))),
-                  ]),
-                  if (s != null) ...[
-                    const SizedBox(height: 18),
-                    SizedBox(
-                      height: 16,
-                      width: double.infinity,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(end: ((s.at - s.lo) / (s.hi - s.lo)).clamp(0.0, 1.0)),
-                        duration: motion(context, Motion.reveal),
-                        curve: spring,
-                        builder: (_, v, _) => CustomPaint(
-                          painter: _ScalePainter(at: v, cuts: [for (final x in s.cuts) (x - s.lo) / (s.hi - s.lo)], track: onInk.withValues(alpha: 0.18), mark: c.primary),
-                        ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      child: AnimatedSwitcher(
+        duration: motion(context, Motion.long),
+        switchInCurve: spring,
+        layoutBuilder: (now, before) => Stack(alignment: Alignment.topLeft, children: [...before, ?now]),
+        transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
+        child: value == null
+            ? Text('Enter your measurements', key: const ValueKey('empty'), style: t.titleMedium?.copyWith(color: c.onSurfaceVariant))
+            : Column(key: const ValueKey('value'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: value, style: monoNumber(context, size: 48).copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.5)),
+                  TextSpan(text: ' $unit', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                ])),
+                Text(band!, style: t.titleMedium),
+                if (s != null) ...[
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 16,
+                    width: double.infinity,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: ((s.at - s.lo) / (s.hi - s.lo)).clamp(0.0, 1.0)),
+                      duration: motion(context, Motion.reveal),
+                      curve: spring,
+                      builder: (_, v, _) => CustomPaint(
+                        painter: _ScalePainter(at: v, cuts: [for (final x in s.cuts) (x - s.lo) / (s.hi - s.lo)], track: c.onSurface.withValues(alpha: 0.16), mark: c.onSurface),
                       ),
                     ),
-                  ],
-                ]),
-        ),
+                  ),
+                ],
+              ]),
       ),
     );
   }

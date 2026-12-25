@@ -166,9 +166,9 @@ class _HydrationScreenState extends State<_HydrationScreen> {
       for (var i = 6; i >= 0; i--) drinks.where((r) => dayOf(r) == today.subtract(Duration(days: i))).fold<int>(0, (s, r) => s + (r['ml'] as int)),
     ];
     return _Page(
-      title: 'Water today',
+      title: 'Water',
       children: [
-        _WaterGlass(ml: total, target: _target),
+        _WaterLevel(ml: total, target: _target),
         const SizedBox(height: 14),
         Row(children: [
           for (final ml in const [150, 250, 500]) ...[
@@ -190,7 +190,7 @@ class _HydrationScreenState extends State<_HydrationScreen> {
           ),
         ]),
         const SizedBox(height: 20),
-        _Tile(
+        if (week.any((ml) => ml > 0)) _Tile( // seven empty bars say nothing on the first day
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _Label('Last 7 days', trailing: Text('Target ${(_target / 1000).toStringAsFixed(1)} L', style: monoLabel(context))),
             const SizedBox(height: 14),
@@ -240,87 +240,33 @@ class _HydrationScreenState extends State<_HydrationScreen> {
   }
 }
 
-/// A glass that fills with a gently moving surface as the day's water adds up.
-class _WaterGlass extends StatefulWidget {
-  const _WaterGlass({required this.ml, required this.target});
+/// The day's water as a level: every glass brings it closer to flat, and it holds still in between.
+class _WaterLevel extends StatelessWidget {
+  const _WaterLevel({required this.ml, required this.target});
   final int ml, target;
 
   @override
-  State<_WaterGlass> createState() => _WaterGlassState();
-}
-
-class _WaterGlassState extends State<_WaterGlass> with SingleTickerProviderStateMixin {
-  late final _wave = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
-
-  @override
-  void dispose() {
-    _wave.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final fill = (widget.ml / widget.target).clamp(0.0, 1.0);
-    return Container(
-        height: MediaQuery.textScalerOf(context).scale(220).clamp(220.0, 380.0), // 220 at normal text, taller for large text
-        decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(cardRadius)),
-        clipBehavior: Clip.antiAlias,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: fill),
-          duration: motion(context, Motion.moment),
-          curve: spring,
-          builder: (_, v, _) => AnimatedBuilder(
-            animation: _wave,
-            builder: (_, _) => CustomPaint(
-              painter: _WavePainter(level: v, phase: MediaQuery.disableAnimationsOf(context) ? 0 : _wave.value, color: c.primary.withValues(alpha: 0.3)),
-              child: Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Today', style: monoLabel(context)),
-                  const Spacer(),
-                  // Scales down rather than overflowing at 200% text on a 320 dp phone (layout_sweep_test.dart).
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      CountUp('${widget.ml}', style: monoNumber(context, size: 48)),
-                      const SizedBox(width: 8),
-                      Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('of ${widget.target} ml', style: t.bodySmall)),
-                    ]),
-                  ),
-                  Text(fill >= 1 ? 'Target reached. Keep sipping with meals.' : '${widget.target - widget.ml} ml to go', style: t.bodyMedium),
-                ]),
-              ),
-            ),
-          ),
+    final ink = LevelTone.food.ink, left = target - ml;
+    final litres = '${(target / 1000).toStringAsFixed(1).replaceFirst('.0', '')} litres';
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(cardRadius)),
+      child: LevelField(
+        tone: LevelTone.food,
+        off: 1 - (ml / target).clamp(0.0, 1.0),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SizedBox(height: 12),
+            ml == 0 ? Text('$litres today', style: t.headlineMedium?.copyWith(color: ink)) : CountUp('$ml ml', style: t.headlineMedium!.copyWith(color: ink)),
+            const SizedBox(height: 6),
+            Text(ml == 0 ? 'Start with a glass now.' : left > 0 ? '$left ml to go, of $litres.' : 'Target reached. Keep sipping with meals.', style: t.bodyMedium?.copyWith(color: ink)),
+          ]),
         ),
+      ),
     );
   }
-}
-
-class _WavePainter extends CustomPainter {
-  _WavePainter({required this.level, required this.phase, required this.color});
-  final double level, phase;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (level <= 0) return;
-    final top = size.height * (1 - level);
-    final path = Path()..moveTo(0, size.height);
-    for (var x = 0.0; x <= size.width; x += 4) {
-      path.lineTo(x, top + 6 * math.sin(2 * math.pi * (x / size.width + phase)));
-    }
-    path
-      ..lineTo(size.width, size.height)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.85));
-  }
-
-  @override
-  bool shouldRepaint(_WavePainter old) => old.level != level || old.phase != phase;
 }
 
 // ---------------------------------------------------------------- habits
@@ -400,13 +346,13 @@ class _HabitsScreenState extends State<_HabitsScreen> {
     final doneToday = habits.where((h) => h.$5(today)).length;
 
     return _Page(
-      title: 'Small things, every day',
+      title: 'Habits',
       subtitle: 'Habits take about two months to feel automatic, and one missed day does not undo them (Lally 2010).',
       children: [
         Text(doneToday == habits.length ? 'All ${habits.length} today. Well done.' : doneToday == 0 ? 'Tick them off as you go.' : '$doneToday of ${habits.length} today', style: t.titleLarge),
         const SizedBox(height: 8),
         if (_loading) const LinearProgressIndicator(minHeight: 2),
-        for (final (id, icon, label, why, doneOn, manual) in habits) ...[
+        for (final (id, _, label, why, doneOn, manual) in habits) ...[
           _Tile(
             onTap: manual ? () => _toggle(id) : null,
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -416,8 +362,8 @@ class _HabitsScreenState extends State<_HabitsScreen> {
                   duration: motion(context, Motion.medium),
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(color: doneOn(today) ? progressColor(context) : c.surface, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? progressColor(context) : c.outline, width: 1.5)),
-                  child: Icon(doneOn(today) ? LvIcons.check : icon, size: 17, color: doneOn(today) ? graphite : c.onSurfaceVariant),
+                  decoration: BoxDecoration(color: doneOn(today) ? progressColor(context) : null, shape: BoxShape.circle, border: Border.all(color: doneOn(today) ? progressColor(context) : manual ? c.onSurface : c.onSurfaceVariant, width: 2)),
+                  child: doneOn(today) ? const Icon(LvIcons.check, size: 17, color: graphite) : null,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -570,7 +516,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
     final unit = switch (_group) { 'Fibre' => 'fibre', 'Carbs' => 'carbs', 'Fats' => 'fat', _ => 'protein' };
     if (_group != null) rows?.sort((a, b) => ((b[key] as num?) ?? 0).compareTo((a[key] as num?) ?? 0));
     return _Page(
-      title: 'Foods that matter',
+      title: 'Food library',
       subtitle: 'Everyday foods for protein, fibre, good carbs and healthy fats, per 100 g.',
       children: [
         TextField(
@@ -579,7 +525,12 @@ class _FoodsScreenState extends State<_FoodsScreen> {
           decoration: const InputDecoration(hintText: 'Search dal, paneer, ragi...', prefixIcon: Icon(LvIcons.magnifyingGlass, size: 20)),
         ),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        ChipRow(children: [
+          for (final g in const [null, 'Protein', 'Fibre', 'Carbs', 'Fats'])
+            ChoiceChip(label: Text(g ?? 'All'), selected: _group == g, onSelected: (_) => setState(() => _group = g)),
+        ]),
+        const SizedBox(height: 4),
+        ChipRow(children: [
           for (final (id, label) in const [('vegan', 'Vegan'), ('vegetarian', 'Vegetarian'), ('eggitarian', 'Eggitarian'), ('non_vegetarian', 'Non-veg')])
             ChoiceChip(
               label: Text(label),
@@ -589,9 +540,6 @@ class _FoodsScreenState extends State<_FoodsScreen> {
                 _run();
               },
             ),
-        ]),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
           FilterChip(
             label: const Text('Hide my allergens'),
             selected: _hideAllergens,
@@ -600,11 +548,6 @@ class _FoodsScreenState extends State<_FoodsScreen> {
               _run();
             },
           ),
-        ]),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final g in const [null, 'Protein', 'Fibre', 'Carbs', 'Fats'])
-            ChoiceChip(label: Text(g ?? 'All'), selected: _group == g, onSelected: (_) => setState(() => _group = g)),
         ]),
         const SizedBox(height: 12),
         if (rows == null)

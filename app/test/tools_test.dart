@@ -78,7 +78,7 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
     await tester.pumpWidget(const MaterialApp(home: BmiScreen(heightCm: 170, weightKg: 70, age: 30)));
     await tester.pumpAndSettle();
-    expect(find.text('24.2'), findsOneWidget);
+    expect(find.textContaining('24.2 kg/m²'), findsOneWidget);
     expect(find.text('Normal'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, '170'), '90');
     await tester.pumpAndSettle();
@@ -96,6 +96,6 @@ void main() {
     expect(find.widgetWithText(TextField, '7'), findsOneWidget);
     expect(find.widgetWithText(TextField, '154'), findsOneWidget);
     // 5 ft 7 in, 154 lb = 24.1 (rounding from the converted values, not the original 24.2).
-    expect(find.text('24.1'), findsOneWidget);
+    expect(find.textContaining('24.1 kg/m²'), findsOneWidget);
   });
 }

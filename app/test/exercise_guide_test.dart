@@ -71,7 +71,10 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
     await tester.pumpWidget(const MaterialApp(home: ExerciseLibraryScreen()));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Calves').first);
+    final calves = find.widgetWithText(ChoiceChip, 'Calves').first;
+    await tester.ensureVisible(calves); // the groups sit on one line that scrolls sideways
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(calves);
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('grew the gastrocnemius far more'), findsOneWidget);
     expect(find.textContaining('PMC10753835'), findsOneWidget);

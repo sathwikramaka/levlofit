@@ -26,7 +26,7 @@ void main() {
     phone(tester);
     await tester.pumpWidget(const MaterialApp(home: BmiScreen(heightCm: 160, weightKg: 58, age: 30)));
     await tester.pumpAndSettle();
-    expect(find.text('22.7'), findsOneWidget);
+    expect(find.textContaining('22.7 kg/m²'), findsOneWidget);
     await tester.tap(find.text('ft in, lb'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, '5'), findsOneWidget);

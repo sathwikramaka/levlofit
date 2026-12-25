@@ -133,7 +133,7 @@ void main() {
       ),
     ));
     await tester.pump();
-    expect(find.text('Trapezius'), findsOneWidget);
+    expect(find.text('Trapezius'), findsNWidgets(2)); // the page title, and the label on the catalogue card
     expect(find.byType(ListTile), findsWidgets);
     expect(find.text('More exercises, 1'), findsOneWidget);
     expect(tester.takeException(), isNull);

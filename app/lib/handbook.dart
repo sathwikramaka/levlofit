@@ -1423,7 +1423,7 @@ class _Table extends StatelessWidget {
             horizontalMargin: 16,
             columnSpacing: 20,
             headingTextStyle: monoLabel(context),
-            columns: [for (final h in head) DataColumn(label: Text(h.toUpperCase()))],
+            columns: [for (final h in head) DataColumn(label: Text(h))],
             rows: [
               for (final (i, r) in rows.indexed)
                 DataRow(

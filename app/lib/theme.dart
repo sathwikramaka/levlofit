@@ -75,6 +75,19 @@ TextStyle monoNumber(BuildContext context, {double size = 28}) => GoogleFonts.ge
   fontFeatures: const [FontFeature.tabularFigures()],
 );
 
+/// Choices on one line that scrolls sideways, so filters never push the list they filter off the screen.
+class ChipRow extends StatelessWidget {
+  const ChipRow({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
+    child: Row(children: [for (final x in children) Padding(padding: const EdgeInsets.only(right: 8), child: x)]),
+  );
+}
+
 /// Inputs get a visible label above them, never placeholder-only.
 class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key});
@@ -300,11 +313,12 @@ ThemeData _build(ColorScheme c, Color bg) {
         // Emphasized (Material 3 Expressive): page titles and big questions heavier and tighter than body headings.
         headlineMedium: GoogleFonts.geist(fontSize: 34, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -1.2),
         titleLarge: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5),
-        titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.geist(fontSize: 16, height: 1.5),
-        bodyMedium: GoogleFonts.geist(fontSize: 15, height: 1.5),
-        labelLarge: GoogleFonts.geist(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600),
-        bodySmall: GoogleFonts.geist(fontSize: 13, height: 1.45),
+        titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
+        // Material spaces small text out by up to half a pixel a letter; Geist is drawn to need none.
+        bodyLarge: GoogleFonts.geist(fontSize: 16, height: 1.5, letterSpacing: 0),
+        bodyMedium: GoogleFonts.geist(fontSize: 15, height: 1.5, letterSpacing: 0),
+        labelLarge: GoogleFonts.geist(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
+        bodySmall: GoogleFonts.geist(fontSize: 13, height: 1.45, letterSpacing: 0),
       )
       .apply(bodyColor: c.onSurface, displayColor: c.onSurface);
 
@@ -379,6 +393,12 @@ ThemeData _build(ColorScheme c, Color bg) {
       backgroundColor: c.surface,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius))),
+    ),
+    // Off must be seen too: a dark ring and thumb, not grey on grey.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.onPrimary : c.onSurfaceVariant),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : Colors.transparent),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : c.onSurfaceVariant),
     ),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),

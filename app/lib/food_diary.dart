@@ -504,18 +504,18 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
             ] else if (totals == null)
               const Padding(padding: EdgeInsets.only(top: 8), child: Skeleton(cards: 3, lines: 0))
             else ...[
-              _TotalsCard(totals: totals, kcalTarget: widget.kcalTarget, proteinTarget: widget.proteinTarget),
+              _TotalsCard(empty: entries!.isEmpty, totals: totals, kcalTarget: widget.kcalTarget, proteinTarget: widget.proteinTarget),
               if (totals.unknownFoods > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text('${totals.unknownFoods} entr${totals.unknownFoods == 1 ? 'y uses a food' : 'ies use foods'} no longer in the food table; '
                       'not counted in the totals.', style: t.bodySmall?.copyWith(color: c.error)),
                 ),
-              if (entries!.isNotEmpty) _MicrosTile(totals: totals),
+              if (entries.isNotEmpty) _MicrosTile(totals: totals),
               const SizedBox(height: 12),
               for (final meal in diaryMeals) ...[
                 Row(children: [
-                  Expanded(child: Text(diaryMealNames[meal]!, style: monoLabel(context))),
+                  Expanded(child: Text(diaryMealNames[meal]!, style: t.titleMedium)),
                   TextButton.icon(onPressed: () => _add(meal), icon: const Icon(Icons.add, size: 18), label: const Text('Add')),
                 ]),
                 for (final e in entries.where((e) => e.meal == meal))
@@ -529,8 +529,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                     onTap: () => _edit(e),
                     trailing: IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline), onPressed: () => _remove(e)),
                   ),
-                if (!entries.any((e) => e.meal == meal)) Text('Nothing logged.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                const SizedBox(height: 10),
+                Divider(height: 13, color: c.outline),
               ],
               const SizedBox(height: 8),
               FoodCredit(
@@ -546,8 +545,9 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 }
 
 class _TotalsCard extends StatelessWidget {
-  const _TotalsCard({required this.totals, this.kcalTarget, this.proteinTarget});
+  const _TotalsCard({required this.totals, required this.empty, this.kcalTarget, this.proteinTarget});
   final DiaryTotals totals;
+  final bool empty; // nothing logged: what the plan has, not a row of zeros
   final num? kcalTarget, proteinTarget;
 
   @override
@@ -560,11 +560,20 @@ class _TotalsCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${totals.kcal.round()}${of(kcalTarget)} kcal', style: t.headlineSmall),
+        if (empty) ...[
+          Text('Nothing logged yet', style: t.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            kcalTarget == null || proteinTarget == null ? 'Add what you eat, one food at a time.' : 'Your plan has ${kcalTarget!.round()} kcal and ${proteinTarget!.round()} g of protein for a day.',
+            style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
+          ),
+        ] else ...[
+        Text('${totals.kcal.round()}${of(kcalTarget)} kcal', style: t.titleLarge),
         const SizedBox(height: 4),
         Text('${totals.protein.toStringAsFixed(1)}${of(proteinTarget)} g protein', style: t.titleMedium),
         const SizedBox(height: 8),
         Text(macroLine(totals), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
       ]),
     );
   }

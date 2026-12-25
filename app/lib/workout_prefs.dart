@@ -63,7 +63,7 @@ class _WorkoutPrefsSectionState extends State<WorkoutPrefsSection> {
     final p = _p;
     Widget toggle(String title, String sub, bool v, WorkoutPrefs Function(bool) next) => SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(title, style: t.bodyLarge),
+          title: Text(title, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
           subtitle: Text(sub, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           value: v,
           onChanged: (x) => _set(next(x)),
@@ -77,7 +77,7 @@ class _WorkoutPrefsSectionState extends State<WorkoutPrefsSection> {
       toggle('Sound when rest ends', 'A short chime; the phone always vibrates.', p.sounds, (x) => w(sounds: x)),
       toggle('Flash when rest ends', 'The screen flashes orange once, for a noisy gym.', p.flash, (x) => w(flash: x)),
       const SizedBox(height: 8),
-      Text('Rest between sets', style: t.bodyLarge),
+      Text('Rest between sets', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
       const SizedBox(height: 6),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final r in restChoices)
@@ -87,7 +87,7 @@ class _WorkoutPrefsSectionState extends State<WorkoutPrefsSection> {
       Text('By move: 2 min after main lifts, 90 s after the rest. You can still add or skip time during rest.',
           style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       const SizedBox(height: 14),
-      Text('Exercise animations', style: t.bodyLarge),
+      Text('Exercise animations', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
       const SizedBox(height: 6),
       SegmentedButton<Animations>(
         showSelectedIcon: false,

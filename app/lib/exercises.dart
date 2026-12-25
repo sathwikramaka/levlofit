@@ -266,7 +266,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(leading: widget.leading, title: const Text('Exercise library')),
+      appBar: AppBar(leading: widget.leading),
       body: CustomScrollView(
         controller: _scroll,
         slivers: [
@@ -274,7 +274,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
             sliver: SliverList.list(
               children: [
-                Reveal(child: Text('See every move.', style: t.headlineMedium)),
+                Reveal(child: Text('Exercise library', style: t.headlineMedium)),
                 const SizedBox(height: 6),
                 Reveal(
                   index: 1,
@@ -284,7 +284,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Reveal(
+                if (exerciseDbContent) ...[_searchField(), const SizedBox(height: 24)],
+                // While they search, the results come first.
+                if (_query.trim().isEmpty) Reveal(
                   index: 2,
                   child: _MuscleGuide(group: _group, onGroup: (g) => setState(() => _group = g == _group ? null : g)),
                 ),
@@ -299,18 +301,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     );
   }
 
-  /// Search, body-part chips and the animation grid (development builds only).
-  List<Widget> _catalogue(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = Theme.of(context).colorScheme;
-    return [
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        sliver: SliverList.list(
-          children: [
-            Reveal(
-              index: 2,
-              child: TextField(
+  Widget _searchField() => TextField(
                 controller: _search,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (v) => _reset(query: v),
@@ -335,9 +326,17 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                           },
                         ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 14),
+              );
+
+  /// Body-part chips and the animation grid.
+  List<Widget> _catalogue(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        sliver: SliverList.list(
+          children: [
             SizedBox(
               height: 44,
               child: ListView(
@@ -427,7 +426,7 @@ class _ExerciseCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 if (target.isNotEmpty)
                   Text(
-                    target.first.toUpperCase(),
+                    '${target.first[0].toUpperCase()}${target.first.substring(1)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: monoLabel(context).copyWith(color: c.tertiary),
@@ -783,9 +782,7 @@ class _MuscleGuide extends StatefulWidget {
 class _MuscleGuideState extends State<_MuscleGuide> {
   String? _equipment, _difficulty;
 
-  Widget _chips(List<String> options, String? value, ValueChanged<String?> onChanged) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
+  Widget _chips(List<String> options, String? value, ValueChanged<String?> onChanged) => ChipRow(
         children: [
           for (final o in options)
             ChoiceChip(label: Text(o), selected: value == o, showCheckmark: false, onSelected: (_) => onChanged(value == o ? null : o)),
@@ -802,7 +799,7 @@ class _MuscleGuideState extends State<_MuscleGuide> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Levlofit moves by muscle', style: monoLabel(context)),
+        Text('By muscle', style: t.titleLarge),
         const SizedBox(height: 4),
         Text('Tap a muscle to see its exercises, or pick a group below.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 12),
@@ -818,9 +815,7 @@ class _MuscleGuideState extends State<_MuscleGuide> {
           ),
         ),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        ChipRow(
           children: [
             for (final name in muscleRegions.keys) ChoiceChip(label: Text(name), selected: g == name, showCheckmark: false, onSelected: (_) => widget.onGroup(name)),
           ],
