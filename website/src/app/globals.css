@@ -118,7 +118,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-geist),
 .phone > * { border-radius: 42px; }
 .scene-dark .phone { background: #2a2a2e; }
 
-/* ---- Hero: the bubble drops into the missing o, the ground tips and finds its level. Once, on load. ---- */
+/* ---- Hero: the bubble drops into the missing o, the words tip and find their level. Once, on load. ---- */
 .hero { position: relative; overflow: clip; }
 /* The film fills the hero: phones under the words on a narrow screen, beside them on a wide one. */
 /* On a narrow screen the film is only as tall as its picture, so every pixel sent is a pixel seen. */
@@ -131,13 +131,12 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-geist),
   .hero-film :is(img, video) { object-position: 100% 25%; }
   .hero-plane { padding-bottom: 48px; min-height: min(100svh, 62.5vw); transform-origin: 50% 100%; }
 }
-.hero-ground { position: absolute; left: -10%; right: -10%; bottom: -238px; height: 240px; background: #0e0e10; transform-origin: 50% 0; }
 .hero-bubble { display: inline-block; width: 0.79em; height: 0.79em; margin: 0 0.05em -0.045em 0.04em; border-radius: 50%; background: #f0eee9; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-plane, .hero-ground { animation: find-level 1.9s linear both; }
+  .hero-plane { animation: find-level 1.9s linear both; }
   .hero-bubble { animation: drop 1.9s linear both; }
 }
-/* The drop lands at 30%: from there the ground swings past level twice, each time less. */
+/* The drop lands at 30%: from there the words swing past level twice, each time less. */
 @keyframes find-level {
   0%, 30% { transform: rotate(-4deg); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
   52% { transform: rotate(1.7deg); animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
