@@ -39,6 +39,9 @@ const SYMPTOMS: RegExp[] = [
   // and a wound that does not heal went to the AI.
   /\b(?:arms?|hands?|legs?|calf|calves|thighs?)\b[^.?!\n]{0,20}\b(?:numb(?:ness)?|tingl\w*|pins and needles)\b|\b(?:numb(?:ness)?|tingl\w*|pins and needles)\b[^.?!\n]{0,15}\b(?:arms?|hands?|legs?|calf|calves|thighs?)\b|\b(?:can'?t|cannot|can not) feel my (?:toes?|foot|feet|fingers?|hands?)\b/i,
   /\b(?:haa?th|pair|paa?o?n|taa?ng|ung(?:a)?li\w*)\b[^.?!\n]{0,20}\b(?:sunn?|jhunjhuni|jhanjhana\w*)\b|\bkhoo?n\b[^.?!\n]{0,12}\b(?:aa|aata|aati|aaya|nikal\w*|gir\w*|beh\w*)\b/i,
+  /\b(?:can'?t|cannot|can not|unable to) (?:move|turn|bend|lift|straighten) my (?:neck|head|back|arms?|legs?|knees?|shoulders?|elbows?|wrists?|ankles?|fingers?|hips?)\b(?! ?(?:day|session|workout|training|exercise))/i,
+  /\b(?:vision|sight|eyes?)\b[^.?!\n]{0,15}\b(?:blurr\w*|black|double|spots)\b|\bblurr(?:y|ed) vision\b|\b(?:bulge|lump)\b[^.?!\n]{0,20}\b(?:groin|belly|abdomen|stomach|navel|breast|testicle\w*|neck|armpit)\b|\bleft arm\b[^.?!\n]{0,12}\b(?:pain|hurts?|hurting|ach(?:es?|ing))\b/i,
+  /\b(?:surgery|operation|c-?section|stitches)\b[^.?!\n]{0,15}\b(?:\d+|a|one|two|three|few|last) ?(?:days?|weeks?|months?)\b|\b(?:after|since) (?:my |a |the )?(?:surgery|operation|stitches)\b/i,
   /\b(?:heard|felt|had) (?:a |something )?(?:loud )?(?:pop|snap|crack|tear)\b[^.?!\n]{0,25}\b(?:knee|ankle|shoulder|elbow|wrist|hip|back|neck|calf|hamstring|thigh|chest|biceps?|arm|leg|heel)\b/i,
   /\b(?:hit|bang\w*|bump\w*|knock\w*|blow)\b[^.?!\n]{0,15}\b(?:on|to|in) (?:the |my )?head\b|\b(?:hit|bang\w*|bump\w*|knocked) my head\b|\bconcuss\w*|\bhead injur\w*/i,
   // Only the wound is the match: "not healing" is no denial of it.
