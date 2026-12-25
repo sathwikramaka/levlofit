@@ -312,6 +312,7 @@ ThemeData _build(ColorScheme c, Color bg) {
       .copyWith(
         // Emphasized (Material 3 Expressive): page titles and big questions heavier and tighter than body headings.
         headlineMedium: GoogleFonts.geist(fontSize: 34, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -1.2),
+        headlineSmall: GoogleFonts.geist(fontSize: 26, height: 1.15, fontWeight: FontWeight.w700, letterSpacing: -0.7),
         titleLarge: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5),
         titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
         titleSmall: GoogleFonts.geist(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),

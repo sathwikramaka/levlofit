@@ -337,7 +337,7 @@ class _DietScreenState extends State<_DietScreen> {
         Text('This day: about ${shown.kcal.round()} kcal and ${shown.protein.round()} g protein. Your plan asks for ${kcal.round()} kcal and ${protein.round()} g.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         if (!within) ...[
           const SizedBox(height: 4),
-          Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.tertiary)),
+          Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         ],
         if (training != null) ...[
           const SizedBox(height: 4),
@@ -345,13 +345,13 @@ class _DietScreenState extends State<_DietScreen> {
         ],
         const SizedBox(height: 6),
         for (final (mi, m) in (training?.meals ?? meals).indexed) ...[
-          // Training days: the meals around the session get their own section (ISSN nutrient timing, Kerksick 2017).
+          // Training days: the meals around the session get their own section (ISSN nutrient timing, Kerksick 2017), worded as the Handbook and the coach do.
           if (training != null && (mi == training.pre || mi == training.post))
             _SectionHead(
               title: mi == training.pre ? 'Before training' : 'After training',
               line: mi == training.pre
-                  ? 'Eat 1 to 3 hours before: carbs for energy, some protein, little fat and fibre so it sits light.'
-                  : 'Within about 2 hours after: 20 to 40 g protein to rebuild and carbs to refill.',
+                  ? 'A meal a few hours before, or a light snack closer to it: carbs and some protein, little fat and fibre.'
+                  : 'A meal with protein and carbs within the next few hours. There is no rush.',
               supps: [for (final r in suppRef) if (r.ref?.timing == (mi == training.pre ? 'pre' : 'post')) r.line.name],
             ),
           PlateMealCard(
@@ -398,7 +398,7 @@ class _DietScreenState extends State<_DietScreen> {
           final digits = monoNumber(context, size: 13);
           Widget cell(String s, {bool bold = false}) => Padding(
                 padding: const EdgeInsets.fromLTRB(0, 8, 4, 8),
-                child: Text(s, textAlign: TextAlign.right, style: bold ? digits.copyWith(fontWeight: FontWeight.w700, color: c.tertiary) : digits),
+                child: Text(s, textAlign: TextAlign.right, style: bold ? digits.copyWith(fontWeight: FontWeight.w700) : digits),
               );
           Widget label(String s, {bool bold = false}) => Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
@@ -421,7 +421,7 @@ class _DietScreenState extends State<_DietScreen> {
                   ]),
                   TableRow(children: [label('Target'), cell('${kcal.round()}'), cell('${protein.round()}'), cell('–'), cell('–'), cell('–')]),
                   TableRow(
-                    decoration: BoxDecoration(color: c.primary.withValues(alpha: 0.08)),
+                    decoration: BoxDecoration(color: c.surfaceContainerHighest),
                     children: [
                       label('Planned', bold: true),
                       for (final v in [sum((i) => i.kcal), sum((i) => i.protein), sum((i) => i.carb), sum((i) => i.fat), sum((i) => i.fiber)]) cell('${v.round()}', bold: true),

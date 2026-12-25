@@ -29,7 +29,7 @@ const groups: [string, React.ReactNode][] = [
     <>
       Research search: Europe PMC (EMBL-EBI), MedlinePlus (US National Library of Medicine) and Wikipedia (CC BY-SA 4.0). Web search: Tavily. Articles and pages stay with their authors. Fonts: Geist, Geist Mono and Unbounded (SIL
       OFL 1.1). Icons: Phosphor (MIT). Built with Flutter, Supabase, Next.js and React under BSD, MIT and Apache 2.0 licences; full texts are in the app
-      under Profile, Levlofit 1.0, Licences.
+      under Settings, About, Licences.
     </>,
   ],
 ];

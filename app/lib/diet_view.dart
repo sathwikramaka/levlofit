@@ -192,7 +192,7 @@ class HealthyPlateCheck extends StatelessWidget {
               child: Text.rich(TextSpan(text: label, style: t.bodyMedium, children: [TextSpan(text: ', $aim', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))])),
             ),
             const SizedBox(width: 8),
-            Text('${(share * 100).round()}%', style: monoNumber(context, size: 13).copyWith(color: ok ? progressColor(context) : c.tertiary)),
+            Text('${(share * 100).round()}%', style: monoNumber(context, size: 13)),
           ]),
           const SizedBox(height: 3),
           ClipRRect(

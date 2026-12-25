@@ -571,7 +571,7 @@ class _FoodsScreenState extends State<_FoodsScreen> {
                   ),
                   const SizedBox(width: 12),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('${((f[key] as num?) ?? 0).toStringAsFixed(1)} g $unit', style: monoNumber(context, size: 15).copyWith(color: c.tertiary)),
+                    Text('${((f[key] as num?) ?? 0).toStringAsFixed(1)} g $unit', style: monoNumber(context, size: 15)),
                     Text('${f['kcal'] ?? '-'} kcal', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                   ]),
                 ]),

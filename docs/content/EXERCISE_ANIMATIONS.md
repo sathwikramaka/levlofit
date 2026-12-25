@@ -1,5 +1,45 @@
 # Levlofit's own exercise animations (2026-10-27)
 
+## Plan: replace the ExerciseDB animations before the app earns money (2026-12-25)
+
+ExerciseDB's free tier covers a free app with credit, so the January release keeps it. Ads or subscriptions need either its
+paid plan or our own animations. The owner wants no spending, so the plan is our own.
+
+**Where we stand.** Session plans use 56 exercises (counted in `app/lib/session.dart`). With ExerciseDB off, today's app shows:
+
+| What is shown | Exercises |
+|---|---|
+| Our own drawn figure | 9 |
+| CDC animation, public domain | 3 |
+| Two Everkinetic drawings in turn, CC BY-SA 4.0 | 9 |
+| Written steps only | 35 (14 of them stretches and yoga poses) |
+
+So a build without ExerciseDB works today but looks much poorer. The library's other catalogue exercises would go too.
+
+**The look.** The owner's choice (2026-12-07): an anatomy figure with the working muscles in red, a man and a woman. The third
+Blender pilot came close: one squat, both figures, about 200 to 260 KB a clip. The figure and muscle map are built once;
+each exercise then needs only its movement and its list of red muscles.
+
+**Steps.** Each one ends with something the owner can look at.
+
+1. Finish the figure on the squat: hands, muscle edges, the hip angle. The owner approves the look at phone size. Measure the
+   render time of one clip here; nobody should promise a date before that.
+2. The ten main lifts of the gym and home sessions.
+3. The other strength and running moves.
+4. The stretches and yoga poses.
+5. Switch ExerciseDB off (`LEVLOFIT_EXERCISEDB=false`), only when all 56 are in, and never in part of a session.
+
+**Checks for each clip.** The movement checks already used for the drawn figures (still feet, straight bar path, joint angles,
+no body part through another), a sheet of 8 frames looked at by eye, and the red muscles compared with `moveGuide`.
+
+**Rules.**
+- Never trace or copy ExerciseDB's frames or its figure: the style may be similar, the work must be ours.
+- Record the licence of every Blender asset used (body, hair, clothes) in `docs/legal/SOURCE_LICENCE_REGISTER.md` before use.
+- 112 clips at the pilot's size are about 26 MB, too much for the app file. Host them with the website and keep each one on
+  the phone after its first use.
+- Catalogue exercises outside the 56 keep their name, muscles and our own written steps, without a picture. Whether their
+  names and data may stay needs its own check of the dataset licence.
+
 ## Why they exist
 
 - Every original exercise GIF came from ExerciseDB V1 (`public.exercises.gif_url`, `static.exercisedb.dev`), loaded over the
