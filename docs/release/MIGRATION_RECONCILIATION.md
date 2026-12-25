@@ -100,6 +100,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261222940000_handbook_a2z_round4 | 2026-12-23 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-23, chapters 85 and 86; checks in RELEASE_RECORD.md |
 | 20261222950000_handbook_a2z_round5 | 2026-12-23 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-23, chapters 87 to 89; checks in RELEASE_RECORD.md |
 | 20261225100000_handbook_leg_press_correction | 2026-12-25 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-25, chapters 2, 11, 14, 16, 18, 26, 30 and 48; checks in RELEASE_RECORD.md |
+| 20261225200000_foods_fdc_everyday | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: 572 foods before, 578 after, the other 572 unchanged (same hash). Live foods: 509 IFCT, 16 Levlofit home recipes, 53 USDA |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -221,9 +222,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (1), updated 2026-12-25
+## Pending production items (0), updated 2026-12-25
 
-20261225200000_foods_fdc_everyday (checklist 3.7ax): waits for the owner's approval. Data only: inserts six USDA foods for the diary search (firm tofu, hung curd, peanut butter, white bread, whole wheat bread, egg white), `on conflict (code) do nothing`. Diary only, so no plan changes. Rollback: delete those six codes (no food_log or recipe_items row may use them first).
+20261225200000_foods_fdc_everyday (checklist 3.7ax): applied 2026-12-25 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: inserts six USDA foods for the diary search (firm tofu, hung curd, peanut butter, white bread, whole wheat bread, egg whites), `on conflict (code) do nothing`. Diary only, so no plan changes. Rollback: delete those six codes (no food_log or recipe_items row may use them first).
 
 20261222950000_handbook_a2z_round5 (checklist 3.7av): applied 2026-12-23 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: inserts chapters 87 to 89 by id and updates chapter 1, no delete. Apply after 20261222940000_handbook_a2z_round4, with the coach-chat deploy that ships the matching passages. Rollback: delete ids 87 to 89, re-apply the earlier chapter 1 row. Owner approval needed.
 20261225100000_handbook_leg_press_correction (checklist 3.7aw): applied 2026-12-25 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: updates chapters 2, 11, 14, 16, 18, 26, 30 and 48 by id, no delete. Also swaps the sides of five comparison panels that drew ticks on the wrong idea (chapters 11, 26, 30, 48) and marks three as neutral (2, 14, 30). Rollback: re-apply those eight rows from the last migration that carries each. Owner approval needed.

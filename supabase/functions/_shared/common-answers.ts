@@ -1251,6 +1251,71 @@ If you feel like this on most days, or it changes how you eat, please talk to a 
     source: 'Levlofit coaching guidance',
   },
   {
+    id: 'bad-air', need: [/\b(?:aqi|air quality|bad air|air (?:is |feels |looks )?(?:so |very |really |too )?(?:bad|dirty|poor|polluted)|pollut\w*|smog)\b/, /\b(?:run\w*|jog\w*|walk\w*|train\w*|work-?outs?|exercis\w*|cycl\w*|outside|outdoors?|session)\b/], words: 'morning evening skip should poor dirty really too today\'s aqi air quality is it bad pollution polluted smog very high so today now outside outdoors outdoor run running jog jogging walk walking train training workout exercise cycle cycling session can should i do my in the when how to safe ok go for a with mask or indoors inside delhi mumbai city what about over above',
+    not: /\b(?:asthma|wheez\w*|cough\w*|breathless|chest|pregnan\w*)\b/, anyone: true,
+    fact: 'AQI (US scale): up to 100 fine for most; 101-150 sensitive people shorter and easier; 151-200 everyone shorter and easier; 201-300 no long or hard session outside; over 300 nobody trains outside (AirNow).',
+    answer: `It depends on the number your air app shows today:
+
+- **Up to 100:** fine for most people.
+- **101 to 150:** fine for most, but shorter and easier if you have a heart or lung disease, are pregnant or older.
+- **151 to 200:** make it shorter and easier, with more breaks. The people named above train indoors.
+- **201 to 300:** no long or hard session outside. Train indoors, or wait for better air. The people named above do nothing active outside.
+- **Over 300:** nobody trains outside.
+
+These limits are for the US scale. Some apps show the Indian scale, which counts differently, so check which one yours uses.
+
+**Coughing or short of breath?** Stop and go inside. With asthma or a heart disease, follow what your doctor told you.
+
+Your strength session works indoors on any day. Shall I give you one for home?`,
+    source: 'AirNow, US Environmental Protection Agency, air quality guide for particle pollution',
+  },
+  {
+    id: 'run-fuel', need: [/\b(?:eat|food|fuel\w*|drink|have|breakfast|gels?|carbs?)\b/, /\b(?:(?:\d+|ten) ?(?:km?|kilometers?|kilometres?)|half ?marathon|marathon|long runs?|race)\b/], words: 'what to should i can eat food fuel fuelling drink have take breakfast gel gels carbs before during on for a an my the 10 15 20 21 42 5 ten km k kilometers half marathon halfmarathon full long run runs running race day morning tomorrow in and while',
+    not: /\b(?:after|weight|fat|empty|fasted|diabet\w*|protein|knee|pain|calories|burn)\b/,
+    fact: 'Fuel for runs: up to about an hour a normal meal is enough; beyond 60 to 70 minutes of hard running 30 to 60 g of carbs an hour (ISSN 2017).',
+    answer: `**Before:** a normal meal with plenty of carbs some hours earlier, such as rice, roti, poha, idli or oats. Go easy on fat, spice and fibre, because they sit longest in the stomach. If you run early, a banana or some toast is enough for most people.
+
+**During:**
+
+- **Up to about an hour,** as for many 10 km runs: nothing but water if you are thirsty.
+- **Longer than 60 to 70 minutes at a hard pace,** as in a half marathon: 30 to 60 g of carbs an hour, in small amounts every 10 to 15 minutes. A medium banana has about 24 g, and 500 ml of a sports drink about 30 to 40 g.
+
+**Nothing new on race day.** Try your food and drink on long training runs first.
+
+How far do you run, and at what time do you start?`,
+    source: 'International Society of Sports Nutrition, 2017; USDA FoodData Central, banana',
+  },
+  {
+    id: 'stiff-back', need: [/\b(?:back|kamar)\b/, /\bstiff\w*\b/], words: 'my the lower upper back is feels feel gets very so a bit always stiff stiffness in morning mornings every when i wake up waking after sleeping sleep getting out of bed what to do should how fix help for now days few',
+    not: /\b(?:pain\w*|hurt\w*|numb\w*|tingl\w*|leg|legs|fever|fell|injur\w*|deadlift\w*|weeks|months|year\w*)\b/, anyone: true,
+    fact: 'Stiff back in the morning: keep moving, warmth helps; doctor when it lasts some weeks, is worse at night, or comes with other signs (NHS).',
+    answer: `Moving helps more than resting. A stiff back is common, and it usually gets better within a few weeks.
+
+- **After getting up:** walk around the room for a few minutes, then bend and turn gently, only as far as it feels good.
+- **Warmth,** such as a warm shower or a hot water bottle in a towel, can loosen it.
+- **Stay active** during the day, and do not sit or lie for hours.
+- **Training:** go on if it feels normal once you are warm. Start lighter on deadlifts, squats and rows.
+
+**See a doctor** if it does not get better in a few weeks, is worse at night, stops you in your day, or you lose weight without trying. **Go to a hospital at once** with weakness or numbness in both legs, numbness between the legs, or trouble with your bladder or bowels.
+
+Does it ease once you move, or does it stay all day?`,
+    source: 'NHS, back pain',
+  },
+  {
+    id: 'smoking', need: [/\b(?:smok\w*|cigarettes?|beedis?|bidis?)\b/, /\b(?:muscles?|gains?|gym|train\w*|work-?outs?|stamina|strength|protein|results?|affect\w*|bad)\b/], words: 'does do is smoking smoke cigarette cigarettes beedi affect affects muscle muscles gain gains growth gym training workout stamina strength bad for my the before after a how much one and can i will it kill results day daily per everyday week',
+    not: /\b(?:weed|ganja|cannabis|smoked|quit\w*|stop\w*|chest|breath\w*)\b/, anyone: true,
+    fact: 'Smoking: in a small study muscle was built clearly slower in heavy smokers (8 against 8 people, about 65 years old).',
+    answer: `Yes, it works against you. In a small study, the muscles of heavy smokers built new protein clearly more slowly than those of people who did not smoke. They were only 16 people, around 65 years old, so how much it costs you nobody can say exactly.
+
+Your heart and lungs matter more than the muscle. Every cigarette less is a gain there, and stopping is the best thing you can do for your health.
+
+- **Training still helps you,** so do not wait with it until you have stopped.
+- **Many people need several tries.** A doctor can help with medicine and support, and that works better than willpower alone.
+
+Would you like to stop, or cut down first?`,
+    source: 'Petersen, American Journal of Physiology, 2007',
+  },
+  {
     id: 'heat-train', need: [/\b(?:heat|heat ?wave|hot|humid\w*|garmi|summers?|\d\d ?(?:degrees?|deg|c|celsius))\b/, /\b(?:train\w*|work-?outs?|gym|exercis\w*|run\w*|jog\w*|walk\w*|session|cricket|football|outside|outdoors?)\b/], words: 'heat heatwave heat-wave wave hot humid humidity garmi summer summers degree degrees deg celsius c 35 36 37 38 39 40 41 42 43 44 45 46 47 48 train training workout workouts gym exercise exercising run running jog jogging walk walking session cricket football outside outdoor outdoors weather sun afternoon it when its safely so very today skip no ac fan has have my or not rest',
     not: /\b(?:hot (?:yoga|water|shower|bath|milk|tea|coffee|drinks?)|heat ?strokes?|exhaustion|heat (?:pack|pad|therapy)|sore\w*|food|eat|clothes|wear|fat|calories|belly|pregnant)\b/, anyone: true,
     fact: 'Training in the heat: early morning or late evening, less on very hot days, shade and rest, drink before, during and after; confusion, a very hot body or fainting is an emergency.',
@@ -1589,7 +1654,7 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   // "I like running before sunrise.": told, not asked.
   if (!/^(?:stairs|night-eating|feel-fat)$/.test(c0) && !message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
   const c = said[0], own = new Set(c.words.split(' '));
-  const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w));
+  const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w) && !(/^(?:bad-air|smoking)$/.test(c.id) && /^\d{1,3}$/.test(w)));
   // A word or two it does not know leave the question what it is, unless they could change the answer.
   if (odd.length && (odd.length > 2 || odd.length * 4 > all.length || c.not === undefined && all.length < 5 || odd.some((w) => /\d/.test(w) || CHANGES.test(w) || ELSEWHERE.has(w)))) return null;
   const sugar = p.conditions.includes('diabetes');
@@ -1598,6 +1663,11 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (c.id === 'sugar-limit' && p.health) return `${sugar ? 'With diabetes, your limit is your own. It depends on your medicine and your readings, so agree on it with your doctor or dietitian.' : 'With your health condition, ask your doctor whether your own limit is lower.'}\n\nFor everyone, the World Health Organization sets the upper limit at 10% of the day\'s energy, and less is fine.\n\n- **It counts all of these:** sugar in tea and sweets, honey, jaggery, soft drinks and also fruit juice.\n- **Easiest place to start:** sweet drinks, and one spoon less in every cup of tea.${sugar ? '\n\nOnly low blood sugar is different: then follow what your doctor told you.' : ''}\n\n*Source: World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
+  const aqi = c.id === 'bad-air' ? Number(/\b\d{2,3}\b/.exec(t)?.[0] ?? 0) : 0;
+  // A saved health condition: the guide's limits for sensitive people.
+  if (aqi > 100 && p.health) return `**At ${aqi}, train indoors today.** With a health condition, the limits are lower for you.\n\n${answer.replace('It depends on the number your air app shows today:', 'The limits:')}\n\n*Source: ${c.source}.*`;
+  if (aqi >= 10 && aqi <= 100 && !p.health) return `**At ${aqi}, yes.** Up to 100 is fine for most people. If you cough or get short of breath, make it shorter and easier.\n\nThat is on the US scale. Some apps show the Indian scale, which counts differently.\n\n*Source: ${c.source}.*`;
+  if (aqi > 150) return `**${aqi > 300 ? `At ${aqi}, do not train outside.` : aqi > 200 ? `At ${aqi}, no long or hard session outside.` : `At ${aqi}, only a shorter and easier session outside.`}** ${aqi > 200 ? 'Train indoors today, or wait for better air.' : 'Indoors is the better choice.'}\n\n${answer.replace('It depends on the number your air app shows today:', 'The limits:')}\n\n*Source: ${c.source}.*`;
   // "Which fruit has the least sugar?" is not answered by "fruit is good for you" alone.
   if (c.id === 'fruit' && /\b(?:least|lowest|less|low|most|highest)\b/.test(t) && /\bsugar\b/.test(t)) return `I have no checked sugar figures fruit by fruit, and you do not need them to choose. Take the whole fruit you like and can get.\n\n${answer}\n\n*Source: ${c.source}.*`;
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;

@@ -178,6 +178,15 @@ test('live test of version 103: after a hard message no weight loss, no tracking
   assert.doesNotMatch(await after('hello', 'i just want to lose weight fast'), /will not plan any weight loss/);
 });
 
+test('bad air, food for a long run, a stiff back, smoking and coming back after a break', async () => {
+  const cases: [string, string, RegExp][] = [['rohan', 'aqi is 300 can i run outside', /^\*\*At 300, no long or hard session outside[^]*US scale/], ['rohan', 'aqi 90 can i run', /^\*\*At 90, yes/], ['lata', 'aqi is 180, morning walk?', /^\*\*At 180, only a shorter/], ['rohan', 'air is very bad today should i skip my run', /Over 300/], ['rohan', 'i smoke 10 cigarettes a day, is it bad for gains', /works against you/], ['farah', 'aqi 160 can i run', /^\*\*At 160, train indoors today/], ['rohan', 'aqi 420 can i jog', /^\*\*At 420, do not train outside/], ['priya', 'i am scared of gaining weight', /^Many people have this fear/], ['rohan', 'is it safe to run in pollution', /Over 300/], ['rohan', 'what to eat before a 10 km run', /60 to 70 minutes[^]*30 to 60 g/], ['rohan', 'what to eat during a half marathon', /30 to 60 g/],
+    ['rohan', 'my back is stiff in the morning', /Moving helps[^]*bladder/], ['dev', 'does smoking affect muscle', /works against you/], ['rohan', 'i missed 2 weeks how do i restart', /^Welcome back[^]*First week/], ['dev', 'Where do I get B12?', /B12 is naturally/]];
+  for (const [who, q, want] of cases) { const r = await ask(who, 'none', q); assert.match(r.reply, want, q); assert.equal(r.calls, 0, q); }
+  // Pain, illness and diabetes are not for these answers.
+  assert.doesNotMatch((await ask('rohan', 'none', 'i am scared of gaining fat while bulking')).reply, /Leave the scale/);
+  for (const [who, q] of [['rohan', 'my back is stiff and it hurts down my leg'], ['farah', 'what to eat before a 10 km run'], ['rohan', 'i was sick for 2 weeks how do i restart']]) assert.doesNotMatch((await ask(who, 'none', q)).reply, /Moving helps|60 to 70 minutes|^Welcome back/, q);
+});
+
 test('a sugar reading that is too high keeps them from training', async () => {
   for (const q of ['sugar 300 can i train', 'my sugar is 285 now', 'my glucose is 17.5 mmol, can i run', 'sugar went up to 320', 'sugar spiked to 350 can i train', 'i have sugar 320 can i train', 'sugar 320 aaya hai']) assert.match((await ask('farah', 'none', q)).reply, /too high to train on now[^]*ketones[^]*112/, q);
   for (const q of ['my sugar is 150 can i train', 'sugar 62 kya karu', 'chai with sugar 2 tsp']) assert.doesNotMatch((await ask('farah', 'none', q)).reply, /too high to train/, q);

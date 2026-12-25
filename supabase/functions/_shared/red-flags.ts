@@ -169,6 +169,13 @@ export function mindReply(message: string, conditions: string[], country?: unkno
     `**See a doctor today** if you also have a fever, pain, vomiting or you feel very weak.${conditions.length ? ' You have a health condition saved, so call your doctor today in any case.' : ''}`,
     'Has anything else changed lately: stress, sleep, a new medicine, or your mood?',
   ].join('\n\n');
+  // "I am scared of gaining weight" got percentages and "trust the numbers" (live v104).
+  if (/\b(?:scared|afraid|terrified|anxious|panic\w*) (?:of |to |about |that i(?:'ll| will)? )?(?:gain\w*|get(?:ting)? fat|put(?:ting)? on)\b(?! (?:muscles?|strength|back))/i.test(text) && !/\b(?:bulk\w*|surplus|mass)\b/i.test(text)) return [
+    'Many people have this fear, and it says nothing bad about you. Your body needs food to train, to think and to keep you well, and it does not change from one meal or one day.',
+    '- **Eat your normal meals,** also on days without training.\n- **Leave the scale alone** for a while. It moves every day with water and food, and that feeds the fear.\n- **Look at other things:** how you sleep, how strong you feel, how your day goes.',
+    '**Does the fear decide what you eat, or do you skip meals because of it?** Then please talk to a doctor. That is a good reason to go, and there is good help for it.',
+    'What worries you most about it?',
+  ].join('\n\n');
   if (BINGE.test(text) && AGAIN.test(text) || EATING_GUILT.test(text)) return [
     'Thank you for telling me. Many people go through this, and it is not a lack of willpower. Feeling guilty afterwards is part of it, and you have done nothing wrong.',
     '**Please talk to a doctor about it, soon.** Tell them what you told me. You can take a friend with you. Most people get better with the right help, though it can take time.',
@@ -193,7 +200,7 @@ export function mindTalk(rows: { role: string; content: string }[]): 'food' | 'b
   for (const r of rows.slice(0, 20)) {
     if (r.role !== 'assistant') continue;
     if (/^(?:That is a long time without food, and I am glad|That is far too little food|No appetite for this long|Thank you for telling me\. Many people go through this|I will not plan any weight loss now)/.test(r.content)) return 'food';
-    if (r.content.startsWith('I am sorry you feel like that about yourself.')) return 'body';
+    if (/^(?:I am sorry you feel like that about yourself\.|Many people have this fear)/.test(r.content)) return 'body';
   }
   return null;
 }
