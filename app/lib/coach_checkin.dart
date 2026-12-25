@@ -46,10 +46,11 @@ final CoachCheckinApi supabaseCoachCheckins = (
 
 /// The Today card: nothing at all when the coach has no question today (or the check could not run).
 class CoachCheckinCard extends StatefulWidget {
-  const CoachCheckinCard({super.key, required this.api, required this.onPlanChanged, this.onEditGoals, this.onLogWorkout});
+  const CoachCheckinCard({super.key, required this.api, required this.onPlanChanged, this.onEditGoals, this.onLogWorkout, this.onPhotos});
   final CoachCheckinApi api;
   final VoidCallback onPlanChanged;
   final VoidCallback? onEditGoals;
+  final VoidCallback? onPhotos; // Progress, where the start photos go
   final VoidCallback? onLogWorkout;
 
   @override
@@ -146,6 +147,7 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
             Text(note!, style: t.bodyMedium),
             Row(children: [
               if (_next == 'edit_goals' && widget.onEditGoals != null) TextButton(onPressed: widget.onEditGoals, child: const Text('Add a goal')),
+              if (_next == 'start_photos' && widget.onPhotos != null) TextButton(onPressed: widget.onPhotos, child: const Text('Add photos')),
               if (_next == 'log_workout' && widget.onLogWorkout != null) TextButton(onPressed: widget.onLogWorkout, child: const Text('Log a session')),
               const Spacer(),
               TextButton(onPressed: () => setState(() => _note = null), child: const Text('Got it')),

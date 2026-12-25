@@ -708,7 +708,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
     final workout = k == NudgeKind.workout;
     final on = workout ? prefs.workout != null : !_nudges.off.contains(k);
     final at = workout ? prefs.workout ?? defaultPrefs.workout : nudgeTime(_nudges, k);
-    final quiet = on && inQuietHours(_nudges, at);
+    final quiet = on && inQuietHours(_nudges, at), early = workout && at.hour < _nudges.from;
     // The coach adds no water message to the fixed ones (dashboard.dart _nudgeFacts), so the row says so.
     final fixed = on && k == NudgeKind.water && prefs.waterEveryH != null;
     return Padding(
@@ -717,7 +717,7 @@ class _SettingsScreenState extends State<_SettingsScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: t.bodyLarge),
-            Text(fixed ? 'Not sent while "Water all day" is on' : quiet ? 'In your quiet hours, so it will not come' : what, style: t.bodySmall?.copyWith(color: quiet && !fixed ? c.error : c.onSurfaceVariant)),
+            Text(fixed ? 'Not sent while "Water all day" is on' : quiet ? (early ? 'In your quiet hours, so it comes the evening before' : 'In your quiet hours, so it will not come') : what, style: t.bodySmall?.copyWith(color: quiet && !fixed && !early ? c.error : c.onSurfaceVariant)),
           ]),
         ),
         if (on && !fixed && k != NudgeKind.missed)

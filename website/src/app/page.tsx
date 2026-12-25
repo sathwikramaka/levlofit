@@ -40,6 +40,10 @@ const faqs = [
     "No. Levlofit AI is software. Your calories, protein and sessions are set by fixed rules, not by the AI. It explains them, answers your questions, and changes the plan only after you say yes. It is not a doctor, and it says so when you need one.",
   ],
   ["I have an allergy. Is that covered?", "Allergies and intolerances are asked before your diet. Foods that contain them are removed from every suggestion, including ones you type in yourself."],
+  [
+    "I have a health condition. Can I use it?",
+    "Tell it when you sign up. Heart symptoms, pregnancy and conditions that limit exercise put a doctor’s visit first. With kidney disease it does not plan your meals at all: a renal dietitian should, and the app keeps your food diary to show them.",
+  ],
   ["Can I delete my account?", "Yes, from the account menu at any time. Your profile, plans and logs are deleted with it."],
   ["Why is it not on the Play Store?", "We share the app straight from this website first. A store listing may follow."],
   [

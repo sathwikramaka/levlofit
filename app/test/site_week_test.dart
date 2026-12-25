@@ -18,6 +18,8 @@ void main() {
           name: 'Anand',
           sessions: {for (final d in [0, 2, 4, 7, 9, 11]) at(d): d > 0 && d < 7 ? (name: 'Strength', first: 'Squat', last: '42.5 kg × 6') : squat},
           logged: {for (final d in [0, 4]) if (d < day || d == day && evening) at(d)},
+          questions: const {},
+          short: true,
           active: at(day),
           since: at(-7),
           best: evening && day == 0 ? 'Squat, 42.5 kg' : null,

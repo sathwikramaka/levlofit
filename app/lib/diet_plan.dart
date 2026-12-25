@@ -406,7 +406,7 @@ String? prepNote(PlanMeal m, Set<String> have) {
 // ---- pre- and post-workout meals ----------------------------------------------------------------------------------
 
 /// When a session usually starts for each profiles.training_time, in hours (Levlofit conventions).
-const _trainingHour = {'early_morning': 6.0, 'morning': 10.0, 'midday': 13.0, 'evening': 18.0, 'night': 20.5};
+const trainingHour = {'early_morning': 6.0, 'morning': 10.0, 'midday': 13.0, 'evening': 18.0, 'night': 20.5};
 
 double _hourOf(String time) {
   final m = RegExp(r'^(\d+)(?::(\d+))? (am|pm)$').firstMatch(time);
@@ -430,8 +430,8 @@ typedef WorkoutDay = ({List<PlanMeal> meals, int? pre, int? post, String note});
 WorkoutDay workoutDay(List<PlanMeal> meals, String? trainingTime) {
   const why = 'They are part of your planned food, not extra. When your daily calories and protein are met, exact timing matters little.';
   // No fixed time ("It varies", or an older plan): mark the meals for the most common session, and say so.
-  final known = _trainingHour.containsKey(trainingTime);
-  final start = _trainingHour[trainingTime] ?? _trainingHour['evening']!;
+  final known = trainingHour.containsKey(trainingTime);
+  final start = trainingHour[trainingTime] ?? trainingHour['evening']!;
   final list = [...meals];
   int? pre = list.lastIndexWhere((m) => _hourOf(m.time) >= start - 3 && _hourOf(m.time) <= start - 1);
   if (pre < 0) {
@@ -1480,6 +1480,21 @@ Map<String, String> plannerRowCodes(Iterable<Map<String, dynamic>> rows) {
 
 /// One line for the whole meal, oil left out: "2 rotis (whole-wheat flatbreads) + 1 bowl (150 ml) moong dal + ...".
 String mealSummary(PlanMeal m) => m.items.where((i) => i.unit != 'oil').map(servingLabel).join(' + ');
+
+/// The meal as a coach texts it, foods only: "rava upma, milk and banana". The amounts are on the Food tab.
+String mealSpoken(PlanMeal m) {
+  final foods = {
+    for (final i in m.items)
+      if (i.unit != 'oil')
+        servingLabel(i)
+            .replaceAll(RegExp(r'\s*\(.*?\)'), '')
+            .split(',')
+            .first
+            .replaceFirst(RegExp(r'^[\d½]+ (g cooked |g |(bowl|katori|serving|glasse?|cup|plate|scoop)s? )?'), '')
+            .toLowerCase(),
+  }.toList();
+  return foods.length < 2 ? foods.join() : '${foods.take(foods.length - 1).join(', ')} and ${foods.last}';
+}
 
 /// Cooking oil for the whole day in teaspoons, shown once rather than per meal, as a dietitian writes it.
 double dayOilGrams(DayPlan d) => d.meals.expand((m) => m.items).where((i) => i.unit == 'oil').fold(0.0, (s, i) => s + i.grams);

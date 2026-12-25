@@ -38,7 +38,7 @@
 // (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
 // week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.10.0';
+export const ENGINE_VERSION = '3.11.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -452,6 +452,8 @@ const RECOMMENDED_MAX_GOALS = 3;
 // recomposition got 2.0, so a BMI 35 beginner on 1,810 kcal was asked for 154 g a day, a third of her energy.
 const PROTEIN_RANGE: [number, number] = RULES.r_protein.value;
 const EXPERIENCED_LIFTER_LEVEL = 2;
+const KIDNEY_PROTEIN_PER_KG = 0.8;
+
 export function proteinPerKgFor(weightGoal: WeightGoal, goals: GoalInput[], pace: Pace | undefined): number {
   const lifter = goals.some((g) => g.kind === 'strength' && levelOf(g) >= EXPERIENCED_LIFTER_LEVEL);
   const high = (weightGoal === 'cut' && (pace === 'hard' || lifter)) || (weightGoal === 'recomp' && lifter);
@@ -541,6 +543,7 @@ const SRC = {
   curriculum: 'Self-Coaching Athlete Master Curriculum (2026)',
   acsmScreen: 'ACSM pre-participation health screening (Riebe et al., Med Sci Sports Exerc 2015)',
   who: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)',
+  kdigoProtein: 'KDIGO 2024 Clinical Practice Guideline for Chronic Kidney Disease (0.8 g/kg a day for adults with CKD G3 to G5; avoid more than 1.3 g/kg a day)',
   issnProtein: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)',
   issnDiet: 'ISSN Position Stand: Diets and Body Composition (Aragon et al., 2017)',
   issnCreatine: 'ISSN Position Stand: Creatine supplementation (Kreider et al., 2017)',
@@ -1094,10 +1097,19 @@ export function generatePlan(raw: PlanInput): Plan {
   if (weightGoal === 'cut') energy = Math.max(energy, Math.min(CUT_FLOOR_KCAL[input.sex], maintenance));
   const floor = energy === maintenance * factor ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
-  const fullPerKg = proteinPerKgFor(weightGoal, input.goals, input.pace);
-  const proteinPerKg = input.proteinStep === 'low' ? PROTEIN_RANGE[0] : fullPerKg;
+  // 3.11 (2026-12-25): kidney disease gets the guideline amount until their doctor sets another; before, it got the usual high protein.
+  const kidney = input.conditions?.includes('kidney') ?? false;
+  const fullPerKg = kidney ? KIDNEY_PROTEIN_PER_KG : proteinPerKgFor(weightGoal, input.goals, input.pace);
+  const proteinPerKg = input.proteinStep === 'low' && !kidney ? PROTEIN_RANGE[0] : fullPerKg;
   const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
   const proteinG = Math.round(proteinKg * proteinPerKg);
+  if (kidney) {
+    findings.push({
+      id: 'kidney_protein', level: 'stop', title: 'Ask your kidney doctor how much protein you may have',
+      why: `With kidney disease more protein is not better. Until your doctor or a renal dietitian gives you your own number, the plan asks for ${proteinG} g a day, about 0.8 g per kg.`,
+      source: SRC.kdigoProtein,
+    });
+  }
   if (proteinKg < input.weightKg && bmiValue < OBESITY_HOLD_BMI) {
     findings.push({
       id: 'protein_reference_weight',

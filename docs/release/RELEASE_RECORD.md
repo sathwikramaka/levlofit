@@ -2,6 +2,31 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 107, and generate-plan, version 64 (the coach's first week, kidney disease; owner-approved: merge, both deploys, live questions)
+
+- Pull request 73 merged into `levlo/handbook-book` (`587c0d8`) after all 12 GitHub checks passed; the merged functions equal the tested ones. No secret and no database change.
+- Deployed coach-chat (106 to 107) and generate-plan (63 to 64, engine 3.11.0); body-check, delete-account and send-feedback were not deployed. Signed out both answer 401, and all 25 downloaded live files (`--use-api`) equal the merge.
+- First week, live, one temporary account whose plan was dated back day by day: food talk and quick test on day 1, about them on day 2, waist and start photo on day 3, budget and cooking time on day 5; "What should I eat today?" gives the Food tab's own meals; with kidney disease 0.8 g/kg of protein and no meals.
+- Live questions: 8, from two more accounts, 1 of them to the AI, none with a fault. All three accounts deleted since, nothing left, other users unchanged.
+- Privacy: before this deploy the body type a person chose in a check-in could reach the AI provider, against the privacy page; it no longer does. The live page also does not name the check-in answers the coach sends (since the check-ins went live on 2026-12-22); the text is in the next website release. Until then the new answer "What made you stop before?" is not sent.
+
+## 2026-12-25: coach-chat, function list version 106 (HYROX, running next to lifting, a gap in creatine; owner-approved: merge, this deploy, live questions)
+
+- Pull request 71 merged into `levlo/handbook-book` (`6d8cfa0`) after all 12 GitHub checks passed; the merged code equals the tested code. No secret and no database change.
+- Deployed coach-chat only (function list 105 to 106); generate-plan, body-check, delete-account and send-feedback were not deployed. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 18, from three temporary accounts, 3 of them to the AI; all three deleted since, nothing left, other users unchanged. The third account was needed because two test names matched older bank talks, so those ran first in place of the two creatine questions.
+- Right live: every fixed answer that was asked, among them a high creatinine and a doctor's stop (doctor first), and a saved knee injury before the HYROX and running answers.
+- Not good enough live, collected for the next coach update: the headline for bad air does not use the person's age (62 years at 180: the table says indoors for older people, the headline only shorter and easier), and the AI named muscle cramps as a side effect of creatine without a source.
+
+## 2026-12-25: coach-chat, function list version 105 (bad air, long runs, stiff back, smoking, fear of gaining weight; owner-approved: merge, this deploy, live questions)
+
+- Pull request 69 merged into `levlo/handbook-book` (`3d16c77`) after all 12 GitHub checks passed (the database check once failed to start its container and passed when run again); the merged code equals the tested code. No secret and no database change.
+- Deployed coach-chat only (function list 104 to 105); generate-plan, body-check, delete-account and send-feedback were not deployed. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 19, from two temporary accounts side by side, 2 of them to the AI; both accounts deleted since, nothing left, other users unchanged. No busy coach.
+- Right live: every fixed answer that was asked, among them 350 with vomiting (emergency number first), the air number next to a time of day, lower air limits with a saved condition, and the fear of gaining weight followed by "yes", by "no i don't skip meals" and by a wish to lose weight.
+- Not good enough live, both from the AI, fixed in code, waiting for a coach deploy: creatine stores "back to baseline" after two weeks (it takes 4 to 6), and a HYROX week with an invented "200 m wall ball".
+- Same day, no live change: the file of migration 20261222700000_foods_home_recipes (live since 2026-12-22) was added to this repository on the owner's yes.
+
 ## 2026-12-25: coach-chat, function list version 104, and six foods (what comes after a hard message, high sugar readings; owner-approved: merge, this deploy, live questions, this migration)
 
 - Pull request 68 merged into `levlo/handbook-book` (`30cc106`) after all 12 GitHub checks passed; the merged code equals the tested code. No secret changed.

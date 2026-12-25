@@ -2,8 +2,8 @@
 // with RLS as the user, then generate-plan builds the plan and opens the dashboard.
 // Day one asks only what the first plan and safety need (owner decision 2026-12-22, a coach asks little and then
 // learns from the logs): name, main goal, experience, body numbers, weight direction, days and minutes, the health
-// screen, where you train, and how you eat. Extra goals, weekdays, daily activity, sleep, budget, region, cooking and
-// supplements keep safe defaults until a coach check-in asks for them (coach_checkin.dart); the level is set by the
+// screen, where you train, how you eat, and what you can cook with (2026-12-25: a hostel room was planned as if it had a
+// stove). Extra goals, weekdays, daily activity, sleep, budget, region, cooking time and supplements keep safe defaults until a coach check-in asks for them (coach_checkin.dart); the level is set by the
 // quick test in the first workout instead of a chat.
 // Goals come from the goal_catalog table; other allowed values mirror plan-engine.ts.
 // With goalsOnly, the same screens edit goals after onboarding and rebuild the plan.
@@ -13,11 +13,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account.dart';
 import 'country.dart';
-import 'diet_plan.dart' show budgetOptions, cookTimeOptions, customEquipmentNote, dailyFromMonthly, equipmentList, kitchenEquipmentOptions, legacyKitchen, messMealOptions, regionOptions, regionSelected, toggleRegion;
+import 'diet_plan.dart' show budgetOptions, cookTimeOptions, dailyFromMonthly, equipmentList, kitchenEquipmentOptions, legacyKitchen, messMealOptions, minProteinShare, regionOptions, regionSelected, toggleRegion;
 import 'icons.dart';
 import 'level.dart';
 import 'main.dart';
+import 'session.dart' show kitFor, sessionEstimator, tierFor;
 import 'theme.dart';
+import 'week_schedule.dart' show trainingTimeOptions, weekPlan;
 
 typedef _Goal = ({String id, String name, String category});
 
@@ -58,11 +60,11 @@ const buildOptions = {
 };
 // Training phase; the plan engine may change it after checking your numbers (coach review).
 const _phases = {
-  'cut': ('Cutting', 'Lose fat while keeping muscle'),
-  'bulk': ('Bulking', 'Gain muscle with a small calorie surplus'),
-  'recomp': ('Recomposition', 'Build muscle and lose fat at the same time'),
-  'maintain': ('Maintenance', 'Keep your weight, get fitter and stronger'),
-  'general': ('General fitness', 'Feel better and move well, no weight target'),
+  'cut': ('Lose fat', 'Cutting: eat a little less and keep your muscle'),
+  'bulk': ('Gain muscle', 'Bulking: eat a little more'),
+  'recomp': ('Both, slowly', 'Recomposition: build muscle and lose fat at about the same weight'),
+  'maintain': ('Keep my weight', 'Maintenance: get fitter and stronger'),
+  'general': ('Just feel better', 'Move well, no weight target'),
 };
 
 // The PAR-Q+ 2024 general questions, plus the India items of Levlofit Encyclopedia doc 01 (diabetes, thyroid,
@@ -84,6 +86,13 @@ const _healthScreen = {
 };
 
 const _femaleOnlyHealth = {'pregnancy', 'recent_birth'};
+
+/// Conditions that change what someone should eat but are not on the exercise screen above (dietary_profiles.health_conditions).
+/// Nobody could name kidney disease at sign-up, so they got the usual high protein (2026-12-25).
+const _foodConditions = {'kidney': 'Kidney disease', 'pcos': 'PCOD or PCOS', 'cholesterol': 'High cholesterol', 'ibs': 'IBS or gut problems'};
+
+/// The day outside training: it sets the calories, so it is asked before the first plan.
+const _dayActivity = {'sedentary': 'Mostly sitting', 'light': 'Lightly active', 'active': 'On my feet a lot', 'very_active': 'Physical work'};
 
 const _equipment = {
   'none': ('No equipment', 'Bodyweight, anywhere'),
@@ -116,7 +125,11 @@ const strengthRunningGoals = ['strength', 'running'];
 /// True when [goals] (main goal first) already is the Strength + running pair, with nothing else asked for.
 bool isStrengthRunning(List<String> goals) => goals.length == 2 && goals[0] == 'strength' && goals[1] == 'running';
 
-enum _Step { name, primary, extras, experience, body, phase, schedule, health, equipment, restrictions, diet, assess, build, review }
+/// "Lose fat", the reason many people start, is not a sport: General fitness with a cut. The weight question then comes
+/// answered, and the plan still checks it against their numbers.
+const loseFatGoal = 'general';
+
+enum _Step { name, primary, extras, experience, body, phase, schedule, health, equipment, restrictions, kitchen, diet, assess, build, review }
 
 const _maxExtras = 5; // plan engine MAX_GOALS = 6 including the primary
 
@@ -172,7 +185,7 @@ class _OnboardingState extends State<Onboarding> {
   late final List<_Step> _steps = widget.goalsOnly
       // Editing goals runs the same level check: picking a goal is a preference, not a level (owner report 2026-10-29).
       ? const [_Step.primary, _Step.extras, _Step.experience, _Step.assess, _Step.build]
-      : const [_Step.name, _Step.primary, _Step.experience, _Step.body, _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.build];
+      : const [_Step.name, _Step.primary, _Step.experience, _Step.body, _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.kitchen, _Step.build];
   late var _step = _steps.first;
   List<_Goal>? _catalog;
   bool _catalogFailed = false;
@@ -189,6 +202,7 @@ class _OnboardingState extends State<Onboarding> {
   final _sleep = TextEditingController();
   final _injuries = TextEditingController();
   final _health = <String>{};
+  final _cond = <String>{}; // [_foodConditions]
   bool _noHealth = false;
   final _items = <String>{}; // custom equipment
   final _itemInput = TextEditingController();
@@ -203,14 +217,15 @@ class _OnboardingState extends State<Onboarding> {
   final _other = <String>[]; // free-text allergies, saved to dietary_profiles.other_restrictions
   final _otherInput = TextEditingController();
   bool _noRestrictions = false;
+  bool _loseFat = false; // picked "Lose fat" as the main goal
+  bool _noKitchen = false; // said they have nothing to cook with
   String? _diet, _sex, _weightGoal, _gear, _budget;
   String _region = 'any';
   // B6 constraints, with the database defaults preselected so the steps stay quick.
   final Set<int> _trainDays = {}; // none = any day
-  final String _trainTime = 'varies'; // not asked on day one: the week-one check-in asks when they train
-  final Set<String> _equip = {'stove', 'pressure_cooker'}; // the database's old default kitchen, preselected
+  String? _trainTime; // the coach's messages and the meals around training go by it from the first day
+  final Set<String> _equip = {}; // nothing assumed: they say what they cook with
   final Set<String> _mess = {};
-  final _customEquip = TextEditingController(); // optional: equipment not in the list
   String _cookTime = 'plenty';
   final _monthly = TextEditingController(); // own monthly food budget, when _budget is 'custom'
   // Level check with Levlofit AI (coach-chat assess): the chat so far, the levels it proposed, or a skip.
@@ -280,7 +295,7 @@ class _OnboardingState extends State<Onboarding> {
 
   @override
   void dispose() {
-    for (final c in [_ownSuppInput, _customEquip, _name, _birthYear, _height, _weight, _otherInput, _search, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
+    for (final c in [_ownSuppInput, _name, _birthYear, _height, _weight, _otherInput, _search, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
       c.dispose();
     }
     _scroll.dispose();
@@ -295,12 +310,13 @@ class _OnboardingState extends State<Onboarding> {
     _Step.extras => true, // optional
     _Step.experience => _goals.every(_level.containsKey),
     _Step.restrictions => (_noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty) && (widget.goalsOnly || _diet != null),
+    _Step.kitchen => _noKitchen || _equip.isNotEmpty || _mess.isNotEmpty,
     _Step.diet => _diet != null && _budget != null && (_budget != 'custom' || (int.tryParse(_monthly.text) ?? 0) >= 900) && (_noSupp || _supp.isNotEmpty || _ownSupp.isNotEmpty),
     _Step.assess => !_assessBusy && (_assessLevels != null || _assessSkipped),
     _Step.body => _sex != null,
     _Step.phase => _weightGoal != null,
-    _Step.schedule => _days != null && _minutes != null,
-    _Step.health => _noHealth || _health.isNotEmpty,
+    _Step.schedule => _days != null && _minutes != null && _trainTime != null && _activityLevel != null,
+    _Step.health => _noHealth || _health.isNotEmpty || _cond.isNotEmpty,
     _Step.equipment => _gear != null && (_gear != 'custom' || _items.isNotEmpty),
     _Step.build || _Step.review => false,
   };
@@ -314,6 +330,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.extras => (title: 'Anything else you want to train?', why: 'One or two is best for real progress, up to five. Extras get fewer sessions so your main goal keeps moving.'),
     _Step.experience => (title: 'How much have you trained?', why: 'You start where you are, and move up by passing tests.'),
     _Step.restrictions => (title: 'What do you eat, and what must I keep out?', why: 'Allergies stay out of every meal. Levlofit never suggests beef or pork.'),
+    _Step.kitchen => (title: 'What can you cook with?', why: 'I only plan meals you can really make where you live.'),
     _Step.diet => (title: 'How do you eat, and what can you spend?', why: 'Levlofit never suggests beef or pork.'),
     _Step.assess => (title: 'Let me check where you really are', why: 'A few short questions before I build anything.'),
     _Step.body => (title: 'What are your body numbers?', why: 'They set your energy and protein. Only you can see them.'),
@@ -325,8 +342,8 @@ class _OnboardingState extends State<Onboarding> {
     _Step.review => (
         title: _first.isEmpty ? 'Your plan is ready' : '$_first, your plan is ready',
         why: ((_plan?['review'] as List?) ?? const []).isEmpty
-            ? 'I checked everything you told me. Your choices fit your numbers, so nothing needed changing.'
-            : 'I checked everything you told me before building it. Here is what I found, and why.',
+            ? 'Your week, what to expect, and where you start. Your choices fit your numbers, so nothing needed changing.'
+            : 'Your week, what to expect, and what I found when I checked your answers.',
       ),
   };
 
@@ -400,6 +417,12 @@ class _OnboardingState extends State<Onboarding> {
     }
   }
 
+  /// Another main goal picked after "Lose fat": the weight answer it brought goes with it.
+  void _dropLoseFat() {
+    if (_loseFat) _weightGoal = null;
+    _loseFat = false;
+  }
+
   void _addOwnSupp() {
     final v = _ownSuppInput.text.trim();
     if (v.length < 2 || _ownSupp.length >= 10) return;
@@ -431,12 +454,13 @@ class _OnboardingState extends State<Onboarding> {
 
   /// What is known of the plan so far, in answer order: main goal, other goals, phase, time, place, food.
   List<String> get _soFar => [
-        if (_goals.isNotEmpty) _nameOf(_goals.first),
+        if (_goals.isNotEmpty) _loseFat ? 'Lose fat' : _nameOf(_goals.first),
         if (_goals.length > 1) '+${_goals.length - 1} more',
-        if (_weightGoal != null) _phases[_weightGoal]?.$1 ?? '',
+        if (_weightGoal != null && !(_loseFat && _weightGoal == 'cut')) _phases[_weightGoal]?.$1 ?? '',
         if (_days != null && _minutes != null) '$_days ${_days == 1 ? 'day' : 'days'} a week, $_minutes minutes each',
         if (_gear != null) _equipment[_gear]?.$1 ?? '',
         if (_diet != null) _diets[_diet]?.$1 ?? '',
+        if (_mess.isNotEmpty) 'meals from a mess',
       ].where((p) => p.isNotEmpty).toList();
 
   /// Coach review: where you are now, and what the engine found or changed, with sources.
@@ -446,7 +470,9 @@ class _OnboardingState extends State<Onboarding> {
     final bmi = snap['bmi'] as Map?;
     final strengths = ((snap['strengths'] as List?) ?? const []).cast<String>();
     final gaps = ((snap['gaps'] as List?) ?? const []).cast<String>();
-    final findings = ((plan['review'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final all = ((plan['review'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    // "See a doctor first" comes before the week, not at the end of the page.
+    final (stops, findings) = (all.where((f) => f['level'] == 'stop').toList(), all.where((f) => f['level'] != 'stop').toList());
     String phase(Object? k) => _phases[k]?.$1 ?? '$k';
     final food = (plan['nutrition'] as Map?) ?? const {};
     return [
@@ -455,24 +481,27 @@ class _OnboardingState extends State<Onboarding> {
         Row(children: [
           for (final (value, label) in [
             ('${(food['energyKcal'] as num).round()}', 'kcal a day'),
-            if (food['proteinG'] is num) ('${(food['proteinG'] as num).round()}', 'g protein'),
+            // The range the Food page aims for; one number while a doctor decides, where more is not better.
+            if (food['proteinG'] case final num g) (plan['medicalHold'] == true || _health.contains('pregnancy') ? '${g.round()}' : '${(g * minProteinShare).round()}–${g.round()}', 'g protein'),
             if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'days a week'),
           ])
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CountUp(value, style: monoNumber(context, size: 28)),
+                Padding(padding: const EdgeInsets.only(right: 12), child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: CountUp(value, style: monoNumber(context, size: 28)))),
                 Text(label, style: Theme.of(context).textTheme.bodySmall),
               ]),
             ),
         ]),
       if (food['energyKcal'] is num) const SizedBox(height: 24),
+      for (final f in stops) ...[FindingCard(f), const SizedBox(height: 20)],
+      PlanAhead(plan: plan, minutes: _minutes, equipment: _gear, items: _items.toList()),
       Text('Where you are now', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       if (bmi != null) _Fact('BMI', '${bmi['value']}, ${bmi['category']}'),
       if (strengths.isNotEmpty) _Fact('Strengths', strengths.join(', ')),
       if (gaps.isNotEmpty) _Fact('Starting points', gaps.join(', ')),
       _Fact(
-        'Plan phase',
+        'Your weight',
         plan['chosenWeightGoal'] == plan['weightGoal']
             ? phase(plan['weightGoal'])
             : '${phase(plan['weightGoal'])} (you chose ${phase(plan['chosenWeightGoal'])})',
@@ -540,9 +569,7 @@ class _OnboardingState extends State<Onboarding> {
   }
 
   Future<void> _saveProfileAndDiet(String uid) async {
-    final extra = constraintFields(trainingDays: _trainDays, trainingTime: _trainTime, equipment: _equip, cookTime: _cookTime, messMeals: _mess.toList(), customEquipment: _customEquip.text);
-    // The kitchen is not asked on day one, so no answer is saved: a saved "stove" would be taken for theirs in a hostel room.
-    if (!_steps.contains(_Step.diet)) extra.diet.remove('kitchen_equipment');
+    final extra = constraintFields(trainingDays: _trainDays, trainingTime: _trainTime ?? 'varies', equipment: _equip, cookTime: _cookTime, messMeals: _mess.toList());
     await supabase
         .from('profiles')
         .update({
@@ -570,6 +597,7 @@ class _OnboardingState extends State<Onboarding> {
       if (_budget != null) 'budget_tier': _budget, // not asked on day one: the database default (medium) until food setup
       'budget_max_inr': _budget == 'custom' ? dailyFromMonthly(int.parse(_monthly.text)) : null,
       'cuisine_region': _region,
+      if (_cond.isNotEmpty) 'health_conditions': [for (final k in _foodConditions.keys) if (_cond.contains(k) && (k != 'pcos' || _sex != 'male')) k],
       'restrictions': _avoid.toList(),
       'other_restrictions': _other,
       'supplements': _supp.toList(),
@@ -716,12 +744,28 @@ class _OnboardingState extends State<Onboarding> {
       case _Step.primary:
         final catalogIds = {for (final g in _catalog ?? const <_Goal>[]) g.id};
         return [
+          if (!widget.goalsOnly && catalogIds.contains(loseFatGoal)) ...[
+            ChoiceTile(
+              title: 'Lose fat',
+              subtitle: 'Full-body training and food that keep your muscle while the fat goes.',
+              selected: _loseFat,
+              onTap: () => setState(() {
+                _loseFat = true;
+                _weightGoal = 'cut';
+                _goals..clear()..add(loseFatGoal);
+              }),
+            ),
+            const SizedBox(height: 10),
+          ],
           if (strengthRunningGoals.every(catalogIds.contains)) ...[
             ChoiceTile(
               title: 'Strength + running',
               subtitle: 'Lift and run in one week. Strength leads, with an easy run beside it.',
               selected: isStrengthRunning(_goals),
-              onTap: () => setState(() => _goals..clear()..addAll(strengthRunningGoals)),
+              onTap: () => setState(() {
+                _dropLoseFat();
+                _goals..clear()..addAll(strengthRunningGoals);
+              }),
             ),
             const SizedBox(height: 10),
           ],
@@ -731,9 +775,10 @@ class _OnboardingState extends State<Onboarding> {
             exclude: null,
             tileFor: (g) => ChoiceTile(
               title: g.name,
-              selected: _goals.isNotEmpty && _goals.first == g.id,
-              tag: _goals.isNotEmpty && _goals.first == g.id ? 'Primary' : null,
+              selected: !_loseFat && _goals.isNotEmpty && _goals.first == g.id,
+              tag: !_loseFat && _goals.isNotEmpty && _goals.first == g.id ? 'Primary' : null,
               onTap: () => setState(() {
+                _dropLoseFat();
                 if (_goals.isNotEmpty) _goals.removeAt(0); // replace the old primary
                 _goals.remove(g.id); // if it was an extra, it moves up
                 _goals.insert(0, g.id);
@@ -784,6 +829,11 @@ class _OnboardingState extends State<Onboarding> {
               ),
               gap,
             ],
+            const SizedBox(height: 20),
+            const FieldLabel('The food you eat most (pick one or more)'),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (k, title, _) in regionOptions) _Pill(title, selected: regionSelected(_region, k), onTap: () => setState(() => _region = toggleRegion(_region, k))),
+            ]),
             const SizedBox(height: 20),
             const FieldLabel('Allergies or intolerances'),
           ],
@@ -853,6 +903,39 @@ class _OnboardingState extends State<Onboarding> {
               ],
             ),
           ],
+        ];
+
+      case _Step.kitchen:
+        const home = {'stove', 'pressure_cooker', 'blender', 'fridge'};
+        return [
+          ChoiceTile(
+            title: 'A home kitchen',
+            subtitle: 'Gas stove, pressure cooker, mixer and fridge',
+            selected: _equip.containsAll(home),
+            onTap: () => setState(() {
+              _equip.containsAll(home) ? _equip.removeAll(home) : _equip.addAll(home);
+              _noKitchen = false;
+            }),
+          ),
+          const SizedBox(height: 20),
+          const FieldLabel('Or pick what you have'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (k, title) in kitchenEquipmentOptions)
+              _Pill(title, selected: _equip.contains(k), onTap: () => setState(() {
+                _equip.contains(k) ? _equip.remove(k) : _equip.add(k);
+                _noKitchen = false;
+              })),
+            _Pill('Nothing to cook with', selected: _noKitchen, onTap: () => setState(() {
+              _noKitchen = !_noKitchen;
+              if (_noKitchen) _equip.clear();
+            })),
+          ]),
+          const SizedBox(height: 20),
+          const FieldLabel('Meals from a hostel or PG mess (optional)'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (k, title) in messMealOptions)
+              _Pill(title, selected: _mess.contains(k), onTap: () => setState(() => _mess.contains(k) ? _mess.remove(k) : _mess.add(k))),
+          ]),
         ];
 
       case _Step.assess:
@@ -958,31 +1041,6 @@ class _OnboardingState extends State<Onboarding> {
             ChoiceTile(title: title, subtitle: sub, selected: regionSelected(_region, k), onTap: () => setState(() => _region = toggleRegion(_region, k))),
             gap,
           ],
-          const SizedBox(height: 16),
-          const FieldLabel('What you can cook with'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (k, title) in kitchenEquipmentOptions)
-              _Pill(title, selected: _equip.contains(k), onTap: () => setState(() => _equip.contains(k) ? _equip.remove(k) : _equip.add(k))),
-            _Pill('No cooking equipment', selected: _equip.isEmpty, onTap: () => setState(_equip.clear)),
-          ]),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _customEquip,
-            maxLength: 200,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: 'Other equipment (optional)',
-              hintText: 'For example: rice cooker, toaster',
-              helperText: customEquipmentNote(_customEquip.text) ?? 'Separate items with commas. Skip this if nothing else applies.',
-              helperMaxLines: 3,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const FieldLabel('Meals from a hostel or PG mess (optional)'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (k, title) in messMealOptions)
-              _Pill(title, selected: _mess.contains(k), onTap: () => setState(() => _mess.contains(k) ? _mess.remove(k) : _mess.add(k))),
-          ]),
           const SizedBox(height: 16),
           const FieldLabel('Time to cook'),
           for (final (k, title, sub) in cookTimeOptions) ...[
@@ -1148,6 +1206,16 @@ class _OnboardingState extends State<Onboarding> {
             runSpacing: 8,
             children: [for (final m in _minuteOptions) _Pill('$m min', selected: _minutes == m, onTap: () => setState(() => _minutes = m))],
           ),
+          const SizedBox(height: 20),
+          const FieldLabel('When you usually train'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (k, label) in trainingTimeOptions) _Pill(label, selected: _trainTime == k, onTap: () => setState(() => _trainTime = k)),
+          ]),
+          const SizedBox(height: 20),
+          const FieldLabel('Outside training, your day is'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final MapEntry(key: k, value: label) in _dayActivity.entries) _Pill(label, selected: _activityLevel == k, onTap: () => setState(() => _activityLevel = k)),
+          ]),
         ];
 
       case _Step.health:
@@ -1158,7 +1226,10 @@ class _OnboardingState extends State<Onboarding> {
             selected: _noHealth,
             onTap: () => setState(() {
               _noHealth = !_noHealth;
-              if (_noHealth) _health.clear();
+              if (_noHealth) {
+                _health.clear();
+                _cond.clear();
+              }
             }),
           ),
           const SizedBox(height: 16),
@@ -1176,6 +1247,18 @@ class _OnboardingState extends State<Onboarding> {
             gap,
           ],
           const SizedBox(height: 10),
+          const FieldLabel('Any of these? They matter for your food (optional)'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final MapEntry(key: k, value: label) in _foodConditions.entries)
+              if (k != 'pcos' || _sex != 'male')
+                _Pill(label, selected: _cond.contains(k), onTap: () => setState(() {
+                  _cond.contains(k) ? _cond.remove(k) : _cond.add(k);
+                  _noHealth = false;
+                  // Kidney disease is a medical condition for the exercise screen too: light training until a doctor agrees.
+                  if (k == 'kidney' && _cond.contains(k)) _health.add('other_medical');
+                })),
+          ]),
+          const SizedBox(height: 20),
           const FieldLabel('Any injury or pain to work around? (optional)'),
           TextField(
             controller: _injuries,
@@ -1365,9 +1448,16 @@ class ChoiceTile extends StatelessWidget {
 }
 
 /// One coach-review finding: level tag, title, reason and source. Also used on the dashboard.
-class FindingCard extends StatelessWidget {
+class FindingCard extends StatefulWidget {
   const FindingCard(this.finding, {super.key});
   final Map<String, dynamic> finding;
+
+  @override
+  State<FindingCard> createState() => _FindingCardState();
+}
+
+class _FindingCardState extends State<FindingCard> {
+  bool _source = false;
 
   static const _labels = {'stop': 'See a doctor first', 'change': 'Changed', 'advice': 'Advice', 'info': 'Note'};
 
@@ -1375,6 +1465,7 @@ class FindingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final finding = widget.finding;
     final level = finding['level'] as String? ?? 'info';
     final strong = level == 'stop' || level == 'change';
     return Container(
@@ -1392,11 +1483,68 @@ class FindingCard extends StatelessWidget {
           Text(finding['title'] as String? ?? '', style: t.titleMedium),
           const SizedBox(height: 6),
           Text(finding['why'] as String? ?? '', style: t.bodyMedium),
-          const SizedBox(height: 8),
-          Text('Source: ${finding['source'] ?? ''}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          if (finding['source'] case final String source)
+            _source
+                ? Padding(padding: const EdgeInsets.only(top: 8), child: Text('Source: $source', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)))
+                : TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48), alignment: Alignment.centerLeft),
+                    onPressed: () => setState(() => _source = true),
+                    child: const Text('Show source'),
+                  ),
         ],
       ),
     );
+  }
+}
+
+/// What a coach says when handing over a plan: which days, what to expect and when, and the first step to reach. Every
+/// line is the plan's own (weekPlan, timeline, roadmap); nothing is worked out here.
+class PlanAhead extends StatelessWidget {
+  const PlanAhead({super.key, required this.plan, this.minutes, this.equipment, this.items = const []});
+  final Map<String, dynamic> plan;
+  final int? minutes;
+  final String? equipment;
+  final List<String> items;
+
+  static const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    if (plan['goals'] is! List) return const SizedBox.shrink();
+    final week = weekPlan(plan, sessionMinutes: minutes, estimate: sessionEstimator(tierFor(equipment, items), kitFor(equipment, items)));
+    final timeline = (plan['timeline'] as Map?) ?? const {};
+    final change = timeline['weightChange'] as Map?;
+    final expect = ((timeline['expectations'] as List?) ?? const []).cast<Map>();
+    final step = (((plan['roadmap'] as Map?)?['steps'] as List?) ?? const []).cast<Map>().firstOrNull;
+    final kg = ((change?['kgPerWeek'] as List?) ?? const []).cast<num>();
+    Widget line(String s) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s, style: t.bodyMedium));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Your week', style: t.titleMedium),
+      const SizedBox(height: 8),
+      for (final d in week.days.keys.toList()..sort())
+        _Fact(_days[d - 1], ['${week.days[d]!['name'] ?? week.days[d]!['goal']}', if (minutes != null) '$minutes minutes'].join(', ')),
+      line('The other days are for rest, sleep and an easy walk.'),
+      const SizedBox(height: 12),
+      if (kg.length == 2 || expect.isNotEmpty) ...[
+        Text('What to expect', style: t.titleMedium),
+        const SizedBox(height: 8),
+        if (kg.length == 2) line('Weight: about ${kg.first.toStringAsFixed(1)} to ${kg.last.toStringAsFixed(1)} kg ${change!['direction'] == 'loss' ? 'down' : 'up'} a week. ${change['why']}'),
+        for (final e in expect) line('${e['text']}'),
+        const SizedBox(height: 12),
+      ],
+      if (step != null) ...[
+        Text('Your first step', style: t.titleMedium),
+        const SizedBox(height: 8),
+        if (plan['medicalHold'] == true)
+          line('Ask your doctor which training is safe for you, and show them your meals. Until then keep to these light sessions and add nothing.')
+        else ...[
+          line('${step['focus']}'),
+          line('You move on when: ${step['moveOnWhen']}'),
+        ],
+        const SizedBox(height: 12),
+      ],
+    ]);
   }
 }
 

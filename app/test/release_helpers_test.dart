@@ -116,13 +116,20 @@ void main() {
   });
 
   test('update notification has its own sound on its own loud channel, and the sound ships in the APK', () {
-    expect(updateNotificationDetails.channelId, 'levlo_updates_v2');
-    expect(updateNotificationDetails.importance, Importance.high);
-    expect(updateNotificationDetails.playSound, isTrue);
-    expect((updateNotificationDetails.sound! as RawResourceAndroidNotificationSound).sound, 'levlo_update');
+    final loud = updateNotificationDetails();
+    expect(loud.channelId, 'levlo_updates_v2');
+    expect(loud.importance, Importance.high);
+    expect(loud.playSound, isTrue);
+    expect(loud.silent, isFalse);
+    expect(updateNotificationDetails(quiet: true).silent, isTrue); // their quiet hours
+    expect((loud.sound! as RawResourceAndroidNotificationSound).sound, 'levlo_update');
     final wav = File('android/app/src/main/res/raw/levlo_update.wav').readAsBytesSync();
     expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
     expect(wav.length, greaterThan(50000)); // about 1.5 s, not an empty file
+    // The chime is one sound in three places: Android, iPhone and the rest timer.
+    final chime = File('android/app/src/main/res/raw/levlo_chime.wav').readAsBytesSync();
+    expect(File('assets/sounds/levlo_chime.wav').readAsBytesSync(), chime);
+    expect(File('ios/Runner/levlo_chime.wav').readAsBytesSync(), chime);
     expect(File('android/app/src/main/res/raw/keep.xml').readAsStringSync(), contains('@raw/levlo_update'));
   });
 }

@@ -326,7 +326,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
-          SessionPlanList(ids: s.ids, level: s.level, kind: kind, gym: data.tier == Tier.gym, injury: injury, lighter: light),
+          SessionPlanList(ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],

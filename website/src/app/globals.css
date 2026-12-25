@@ -124,11 +124,12 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-geist),
 /* On a narrow screen the film is only as tall as its picture, so every pixel sent is a pixel seen. */
 .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 18 / 25; }
 .hero-film :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.hero-plane { position: relative; padding-bottom: 84vw; transform-origin: 50% 100%; }
+/* A narrow plane is tall: turned about its foot, its words would leave the left edge, so it turns about its top. */
+.hero-plane { position: relative; padding-bottom: 84vw; transform-origin: 50% 0; }
 @media (min-width: 1200px) {
   .hero-film { inset: 0; aspect-ratio: auto; }
   .hero-film :is(img, video) { object-position: 100% 25%; }
-  .hero-plane { padding-bottom: 48px; min-height: min(100svh, 62.5vw); }
+  .hero-plane { padding-bottom: 48px; min-height: min(100svh, 62.5vw); transform-origin: 50% 100%; }
 }
 .hero-ground { position: absolute; left: -10%; right: -10%; bottom: -238px; height: 240px; background: #0e0e10; transform-origin: 50% 0; }
 .hero-bubble { display: inline-block; width: 0.79em; height: 0.79em; margin: 0 0.05em -0.045em 0.04em; border-radius: 50%; background: #f0eee9; }

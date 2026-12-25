@@ -238,7 +238,10 @@ class _DashboardState extends State<Dashboard> {
     // A coach message: "coach:<kind>" (reminders.dart).
     switch (title) {
       case 'coach:morning' || 'coach:workout' || 'coach:missed':
-        _go(_Tab.workout);
+        _go(_Tab.home); // the plan, the coach's question and Start are all here
+      case 'coach:workout:start' || 'coach:workout:short':
+        _go(_Tab.home);
+        startAsked.value = title.endsWith('short'); // Today starts it when it is on screen
       case 'coach:lunch' || 'coach:dinner':
         _go(_Tab.diet);
       case 'coach:water':
@@ -387,7 +390,8 @@ class _DashboardState extends State<Dashboard> {
           if (goals.any((g) => g['goal'] == r['goal'] && g['startLevel'] == r['level'])) r['goal'] as String: r,
       },
       proteins: (results[1] as List).cast<_Json>(),
-      tier: tierFor(profile['equipment'] as String?, profile['equipment_items'] as List?),
+      // "No added weight" until a doctor clears them, so the moves are the ones without weights, whatever they own.
+      tier: plan['medicalHold'] == true ? Tier.none : tierFor(profile['equipment'] as String?, profile['equipment_items'] as List?),
       assessed: {for (final r in (results[3] as List).cast<_Json>()) r['goal'] as String},
       water: water,
       habits: {for (final r in (results[5] as List).cast<_Json>()) (DateTime.parse(r['day'] as String), r['habit'] as String)},
@@ -400,6 +404,7 @@ class _DashboardState extends State<Dashboard> {
     _shareToday();
     _scheduleReminders(_loaded!);
     try {
+      coachMealSheet = null; // a new plan has new meals
       coachWeekSheet = _weekSheet(_loaded!);
     } catch (_) {} // the coach then says to open Workout; never blocks the dashboard
     return _loaded!;
@@ -449,11 +454,14 @@ class _DashboardState extends State<Dashboard> {
   /// What the coach messages may use (coach_nudges.dart): last week, this one and the next, and what is logged so far.
   Future<NudgeFacts> _nudgeFacts(_Data d, ReminderPrefs settings) async {
     final now = DateTime.now(), today = _day(now), monday = _monday(now);
-    final [sets as List, food as List, water as List] = await Future.wait<dynamic>([
+    final [sets as List, food as List, water as List, raised as List, you as _Json] = await Future.wait<dynamic>([
       supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', _uid).order('performed_on', ascending: false).limit(300),
       supabase.from('food_log').select('day, meal').eq('user_id', _uid).order('day', ascending: false).limit(30),
       supabase.from('water_intake').select('ml').eq('user_id', _uid).gte('taken_at', today.toUtc().toIso8601String()),
+      supabase.from('coach_checkins').select('kind, created_at, answered_at, dismissed_at').eq('user_id', _uid).order('created_at', ascending: false).limit(100),
+      supabase.from('profiles').select('body_type, daily_activity, sleep_hours').eq('id', _uid).single(),
     ]);
+    final noTraining = d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
     final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile)));
     final sessions = <DateTime, NudgeSession>{};
@@ -463,13 +471,14 @@ class _DashboardState extends State<Dashboard> {
       if (s == null) continue;
       final ids = checkInjury(s.ids, d.profile['injuries'] as String?).ids;
       final first = ids.isEmpty ? null : (day == today ? d.swaps[ids.first] : null) ?? ids.first;
-      sessions[day] = (name: (s.goal['name'] ?? s.goal['goal'] ?? 'Your session') as String, first: moveGuide[first]?.name, last: lifts.last[first]);
+      sessions[day] = (name: (s.goal['name'] ?? s.goal['goal'] ?? 'Your session') as String, first: moveGuide[first]?.name.replaceAll(RegExp(r'\s*\(.*?\)'), ''), last: lifts.last[first]);
     }
     final active = [..._logged, ...d.water.keys, for (final h in d.habits) h.$1, for (final f in food) DateTime.parse(f['day'] as String), if (water.isNotEmpty) today]..sort();
     return (
       name: d.name,
       sessions: sessions,
       logged: _logged,
+      questions: questionDays(raised.cast<_Json>(), _planSince, now, aboutKnown: you.values.every((v) => v != null), noTraining: noTraining),
       active: active.lastOrNull,
       since: _planSince,
       best: lifts.best == null ? null : '${moveGuide[lifts.best!.id]?.name ?? 'Your lift'}, ${lifts.best!.kg}',
@@ -480,7 +489,8 @@ class _DashboardState extends State<Dashboard> {
       waterMl: water.fold(0, (n, r) => n + (r['ml'] as int)),
       // Fixed water reminders chosen: the coach adds none.
       waterTarget: settings.waterEveryH != null ? 0 : waterTarget(d.profile),
-      noTraining: d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy'),
+      short: (d.input['sessionMinutes'] as int? ?? 60) > starterMinutes,
+      noTraining: noTraining,
     );
   }
 
@@ -632,6 +642,9 @@ class _DashboardState extends State<Dashboard> {
                 child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_onBar(_tab) ? null : () => _go(_Tab.home)), child: _body(context)),
               ),
             ),
+            // Out of sight until the Food tab has been open today: the coach answers "What should I eat today?" with these meals.
+            if (_loaded case final d? when _tab != _Tab.diet && _offlineAt == null && !(coachMealSheet?.contains('(today)') ?? false))
+              Offstage(child: TickerMode(enabled: false, child: _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () {}, onChanged: () {}))),
             if (_coachOpened)
               Offstage(offstage: _tab != _Tab.coach, child: TickerMode(enabled: _tab == _Tab.coach, child: const CoachScreen(inTab: true))),
           ]),
@@ -674,7 +687,7 @@ class _DashboardState extends State<Dashboard> {
                 goalByDay: _goalByDay,
                 onSwitch: (goals) => _editGoals(context, d.plan, goals: goals),
               ),
-            _Tab.diet => _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () => _open(_Tab.hydration), onOpenDiary: () => _open(_Tab.foodDiary), onChanged: () => setState(() { _data = _load(); })),
+            _Tab.diet => _DietScreen(data: d, onOpenKitchen: () => _open(_Tab.protocol), onAddWater: _addWater, onOpenWater: () => _open(_Tab.hydration), onOpenDiary: () => _open(_Tab.foodDiary), onChanged: () => setState(() { _data = _load(); })),
             _Tab.protocol => _ProtocolScreen(data: d, onEditGoals: () => _editGoals(context, d.plan), onSaved: () => setState(() { _data = _load(); })),
             _Tab.profile => _ProfileScreen(
                 data: d,
@@ -1097,8 +1110,9 @@ class _Grow extends StatelessWidget {
 }
 
 /// Handbook chapters for Today's read: training ones on a training day, recovery and food ones on a rest day.
-List<String> readsFor({required bool trainingDay}) => trainingDay
-    ? const ['progressive-overload', 'exercise-science', 'protein', 'deload-week', 'plateaus']
+/// In the first weeks ([fresh]) none about easing off or a stall: a beginner on day one was given "Deload week".
+List<String> readsFor({required bool trainingDay, bool fresh = false}) => trainingDay
+    ? fresh ? const ['exercise-science', 'progressive-overload', 'protein'] : const ['progressive-overload', 'exercise-science', 'protein', 'deload-week', 'plateaus']
     : const ['sleep-guide', 'hydration', 'nutrition-fundamentals', 'calories-body-composition', 'supplements-guide'];
 
 /// One chapter a day from [slugs], rotating by date, picked from the ones the Handbook has. Hidden when none load.

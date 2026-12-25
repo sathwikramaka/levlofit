@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   nextPace, plannedDays,
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, DAY_LINE, dayAdvice, withoutDayLines, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
-  stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, foodAnswers,
+  stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, START_POINT, foodAnswers,
 } from './checkins.ts';
 import { readFileSync } from 'node:fs';
 
@@ -230,7 +230,7 @@ test('about you: where they start, their day and their sleep, once, after the fi
   const build = blank.questions[0];
   assert.ok(build.options!.some((o) => o.value === 'slim_soft' && /skinny fat/.test(o.label)));
   assert.ok(!build.options!.some((o) => /ecto|meso|endo/i.test(o.label)), 'no somatotype theory');
-  assert.deepEqual(cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: 'active', sleepHours: 7 } }).questions.map((q) => q.id), ['build']);
+  assert.deepEqual(cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: 'active', sleepHours: 7 } }).questions.map((q) => q.id), ['build', 'obstacle']);
   assert.deepEqual(cleanAnswers(blank, { build: 'slim_soft', activity: 'sedentary', sleep_hours: '6.5' }), { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 });
   assert.deepEqual(cleanAnswers(blank, { build: 'ectomorph' }), {}, 'only the listed builds');
   const e = applyAnswers('about_you', { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] });
@@ -239,11 +239,31 @@ test('about you: where they start, their day and their sleep, once, after the fi
 
   const none = { bodyType: null, dailyActivity: null, sleepHours: null };
   const start = base({ levelTests: [], past: [], workouts: [] });
-  assert.ok(!kinds({ ...start, about: none }).includes('about_you'), 'not before a session is logged');
+  assert.ok(!kinds({ ...start, about: none, planCreatedAt: `${day(0)}T08:00:00Z` }).includes('about_you'), 'not on day one');
+  assert.ok(kinds({ ...start, about: none, planCreatedAt: `${day(-1)}T08:00:00Z` }).includes('about_you'), 'the next day, trained or not (2026-12-25)');
   assert.ok(kinds({ ...start, about: none, workouts: sessions([-1]) }).includes('about_you'));
   assert.ok(!kinds({ ...start, about: { bodyType: 'lean', dailyActivity: 'light', sleepHours: 8 }, workouts: sessions([-1]) }).includes('about_you'), 'all known');
   assert.ok(!kinds({ ...start, workouts: sessions([-1]) }).includes('about_you'), 'unknown facts (older loader): never asked');
   assert.ok(!kinds({ ...start, about: none, workouts: sessions([-1]), past: [{ kind: 'about_you', created_at: day(-5), answered_at: null, dismissed_at: day(-4) }] }).includes('about_you'), 'a "not now" is respected');
+});
+
+test('the first week asks one thing a day whether or not anything is logged, and waits after two "Not now" (2026-12-25)', () => {
+  const about = { bodyType: 'average', dailyActivity: 'light', sleepHours: 7 };
+  const at = (d: number, over: Partial<CheckinFacts> = {}) => base({ planCreatedAt: `${day(-d)}T08:00:00Z`, levelTests: [], tests: [], workouts: [], about, past: [{ kind: 'food_setup', reason: FOOD_START, created_at: day(-d), answered_at: day(-d), dismissed_at: null }], ...over });
+  assert.ok(!kinds(at(1)).includes('extras_body'));
+  assert.ok(kinds(at(2)).includes('extras_body'), 'where you start, on day 3');
+  assert.ok(!kinds(at(40)).includes('extras_body'), 'not weeks later');
+  assert.ok(kinds(at(4)).includes('food_setup'), 'budget and cooking time without a food log');
+  const no = (d: number) => ({ kind: 'level_test' as const, created_at: day(d), answered_at: null, dismissed_at: day(d) });
+  assert.ok(!kinds(at(2, { past: [no(-1), no(0)] })).includes('extras_body'), 'two "Not now": it waits');
+  const card = cardFor('extras_body', { levelTests: [], daysPerWeek: 3 }, START_POINT);
+  assert.deepEqual(card.questions.map((q) => q.id), ['waist', 'photos']);
+  assert.deepEqual(cardFor('extras_body', { levelTests: [], daysPerWeek: 3, pregnant: true }, START_POINT).questions.map((q) => q.id), ['photos']);
+  const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] };
+  assert.equal(applyAnswers('extras_body', { photos: 'yes', waist: 90 }, ctx).next, 'start_photos');
+  const e = applyAnswers('about_you', { obstacle: 'time' }, ctx);
+  assert.match(e.note, /Only 25 min/);
+  assert.equal(e.rebuild, false, 'nothing to rebuild for');
 });
 
 test('proactive coach: a stalled weight on a cut offers one bounded food step, applied only when the plan was kept (2026-12-22)', () => {
@@ -333,6 +353,11 @@ test('the coach brief states only what was logged and keeps health answers out',
   assert.match(text, /DUE CHECK-IN: How did your first week go\?/);
   assert.doesNotMatch(text, /diabetes/);
   assert.match(coachBrief({ facts: base(), due: null }), /No session logged yet/);
+  // The privacy page: body type, measurements and photos never reach the AI provider (2026-12-25).
+  const told = (kind: 'about_you' | 'extras_body', answers: Record<string, unknown>) => ({ kind, created_at: day(-1), answered_at: day(-1), dismissed_at: null, answers });
+  const kept = coachBrief({ facts: base({ past: [told('about_you', { build: 'slim_soft', obstacle: 'time' }), told('extras_body', { waist: 84, photos: 'yes' })] }), due: null });
+  assert.match(kept, /Answered about you/);
+  assert.doesNotMatch(kept, /slim_soft|build|obstacle|84|photos/);
 });
 
 test('live test fixes: one plank cannot place a beginner high; levels follow experience; easier variant assumed', () => {

@@ -15,6 +15,7 @@ const INDEX: Entry[] = [
   { title: "In the gym", hint: "Home", href: "/#gym", words: "inside the app features workout muscle map progress sets rest timer" },
   { title: "Is the coach a person?", hint: "FAQ", href: "/#faq", words: "levlofit ai assistant chat bot doctor" },
   { title: "Allergies and intolerances", hint: "FAQ", href: "/#faq", words: "lactose gluten peanut" },
+  { title: "Health conditions", hint: "FAQ", href: "/#faq", words: "kidney diabetes heart pregnancy doctor illness" },
   { title: "Delete your account", hint: "Legal", href: "/delete-account", words: "remove data erase" },
   { title: "Privacy policy", hint: "Legal", href: "/privacy", words: "data personal information dpdp groq supabase delete" },
   { title: "Terms and conditions", hint: "Legal", href: "/terms", words: "rules use medical liability" },
