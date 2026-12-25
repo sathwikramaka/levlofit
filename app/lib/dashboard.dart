@@ -966,8 +966,6 @@ class _FewerDaysCardState extends State<_FewerDaysCard> {
     return _Tile(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Plan fit', style: monoLabel(context)),
-        const SizedBox(height: 4),
         Text('Try ${o.suggested} training ${o.suggested == 1 ? 'day' : 'days'} a week?', style: t.titleMedium),
         const SizedBox(height: 4),
         Text('The last three weeks you trained $weeks days, and your plan has ${widget.planned}. A plan that fits your week is '
@@ -1223,8 +1221,6 @@ List<Widget> _fuelDetails(BuildContext context, _Json plan, List<_Json> proteins
         ]),
       );
   return [
-    Text('Fuel, daily', style: monoLabel(context)),
-    const SizedBox(height: 6),
     Text('${food['energyKcal']} kcal', style: t.headlineMedium),
     Text('Your daily target. Maintenance is what keeps your weight steady; the target adds your goal.', style: t.bodySmall?.copyWith(color: muted)),
     const SizedBox(height: 12),

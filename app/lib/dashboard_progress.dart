@@ -194,7 +194,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
   }
 
   Future<void> _logBody({required bool tape}) async {
-    final fields = tape ? _measureFields : const [('weight_kg', 'Weight, kg'), ('body_fat_pct', 'Body fat %, only from a real measurement')];
+    final fields = tape ? _measureFields : const [('weight_kg', 'Weight, kg'), ('body_fat_pct', 'Body fat %, if you had it measured')];
     final lastWeight = _body.lastWhere((b) => b['weight_kg'] != null, orElse: () => const {})['weight_kg'];
     // Every field starts empty: a pre-filled last weight would be saved as a new reading when only body fat is logged.
     final controllers = {for (final (k, _) in fields) k: TextEditingController()};
@@ -211,8 +211,6 @@ class _ProgressScreenState extends State<_ProgressScreen> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tape ? 'Measurements' : 'Weigh-in', style: monoLabel(sheet)),
-                  const SizedBox(height: 6),
                   Text(tape ? 'Log measurements' : 'Log your weight', style: t.titleLarge),
                   const SizedBox(height: 4),
                   Text(

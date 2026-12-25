@@ -105,8 +105,6 @@ class _BodyCheckCardState extends State<BodyCheckCard> {
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Body check, optional', style: monoLabel(context)),
-        const SizedBox(height: 8),
         Text('Get posture notes and training focus from one photo.', style: t.titleMedium),
         const SizedBox(height: 4),
         Text('Only if you want to. Nothing is saved.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
