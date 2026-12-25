@@ -439,6 +439,49 @@ See a doctor if the pain stops you from normal things, if a muscle cramp lasts l
     source: 'NHS, period pain; NHS, leg cramps',
   },
   {
+    id: 'leg-cramps', need: [/\bcramps?\b|\bcramping\b/, /\b(?:calf|calves|legs?|foot|feet|thighs?|hamstrings?)\b/, /\b(?:night|sleep\w*|bed|do|stop|avoid|prevent|why|help|get|keep)\b/], words: 'cramp cramps cramping calf calves leg legs foot feet thigh thighs hamstring hamstrings night nights sleep sleeping bed bedtime stop avoid prevent rid keep keeps wake waking up muscle painful',
+    not: /\b(?:walk\w*|swell\w*|swollen|numb\w*|pregnan\w*|hot|red|one leg|chest|periods?|stomach|now|today|run|running|gym|train\w*|work-?out)\b/, anyone: true,
+    fact: 'Leg cramps at night: calf stretches through the day and before bed may make them fewer; in a cramp stretch, massage or stand on the leg. Doctor when they disturb sleep, come with numbness or swelling, or last over 10 minutes. Name no salt, electrolytes or sports drink for it.',
+    answer: `**During a cramp:** stretch the muscle slowly and massage it, or stand up and put weight on that leg. Most cramps pass by themselves.
+
+**To get them less often,** stretch your calves. It may not stop them completely, but it can help:
+
+1. Stand facing a wall with your feet flat and your hands on the wall.
+2. Lean forward until you feel the stretch in your calves. Hold for 2 to 3 seconds, then stand up straight.
+3. Repeat for about 5 minutes, three times a day, the last time just before bed.
+
+**See a doctor** if the cramps disturb your sleep, if your legs are also numb or swollen, or if a cramp lasts longer than 10 minutes. Tell them which medicines you take, because some can cause cramps.`,
+    source: 'NHS, leg cramps',
+  },
+  {
+    id: 'walk-after-meal', need: [/\bwalk\w*\b/, /\bafter (?:my |the |a |every |each |eating )?(?:dinner|lunch|breakfast|meals?|eating|food)\b/], words: 'walk walking walks dinner lunch breakfast meal meals eating food short quick slow digestion digest sugar blood sleep',
+    not: /\b(?:pain|weight|fat|lose|calories|kcal|dizzy|cramps?|immediately|soon)\b/, anyone: true,
+    fact: 'A walk after a meal: ten minutes after lunch and dinner adds up in daily steps. In two small studies of healthy young adults, brisk walking after a meal lowered the rise of blood sugar. Do not promise better digestion or less bloating.',
+    answer: `Yes. Ten minutes after lunch and dinner is one of the easiest ways to add steps to your day.
+
+There is a second gain. In two small studies with healthy young adults, a brisk half-hour walk that began 15 minutes after the start of a meal made the rise in blood sugar smaller.
+
+Start with ten easy minutes after dinner. More is fine when you like it.`,
+    source: 'Levlofit Handbook, Daily steps; Bellini, Nutrients, 2022',
+  },
+  {
+    id: 'stuck', need: [/\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/, /\b(?:bench(?: press)?|squats?|deadlifts?|press|lifts?|rows?|curls?|pull-?ups?|strength|exercises?|weights?)\b/], words: 'stuck plateau plateaued plateauing stall stalled stalling same not going increasing improving progressing moving bench press squat squats deadlift deadlifts overhead shoulder lift lifts row rows curl curls pull-up pull-ups pullup pullups strength exercise exercises weight weights since last past two three four change break through increase been has have at',
+    not: /\b(?:pain|hurts?|scale|fat|belly|body ?weight|my weight|lose|losing|loss|gain\w*|kgs?|kilos?|diet|calories)\b/,
+    fact: 'One lift flat for weeks while others rise: a problem of that exercise. Most lifts flat: recovery, so do less, not more. Check sleep, food, missed sessions and effort first; do not replace the plan.',
+    answer: `First look at your other lifts, because the answer is a different one:
+
+**Only this one is stuck.** Check these in order, and change one thing at a time:
+1. **The step is too big.** Add reps at the same weight, or use the smallest plates your gym has.
+2. **Your range got shorter** as the weight went up. Go back to the full movement with a little less weight.
+3. **Your form has drifted.** Film a set from the side and compare it with an older one.
+4. **Your sets end too early.** You should have only 1 to 3 good reps left at the end.
+
+**Most lifts are stuck.** Then it is recovery. Do fewer sets for a week or two, and look at your sleep and your food.
+
+Slower progress than in your first months is normal. One bad session means nothing, and a whole new plan is rarely the fix.`,
+    source: 'Levlofit Handbook, Breaking through plateaus',
+  },
+  {
     id: 'iron-tablets', need: [/\biron\b/, /\b(?:tablets?|supplements?|pills?|capsules?)\b/], words: 'do i need iron tablets tablet supplements supplement pills pill capsules capsule as a an vegan vegetarian should can take taking is are it good safe for me to woman women man the what about if train training',
     not: /\b(?:pregnan\w*|deficien\w*|anaemi\w*|anemi\w*|child\w*|ferritin|haemoglobin|hemoglobin|period)\b/,
     fact: 'Iron tablets: not on a guess; most people get enough from food; a blood test shows a shortage; high doses can harm.',
@@ -1251,6 +1294,16 @@ function conditionAnswer(t: string, conditions: string[]): string | null {
 
 *Source: MedlinePlus, fasting for a blood test.*`;
   if (conditions.includes('diabetes')) {
+    if (/\b(?:empty stomach|khali pet|fasted|without (?:eating|food|breakfast)|before breakfast)\b/.test(t) && TRAINING.test(t)) return `Ask your doctor before you do that. It depends on your medicine.
+
+- **With insulin, or tablets that make your body release more insulin,** training and a missed meal can both push your blood sugar too low. Do not train without eating until your doctor has said how.
+- **Without those medicines** a low is much less likely. Still ask once, and start with an easy session.
+
+**Check your blood sugar before you start,** and again afterwards. If it is low, treat that first and do not train.
+
+**Shaky, sweaty or confused in a session?** Stop, check, and take something sugary right away.
+
+*Source: American Diabetes Association, blood glucose and exercise; Diabetes UK, blood sugar levels and exercise.*`;
     // "Is that ok for my sugar?" after a meal idea.
     if (/^(?:and |but )?(?:is|are|will) (?:that|it|this|these|they)\b.{0,20}\b(?:my )?(?:blood )?(?:sugar|diabetes)\W*$/.test(t)) return `I cannot promise that: how a meal acts on your sugar depends on the portion, your medicine and you. Your own reading tells you.
 

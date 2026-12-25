@@ -384,3 +384,25 @@ test('live v99: deadlift form and the warm-up of one lift are checked answers, a
   ] as const) { const r = await ask('rohan', 'none', say); assert.match(r.reply, want, say); assert.equal(r.calls, 0, say); }
   assert.doesNotMatch((await ask('rohan', 'none', 'My back hurts, how do I deadlift correctly?')).reply, /Push the floor away/);
 });
+
+test('live v100: cramps at night, a walk after dinner, a stuck lift, travel food and training unfed are checked answers', async () => {
+  for (const [who, q, want] of [
+    ['priya', 'I get cramps in my calves at night, what can I do?', /stretch your calves[^]*NHS, leg cramps/], ['rohan', 'Why do I get leg cramps when I sleep?', /During a cramp/],
+    ['rohan', 'Is walking after dinner good for me?', /^Yes\. Ten minutes[^]*Bellini/], ['farah', 'Should I walk after meals?', /^Yes\. Ten minutes/],
+    ['rohan', 'My bench press has been stuck at the same weight for a month, what do I change?', /Only this one is stuck[^]*Breaking through plateaus/],
+    ['rohan', 'I am travelling by train for two days, what food should I carry?', /Pack:\*\* roasted chana, peanuts/], ['priya', 'I am travelling by train for two days, what food should I carry?', /^A journey needs(?![^]*(?:, peanuts|meat|fish))[^]*cooked food or dairy that[^]*With your peanut allergy/], ['farah', 'Can I do my workout on an empty stomach in the morning?', /^Ask your doctor before you do that/],
+  ] as const) { const r = await ask(who, 'none', q); assert.match(r.reply, want, q); assert.doesNotMatch(r.reply, /salt|electrolyte|digestion/i, q); }
+  const { commonAnswer } = await import('../_shared/common-answers.ts'), say = (q: string) => commonAnswer(q, { health: false, conditions: [], names: () => false });
+  for (const q of ['My weight is stuck, what do I do?', 'My calf cramps when I walk', 'My leg is swollen and cramps at night', 'Is walking after dinner enough to lose weight?']) assert.doesNotMatch(say(q) ?? '', /Only this one|During a cramp|Ten minutes/, q);
+  assert.doesNotMatch(say('What food should I carry on a trip?', /peanut/i) ?? '', /peanut/i);
+});
+
+test('live v100: nothing is left hanging where a list was cut, and more protein is never less', async () => {
+  const { withoutOrphans, withoutLessProtein } = await import('../_shared/red-flags.ts'), { withoutEarlyReview } = await import('../_shared/coach-context.ts');
+  assert.equal(withoutOrphans('Eat.\n**Example dinner:**\n- 2 rotis\n- dal\n- curd', 'Eat.\n**Example dinner:**\n- 2 rotis'), 'Eat.');
+  const whole = 'Eat.\n**Example dinner:**\n- 2 rotis\n- dal'; assert.equal(withoutOrphans(whole, whole), whole);
+  assert.equal(withoutOrphans('Eat.\nYour planned meals', 'Eat.\nYour planned meals'), 'Eat.');
+  assert.equal(withoutLessProtein('1. **Swap** paneer for tofu, 10 g less protein\n2. Add dal', 'How do I get more protein into it?'), '1. Add dal');
+  assert.equal(withoutEarlyReview('Walk.\n**Check-in:** How did the walk feel today, and did you notice any change?', 'Is walking good?', true), 'Walk.');
+  assert.match(withoutEarlyReview('How did the walk feel today?', 'I walked after dinner', true), /walk feel/);
+});

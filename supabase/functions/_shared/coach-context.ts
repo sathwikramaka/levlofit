@@ -477,7 +477,8 @@ export function busyAnswer(message: string, terms: string[], injured: boolean, e
     const pack = fits(['roasted chana', 'peanuts', 'almonds', 'bananas or apples', 'plain roti or thepla']), buy = fits(['dal and rice', 'sealed curd', 'packed milk', ...(eatsEggs ? ['freshly cooked eggs'] : [])]);
     return ['A journey needs a simple version of your plan, not the whole plan.',
       [...(pack.length ? [`- **Pack:** ${pack.join(', ')}. They keep without a fridge.`] : []), ...(buy.length ? [`- **Buy on the way:** ${or(buy)}, hot or sealed. Have one protein food at each meal.`] : []),
-        '- **Leave out:** cooked food, meat, fish or dairy that has stood in the heat for hours.', '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
+        // Only what they eat: "meat, fish" to a vegetarian made the last check hide the whole answer (live v100).
+        `- **Leave out:** ${or(['cooked food', ...fits(['meat', 'fish', 'dairy'])])} that has stood in the heat for hours.`, '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
       `**Training:** a couple of days off costs you nothing. ${injured ? 'Walk a little and stretch when you can, only as far as nothing hurts.' : 'Walk a little when you can. If you have a room, do 10 minutes of squats, push-ups against a table and planks.'} When you are back, go on with your next planned session; after more than a week away, start a little lighter.`].join('\n\n');
   }
   if (/\b(?:exams?|deadlines?|very little time|no time|too busy|hardly any time)\b/i.test(message) && /\b(?:least|minimum|enough|how do i (?:keep|stay|manage|train)|what (?:can|should|do) i do)\b/i.test(message) && !/\b(?:eat\w*|foods?|cook\w*|meals?|today|tonight)\b/i.test(message))
@@ -567,7 +568,9 @@ export function withoutFalseLogged(reply: string, message: string, logged: boole
 export function withoutEarlyReview(reply: string, message: string, logged: boolean | null): string {
   // "How did the added protein feel in your evening meal?" about advice it has just given (live v98).
   reply = reply.split('\n').flatMap((l) => {
-    const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !(/\bhow did (?:the|this|that|your) (?:added|new|extra|warm-?up|(?:evening|next) meal|swap|change)\b[^?]*\?/i.test(s)));
+    const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !(/\bhow did (?:the|this|that|your) (?:added|new|extra|warm-?up|(?:evening|next) meal|swap|change)\b[^?]*\?/i.test(s)
+      // "How did the walk feel today?" to someone who asked whether to walk (live v100).
+      || !/\b(?:walked|did|done|went|finished|was|felt)\b/i.test(message) && /\bhow did (?:the|this|that|your) (?:[a-z-]+ ){0,2}walk (?:feel|go)\b[^?]*\?/i.test(s)));
     return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('').replace(/check-in/i, '')) ? [kept.join(' ')] : [];
   }).join('\n').trim() || reply;
   if (logged !== false || FINISHED.test(message) || /\b(?:did|finished|done|completed|trained|was|were|felt|went|skipped|missed)\b[^.?!]*\b(?:work-?out|session|gym|training)\b|\b(?:work-?out|session|gym|training)\b[^.?!]*\b(?:did|done|was|were|felt|went|finished|over)\b/i.test(message)) return reply;
