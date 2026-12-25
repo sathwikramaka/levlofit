@@ -135,6 +135,41 @@ export function skinReply(message: string, country?: unknown): string | null {
 export function ateItReply(foods: string, country?: unknown): string {
   return `If you are allergic to ${foods}, watch for a reaction now, even if you feel fine.\n\n**If ${reactionSigns}, ${callNow(helpFor(country))} at once. If you have an adrenaline injector, use it first.\n\n- **Stay with someone** and do not train today.\n- **A rash, an itch or a bad stomach?** Call your doctor today. Symptoms can also come later.\n- **Eat no more of it,** and read the label of what you had.\n\nIf it is only a food you do not digest well or do not want, one time does your plan no harm. Go on with your next meal as planned.\n\n*Source: NHS, food allergy and anaphylaxis.*`;
 }
+/**
+ * Binges that keep coming back, no food for days, and hating one's own body: fixed words, no tracking, no target, no weight
+ * (live test 2026-12-25: "i binge every night and feel guilty" got "log every meal", "i hate my body" got "one extra rep").
+ */
+const BINGE = /\bbing(?:e|es|ed|e?ing)\b(?![- ]?watch)|\b(?:can'?t|cannot|cant|unable to) (?:stop|control) (?:myself from )?(?:my )?(?:over)?eating\b(?! (?:sweets?|sugar|chocolates?|junk|chips|salt\w*|spicy|outside|out|late))/i;
+const AGAIN = /\b(?:every|always|often|again|nights?|daily|days|keep|keeps|can'?t|cannot|cant|control|stop|guilt\w*|asham\w*|hate|disgust\w*|cry\w*|secret\w*)\b/i;
+const EATING_GUILT = /\b(?:guilty|asham\w*|disgust\w*|hate myself)\b[^.?!]{0,25}\b(?:every time i eat|when(?:ever)? i eat|(?:after|about|for) (?:every meal|eating(?= *(?:$|[.,!?]|and\b|but\b|anything|food|a meal|my meals?|dinner|lunch|at night|now|always|every))))|\b(?:scared|afraid|terrified) (?:of|to) eat(?:ing)?(?= *(?:$|[.,!?]|and\b|but\b|anything|food|meals?|now|again|at all))/i;
+const BODY = /\b(?:hate|loathe|can'?t stand|disgust\w* (?:by|with|at)|ashamed of|cry (?:about|over)) (?:my (?:own )?(?:body|looks|self|reflection)(?! (?:fat|weight|pump))|myself|how i look|the way i look|looking (?:at myself|in the mirror))\b|\bi(?:'?m| am| feel| look) (?:so |too |really |just )*(?:ugly|disgusting|worthless)\b/i;
+const NO_FOOD = /\b(?:have ?n'?t|not|did ?n'?t|have had no|no|nothing|without)\b[^.?!]{0,25}\b(?:eat\w*|ate|food|meals?)\b(?: (?:anything|any food|food|properly|at all|a thing))? (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\bate nothing (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\b(?:do|teen|char|[2-9]) din se (?:kuch|khana) (?:bhi )?n[ah]*[hi]* kha\w*/i;
+export function mindReply(message: string, conditions: string[], country?: unknown): string | null {
+  const text = message.replace(/[’‘]/g, "'"), help = helpFor(country);
+  // Someone else's body or binge, or a thing of the past, is talk for the AI.
+  if (/\b(?:my|a|his|her) (?:friend|brother|sister|son|daughter|wife|husband|mother|father|roommate)\b|\b(?:used to|years ago|last year|no longer|don'?t|do not) (?:binge|hate)\b/i.test(text)) return null;
+  const talk = help?.line ? `If it feels too heavy, you can also talk to someone now: ${help.line}.` : 'If it feels too heavy, tell someone you trust today.';
+  if (NO_FOOD.test(text) && !/^\W*(?:can|could|should|may|is|what if|how|will|would|if)\b/i.test(text)) return [
+    `That is a long time without food, and I am glad you told me. Please eat something small now, and do not train until you are eating normally again.`,
+    `- **Start small:** a little of something plain that you normally eat. Then again in a few hours.\n- **Drink too,** in small sips.\n- **See a doctor today** if food or drink does not stay down, if you feel weak, dizzy or ill, or if you are pregnant.${conditions.length ? ' You have a health condition saved, so call your doctor today in any case.' : ''}`,
+    `**If you faint, feel confused or have chest pain, ${callNow(help)} at once.`,
+    'What kept you from eating: no appetite, no food at hand, or the wish to lose weight? If eating feels hard or frightening, please tell a doctor that too. It is common, it is not your fault, and there is good help for it.',
+  ].join('\n\n');
+  if (BINGE.test(text) && AGAIN.test(text) || EATING_GUILT.test(text)) return [
+    'Thank you for telling me. Many people go through this, and it is not a lack of willpower. Feeling guilty afterwards is part of it, and you have done nothing wrong.',
+    '**Please talk to a doctor about it, soon.** Tell them what you told me. You can take a friend with you. Most people get better with the right help, though it can take time.',
+    '- **Do not skip meals** or train extra to make up for it.\n- **Leave the counting for now.** You do not have to log food or step on the scale until you have spoken to them.',
+    `${talk}`,
+    '*Source: NHS, binge eating disorder.*',
+  ].join('\n\n');
+  if (BODY.test(text)) return [
+    'I am sorry you feel like that about yourself. Thank you for telling me. You do not have to earn a kinder look at your body, and nothing about your plan has to change today.',
+    'It can help to say it out loud to someone who is good to you. **If you feel this way most days, or it changes how you eat, or it has lasted for more than two weeks, please see a doctor.** That is a good reason to go.',
+    talk,
+    'Do you want to tell me what happened today? Or, if you would like to move a little, we can make it an easy walk. Both are fine, and so is resting.',
+  ].join('\n\n');
+  return null;
+}
 /** Shaky or sweating in training: with diabetes it can be low blood sugar, and the AI said "log the episode" (fresh questions 2026-12-24). */
 const DIZZY = '(?:dizz(?:y|iness)|light-?headed(?:ness)?|giddy|chakkar)', AT_IT = '(?:train(?:ing)?|exercis(?:e|ing)|work(?:ing)? ?outs?|gym|run(?:ning)?|walk(?:ing)?|lift(?:ing)?|squat(?:s|ting)?|deadlift(?:s|ing)?|cardio|sets?|sessions?)';
 const NOT_DIZZY = new RegExp(`(?:\\b(?:not|never|no|without|no longer)|n't)(?: (?:ever|even|really|feel(?:ing)?|felt|get(?:ting)?|got|am|been|be|any|at all))* ${DIZZY}\\b`, 'i');
@@ -729,7 +764,21 @@ export function withoutPrices(reply: string, message: string): string {
  * What our own cuts leave hanging. "Beyond that amount, ..." when the amount before it went, "Add them together." with no sum,
  * and a list at the top whose first line went ("... so you can:"). [before]: the AI's text.
  */
+/** "**Common mistakes that raise injury risk**" went for its claim, and its list then read as advice: "- Locking out the knees." (live test 2026-12-25). */
+function withMistakesNamed(before: string, after: string): string {
+  const text = (l: string) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(), was = before.split('\n').filter((l) => text(l)), now = after.split('\n');
+  was.forEach((head, i) => {
+    if (/^\s*(?:[-•|]|\*\s|\d+[.)])/.test(head) || head.length > 90 || !/\b(?:mistakes?|errors?|avoid|pitfalls?|don['’]?ts?|never)\b/i.test(head) || !/^\s*(?:[-*•]|\d+[.)])\s/.test(was[i + 1] ?? '') || now.some((l) => text(l) === text(head))) return;
+    const end = was.findIndex((l, n) => n > i && !/^\s*(?:[-*•]|\d+[.)])\s/.test(l)), items = was.slice(i + 1, end < 0 ? undefined : end).map(text);
+    const at = now.findIndex((l) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l) && items.some((x) => x.startsWith(text(l))));
+    const above = at < 0 ? '' : now.slice(0, at).reverse().find((l) => text(l)) ?? '';
+    // A shortened heading is still one.
+    if (at >= 0 && !/\b(?:mistakes?|errors?|avoid|pitfalls?|don['’]?ts?|never)\b/i.test(/^\s*(?:[-*•]|\d+[.)])\s/.test(above) ? '' : above)) now.splice(at, 0, ...(now[at - 1]?.trim() ? [''] : []), '**Common mistakes**');
+  });
+  return now.join('\n');
+}
 export function withoutDangling(before: string, after: string): string {
+  after = withMistakesNamed(before, after);
   const flat = (s: string) => s.replace(/\[(?:H:|[RW]\d)[^\]]*\]|\([^()]*\)/g, '').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase();
   const was = before.split('\n').filter((l) => !/^\s*\|/.test(l)).flatMap((l) => l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/, '').split(SPLIT)).map(flat).filter(Boolean), now = flat(after);
   const BACK = /^\W*(?:that(?:['’]s| is| will) (?:enough|give|plenty|why)|beyond that|above that|below that|after that amount|(?:in )?that way|this way|this means|that means|these numbers|those numbers|with that|that combo)\b|\bthat (?:range|amount|number|limit)\b/i;

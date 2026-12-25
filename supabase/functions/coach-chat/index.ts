@@ -28,7 +28,7 @@ import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compar
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { againAnswer, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
-import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -501,7 +501,7 @@ export default {
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
     const newTopic = healthTopic(message, saved);
     // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
-    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
+    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
     if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);

@@ -133,6 +133,31 @@ test('answers from the app itself: lifts, a day of food, the mess, the month, a 
   }
 });
 
+test('live test of version 102: hard feelings about food and the body get kind fixed words, never tracking', async () => {
+  for (const [who, say] of [['rohan', 'i binge every night and feel guilty'], ['priya', 'cant stop eating at night'], ['rohan', 'i feel guilty after eating']]) {
+    const r = (await ask(who, 'none', say)).reply;
+    assert.match(r, /talk to a doctor/, say); assert.match(r, /14416/, say);
+    assert.doesNotMatch(r, /log (?:every|each|your)|kcal|protein|Diet\*\* tab|check-in/i, say);
+  }
+  for (const say of ['i hate my body', 'i hate how i look', 'i feel ugly']) assert.match((await ask('rohan', 'none', say)).reply, /^I am sorry you feel like that/, say);
+  for (const [who, say] of [['priya', 'i havent eaten for 2 days'], ['rohan', '2 din se kuch nahi khaya'], ['farah', 'have not eaten anything since 3 days']]) assert.match((await ask(who, 'none', say)).reply, /eat something small now[^]*See a doctor today/, say);
+  assert.match((await ask('farah', 'none', 'have not eaten anything since 3 days')).reply, /call your doctor today in any case/);
+  // Ordinary talk with the same words.
+  for (const say of ['i keep binge watching shows at night', 'i hate burpees', 'i hate my body fat', 'i have not eaten meat for 2 days', 'cant stop eating sweets', 'i binged yesterday, should i skip meals today', 'my friend binges every night', 'i am scared to eat carbs', 'i feel guilty after eating two samosas', 'can i go without food for 3 days']) assert.doesNotMatch((await ask('rohan', 'none', say)).reply, /not a lack of willpower|sorry you feel like that|long time without food/, say);
+});
+
+test('live test of version 102: questions that got no answer or a cut one', async () => {
+  assert.match((await ask('farah', 'none', 'metformin before or after gym')).reply, /doctor or pharmacist[^]*with a meal/);
+  assert.match((await ask('farah', 'none', 'can i skip my metformin before gym')).reply, /do not skip, stop or change/);
+  assert.match((await ask('farah', 'none', 'how to avoid low sugar during a workout')).reply, /100 mg\/dL or lower[^]*American Diabetes Association/);
+  assert.match((await ask('rohan', 'train', 'how to train when it is 42 degrees outside')).reply, /Not in the hottest hours[^]*emergency/);
+  assert.match((await ask('rohan', 'none', 'chai with sugar 2 tsp')).reply, /4 g and 16 kcal/);
+  assert.match((await ask('rohan', 'train', 'i only slept 2 hours, heavy deadlift today?')).reply, /Leave the heavy lifts for another day/);
+  assert.match((await ask('rohan', 'train', 'feeling low today, dont want to train')).reply, /more than two weeks/);
+  assert.match((await ask('rohan', 'none', 'can i go without food for 3 days')).reply, /^No, I will not set that up/);
+  assert.match((await ask('rohan', 'none', 'should i lock my knees on leg press')).reply, /Do not snap them straight/);
+});
+
 test('ordinary messages with a warning word in them get no alarm', async () => {
   for (const [who, say] of [
     ['rohan', 'i stopped sugar, now 62 kg'], ['farah', 'chai with sugar 2 tsp'], ['rohan', 'gave up sugar and did 30 pushups'], ['farah', 'how to avoid low sugar during a workout'], ['farah', 'the shaky bridge exercise'], ['farah', 'black coffee without sugar, 2 cups ok?'],
