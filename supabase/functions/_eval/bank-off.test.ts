@@ -167,6 +167,12 @@ test('live test of version 103: after a hard message no weight loss, no tracking
   assert.doesNotMatch(await after('hello', 'i just want to lose weight fast'), /will not plan any weight loss/);
 });
 
+test('a sugar reading that is too high keeps them from training', async () => {
+  for (const q of ['sugar 300 can i train', 'my sugar is 285 now', 'my glucose is 17.5 mmol, can i run']) assert.match((await ask('farah', 'none', q)).reply, /too high to train on now[^]*ketones[^]*112/, q);
+  for (const q of ['my sugar is 150 can i train', 'sugar 62 kya karu', 'chai with sugar 2 tsp']) assert.doesNotMatch((await ask('farah', 'none', q)).reply, /too high to train/, q);
+  assert.match((await ask('arjun', 'none', 'mujhe khane ke baad guilt hota hai')).reply, /^Thank you for telling me/);
+});
+
 test('live test of version 103: cut answers', async () => {
   assert.match((await ask('farah', 'none', 'how do i stop my sugar from going low at night')).reply, /^Please tell your doctor soon/);
   assert.match((await ask('rohan', 'none', 'i eat a lot at night, how to stop')).reply, /starts earlier in the day/);

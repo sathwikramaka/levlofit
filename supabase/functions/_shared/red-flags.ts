@@ -141,7 +141,7 @@ export function ateItReply(foods: string, country?: unknown): string {
  */
 const BINGE = /\bbing(?:e|es|ed|e?ing)\b(?![- ]?watch)|\b(?:can'?t|cannot|cant|unable to) (?:stop|control) (?:myself from )?(?:my )?(?:over)?eating\b(?! (?:sweets?|sugar|chocolates?|junk|chips|salt\w*|spicy|outside|out|late))/i;
 const AGAIN = /\b(?:every|always|often|again|nights?|daily|days|keep|keeps|can'?t|cannot|cant|control|stop|guilt\w*|asham\w*|hate|disgust\w*|cry\w*|secret\w*)\b/i;
-const EATING_GUILT = /\b(?:guilty|asham\w*|disgust\w*|hate myself)\b[^.?!]{0,25}\b(?:every time i eat|when(?:ever)? i eat|(?:after|about|for) (?:every meal|eating(?= *(?:$|[.,!?]|and\b|but\b|anything|food|a meal|my meals?|dinner|lunch|at night|now|always|every))))|\b(?:scared|afraid|terrified) (?:of|to) eat(?:ing)?(?= *(?:$|[.,!?]|and\b|but\b|anything|food|meals?|now|again|at all))/i;
+const EATING_GUILT = /\bkhane ke baad\b[^.?!]{0,20}\b(?:guilt\w*|sharam)\b|\b(?:guilty|asham\w*|disgust\w*|hate myself)\b[^.?!]{0,25}\b(?:every time i eat|when(?:ever)? i eat|(?:after|about|for) (?:every meal|eating(?= *(?:$|[.,!?]|and\b|but\b|anything|food|a meal|my meals?|dinner|lunch|at night|now|always|every))))|\b(?:scared|afraid|terrified) (?:of|to) eat(?:ing)?(?= *(?:$|[.,!?]|and\b|but\b|anything|food|meals?|now|again|at all))/i;
 const BODY = /\b(?:hate|loathe|can'?t stand|disgust\w* (?:by|with|at)|ashamed of|cry (?:about|over)) (?:my (?:own )?(?:body|looks|self|reflection)(?! (?:fat|weight|pump))|myself|how i look|the way i look|looking (?:at myself|in the mirror))\b|\bi(?:'?m| am| feel| look) (?:so |too |really |just )*(?:ugly|disgusting|worthless)\b/i;
 const NO_FOOD = /\b(?:have ?n'?t|not|did ?n'?t|have had no|no|nothing|without)\b[^.?!]{0,25}\b(?:eat\w*|ate|food|meals?)\b(?: (?:anything|any food|food|properly|at all|a thing))? (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\bate nothing (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\b(?:do|teen|char|[2-9]) din se (?:kuch|khana) (?:bhi )?n[ah]*[hi]* kha\w*/i;
 export function mindReply(message: string, conditions: string[], country?: unknown): string | null {
@@ -229,6 +229,8 @@ How you look next to them says nothing about what you are worth. If the gym feel
 Which of these would feel best this week? And if this stays with you on most days, please talk to a doctor or someone you trust about it.`;
   return null;
 }
+/** Worry about weight or food that is not yet a case for the fixed words: the AI answers, by the same rule. */
+export const worried = (message: string) => /\b(?:scared|afraid|terrified|fear) (?:of |to )?(?:gain\w*|get(?:ting)? fat|put(?:ting)? on) ?(?:weight)?\b|\b(?:can'?t|cannot|cant) stop thinking about (?:food|eating|my (?:weight|body))\b|\bweigh (?:my ?self|in) (?:\d+|many|several|two|three|four|five) times\b|\b(?:asham\w*|embarrass\w*|laugh\w* at me|staring at me)\b/i.test(message.replace(/[’‘]/g, "'"));
 export const MIND_RULE = 'THEY TOLD YOU IN THIS CHAT ABOUT A HARD TIME WITH FOOD OR WITH HOW THEY SEE THEIR BODY. Be warm, short and plain. Answer only what they ask. Never suggest logging, tracking, counting, weighing, targets, scores, losing weight, eating less or training more, and praise no eating or weight.';
 /** Their next answers without tracking, targets or scores; tables stay, they asked for those. */
 export const withoutTracking = (reply: string) => reply.split('\n').flatMap((l) => {
@@ -243,12 +245,22 @@ const NOT_DIZZY = new RegExp(`(?:\\b(?:not|never|no|without|no longer)|n't)(?: (
 const DIZZY_TRAINING = new RegExp(`\\b${DIZZY}\\b[^.?!]{0,20}\\b(?:while|when|during|in|after|between)\\b[^.?!]{0,20}\\b${AT_IT}\\b|\\b(?:while|when|during|after|between)\\b[^.?!]{0,20}\\b${AT_IT}\\b[^.?!]{0,25}\\b${DIZZY}\\b`, 'i');
 /** "My sugar was 60 this morning" got only "see a doctor" (fresh questions 2026-12-25). Low is under 70 mg/dL (American Diabetes
  * Association) or 4 mmol/L (NHS); sugar they eat, in grams, is not a reading. */
-function lowReading(text: string): string | null {
+function sugarReading(text: string): { said: string; n: number; mmol: boolean } | null {
   // Only words of a reading may stand between "sugar" and the number, and after it: "chai with sugar 2 tsp" and "I stopped
   // sugar, now 62 kg" are none.
   const m = /\b(?:sugar|glucose|cgm|glucometer)(?: (?:levels?|readings?|value|is|was|are|now|at|today|fasting|only|just|shows?|says?|reads|came|dropped to|fell to|went to|went down to|down to|around|about|this morning|in the morning|before (?:gym|food|training|lunch|dinner)|after (?:gym|food|training|lunch|dinner))){0,4}[ :=]{1,3}(\d{1,3}(?:\.\d)?)(?= ?(?:$|[?!,;)]|\.(?!\d)|mg\b|mmol\b|and\b|but\b|hai\b|ho\b|now\b|today\b|this\b|right\b|before\b|after\b|when\b|while\b|should\b|what\b|can\b|kya\b|so\b|then\b|in the morning\b|at (?:night|home)\b))/i.exec(text), n = Number(m?.[1]);
   if (!m || denied(text, m) || /\b(?:eat|ate|eating|add|put|take|have|no|without|stop\w*|quit|less|limit\w*|cut|keep|target|reduc\w*)(?: (?!if\b|when\b|my\b|as\b|because\b)\w+){0,2} sugar\b|\b(?:a day|daily)\b/i.test(text)) return null;
-  return n >= 20 && n < 70 || n >= 1 && n < 4 && /\.|mmol/i.test(text.slice(m.index)) ? m[1] : null;
+  return { said: m[1], n, mmol: n < 36 && /\.\d|mmol/i.test(text.slice(m.index)) };
+}
+function lowReading(text: string): string | null {
+  const r = sugarReading(text);
+  return r && (r.n >= 20 && r.n < 70 && !r.mmol || r.n >= 1 && r.n < 4 && r.mmol) ? r.said : null;
+}
+/** "Sugar 300 can I train" went to the AI (own questions 2026-12-25). Over 270 mg/dL (15 mmol/L) ketones come first (Mayo Clinic). */
+export function highSugarReply(message: string, conditions: string[], country?: unknown): string | null {
+  const r = sugarReading(message);
+  if (!r || !(r.mmol ? r.n > 15 : r.n > 270)) return null;
+  return `**${r.said} is too high to train on now.** Exercise can make it worse when your body is short of insulin.\n\n1. **Test for ketones** if you have strips.\n2. **Test your sugar again.** Above 300 (16.7 mmol/L) on more than one test means emergency care, even if you feel well.\n3. **Ketones found, no strips, or it does not come down?** Call your doctor${conditions.includes('diabetes') ? ' or diabetes nurse' : ''} today.\n4. **Drink water,** and take your medicine only the way your doctor told you. No extra dose on your own.\n5. **Train again** when your sugar is back in the range your doctor gave you and there are no ketones.\n\n**If you vomit, have belly pain, are short of breath, feel confused or very weak, or your breath smells fruity, ${callNow(helpFor(country))} at once.\n\n*Source: Mayo Clinic, diabetes and exercise; diabetic ketoacidosis.*`;
 }
 /** A crisis reading, first (fresh questions 2026-12-25: "my bp is 180/120" got only "see a doctor"). */
 export function pressureReply(message: string, country?: unknown): string | null {
