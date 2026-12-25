@@ -32,8 +32,9 @@ each exercise then needs only its movement and its list of red muscles.
 **Step 1, 2026-12-25: ready for the owner to look at** (`anatomy3` beside the earlier pilot, outside this repository). The
 knees now follow the toes (the man's knees fell outwards before), both figures squat to level thighs with the shins at 30
 degrees, the fingers lie together, the lines between the two heads of the hamstrings, calf and triceps are drawn, and the
-buttocks show in red through the shorts. Render time: about 14 seconds a picture, so about 15 minutes a clip and at least 14
-hours of computer time for all 112 clips. Setting up each movement by hand comes on top; that time is not measured yet.
+buttocks show in red through the shorts. Render time: about 14 seconds a picture, so about 15 minutes for a man and woman pair
+rendered side by side, at least 14 hours of computer time for the 56 pairs. Setting up each movement by hand comes on top; that time is not measured yet. Still to
+improve: a small lump under the man's thigh seen from behind, fingers a little apart, and the buttocks look grey from the front.
 
 **Checks for each clip.** The movement checks already used for the drawn figures (still feet, straight bar path, joint angles,
 no body part through another), a sheet of 8 frames looked at by eye, and the red muscles compared with `moveGuide`.

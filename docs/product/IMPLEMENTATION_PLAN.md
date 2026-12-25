@@ -116,7 +116,7 @@ Status labels are kept apart: Source, Automated, CI, Deployed, Production verifi
 |---|---|
 | Higher-BMI protein rule and other nutrition rules | Qualified dietitian (`docs/legal/OUTSTANDING_REVIEWS.md`) |
 | IFCT food values for revenue | NIN written permission, or replacement |
-| ExerciseDB media for revenue | Paid plan, or own media: plan in `docs/content/EXERCISE_ANIMATIONS.md` (2026-12-25) |
+| ExerciseDB media for revenue | Paid plan, or own media: plan in `docs/content/EXERCISE_ANIMATIONS.md` (2026-12-25); step 1, the figure on the squat, waits for the owner's look; the 55 other exercises are not started |
 | iOS native app | A Mac |
 
 ## 5. Later, only with evidence
