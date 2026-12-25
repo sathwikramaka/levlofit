@@ -6,10 +6,10 @@ summary: Nerves, gym manners, learning lifts, coming back after a break, bad day
 The first weeks decide whether you keep going. Most worries beginners have are common, normal and easy to handle once you know what to expect.
 
 ## Feeling self-conscious
-:: compare What it feels like | What is usually true
-Everyone is watching me. | Most people are focused on their own sets and their phone.
-They are judging how little I lift. | Every strong person started light; many remember being new.
-I do not belong here. | A gym is for anyone who trains, at any level.
+:: compare What is usually true | What it feels like
+Most people are focused on their own sets and their phone. | Everyone is watching me.
+Every strong person started light; many remember being new. | They are judging how little I lift.
+A gym is for anyone who trains, at any level. | I do not belong here.
 ::
 :: steps Making the first visits easier
 Go at quiet hours | Mid-morning or early afternoon is calmer than 6 to 8 pm.

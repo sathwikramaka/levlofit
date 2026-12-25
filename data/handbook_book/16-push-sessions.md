@@ -11,7 +11,7 @@ Think of a session as an ordered set of slots, each with a job. Two arguments su
 **Order.** The ACSM found strength was better when an exercise was trained at the beginning of a session rather than the end. Exercise order did not affect muscle growth. So put what you most want to get stronger at first. {acsm2026}
 **Coverage.** Different exercises can grow different parts of a muscle.
 > evidence: Evidence: emerging
-> In 28 people who trained each leg differently for 8 weeks, leg extensions grew one part of the quadriceps more than leg press did, while another part grew about the same with either. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result. {burke2025}
+> In 30 people who trained each leg differently for 8 weeks, leg extension favoured one part of the quadriceps and leg press favoured another. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result. {burke2025}
 | Slot | Job |
 | Main press | The heaviest, most technical press, done first. |
 | Second press | Another pressing angle, or a more supported press, adding work at lower technical cost. |

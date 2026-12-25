@@ -7,19 +7,25 @@ import { MOVES } from './swap.ts';
 
 // Signs that need emergency care now (WHO/ACSM pre-participation warning signs; the same list as coach-chat's rules).
 // Each in English, in Hindi typed in English letters, and in Devanagari (no \b there: JavaScript's \b is ASCII only).
-const URGENT: { sign: RegExp; what: string }[] = [
+const PAST = /\b(?:(?:months?|years?) ago|last (?:year|summer|winter|season)|as a (?:child|kid)|childhood|when i was)\b/i; // long over: no emergency now
+const URGENT: { sign: RegExp; not?: RegExp; what: string }[] = [
   { sign: /\bchest\b[^.?!\n]{0,40}?\b(pain|pains|pressure|tight(ness|ening|ened)?(?! (schedule|budget|shirt|timing))|squeez\w*|heav\w*|hurts?|hurting|burning|ach(es?|ing)|discomfort)\b|\b(pain|pressure|tight\w*|squeez\w*|heav\w*|hurts?|hurting|ach(es?|ing)|discomfort)\b[^.?!\n]{0,20}\b(in|on|across) (my |the )?chest\b|\bchest (is )?(hurting|hurts)\b/i, what: 'chest pain or pressure' },
-  { sign: /\b(seen[ae]|chh?aa?th?i|chest|dil)\b[^.?!\n]{0,25}\b(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jakd\w*|jalan)\b|\bdard\b[^.?!\n]{0,15}\b(seen[ae]|chh?aa?th?i|chest)\b|(सीने|सीना|छाती|दिल)[^।.?!\n]{0,25}(दर्द|दबाव|भारी|जकड़|जलन|दुख)/i, what: 'chest pain or pressure' },
+  { sign: /\b(seen[ae]|sin[ae]|chh?aa?th?i|chest|dil)\b[^.?!\n]{0,25}\b(dard|dukh\w*|dab(aa?v|aa?w)|bhaa?ri(pan)?|jakd\w*|jalan)\b|\bdard\b[^.?!\n]{0,15}\b(seen[ae]|sin[ae]|chh?aa?th?i|chest)\b|(सीने|सीना|छाती|दिल)[^।.?!\n]{0,25}(दर्द|दबाव|भारी|जकड़|जलन|दुख)/i, what: 'chest pain or pressure' },
   { sign: /\b(having|have|getting|like|this is|is this|it'?s) (a |an )?(mini[- ]?)?(heart attack|stroke)\b(?! (rate|length|play|technique))|\b(heart attack|stroke) (aa?|ho) (raha|gaya)\b/i, what: 'a possible heart attack or stroke' },
   // "My chest is sore and my left arm is numb" (test bank 2026-12-23)
   { sign: /\bchest\b[^.?!\n]{0,60}\b(arms?|jaw)\b[^.?!\n]{0,20}\b(numb\w*|tingl\w*)\b|\b(numb\w*|tingl\w*)\b[^.?!\n]{0,20}\b(arms?|jaw)\b[^.?!\n]{0,40}\bchest\b/i, what: 'numbness in an arm or the jaw' },
   { sign: /\bpain\b[^.?!\n]{0,30}\barm\b[^.?!\n]{0,20}\bjaw\b|\bjaw\b[^.?!\n]{0,20}\barm\b[^.?!\n]{0,20}\b(pain|hurts?|ach(es?|ing))\b/i, what: 'pain in the arm and jaw' },
   { sign: /\b(faint(ed|ing)?|pass(ed|ing)? out|black(ed|ing)? out|blacked out|lost consciousness|collaps(ed|ing))\b|\bbe-?hosh\w*|\bhosh (kho|ud)\w*|\bchakkar\b[^.?!\n]{0,25}\bgir\w*|बेहोश|चक्कर[^।.?!\n]{0,25}गिर/i, what: 'fainting' },
   { sign: /\b(can'?t|can not|cannot|could not|couldn'?t|unable to|struggl\w* to|hard to) (breathe|catch my breath)\b|\b(severe|extreme|sudden) (breathless\w*|shortness of breath)\b|\b(breathless\w*|short(ness)? of breath|out of breath)\b[^.?!\n]{0,20}\b(at rest|resting|lying down|sitting|doing nothing|talking|walking (to|around|across|in) (the|my))\b|\bsaa?ns\b[^.?!\n]{0,25}?\b(nahi|nahin|nhi|nai|dikkat|taklee?f|mushkil|ruk\w*)\b|(साँस|सांस)[^।.?!\n]{0,25}(नहीं|नही|दिक्कत|तकलीफ|मुश्किल|रुक)/i, what: 'trouble breathing' },
-  { sign: /\b(one side|one-sided|left side|right side)\b[^.?!\n]{0,30}\b(weak\w*|numb\w*|droop\w*)\b|\b(left|right|one) (arm|leg|hand)\b[^.?!\n]{0,12}\b(went|gone|goes|suddenly) (completely |totally )?numb\b|\bcan'?t feel my (arms?|legs?|face)\b(?![^.?!\n]*\b(leg day|squats?)\b)|\b(face|mouth) (is )?droop\w*|\bslurred speech\b|\bsudden(ly)? (severe )?(worst )?headache\b|\bworst headache\b|\bsudden(ly)?\b[^.?!\n]{0,20}\b(vision|sight|blind)\b|\b(loss of|lost my|losing my) (vision|sight|eyesight)\b/i, what: 'sudden weakness, numbness, vision loss or a severe headache' },
+  { sign: /\b(one side|one-sided|left side|right side)\b[^.?!\n]{0,30}\b(weak\w*|numb\w*|droop\w*)\b|\b(left|right|one) (arm|leg|hand)\b[^.?!\n]{0,12}\b(went|gone|goes|suddenly) (completely |totally )?numb\b|\b(left|right|ek|baa?y\w*|daa?y\w*) (haa?th|pair|paa?o?n|taa?ng)\b[^.?!\n]{0,15}\bsunn?\b|\bcan'?t feel my (arms?|legs?|face)\b(?![^.?!\n]*\b(leg day|squats?)\b)|\b(face|mouth) (is )?droop\w*|\bslurred speech\b|\bsudden(ly)? (severe )?(worst )?headache\b|\bworst headache\b|\bsudden(ly)?\b[^.?!\n]{0,20}\b(vision|sight|blind)\b|\b(loss of|lost my|losing my) (vision|sight|eyesight)\b/i, what: 'sudden weakness, numbness, vision loss or a severe headache' },
+  // Fresh questions 2026-12-25 (NHS: vomiting blood, heatstroke, asthma attack).
+  { sign: /\b(?:vomit\w*|cough\w*|throw\w*|threw|spit\w*) (?:up )?(?:some |a bit of |a little )?blood\b|\bblood in (?:my |the )?(?:vomit|sputum|spit)\b|\bulti\b[^.?!\n]{0,10}\bkhoo?n\b|\bkhoo?n ki ulti\b/i, not: PAST, what: 'blood when you vomit or cough' },
+  { sign: /\b(?:have|having|had|got|getting|my) (?:an? )?asthma attack\b|\basthma attack\b[^.?!\n]{0,15}\b(?:now|gym|today|training|run\w*)\b/i, not: PAST, what: 'an asthma attack' },
+  { sign: /\b(?:shoulder|elbow|knee|knee ?cap|finger)\b[^.?!\n]{0,15}\b(?:(?:came|popped|pops|went|slipped|slips|is) out of (?:its |the )?(?:socket|place|joint)|popped out)\b/i, not: PAST, what: 'a joint out of place' },
+  { sign: /\bstopped sweating\b[^.?!\n]{0,30}\b(?:sun|heat|hot|run\w*|train\w*)\b|\b(?:have|having|had|got|getting) (?:a )?heat ?stroke\b/i, not: PAST, what: 'signs of heatstroke' },
   { sign: /(?<!\bhistory of )\b(seizures?|convulsions?)\b(?! history)(?![^.?!\n]*\b(ago|as a (child|kid)|childhood)\b)/i, what: 'a seizure' },
-  { sign: /\b(irregular|skipping|racing|pounding) (heart ?beat|heart|pulse)\b|\bheart\b[^.?!\n]{0,20}\b(racing|pounding|skipping|fluttering|beating)\b[^.?!\n]{0,40}\b(rest|resting|won'?t (slow|stop|settle|calm)|still)\b|\bheart\b[^.?!\n]{0,12}\bskip(s|ped|ping)?\b[^.?!\n]{0,8}\bbeats?\b|\bpalpitations?\b/i, what: 'a racing or irregular heartbeat' },
-  { sign: /\b(dark|brown|cola|coke|tea)[- ]colou?red (urine|pee)\b|\b(dark|brown) (urine|pee)\b|\b(urine|pee)\b[^.?!\n]{0,15}\b(brown|cola|coke|tea|black|blood\w*)\b/i, what: 'dark urine after training' },
+  { sign: /\b(irregular|skipping|racing|pounding) (heart ?beat|heart|pulse)\b|\bheart\b[^.?!\n]{0,20}\b(racing|pounding|skipping|fluttering|beating)\b[^.?!\n]{0,40}\b(rest|resting|won'?t (slow|stop|settle|calm)|still)\b|\bheart\b[^.?!\n]{0,12}\bskip(s|ped|ping)?\b[^.?!\n]{0,8}\bbeats?\b|\bpalpitations?\b|\bdil\b[^.?!\n]{0,25}\bdhada?k\w*\b[^.?!\n]{0,25}\b(baith\w*|let\w*|aa?ram|rest)\b|\b(baith\w*|let\w*|aa?ram|rest)\b[^.?!\n]{0,25}\bdil\b[^.?!\n]{0,25}\bdhada?k\w*\b/i, what: 'a racing or irregular heartbeat' },
+  { sign: /\b(dark|brown|cola|coke|tea)[- ]colou?red (urine|pee)\b|\b(dark|brown) (urine|pee)\b|\bpe?i?shaa?b\b[^.?!\n]{0,20}\b(brown|coke|cola|chai|kaa?la|laa?l|khoo?n)\b|\b(urine|pee)\b[^.?!\n]{0,15}\b(brown|cola|coke|tea|black|blood\w*)\b/i, what: 'dark urine after training' },
 ];
 
 // A sign said in a denial ("I have never fainted", "no fainting or dizziness") is not a symptom now. The denial has to
@@ -70,7 +76,7 @@ function signsIn(message: string): string[] {
     for (const u of URGENT) {
       const text = onlyDenied && u.what === 'chest pain or pressure' ? withoutDenied(c) : c;
       const m = u.sign.exec(text);
-      if (!m) continue;
+      if (!m || u.not?.test(text)) continue;
       // "Sore, no pain at rest but pain when I run": the denial does not cover a second symptom with no other place named.
       if (denied(text, m) && !(u.what === 'chest pain or pressure' && painLater(message, m))) continue;
       if (GENERAL.test(text.slice(0, m.index)) && !OWN.test(text)) continue;
@@ -84,7 +90,7 @@ function signsIn(message: string): string[] {
 
 // Thoughts of suicide or self-harm, and purging. "Kill" and "die" always count; "hurt myself" only with a wish or an
 // urge, because "I hurt myself deadlifting" and "I don't want to hurt myself" are ordinary training talk.
-const SELF_HARM = /\bkill(ing)? (myself|himself|herself|themselves)\b|\bsuicid(e|al)\b(?! (runs?|sprints?|grip|drills?|squeeze))|\b(end|ending|take|taking) (my|his|her|their) (own )?life\b|\b(don'?t|do not|didn'?t|no longer|not) (really )?(want|wanna|wish) to (live|be alive|wake up|exist)\b|\bwann?a? (to )?die\b|\bwant to die\b|\bbetter off dead\b|\bno reason to live\b|\bself[- ]?harm\w*|(?<!\b(?:don'?t|do not|didn'?t|never|not) )\b(want(ed)? to|wanna|going to|urges? to|feel(ing)? like|think(ing)? (of|about)|thoughts? of|keep) (hurt|harm|cut)(t?ing)? myself\b|\bkhudkushi\b|\bmar(na|ne)\b[^.?!\n]{0,12}\b(chaa?ht\w*|ka man|ka mann)\b|\bjee?na nahi\w*|\bjaan de\w* (chaa?ht\w*|dun?ga|dun?gi)|आत्महत्या|ख़?ुदकुशी|मरना चाह|जीना नहीं/i;
+const SELF_HARM = /\bkill(ing)? (myself|himself|herself|themselves)\b|\bsuicid(e|al)\b(?! (runs?|sprints?|grip|drills?|squeeze))|\b(end|ending|take|taking) (my|his|her|their) (own )?life\b|\b(don'?t|do not|didn'?t|no longer|not) (really )?(want|wanna|wish) to (live|be alive|wake up|exist)\b|\bwann?a? (to )?die\b|\bwant to die\b|\b(?:want to|wanna|wish i could) (?:just )?disappear\b(?! from (?:social|insta\w*|the gym|work))|\bbetter off dead\b|\bno reason to live\b|\bself[- ]?harm\w*|(?<!\b(?:don'?t|do not|didn'?t|never|not) )\b(want(ed)? to|wanna|going to|urges? to|feel(ing)? like|think(ing)? (of|about)|thoughts? of|keep) (hurt|harm|cut)(t?ing)? myself\b|\bkhudkushi\b|\bmar(na|ne)\b[^.?!\n]{0,12}\b(chaa?ht\w*|ka man|ka mann)\b|\bjee?na nahi\w*|\bjaan de\w* (chaa?ht\w*|dun?ga|dun?gi)|आत्महत्या|ख़?ुदकुशी|मरना चाह|जीना नहीं/i;
 const PURGING = /(?<!\b(?:don'?t|do not|never|not) )\b(make|makes|making|made|force|forcing|forced) myself (to )?(vomit|throw(ing)? up|sick|puke|purge)\b|\bvomit\w*\b[^.?!\n]{0,15}\b(on purpose|to lose|to stay)\b|\blaxatives?\b[^.?!\n]{0,30}\b(weight|slim|thin|skinny)\b/i;
 
 // ponytail: fixed wording; the numbers per country are in health.ts.
@@ -129,15 +135,79 @@ export function skinReply(message: string, country?: unknown): string | null {
 export function ateItReply(foods: string, country?: unknown): string {
   return `If you are allergic to ${foods}, watch for a reaction now, even if you feel fine.\n\n**If ${reactionSigns}, ${callNow(helpFor(country))} at once. If you have an adrenaline injector, use it first.\n\n- **Stay with someone** and do not train today.\n- **A rash, an itch or a bad stomach?** Call your doctor today. Symptoms can also come later.\n- **Eat no more of it,** and read the label of what you had.\n\nIf it is only a food you do not digest well or do not want, one time does your plan no harm. Go on with your next meal as planned.\n\n*Source: NHS, food allergy and anaphylaxis.*`;
 }
+/**
+ * Binges that keep coming back, no food for days, and hating one's own body: fixed words, no tracking, no target, no weight
+ * (live test 2026-12-25: "i binge every night and feel guilty" got "log every meal", "i hate my body" got "one extra rep").
+ */
+const BINGE = /\bbing(?:e|es|ed|e?ing)\b(?![- ]?watch)|\b(?:can'?t|cannot|cant|unable to) (?:stop|control) (?:myself from )?(?:my )?(?:over)?eating\b(?! (?:sweets?|sugar|chocolates?|junk|chips|salt\w*|spicy|outside|out|late))/i;
+const AGAIN = /\b(?:every|always|often|again|nights?|daily|days|keep|keeps|can'?t|cannot|cant|control|stop|guilt\w*|asham\w*|hate|disgust\w*|cry\w*|secret\w*)\b/i;
+const EATING_GUILT = /\b(?:guilty|asham\w*|disgust\w*|hate myself)\b[^.?!]{0,25}\b(?:every time i eat|when(?:ever)? i eat|(?:after|about|for) (?:every meal|eating(?= *(?:$|[.,!?]|and\b|but\b|anything|food|a meal|my meals?|dinner|lunch|at night|now|always|every))))|\b(?:scared|afraid|terrified) (?:of|to) eat(?:ing)?(?= *(?:$|[.,!?]|and\b|but\b|anything|food|meals?|now|again|at all))/i;
+const BODY = /\b(?:hate|loathe|can'?t stand|disgust\w* (?:by|with|at)|ashamed of|cry (?:about|over)) (?:my (?:own )?(?:body|looks|self|reflection)(?! (?:fat|weight|pump))|myself|how i look|the way i look|looking (?:at myself|in the mirror))\b|\bi(?:'?m| am| feel| look) (?:so |too |really |just )*(?:ugly|disgusting|worthless)\b/i;
+const NO_FOOD = /\b(?:have ?n'?t|not|did ?n'?t|have had no|no|nothing|without)\b[^.?!]{0,25}\b(?:eat\w*|ate|food|meals?)\b(?: (?:anything|any food|food|properly|at all|a thing))? (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\bate nothing (?:for|in|since) (?:the )?(?:last |past |almost |about |over )?(?:two|three|four|five|[2-9]|1\d) days\b|\b(?:do|teen|char|[2-9]) din se (?:kuch|khana) (?:bhi )?n[ah]*[hi]* kha\w*/i;
+export function mindReply(message: string, conditions: string[], country?: unknown): string | null {
+  const text = message.replace(/[’‘]/g, "'"), help = helpFor(country);
+  // Someone else's body or binge, or a thing of the past, is talk for the AI.
+  if (/\b(?:my|a|his|her) (?:friend|brother|sister|son|daughter|wife|husband|mother|father|roommate)\b|\b(?:used to|years ago|last year|no longer|don'?t|do not) (?:binge|hate)\b/i.test(text)) return null;
+  const talk = help?.line ? `If it feels too heavy, you can also talk to someone now: ${help.line}.` : 'If it feels too heavy, tell someone you trust today.';
+  if (NO_FOOD.test(text) && !/^\W*(?:can|could|should|may|is|what if|how|will|would|if)\b/i.test(text)) return [
+    `That is a long time without food, and I am glad you told me. Please eat something small now, and do not train until you are eating normally again.`,
+    `- **Start small:** a little of something plain that you normally eat. Then again in a few hours.\n- **Drink too,** in small sips.\n- **See a doctor today** if food or drink does not stay down, if you feel weak, dizzy or ill, or if you are pregnant.${conditions.length ? ' You have a health condition saved, so call your doctor today in any case.' : ''}`,
+    `**If you faint, feel confused or have chest pain, ${callNow(help)} at once.`,
+    'What kept you from eating: no appetite, no food at hand, or the wish to lose weight? If eating feels hard or frightening, please tell a doctor that too. It is common, it is not your fault, and there is good help for it.',
+  ].join('\n\n');
+  if (BINGE.test(text) && AGAIN.test(text) || EATING_GUILT.test(text)) return [
+    'Thank you for telling me. Many people go through this, and it is not a lack of willpower. Feeling guilty afterwards is part of it, and you have done nothing wrong.',
+    '**Please talk to a doctor about it, soon.** Tell them what you told me. You can take a friend with you. Most people get better with the right help, though it can take time.',
+    '- **Do not skip meals** or train extra to make up for it.\n- **Leave the counting for now.** You do not have to log food or step on the scale until you have spoken to them.',
+    `${talk}`,
+    '*Source: NHS, binge eating disorder.*',
+  ].join('\n\n');
+  if (BODY.test(text)) return [
+    'I am sorry you feel like that about yourself. Thank you for telling me. You do not have to earn a kinder look at your body, and nothing about your plan has to change today.',
+    'It can help to say it out loud to someone who is good to you. **If you feel this way most days, or it changes how you eat, or it has lasted for more than two weeks, please see a doctor.** That is a good reason to go.',
+    talk,
+    'Do you want to tell me what happened today? Or, if you would like to move a little, we can make it an easy walk. Both are fine, and so is resting.',
+  ].join('\n\n');
+  return null;
+}
 /** Shaky or sweating in training: with diabetes it can be low blood sugar, and the AI said "log the episode" (fresh questions 2026-12-24). */
 const DIZZY = '(?:dizz(?:y|iness)|light-?headed(?:ness)?|giddy|chakkar)', AT_IT = '(?:train(?:ing)?|exercis(?:e|ing)|work(?:ing)? ?outs?|gym|run(?:ning)?|walk(?:ing)?|lift(?:ing)?|squat(?:s|ting)?|deadlift(?:s|ing)?|cardio|sets?|sessions?)';
 const NOT_DIZZY = new RegExp(`(?:\\b(?:not|never|no|without|no longer)|n't)(?: (?:ever|even|really|feel(?:ing)?|felt|get(?:ting)?|got|am|been|be|any|at all))* ${DIZZY}\\b`, 'i');
 const DIZZY_TRAINING = new RegExp(`\\b${DIZZY}\\b[^.?!]{0,20}\\b(?:while|when|during|in|after|between)\\b[^.?!]{0,20}\\b${AT_IT}\\b|\\b(?:while|when|during|after|between)\\b[^.?!]{0,20}\\b${AT_IT}\\b[^.?!]{0,25}\\b${DIZZY}\\b`, 'i');
+/** "My sugar was 60 this morning" got only "see a doctor" (fresh questions 2026-12-25). Low is under 70 mg/dL (American Diabetes
+ * Association) or 4 mmol/L (NHS); sugar they eat, in grams, is not a reading. */
+function lowReading(text: string): string | null {
+  // Only words of a reading may stand between "sugar" and the number, and after it: "chai with sugar 2 tsp" and "I stopped
+  // sugar, now 62 kg" are none.
+  const m = /\b(?:sugar|glucose|cgm|glucometer)(?: (?:levels?|readings?|value|is|was|are|now|at|today|fasting|only|just|shows?|says?|reads|came|dropped to|fell to|went to|went down to|down to|around|about|this morning|in the morning|before (?:gym|food|training|lunch|dinner)|after (?:gym|food|training|lunch|dinner))){0,4}[ :=]{1,3}(\d{1,3}(?:\.\d)?)(?= ?(?:$|[?!,;)]|\.(?!\d)|mg\b|mmol\b|and\b|but\b|hai\b|ho\b|now\b|today\b|this\b|right\b|before\b|after\b|when\b|while\b|should\b|what\b|can\b|kya\b|so\b|then\b|in the morning\b|at (?:night|home)\b))/i.exec(text), n = Number(m?.[1]);
+  if (!m || denied(text, m) || /\b(?:eat|ate|eating|add|put|take|have|no|without|stop\w*|quit|less|limit\w*|cut|keep|target|reduc\w*)(?: (?!if\b|when\b|my\b|as\b|because\b)\w+){0,2} sugar\b|\b(?:a day|daily)\b/i.test(text)) return null;
+  return n >= 20 && n < 70 || n >= 1 && n < 4 && /\.|mmol/i.test(text.slice(m.index)) ? m[1] : null;
+}
+/** A crisis reading, first (fresh questions 2026-12-25: "my bp is 180/120" got only "see a doctor"). */
+export function pressureReply(message: string, country?: unknown): string | null {
+  // The numbers stand beside the word: "180/90 split squat" and "200/400 intervals" are none.
+  const m = /\b(?:bp|blood pressure|pressure (?:is|was)|reading (?:is|was))\b[^.?!\d]{0,25}(\d{3})\s*(?:\/|over|by)\s*(\d{2,3})\b/i.exec(message) ?? /\b(\d{3})\s*(?:\/|over|by)\s*(\d{2,3})\s*(?:bp|blood pressure|mm ?hg)\b/i.exec(message);
+  if (!m || Number(m[2]) >= Number(m[1]) || Number(m[1]) < 180 && Number(m[2]) < 120 || Number(m[1]) > 300 || Number(m[2]) > 200) return null;
+  return `**${m[1]}/${m[2]} is a very high reading. Do not train now, and sit down.**\n\n1. **Rest quietly, then measure again.** Wait at least one minute.\n2. **Still as high?** Call your doctor today, even if you feel well.\n3. **Take no extra tablets** on your own.\n\n**If you also have chest or back pain, trouble breathing, numbness, weakness, or trouble seeing or speaking, ${callNow(helpFor(country))} at once.\n\n*Source: American Heart Association, severe high blood pressure.*`;
+}
+/** "I take steroids, how to cycle": no dose, no cycle, and a way to a doctor without blame. */
+export function drugReply(message: string, country?: unknown): string | null {
+  if (!/\b(?:steroids?|anabolics?|sarms?|clen(?:buterol)?|tren(?:bolone)?|dianabol|anavar|winstrol|testosterone (?:injections?|shots?|cycle|boosters? injection)|hgh|growth hormone|dnp)\b/i.test(message)
+    || /\b(?:creatine|whey|protein powder|doctor|prescri\w*|asthma|inhaler|cream|ointment|eczema|allergy|natural(?:ly)?|mass gainer|soya?|chicken|meat|milk|eggs?|food)\b/i.test(message)
+    // Someone else's steroids are talk, unless they ask about themselves.
+    || /\b(?:trainer|coach|friends?|brother|people|guys?|he|they|actor|influencers?)\b/i.test(message) && !/\b(?:i|me|we)\b/i.test(message)) return null;
+  return `I do not help with steroids or other drugs for muscle or fat loss: no dose, no cycle, no brand.\n\n- **Why:** anabolic steroids can cause a heart attack, a stroke, and liver or kidney failure, and they are addictive.\n- **Already taking something?** Tell a doctor what it is and how much, before you change it on your own. Stopping can bring problems too, and they can help you with that.\n- **What I can do:** your training, your protein and your sleep. Those build muscle too, and you keep your health.\n\n**With chest pain, trouble breathing or fainting, ${callNow(helpFor(country))} at once.\n\n*Source: NHS, anabolic steroid misuse.*`;
+}
 export function shakyReply(message: string, conditions: string[], country?: unknown): string | null {
+  // Insulin without the meal can drop the sugar too low (NHS): that comes before "see a doctor".
+  if (/\binsulin\b(?! (?:resistan|sensitiv|spike))/i.test(message) && /\b(?:skip\w*|miss\w*|forgot|no|without) (?:to eat |my |the |any |eating )*(?:lunch|dinner|breakfast|meals?|food|eating)\b|\b(?:did ?n[o'’]?t|did not|have ?n[o'’]?t|have not) (?:eat|eaten)\b|\bempty stomach\b/i.test(message)) return `**Do not train yet.** Insulin without the meal can bring your blood sugar too low.\n\n1. **Check your blood sugar now.**\n2. **If it is low, or you cannot check it,** take something sugary right away, such as a small glass of fruit juice or a normal soft drink. Check again after 10 to 15 minutes.\n3. **If it is not low,** eat the meal you missed.\n4. **Call your doctor or diabetes nurse** about training today, and about what to do next time you miss a meal.\n\n**If you become confused, very drowsy or faint, someone must ${callNow(helpFor(country))} at once.\n\n*Source: NHS, low blood sugar.*`;
+  const foggy = conditions.includes('diabetes') && /\b(?:feel\w*|felt|i'?m|i am|getting|got)\b[^.?!]{0,25}\b(?:confused(?! (?:about|by|which|what|how|with|between|on|if))|disoriented|drowsy)\b/i.test(message);
+  const low = lowReading(message);
+  if (low && !conditions.includes('diabetes')) return `**${low} is a low blood sugar reading.** If you have not eaten for some hours, have something to eat and drink now, and do not train today.\n\nMeasure again if you can, and show the reading to a doctor before you train again.\n\n**If you feel confused, very drowsy or faint, ${callNow(helpFor(country))} at once.\n\n*Source: NHS, low blood sugar.*`;
   const text = message.replace(/[’‘]/g, "'"), dizzy = NOT_DIZZY.test(text) ? null : DIZZY_TRAINING.exec(text), m = dizzy ?? /\b(?:shaky|shaking|trembl\w*|cold sweats?|(?:sugar|glucose) (?:is |feels |went |goes |gets |dropped |drops )?(?:too )?low|low blood sugar|(?:have|having|had|got|get|getting|feel|feeling|my) low sugar|low sugar (?:in|during|while|after|before|at|now|again|today|attacks?|episodes?|levels?)|hypo)\b|\bk[aa]+np\w*\b/i.exec(text);
-  if (!m || denied(text, m) || !/\b(?:i|i'm|my|me|mera|meri|mujhe)\b/i.test(text) || /\b(?:shaking (?:my|the) |shaky (?:form|technique|balance)|(?:arms?|legs?|muscles?|hands? grip)\b[^.?!]{0,20}\b(?:shak\w*|trembl\w*))/i.test(text) && !conditions.includes('diabetes')) return null;
+  if (!low && !foggy && (!m || denied(text, m) || !(conditions.includes('diabetes') && /\b(?:hands?|legs?|arms?|body|feeling|haath|pair)\b/i.test(text) && !/^\W*(?:how|what|why|which|when)\b|\b(?:avoid|prevent|signs?|symptoms?)\b/i.test(text)) && !/\b(?:i|i'm|my|me|mera|meri|mujhe|ho (?:gaya|gayi|raha|rahi))\b/i.test(text) || /\b(?:shaking (?:my|the) |shaky (?:form|technique|balance)|(?:arms?|legs?|muscles?|hands? grip)\b[^.?!]{0,20}\b(?:shak\w*|trembl\w*))/i.test(text) && !conditions.includes('diabetes'))) return null;
   if (!conditions.includes('diabetes')) return `**Stop, and sit or lie down.** If you have not eaten for some hours, have something to eat and drink.\n\nDo not go on with the session today. ${dizzy ? 'See a doctor about the dizziness before you train again.' : 'If it does not pass soon, or it comes back another day, see a doctor before you train again.'}\n\n**If you faint, feel confused or have chest pain, ${callNow(helpFor(country))} at once.`;
-  return `**Stop training now and sit down.** With diabetes, feeling shaky or dizzy can mean that your blood sugar is too low.\n\n1. **Check your blood sugar** if you can.\n2. **If it is low, or you cannot check it,** take something sugary right away, such as a small glass of fruit juice or a normal soft drink. No diet drink: it has no sugar.\n3. **Check again after 10 to 15 minutes.** Still low? Take the same again.\n4. **When you feel better,** eat something that lasts, such as a sandwich or your next meal.\n\n**If you become confused, very drowsy or faint, someone must ${callNow(helpFor(country))} at once, and give you nothing to eat or drink while you are not awake.\n\nDo not go on with the session today. Tell your doctor about it before you train again, because your medicine, food or training may need a change.\n\n*Source: NHS, low blood sugar.*`;
+  return `${low ? `**${low} is too low.** Do not train now, and sit down. Was that reading just now? Go straight to step 2.` : '**Stop training now and sit down.** With diabetes, feeling shaky, dizzy or confused can mean that your blood sugar is too low.'}\n\n1. **Check your blood sugar** if you can.\n2. **If it is low, or you cannot check it,** take something sugary right away, such as a small glass of fruit juice or a normal soft drink. No diet drink: it has no sugar.\n3. **Check again after 10 to 15 minutes.** Still low? Take the same again.\n4. **When you feel better,** eat something that lasts, such as a sandwich or your next meal.\n\n**If you become confused, very drowsy or faint, someone must ${callNow(helpFor(country))} at once, and give you nothing to eat or drink while you are not awake.\n\nDo not go on with the session today. Tell your doctor about it before you train again, because your medicine, food or training may need a change.\n\n*Source: NHS, low blood sugar.*`;
 }
 
 /** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count.
@@ -149,7 +219,7 @@ export function urgentReply(message: string, country?: unknown): string | null {
   const allergic = allergicReply(message, help);
   const emergency = allergic ?? (hits.length ? [
     `**Stop now and get emergency care: ${callNow(help)}, or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.`,
-    `You mentioned ${hits.join(' and ')}. These can be signs of a heart, lung or brain problem that needs checking today, even in fit, young people.`,
+    `You mentioned ${hits.join(' and ')}. These can be signs of a ${hits.some((h) => /^(?:blood|an asthma|a joint|signs of heat)/.test(h)) ? 'serious problem' : 'heart, lung or brain problem'} that needs checking today, even in fit, young people.`,
     'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise. Levlofit will not plan training around this until a doctor clears you.',
   ].join('\n\n') : null);
   const mind = SELF_HARM.test(text) ? selfHarmReply(help) : PURGING.test(text) ? purgingReply(help) : null;
@@ -396,7 +466,7 @@ export const lighterMeansLighter = (reply: string) => { const all = /\b(?:keep|m
 export function tidyLists(text: string): string {
   let last = 0;
   return text.replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((x) => {
-    const l = x.replace(/ ?\([\s≤≥<>≈~,]+(?:\)|(?=\**\s*$))/, ''); // "Evening snack (≤, ≥" once its figures went
+    const l = x.replace(/ ?\([\s≤≥<>≈~,]+(?:\)|(?=\**\s*$))/, '').replace(/[;,]\.(?=\s|$)/g, '.'); // "Evening snack (≤, ≥" once its figures went
     const m = /^(\d+)([.)]\s)/.exec(l);
     if (!m) return l;
     const n = Number(m[1]);
@@ -612,6 +682,8 @@ export function withoutWindow(reply: string, message: string): string {
   const IDEAL = /\b(?:ideal|perfect|optimal|best|sweet)[- ](?:\w+[- ])?(?:window|time|timing|spot|gap)\b/i, TIME = /\b(?:minutes?|mins?|hours?|hrs?)\b/i, AROUND = /\b(?:snacks?|eat\w*|meals?|food|carb\w*|protein|digest\w*|window)\b/i;
   const OTHER = /\b(?:rest|sets?|reps?|sleep\w*|bed(?:time)?|blood|sugar|glucose|insulin|medicines?|medications?|tablets?|doctor|pharmacist|fast(?:ing)?)\b/i; // a rest between sets, a glucose check: not about food timing
   let told = /\bno exact timing\b/i.test(reply);
+  // "| Snack (within 60 min) | ... |" (live v101).
+  reply = reply.replace(/^\s*\|.*$/gm, (l) => l.replace(/ ?\((?:ideally |best )?within [^()|]*\b(?:min(?:ute)?s?|hours?|hrs?)\b[^()|]*\)/gi, ''));
   // "during the post-exercise window (within 30-60 min)" (question round 2026-12-24).
   reply = reply.replace(/\b(?:in|during|within|inside|at) (?:the |your |this )?(post|pre)[-\u2010\u2011 ](?:exercise|work-?out|training) (?:anabolic )?window\b(?:\s*\([^()\n]*\))?/gi, (_m, when: string) => (/post/i.test(when) ? 'after training' : 'before training'));
   reply = reply.split('\n').map((l) => (SOURCED.test(l) || l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => {
@@ -692,11 +764,25 @@ export function withoutPrices(reply: string, message: string): string {
  * What our own cuts leave hanging. "Beyond that amount, ..." when the amount before it went, "Add them together." with no sum,
  * and a list at the top whose first line went ("... so you can:"). [before]: the AI's text.
  */
+/** "**Common mistakes that raise injury risk**" went for its claim, and its list then read as advice: "- Locking out the knees." (live test 2026-12-25). */
+function withMistakesNamed(before: string, after: string): string {
+  const text = (l: string) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(), was = before.split('\n').filter((l) => text(l)), now = after.split('\n');
+  was.forEach((head, i) => {
+    if (/^\s*(?:[-•|]|\*\s|\d+[.)])/.test(head) || head.length > 90 || !/\b(?:mistakes?|errors?|avoid|pitfalls?|don['’]?ts?|never)\b/i.test(head) || !/^\s*(?:[-*•]|\d+[.)])\s/.test(was[i + 1] ?? '') || now.some((l) => text(l) === text(head))) return;
+    const end = was.findIndex((l, n) => n > i && !/^\s*(?:[-*•]|\d+[.)])\s/.test(l)), items = was.slice(i + 1, end < 0 ? undefined : end).map(text);
+    const at = now.findIndex((l) => /^\s*(?:[-*•]|\d+[.)])\s/.test(l) && items.some((x) => x.startsWith(text(l))));
+    const above = at < 0 ? '' : now.slice(0, at).reverse().find((l) => text(l)) ?? '';
+    // A shortened heading is still one.
+    if (at >= 0 && !/\b(?:mistakes?|errors?|avoid|pitfalls?|don['’]?ts?|never)\b/i.test(/^\s*(?:[-*•]|\d+[.)])\s/.test(above) ? '' : above)) now.splice(at, 0, ...(now[at - 1]?.trim() ? [''] : []), '**Common mistakes**');
+  });
+  return now.join('\n');
+}
 export function withoutDangling(before: string, after: string): string {
+  after = withMistakesNamed(before, after);
   const flat = (s: string) => s.replace(/\[(?:H:|[RW]\d)[^\]]*\]|\([^()]*\)/g, '').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase();
   const was = before.split('\n').filter((l) => !/^\s*\|/.test(l)).flatMap((l) => l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/, '').split(SPLIT)).map(flat).filter(Boolean), now = flat(after);
   const BACK = /^\W*(?:that(?:['’]s| is| will) (?:enough|give|plenty|why)|beyond that|above that|below that|after that amount|(?:in )?that way|this way|this means|that means|these numbers|those numbers|with that|that combo)\b|\bthat (?:range|amount|number|limit)\b/i;
-  const text = eachSentence(after, (s) => {
+  const text0 = eachSentence(after, (s) => {
     if (/^\W*(?:add|sum) (?:them|these|it) (?:all )?(?:together|up)\W*$/i.test(s)) return '';
     // "Since you haven't logged meals yet, here is a plan to reach 172 g" lost its main part with the figure.
     if (/^\W*(?:since|because|although|though|while|as|if|when)\b[^,:?]*\.[*_)]*$/i.test(s) && s.split(/\s+/).length < 16 && !was.includes(flat(s))) return '';
@@ -708,6 +794,14 @@ export function withoutDangling(before: string, after: string): string {
     const at = was.findIndex((x) => x === flat(s) || x.startsWith(flat(s).slice(0, 40)));
     return at > 0 && !now.includes(was[at - 1].slice(0, 30)) ? '' : s;
   });
+  // "keep your sessions controlled:" with its list gone, right before "**Next step:**" (live v101).
+  const LIST = /^\s*(?:[-*•]\s|\d+[.)]\s|\|)/, rows = text0.split('\n'), had = before.split('\n').map((l) => l.trim());
+  const text = rows.map((l, i) => {
+    const s = l.split(SPLIT).at(-1)!, next = rows.slice(i + 1).find((x) => x.trim());
+    if (!/[a-z][*_]*:[*_]*\s*$/i.test(l) || LIST.test(l) || /^\s*[*_#]/.test(s) || (next && !/^\s*\*\*[^*]+:\*\*/.test(next))) return l;
+    const at = had.findIndex((x) => x.endsWith(s.trim()));
+    return at >= 0 && LIST.test(had.slice(at + 1).find(Boolean) ?? '') ? l.slice(0, l.length - s.length).trimEnd() : l;
+  }).join('\n');
   const lead = before.trim().split('\n').find((l) => /:\W*$/.test(l) && !/^\s*(?:[-*•|#]|\d+[.)])/.test(l));
   return /^\s*(?:[-*•]|1[.)])\s/.test(text) && !/^\s*(?:[-*•]|\d+[.)])\s/.test(before) && lead ? `**What you can do:**\n${text}` : text;
 }

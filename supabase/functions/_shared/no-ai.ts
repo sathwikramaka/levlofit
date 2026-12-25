@@ -51,7 +51,9 @@ const SLOT = '(?<slot>breakfast|lunch|dinner|supper|(?:(?:evening|afternoon|morn
 const WHEN = '(?: (?:today|tonight|now|then|in \\d+ min(?:ute)?s?|for (?:the |this )?(?:evening|today|tonight)|with (?:about |at least )?\\d+ ?g (?:of )?protein|with (?:eggs?|paneer|chicken|curd|soya chunks|dal)|ideas?|options?))*';
 const MEAL_ASK = new RegExp(`^what should (?:my |the )?(?:breakfast|lunch|dinner) be${WHEN}$|^(?:(?:what|which) (?:can|should|could|shall|do) i (?:eat|have|make|cook|prepare) (?:for|as) |what(?:'s| is) |(?:just )?(?:(?:give|suggest|show|get)(?: me)?|suggest|plan|make(?: me)?) )?${KIND}${SLOT}${WHEN}$`);
 // "How do I get more protein in my hostel room?": the foods that fit them, from the food data.
-const GAP_ASK = /^how (?:do|can|should|to) (?:i )?(?:get|eat|add|reach|hit|increase|raise|meet|complete) (?:more |enough |my |all my )*(?:daily )?protein(?: intake| target| goal| needs?)?(?: (?:in|from) (?:my |a |the )?(?:hostel|pg|room|hostel room|pg room|kitchen|food)| (?:every|each|a|per) day| daily| from food(?: only)?| today)*$/;
+const GAP_ASK = /^how (?:do|can|should|to) (?:i )?(?:get|eat|add|reach|hit|increase|raise|meet|complete) (?:more |enough |my |all my )*(?:daily )?protein(?: intake| target| goal| needs?)?(?: (?:in|from) (?:my |a |the )?(?:hostel|pg|room|hostel room|pg room|kitchen|food)| (?:every|each|a|per) day| daily| from food(?: only)?| today| (?:in|into|to|with) (?:it|this|that|(?:this |that |my |the )?(?:meal|breakfast|lunch|dinner|snack|plate)))*$/;
+/** "How do I get more protein into it?" after a planned dinner that has its 100 g of paneer: no second portion (live v101). */
+export const noMorePaneer = (text: string, last: string) => (/\b100 g paneer\b/i.test(last) ? text.replace(/^- \d+ g paneer:.*\n/m, '') : text);
 function mealAsk(t: string, before: string[]): string | null {
   if (/^(?:aur )?(?:raat|dinner) (?:ko|me|mein|ke liye)(?: kya (?:khau|khaun|khaaun|khana))?$/.test(t) && (/khau|khaun|khana/.test(t) || /\b(?:khau|khaun|khana|eat|food|diet|meal)\b/i.test(before[0] ?? ''))) return 'dinner';
   const ask = MEAL_ASK.exec(t), slot = ask?.groups?.slot ?? (ask ? /breakfast|lunch|dinner/.exec(t)![0] : undefined);
@@ -180,18 +182,18 @@ export type Them = {
 
 // Food around training. The first three that fit them; every figure is added by the food writer (buildFood).
 const BEFORE = ['1 banana + 200 ml milk', '1 banana + 150 g curd', '1 banana + 30 g roasted chana', '1 banana + 20 g almonds'];
-const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '3 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice'];
+const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '3 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice', '150 g boiled chickpeas + 150 g cooked rice'];
 const AFTER_NO_STOVE = ['200 g curd + 1 banana + 30 g roasted chana', '300 ml milk + 1 banana + 20 g almonds', '100 g paneer + 1 apple', '60 g roasted chana + 1 banana'];
-const AROUND = /^what (?:should|can|do|could) i (?:eat|have) (before|after) (?:my |the |a )?(?:work-?outs?|gym|training|sessions?|exercis\w+)(?: sessions?)?(?: today)?$|^(pre|post)[- ]?work-?out (?:meals?|foods?|snacks?)(?: ideas?)?$/;
+const AROUND = /^what (?:should|can|do|could) i (?:eat|have) (before|after) (?:my |the |a )?(?:work-?outs?|gym|training|sessions?|exercis\w+|runs?|running|jog(?:ging)?)(?: sessions?)?(?: today)?$|^(pre|post)[- ]?work-?out (?:meals?|foods?|snacks?)(?: ideas?)?$/;
 
 // "What snack should I have one hour before the gym today?" went to the AI, which made up a window for it (live v95).
-const FOOD_WORDS = new Set("what what's which whats should can do could would i me my room hostel eat have take a an the good best ideal quick light small meal meals food foods snack snacks something is are to for in at on it of be idea ideas give suggest just right hour hours hr hrs minutes minute mins min half one two an before after pre post about around gym workout workouts work out training session sessions train lifting exercise exercising today tonight tomorrow morning evening my go going hit lift need fuel empty stomach without having eating i'm am pm 1 2 3 15 20 30 45 60 90".split(' '));
+const FOOD_WORDS = new Set("what what's which whats should can do could would i me my room hostel eat have take a an the good best ideal quick light small meal meals food foods snack snacks something is are to for in at on it of be idea ideas give suggest just right hour hours hr hrs minutes minute mins min half one two an before after pre post about around gym workout workouts work out training session sessions train run running jog jogging lifting exercise exercising today tonight tomorrow morning evening my go going hit lift need fuel empty stomach without having eating i'm am pm 1 2 3 15 20 30 45 60 90".split(' '));
 /** 'before' or 'after' when the whole message asks what to eat around training, else null. */
 function aroundTraining(t: string): 'before' | 'after' | null {
   const said = AROUND.exec(t);
   if (said) return said[1] === 'before' || said[2] === 'pre' ? 'before' : 'after';
   const when = [...t.matchAll(/\b(before|after|pre|post)\b/g)].map((m) => (/before|pre/.test(m[1]) ? 'before' as const : 'after' as const));
-  return new Set(when).size === 1 && /\b(?:eat|have|snacks?|meals?|foods?|fuel)\b/.test(t) && /\b(?:what|which|give|suggest|ideas?|good|best|should i eat|do i need to eat)\b/.test(t) && /\b(?:gym|work ?-?outs?|training|sessions?|train|lift(?:ing)?|exercis\w+)\b/.test(t)
+  return new Set(when).size === 1 && /\b(?:eat|have|snacks?|meals?|foods?|fuel)\b/.test(t) && /\b(?:what|which|give|suggest|ideas?|good|best|should i eat|do i need to eat)\b/.test(t) && /\b(?:gym|work ?-?outs?|training|sessions?|train|lift(?:ing)?|exercis\w+|run(?:ning)?|jog(?:ging)?)\b/.test(t)
     && t.replace(/-/g, ' ').split(/[\s,?.!]+/).filter(Boolean).every((w) => FOOD_WORDS.has(w) || /^\d{1,2}(?::\d\d)?(?:am|pm)?$/.test(w)) ? when[0] : null;
 }
 /** "How much weight can I lose in a month safely?": the plan's own pace, by code. The AI called the slow end "too fast". */
@@ -373,7 +375,9 @@ ${SUPPLEMENT_SAFETY_LINE}
     const fits = (first ? BEFORE : p.noStove ? AFTER_NO_STOVE : AFTER).filter((x) => x.split(' + ').every((f) => !p.avoids(f))).slice(0, 3);
     if (fits.length < 2) return null;
     const table = `| Option | Foods |\n|---|---|\n${fits.map((x, i) => `| Option ${i + 1} | ${x} |`).join('\n')}`;
-    return first ? `Go for what sits well with you: a normal meal with protein and carbohydrate a few hours before, or a light snack closer to it.
+    // At 6 in the morning nobody has eaten a meal a few hours before.
+    const early = /\b(?:morning|early|subah|[4-7](?:[:.]\d\d)? ?a\.?m)\b/i.test(message);
+    return first ? `${early ? 'That early there is no time for a full meal, so have a light snack, or train first and have breakfast after.' : 'Go for what sits well with you: a normal meal with protein and carbohydrate a few hours before, or a light snack closer to it.'}
 
 **Snacks for closer to the session:**
 ${table}

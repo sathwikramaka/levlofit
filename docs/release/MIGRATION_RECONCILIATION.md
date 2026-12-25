@@ -99,6 +99,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261222930000_handbook_a2z_fixes | 2026-12-23 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-23, chapters 27 and 81 (update); checks in RELEASE_RECORD.md |
 | 20261222940000_handbook_a2z_round4 | 2026-12-23 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-23, chapters 85 and 86; checks in RELEASE_RECORD.md |
 | 20261222950000_handbook_a2z_round5 | 2026-12-23 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-23, chapters 87 to 89; checks in RELEASE_RECORD.md |
+| 20261225100000_handbook_leg_press_correction | 2026-12-25 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-25, chapters 2, 11, 14, 16, 18, 26, 30 and 48; checks in RELEASE_RECORD.md |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -223,6 +224,7 @@ tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 ## Pending production items (0), updated 2026-12-23
 
 20261222950000_handbook_a2z_round5 (checklist 3.7av): applied 2026-12-23 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: inserts chapters 87 to 89 by id and updates chapter 1, no delete. Apply after 20261222940000_handbook_a2z_round4, with the coach-chat deploy that ships the matching passages. Rollback: delete ids 87 to 89, re-apply the earlier chapter 1 row. Owner approval needed.
+20261225100000_handbook_leg_press_correction (checklist 3.7aw): applied 2026-12-25 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: updates chapters 2, 11, 14, 16, 18, 26, 30 and 48 by id, no delete. Also swaps the sides of five comparison panels that drew ticks on the wrong idea (chapters 11, 26, 30, 48) and marks three as neutral (2, 14, 30). Rollback: re-apply those eight rows from the last migration that carries each. Owner approval needed.
 
 20261222940000_handbook_a2z_round4 (checklist 3.7au): applied 2026-12-23 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: inserts chapters 85 and 86 by id and updates chapter 1, no delete. Apply after 20261222930000_handbook_a2z_fixes, with the coach-chat deploy that ships the matching passages. Rollback: delete ids 85 and 86, re-apply the earlier chapter 1 row. Owner approval needed.
 

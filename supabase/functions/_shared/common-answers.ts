@@ -79,7 +79,7 @@ Skip it if it makes you shaky or anxious or your heart races.`,
   {
     id: 'carbs-night', need: [/\b(?:rice|carbs?|carbohydrates?|rotis?|chapatis?|chapattis?|eat(?:ing)?)\b/, /\b(?:at night|(?:in the )?evening|before (?:bed|sleep)|late|night|dinner|after (?:7|8|9) ?pm)\b/, /\b(?:fat|weight|bad|ok(?:ay)?|allowed|fine|avoid|gain|wrong|stop|good)\b/], words: 'chapatis turn turns into after 6 10 allowed rice carb carbs carbohydrate carbohydrates roti rotis chapati eat eating night evening bed bedtime sleep late dinner fat weight gain gaining avoid stop cut leave white brown 7 8 9 pm',
     fact: 'Rice or carbs at night do not turn to fat because of the hour. The day as a whole counts. Research on harm is about very large late meals in people who eat most of their food at night.',
-    answer: `Rice or roti at night does not turn into fat because of the hour. What counts is how much you eat over the whole day, so keep the portion inside your day's calories.
+    answer: `Food at night, rice and roti too, does not turn into fat because of the hour. What counts is how much you eat over the whole day, so keep the portion inside your day's calories.
 
 What research does warn about is eating most of the day's food at night in very large meals. A normal dinner with rice, dal or another protein, and vegetables is not that.
 
@@ -465,7 +465,7 @@ Start with ten easy minutes after dinner. More is fine when you like it.`,
     source: 'Levlofit Handbook, Daily steps; Bellini, Nutrients, 2022',
   },
   {
-    id: 'stuck', need: [/\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/, /\b(?:bench(?: press)?|squats?|deadlifts?|press|lifts?|rows?|curls?|pull-?ups?|strength|exercises?|weights?)\b/], words: 'stuck plateau plateaued plateauing stall stalled stalling same not going increasing improving progressing moving bench press squat squats deadlift deadlifts overhead shoulder lift lifts row rows curl curls pull-up pull-ups pullup pullups strength exercise exercises weight weights since last past two three four change break through increase been has have at',
+    id: 'stuck', need: [/\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/, /\b(?:bench(?: press)?|squats?|deadlifts?|press|lifts?|rows?|curls?|pull-?ups?|strength|exercises?|weights?)\b/], words: 'stuck plateau plateaued plateauing stall stalled stalling same not going up increasing improving progressing moving bench press squat squats deadlift deadlifts overhead shoulder lift lifts row rows curl curls pull-up pull-ups pullup pullups strength exercise exercises weight weights since from last past two three four 2 3 4 5 6 8 change break through increase been has have at',
     not: /\b(?:pain|hurts?|scale|fat|belly|body ?weight|my weight|lose|losing|loss|gain\w*|kgs?|kilos?|diet|calories)\b/,
     fact: 'One lift flat for weeks while others rise: a problem of that exercise. Most lifts flat: recovery, so do less, not more. Check sleep, food, missed sessions and effort first; do not replace the plan.',
     answer: `First look at your other lifts, because the answer is a different one:
@@ -544,7 +544,7 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
   {
     id: 'soya-men', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:testosterone|hormones?|estrogen|oestrogen|men|man|male|boobs|breasts?|females?)\b/], words: 'breast breasts boobs friends give gives grow soya soy soybean soybeans chunks tofu milk testosterone hormone hormones estrogen oestrogen men man male males lower lowers low reduce reduces increase affect affects eat eating females',
     fact: 'Soya does not lower testosterone or change male hormones: meta-analyses of clinical studies found no effect at any dose tested.',
-    answer: `Soya does not do that. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
+    answer: `Soya is fine for men. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
 
 It is one of the richest vegetarian proteins, so keep it. In your plan I count at most 50 g of dry chunks a day, to leave room for other foods.`,
     source: 'Hamilton-Reeves, Fertility and Sterility, 2010; Reed, Reproductive Toxicology, 2021',
@@ -804,8 +804,8 @@ Later exercises in the session need only one or two light sets. Short of time? C
     source: 'World Health Organization, sodium reduction',
   },
   {
-    id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body',
-    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|\d+)\b/,
+    id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body cannot can\'t cant eat so much food small appetite',
+    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|today|what (?:should|can|do|to) (?:i )?eat|\d+)\b/,
     fact: 'Weight gain: eat a little more than you use, every day, with strength training. Slow gain, weekly check on the scale.',
     answer: `Eat a little more than you use, every day, and lift. Fast gain is mostly fat, so go for slow and steady.
 
@@ -1018,7 +1018,7 @@ If you are under 18 and worried about your height, ask a doctor.`,
     source: 'NHS, hair loss',
   },
   {
-    id: 'stairs', need: [/\b(?:stairs|steps|climb\w*|walking uphill)\b/, /\b(?:tired|breathless|out of breath|breath|exhausted|puff\w*|winded)\b/], words: 'i get tired breathless out of breath exhausted puffed winded when climbing climb stairs steps walking uphill up the why do so quickly easily after one floor am is it normal',
+    id: 'stairs', need: [/\b(?:stairs|steps|climb\w*|walking uphill)\b|\b(?:breathless|out of breath|short of breath)\b.*\b(?:when|while|from|after|on) (?:i |just |my |a )*(?:walk\w*|short walk)\b/, /\b(?:tired|breathless|out of breath|breath|exhausted|puff\w*|winded)\b/], words: 'feel short walk walking just while from flight flights i get tired breathless out of breath exhausted puffed winded when climbing climb stairs steps walking uphill up the why do so quickly easily after one floor am is it normal',
     not: /\b(?:chest|pain|faint\w*|dizzy|pregnan\w*|legs? hurt)\b/, anyone: true,
     fact: 'Breathless on stairs: common when unfit, but new or worsening breathlessness in everyday activity needs a doctor; chest tightness needs emergency help.',
     answer: `First one question: is this new, or getting worse? Then see your doctor before you train harder. Getting out of breath in things you do every day can have a cause that should be checked.
@@ -1033,10 +1033,10 @@ If it has been the same for a long time and you feel well otherwise, it is often
     source: 'NHS, shortness of breath',
   },
   {
-    id: 'late-period', need: [/\bperiods?\b/, /\b(?:late|delayed?|missing|not (?:come|came)|has ?n.t come|skipped|stopped)\b/], words: 'my period periods is are has have been late delay delayed missing not come came hasn\'t skipped stopped because of from due to training gym exercise workout workouts diet dieting weight loss why can does do cause it this month by days week normal ok a few start starting started',
+    id: 'late-period', need: [/\bperiods?\b/, /\b(?:late|delayed?|missing|not (?:come|came)|has ?n.t come|skipped|stopped)\b/], words: 'my period periods is are has have been late delay delayed missing not come came hasn\'t skipped stopped because of from due to training gym exercise workout workouts diet dieting weight loss why can does do cause it this month by days week normal ok a few start starting started since lifting eating less got get',
     not: /\b(?:pain|cramps|bleeding|pregnant)\b/, anyone: true,
     fact: 'Late period: common causes are pregnancy, stress, sudden weight loss, a lot of exercise, hormonal contraception, near menopause; doctor after 3 missed in a row or other symptoms.',
-    answer: `It can be, but it is not the only cause, so do not assume it. A lot of exercise, sudden weight loss and stress can make a period late. So can pregnancy, some contraceptives and the years before menopause.
+    answer: `Training more or eating less can be the cause, but it is not the only one, so do not assume it. A lot of exercise, sudden weight loss and stress can make a period late. So can pregnancy, some contraceptives and the years before menopause.
 
 - **Could you be pregnant?** Take a test first, before the next hard session.
 - **Eating much less, or losing weight fast?** Do not go below your plan's calories, and tell me, so we can slow down.
@@ -1201,8 +1201,88 @@ If your feet or shins keep hurting when you run, tell me before the next run.`,
     source: 'Relph, Cochrane Database of Systematic Reviews, 2022',
   },
   {
+    id: 'knee-lock', need: [/\bknees?\b/, /\block(?:ed|ing|out)?\b/], words: 'lock locked locking lockout out my knee knees on leg press squat squats at top of the legs straight straighten fully full when in each rep avoid',
+    not: /\b(?:pain|hurts?|stuck|swollen|giv(?:e|es|ing) way|click\w*|catch\w*)\b/,
+    fact: 'Knees at the top of a leg press or squat: straighten the legs under control, never snap them back.',
+    answer: `Do not snap them straight. Push until your legs are almost straight, keep a small bend, and start the next rep from there.
+
+- **Control the last part.** If the weight jumps at the top, it is too heavy or too fast.
+- **Keep your whole foot on the platform,** and your knees in line with your toes.
+- **Go only as deep** as your lower back stays on the pad.
+
+If a knee hurts, stop and tell me, and we leave the leg press out.`,
+    source: 'Levlofit coaching guidance',
+  },
+  {
+    id: 'heat-train', need: [/\b(?:heat|heat ?wave|hot|humid\w*|garmi|summers?|\d\d ?(?:degrees?|deg|c|celsius))\b/, /\b(?:train\w*|work-?outs?|gym|exercis\w*|run\w*|jog\w*|walk\w*|session|cricket|football|outside|outdoors?)\b/], words: 'heat heatwave heat-wave wave hot humid humidity garmi summer summers degree degrees deg celsius c 35 36 37 38 39 40 41 42 43 44 45 46 47 48 train training workout workouts gym exercise exercising run running jog jogging walk walking session cricket football outside outdoor outdoors weather sun afternoon it when its safely so very today skip no ac fan has have my or not rest',
+    not: /\b(?:hot (?:yoga|water|shower|bath|milk|tea|coffee|drinks?)|heat ?strokes?|exhaustion|heat (?:pack|pad|therapy)|sore\w*|food|eat|clothes|wear|fat|calories|belly|pregnant)\b/, anyone: true,
+    fact: 'Training in the heat: early morning or late evening, less on very hot days, shade and rest, drink before, during and after; confusion, a very hot body or fainting is an emergency.',
+    answer: `Not in the hottest hours, and not at full effort. On a day like that, train indoors with a fan or cooling, or go out early in the morning or late in the evening.
+
+- **Do less on very hot days:** a shorter session, lighter weights, longer rests in the shade. An easy walk counts.
+- **Drink before, during and after,** also when you are not thirsty. Pale urine is a good sign.
+- **Humid air is harder than dry air,** because your sweat does not cool you.
+- **Wear** light, loose clothes, and a cap in the sun.
+
+**Stop and cool down** if you get cramps, a headache, dizziness, nausea or cold, clammy skin. **Confusion, fainting or a very hot body is an emergency:** call your local emergency number (112 in India) and cool the person at once.
+
+With heart disease or regular medicines the risk is higher, so ask your doctor first.`,
+    source: 'MedlinePlus, how to avoid overheating during exercise; World Health Organization, heat and health',
+  },
+  {
+    id: 'low-mood', need: [/\b(?:feel(?:ing)?|felt|am|i'?m) (?:so |very |really |a bit |quite |just )?(?:low|down|sad|empty|udaas)\b/], words: 'feeling feel felt low down sad empty udaas so very really bit quite just today now lately these don\'t dont not no train training gym workout work out session skip rest energy mood am i\'m im',
+    not: /\b(?:energy|sugar|bp|pressure|weight|strength|calor\w*|protein|iron|dizz\w*|slow down)\b/, anyone: true,
+    fact: 'Low mood: it is fine to rest; talking to someone and some movement can help; more than 2 weeks: doctor (NHS).',
+    answer: `I am sorry today is hard. You can leave the session out. One missed day costs you nothing, and your plan will wait.
+
+If you want to try something small, two things often help a low mood: talking to someone you like, and moving a little. A 10-minute walk is enough, and you can stop whenever you want.
+
+**Has it lasted for more than two weeks, or is it hard to cope with?** Then please see a doctor. That is what they are there for.
+
+Do you want to tell me what is going on, or shall we just move today's session?`,
+    source: 'NHS, low mood, sadness and depression',
+  },
+  {
+    id: 'tea-sugar', need: [/\b(?:sugar|cheeni)\b/, /\b(?:tea|chai|coffee|milk)\b/, /\b(?:\d|one|two|three|half)\b ?(?:small )?(?:tsp|teaspoons?|spoons?|chamm?ach)\b/], words: 'chai tea coffee milk sugar cheeni tsp teaspoon teaspoons spoon spoons chammach 1 2 3 4 one two three half small cup cups calories kcal in with and of a per how many',
+    fact: 'One level teaspoon of sugar: about 4 g, 16 kcal (USDA).',
+    answer: `One level teaspoon of sugar is about 4 g and 16 kcal. So two are about 8 g and 32 kcal, before the milk.
+
+It counts towards your sugar for the day. One spoon less in each cup is the easiest place to save some, and after a few weeks most people do not miss it.
+
+Do you want to count the whole cup? Tell me how much milk goes into it.`,
+    source: 'USDA FoodData Central, granulated sugar',
+  },
+  {
+    id: 'sweet-idea', need: [/\b(?:sweet|dessert|meetha)\b/, /\b(?:suggest\w*|ideas?|something|options?|what)\b/, /\b(?:after (?:dinner|lunch|food|meals?)|healthy|dessert)\b/], words: 'suggest suggestion something some sweet dessert meetha idea ideas option options healthy after dinner lunch food meal meals night eat can have what i want',
+    not: /\b(?:protein|potato|crav\w*|stop|calories|kcal|diabet\w*)\b/,
+    fact: 'Something sweet: whole fruit, or curd with fruit; a small portion of a real sweet now and then is fine.',
+    answer: `Fruit is the easiest one: whatever is in season and you like, cut up on a plate.
+
+- **More filling:** a small bowl of plain curd with chopped fruit. It also gives you some protein.
+- **Warm:** a banana or an apple, sliced and heated in a pan until soft. It tastes sweet without sugar.
+- **A real sweet now and then is fine too.** Take one small portion, on a plate, and enjoy it slowly. There is nothing to make up for afterwards.`,
+    other: `Fruit is the easiest one: whatever is in season and you like, cut up on a plate. For something warm, slice it and heat it in a pan until soft.
+
+A real sweet that fits your food settings is fine now and then too. Take one small portion, on a plate, and enjoy it slowly. There is nothing to make up for afterwards.`,
+    source: 'Levlofit coaching guidance',
+  },
+  {
+    id: 'short-night', need: [/\b(?:slept|sleep\w*|sleepy)\b/, /\b(?:late|bad(?:ly)?|poor(?:ly)?|little|less|only|tired|barely|hardly|not|no|didn'?t|sleepy)\b/, /\b(?:still|skip|should|can|ok|okay|or rest|today|now)\b/, /\b(?:train\w*|work-?out|gym|exercise|session|dead ?lifts?|squats?|bench|leg day|lift\w*|heavy)\b/], words: 'heavy deadlift deadlifts squat squats bench leg lift lifting hour hrs 1 2 slept sleep sleepy late bad badly poor poorly little less only tired barely hardly not no didn\'t still skip should rest train training workout work out gym exercise session wake waking up woke last night yesterday today early hours 3 4 5 6',
+    not: /\b(?:pm|p\.m|before (?:bed|sleep\w*)|affects?|spoils?|disturbs?|ruins?|insomnia|snor\w*|months?|dizzy|faint|sick|ill|fever|pain|eat|food|coffee|caffeine|pre-?workout|muscles?|fat|weight)\b/,
+    fact: 'After a short night: train if they can, expect it to feel harder, take it easier; morning sessions suffer less than afternoon and evening ones (Craven 2022). Skip when they feel unwell. Tonight\'s sleep comes first; adults need 7 hours or more.',
+    answer: `Train if you feel well. Expect it to feel harder, and take it a little easier than planned.
+
+- **Earlier is better.** In a review of 69 publications, afternoon and evening sessions suffered after a poor night, and morning sessions hardly did.
+- **Keep the session, lower the load:** a little less weight, and stop each set with 3 good reps left.
+- **Only 2 or 3 hours, or none at all?** Leave the heavy lifts for another day.
+- **Go home** if you feel unwell or cannot hold your form. One missed session costs you nothing.
+
+If most nights are short, that is the thing to change first. Go to bed 30 minutes earlier for a week: adults need 7 hours or more. If you sleep enough and still wake up tired for some weeks, see a doctor.`,
+    source: 'Craven, Sports Medicine, 2022; American Academy of Sleep Medicine, 2015',
+  },
+  {
     id: 'late-gym', need: [/\b(?:\d{1,2} ?(?:pm|p\.m)|late|night|evening|before (?:bed|sleep\w*))\b/, /\b(?:gym|train\w*|work(?:ing)?[- ]?outs?|exercis\w*|lift\w*)\b/, /\bsleep\w*\b/], words: 'i reach go gym at 8 9 10 11 pm p.m late night evening before bed sleep sleeping spoil spoils disturb disturbs affect affects ruin bad train training workout workouts work out exercise exercising lift lifting my',
-    not: /\b(?:morning|eat|food|protein|coffee|pre-?workout|can't sleep|cannot sleep|hours?)\b/, anyone: true,
+    not: /\b(?:morning|eat|food|protein|coffee|pre-?workout|can't sleep|cannot sleep|hours?|tired|sleepy|slept)\b/, anyone: true,
     fact: 'Evening exercise did not harm sleep in a review of 23 studies. Only hard exercise ending an hour or less before bed might.',
     answer: `For most people, no. A review of 23 studies found that exercise in the evening did not harm sleep. The exception might be hard training that ends an hour or less before bed.
 
@@ -1270,7 +1350,7 @@ const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").r
   .replace(/^(?:but |and )?(?:(?:my|the|a|some|our|most|many) )?(?:\w+ )?(?:trainer|coach|friends?|mummy|mum|mom|mother|papa|dad|father|brother|sister|colleague|cousin|wife|husband|uncle|aunty?|people|they|someone|instagram|youtube|google|parents|roommate) (?:always |also |keeps? )?(?:says?|said|saying|told me|tells? me|thinks?|claims?|believes?)(?: that)? /, '')
   .replace(/[.,!?]*\s+(?:is (?:she|he|that|it|this|they) (?:right|true|correct)|are they right|(?:is it )?true|right|no|na|correct|or not|isn'?t it|what now|any tips|tips)\s*\?*$/, '');
 const topicsOf = (t: string) => { const all = COMMON.filter((c) => c.need.every((re) => re.test(t)) && !c.not?.test(t)); const first = (id: string, over: string) => all.some((c) => c.id === id) && all.some((c) => c.id === over);
-  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey'))); };
+  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'sleep' && first('short-night', 'sleep'))); };
 
 const SUGARS = 'For your blood sugar, jaggery and honey are sugar. They raise it just as white sugar does, so they are no safer choice with diabetes.\n\n- Count them as sugar, in the same way and with the same care.\n- In tea, try a little less each week until you like it without.\n- For something sweet, plain curd or a piece of whole fruit with a meal is the better habit.\n\nHow much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, always follow their advice for treating a low.';
 
@@ -1294,6 +1374,19 @@ function conditionAnswer(t: string, conditions: string[]): string | null {
 
 *Source: MedlinePlus, fasting for a blood test.*`;
   if (conditions.includes('diabetes')) {
+    // "How to avoid low sugar during a workout" got "I have no checked source" (live test 2026-12-25).
+    if (/\b(?:avoid|prevent|stop|not (?:get|go)|keep)\b/.test(t) && /\b(?:low (?:blood )?(?:sugar|glucose)|(?:sugar|glucose) (?:from )?(?:going |getting |dropping|falling|too )?(?:low|down|dropping|falling)|hypos?|hypogly\w*)\b/.test(t) && !/\b(?:nights?|sleep\w*|asleep|morning)\b/.test(t)) return `Check your blood sugar before you start. That one habit prevents most surprises.
+
+- **100 mg/dL or lower?** Take 15 to 20 g of fast carbs, for example a small glass of fruit juice. Check again after 15 minutes, and start only when you are above 100.
+- **Never train on a missed meal,** and keep something sugary within reach the whole time.
+- **Check again afterwards.** Your sugar can still drop for up to 24 hours, also at night.
+- **Tell someone near you** that you have diabetes.
+
+The risk is highest with insulin and with tablets that make your body release more insulin. Ask your doctor whether your dose or your food should change on training days, and which reading is right for you to start at.
+
+**Shaky, sweaty or confused?** Stop at once, take the sugar first, and do not go on that day.
+
+*Source: American Diabetes Association, blood glucose and exercise.*`;
     if (/\b(?:empty stomach|khali pet|fasted|without (?:eating|food|breakfast)|before breakfast)\b/.test(t) && TRAINING.test(t)) return `Ask your doctor before you do that. It depends on your medicine.
 
 - **With insulin, or tablets that make your body release more insulin,** training and a missed meal can both push your blood sugar too low. Do not train without eating until your doctor has said how.
@@ -1384,7 +1477,7 @@ How many portions fit you depends on your medicine and your readings, so ask you
 Ask your doctor before heavy lifting, or if your readings are still high. **Stop and get help at once** with chest pain, trouble breathing or fainting.
 
 *Source: American Heart Association, getting active to control high blood pressure.*`;
-    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
+    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron|(?<!without |no )sugar|jaggery|gur|honey)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
 
 - **Count all of it:** coffee, tea, cola and energy drinks.
 - **Watch your own readings:** if they are higher on days with more of it, tell your doctor and cut down.${conditions.includes('diabetes') ? '\n- **Leave out the sugar,** or use a little less each week.' : ''}
@@ -1405,6 +1498,32 @@ Until then, walk at an easy pace on flat ground and rest when it starts. **Do no
 export const asksCarbs = (message: string, conditions: string[]) => conditions.includes('diabetes') && message.length < 80 && CARBS.test(flat(message)) && /^(?:can|could|may|is|are|should) (?:i |we )?/.test(flat(message)) && !/\b(?:protein|calories|kcal|how much|better|or|and|instead|recipe|did|gym|workout|training)\b/.test(flat(message));
 
 /** The checked answer when the whole message is one of the questions above, else null. */
+/**
+ * "I lost 4 kg in one week, is that good?" got the answer about a friend's crash diet. Their own quick loss, over 1 kg a
+ * week; loss without trying is for a doctor at any speed.
+ */
+function ownLoss(t: string, health: boolean): string | null {
+  const m = /\bi(?:'ve| have)? (?:just |already |also )?lost (?:about |almost |around |nearly |over |like )?(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b/.exec(t);
+  if (!m || /\b(?:muscle|regain\w*|gained|back)\b/.test(t)) return null;
+  const doctor = 'Because you have a health condition saved, tell your doctor about it as well.';
+  if (/\bwithout (?:even |really )?(?:trying|dieting|a diet|any diet|doing anything|changing)\b|\bfor no reason\b|\b(?:did not|didn't|not|wasn't) (?:even )?(?:try|trying)\b/.test(t)) return `Losing weight without trying is something to show a doctor, also when you feel well. Tell them how much it was and over how long.
+
+Until then, eat your planned meals and do not cut anything.`;
+  const span = /\b(?:in|within|over|this|last|past) (?:just |only |the last |the past |about )?(?:(a|one|two|\d+) )?(days?|weeks?)\b/.exec(t);
+  if (!span) return null;
+  const n = span[1] === 'two' ? 2 : Number(span[1]) || 1, weeks = Math.max(1, /^day/.test(span[2]) ? n / 7 : n);
+  if (Number(m[1]) / weeks <= 1) return null;
+  return `That is quicker than I would aim for. A good part of a quick drop is water, not fat, so do not expect the same next week, and do not eat less to repeat it.
+
+- **A sensible pace** is 0.5 to 1% of your weight each week. At 80 kg that is about 0.4 to 0.8 kg.
+- **Eat your planned meals,** with protein in each one. A very strict diet costs muscle.
+- **Compare weekly averages** from here on, not single days.
+
+**See a doctor** if you were not trying to lose weight, or if you feel weak, faint or unwell.${health ? ` ${doctor}` : ''}
+
+*Source: Helms, Journal of the International Society of Sports Nutrition, 2014.*`;
+}
+
 export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
   if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
@@ -1413,19 +1532,24 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (p.conditions.includes('diabetes') && /^(?:what|which|how much|can i (?:eat|have)|is) (?:kind of |type of |much )?(?:brown |white |basmati )?(?:rice|chawal)\b/.test(t) && t.length < 60) return `Rice raises your blood sugar, so the portion matters more than the kind.${RICE_SUGAR.slice(RICE_SUGAR.indexOf('\n\n'))}\n\n*Source: American Diabetes Association, carbohydrates.*`;
   const theirs = message.length < 110 ? conditionAnswer(t, p.conditions) : null;
   if (theirs) return theirs;
-  if (said.length !== 1) return null;
+  const loss = message.length < 160 ? ownLoss(t, p.health) : null;
+  if (loss) return loss;
+  if (said.length !== 1 || said[0].id === 'fast-loss' && /\bi(?:'ve| have)? (?:\w+ )?lost\b/.test(t)) return null;
+  const c0 = said[0].id; // breathlessness is answered also when it is only told
   // "I like running before sunrise.": told, not asked.
-  if (!message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
+  if (c0 !== 'stairs' && !message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
   const c = said[0], own = new Set(c.words.split(' '));
   const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w));
   // A word or two it does not know leave the question what it is, unless they could change the answer.
   if (odd.length && (odd.length > 2 || odd.length * 4 > all.length || c.not === undefined && all.length < 5 || odd.some((w) => /\d/.test(w) || CHANGES.test(w) || ELSEWHERE.has(w)))) return null;
   const sugar = p.conditions.includes('diabetes');
   if (/^(?:carbs-night|stop-rice)$/.test(c.id) && sugar) return `${RICE_SUGAR}\n\n*Source: American Diabetes Association, carbohydrates.*`;
-  if (c.id === 'jaggery' && sugar) return `${SUGARS}\n\n*Source: American Diabetes Association, carbohydrates; World Health Organization, healthy diet.*`;
+  if (/^(?:jaggery|tea-sugar)$/.test(c.id) && sugar) return `${SUGARS}\n\n*Source: American Diabetes Association, carbohydrates; World Health Organization, healthy diet.*`;
   if (c.id === 'sugar-limit' && p.health) return `${sugar ? 'With diabetes, your limit is your own. It depends on your medicine and your readings, so agree on it with your doctor or dietitian.' : 'With your health condition, ask your doctor whether your own limit is lower.'}\n\nFor everyone, the World Health Organization sets the upper limit at 10% of the day\'s energy, and less is fine.\n\n- **It counts all of these:** sugar in tea and sweets, honey, jaggery, soft drinks and also fruit juice.\n- **Easiest place to start:** sweet drinks, and one spoon less in every cup of tea.${sugar ? '\n\nOnly low blood sugar is different: then follow what your doctor told you.' : ''}\n\n*Source: World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
+  // "Which fruit has the least sugar?" is not answered by "fruit is good for you" alone.
+  if (c.id === 'fruit' && /\b(?:least|lowest|less|low|most|highest)\b/.test(t) && /\bsugar\b/.test(t)) return `I have no checked sugar figures fruit by fruit, and you do not need them to choose. Take the whole fruit you like and can get.\n\n${answer}\n\n*Source: ${c.source}.*`;
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;
 }
 

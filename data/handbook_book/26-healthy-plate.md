@@ -27,12 +27,12 @@ Fats and oils | 27 | about 5 to 6 teaspoons, all cooking included
 These are ICMR-NIN's amounts for a moderately active adult. {icmrdg2024} Your Levlofit plan sets your own calories and protein, so your portions may be bigger or smaller; the shares stay similar. People who train hard usually need more protein than this day gives, which is why your plan adds protein foods. See [[protein|Protein]].
 
 ## Fixing common plates
-:: compare Common plate | Better plate
-Three rotis, a little sabzi, no protein | Two rotis, a full bowl of dal or paneer sabzi, salad
-Big mound of rice, thin dal | Half the rice, a thick bowl of dal or rajma, a vegetable side
-Poha or upma alone for breakfast | Poha with peanuts and a glass of milk or two eggs
-Biryani with raita | Smaller biryani, a bigger raita, a salad, chicken or paneer pieces
-Fruit juice with snacks | Whole fruit, and water or buttermilk to drink
+:: compare Better plate | Common plate
+Two rotis, a full bowl of dal or paneer sabzi, salad | Three rotis, a little sabzi, no protein
+Half the rice, a thick bowl of dal or rajma, a vegetable side | Big mound of rice, thin dal
+Poha with peanuts and a glass of milk or two eggs | Poha or upma alone for breakfast
+Smaller biryani, a bigger raita, a salad, chicken or paneer pieces | Biryani with raita
+Whole fruit, and water or buttermilk to drink | Fruit juice with snacks
 ::
 
 ## Eating well without counting

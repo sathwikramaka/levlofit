@@ -22,7 +22,7 @@ Keep going | Months and years of the four above beat any perfect plan you stop a
 Everything else (exact exercises, meal timing, supplements, gadgets) changes results far less. Spending your energy on details while the basics slip is the most common way to stall. See [[progressive-overload|Progressive overload]] and [[nutrition-fundamentals|Nutrition fundamentals]].
 
 ## Exercise or training?
-:: compare Exercise | Training
+:: compare Exercise | Training | neutral
 For today: you feel good, you move, you burn energy. | For a goal months away: a stronger lift, a faster run, a different body.
 Any activity on any day counts. | Each session builds on the last, so the plan matters.
 Great for health and mood. | Needs a proven programme, and progress you can measure.

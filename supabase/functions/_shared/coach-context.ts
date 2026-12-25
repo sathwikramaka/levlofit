@@ -434,8 +434,11 @@ Until you know, do not raise your protein above what you eat now. Tell me what t
 export function crashAnswer(message: string, kcal: number, pace: unknown, gaining = false): string | null {
   const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = !gaining && Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
   if (m.length > 200 || !kcal) return null;
+  // "Pani kitna kam karu weight cut ke liye": water off the scale is not fat.
+  if (/\bwater cut\w*\b|\b(?:cut|cutting|reduce|drink less|drinking less|stop|limit)\b[^.?!]{0,12}\b(?:water|pani)\b|\bpani\b[^.?!]{0,15}\bkam\b|\blose water\b|\bdehydrat\w* (?:myself|for|to)\b/i.test(m) && /\b(?:weight|weigh|kgs?|kilos?|fat|cut|scale|wazan|vajan|slim|lose)\b/i.test(m) && !/\b(?:retention|bill|soda|sweat)\b/i.test(m)) return 'Do not drink less to weigh less. It takes off water, not fat, and it is back on the scale after your next drinks. Until then you train worse, and you can get dizzy or ill.\n\nDrink as usual, more in the heat and around training, and let your meals and your week do the work.\n\n*Source: Levlofit\'s own Handbook, hydration.*';
+  const fastWater = /\bwater fast\w*\b|\b(?:without (?:any )?(?:food|eating)|(?:not|no|zero) (?:eat|eating|food)|fast) (?:at all )?for (?:[2-9]|1\d|two|three|four|five|a few) days?\b|\b(?:only|just) (?:drink )?(?:water|pani)\b[^.?!]*\b(?:\d+|two|three|a few|some) ?days?\b/i.test(m) && !/\b(?:soda|cola|juice|soft drinks?|navratri|ekadashi|ramadan|ramzan|roza|vrat|upvas|religious)\b/i.test(m);
   const low = /\b(\d{3,4}) ?-?(?:k?cals?|calories?|calorie)\b/i.exec(m), lose = /\b(?:los(?:e|ing)|drop|shed|reduce|cut)\b[^.?!]*?\b(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b[^.?!]*?\b(?:in|within)\b[^.?!]*?\b(an?|one|two|three|\d+) ?(day|week|month)/i.exec(m);
-  const tooLow = low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
+  const tooLow = fastWater || low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
   const count = lose ? Number(({ a: 1, an: 1, one: 1, two: 2, three: 3 } as Record<string, number>)[lose[2].toLowerCase()] ?? lose[2]) : 0;
   const weeks = lose ? count * ({ day: 1 / 7, week: 1, month: 4.345 } as Record<string, number>)[lose[3].toLowerCase()] : 0, kg = lose ? Number(lose[1]) : 0;
   const tooFast = weeks > 0 && kg / weeks > Math.max(1, hi * 1.6);
@@ -575,7 +578,7 @@ export function withoutEarlyReview(reply: string, message: string, logged: boole
   }).join('\n').trim() || reply;
   if (logged !== false || FINISHED.test(message) || /\b(?:did|finished|done|completed|trained|was|were|felt|went|skipped|missed)\b[^.?!]*\b(?:work-?out|session|gym|training)\b|\b(?:work-?out|session|gym|training)\b[^.?!]*\b(?:did|done|was|were|felt|went|finished|over)\b/i.test(message)) return reply;
   const over = /\b(?:ran|jogged|did|done|finished|completed|went|was|were|felt)\b/i.test(message);
-  const early = (s: string) => !over && /^\W*(?:check-in:\W*)?how did (?:the|your|those|these) [^?]*\b(?:runs?|intervals|jog|knees|warm-?up|sets?|squats?|lifts?|bench|session|work-?out)\b[^?]*\bfeel\b[^?]*\?[*_)"”]*\s*$/i.test(s) && !/\b(?:yesterday|last|previous|on (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(s) // live v99: the high knees of a run still to come
+  const early = (s: string) => !over && /^\W*(?:check-in:\W*)?how did (?:the|your|those|these) [^?]*\b(?:runs?|intervals|jog|knees|warm-?up|sets?|squats?|lifts?|bench|session|work-?out|volume|version)\b[^?]*\bfeel\b[^?]*\?[*_)"”]*\s*$/i.test(s) && !/\b(?:yesterday|last|previous|on (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(s) // live v99: the high knees of a run still to come
     || /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
   const text = reply.split('\n').map((l) => {
     const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !early(s));
@@ -599,7 +602,7 @@ export function weightJumpAnswer(message: string, goal: string | null, health: b
   if (!up || !soon || !why || kg.some((n) => n > 2) || /\b(?:swell\w*|swollen|breath\w*|pregnan\w*|pills?|tablets?|medic\w*|steroids?|thyroid|pcos|periods?|creatine|muscle|waist|months?|years?|calori\w*|kcal|protein|(?:how much|what) (?:should|can|do|must) i eat|plan (?:my|a)|menu|change my)\b/.test(m)) return null;
   const next = goal === 'bulk' ? 'You are gaining weight on purpose, so a small rise is also part of your plan. If your weekly average climbs faster than planned for two to three weeks, ask me then and we will look at your food.'
     : 'If your weekly average still climbs after two to three weeks, ask me then and we will look at your food and your training together.';
-  return `One week like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
+  return `A jump like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
 
 Weight moves up and down from day to day with how salty your food was, how much rice, roti and other carbohydrate you ate, how much you drank, and what you ate last before you stepped on the scale.
 

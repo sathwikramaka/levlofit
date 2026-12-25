@@ -798,7 +798,10 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
     let meal: Item[];
     if (snack) {
       const nuts = ['peanuts', 'almonds', 'walnuts'].map((n) => FOODS.find((f) => f.name === n)!).filter((f) => fine(f) && !was.some((i) => i.food === f));
-      const a = [...protein.filter((f) => /^(?:roasted chana|curd|boiled egg|milk)/.test(f.name)), ...nuts][0], b = ['banana', 'apple', 'orange', 'guava'].map((n) => FOODS.find((f) => f.name === n)).find((f) => f && fine(f) && !was.some((i) => i.food === f));
+      // "Give me a high protein evening snack" got 100 g curd and an apple, 4 g (live v101): then the richest foods first, two of them together.
+      const rich = /\bprotein\b/i.test(message), grams = (f: Food) => value(facts, usual(f), 'protein_g'), DAIRY = /^(?:milk|curd|paneer)/;
+      const pick = protein.filter((f) => (rich ? /^(?:roasted chana|curd|boiled egg|milk|unsweetened soya milk|paneer|firm tofu)/ : /^(?:roasted chana|curd|boiled egg|milk)/).test(f.name)).sort((x, y) => (rich ? grams(y) - grams(x) : 0));
+      const a = [...pick, ...nuts][0], b = rich && pick.slice(1).find((f) => !(DAIRY.test(f.name) && DAIRY.test(pick[0].name))) || ['banana', 'apple', 'orange', 'guava'].map((n) => FOODS.find((f) => f.name === n)).find((f) => f && fine(f) && !was.some((i) => i.food === f));
       meal = [a, b].flatMap((f) => (f ? [usual(f)] : []));
     } else {
       // Ordinary plates: roti or rice with dal, curd, paneer, eggs or chicken; oats and muesli go with milk, never with soya chunks.

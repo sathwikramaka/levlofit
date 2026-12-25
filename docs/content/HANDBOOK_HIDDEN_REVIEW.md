@@ -127,3 +127,12 @@ Each passage was read. None gives clinical advice, and none names a source that 
 | `workout-log:b03` | Your strength and workout log | source named, not checked |
 | `workout-log:b04` | Your strength and workout log | source named, not checked |
 | `workout-log:b16` | Your strength and workout log | clinical |
+
+## Second pass, 25 Dec 2026
+
+Reviewer: Claude (AI, not a qualified reviewer). The table above is the state before this pass.
+
+- 407 claims reviewed; 135 of 3,311 are left. They are all in the 60 passages with a clinical flag, which stay hidden until a clinician reads them.
+- The 52 passages that name a source were compared with the source's own words (abstracts, open full texts, the Harvard, HYROX and WHO pages, the ICMR-NIN "My Plate" table). Quotes and places are in `claims_register.csv`. 48 can now be cited by the coach.
+- Four were reviewed but are left out of the coach (`NOT_RETRIEVED_PASSAGES` in `data/evidence/extract_claims.py`): three lists of myths or mistakes, which would back the mistake in the coach's claim check, and one line about drinks that outranked the Hydration chapter.
+- Mistake found: chapters 16 and 18 said the vastus lateralis grew about the same with leg press and leg extension. Burke 2025 favoured leg press (posterior probabilities 0.875 to 0.994). Corrected in the text; the live book since 2026-12-25 (migration `20261225100000_handbook_leg_press_correction`).
