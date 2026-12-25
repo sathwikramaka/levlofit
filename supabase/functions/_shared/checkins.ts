@@ -764,7 +764,7 @@ export function applyAnswers(
       if (r.days) e.profile.days_per_week = days(r.days);
       if (r.metrics.waist_cm !== undefined) e.profile.waist_cm = r.metrics.waist_cm;
       const plan = Object.keys(e.profile).some((k) => k !== 'waist_cm') || Object.keys(e.diet).length > 0;
-      return { ...e, note: r.note, next: r.next, rebuild: plan, metrics: r.metrics, lighterWeek: r.took?.lighterWeek, keep: { ...(r.offered ? { offered: r.offered } : {}), reply: r.note } };
+      return { ...e, note: r.note, next: r.next, rebuild: plan, metrics: r.metrics, lighterWeek: r.took?.lighterWeek, keep: { ...(r.offered ? { offered: r.offered } : {}), reply: r.note, ...(r.focus ? { focus: r.focus } : {}) } };
     }
     case 'level_test':
     case 'retest': {
@@ -915,7 +915,7 @@ export function applyAnswers(
 
 // Answers the AI never gets: body type, and what ended earlier tries. The live privacy page does not name the second one yet:
 // take 'obstacle' out only once the page that does is published.
-const UNSENT = new Set(['build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply']);
+const UNSENT = new Set(['build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply', 'focus']);
 const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery', 'extras_body']);
 
 // ------------------------------------------------------------------ the day after a daily check-in

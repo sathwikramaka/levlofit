@@ -212,7 +212,8 @@ const OBSTACLES: Record<string, [string, string]> = {
 };
 const hungerTip = (more: boolean) => `Against the hunger: vegetables and a protein food at every meal, eaten slowly.${more ? ' If it is still like this next week, I will look at the amounts.' : ''}`;
 
-export interface ReviewResult { note: string; offered: OfferId | null; took: Offer | null; metrics: { weight_kg?: number; waist_cm?: number }; days: -1 | 0; next: 'edit_goals' | 'start_photos' | null }
+/** [focus]: what the two of them agreed for the week, for Today: sessions and the one idea, never weight or a doctor's matter. */
+export interface ReviewResult { note: string; focus: string | null; offered: OfferId | null; took: Offer | null; metrics: { weight_kg?: number; waist_cm?: number }; days: -1 | 0; next: 'edit_goals' | 'start_photos' | null }
 
 /** One win, one fix, a line on what got in the way when they named it, next week. [a]: the checked answers, so an offer that changed since the card was drawn is never applied. */
 export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string, string | number | string[]>): ReviewResult {
@@ -229,6 +230,7 @@ export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string
     : 'Thanks for telling me. That is how I can help.';
   const same = reviews(f).find((p) => p.answered_at)?.answers?.obstacle === a.obstacle ? 1 : 0, blocked = OBSTACLES[String(a.obstacle)]?.[same];
   const falling = !noFood(f) && way !== 'loss' && pct !== null && pct < -1;
+  const own = f.medicalHold || f.pregnant || a.obstacle === 'pain' || falling; // a doctor's matter is said once, not every day
   const fix = a.obstacle === 'pain' ? 'Pain comes first: see a doctor or physiotherapist about it, and leave out any move that hurts.'
     : took ? took.done
     : falling ? 'Your weight is going down although your plan does not ask for it. Eat the full plan; if you do and it still falls, please see a doctor.'
@@ -242,9 +244,12 @@ export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string
   // Asked and answered: "Time" never goes without a word because something else came first.
   const also = blocked && fix !== blocked && !falling && a.obstacle !== 'tired' ? blocked : '';
   const plan = smaller ? n - 1 : n, fewer = smaller ? `Your plan now has ${plan} ${plan === 1 ? 'day' : 'days'} a week; you can add the day back any time.` : '';
-  const next = `Next week: ${plan} ${plan === 1 ? 'session' : 'sessions'}${took?.lighterWeek ? ', all of them light' : ''}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.`;
+  const count = `${plan} ${plan === 1 ? 'session' : 'sessions'}${took?.lighterWeek ? ', all of them light' : ''}`;
+  const next = `Next week: ${count}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.`;
   return {
-    note: [win, fewer, fix, also, a.obstacle === 'pain' ? '' : next].filter(Boolean).join(' '), offered: offer && a.adjust ? offer.id : null, took, days: smaller ? -1 : 0,
+    note: [win, fewer, fix, also, a.obstacle === 'pain' ? '' : next].filter(Boolean).join(' '),
+    focus: own ? null : [`${count[0].toUpperCase()}${count.slice(1)}.`, blocked ?? (took || a.hunger === 'high' || a.appetite === 'too_much' ? '' : fix)].filter(Boolean).join(' '),
+    offered: offer && a.adjust ? offer.id : null, took, days: smaller ? -1 : 0,
     metrics: { ...(typeof a.weight === 'number' ? { weight_kg: a.weight } : {}), ...(waist !== null ? { waist_cm: waist } : {}) },
     next: a.goal === 'change' ? 'edit_goals' : a.photos === 'yes' ? 'start_photos' : null,
   };

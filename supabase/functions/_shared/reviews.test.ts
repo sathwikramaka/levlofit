@@ -153,8 +153,17 @@ test('a level test saved empty does not come back every day and hold back the re
   assert.equal(dueCheckin(facts).raise?.kind, 'weekly_review');
 });
 
+test('what was agreed for the week: sessions and one idea, no weight, nothing that is a doctor\'s matter', () => {
+  const focus = (facts: ReturnType<typeof f>, a: Record<string, string>) => reviewResult('weekly_review', facts, a).focus;
+  assert.match(focus(f(), { obstacle: 'time' })!, /^\d sessions\. Pick fixed days for next week now\./);
+  for (const o of ['nothing', 'time', 'tired', 'food', 'mood']) assert.doesNotMatch(focus(f({ weightGoal: 'cut' }), { obstacle: o, hunger: 'high' })!, /weight on|kcal|hunger|doctor.*check.*doctor/i);
+  assert.equal(focus(f(), { obstacle: 'pain' }), null);
+  assert.equal(focus(f({ medicalHold: true }), { obstacle: 'time' }), null);
+  assert.match(applyAnswers('weekly_review', { obstacle: 'time' }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', facts: f() } as never).keep!.focus as string, /25 minute/);
+});
+
 test('review answers stay out of what the AI is sent', () => {
-  const brief = coachBrief({ facts: f({ past: [done('weekly_review', 1, { hunger: 'high', stress: 'high', energy: 'poor', obstacle: 'pain', offered: 'ease_food', reply: 'secret reply', photos: 'yes' })] }), due: { kind: 'weekly_review', reason: 'Time to look at your week.' } });
+  const brief = coachBrief({ facts: f({ past: [done('weekly_review', 1, { hunger: 'high', stress: 'high', energy: 'poor', obstacle: 'pain', offered: 'ease_food', reply: 'secret reply', focus: 'secret focus', photos: 'yes' })] }), due: { kind: 'weekly_review', reason: 'Time to look at your week.' } });
   assert.doesNotMatch(brief, /hunger|stress|energy|obstacle|secret|photos|DUE CHECK-IN/);
 });
 
