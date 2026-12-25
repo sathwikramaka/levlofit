@@ -2,6 +2,12 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: website only, the opening film without a pause button (owner-approved: merge 74, publish the website)
+
+- Pull request 74 merged into `levlo/handbook-book` (`867dbf6`) after all 12 GitHub checks passed; the merged code equals the tested code. Published with `tools/build_site.sh` and `wrangler pages deploy`. Android stays 1.2.3 (build 28), the same file and `/version.json`, so nobody is asked to update again. No database change and no Edge Function deploy.
+- The pause button and the black line under the film are gone; the film loops while it is on screen and stays a still picture with reduced motion. One orange sits behind the first two sections, because a thin dark line showed between them on some screen densities.
+- Checked before: seven screen sizes at six scroll positions each, no line, film playing.
+
 ## 2026-12-25: Android 1.2.3 (build 28), the new website and the iPhone web app (owner-approved: merge 72, 62 and 55, publish all, every older version must update, GitHub release)
 
 - Pull requests 72, 62 and 55 merged into `levlo/handbook-book` (`7b5c74d`), each after all 12 GitHub checks passed on its own head. The conflict of 55 went away with the merges before it. The merged code equals the tested code (same tree `e80ec6f`). No database change and no Edge Function deploy.
