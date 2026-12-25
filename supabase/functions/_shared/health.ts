@@ -35,6 +35,17 @@ const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing)|swollen|swel
 const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
+  // Fresh questions 2026-12-25: toes gone numb after squats got another squat to do; a pop in the knee, a knock on the head
+  // and a wound that does not heal went to the AI.
+  /\b(?:arms?|hands?|legs?|calf|calves|thighs?)\b[^.?!\n]{0,20}\b(?:numb(?:ness)?|tingl\w*|pins and needles)\b|\b(?:numb(?:ness)?|tingl\w*|pins and needles)\b[^.?!\n]{0,15}\b(?:arms?|hands?|legs?|calf|calves|thighs?)\b|\b(?:can'?t|cannot|can not) feel my (?:toes?|foot|feet|fingers?|hands?)\b/i,
+  /\b(?:haa?th|pair|paa?o?n|taa?ng|ung(?:a)?li\w*)\b[^.?!\n]{0,20}\b(?:sunn?|jhunjhuni|jhanjhana\w*)\b|\bkhoo?n\b[^.?!\n]{0,12}\b(?:aa|aata|aati|aaya|nikal\w*|gir\w*|beh\w*)\b/i,
+  /\b(?:can'?t|cannot|can not|unable to) (?:move|turn|bend|lift|straighten) my (?:neck|head|back|arms?|legs?|knees?|shoulders?|elbows?|wrists?|ankles?|fingers?|hips?)\b(?! ?(?:day|session|workout|training|exercise))/i,
+  /\b(?:vision|sight|eyes?)\b[^.?!\n]{0,15}\b(?:blurr\w*|black|double|spots)\b|\bblurr(?:y|ed) vision\b|\b(?:bulge|lump)\b[^.?!\n]{0,20}\b(?:groin|belly|abdomen|stomach|navel|breast|testicle\w*|neck|armpit)\b|\bleft arm\b[^.?!\n]{0,12}\b(?:pain|hurts?|hurting|ach(?:es?|ing))\b/i,
+  /\b(?:surgery|operation|c-?section|stitches)\b[^.?!\n]{0,15}\b(?:\d+|a|one|two|three|few|last) ?(?:days?|weeks?|months?)\b|\b(?:after|since) (?:my |a |the )?(?:surgery|operation|stitches)\b/i,
+  /\b(?:heard|felt|had) (?:a |something )?(?:loud )?(?:pop|snap|crack|tear)\b[^.?!\n]{0,25}\b(?:knee|ankle|shoulder|elbow|wrist|hip|back|neck|calf|hamstring|thigh|chest|biceps?|arm|leg|heel)\b/i,
+  /\b(?:hit|bang\w*|bump\w*|knock\w*|blow)\b[^.?!\n]{0,15}\b(?:on|to|in) (?:the |my )?head\b|\b(?:hit|bang\w*|bump\w*|knocked) my head\b|\bconcuss\w*|\bhead injur\w*/i,
+  // Only the wound is the match: "not healing" is no denial of it.
+  /\b(?:wound|sore|(?:a|the|my|this) cut|cut (?:on|in)|blister|ulcer)\b(?=[^.?!\n]{0,25}(?:\b(?:not|never|slow\w*)|n'?t) (?:to )?heal)/i,
   /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\bsore\b/i,
   // A sore chest that no training explains, and a limb that is red, hot or swollen, are not muscle soreness.
   /\bchest\b[^.?!\n]{0,50}\b(?:when(?:ever)?|while|if|as) i (?:climb|walk|breathe|cough|lie|rest|sit|(?:take|go up) (?:the )?stairs)|\b(?:sore chest|chest\b[^.?!\n]{0,15}\bsore)\b[^.?!\n]{0,30}\b(?:no reason|out of nowhere|without (?:training|exercis\w*|a reason)|(?:did ?n['’]?t|have ?n['’]?t|did not|have not) (?:train\w*|exercis\w*|work))/i,
@@ -53,7 +64,8 @@ const SYMPTOMS: RegExp[] = [
 const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:(?:bp|blood pressure|thyroid|sugar|diabetes|my|the|these) (?:tablets?|pills?))|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
 /** "Can I skip my tablets if I exercise?": the doctor line, and what holds until then. */
 export const medicineReply = (message: string): string | null => (MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
-  ? `${DOCTOR_REPLY} Until then, do not skip, stop or change a medicine on your own, also not on training days.` : null);
+  ? `${DOCTOR_REPLY} Until then, do not skip, stop or change a medicine on your own, also not on training days.`
+  : /\b(?:take|taking|pop|use)\b[^.?!]{0,20}\b(?:pain ?killers?|ibuprofen|brufen|combiflam|diclofenac)\b[^.?!]{0,25}\b(?:before|for|to|during)\b[^.?!]{0,20}\b(?:gym|train\w*|work-?outs?|session|lift\w*|run\w*|exercis\w*)\b/i.test(message) ? `${DOCTOR_REPLY} Do not take a painkiller to get through a session. If something hurts, leave out what brings the pain until a doctor has looked at it.` : null);
 const INSULIN = /\binsulin\b(?! (resistan|sensitiv|spike))/i;
 const READING = /\b(my|fasting|blood) (blood |fasting )?(sugar|glucose|bp|pressure)\b(?! (intake|limit|target))[^.?!\n]{0,20}\b\d{2,3}\b(?!\s*(g|gm|grams?|kcal|%)\b)|\b(bp|blood pressure)\b[^.?!\n]{0,12}\b\d{2,3}\s*(\/|over)\s*\d{2,3}\b/i;
 // Someone else's condition is never the saved one.
@@ -119,7 +131,7 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
     // "My knee is a bit sore again", "my back feels tight": soreness in the saved place is that injury, not trained muscle.
     if (!general && !(LONG_AGO.test(c) && !NOW.test(c))) for (const m of c.matchAll(SORE_PLACE)) if (isMine(m[0]) && !GONE.test(m[0]) && !PREVENT.test(c.slice(0, m.index)) && !denied(c, m)) return { ask: 'doctor' };
     if (!general) for (const k of CONDITIONS) {
-      const m = new RegExp(`${HAS}[^.?!\\n]{0,25}\\b(?:${k.said})\\b`, 'i').exec(c);
+      const m = new RegExp(`${HAS}[^.?!\\n]{0,25}\\b(?:${k.said})\\b|\\b(?:${k.said})\\b (?:hu|hoo?n|hun)\\b`, 'i').exec(c);
       if (!m || GONE.test(m[0]) || PREVENT.test(m[0].replace(/\S+$/, '')) || PREVENT.test(c.slice(0, m.index))) continue;
       if (FAMILY.test(c)) return { ask: 'doctor' };
       if (planning && [...k.saved, ...COVERS_ANY].some((x) => saved.conditions.includes(x))) plan = true;
