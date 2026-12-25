@@ -1,10 +1,12 @@
 // Fixes from the emulator run of 2026-12-03 (docs/operations/AUDIT_2026-12-02.md): each test names the behaviour a phone
 // showed and a widget or unit test could not see before.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart' show litBarTabForTest;
 import 'package:levlo/icons.dart';
+import 'package:levlo/level.dart';
 import 'package:levlo/main.dart' show prefs, systemBars;
 import 'package:levlo/session.dart';
 import 'package:levlo/theme.dart';
@@ -13,6 +15,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
+  testWidgets('a page with a level keeps Android\'s own buttons readable, light and dark', (tester) async {
+    for (final t in [lightTheme, darkTheme]) {
+      late SystemUiOverlayStyle bars;
+      await tester.pumpWidget(Theme(data: t, child: Builder(builder: (c) {
+        bars = levelBars(c, LevelTone.food);
+        return const SizedBox();
+      })));
+      expect(bars.systemNavigationBarIconBrightness, isNot(t.brightness));
+    }
+  });
+
   test('the phone\'s button bar follows the app\'s theme, light and dark', () {
     for (final t in [lightTheme, darkTheme]) {
       final bars = systemBars(t);
@@ -74,30 +87,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Mark session done'), findsOneWidget);
       expect(prefs.getString('session_ticks'), isNull, reason: 'nothing left to keep');
+
+      await tester.tap(find.text('1').last);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Skip'), findsOneWidget, reason: 'resting after the set');
+      await tester.tap(find.byIcon(LvIcons.check));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Skip'), findsNothing, reason: 'the rest goes with the set it belonged to');
       await tester.pumpWidget(const SizedBox()); // stops the rest timer
     });
   });
 
-  test('the bottom bar lights the page the user came from, and More only for pages the menu lists', () {
+  test('the bottom bar lights the page the user came from, and Today for pages behind the profile button', () {
     expect(litBarTabForTest('workout', const []), 'workout');
     expect(litBarTabForTest('hybrid', const ['workout']), 'workout', reason: 'Workout links to Hybrid training');
-    expect(litBarTabForTest('hybrid', const ['more']), 'more');
-    expect(litBarTabForTest('hybrid', const []), 'more');
-    expect(litBarTabForTest('settings', const ['more', 'profile']), 'more');
+    expect(litBarTabForTest('coach', const []), 'coach');
+    expect(litBarTabForTest('hybrid', const []), 'home');
+    expect(litBarTabForTest('settings', const ['home', 'more', 'profile']), 'home');
     expect(litBarTabForTest('profile', const ['home']), 'home');
   });
 
   group('a new account is not graded on weeks before it existed', () {
-    final monday = DateTime(2026, 12, 7); // the report is for the week of 30 Nov
-    final trained = {DateTime(2026, 11, 30), DateTime(2026, 12, 2), DateTime(2026, 12, 4)};
-
-    test('adherence counts only full weeks since joining; none yet is null, not 0', () {
-      expect(adherencePct(trained, monday, 3, null), 25, reason: '3 of 12 planned over four weeks, as before');
-      expect(adherencePct(trained, monday, 3, DateTime(2026, 11, 30)), 100, reason: 'only the week of 30 Nov is counted');
-      expect(adherencePct(trained, monday, 3, DateTime(2026, 12, 1)), isNull, reason: 'the week of 30 Nov began before joining');
-      expect(adherencePct(const {}, DateTime(2026, 11, 30), 4, DateTime(2026, 12, 3)), isNull, reason: 'joined on a Thursday: no full week yet');
-      expect(adherencePct(const {}, monday, 3, DateTime(2026, 11, 2)), 0, reason: 'a real zero for someone who was here');
-    });
 
     test('the weekly report is hidden for a week that ended before joining', () {
       final week = DateTime(2026, 11, 23); // 23 to 29 Nov

@@ -17,7 +17,7 @@ test('the website shows the answers the coach gives', () => {
   const text = `${JSON.stringify(ask.map(([topic, question, answer]) => {
     const a = answer(question);
     assert.ok(a, `${topic}: the coach leaves this one to the AI`);
-    return { topic, question, answer: a };
+    return { topic, question, answer: a.replaceAll('**Workout** tab', '**Train** tab') }; // the new app shows its own tab names (app/lib/tab_names.dart)
   }), null, 2)}\n`;
   const file = new URL('../../../website/src/lib/coach_answers.json', import.meta.url);
   if (process.env.WRITE) writeFileSync(file, text);

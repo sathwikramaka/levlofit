@@ -29,7 +29,7 @@ const groups: [string, React.ReactNode][] = [
     <>
       Research search: Europe PMC (EMBL-EBI), MedlinePlus (US National Library of Medicine) and Wikipedia (CC BY-SA 4.0). Web search: Tavily. Articles and pages stay with their authors. Fonts: Geist, Geist Mono and Unbounded (SIL
       OFL 1.1). Icons: Phosphor (MIT). Built with Flutter, Supabase, Next.js and React under BSD, MIT and Apache 2.0 licences; full texts are in the app
-      under Profile, Levlofit 1.0, Licences.
+      under Settings, About, Licences.
     </>,
   ],
 ];
@@ -37,7 +37,7 @@ const groups: [string, React.ReactNode][] = [
 /** Licences and credits at the bottom of every page (the footer), so nothing needs a separate page. */
 export function Credits() {
   return (
-    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-[1360px] scroll-mt-28 border-t border-line px-5 py-10 sm:px-8">
+    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-[1360px] border-t border-line px-5 py-10 sm:px-8">
       <h2 id="licences-title" className="text-[15px] font-bold">
         Licences and credits
       </h2>

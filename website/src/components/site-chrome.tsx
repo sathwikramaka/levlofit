@@ -9,7 +9,7 @@ const links = [
   { href: "/#week", label: "Your week" },
   { href: "/#how", label: "How it checks" },
   { href: "/#food", label: "Indian food" },
-  { href: "/#handbook", label: "Handbook" },
+  { href: "/handbook", label: "Handbook" },
   { href: "/#faq", label: "FAQ" },
 ];
 

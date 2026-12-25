@@ -2,17 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { Answers } from "@/components/answers";
 import { DownloadSection, webAppUrl } from "@/components/download";
+import { Day } from "@/components/day";
 import { Estimate } from "@/components/estimate";
 import { Hero } from "@/components/hero";
-import { Ranks } from "@/components/ranks";
 import { Shelf } from "@/components/shelf";
+import { TodayChapter } from "@/components/today-chapter";
 import { Week } from "@/components/week";
-import { chapters } from "@/lib/handbook";
+import { WeeksKept } from "@/components/weeks-kept";
+import { chapters, spines } from "@/lib/handbook";
 
 const shots = [
-  ["focus", "One set at a time", "The weight in big type, the rest counting down, last time’s numbers under it.", "Focus mode during a session: loaded squat, set 2 of 3, 62.5 kg, last time’s 62.5 kg × 8 under it, with 1 minute 56 of rest left"],
-  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "Session recap: 52 minutes, 18 sets, 5.3 tonnes lifted, with thighs, arms, chest and back marked"],
-  ["story", "Your week, played back", "Every Sunday, a short story made of your own numbers.", "The weekly story: 4 of 4, every planned session done"],
+  ["focus", "One set at a time", "The weight in big type, last time’s numbers under it, and the rest counting down.", "The workout screen: loaded squat, set 2 of 3 at 62.5 kg, a new best of 62.5 kg × 8 beside last time’s 60 kg × 8, with the rest timer running"],
+  ["recap", "What you worked", "Minutes, sets and weight lifted, with the muscles marked on the body.", "The end of a session: 51 minutes, 18 sets, 6.4 tonnes lifted, with thighs, arms, chest and back marked on the body"],
+  ["progress", "Stronger, in plain numbers", "What each lift was when you began and what it is now, and the weeks you kept.", "The Progress screen: squat from 50 to 62.5 kg since 9 November, three more lifts, and 7 of the last 8 weeks kept"],
 ] as const;
 
 // Names as the Indian Food Composition Tables 2017 give them (supabase/migrations/20260929170000_foods_ifct2017.sql).
@@ -38,6 +40,10 @@ const faqs = [
     "No. Levlofit AI is software. Your calories, protein and sessions are set by fixed rules, not by the AI. It explains them, answers your questions, and changes the plan only after you say yes. It is not a doctor, and it says so when you need one.",
   ],
   ["I have an allergy. Is that covered?", "Allergies and intolerances are asked before your diet. Foods that contain them are removed from every suggestion, including ones you type in yourself."],
+  [
+    "I have a health condition. Can I use it?",
+    "Tell it when you sign up. Heart symptoms, pregnancy and conditions that limit exercise put a doctor’s visit first. With kidney disease it does not plan your meals at all: a renal dietitian should, and the app keeps your food diary to show them.",
+  ],
   ["Can I delete my account?", "Yes, from the account menu at any time. Your profile, plans and logs are deleted with it."],
   ["Why is it not on the Play Store?", "We share the app straight from this website first. A store listing may follow."],
   [
@@ -53,10 +59,10 @@ const faqs = [
 ];
 
 export default function Home() {
-  const spines = chapters.map(({ slug, number, part, partTitle, title, minutes }) => ({ slug, number: Number(number), part, partTitle, title, minutes }));
   return (
     <main id="main" className="overflow-x-clip">
       <Hero />
+      <Day />
       <Week />
       <Answers />
       <Estimate />
@@ -70,7 +76,7 @@ export default function Home() {
             {shots.map(([file, title, text, alt]) => (
               <li key={file}>
                 <div className="phone">
-                  <Image src={`/screens/${file}.webp`} alt={alt} width={640} height={1385} unoptimized className="h-auto w-full" />
+                  <Image src={`/screens/${file}.webp`} alt={alt} width={960} height={2132} unoptimized className="h-auto w-full" />
                 </div>
                 <h3 className="mt-6 text-[21px] font-bold tracking-[-0.015em]">{title}</h3>
                 <p className="mt-1.5 max-w-[34ch] text-[16px] leading-relaxed text-muted">{text}</p>
@@ -94,7 +100,7 @@ export default function Home() {
         </div>
         <div className="mx-auto mt-14 grid max-w-[1360px] gap-14 px-5 sm:mt-20 sm:px-8 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-24">
           <div className="phone mx-auto w-full max-w-[300px] lg:max-w-none">
-            <Image src="/screens/diet.webp" alt="The Diet screen: the day’s kcal and protein against the target, and breakfast of besan chillas, paneer, milk and a guava with its kcal, protein, carbs and fat" width={640} height={1385} unoptimized className="h-auto w-full" />
+            <Image src="/screens/diet.webp" alt="The Food screen: 34 g protein so far, with breakfast of a besan chilla, paneer, milk and a guava already in the diary, and lunch next" width={960} height={2132} unoptimized className="h-auto w-full" />
           </div>
           <div className="self-center">
             <p className="max-w-[36ch] text-[clamp(22px,2.6vw,34px)] leading-[1.25] font-semibold tracking-[-0.02em]">
@@ -114,24 +120,27 @@ export default function Home() {
 
       <section id="handbook" className="bg-surface" aria-labelledby="handbook-title">
         <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-20 sm:px-8 sm:pt-36">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <h2 id="handbook-title" className="section-title max-w-[12ch]">
-              {chapters.length} chapters of why.
-            </h2>
-            <p className="max-w-[40ch] text-[17px] leading-relaxed text-muted">
-              Training, food, recovery and habits in plain words, with sources named. Read it here or in the app.{" "}
-              <Link href="/handbook" className="font-semibold text-ink underline underline-offset-4">
-                Open the Handbook
-              </Link>
-            </p>
+          <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,380px)] lg:items-end lg:gap-20">
+            <div>
+              <h2 id="handbook-title" className="section-title max-w-[12ch]">
+                {chapters.length} chapters of why.
+              </h2>
+              <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted">
+                Training, food, recovery and habits in plain words, with sources named. Read it here or in the app.{" "}
+                <Link href="/handbook" className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
+                  Open the Handbook
+                </Link>
+              </p>
+            </div>
+            <TodayChapter spines={spines} />
           </div>
-          <div className="mt-14 sm:mt-20">
+          <div className="mt-10 sm:mt-12">
             <Shelf spines={spines} />
           </div>
         </div>
       </section>
 
-      <Ranks />
+      <WeeksKept />
 
       <section id="faq" className="mx-auto max-w-[1360px] px-5 pb-24 sm:px-8 sm:pb-36" aria-labelledby="faq-title">
         <div className="grid gap-12 border-t border-line pt-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">

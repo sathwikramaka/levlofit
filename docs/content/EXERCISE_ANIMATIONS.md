@@ -1,5 +1,26 @@
 # Levlofit's own exercise animations (2026-10-27)
 
+## Decision: the app keeps the ExerciseDB animations (owner, 2026-12-25)
+
+The owner looked at our own Blender figure (the squat, a man and a woman) and does not want it: it does not look like the
+ExerciseDB figures, which show clearly which body area an exercise works. The Blender figures are dropped, no more are made,
+and none was ever in the app. ExerciseDB stays on in every build.
+
+**What this means for money.** ExerciseDB's free terms cover a free, non-commercial app with credit. Before ads, subscriptions
+or a paid version, the app needs a licensed source: ExerciseDB's paid plan, or another one the owner likes. The switch
+`LEVLOFIT_EXERCISEDB=false` stays in the code for that case only.
+
+**Where we stand.** Session plans use 56 exercises (counted in `app/lib/session.dart`). With ExerciseDB off, today's app shows:
+
+| What is shown | Exercises |
+|---|---|
+| Our own drawn figure | 9 |
+| CDC animation, public domain | 3 |
+| Two Everkinetic drawings in turn, CC BY-SA 4.0 | 9 |
+| Written steps only | 35 (14 of them stretches and yoga poses) |
+
+So a build without ExerciseDB works, but looks much poorer.
+
 ## Why they exist
 
 - Every original exercise GIF came from ExerciseDB V1 (`public.exercises.gif_url`, `static.exercisedb.dev`), loaded over the

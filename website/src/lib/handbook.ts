@@ -4,7 +4,16 @@ import type { Block } from "@/components/handbook-blocks";
 
 export type Chapter = { volume?: string; number?: number; slug: string; part: string; partTitle: string; title: string; summary: string; minutes: number; sources: Record<string, string>; blocks: Block[] };
 
-export const chapters = book as unknown as Chapter[]; // checked by the builder, not by TypeScript
+// The book still says the tab names of app 1.2.2 and older; the app does the same (app/lib/tab_names.dart).
+const text = JSON.stringify(book)
+  .replaceAll("Workout tab", "Train tab")
+  .replaceAll("level check in Workout.", "level check in Train.")
+  .replaceAll("Diet tab", "Food tab");
+export const chapters = JSON.parse(text) as Chapter[]; // checked by the builder, not by TypeScript
+/** What the shelf and the day's chapter need of each chapter, without its text. */
+export const spines = chapters.map(({ slug, number, part, partTitle, title, minutes }) => ({ slug, number: Number(number), part, partTitle, title, minutes }));
+/** "1 minute", "5 minutes". */
+export const minutesText = (n: number) => `${n} ${n === 1 ? "minute" : "minutes"}`;
 export const chapterBySlug = (slug: string) => chapters.find((c) => c.slug === slug);
 
 export const HANDBOOK_NOTE =

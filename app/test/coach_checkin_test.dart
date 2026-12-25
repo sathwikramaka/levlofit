@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('no question from the coach: nothing on Today', (tester) async {
     await pump(tester);
-    expect(find.text('FROM YOUR COACH'), findsNothing);
+    expect(find.text('From your coach'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -69,7 +69,7 @@ void main() {
     expect(find.descendant(of: find.byType(SnackBar), matching: find.text('Saved. Your sessions are now 30 minutes.')), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
-    expect(find.text('FROM YOUR COACH'), findsNothing);
+    expect(find.text('From your coach'), findsNothing);
   });
 
   testWidgets('Not now hides the card and tells the server; the health check has no Not now', (tester) async {
@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(r.dismissed, [7]);
-    expect(find.text('FROM YOUR COACH'), findsNothing);
+    expect(find.text('From your coach'), findsNothing);
     await pump(tester, due: card(kind: 'health_refresh'));
     expect(find.text('Not now'), findsNothing);
   });

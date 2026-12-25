@@ -279,7 +279,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
     Widget line(String s) => Text(s, style: muted);
     final children = <Widget>[
-      Text('STEPS  ·  HEALTH CONNECT', style: monoLabel(context)),
+      Text('Steps, from Health Connect', style: t.titleMedium),
       const SizedBox(height: 8),
       ...switch (_state) {
         _State.loading => [const LinearProgressIndicator(minHeight: 2)],
@@ -294,6 +294,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
           ],
         _State.notConnected => [
             line('See your daily steps next to your training. Read only while you look at this page.'),
+            const SizedBox(height: 12),
             Align(alignment: Alignment.centerLeft, child: FilledButton.tonal(onPressed: _busy ? null : _connect, child: const Text('Connect'))),
           ],
         _State.denied => [
@@ -311,11 +312,15 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
         _State.connected => _connected(context, muted),
       },
     ];
-    // Material, not a coloured box: the sharing switch draws its ink on it.
+    // Material: the sharing switch draws its ink on it.
     return Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(cardRadius),
-      child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)),
+      type: MaterialType.transparency,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      ),
     );
   }
 

@@ -86,15 +86,16 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today) {
 }
 
 /// The hint for one lift, from its last sets and today's notes. A long break, a very hard last session or pain
-/// replace the usual "add weight" step with a hold or a lighter start.
-String liftHint(List<SetLog> last, List<Advice> advice) {
+/// replace the usual "add weight" step with a hold or a lighter start, and so does a [lighter] day (3 or more reps left).
+String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false}) {
   final step = nextStep(last);
-  if (last.isEmpty) return step;
+  if (last.isEmpty) return lighter ? 'First time: pick a weight that still leaves 3 or more reps after 8 to 12.' : step;
   final kinds = {for (final a in advice) a.kind};
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   if (kinds.contains(AdviceKind.pain)) return 'Last time: $at. Pain stopped you last session, so do not add weight; skip this move if it hurts.';
   if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter and build back up.';
+  if (lighter) return 'Last time: $at. Lighter day: no more than that, and stop with 3 or more reps left.';
   // A step up, loaded (add the smallest weight step) or bodyweight (the next harder version), waits after a very hard session.
   if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('harder version'))) {
     return 'Last time: $at, and the session felt very hard. Keep $at today.';
@@ -131,8 +132,8 @@ List<LiftProgress> liftProgress(List<Map<String, dynamic>> rows) {
   return out..sort((a, b) => gain(b).compareTo(gain(a)));
 }
 
-/// "40 kg x 8" or "12 reps" for a set without load.
-String setLabel(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${s.kg!.toStringAsFixed(s.kg! % 1 == 0 ? 0 : 1)} kg x ${s.reps}';
+/// "40 kg × 8" or "12 reps" for a set without load.
+String setLabel(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${s.kg!.toStringAsFixed(s.kg! % 1 == 0 ? 0 : 1)} kg × ${s.reps}';
 
 // ---------------------------------------------------------------- schedule fit
 

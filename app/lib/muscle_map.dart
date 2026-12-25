@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import 'muscle_shapes.dart';
+import 'theme.dart' show SegmentLabel;
 
 const _canvas = Size(100, 200);
 
@@ -91,7 +92,7 @@ class _MuscleMapState extends State<MuscleMap> {
     final shapes = _back ? backMuscles : frontMuscles;
     return Column(children: [
       SegmentedButton<bool>(
-        segments: const [ButtonSegment(value: false, label: Text('Front')), ButtonSegment(value: true, label: Text('Back'))],
+        segments: const [ButtonSegment(value: false, label: SegmentLabel('Front')), ButtonSegment(value: true, label: SegmentLabel('Back'))],
         selected: {_back},
         showSelectedIcon: false,
         onSelectionChanged: (s) => setState(() => _back = s.first),

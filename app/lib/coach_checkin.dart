@@ -8,10 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'icon_tile.dart';
-import 'icons.dart';
 import 'main.dart';
 import 'swaps.dart' show localDayNow;
+import 'tab_names.dart';
 import 'theme.dart';
 
 typedef CoachCheckin = Map<String, dynamic>; // { id, kind, title, intro, reason, questions: [{ id, text, type, options, unit, min, max, help, optional }] }
@@ -35,7 +34,7 @@ final CoachCheckinApi supabaseCoachCheckins = (
   },
   answer: (id, answers) async {
     final r = _data(await supabase.functions.invoke('coach-chat', body: {'answerCheckin': {'id': id, 'answers': answers}, 'localDay': localDayNow()}));
-    return (note: (r['note'] as String?) ?? 'Saved.', rebuild: r['rebuild'] == true, next: r['next'] as String?);
+    return (note: newTabNames((r['note'] as String?) ?? 'Saved.'), rebuild: r['rebuild'] == true, next: r['next'] as String?);
   },
   dismiss: (id) async {
     await supabase.functions.invoke('coach-chat', body: {'dismissCheckin': id});
@@ -47,10 +46,11 @@ final CoachCheckinApi supabaseCoachCheckins = (
 
 /// The Today card: nothing at all when the coach has no question today (or the check could not run).
 class CoachCheckinCard extends StatefulWidget {
-  const CoachCheckinCard({super.key, required this.api, required this.onPlanChanged, this.onEditGoals, this.onLogWorkout});
+  const CoachCheckinCard({super.key, required this.api, required this.onPlanChanged, this.onEditGoals, this.onLogWorkout, this.onPhotos});
   final CoachCheckinApi api;
   final VoidCallback onPlanChanged;
   final VoidCallback? onEditGoals;
+  final VoidCallback? onPhotos; // Progress, where the start photos go
   final VoidCallback? onLogWorkout;
 
   @override
@@ -124,34 +124,30 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
     if (checkin == null && note == null) return const SizedBox.shrink();
     final Widget body = checkin != null
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const IconTile(LvIcons.chatCircle, area: Area.mind, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('FROM YOUR COACH', style: monoLabel(context)),
-                  const SizedBox(height: 2),
-                  Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
-                ]),
-              ),
-            ]),
+            Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+            const SizedBox(height: 2),
+            Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
             if ((checkin['reason'] as String? ?? '').isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('Why now: ${checkin['reason']}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             ],
             const SizedBox(height: 8),
-            Row(children: [
-              if (checkin['kind'] != 'health_refresh') TextButton(onPressed: _notNow, child: const Text('Not now')),
-              const Spacer(),
-              FilledButton(onPressed: _answer, child: Text(checkin['kind'] == 'level_test' || checkin['kind'] == 'retest' ? 'Start the test' : 'Answer')),
-            ]),
+            // Side by side; one under the other when large text leaves no room.
+            SizedBox(
+              width: double.infinity,
+              child: OverflowBar(alignment: checkin['kind'] == 'health_refresh' ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween, spacing: 8, overflowAlignment: OverflowBarAlignment.end, children: [
+                if (checkin['kind'] != 'health_refresh') TextButton(onPressed: _notNow, child: const Text('Not now')),
+                FilledButton(onPressed: _answer, child: Text(checkin['kind'] == 'level_test' || checkin['kind'] == 'retest' ? 'Start the test' : 'Answer')),
+              ]),
+            ),
           ])
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('FROM YOUR COACH', style: monoLabel(context)),
+            Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
             const SizedBox(height: 4),
             Text(note!, style: t.bodyMedium),
             Row(children: [
               if (_next == 'edit_goals' && widget.onEditGoals != null) TextButton(onPressed: widget.onEditGoals, child: const Text('Add a goal')),
+              if (_next == 'start_photos' && widget.onPhotos != null) TextButton(onPressed: widget.onPhotos, child: const Text('Add photos')),
               if (_next == 'log_workout' && widget.onLogWorkout != null) TextButton(onPressed: widget.onLogWorkout, child: const Text('Log a session')),
               const Spacer(),
               TextButton(onPressed: () => setState(() => _note = null), child: const Text('Got it')),
@@ -161,8 +157,8 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius), side: BorderSide(color: c.outline)),
+        color: c.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         clipBehavior: Clip.antiAlias,
         child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), child: body),
       ),

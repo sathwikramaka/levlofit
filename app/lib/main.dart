@@ -217,17 +217,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     Widget row(IconData icon, String title, String body, Widget action) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: EdgeInsets.zero,
           child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, color: c.onSurface, size: 20),
-              ),
+              Icon(icon, color: c.onSurface, size: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -276,7 +271,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 row(
                   Icons.alarm,
                   'Reminders on time',
-                  'So the reminders you add yourself arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
+                  'So your coach\'s messages and your own reminders arrive on the minute. This is a system setting, not a pop-up: the button opens Android\'s '
                       'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
                       'possibly late, now and then by up to an hour, and some phones may hold them briefly to save battery either way.',
                   timing == ReminderTiming.exact
@@ -287,7 +282,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   Text('Asked when needed', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
               row(Icons.lock_outline, 'Your data', 'Your plan, logs and photos are stored in your own account, protected so only you can read them. Delete your account any time from Profile.',
                   Text('Always on', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
-              const SizedBox(height: 10),
+              const SizedBox(height: 24),
               FilledButton(onPressed: _finish, child: const Text('Continue')),
             ])),
           ),

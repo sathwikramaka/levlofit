@@ -16,9 +16,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app_version.dart';
+import 'coach_nudges.dart' show decodeNudgePrefs, inQuietHours;
 import 'main.dart' show backendChoice, prefs;
 import 'reminders.dart' show notificationIcon;
-import 'theme.dart';
 
 const updateUrl = String.fromEnvironment('LEVLOFIT_UPDATE_URL',
     defaultValue: backendChoice == 'production' ? 'https://levlofit.pages.dev/version.json' : '');
@@ -70,18 +70,19 @@ Future<Update?> checkForUpdate({http.Client? client}) => _check ??= () async {
 
 const _notifiedKey = 'update_notified_build';
 
-/// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_update_sound.py): the logo's
-/// bubble drops into the L, bounces and lands, then three notes climb. Only update notifications use it, so the sound
-/// alone says "a new version is out". High importance, so it sounds and shows at the top of the screen.
-const updateNotificationDetails = AndroidNotificationDetails(
+/// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_sounds.mjs): the coach's
+/// notes, then one step higher. Only update notifications use it, so the sound alone says "a new version is out".
+/// High importance, so it sounds and shows at the top of the screen; in their quiet hours [quiet] it comes without a sound.
+AndroidNotificationDetails updateNotificationDetails({bool quiet = false}) => AndroidNotificationDetails(
   'levlo_updates_v2',
   'App updates',
   channelDescription: 'When a new version of Levlofit is out, with its own sound',
   importance: Importance.high,
   priority: Priority.high,
   playSound: true,
-  sound: RawResourceAndroidNotificationSound('levlo_update'),
-  color: Color(0xFFFF6A1A),
+  silent: quiet,
+  sound: const RawResourceAndroidNotificationSound('levlo_update'),
+  color: const Color(0xFFFF6A1A),
 );
 const _watchTask = 'levlofit_update_watch';
 
@@ -118,8 +119,9 @@ void updateWatchDispatcher() {
     await plugin.show(
       id: 2, // below the reminder ids, so the reminder schedule never cancels it
       title: 'Levlofit ${u.version} is ready',
-      body: 'Open Levlofit to install the update.',
-      notificationDetails: const NotificationDetails(android: updateNotificationDetails),
+      body: 'It takes about a minute. Your plan and logs stay as they are.',
+      notificationDetails: NotificationDetails(
+          android: updateNotificationDetails(quiet: inQuietHours(decodeNudgePrefs(saved.getString('coach_nudges')), TimeOfDay.now()))),
     );
     await saved.setInt(_notifiedKey, u.build);
     return true;
@@ -170,18 +172,18 @@ class _UpdateBannerState extends State<UpdateBanner> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
               decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.primary)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(u.required ? 'UPDATE NEEDED' : 'UPDATE READY', style: monoLabel(context)),
-                    const SizedBox(height: 2),
-                    Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
-                        style: t.bodyMedium),
-                    if (_note != null) ...[const SizedBox(height: 4), Text(_note!, style: t.bodySmall)],
-                  ]),
-                ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
+                    style: t.titleMedium),
+                if (_note != null) ...[const SizedBox(height: 4), Text(_note!, style: t.bodySmall)],
+                const SizedBox(height: 12),
+                // The buttons sit under the text and wrap, so large text on a narrow phone never squeezes either.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (!u.required) TextButton(
                   onPressed: () {
                     setState(() => _hidden = true);
@@ -208,6 +210,8 @@ class _UpdateBannerState extends State<UpdateBanner> {
                           }
                         },
                   child: Text(_installing ? 'Downloading...' : 'Update'),
+                ),
+                  ]),
                 ),
               ]),
             ),

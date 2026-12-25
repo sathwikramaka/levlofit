@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
           your food budget, your water target, whether you are open to supplements, and any supplements you add.
         </p>
         <p>
-          <strong>Health check:</strong> what you tell us about a heart condition, chest pain, fainting or dizziness, pregnancy or another condition that limits exercise, and any
+          <strong>Health check:</strong> what you tell us about a heart condition, chest pain, fainting or dizziness, pregnancy or another condition that limits exercise, conditions that change what you should eat (such as kidney disease or PCOS), and any
           injury you describe. We use this only to keep your plan safe, for example by asking you to see a doctor first.
         </p>
         <p>
@@ -168,19 +168,34 @@ const sections: LegalSection[] = [
         <p>
           <strong>What Levlofit AI sends to Groq.</strong> Each time you send a message, our server sends Groq: your message as you typed it (trimmed, up to 2,000 characters), and up to 12
           earlier messages from that chat; your first name; your equipment, training days, session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date,
-          goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins and the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
-          calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); this week&rsquo;s sessions as the Workout tab shows them (moves, sets, reps, rest); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
+          goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins (such as how your first week went or what made you stop before), the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (your body type, waist, photos and answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
+          calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); this week&rsquo;s sessions as the Train tab shows them (moves, sets, reps, rest); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
           suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your health check asks you to see a doctor first, and
-          whether you noted an injury (in your health check or as a confirmed Memory fact). Only when your chat is about food, or a reply has to be checked against your food settings, it also sends the day of planned meals you last opened in Diet, your diet type,
+          whether you noted an injury (in your health check or as a confirmed Memory fact).
+        </p>
+        <p>
+          Only when your chat is about food, or a reply has to be checked against your food settings, it also sends the day of planned meals you last opened in Food, your diet type,
           allergies and intolerances, foods you exclude, food budget and any suggested supplements, the health conditions and protein shakes a day you chose in
           Build my plate, your kitchen equipment, cooking time, meals from a hostel or PG mess and your own kitchen notes, and your food diary totals for each of the last 7 days you
-          logged (energy, protein, carbohydrate, fat and fibre; not the foods themselves). Only when your chat is about lifting, it sends, for each move you
-          logged in the last 14 days, its name, how many days you trained it, the last day and your best set (reps and weight). Only when your chat is about
+          logged (energy, protein, carbohydrate, fat and fibre; not the foods themselves).
+        </p>
+        <p>
+          Only when your chat is about lifting, it sends, for each move you
+          logged in the last 14 days, its name, how many days you trained it, the last day and your best set (reps and weight).
+        </p>
+        <p>
+          Only when your chat is about
           your progress (results, consistency, effort, soreness or pain, weight), it sends figures our server works out from your records: sessions logged in
           the last 28 days against your plan, your effort ratings, how many sessions you marked as mildly painful or stopped by pain, your weight trend over
-          6 weeks as a percentage a week (not your weight itself), and your food diary averages against your targets. Only when your chat is about
+          6 weeks as a percentage a week (not your weight itself), and your food diary averages against your targets.
+        </p>
+        <p>
+          Only when your chat is about
           steps or walking, and only if you switched on sharing on the app&rsquo;s Today page, it sends your daily step totals for the last 7 days from
-          Health Connect. The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not
+          Health Connect.
+        </p>
+        <p>
+          The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not
           saved or sent to Groq.
         </p>
         <p>
@@ -260,7 +275,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Under India&rsquo;s Digital Personal Data Protection Act, 2023, you can ask to see, correct or erase your personal data, withdraw consent, and raise a
-          grievance. Most of this you can do in the app: edit most answers in Profile and Protocol (email us to correct the rest), or delete your account in Profile (steps, including deleting without the app: <Link href="/delete-account">delete your account</Link>).
+          grievance. Most of this you can do in the app: edit most answers in Your profile and Protocol (email us to correct the rest), or delete your account in Your profile (steps, including deleting without the app: <Link href="/delete-account">delete your account</Link>).
         </p>
         <p>
           You can also nominate someone to exercise these rights for you if you die or become unable to. Tell us their name and email from your account email.

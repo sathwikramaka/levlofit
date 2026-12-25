@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/coach_chat.dart';
 import 'package:levlo/dashboard.dart';
-import 'package:levlo/dashboard_layout.dart';
 import 'package:levlo/reminders.dart';
 import 'package:levlo/theme.dart';
 
@@ -40,50 +39,6 @@ void main() {
   });
 
   for (final w in [390.0, 360.0]) {
-  for (final name in ['light', 'dark']) {
-    testWidgets('dashboard lays out at phone size without errors ($name, ${w.toInt()} dp)', (tester) async {
-      tester.view.physicalSize = Size(w, 844) * 3;
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      final today = DateTime.now();
-      await tester.pumpWidget(MaterialApp(
-        theme: name == 'light' ? lightTheme : darkTheme,
-        home: Scaffold(body: dashboardBentoForTest(_plan, logged: {DateTime(today.year, today.month, today.day)})),
-      ));
-      await tester.pump(const Duration(seconds: 2)); // let the reveals and rings finish
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Done today'), findsOneWidget); // today is logged, so the workout card shows the done state
-      expect(find.text('Training'), findsOneWidget);
-      // The list builds lazily: scroll each section in and check nothing throws on the way.
-      for (final label in ['THIS WEEK', 'FUEL', 'BODY  ·  BMI']) {
-        await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
-        await tester.pump(const Duration(seconds: 1));
-        expect(find.text(label), findsWidgets, reason: label);
-        expect(tester.takeException(), isNull, reason: 'while showing $label');
-      }
-    });
-  }
-  }
-
-  testWidgets('week strip: a goal name stays on one line on a narrow phone', (tester) async {
-    // On a 411 dp phone "Strength" broke as "Strengt / h" (2026-10-17); 360 dp is narrower still.
-    tester.view.physicalSize = const Size(360, 780) * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(theme: darkTheme, home: Scaffold(body: dashboardBentoForTest(_plan))));
-    await tester.pump(const Duration(seconds: 2));
-    await tester.scrollUntilVisible(find.text('THIS WEEK'), 200, scrollable: find.byType(Scrollable).first);
-    await tester.pump(const Duration(seconds: 1));
-    final labels = find.text('Strength');
-    expect(labels, findsWidgets);
-    for (final e in labels.evaluate()) {
-      expect(e.size!.height, lessThan(20), reason: 'one 10 pt line is 12 px high; two lines would be 24');
-    }
-    expect(tester.takeException(), isNull);
-  });
-
-  for (final w in [390.0, 360.0]) {
   for (final empty in [true, false]) {
     testWidgets('progress lays out (${empty ? 'empty' : 'with data'}, ${w.toInt()} dp)', (tester) async {
       tester.view.physicalSize = Size(w, 844) * 3;
@@ -102,8 +57,13 @@ void main() {
       await tester.pumpWidget(MaterialApp(theme: darkTheme, home: progressBodyForTest({..._plan, 'weightGoal': 'cut'}, logs, body)));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      for (final label in ['BODY WEIGHT', 'MEASUREMENTS', 'PHOTOS', 'TRAINING, LAST 12 WEEKS']) {
+      for (final (label, inside) in [('Weight and measurements', 'Body weight'), ('Photos and body check', 'Photos')]) {
         await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
+        await tester.ensureVisible(find.text(label));
+        await tester.pump();
+        await tester.tap(find.text(label));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.scrollUntilVisible(find.text(inside), 200, scrollable: find.byType(Scrollable).first);
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull, reason: 'while showing $label');
       }
@@ -118,8 +78,13 @@ void main() {
     final now = DateTime.now();
     await tester.pumpWidget(MaterialApp(home: progressBodyForTest(_plan, const [], const [], photoDays: [now, now.subtract(const Duration(days: 60))])));
     await tester.pump(const Duration(seconds: 2));
-    await tester.scrollUntilVisible(find.text('8 WEEKS APART'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Photos and body check'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.scrollUntilVisible(find.text('8 weeks apart'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.byType(GridView), findsNothing, reason: 'nothing to spoil the reveal');
+    await tester.ensureVisible(find.text('See your 8-week change'));
+    await tester.pump();
     await tester.tap(find.text('See your 8-week change'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1)); // the switcher drops the cover after its animation ends
@@ -148,7 +113,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: darkTheme, home: const CoachScreen()));
     await tester.pump(const Duration(seconds: 2));
     expect(tester.takeException(), isNull);
-    expect(find.text('Message Levlofit AI'), findsOneWidget);
+    expect(find.text('Ask or tell the coach'), findsOneWidget);
     expect(find.text('Why is my plan built this way?'), findsOneWidget);
 
     await tester.pumpWidget(MaterialApp(
@@ -213,45 +178,10 @@ Eat **150 g** protein.
     expect(backs, 1);
   });
 
-  testWidgets('a tab opened from the menu keeps the menu button', (tester) async {
+  testWidgets('a page of its own has no back arrow', (tester) async {
     await tester.pumpWidget(MaterialApp(home: tabForTest('settings', _plan)));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(BackButton), findsNothing);
-  });
-
-  testWidgets('hidden dashboard cards are not built; the customise button is there', (tester) async {
-    tester.view.physicalSize = const Size(390, 2400) * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    final hide = {'rings', 'week', 'fuel'};
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, layout: [for (final c in defaultLayout) (id: c.id, visible: !hide.contains(c.id))]))));
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('THIS WEEK'), findsNothing);
-    expect(find.text('FUEL'), findsNothing);
-    expect(find.text('DAILY GOAL'), findsOneWidget);
-    expect(find.text('Customise dashboard'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('daily goal celebrates once when the chosen tasks are done', (tester) async {
-    tester.view.physicalSize = const Size(390, 2400) * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    final now = DateTime.now();
-    final streaks = <int>[];
-    Widget app() => MaterialApp(
-          home: Scaffold(body: dashboardBentoForTest(_plan, logged: {DateTime(now.year, now.month, now.day)}, dailyTasks: {'train'}, onCelebrated: streaks.add)),
-        );
-    await tester.pumpWidget(app()); // 'train' is done: today is logged
-    await tester.pump(const Duration(seconds: 2));
-    // One celebration; the streak depends on the calendar (a planned rest day yesterday also counts).
-    expect(streaks, hasLength(1));
-    expect(streaks.single, greaterThanOrEqualTo(1));
-    expect(find.text('Daily goal done'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 8)); // the banner leaves on its own
-    await tester.pumpWidget(app());
-    await tester.pump(const Duration(seconds: 2));
-    expect(streaks, hasLength(1)); // a rebuild does not celebrate again
   });
 
   testWidgets('reminders: exact timing off shows the explanation and a button; on shows no button', (tester) async {
@@ -297,22 +227,6 @@ Eat **150 g** protein.
     expect(find.textContaining('Exact timing'), findsNothing);
   });
 
-  testWidgets('first win: a new plan with no session offers the short starter on a training day; a logged session hides it', (tester) async {
-    tester.view.physicalSize = const Size(390, 2400) * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, planSince: today.subtract(const Duration(days: 1))))));
-    await tester.pump(const Duration(seconds: 2));
-    final training = find.text("TODAY'S WORKOUT").evaluate().isNotEmpty;
-    expect(find.textContaining('short starter'), training ? findsOneWidget : findsNothing);
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, logged: {today.subtract(const Duration(days: 1))}, planSince: today.subtract(const Duration(days: 3))))));
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.textContaining('short starter'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('plan fit: three short weeks show the fewer-days offer; Keep hides it; a fresh plan shows none', (tester) async {
     SharedPreferences.setMockInitialValues({});
     try {
@@ -325,7 +239,7 @@ Eat **150 g** protein.
     final day = DateTime(monday.year, monday.month, monday.day);
     final logged = {for (final w in [1, 2, 3]) day.subtract(Duration(days: 7 * w))}; // 1 of 4 in each of 3 weeks
     final old = day.subtract(const Duration(days: 60));
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, logged: logged, planSince: old))));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: todayForTest(_plan, logged: logged, planSince: old))));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Try 1 training day a week?'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Keep 4'), 300, scrollable: find.byType(Scrollable).first);
@@ -335,31 +249,9 @@ Eat **150 g** protein.
     expect(find.text('Switch to 1'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, logged: logged, planSince: day.subtract(const Duration(days: 10))))));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: todayForTest(_plan, logged: logged, planSince: day.subtract(const Duration(days: 10))))));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Switch to 1'), findsNothing);
-  });
-
-  testWidgets('welcome back: after a long break one quiet card; Got it hides it; the plan-fit card waits', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    try {
-      prefs = await SharedPreferences.getInstance();
-    } catch (_) {} // already set by an earlier test in this file
-    tester.view.physicalSize = const Size(390, 2400) * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final last = today.subtract(const Duration(days: 20));
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dashboardBentoForTest(_plan, logged: {last}, planSince: today.subtract(const Duration(days: 90))))));
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Good to see you. Your last session was 20 days ago.'), findsOneWidget);
-    expect(find.text('PLAN FIT'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Got it'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('Got it'));
-    await tester.pump();
-    expect(find.text('WELCOME BACK'), findsNothing);
-    expect(tester.takeException(), isNull);
   });
 
   for (final (w, scale) in [(390.0, 1.0), (320.0, 1.0), (360.0, 1.5)]) {
@@ -375,13 +267,13 @@ Eat **150 g** protein.
       ));
       expect(tester.takeException(), isNull);
       expect(find.text('Today'), findsOneWidget);
-      for (final label in ['Workout', 'Diet', 'Progress', 'More']) {
+      for (final label in ['Train', 'Coach', 'Food', 'Progress']) {
         final target = find.widgetWithText(InkWell, label);
         expect(target, findsOneWidget);
         expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
         await tester.tap(target);
       }
-      expect(tapped, ['workout', 'diet', 'progress', 'more']);
+      expect(tapped, ['workout', 'coach', 'diet', 'progress']);
     });
   }
 }

@@ -10,19 +10,25 @@ export function HeroFilm() {
   const [paused, setPaused] = useState(false);
 
   // The same width as the picture and the layout (globals.css). Set here and not with <source media>: that is read once,
-  // so a tablet turned around would keep the wrong film.
+  // so a tablet turned around would keep the wrong film. A phone gets the small film (1080 px, 30 frames a second), which
+  // a cheap one can play without dropping frames.
   useEffect(() => {
     const v = ref.current;
     if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const wide = matchMedia("(min-width: 1200px)");
+    const small = matchMedia("(max-width: 640px)");
     const pick = () => {
       const was = !v.paused;
-      v.src = wide.matches ? "/film/level-wide.mp4" : "/film/level-tall.mp4";
+      v.src = `/film/level-${wide.matches ? "wide" : small.matches ? "phone" : "tall"}.mp4`;
       if (was) v.play().catch(() => {});
     };
     pick();
     wide.addEventListener("change", pick);
-    return () => wide.removeEventListener("change", pick);
+    small.addEventListener("change", pick);
+    return () => {
+      wide.removeEventListener("change", pick);
+      small.removeEventListener("change", pick);
+    };
   }, []);
 
   useEffect(() => {
@@ -38,7 +44,8 @@ export function HeroFilm() {
       <div className="hero-film">
         <picture>
           <source media="(min-width: 1200px)" srcSet="/film/level-wide.webp" />
-          <img src="/film/level-tall.webp" alt="Levlofit on three phones: the session recap with the muscles it worked, today's workout, and the day's meals" fetchPriority="high" />
+          <source media="(max-width: 640px)" srcSet="/film/level-phone.webp" />
+          <img src="/film/level-tall.webp" alt="Levlofit on three phones: the day's three steps, a set of squats beside last time's, and the day's meals" fetchPriority="high" />
         </picture>
         <video ref={ref} className="motion-only" muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
       </div>

@@ -32,7 +32,7 @@ class ShareCard extends StatelessWidget {
     this.format = ShareFormat.square,
     this.photo,
   });
-  final String kicker; // e.g. 'MY WEEK  ·  3 TO 9 NOV'
+  final String kicker; // e.g. 'My week, 3 to 9 Nov'
   final String big; // e.g. '4 of 4 sessions'
   final String line;
   final List<(String, String)> facts; // (value, label)
@@ -121,18 +121,8 @@ class ShareCard extends StatelessWidget {
                           fit: StackFit.expand,
                           children: [
                             Image.memory(photo!, fit: BoxFit.cover, gaplessPlayback: true),
-                            // Dark from the bottom (where the facts sit) and a little at the top (the wordmark): the text reads
-                            // on any photo without a box around it.
-                            const DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  stops: [0, 0.18, 0.42, 1],
-                                  colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xE60E0E10)],
-                                ),
-                              ),
-                            ),
+                            // One flat cover, so the words read on any photo.
+                            const ColoredBox(color: Color(0x8C0E0E10)),
                             content,
                           ],
                         ),
@@ -166,9 +156,9 @@ Future<void> showShareSheet(BuildContext context, ShareCard card, {required Stri
               SegmentedButton<ShareFormat>(
                 showSelectedIcon: false,
                 segments: const [
-                  ButtonSegment(value: ShareFormat.square, label: Text('Square')),
-                  ButtonSegment(value: ShareFormat.story, label: Text('Story')),
-                  ButtonSegment(value: ShareFormat.photo, label: Text('Your photo')),
+                  ButtonSegment(value: ShareFormat.square, label: SegmentLabel('Square')),
+                  ButtonSegment(value: ShareFormat.story, label: SegmentLabel('Story')),
+                  ButtonSegment(value: ShareFormat.photo, label: SegmentLabel('Your photo')),
                 ],
                 selected: {format},
                 onSelectionChanged: (picked) async {

@@ -6,7 +6,7 @@ Visual reference: hi-fi prototype and Levlofit logo lab at https://claude.ai/art
 
 ## 1. Visual Theme & Atmosphere
 
-**App look, owner request 2026-11-07 (after reviewing Apple Fitness, Google Fit and Google Health, and strength loggers):** white 20 px cards without borders on a soft grey page, light by default with dark available; pill buttons; a docked bottom bar with five named tabs in fixed positions; nothing floating over content except a session's own finish button; one soft fade behind the AI coach header; Levlofit Orange for the one main action on a screen and green only for progress and done. No dark feature cards on light pages. Purple gradients, fake numbers, stock photos and emoji icons stay banned. **Website look, owner request 2026-12-24:** two full scenes in flat Levlofit Orange (the opening and the download) with graphite type, graphite scenes for the week and the gym, the app's soft grey and white between them. Unbounded 800 for every section heading. No small uppercase labels above headings, no numbered markers unless the thing is a sequence, no card grids, no generated footage, no gradients, no blur. Pill buttons, as in the app. The orange bubble is the one moving part people should remember. This wins over older website rules below.
+**App look, owner decision 2026-12-24 (research and reasons: `docs/design/APP_REDESIGN_2027.md`):** a spirit level. A page that asks for something today opens on one flat colour field whose lower edge is tilted, with a ball resting on it; each finished step brings the edge closer to level. Orange is today's work, green is rest and food, graphite is a running session and the coach. Below the field the page is plain: rows with hairlines instead of cards, 1 heading in Geist 800 at 30 to 32 px, one graphite 48 px pill for the main action and an underlined text for the quieter one. Five named tabs in fixed positions (Today, Train, Coach, Food, Progress); the current one has a filled icon in ink; nothing floats over content except a session's own finish button. Sentence case everywhere, no small capitals, no gradients, no blur, no shadow. The one movement is the edge and its ball settling in 0.45 s, still under reduced motion. Parts: `app/lib/level.dart`. Wording never blames: a missed day is "slipped", weeks are "kept", and a weight, a calorie figure, a zero or a day streak never stands on Today. Purple gradients, fake numbers, stock photos and emoji icons stay banned. Every page follows it: You is plain rows, Progress shows one lift and the weeks kept, levels have no flame and no days in a row. **Website look, owner request 2026-12-24:** two full scenes in flat Levlofit Orange (the opening and the download) with graphite type, graphite scenes for the week and the gym, the app's soft grey and white between them. Unbounded 800 for every section heading. No small uppercase labels above headings, no numbered markers unless the thing is a sequence, no card grids, no generated footage, no gradients, no blur. Pill buttons, as in the app. The orange bubble is the one moving part people should remember. The opening film shows the real app at full sharpness (2560 x 1440 wide, 1440 x 2000 narrow, 60 fps, no lens blur); app pictures are 960 px wide captures of the current app. The page tells the app's own day: three steps, weeks kept, a chapter for today. This wins over older website rules below.
 
 Where this document says otherwise for the app (no gradients, squared buttons, mono labels and numbers, Cloud Dancer page), this paragraph wins; the website keeps the rest.
 
@@ -40,8 +40,8 @@ One accent only. No gradients, no second accent colour.
 | `danger` | `#B3261E` | `#F2766B` | Errors, destructive confirm |
 
 Rules:
-- About 60 % graphite or white, 30 % ink and surfaces, 10 % orange at most.
-- Orange appears once per screen as an action, plus the bubble and reward moments.
+- Website: about 60 % graphite or white, 30 % ink and surfaces, 10 % orange at most, outside its two orange scenes.
+- App: orange, green and graphite fill the level field at the top of a page. On an orange field the action is graphite, never orange on orange. Below the field orange is only the ball and a mark that needs action.
 - Meaning is never colour alone: pair it with an icon or label.
 
 Why this orange: Strava owns red-orange `#FC4C02` and is shown on white. Levlofit Orange is purer and warmer, and lives on graphite. The combination (orange + dark + the bubble) is what is ownable.
@@ -82,14 +82,14 @@ Tabular numbers everywhere a number changes (`font-variant-numeric: tabular-nums
 - **Secondary button:** transparent, 1 px `ink` border, `ink` text, radius 12.
 - **Inputs:** 48 px, radius 12, 1 px `border`, `surface` fill. Label above, helper or error text below (error: 1.5 px `danger` border + `aria-invalid`). Password fields always have a show/hide toggle.
 - **Chips / choices:** radius 10, 52 px minimum height. Selected = `ink` fill with a check; the primary goal gets a small orange tag. Disabled = dashed border plus a text label.
-- **Cards:** `surface`, radius 16, hairline border, no shadow in the app. Marketing pages may use the double-bezel frame (outer tray + inner core).
+- **Cards:** not in the app since 2026-12-24: rows and parts end with a hairline. A flat grey panel (`surface-2`, no border) is kept for the coach's question and Handbook notes. Marketing pages may use the double-bezel frame (outer tray + inner core).
 - **Progress:** rings and bars in orange on `surface-2` tracks. Level ladders: `ink` = passed, orange = current.
 - **Loading and empty (app):** loading shows the shape of what is coming in `surface-2` blocks that breathe; an empty list shows a small line drawing with the orange bubble at its edge and one plain line. No spinners on content.
 - **Rank badges (app):** a drawn shield with one to four chevrons, Iron to Gold in `ink` outline, Platinum to Legend filled `ink` with the orange bubble on top. Ranks never get their own colours. The EXP bar is a progress bar (green in the app).
 - **Rule and evidence boxes:** full hairline border (rule) or `surface-2` fill (evidence) with an uppercase Geist Mono label. Never a coloured left stripe.
 - **Bottom nav:** 5 items maximum, icon plus label, active item `ink` and bold.
 - **Icons:** Phosphor (MIT), Light weight for actions and plain rows, 20 to 22 px. Icon-only buttons need `aria-label`. No emoji.
-- **Icon tiles (app, owner request 2026-11-29):** where an icon names an area (More menu rows, Your day, quests, badges, Today tiles), it sits in Phosphor Fill on a rounded tile (radius 30 % of its size) tinted in that area's one hue, shaded top to bottom in the same hue, with a fine light edge along the top. Area hues (light / dark): water `#2F7FC1` / `#6FB2E8`, food `#3E9B5F` / `#7CCB93`, move `#1F8F99` / `#5CC9D2`, mind `#B7791F` / `#E8B455`, sleep and reading `#4F6BB8` / `#8DA2E0`, reward Levlofit Orange, neutral muted. Hues appear only on these tiles and the Your day rings, never as fills for buttons or text; the orange stays the one action colour. The current bottom-bar tab shows its icon filled.
+- **Icons that name an area (app):** Phosphor Fill in `ink`, 22 to 24 px, no tile and no area colours (tiles removed 2026-12-24). An earned badge is an orange medal, one still to earn a grey one. The current bottom-bar tab shows its icon filled.
 - **Modals:** confirmation required for destructive actions (delete account, clear logs); destructive button uses `danger`.
 
 ## 6. Layout Principles
@@ -112,7 +112,7 @@ Do:
 - Respect `prefers-reduced-motion` and system dark mode.
 
 Don't:
-- Gradients, a second accent colour, purple anything, pill-shaped buttons.
+- Gradients, a second accent colour, purple anything.
 - Fake reviews, fake metrics, customer counters, invented stats.
 - Emoji as icons, em dashes in product copy, vague hero lines.
 - AI stock photos, cursor effects, scroll-jacking.
@@ -127,6 +127,7 @@ Don't:
 - App reward moments (2026-11-30): a level-up or rank-up takes the whole screen in graphite, with one ring of short flat orange strokes bursting once as the level or badge lands; never a glow or confetti.
 - Website opening (2026-12-24): "Find your level" with the o of "your" missing and the ground tilted; the chalk bubble drops into its place and the ground swings to level, once, in 1.9 s (`find-level`, `drop`). Behind the words a 12 s film fills the opening: three phones with the real app on a balance, the chalk bubble rolling along it (a Blender scene with our own recordings, `media/hero-film`; nothing generated). It sits on flat Levlofit Orange, clear of the words, plays only on screen, can be paused, and is a still picture with reduced motion.
 - Website week (2026-12-24): seven days of the app's own messages pinned while the page scrolls at its own speed; the bubble runs along the week and the line tips on the day that is missed. Scroll-driven CSS moves the three gym screens and the food names. Without a script, scroll timelines or motion, everything is a plain page.
+- Website inner pages (2026-12-25): the Handbook, its chapters, privacy, terms, delete account and "not found" open on one flat field with a tilted lower edge and the bubble at its low end, as in the app: orange for the Handbook list and "not found", charcoal `#2A2A2E` in both themes for the rest (`field.tsx`, `.scene-bar`). A rail on the left lists the parts or sections; on a phone it is a folded list. In a chapter the bubble runs along the line under the header as you read, and the next chapter closes the page in large type. Website buttons are pills, fields keep radius 12.
 - App page titles (2026-12-01): on Workout, Diet, Progress, More and the tool pages the big title fades as the page scrolls and the same title settles into the top bar over the first 44 dp.
 - App tab changes (2026-12-01): fade through, 360 ms; the old tab fades out in the first third, the new one fades in while settling from 94 % scale.
 - Website details (2026-12-24): the live check opens on a person whose goal gets changed, its numbers count in 0.5 s; one spine per Handbook chapter, as tall as it is long to read; rank shields draw themselves on view; pressed buttons go to 0.96. Only transform and opacity move.

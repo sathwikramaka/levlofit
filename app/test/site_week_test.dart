@@ -12,12 +12,14 @@ void main() {
   test('the website shows the messages the app sends', () {
     final monday = DateTime(2027, 1, 4);
     DateTime at(int d, [int h = 0, int m = 0]) => DateTime(2027, 1, 4 + d, h, m);
-    const squat = (name: 'Strength', first: 'Squat', last: '40 kg x 8');
+    const squat = (name: 'Strength', first: 'Squat', last: '40 kg × 8');
     // The sample account: Anand, vegetarian, trains Monday, Wednesday and Friday at 6 pm, and misses Wednesday.
     NudgeFacts facts(int day, {bool evening = false}) => (
           name: 'Anand',
-          sessions: {for (final d in [0, 2, 4, 7, 9, 11]) at(d): d > 0 && d < 7 ? (name: 'Strength', first: 'Squat', last: '42.5 kg x 6') : squat},
+          sessions: {for (final d in [0, 2, 4, 7, 9, 11]) at(d): d > 0 && d < 7 ? (name: 'Strength', first: 'Squat', last: '42.5 kg × 6') : squat},
           logged: {for (final d in [0, 4]) if (d < day || d == day && evening) at(d)},
+          questions: const {},
+          short: true,
           active: at(day),
           since: at(-7),
           best: evening && day == 0 ? 'Squat, 42.5 kg' : null,

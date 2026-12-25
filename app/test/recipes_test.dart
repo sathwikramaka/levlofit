@@ -66,12 +66,12 @@ void main() {
   testWidgets('list shows kcal a serving from the food table', (tester) async {
     await show(tester, fakeRecipes([dalRice]).api);
     // (354 x 1.5 + 355) / 2 = 443
-    expect(find.text('2 ingredients  ·  2 servings  ·  443 kcal a serving'), findsOneWidget);
+    expect(find.text('2 ingredients, 2 servings, 443 kcal a serving'), findsOneWidget);
   });
 
   testWidgets('empty list explains recipes', (tester) async {
     await show(tester, fakeRecipes([]).api);
-    expect(find.textContaining('No recipes yet'), findsOneWidget);
+    expect(find.text('Cook it once, log it in one tap'), findsOneWidget);
   });
 
   testWidgets('log one serving to dinner adds the scaled ingredients to that day', (tester) async {
@@ -110,7 +110,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(f.removed, ['r1']);
-    expect(find.textContaining('No recipes yet'), findsOneWidget);
+    expect(find.text('Cook it once, log it in one tap'), findsOneWidget);
   });
 
   testWidgets('new recipe: refuses empty fields, then saves name, servings and ingredients', (tester) async {
@@ -147,6 +147,6 @@ void main() {
     expect(f.saved.single.name, 'Dal');
     expect(f.saved.single.servings, 4);
     expect(f.saved.single.items, [(foodCode: 'B001', grams: 200.0)]);
-    expect(find.text('1 ingredient  ·  4 servings  ·  178 kcal a serving'), findsOneWidget); // 355 x 2 / 4
+    expect(find.text('1 ingredient, 4 servings, 178 kcal a serving'), findsOneWidget); // 355 x 2 / 4
   });
 }

@@ -40,3 +40,11 @@ test('living documents: the schema names the latest migration and every table; t
   }
 });
 
+
+test('every place the website search leads to exists', () => {
+  const src = (d) => readdirSync(new URL(d, root), { recursive: true }).filter((f) => f.endsWith('.tsx')).map((f) => read(d + String(f).replaceAll('\\', '/'))).join('\n');
+  const pages = src('website/src/');
+  for (const [, href] of read('website/src/components/search.tsx').matchAll(/href: "\/#([\w-]+)"/g)) {
+    assert.ok(pages.includes(`id="${href}"`), `the website search leads to /#${href}, which no page has`);
+  }
+});

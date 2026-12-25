@@ -133,7 +133,7 @@ export function Contact() {
       >
         <div className="flex items-start justify-between">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-muted uppercase">Contact</p>
+            <p className="text-[14px] font-semibold text-muted">Contact</p>
             <h2 id="contact-title" className="mt-2 text-[24px] font-bold tracking-tight">
               Talk to us
             </h2>
@@ -208,7 +208,7 @@ export function Contact() {
               type="submit"
               tabIndex={open ? 0 : -1}
               disabled={state.kind === "sending"}
-              className="h-12 rounded-xl bg-accent text-[16px] font-bold text-on-accent transition-transform duration-300 ease-spring active:scale-[0.98] disabled:opacity-60"
+              className="press h-12 rounded-full bg-accent text-[16px] font-bold text-on-accent transition-transform duration-300 ease-spring active:scale-[0.98] disabled:opacity-60"
             >
               {state.kind === "sending" ? "Sending" : "Send message"}
             </button>
@@ -222,7 +222,7 @@ export function Contact() {
         aria-modal="true"
         aria-labelledby="discard-title"
         aria-hidden={!confirm}
-        className={`fixed inset-0 z-[58] grid place-items-center bg-bg/60 px-4 backdrop-blur-sm transition-opacity duration-300 ease-spring ${confirm ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-[58] grid place-items-center bg-bg/90 px-4 transition-opacity duration-300 ease-spring ${confirm ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <div className={`w-full max-w-sm rounded-2xl border border-line bg-surface p-6 transition-transform duration-500 ease-spring ${confirm ? "scale-100" : "scale-95"}`}>
           <h3 id="discard-title" className="text-[20px] font-bold tracking-tight">
@@ -230,10 +230,10 @@ export function Contact() {
           </h3>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">What you typed has not been sent. It will be lost.</p>
           <div className="mt-6 flex justify-end gap-3">
-            <button type="button" tabIndex={confirm ? 0 : -1} onClick={() => setConfirm(false)} className="h-11 rounded-xl border border-ink px-4 text-[15px] font-semibold">
+            <button type="button" tabIndex={confirm ? 0 : -1} onClick={() => setConfirm(false)} className="press h-11 rounded-full border border-ink px-5 text-[15px] font-semibold">
               Keep writing
             </button>
-            <button type="button" tabIndex={confirm ? 0 : -1} onClick={reset} className="h-11 rounded-xl bg-danger px-4 text-[15px] font-semibold text-bg">
+            <button type="button" tabIndex={confirm ? 0 : -1} onClick={reset} className="press h-11 rounded-full bg-danger px-5 text-[15px] font-semibold text-bg">
               Discard
             </button>
           </div>

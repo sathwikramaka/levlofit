@@ -321,9 +321,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     final mainSets = main.fold<int>(0, (s, id) => s + setsFor(id, 3));
     final blockSets = block.ids.where((id) => id != missingId).fold<int>(0, (s, id) => s + setsFor(id, 0));
-    expect(find.textContaining('OF ${mainSets + blockSets} SETS'), findsOneWidget, reason: 'main sets at level 3, block sets at level 0, missing move not counted');
-    await tester.scrollUntilVisible(find.textContaining('ADD-ON: EXTRA STRENGTH'), 300);
-    expect(find.textContaining('ADD-ON: EXTRA STRENGTH'), findsOneWidget);
+    expect(find.textContaining('of ${mainSets + blockSets} sets'), findsOneWidget, reason: 'main sets at level 3, block sets at level 0, missing move not counted');
+    await tester.scrollUntilVisible(find.textContaining('Add-on: Extra strength'), 300);
+    expect(find.textContaining('Add-on: Extra strength'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('1 move could not be loaded'), 300);
     expect(find.textContaining('1 move could not be loaded'), findsOneWidget);
   });
@@ -339,8 +339,8 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     final lightSets = main.fold<int>(0, (s, id) => s + setsFor(id, 1, lighter: true));
     expect(lightSets, lessThan(main.fold<int>(0, (s, id) => s + setsFor(id, 1))), reason: 'the hold must remove sets');
-    expect(find.textContaining('OF $lightSets SETS'), findsOneWidget);
-    expect(find.text('SEE A DOCTOR FIRST'), findsOneWidget);
+    expect(find.textContaining('of $lightSets sets'), findsOneWidget);
+    expect(find.text('See a doctor first'), findsOneWidget);
     expect(find.text(medicalHoldNotice), findsOneWidget);
     expect(find.text(lighterNotice), findsNothing, reason: 'the doctor notice replaces the lighter-day line');
     expect(find.textContaining('left in the tank'), findsWidgets);

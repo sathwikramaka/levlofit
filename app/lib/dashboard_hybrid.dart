@@ -29,7 +29,7 @@ class _HybridScreen extends StatelessWidget {
     Widget group(String title, List<Widget> body) => Padding(
           padding: const EdgeInsets.only(top: 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text(title, style: monoLabel(context))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(title, style: monoLabel(context))),
             ...body,
           ]),
         );
@@ -38,10 +38,10 @@ class _HybridScreen extends StatelessWidget {
       subtitle: 'Strength and running in one week.',
       children: [
         ..._status(context, week, monday, balance),
-        group('WHAT THE RESEARCH SAYS', [const _RuleList(rules: hybridResearch)]),
-        group('LEVLOFIT TIPS', [const _RuleList(rules: hybridTips)]),
-        group('SAFETY', [const _RuleList(rules: hybridSafety)]),
-        group('GO DEEPER IN THE HANDBOOK', [
+        group('What the research says', [const _RuleList(rules: hybridResearch)]),
+        group('Levlofit tips', [const _RuleList(rules: hybridTips)]),
+        group('Safety', [const _RuleList(rules: hybridSafety)]),
+        group('Go deeper in the Handbook', [
           _Tile(
             padding: EdgeInsets.zero,
             child: Column(children: [
@@ -70,7 +70,7 @@ class _HybridScreen extends StatelessWidget {
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-            title: Text('SOURCES', style: monoLabel(context)),
+            title: Text('Sources', style: monoLabel(context)),
             childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [for (final s in hybridSourceList()) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(s, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)))],
@@ -88,7 +88,7 @@ class _HybridScreen extends StatelessWidget {
     final goals = (data.plan['goals'] as List? ?? const []).cast<_Json>();
     if (balance != null) {
       return [
-        Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('YOUR HYBRID WEEK', style: monoLabel(context))),
+        Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 10), child: Text('Your hybrid week', style: monoLabel(context))),
         _Tile(
           padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
           child: Row(children: [for (var i = 0; i < 7; i++) _cell(context, i, week, monday)]),

@@ -33,17 +33,6 @@ typedef WeekReport = ({
   List<String> missing,
 });
 
-/// Sessions logged against sessions planned over the last four full weeks before [monday], 0 to 100. Only weeks that
-/// began on or after [joined] count: a week before the account existed is not a missed week. Null while none does.
-int? adherencePct(Set<DateTime> trained, DateTime monday, int perWeek, DateTime? joined) {
-  final m = _d(monday);
-  final starts = [for (var w = 4; w >= 1; w--) DateTime(m.year, m.month, m.day - 7 * w)];
-  final counted = [for (final s in starts) if (joined == null || !s.isBefore(_d(joined))) s];
-  if (counted.isEmpty) return null;
-  final done = trained.map(_d).toSet().where((d) => counted.any((s) => !d.isBefore(s) && d.isBefore(DateTime(s.year, s.month, s.day + 7)))).length;
-  return (100 * done / (perWeek * counted.length)).clamp(0, 100).round();
-}
-
 /// Whether the report week ([monday] to the next Monday) ended before the account was created, so there is nothing to
 /// report yet (the card used to say "No training was logged this week" for a week the person was not here).
 bool weekBeforeJoin(DateTime monday, DateTime? joined) => joined != null && !_d(joined).isBefore(DateTime(monday.year, monday.month, monday.day + 7));
@@ -175,18 +164,18 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 /// '3 NOV TO 9 NOV' for the week starting [monday].
 String weekSpan(DateTime monday) {
   final sun = monday.add(const Duration(days: 6));
-  return '${monday.day} ${_months[monday.month - 1].toUpperCase()} TO ${sun.day} ${_months[sun.month - 1].toUpperCase()}';
+  return '${monday.day} ${_months[monday.month - 1]} to ${sun.day} ${_months[sun.month - 1]}';
 }
 
-/// The shareable picture of a week: sessions, the streak and lifts up. Food and weight stay private.
+/// The shareable picture of a week: sessions, the weeks kept and lifts up. Food and weight stay private.
 ShareCard weekShareCard(WeekReport r, {required int streakWeeks}) => ShareCard(
-      kicker: 'MY WEEK  ·  ${weekSpan(r.monday)}',
+      kicker: 'My week, ${weekSpan(r.monday)}',
       big: '${r.done} of ${r.planned} sessions',
       line: r.done >= r.planned ? 'Every planned session done.' : 'Showing up, one session at a time.',
       facts: [
-        ('$streakWeeks', 'WEEK STREAK'),
-        if (r.strength case final s?) ('${s.up}', 'LIFTS UP'),
-        if (r.checkinDays case final d?) ('$d / 7', 'CHECK-INS'),
+        ('$streakWeeks', streakWeeks == 1 ? 'Week kept' : 'Weeks kept'),
+        if (r.strength case final s?) ('${s.up}', 'Lifts up'),
+        if (r.checkinDays case final d?) ('$d of 7', 'Check-ins'),
       ],
     );
 
@@ -202,7 +191,6 @@ class WeeklyReportCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final r = report;
     final sun = r.monday.add(const Duration(days: 6));
-    final w = r.weightChangeKg;
     Widget row(String label, String value) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
@@ -211,20 +199,20 @@ class WeeklyReportCard extends StatelessWidget {
           ]),
         );
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text('${sun.isBefore(_d(DateTime.now())) ? 'LAST' : 'THIS'} WEEK  ·  ${weekSpan(r.monday)}', style: monoLabel(context))),
+          Expanded(child: Text('${sun.isBefore(_d(DateTime.now())) ? 'Last' : 'This'} week, ${weekSpan(r.monday)}', style: monoLabel(context))),
           if (onShare != null)
             IconButton(onPressed: onShare, tooltip: 'Share your week', visualDensity: VisualDensity.compact, icon: const Icon(LvIcons.shareNetwork, size: 20)),
         ]),
-        const SizedBox(height: 8),
         Text(r.observation, style: t.titleMedium),
         if (story case final s?) ...[const SizedBox(height: 12), s],
         const SizedBox(height: 10),
-        row('Training sessions', '${r.done} / ${r.planned}'),
-        row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} / 7'),
+        row('Training sessions', '${r.done} of ${r.planned}'),
+        // A day count of nothing says nothing: the row waits until there is something in it.
+        if (r.foodDays != 0) row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} of 7'),
         if (r.intake case final i?) ...[
           row('Calories, daily average', i.kcalTarget == null ? '${i.kcal} kcal' : '${i.kcal} / ${i.kcalTarget!.round()} kcal'),
           row('Protein, daily average', i.proteinTarget == null ? '${i.protein} g' : '${i.protein} / ${i.proteinTarget!.round()} g'),
@@ -233,14 +221,10 @@ class WeeklyReportCard extends StatelessWidget {
               '${i.unknown > 0 ? ' ${i.unknown} logged item${i.unknown == 1 ? '' : 's'} had no food values and added nothing.' : ''}',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
-        row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} / 7'),
-        if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up · ${st.same} same · ${st.down} down'),
-        if (w != null) row('Weight, average vs week before', '${w > 0 ? '+' : ''}${w.toStringAsFixed(1)} kg'),
-        if (w != null)
-          Text('One week of weight moves with water and food; the 6-week trend above is the one to judge by.',
-              style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        if (r.checkinDays != 0) row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} of 7'),
+        if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up, ${st.same} same, ${st.down} down'),
         const SizedBox(height: 10),
-        Text('NEXT STEP', style: monoLabel(context)),
+        Text('Next step', style: t.titleSmall),
         const SizedBox(height: 4),
         Text(r.nextStep, style: t.bodyMedium),
         if (r.missing.isNotEmpty) ...[

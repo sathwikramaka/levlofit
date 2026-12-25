@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'game.dart' show bumpGame;
-import 'icon_tile.dart';
 import 'icons.dart';
 import 'main.dart';
 import 'theme.dart';
@@ -37,7 +36,7 @@ String checkInSummary(CheckIn? c) {
     if (c['energy'] != null) 'Energy ${c['energy']}/5',
     if (c['sleep'] != null) 'Sleep ${c['sleep']}/5',
     if (label(sorenessAnswers, c['soreness']) case final s?) 'Soreness: ${s.toLowerCase()}',
-  ].join('  ·  ');
+  ].join(', ');
 }
 
 /// What to do today after yesterday's check-in, or null. The rules of dayAdvice in _shared/checkins.ts (which also counts
@@ -126,13 +125,11 @@ class _CheckInCardState extends State<CheckInCard> {
     final t = Theme.of(context).textTheme;
     final summary = checkInSummary(_answers);
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(children: [
-        IconTile(summary.isEmpty ? LvIcons.notePencil : LvIcons.checkCircle, area: Area.mind, size: 40),
-        const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DAILY CHECK-IN', style: monoLabel(context)),
+            Text('Daily check-in', style: t.titleMedium),
             const SizedBox(height: 2),
             if (_loading)
               Text('Loading…', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))
@@ -147,13 +144,9 @@ class _CheckInCardState extends State<CheckInCard> {
         Icon(summary.isEmpty ? LvIcons.caretRight : LvIcons.pencilSimple, size: 16, color: c.onSurfaceVariant),
       ]),
     );
-    return Pressable(
-      child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius), side: BorderSide(color: c.outline)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: _loading ? null : (_failed ? _load : _open), child: Semantics(button: true, label: 'Daily check-in', child: body)),
-      ),
+    return InkWell(
+      onTap: _loading ? null : (_failed ? _load : _open),
+      child: Semantics(button: true, label: 'Daily check-in', child: Container(decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))), child: body)),
     );
   }
 }

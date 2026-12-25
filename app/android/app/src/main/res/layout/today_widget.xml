@@ -11,10 +11,9 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:letterSpacing="0.08"
-        android:text="TODAY"
+        android:text="Today"
         android:textColor="#FF8A4C"
-        android:textSize="11sp" />
+        android:textSize="13sp" />
 
     <TextView
         android:id="@+id/widget_today"
@@ -23,6 +22,7 @@
         android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:maxLines="2"
+        android:text="Your session"
         android:textColor="#F0EEE9"
         android:textSize="17sp"
         android:textStyle="bold" />
@@ -34,10 +34,11 @@
         android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="2"
+        android:text="And your week so far"
         android:textColor="#9A9690"
         android:textSize="13sp" />
 
-    <!-- Level and streak, from the game (hidden until the app has synced it once). -->
+    <!-- The level, from the game (hidden until the app has synced it once). -->
     <LinearLayout
         android:id="@+id/widget_game"
         android:layout_width="match_parent"
@@ -47,27 +48,10 @@
         android:orientation="horizontal"
         android:visibility="gone">
 
-        <ImageView
-            android:id="@+id/widget_flame"
-            android:layout_width="16dp"
-            android:layout_height="19dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_flame_lit" />
-
-        <TextView
-            android:id="@+id/widget_streak"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:textColor="#F0EEE9"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
         <TextView
             android:id="@+id/widget_level"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
             android:textColor="#9A9690"
             android:textSize="12sp" />
 

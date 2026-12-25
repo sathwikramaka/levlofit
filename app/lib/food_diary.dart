@@ -177,7 +177,7 @@ String macroLine(DiaryTotals t) => [
       ('Carbohydrate', t.carb),
       ('Fat', t.fat),
       ('Fibre', t.fiber),
-    ].map((e) => '${e.$1}\u00a0${e.$2.toStringAsFixed(1)}\u00a0g').join('  ·  ');
+    ].map((e) => '${e.$1}\u00a0${e.$2.toStringAsFixed(1)}\u00a0g').join(', ');
 
 String isoDay(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -504,18 +504,18 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
             ] else if (totals == null)
               const Padding(padding: EdgeInsets.only(top: 8), child: Skeleton(cards: 3, lines: 0))
             else ...[
-              _TotalsCard(totals: totals, kcalTarget: widget.kcalTarget, proteinTarget: widget.proteinTarget),
+              _TotalsCard(empty: entries!.isEmpty, totals: totals, kcalTarget: widget.kcalTarget, proteinTarget: widget.proteinTarget),
               if (totals.unknownFoods > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text('${totals.unknownFoods} entr${totals.unknownFoods == 1 ? 'y uses a food' : 'ies use foods'} no longer in the food table; '
                       'not counted in the totals.', style: t.bodySmall?.copyWith(color: c.error)),
                 ),
-              if (entries!.isNotEmpty) _MicrosTile(totals: totals),
+              if (entries.isNotEmpty) _MicrosTile(totals: totals),
               const SizedBox(height: 12),
               for (final meal in diaryMeals) ...[
                 Row(children: [
-                  Expanded(child: Text(diaryMealNames[meal]!.toUpperCase(), style: monoLabel(context))),
+                  Expanded(child: Text(diaryMealNames[meal]!, style: t.titleMedium)),
                   TextButton.icon(onPressed: () => _add(meal), icon: const Icon(Icons.add, size: 18), label: const Text('Add')),
                 ]),
                 for (final e in entries.where((e) => e.meal == meal))
@@ -525,12 +525,11 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                     title: Text(_foods[e.foodCode]?.name ?? 'Unknown food (${e.foodCode})'),
                     subtitle: Text(_foods[e.foodCode] == null
                         ? '${_fmt(e.grams)} g'
-                        : '${_fmt(e.grams)} g  ·  ${(_foods[e.foodCode]!.kcal * e.grams / 100).round()} kcal  ·  ${(_foods[e.foodCode]!.protein * e.grams / 100).toStringAsFixed(1)} g protein'),
+                        : '${_fmt(e.grams)} g, ${(_foods[e.foodCode]!.kcal * e.grams / 100).round()} kcal, ${(_foods[e.foodCode]!.protein * e.grams / 100).toStringAsFixed(1)} g protein'),
                     onTap: () => _edit(e),
                     trailing: IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline), onPressed: () => _remove(e)),
                   ),
-                if (!entries.any((e) => e.meal == meal)) Text('Nothing logged.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                const SizedBox(height: 10),
+                Divider(height: 13, color: c.outline),
               ],
               const SizedBox(height: 8),
               FoodCredit(
@@ -546,8 +545,9 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 }
 
 class _TotalsCard extends StatelessWidget {
-  const _TotalsCard({required this.totals, this.kcalTarget, this.proteinTarget});
+  const _TotalsCard({required this.totals, required this.empty, this.kcalTarget, this.proteinTarget});
   final DiaryTotals totals;
+  final bool empty; // nothing logged: what the plan has, not a row of zeros
   final num? kcalTarget, proteinTarget;
 
   @override
@@ -556,14 +556,24 @@ class _TotalsCard extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     String of(num? target) => target == null ? '' : ' of ${target.round()}';
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${totals.kcal.round()}${of(kcalTarget)} kcal', style: t.headlineSmall),
+        if (empty) ...[
+          Text('Nothing logged yet', style: t.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            kcalTarget == null || proteinTarget == null ? 'Add what you eat, one food at a time.' : 'Your plan has ${kcalTarget!.round()} kcal and ${proteinTarget!.round()} g of protein for a day.',
+            style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
+          ),
+        ] else ...[
+        Text('${totals.kcal.round()}${of(kcalTarget)} kcal', style: t.titleLarge),
         const SizedBox(height: 4),
         Text('${totals.protein.toStringAsFixed(1)}${of(proteinTarget)} g protein', style: t.titleMedium),
         const SizedBox(height: 8),
         Text(macroLine(totals), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        ],
       ]),
     );
   }
@@ -673,7 +683,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(f.name),
-                  subtitle: Text('${f.kcal.round()} kcal · ${f.protein.toStringAsFixed(1)} g protein per 100 g${f.nameHi == null ? '' : '  ·  ${f.nameHi}'}'),
+                  subtitle: Text('${f.kcal.round()} kcal, ${f.protein.toStringAsFixed(1)} g protein per 100 g${f.nameHi == null ? '' : ', ${f.nameHi}'}'),
                   onTap: () => setState(() => _picked = f),
                 ),
               if (_query.text.trim().length >= 2 && _results.isEmpty && _searchError == null)
@@ -682,7 +692,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
           ),
         ] else ...[
           Text(picked.name, style: t.titleMedium),
-          Text('${picked.kcal.round()} kcal · ${picked.protein.toStringAsFixed(1)} g protein per 100 g', style: t.bodySmall),
+          Text('${picked.kcal.round()} kcal, ${picked.protein.toStringAsFixed(1)} g protein per 100 g', style: t.bodySmall),
           if (rawWeightHint(picked.code, picked.name) case final hint?) ...[
             const SizedBox(height: 6),
             Text(hint, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.tertiary)),
@@ -876,17 +886,19 @@ class _RecipesScreenState extends State<RecipesScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Recipes')),
-        floatingActionButton: FloatingActionButton.extended(onPressed: _new, icon: const Icon(Icons.add), label: const Text('New recipe')),
         body: _Column640(
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 96), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
           if (_error != null) ...[
             Text(_error!, style: t.bodyMedium?.copyWith(color: c.error)),
             TextButton(onPressed: _load, child: const Text('Try again')),
           ] else if (recipes == null)
             const LinearProgressIndicator(minHeight: 2)
           else if (recipes.isEmpty)
-            Text('No recipes yet. Add a dish you cook often, with the raw weight of each ingredient, and log a serving in one step.',
-                style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant))
+            ...[
+              Text('Cook it once, log it in one tap', style: t.titleLarge),
+              const SizedBox(height: 6),
+              Text('Add a dish you cook often, with the raw weight of each ingredient.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+            ]
           else
             for (final r in recipes)
               ListTile(
@@ -898,6 +910,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   IconButton(tooltip: 'Delete recipe', icon: const Icon(Icons.delete_outline), onPressed: () => _remove(r)),
                 ]),
               ),
+          if (_error == null && recipes != null) ...[
+            const SizedBox(height: 20),
+            Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: _new, child: const Text('New recipe'))),
+          ],
           ]),
         ),
       ),
@@ -908,7 +924,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
     final known = r.items.where((i) => _foods.containsKey(i.foodCode)).toList();
     final kcal = known.fold(0.0, (s, i) => s + _foods[i.foodCode]!.kcal * i.grams / 100) / r.servings;
     final missing = r.items.length - known.length;
-    return '${r.items.length} ingredient${r.items.length == 1 ? '' : 's'}  ·  ${r.servings} serving${r.servings == 1 ? '' : 's'}  ·  '
+    return '${r.items.length} ingredient${r.items.length == 1 ? '' : 's'}, ${r.servings} serving${r.servings == 1 ? '' : 's'}, '
         '${kcal.round()} kcal a serving${missing == 0 ? '' : ' ($missing not counted)'}';
   }
 }
@@ -1032,7 +1048,7 @@ class _RecipeEditorState extends State<_RecipeEditor> {
         ),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: Text('INGREDIENTS', style: monoLabel(context))),
+          Expanded(child: Text('Ingredients', style: monoLabel(context))),
           TextButton.icon(onPressed: _items.length >= 30 ? null : _addItem, icon: const Icon(Icons.add, size: 18), label: const Text('Add ingredient')),
         ]),
         for (final (i, (f, g)) in _items.indexed)

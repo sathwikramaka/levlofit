@@ -71,7 +71,10 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
     await tester.pumpWidget(const MaterialApp(home: ExerciseLibraryScreen()));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Calves').first);
+    final calves = find.widgetWithText(ChoiceChip, 'Calves').first;
+    await tester.ensureVisible(calves); // the groups sit on one line that scrolls sideways
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(calves);
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('grew the gastrocnemius far more'), findsOneWidget);
     expect(find.textContaining('PMC10753835'), findsOneWidget);
@@ -171,8 +174,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'I4hDWkc', load: () => throw StateError('catalogue read'))));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Push-up'), findsOneWidget);
-      expect(find.text('HOW TO DO IT'), findsOneWidget, reason: 'Levlofit cues, not catalogue steps');
-      expect(find.text(moveCues['I4hDWkc']!.first), findsOneWidget);
+      expect(find.text(moveCues['I4hDWkc']!.first), findsOneWidget, reason: 'Levlofit cues, not catalogue steps');
       expect(find.textContaining('ExerciseDB'), findsNothing);
       await tester.pumpWidget(const MaterialApp(home: ExerciseScreen(id: 'zzzzzzz')));
       await tester.pump(const Duration(seconds: 1));
