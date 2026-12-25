@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 106 (HYROX, running next to lifting, a gap in creatine; owner-approved: merge, this deploy, live questions)
+
+- Pull request 71 merged into `levlo/handbook-book` (`6d8cfa0`) after all 12 GitHub checks passed; the merged code equals the tested code. No secret and no database change.
+- Deployed coach-chat only (function list 105 to 106); generate-plan, body-check, delete-account and send-feedback were not deployed. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 18, from three temporary accounts, 3 of them to the AI; all three deleted since, nothing left, other users unchanged. The third account was needed because two test names matched older bank talks, so those ran first in place of the two creatine questions.
+- Right live: every fixed answer that was asked, among them a high creatinine and a doctor's stop (doctor first), and a saved knee injury before the HYROX and running answers.
+- Not good enough live, collected for the next coach update: the headline for bad air does not use the person's age (62 years at 180: the table says indoors for older people, the headline only shorter and easier), and the AI named muscle cramps as a side effect of creatine without a source.
+
 ## 2026-12-25: coach-chat, function list version 105 (bad air, long runs, stiff back, smoking, fear of gaining weight; owner-approved: merge, this deploy, live questions)
 
 - Pull request 69 merged into `levlo/handbook-book` (`3d16c77`) after all 12 GitHub checks passed (the database check once failed to start its container and passed when run again); the merged code equals the tested code. No secret and no database change.

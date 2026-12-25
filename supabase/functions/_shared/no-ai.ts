@@ -124,6 +124,32 @@ export function againAnswer(message: string, last: string | undefined, target: n
   return `The same meal twice is about ${kcal.toLocaleString('en-US')} kcal and ${protein} g of protein together.${goal ? left > 0 ? `\n\n${first ? `Aim for ${first} g of protein a day first` : `Your target is ${goal} g of protein a day`}, so about ${left} g has to come from the rest of the day. That is ${left > goal / 2 ? 'a lot, so add a protein food to both meals' : 'possible with a protein food at your other meals'}.` : `\n\nThat covers ${first ? `the ${first} g of protein a day to aim for first` : `your target of ${goal} g of protein a day`}.` : ''} Eating the same thing twice is fine in itself. Change the vegetable or the dal now and then.`;
 }
 
+// "What should I eat today?", the chat's own suggested question, with nothing else asked.
+const EAT_TODAY = /^(?:so )?(?:what (?:should|can|do|will) i eat(?: for)? today|what(?:'s| is| are) (?:in |on )?(?:my|today's) (?:food|meals?|diet|menu|meal plan|diet plan|food plan)(?: plan)?(?: for)?(?: today)?|(?:show|give|tell) me (?:my|today's) (?:food|meals?|diet|menu|meal plan|diet plan)(?: for today| today)?|(?:my|today's) (?:meals?|food|diet|menu|meal plan|diet plan)(?: for today| today)?|aaj (?:main |mai |mein )?kya kha\w*)$/;
+export const KIDNEY_FOOD = 'With kidney disease I do not plan your meals. The right protein, salt, potassium and phosphate depend on your blood tests, so your kidney doctor sets them. Ask the doctor to send you to a renal dietitian, and follow the meals they give you.\n\nWhat I can do: keep your food diary with you, so you have something to show at the next visit. Add what you eat on the Food tab.';
+/** The day's food for "What should I eat today?": the meals on their Food tab, word for word, so the coach and the app never
+ * give two plans (2026-12-25: the coach made up its own day, 444 kcal short). [meals]: the day the app sent. Null: not asked, or
+ * not today's. With kidney disease no meals at all, as on the Food tab. */
+export function foodToday(message: string, meals: string | null, conditions: string[]): string | null {
+  const t = bare(spelled(message)).replace(/[?.!\s]+$/, '');
+  if (conditions.includes('kidney')) return EAT_TODAY.test(t) || ['day', 'meal'].includes(simpleQuestion(message)?.kind ?? '') ? KIDNEY_FOOD : null;
+  const [head, ...lines] = (meals ?? '').split('\n');
+  if (!EAT_TODAY.test(t) || !head.includes('(today)')) return null;
+  const rows: { name: string; foods: string[]; n: string[] }[] = [];
+  for (const l of lines) {
+    const meal = /^(\S[^:|]*(?:\([^)]*\))?): (\d+) kcal, P ([\d.]+) C ([\d.]+) F ([\d.]+)$/.exec(l), food = /^ {2}([^|]+): \d+ kcal, P /.exec(l);
+    if (meal) rows.push({ name: meal[1], foods: [], n: meal.slice(2) });
+    else if (food) rows.at(-1)?.foods.push(food[1].replace(/(\d ?(?:g|ml)\b[^()]*\)?.*) \([^()]*\)$/, '$1'));
+  }
+  const sums = /target (\d+) kcal, (\d+) g protein; planned (\d+) kcal, (\d+) g protein/.exec(head);
+  if (!sums || rows.length < 2 || rows.some((r) => !r.foods.length)) return null;
+  return ['These are your meals for today, the same as on the Food tab:', '',
+    // A list, not a table: six columns are cut off on a phone.
+    ...rows.flatMap((r) => [`**${r.name}**: ${r.n[0]} kcal, ${Math.round(Number(r.n[1]))} g of protein`, ...r.foods.map((x) => `- ${x}`), '']),
+    `Together about ${sums[3]} kcal and ${sums[4]} g of protein; your plan asks for ${sums[1]} kcal and ${sums[2]} g.`, '',
+    `${conditions.length ? 'With the health condition you saved, show these meals to your doctor or a registered dietitian before you follow them. ' : ''}Do not like one of them? Swap it on the Food tab, or tell me what you have at home.`].join('\n');
+}
+
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {
   if (message.length > 300 || /\n/.test(message.trim())) return null;
