@@ -471,7 +471,7 @@ class _DashboardState extends State<Dashboard> {
       if (s == null) continue;
       final ids = checkInjury(s.ids, d.profile['injuries'] as String?).ids;
       final first = ids.isEmpty ? null : (day == today ? d.swaps[ids.first] : null) ?? ids.first;
-      sessions[day] = (name: (s.goal['name'] ?? s.goal['goal'] ?? 'Your session') as String, first: moveGuide[first]?.name, last: lifts.last[first]);
+      sessions[day] = (name: (s.goal['name'] ?? s.goal['goal'] ?? 'Your session') as String, first: moveGuide[first]?.name.replaceAll(RegExp(r'\s*\(.*?\)'), ''), last: lifts.last[first]);
     }
     final active = [..._logged, ...d.water.keys, for (final h in d.habits) h.$1, for (final f in food) DateTime.parse(f['day'] as String), if (water.isNotEmpty) today]..sort();
     return (

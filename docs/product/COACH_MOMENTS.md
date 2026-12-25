@@ -58,6 +58,8 @@ All thresholds are Levlofit rules. Messages are written by code on the phone: no
 10. Something real to open: a plan, a question, a button that starts the session. No teaser that hides what it is about.
 11. Meals are named as people say them ("Rava upma, milk and banana"); amounts stay on Food.
 12. A new version's alert comes without a sound in quiet hours.
+13. An unopened message clears itself on Android when the coach's next one comes, or after 10 hours, so nothing piles up and the Start
+    button is not hidden in a group.
 
 ## What the studies say
 

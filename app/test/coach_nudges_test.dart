@@ -31,8 +31,8 @@ void main() {
   test('a training day has the morning plan and the workout, with their name, session and last result', () {
     final l = planNudges(facts(), prefs(), at(0, 6));
     expect(on(l, 0), [NudgeKind.morning, NudgeKind.workout]);
-    expect(l[0].title, 'Asha, Strength today');
-    expect(l[0].body, 'Squat first, at 6:00 pm.');
+    expect(l[0].title, 'Asha, training at 6:00 pm');
+    expect(l[0].body, 'Strength, Squat first.');
     expect(l[1].body, startsWith('Squat first. Last time: 40 kg × 8. '));
     expect([...l[0].buttons, '|', ...l[1].buttons], ['|', 'start', 'short']);
     expect(l[1].at, at(0, 18));

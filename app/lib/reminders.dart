@@ -77,6 +77,14 @@ String? payloadTitle(String? payload) {
 /// What a tap opens: the [payloadTitle], with the button that was tapped, if one was ("coach:workout:short").
 String? tapTarget(String? payload, String? button) => switch (payloadTitle(payload)) { final t? when button != null => '$t:$button', final t => t };
 
+/// How long an unopened message [i] stays on an Android phone: until the coach's next one, 10 hours at most. Two of them would be
+/// grouped, which hides the Start button.
+Duration nudgeStays(List<Nudge> all, int i) {
+  const most = Duration(hours: 10);
+  final next = i + 1 < all.length ? all[i + 1].at.difference(all[i].at) : most;
+  return next < most ? next : most;
+}
+
 /// A coach message's alarm: one-off, on its own date. One of each kind a day at most, so a week's ids never collide.
 int nudgeId(Nudge n) => 500 + 10 * n.at.weekday + n.kind.index;
 bool isNudgeId(int id) => id >= 500 && id < 600;
@@ -164,7 +172,7 @@ abstract final class Reminders {
   static bool _refreshedThisLaunch = false;
 
   /// The whole [body] when the message is opened: Android cuts a plain one after its first line.
-  static NotificationDetails _details(String body, {List<String> buttons = const []}) => NotificationDetails(
+  static NotificationDetails _details(String body, {List<String> buttons = const [], Duration? stays}) => NotificationDetails(
         android: AndroidNotificationDetails(
           'levlo_reminders_v1', // a channel's sound is fixed once created; bump the id to change it
           'Reminders',
@@ -176,6 +184,7 @@ abstract final class Reminders {
           color: const Color(0xFFFF6A1A),
           styleInformation: BigTextStyleInformation(body),
           category: AndroidNotificationCategory.reminder,
+          timeoutAfter: stays?.inMilliseconds,
           actions: [for (final b in buttons) AndroidNotificationAction(b, b == 'short' ? 'Only 25 min' : 'Start', showsUserInterface: true)],
         ),
         iOS: const DarwinNotificationDetails(sound: 'levlo_chime.wav', presentAlert: true, presentSound: true, presentBanner: true),
@@ -342,7 +351,7 @@ abstract final class Reminders {
       for (final id in coach.keys) {
         if (!wanted.contains(id)) await _plugin.cancel(id: id);
       }
-      for (final n in nudges) {
+      for (final (i, n) in nudges.indexed) {
         final key = nudgeKey(n, zone);
         if (_refreshedThisLaunch && coach[nudgeId(n)] == key) continue;
         // Neither mode shows the alarm icon. Inexact may come up to an hour late (seen on the emulator, 2026-12-25), so a
@@ -350,7 +359,7 @@ abstract final class Reminders {
         Future<void> at(AndroidScheduleMode mode) => _plugin.zonedSchedule(
               id: nudgeId(n),
               scheduledDate: tz.TZDateTime(tz.local, n.at.year, n.at.month, n.at.day, n.at.hour, n.at.minute),
-              notificationDetails: _details(n.body, buttons: n.buttons),
+              notificationDetails: _details(n.body, buttons: n.buttons, stays: nudgeStays(nudges!, i)),
               androidScheduleMode: mode,
               title: n.title,
               body: n.body,

@@ -10,6 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   Nudge nudge(NudgeKind k, int day) => (at: DateTime(2027, 1, 4 + day, 7, 30), kind: k, title: 'Asha, rest day | today', body: 'b', buttons: const []);
 
+  test('an unopened message leaves when the next one comes, or after 10 hours', () {
+    final l = [nudge(NudgeKind.morning, 0), (at: DateTime(2027, 1, 4, 13), kind: NudgeKind.workout, title: 't', body: 'b', buttons: const <String>[]), nudge(NudgeKind.morning, 1)];
+    expect([for (var i = 0; i < 3; i++) nudgeStays(l, i).inMinutes], [330, 600, 600]);
+  });
+
+
   test('coach messages: a week of every kind has its own ids, clear of the fixed and own reminders', () {
     final ids = [for (var d = 0; d < 7; d++) for (final k in NudgeKind.values) nudgeId(nudge(k, d))];
     expect(ids.toSet().length, ids.length);

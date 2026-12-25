@@ -271,7 +271,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 row(
                   Icons.alarm,
                   'Reminders on time',
-                  'So the reminders you add yourself arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
+                  'So your coach\'s messages and your own reminders arrive on the minute. This is a system setting, not a pop-up: the button opens Android\'s '
                       'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
                       'possibly late, now and then by up to an hour, and some phones may hold them briefly to save battery either way.',
                   timing == ReminderTiming.exact

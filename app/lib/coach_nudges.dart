@@ -234,20 +234,19 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
       final next = session != null ? 'today' : _nextSession(f, day);
       add(
           NudgeKind.missed,
-          missed >= 2 ? hi('two sessions slipped') : hi('yesterday\'s session is still open'),
+          missed >= 2 ? hi('two sessions slipped') : hi('yesterday slipped'),
           '$ask${missed >= 2
               ? 'That happens. Start again small${next == null ? '' : ': $next'}, one set fewer on each move. If you trained, log it.$weigh'
               : 'One missed day changes nothing.${next == null ? '' : ' Do ${next == 'today' ? 'today\'s session' : '$next\'s session'} as planned, without adding extra.'} If you trained, log it.$weigh'}');
     } else if (!done && !both) {
       final breakfast = meals['Breakfast'];
       // The day ahead; what they lifted last time comes with the workout's own message, when there is one.
-      final plan = w == null || _min(w) <= _min(nudgeTime(p, NudgeKind.morning))
-          ? start ?? 'Your moves are ready in Train.'
-          : '${session?.first == null ? 'Set for' : '${session!.first} first, at'} ${_clock(w)}.';
+      final later = w != null && _min(w) > _min(nudgeTime(p, NudgeKind.morning));
+      final plan = later ? '${session?.name}${session?.first == null ? '' : ', ${session!.first} first'}.' : '${session?.name}. ${start ?? 'Your moves are ready in Train.'}';
       final eat = breakfast == null ? null : 'Breakfast on your plan: $breakfast.';
       add(
           NudgeKind.morning,
-          session != null ? hi('${session.name} today') : hi(f.noTraining || f.sessions.isEmpty ? 'your plan for today' : 'rest day today'),
+          session != null ? hi(later ? 'training at ${_clock(w)}' : 'training day') : hi(f.noTraining || f.sessions.isEmpty ? 'your plan for today' : 'rest day today'),
           '$ask${session != null ? [plan, ?eat].join(' ') : eat ?? (f.noTraining || f.sessions.isEmpty ? 'Protein in every meal and your water. That is the whole job today.' : pick([
                   'Muscle is built today. Eat your planned meals and sleep on time.',
                   'Nothing to lift. A walk, your planned meals, an early night.',
@@ -276,7 +275,7 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
       if (f.best case final best?) {
         add(NudgeKind.progress, hi('a new best today'), '$best. That is your heaviest so far. Rest well tonight.');
       } else if (left == 0 && n >= 2 && wd != DateTime.sunday) {
-        add(NudgeKind.progress, hi('that is your training week'), '$n sessions done, none left. Rest well, your next one is ${_nextSession(f, day) ?? 'in the plan'}.');
+        add(NudgeKind.progress, hi('training week done'), '$n sessions done, none left. Rest well, your next one is ${_nextSession(f, day) ?? 'in the plan'}.');
       }
     }
     final log = pick(['One tap in Food logs it.', 'Eating something else? Swap it in Food.', 'Log it once you have eaten, and your day adds up.']);
