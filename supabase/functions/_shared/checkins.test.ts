@@ -356,8 +356,8 @@ test('the coach brief states only what was logged and keeps health answers out',
   // The privacy page: body type, measurements and photos never reach the AI provider (2026-12-25).
   const told = (kind: 'about_you' | 'extras_body', answers: Record<string, unknown>) => ({ kind, created_at: day(-1), answered_at: day(-1), dismissed_at: null, answers });
   const kept = coachBrief({ facts: base({ past: [told('about_you', { build: 'slim_soft', obstacle: 'time' }), told('extras_body', { waist: 84, photos: 'yes' })] }), due: null });
-  assert.match(kept, /obstacle time/);
-  assert.doesNotMatch(kept, /slim_soft|build|84|photos/);
+  assert.match(kept, /Answered about you/);
+  assert.doesNotMatch(kept, /slim_soft|build|obstacle|84|photos/);
 });
 
 test('live test fixes: one plank cannot place a beginner high; levels follow experience; easier variant assumed', () => {

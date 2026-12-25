@@ -423,7 +423,7 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
   ];
 }
 
-/** What ended earlier tries: the answer picks the coach's first advice and stays in the brief. No health option: this goes to the AI. */
+/** What ended earlier tries: the answer picks the coach's first advice. Kept out of the AI brief for now (UNSENT). */
 const OBSTACLE_QUESTION: Question = { id: 'obstacle', text: 'What made you stop before?', type: 'choice', options: [yes('time', 'No time'), yes('results', 'Saw no results'), yes('food', 'The food was hard'), yes('bored', 'Lost interest'), yes('first', 'This is my first try')], optional: true };
 const OBSTACLE_ADVICE: Record<string, string> = {
   time: 'On a full day tap "Only 25 min?" on Today: a short session keeps the habit.',
@@ -869,6 +869,9 @@ export function applyAnswers(
 
 // ------------------------------------------------------------------ coach brief
 
+// Answers the AI never gets: body type, and what ended earlier tries. The live privacy page does not name the second one yet:
+// take 'obstacle' out only once the page that does is published.
+const UNSENT = new Set(['build', 'obstacle']);
 const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery', 'extras_body']);
 
 // ------------------------------------------------------------------ the day after a daily check-in
@@ -1007,7 +1010,7 @@ export function coachBrief(i: {
     ...(i.weights === false ? [] : [pct === null ? `Weight trend: not enough weigh-ins (${pts.length} in 6 weeks).` : `Weight trend: ${pct >= 0 ? '+' : ''}${Math.round(pct * 100) / 100}% of body weight a week (${pts.length} weigh-ins).`]),
     `Food diary: ${food14.length} of the last 14 days logged.`,
     lastTest ? `Last quick test: ${lastTest}.` : 'No quick test yet.',
-    ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([k, v]) => k !== 'build' && typeof v === 'string' || Array.isArray(v)).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
+    ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([k, v]) => !UNSENT.has(k) && (typeof v === 'string' || Array.isArray(v))).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
   ];
   // Their standing food answers, however long ago: a dietitian does not ask twice.
   const food = [eats.more.length && `can eat more ${picks(eats.more)}`, eats.avoid.length && `will not eat ${picks(eats.avoid)} (never suggest it)`, eats.powder && !foodHealth(f) && (eats.powder === 'no' ? 'wants protein from food only, no powder' : 'open to a protein powder'), eats.lowTarget && 'found the full protein target too much for now'].filter(Boolean);
