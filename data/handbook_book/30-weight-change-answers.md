@@ -6,7 +6,7 @@ summary: Why the scale moves or does not, bulk or cut, losing fat and gaining mu
 Weight change follows one rule: eat less energy than you use and you lose weight; eat more and you gain. Every diet that works does it by changing that balance. {hall2017} The hard part is that both sides of the balance are only estimates, so the scale over weeks is your real measure.
 
 ## The two estimates that go wrong
-:: compare Why people do not lose | Why people do not gain
+:: compare Why people do not lose | Why people do not gain | neutral
 They eat more than they think: oil, drinks, snacks, sauces and weekends add up | They eat less than they think: small breakfasts, skipped meals, busy days
 Their energy use is lower than the calculator said | Their energy use is higher than the calculator said
 Calories "burned" by a watch were eaten back | Extra activity was not covered with extra food
@@ -43,11 +43,11 @@ It happens most in beginners, people returning after a break, and people carryin
 Recomposition is slower and harder to track, because the scale may not move. If the scale is not moving and you are not sure it is working, pick one direction for a few months.
 
 ## Metabolism, starvation mode and body types
-:: compare Common belief | What the research shows
-My metabolism is unusually slow or fast | Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005}
-Eating too little puts me in starvation mode and stops weight loss | Energy use falls somewhat as you lose weight, but a moderate deficit still works; weight loss does not stop while you truly eat less.
-Ectomorphs, mesomorphs and endomorphs need different diets | Body types come from a 1940s theory about personality; they do not predict how you gain or lose. Everyone follows the same energy balance.
-I am a hard gainer | Hard gainers who eat more, gain. Some people need far more food than they expect.
+:: compare What the research shows | Common belief
+Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005} | My metabolism is unusually slow or fast
+Energy use falls somewhat as you lose weight, but a moderate deficit still works; weight loss does not stop while you truly eat less. | Eating too little puts me in starvation mode and stops weight loss
+Body types come from a 1940s theory about personality; they do not predict how you gain or lose. Everyone follows the same energy balance. | Ectomorphs, mesomorphs and endomorphs need different diets
+Hard gainers who eat more, gain. Some people need far more food than they expect. | I am a hard gainer
 ::
 If you truly eat less over months and the scale does not move, or eat much more and still do not gain, see a doctor: a thyroid or other medical problem is then possible.
 

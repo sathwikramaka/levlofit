@@ -2,6 +2,50 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 102, and the Handbook correction (owner-approved: merge, this deploy, live questions, this migration)
+
+- Pull requests 65 and 66 merged into `levlo/handbook-book` (`e0b7a34`, `ac19c47`) after all 12 GitHub checks passed on each; the merged code equals the tested code. No secret changed.
+- Deployed coach-chat only (function list 101 to 102); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Migration 20261225100000_handbook_leg_press_correction applied in one transaction through `supabase db query --linked --project-ref` (history not written), with checks inside it that cancel everything on a difference. Before: the eight live chapters equal the last applied files, copy kept outside the repository. After: chapters 2, 11, 14, 16, 18, 26, 30 and 48 equal the new file, 89 chapters, the other 81 unchanged, no read history lost. Installed 1.2.2 ignores the new "neutral" mark, so three panels keep their ticks there until the next app release.
+- Live questions: 20, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. One wait of 90 seconds for a busy coach, answered after it.
+- Right live: chest pain in Hindi, steroids, a blood sugar of 60, 4 kg lost in a week, a period that stopped, creatine at 15 and 40 g at once, heatstroke signs.
+- Not good enough live, fixed in code, waiting for a coach deploy: "I binge every night and feel guilty" was told to log every meal, and "I hate my body" to add a rep; two days without food got the doctor only at the end. Also: no real answer for metformin before the gym, for avoiding low sugar in training and for training at 42 degrees; "chai with sugar 2 tsp" got an empty note; a list of mistakes lost its heading and read as advice; "How did the reduced volume feel?" before the session.
+
+## 2026-12-25: coach-chat, function list version 101 (cramps, a walk after a meal, a stuck lift, training unfed with diabetes; owner-approved: merge, this deploy, live questions)
+
+- Pull request 64 merged into `levlo/handbook-book` (`ef3a152`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat only (function list 100 to 101); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 19, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. No busy coach.
+- Right live: cramps at night, a walk after dinner, the stuck bench press, two days on a train (also with a peanut allergy), training unfed with diabetes, today's session, the planned dinner, a missed workout and the guilt about it.
+- Found, fixed in code, waiting for a coach deploy: "My squat is not going up since 3 weeks" not seen as a stuck lift; more protein "into" a planned dinner with 100 g of paneer offered another 100 g, and a recipe with 50 g of soya beside a table with 25 g; "Snack (within 60 min)" after a run, a time nothing proves; a sentence ending in a colon with its list gone; a "high protein" snack with 4 g of protein; a loose ";." and unclear portions for someone who cannot eat much. New checked answer: training after a short night.
+
+## 2026-12-25: coach-chat, function list version 100 (the small faults of version 99; owner-approved: merge, this deploy, live questions)
+
+- Pull request 63 merged into `levlo/handbook-book` (`99a5627`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat only (function list 99 to 100); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 17, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. One wait of 90 seconds for a busy coach, answered after it.
+- Right live: the warm-up on a rest day, on a training day, before a run and for the bench press; one meal measured against the 125 g to aim for first; the same meal twice; the planned dinner; the deadlift form with its source.
+- Found with new questions, fixed in code, waiting for a coach deploy: salt and a sports drink for cramps at night, which the NHS page does not name; better digestion from a walk after dinner, without a source, and "How did the walk feel today?" about a walk not taken; no answer for a bench press that is stuck, for travel food with a vegetarian setting, and for training before breakfast with diabetes; an example dinner cut to one line; "10 g less protein" as a tip for more; a loose heading "Your planned meals" at the end.
+
+## 2026-12-25: coach-chat, function list version 99 (today's warm-up and the other faults of version 98; owner-approved: merge, this deploy, live questions)
+
+- Pull request 61 merged into `levlo/handbook-book` (`82e94e9`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat only (function list 98 to 99); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 23, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. One wait of 90 seconds for a busy coach, answered after it.
+- Right live: "How should I warm up today?" with all its steps for five invented people, also with a sore knee and with diabetes; the same meal twice added up; three days of weddings with the training; shoes, late training, belt, getting up from the floor, instant noodles and a belly that stays, each with its source; low blood sugar in training.
+- Found, fixed in code, waiting for a coach deploy: a warm-up given on a rest day without a word that it is one; "before my run" not seen as the same question, and then "How did the high-knee intervals feel?" about a run still to come; one meal measured against 172 g of protein when the plan says to aim for 125 g first.
+- Also found, fixed in code the same day, waiting for the same deploy: a warm-up for the bench press with percentages that name no source; one choice in a food table without its name; the deadlift form answer without a source.
+
+## 2026-12-24: coach-chat, function list version 98 (checked everyday answers, fixed first aid, planned meal as a list; owner-approved: merge, this deploy, live questions, Cloudflare key test)
+
+- Pull requests 59 (`545ebb1`) and 60 (`b5da7aa`) merged into `levlo/handbook-book` after all 12 GitHub checks passed. No migration, no secret changed.
+- Deployed coach-chat only (function list 97 to 98); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 26, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. No busy coach.
+- Right live: an allergic reaction, low blood sugar in training, a skipped diabetes tablet, creatine and mango with diabetes, peanut chikki with a peanut allergy, a knee that hurts now; the planned dinner as a list; the mess lunch added up; the lighter session; side stitch, green tea and bone food with sources.
+- Found, fixed in code, waiting for a coach deploy: "How should I warm up today?" lost its steps. The check that removes a table with unchecked figures, new in this version, took the whole warm-up and nothing noticed. The app's own warm-up answers now, and an answer that loses its table is written again.
+- Also found, fixed in code the same day, waiting for the same deploy: a "Foot type" section in the app that does not exist (running shoes); the same meal again at night was not added up; "start with a simple photo of each plate" as if the app read it; an unsourced cause for trouble getting up from the floor, and a stretch on the knees for it; three days of weddings answered as one meal, without the training; "(This is the first Check-in question.)" shown; thin answers on late training and lifting belts; "how did it feel?" asked about something not done yet.
+- Cloudflare backup key: a temporary function asked 20 fixed, invented questions, no user data. First run: refused before anything was sent, because the saved account number has a piece of its web address around it. Second run, with the number taken out of it: 20 of 20 answered, 0.9 to 10.5 seconds, half of them within 3.4. The function was removed after each run. The backup is still off for users. The code now takes the number out of the address itself, also waiting for the deploy.
+
 ## 2026-12-24: coach-chat v95 (common questions without the AI, mess lunch and snack faults; owner-approved: merge, this deploy and live questions)
 
 - Pull request 58 merged into `levlo/handbook-book` (`a315d62`) after all GitHub checks passed. No migration; no secret changed by this deploy.

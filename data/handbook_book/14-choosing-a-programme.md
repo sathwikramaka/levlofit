@@ -22,7 +22,7 @@ Can you train 4 or more days a week? | An upper/lower or push/pull/legs split, e
 The two things that matter most are the days you can really train and the equipment you can really use. After that, effort and consistency decide results far more than the programme's name.
 
 ## Full body or split?
-:: compare Full body | Split (upper/lower, push/pull/legs)
+:: compare Full body | Split (upper/lower, push/pull/legs) | neutral
 Each session trains the whole body | Each session trains part of the body
 Best with 2 or 3 days a week | Best with 4 to 6 days a week
 Each muscle 2 to 3 times a week | Each muscle about twice a week when well designed

@@ -115,6 +115,15 @@ function dayTable(day: Day, title: string, lighter: boolean): string {
   ].join('\n');
 }
 
+/** The warm-up of today's session as a list, then easy sets of its first move; on a rest day, that there is none (live v99). Null when the app sent no week. */
+export function ownWarmUp(sheet: string | null, today: string): string | null {
+  const day = parseWeek(sheet).find((d) => d.date === today.slice(5));
+  if (day?.free === 'Rest day') return 'Today is a rest day in your plan, so there is nothing to warm up for. An easy walk is enough.\n\nOn a training day the warm-up is at the top of the session in the **Workout** tab. If you train something else today, tell me what it is and I give you a warm-up for it.';
+  if (!day?.warmUp || !day.moves.length) return null;
+  const first = day.moves[0], name = first.name.toLowerCase();
+  return `Your warm-up for today's session:\n\n${day.warmUp.split(/;\s*/).map((s) => `- ${s.trim()}`).join('\n')}\n\n${/heart and lungs/.test(first.targets) ? `Then start ${name}, your first move, slowly and build up over the first minutes.` : `Then do one or two easy sets of ${name}, your first move, before the hard ones.`} Start the session in the **Workout** tab and the warm-up is at the top. If something hurts while you warm up, tell me before you go on.`;
+}
+
 /** Without the AI's own drawing of the week, which stood under the app's: the same seven days twice (fresh run 2026-12-23). */
 function withoutWeekTable(lines: string[]): string[] {
   const out: string[] = [];
@@ -247,6 +256,8 @@ function loadAnswer(message: string, sheet: string | null, today: string, change
   if (!named && new RegExp(LIFT.source, 'i').test(message)) return null; // a lift their week does not have
   const move = named ?? order.find((m) => /\d+\s*[–-]\s*\d+ reps/.test(m.dose)), reps = /(\d+)\s*[–-]\s*(\d+) reps/.exec(move?.dose ?? '');
   const lo = reps ? Number(reps[1]) : 8, hi = reps ? Number(reps[2]) : 12, last = move && lifts.find((x) => listName(x.move) === listName(move.name) && /kg/.test(x.bestSet));
+  // "How much weight should I add every week?" got the way to find a first weight.
+  if (/\badd\b|\b(?:increase|go up)\b[^.?!]*\b(?:by|every|each|next)\b/i.test(message)) return `Do not add by the week. Let your reps decide:\n\n1. **Stay at your weight** until every set${move ? ` of **${move.name}**` : ''} reaches ${hi} reps with good form.\n2. **Then take the smallest step** your gym has. Your reps drop back towards ${lo}, and that is the method working.\n3. **Build up to ${hi} again.** Some weeks you add weight, some weeks only a rep, and both count.${last ? `\n\nYour best logged set in the last two weeks is ${last.bestSet}.` : ' Log each set, so you can see it.'}`;
   return [`${move ? `For **${move.name}**` : 'For any lift'}, choose a weight you can move well for ${lo} to ${hi} reps, and stop while you could still do 1 to 3 more.${last ? ` Your best logged set in the last two weeks is ${last.bestSet}, so start around there.` : ''}`, '',
     '1. **Warm up with the same move:** one or two light sets, easy enough to talk through.',
     `2. **First working set:** ${last ? 'your last weight' : 'if you have no weight from last time, start lighter than you think'}. If you could have done many more than ${hi}, go one small step up for the next set. If you cannot reach ${lo} with clean form, go down.`,

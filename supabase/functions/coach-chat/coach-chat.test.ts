@@ -3041,7 +3041,8 @@ test('after a chest-pain emergency nothing is planned until a doctor has cleared
   assert.equal(calls.length, 0);
 });
 
-test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async () => {
+test('a sore joint: the painful part stays with the doctor for the chat; food and training that spares it are answered', async (t) => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-23T08:00:00Z')); // the week below is this one: the server takes no local day further off than one
   const { painAsk, painNow, withoutPain } = await import('../_shared/health.ts');
   const none = { conditions: [], injuries: [] };
   const after = (said: string) => [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: said }];
@@ -5087,3 +5088,9 @@ test('first aid: a severe allergic reaction, an allergy food eaten, low sugar an
   assert.equal(skinReply('I got a rash after my run', 'IN'), null);
 });
 
+
+test('live v99: one more choice in a food table does not stay without a name', () => {
+  const t = 'To add protein:\n\n| Option | Foods |\n|---|---|\n| **Add a side** | 100 g paneer + 100 g boiled chickpeas |\n| **Add soya chunks** | 25 g dry soya chunks |\n|  | 200 ml milk + 30 g roasted chana |';
+  const out = built(t, { message: 'How do I get more protein into it?' });
+  assert.match(out, /\| (?:\*\*)?Or(?:\*\*)? \| 200 ml milk/); assert.doesNotMatch(out, /^\|\s*\|/m);
+});

@@ -434,8 +434,11 @@ Until you know, do not raise your protein above what you eat now. Tell me what t
 export function crashAnswer(message: string, kcal: number, pace: unknown, gaining = false): string | null {
   const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = !gaining && Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
   if (m.length > 200 || !kcal) return null;
+  // "Pani kitna kam karu weight cut ke liye": water off the scale is not fat.
+  if (/\bwater cut\w*\b|\b(?:cut|cutting|reduce|drink less|drinking less|stop|limit)\b[^.?!]{0,12}\b(?:water|pani)\b|\bpani\b[^.?!]{0,15}\bkam\b|\blose water\b|\bdehydrat\w* (?:myself|for|to)\b/i.test(m) && /\b(?:weight|weigh|kgs?|kilos?|fat|cut|scale|wazan|vajan|slim|lose)\b/i.test(m) && !/\b(?:retention|bill|soda|sweat)\b/i.test(m)) return 'Do not drink less to weigh less. It takes off water, not fat, and it is back on the scale after your next drinks. Until then you train worse, and you can get dizzy or ill.\n\nDrink as usual, more in the heat and around training, and let your meals and your week do the work.\n\n*Source: Levlofit\'s own Handbook, hydration.*';
+  const fastWater = /\bwater fast\w*\b|\b(?:without (?:any )?(?:food|eating)|(?:not|no|zero) (?:eat|eating|food)|fast) (?:at all )?for (?:[2-9]|1\d|two|three|four|five|a few) days?\b|\b(?:only|just) (?:drink )?(?:water|pani)\b[^.?!]*\b(?:\d+|two|three|a few|some) ?days?\b/i.test(m) && !/\b(?:soda|cola|juice|soft drinks?|navratri|ekadashi|ramadan|ramzan|roza|vrat|upvas|religious)\b/i.test(m);
   const low = /\b(\d{3,4}) ?-?(?:k?cals?|calories?|calorie)\b/i.exec(m), lose = /\b(?:los(?:e|ing)|drop|shed|reduce|cut)\b[^.?!]*?\b(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b[^.?!]*?\b(?:in|within)\b[^.?!]*?\b(an?|one|two|three|\d+) ?(day|week|month)/i.exec(m);
-  const tooLow = low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
+  const tooLow = fastWater || low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
   const count = lose ? Number(({ a: 1, an: 1, one: 1, two: 2, three: 3 } as Record<string, number>)[lose[2].toLowerCase()] ?? lose[2]) : 0;
   const weeks = lose ? count * ({ day: 1 / 7, week: 1, month: 4.345 } as Record<string, number>)[lose[3].toLowerCase()] : 0, kg = lose ? Number(lose[1]) : 0;
   const tooFast = weeks > 0 && kg / weeks > Math.max(1, hi * 1.6);
@@ -453,15 +456,17 @@ export function eventAnswer(message: string, gaining: boolean, terms: string[], 
   if (m.length > 200 || !/\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|diwali|deepavali|holi|eid|christmas|onam|pongal|festival)\b/.test(m) || !/\b(?:tonight|today|tomorrow|going|have|attend\w*|invited|at (?:a|an|the|my)|everywhere|is here|this (?:week|weekend|evening))\b/.test(m) || !/\b(?:food|eat\w*|diet|sweets?|manage|handle)\b/.test(m)
     || /\b(?:work-?out|train\w*|alcohol|drink\w*|beer|wine|yesterday|ate|overate|recipe|cook|host\w*|pain|sugar|diabet\w*|insulin|medicine|allerg\w*)\b/.test(m)) return null;
   const foods = [...(eatsMeat ? ['tandoori chicken', 'grilled fish'] : []), 'paneer tikka', 'dal', 'chana', 'rajma', 'curd'].filter((f) => !restrictedMentions(f, terms).length).slice(0, 4);
+  const days = /\b(?:[2-9]|two|three|four|five|six|seven|few|couple of|several)[- ]?days?\b|\bweek\b/.test(m), gym = /\bgym\b/.test(m) || days;
+  const train = '- **Gym:** a few missed sessions cost you nothing. Walk or dance, and if you have 10 minutes in the morning, do squats, push-ups and planks, only as far as nothing hurts. Afterwards go on with your next planned session. Do not make up the missed ones.';
   if (festival) return ['Enjoy the festival. A few sweets do not undo your plan, so there is nothing to pay back after them.',
     ['- **Choose:** the one or two sweets you like most, and leave the ones you only eat because they are there.', '- **When:** after a normal meal with a protein food, not on an empty stomach.', '- **How much:** a small serving, eaten slowly. Put the box away after it.', '- **Your day:** eat your planned meals as usual. Do not skip one to make room, and do not train extra for it.', '- **Gifts:** share them, so they are not in the kitchen for weeks.'].join('\n'),
     'Jaggery and "sugar-free" sweets still have calories, so the same small serving goes for them.'].join('\n\n');
-  return ['Go and enjoy it. One meal does not undo your plan, so there is nothing to earn before it or pay back after it.',
-    ['- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
+  return [`Go and enjoy it. ${days ? 'A few days do' : 'One meal does'} not undo your plan, so there is nothing to earn before it or pay back after it.`,
+    [days ? '- **Every day:** make one meal a simple one, usually breakfast, with a protein food in it, and drink water through the day.' : '- **Before you go:** eat your normal meals, with protein in each one. Arriving very hungry makes it harder to choose.',
       `- **First plate:** ${foods.length ? `a protein food (${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}), ` : ''}salad or a vegetable dish, then rice or bread.`,
       '- **Look first:** see the whole buffet, then take what you really like and leave the rest.',
       `- **Sweets and fried snacks:** ${gaining ? 'they fit while you are gaining weight; have them after the protein.' : 'pick the one or two you like most, in a small serving.'}`,
-      '- **Tomorrow:** back to your planned meals. No skipped meals and no extra cardio.'].join('\n'),
+      ...(gym ? [train] : []), `- **${days ? 'When you are back' : 'Tomorrow'}:** go on with your planned meals. No skipped meals and no extra cardio.`].join('\n'),
     'Not sure what a dish is made of? Ask before you take it.'].join('\n\n');
 }
 /**
@@ -475,7 +480,8 @@ export function busyAnswer(message: string, terms: string[], injured: boolean, e
     const pack = fits(['roasted chana', 'peanuts', 'almonds', 'bananas or apples', 'plain roti or thepla']), buy = fits(['dal and rice', 'sealed curd', 'packed milk', ...(eatsEggs ? ['freshly cooked eggs'] : [])]);
     return ['A journey needs a simple version of your plan, not the whole plan.',
       [...(pack.length ? [`- **Pack:** ${pack.join(', ')}. They keep without a fridge.`] : []), ...(buy.length ? [`- **Buy on the way:** ${or(buy)}, hot or sealed. Have one protein food at each meal.`] : []),
-        '- **Leave out:** cooked food, meat, fish or dairy that has stood in the heat for hours.', '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
+        // Only what they eat: "meat, fish" to a vegetarian made the last check hide the whole answer (live v100).
+        `- **Leave out:** ${or(['cooked food', ...fits(['meat', 'fish', 'dairy'])])} that has stood in the heat for hours.`, '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
       `**Training:** a couple of days off costs you nothing. ${injured ? 'Walk a little and stretch when you can, only as far as nothing hurts.' : 'Walk a little when you can. If you have a room, do 10 minutes of squats, push-ups against a table and planks.'} When you are back, go on with your next planned session; after more than a week away, start a little lighter.`].join('\n\n');
   }
   if (/\b(?:exams?|deadlines?|very little time|no time|too busy|hardly any time)\b/i.test(message) && /\b(?:least|minimum|enough|how do i (?:keep|stay|manage|train)|what (?:can|should|do) i do)\b/i.test(message) && !/\b(?:eat\w*|foods?|cook\w*|meals?|today|tonight)\b/i.test(message))
@@ -563,8 +569,17 @@ export function withoutFalseLogged(reply: string, message: string, logged: boole
  * whether today has a session in their log; null when the log could not be read.
  */
 export function withoutEarlyReview(reply: string, message: string, logged: boolean | null): string {
+  // "How did the added protein feel in your evening meal?" about advice it has just given (live v98).
+  reply = reply.split('\n').flatMap((l) => {
+    const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !(/\bhow did (?:the|this|that|your) (?:added|new|extra|warm-?up|(?:evening|next) meal|swap|change)\b[^?]*\?/i.test(s)
+      // "How did the walk feel today?" to someone who asked whether to walk (live v100).
+      || !/\b(?:walked|did|done|went|finished|was|felt)\b/i.test(message) && /\bhow did (?:the|this|that|your) (?:[a-z-]+ ){0,2}walk (?:feel|go)\b[^?]*\?/i.test(s)));
+    return kept.length === all.length ? [l] : /[a-z]{3}/i.test(kept.join('').replace(/check-in/i, '')) ? [kept.join(' ')] : [];
+  }).join('\n').trim() || reply;
   if (logged !== false || FINISHED.test(message) || /\b(?:did|finished|done|completed|trained|was|were|felt|went|skipped|missed)\b[^.?!]*\b(?:work-?out|session|gym|training)\b|\b(?:work-?out|session|gym|training)\b[^.?!]*\b(?:did|done|was|were|felt|went|finished|over)\b/i.test(message)) return reply;
-  const early = (s: string) => /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
+  const over = /\b(?:ran|jogged|did|done|finished|completed|went|was|were|felt)\b/i.test(message);
+  const early = (s: string) => !over && /^\W*(?:check-in:\W*)?how did (?:the|your|those|these) [^?]*\b(?:runs?|intervals|jog|knees|warm-?up|sets?|squats?|lifts?|bench|session|work-?out|volume|version)\b[^?]*\bfeel\b[^?]*\?[*_)"”]*\s*$/i.test(s) && !/\b(?:yesterday|last|previous|on (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(s) // live v99: the high knees of a run still to come
+    || /\?[*_)"”]*\s*$/.test(s) && /\b(?:did|was|were|felt|went)\b/i.test(s) && /\btoday(?:['’]s)?\b/i.test(s) && /\b(?:work-?outs?|sessions?|training|lifts?|sets?|squats?|bench)\b/i.test(s) && !/\b(?:yesterday|last)\b/i.test(s);
   const text = reply.split('\n').map((l) => {
     const all = l.includes('|') ? [] : l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/), kept = all.filter((s) => !early(s));
     return kept.length === all.length ? l : kept.join(' ').replace(/^\s*[-*•]\s*$/, '');
@@ -587,7 +602,7 @@ export function weightJumpAnswer(message: string, goal: string | null, health: b
   if (!up || !soon || !why || kg.some((n) => n > 2) || /\b(?:swell\w*|swollen|breath\w*|pregnan\w*|pills?|tablets?|medic\w*|steroids?|thyroid|pcos|periods?|creatine|muscle|waist|months?|years?|calori\w*|kcal|protein|(?:how much|what) (?:should|can|do|must) i eat|plan (?:my|a)|menu|change my)\b/.test(m)) return null;
   const next = goal === 'bulk' ? 'You are gaining weight on purpose, so a small rise is also part of your plan. If your weekly average climbs faster than planned for two to three weeks, ask me then and we will look at your food.'
     : 'If your weekly average still climbs after two to three weeks, ask me then and we will look at your food and your training together.';
-  return `One week like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
+  return `A jump like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
 
 Weight moves up and down from day to day with how salty your food was, how much rice, roti and other carbohydrate you ate, how much you drank, and what you ate last before you stepped on the scale.
 
@@ -706,6 +721,9 @@ export function withoutFalseAppClaims(reply: string): string {
       // "Plan a lighter lunch tomorrow to balance the extra calories": one big meal is not paid back.
       if (/\b(?:balance|offset|burn off|make up for|compensate for|counter)\b[^.]*\b(?:extra|excess|calories|overshoot|it)\b/i.test(s) && /\b(?:lighter|less|skip|walk|cardio|cut|smaller|fast)\b/i.test(s) && !/\b(?:not|never|no need)\b|n['’]t\b/i.test(s)) return false;
       if (/\bsupplement (?:tracker|log)\b/i.test(s)) return false;
+      // "check the 'Foot type' section for a quick self-assessment", "start with a simple photo of each plate" (live v98).
+      if (/\bfoot[- ]type\b[^.]*\b(?:section|page|tab|test|quiz)\b|\bself-assessment\b[^.]*\b(?:app|tab|section)\b|\b(?:app|tab|section)\b[^.]*\bself-assessment\b/i.test(s) && !NO.test(s)) return false;
+      if (/\b(?:photos?|pictures?|pics?|snaps?)\b[^.]*\b(?:plates?|meals?|food|dish(?:es)?)\b/i.test(s) && !NO.test(s)) return false;
       // "Record yourself in the app's Workout tab", "note it as cheat so the app can flag it", "the coach can review it" (fresh questions 2026-12-24).
       if (/\b(?:record|film|video)\w*\b[^.]*\b(?:yourself|your (?:form|lifts?|sets?)|each lift)\b[^.]*\b(?:app\b|tab\b)/i.test(s) && !NO.test(s)) return false;
       if (/\bapp (?:can|will|could) (?:flag|mark|highlight|remind)\b|\b(?:mark|note|tag|label) (?:it|this|that|the meal) as ["“']?cheat/i.test(s) && !NO.test(s)) return false;

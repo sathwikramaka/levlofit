@@ -8,7 +8,7 @@ A leg session trains your quadriceps, hamstrings, glutes and calves. These inclu
 ## Slots and coverage
 Go from the heaviest, most technical lift down to single-joint work that handles fatigue well. Include a squat pattern and a hip hinge, because they load the front and back of your leg in different ways.
 > evidence: Evidence: emerging
-> Of 30 people who did different exercises with each leg, twice a week for 8 weeks, 28 finished. Leg extension grew the rectus femoris, part of the quadriceps, more than leg press did. The vastus lateralis, another part, grew about the same with either. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study. {burke2025}
+> In one study, 30 trained people did different exercises with each leg, twice a week for 8 weeks. Leg extension favoured the rectus femoris, part of the quadriceps. Leg press favoured the vastus lateralis, another part. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study. {burke2025}
 So big lifts may not make isolation work unnecessary, and the reverse may be true too.
 | Slot | Job |
 | Main squat pattern | The heaviest, most technical lift, done first. |

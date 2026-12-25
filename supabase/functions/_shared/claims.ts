@@ -168,9 +168,9 @@ export function lostAnswer(before: string, after: string): boolean {
     .find((s) => !/^\W*(?:i(?:['’]m| am) glad|thanks for|thank you|i (?:hear|understand)|sure|great|good (?:question|morning)|ok|absolutely|got it|thanks)\b[^.!?]{0,60}[.!?,]?$/i.test(s) && !/[?:][*_\s]*$/.test(s) && s.split(/\s+/).length > 2);
   return first !== undefined && !after.includes(first.trim());
 }
-/** Whether most points of its list went: "2. Rate your effort" as the only one left of three. */
+/** Whether most points of its list or table went: "2. Rate your effort" as the only one left of three, or a warm-up whose table was cut (live v98). */
 export function lostList(before: string, after: string): boolean {
-  const points = (t: string) => t.split('\n').filter((l) => /^\s*(?:[-*•]|\d+[.)])\s+\S/.test(l)).length, had = points(before);
+  const points = (t: string) => t.split('\n').filter((l) => /^\s*(?:(?:[-*•]|\d+[.)])\s+\S|\|(?!\s*:?-))/.test(l)).length, had = points(before);
   return had > 1 && points(after) <= had / 2;
 }
 /** Whether an answer still says anything: a greeting, a heading or a question back is not enough. */

@@ -279,7 +279,8 @@
       "Each session builds on the last, so the plan matters.",
       "Needs a proven programme, and progress you can measure."
      ]
-    }
+    },
+    "neutral": true
    },
    {
     "t": "p",
@@ -1954,19 +1955,19 @@
    {
     "t": "compare",
     "do": {
-     "title": "What it feels like",
-     "items": [
-      "Everyone is watching me.",
-      "They are judging how little I lift.",
-      "I do not belong here."
-     ]
-    },
-    "dont": {
      "title": "What is usually true",
      "items": [
       "Most people are focused on their own sets and their phone.",
       "Every strong person started light; many remember being new.",
       "A gym is for anyone who trains, at any level."
+     ]
+    },
+    "dont": {
+     "title": "What it feels like",
+     "items": [
+      "Everyone is watching me.",
+      "They are judging how little I lift.",
+      "I do not belong here."
      ]
     }
    },
@@ -2904,7 +2905,8 @@
       "Each muscle about twice a week when well designed",
       "Suits more sets per muscle as you advance"
      ]
-    }
+    },
+    "neutral": true
    },
    {
     "t": "p",
@@ -3766,7 +3768,7 @@
     "kind": "evidence",
     "title": "Evidence: emerging",
     "paras": [
-     "In 28 people who trained each leg differently for 8 weeks, leg extensions grew one part of the quadriceps more than leg press did, while another part grew about the same with either. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result. {burke2025}"
+     "In 30 people who trained each leg differently for 8 weeks, leg extension favoured one part of the quadriceps and leg press favoured another. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result. {burke2025}"
     ]
    },
    {
@@ -4307,7 +4309,7 @@
     "kind": "evidence",
     "title": "Evidence: emerging",
     "paras": [
-     "Of 30 people who did different exercises with each leg, twice a week for 8 weeks, 28 finished. Leg extension grew the rectus femoris, part of the quadriceps, more than leg press did. The vastus lateralis, another part, grew about the same with either. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study. {burke2025}"
+     "In one study, 30 trained people did different exercises with each leg, twice a week for 8 weeks. Leg extension favoured the rectus femoris, part of the quadriceps. Leg press favoured the vastus lateralis, another part. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study. {burke2025}"
     ]
    },
    {
@@ -6140,16 +6142,6 @@
    {
     "t": "compare",
     "do": {
-     "title": "Common plate",
-     "items": [
-      "Three rotis, a little sabzi, no protein",
-      "Big mound of rice, thin dal",
-      "Poha or upma alone for breakfast",
-      "Biryani with raita",
-      "Fruit juice with snacks"
-     ]
-    },
-    "dont": {
      "title": "Better plate",
      "items": [
       "Two rotis, a full bowl of dal or paneer sabzi, salad",
@@ -6157,6 +6149,16 @@
       "Poha with peanuts and a glass of milk or two eggs",
       "Smaller biryani, a bigger raita, a salad, chicken or paneer pieces",
       "Whole fruit, and water or buttermilk to drink"
+     ]
+    },
+    "dont": {
+     "title": "Common plate",
+     "items": [
+      "Three rotis, a little sabzi, no protein",
+      "Big mound of rice, thin dal",
+      "Poha or upma alone for breakfast",
+      "Biryani with raita",
+      "Fruit juice with snacks"
      ]
     }
    },
@@ -7003,7 +7005,8 @@
       "Their energy use is higher than the calculator said",
       "Extra activity was not covered with extra food"
      ]
-    }
+    },
+    "neutral": true
    },
    {
     "t": "p",
@@ -7129,21 +7132,21 @@
    {
     "t": "compare",
     "do": {
-     "title": "Common belief",
-     "items": [
-      "My metabolism is unusually slow or fast",
-      "Eating too little puts me in starvation mode and stops weight loss",
-      "Ectomorphs, mesomorphs and endomorphs need different diets",
-      "I am a hard gainer"
-     ]
-    },
-    "dont": {
      "title": "What the research shows",
      "items": [
       "Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005}",
       "Energy use falls somewhat as you lose weight, but a moderate deficit still works; weight loss does not stop while you truly eat less.",
       "Body types come from a 1940s theory about personality; they do not predict how you gain or lose. Everyone follows the same energy balance.",
       "Hard gainers who eat more, gain. Some people need far more food than they expect."
+     ]
+    },
+    "dont": {
+     "title": "Common belief",
+     "items": [
+      "My metabolism is unusually slow or fast",
+      "Eating too little puts me in starvation mode and stops weight loss",
+      "Ectomorphs, mesomorphs and endomorphs need different diets",
+      "I am a hard gainer"
      ]
     }
    },
@@ -10855,21 +10858,21 @@
    {
     "t": "compare",
     "do": {
-     "title": "Myth",
-     "items": [
-      "I can tone a body part with light weights and high reps",
-      "Crunches burn belly fat; arm work burns arm fat",
-      "Some exercises target the lower belly",
-      "Abs need daily ab training"
-     ]
-    },
-    "dont": {
      "title": "Fact",
      "items": [
       "\"Toned\" is some muscle plus low enough body fat to see it: build the muscle, lose the fat",
       "Training one area does not burn fat there: six weeks of ab exercises did not reduce belly fat. {vispute2011}",
       "Where you lose fat first and last is set by your genes; often the first place you gain is the last to go",
       "Abs show when body fat is low enough; train them two or three times a week like any muscle"
+     ]
+    },
+    "dont": {
+     "title": "Myth",
+     "items": [
+      "I can tone a body part with light weights and high reps",
+      "Crunches burn belly fat; arm work burns arm fat",
+      "Some exercises target the lower belly",
+      "Abs need daily ab training"
      ]
     }
    },
@@ -10954,19 +10957,19 @@
    {
     "t": "compare",
     "do": {
-     "title": "Myth",
-     "items": [
-      "I must have a shake within 30 minutes of training",
-      "The body can only use 30 g of protein at a time",
-      "Protein shakes and mass gainers are special"
-     ]
-    },
-    "dont": {
      "title": "Fact",
      "items": [
       "Total daily protein matters most; timing adds little when daily protein is enough. {schoenfeld2013t}",
       "A larger serving keeps working for longer; you do not waste protein above 30 g. {trommelen2023}",
       "They are powdered food: convenient protein or calories, nothing more"
+     ]
+    },
+    "dont": {
+     "title": "Myth",
+     "items": [
+      "I must have a shake within 30 minutes of training",
+      "The body can only use 30 g of protein at a time",
+      "Protein shakes and mass gainers are special"
      ]
     }
    },
