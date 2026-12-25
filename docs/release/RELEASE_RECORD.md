@@ -2,9 +2,18 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-26: Android 1.2.4 (build 29), the app rebuilt around the coach, with the website (owner-approved: merge 75, commit and pull request for the rebuild, release with every older version asked to update, GitHub release)
+
+- Pull request 75 merged into `levlo/handbook-book` (`c3bf473`). The rebuild is pull request 76 (`levlo/coach-journey`), not merged yet; the release was built from it at `15ce787` after all 12 GitHub checks passed. No database change and no Edge Function deploy.
+- Published with `tools/release_android.sh`: `levlofit-1.2.4.apk`, 15.4 MB, SHA-256 `32e4d628110a4cea9d92811b1d07fe8565888a62574a9dad418eb502cb665555`. The live download, `/version.json`, the GitHub release v1.2.4 and the build are the same file; same signing certificate as recorded for the earlier releases. `min_build` and the `MIN_APP_BUILD` secret are 29, so every older version is told to update.
+- New for users: a first screen that introduces the coach; eight main goals with Gain weight; sign-up that answers each answer; a plan page that asks "Can you do this week?" and makes it smaller on request; a reply to the daily check-in; "You and your coach"; the bar Today, Train, Food, Progress, More with the small Levlofit AI robot above it; "Save and rebuild my plan" always in view. Website: two app pictures and the delete-account steps.
+- Checked before: 963 app tests; on the emulator with a throwaway backend a new hostel user, someone five weeks in, someone with a heart condition, dark mode, 320 dp, larger text and a plan rebuild that fails.
+- Checked live: nine addresses answer 200 and the home page offers 1.2.4. The signed release build starts on the emulator, and installs over a signed build of the version before it.
+- Not checked: a real phone, a live account, Google sign-in, the email code, and how the live AI words its answers. The website's opening film still shows the old bottom bar.
+
 ## 2026-12-26: weekly and monthly coach reviews: website, database, coach-chat (function list version 109) and generate-plan (66) (owner-approved: pull request, publish the website, this migration, both deploys)
 
-- Pull request 75, all 12 GitHub checks passed on `6ac2519`, not merged yet. Everything below was published from that commit; no Android release, `/version.json` stays 1.2.3 (build 28) with the same file.
+- Pull request 75, all 12 GitHub checks passed on `6ac2519`, merged later that day. Everything below was published from that commit; no Android release, `/version.json` stays 1.2.3 (build 28) with the same file.
 - Website first: the privacy page names the questions about hunger, stress and energy and says which answers never reach the AI provider. The web app under `/app/` is the live 1.2.3 one, byte for byte. Nine addresses answer 200.
 - Migration 20261225400000_checkin_reviews in one DO block through `supabase db query --linked --project-ref` (history not written), with checks inside it that cancel everything on a difference. No row changed; the check was read back and names both reviews.
 - coach-chat 107 to 109 and generate-plan 64 to 66 (engine 3.12.0: Gain weight, and the hold after weight lost without trying). Signed out both answer 401; all 26 downloaded live files equal the commit.

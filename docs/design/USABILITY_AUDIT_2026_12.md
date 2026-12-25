@@ -36,7 +36,7 @@ How other fitness apps lay out each screen: `APP_REDESIGN_2027.md`.
 | 13 | Food | Four orange "Ate it" buttons on one page; orange should mean one main action |
 | 14 | Settings | "Protocol" for goals, days, diet and budget says nothing to a newcomer |
 
-## What was changed (in code, not live)
+## What was changed (live since release 1.2.4)
 
 | # | Now |
 |---|---|
