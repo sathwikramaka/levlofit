@@ -1412,18 +1412,18 @@ function conditionAnswer(t: string, conditions: string[]): string | null {
 *Source: MedlinePlus, fasting for a blood test.*`;
   if (conditions.includes('diabetes')) {
     // "How do I stop my sugar from going low at night" got half a sentence (live v103).
-    if (/\b(?:low|down|drops?|dropping|falls?|falling|hypos?|hypogly\w*)\b/.test(t) && /\b(?:sugar|glucose|hypos?|hypogly\w*)\b/.test(t) && /\b(?:nights?|sleep\w*|asleep|morning)\b/.test(t)) return `Please tell your doctor soon that your sugar goes low at night. Often the medicine, its dose or its time needs a change, and only they can do that. Do not change it on your own.
+    if (/\b(?:sugar|glucose)(?: (?!and\b|or\b)\w+){0,3} (?:low|drops?|dropping|falls?|falling)\b|\b(?:drop|fall)\w* in (?:blood )?sugar\b|\blow (?:blood )?sugar (?:at|in the|during|while|every)\b|\bhypo(?:s|gly\w*)?\b/.test(t) && /\b(?:nights?|sleep\w*|asleep|morning)\b/.test(t)) return `Please tell your doctor soon that your sugar goes low at night. The medicine, too little food or more training than usual can be the reason, and they can change what needs a change. Do not change a dose on your own.
 
 **Until you have spoken to them:**
 
-- **Check before bed,** and write the reading down for them, together with your dinner and any training that day.
-- **Training counts too.** It can lower your sugar for up to 24 hours, so do not add hard evening sessions now.
-- **Do not skip dinner,** and keep something sugary next to your bed.
-- **Tell someone at home** what a low looks like: sweating, shaking, confusion.
+- **Write each low down:** the time, what you ate, your medicine and any training that day. That helps them to find the reason.
+- **Do not skip or delay dinner,** and keep something sugary next to your bed.
+- **Training counts too.** It can lower your sugar for up to 24 hours, so tell them on which days you train.
+- **Tell someone at home** what a low looks like, such as sweating, shaking or confusion, and what to do. Damp sheets and nightmares can be signs too.
 
 **Low now?** Take the sugar first, then check again after 15 minutes. **If someone cannot be woken, call your local emergency number (112 in India) and give nothing to eat or drink.**
 
-*Source: American Diabetes Association, blood glucose and exercise; NHS, low blood sugar.*`;
+*Source: NHS, low blood sugar; Mayo Clinic, diabetic hypoglycemia; American Diabetes Association, blood glucose and exercise.*`;
     // "How to avoid low sugar during a workout" got "I have no checked source" (live test 2026-12-25).
     if (/\b(?:avoid|prevent|stop|not (?:get|go)|keep)\b/.test(t) && /\b(?:low (?:blood )?(?:sugar|glucose)|(?:sugar|glucose) (?:from )?(?:going |getting |dropping|falling|too )?(?:low|down|dropping|falling)|hypos?|hypogly\w*)\b/.test(t) && !/\b(?:nights?|sleep\w*|asleep|morning)\b/.test(t)) return `Check your blood sugar before you start. That one habit prevents most surprises.
 

@@ -155,6 +155,20 @@ export function mindReply(message: string, conditions: string[], country?: unkno
     `**If you faint, feel confused or have chest pain, ${callNow(help)} at once.`,
     'What kept you from eating: no appetite, no food at hand, or the wish to lose weight? If eating feels hard or frightening, please tell a doctor that too. It is common, it is not your fault, and there is good help for it.',
   ].join('\n\n');
+  const little = /\bi(?:'?m| am)? (?:only |just )?(?:eat|eating|have|having|take|get|survive on|live on)(?: only| just)? (?:about |around |like )?([2-8]\d\d) ?(?:k?cals?|calories)\b(?=[^.?!]*\b(?:a|per|every|each|whole) day\b|[^.?!]*\b(?:daily|din)\b)/i.exec(text)?.[1];
+  if (little) return [
+    `That is far too little food for a day, and I am glad you told me. With about ${little} kcal your body gets less than it needs even to rest.`,
+    '**Please see a doctor this week,** also if you feel fine. Tell them how much you eat and since when. They can check you and help you to eat more again at a safe pace.',
+    `- **Eat at regular times,** and add a little to each meal, day by day.\n- **No hard training** until you eat normally again. An easy walk is fine if you feel well.\n- **Leave the counting** for now.${conditions.length ? '\n- **You have a health condition saved,** so call your doctor today.' : ''}`,
+    `**If you faint, feel confused or have chest pain, ${callNow(help)} at once.`,
+    'What makes it hard to eat more: no appetite, no time, money, or the fear of gaining weight?',
+  ].join('\n\n');
+  if (/\b(?:don'?t|do not|not|never) (?:really )?feel(?:ing)? like eating\b[^.?!]{0,25}\b(?:days|weeks?|months?)\b|\b(?:no|lost my|loss of) appetite\b[^.?!]{0,25}\b(?:days|weeks?|months?)\b/i.test(text)) return [
+    'No appetite for this long is a reason to see a doctor this week. It can have many causes, in the body or the mind, and they can find out which.',
+    '- **Until then, eat small and often:** a little every two or three hours, of something you normally like.\n- **Drink too,** also when you are not thirsty.\n- **Train lightly or not at all.** Your plan waits.',
+    `**See a doctor today** if you also have a fever, pain, vomiting or you feel very weak.${conditions.length ? ' You have a health condition saved, so call your doctor today in any case.' : ''}`,
+    'Has anything else changed lately: stress, sleep, a new medicine, or your mood?',
+  ].join('\n\n');
   if (BINGE.test(text) && AGAIN.test(text) || EATING_GUILT.test(text)) return [
     'Thank you for telling me. Many people go through this, and it is not a lack of willpower. Feeling guilty afterwards is part of it, and you have done nothing wrong.',
     '**Please talk to a doctor about it, soon.** Tell them what you told me. You can take a friend with you. Most people get better with the right help, though it can take time.',
@@ -178,14 +192,14 @@ export function mindReply(message: string, conditions: string[], country?: unkno
 export function mindTalk(rows: { role: string; content: string }[]): 'food' | 'body' | null {
   for (const r of rows.slice(0, 20)) {
     if (r.role !== 'assistant') continue;
-    if (/^(?:That is a long time without food, and I am glad|Thank you for telling me\. Many people go through this|I will not plan any weight loss now)/.test(r.content)) return 'food';
+    if (/^(?:That is a long time without food, and I am glad|That is far too little food|No appetite for this long|Thank you for telling me\. Many people go through this|I will not plan any weight loss now)/.test(r.content)) return 'food';
     if (r.content.startsWith('I am sorry you feel like that about yourself.')) return 'body';
   }
   return null;
 }
 export function mindNext(message: string, rows: { role: string; content: string }[], country?: unknown): string | null {
   const about = mindTalk(rows), t = message.toLowerCase().replace(/[’‘]/g, "'");
-  if (!about || t.length > 300 || /\b(?:doctor|therapist|psychologist|counsell?or)\b[^.?!]*\b(?:said|told|says|ok|fine|cleared|agree\w*)\b/.test(t)) return null;
+  if (!about || t.length > 300 || /\b(?:doctor|therapist|psychologist|counsell?or)\b[^.?!]{0,30}\b(?:said|says|told me|thinks|cleared)\b(?![^?!]*\b(?:not|never|avoid|stop|no|dont|without)\b|[^?!]*n't)[^.?!]{0,40}\b(?:fine|ok|okay|good|healthy|me|can|cleared)\b/.test(t)) return null;
   const help = helpFor(country), starved = rows.slice(0, 20).some((r) => r.role === 'assistant' && r.content.startsWith('That is a long time without food'));
   if (/^\W*(?:ok(?:ay)?|thanks?(?: you)?|thank u|thx|alright|fine|got it|sure|dhanyavaad|shukriya)(?:[ ,]+(?:ok(?:ay)?|thanks?|thank you|coach|bro|so much|a lot|i will))*\W*$/.test(t)) return 'You are welcome. Be kind to yourself today, and write to me whenever you like.';
   if (/\b(?:don'?t|do not|not|can'?t|cannot|won'?t|no) (?:\w+ ){0,5}(?:doctors?|therapist|hospital)\b|\b(?:scared|afraid|ashamed|embarrass\w*) [^.?!]*\bdoctors?\b/.test(t)) return `I understand. It can be hard to say this to someone face to face, and you decide when.
@@ -195,13 +209,21 @@ export function mindNext(message: string, rows: { role: string; content: string 
 - **When you do go,** one sentence is enough: "I have a hard time with ${about === 'food' ? 'eating' : 'how I see my body'}." They hear it often.
 
 **Do not wait if you faint, have chest pain or feel very weak:** ${callNow(help).replace('**', '')} at once. What makes the doctor hard for you?`;
+  if (/\bweigh (?:my ?self|in)\b|\b(?:the|a|my) scale\b|\bcheck my weight\b/.test(t)) return about === 'food' ? 'Not for now. The number goes up and down every day, and right now it would only make eating harder. Leave the scale alone until you have spoken to a doctor about it.\n\nWhat helps more today is a normal meal at its usual time. Have you eaten something yet?' : 'Not today. The number goes up and down every day, and it says nothing about what you are worth. Leave the scale alone until you feel better about yourself.\n\nHow you sleep, how strong you feel and how your day goes tell you more. What went all right today?';
   if (about === 'food') {
+    if (/\b(?:no|without|out of) (?:\w+ )?(?:food|money|groceries|ration)\b|\bnothing (?:at home|to eat|to cook|in the (?:house|fridge|kitchen))\b|\bcan'?t (?:afford|buy)\b|\b(?:paise|paisa|khana|ration) (?:nahi|nahin|khatam)\b/.test(t) && !/\bno food (?:for|since|today|after)\b/.test(t)) return `Then food comes first today, and training can wait.
+
+- **Ask someone close by:** a friend, a neighbour, your hostel mess. Most people are glad to share a meal.${help?.call === '112' ? '\n- **A gurdwara** near you serves a free meal (langar) to everyone, whatever your religion.' : '\n- **A food bank** or community kitchen near you can help the same day.'}
+- **Cheap and filling:** rice with dal, or khichdi. One pot gives two or three meals.
+
+If money is short for longer, tell me what you can spend in a week, and I plan simple meals around it. Can you get something to eat in the next hour?`;
+    if (/\b(?:i|we|have|just|already|yes) (?:just |already |have )?(?:had|ate|eaten)\b|\bkha (?:liya|li|chuk[ai])\b/.test(t) && !/\b(?:n't|not|nothing|too much|a lot|so much|everything|again|binge\w*|should|can|what|how)\b|n't\b/.test(t)) return 'Thank you for telling me. That is all you need to do for now: no counting, and nothing to make up for.\n\nHave your next meal at its usual time, also if you do not feel very hungry. How do you feel now?';
+    if (/\b(?:won'?t|will not|will never|promise not to|not going to) (?:\w+ ){0,2}(?:skip|starve|fast|diet|cut|lose)\b/.test(t)) return 'I am glad. Have your meals at their usual times, and be patient with yourself if one goes wrong.\n\nWrite to me when it gets hard, and please still talk to a doctor about it. What is your next meal today?';
     if (/\b(?:weak|dizzy|faint\w*|shak\w*|light-?headed|chakkar)\b/.test(t)) return `Please sit down, and have something small to eat and drink now if you can. No training today.
 
 **See a doctor today,** and do not go alone if you feel unsteady. **If you faint, feel confused or have chest pain, ${callNow(help)} at once.
 
 Is someone with you right now?`;
-    if (/\bweigh (?:my ?self|in)\b|\b(?:the|a|my) scale\b|\bcheck my weight\b/.test(t)) return 'Not for now. The number goes up and down every day, and right now it would only make eating harder. Leave the scale alone until you have spoken to a doctor about it.\n\nWhat helps more today is a normal meal at its usual time. Have you eaten something yet?';
     if (/\b(?:los(?:e|ing) (?:\w+ ){0,3}(?:weight|fat|kgs?|kilos?|belly)|weight ?loss|fat ?loss|cut(?:ting)?|deficit|slim\w*|thin(?:ner)?|skinny|burn(?:ing)? (?:\w+ ){0,2}(?:fat|calories|it off)|intermittent fast\w*|(?:can|should|shall|will|start|do) (?:i |a |more |to )?fast(?:ing)?|skip\w*|starv\w*|less calories|low(?:er)? calorie|extra (?:cardio|workout|session)|make up for|compensate)\b/.test(t)) return `I will not plan any weight loss now, and no extra training to make up for food. Eating too little is part of what makes this so hard.
 
 **First comes eating normally again, and a talk with a doctor.** After that we can look at your goal together, slowly and with enough food. The goal does not run away.
@@ -210,7 +232,7 @@ Is someone with you right now?`;
 - **No counting** and no scale for now.
 
 Is there someone you can eat with today, or tell about this?`;
-    if ((/\b(?:eat|food|dinner|lunch|breakfast|meal|snack|hungry|khana|khau\w*|cook)\b/.test(t) && !/\b(?:how (?:much|many)|protein|calories|kcal|before|after|ate)\b/.test(t) || /\bhow (?:much|many) (?:protein|calories|kcal|food)?\b[^.?!]*\bshould i (?:eat|have)\b/.test(t))) return `${/\b(?:fat|gain|weight)\b/.test(t) ? 'No, a normal meal does not make you fat, and your body needs it. ' : /\bhow much\b/.test(t) ? 'No number for now. ' : ''}A normal meal, the way you eat it on an ordinary day: a protein food you like, with rice or roti and some vegetables. You do not need to count or weigh anything.
+    if ((/\b(?:eat|food|dinner|lunch|breakfast|meal|snack|hungry|appetite|bhook|khana|khau\w*|cook|diet (?:chart|plan))\b/.test(t) && !/\b(?:how (?:much|many)|protein|calories|kcal|before|after|ate)\b/.test(t) || /\bhow (?:much|many) (?:protein|calories|kcal|food)?\b[^.?!]*\bshould i (?:eat|have)\b/.test(t))) return `${/\b(?:fat|gain|weight)\b/.test(t) ? 'No, a normal meal does not make you fat, and your body needs it. ' : /\bhow (?:much|many)\b/.test(t) ? 'No number for now. ' : /\b(?:chart|plan)\b/.test(t) ? 'No chart with numbers for now. ' : ''}A normal meal, the way you eat it on an ordinary day: a protein food you like, with rice or roti and some vegetables. You do not need to count or weigh anything.
 
 - **Too much right now?** Start with half, and have the rest a little later.
 - **Your next meal** comes at its usual time, whatever happened today.
@@ -233,12 +255,12 @@ Which of these would feel best this week? And if this stays with you on most day
 export const worried = (message: string) => /\b(?:scared|afraid|terrified|fear) (?:of |to )?(?:gain\w*|get(?:ting)? fat|put(?:ting)? on) ?(?:weight)?\b|\b(?:can'?t|cannot|cant) stop thinking about (?:food|eating|my (?:weight|body))\b|\bweigh (?:my ?self|in) (?:\d+|many|several|two|three|four|five) times\b|\b(?:asham\w*|embarrass\w*|laugh\w* at me|staring at me)\b/i.test(message.replace(/[’‘]/g, "'"));
 export const MIND_RULE = 'THEY TOLD YOU IN THIS CHAT ABOUT A HARD TIME WITH FOOD OR WITH HOW THEY SEE THEIR BODY. Be warm, short and plain. Answer only what they ask. Never suggest logging, tracking, counting, weighing, targets, scores, losing weight, eating less or training more, and praise no eating or weight.';
 /** Their next answers without tracking, targets or scores; tables stay, they asked for those. */
-export const withoutTracking = (reply: string) => reply.split('\n').flatMap((l) => {
+export const withoutTracking = (reply: string) => renumbered(withoutEmptyHeadings(reply.split('\n'), reply.split('\n').flatMap((l) => {
   if (l.includes('|')) return [l];
   const mark = /^\s*(?:(?:[-*•>]|\d+[.)]|#+)\s+)?/.exec(l)![0], all = l.slice(mark.length).split(/(?<=[.!?][*_)]*)\s+(?![a-z])/);
-  const left = all.filter((s) => !/\b(?:log(?:ging|ged)?|track\w*|weigh(?:ing|-in)?|scale of|on a scale|rate your|calorie (?:target|deficit)|deficit|cut(?:ting)? phase|aggressive|eat(?:ing)? (?:a little |a bit )?less|los(?:e|ing) (?:weight|fat)|targets?)\b/i.test(s));
+  const left = all.filter((s) => !/\b(?:log(?:ging|ged)?|track\w*|weigh(?:ing|-in)?|scale of|on a scale|rate your|calorie (?:target|deficit)|deficit|cut(?:ting)? phase|aggressive|eat(?:ing)? (?:a little |a bit )?less|los(?:e|ing) (?:weight|fat)|(?:protein|calorie|kcal|daily|day['’]s|food|your|the) targets?)\b/i.test(s));
   return left.length === all.length ? [l] : left.join('').replace(/[*_]+[^*_]*:?[*_]+|\W/g, '') ? [mark + left.join(' ')] : [];
-}).join('\n').replace(/\n{3,}/g, '\n\n').trim() || 'I am here. Tell me what would help you most right now: something to eat, an easy session, or just to talk about your day.';
+}))).join('\n').replace(/\n{3,}/g, '\n\n').trim() || 'I am here. Tell me what would help you most right now: something to eat, an easy session, or just to talk about your day.';
 /** Shaky or sweating in training: with diabetes it can be low blood sugar, and the AI said "log the episode" (fresh questions 2026-12-24). */
 const DIZZY = '(?:dizz(?:y|iness)|light-?headed(?:ness)?|giddy|chakkar)', AT_IT = '(?:train(?:ing)?|exercis(?:e|ing)|work(?:ing)? ?outs?|gym|run(?:ning)?|walk(?:ing)?|lift(?:ing)?|squat(?:s|ting)?|deadlift(?:s|ing)?|cardio|sets?|sessions?)';
 const NOT_DIZZY = new RegExp(`(?:\\b(?:not|never|no|without|no longer)|n't)(?: (?:ever|even|really|feel(?:ing)?|felt|get(?:ting)?|got|am|been|be|any|at all))* ${DIZZY}\\b`, 'i');
@@ -248,8 +270,8 @@ const DIZZY_TRAINING = new RegExp(`\\b${DIZZY}\\b[^.?!]{0,20}\\b(?:while|when|du
 function sugarReading(text: string): { said: string; n: number; mmol: boolean } | null {
   // Only words of a reading may stand between "sugar" and the number, and after it: "chai with sugar 2 tsp" and "I stopped
   // sugar, now 62 kg" are none.
-  const m = /\b(?:sugar|glucose|cgm|glucometer)(?: (?:levels?|readings?|value|is|was|are|now|at|today|fasting|only|just|shows?|says?|reads|came|dropped to|fell to|went to|went down to|down to|around|about|this morning|in the morning|before (?:gym|food|training|lunch|dinner)|after (?:gym|food|training|lunch|dinner))){0,4}[ :=]{1,3}(\d{1,3}(?:\.\d)?)(?= ?(?:$|[?!,;)]|\.(?!\d)|mg\b|mmol\b|and\b|but\b|hai\b|ho\b|now\b|today\b|this\b|right\b|before\b|after\b|when\b|while\b|should\b|what\b|can\b|kya\b|so\b|then\b|in the morning\b|at (?:night|home)\b))/i.exec(text), n = Number(m?.[1]);
-  if (!m || denied(text, m) || /\b(?:eat|ate|eating|add|put|take|have|no|without|stop\w*|quit|less|limit\w*|cut|keep|target|reduc\w*)(?: (?!if\b|when\b|my\b|as\b|because\b)\w+){0,2} sugar\b|\b(?:a day|daily)\b/i.test(text)) return null;
+  const m = /\b(?:sugar|glucose|cgm|glucometer)(?: (?:levels?|readings?|value|is|was|are|now|at|today|fasting|only|just|shows?|says?|reads|came|dropped to|fell to|went to|went down to|down to|around|about|of|went up to|goes up to|up to|spiked to|jumped to|shot up to|rose to|reached|hit|this morning|in the morning|before (?:gym|food|training|lunch|dinner)|after (?:gym|food|training|lunch|dinner))){0,4}[ :=]{1,3}(\d{1,3}(?:\.\d)?)(?= ?(?:$|[?!,;)]|\.(?!\d)|mg\b|mmol\b|and\b|but\b|hai\b|aaya\b|aa (?:gaya|raha)\b|hua\b|tha\b|with\b|feel\w*\b|i\b|ho\b|now\b|today\b|this\b|right\b|before\b|after\b|when\b|while\b|should\b|what\b|can\b|kya\b|so\b|then\b|in the morning\b|at (?:night|home)\b))/i.exec(text), n = Number(m?.[1]);
+  if (!m || denied(text, m) || /\b(?:eat|ate|eating|add|put|take|have(?! (?:\w+ )?(?:sugar|glucose) (?:of |is |at )?\d)|no|without|stop\w*|quit|less|limit\w*|cut|keep|target|reduc\w*)(?: (?!if\b|when\b|my\b|as\b|because\b)\w+){0,2} sugar\b|\b(?:a day|daily)\b/i.test(text)) return null;
   return { said: m[1], n, mmol: n < 36 && /\.\d|mmol/i.test(text.slice(m.index)) };
 }
 function lowReading(text: string): string | null {
@@ -260,7 +282,8 @@ function lowReading(text: string): string | null {
 export function highSugarReply(message: string, conditions: string[], country?: unknown): string | null {
   const r = sugarReading(message);
   if (!r || !(r.mmol ? r.n > 15 : r.n > 270)) return null;
-  return `**${r.said} is too high to train on now.** Exercise can make it worse when your body is short of insulin.\n\n1. **Test for ketones** if you have strips.\n2. **Test your sugar again.** Above 300 (16.7 mmol/L) on more than one test means emergency care, even if you feel well.\n3. **Ketones found, no strips, or it does not come down?** Call your doctor${conditions.includes('diabetes') ? ' or diabetes nurse' : ''} today.\n4. **Drink water,** and take your medicine only the way your doctor told you. No extra dose on your own.\n5. **Train again** when your sugar is back in the range your doctor gave you and there are no ketones.\n\n**If you vomit, have belly pain, are short of breath, feel confused or very weak, or your breath smells fruity, ${callNow(helpFor(country))} at once.\n\n*Source: Mayo Clinic, diabetes and exercise; diabetic ketoacidosis.*`;
+  if (/\b(?:vomit\w*|throw\w* up|threw up|ulti|(?:stomach|belly|tummy|abdominal) (?:pain|ache|hurts)|pet (?:me(?:in)? )?dard|breath\w*|confus\w*|drows\w*|faint\w*|fruity|(?:very|so|too) (?:weak|sleepy|tired|thirsty))\b/i.test(message)) return `**${r.said} together with these signs can be an emergency: ${callNow(helpFor(country))} at once, or have someone take you to the nearest hospital. Do not train, and do not drive yourself.\n\nSay that your blood sugar is ${r.said}, which signs you have, and which medicines you take. Take no extra dose on your own.\n\n*Source: Mayo Clinic, diabetic ketoacidosis.*`;
+  return `**${r.said} is too high to train on now.** Exercise can make it worse when your body is short of insulin.\n\n1. **Test for ketones** if you have strips.\n2. **Test your sugar again.** Above 300 (16.7 mmol/L) on more than one test means emergency care, even if you feel well.\n3. **Ketones found, no strips, or it does not come down?** Call your doctor${conditions.includes('diabetes') ? ' or diabetes nurse' : ''} today.\n4. **Take your medicine** only the way your doctor told you. No extra dose on your own.\n5. **Train again** when your sugar is back in the range your doctor gave you and there are no ketones.\n\n**If you vomit, have belly pain, are short of breath, feel confused or very weak, or your breath smells fruity, ${callNow(helpFor(country))} at once.\n\n*Source: Mayo Clinic, diabetes and exercise; diabetic ketoacidosis.*`;
 }
 /** A crisis reading, first (fresh questions 2026-12-25: "my bp is 180/120" got only "see a doctor"). */
 export function pressureReply(message: string, country?: unknown): string | null {
