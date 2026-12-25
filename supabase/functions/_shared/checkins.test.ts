@@ -207,9 +207,9 @@ test('one check-in a day; an open one keeps showing for a week, then closes', ()
 
 test('every kind has a card with at most 3 asks and only the health screen required', () => {
   for (const k of CHECKIN_KINDS) {
-    const c = cardFor(k, { levelTests: ['pushup_max', 'pullup_max', 'plank_hold', 'sit_to_stand_30s', 'run_5k'], daysPerWeek: 3 });
+    const c = cardFor(k, base({ levelTests: ['pushup_max', 'pullup_max', 'plank_hold', 'sit_to_stand_30s', 'run_5k'], proteinTarget: null }));
     assert.ok(c.title && c.intro && c.questions.length > 0, k);
-    if (k !== 'level_test' && k !== 'retest') assert.ok(c.questions.length <= 3, k);
+    if (k !== 'level_test' && k !== 'retest') assert.ok(c.questions.length <= (k === 'monthly_review' ? 5 : k === 'weekly_review' ? 4 : 3), k);
     assert.equal(c.questions.some((q) => !q.optional), k === 'health_refresh', k);
     assert.ok(!/beef|pork/i.test(JSON.stringify(c).replace(/never suggests beef or pork/, '')), `${k} names no beef or pork`);
   }
@@ -430,7 +430,7 @@ test('the day after a bad day: an easier session, no doubling up, no eating less
   for (const over of [{ workouts: [{ day: day(-1), goal: 'strength', rpe: 6, notes: 'pain: stopped' }] }, { workouts: [{ day: day(0), goal: 'strength', rpe: 6, notes: null }] }, { medicalHold: true }, { pregnant: true }]) assert.equal(ask([d({ soreness: 3 })], over), null, JSON.stringify(over));
   assert.equal(ask([d({ soreness: 3 })], {}, undefined, false, false), null);
   assert.equal(ask([d({ soreness: 3 })], {}, 'Is creatine safe?'), null, 'only when they talk about training');
-  assert.match(ask([d({ workout: 'skipped' })])!.text, /do not add the missed sets on top/);
+  assert.match(ask([d({ workout: 'skipped' })])!.text, /nothing is added on top/);
   const food = ask([d({ food: 'not' })], {}, 'What should I eat?', true);
   assert.match(food!.text, /Do not eat less now to make up for it/);
   assert.equal(food!.lighter, false);
@@ -458,4 +458,19 @@ test('food under target: an outdated protein target alone raises nothing', () =>
   const f = { foodDays, kcalTarget: 2200, proteinTarget: 172, workouts: sessions([-2]) };
   assert.ok(kinds(base(f)).includes('food_off'));
   assert.ok(!kinds(base({ ...f, proteinOld: true })).includes('food_off'));
+});
+
+test('gain weight: flat for 3 weeks offers more food; falling asks about eating and names a doctor (owner request 2026-12-25)', () => {
+  const at = (step: number) => [-35, -28, -21, -14, -7, -1].map((d, i) => ({ day: day(d), kg: 54 + i * step }));
+  const f = (step: number) => ({ levelTests: [], daysPerWeek: 3, weightGoal: 'gain', medicalHold: false, weights: at(step), today: '2026-12-22' });
+  assert.ok(kinds(base({ weightGoal: 'gain', workouts: sessions([-2]), weights: at(0) })).includes('stall'));
+  assert.ok(!kinds(base({ weightGoal: 'gain', workouts: sessions([-2]), weights: at(0.35) })).includes('stall'), 'on plan: about 0.35 kg a week');
+  const flat = cardFor('stall', f(0)), falling = cardFor('stall', f(-0.4));
+  assert.match(flat.questions[2].text, /add a little food/);
+  assert.equal(flat.title, 'Progress has slowed');
+  assert.equal(falling.title, 'Your weight is going down');
+  assert.match(falling.intro, /still lose weight, see a doctor/);
+  const step = applyAnswers('stall', { sessions: 'all', food: 'on', adjust: 'step' }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['bodybuilding'], sex: 'male', healthFlags: [], weightGoal: 'gain', pace: 'balanced' });
+  assert.deepEqual(step.diet, { diet_pace: 'hard' });
+  assert.match(step.note, /surplus is one step bigger/);
 });

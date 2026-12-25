@@ -6,7 +6,7 @@
 import suppData from './supplements.json' with { type: 'json' };
 import {
   ACTIVITY, type Activity, type Diet, DIETS, type Equipment, generatePlan, type Pace, PACES, type PlanInput, TRAINING_TIMES, type TrainingTime,
-  validateInput, type WeightGoal, WEIGHT_GOALS,
+  validateInput, weightDirection, type WeightGoal, WEIGHT_GOALS,
 } from './plan-engine.ts';
 
 export type PlanField =
@@ -175,7 +175,7 @@ export function checkPlanChange(stored: unknown, field: string, value: string, r
   }
   // The engine's own hold: a health flag, or a body size outside the range a self-guided plan should start from.
   if (plan.medicalHold && (f === 'days_per_week' || f === 'session_minutes') && more) return { ok: false, reason: 'medical_hold' };
-  if (f === 'diet_pace' && plan.weightGoal !== 'cut' && plan.weightGoal !== 'bulk') return { ok: false, reason: 'pace_needs_cut_or_bulk' };
+  if (f === 'diet_pace' && !weightDirection(plan.weightGoal)) return { ok: false, reason: 'pace_needs_cut_or_bulk' };
   if (f === 'weight_goal' && plan.weightGoal !== value) {
     const why = plan.review.find((r) => r.level === 'change' || r.level === 'stop');
     return { ok: false, reason: 'engine_overrides', detail: why?.title };
@@ -255,8 +255,8 @@ export function planChangeBlock(stored: unknown, rows: SettingsRows = {}): strin
 export const PLAN_REFUSAL: Record<Exclude<PlanCheck, { ok: true }>['reason'], string> = {
   unknown: 'This change is not available.',
   unchanged: 'Your plan already uses this setting.',
-  invalid: 'Your plan details could not be checked. Rebuild your plan from Protocol, then try again.',
-  pace_needs_cut_or_bulk: 'A pace only applies while cutting or bulking.',
+  invalid: 'Your plan details could not be checked. Save your plan settings in the app, then try again.',
+  pace_needs_cut_or_bulk: 'A pace only applies while you lose or gain weight.',
   engine_overrides: 'Your plan\'s safety checks would not use this goal, so it was not changed.',
   medical_hold: 'Your plan stays light until a doctor clears you, so more training was not added.',
   diet_conflict: 'Your diet settings rule this out, so it was not changed.',

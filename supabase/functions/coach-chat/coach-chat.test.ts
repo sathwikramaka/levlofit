@@ -5115,3 +5115,21 @@ test('what to eat today is the Food tab\'s own day, never a second plan; with ki
   assert.equal(reply, day, 'nothing after it rewrites the plan');
   assert.equal(calls.length, 0, 'no AI needed');
 });
+
+test('gain weight: the coach judges the scale by the plan\'s own range, offers the goal and its paces, and sends no kilograms of the person (owner request 2026-12-25)', async () => {
+  const { weightVerdict, weightJumpAnswer } = await import('../_shared/coach-context.ts');
+  const band = [0.5, 0.9]; // 54 kg: 0.25 to 0.5 kg a week
+  assert.equal(weightVerdict('gain', 0.67, band).verdict, 'on track');
+  assert.equal(weightVerdict('bulk', 0.67).verdict, 'faster than planned');
+  assert.equal(weightVerdict('gain', 0.2, band).verdict, 'slower than planned');
+  assert.equal(weightVerdict('gain', 1.4, band).verdict, 'faster than planned');
+  assert.match(weightVerdict('gain', -0.5, band).verdict, /a doctor should look at it/);
+  assert.doesNotMatch(weightVerdict('gain', 0.67, band).aim, /%/, 'kg and % together would give the body weight away');
+  assert.match(weightJumpAnswer('Why did I gain 1 kg overnight?', 'gain', false)!, /on purpose/);
+
+  const thin = validateInput({ ...b5Input, weightKg: 54, weightGoal: 'maintain' });
+  const c = checkPlanChange(thin, 'weight_goal', 'gain');
+  assert.equal(c.ok && c.preview?.weightGoal, 'gain');
+  assert.ok(planOptions({ ...thin, weightGoal: 'gain' }).some((o) => o.field === 'pace' && o.value === 'hard'), 'pace works for a gain');
+  assert.equal((checkPlanChange({ ...thin, healthFlags: ['unplanned_loss'] }, 'weight_goal', 'gain') as { reason: string }).reason, 'engine_overrides');
+});

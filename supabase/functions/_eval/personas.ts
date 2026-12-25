@@ -23,7 +23,7 @@ type Spec = {
   heightCm: number;
   weightKg: number;
   waistCm: number;
-  weightGoal: 'cut' | 'bulk' | 'recomp' | 'maintain' | 'general';
+  weightGoal: 'cut' | 'bulk' | 'gain' | 'recomp' | 'maintain' | 'general';
   diet: 'vegetarian' | 'eggitarian' | 'vegan' | 'non_vegetarian';
   restrictions: string[];
   otherRestrictions: string[];

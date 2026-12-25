@@ -156,7 +156,7 @@ test('3.5: the stored plan carries the energy working behind the target', async 
   useDb();
   assert.equal((await post()).status, 201);
   const stored = saveCall()?.args.p_plan;
-  assert.equal(stored.engineVersion, '3.11.0');
+  assert.equal(stored.engineVersion, '3.12.0');
   assert.equal(typeof stored.nutrition.energy.maintenanceKcal, 'number');
   assert.equal(stored.nutrition.energy.activity.from, 'training_days');
 });
@@ -183,7 +183,7 @@ test('3.7: the stored plan carries the plan generator data (dose, level tests, t
   assert.deepEqual(stored.levelTests.map((t: { id: string }) => t.id).slice(0, 2), ['pushup_max', 'pullup_max']);
   assert.equal(stored.timeline.weightChange, null, 'recomposition promises no weekly scale change');
   assert.equal(stored.nutrition.proteinPerMeal.grams, 20);
-  assert.match(stored.roadmap.steps[0].focus, /Tests that help: Push-ups/);
+  assert.match(stored.roadmap.steps[0].focus, /opens with a quick test: push-ups/);
 });
 
 test('3.10: food check-in answers reach the plan: foods they will not eat stay out, a target that was too much starts lower', async () => {

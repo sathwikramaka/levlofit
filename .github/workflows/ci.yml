@@ -118,7 +118,7 @@ jobs:
             supabase/functions/_shared/handbook.test.ts \
             supabase/functions/_shared/research-assess.test.ts \
             supabase/functions/_shared/rate.test.ts \
-            supabase/functions/_shared/checkins.test.ts \
+            supabase/functions/_shared/checkins.test.ts supabase/functions/_shared/reviews.test.ts \
             supabase/functions/_shared/websearch.test.ts \
             supabase/functions/_shared/site-answers.test.ts \
             supabase/functions/coach-chat/coach-chat.test.ts \
@@ -157,7 +157,7 @@ jobs:
       - name: Typecheck entry points
         run: deno check --lock=_test/deno.lock --frozen coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts
       - name: Lint entry points and shared modules
-        run: deno lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/health.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/food-facts.ts _shared/red-flags.ts _shared/checkins.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts
+        run: deno lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/health.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/food-facts.ts _shared/red-flags.ts _shared/checkins.ts _shared/reviews.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts
       - name: Runtime smoke test (dummy values, network limited to 127.0.0.1)
         run: deno run --lock=_test/deno.lock --frozen --allow-env --allow-read --allow-net=127.0.0.1 _test/deno-smoke.ts
 

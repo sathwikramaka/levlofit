@@ -2,7 +2,7 @@
 // Guards every cited bound. A failure here means a plan would ship outside the science.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, doseFor, EXPERIENCE, type Experience, generatePlan, type GoalInput, proteinWeightKg, RULES, validateInput, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
+import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, doseFor, EXPERIENCE, type Experience, generatePlan, type GoalInput, proteinWeightKg, RULES, validateInput, weightDirection, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
 
 // Fixture mirroring goal_catalog rows: every session kind, plus coach-led combat.
 const CATALOG: Omit<GoalInput, 'experience'>[] = [
@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.11.0');
+  assert.equal(p.engineVersion, '3.12.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -750,4 +750,81 @@ test('3.10: a protein target food will hardly reach is said when the plan is bui
   assert.equal(slow.nutrition.proteinFullG, undefined, 'already at the low end: nothing to step back up to');
   assert.throws(() => validateInput({ ...him, proteinStep: 'none' }));
   assert.throws(() => validateInput({ ...him, dislikes: ['x'.repeat(41)] }));
+});
+
+// ---- 3.12: Gain weight as a goal of its own (owner request 2026-12-25) ----
+const thinMan: PlanInput = { ...base, ageYears: 24, weightKg: 54, weightGoal: 'gain', goals: [g('bodybuilding', 'none')], daysPerWeek: 4, dailyActivity: 'sedentary', equipment: 'none' }; // BMI 17.6
+const diff = (p: ReturnType<typeof generatePlan>) => p.nutrition.energyKcal - p.nutrition.energy.maintenanceKcal;
+const ids = (p: ReturnType<typeof generatePlan>) => p.review.map((f) => f.id);
+
+test('gain weight: 300, 400 or 500 kcal a day over maintenance by pace, whatever the body size, and the weekly aim agrees with it', () => {
+  assert.deepEqual(RULES.r_gain_surplus.value, [300, 400, 500]);
+  for (const [pace, kcal] of [['easy', 300], ['balanced', 400], ['hard', 500]] as const) {
+    for (const body of [{}, { sex: 'female' as const, heightCm: 158, weightKg: 44 }, { weightKg: 72 }]) {
+      const p = generatePlan({ ...thinMan, ...body, pace });
+      assert.equal(p.weightGoal, 'gain');
+      assert.ok(Math.abs(diff(p) - kcal) <= 10, `${pace}: ${diff(p)}`); // both figures are rounded to 10
+      assert.equal(p.nutrition.energy.goalAddKcal, kcal);
+      assert.equal(p.nutrition.energy.floor, null);
+      const w = p.timeline.weightChange!, perWeek = (kcal * 7) / 7700;
+      assert.equal(w.direction, 'gain');
+      assert.ok(perWeek >= w.kgPerWeek[0] && perWeek <= w.kgPerWeek[1], `someone who follows the plan exactly is on track: ${perWeek}`);
+      const pct = (perWeek / (('weightKg' in body && body.weightKg) || thinMan.weightKg)) * 100;
+      assert.ok(pct >= w.percentPerWeek[0] && pct <= w.percentPerWeek[1], `also in %: ${pct}`);
+    }
+  }
+  assert.equal(generatePlan(thinMan).nutrition.proteinPerKg, 1.6);
+});
+
+test('gain weight is lifting: full-body strength days, no added cardio', () => {
+  for (const [exp, days] of [['none', 3], ['beginner', 3], ['intermediate', 4]] as const) {
+    const p = generatePlan({ ...thinMan, goals: [g('bodybuilding', exp)] });
+    assert.equal(p.trainingDaysPerWeek, days, exp);
+    assert.ok(p.goals.every((x) => x.kind === 'strength'));
+  }
+});
+
+test('gain weight: never swapped for recomposition when thin, a lean bulk above the healthy range, no surplus in obesity', () => {
+  assert.equal(generatePlan({ ...thinMan, bodyType: 'slim_soft' }).weightGoal, 'gain');
+  assert.equal(generatePlan({ ...thinMan, weightKg: 70, bodyType: 'slim_soft' }).weightGoal, 'gain', 'asked for in so many words');
+  assert.equal(generatePlan({ ...thinMan, weightGoal: 'bulk', bodyType: 'slim_soft' }).weightGoal, 'bulk', 'an underweight bulk is not held at maintenance either');
+  const over = generatePlan({ ...thinMan, weightKg: 85 }); // BMI 27.8
+  assert.equal(over.weightGoal, 'bulk');
+  assert.ok(ids(over).includes('gain_above_range') && diff(over) < 300);
+  const obese = generatePlan({ ...thinMan, weightKg: 96 }); // BMI 31.3
+  assert.equal(obese.weightGoal, 'recomp');
+  assert.equal(obese.review.find((f) => f.id === 'bulk_high_fat')!.title, 'Weight gain changed to recomposition');
+  assert.ok(ids(generatePlan({ ...thinMan, weightKg: 85, weightGoal: 'bulk' })).includes('bulk_overweight'));
+});
+
+test('gain weight waits for a doctor: health flags, pregnancy, BMI under 16, weight lost without trying', () => {
+  for (const o of [{ healthFlags: ['thyroid' as const] }, { healthFlags: ['unplanned_loss' as const] }, { sex: 'female' as const, healthFlags: ['pregnancy' as const] }, { weightKg: 47 }]) {
+    const p = generatePlan({ ...thinMan, ...o });
+    assert.equal(p.weightGoal, 'maintain', JSON.stringify(o));
+    assert.equal(diff(p), 0);
+    assert.ok(p.review.some((f) => f.level === 'stop'));
+    assert.ok(!ids(p).includes('underweight_gain'), 'never told to gain while a doctor should look first');
+  }
+  const lost = generatePlan({ ...thinMan, healthFlags: ['unplanned_loss'] });
+  assert.equal(lost.medicalHold, true);
+  assert.ok(ids(lost).includes('unplanned_loss'));
+  // Every way to the goal, not only sign-up, meets the question: it comes with the plan.
+  assert.ok(ids(generatePlan(thinMan)).includes('gain_check'));
+  assert.ok(!ids(lost).includes('gain_check') && !ids(generatePlan({ ...thinMan, weightGoal: 'bulk' })).includes('gain_check'));
+});
+
+test('someone underweight who picks another aim is told about Gain weight; nobody else is', () => {
+  for (const weightGoal of WEIGHT_GOALS) {
+    assert.equal(ids(generatePlan({ ...thinMan, weightGoal })).includes('underweight_gain'), weightGoal !== 'gain', weightGoal);
+    assert.ok(!ids(generatePlan({ ...thinMan, weightKg: 60, weightGoal })).includes('underweight_gain'), `normal weight, ${weightGoal}`);
+  }
+});
+
+test('every body goal has a direction the rest of the code can ask for', () => {
+  assert.deepEqual(WEIGHT_GOALS.map((w) => weightDirection(w)), ['loss', 'gain', 'gain', null, null, null]);
+  for (const w of WEIGHT_GOALS) { // and the plan's own numbers agree with it
+    const p = generatePlan({ ...thinMan, weightKg: 68, weightGoal: w });
+    assert.equal(Math.sign(diff(p)), { loss: -1, gain: 1, none: 0 }[weightDirection(w) ?? 'none'], w);
+    assert.equal(p.timeline.weightChange?.direction ?? null, weightDirection(w), w);
+  }
 });

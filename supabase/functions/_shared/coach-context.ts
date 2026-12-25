@@ -7,7 +7,7 @@
 import { weekForModel } from './session-table.ts';
 import { MOVES } from './swap.ts';
 import { renumbered, withoutEmptyHeadings } from './red-flags.ts';
-import { tagsFromWords } from './plan-engine.ts';
+import { tagsFromWords, weightDirection } from './plan-engine.ts';
 import suppData from './supplements.json' with { type: 'json' };
 
 export const HISTORY_LIMIT = 12; // recent messages of this chat sent back to the model
@@ -271,14 +271,16 @@ export function weeklyTrendPct(points: { day: string; kg: number }[]): number | 
   return den === 0 ? null : ((num / den) * 7 / my) * 100;
 }
 
-/** The plan's aim for the scale and where the trend sits: the same bands as the app's Progress verdict. */
-export function weightVerdict(weightGoal: string | null, pct: number | null): { aim: string; verdict: string } {
-  const aim = weightGoal === 'cut' ? 'lose 0.5 to 1 % a week' : weightGoal === 'bulk' ? 'gain 0.25 to 0.5 % a week' : 'hold steady, within 0.25 % a week';
+/** The plan's aim for the scale and where the trend sits: the same bands as the app's Progress verdict. [band]: the plan's
+ * own weekly range in %, for a weight gain, whose aim is in kg and so differs per person; only the verdict leaves here. */
+export function weightVerdict(weightGoal: string | null, pct: number | null, band?: unknown): { aim: string; verdict: string } {
+  const [lo, hi] = weightGoal === 'gain' && Array.isArray(band) && band.length === 2 && band.every((x) => typeof x === 'number') ? band as number[] : weightGoal === 'gain' ? [0.3, 1.1] : [0.25, 0.5];
+  const aim = weightGoal === 'gain' ? 'gain about 0.25 to 0.5 kg a week' : weightGoal === 'cut' ? 'lose 0.5 to 1 % a week' : weightGoal === 'bulk' ? 'gain 0.25 to 0.5 % a week' : 'hold steady, within 0.25 % a week';
   if (pct === null) return { aim, verdict: 'not enough data (needs 3 weigh-ins over at least 2 weeks)' };
   const verdict = weightGoal === 'cut'
     ? (pct > -0.5 ? 'slower than planned' : pct < -1 ? 'faster than planned' : 'on track')
-    : weightGoal === 'bulk'
-      ? (pct < 0.25 ? 'slower than planned' : pct > 0.5 ? 'faster than planned' : 'on track')
+    : weightDirection(weightGoal) === 'gain'
+      ? (pct < -0.25 ? 'going down while the plan adds food: ask if they eat to the plan; if they do, a doctor should look at it' : pct < lo ? 'slower than planned' : pct > hi ? 'faster than planned' : 'on track')
       : Math.abs(pct) <= 0.25 ? 'on track (steady)' : pct > 0 ? 'drifting up' : 'drifting down';
   return { aim, verdict };
 }
@@ -334,7 +336,7 @@ export function summariseProgress(
       .map((r) => ({ day: String(r.measured_on), kg: Number(r.weight_kg) }));
     const pct = weeklyTrendPct(pts);
     const goal = typeof i.plan.weightGoal === 'string' ? i.plan.weightGoal : null;
-    weight = { weighIns: pts.length, trendPctPerWeek: pct === null ? null : round(pct, 2), weightGoal: goal, ...weightVerdict(goal, pct) };
+    weight = { weighIns: pts.length, trendPctPerWeek: pct === null ? null : round(pct, 2), weightGoal: goal, ...weightVerdict(goal, pct, (i.plan.timeline as { weightChange?: { percentPerWeek?: unknown } } | null | undefined)?.weightChange?.percentPerWeek) };
   }
 
   let food: ProgressSummary['food'] = null;
@@ -600,7 +602,7 @@ export function weightJumpAnswer(message: string, goal: string | null, health: b
   const kg = [...m.matchAll(/(\d+(?:\.\d+)?)\s*(?:kgs?|kilos?)\b/g)].map((x) => Number(x[1]));
   // Other causes or a bigger change are not for a saved answer.
   if (!up || !soon || !why || kg.some((n) => n > 2) || /\b(?:swell\w*|swollen|breath\w*|pregnan\w*|pills?|tablets?|medic\w*|steroids?|thyroid|pcos|periods?|creatine|muscle|waist|months?|years?|calori\w*|kcal|protein|(?:how much|what) (?:should|can|do|must) i eat|plan (?:my|a)|menu|change my)\b/.test(m)) return null;
-  const next = goal === 'bulk' ? 'You are gaining weight on purpose, so a small rise is also part of your plan. If your weekly average climbs faster than planned for two to three weeks, ask me then and we will look at your food.'
+  const next = weightDirection(goal) === 'gain' ? 'You are gaining weight on purpose, so a small rise is also part of your plan. If your weekly average climbs faster than planned for two to three weeks, ask me then and we will look at your food.'
     : 'If your weekly average still climbs after two to three weeks, ask me then and we will look at your food and your training together.';
   return `A jump like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
 
