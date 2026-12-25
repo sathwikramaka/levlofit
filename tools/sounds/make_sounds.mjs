@@ -1,48 +1,55 @@
 // Levlofit's two notification sounds, made from nothing but arithmetic (owner request 2026-12-25), so no licence is needed
 // beyond this repository's.   node tools/sounds/make_sounds.mjs [folder for a test copy]
 //
-// One small tune in one voice, so people learn it as the coach's: home (D5), up (A5), and settling between the two
-// (F#5), each gap a little longer than the last, like the ball that finds its level.
-//   levlo_chime   coach messages, reminders and the rest timer: the tune, 1.1 s.
-//   levlo_update  a new version: the same tune, then one higher D6 on top, 1.6 s.
+// "Breath", the pair the owner picked by ear on 2026-12-25 out of seven: notes that swell in like a breath before a lift.
+//   levlo_chime   coach messages, reminders and the rest timer: A4, D5, F#5, 1.35 s.
+//   levlo_update  a new version: the same notes, then one step higher to A5, 1.8 s.
+// Turned down: struck wood ("too smooth" for the app), and drums with claps (irritating).
 //
 // Why it sounds like this:
-// - Struck and fading, like a wooden bar. Fading tones annoyed people less than flat ones (Applied Ergonomics 96, 2021, 103432).
-// - Not fast, not high, clean overtones: fast, high and rough tones are heard as urgent (Edworthy and others, 1991).
-// - The notes are 587 to 1175 Hz with an overtone two octaves up, so a small phone speaker can play them.
-// - It starts softly (6 ms, no click), and is not louder than the sounds it replaces.
+// - Almost nothing between 2500 and 5500 Hz, where sounds were rated most unpleasant (doi 10.1121/1.3006380).
+// - Every note is a whole-number ratio of one home note and has clean overtones: listeners preferred harmonic sounds without
+//   beats (doi 10.1016/j.cub.2010.04.019).
+// - It fades away: fading tones annoyed people less than flat ones (doi 10.1016/j.apergo.2021.103432).
+// - The slow start (85 ms) and the rising line are our own choice, not a study's finding.
 import fs from 'node:fs';
 
-const RATE = 44100, D5 = 587.33, FS5 = 739.99, A5 = 880, D6 = 1174.66;
+const RATE = 44100, HOME = 294;
+const A4 = HOME * 1.5, D5 = HOME * 2, FS5 = HOME * 2.5, A5 = HOME * 3;
 
-/** One struck bar: [start] s, [freq] Hz, [gain], [ring] s until the main tone has fallen to 37%. */
-function bar(buf, start, freq, gain, ring) {
-  // A marimba bar is tuned so its second tone lies two octaves up; the third is short and gives the wood.
-  const tones = [[1, 1, ring], [2, 0.1, ring * 0.5], [4, 0.24, ring * 0.3], [9.8, 0.05, 0.018]];
-  for (let i = 0, a = Math.round(start * RATE); a + i < buf.length; i++) {
-    const t = i / RATE, rise = t < 0.006 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 0.006) : 1;
-    let s = 0;
-    for (const [k, g, d] of tones) if (freq * k < 12000) s += g * Math.exp(-t / d) * Math.sin(2 * Math.PI * freq * k * t);
-    buf[a + i] += gain * rise * s;
+/** One held note: [at] s, [freq] Hz, [gain], [ring] s until it has fallen to 37%. */
+function breath(buf, at, freq, gain, ring) {
+  for (let i = 0, start = Math.round(at * RATE); start + i < buf.length; i++) {
+    const t = i / RATE;
+    let x = 0;
+    for (const [k, level, share] of [[1, 1, 1], [2, 0.2, 0.8], [3, 0.07, 0.6]]) if (freq * k < 2600) x += level * Math.exp(-t / (ring * share)) * Math.sin(2 * Math.PI * freq * k * t);
+    buf[start + i] += gain * swell(t, 0.085) * x;
   }
 }
+const swell = (t, s) => (t < s ? 0.5 - 0.5 * Math.cos((Math.PI * t) / s) : 1);
 
-/** A little room, so the tune does not stop dead: a few soft, darker echoes. */
-function room(dry) {
-  const out = Float64Array.from(dry);
-  for (const [ms, g] of [[23, 0.16], [37, 0.13], [53, 0.1], [79, 0.075], [113, 0.05], [151, 0.03]]) {
-    let low = 0;
-    for (let i = Math.round((ms * RATE) / 1000), j = 0; i < out.length; i++, j++) out[i] += g * (low += 0.3 * (dry[j] - low));
+/** A small soft room: 0.35 s of dark noise that dies away. The seed is fixed, so every run makes the same file. */
+const room = (() => {
+  let seed = 11, a = 0, b = 0;
+  const noise = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x3fffffff - 1;
+  const ir = new Float64Array(Math.round(0.35 * RATE));
+  for (let i = 0; i < ir.length; i++) {
+    a += 0.12 * (noise() - a);
+    b += 0.25 * (a - b);
+    ir[i] = b * Math.exp(-i / RATE / 0.09) * swell(i / RATE, 0.012);
   }
-  return out;
-}
+  const energy = Math.sqrt(ir.reduce((s, x) => s + x * x, 0));
+  return ir.map((x) => x / energy);
+})();
 
-export function make(notes, seconds) {
+/** [peak]: the loudest point, set so both sounds measure -14 LUFS at their loudest, a little under the sounds they replace. */
+function make(notes, seconds, peak) {
   const dry = new Float64Array(Math.round(seconds * RATE));
-  for (const n of notes) bar(dry, ...n);
-  const wet = room(dry), fade = Math.round(0.25 * RATE);
+  for (const n of notes) breath(dry, ...n);
+  const wet = Float64Array.from(dry), fade = Math.round(0.35 * RATE);
+  for (let j = 0; j < room.length; j += 2) for (let i = j; i < wet.length; i++) wet[i] += room[j] * 0.32 * dry[i - j];
   for (let i = 0; i < fade; i++) wet[wet.length - 1 - i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fade);
-  const scale = 10 ** (-3 / 20) / wet.reduce((m, x) => Math.max(m, Math.abs(x)), 0); // loudest point at -3 dBFS
+  const scale = peak / wet.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
   const wav = Buffer.alloc(44 + wet.length * 2);
   wav.write('RIFF', 0); wav.writeUInt32LE(36 + wet.length * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16);
   wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(RATE, 24); wav.writeUInt32LE(RATE * 2, 28);
@@ -51,8 +58,8 @@ export function make(notes, seconds) {
   return wav;
 }
 
-const tune = [[0.01, D5, 0.8, 0.22], [0.15, A5, 0.72, 0.24], [0.33, FS5, 1, 0.34]];
-const chime = make(tune, 1.1), update = make([...tune.slice(0, 2), [0.33, FS5, 0.85, 0.3], [0.56, D6, 0.8, 0.42], [0.56, D5, 0.35, 0.45]], 1.6);
+const chime = make([[0.01, A4, 0.7, 0.4], [0.17, D5, 0.7, 0.42], [0.36, FS5, 0.75, 0.42]], 1.35, 0.7 * 10 ** ((-14 + 12) / 20));
+const update = make([[0.01, A4, 0.62, 0.4], [0.17, D5, 0.62, 0.42], [0.36, FS5, 0.62, 0.45], [0.6, A5, 0.7, 0.5], [0.6, D5, 0.35, 0.5]], 1.8, 0.7 * 10 ** ((-14 + 12.9) / 20));
 
 const test = process.argv[2];
 // The file names stay: an Android channel keeps its sound by name, so everyone gets the new one and keeps their own channel settings.

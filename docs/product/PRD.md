@@ -433,9 +433,9 @@ through the web app. People with medical conditions are told to involve a doctor
   body-fat tools.
 - Google or email sign-in, Terms and Privacy at sign-up, delete account, send feedback (saved and emailed), in-app update, and an Android
   notification when a new version is out (checked about every 12 hours, once per version), with Levlofit's own update
-  sound. In the person's quiet hours it comes without a sound. Two sounds, one tune (owner request 2026-12-25): the coach's
-  three soft wooden notes for coach messages, reminders and the rest timer, and the same tune with one higher note on top for
-  a new version. Coach messages carry Start and Only 25 min on training days, name the coach's question when one is waiting, and come
+  sound. In the person's quiet hours it comes without a sound. Two sounds, one tune (owner request 2026-12-25): three
+  soft notes that swell in like a breath for coach messages, reminders and the rest timer, and the same notes with one step higher
+  for a new version. Coach messages carry Start and Only 25 min on training days, name the coach's question when one is waiting, and come
   at the training time asked at sign-up.
 
 ### Website

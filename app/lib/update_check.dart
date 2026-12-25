@@ -71,7 +71,7 @@ Future<Update?> checkForUpdate({http.Client? client}) => _check ??= () async {
 const _notifiedKey = 'update_notified_build';
 
 /// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_sounds.mjs): the coach's
-/// tune with one higher note on top. Only update notifications use it, so the sound alone says "a new version is out".
+/// notes, then one step higher. Only update notifications use it, so the sound alone says "a new version is out".
 /// High importance, so it sounds and shows at the top of the screen; in their quiet hours [quiet] it comes without a sound.
 AndroidNotificationDetails updateNotificationDetails({bool quiet = false}) => AndroidNotificationDetails(
   'levlo_updates_v2',
