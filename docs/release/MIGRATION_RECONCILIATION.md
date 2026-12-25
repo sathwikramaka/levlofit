@@ -103,6 +103,7 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261225100000_handbook_leg_press_correction | 2026-12-25 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-25, chapters 2, 11, 14, 16, 18, 26, 30 and 48; checks in RELEASE_RECORD.md |
 | 20261225200000_foods_fdc_everyday | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: 572 foods before, 578 after, the other 572 unchanged (same hash). Live foods: 509 IFCT, 16 Levlofit home recipes, 53 USDA |
 | 20261225300000_gain_weight_goal | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: three checks widened and read back; profiles and plan_changes rows unchanged (same hash) |
+| 20261225400000_checkin_reviews | 2026-12-26 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-26: one check widened and read back; coach_checkins rows unchanged (same hash) |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
