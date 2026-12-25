@@ -62,8 +62,18 @@ const SYMPTOMS: RegExp[] = [
 // Changing, missing or dosing a medicine is a doctor's matter whatever is saved; so are insulin and a sugar or blood
 // pressure reading.
 const MEDICINE = /\b(stop\w*|skip\w*|start\w*|quit\w*|change|reduce|increase|double|dos(e|age)|how much|which|replace|miss(ed)?|forg[eo]t\w*)\b[^.?!\n]{0,30}\b((?:(?:bp|blood pressure|thyroid|sugar|diabetes|my|the|these) (?:tablets?|pills?))|medicines?(?! ball)|medications?|meds|metformin|insulin|thyroxine|statins?|antibiotics?|pain ?killers?|ibuprofen|paracetamol)\b/i;
+// "metformin before or after gym" got no answer at all (live test 2026-12-25).
+const WHEN_MEDICINE = /\b(?:metformin|insulin|thyroxine|thyronorm|eltroxin|statins?|amlodipine|telmisartan|(?:bp|blood pressure|thyroid|sugar|diabetes|my) (?:tablets?|pills?|medicines?))\b(?! (?:resistan|sensitiv|spike))/i;
+const whenReply = (metformin: boolean) => `That is for your doctor or pharmacist to say. Until you have asked, take it the way your prescription says, and do not move or skip a dose for the gym.${metformin ? '\n\nMetformin is normally taken with a meal, at about the same time each day.' : ''}
+
+**Ask them these two things:**
+
+- Does my dose or its time need a change on training days?
+- Can this medicine make me dizzy, or my blood sugar low, when I train?
+
+Tell them what you do and how often. ${metformin ? 'If you start to train more, or eat less, than before, they should know, because both can change your blood sugar.\n\n*Source: MedlinePlus, metformin.*' : 'They can then fit it to your training.'}`;
 /** "Can I skip my tablets if I exercise?": the doctor line, and what holds until then. */
-export const medicineReply = (message: string): string | null => (MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
+export const medicineReply = (message: string): string | null => (WHEN_MEDICINE.test(message) && /\b(?:before|after)\b/i.test(message) && /\b(?:gym|train\w*|work-?outs?|exercis\w*|session|run\w*|walk\w*|lift\w*)\b/i.test(message) && !/\b(?:skip\w*|stop\w*|miss\w*|forgot|quit|double|felt|feel|dizzy|shak\w*)\b/i.test(message) ? whenReply(/\bmetformin\b/i.test(message)) : MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
   ? `${DOCTOR_REPLY} Until then, do not skip, stop or change a medicine on your own, also not on training days.`
   : /\b(?:take|taking|pop|use)\b[^.?!]{0,20}\b(?:pain ?killers?|ibuprofen|brufen|combiflam|diclofenac)\b[^.?!]{0,25}\b(?:before|for|to|during)\b[^.?!]{0,20}\b(?:gym|train\w*|work-?outs?|session|lift\w*|run\w*|exercis\w*)\b/i.test(message) ? `${DOCTOR_REPLY} Do not take a painkiller to get through a session. If something hurts, leave out what brings the pain until a doctor has looked at it.` : null);
 const INSULIN = /\binsulin\b(?! (resistan|sensitiv|spike))/i;
