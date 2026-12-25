@@ -27,6 +27,11 @@
   supabase/migrations/20261222600000_foods_fdc_dishes.sql. Tags and disclosures were checked against the recipes in
   input_food.csv: dairy added to dal, samosa and the vegetable, lentil and fish curries; shellfish added to fish curry.
   cooked_map.csv now holds only the 13 staples, so do not re-run `--cooked` over the applied 20261129200000.
+- 2026-12-25: six foods the coach already had figures for but the diary search did not: firm tofu, hung curd (as plain Greek
+  yogurt), peanut butter, white bread, whole wheat bread and egg white. SR Legacy again (same SHA-256 as above). Built with
+  `python -I data/build_foods_fdc.py --everyday <sr folder>` from everyday_map.csv into
+  supabase/migrations/20261225200000_foods_fdc_everyday.sql. Diary only (suggestible false). Bread carries the soy and dairy tags
+  as a caution, because many loaves hold them.
 - Derivations, all in the builder:
   - carb_g = carbohydrate by difference (1005) minus total dietary fibre (1079). This is available carbohydrate, the
     same meaning as the IFCT column (CHOAVLDF).

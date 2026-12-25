@@ -1214,6 +1214,43 @@ If a knee hurts, stop and tell me, and we leave the leg press out.`,
     source: 'Levlofit coaching guidance',
   },
   {
+    id: 'night-eating', need: [/\b(?:eat\w*|snack\w*|hungry|hunger|munch\w*)\b/, /\b(?:at night|late|night|midnight|after dinner)\b/, /\b(?:stop|avoid|control|reduce|a lot|too much|always|habit|how)\b/], words: 'i eat eating snack snacks snacking hungry hunger munching a lot too much at night late midnight after dinner how to do stop avoid control reduce always habit it this every',
+    not: /\b(?:gym|train\w*|work-?out|before bed|protein|binge\w*|guilt\w*|bad|good|ok|okay|fat|weight|rice|carbs)\b/,
+    fact: 'Eating a lot at night: usually too little earlier in the day; eat regular meals, plan a snack, no ban. Out of control or with guilt: doctor.',
+    answer: `It often starts earlier in the day. If breakfast and lunch are small, the evening has to make up for it.
+
+- **Eat your planned meals at regular times,** with a protein food in each one.
+- **Plan a snack for the evening** instead of banning it, for example curd with fruit or roasted chana. Take it on a plate, then put the rest away.
+- **Notice what it is.** Hungry, tired, bored or stressed? Only the first one needs food.
+- **Do not skip breakfast** to make up for a big night.
+
+If it feels out of control, or you feel bad about it afterwards, tell me or a doctor. That is common, and there is good help for it.
+
+What does a normal day look like for you: when is your last real meal before the evening?`,
+    other: `It often starts earlier in the day. If breakfast and lunch are small, the evening has to make up for it.
+
+- **Eat your planned meals at regular times,** with a protein food in each one.
+- **Plan a snack for the evening** instead of banning it. Take it on a plate, then put the rest away.
+- **Notice what it is.** Hungry, tired, bored or stressed? Only the first one needs food.
+- **Do not skip breakfast** to make up for a big night.
+
+If it feels out of control, or you feel bad about it afterwards, tell me or a doctor. That is common, and there is good help for it.`,
+    source: 'Levlofit coaching guidance',
+  },
+  {
+    id: 'feel-fat', need: [/\b(?:i|im|i'm) (?:just |always )?(?:feel|feeling|am feeling) (?:so |very |really |too |a bit )?(?:fat|huge)\b|^feeling (?:so |very |really |too )?(?:fat|huge)\b/], words: 'i im i\'m just always feel feeling am so very really too a bit fat huge today right now after eating dinner lunch this morning',
+    not: /\b(?:pain|pregnan\w*|legs?|weights?|bar|swollen|lift\w*)\b/, anyone: true,
+    fact: 'Feeling fat today: a feeling, not a measurement; the body does not gain fat visibly in a day.',
+    answer: `That is a feeling, not a measurement. A body does not get fatter from one day to the next. A big meal, salty food, a bad night or the days around a period can all make you feel heavier.
+
+- **Eat your normal meals today.** Skipping one makes the evening harder.
+- **Leave the scale and the mirror alone** for today.
+- **Do one thing that feels good:** a walk, a shower, an early night.
+
+If you feel like this on most days, or it changes how you eat, please talk to a doctor or someone you trust about it.`,
+    source: 'Levlofit coaching guidance',
+  },
+  {
     id: 'heat-train', need: [/\b(?:heat|heat ?wave|hot|humid\w*|garmi|summers?|\d\d ?(?:degrees?|deg|c|celsius))\b/, /\b(?:train\w*|work-?outs?|gym|exercis\w*|run\w*|jog\w*|walk\w*|session|cricket|football|outside|outdoors?)\b/], words: 'heat heatwave heat-wave wave hot humid humidity garmi summer summers degree degrees deg celsius c 35 36 37 38 39 40 41 42 43 44 45 46 47 48 train training workout workouts gym exercise exercising run running jog jogging walk walking session cricket football outside outdoor outdoors weather sun afternoon it when its safely so very today skip no ac fan has have my or not rest',
     not: /\b(?:hot (?:yoga|water|shower|bath|milk|tea|coffee|drinks?)|heat ?strokes?|exhaustion|heat (?:pack|pad|therapy)|sore\w*|food|eat|clothes|wear|fat|calories|belly|pregnant)\b/, anyone: true,
     fact: 'Training in the heat: early morning or late evening, less on very hot days, shade and rest, drink before, during and after; confusion, a very hot body or fainting is an emergency.',
@@ -1350,7 +1387,7 @@ const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").r
   .replace(/^(?:but |and )?(?:(?:my|the|a|some|our|most|many) )?(?:\w+ )?(?:trainer|coach|friends?|mummy|mum|mom|mother|papa|dad|father|brother|sister|colleague|cousin|wife|husband|uncle|aunty?|people|they|someone|instagram|youtube|google|parents|roommate) (?:always |also |keeps? )?(?:says?|said|saying|told me|tells? me|thinks?|claims?|believes?)(?: that)? /, '')
   .replace(/[.,!?]*\s+(?:is (?:she|he|that|it|this|they) (?:right|true|correct)|are they right|(?:is it )?true|right|no|na|correct|or not|isn'?t it|what now|any tips|tips)\s*\?*$/, '');
 const topicsOf = (t: string) => { const all = COMMON.filter((c) => c.need.every((re) => re.test(t)) && !c.not?.test(t)); const first = (id: string, over: string) => all.some((c) => c.id === id) && all.some((c) => c.id === over);
-  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'sleep' && first('short-night', 'sleep'))); };
+  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'sleep' && first('short-night', 'sleep') || c.id === 'carbs-night' && first('night-eating', 'carbs-night'))); };
 
 const SUGARS = 'For your blood sugar, jaggery and honey are sugar. They raise it just as white sugar does, so they are no safer choice with diabetes.\n\n- Count them as sugar, in the same way and with the same care.\n- In tea, try a little less each week until you like it without.\n- For something sweet, plain curd or a piece of whole fruit with a meal is the better habit.\n\nHow much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, always follow their advice for treating a low.';
 
@@ -1374,6 +1411,19 @@ function conditionAnswer(t: string, conditions: string[]): string | null {
 
 *Source: MedlinePlus, fasting for a blood test.*`;
   if (conditions.includes('diabetes')) {
+    // "How do I stop my sugar from going low at night" got half a sentence (live v103).
+    if (/\b(?:sugar|glucose)(?: (?!and\b|or\b)\w+){0,3} (?:low|drops?|dropping|falls?|falling)\b|\b(?:drop|fall)\w* in (?:blood )?sugar\b|\blow (?:blood )?sugar (?:at|in the|during|while|every)\b|\bhypo(?:s|gly\w*)?\b/.test(t) && /\b(?:nights?|sleep\w*|asleep|morning)\b/.test(t)) return `Please tell your doctor soon that your sugar goes low at night. The medicine, too little food or more training than usual can be the reason, and they can change what needs a change. Do not change a dose on your own.
+
+**Until you have spoken to them:**
+
+- **Write each low down:** the time, what you ate, your medicine and any training that day. That helps them to find the reason.
+- **Do not skip or delay dinner,** and keep something sugary next to your bed.
+- **Training counts too.** It can lower your sugar for up to 24 hours, so tell them on which days you train.
+- **Tell someone at home** what a low looks like, such as sweating, shaking or confusion, and what to do. Damp sheets and nightmares can be signs too.
+
+**Low now?** Take the sugar first, then check again after 15 minutes. **If someone cannot be woken, call your local emergency number (112 in India) and give nothing to eat or drink.**
+
+*Source: NHS, low blood sugar; Mayo Clinic, diabetic hypoglycemia; American Diabetes Association, blood glucose and exercise.*`;
     // "How to avoid low sugar during a workout" got "I have no checked source" (live test 2026-12-25).
     if (/\b(?:avoid|prevent|stop|not (?:get|go)|keep)\b/.test(t) && /\b(?:low (?:blood )?(?:sugar|glucose)|(?:sugar|glucose) (?:from )?(?:going |getting |dropping|falling|too )?(?:low|down|dropping|falling)|hypos?|hypogly\w*)\b/.test(t) && !/\b(?:nights?|sleep\w*|asleep|morning)\b/.test(t)) return `Check your blood sugar before you start. That one habit prevents most surprises.
 
@@ -1537,7 +1587,7 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (said.length !== 1 || said[0].id === 'fast-loss' && /\bi(?:'ve| have)? (?:\w+ )?lost\b/.test(t)) return null;
   const c0 = said[0].id; // breathlessness is answered also when it is only told
   // "I like running before sunrise.": told, not asked.
-  if (c0 !== 'stairs' && !message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
+  if (!/^(?:stairs|night-eating|feel-fat)$/.test(c0) && !message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
   const c = said[0], own = new Set(c.words.split(' '));
   const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w));
   // A word or two it does not know leave the question what it is, unless they could change the answer.
