@@ -186,7 +186,7 @@ class SuppGuideScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Supplement guide')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        Text('What each supplement does, when to take it and how much is safe, from NIH, ICMR-NIN and ISSN. None is required: food comes first.',
+        Text('What each supplement does, when to take it and how much is safe, from NIH, ICMR-NIN and ISSN.',
             style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         for (final line in suppGuide.basics) Padding(padding: const EdgeInsets.only(top: 8), child: Text(line, style: t.bodyMedium)),
         const SizedBox(height: 12),
@@ -197,7 +197,7 @@ class SuppGuideScreen extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               onTap: () => showSuppSheet(context, s),
               title: Text(s.name, style: t.titleMedium),
-              subtitle: Text('${_grade[s.evidence]}, ${suppGuide.timings[s.timing] ?? ''}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              subtitle: Text('${_grade[s.evidence]}. ${suppGuide.timings[s.timing] ?? ''}.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               trailing: Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
             ),
           ),
