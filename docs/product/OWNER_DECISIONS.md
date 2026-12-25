@@ -9,7 +9,8 @@
   fever, chest pain or another illness the coach keeps refusing.
 - Calories burnt by exercise: only a figure from a checked Handbook passage. There is none today, so the coach gives none.
 - Clinical Handbook passages stay hidden.
-- Food data: the 16 USDA Indian dishes are in; the home recipes are held.
+- Food data: the 16 Indian dishes are in, since 2026-12-22 as Levlofit home recipes; their file (20261222700000) was added to the
+  repository on 2026-12-25 (owner's yes).
 - People in a hostel or PG who cook with a kettle or a blender: coach and meal plans use only what works with that equipment, no stove
   or oven unless they say they have one.
 
