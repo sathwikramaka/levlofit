@@ -116,7 +116,8 @@ people at Google read the prompts and use them for Google's products. Synthetic 
 GitHub: `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`, and, **not yet set**, `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`.
 Sign-up bot check (checklist 3.9a): the Cloudflare Turnstile secret key goes only in Supabase Dashboard > Authentication >
 Attack Protection (captcha, provider Turnstile); the public site key is a build variable, `TURNSTILE_SITE_KEY`, for
-tools/build_site.sh. Neither is set yet.
+tools/build_site.sh. The live site carries the site key, so that script uses it by default (2026-12-25; it was stored nowhere,
+and a release without it would have stopped email sign-ups).
 Local: `app/android/key.properties` (ignored by git); keystore in `C:\Projects\Levlofit-private\levlofit-signing\`, with production
 backups beside it, both outside this public repository. Never commit or delete the keystore: losing it means no updates
 for installed apps. If it moves, update `storeFile` in `key.properties`.
