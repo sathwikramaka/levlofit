@@ -54,9 +54,9 @@ void main() {
     // The catalogue read fails, as with the empty local catalogue.
     await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'I4hDWkc', load: () async => throw Exception('offline'))));
     await tester.pump(const Duration(seconds: 1));
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400)); // past the demonstration picture
-    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Push-up', skipOffstage: false), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900)); // past the demonstration picture and the steps
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('No equipment', skipOffstage: false), findsOneWidget); // guide wording kept as written (catalogue tags are title-cased)
     expect(find.text('None'), findsNothing);
     for (final v in ['Incline push-up', 'Bench press', 'Dumbbell bench press']) {
@@ -68,6 +68,8 @@ void main() {
       navigatorObservers: [_Pushes(pushed)],
       home: ExerciseScreen(id: 'I4hDWkc', load: () async => throw Exception('offline')),
     ));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
     await tester.pump(const Duration(seconds: 1));
     pushed.clear();
     await tester.tap(find.widgetWithText(InkWell, 'Incline push-up'));

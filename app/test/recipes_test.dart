@@ -71,7 +71,7 @@ void main() {
 
   testWidgets('empty list explains recipes', (tester) async {
     await show(tester, fakeRecipes([]).api);
-    expect(find.textContaining('No recipes yet'), findsOneWidget);
+    expect(find.text('Cook it once, log it in one tap'), findsOneWidget);
   });
 
   testWidgets('log one serving to dinner adds the scaled ingredients to that day', (tester) async {
@@ -110,7 +110,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(f.removed, ['r1']);
-    expect(find.textContaining('No recipes yet'), findsOneWidget);
+    expect(find.text('Cook it once, log it in one tap'), findsOneWidget);
   });
 
   testWidgets('new recipe: refuses empty fields, then saves name, servings and ingredients', (tester) async {

@@ -795,7 +795,7 @@ class SessionPlanList extends StatelessWidget {
                 ),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleSmall),
+                    Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleMedium),
                     // The dose first and in ink: it is what the person does; the muscles and swaps are context.
                     Text(
                       [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),

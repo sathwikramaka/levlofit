@@ -501,20 +501,21 @@ class ExerciseScreen extends StatelessWidget {
                     else
                       ...staggered([
                         Text(guide?.name ?? _title(row['name'] as String), style: t.headlineMedium),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
+                        // How to do it comes first: that is what they opened the page for.
+                        if ((row['instructions'] as List).isNotEmpty) ...[
+                          _Steps((row['instructions'] as List).cast<String>()),
+                          const SizedBox(height: 12),
+                        ],
                         if (guide != null && guide.main.isNotEmpty)
                           _GuideTags(guide)
                         else ...[
-                          _Tags('Works', (row['target_muscles'] as List).cast<String>(), strong: true),
+                          _Tags('Works', (row['target_muscles'] as List).cast<String>()),
                           _Tags('Also', (row['secondary_muscles'] as List).cast<String>()),
                         ],
                         _Tags('Equipment', (row['equipment'] as List).cast<String>()),
                         if (guide != null && guide.versions.isNotEmpty) _Versions(guide.versions),
-                        const SizedBox(height: 12),
-                        Text('How to do it', style: monoLabel(context)),
-                        const SizedBox(height: 12),
-                        _Steps((row['instructions'] as List).cast<String>()),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 16),
                         Text(exerciseMediaCredit, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                       ]),
                   ],
@@ -588,19 +589,17 @@ Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget foote
       const SizedBox(height: 16),
     ],
     Text(guide.name, style: Theme.of(context).textTheme.headlineMedium),
-    const SizedBox(height: 14),
-    _GuideTags(guide),
-    if (guide.versions.isNotEmpty) _Versions(guide.versions),
+    const SizedBox(height: 16),
     if (moveCues[id] case final cues?) ...[
-      const SizedBox(height: 12),
-      Text('How to do it', style: monoLabel(context)),
-      const SizedBox(height: 12),
       _Steps(cues),
       Text(
         'General technique cues from Levlofit, pending expert review. Stop if a move hurts.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
+      const SizedBox(height: 20),
     ],
+    _GuideTags(guide),
+    if (guide.versions.isNotEmpty) _Versions(guide.versions),
     const SizedBox(height: 8),
     footer,
   ],
@@ -645,49 +644,26 @@ class _Steps extends StatelessWidget {
   }
 }
 
+/// One fact about a move: a label and plain text. Not chips, which look like something to tap.
 class _Tags extends StatelessWidget {
-  const _Tags(this.label, this.items, {this.strong = false, this.titleCase = true});
+  const _Tags(this.label, this.items, {this.titleCase = true});
   final String label;
   final List<String> items;
-  final bool strong;
   final bool titleCase; // catalogue values are lower case; Levlofit's own guide text is written as shown
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final c = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 96,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 7),
-              child: Text(label, style: monoLabel(context)),
-            ),
-          ),
+          SizedBox(width: 96, child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(label, style: monoLabel(context)))),
           Expanded(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final m in items)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: strong ? c.primary : c.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: strong ? c.primary : c.outline),
-                    ),
-                    child: Text(
-                      titleCase ? _title(m) : m,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: strong ? c.onPrimary : c.onSurface),
-                    ),
-                  ),
-              ],
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final m in items) Text(titleCase ? _title(m) : m, style: Theme.of(context).textTheme.bodyMedium),
+            ]),
           ),
         ],
       ),
@@ -704,7 +680,7 @@ class _GuideTags extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _Tags('Group', [g.group], strong: true, titleCase: false),
+      _Tags('Group', [g.group], titleCase: false),
       _Tags(g.group == 'Mobility' ? 'Stretches' : 'Works', g.main, titleCase: false),
       _Tags('Helps', g.assist, titleCase: false),
       if (g.equipment != null) _Tags('Needs', [g.equipment!], titleCase: false),
@@ -725,48 +701,19 @@ class _Versions extends StatelessWidget {
   final List<String> ids;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 7),
-            child: Text('Versions', style: monoLabel(context)),
-          ),
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const SizedBox(height: 16),
+    Text('Other versions', style: Theme.of(context).textTheme.titleMedium),
+    for (final id in ids)
+      if (moveGuide[id] case final g?)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          shape: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.outline)),
+          title: Text(g.name),
+          trailing: const Icon(LvIcons.caretRight, size: 16),
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
         ),
-        Expanded(
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final id in ids)
-                if (moveGuide[id] case final g?)
-                  // Not an ActionChip: a chip has a fixed height, so a long name ("Dumbbell Romanian deadlift") was cut off
-                  // at phone width (device check 2026-10-24). This box grows to a second line instead.
-                  Material(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: Theme.of(context).colorScheme.outline)),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          child: Text(g.name, style: Theme.of(context).textTheme.labelLarge),
-                        ),
-                      ),
-                    ),
-                  ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  ]);
 }
 
 /// Browse the moves Levlofit prescribes by muscle group, with the anatomical regions of each group.
@@ -938,7 +885,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(snap.connectionState != ConnectionState.done ? 'More exercises' : 'More exercises, ${rows.length}', style: monoLabel(context)),
+                      child: Text(snap.connectionState != ConnectionState.done ? 'More exercises' : rows.isEmpty ? '' : 'More exercises, ${rows.length}', style: monoLabel(context)),
                     ),
                   ),
                   if (snap.connectionState != ConnectionState.done)

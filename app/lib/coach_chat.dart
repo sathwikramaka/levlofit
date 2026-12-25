@@ -538,7 +538,7 @@ class _ChatList extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         child: ListTile(
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          title: Text(th.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                          title: Text(th.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                           subtitle: Text(_when(th.updated), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                           onTap: () => onOpen(th.id),
                           trailing: IconButton(tooltip: 'Delete chat', icon: Icon(LvIcons.trash, size: 18, color: c.onSurfaceVariant), onPressed: () => onDelete(th)),

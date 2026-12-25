@@ -99,6 +99,8 @@ void main() {
   testWidgets('5: guide tags show the wording as written', (tester) async {
     await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'K5xgdvI', load: () async => throw Exception('offline'))));
     await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900)); // the steps come first
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('A strap or towel'), findsOneWidget);
     expect(find.text('A Strap Or Towel'), findsNothing);
     expect(find.text('Hamstrings'), findsOneWidget);

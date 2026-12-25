@@ -314,6 +314,7 @@ ThemeData _build(ColorScheme c, Color bg) {
         headlineMedium: GoogleFonts.geist(fontSize: 34, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -1.2),
         titleLarge: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5),
         titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
+        titleSmall: GoogleFonts.geist(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
         // Material spaces small text out by up to half a pixel a letter; Geist is drawn to need none.
         bodyLarge: GoogleFonts.geist(fontSize: 16, height: 1.5, letterSpacing: 0),
         bodyMedium: GoogleFonts.geist(fontSize: 15, height: 1.5, letterSpacing: 0),
@@ -369,6 +370,7 @@ ThemeData _build(ColorScheme c, Color bg) {
       fillColor: c.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       hintStyle: TextStyle(color: c.onSurfaceVariant),
+      floatingLabelStyle: TextStyle(color: c.onSurfaceVariant),
       border: border(c.outline),
       enabledBorder: border(c.outline),
       focusedBorder: border(c.onSurface, 1.5),

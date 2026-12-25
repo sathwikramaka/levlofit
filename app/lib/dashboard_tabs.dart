@@ -1605,17 +1605,16 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
 // ---------------------------------------------------------------- profile and settings
 
 /// A tappable list row used by Profile and Settings.
-Widget _row(BuildContext context, IconData icon, String label, VoidCallback onTap, {String? trailing, Color? color}) {
+/// The same plain row as on the You page: a title, a line under it, an arrow.
+Widget _row(BuildContext context, String label, VoidCallback onTap, {String? trailing, Color? color}) {
   final c = Theme.of(context).colorScheme;
   final t = Theme.of(context).textTheme;
   return InkWell(
     borderRadius: BorderRadius.circular(14),
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(children: [
-        Icon(icon, size: 20, color: color ?? c.onSurface),
-        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: color)),
@@ -1690,8 +1689,8 @@ class _ProfileScreen extends StatelessWidget {
             Expanded(
               child: Wrap(spacing: 18, runSpacing: 8, children: [
                 for (final (label, value) in [
-                  ('Height', data.profile['height_cm'] == null ? null : '${data.profile['height_cm']} cm'),
-                  ('Weight', data.profile['weight_kg'] == null ? null : '${data.profile['weight_kg']} kg'),
+                  ('Height', data.profile['height_cm'] == null ? null : '${'${data.profile['height_cm']}'.replaceFirst(RegExp(r'\.0$'), '')} cm'),
+                  ('Weight', data.profile['weight_kg'] == null ? null : '${'${data.profile['weight_kg']}'.replaceFirst(RegExp(r'\.0$'), '')} kg'),
                   ('Phase', (data.plan['phase'] as _Json?)?['title'] as String?),
                 ])
                   if (value != null)
@@ -1726,13 +1725,13 @@ class _ProfileScreen extends StatelessWidget {
           ),
         ),
         _section(context, 'You', [
-          _row(context, LvIcons.userCircle, 'Profile picture', change, trailing: 'Avatar or your photo'),
-          _row(context, LvIcons.pencilSimple, 'Edit name, height and weight', onEditDetails),
-          _row(context, LvIcons.notePencil, 'Protocol', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
+          _row(context, 'Profile picture', change, trailing: 'Avatar or your photo'),
+          _row(context, 'Edit name, height and weight', onEditDetails),
+          _row(context, 'Protocol', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
         ]),
         _section(context, '', [
-          _row(context, LvIcons.signOut, 'Sign out', onSignOut),
-          _row(context, LvIcons.trash, 'Delete account', onDelete, color: c.error),
+          _row(context, 'Sign out', onSignOut),
+          _row(context, 'Delete account', onDelete, color: c.error),
         ]),
       ],
     );
@@ -1785,17 +1784,17 @@ class _AppSettingsScreen extends StatelessWidget {
           child: _Tile(padding: const EdgeInsets.fromLTRB(14, 12, 14, 14), child: const WorkoutPrefsSection()),
         ),
         _section(context, 'Help', [
-          _row(context, LvIcons.chatCircle, 'Contact support', _contactSupport, trailing: supportEmail),
-          _row(context, LvIcons.notePencil, 'Send feedback', () => _sendFeedback(context), trailing: 'Ideas, bugs, praise'),
-          _row(context, LvIcons.lightbulb, 'Glossary of training terms', () => onOpen(_Tab.glossary)),
-          _row(context, LvIcons.timer, 'Notifications and reminders', () => onOpen(_Tab.reminders), trailing: 'Permissions, times'),
+          _row(context, 'Contact support', _contactSupport, trailing: supportEmail),
+          _row(context, 'Send feedback', () => _sendFeedback(context), trailing: 'Ideas, bugs, praise'),
+          _row(context, 'Glossary of training terms', () => onOpen(_Tab.glossary)),
+          _row(context, 'Notifications and reminders', () => onOpen(_Tab.reminders), trailing: 'Permissions, times'),
         ]),
         _section(context, 'Privacy', [
-          _row(context, LvIcons.brain, 'How we use your data', () => sheet('How we use your data', _dataUse)),
-          _row(context, LvIcons.bookOpen, 'Privacy policy', () => sheet('Privacy policy', _privacyPolicy)),
+          _row(context, 'How we use your data', () => sheet('How we use your data', _dataUse)),
+          _row(context, 'Privacy policy', () => sheet('Privacy policy', _privacyPolicy)),
         ]),
         _section(context, 'About', [
-          _row(context, LvIcons.sparkle, 'Levlofit $appVersion', () => showLicensePage(context: context, applicationName: 'Levlofit', applicationVersion: '$appVersion (build $appBuild)', applicationLegalese: '© 2026 Levlofit. All rights reserved.'
+          _row(context, 'Levlofit $appVersion', () => showLicensePage(context: context, applicationName: 'Levlofit', applicationVersion: '$appVersion (build $appBuild)', applicationLegalese: '© 2026 Levlofit. All rights reserved.'
               '\nTerms: levlofit.pages.dev/terms\nCredits: levlofit.pages.dev/#licences'), trailing: 'Licences'),
         ]),
         FoodCredit(lead: '$exerciseMediaCredit. ', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),

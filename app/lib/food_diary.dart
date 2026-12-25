@@ -886,17 +886,19 @@ class _RecipesScreenState extends State<RecipesScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Recipes')),
-        floatingActionButton: FloatingActionButton.extended(onPressed: _new, icon: const Icon(Icons.add), label: const Text('New recipe')),
         body: _Column640(
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 96), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
           if (_error != null) ...[
             Text(_error!, style: t.bodyMedium?.copyWith(color: c.error)),
             TextButton(onPressed: _load, child: const Text('Try again')),
           ] else if (recipes == null)
             const LinearProgressIndicator(minHeight: 2)
           else if (recipes.isEmpty)
-            Text('No recipes yet. Add a dish you cook often, with the raw weight of each ingredient, and log a serving in one step.',
-                style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant))
+            ...[
+              Text('Cook it once, log it in one tap', style: t.titleLarge),
+              const SizedBox(height: 6),
+              Text('Add a dish you cook often, with the raw weight of each ingredient.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+            ]
           else
             for (final r in recipes)
               ListTile(
@@ -908,6 +910,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   IconButton(tooltip: 'Delete recipe', icon: const Icon(Icons.delete_outline), onPressed: () => _remove(r)),
                 ]),
               ),
+          if (_error == null && recipes != null) ...[
+            const SizedBox(height: 20),
+            Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: _new, child: const Text('New recipe'))),
+          ],
           ]),
         ),
       ),
