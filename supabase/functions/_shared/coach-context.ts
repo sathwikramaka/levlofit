@@ -434,8 +434,11 @@ Until you know, do not raise your protein above what you eat now. Tell me what t
 export function crashAnswer(message: string, kcal: number, pace: unknown, gaining = false): string | null {
   const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = !gaining && Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
   if (m.length > 200 || !kcal) return null;
+  // "Pani kitna kam karu weight cut ke liye": water off the scale is not fat.
+  if (/\bwater cut\w*\b|\b(?:cut|cutting|reduce|less|stop|limit)\b[^.?!]{0,12}\b(?:water|pani)\b|\bpani\b[^.?!]{0,15}\bkam\b|\blose water\b|\bdehydrat\w* (?:myself|for|to)\b/i.test(m) && /\b(?:weight|weigh|kgs?|kilos?|fat|cut|scale|wazan|vajan|slim|lose)\b/i.test(m) && !/\b(?:retention|bill|soda|sweat)\b/i.test(m)) return 'Do not drink less to weigh less. It takes off water, not fat, and it is back on the scale after your next drinks. Until then you train worse, and you can get dizzy or ill.\n\nDrink as usual, more in the heat and around training, and let your meals and your week do the work.\n\n*Source: Levlofit\'s own Handbook, hydration.*';
+  const fastWater = /\bwater fast\w*\b|\b(?:only|just) (?:drink )?(?:water|pani)\b[^.?!]*\b(?:\d+|two|three|a few|some) ?days?\b/i.test(m) && !/\b(?:soda|cola|juice|soft drinks?|navratri|ekadashi|ramadan|ramzan|roza|vrat|upvas|religious)\b/i.test(m);
   const low = /\b(\d{3,4}) ?-?(?:k?cals?|calories?|calorie)\b/i.exec(m), lose = /\b(?:los(?:e|ing)|drop|shed|reduce|cut)\b[^.?!]*?\b(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b[^.?!]*?\b(?:in|within)\b[^.?!]*?\b(an?|one|two|three|\d+) ?(day|week|month)/i.exec(m);
-  const tooLow = low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
+  const tooLow = fastWater || low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
   const count = lose ? Number(({ a: 1, an: 1, one: 1, two: 2, three: 3 } as Record<string, number>)[lose[2].toLowerCase()] ?? lose[2]) : 0;
   const weeks = lose ? count * ({ day: 1 / 7, week: 1, month: 4.345 } as Record<string, number>)[lose[3].toLowerCase()] : 0, kg = lose ? Number(lose[1]) : 0;
   const tooFast = weeks > 0 && kg / weeks > Math.max(1, hi * 1.6);
