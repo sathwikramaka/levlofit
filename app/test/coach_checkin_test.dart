@@ -62,13 +62,27 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(r.answers.single, {'length': 'too_long', 'waist': 84});
-    expect(r.rebuilt, [true]);
-    expect(r.changed, [true]);
-    // On the card and, because the plan is rebuilt, in the message bar too (a reload can replace the card).
-    expect(find.text('Saved. Your sessions are now 30 minutes.'), findsNWidgets(2));
-    expect(find.descendant(of: find.byType(SnackBar), matching: find.text('Saved. Your sessions are now 30 minutes.')), findsOneWidget);
+    // The reply is read in the sheet first; the plan is rebuilt once it is closed.
+    expect(find.text('Saved. Your sessions are now 30 minutes.'), findsOneWidget);
+    expect(r.rebuilt, isEmpty);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
+    expect(r.rebuilt, [true]);
+    expect(r.changed, [true]);
+    expect(find.text('From your coach'), findsNothing);
+  });
+
+  testWidgets('a weekly review reads Today again without a new plan', (tester) async {
+    final r = await pump(tester, due: card(kind: 'weekly_review'));
+    await tester.tap(find.text('Answer'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(20, 20)); // closed by tapping outside, not with "Got it"
+    await tester.pumpAndSettle();
+    expect(r.rebuilt, isEmpty);
+    expect(r.changed, [true]);
     expect(find.text('From your coach'), findsNothing);
   });
 

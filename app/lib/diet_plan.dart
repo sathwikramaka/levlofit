@@ -199,10 +199,11 @@ List<(String, String, String)>? energyWorking(Map<String, dynamic> nutrition) {
       '× ${a['factor']}',
     ),
     ('Maintenance (TDEE)', 'estimated: BMR × activity factor', _kcal(e['maintenanceKcal'] as num)),
-    ('Goal adjustment', f == 1 ? 'none: you eat at maintenance' : f < 1 ? '$pct % below maintenance' : '$pct % above maintenance', '× $f'),
+    if (e['goalAddKcal'] case final num add) ('Goal adjustment', 'extra food to gain weight', '+ ${_kcal(add)}')
+    else ('Goal adjustment', f == 1 ? 'none: you eat at maintenance' : f < 1 ? '$pct % below maintenance' : '$pct % above maintenance', '× $f'),
     (
       'Your daily target',
-      switch (e['floor']) { 'bmr' => 'raised to your BMR', 'cut_minimum' => 'raised to the minimum for a cut', _ => 'maintenance × goal adjustment' },
+      switch (e['floor']) { 'bmr' => 'raised to your BMR', 'cut_minimum' => 'raised to the minimum for a cut', _ => e['goalAddKcal'] is num ? 'maintenance + extra food' : 'maintenance × goal adjustment' },
       _kcal(nutrition['energyKcal'] as num),
     ),
   ];
@@ -374,7 +375,7 @@ String? kitchenNote(Set<String> have, String? cookTime, [List<String> messMeals 
   ];
   final home = parts.isEmpty ? null : 'Meals you make are planned for ${parts.join(' and ')}.';
   final fromMess = mess.isEmpty ? null : 'Your ${mess.join(', ')} ${mess.length == 1 ? 'comes' : 'come'} from the mess: pick the closest items there.';
-  return home == null && fromMess == null ? null : '${[?home, ?fromMess].join(' ')} Change it in Protocol.';
+  return home == null && fromMess == null ? null : '${[?home, ?fromMess].join(' ')} Change it in Your plan.';
 }
 
 /// How to make a home meal with a kettle, multi-purpose kettle, microwave or blender, when that is what the person
@@ -462,7 +463,7 @@ WorkoutDay workoutDay(List<PlanMeal> meals, String? trainingTime) {
     }
   }
   final when = _clock(start);
-  final note = '${known ? 'Training around $when' : 'Your training time varies, so this assumes about $when (set a time in Protocol for a better fit)'}: '
+  final note = '${known ? 'Training around $when' : 'Your training time varies, so this assumes about $when (set a time in Your plan for a better fit)'}: '
       '${pre == null ? '' : '${list[pre].name} is your pre-workout meal and '}'
       '${list[post].name} your post-workout meal${late ? ' (eat it after training)' : ''}. $why';
   return (meals: list, pre: pre, post: post, note: note);
@@ -1262,7 +1263,7 @@ DayPlan planDay({
   final upgrade = tier >= 3 ? const <String>[] : [for (final code in _catalogue.keys) if (!ok(code) && allowed(code, 3) && density(foods[code]!) >= 0.08) _catalogue[code]!.$1];
   final options = <String>[
     if (c.proteinShare < minProteinShare && proteinPowder) 'The protein powder in your plan\'s supplement advice can cover the remaining ${(protein - best.protein).round()} g.',
-    if (upgrade.isNotEmpty) 'A higher food budget in your protocol would add ${upgrade.join(', ')}.',
+    if (upgrade.isNotEmpty) 'A higher food budget in Your plan would add ${upgrade.join(', ')}.',
     'Your targets are general estimates from your profile, not medical advice. A registered dietitian can set targets that fit you.',
   ];
   return (

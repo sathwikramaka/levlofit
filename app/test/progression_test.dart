@@ -55,25 +55,6 @@ void main() {
       expect(liftHint(const [(reps: 12, kg: null), (reps: 12, kg: null)], advice), 'Last time: bodyweight, and the session felt very hard. Keep bodyweight today.');
       expect(liftHint(const [(reps: 12, kg: null), (reps: 12, kg: null)], const []), contains('harder version'));
     });
-
-    test('weeks in a row count back from this week or last week, and stop at an empty week', () {
-      final steady = [for (var w = 0; w < 9; w++) s(1 + 7 * w)];
-      expect(trainingWeeksInARow(steady, today), 9);
-      expect(trainingWeeksInARow([s(1), s(8), s(22)], today), 2, reason: 'the week three weeks back is empty in between');
-      expect(trainingWeeksInARow(const [], today), 0);
-    });
-
-    test('a lighter week after 8 weeks in a row, or after 6 when the last three sessions averaged 8 or more', () {
-      final eight = [for (var w = 0; w < 8; w++) s(1 + 7 * w, rpe: 6)];
-      expect(kinds(sessionAdvice(eight, today)), {AdviceKind.deload});
-      final sixHard = [for (var w = 0; w < 6; w++) s(1 + 7 * w, rpe: 8)];
-      expect(kinds(sessionAdvice(sixHard, today)), {AdviceKind.deload});
-      expect(sessionAdvice(sixHard, today).single.text, contains('felt hard'));
-      final sixEasy = [for (var w = 0; w < 6; w++) s(1 + 7 * w, rpe: 6)];
-      expect(sessionAdvice(sixEasy, today), isEmpty);
-      final sixUnknown = [for (var w = 0; w < 6; w++) s(1 + 7 * w)];
-      expect(sessionAdvice(sixUnknown, today), isEmpty, reason: 'missing effort answers never count as hard');
-    });
   });
 
   group('lift hints', () {

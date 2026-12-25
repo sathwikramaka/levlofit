@@ -55,8 +55,8 @@ const sections: LegalSection[] = [
           diary when you tap Log it.
         </p>
         <p>
-          <strong>Coach check-ins:</strong> now and then the coach asks a few short questions, for example which foods you like or how a week went. Your answers are
-          stored with your account. You can dismiss any of them.
+          <strong>Coach check-ins:</strong> now and then the coach asks a few short questions, for example which foods you like or, once a week, how hungry, tired or stressed you were and what got in the way. Your answers are
+          stored with your account; those about hunger, energy, stress, waist and photos are never sent to the AI provider. You can dismiss any of them.
         </p>
         <p>
           <strong>Feedback:</strong> anything you send with Send feedback in the app. Each feedback is emailed to the Levlofit team through Brevo, with your account email so we can reply.
@@ -275,7 +275,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Under India&rsquo;s Digital Personal Data Protection Act, 2023, you can ask to see, correct or erase your personal data, withdraw consent, and raise a
-          grievance. Most of this you can do in the app: edit most answers in Your profile and Protocol (email us to correct the rest), or delete your account in Your profile (steps, including deleting without the app: <Link href="/delete-account">delete your account</Link>).
+          grievance. Most of this you can do in the app: edit most answers in Your profile and Your plan (email us to correct the rest), or delete your account in Your profile (steps, including deleting without the app: <Link href="/delete-account">delete your account</Link>).
         </p>
         <p>
           You can also nominate someone to exercise these rights for you if you die or become unable to. Tell us their name and email from your account email.

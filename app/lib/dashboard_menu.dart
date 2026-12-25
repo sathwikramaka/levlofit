@@ -47,13 +47,18 @@ class _MoreScreen extends StatelessWidget {
           ),
         ),
       ),
+      // What people come here for first (usability audit 2026-12-25): it was called "Protocol", three groups down.
+      group('Plan and app', [
+        row('Your plan', 'Change goals, days, food and budget', _Tab.protocol),
+        row('Reminders', 'Which messages, and when', _Tab.reminders),
+        row('Settings', 'Look, privacy and your data', _Tab.settings), // its own row, not inside Profile (owner, 2026-11-12)
+      ]),
       group('Learn', [
         row('Handbook', 'Why the plan is built this way', _Tab.handbook),
         row('Exercise library', 'Every move, with pictures', _Tab.library),
         row('Glossary', 'Gym words in plain English', _Tab.glossary),
       ]),
       group('Training', [
-        row('Protocol', 'The rules behind your sessions', _Tab.protocol),
         row('Hybrid training', 'Strength and running in one week', _Tab.hybrid),
         row('Calendar', 'Every day you have logged', _Tab.calendar),
         row('Habits', 'Small things, ticked by the day', _Tab.habits),
@@ -63,10 +68,6 @@ class _MoreScreen extends StatelessWidget {
         row('Food library', 'Indian foods with their numbers', _Tab.foods),
         row('Water', 'Glasses today', _Tab.hydration),
         row('BMI calculator', 'And what it cannot tell you', _Tab.bmi),
-      ]),
-      group('App', [
-        row('Reminders', 'Which messages, and when', _Tab.reminders),
-        row('Settings', 'Look, privacy and your data', _Tab.settings), // its own row, not inside Profile (owner, 2026-11-12)
       ]),
     ]);
   }
@@ -104,6 +105,9 @@ class _PageState extends State<_Page> {
     return Scaffold(
       appBar: AppBar(
         leading: const _ShellMenu(),
+        // No back arrow on a bar tab: the small title lines up with the page below it.
+        leadingWidth: _BackScope.profileOf(context) == null ? null : 4,
+        actions: [if (_BackScope.profileOf(context) case final you?) Padding(padding: const EdgeInsets.only(right: 12), child: you)],
         title: ValueListenableBuilder(
           valueListenable: _collapse,
           builder: (_, p, child) => Opacity(opacity: p, child: Transform.translate(offset: Offset(0, 8 * (1 - p)), child: child)),
@@ -290,6 +294,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       tone: LevelTone.train,
       off: ((target - doneWeek) / target).clamp(0.0, 1.0),
       leading: _back(context, LevelTone.train.ink),
+      trailing: _BackScope.profileOf(context),
       kicker: '${isToday ? 'Today' : LevelWeek.names[_sel]}, ${day.day} ${_months[day.month - 1]}',
       title: s != null
           ? (minutes == null ? s.name : '${s.name}, $minutes\u00a0minutes')

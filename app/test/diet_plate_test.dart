@@ -28,13 +28,13 @@ void main() {
   test('the Food page on top: a range called enough, never a zero, a limit or a word against eating', () {
     head({String? day, double? eaten, double left = 60, bool plain = false}) =>
         foodHead(day: day, meals: 4, kcal: 2000, protein: 88, target: 90, eaten: eaten, left: left, plain: plain);
-    expect(head(), (title: 'Four meals planned today', line: 'Enough for you is about 81 to 90 g. The meals below bring 88 g.', off: 1.0, band: true));
+    expect(head(), (title: 'Four meals planned today', line: 'Enough protein for you is about 81 to 90 g. The meals below bring 88 g.', off: 1.0, band: true));
     expect(head(eaten: 0).title, 'Four meals planned today');
     expect(head(eaten: 28).title, '28 g protein so far');
     expect(head(eaten: 28).line, endsWith('The meals still to come take you to 88 g.'));
-    expect(head(eaten: 28, left: 20).line, 'Enough for you is about 81 to 90 g.', reason: 'no promise the plan cannot keep');
+    expect(head(eaten: 28, left: 20).line, 'Enough protein for you is about 81 to 90 g.', reason: 'no promise the plan cannot keep');
     expect(head(eaten: 28).off, inExclusiveRange(0, 1));
-    expect(head(eaten: 130), (title: 'Enough protein today', line: '130 g so far. Enough for you is about 81 to 90 g. Eat the rest of your meals as planned.', off: 0.0, band: true));
+    expect(head(eaten: 130), (title: 'Enough protein today', line: '130 g so far. Enough protein for you is about 81 to 90 g. Eat the rest of your meals as planned.', off: 0.0, band: true));
     expect(head(day: 'Friday', eaten: 28).title, 'Four meals for Friday');
     final hold = head(eaten: 130, plain: true); // kidney disease, a pregnancy or a doctor's hold
     expect((hold.title, hold.band), ('Four meals planned today', false));

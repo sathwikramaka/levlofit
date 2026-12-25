@@ -205,7 +205,7 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
   final dayList = preferred.any((d) => d >= 1 && d <= 7) ? trainingDaysFor(queue.length, preferred) : _daysForQueue(queue);
   if (preferred.isNotEmpty && queue.length > preferred.toSet().length) {
     notices.add('Your plan has ${queue.length} sessions but you chose ${preferred.toSet().length} ${preferred.toSet().length == 1 ? 'weekday' : 'weekdays'}, so some sessions are on other days. '
-        'Save your Protocol to rebuild the plan for your days.');
+        'Open Your plan and save it to rebuild it for your days.');
   }
   final placed = _arrange(dayList, queue.take(dayList.length).toList());
   final days = {for (final (i, d) in dayList.indexed) d: placed[i]};

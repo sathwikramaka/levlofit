@@ -42,22 +42,30 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   );
 }
 
-/// This week's seven marks, Monday first. A session on a free day covers an earlier missed one, and days before the
+/// This week's seven marks, Monday first. A session on a free day covers a missed one, earlier or later, and days before the
 /// account existed are not judged.
 List<DayMark> _weekMarks({required Set<DateTime> logged, required bool Function(int weekday) planned, required DateTime now, DateTime? since}) {
   final monday = _monday(now);
   final marks = <DayMark>[];
+  var spare = 0; // sessions done on free days that have not covered a missed one yet
   for (var i = 0; i < 7; i++) {
     final d = DateTime(monday.year, monday.month, monday.day + i);
     final plan = planned(i + 1);
     if (logged.contains(d)) {
       marks.add(DayMark.kept);
       final missed = marks.lastIndexOf(DayMark.missed);
-      if (!plan && missed >= 0) marks[missed] = DayMark.rest;
+      if (!plan && missed >= 0) {
+        marks[missed] = DayMark.rest;
+      } else if (!plan) {
+        spare++;
+      }
     } else if (i >= now.weekday) {
       marks.add(DayMark.open);
     } else if (i == now.weekday - 1) {
       marks.add(DayMark.now);
+    } else if (plan && spare > 0) {
+      spare--;
+      marks.add(DayMark.rest);
     } else {
       marks.add(since != null && d.isBefore(_day(since)) ? DayMark.before : (plan ? DayMark.missed : DayMark.rest));
     }
@@ -261,13 +269,9 @@ class _TodayState extends State<_Today> {
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
-        builder: (sheet) => _RecoverSheet(
+        builder: (_) => _RecoverSheet(
           ticked: {for (final h in widget.habits) if (h.$1 == _day(_now)) h.$2},
           onHabit: widget.onHabit,
-          onCheckIn: () {
-            Navigator.pop(sheet);
-            _checkIn();
-          },
         ),
       );
 
@@ -296,7 +300,16 @@ class _TodayState extends State<_Today> {
       for (var i = 1; i <= 3 && missed == null; i++) {
         final d = DateTime(today.year, today.month, today.day - i);
         if (logged.contains(d) || d.isBefore(_day(since))) break;
-        if (_sessionOn(data, week, d.weekday, d.isBefore(monday) ? const [] : data.moves) != null) missed = _weekdayNames[d.weekday - 1];
+        final moves = d.isBefore(monday) ? const <(int, int)>[] : data.moves;
+        if (_sessionOn(data, week, d.weekday, moves) == null) continue;
+        // A session done on another day of that week counts: Tuesday instead of Wednesday is not a miss.
+        var owed = 0;
+        for (var x = _monday(d); !x.isAfter(d); x = DateTime(x.year, x.month, x.day + 1)) {
+          if (!x.isBefore(_day(since)) && _sessionOn(data, week, x.weekday, moves) != null) owed++;
+          if (logged.contains(x)) owed--;
+        }
+        if (owed <= 0) break;
+        missed = _weekdayNames[d.weekday - 1];
       }
     }
     final comeback = p.training && !moved && !hold && (back != null || missed != null);
@@ -330,7 +343,7 @@ class _TodayState extends State<_Today> {
       title = 'Rest is the plan today';
       line = ['Your body adapts between sessions. A rest day counts as a day kept.', ?next].join(' ');
     } else if (comeback) {
-      title = back != null ? 'Good to see you. Start small today.' : '$missed slipped. Start small today.';
+      title = back != null ? 'Good to see you. Start small today.' : 'Start small today.';
       line = advice ??
           (back != null
               ? '${back.days == null ? 'It has been a while.' : 'Your last session was ${back.days} days ago.'} Go lighter than last time and build back up over a few sessions.'
@@ -386,7 +399,11 @@ class _TodayState extends State<_Today> {
                 LevelLink('I feel like moving', tone: tone, onPressed: () => _start(p, short: true))
               else if (comeback) ...[
                 LevelButton(short ? 'Start $starterMinutes minutes' : 'Start workout', tone: tone, onPressed: () => _start(p, short: short)),
-                LevelLink('I am unwell', tone: tone, onPressed: () => widget.onAskCoach('I am unwell today. Should I train?')),
+                // Two choices, never three: they fit one line, and feeling unwell matters most after a long absence.
+                if (short && back == null && p.minutes != null)
+                  LevelLink('All ${p.minutes} minutes', tone: tone, onPressed: () => _start(p))
+                else
+                  LevelLink('I am unwell', tone: tone, onPressed: () => widget.onAskCoach('I am unwell today. Should I train?')),
               ] else ...[
                 LevelButton('Start workout', tone: tone, onPressed: () => _start(p)),
                 if (short) LevelLink('Only $starterMinutes min?', tone: tone, onPressed: () => _start(p, short: true)),
@@ -398,7 +415,8 @@ class _TodayState extends State<_Today> {
         if (stop) ...[_ReviewRow(review: review, important: important), const SizedBox(height: 6)],
         LevelStep(
           title: p.training ? 'Move' : 'Rest',
-          detail: p.training ? [name, if (p.minutes != null) '${p.minutes} minutes'].join(', ') : 'Or an easy walk of 20 to 30 minutes',
+          // The same number as the button above.
+          detail: p.training ? [name, if (comeback && short) '$starterMinutes minutes is enough' else if (p.minutes != null) '${p.minutes} minutes'].join(', ') : 'Or an easy walk of 20 to 30 minutes',
           done: move,
           onTick: (p.training || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
           onOpen: () => widget.onOpen(_Tab.workout),
@@ -412,10 +430,15 @@ class _TodayState extends State<_Today> {
                   ? 'Stretched today'
                   : checkedIn
                       ? 'Told the coach how today went'
-                      : 'Sleep, stretch, or say how today went',
+                      : 'Sleep 7 hours or stretch',
           done: recover,
           onTick: _recover,
           onOpen: _recover,
+        ),
+        _LinkRow(
+          title: 'How is today going?',
+          detail: checkedIn ? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).
         if (widget.checkins case final api?)
@@ -455,12 +478,11 @@ class _TodayState extends State<_Today> {
   }
 }
 
-/// Three honest ways to recover: a bad night still leaves two of them.
+/// Two honest ways to recover: a bad night still leaves one. "How is today going?" on Today counts as well.
 class _RecoverSheet extends StatefulWidget {
-  const _RecoverSheet({required this.ticked, required this.onHabit, required this.onCheckIn});
+  const _RecoverSheet({required this.ticked, required this.onHabit});
   final Set<String> ticked;
   final ValueChanged<String> onHabit;
-  final VoidCallback onCheckIn;
 
   @override
   State<_RecoverSheet> createState() => _RecoverSheetState();
@@ -483,22 +505,20 @@ class _RecoverSheetState extends State<_RecoverSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Recover', style: t.titleLarge),
           const SizedBox(height: 4),
-          Text('Any one of these is enough for today.', style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text('Either one is enough for today.', style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           for (final (id, title, detail) in const [
             ('sleep', 'I slept 7 hours or more', 'What most adults need'),
             ('mobility', 'I stretched for a few minutes', 'Slow and easy, no pain'),
           ])
             LevelStep(title: title, detail: detail, done: _on.contains(id), onTick: () => _tick(id), onOpen: () => _tick(id)),
-          const SizedBox(height: 16),
-          OutlinedButton(onPressed: widget.onCheckIn, child: const Text('Tell the coach how today went')),
         ]),
       ),
     );
   }
 }
 
-/// Opens the person's own page: profile, tools and settings.
+/// Opens the person's own page: profile, tools and settings. In the same corner on every tab of the bar.
 class _ProfileButton extends StatelessWidget {
   const _ProfileButton({required this.data, required this.onTap});
   final _Data data;
@@ -513,9 +533,12 @@ class _ProfileButton extends StatelessWidget {
         child: InkResponse(
           radius: 26,
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: UserAvatar(name: data.name ?? '', avatar: data.profile['avatar'] as String?, photoUrl: data.profile['avatar_url'] as String?, size: 40),
+          child: Container(
+            margin: const EdgeInsets.all(3),
+            padding: const EdgeInsets.all(1.5),
+            // The ring keeps it a round button on a field of its own colour.
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface, width: 1.5)),
+            child: UserAvatar(name: data.name ?? '', avatar: data.profile['avatar'] as String?, photoUrl: data.profile['avatar_url'] as String?, size: 34),
           ),
         ),
       );

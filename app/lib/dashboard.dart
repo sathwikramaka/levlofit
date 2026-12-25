@@ -46,6 +46,7 @@ import 'share_card.dart';
 import 'steps.dart' show StepsCard, healthPermissionScreenRequested, onHealthRationale;
 import 'supplement_guide.dart';
 import 'swaps.dart';
+import 'tab_names.dart' show newTabNames;
 import 'theme.dart';
 import 'tools.dart';
 import 'update_check.dart';
@@ -111,11 +112,14 @@ class _ShellMenu extends StatelessWidget {
 }
 
 class _BackScope extends InheritedWidget {
-  const _BackScope({required this.onBack, required super.child});
+  const _BackScope({required this.onBack, this.profile, required super.child});
   final VoidCallback? onBack;
+  final Widget? profile; // on the bar's own tabs, once the person's details are there
+
+  static Widget? profileOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_BackScope>()?.profile;
 
   @override
-  bool updateShouldNotify(_BackScope old) => old.onBack != onBack;
+  bool updateShouldNotify(_BackScope old) => old.onBack != onBack || old.profile != profile;
 }
 
 /// The bottom bar: five places, always in the same spot, always named. Pages above it never slide under it.
@@ -639,17 +643,19 @@ class _DashboardState extends State<Dashboard> {
               switchOutCurve: const Interval(0.7, 1, curve: Curves.easeIn),
               child: KeyedSubtree(
                 key: ValueKey(_tab),
-                child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_onBar(_tab) ? null : () => _go(_Tab.home)), child: _body(context)),
+                child: _BackScope(onBack: _back.isNotEmpty ? _pop : (_onBar(_tab) ? null : () => _go(_Tab.home)), profile: _onBar(_tab) ? _profileButton() : null, child: _body(context)),
               ),
             ),
             // Out of sight until the Food tab has been open today: the coach answers "What should I eat today?" with these meals.
             if (_loaded case final d? when _tab != _Tab.diet && _offlineAt == null && !(coachMealSheet?.contains('(today)') ?? false))
               Offstage(child: TickerMode(enabled: false, child: _DietScreen(data: d, onAddWater: _addWater, onOpenWater: () {}, onChanged: () {}))),
             if (_coachOpened)
-              Offstage(offstage: _tab != _Tab.coach, child: TickerMode(enabled: _tab == _Tab.coach, child: const CoachScreen(inTab: true))),
+              Offstage(offstage: _tab != _Tab.coach, child: TickerMode(enabled: _tab == _Tab.coach, child: CoachScreen(inTab: true, trailing: _profileButton()))),
           ]),
         ),
       );
+
+  Widget? _profileButton() => switch (_loaded) { final d? => _ProfileButton(data: d, onTap: () => _open(_Tab.more)), _ => null };
 
   Widget _body(BuildContext context) {
     return switch (_tab) {
@@ -982,7 +988,7 @@ class _FewerDaysCardState extends State<_FewerDaysCard> {
         Text('Try ${o.suggested} training ${o.suggested == 1 ? 'day' : 'days'} a week?', style: t.titleMedium),
         const SizedBox(height: 4),
         Text('The last three weeks you trained $weeks days, and your plan has ${widget.planned}. A plan that fits your week is '
-            'easier to keep, and you can add days again in Protocol at any time.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            'easier to keep, and you can add days again in Your plan at any time.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 6),
         Row(children: [
           TextButton(

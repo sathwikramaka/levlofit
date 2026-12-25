@@ -39,19 +39,24 @@ void main() {
   }
 
   Finder cont() => find.widgetWithText(FilledButton, 'Continue');
-  bool enabled(WidgetTester tester) => tester.widget<FilledButton>(cont()).onPressed != null;
+  /// Continue always answers: on a page that still needs something it says what, and stays.
+  Future<void> asks(WidgetTester tester, String what) async {
+    await tester.tap(cont());
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Still to answer: $what.'), findsOneWidget);
+  }
 
   testWidgets('the first question asks for a name, and Continue waits for one (spaces do not count)', (tester) async {
     await open(tester);
     expect(find.text('What should I call you?'), findsOneWidget);
-    expect(find.text('Question 1 of 10'), findsOneWidget);
-    expect(enabled(tester), isFalse);
+    expect(find.text('Question 1 of about 10'), findsOneWidget);
+    await asks(tester, 'your name');
     await tester.enterText(find.byType(TextField).first, '    ');
     await tester.pump();
-    expect(enabled(tester), isFalse);
+    await asks(tester, 'your name');
     await tester.enterText(find.byType(TextField).first, '  Asha  ');
     await tester.pump();
-    expect(enabled(tester), isTrue);
+    expect(find.textContaining('Still to answer'), findsNothing, reason: 'gone as soon as it is answered');
   });
 
   testWidgets('the second question greets the person by name, says so when the goal list cannot load, retries, and Back keeps the name', (tester) async {
@@ -62,9 +67,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await catalogueFailed(tester);
     expect(find.textContaining('Good to meet you, Asha.'), findsOneWidget);
-    expect(find.text('Question 2 of 10'), findsOneWidget);
+    expect(find.text('Question 2 of about 10'), findsOneWidget);
     expect(find.text('Could not load the list of sports. Check your connection.'), findsOneWidget);
-    expect(enabled(tester), isFalse, reason: 'no goal picked, nothing to continue with');
+    await asks(tester, 'your main goal');
     await tester.tap(find.text('Try again'));
     await tester.pump();
     await catalogueFailed(tester);

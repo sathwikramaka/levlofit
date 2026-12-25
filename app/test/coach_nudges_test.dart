@@ -84,6 +84,13 @@ void main() {
     expect(l.where((n) => n.at.isAfter(at(5))), isEmpty, reason: 'three missed and nothing logged: quiet');
   });
 
+  test('a session done a day early is no missed one; one session covers one', () {
+    expect(missedBefore(facts(logged: {0, 1}), at(3)), 0);
+    expect(missedBefore(facts(logged: {1}), at(3)), 1);
+    expect(missedBefore(facts(logged: {0}), at(3)), 1);
+    expect(planNudges(facts(logged: {0, 1}, active: 1), prefs(), at(3, 6), days: 1).where((n) => n.kind == NudgeKind.missed), isEmpty);
+  });
+
   test('someone who still logs food is not dropped after three missed sessions', () {
     final l = planNudges(facts(active: 5), prefs(), at(5, 6));
     expect(on(l, 5), isNotEmpty);

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // so the website and the app can never disagree on the numbers.
 import { generatePlan, validateInput } from "@/lib/plan-engine";
 
-const GOALS = { cut: "lose fat", maintain: "stay the same", bulk: "gain muscle" } as const;
+const GOALS = { cut: "lose fat", maintain: "stay the same", bulk: "gain muscle", gain: "gain weight" } as const;
 type Goal = keyof typeof GOALS;
 type Form = { age: string; sex: "male" | "female"; height: string; weight: string; goal: Goal; days: string };
 

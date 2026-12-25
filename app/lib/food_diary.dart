@@ -274,6 +274,16 @@ class FoodCredit extends StatelessWidget {
 @visibleForTesting
 void resetFoodSourcesForTest() => _sources = null;
 
+/// The food codes logged most, most often first; between equals the newest ([codes] is newest first).
+List<String> mostLogged(List<String> codes, {int take = 8}) {
+  final n = <String, int>{};
+  for (final c in codes) {
+    n[c] = (n[c] ?? 0) + 1;
+  }
+  final order = n.keys.toList();
+  return (order.toList()..sort((a, b) => n[b] != n[a] ? n[b]! - n[a]! : order.indexOf(a) - order.indexOf(b))).take(take).toList();
+}
+
 final DiaryApi supabaseDiary = (
   load: (day) async => [
         for (final r in newestFirst(await supabase.from('food_log').select('id, meal, food_code, packaged_food_id, grams, created_at').eq('day', isoDay(day)))) entryFromRow(r)
@@ -290,6 +300,13 @@ final DiaryApi supabaseDiary = (
   },
   search: (query) async {
     final q = foodSearchPattern(query);
+    // Before anything is typed: the foods they log most, so a usual meal is one tap (usability audit 2026-12-25).
+    if (query.trim().isEmpty) {
+      final since = isoDay(DateTime.now().subtract(const Duration(days: 30)));
+      final codes = mostLogged([for (final r in await supabase.from('food_log').select('id, meal, food_code, packaged_food_id, grams').gte('day', since).order('created_at', ascending: false).limit(300)) entryFromRow(r).foodCode]);
+      final rows = codes.isEmpty ? const <String, FoodRow>{} : await supabaseDiary.foods(codes);
+      return [for (final c in codes) ?rows[c]];
+    }
     if (q == null) return <FoodRow>[];
     final rows = await supabase
         .from('foods')
@@ -625,9 +642,20 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   FoodRow? _picked;
   String? _gramsError, _searchError;
   int _seq = 0;
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Their usual foods first, in full view; the keyboard opens by itself only when there are none to show.
+    _search('').then((_) {
+      if (mounted && _results.isEmpty && _query.text.isEmpty) _focus.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
+    _focus.dispose();
     _query.dispose();
     _grams.dispose();
     super.dispose();
@@ -649,7 +677,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
         });
       }
     } catch (_) {
-      if (mounted && n == _seq) setState(() => _searchError = 'Search failed. Check your connection.');
+      if (mounted && n == _seq && q.trim().isNotEmpty) setState(() => _searchError = 'Search failed. Check your connection.');
     }
   }
 
@@ -666,7 +694,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
         if (picked == null) ...[
           TextField(
             controller: _query,
-            autofocus: true,
+            focusNode: _focus,
             decoration: const InputDecoration(labelText: 'Search foods', hintText: 'rice, dal, paneer, banana'),
             onChanged: _search,
           ),
@@ -676,9 +704,11 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
               if (!kIsWeb) TextButton.icon(onPressed: () => _packaged(scan: true), icon: const Icon(Icons.qr_code_scanner, size: 18), label: const Text('Scan a barcode')),
               TextButton.icon(onPressed: () => _packaged(scan: false), icon: const Icon(Icons.edit_note, size: 18), label: const Text('Packaged food by hand')),
             ]),
-          ConstrainedBox(
+          // Flexible: the list gives way when the keyboard leaves less room.
+          Flexible(child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 320),
             child: ListView(shrinkWrap: true, children: [
+              if (_query.text.trim().isEmpty && _results.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('What you log most', style: t.titleSmall)),
               for (final f in _results)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -689,7 +719,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
               if (_query.text.trim().length >= 2 && _results.isEmpty && _searchError == null)
                 Padding(padding: const EdgeInsets.only(top: 8), child: EmptyFoodsText('No matching foods.', style: t.bodySmall)),
             ]),
-          ),
+          )),
         ] else ...[
           Text(picked.name, style: t.titleMedium),
           Text('${picked.kcal.round()} kcal, ${picked.protein.toStringAsFixed(1)} g protein per 100 g', style: t.bodySmall),

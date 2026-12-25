@@ -57,9 +57,9 @@ String? dayAfterAdvice(CheckIn? y, {required bool training}) {
                     ? 'you had very little energy'
                     : null;
     if (why != null) return 'Yesterday $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Levlofit AI can set it for you.';
-    if (y['workout'] == 'skipped') return 'You missed yesterday\'s session. Do today\'s as planned; do not add the missed sets.';
+    if (y['workout'] == 'skipped') return 'Do today\'s session as planned. Nothing from yesterday is added on top.';
   }
-  if (y['food'] == 'not' || y['food'] == 'partly') return 'Yesterday\'s food plan slipped. Go back to your planned meals today; do not eat less to make up for it.';
+  if (y['food'] == 'not' || y['food'] == 'partly') return 'Back to your planned meals today. Do not eat less to make up for yesterday.';
   return null;
 }
 
@@ -199,7 +199,27 @@ class _CheckInSheetState extends State<CheckInSheet> {
           ChoiceChip(label: Text(label), selected: _a[key] == v, onSelected: (on) => setState(() => _a[key] = on ? v : null)),
       ]);
 
-  List<(int, String)> _scale(String low, String high) => [for (var i = 1; i <= 5; i++) (i, i == 1 ? '1 $low' : i == 5 ? '5 $high' : '$i')];
+  /// 1 to 5 in one row, with the ends named in the question above it.
+  Widget _scale(String key, String what) => Row(children: [
+        for (var i = 1; i <= 5; i++) ...[
+          if (i > 1) const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              label: '$what $i of 5',
+              excludeSemantics: true,
+              button: true,
+              selected: _a[key] == i,
+              onTap: () => setState(() => _a[key] = _a[key] == i ? null : i),
+              child: ChoiceChip(
+                label: SizedBox(width: double.infinity, child: Text('$i', textAlign: TextAlign.center)),
+                showCheckmark: false,
+                selected: _a[key] == i,
+                onSelected: (on) => setState(() => _a[key] = on ? i : null),
+              ),
+            ),
+          ),
+        ],
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -217,10 +237,10 @@ class _CheckInSheetState extends State<CheckInSheet> {
           _chips('workout', workoutAnswers),
           q('Food plan'),
           _chips('food', foodAnswers),
-          q('Energy'),
-          _chips('energy', _scale('low', 'high')),
-          q('Sleep last night'),
-          _chips('sleep', _scale('poor', 'great')),
+          q('Energy, from 1 low to 5 high'),
+          _scale('energy', 'Energy'),
+          q('Sleep last night, from 1 poor to 5 great'),
+          _scale('sleep', 'Sleep'),
           q('Muscle soreness'),
           _chips('soreness', sorenessAnswers),
           if (_a['soreness'] == 3)

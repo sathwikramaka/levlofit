@@ -74,8 +74,8 @@ void main() {
     expect(a({'soreness': 3}), startsWith('Yesterday you were very sore. Go lighter today: one set fewer'));
     expect(a({'sleep': 2, 'energy': 2}), contains('sleep and energy were low'));
     expect(a({'energy': 1}), contains('very little energy'));
-    expect(a({'workout': 'skipped'}), contains('do not add the missed sets'));
-    expect(a({'soreness': 3, 'food': 'not'}, training: false), contains('do not eat less'));
+    expect(a({'workout': 'skipped'}), contains('Nothing from yesterday is added on top'));
+    expect(a({'soreness': 3, 'food': 'not'}, training: false), contains('Do not eat less'));
     for (final CheckIn? y in [null, {}, {'sleep': 2, 'energy': 4}, {'soreness': 2, 'food': 'followed', 'workout': 'done'}]) {
       expect(a(y), isNull);
     }

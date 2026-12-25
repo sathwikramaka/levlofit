@@ -159,7 +159,17 @@ int missedBefore(NudgeFacts f, DateTime day) {
   if (f.since == null) return 0;
   var n = 0;
   for (var d = _plus(day, -1); d.isAfter(_day(f.since!)); d = _plus(d, -1)) {
-    if (f.logged.contains(d)) break;
+    if (f.logged.contains(d)) {
+      // A session done on another day of that week counts: Tuesday instead of Wednesday is not a miss (as on Today).
+      final monday = _plus(d, 1 - d.weekday);
+      var owed = 0, open = 0;
+      for (var x = monday; x.isBefore(_plus(monday, 7)) && x.isBefore(day); x = _plus(x, 1)) {
+        if (x.isAfter(_day(f.since!)) && f.sessions.containsKey(x)) owed++;
+        if (f.logged.contains(x)) owed--;
+        if (x.isAfter(d) && f.sessions.containsKey(x)) open++;
+      }
+      return n - open + owed.clamp(0, open);
+    }
     if (f.sessions.containsKey(d)) n++;
   }
   return n;
@@ -234,7 +244,7 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
       final next = session != null ? 'today' : _nextSession(f, day);
       add(
           NudgeKind.missed,
-          missed >= 2 ? hi('two sessions slipped') : hi('yesterday slipped'),
+          missed >= 2 ? hi('a small restart') : hi('your plan is still on'),
           '$ask${missed >= 2
               ? 'That happens. Start again small${next == null ? '' : ': $next'}, one set fewer on each move. If you trained, log it.$weigh'
               : 'One missed day changes nothing.${next == null ? '' : ' Do ${next == 'today' ? 'today\'s session' : '$next\'s session'} as planned, without adding extra.'} If you trained, log it.$weigh'}');
