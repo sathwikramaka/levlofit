@@ -25,7 +25,6 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <div aria-hidden className="hero-ground" />
     </section>
   );
 }
