@@ -99,7 +99,6 @@
   "rodrigues2022": "Rodrigues P et al. Potential role of passively increased muscle temperature on contractile function. Eur J Appl Physiol 2022;122:2153-2162. doi:10.1007/s00421-022-04991-7",
   "rosenblat2025": "Rosenblat MA et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55(3):655-673. doi:10.1007/s40279-024-02149-3",
   "saez2009": "Saez de Villarreal E et al. Determining variables of plyometric training for improving vertical jump height performance: a meta-analysis. J Strength Cond Res 2009;23(2):495-506. doi:10.1519/JSC.0b013e318196b7c6",
-  "schoenfeld2013t": "Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. J Int Soc Sports Nutr 2013;10:53.",
   "schoenfeld2015": "Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2015;45(4):577-585. doi:10.1007/s40279-015-0304-0",
   "schoenfeld2016f": "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2016;46(11):1689-1697.",
   "schoenfeld2017l": "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res 2017;31(12):3508-3523.",
@@ -121,10 +120,8 @@
   "tanaka2001": "Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol 2001;37(1):153-156.",
   "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
   "telemanas2024": "Press Information Bureau, Government of India. Tele MANAS: Revolutionizing Mental Health Care in India. October 2024. static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc20241013415701.pdf",
-  "trommelen2023": "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
   "usda174275": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
   "vandyk2019": "van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045",
-  "vispute2011": "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
   "ward2019": "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199.",
   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
   "whocarb2023": "World Health Organization. Carbohydrate intake for adults and children: WHO guideline. Geneva: WHO, 2023.",
@@ -348,7 +345,7 @@
     "who2020",
     "gollwitzer2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "start-here:b02:items[0]",
@@ -673,7 +670,7 @@
     "who2020",
     "gollwitzer2009"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "start-here:b25:items[0]",
@@ -2088,7 +2085,7 @@
    "chapterSources": [
     "openstax2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "muscle-map:b01:text"
@@ -2670,7 +2667,7 @@
     "schumann2022",
     "murlasits2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "heart-rate-calories:b13:title",
@@ -2746,7 +2743,7 @@
     "schumann2022",
     "murlasits2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "heart-rate-calories:b17:text"
@@ -5171,7 +5168,7 @@
     "refalo2023",
     "robinson2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "choosing-a-programme:b45:title",
@@ -5199,7 +5196,7 @@
     "refalo2023",
     "robinson2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "choosing-a-programme:b46:text"
@@ -5223,7 +5220,7 @@
     "refalo2023",
     "robinson2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "choosing-a-programme:b48:title",
@@ -5971,7 +5968,7 @@
    "chapter": "push-sessions",
    "chapterTitle": "Building a push session",
    "blockType": "note",
-   "text": "Evidence: emerging. In 28 people who trained each leg differently for 8 weeks, leg extensions grew one part of the quadriceps more than leg press did, while another part grew about the same with either. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result.",
+   "text": "Evidence: emerging. In 30 people who trained each leg differently for 8 weeks, leg extension favoured one part of the quadriceps and leg press favoured another. This is one lower-body study. Applying it to pressing muscles is reasoning, not a tested result.",
    "sources": [
     "burke2025"
    ],
@@ -5984,7 +5981,7 @@
     "robinson2024",
     "schoenfeld2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "push-sessions:b07:title",
@@ -6646,7 +6643,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b04:text"
@@ -6943,7 +6940,7 @@
     "pelland2025",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "pull-sessions:b25:text"
@@ -7061,7 +7058,7 @@
    "chapter": "leg-sessions",
    "chapterTitle": "Building a leg session",
    "blockType": "note",
-   "text": "Evidence: emerging. Of 30 people who did different exercises with each leg, twice a week for 8 weeks, 28 finished. Leg extension grew the rectus femoris, part of the quadriceps, more than leg press did. The vastus lateralis, another part, grew about the same with either. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study.",
+   "text": "Evidence: emerging. In one study, 30 trained people did different exercises with each leg, twice a week for 8 weeks. Leg extension favoured the rectus femoris, part of the quadriceps. Leg press favoured the vastus lateralis, another part. Straight-leg calf raises favoured one calf muscle, the medial gastrocnemius, with no clear result for the lateral gastrocnemius or soleus. This is a single study.",
    "sources": [
     "burke2025"
    ],
@@ -7071,7 +7068,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b04:title",
@@ -7234,7 +7231,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b15:title",
@@ -7458,7 +7455,7 @@
     "acsm2026",
     "strey2026"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "leg-sessions:b31:text"
@@ -7721,7 +7718,7 @@
     "strey2026",
     "williams2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "push-variation:b15:text"
@@ -7861,7 +7858,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b01:text"
@@ -7883,7 +7880,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b03:items[0]",
@@ -7969,7 +7966,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b09:text"
@@ -8037,7 +8034,7 @@
     "strey2026",
     "pelland2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "pull-variation:b13:text"
@@ -8106,7 +8103,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b01:text"
@@ -8127,7 +8124,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b03:items[0]",
@@ -8287,7 +8284,7 @@
     "burke2025",
     "kassiano2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "leg-variation:b13:items[0]",
@@ -9903,7 +9900,7 @@
     "harvardplate",
     "icmrdg2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "healthy-plate:b01:text"
@@ -9923,7 +9920,7 @@
     "harvardplate",
     "icmrdg2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "healthy-plate:b03:title",
@@ -9931,26 +9928,6 @@
     "healthy-plate:b03:items[1]",
     "healthy-plate:b03:items[2]",
     "healthy-plate:b03:items[3]"
-   ]
-  },
-  {
-   "id": "healthy-plate:b04",
-   "chapter": "healthy-plate",
-   "chapterTitle": "The healthy plate",
-   "blockType": "p",
-   "text": "Add a small amount of healthy oil for cooking (groundnut, mustard, sesame, rice bran), and drink water, buttermilk, or tea and coffee with little or no sugar.",
-   "sources": [
-    "harvardplate"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "harvardplate",
-    "icmrdg2024"
-   ],
-   "evidence": "unreviewed",
-   "clinicalReview": false,
-   "claimIds": [
-    "healthy-plate:b04:text"
    ]
   },
   {
@@ -9967,7 +9944,7 @@
     "harvardplate",
     "icmrdg2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "healthy-plate:b06:title",
@@ -9994,7 +9971,7 @@
     "harvardplate",
     "icmrdg2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "healthy-plate:b07:text"
@@ -11333,7 +11310,7 @@
     "johnstone2005",
     "ward2019"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "weight-change-answers:b01:text"
@@ -11388,7 +11365,7 @@
     "johnstone2005",
     "ward2019"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "weight-change-answers:b04:text"
@@ -11720,7 +11697,7 @@
     "johnstone2005",
     "ward2019"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "weight-change-answers:b25:text"
@@ -13625,7 +13602,7 @@
    "chapterSources": [
     "kenefick2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "hydration:b12:items[0]",
@@ -15041,7 +15018,7 @@
     "craven2022",
     "telemanas2024"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "stress-management:b09:head",
@@ -15369,7 +15346,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b09:items[0]",
@@ -15484,7 +15461,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b16:head",
@@ -15632,34 +15609,6 @@
    "claimIds": [
     "mobility-flexibility:b24:title",
     "mobility-flexibility:b24:paras[0]"
-   ]
-  },
-  {
-   "id": "mobility-flexibility:b26",
-   "chapter": "mobility-flexibility",
-   "chapterTitle": "Mobility and flexibility",
-   "blockType": "list",
-   "text": "Doing a general daily routine and expecting more range. If you already lift through a full range, it may add little.. Cutting range on working sets, then stretching to fix it. Your working sets could be doing that job.. Stretching whatever feels tight. Tightness is a feeling, not a diagnosis.. Testing weekly. Change takes months.. Expecting a warm-up to build range. It uses what you have.. Forcing a painful position. Stop instead.",
-   "sources": [
-    "alizadeh2023"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "ingram2025",
-    "alizadeh2023",
-    "li2023",
-    "konrad2024",
-    "lauersen2018"
-   ],
-   "evidence": "unreviewed",
-   "clinicalReview": false,
-   "claimIds": [
-    "mobility-flexibility:b26:items[0]",
-    "mobility-flexibility:b26:items[1]",
-    "mobility-flexibility:b26:items[2]",
-    "mobility-flexibility:b26:items[3]",
-    "mobility-flexibility:b26:items[4]",
-    "mobility-flexibility:b26:items[5]"
    ]
   },
   {
@@ -16742,7 +16691,7 @@
     "noetel2024",
     "bell2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "motivation:b21:head",
@@ -17024,7 +16973,7 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b14:text"
@@ -17569,39 +17518,6 @@
    ]
   },
   {
-   "id": "training-answers:b03",
-   "chapter": "training-answers",
-   "chapterTitle": "Training questions, answered",
-   "blockType": "compare",
-   "text": "Myth. I can tone a body part with light weights and high reps. Crunches burn belly fat; arm work burns arm fat. Some exercises target the lower belly. Abs need daily ab training. Fact. \"Toned\" is some muscle plus low enough body fat to see it: build the muscle, lose the fat. Training one area does not burn fat there: six weeks of ab exercises did not reduce belly fat.. Where you lose fat first and last is set by your genes; often the first place you gain is the last to go. Abs show when body fat is low enough; train them two or three times a week like any muscle",
-   "sources": [
-    "vispute2011"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "vispute2011",
-    "afonso2021",
-    "faigenbaum2009",
-    "noetel2024",
-    "schoenfeld2013t",
-    "trommelen2023"
-   ],
-   "evidence": "unreviewed",
-   "clinicalReview": false,
-   "claimIds": [
-    "training-answers:b03:do.title",
-    "training-answers:b03:do.items[0]",
-    "training-answers:b03:do.items[1]",
-    "training-answers:b03:do.items[2]",
-    "training-answers:b03:do.items[3]",
-    "training-answers:b03:dont.title",
-    "training-answers:b03:dont.items[0]",
-    "training-answers:b03:dont.items[1]",
-    "training-answers:b03:dont.items[2]",
-    "training-answers:b03:dont.items[3]"
-   ]
-  },
-  {
    "id": "training-answers:b05",
    "chapter": "training-answers",
    "chapterTitle": "Training questions, answered",
@@ -17709,7 +17625,7 @@
     "schoenfeld2013t",
     "trommelen2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "training-answers:b12:text"
@@ -17783,38 +17699,6 @@
    "clinicalReview": false,
    "claimIds": [
     "training-answers:b18:text"
-   ]
-  },
-  {
-   "id": "training-answers:b20",
-   "chapter": "training-answers",
-   "chapterTitle": "Training questions, answered",
-   "blockType": "compare",
-   "text": "Myth. I must have a shake within 30 minutes of training. The body can only use 30 g of protein at a time. Protein shakes and mass gainers are special. Fact. Total daily protein matters most; timing adds little when daily protein is enough.. A larger serving keeps working for longer; you do not waste protein above 30 g.. They are powdered food: convenient protein or calories, nothing more",
-   "sources": [
-    "schoenfeld2013t",
-    "trommelen2023"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "vispute2011",
-    "afonso2021",
-    "faigenbaum2009",
-    "noetel2024",
-    "schoenfeld2013t",
-    "trommelen2023"
-   ],
-   "evidence": "unreviewed",
-   "clinicalReview": false,
-   "claimIds": [
-    "training-answers:b20:do.title",
-    "training-answers:b20:do.items[0]",
-    "training-answers:b20:do.items[1]",
-    "training-answers:b20:do.items[2]",
-    "training-answers:b20:dont.title",
-    "training-answers:b20:dont.items[0]",
-    "training-answers:b20:dont.items[1]",
-    "training-answers:b20:dont.items[2]"
    ]
   },
   {
@@ -18320,7 +18204,7 @@
     "merrigan2022",
     "mountjoy2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "body-fat-lean:b11:title",
@@ -18804,7 +18688,7 @@
     "burke2025",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "aesthetic-physique:b15:title",
@@ -19080,7 +18964,7 @@
     "pelland2025",
     "burke2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "v-taper:b09:text"
@@ -19391,7 +19275,7 @@
     "alizadeh2023",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "lagging-muscles:b11:text"
@@ -20245,7 +20129,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b13:head",
@@ -21464,7 +21348,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b03:head",
@@ -21493,7 +21377,7 @@
     "stults2014",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "workout-log:b04:text"
@@ -22013,7 +21897,7 @@
     "aragon2017",
     "teixeira2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "monthly-reviews:b12:head",
@@ -22621,7 +22505,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b09:text"
@@ -24628,7 +24512,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b01:text"
@@ -24648,7 +24532,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b02:title",
@@ -24695,7 +24579,7 @@
     "hyrox",
     "schumann2022"
    ],
-   "evidence": "unreviewed",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "hyrox-guide:b05:text"
