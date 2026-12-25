@@ -1251,6 +1251,80 @@ If you feel like this on most days, or it changes how you eat, please talk to a 
     source: 'Levlofit coaching guidance',
   },
   {
+    id: 'bad-air', need: [/\b(?:aqi|air quality|bad air|air (?:is |feels |looks )?(?:so |very |really |too )?(?:bad|dirty|poor|polluted)|pollut\w*|smog)\b/, /\b(?:run\w*|jog\w*|walk\w*|train\w*|work-?outs?|exercis\w*|cycl\w*|outside|outdoors?|session)\b/], words: 'yesterday tomorrow was were will be indian india us american scale min mins minutes minute am pm km morning evening skip should poor dirty really too today\'s aqi air quality is it bad pollution polluted smog very high so today now outside outdoors outdoor run running jog jogging walk walking train training workout exercise cycle cycling session can should i do my in the when how to safe ok go for a with mask or indoors inside delhi mumbai city what about over above',
+    not: /\b(?:asthma|wheez\w*|cough\w*|breathless|chest|pregnan\w*)\b/, anyone: true,
+    // The two scales differ: fine dust of 60 is 100 in India and over 150 in the US, so both columns, from both governments' limits.
+    fact: 'AQI: everyone shorter and easier from 151 on the US scale or 101 on the Indian one; indoors above 200 (US) or 300 (India) (AirNow; Government of India).',
+    answer: `It depends on the number your air app shows today, and on its scale:
+
+| Outside training | US scale | Indian scale |
+|---|---|---|
+| Fine for most people | up to 100 | up to 50 |
+| Shorter and easier with a heart or lung disease, in pregnancy or when older | 101 to 150 | 51 to 100 |
+| Shorter and easier for everyone, indoors for the people above | 151 to 200 | 101 to 300 |
+| Train indoors | above 200 | above 300 |
+
+The same air gets a lower number on the Indian scale. If you do not know which one your app uses, go by the Indian column.
+
+**Coughing or short of breath?** Stop and go inside. With asthma or a heart disease, follow what your doctor told you.`,
+    source: 'AirNow, air quality guide; US Environmental Protection Agency, 2024, and Government of India, 2014, limits for fine dust; the match of the scales is Levlofit guidance',
+  },
+  {
+    id: 'run-fuel', need: [/\b(?:eat|food|fuel\w*|drink|have|breakfast|gels?|carbs?)\b/, /\b(?:(?:\d+|ten) ?(?:km?|kilometers?|kilometres?)|half ?marathon|marathon|long runs?|race)\b/], words: 'what to should i can eat food fuel fuelling drink have take breakfast gel gels carbs before during on for a an my the 10 15 20 21 42 5 ten km k kilometers half marathon halfmarathon full long run runs running race day morning tomorrow in and while',
+    not: /\b(?:after|weight|fat|empty|fasted|diabet\w*|protein|knee|pain|calories|burn)\b/,
+    fact: 'Fuel for runs: up to about an hour a normal meal is enough; beyond 60 to 70 minutes of hard running 30 to 60 g of carbs an hour (ISSN 2017).',
+    answer: `**Before:** a normal meal with plenty of carbs some hours earlier, such as rice, roti, poha, idli or oats. Choose food that you know sits well with you. If you run early, a banana or some toast is enough for most people.
+
+**During:**
+
+- **Up to about an hour,** as for many 10 km runs: nothing but water if you are thirsty.
+- **Longer than 60 to 70 minutes at a hard pace,** as in a half marathon: 30 to 60 g of carbs an hour, in small amounts every 10 to 15 minutes. A medium banana has about 24 g, and 500 ml of a sports drink about 30 to 40 g.
+
+**Nothing new on race day.** Try your food and drink on long training runs first.
+
+How far do you run, and at what time do you start?`,
+    source: 'International Society of Sports Nutrition, 2017; USDA FoodData Central, banana',
+  },
+  {
+    id: 'stiff-back', need: [/\b(?:back|kamar)\b/, /\bstiff\w*\b/], words: 'my the lower upper back is feels feel gets very so a bit always stiff stiffness in morning mornings every when i wake up waking after sleeping sleep getting out of bed what to do should how fix help for now days few',
+    not: /\b(?:pain\w*|hurt\w*|numb\w*|tingl\w*|leg|legs|fever|fell|injur\w*|deadlift\w*|weeks|months|year\w*)\b/,
+    fact: 'Stiff back in the morning: keep moving, warmth helps; doctor when it lasts some weeks, is worse at night, or comes with other signs (NHS).',
+    answer: `Moving helps more than resting. A stiff back is common, and it usually gets better within a few weeks.
+
+- **After getting up:** walk around the room for a few minutes, then bend and turn gently, only as far as it feels good.
+- **Warmth,** such as a warm shower or a hot water bottle in a towel, can loosen it.
+- **Stay active** during the day, and do not sit or lie for hours.
+- **Training:** go on if it feels normal once you are warm. Start lighter on deadlifts, squats and rows.
+
+**See a doctor** if it does not get better in a few weeks, is worse at night, stops you in your day, or you lose weight without trying. **Go to a hospital at once** with weakness or numbness in both legs, numbness between the legs, or trouble with your bladder or bowels.`,
+    source: 'NHS, back pain; the training line is Levlofit coaching guidance',
+  },
+  {
+    id: 'smoking', need: [/\b(?:smok\w*|cigarettes?|beedis?|bidis?)\b/, /\b(?:muscles?|gains?|gym|train\w*|work-?outs?|stamina|strength|protein|results?|affect\w*|bad)\b/], words: 'does do is smoking smoke cigarette cigarettes beedi affect affects muscle muscles gain gains growth gym training workout stamina strength bad for my the before after a how much one and can i will it kill results day daily per everyday week',
+    not: /\b(?:weed|ganja|cannabis|smoked|quit\w*|stop\w*|chest|breath\w*)\b/, anyone: true,
+    fact: 'Smoking: in a small study muscle was built clearly slower in heavy smokers (8 against 8 people, about 65 years old).',
+    answer: `Yes, it works against you. In a small study, the muscles of heavy smokers built new protein clearly more slowly than those of people who did not smoke. They were only 16 people, around 65 years old, so how much it costs you nobody can say exactly.
+
+No amount of tobacco is safe for your heart and lungs, and they matter more than the muscle. Keep training in the meantime: you do not have to stop smoking first.
+
+If you want to stop, ask me how to quit smoking.`,
+    source: 'Petersen, American Journal of Physiology, 2007; World Health Organization, tobacco',
+  },
+  {
+    id: 'quit-smoking', need: [/\b(?:quit\w*|stop\w*|leave|give up|cut down)\b/, /\b(?:smok\w*|cigarettes?|tobacco|beedis?|bidis?|gutk[ah]a?)\b/], words: 'how do i to can want should help me quit quitting stop stopping leave give up cut down smoking smoke cigarette cigarettes tobacco beedi gutka and my the for good start fully completely please tips',
+    not: /\b(?:weed|ganja|cannabis|weight|fat|gain\w*|chest|cough\w*|breath\w*)\b/, anyone: true,
+    fact: 'Quitting tobacco: counselling and medicine more than double the chance (WHO); set a date, get help, plan for cravings.',
+    answer: `Good that you ask. With counselling and medicine, the chance to stop for good more than doubles, so do not try it with willpower alone.
+
+- **See a doctor** about medicine and support. In many countries there is also a free quitline.
+- **Choose a date** in the next two weeks, and tell someone who will back you up.
+- **Know your moments,** such as tea breaks or stress, and decide now what you do instead: a short walk, water, a call.
+- **A slip is not the end.** Go on from there the same day.
+
+Within 2 to 12 weeks your blood circulation gets better, and your training can feel easier.`,
+    source: 'World Health Organization, tobacco; NHS, quit smoking; the tips are Levlofit coaching guidance',
+  },
+  {
     id: 'heat-train', need: [/\b(?:heat|heat ?wave|hot|humid\w*|garmi|summers?|\d\d ?(?:degrees?|deg|c|celsius))\b/, /\b(?:train\w*|work-?outs?|gym|exercis\w*|run\w*|jog\w*|walk\w*|session|cricket|football|outside|outdoors?)\b/], words: 'heat heatwave heat-wave wave hot humid humidity garmi summer summers degree degrees deg celsius c 35 36 37 38 39 40 41 42 43 44 45 46 47 48 train training workout workouts gym exercise exercising run running jog jogging walk walking session cricket football outside outdoor outdoors weather sun afternoon it when its safely so very today skip no ac fan has have my or not rest',
     not: /\b(?:hot (?:yoga|water|shower|bath|milk|tea|coffee|drinks?)|heat ?strokes?|exhaustion|heat (?:pack|pad|therapy)|sore\w*|food|eat|clothes|wear|fat|calories|belly|pregnant)\b/, anyone: true,
     fact: 'Training in the heat: early morning or late evening, less on very hot days, shade and rest, drink before, during and after; confusion, a very hot body or fainting is an emergency.',
@@ -1574,7 +1648,7 @@ Until then, eat your planned meals and do not cut anything.`;
 *Source: Helms, Journal of the International Society of Sports Nutrition, 2014.*`;
 }
 
-export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; names: (text: string) => boolean }, before = ''): string | null {
+export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; badBack?: boolean; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
   if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
   // "Is whey safe for my kidneys?", then "When should I drink it?"
@@ -1585,11 +1659,12 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   const loss = message.length < 160 ? ownLoss(t, p.health) : null;
   if (loss) return loss;
   if (said.length !== 1 || said[0].id === 'fast-loss' && /\bi(?:'ve| have)? (?:\w+ )?lost\b/.test(t)) return null;
+  if (said[0].id === 'stiff-back' && p.badBack) return null; // "start lighter on deadlifts" is not for an injured back
   const c0 = said[0].id; // breathlessness is answered also when it is only told
   // "I like running before sunrise.": told, not asked.
   if (!/^(?:stairs|night-eating|feel-fat)$/.test(c0) && !message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
   const c = said[0], own = new Set(c.words.split(' '));
-  const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w));
+  const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w) && !(/^(?:bad-air|smoking)$/.test(c.id) && /^\d{1,3}$/.test(w)));
   // A word or two it does not know leave the question what it is, unless they could change the answer.
   if (odd.length && (odd.length > 2 || odd.length * 4 > all.length || c.not === undefined && all.length < 5 || odd.some((w) => /\d/.test(w) || CHANGES.test(w) || ELSEWHERE.has(w)))) return null;
   const sugar = p.conditions.includes('diabetes');
@@ -1598,15 +1673,25 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (c.id === 'sugar-limit' && p.health) return `${sugar ? 'With diabetes, your limit is your own. It depends on your medicine and your readings, so agree on it with your doctor or dietitian.' : 'With your health condition, ask your doctor whether your own limit is lower.'}\n\nFor everyone, the World Health Organization sets the upper limit at 10% of the day\'s energy, and less is fine.\n\n- **It counts all of these:** sugar in tea and sweets, honey, jaggery, soft drinks and also fruit juice.\n- **Easiest place to start:** sweet drinks, and one spoon less in every cup of tea.${sugar ? '\n\nOnly low blood sugar is different: then follow what your doctor told you.' : ''}\n\n*Source: World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
+  const aqi = c.id === 'bad-air' ? Number(/\b(?:aqi|air quality)(?: (?:index|level|is|was|of|at|around|about|over|above|today|now|here|shows?|says?))* (\d{2,3})\b(?! (?:am|pm|min\w*|km|k|years?)\b)/.exec(t)?.[1] ?? /\b(\d{2,3}) aqi\b/.exec(t)?.[1] ?? 0) : 0; // "at 10 am, aqi is 300"
+  // Two possible numbers ("80 yesterday, 320 today"): the table alone. The scale is not known, so the stricter one counts.
+  const others = (t.match(/(?<!\bi(?:'m| am) )\b\d{2,3}\b(?! ?(?:am|pm|min\w*|km|k|years?|days?)\b)/g) ?? []).length;
+  if (aqi >= 10 && others === 1) {
+    const level = aqi > 300 ? 4 : aqi > 200 ? 3 : aqi > 100 ? 2 : aqi > 50 ? 1 : 0;
+    const say = p.health
+      ? level === 4 ? 'stay indoors and keep today light.' : level >= 2 ? 'train indoors today.' : level ? 'only a shorter and easier session outside.' : 'yes, if you feel well.'
+      : level >= 3 ? 'train indoors today.' : level === 2 ? 'only a shorter and easier session outside, or train indoors.' : level ? 'yes for most people.' : 'yes.';
+    return `**At ${aqi}, ${say}**${p.health ? ' With a health condition, the limits are lower for you.' : ''} I take the stricter of the two scales, because I do not know which one your app uses.\n\n${answer.slice(answer.indexOf('|'))}\n\n*Source: ${c.source}.*`;
+  }
   // "Which fruit has the least sugar?" is not answered by "fruit is good for you" alone.
   if (c.id === 'fruit' && /\b(?:least|lowest|less|low|most|highest)\b/.test(t) && /\bsugar\b/.test(t)) return `I have no checked sugar figures fruit by fruit, and you do not need them to choose. Take the whole fruit you like and can get.\n\n${answer}\n\n*Source: ${c.source}.*`;
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;
 }
 
 /** When the AI had nothing checked to say: the answer to the one checked topic their question touches, said to be the closest and no more. */
-export function nearestAnswer(message: string, p: { health: boolean; names: (text: string) => boolean }): string | null {
+export function nearestAnswer(message: string, p: { health: boolean; badBack?: boolean; names: (text: string) => boolean }): string | null {
   const said = topicsOf(flat(message)), c = said.length === 1 ? said[0] : null, answer = c && [c.answer, c.other].find((a) => a && !p.names(a));
-  return !c || !answer || p.health && !c.anyone ? null : `This is the closest I have checked:\n\n${answer}\n\n*Source: ${c.source}.*`;
+  return !c || !answer || p.health && !c.anyone || p.badBack && c.id === 'stiff-back' ? null : `This is the closest I have checked:\n\n${answer}\n\n*Source: ${c.source}.*`;
 }
 
 /** What is known about the topics the message touches, for the AI. At most two, or the free limit suffers. */

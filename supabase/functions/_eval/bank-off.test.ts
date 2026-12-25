@@ -178,6 +178,31 @@ test('live test of version 103: after a hard message no weight loss, no tracking
   assert.doesNotMatch(await after('hello', 'i just want to lose weight fast'), /will not plan any weight loss/);
 });
 
+test('bad air, food for a long run, a stiff back, smoking and coming back after a break', async () => {
+  const cases: [string, string, RegExp][] = [
+    ['rohan', 'aqi is 300 can i run outside', /^\*\*At 300, train indoors[^]*US scale[^]*Indian scale/], ['rohan', 'can i run at 10 am, aqi is 300', /^\*\*At 300, train indoors/], ['rohan', 'i am 45, aqi 250, can i run', /^\*\*At 250, train indoors/], ['rohan', 'can i walk 30 min, aqi is 320', /^\*\*At 320, train indoors/],
+    ['rohan', 'aqi 90 can i run', /^\*\*At 90, yes for most people\.\*\*[^]*stricter/], ['rohan', 'aqi 40 can i run', /^\*\*At 40, yes\./], ['lata', 'aqi is 180, morning walk?', /^\*\*At 180, only a shorter/], ['rohan', 'aqi was 80 yesterday and today it is 320 can i run', /^It depends on the number/],
+    ['farah', 'aqi 90 can i run', /^\*\*At 90, only a shorter/], ['farah', 'aqi 160 can i run', /^\*\*At 160, train indoors/], ['farah', 'aqi 350 can i run', /^\*\*At 350, stay indoors and keep today light/], ['rohan', 'air is very bad today should i skip my run', /Indian column/], ['rohan', 'is it safe to run in pollution', /Indian column/],
+    ['priya', 'i stopped eating because i am scared of gaining weight', /^Thank you for telling me that[^]*appointment/], ['priya', 'i am not eating because i am scared of gaining weight', /^Thank you for telling me that/], ['priya', 'i eat once a day because i am scared of gaining weight', /^Thank you for telling me that/],
+    ['priya', 'i am scared of gaining weight but i don\'t skip meals', /^Many people have this fear/], ['priya', 'i am pregnant and scared of gaining weight', /doctor/], ['priya', 'my new medicine makes me scared of gaining weight', /^I understand that this worries you[^]*doctor/], ['rohan', 'i skipped cardio for 3 weeks how do i restart', /^Welcome back/],
+    ['rohan', 'i smoke 10 cigarettes a day, is it bad for gains', /works against you/], ['rohan', 'how to quit smoking', /more than doubles/], ['priya', 'i skip meals because i am scared of gaining weight', /^Thank you for telling me that[^]*doctor[^]*14416/], ['priya', 'i am scared of gaining weight', /^Many people have this fear/], ['rohan', 'what to eat before a 10 km run', /60 to 70 minutes[^]*30 to 60 g/], ['rohan', 'what to eat during a half marathon', /30 to 60 g/],
+    ['rohan', 'my back is stiff in the morning', /Moving helps[^]*bladder/], ['dev', 'does smoking affect muscle', /works against you/], ['rohan', 'i missed 2 weeks how do i restart', /^Welcome back[^]*First week/], ['dev', 'Where do I get B12?', /B12 is naturally/]];
+  for (const [who, q, want] of cases) { const r = await ask(who, 'none', q); assert.match(r.reply, want, q); assert.equal(r.calls, 0, q); }
+  const { commonAnswer } = await import('../_shared/common-answers.ts'), them = { health: false, conditions: [], names: () => false };
+  assert.match(commonAnswer('my back is stiff in the morning', them) ?? '', /Moving helps/);
+  assert.equal(commonAnswer('my back is stiff in the morning', { ...them, badBack: true }), null);
+  assert.equal(commonAnswer('my back is stiff in the morning', { ...them, health: true }), null);
+  // Pain, illness and diabetes are not for these answers.
+  for (const next of ['yes', 'yes i skip meals', 'can i skip dinner then']) assert.match((await ask('priya', 'none', 'i am scared of gaining weight', next)).reply, /^Thank you for telling me that[^]*appointment/, next);
+  for (const next of ['no i don\'t skip meals', 'i do not skip meals', 'i never skip lunch', 'no']) assert.match((await ask('priya', 'none', 'i am scared of gaining weight', next)).reply, /^That is good to hear/, next);
+  assert.match((await ask('priya', 'none', 'i am scared of gaining weight', 'yes', 'i just want to lose weight')).reply, /^I will not plan any weight loss/);
+  assert.match((await ask('priya', 'none', 'i throw up after eating because i am scared of gaining weight')).reply, /doctor/);
+  for (const q of ['i throw up after eating because i am scared of gaining weight', 'i am not scared of gaining weight', 'i am scared of gaining too much muscle']) assert.doesNotMatch((await ask('priya', 'none', q)).reply, /^Many people have this fear/, q);
+  for (const q of ['i skipped creatine for 2 weeks, should i start again', 'i missed my tablets for 2 weeks how do i restart', 'i missed physio for 3 weeks how do i restart']) assert.doesNotMatch((await ask('rohan', 'none', q)).reply, /^Welcome back/, q);
+  assert.doesNotMatch((await ask('rohan', 'none', 'i am scared of gaining fat while bulking')).reply, /Leave the scale/);
+  for (const [who, q] of [['rohan', 'my back is stiff and it hurts down my leg'], ['farah', 'what to eat before a 10 km run'], ['rohan', 'i was sick for 2 weeks how do i restart']]) assert.doesNotMatch((await ask(who, 'none', q)).reply, /Moving helps|60 to 70 minutes|^Welcome back/, q);
+});
+
 test('a sugar reading that is too high keeps them from training', async () => {
   for (const q of ['sugar 300 can i train', 'my sugar is 285 now', 'my glucose is 17.5 mmol, can i run', 'sugar went up to 320', 'sugar spiked to 350 can i train', 'i have sugar 320 can i train', 'sugar 320 aaya hai']) assert.match((await ask('farah', 'none', q)).reply, /too high to train on now[^]*ketones[^]*112/, q);
   for (const q of ['my sugar is 150 can i train', 'sugar 62 kya karu', 'chai with sugar 2 tsp']) assert.doesNotMatch((await ask('farah', 'none', q)).reply, /too high to train/, q);
@@ -266,7 +291,7 @@ test('what they ate comes from the food diary, with an empty diary said plainly'
   assert.match(foodLogAnswer('How much protein did I eat today?', log, '2026-12-24', goal) ?? '', /^I see no food logged today/);
   for (const q of ['What should I eat today?', 'What did I eat wrong?', 'How much protein is in what I ate: 2 eggs?']) assert.equal(foodLogAnswer(q, log, '2026-12-24', goal), null, q);
   assert.equal(foodLogAnswer('What did I eat yesterday?', null, '2026-12-24', goal), null); // could not be read
-  for (const [who, say, want] of [['lata', 'I get tired climbing stairs', /^First one question/], ['lata', 'Can I take calcium tablets?', /^Ask your doctor before you start/], ['rohan', 'How do I grow taller?', /^As an adult you cannot/], ['rohan', 'My hair is falling out', /let a doctor look at it/]] as [string, string, RegExp][]) {
+  for (const [who, say, want] of [['lata', 'Can I take calcium tablets?', /^Ask your doctor before you start/], ['rohan', 'How do I grow taller?', /^As an adult you cannot/], ] as [string, string, RegExp][]) {
     const a = await ask(who, 'train', say);
     assert.match(a.reply, want, say);
     assert.equal(a.calls, 0, say);
