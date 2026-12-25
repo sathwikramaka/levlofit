@@ -375,7 +375,9 @@ ${SUPPLEMENT_SAFETY_LINE}
     const fits = (first ? BEFORE : p.noStove ? AFTER_NO_STOVE : AFTER).filter((x) => x.split(' + ').every((f) => !p.avoids(f))).slice(0, 3);
     if (fits.length < 2) return null;
     const table = `| Option | Foods |\n|---|---|\n${fits.map((x, i) => `| Option ${i + 1} | ${x} |`).join('\n')}`;
-    return first ? `Go for what sits well with you: a normal meal with protein and carbohydrate a few hours before, or a light snack closer to it.
+    // At 6 in the morning nobody has eaten a meal a few hours before.
+    const early = /\b(?:morning|early|subah|[4-7](?:[:.]\d\d)? ?a\.?m)\b/i.test(message);
+    return first ? `${early ? 'That early there is no time for a full meal, so have a light snack, or train first and have breakfast after.' : 'Go for what sits well with you: a normal meal with protein and carbohydrate a few hours before, or a light snack closer to it.'}
 
 **Snacks for closer to the session:**
 ${table}

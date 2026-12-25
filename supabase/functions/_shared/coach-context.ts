@@ -599,7 +599,7 @@ export function weightJumpAnswer(message: string, goal: string | null, health: b
   if (!up || !soon || !why || kg.some((n) => n > 2) || /\b(?:swell\w*|swollen|breath\w*|pregnan\w*|pills?|tablets?|medic\w*|steroids?|thyroid|pcos|periods?|creatine|muscle|waist|months?|years?|calori\w*|kcal|protein|(?:how much|what) (?:should|can|do|must) i eat|plan (?:my|a)|menu|change my)\b/.test(m)) return null;
   const next = goal === 'bulk' ? 'You are gaining weight on purpose, so a small rise is also part of your plan. If your weekly average climbs faster than planned for two to three weeks, ask me then and we will look at your food.'
     : 'If your weekly average still climbs after two to three weeks, ask me then and we will look at your food and your training together.';
-  return `One week like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
+  return `A jump like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
 
 Weight moves up and down from day to day with how salty your food was, how much rice, roti and other carbohydrate you ate, how much you drank, and what you ate last before you stepped on the scale.
 

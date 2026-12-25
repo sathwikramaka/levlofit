@@ -79,7 +79,7 @@ Skip it if it makes you shaky or anxious or your heart races.`,
   {
     id: 'carbs-night', need: [/\b(?:rice|carbs?|carbohydrates?|rotis?|chapatis?|chapattis?|eat(?:ing)?)\b/, /\b(?:at night|(?:in the )?evening|before (?:bed|sleep)|late|night|dinner|after (?:7|8|9) ?pm)\b/, /\b(?:fat|weight|bad|ok(?:ay)?|allowed|fine|avoid|gain|wrong|stop|good)\b/], words: 'chapatis turn turns into after 6 10 allowed rice carb carbs carbohydrate carbohydrates roti rotis chapati eat eating night evening bed bedtime sleep late dinner fat weight gain gaining avoid stop cut leave white brown 7 8 9 pm',
     fact: 'Rice or carbs at night do not turn to fat because of the hour. The day as a whole counts. Research on harm is about very large late meals in people who eat most of their food at night.',
-    answer: `Rice or roti at night does not turn into fat because of the hour. What counts is how much you eat over the whole day, so keep the portion inside your day's calories.
+    answer: `Food at night, rice and roti too, does not turn into fat because of the hour. What counts is how much you eat over the whole day, so keep the portion inside your day's calories.
 
 What research does warn about is eating most of the day's food at night in very large meals. A normal dinner with rice, dal or another protein, and vegetables is not that.
 
@@ -544,7 +544,7 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
   {
     id: 'soya-men', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:testosterone|hormones?|estrogen|oestrogen|men|man|male|boobs|breasts?|females?)\b/], words: 'breast breasts boobs friends give gives grow soya soy soybean soybeans chunks tofu milk testosterone hormone hormones estrogen oestrogen men man male males lower lowers low reduce reduces increase affect affects eat eating females',
     fact: 'Soya does not lower testosterone or change male hormones: meta-analyses of clinical studies found no effect at any dose tested.',
-    answer: `Soya does not do that. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
+    answer: `Soya is fine for men. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
 
 It is one of the richest vegetarian proteins, so keep it. In your plan I count at most 50 g of dry chunks a day, to leave room for other foods.`,
     source: 'Hamilton-Reeves, Fertility and Sterility, 2010; Reed, Reproductive Toxicology, 2021',
@@ -1018,7 +1018,7 @@ If you are under 18 and worried about your height, ask a doctor.`,
     source: 'NHS, hair loss',
   },
   {
-    id: 'stairs', need: [/\b(?:stairs|steps|climb\w*|walking uphill)\b/, /\b(?:tired|breathless|out of breath|breath|exhausted|puff\w*|winded)\b/], words: 'i get tired breathless out of breath exhausted puffed winded when climbing climb stairs steps walking uphill up the why do so quickly easily after one floor am is it normal',
+    id: 'stairs', need: [/\b(?:stairs|steps|climb\w*|walking uphill)\b|\b(?:breathless|out of breath|short of breath)\b.*\b(?:when|while|from|after|on) (?:i |just |my |a )*(?:walk\w*|short walk)\b/, /\b(?:tired|breathless|out of breath|breath|exhausted|puff\w*|winded)\b/], words: 'feel short walk walking just while from flight flights i get tired breathless out of breath exhausted puffed winded when climbing climb stairs steps walking uphill up the why do so quickly easily after one floor am is it normal',
     not: /\b(?:chest|pain|faint\w*|dizzy|pregnan\w*|legs? hurt)\b/, anyone: true,
     fact: 'Breathless on stairs: common when unfit, but new or worsening breathlessness in everyday activity needs a doctor; chest tightness needs emergency help.',
     answer: `First one question: is this new, or getting worse? Then see your doctor before you train harder. Getting out of breath in things you do every day can have a cause that should be checked.
@@ -1033,10 +1033,10 @@ If it has been the same for a long time and you feel well otherwise, it is often
     source: 'NHS, shortness of breath',
   },
   {
-    id: 'late-period', need: [/\bperiods?\b/, /\b(?:late|delayed?|missing|not (?:come|came)|has ?n.t come|skipped|stopped)\b/], words: 'my period periods is are has have been late delay delayed missing not come came hasn\'t skipped stopped because of from due to training gym exercise workout workouts diet dieting weight loss why can does do cause it this month by days week normal ok a few start starting started',
+    id: 'late-period', need: [/\bperiods?\b/, /\b(?:late|delayed?|missing|not (?:come|came)|has ?n.t come|skipped|stopped)\b/], words: 'my period periods is are has have been late delay delayed missing not come came hasn\'t skipped stopped because of from due to training gym exercise workout workouts diet dieting weight loss why can does do cause it this month by days week normal ok a few start starting started since lifting eating less got get',
     not: /\b(?:pain|cramps|bleeding|pregnant)\b/, anyone: true,
     fact: 'Late period: common causes are pregnancy, stress, sudden weight loss, a lot of exercise, hormonal contraception, near menopause; doctor after 3 missed in a row or other symptoms.',
-    answer: `It can be, but it is not the only cause, so do not assume it. A lot of exercise, sudden weight loss and stress can make a period late. So can pregnancy, some contraceptives and the years before menopause.
+    answer: `Training more or eating less can be the cause, but it is not the only one, so do not assume it. A lot of exercise, sudden weight loss and stress can make a period late. So can pregnancy, some contraceptives and the years before menopause.
 
 - **Could you be pregnant?** Take a test first, before the next hard session.
 - **Eating much less, or losing weight fast?** Do not go below your plan's calories, and tell me, so we can slow down.
@@ -1397,7 +1397,7 @@ How many portions fit you depends on your medicine and your readings, so ask you
 Ask your doctor before heavy lifting, or if your readings are still high. **Stop and get help at once** with chest pain, trouble breathing or fainting.
 
 *Source: American Heart Association, getting active to control high blood pressure.*`;
-    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
+    if (/\b(?:coffee|caffeine|tea|chai|cola|energy drinks?)\b/.test(t) && /\b(?:can|is|are|how much|how many|should|safe|ok|okay|limit)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|green|protein|iron|sugar|jaggery|gur|honey)\b/.test(t) && t.length < 70) return `In small amounts, yes. With high blood pressure the advice is not to have too much caffeine.
 
 - **Count all of it:** coffee, tea, cola and energy drinks.
 - **Watch your own readings:** if they are higher on days with more of it, tell your doctor and cut down.${conditions.includes('diabetes') ? '\n- **Leave out the sugar,** or use a little less each week.' : ''}
@@ -1418,6 +1418,32 @@ Until then, walk at an easy pace on flat ground and rest when it starts. **Do no
 export const asksCarbs = (message: string, conditions: string[]) => conditions.includes('diabetes') && message.length < 80 && CARBS.test(flat(message)) && /^(?:can|could|may|is|are|should) (?:i |we )?/.test(flat(message)) && !/\b(?:protein|calories|kcal|how much|better|or|and|instead|recipe|did|gym|workout|training)\b/.test(flat(message));
 
 /** The checked answer when the whole message is one of the questions above, else null. */
+/**
+ * "I lost 4 kg in one week, is that good?" got the answer about a friend's crash diet. Their own quick loss, over 1 kg a
+ * week; loss without trying is for a doctor at any speed.
+ */
+function ownLoss(t: string, health: boolean): string | null {
+  const m = /\bi(?:'ve| have)? (?:just |already |also )?lost (?:about |almost |around |nearly |over |like )?(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b/.exec(t);
+  if (!m || /\b(?:muscle|regain\w*|gained|back)\b/.test(t)) return null;
+  const doctor = 'Because you have a health condition saved, tell your doctor about it as well.';
+  if (/\bwithout (?:even |really )?(?:trying|dieting|a diet|any diet|doing anything|changing)\b|\bfor no reason\b|\b(?:did not|didn't|not|wasn't) (?:even )?(?:try|trying)\b/.test(t)) return `Losing weight without trying is something to show a doctor, also when you feel well. Tell them how much it was and over how long.
+
+Until then, eat your planned meals and do not cut anything.`;
+  const span = /\b(?:in|within|over|this|last|past) (?:just |only |the last |the past |about )?(?:(a|one|two|\d+) )?(days?|weeks?)\b/.exec(t);
+  if (!span) return null;
+  const n = span[1] === 'two' ? 2 : Number(span[1]) || 1, weeks = Math.max(1, /^day/.test(span[2]) ? n / 7 : n);
+  if (Number(m[1]) / weeks <= 1) return null;
+  return `That is quicker than I would aim for. A good part of a quick drop is water, not fat, so do not expect the same next week, and do not eat less to repeat it.
+
+- **A sensible pace** is 0.5 to 1% of your weight each week. At 80 kg that is about 0.4 to 0.8 kg.
+- **Eat your planned meals,** with protein in each one. A very strict diet costs muscle.
+- **Compare weekly averages** from here on, not single days.
+
+**See a doctor** if you were not trying to lose weight, or if you feel weak, faint or unwell.${health ? ` ${doctor}` : ''}
+
+*Source: Helms, Journal of the International Society of Sports Nutrition, 2014.*`;
+}
+
 export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
   if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
@@ -1426,9 +1452,12 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (p.conditions.includes('diabetes') && /^(?:what|which|how much|can i (?:eat|have)|is) (?:kind of |type of |much )?(?:brown |white |basmati )?(?:rice|chawal)\b/.test(t) && t.length < 60) return `Rice raises your blood sugar, so the portion matters more than the kind.${RICE_SUGAR.slice(RICE_SUGAR.indexOf('\n\n'))}\n\n*Source: American Diabetes Association, carbohydrates.*`;
   const theirs = message.length < 110 ? conditionAnswer(t, p.conditions) : null;
   if (theirs) return theirs;
-  if (said.length !== 1) return null;
+  const loss = message.length < 160 ? ownLoss(t, p.health) : null;
+  if (loss) return loss;
+  if (said.length !== 1 || said[0].id === 'fast-loss' && /\bi(?:'ve| have)? (?:\w+ )?lost\b/.test(t)) return null;
+  const c0 = said[0].id; // breathlessness is answered also when it is only told
   // "I like running before sunrise.": told, not asked.
-  if (!message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
+  if (c0 !== 'stairs' && !message.includes('?') && /^\W*(?:i|we)(?:'ve| have| had| also| just| usually| always| often| really)* (?:like|love|enjoy|hate|dislike|prefer|start\w*|did|do|went|go|work|live|play|run|walk|eat|ate|drink|drank|have|had|am a|train)\b/i.test(message)) return null;
   const c = said[0], own = new Set(c.words.split(' '));
   const all = (t.match(/[a-z0-9][a-z0-9'.,:/-]*/g) ?? []).map((w) => w.replace(/[.,:'-]+$/, '')), odd = all.filter((w) => !FILL.has(w) && !own.has(w));
   // A word or two it does not know leave the question what it is, unless they could change the answer.
@@ -1439,6 +1468,8 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   if (c.id === 'sugar-limit' && p.health) return `${sugar ? 'With diabetes, your limit is your own. It depends on your medicine and your readings, so agree on it with your doctor or dietitian.' : 'With your health condition, ask your doctor whether your own limit is lower.'}\n\nFor everyone, the World Health Organization sets the upper limit at 10% of the day\'s energy, and less is fine.\n\n- **It counts all of these:** sugar in tea and sweets, honey, jaggery, soft drinks and also fruit juice.\n- **Easiest place to start:** sweet drinks, and one spoon less in every cup of tea.${sugar ? '\n\nOnly low blood sugar is different: then follow what your doctor told you.' : ''}\n\n*Source: World Health Organization, healthy diet.*`;
   const answer = [c.answer, c.other].find((a) => a && !p.names(a));
   if (!answer || p.health && !c.anyone) return null;
+  // "Which fruit has the least sugar?" is not answered by "fruit is good for you" alone.
+  if (c.id === 'fruit' && /\b(?:least|lowest|less|low|most|highest)\b/.test(t) && /\bsugar\b/.test(t)) return `I have no checked sugar figures fruit by fruit, and you do not need them to choose. Take the whole fruit you like and can get.\n\n${answer}\n\n*Source: ${c.source}.*`;
   return `${answer}${p.health && /^(?:steps|belly-fat)$/.test(c.id) ? '\n\nWith your health in mind, ask your doctor before you make a big change.' : c.id === 'salt-limit' ? '\n\nYour own limit can be lower. Ask your doctor, and do not use a salt substitute without asking: it contains potassium.' : ''}\n\n*Source: ${c.source}.*`;
 }
 
