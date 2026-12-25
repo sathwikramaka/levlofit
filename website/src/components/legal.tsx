@@ -1,36 +1,37 @@
 import { CONTACT_EMAIL, CopyButton } from "./contact";
+import { Field, PhoneContents } from "./field";
 
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
 /** Shared layout for the privacy and terms pages: sticky contents on wide screens, plain reading column. */
 export function LegalPage({ title, intro, updated, sections }: { title: string; intro: string; updated: string; sections: LegalSection[] }) {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pt-36 pb-28 sm:px-6">
-      <header className="max-w-3xl">
+    <main id="main">
+      <Field>
         <h1 className="section-title">{title}</h1>
-        <p className="mt-6 text-[18px] leading-relaxed text-muted">{intro}</p>
-        <p className="mt-6 text-[14px] text-muted">Last updated {updated}</p>
-      </header>
+        <p className="mt-6 max-w-[52ch] text-[19px] leading-relaxed">{intro}</p>
+        <p className="mt-3 text-[15px] text-muted">Last updated {updated}</p>
+      </Field>
 
-      <div className="mt-16 grid gap-12 lg:grid-cols-[220px_1fr]">
+      <div className="mx-auto grid max-w-[1360px] gap-12 px-5 pt-12 pb-28 sm:px-8 lg:grid-cols-[240px_minmax(0,44rem)] lg:gap-20 lg:pt-20">
         <nav aria-label="On this page" className="hidden lg:block">
-          <ol className="sticky top-32 space-y-1 border-l border-line">
+          <ol className="sticky top-28 space-y-1 border-l border-line">
             {sections.map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="-ml-px block border-l border-transparent py-1.5 pl-4 text-[14px] text-muted transition-colors duration-300 hover:border-ink hover:text-ink">
-                  {String(i + 1).padStart(2, "0")} &nbsp;{s.title}
+                  {i + 1}. {s.title}
                 </a>
               </li>
             ))}
           </ol>
         </nav>
 
-        <article className="max-w-3xl">
+        <article className="min-w-0">
+          <PhoneContents title="On this page" items={sections.map((s) => ({ id: s.id, text: s.title }))} />
           {sections.map((s, i) => (
-            <section key={s.id} id={s.id} className="border-t border-line py-10 first:border-t-0 first:pt-0">
+            <section key={s.id} id={s.id} className={i ? "border-t border-line py-10" : "pb-10"}>
               <h2 className="text-[24px] font-bold tracking-tight">
-                <span className="mr-3 font-normal text-muted">{String(i + 1).padStart(2, "0")}</span>
-                {s.title}
+                {i + 1}. {s.title}
               </h2>
               <div className="legal mt-4 text-[16px] leading-[1.7] text-muted">{s.body}</div>
             </section>

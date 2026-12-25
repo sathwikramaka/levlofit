@@ -1053,22 +1053,25 @@ class _Compare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget side(_Json s, bool ok) {
+    // The left side is the better one, unless the book marks the panel neutral: then neither side gets a tick or a cross.
+    Widget side(_Json s, bool? ok) {
       final c = Theme.of(context).colorScheme;
-      final tone = ok ? _success(context) : c.error;
+      final tone = switch (ok) { true => _success(context), false => c.error, null => c.onSurfaceVariant };
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: 0.5))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-              child: Icon(ok ? LvIcons.check : LvIcons.x, size: 14, color: c.surface),
-            ),
-            const SizedBox(width: 10),
+            if (ok != null) ...[
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                child: Icon(ok ? LvIcons.check : LvIcons.x, size: 14, color: c.surface),
+              ),
+              const SizedBox(width: 10),
+            ],
             Expanded(child: Text(s['title'] as String, style: Theme.of(context).textTheme.titleMedium)),
           ]),
           const SizedBox(height: 12),
@@ -1084,8 +1087,9 @@ class _Compare extends StatelessWidget {
       );
     }
 
-    final good = side(b['do'] as _Json, true);
-    final bad = side(b['dont'] as _Json, false);
+    final neutral = b['neutral'] == true;
+    final good = side(b['do'] as _Json, neutral ? null : true);
+    final bad = side(b['dont'] as _Json, neutral ? null : false);
     return LayoutBuilder(
       builder: (context, box) => box.maxWidth > 520
           ? IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: good), const SizedBox(width: 12), Expanded(child: bad)]))

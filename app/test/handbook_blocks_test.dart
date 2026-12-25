@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/handbook.dart';
+import 'package:levlo/icons.dart';
 
 // Handbook v4 book-structure blocks (part opener, key points, up next) and the fallback for unknown blocks.
 
@@ -29,6 +30,22 @@ void main() {
     for (final p in ['First point.', 'Second point.', 'Third point.']) {
       expect(find.text(p), findsOneWidget);
     }
+  });
+
+  testWidgets('a comparison ticks its left side and crosses its right; a neutral one marks neither', (tester) async {
+    final block = {
+      't': 'compare',
+      'do': {'title': 'Fact', 'items': ['A larger serving keeps working for longer.']},
+      'dont': {'title': 'Myth', 'items': ['The body can only use 30 g.']},
+    };
+    await _show(tester, block);
+    double rowOf(IconData i) => tester.getCenter(find.byIcon(i)).dy;
+    expect(rowOf(LvIcons.check), closeTo(tester.getCenter(find.text('Fact')).dy, 4));
+    expect(rowOf(LvIcons.x), closeTo(tester.getCenter(find.text('Myth')).dy, 4));
+    await _show(tester, {...block, 'neutral': true});
+    expect(find.text('Fact'), findsOneWidget);
+    expect(find.byIcon(LvIcons.check), findsNothing);
+    expect(find.byIcon(LvIcons.x), findsNothing);
   });
 
   testWidgets('up next shows each linked chapter with its reason, not the slug', (tester) async {

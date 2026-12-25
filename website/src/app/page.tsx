@@ -9,7 +9,7 @@ import { Shelf } from "@/components/shelf";
 import { TodayChapter } from "@/components/today-chapter";
 import { Week } from "@/components/week";
 import { WeeksKept } from "@/components/weeks-kept";
-import { chapters } from "@/lib/handbook";
+import { chapters, spines } from "@/lib/handbook";
 
 const shots = [
   ["focus", "One set at a time", "The weight in big type, last time’s numbers under it, and the rest counting down.", "The workout screen: loaded squat, set 2 of 3 at 62.5 kg, a new best of 62.5 kg × 8 beside last time’s 60 kg × 8, with the rest timer running"],
@@ -55,7 +55,6 @@ const faqs = [
 ];
 
 export default function Home() {
-  const spines = chapters.map(({ slug, number, part, partTitle, title, minutes }) => ({ slug, number: Number(number), part, partTitle, title, minutes }));
   return (
     <main id="main" className="overflow-x-clip">
       <Hero />
@@ -117,18 +116,18 @@ export default function Home() {
 
       <section id="handbook" className="bg-surface" aria-labelledby="handbook-title">
         <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-20 sm:px-8 sm:pt-36">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <h2 id="handbook-title" className="section-title max-w-[12ch]">
-              {chapters.length} chapters of why.
-            </h2>
-            <p className="max-w-[40ch] text-[17px] leading-relaxed text-muted">
-              Training, food, recovery and habits in plain words, with sources named. Read it here or in the app.{" "}
-              <Link href="/handbook" className="font-semibold text-ink underline underline-offset-4">
-                Open the Handbook
-              </Link>
-            </p>
-          </div>
-          <div className="mt-14 sm:mt-20">
+          <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,380px)] lg:items-end lg:gap-20">
+            <div>
+              <h2 id="handbook-title" className="section-title max-w-[12ch]">
+                {chapters.length} chapters of why.
+              </h2>
+              <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted">
+                Training, food, recovery and habits in plain words, with sources named. Read it here or in the app.{" "}
+                <Link href="/handbook" className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
+                  Open the Handbook
+                </Link>
+              </p>
+            </div>
             <TodayChapter spines={spines} />
           </div>
           <div className="mt-10 sm:mt-12">

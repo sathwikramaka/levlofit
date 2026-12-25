@@ -112,7 +112,7 @@ Do:
 - Respect `prefers-reduced-motion` and system dark mode.
 
 Don't:
-- Gradients, a second accent colour, purple anything, pill-shaped buttons.
+- Gradients, a second accent colour, purple anything.
 - Fake reviews, fake metrics, customer counters, invented stats.
 - Emoji as icons, em dashes in product copy, vague hero lines.
 - AI stock photos, cursor effects, scroll-jacking.
@@ -127,6 +127,7 @@ Don't:
 - App reward moments (2026-11-30): a level-up or rank-up takes the whole screen in graphite, with one ring of short flat orange strokes bursting once as the level or badge lands; never a glow or confetti.
 - Website opening (2026-12-24): "Find your level" with the o of "your" missing and the ground tilted; the chalk bubble drops into its place and the ground swings to level, once, in 1.9 s (`find-level`, `drop`). Behind the words a 12 s film fills the opening: three phones with the real app on a balance, the chalk bubble rolling along it (a Blender scene with our own recordings, `media/hero-film`; nothing generated). It sits on flat Levlofit Orange, clear of the words, plays only on screen, can be paused, and is a still picture with reduced motion.
 - Website week (2026-12-24): seven days of the app's own messages pinned while the page scrolls at its own speed; the bubble runs along the week and the line tips on the day that is missed. Scroll-driven CSS moves the three gym screens and the food names. Without a script, scroll timelines or motion, everything is a plain page.
+- Website inner pages (2026-12-25): the Handbook, its chapters, privacy, terms, delete account and "not found" open on one flat field with a tilted lower edge and the bubble at its low end, as in the app: orange for the Handbook list and "not found", charcoal `#2A2A2E` in both themes for the rest (`field.tsx`, `.scene-bar`). A rail on the left lists the parts or sections; on a phone it is a folded list. In a chapter the bubble runs along the line under the header as you read, and the next chapter closes the page in large type. Website buttons are pills, fields keep radius 12.
 - App page titles (2026-12-01): on Workout, Diet, Progress, More and the tool pages the big title fades as the page scrolls and the same title settles into the top bar over the first 44 dp.
 - App tab changes (2026-12-01): fade through, 360 ms; the old tab fades out in the first third, the new one fades in while settling from 94 % scale.
 - Website details (2026-12-24): the live check opens on a person whose goal gets changed, its numbers count in 0.5 s; one spine per Handbook chapter, as tall as it is long to read; rank shields draw themselves on view; pressed buttons go to 0.96. Only transform and opacity move.

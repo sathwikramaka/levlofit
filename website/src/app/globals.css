@@ -43,6 +43,13 @@
   color-scheme: light; background: var(--bg); color: var(--ink);
 }
 
+/* The opening of an inner page: charcoal in both themes, so its edge shows on a white page and on a black one. */
+.scene-bar {
+  --bg: #2a2a2e; --surface: #2a2a2e; --surface-2: #3a3a3e; --ink: #f0eee9; --on-ink: #0e0e10;
+  --muted: #b9b5ae; --border: #46464b; --accent-text: #ff8a4c;
+  color-scheme: dark; background: var(--bg); color: var(--ink);
+}
+
 /* Theme toggle icon follows the active scheme without JS state. */
 .icon-sun { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .icon-sun { display: inline; } :root:not([data-theme="light"]) .icon-moon { display: none; } }
@@ -216,7 +223,7 @@ select.say option { background: var(--surface); color: var(--ink); font-size: 17
 .shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(66vw, 300px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
 .shots > * { scroll-snap-align: center; }
 @media (min-width: 1024px) {
-  .shots { grid-auto-columns: 1fr; overflow: visible; margin: 0; padding: 0; gap: 40px; }
+  .shots { grid-auto-columns: 1fr; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 40px; }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .shots > * { animation: pass linear both; animation-timeline: view(); }
@@ -280,6 +287,27 @@ select.say option { background: var(--surface); color: var(--ink); font-size: 17
 .weeks [data-kept="false"] .weeks-level { rotate: -11deg; }
 .weeks [data-kept="false"] .weeks-level span { left: 24%; background: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .js .weeks:not(.is-in) .weeks-level { rotate: -11deg; } }
+
+/* ---- Inner pages: one flat field, its lower edge tilted, the bubble resting at the low end ---- */
+.field { --tilt: 4.4vw; --at: 10; position: relative; padding-bottom: calc(var(--tilt) + 72px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tilt)), 0 100%); }
+.field-ball { position: absolute; left: calc(var(--at) * 1% - 20px); bottom: calc(var(--tilt) * var(--at) / 100); width: 40px; height: 40px; border-radius: 50%; background: var(--accent); }
+.field.scene-orange .field-ball { background: #f0eee9; }
+/* The next chapter answers it: the ground rises the other way. */
+.chapter-next { --tilt: 4.4vw; padding-block: calc(var(--tilt) + 72px) 72px; clip-path: polygon(0 0, 100% var(--tilt), 100% 100%, 0 100%); }
+.chapter-body > :first-child { border-top: 0; padding-top: 0; }
+/* The bubble runs along the line under the header as the chapter is read. */
+.read-track { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .read { view-timeline-name: --read; view-timeline-inset: 0px; }
+    .read-track { display: block; position: fixed; inset: 63px 0 auto; z-index: 41; overflow-x: clip; pointer-events: none; animation: read-in linear both; animation-timeline: --read; animation-range: contain 0% contain 6%; }
+    .read-track::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--ink); }
+    .read-track span { display: block; height: 14px; margin-top: -6px; animation: run linear both; animation-timeline: --read; animation-range: contain; }
+    .read-track span::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+    @keyframes read-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes run { to { transform: translateX(calc(100% - 14px)); } }
+  }
+}
 
 /* ---- Today's chapter ---- */
 .today-chapter { display: block; max-width: 34ch; min-height: 7.5rem; }

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // postMessage. Nothing is stored here.
 export default function VerifyPage() {
   return (
-    <main id="main" className="mx-auto max-w-xl px-4 pt-36 pb-28 sm:px-6">
+    <main id="main" className="mx-auto max-w-xl px-5 pt-36 pb-28 sm:px-6">
       <h1 className="text-[clamp(34px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.035em]">A quick check</h1>
       <p className="mt-4 text-[18px] text-muted">Levlofit makes sure every account belongs to a real person. This takes a few seconds.</p>
       <CaptchaCheck />

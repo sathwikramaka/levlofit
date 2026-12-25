@@ -208,7 +208,7 @@ export function Contact() {
               type="submit"
               tabIndex={open ? 0 : -1}
               disabled={state.kind === "sending"}
-              className="h-12 rounded-xl bg-accent text-[16px] font-bold text-on-accent transition-transform duration-300 ease-spring active:scale-[0.98] disabled:opacity-60"
+              className="press h-12 rounded-full bg-accent text-[16px] font-bold text-on-accent transition-transform duration-300 ease-spring active:scale-[0.98] disabled:opacity-60"
             >
               {state.kind === "sending" ? "Sending" : "Send message"}
             </button>
@@ -230,10 +230,10 @@ export function Contact() {
           </h3>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">What you typed has not been sent. It will be lost.</p>
           <div className="mt-6 flex justify-end gap-3">
-            <button type="button" tabIndex={confirm ? 0 : -1} onClick={() => setConfirm(false)} className="h-11 rounded-xl border border-ink px-4 text-[15px] font-semibold">
+            <button type="button" tabIndex={confirm ? 0 : -1} onClick={() => setConfirm(false)} className="press h-11 rounded-full border border-ink px-5 text-[15px] font-semibold">
               Keep writing
             </button>
-            <button type="button" tabIndex={confirm ? 0 : -1} onClick={reset} className="h-11 rounded-xl bg-danger px-4 text-[15px] font-semibold text-bg">
+            <button type="button" tabIndex={confirm ? 0 : -1} onClick={reset} className="press h-11 rounded-full bg-danger px-5 text-[15px] font-semibold text-bg">
               Discard
             </button>
           </div>

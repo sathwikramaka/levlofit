@@ -134,7 +134,7 @@ through the web app. People with medical conditions are told to involve a doctor
 - Levlofit AI answers in full depth for how and why questions, uses the supplement reference with the person's own
   list, and its live research adds MedlinePlus (US National Library of Medicine) to Europe PMC and Wikipedia.
 - Plan sheets name each move's target muscles and up to three other moves for the same muscles (any one does the job).
-- Levlofit AI receives the week as the Workout tab shows it and, for food chats, the day of meals last opened in Diet,
+- Levlofit AI receives the week as the Train tab shows it and, for food chats, the day of meals last opened in Food,
   and answers plan questions with tables (exercise, targets, sets and reps, rest; meal, foods, kcal and macros).
 - Settings: during a workout (keep screen on, rest length by move or 60 s to 3 min, sound and orange flash when rest
   ends, animations full, small or hidden). All kept on the phone.

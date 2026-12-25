@@ -15,7 +15,7 @@ export function TodayChapter({ spines }: { spines: Spine[] }) {
   const c = day === null ? null : spines[day % spines.length];
   return (
     <Link href={c ? `/handbook/${c.slug}` : "/handbook"} className="today-chapter group">
-      <span className="text-[16px] text-muted">{c ? `Today’s chapter, ${c.minutes} minutes` : "The Handbook"}</span>
+      <span className="text-[16px] text-muted">{c ? `Today’s chapter, ${c.minutes} ${c.minutes === 1 ? "minute" : "minutes"}` : "The Handbook"}</span>
       <span className="mt-1 block text-[clamp(24px,3vw,38px)] leading-[1.12] font-bold tracking-[-0.025em] underline decoration-transparent underline-offset-[6px] transition-colors duration-150 group-hover:decoration-accent">
         {c ? c.title : "Read a chapter"}
       </span>
