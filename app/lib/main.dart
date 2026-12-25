@@ -241,7 +241,8 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(padding: const EdgeInsets.fromLTRB(24, 32, 24, 24), children: staggered([
+            child: Column(children: [
+              Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(24, 32, 24, 24), children: staggered([
               const Align(alignment: Alignment.centerLeft, child: LevloMark(size: 48, animate: true)),
               const SizedBox(height: 20),
               Text('A few permissions', style: t.headlineMedium),
@@ -258,7 +259,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                         ? Text('On', style: t.labelLarge?.copyWith(color: c.tertiary))
                         : _asked
                             ? Text('Off. You can turn them on later in Reminders or in your phone settings.', style: t.labelLarge?.copyWith(color: c.tertiary))
-                            : FilledButton(
+                            : OutlinedButton(
                                 onPressed: () async {
                                   await Reminders.requestPermission();
                                   _asked = true;
@@ -271,9 +272,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 row(
                   Icons.alarm,
                   'Reminders on time',
-                  'So your coach\'s messages and your own reminders arrive on the minute. This is a system setting, not a pop-up: the button opens Android\'s '
-                      'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
-                      'possibly late, now and then by up to an hour, and some phones may hold them briefly to save battery either way.',
+                  'Switch Levlofit on in Android\'s Alarms & reminders page, then come back. Without it, messages can come up to an hour late.',
                   timing == ReminderTiming.exact
                       ? Text('On', style: t.labelLarge?.copyWith(color: c.tertiary))
                       : OutlinedButton(onPressed: Reminders.requestExactTiming, child: const Text('Open Alarms & reminders')),
@@ -282,9 +281,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   Text('Asked when needed', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
               row(Icons.lock_outline, 'Your data', 'Your plan, logs and photos are stored in your own account, protected so only you can read them. Delete your account any time from Profile.',
                   Text('Always on', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: _finish, child: const Text('Continue')),
-            ])),
+            ]))),
+              // Always in view: nothing on this page has to be allowed to go on.
+              Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 14), child: SizedBox(width: double.infinity, child: FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: c.secondary, foregroundColor: c.onSecondary, minimumSize: const Size(64, 54)),
+                onPressed: _finish,
+                child: const Text('Continue'),
+              ))),
+            ]),
           ),
         ),
       ),

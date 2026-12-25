@@ -102,6 +102,8 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261222950000_handbook_a2z_round5 | 2026-12-23 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-23, chapters 87 to 89; checks in RELEASE_RECORD.md |
 | 20261225100000_handbook_leg_press_correction | 2026-12-25 through `supabase db query --linked --project-ref`, history not written | Applied 2026-12-25, chapters 2, 11, 14, 16, 18, 26, 30 and 48; checks in RELEASE_RECORD.md |
 | 20261225200000_foods_fdc_everyday | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: 572 foods before, 578 after, the other 572 unchanged (same hash). Live foods: 509 IFCT, 16 Levlofit home recipes, 53 USDA |
+| 20261225300000_gain_weight_goal | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: three checks widened and read back; profiles and plan_changes rows unchanged (same hash) |
+| 20261225400000_checkin_reviews | 2026-12-26 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-26: one check widened and read back; coach_checkins rows unchanged (same hash) |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -223,7 +225,11 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-12-25
+## Pending production items (0), updated 2026-12-26
+
+20261225400000_checkin_reviews (checklist 3.7az): applied 2026-12-26 (RELEASE_RECORD.md). Widens one check, no data. Before coach-chat, which comes before the app.
+
+20261225300000_gain_weight_goal (checklist 3.7ay): applied 2026-12-25 (RELEASE_RECORD.md). Widens three checks, no data. Before generate-plan 3.12.0 and coach-chat, which come before the app.
 
 20261225200000_foods_fdc_everyday (checklist 3.7ax): applied 2026-12-25 through `supabase db query --linked --project-ref` (history not written; RELEASE_RECORD.md). Data only: inserts six USDA foods for the diary search (firm tofu, hung curd, peanut butter, white bread, whole wheat bread, egg whites), `on conflict (code) do nothing`. Diary only, so no plan changes. Rollback: delete those six codes (no food_log or recipe_items row may use them first).
 

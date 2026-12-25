@@ -80,7 +80,7 @@ void main() {
     Reminders.timingOverride = () async => ReminderTiming.inexact;
     await show(tester);
     expect(find.text('Reminders on time'), findsOneWidget);
-    expect(find.textContaining('system setting, not a pop-up'), findsOneWidget);
+    expect(find.textContaining('Alarms & reminders page, then come back'), findsOneWidget);
     expect(find.text('Open Alarms & reminders'), findsOneWidget);
   });
 

@@ -1,6 +1,6 @@
 # Levlofit: App Flow
 
-Last updated: 2026-12-25, for release 1.2.3. 2026-12-25 (live since release 1.2.3): sign-up asks when they usually train (same page as days and minutes); a morning, workout or missed-session message opens Today, and its Start or Only 25 min button opens the session itself. 2026-12-22 (live that day; the app parts live since release 1.2.3): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part live since release 1.2.3): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards live since release 1.2.3): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, live since release 1.2.3): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts live since release 1.2.3): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-25 (live as coach-chat v107): the coach's first week. 2026-12-24 (live since release 1.2.3): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, live since release 1.2.3): the app redesign, see `docs/design/APP_REDESIGN_2027.md`. 2026-12-25 (branch `levlo/app-redesign`, live since release 1.2.3): the pages behind You, the libraries and the exercise page in the new style. 2026-12-25 (website, waits for its next release): the menu's Handbook link opens the chapter list, which has links to its seven parts, today's chapter and search; each chapter ends with the next one; the site search only lists places that exist. 2026-12-25 (branch `levlo/first-day-coach`, live since release 1.2.3): the first day walked as four new people; the kitchen question, the week and timeline on the plan page, and the condition and kitchen lines on the Food tab. 2026-12-25: "Add photos" on the coach's card opens Progress at its photos; Food with kidney disease shows the way to a renal dietitian and the diary.
+Last updated: 2026-12-26, for release 1.2.3. 2026-12-26 (server part and website live that day, the app parts not released): weekly and monthly coach reviews; the daily check-in and the profile button moved. See `docs/content/ONBOARDING_COACH_AUDIT.md` and `docs/design/USABILITY_AUDIT_2026_12.md`. 2026-12-25 (in code, not live): eight main goals at sign-up with Gain weight, see `docs/content/ONBOARDING_COACH_AUDIT.md`. 2026-12-25 (live since release 1.2.3): sign-up asks when they usually train (same page as days and minutes); a morning, workout or missed-session message opens Today, and its Start or Only 25 min button opens the session itself. 2026-12-22 (live that day; the app parts live since release 1.2.3): coach-like intake, log-driven check-ins, coach brief and live web search. 2026-12-23 (full audit; server part live as coach-chat v78, app part live since release 1.2.3): an emergency message is answered before any limit or missing plan, with the numbers for the phone's country; other health problems get only a see-a-doctor reply; unticking a set offline keeps it ticked. 2026-12-23 (live in coach-chat v84; the cards live since release 1.2.3): the food talk on day one and about every 4 weeks. 2026-12-24 (branch `levlo/coach-moments`, live since release 1.2.3): the coach writes first, see `COACH_MOMENTS.md`. Keep current: see "Keeping these documents current" in `CLAUDE.md`. 2026-12-24 (live in coach-chat v89; app parts live since release 1.2.3): hostel kitchens, food questions after a sore joint, the faults of the v88 live test. 2026-12-25 (live as coach-chat v107): the coach's first week. 2026-12-24 (live since release 1.2.3): faults of the small-screen walk of the release build. 2026-12-24 (branch `levlo/app-redesign`, live since release 1.2.3): the app redesign, see `docs/design/APP_REDESIGN_2027.md`. 2026-12-25 (branch `levlo/app-redesign`, live since release 1.2.3): the pages behind You, the libraries and the exercise page in the new style. 2026-12-25 (website, waits for its next release): the menu's Handbook link opens the chapter list, which has links to its seven parts, today's chapter and search; each chapter ends with the next one; the site search only lists places that exist. 2026-12-25 (branch `levlo/first-day-coach`, live since release 1.2.3): the first day walked as four new people; the kitchen question, the week and timeline on the plan page, and the condition and kitchen lines on the Food tab. 2026-12-25: "Add photos" on the coach's card opens Progress at its photos; Food with kidney disease shows the way to a renal dietitian and the diary.
 
 ## 1. First run
 
@@ -18,20 +18,20 @@ answer "please update".
 
 ## 2. Onboarding (`onboarding.dart`)
 
-Day one asks only what the first plan and safety need (2026-12-22, pull request): 10 questions, then the plan.
+Day one asks only what the first plan and safety need (2026-12-22, pull request): 9 or 10 questions, then the plan.
 
 1. Name
-2. Main goal, from 12, "Lose fat" (General fitness with a cut, the weight question then comes answered), or the "Strength + running" preset (Strength main, Running extra)
+2. Main goal (2026-12-25, in code): eight tiles, all visible without scrolling: Lose fat, Gain muscle, Gain weight, Lose fat and gain muscle, Get stronger, Strength + running, Get fit and healthy, Keep my weight; the sports below, under "Or a sport". Editing goals later shows the same tiles and saves the weight aim with them
 3. Experience in each goal
-4. Body: year of birth (18 to 80), sex, height, weight
-5. Weight aim in plain words: lose fat, gain muscle, both slowly, keep my weight, just feel better
+4. Body: year of birth (18 to 80), sex, height (cm, or feet and inches), weight
+5. Weight aim in plain words, only when the main goal does not say it (Get stronger, Strength + running, a sport)
 6. Schedule: days a week, minutes, and the day outside training (it sets the calories)
-7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; kidney disease, PCOS, cholesterol and gut problems for the food; optional pain line
+7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth, and weight lost without trying when BMI is under 18.5 or the goal is Gain weight; kidney disease, PCOS, cholesterol and gut problems for the food; optional pain line
 8. Equipment
 9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), the region's food they eat most, allergies and foods to avoid
 10. Kitchen: a home kitchen, or what they have ("Nothing to cook with" too), and the meals a hostel or PG mess gives. Nothing is preselected
 11. Build: `generate-plan` saves the plan in one transaction
-12. Review: kcal, protein range and days; **your week** (each training day), **what to expect** (weekly weight range when there is a weight aim, and
+12. Review: what they burn, what they eat and what to do this week in two or three sentences; kcal, protein range and days; **your week** (each training day), **what to expect** (weekly weight range when there is a weight aim, and
     the plan's own expectations), **your first step** and when to move on; then what the plan changed and why, sources behind a tap
 
 Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, sleep,
@@ -43,7 +43,8 @@ check).
 
 A card on Today under today's session, only when the person's logs give the coach a reason; at most one a day.
 Answer opens a sheet of at most 3 questions (the food talk has 4, the quick test lists its tests); Not now hides it (the health check has
-none). An answer that changes the plan rebuilds it, then the card says what changed.
+none). After Save the coach's reply is read in the same sheet ("From your coach", Got it, and at most one next step); the last review's
+reply also stands on Progress under the week's report. An answer that changes the plan rebuilds it.
 
 | Check-in | Raised when |
 |---|---|
@@ -63,6 +64,8 @@ none). An answer that changes the plan rebuilds it, then the card says what chan
 | Busier than the plan | The plan-fit rule: 3 full weeks below the plan |
 | Nothing logged | About 3 planned sessions with nothing logged; at most 2 nudges, then quiet |
 | Welcome back | A session logged after 14 or more days away |
+| Week with the coach (next release) | Sunday to Wednesday, about the Monday-to-Sunday week just ended, when something was logged in it; at most 4 questions and one offer |
+| Month with the coach (next release) | Every fourth week in place of the weekly one: also waist, photo and whether the plan is doable; every third one asks whether the goal is still right |
 | Health check | An answer that said unwell, injured or pregnant, or every 60 sessions |
 
 ## 3. Main navigation
@@ -75,8 +78,9 @@ Coach is Levlofit AI. Its chat stays as it was left when another tab opens, with
 from another page ("I am unwell", recipes) opens the Coach tab in a new chat; during a session or a body check the chat opens over
 the screen instead. System back closes the list of chats first, then goes to Today.
 
-**You** (the avatar on Today): profile on top, then learn (Handbook, Exercise library, Glossary); training (Protocol, Hybrid
-training, Calendar, Habits); food and body (Food diary, Food library, Water, BMI calculator); app (Reminders, Settings).
+**You** (the ringed picture in the top right corner of all five tabs; before the next release on Today only): profile on top, then plan and
+app (Your plan, Reminders, Settings); learn (Handbook, Exercise library, Glossary); training (Hybrid training, Calendar, Habits); food
+and body (Food diary, Food library, Water, BMI calculator). "Your plan" was called Protocol.
 
 ## 4. Today
 
@@ -101,7 +105,8 @@ Order below the steps: safety note first when a doctor is needed, then the coach
 |---|---|
 | Start workout | Workout screen: one move at a time ─> set weight and reps, **Set done** (a lift's sets are saved one by one; ticks on other moves are kept on the phone until Finish, for the same session within 4 hours) ─> rest ─> the next set or move by itself. Tap a set to correct or undo it; Next move skips; Plates opens the calculator; the list of all moves is below. "Every set is done" ─> Finish and log session (Finish at the top asks first when sets are left) ─> how it went (effort, pain) ─> session recap (minutes, sets, lifted, bests, muscles worked, EXP) ─> Share or Done |
 | Run day with a strength add-on | Today card and plan sheet: the add-on first, then "Then: <run>"; session screen: "Lift first, then run" note, strength warm-up, the add-on moves, "Then: main session", the run |
-| Step: tick | Move logs the planned session (removing it asks first); Eat ticks the protein habit; Recover opens three ways: slept, stretched, or the check-in |
+| Step: tick | Move logs the planned session (removing it asks first); Eat ticks the protein habit; Recover opens two ways: slept or stretched |
+| "How is today going?" (under the steps) | The daily check-in: training, food, energy, sleep, soreness, note; reads "Saved. Tap to change it." afterwards and counts as Recover |
 | Step: tap the row | Move ─> Train; Eat ─> Food; Recover ─> check-in |
 | Profile button | You |
 | Progress: Play your week | Story cards (sessions, lifts, check-ins, level, next step); tap left or right, hold to pause, Share this; closes after the last |
@@ -148,9 +153,9 @@ plate key ─> Build my plate ─> notes ─> targets and protein foods ─> rec
 - **Session:** exercises first; warm-up and cooldown fold away.
 - **Progress:** the lift that grew most since the start with its line ─> three more lifts ─> weeks kept ─> last week's report (Share as a picture; on Sundays the week now ending; not shown for a week that ended before the account was created) with "Play your week as a story" ─> folded: training days since joining, weight and measurements, photos and body check ─> this week's days and minutes, steps where the phone supports them, level and EXP, and the 66-day challenge.
 - **Calendar:** tap a day to log or remove training, or edit its length, effort and pain.
-- **Protocol:** days, minutes, weekdays, time, equipment, goal, activity, water; saving rebuilds the plan.
+- **Your plan** (Protocol until 1.2.3): days, minutes, weekdays, time, equipment, goal, activity, water; saving rebuilds the plan.
 - **Hybrid training** (You, Training; also from Train): hybrid week strip, balance card, then "What the research says", "Levlofit tips", "Safety", "Go deeper in the Handbook" (six chapters) and "Sources". Without both kinds of goal the top is one action, "Add running to my plan", "Add strength to my plan" or "Switch to Strength + running", which opens Edit goals with those goals; nothing changes until Update my plan. A goal waiting for a level shows when it starts.
-- **Coach:** chats, memory, edit and regenerate; proposals (swap, lighter day, moved session, plan change for any Protocol setting or supplement, meal log) apply
+- **Coach:** chats, memory, edit and regenerate; proposals (swap, lighter day, moved session, plan change for any setting in Your plan or supplement, meal log) apply
   only after the person confirms.
 - **Food diary:** day, meal, search or barcode, grams with a raw-weight warning; edit, remove, recipes.
 - **Settings** (its own row in You, not inside Profile): theme, during a workout (screen on, rest, sound, flash, animations), (light by default), support, feedback, glossary, notifications (coach messages, quiet hours, own reminders), data use, privacy, licences.

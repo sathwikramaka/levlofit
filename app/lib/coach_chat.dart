@@ -129,9 +129,10 @@ final CoachApi supabaseCoach = (
 );
 
 class CoachScreen extends StatefulWidget {
-  const CoachScreen({super.key, this.prompt, this.inTab = false, this.api, this.memory, this.swaps});
+  const CoachScreen({super.key, this.prompt, this.inTab = false, this.trailing, this.api, this.memory, this.swaps});
   final String? prompt;
   final bool inTab; // the Coach tab: nothing to close, and questions come from [coachAsk]
+  final Widget? trailing; // the profile button, in the same corner as on the other tabs
   final CoachApi? api; // tests only; the app uses Supabase
   final MemoryApi? memory; // tests only
   final SwapApi? swaps; // tests only
@@ -425,7 +426,7 @@ class _CoachScreenState extends State<CoachScreen> {
         actions: [
           IconButton(tooltip: 'New chat', icon: const Icon(LvIcons.notePencil, size: 22), onPressed: _busy ? null : () => _openThread(null)),
           if (!widget.inTab) IconButton(tooltip: 'Close', icon: const Icon(LvIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
-          const SizedBox(width: 4),
+          if (widget.trailing case final you?) Padding(padding: const EdgeInsets.only(left: 4, right: 12), child: you) else const SizedBox(width: 4),
         ],
       ),
       body: Column(children: [

@@ -20,6 +20,8 @@ final _names = [
   (RegExp('([Oo])pen (?:the )?${_b}More$_b(?: tab)?'), r'$1pen **Today**, tap your picture'),
   (RegExp('\\b(?:in|on|under) the ${_b}More$_b tab'), 'behind your picture on **Today**'),
   (RegExp('\\b(?:in|on|under) ${_b}More$_b(?=[,.;:)]|\$| tab)'), 'behind your picture on **Today**'),
+  // The plan's settings were a page called Protocol until 1.2.3.
+  (RegExp('\\b([Oo]pen|[Ii]n|[Uu]nder|[Tt]o|[Ff]rom|[Vv]ia) (?:the )?(\\*\\*)?Protocol\\b(\\*\\*)?(?: (?:tab|page|screen)\\b)?'), r'$1 $2Your plan$3'),
   // Then the plain names, only where a tab is meant ("a diet", "workout" and "Workout 1" stay).
   (RegExp('(\\*\\*|\\b)Workout(\\*\\*)?(?= tab)'), r'$1Train$2'),
   (RegExp('(\\*\\*|\\b)Diet(\\*\\*)?(?= tab)'), r'$1Food$2'),

@@ -116,6 +116,7 @@ class LevelPage extends StatefulWidget {
     required this.children,
     this.controller,
     this.live = false,
+    this.small = false,
   });
   final LevelTone tone;
   final double off;
@@ -129,6 +130,7 @@ class LevelPage extends StatefulWidget {
   final Widget? banner; // above everything, such as "no connection"
   final List<Widget> children;
   final ScrollController? controller;
+  final bool small; // a smaller title, where the answers below matter more than the point on top (sign-up)
   final bool live; // read the title out when it changes in place, as onboarding's questions do
 
   @override
@@ -187,7 +189,7 @@ class _LevelPageState extends State<LevelPage> {
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Semantics(container: true, header: true, liveRegion: widget.live, child: Text(widget.title, style: t.headlineMedium?.copyWith(fontSize: 32, height: 1.06, color: ink))),
+                          Semantics(container: true, header: true, liveRegion: widget.live, child: Text(widget.title, style: t.headlineMedium?.copyWith(fontSize: widget.small ? 26 : 32, height: 1.06, color: ink))),
                           if (widget.subtitle case final s?) ...[
                             const SizedBox(height: 10),
                             Text(s, style: t.bodyMedium?.copyWith(height: 1.42, color: ink)),

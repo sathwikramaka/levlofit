@@ -367,6 +367,7 @@ ThemeData _build(ColorScheme c, Color bg) {
       ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     inputDecorationTheme: InputDecorationTheme(
+      errorMaxLines: 3, // a narrow field (height, weight) says the whole sentence
       filled: true,
       fillColor: c.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

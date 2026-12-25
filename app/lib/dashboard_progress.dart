@@ -25,18 +25,26 @@ double? weeklyTrendPct(List<({DateTime day, double kg})> points) {
 }
 
 /// The verdict: is the scale moving the way the plan intends?
-/// Cut 0.5 to 1 % a week (ISSN, Aragon 2017); lean gain 0.25 to 0.5 % a week (Iraki 2019); otherwise steady.
+/// Cut 0.5 to 1 % a week (ISSN, Aragon 2017); lean gain 0.25 to 0.5 % a week (Iraki 2019); otherwise steady. A weight
+/// gain aims in kg, so its range in % is the plan's own ([band], timeline.weightChange.percentPerWeek).
 @visibleForTesting
-({String title, String detail}) verdict(String? weightGoal, double? pct) {
+({String title, String detail}) verdict(String? weightGoal, double? pct, {List<dynamic>? band}) {
   if (pct == null) return (title: 'Not enough data yet', detail: 'Weigh in at least 3 times over 2 weeks and the trend appears here.');
   final rate = '${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(2)} % of body weight a week';
+  final (lo, hi) = band != null && band.length == 2 && band.every((x) => x is num) ? ((band[0] as num).toDouble(), (band[1] as num).toDouble()) : (0.3, 1.1);
   return switch (weightGoal) {
     'cut' || 'lose' => pct > -0.5
         ? (title: 'Slower than planned', detail: '$rate. A cut aims for 0.5 to 1 %. Check portions and daily steps before eating less.')
         : pct < -1.0
             ? (title: 'Faster than planned', detail: '$rate. Faster than 1 % risks muscle. Consider eating a little more.')
             : (title: 'On track', detail: '$rate, inside the 0.5 to 1 % range for a cut.'),
-    'bulk' || 'gain' => pct < 0.25
+    'bulk' || 'gain' when pct < -0.25 => (title: 'Going down', detail: '$rate, while your plan adds food. If you eat to the plan and still lose weight, see a doctor.'),
+    'gain' => pct < lo
+        ? (title: 'Slower than planned', detail: '$rate. Your plan aims for $lo to $hi %. Add a snack before you make your plates bigger.')
+        : pct > hi
+            ? (title: 'Faster than planned', detail: '$rate. Your plan aims for $lo to $hi %. Faster adds mostly fat.')
+            : (title: 'On track', detail: '$rate, inside the $lo to $hi % your plan aims for.'),
+    'bulk' => pct < 0.25
         ? (title: 'Slower than planned', detail: '$rate. A lean gain aims for 0.25 to 0.5 %.')
         : pct > 0.5
             ? (title: 'Faster than planned', detail: '$rate. Above 0.5 % adds mostly fat for most people.')
@@ -94,6 +102,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
   List<_Json> _sets = [];
   Map<DateTime, DayFood>? _food; // logged food per day, last 14 days, for the weekly report; null when the read failed
   Set<DateTime>? _checkinDays; // same window; null when the read failed
+  _Json? _coach; // the coach's last weekly or monthly reply
   List<_Photo> _photos = [];
   String? _error;
   bool _uploading = false;
@@ -126,6 +135,8 @@ class _ProgressScreenState extends State<_ProgressScreen> {
         };
       }().then<Map<DateTime, DayFood>?>((r) => r, onError: (_) => null);
       final checkinRead = supabase.from('daily_checkins').select('day').gte('day', since).limit(20).then<List<_Json>?>((r) => r, onError: (_) => null);
+      final coachRead = supabase.from('coach_checkins').select('answers, answered_at').inFilter('kind', ['weekly_review', 'monthly_review'])
+          .not('answered_at', 'is', null).order('answered_at', ascending: false).limit(1).maybeSingle().then<_Json?>((r) => r, onError: (_) => null);
       final [logs, body, photos, sets] = await Future.wait([
         supabase.from('workout_logs').select('performed_on, duration_min').eq('user_id', _uid).order('performed_on', ascending: true).limit(2000),
         supabase.from('body_metrics').select().eq('user_id', _uid).order('measured_on', ascending: true).limit(730),
@@ -136,6 +147,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
       ]);
       final food = await foodRead;
       final checkins = await checkinRead;
+      final coach = await coachRead;
       // Private bucket: each photo gets a short-lived signed link.
       final urls = <String, String>{
         if (photos.isNotEmpty)
@@ -148,6 +160,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
         _body = body;
         _sets = sets;
         _food = food;
+        _coach = coach;
         _checkinDays = checkins == null ? null : {for (final r in checkins) DateTime.parse(r['day'] as String)};
         _photos = [
           for (final p in photos) (id: p['id'] as String, path: p['path'] as String, day: DateTime.parse(p['taken_on'] as String), url: urls[p['path']]),
@@ -357,6 +370,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
         sets: _sets,
         food: _food,
         checkinDays: _checkinDays,
+        coach: _coach,
         photos: _photos,
         photosOpen: _photosOpen,
         uploading: _uploading,
@@ -524,8 +538,9 @@ class _WeeksKept extends StatelessWidget {
 
 /// A part of the page that stays closed until someone wants it.
 class _Closed extends StatelessWidget {
-  const _Closed({required this.title, this.open = false, required this.children});
+  const _Closed({required this.title, this.fact, this.open = false, required this.children});
   final String title;
+  final String? fact; // what matters inside, readable without opening it
   final bool open;
   final List<Widget> children;
 
@@ -539,6 +554,7 @@ class _Closed extends StatelessWidget {
       shape: children.last is _Tile ? const Border() : Border(bottom: line), // a part ends with its own line
       collapsedShape: Border(bottom: line),
       title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      subtitle: fact == null ? null : Text(fact!, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       children: children,
     );
   }
@@ -552,6 +568,7 @@ List<Widget> _progressBody(
   List<_Json> sets = const [],
   Map<DateTime, DayFood>? food = const {},
   Set<DateTime>? checkinDays = const {},
+  _Json? coach,
   required List<_Photo> photos,
   bool photosOpen = false,
   required bool uploading,
@@ -580,7 +597,7 @@ List<Widget> _progressBody(
       if (b['weight_kg'] != null) (day: DateTime.parse(b['measured_on'] as String), kg: (b['weight_kg'] as num).toDouble()),
   ];
   final trend = weeklyTrendPct([for (final w in weights) if (now.difference(w.day).inDays <= 42) w]);
-  final v = verdict(plan['weightGoal'] as String?, trend);
+  final v = verdict(plan['weightGoal'] as String?, trend, band: ((plan['timeline'] as Map?)?['weightChange'] as Map?)?['percentPerWeek'] as List?);
   final change = weights.length > 1 ? weights.last.kg - weights.first.kg : null;
   final lifts = liftProgress(sets);
   final fat = body.lastWhere((b) => b['body_fat_pct'] != null, orElse: () => const {})['body_fat_pct'];
@@ -651,13 +668,21 @@ List<Widget> _progressBody(
       onShare: report.done == 0 ? null : () => showShareSheet(context, weekShareCard(report, streakWeeks: weekStreak(days, monday, perWeek).weeks),
           fileName: 'levlofit-week.png', text: 'My week on Levlofit'),
     ),
+    if (((coach?['answers'] as Map?)?['reply'], coach?['answered_at']) case (final String reply, final String at)) ...[
+      const SizedBox(height: 26),
+      LevelHeading('From your coach', fact: '${DateTime.parse(at).toLocal().day} ${_monthNames[DateTime.parse(at).toLocal().month - 1]}'),
+      Text(newTabNames(reply), style: t.bodyLarge),
+      const SizedBox(height: 14),
+    ],
     const SizedBox(height: 12),
     if (logs.isNotEmpty)
       _Closed(title: joined == null ? 'Your training days, last 12 months' : 'Your training days since you joined', children: [
         ActivityHeatmap(minutes: minutesByDay(logs), today: _day(now), since: joined),
       ]),
-    // Weight waits until someone wants it: it moves with water and food, and it is not what the page is about.
-    _Closed(title: 'Weight and measurements', children: [
+    // Weight waits until someone wants it: it moves with water and food. With a goal to lose or gain, the closed row says how it goes, in words, never the number (usability audit 2026-12-25).
+    _Closed(title: 'Weight and measurements', fact: !const {'cut', 'bulk', 'gain'}.contains(plan['weightGoal'])
+        ? null
+        : weights.isEmpty ? 'No weigh-in yet. 2 or 3 mornings a week are enough.' : v.title, children: [
       _Tile(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Weight trend, last 6 weeks', style: t.titleSmall),

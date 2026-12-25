@@ -23,7 +23,7 @@ Pain? painFromNotes(String? notes) {
 typedef SessionLog = ({DateTime day, int? rpe, Pain? pain});
 
 /// One coaching note for today, most important first.
-enum AdviceKind { pain, returning, hardLast, deload }
+enum AdviceKind { pain, returning, hardLast }
 
 typedef Advice = ({AdviceKind kind, String text});
 
@@ -33,26 +33,8 @@ const longBreakDays = 14;
 /// An effort of this or more (out of 10) last time means holding the weight, not adding.
 const veryHardRpe = 9;
 
-/// After this many weeks in a row with training, suggest a lighter week; sooner if recent sessions felt hard.
-const deloadAfterWeeks = 8;
-const deloadAfterWeeksIfHard = 6;
-const hardAverageRpe = 8.0;
-
 DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime _monday(DateTime d) => _date(d).subtract(Duration(days: d.weekday - 1));
-
-/// Weeks in a row, ending with this week or last week, that each have at least one session.
-int trainingWeeksInARow(List<SessionLog> history, DateTime today) {
-  final weeks = {for (final s in history) _monday(s.day)};
-  var week = _monday(today);
-  if (!weeks.contains(week)) week = week.subtract(const Duration(days: 7));
-  var n = 0;
-  while (weeks.contains(week)) {
-    n++;
-    week = week.subtract(const Duration(days: 7));
-  }
-  return n;
-}
 
 /// Notes for today's session from earlier sessions (any order; today's own log is ignored).
 List<Advice> sessionAdvice(List<SessionLog> history, DateTime today) {
@@ -72,15 +54,6 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today) {
     out.add((kind: AdviceKind.returning, text: 'Your last session was $gap days ago. Start lighter than last time and build back up over the next sessions.'));
   } else if ((last.rpe ?? 0) >= veryHardRpe) {
     out.add((kind: AdviceKind.hardLast, text: 'Your last session felt very hard (${last.rpe} out of 10). Keep the same weights today rather than adding.'));
-  }
-  final weeks = trainingWeeksInARow(past, day);
-  final recent = past.take(3).map((s) => s.rpe).whereType<int>().toList();
-  final hard = recent.length == 3 && recent.reduce((a, b) => a + b) / 3 >= hardAverageRpe;
-  if (gap <= longBreakDays && (weeks >= deloadAfterWeeks || (weeks >= deloadAfterWeeksIfHard && hard))) {
-    out.add((
-      kind: AdviceKind.deload,
-      text: 'You have trained $weeks weeks in a row${hard ? ' and recent sessions felt hard' : ''}. Consider a lighter week: fewer sets, same moves.',
-    ));
   }
   return out;
 }

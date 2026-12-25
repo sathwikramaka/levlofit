@@ -107,7 +107,7 @@ WeekReport weeklyReport({
       ),
     _ when done * 2 < planned => (
         'You logged $done of $planned planned sessions.',
-        'If $planned days a week is hard to fit, you can lower training days in Protocol. A plan you can keep beats a bigger one.',
+        'If $planned days a week is hard to fit, you can lower training days in Your plan. A plan you can keep beats a bigger one.',
       ),
     _ => ('You logged $done of $planned planned sessions.', 'Choose fixed days for your sessions this week and set a workout reminder.'),
   };

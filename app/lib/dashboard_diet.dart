@@ -321,6 +321,7 @@ class _DietScreenState extends State<_DietScreen> {
       off: head.off,
       band: head.band ? (from: 0.42, to: 0.62) : null,
       leading: _back(context, LevelTone.food.ink),
+      trailing: _BackScope.profileOf(context),
       kicker: today ? 'Food today' : 'Food on $daySheet',
       title: head.title,
       subtitle: head.line,
@@ -668,7 +669,7 @@ class _DietScreenState extends State<_DietScreen> {
 @visibleForTesting
 ({String title, String line, double off, bool band}) foodHead({String? day, required int meals, required double kcal, required double protein, required double target, double? eaten, required double left, bool plain = false}) {
   final low = (target * minProteinShare).round();
-  final range = 'Enough for you is about $low to ${target.round()} g.';
+  final range = 'Enough protein for you is about $low to ${target.round()} g.';
   final n = '${_count(meals)} ${meals == 1 ? 'meal' : 'meals'}';
   if (day != null) return (title: '$n for $day', line: 'About ${kcal.round()} kcal and ${protein.round()} g protein across the day.', off: 0, band: false);
   if (plain) return (title: '$n planned today', line: 'Eat them when it suits you. Swap what you do not like.', off: 0, band: false);

@@ -145,8 +145,9 @@ class _PlateMealCardState extends State<PlateMealCard> {
                   ]),
                 )
               else if (widget.onAte != null)
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size(64, 46), padding: const EdgeInsets.symmetric(horizontal: 20)),
+                // Outlined: it stands under every meal, and the page's one main action is on top.
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48), padding: const EdgeInsets.symmetric(horizontal: 20)),
                   onPressed: _busy
                       ? null
                       : () async {

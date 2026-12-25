@@ -5,6 +5,7 @@
 import { ASSUMED, dishFits, eatsOut, howTo, type Kitchen, makeable, ON_HEAT } from './kitchen.ts';
 import { restrictedMentions, SHEET_MEALS_MAX } from './coach-context.ts';
 import { cellsOf, NUTRIENT, SUPPLEMENT_SAFETY_LINE, withoutEmptyHeadings } from './red-flags.ts';
+import { weightDirection } from './plan-engine.ts';
 
 const MACROS = ['kcal', 'protein_g', 'carb_g', 'fat_g'] as const;
 type Macro = (typeof MACROS)[number];
@@ -978,7 +979,7 @@ export function compareAnswer(message: string, facts: FoodFacts, l: Limits): str
   const [hi, lo] = dense(items[0]) >= dense(items[1]) ? items : [items[1], items[0]], name = (i: Item) => i.food.name.replace(/ \(.*/, ''), close = dense(hi) - dense(lo) < 1.5 || dense(lo) > dense(hi) * 0.8, cap = (s: string) => s[0].toUpperCase() + s.slice(1);
   const [most, least] = of(items[0], 'protein_g') / items[0].amount >= of(items[1], 'protein_g') / items[1].amount ? items : [items[1], items[0]], hundred = (i: Item) => tidy((of(i, 'protein_g') / i.amount) * 100), grams = items.every((i) => i.food.unit === 'g');
   const lead = l.conditions ? 'With the health condition you saved, which one suits you, and how much of it, is a question for your doctor or dietitian. These are the figures to take along.' : grams && /\bprotein\b/i.test(message) ? `${name(most)} has more: about ${hundred(most)} g of protein in 100 g, against ${hundred(least)} g in ${name(least)}.${!close && hi !== most ? ` But for the same calories, ${name(hi)} gives you more.` : ''}` : close ? `On protein they are about equal, for the same calories. So let taste, price and how full it keeps you decide.` : `For protein, ${name(hi)}: about ${tidy(dense(hi))} g for every 100 kcal, against ${tidy(dense(lo))} g from ${name(lo)}. Both can fit into your day.`;
-  const end = l.conditions ? 'The portion counts more than the choice. Until you have asked, keep it small and the same each time.' : l.weightGoal === 'cut' ? 'You want to lose fat, so the amount on the plate counts more than the choice between the two. Measure it.' : l.weightGoal === 'bulk' ? 'You want to gain, so the calories help you, and you can use both.' : 'The amount on the plate counts more than the choice between the two.';
+  const end = l.conditions ? 'The portion counts more than the choice. Until you have asked, keep it small and the same each time.' : l.weightGoal === 'cut' ? 'You want to lose fat, so the amount on the plate counts more than the choice between the two. Measure it.' : weightDirection(l.weightGoal) === 'gain' ? 'You want to gain, so the calories help you, and you can use both.' : 'The amount on the plate counts more than the choice between the two.';
   return [cap(lead), '', 'One usual portion has:', '', ...items.map((i) => `- **${label(i)}**: about ${tidy(of(i, 'kcal'))} kcal, ${tidy(of(i, 'protein_g'))} g of protein, ${tidy(of(i, 'carb_g'))} g of carbs and ${tidy(of(i, 'fat_g'))} g of fat`), '', end, '', `*Food figures are from the app's food data: ${sourcesOf(items.map((i) => i.food), facts).join('; ')}.*`].join('\n');
 }
 
@@ -1054,7 +1055,7 @@ function build(rows: Row[], heads: string[], restHeads: string[], isList: boolea
   }
   if (day && l.proteinG && l.kcal) {
     const gap = l.proteinG - sums[1], overBy = Math.round(sums[0] - l.kcal);
-    notes.push(`This day has about ${sums[0].toLocaleString('en-US')} kcal and ${sums[1]} g of protein; your plan's targets are ${l.kcal.toLocaleString('en-US')} kcal and ${l.proteinG} g.${overBy > l.kcal * 0.1 ? ` It is about ${overBy.toLocaleString('en-US')} kcal over.` : ''}${gap > 0 ? ` It is about ${gap} g of protein short${fit?.atLimits && !fit.tips ? ": larger portions of these foods would go over a normal serving or your plan's limits" : ''}.` : ''}${l.weightGoal === 'bulk' && l.kcal - sums[0] > l.kcal * 0.08 ? ` It is about ${(l.kcal - sums[0]).toLocaleString('en-US')} kcal short, and gaining weight needs them: ${moreKcal(l.kcal - sums[0], all, facts, l)}.` : ''}`);
+    notes.push(`This day has about ${sums[0].toLocaleString('en-US')} kcal and ${sums[1]} g of protein; your plan's targets are ${l.kcal.toLocaleString('en-US')} kcal and ${l.proteinG} g.${overBy > l.kcal * 0.1 ? ` It is about ${overBy.toLocaleString('en-US')} kcal over.` : ''}${gap > 0 ? ` It is about ${gap} g of protein short${fit?.atLimits && !fit.tips ? ": larger portions of these foods would go over a normal serving or your plan's limits" : ''}.` : ''}${weightDirection(l.weightGoal) === 'gain' && l.kcal - sums[0] > l.kcal * 0.08 ? ` It is about ${(l.kcal - sums[0]).toLocaleString('en-US')} kcal short, and gaining weight needs them: ${moreKcal(l.kcal - sums[0], all, facts, l)}.` : ''}`);
   }
   if (missing.length) notes.push(!total ? `I have no checked figures for ${list([...new Set(missing)])}.` : `Not counted, because I have no checked figures for ${missing.length > 1 ? 'them' : 'it'}: ${list([...new Set(missing)])}.`);
   if (notes.length) lines.push('', notes.join(' '));

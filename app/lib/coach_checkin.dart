@@ -59,8 +59,6 @@ class CoachCheckinCard extends StatefulWidget {
 
 class _CoachCheckinCardState extends State<CoachCheckinCard> {
   CoachCheckin? _checkin;
-  String? _note; // shown after an answer, until "Got it"
-  String? _next;
 
   @override
   void initState() {
@@ -80,28 +78,31 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
   Future<void> _answer() async {
     final c = _checkin;
     if (c == null) return;
-    final result = await showModalBottomSheet<CheckinResult>(
+    CheckinResult? result; // kept here: the reply is read inside the sheet, which can also be swiped away
+    final api = widget.api, onPlanChanged = widget.onPlanChanged;
+    final next = {'edit_goals': widget.onEditGoals, 'start_photos': widget.onPhotos, 'log_workout': widget.onLogWorkout};
+    final go = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => CoachCheckinSheet(checkin: c, onSave: (answers) => widget.api.answer(c['id'] as int, answers)),
+      builder: (_) => CoachCheckinSheet(
+        checkin: c,
+        can: {for (final e in next.entries) if (e.value != null) e.key},
+        onSave: (answers) async => result = await api.answer(c['id'] as int, answers),
+      ),
     );
-    if (result == null || !mounted) return;
-    setState(() {
-      _checkin = null;
-      _note = result.note;
-      _next = result.next;
-    });
-    if (result.rebuild) {
-      // Rebuilding the plan reloads Today, which can replace this card before its note is seen (on-screen test
-      // 2026-12-22): the note also goes to the screen's message bar, which outlives the reload.
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(result.note), duration: const Duration(seconds: 6)));
+    final done = result;
+    if (done == null) return;
+    if (mounted) setState(() => _checkin = null);
+    next[go]?.call();
+    if (done.rebuild) {
       try {
-        await widget.api.rebuild();
+        await api.rebuild();
       } catch (_) {
         // The answers are saved; the plan is rebuilt the next time anything changes it.
       }
-      widget.onPlanChanged();
     }
+    // A review can make the week lighter or save a weight without a new plan: Today reads it again.
+    if (done.rebuild || '${c['kind']}'.endsWith('_review')) onPlanChanged();
   }
 
   Future<void> _notNow() async {
@@ -120,10 +121,8 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final checkin = _checkin;
-    final note = _note;
-    if (checkin == null && note == null) return const SizedBox.shrink();
-    final Widget body = checkin != null
-        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    if (checkin == null) return const SizedBox.shrink();
+    final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
             const SizedBox(height: 2),
             Text(checkin['title'] as String? ?? 'A quick question', style: t.titleMedium),
@@ -140,18 +139,6 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
                 FilledButton(onPressed: _answer, child: Text(checkin['kind'] == 'level_test' || checkin['kind'] == 'retest' ? 'Start the test' : 'Answer')),
               ]),
             ),
-          ])
-        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('From your coach', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
-            const SizedBox(height: 4),
-            Text(note!, style: t.bodyMedium),
-            Row(children: [
-              if (_next == 'edit_goals' && widget.onEditGoals != null) TextButton(onPressed: widget.onEditGoals, child: const Text('Add a goal')),
-              if (_next == 'start_photos' && widget.onPhotos != null) TextButton(onPressed: widget.onPhotos, child: const Text('Add photos')),
-              if (_next == 'log_workout' && widget.onLogWorkout != null) TextButton(onPressed: widget.onLogWorkout, child: const Text('Log a session')),
-              const Spacer(),
-              TextButton(onPressed: () => setState(() => _note = null), child: const Text('Got it')),
-            ]),
           ]);
     // The gap above is part of the card, so Today has no empty space on the days the coach has nothing to ask.
     return Padding(
@@ -166,10 +153,12 @@ class _CoachCheckinCardState extends State<CoachCheckinCard> {
   }
 }
 
-/// The questions of one check-in, drawn from the server's card. Only the health screen must be answered.
+/// The questions of one check-in, drawn from the server's card, then the coach's reply in the same place. Only the
+/// health screen must be answered. Closes with the next step the person chose, if any.
 class CoachCheckinSheet extends StatefulWidget {
-  const CoachCheckinSheet({super.key, required this.checkin, required this.onSave});
+  const CoachCheckinSheet({super.key, required this.checkin, required this.onSave, this.can = const {}});
   final CoachCheckin checkin;
+  final Set<String> can; // the next steps this screen can open
   final Future<CheckinResult> Function(Map<String, Object?> answers) onSave;
 
   @override
@@ -181,6 +170,7 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
   final _fields = <String, TextEditingController>{};
   bool _saving = false;
   String? _error;
+  CheckinResult? _reply;
 
   List<Map<String, dynamic>> get _questions => [for (final q in (widget.checkin['questions'] as List? ?? const [])) (q as Map).cast<String, dynamic>()];
 
@@ -207,7 +197,7 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
     try {
       final result = await widget.onSave({for (final e in _answers.entries) if (e.value != null) e.key: e.value});
       HapticFeedback.selectionClick();
-      if (mounted) Navigator.pop(context, result);
+      if (mounted) setState(() => _reply = result);
     } catch (_) {
       if (mounted) setState(() => _error = 'Could not save. Check your connection and try again.');
     } finally {
@@ -287,6 +277,22 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    if (_reply case final reply?) {
+      final step = widget.can.contains(reply.next) ? const {'edit_goals': 'Edit your goals', 'start_photos': 'Add photos', 'log_workout': 'Log a session'}[reply.next] : null;
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('From your coach', style: t.titleLarge),
+            const SizedBox(height: 12),
+            Semantics(liveRegion: true, child: Text(reply.note, style: t.bodyLarge)),
+            const SizedBox(height: 20),
+            SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Got it'))),
+            if (step != null) SizedBox(width: double.infinity, child: TextButton(onPressed: () => Navigator.pop(context, reply.next), child: Text(step))),
+          ]),
+        ),
+      );
+    }
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),

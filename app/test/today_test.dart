@@ -77,7 +77,7 @@ void main() {
     expect(minutes, [45], reason: 'a tick without a session logs the planned length');
     await tester.tap(find.bySemanticsLabel('Mark Recover done'));
     await tester.pumpAndSettle();
-    expect(find.text('Tell the coach how today went'), findsOneWidget);
+    expect(find.text('How is today going?'), findsOneWidget, reason: 'the daily check-in is on the page, not inside this sheet');
     await tester.tap(find.text('I stretched for a few minutes'));
     expect(habits, ['protein', 'mobility']);
   });
@@ -129,25 +129,35 @@ void main() {
     expect(find.text('Start 25 minutes'), findsNothing);
   });
 
-  testWidgets('the day after a miss: a smaller start, no scolding, and unwell goes to the coach', (tester) async {
-    final asked = <String>[];
+  testWidgets('the day after a miss: a smaller start, and no scolding', (tester) async {
     // Two sessions a week for five weeks: one missed every week, and every week kept.
     final logged = {for (var w = 1; w <= 5; w++) for (final d in [0, 2]) DateTime(2026, 12, 21 - 7 * w + d), _mon};
-    await show(tester, todayForTest(_plan(), logged: logged, planSince: _old, now: _fri, onAskCoach: asked.add));
-    expect(find.text('Wednesday slipped. Start small today.'), findsOneWidget);
+    await show(tester, todayForTest(_plan(), logged: logged, planSince: _old, now: _fri));
+    expect(find.text('Start small today.'), findsOneWidget);
+    expect(find.text('Strength, 25 minutes is enough'), findsOneWidget, reason: 'the same number as the button');
+    expect(find.text('All 45 minutes'), findsOneWidget);
     expect(find.text('A short session is enough. Nothing from Wednesday is added on top.'), findsOneWidget);
     expect(find.text('Start 25 minutes'), findsOneWidget);
     expect(find.text('Five weeks kept. One missed day a week never breaks it.'), findsOneWidget);
     expect(find.bySemanticsLabel('Wednesday, missed'), findsOneWidget);
-    await tester.tap(find.text('I am unwell'));
-    expect(asked.single, contains('unwell'));
+    expect(find.text('I am unwell'), findsNothing, reason: 'two choices, never three');
   });
 
-  testWidgets('after a long break: welcome, and a lighter start', (tester) async {
-    await show(tester, todayForTest(_plan(), logged: {DateTime(2026, 12, 3)}, planSince: _old, now: _wed));
+  testWidgets('a session done on another day of the week is not a miss', (tester) async {
+    await show(tester, todayForTest(_plan(), logged: {_mon, DateTime(2026, 12, 22)}, planSince: _old, now: _fri));
+    expect(find.text('Start small today.'), findsNothing);
+    expect(find.text('Start workout'), findsOneWidget);
+    expect(find.bySemanticsLabel('Wednesday, missed'), findsNothing);
+  });
+
+  testWidgets('after a long break: welcome, a lighter start, and unwell goes to the coach', (tester) async {
+    final asked = <String>[];
+    await show(tester, todayForTest(_plan(), logged: {DateTime(2026, 12, 3)}, planSince: _old, now: _wed, onAskCoach: asked.add));
     expect(find.text('Good to see you. Start small today.'), findsOneWidget);
     expect(find.textContaining('Your last session was 20 days ago. Go lighter than last time'), findsOneWidget);
     expect(find.textContaining('Switch to'), findsNothing, reason: 'the fewer-days offer waits');
+    await tester.tap(find.text('I am unwell'));
+    expect(asked.single, contains('unwell'));
   });
 
   testWidgets('a new plan: an easy first session, and no miss from before it', (tester) async {
@@ -179,6 +189,8 @@ void main() {
     const k = DayMark.kept, r = DayMark.rest, m = DayMark.missed, n = DayMark.now, o = DayMark.open, b = DayMark.before;
     expect(weekMarksForTest({_mon}, {1, 3, 5}, _fri), [k, r, m, r, n, o, o]);
     expect(weekMarksForTest({_mon, DateTime(2026, 12, 24)}, {1, 3, 5}, _fri), [k, r, r, k, n, o, o]);
+    expect(weekMarksForTest({_mon, DateTime(2026, 12, 22)}, {1, 3, 5}, _fri), [k, k, r, r, n, o, o], reason: 'done a day early');
+    expect(weekMarksForTest({DateTime(2026, 12, 22)}, {1, 3, 5}, _fri), [r, k, m, r, n, o, o], reason: 'one session covers one');
     expect(weekMarksForTest({}, {1, 3, 5}, _fri, since: DateTime(2026, 12, 24, 18)), [b, b, b, r, n, o, o]);
   });
 

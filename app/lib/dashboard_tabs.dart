@@ -1355,7 +1355,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         _kitchenOther.text = (_d!['kitchen_other'] as String?) ?? '';
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not load your protocol. Check your connection.');
+      if (mounted) setState(() => _error = 'Could not load your plan settings. Check your connection.');
     }
   }
 
@@ -1391,7 +1391,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
       await supabase.functions.invoke('generate-plan');
       HapticFeedback.heavyImpact();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Protocol saved. Your plan, meals and Levlofit AI are updated.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved. Your sessions, meals and Levlofit AI are updated.')));
       widget.onSaved();
     } catch (_) {
       if (mounted) {
@@ -1511,13 +1511,13 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
     final t = Theme.of(context).textTheme;
     final p = _p, d = _d;
     if (p == null || d == null) {
-      return _Page(title: 'Your protocol', children: [
+      return _Page(title: 'Your plan', children: [
         if (_error != null) ErrorLine(_error!) else const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
       ]);
     }
     final goals = (widget.data.plan['goals'] as List).cast<_Json>();
     return _Page(
-      title: 'Your protocol',
+      title: 'Your plan',
       subtitle: 'The settings your plan is built from. Change any of them and the plan, sessions, meals, reminders and Levlofit AI all adapt.',
       children: [
         _Tile(
@@ -1543,7 +1543,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
         _chips<int>('Minutes a session', null, p['session_minutes'] as int?, [for (final m in const [20, 30, 45, 60, 75, 90]) (m, '$m')], (v) => p['session_minutes'] = v),
         _chips<String>('Equipment', null, p['equipment'] as String?, [('none', 'None'), ('home', 'Home dumbbells'), ('gym', 'Gym'), if (p['equipment'] == 'custom') ('custom', 'My own kit')], (v) => p['equipment'] = v),
         _chips<String>('Body goal', 'The plan may still adjust this for safety, and will tell you why.', p['weight_goal'] as String?,
-            const [('cut', 'Lose fat'), ('maintain', 'Maintain'), ('recomp', 'Recomposition'), ('bulk', 'Build muscle'), ('general', 'General fitness')], (v) => p['weight_goal'] = v),
+            const [('cut', 'Lose fat'), ('maintain', 'Maintain'), ('recomp', 'Recomposition'), ('bulk', 'Build muscle'), ('gain', 'Gain weight'), ('general', 'General fitness')], (v) => p['weight_goal'] = v),
         _chips<String>('Daily activity outside training', null, p['daily_activity'] as String?,
             const [('sedentary', 'Mostly sitting'), ('light', 'Light'), ('active', 'On my feet'), ('very_active', 'Very active')], (v) => p['daily_activity'] = v),
         const SizedBox(height: 4),
@@ -1569,7 +1569,7 @@ class _ProtocolScreenState extends State<_ProtocolScreen> {
                   ),
                 ),
         ),
-        _chips<String>('Pace', 'How fast a cut or a bulk moves. Easy is gentler and easier to keep up; hard asks more and is harder to sustain. '
+        _chips<String>('Pace', 'How fast you lose or gain. Easy is gentler and easier to keep up; hard asks more and is harder to sustain. '
             'Maintenance and recomposition are not changed.', d['diet_pace'] as String? ?? 'balanced',
             const [('easy', 'Easy'), ('balanced', 'Balanced'), ('hard', 'Hard')], (v) => d['diet_pace'] = v),
         _kitchen(d),
@@ -1727,7 +1727,7 @@ class _ProfileScreen extends StatelessWidget {
         _section(context, 'You', [
           _row(context, 'Profile picture', change, trailing: 'Avatar or your photo'),
           _row(context, 'Edit name, height and weight', onEditDetails),
-          _row(context, 'Protocol', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
+          _row(context, 'Your plan', () => onOpen(_Tab.protocol), trailing: 'Goals, days, diet, budget'),
         ]),
         _section(context, '', [
           _row(context, 'Sign out', onSignOut),
@@ -1915,7 +1915,7 @@ const _dataUse = [
       'you confirm them. '
       'You can delete chats any time.'),
   ('Your photos', 'Progress photos are stored privately in your account. Nobody else can open them.'),
-  ('You are in control', 'Edit most of your details in Profile and Protocol; email us to correct the rest. Delete your account in Profile (or '
+  ('You are in control', 'Edit most of your details in Profile and Your plan; email us to correct the rest. Delete your account in Profile (or '
       'from the account menu while you set up) and everything goes with it: answers, plans, logs, chats and photos.'),
 ];
 
@@ -1956,10 +1956,10 @@ Future<void> showPrivacyPolicy(BuildContext context) => _policySheet(context, 'P
 const _privacyPolicy = [
   ('Who we are', 'Levlofit is a fitness app made in India. This explains what happens to your information when you use it.'),
   ('What we collect', 'Your email to sign in and the name you give (Google fills it in if you sign in with Google). What you tell us at '
-      'sign-up and in Protocol, including your weight goal, food budget and exclusions, supplements you choose or add, equipment, water target and the health check. '
+      'sign-up and in Your plan, including your weight goal, food budget and exclusions, supplements you choose or add, equipment, water target and the health check. '
       'What you log: workouts and sets (reps and weight), body weight and measurements, water, habits, your level in each goal and your '
       'reminder settings (including the names you give your own reminders), the foods and weights you log in the food diary and the recipes you save, how hard each session felt and whether pain stopped you, if you answer after a session, and your optional daily check-in (training, food plan, energy, sleep, soreness and a note; never sent to the AI provider). Progress photos, and your profile picture if you upload your own. Your chats with Levlofit AI, the facts you confirm in its Memory, '
-      'and its suggestions waiting for your OK. Your answers to the coach’s own short check-ins. Feedback you send. Error reports when the app hits an unexpected error while you are signed in (the error message, where in the app code it happened, app version and phone type; email addresses masked; kept up to 90 days). For abuse protection: when you send chat messages or rebuild your plan (times only, no content), and a random ID on each chat message so a resent one is not saved twice; feedback is limited by counting the feedback you have sent. On this phone only: your sign-in session, light or dark choice, dashboard layout and daily goals, which permission prompts you have seen, downloaded fonts, the reminders scheduled on the phone, and a copy of your latest plan, profile answers and recent logs so the app opens without a connection. We do not collect your location, contacts or '
+      'and its suggestions waiting for your OK. Your answers to the coach’s own short check-ins, such as how hungry, tired or stressed a week was (those are never sent to the AI provider). Feedback you send. Error reports when the app hits an unexpected error while you are signed in (the error message, where in the app code it happened, app version and phone type; email addresses masked; kept up to 90 days). For abuse protection: when you send chat messages or rebuild your plan (times only, no content), and a random ID on each chat message so a resent one is not saved twice; feedback is limited by counting the feedback you have sent. On this phone only: your sign-in session, light or dark choice, dashboard layout and daily goals, which permission prompts you have seen, downloaded fonts, the reminders scheduled on the phone, and a copy of your latest plan, profile answers and recent logs so the app opens without a connection. We do not collect your location, contacts or '
       'data from other apps.'),
   ('How we use it', 'To build your plan, track your progress, send reminders you choose and answer your questions. Nothing else.'),
   ('Where it is stored', 'With Supabase, our database and file storage provider. Photos are kept in private storage only your account '
@@ -2031,7 +2031,7 @@ const _privacyPolicy = [
       'Groq cannot be deleted by us; Groq handles them under its own terms. Website contact messages are not linked to your account; we '
       'delete them manually once the matter is handled.'),
   ('Your rights', "Under India's Digital Personal Data Protection Act, 2023, you can see, correct or erase your data, withdraw consent "
-      'and raise a complaint. Most of this you can do in the app: edit most answers in Profile and Protocol, and delete your account in '
+      'and raise a complaint. Most of this you can do in the app: edit most answers in Profile and Your plan, and delete your account in '
       'Profile. You can also nominate someone to act for you if you die or cannot act. For the rest, email us (our grievance contact); we '
       'reply within 30 days. If not satisfied, you can complain to the Data Protection Board of India.'),
   ('Health', 'Levlofit gives general fitness guidance, not medical advice. See a doctor for pain, illness, or before hard training if you have a health condition. '

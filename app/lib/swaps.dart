@@ -199,7 +199,7 @@ const planFieldNames = {
   'supplement_add': 'Add supplement', 'supplement_remove': 'Remove supplement',
 };
 const _planValueNames = {
-  'cut': 'Cut (lose fat)', 'bulk': 'Bulk (gain muscle)', 'recomp': 'Recomposition', 'maintain': 'Maintain', 'general': 'General fitness',
+  'cut': 'Cut (lose fat)', 'bulk': 'Bulk (gain muscle)', 'gain': 'Gain weight', 'recomp': 'Recomposition', 'maintain': 'Maintain', 'general': 'General fitness',
   'easy': 'Easy', 'balanced': 'Balanced', 'hard': 'Hard',
   'none': 'None', 'home': 'Home dumbbells', 'gym': 'Gym',
   'sedentary': 'Mostly sitting', 'light': 'Light', 'active': 'On my feet', 'very_active': 'Very active',
@@ -232,7 +232,7 @@ Future<String?> confirmPlanChangeOnServer(int id) async {
     await supabase.functions.invoke('generate-plan');
   } catch (_) {
     swapsChanged.value++;
-    return 'Your setting is saved, but the plan could not be rebuilt. Open Protocol and save to rebuild it.';
+    return 'Your setting is saved, but the plan could not be rebuilt. Open Your plan and save to rebuild it.';
   }
   swapsChanged.value++;
   return null;

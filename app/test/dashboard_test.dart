@@ -100,7 +100,8 @@ void main() {
     final pct = weeklyTrendPct(pts)!;
     expect(pct, closeTo(-0.6 / 78.8 * 100, 0.01));
     expect(verdict('cut', pct).title, 'On track');
-    expect(verdict('bulk', pct).title, 'Slower than planned');
+    expect(verdict('bulk', pct).title, 'Going down');
+    expect(verdict('bulk', 0.1).title, 'Slower than planned');
     expect(verdict('maintain', pct).title, 'Drifting down');
     expect(weeklyTrendPct(pts.take(2).toList()), isNull); // too few weigh-ins
     expect(verdict('cut', null).title, 'Not enough data yet');

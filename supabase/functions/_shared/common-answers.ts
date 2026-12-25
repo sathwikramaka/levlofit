@@ -819,13 +819,14 @@ Later exercises in the session need only one or two light sets. Short of time? C
   {
     id: 'gain-rate', need: [/\b(?:how much|how many|how fast)\b/, /\b(?:gain|put on)\b/, /\b(?:months?|week|weekly|monthly)\b/], words: 'how much many fast weight kg kilos should can could do i gain put on in a per each every one month week weekly monthly is healthy normal safe good realistic when while bulking bulk',
     not: /\b(?:muscles?|lose|losing|fat|pregnan\w*|son|daughter|child|\d+)\b/,
-    fact: 'Weight gain pace: about 0.25 to 0.5 percent of body weight a week while training hard; for 60 kg about 0.6 to 1.3 kg a month. Faster brings more extra fat.',
+    fact: 'Weight gain pace: for building muscle at a healthy weight about 0.25 to 0.5 percent of body weight a week (60 kg: 0.6 to 1.3 kg a month). For someone thin who wants to weigh more, about 0.25 to 0.5 kg a week from 300 to 500 extra kcal a day.',
     answer: `Aim for about 0.25 to 0.5% of your body weight a week. At 60 kg that is about 0.6 to 1.3 kg in a month, at 80 kg about 0.9 to 1.7 kg.
 
+- **Thin, and want to weigh more?** About 0.25 to 0.5 kg a week is fine. The NHS suggests 300 to 500 extra kcal a day, and the body goal Gain weight does that.
 - **New to lifting?** The upper end is fine. After years of training, stay at the lower end.
 - **Faster than that** brings more extra fat.
 - **Judge by your weekly average,** not by one morning. No change after two weeks? Tell me, and we add food.`,
-    source: 'Iraki, Sports, 2019',
+    source: 'Iraki, Sports, 2019; NHS, healthy ways to gain weight',
   },
   {
     id: 'gym-time', need: [/\b(?:best|good|better|right|ideal) time\b|\b(?:morning|evening|night)\b[^.?!]*\b(?:or|better|best|vs)\b/, /\b(?:gym|train\w*|work-?out|exercis\w*|lift\w*)\b/], words: 'what is the best good better right ideal time go to gym train training workout work out exercise exercising lift lifting morning or evening night vs day of for',

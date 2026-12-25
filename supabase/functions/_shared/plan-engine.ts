@@ -38,7 +38,13 @@
 // (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
 // week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.11.0';
+// 3.12 (owner request 2026-12-25): "Gain weight" is a goal of its own. For someone thin who wants to weigh more it adds a
+// fixed 300, 400 or 500 kcal a day by pace (NHS), where a lean bulk adds only 5 to 15%: about 200 kcal for a small person.
+// It is never swapped for recomposition because of a "slim but soft" build; above the healthy BMI range it becomes a lean
+// bulk, in obesity recomposition or a cut. Someone underweight who picks another aim is told so. New health flag:
+// weight lost without trying, which waits for a doctor like the others.
+
+export const ENGINE_VERSION = '3.12.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -46,7 +52,10 @@ export const SESSION_KINDS = ['strength', 'endurance', 'hybrid', 'skill', 'mobil
 export const EXPERIENCE = ['none', 'beginner', 'intermediate', 'advanced'] as const;
 export const DIETS = ['vegetarian', 'eggitarian', 'vegan', 'non_vegetarian'] as const;
 export const RESTRICTIONS = ['lactose', 'gluten', 'peanut', 'tree_nut', 'soy', 'egg', 'fish', 'shellfish'] as const;
-export const WEIGHT_GOALS = ['cut', 'bulk', 'recomp', 'maintain', 'general'] as const;
+export const WEIGHT_GOALS = ['cut', 'bulk', 'gain', 'recomp', 'maintain', 'general'] as const;
+/** Which way a body goal moves the scale: down for a cut, up for a lean bulk or a weight gain, null for the rest. Every
+ * rule that depends on a deficit or a surplus asks this, so a goal added later cannot be missed. */
+export const weightDirection = (goal: string | null | undefined): 'loss' | 'gain' | null => (goal === 'cut' ? 'loss' : goal === 'bulk' || goal === 'gain' ? 'gain' : null);
 export const SEXES = ['male', 'female'] as const;
 export const BODY_TYPES = ['lean', 'average', 'extra_fat', 'muscular', 'slim_soft'] as const;
 export const ACTIVITY = ['sedentary', 'light', 'active', 'very_active'] as const;
@@ -57,7 +66,7 @@ export const EQUIPMENT = ['none', 'home', 'gym', 'custom'] as const;
 // 20261222300000_coach_intake). Every flag but pregnancy puts training on a medical hold until a doctor clears it.
 export const HEALTH_FLAGS = [
   'heart_condition', 'chest_pain', 'dizziness', 'pregnancy', 'other_medical', 'chronic_medicine', 'bone_joint', 'supervised_only',
-  'diabetes', 'thyroid', 'breathless', 'recent_birth',
+  'diabetes', 'thyroid', 'breathless', 'recent_birth', 'unplanned_loss',
 ] as const;
 export const SUPPLEMENTS = ['protein_powder', 'creatine'] as const;
 // Build my plate health conditions (dietary_profiles.health_conditions, 3.3). Only kidney and pregnancy change the plan;
@@ -81,7 +90,7 @@ const HEALTH_WORDS: Record<HealthFlag, string> = {
   heart_condition: 'a heart condition or high blood pressure', chest_pain: 'chest pain', dizziness: 'dizziness or fainting',
   pregnancy: 'a pregnancy', other_medical: 'a long-term medical condition', chronic_medicine: 'medicine for a long-term condition',
   bone_joint: 'a bone, joint or muscle problem', supervised_only: 'a doctor asking for supervised exercise only',
-  diabetes: 'diabetes or prediabetes', thyroid: 'thyroid disease', breathless: 'breathlessness or unusual tiredness', recent_birth: 'a recent birth',
+  diabetes: 'diabetes or prediabetes', thyroid: 'thyroid disease', breathless: 'breathlessness or unusual tiredness', recent_birth: 'a recent birth', unplanned_loss: 'weight lost without trying',
 };
 /** The flags a person reported, in words, for the clearance finding ("chest pain and diabetes or prediabetes"). */
 export function healthReason(flags: readonly HealthFlag[]): string {
@@ -120,7 +129,7 @@ export interface PlanInput {
   equipment?: Equipment;
   equipmentItems?: string[];
   supplements?: Supplement[]; // what the user is willing to use
-  pace?: Pace; // how far a cut or bulk moves from maintenance (balanced when absent)
+  pace?: Pace; // how far a cut, bulk or gain moves from maintenance (balanced when absent)
   conditions?: Condition[]; // Build my plate health conditions (3.3)
   trainingDays?: number[]; // weekdays the person can train, 1 = Monday (3.4); absent or empty = any day
   trainingTime?: TrainingTime; // when they usually can train (3.4)
@@ -189,11 +198,12 @@ export interface Plan {
     bmrKcal: number;
     energyKcal: number; // the goal-adjusted daily target
     // 3.5: how energyKcal was reached. maintenanceKcal = BMR x activity.factor (estimated TDEE); energyKcal =
-    // maintenance x goalFactor, raised to a floor when floor is set. All rounded to 10 kcal like energyKcal.
+    // maintenance x goalFactor (a gain adds goalAddKcal instead), raised to a floor when floor is set. All rounded to 10 kcal like energyKcal.
     energy: {
       maintenanceKcal: number;
       activity: { factor: number; from: 'training_days' | 'daily_activity'; trainingDaysPerWeek: number; dailyActivity: Activity | null };
-      goalFactor: number; // 0.8-0.9 cut, 1.05-1.15 bulk, 1.0 otherwise
+      goalFactor: number; // 0.8-0.9 cut, 1.05-1.15 bulk, 1.0 otherwise; for a gain, what the added kcal come to
+      goalAddKcal?: number; // 3.12: a gain adds this many kcal a day instead of multiplying
       floor: 'bmr' | 'cut_minimum' | null; // which safety floor raised the target, if any
     };
     proteinPerKg: number;
@@ -216,6 +226,7 @@ export interface Plan {
 export type EvidenceKind = 'research' | 'guideline' | 'coaching';
 
 const DATA_SRC = {
+  nhsGain: 'NHS, Healthy ways to gain weight: around 300 to 500 extra calories a day for adults, https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/',
   helms2014: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20',
   iraki2019: 'Iraki J et al. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154',
   schumann2022: 'Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612',
@@ -256,6 +267,8 @@ export const RULES = {
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
   r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
   r_bulk_rate: { id: 'r_bulk_rate', appliesWhen: 'a bulk', action: 'target weekly gain, % of body weight (the low end at Level 3 and above)', value: [0.25, 0.5] as [number, number], evidence: ['research'], source: DATA_SRC.iraki2019 },
+  r_gain_surplus: { id: 'r_gain_surplus', appliesWhen: 'weight gain', action: 'extra kcal a day above maintenance, by pace (easy, balanced, hard)', value: [300, 400, 500] as [number, number, number], evidence: ['guideline'], source: DATA_SRC.nhsGain },
+  r_gain_rate: { id: 'r_gain_rate', appliesWhen: 'weight gain', action: 'expected gain, kg a week: what 300 to 500 extra kcal a day come to at about 7,700 kcal a kg', value: [0.25, 0.5] as [number, number], evidence: ['coaching'], source: DATA_SRC.nhsGain },
   r_concurrent: { id: 'r_concurrent', appliesWhen: 'strength and endurance both active', action: 'hours between hard cardio and heavy leg work, at least, or different days', value: 3, evidence: ['research'], source: DATA_SRC.schumann2022 },
   r_heat: { id: 'r_heat', appliesWhen: 'training at midday', action: 'move hard sessions to the cooler hours; keep sweat loss under this % of body weight', value: 2, evidence: ['guideline', 'research'], source: DATA_SRC.racinais2015 },
   r_deload: { id: 'r_deload', appliesWhen: 'Level 2 and above in a strength, physique or hybrid goal', action: 'one lighter week after this many weeks of hard training (4 to 8), or sooner when sessions stall and sleep is poor', value: [4, 8] as [number, number], evidence: ['coaching'], source: DATA_SRC.bell2023 },
@@ -417,6 +430,15 @@ export function timelineFor(input: PlanInput, weightGoal: WeightGoal, primaryLev
       evidence: RULES.r_bulk_rate.evidence.slice(), source: RULES.r_bulk_rate.source,
     };
   }
+  if (weightGoal === 'gain') {
+    const [lo, hi] = RULES.r_gain_rate.value;
+    const pct = (k: number) => Math.round((k / input.weightKg) * 1000) / 10;
+    weightChange = {
+      direction: 'gain', percentPerWeek: [pct(lo), pct(hi)], kgPerWeek: [lo, hi],
+      why: `That is about what ${RULES.r_gain_surplus.value[0]} to ${RULES.r_gain_surplus.value[2]} extra kcal a day bring. Lifting turns part of it into muscle. The first week can jump more from food and water, so judge it on your weekly average.`,
+      evidence: RULES.r_gain_rate.evidence.slice(), source: RULES.r_gain_rate.source,
+    };
+  }
   const expectations: Timeline['expectations'] = [];
   if (kinds.has('endurance') || kinds.has('hybrid')) {
     expectations.push({ id: 'vo2max', text: 'Aerobic fitness rises quickly in the first 6 to 12 weeks for people who were not training, with or without hard intervals.', evidence: ['research'], source: DATA_SRC.milanovic2015 });
@@ -472,13 +494,16 @@ export function proteinWeightKg(weightKg: number, heightCm: number): number {
 // Levlofit settings: about 15% below estimated needs for fat loss and 10% above for lean gain. Aragon 2017 (ISSN
 // diets and body composition) supports a sustained deficit for fat loss, larger when body fat is higher, and a
 // surplus for lean gain, but gives no percentages; Helms 2014 suggests losing about 0.5-1% of body weight a week.
-const ENERGY_FACTOR: Record<WeightGoal, number> = { cut: 0.85, bulk: 1.1, recomp: 1.0, maintain: 1.0, general: 1.0 };
+// A gain (3.12) adds kcal instead of a percentage: see GAIN_KCAL.
 // Pace (3.1.0, owner request 2026-10-27) moves only a cut or a bulk; balanced is the 3.0 factor. A 10-20% deficit
 // and a 5-15% surplus stay inside the rates the diet sources support (SRC.issnDiet).
 const PACE_FACTOR: Record<'cut' | 'bulk', Record<Pace, number>> = {
   cut: { easy: 0.9, balanced: 0.85, hard: 0.8 },
   bulk: { easy: 1.05, balanced: 1.1, hard: 1.15 },
 };
+// NHS, Healthy ways to gain weight: about 300 to 500 extra kcal a day for adults. A percentage gives the smallest people,
+// who need it most, the least.
+const GAIN_KCAL: Record<Pace, number> = { easy: RULES.r_gain_surplus.value[0], balanced: RULES.r_gain_surplus.value[1], hard: RULES.r_gain_surplus.value[2] };
 // Levlofit rule: a cut never goes below 1,200 kcal (women) or 1,500 kcal (men) a day, nor above maintenance.
 export const CUT_FLOOR_KCAL = { female: RULES.r_cut_floor.value[0], male: RULES.r_cut_floor.value[1] } as const;
 
@@ -552,6 +577,8 @@ const SRC = {
   sleep: 'Recommended sleep for adults, 7 h or more (Watson et al., AASM/SRS consensus 2015)',
   mifflin: 'Mifflin-St Jeor equation (Mifflin et al., 1990)',
   acsmGarber: 'ACSM Position Stand: Quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), PMID 21694556',
+  nhsGain: DATA_SRC.nhsGain,
+  must: 'BAPEN Malnutrition Universal Screening Tool (MUST): unplanned weight loss in the past 3 to 6 months',
   acsmRt: 'ACSM Position Stand: Resistance Training Prescription (2026), PMID 41843416',
   proteinObesity: RULES.r_protein_ref_bmi.source,
 };
@@ -687,12 +714,21 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       why: `You reported ${healthReason(flags)} on the health screen. Start with light activity only until a doctor clears you for harder training.`,
       source: SRC.acsmScreen,
     });
-    if (weightGoal === 'cut' || weightGoal === 'bulk') weightGoal = 'maintain';
+    if (flags.includes('unplanned_loss')) {
+      findings.push({
+        id: 'unplanned_loss',
+        level: 'stop',
+        title: 'Losing weight without trying: see a doctor first',
+        why: 'Weight that drops on its own can come from an illness, and a doctor should find the cause before a plan tries to change it. Until then eat your full meals and do not cut food. Your plan holds your weight and keeps training light; the way up starts once the doctor agrees.',
+        source: `${SRC.must}; ${SRC.nhsGain}`,
+      });
+    }
+    if (weightDirection(weightGoal)) weightGoal = 'maintain';
     findings.push({
       id: 'medical_hold',
       level: 'change',
       title: 'Light training until a doctor clears you',
-      why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose${input.weightGoal === 'cut' || input.weightGoal === 'bulk' ? ', and energy stays at maintenance instead of a cut or bulk' : ''}.`,
+      why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose${weightDirection(input.weightGoal) === 'loss' ? ', and energy stays at maintenance instead of a cut' : weightDirection(input.weightGoal) === 'gain' ? ', and energy stays at maintenance: the extra food to gain waits for the same check' : ''}.`,
       source: SRC.acsmScreen,
     });
   }
@@ -705,7 +741,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       source: SRC.bmiWho,
     });
     // A cut is moved to maintenance below (cut_underweight); below 16 a surplus waits for a doctor too.
-    if (bmi < SEVERE_THIN_BMI && weightGoal === 'bulk') weightGoal = 'maintain';
+    if (bmi < SEVERE_THIN_BMI && weightDirection(weightGoal) === 'gain') weightGoal = 'maintain';
   }
   if (bmi >= OBESITY_HOLD_BMI) {
     findings.push({
@@ -733,7 +769,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       why: 'Regular moderate activity is recommended in pregnancy, but intensity, heavy lifting and any cutting phase should be agreed with your doctor. The plan keeps energy at maintenance.',
       source: SRC.who,
     });
-    if (weightGoal === 'cut' || weightGoal === 'bulk') weightGoal = 'maintain';
+    if (weightDirection(weightGoal)) weightGoal = 'maintain';
   }
 
   // Phase versus body composition.
@@ -747,25 +783,63 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       source: SRC.bmiWho,
     });
   }
-  if (weightGoal === 'bulk' && category === 'obese') {
+  // Below the healthy range with another aim: say it, and leave the choice to them (one tap on the review screen).
+  if (category === 'underweight' && bmi >= THIN_HOLD_BMI && !flags.length && input.weightGoal !== 'gain') {
+    findings.push({
+      id: 'underweight_gain',
+      level: 'advice',
+      title: 'I would pick Gain weight for you',
+      why: `Your BMI is ${bmi}, below the healthy range (18.5 and above). ${weightGoal === 'bulk' ? 'Gain muscle adds a small amount of food' : 'This plan keeps you at this weight'}; Gain weight adds ${RULES.r_gain_surplus.value[0]} to ${RULES.r_gain_surplus.value[2]} kcal a day with the same lifting, so you reach a healthy weight sooner. If your weight has dropped without trying, see a doctor first.`,
+      source: `${SRC.bmiWho}; ${SRC.nhsGain}`,
+    });
+  }
+  const asked = weightGoal === 'gain' ? 'Weight gain' : 'Bulking';
+  if (weightGoal === 'gain' && category === 'overweight') {
+    weightGoal = 'bulk';
+    findings.push({
+      id: 'gain_above_range',
+      level: 'change',
+      title: 'Weight gain changed to muscle gain',
+      why: `Your BMI is ${bmi}, above the healthy range (18.5 to 24.9). A smaller surplus with lifting adds muscle without much extra fat. If you carry a lot of muscle, BMI reads high; watch your waist as well as the scale.`,
+      source: `${SRC.bmiWho}; ${SRC.issnDiet}`,
+    });
+  } else if (weightGoal === 'gain') {
+    // Sign-up asks this on the health screen; Edit goals, Protocol and the coach's plan change do not, so the plan says it.
+    findings.push({
+      id: 'gain_check',
+      level: 'advice',
+      title: 'Did your weight drop without trying?',
+      why: 'If you lost weight in the last 6 months without meaning to, see a doctor before you follow this plan. If you have always been thin, go ahead.',
+      source: `${SRC.must}; ${SRC.nhsGain}`,
+    });
+  } else if (weightGoal === 'bulk' && category === 'overweight') {
+    findings.push({
+      id: 'bulk_overweight',
+      level: 'advice',
+      title: 'Watch your waist while you gain',
+      why: `Your BMI is ${bmi}, above the healthy range (18.5 to 24.9). The surplus is small on purpose. If your waist grows faster than your lifts, change your body goal to Recomposition.`,
+      source: `${SRC.bmiWho}; ${SRC.issnDiet}`,
+    });
+  }
+  if (weightDirection(weightGoal) === 'gain' && category === 'obese') {
     weightGoal = primaryLevel <= 1 ? 'recomp' : 'cut';
     findings.push({
       id: 'bulk_high_fat',
       level: 'change',
-      title: primaryLevel <= 1 ? 'Bulking changed to recomposition' : 'Bulking changed to cutting',
+      title: primaryLevel <= 1 ? `${asked} changed to recomposition` : `${asked} changed to cutting`,
       why:
         primaryLevel <= 1
           ? 'Your BMI is already high. New lifters carrying extra fat can build muscle while losing fat at maintenance calories with high protein, so a surplus is not needed.'
           : 'Your BMI is already high. Losing some fat first makes a later muscle-gain phase healthier and more effective.',
       source: primaryLevel <= 1 ? SRC.recomp : SRC.issnDiet,
     });
-  } else if (weightGoal === 'bulk' && input.bodyType === 'slim_soft' && primaryLevel <= 1) {
+  } else if (weightGoal === 'bulk' && input.bodyType === 'slim_soft' && primaryLevel <= 1 && category !== 'underweight') {
     weightGoal = 'recomp';
     findings.push({
       id: 'bulk_slim_soft',
       level: 'change',
       title: 'Bulking changed to recomposition',
-      why: 'You picked a slim-but-soft build (your own description, not a measurement) and you are new to training. At this stage lifting with high protein at maintenance usually adds muscle and reduces fat together, without the extra fat a surplus brings.',
+      why: 'You picked a slim-but-soft build (your own description, not a measurement) and you are new to training. At this stage lifting with high protein at maintenance usually adds muscle and reduces fat together, without the extra fat a surplus brings. So your calories hold your weight for now. If you want the scale itself to go up, pick Gain weight.',
       source: SRC.recomp,
     });
   }
@@ -1091,11 +1165,14 @@ export function generatePlan(raw: PlanInput): Plan {
   const trainingFactor = trainingDaysPerWeek <= 3 ? 1.375 : trainingDaysPerWeek <= 5 ? 1.55 : 1.725;
   const activity = Math.max(trainingFactor, input.dailyActivity ? ACTIVITY_FACTOR[input.dailyActivity] : 0);
   const maintenance = bmr * activity;
-  const factor = weightGoal === 'cut' || weightGoal === 'bulk' ? PACE_FACTOR[weightGoal][input.pace ?? 'balanced'] : ENERGY_FACTOR[weightGoal];
+  const pace = input.pace ?? 'balanced';
+  const addKcal = weightGoal === 'gain' ? GAIN_KCAL[pace] : 0;
+  const factor = weightGoal === 'cut' || weightGoal === 'bulk' ? PACE_FACTOR[weightGoal][pace] : 1;
+  const wanted = maintenance * factor + addKcal;
   // Safety floors: never below estimated BMR; a cut never below the sex floor (capped at maintenance).
-  let energy = Math.max(bmr, maintenance * factor);
+  let energy = Math.max(bmr, wanted);
   if (weightGoal === 'cut') energy = Math.max(energy, Math.min(CUT_FLOOR_KCAL[input.sex], maintenance));
-  const floor = energy === maintenance * factor ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
+  const floor = energy === wanted ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
   // 3.11 (2026-12-25): kidney disease gets the guideline amount until their doctor sets another; before, it got the usual high protein.
   const kidney = input.conditions?.includes('kidney') ?? false;
@@ -1203,7 +1280,8 @@ export function generatePlan(raw: PlanInput): Plan {
           trainingDaysPerWeek,
           dailyActivity: input.dailyActivity ?? null,
         },
-        goalFactor: factor,
+        goalFactor: addKcal ? Math.round((wanted / maintenance) * 100) / 100 : factor,
+        ...(addKcal ? { goalAddKcal: addKcal } : {}),
         floor,
       },
       proteinPerKg,
@@ -1254,8 +1332,11 @@ export function buildRoadmap(plan: Plan, rows: LevelRow[], assessed: Set<string>
   if (!assessed.has(primary.goal) && row(primary.goal, 0)) {
     steps.push({
       title: 'Check your real level',
-      focus: `Answer the level check for ${primary.name} so training starts exactly where you are, not where a guess put you.${plan.levelTests?.length ? ` Tests that help: ${plan.levelTests.map((t) => t.name).join(', ')}.` : ''}`,
-      moveOnWhen: 'Done once. Repeat it whenever you believe you have moved up.',
+      // Sign-up has no level check since 2026-12-22: the first workout opens with the quick test, so that is what is named.
+      focus: plan.levelTests?.length
+        ? `Your first workout opens with a quick test: ${plan.levelTests.map((t) => t.name.toLowerCase()).join(', ')}. It shows me where you really start.`
+        : `Answer the level check for ${primary.name} so training starts exactly where you are, not where a guess put you.`,
+      moveOnWhen: 'You have done it once. Repeat it whenever you feel stronger.',
     });
   }
   for (const level of [primary.startLevel, primary.startLevel + 1]) {

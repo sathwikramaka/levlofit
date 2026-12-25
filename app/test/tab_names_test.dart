@@ -16,13 +16,15 @@ void main() {
       'open Workout, tap Edit goals and finish the steps': 'open **Train**, tap **Edit goals** and finish the steps',
       'Open the Diet tab once so I can see': 'Open the Food tab once so I can see',
       'Your Diet tab has this planned': 'Your Food tab has this planned',
+      'Change it in Protocol, then save.': 'Change it in Your plan, then save.',
+      'Open the **Protocol** tab and set 3 days': 'Open **Your plan** and set 3 days',
       'the menu in More.': 'the menu behind your picture on **Today**.',
     };
     cases.forEach((from, to) => expect(newTabNames(from), to));
   });
 
   test('words that are not tabs stay', () {
-    for (final s in ['Diet matters more than timing.', 'Workout 1: squat', 'More protein in more meals', 'In more detail', 'A balanced Diet and sleep', 'open the menu in this chat and tap **Memory**']) {
+    for (final s in ['Diet matters more than timing.', 'Workout 1: squat', 'More protein in more meals', 'A strength protocol from a study', 'In more detail', 'A balanced Diet and sleep', 'open the menu in this chat and tap **Memory**']) {
       expect(newTabNames(s), s);
     }
   });

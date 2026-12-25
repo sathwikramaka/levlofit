@@ -6,6 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 // Food diary: totals come only from the food table's per-100 g values; inputs are bounded; failures are shown.
 void main() {
+  test('the foods logged most come first, the newest between equals', () {
+    expect(mostLogged(['idli', 'dal', 'rice', 'dal', 'rice', 'egg', 'rice']), ['rice', 'dal', 'idli', 'egg']);
+    expect(mostLogged([for (var i = 0; i < 20; i++) 'f$i']).length, 8);
+  });
+
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   const rice = (code: 'A013', name: 'Rice, raw, brown', nameHi: null, kcal: 354.0, protein: 9.16, fat: 1.24, carb: 74.8, fiber: 4.43, micros: {'iron_mg': 1.02, 'calcium_mg': 10.93});
@@ -104,6 +109,25 @@ void main() {
     expect(find.text('Nothing logged yet'), findsOneWidget); // never a row of zeros
     expect(find.textContaining('2000 kcal and 100 g of protein'), findsOneWidget);
     expect(find.text('Add'), findsNWidgets(4));
+  });
+
+  testWidgets('the usual foods come before the keyboard, and fit a small phone with it open', (tester) async {
+    final f = fake();
+    final food = (await f.api.search('rice')).first;
+    final usual = (load: f.api.load, foods: f.api.foods, search: (String q) async => List.filled(8, food), add: f.api.add, remove: f.api.remove, update: f.api.update);
+    await show(tester, usual);
+    tester.view.physicalSize = const Size(360, 640) * 3;
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(TextButton, 'Add').first);
+    await tester.tap(find.widgetWithText(TextButton, 'Add').first);
+    await tester.pumpAndSettle();
+    expect(find.text('What you log most'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    for (final keyboard in [60.0, 150.0, 300.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * 3);
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'keyboard $keyboard high');
+    }
   });
 
   testWidgets('a failed load says so and offers a retry', (tester) async {
