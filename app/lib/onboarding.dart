@@ -87,6 +87,13 @@ const _healthScreen = {
 
 const _femaleOnlyHealth = {'pregnancy', 'recent_birth'};
 
+/// Conditions that change what someone should eat but are not on the exercise screen above (dietary_profiles.health_conditions).
+/// Nobody could name kidney disease at sign-up, so they got the usual high protein (2026-12-25).
+const _foodConditions = {'kidney': 'Kidney disease', 'pcos': 'PCOD or PCOS', 'cholesterol': 'High cholesterol', 'ibs': 'IBS or gut problems'};
+
+/// The day outside training: it sets the calories, so it is asked before the first plan.
+const _dayActivity = {'sedentary': 'Mostly sitting', 'light': 'Lightly active', 'active': 'On my feet a lot', 'very_active': 'Physical work'};
+
 const _equipment = {
   'none': ('No equipment', 'Bodyweight, anywhere'),
   'home': ('Home setup', 'Dumbbells, bands or a bar'),
@@ -195,6 +202,7 @@ class _OnboardingState extends State<Onboarding> {
   final _sleep = TextEditingController();
   final _injuries = TextEditingController();
   final _health = <String>{};
+  final _cond = <String>{}; // [_foodConditions]
   bool _noHealth = false;
   final _items = <String>{}; // custom equipment
   final _itemInput = TextEditingController();
@@ -307,8 +315,8 @@ class _OnboardingState extends State<Onboarding> {
     _Step.assess => !_assessBusy && (_assessLevels != null || _assessSkipped),
     _Step.body => _sex != null,
     _Step.phase => _weightGoal != null,
-    _Step.schedule => _days != null && _minutes != null,
-    _Step.health => _noHealth || _health.isNotEmpty,
+    _Step.schedule => _days != null && _minutes != null && _activityLevel != null,
+    _Step.health => _noHealth || _health.isNotEmpty || _cond.isNotEmpty,
     _Step.equipment => _gear != null && (_gear != 'custom' || _items.isNotEmpty),
     _Step.build || _Step.review => false,
   };
@@ -589,6 +597,7 @@ class _OnboardingState extends State<Onboarding> {
       if (_budget != null) 'budget_tier': _budget, // not asked on day one: the database default (medium) until food setup
       'budget_max_inr': _budget == 'custom' ? dailyFromMonthly(int.parse(_monthly.text)) : null,
       'cuisine_region': _region,
+      if (_cond.isNotEmpty) 'health_conditions': [for (final k in _foodConditions.keys) if (_cond.contains(k) && (k != 'pcos' || _sex != 'male')) k],
       'restrictions': _avoid.toList(),
       'other_restrictions': _other,
       'supplements': _supp.toList(),
@@ -820,6 +829,11 @@ class _OnboardingState extends State<Onboarding> {
               ),
               gap,
             ],
+            const SizedBox(height: 20),
+            const FieldLabel('The food you eat most (pick one or more)'),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (k, title, _) in regionOptions) _Pill(title, selected: regionSelected(_region, k), onTap: () => setState(() => _region = toggleRegion(_region, k))),
+            ]),
             const SizedBox(height: 20),
             const FieldLabel('Allergies or intolerances'),
           ],
@@ -1192,6 +1206,11 @@ class _OnboardingState extends State<Onboarding> {
             runSpacing: 8,
             children: [for (final m in _minuteOptions) _Pill('$m min', selected: _minutes == m, onTap: () => setState(() => _minutes = m))],
           ),
+          const SizedBox(height: 20),
+          const FieldLabel('Outside training, your day is'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final MapEntry(key: k, value: label) in _dayActivity.entries) _Pill(label, selected: _activityLevel == k, onTap: () => setState(() => _activityLevel = k)),
+          ]),
         ];
 
       case _Step.health:
@@ -1202,7 +1221,10 @@ class _OnboardingState extends State<Onboarding> {
             selected: _noHealth,
             onTap: () => setState(() {
               _noHealth = !_noHealth;
-              if (_noHealth) _health.clear();
+              if (_noHealth) {
+                _health.clear();
+                _cond.clear();
+              }
             }),
           ),
           const SizedBox(height: 16),
@@ -1220,6 +1242,18 @@ class _OnboardingState extends State<Onboarding> {
             gap,
           ],
           const SizedBox(height: 10),
+          const FieldLabel('Any of these? They matter for your food (optional)'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final MapEntry(key: k, value: label) in _foodConditions.entries)
+              if (k != 'pcos' || _sex != 'male')
+                _Pill(label, selected: _cond.contains(k), onTap: () => setState(() {
+                  _cond.contains(k) ? _cond.remove(k) : _cond.add(k);
+                  _noHealth = false;
+                  // Kidney disease is a medical condition for the exercise screen too: light training until a doctor agrees.
+                  if (k == 'kidney' && _cond.contains(k)) _health.add('other_medical');
+                })),
+          ]),
+          const SizedBox(height: 20),
           const FieldLabel('Any injury or pain to work around? (optional)'),
           TextField(
             controller: _injuries,

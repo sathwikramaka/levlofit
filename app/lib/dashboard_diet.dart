@@ -173,8 +173,8 @@ class _DietScreenState extends State<_DietScreen> {
     final custom = [
       ...((food['customExclusions'] as List?) ?? const []).cast<String>(),
       // The American Diabetes Association puts refined grains such as white bread and sugary cereal among the foods to limit,
-      // and corn flakes are a refined cereal. Anything more is a dietitian's call.
-      if (conditions.contains('diabetes')) 'corn flakes',
+      // so breakfasts of corn flakes, semolina and vermicelli stay out. Anything more is a dietitian's call.
+      if (conditions.contains('diabetes')) ...['corn flakes', 'upma', 'vermicelli'],
     ];
     // Protein powder: the food is planned around the shakes (Build my plate, or chosen at sign-up).
     final chosenSupps = ((_choices['supplements'] as List?) ?? const []).cast<String>();
@@ -735,6 +735,7 @@ const _foodConditions = [
   ('gluten', 'Gluten intolerance', 'Wheat is left out: rice, millets, idli and dosa instead'),
 ];
 const _conditionNames = {
+  'heart_condition': 'A heart condition or high blood pressure', // the sign-up screen's own words
   'diabetes': 'Diabetes',
   'pcos': 'PCOD or PCOS',
   'thyroid': 'A thyroid condition',
@@ -749,7 +750,7 @@ const _conditionNames = {
 @visibleForTesting
 List<String> foodConditionsOf(Map<String, dynamic> diet, Map<String, dynamic> profile) {
   final flags = ((profile['health_flags'] as List?) ?? const []).whereType<String>();
-  return {...((diet['health_conditions'] as List?) ?? const []).cast<String>(), for (final f in flags) if (const {'diabetes', 'thyroid', 'pregnancy'}.contains(f)) f}.toList();
+  return {...((diet['health_conditions'] as List?) ?? const []).cast<String>(), for (final f in flags) if (const {'heart_condition', 'diabetes', 'thyroid', 'pregnancy'}.contains(f)) f}.toList();
 }
 
 /// Said above the meals, never only in the notes: these meals are not made for a condition.

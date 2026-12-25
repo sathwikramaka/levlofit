@@ -25,17 +25,17 @@ Day one asks only what the first plan and safety need (2026-12-22, pull request)
 3. Experience in each goal
 4. Body: year of birth (18 to 80), sex, height, weight
 5. Weight aim in plain words: lose fat, gain muscle, both slowly, keep my weight, just feel better
-6. Schedule: days a week, minutes
-7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; optional pain line
+6. Schedule: days a week, minutes, and the day outside training (it sets the calories)
+7. Health check: the PAR-Q+ 2024 questions plus diabetes, thyroid, breathlessness and a recent birth; kidney disease, PCOS, cholesterol and gut problems for the food; optional pain line
 8. Equipment
-9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), allergies and foods to avoid
+9. Food: how you eat (vegetarian, eggitarian, vegan, non-vegetarian), the region's food they eat most, allergies and foods to avoid
 10. Kitchen: a home kitchen, or what they have ("Nothing to cook with" too), and the meals a hostel or PG mess gives. Nothing is preselected
 11. Build: `generate-plan` saves the plan in one transaction
 12. Review: kcal, protein range and days; **your week** (each training day), **what to expect** (weekly weight range when there is a weight aim, and
     the plan's own expectations), **your first step** and when to move on; then what the plan changed and why, sources behind a tap
 
-Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, daily
-activity, sleep, budget (medium), region (any), cooking time, supplements (food only). The level-check chat
+Not asked on day one, with defaults until a coach check-in asks: extra goals, body type, weekdays and time, sleep,
+budget (medium), cooking time, supplements (food only). The level-check chat
 is replaced by the quick test in the first workout. Edit goals keeps its own steps (goals, extras, experience, level
 check).
 

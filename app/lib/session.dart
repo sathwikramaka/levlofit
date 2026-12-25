@@ -823,7 +823,7 @@ class SessionPlanList extends StatelessWidget {
                     if (moveGuide[id]?.main case final m? when m.isNotEmpty)
                       Text('Targets ${m.map(plainMuscle).join(', ')}', style: muted),
                     // Same muscles, another way: any one of these does the job (Levlofit AI can make a swap stick).
-                    if ([for (final v in moveGuide[id]?.versions ?? const <String>[]) if (canDoMove(v, tier, kit) && checkInjury([v], injury).ids.isNotEmpty) ?moveGuide[v]?.name].take(3).toList() case final alt when alt.isNotEmpty)
+                    if ([for (final v in moveGuide[id]?.versions ?? const <String>[]) if (canDoMove(v, tier, kit) && checkInjury([v], injury).ids.isNotEmpty && moveGuide[v]?.name != moveGuide[id]?.name) ?moveGuide[v]?.name].take(3).toList() case final alt when alt.isNotEmpty)
                       Text('Or: ${alt.join(', ')}', style: muted),
                   ]),
                 ),

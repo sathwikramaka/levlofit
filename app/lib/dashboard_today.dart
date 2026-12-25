@@ -397,7 +397,7 @@ class _TodayState extends State<_Today> {
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).
         if (widget.checkins case final api?)
-          CoachCheckinCard(api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar)),
+          CoachCheckinCard(api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar), onPhotos: () => widget.onOpen(_Tab.progress)),
         const SizedBox(height: 22),
         LevelHeading('This week', fact: weekSessions(done, target)),
         LevelWeek(marks: marks, today: now.weekday - 1, onDay: (_) => widget.onOpen(_Tab.calendar)),
