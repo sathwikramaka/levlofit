@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-25: coach-chat, function list version 101 (cramps, a walk after a meal, a stuck lift, training unfed with diabetes; owner-approved: merge, this deploy, live questions)
+
+- Pull request 64 merged into `levlo/handbook-book` (`ef3a152`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.
+- Deployed coach-chat only (function list 100 to 101); generate-plan 63, body-check 35, delete-account 43 and send-feedback 27 unchanged. Signed out it answers 401, and all 24 downloaded live files (`--use-api`) equal the merge.
+- Live questions: 19, from two temporary accounts side by side; both deleted since, nothing left, other users unchanged. No busy coach.
+- Right live: cramps at night, a walk after dinner, the stuck bench press, two days on a train (also with a peanut allergy), training unfed with diabetes, today's session, the planned dinner, a missed workout and the guilt about it.
+- Found, fixed in code, waiting for a coach deploy: "My squat is not going up since 3 weeks" not seen as a stuck lift; more protein "into" a planned dinner with 100 g of paneer offered another 100 g, and a recipe with 50 g of soya beside a table with 25 g; "Snack (within 60 min)" after a run, a time nothing proves; a sentence ending in a colon with its list gone; a "high protein" snack with 4 g of protein; a loose ";." and unclear portions for someone who cannot eat much. New checked answer: training after a short night.
+
 ## 2026-12-25: coach-chat, function list version 100 (the small faults of version 99; owner-approved: merge, this deploy, live questions)
 
 - Pull request 63 merged into `levlo/handbook-book` (`99a5627`) after all 12 GitHub checks passed; the merged code equals the tested code. No migration, no secret changed.

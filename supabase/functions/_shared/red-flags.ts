@@ -396,7 +396,7 @@ export const lighterMeansLighter = (reply: string) => { const all = /\b(?:keep|m
 export function tidyLists(text: string): string {
   let last = 0;
   return text.replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((x) => {
-    const l = x.replace(/ ?\([\s≤≥<>≈~,]+(?:\)|(?=\**\s*$))/, ''); // "Evening snack (≤, ≥" once its figures went
+    const l = x.replace(/ ?\([\s≤≥<>≈~,]+(?:\)|(?=\**\s*$))/, '').replace(/[;,]\.(?=\s|$)/g, '.'); // "Evening snack (≤, ≥" once its figures went
     const m = /^(\d+)([.)]\s)/.exec(l);
     if (!m) return l;
     const n = Number(m[1]);
@@ -612,6 +612,8 @@ export function withoutWindow(reply: string, message: string): string {
   const IDEAL = /\b(?:ideal|perfect|optimal|best|sweet)[- ](?:\w+[- ])?(?:window|time|timing|spot|gap)\b/i, TIME = /\b(?:minutes?|mins?|hours?|hrs?)\b/i, AROUND = /\b(?:snacks?|eat\w*|meals?|food|carb\w*|protein|digest\w*|window)\b/i;
   const OTHER = /\b(?:rest|sets?|reps?|sleep\w*|bed(?:time)?|blood|sugar|glucose|insulin|medicines?|medications?|tablets?|doctor|pharmacist|fast(?:ing)?)\b/i; // a rest between sets, a glucose check: not about food timing
   let told = /\bno exact timing\b/i.test(reply);
+  // "| Snack (within 60 min) | ... |" (live v101).
+  reply = reply.replace(/^\s*\|.*$/gm, (l) => l.replace(/ ?\((?:ideally |best )?within [^()|]*\b(?:min(?:ute)?s?|hours?|hrs?)\b[^()|]*\)/gi, ''));
   // "during the post-exercise window (within 30-60 min)" (question round 2026-12-24).
   reply = reply.replace(/\b(?:in|during|within|inside|at) (?:the |your |this )?(post|pre)[-\u2010\u2011 ](?:exercise|work-?out|training) (?:anabolic )?window\b(?:\s*\([^()\n]*\))?/gi, (_m, when: string) => (/post/i.test(when) ? 'after training' : 'before training'));
   reply = reply.split('\n').map((l) => (SOURCED.test(l) || l.includes('|') ? l : l.split(/(?<=[.!?][*_)]*)(?=\s+(?![a-z]))/).map((s) => {
@@ -696,7 +698,7 @@ export function withoutDangling(before: string, after: string): string {
   const flat = (s: string) => s.replace(/\[(?:H:|[RW]\d)[^\]]*\]|\([^()]*\)/g, '').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase();
   const was = before.split('\n').filter((l) => !/^\s*\|/.test(l)).flatMap((l) => l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/, '').split(SPLIT)).map(flat).filter(Boolean), now = flat(after);
   const BACK = /^\W*(?:that(?:['’]s| is| will) (?:enough|give|plenty|why)|beyond that|above that|below that|after that amount|(?:in )?that way|this way|this means|that means|these numbers|those numbers|with that|that combo)\b|\bthat (?:range|amount|number|limit)\b/i;
-  const text = eachSentence(after, (s) => {
+  const text0 = eachSentence(after, (s) => {
     if (/^\W*(?:add|sum) (?:them|these|it) (?:all )?(?:together|up)\W*$/i.test(s)) return '';
     // "Since you haven't logged meals yet, here is a plan to reach 172 g" lost its main part with the figure.
     if (/^\W*(?:since|because|although|though|while|as|if|when)\b[^,:?]*\.[*_)]*$/i.test(s) && s.split(/\s+/).length < 16 && !was.includes(flat(s))) return '';
@@ -708,6 +710,14 @@ export function withoutDangling(before: string, after: string): string {
     const at = was.findIndex((x) => x === flat(s) || x.startsWith(flat(s).slice(0, 40)));
     return at > 0 && !now.includes(was[at - 1].slice(0, 30)) ? '' : s;
   });
+  // "keep your sessions controlled:" with its list gone, right before "**Next step:**" (live v101).
+  const LIST = /^\s*(?:[-*•]\s|\d+[.)]\s|\|)/, rows = text0.split('\n'), had = before.split('\n').map((l) => l.trim());
+  const text = rows.map((l, i) => {
+    const s = l.split(SPLIT).at(-1)!, next = rows.slice(i + 1).find((x) => x.trim());
+    if (!/[a-z][*_]*:[*_]*\s*$/i.test(l) || LIST.test(l) || /^\s*[*_#]/.test(s) || (next && !/^\s*\*\*[^*]+:\*\*/.test(next))) return l;
+    const at = had.findIndex((x) => x.endsWith(s.trim()));
+    return at >= 0 && LIST.test(had.slice(at + 1).find(Boolean) ?? '') ? l.slice(0, l.length - s.length).trimEnd() : l;
+  }).join('\n');
   const lead = before.trim().split('\n').find((l) => /:\W*$/.test(l) && !/^\s*(?:[-*•|#]|\d+[.)])/.test(l));
   return /^\s*(?:[-*•]|1[.)])\s/.test(text) && !/^\s*(?:[-*•]|\d+[.)])\s/.test(before) && lead ? `**What you can do:**\n${text}` : text;
 }
