@@ -5094,3 +5094,24 @@ test('live v99: one more choice in a food table does not stay without a name', (
   const out = built(t, { message: 'How do I get more protein into it?' });
   assert.match(out, /\| (?:\*\*)?Or(?:\*\*)? \| 200 ml milk/); assert.doesNotMatch(out, /^\|\s*\|/m);
 });
+
+test('what to eat today is the Food tab\'s own day, never a second plan; with kidney disease no meals at all (2026-12-25)', async (t) => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-23T08:00:00Z'));
+  const { foodToday, KIDNEY_FOOD } = await import('../_shared/no-ai.ts');
+  const meals = ['WED (today), training day; target 2850 kcal, 112 g protein; planned 2801 kcal, 111 g protein.', 'Breakfast (8 am): 468 kcal, P 10 C 74 F 13', '  2 bowls corn flakes (30 g each) (60 g): 220 kcal, P 4.0 C 50 F 1.0', '  1 apple (120 g): 248 kcal, P 6.0 C 24 F 12',
+    'Dinner (8 pm, after training): 928 kcal, P 54 C 118 F 22', '  Chicken curry (165 g): 928 kcal, P 54 C 118 F 22'].join('\n');
+  const day = foodToday('What should I eat today?', meals, [])!;
+  assert.match(day, /\*\*Breakfast \(8 am\)\*\*: 468 kcal, 10 g of protein\n- 2 bowls corn flakes \(30 g each\)\n- 1 apple \(120 g\)\n/);
+  assert.match(day, /about 2801 kcal and 111 g of protein; your plan asks for 2850 kcal and 112 g/);
+  assert.match(foodToday("what's my meal plan for today", meals, ['diabetes'])!, /registered dietitian/);
+  assert.equal(foodToday('What should I eat today?', meals.replace(' (today)', ''), []), null, 'another day was open');
+  assert.equal(foodToday('What should I eat today?', null, []), null);
+  for (const m of ['Give me a cheap day of food', 'What should I eat before my workout?', 'What is my workout today?']) assert.equal(foodToday(m, meals, []), null, m);
+  for (const m of ['What should I eat today?', 'Plan my full day of eating']) assert.equal(foodToday(m, meals, ['kidney']), KIDNEY_FOOD, m);
+  assert.equal(foodToday('What is my workout today?', meals, ['kidney']), null);
+  useDb(tables({ 'rpc:coach_commit_turn': committed }));
+  fakeLlm(['Eat less rice.']);
+  const reply = (await (await post({ message: 'What should I eat today?', threadId: THREAD, localDay: '2026-12-23', sheet: { meals } })).json()).reply;
+  assert.equal(reply, day, 'nothing after it rewrites the plan');
+  assert.equal(calls.length, 0, 'no AI needed');
+});

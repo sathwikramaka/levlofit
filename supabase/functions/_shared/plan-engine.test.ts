@@ -292,7 +292,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.10.0');
+  assert.equal(p.engineVersion, '3.11.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -419,6 +419,9 @@ test('a cut never drops below the sex floor, and the floor never exceeds mainten
 
 test('3.3 Build my plate conditions: kidney disease removes creatine; pregnancy applies the pregnancy rule', () => {
   const kidney = generatePlan({ ...base, supplements: ['creatine', 'protein_powder'], conditions: ['kidney'] });
+  assert.equal(kidney.nutrition.proteinG, Math.round(base.weightKg * 0.8), 'KDIGO 2024: 0.8 g/kg until their doctor says otherwise');
+  assert.ok(kidney.review.some((r) => r.id === 'kidney_protein' && r.level === 'stop'));
+  assert.equal(generatePlan({ ...base, conditions: ['kidney'], proteinStep: 'low' }).nutrition.proteinG, kidney.nutrition.proteinG);
   assert.ok(!kidney.nutrition.supplements.some((s) => s.name.startsWith('Creatine')));
   assert.ok(kidney.nutrition.supplements.find((s) => s.name === 'Ask your doctor first')?.why.includes('kidney'));
   assert.equal(kidney.medicalHold, false, 'kidney disease alone does not put training on hold');
