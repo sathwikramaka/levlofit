@@ -1,9 +1,14 @@
 # Levlofit's own exercise animations (2026-10-27)
 
-## Plan: replace the ExerciseDB animations before the app earns money (2026-12-25)
+## Decision: the app keeps the ExerciseDB animations (owner, 2026-12-25)
 
-ExerciseDB's free tier covers a free app with credit, so the January release keeps it. Ads or subscriptions need either its
-paid plan or our own animations. The owner wants no spending, so the plan is our own.
+The owner looked at our own Blender figure (the squat, a man and a woman) and does not want it: it does not look like the
+ExerciseDB figures, which show clearly which body area an exercise works. The Blender figures are dropped, no more are made,
+and none was ever in the app. ExerciseDB stays on in every build.
+
+**What this means for money.** ExerciseDB's free terms cover a free, non-commercial app with credit. Before ads, subscriptions
+or a paid version, the app needs a licensed source: ExerciseDB's paid plan, or another one the owner likes. The switch
+`LEVLOFIT_EXERCISEDB=false` stays in the code for that case only.
 
 **Where we stand.** Session plans use 56 exercises (counted in `app/lib/session.dart`). With ExerciseDB off, today's app shows:
 
@@ -14,38 +19,7 @@ paid plan or our own animations. The owner wants no spending, so the plan is our
 | Two Everkinetic drawings in turn, CC BY-SA 4.0 | 9 |
 | Written steps only | 35 (14 of them stretches and yoga poses) |
 
-So a build without ExerciseDB works today but looks much poorer. The library's other catalogue exercises would go too.
-
-**The look.** The owner's choice (2026-12-07): an anatomy figure with the working muscles in red, a man and a woman. The third
-Blender pilot came close: one squat, both figures, about 200 to 260 KB a clip. The figure and muscle map are built once;
-each exercise then needs only its movement and its list of red muscles.
-
-**Steps.** Each one ends with something the owner can look at.
-
-1. Finish the figure on the squat: hands, muscle edges, the hip angle. The owner approves the look at phone size. Measure the
-   render time of one clip here; nobody should promise a date before that.
-2. The ten main lifts of the gym and home sessions.
-3. The other strength and running moves.
-4. The stretches and yoga poses.
-5. Switch ExerciseDB off (`LEVLOFIT_EXERCISEDB=false`), only when all 56 are in, and never in part of a session.
-
-**Step 1, 2026-12-25: ready for the owner to look at** (`anatomy3` beside the earlier pilot, outside this repository). The
-knees now follow the toes (the man's knees fell outwards before), both figures squat to level thighs with the shins at 30
-degrees, the fingers lie together, the lines between the two heads of the hamstrings, calf and triceps are drawn, and the
-buttocks show in red through the shorts. Render time: about 14 seconds a picture, so about 15 minutes for a man and woman pair
-rendered side by side, at least 14 hours of computer time for the 56 pairs. Setting up each movement by hand comes on top; that time is not measured yet. Still to
-improve: a small lump under the man's thigh seen from behind, fingers a little apart, and the buttocks look grey from the front.
-
-**Checks for each clip.** The movement checks already used for the drawn figures (still feet, straight bar path, joint angles,
-no body part through another), a sheet of 8 frames looked at by eye, and the red muscles compared with `moveGuide`.
-
-**Rules.**
-- Never trace or copy ExerciseDB's frames or its figure: the style may be similar, the work must be ours.
-- Record the licence of every Blender asset used (body, hair, clothes) in `docs/legal/SOURCE_LICENCE_REGISTER.md` before use.
-- 112 clips at the pilot's size are about 26 MB, too much for the app file. Host them with the website and keep each one on
-  the phone after its first use.
-- Catalogue exercises outside the 56 keep their name, muscles and our own written steps, without a picture. Whether their
-  names and data may stay needs its own check of the dataset licence.
+So a build without ExerciseDB works, but looks much poorer.
 
 ## Why they exist
 
