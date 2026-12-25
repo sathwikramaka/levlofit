@@ -63,6 +63,15 @@ function Num({ value }: { value: number }) {
   return <span ref={ref}>{first.toLocaleString("en-IN")}</span>;
 }
 
+/** What the coach still wants to know after sign-up, and when (supabase/functions/_shared/checkins.ts): one short card a day. */
+const firstDays = [
+  ["Day 1", "Which foods you like, and which you will not eat."],
+  ["Day 2", "Your build, your sleep, and what made you stop before."],
+  ["Day 3", "Your waist and a start photo, both optional."],
+  ["Day 5", "Your food budget and how long you can cook."],
+  ["After week one", "How it went, and what should change."],
+] as const;
+
 /** The app's first step, live: answers in a sentence, tested by the same rules before anything is planned. It opens on a
  * person whose goal gets changed. Nothing typed here leaves the page: no request, no storage. */
 export function Estimate() {
@@ -144,6 +153,18 @@ export function Estimate() {
               <p className="text-[18px] font-semibold text-danger">{r.error}</p>
             )}
           </div>
+        </div>
+        <div className="mt-20 sm:mt-28">
+          <h3 className="max-w-[24ch] text-[clamp(26px,3vw,40px)] leading-[1.12] font-bold tracking-[-0.025em]">Then it gets to know you, one short question card at a time.</h3>
+          <ol className="mt-8 grid border-b border-line sm:mt-12 lg:grid-cols-5 lg:gap-6 lg:border-b-0">
+            {firstDays.map(([day, text]) => (
+              <li key={day} className="grid grid-cols-[132px_1fr] gap-4 border-t border-line py-5 lg:block lg:border-t-2 lg:border-ink">
+                <p className="text-[17px] font-bold">{day}</p>
+                <p className="text-[16px] leading-relaxed text-muted lg:mt-2">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 max-w-[60ch] text-[16px] leading-relaxed text-muted">Skip any of them. Your answers go into the plan or the coach’s advice. The photo is only for you.</p>
         </div>
         <p className="mt-14 max-w-[80ch] text-[14px] leading-relaxed text-muted">
           An estimate for a vegetarian beginner training for strength, not medical advice. Nothing you type here leaves this page. The app asks ten questions, a health
