@@ -100,7 +100,7 @@ export default function Home() {
           </div>
           <div className="self-center">
             <p className="max-w-[36ch] text-[clamp(22px,2.6vw,34px)] leading-[1.25] font-semibold tracking-[-0.02em]">
-              509 Indian foods from the Indian Food Composition Tables 2017 of the National Institute of Nutrition, and cooked dishes from the USDA.
+              509 Indian foods from the Indian Food Composition Tables 2017 of the National Institute of Nutrition, more everyday foods from the USDA, and 16 home-cooked dishes added up from their ingredients.
             </p>
             <dl className="mt-10 border-b border-line">
               {kitchen.map(([t, d]) => (

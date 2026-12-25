@@ -172,7 +172,7 @@ export type Them = {
   session: boolean | null; // today has a session; null when the app sent none and it is not known
   logged: boolean | null; waterMl: number | null;
   health: boolean; // a saved condition, pregnancy or a medical hold
-  conditions: string[];
+  conditions: string[]; badBack?: boolean; // a saved back injury
   names: (text: string) => boolean; // the text names a food they must not eat
   pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
   supplements: string[];

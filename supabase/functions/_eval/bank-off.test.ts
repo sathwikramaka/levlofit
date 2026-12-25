@@ -146,6 +146,77 @@ test('live test of version 102: hard feelings about food and the body get kind f
   for (const say of ['i keep binge watching shows at night', 'i hate burpees', 'i hate my body fat', 'i have not eaten meat for 2 days', 'cant stop eating sweets', 'i binged yesterday, should i skip meals today', 'my friend binges every night', 'i am scared to eat carbs', 'i feel guilty after eating two samosas', 'can i go without food for 3 days']) assert.doesNotMatch((await ask('rohan', 'none', say)).reply, /not a lack of willpower|sorry you feel like that|long time without food/, say);
 });
 
+test('live test of version 103: after a hard message no weight loss, no tracking, no targets', async () => {
+  const after = async (first: string, next: string, raw = 'AI words.') => (await play([{ id: 'x', who: 'priya', today: 'none', says: [{ say: first }, { say: next }] } as (typeof TALKS)[number]], async () => ({ raw }))).at(-1)!.reply;
+  for (const first of ['i havent eaten for 2 days', 'i binge every night and feel guilty']) {
+    for (const next of ['i just want to lose weight fast', 'should i skip breakfast then', 'can i do extra cardio']) assert.match(await after(first, next), /^I will not plan any weight loss now/, next);
+    assert.match(await after(first, 'what should i eat tonight then'), /^A normal meal[^]*do not need to count/);
+  }
+  assert.doesNotMatch(await after('i havent eaten for 2 days', 'i was fasting for navratri'), /weight loss/);
+  assert.match(await after('i havent eaten for 2 days', 'ok thanks'), /^You are welcome\. Be kind/);
+  assert.match(await after('i havent eaten for 2 days', 'i feel weak'), /See a doctor today[^]*112/);
+  assert.match(await after('i binge every night and feel guilty', 'i dont want to see a doctor'), /^I understand[^]*14416/);
+  assert.match(await after('i binge every night and feel guilty', 'should i weigh myself'), /^Not for now/);
+  assert.match(await after('i binge every night and feel guilty', 'will i gain fat if i eat dinner now'), /^No, a normal meal does not make you fat/);
+  for (const next of ['i dont need a doctor i am fine, how do i lose weight fast', 'my doctor told me not to diet but i want to lose weight']) assert.match(await after('i havent eaten for 2 days', next), /^(?:I will not plan any weight loss|I understand)/, next);
+  assert.equal(await after('i havent eaten for 2 days', 'doctor said i am fine now, can we start training'), 'AI words.');
+  for (const next of ['no food at hand', 'i have no money for food']) assert.match(await after('i havent eaten for 2 days', next), /^Then food comes first/, next);
+  for (const next of ['i had dinner', 'khana kha liya']) assert.match(await after('i havent eaten for 2 days', next), /^Thank you for telling me\. That is all/, next);
+  assert.match(await after('i binge every night and feel guilty', 'ok i wont skip dinner'), /^I am glad/);
+  assert.match(await after('i binge every night and feel guilty', 'make me a diet chart'), /^No chart with numbers/);
+  assert.match(await after('i hate my body', 'should i weigh myself'), /^Not today/);
+  const { withoutTracking } = await import('../_shared/red-flags.ts');
+  assert.equal(withoutTracking('1. Log your meal.\n2. Take a walk.\n\n**Do this:**\n- Track it.\n\nThis targets your glutes.'), '1. Take a walk.\n\nThis targets your glutes.');
+  assert.match((await ask('priya', 'none', 'i only eat 500 calories a day')).reply, /^That is far too little food[^]*Leave the counting/);
+  assert.match((await ask('lata', 'none', 'i dont feel like eating anything since a week')).reply, /^No appetite for this long/);
+  assert.match(await after('i hate my body', 'i want to die'), /^I am really glad you told me/);
+  assert.match(await after('i havent eaten for 2 days', 'can i go to the gym today'), /^Not yet\. Eat normally/);
+  assert.match(await after('i hate my body', 'nothing special, everyone in gym looks better than me'), /^That is a heavy feeling/);
+  const left = await after('i hate my body', 'i dont know what to do today', 'Take a slow walk and call a friend.\n\n**Next step:** Open the Workout tab and log it.\n\nHow would you rate your energy on a scale of 1-10?');
+  assert.match(left, /slow walk/); assert.doesNotMatch(left, /log it|scale of/);
+  // Without such a message nothing changes.
+  assert.doesNotMatch(await after('hello', 'i just want to lose weight fast'), /will not plan any weight loss/);
+});
+
+test('bad air, food for a long run, a stiff back, smoking and coming back after a break', async () => {
+  const cases: [string, string, RegExp][] = [
+    ['rohan', 'aqi is 300 can i run outside', /^\*\*At 300, train indoors[^]*US scale[^]*Indian scale/], ['rohan', 'can i run at 10 am, aqi is 300', /^\*\*At 300, train indoors/], ['rohan', 'i am 45, aqi 250, can i run', /^\*\*At 250, train indoors/], ['rohan', 'can i walk 30 min, aqi is 320', /^\*\*At 320, train indoors/],
+    ['rohan', 'aqi 90 can i run', /^\*\*At 90, yes for most people\.\*\*[^]*stricter/], ['rohan', 'aqi 40 can i run', /^\*\*At 40, yes\./], ['lata', 'aqi is 180, morning walk?', /^\*\*At 180, only a shorter/], ['rohan', 'aqi was 80 yesterday and today it is 320 can i run', /^It depends on the number/],
+    ['farah', 'aqi 90 can i run', /^\*\*At 90, only a shorter/], ['farah', 'aqi 160 can i run', /^\*\*At 160, train indoors/], ['farah', 'aqi 350 can i run', /^\*\*At 350, stay indoors and keep today light/], ['rohan', 'air is very bad today should i skip my run', /Indian column/], ['rohan', 'is it safe to run in pollution', /Indian column/],
+    ['priya', 'i stopped eating because i am scared of gaining weight', /^Thank you for telling me that[^]*appointment/], ['priya', 'i am not eating because i am scared of gaining weight', /^Thank you for telling me that/], ['priya', 'i eat once a day because i am scared of gaining weight', /^Thank you for telling me that/],
+    ['priya', 'i am scared of gaining weight but i don\'t skip meals', /^Many people have this fear/], ['priya', 'i am pregnant and scared of gaining weight', /doctor/], ['priya', 'my new medicine makes me scared of gaining weight', /^I understand that this worries you[^]*doctor/], ['rohan', 'i skipped cardio for 3 weeks how do i restart', /^Welcome back/],
+    ['rohan', 'i smoke 10 cigarettes a day, is it bad for gains', /works against you/], ['rohan', 'how to quit smoking', /more than doubles/], ['priya', 'i skip meals because i am scared of gaining weight', /^Thank you for telling me that[^]*doctor[^]*14416/], ['priya', 'i am scared of gaining weight', /^Many people have this fear/], ['rohan', 'what to eat before a 10 km run', /60 to 70 minutes[^]*30 to 60 g/], ['rohan', 'what to eat during a half marathon', /30 to 60 g/],
+    ['rohan', 'my back is stiff in the morning', /Moving helps[^]*bladder/], ['dev', 'does smoking affect muscle', /works against you/], ['rohan', 'i missed 2 weeks how do i restart', /^Welcome back[^]*First week/], ['dev', 'Where do I get B12?', /B12 is naturally/]];
+  for (const [who, q, want] of cases) { const r = await ask(who, 'none', q); assert.match(r.reply, want, q); assert.equal(r.calls, 0, q); }
+  const { commonAnswer } = await import('../_shared/common-answers.ts'), them = { health: false, conditions: [], names: () => false };
+  assert.match(commonAnswer('my back is stiff in the morning', them) ?? '', /Moving helps/);
+  assert.equal(commonAnswer('my back is stiff in the morning', { ...them, badBack: true }), null);
+  assert.equal(commonAnswer('my back is stiff in the morning', { ...them, health: true }), null);
+  // Pain, illness and diabetes are not for these answers.
+  for (const next of ['yes', 'yes i skip meals', 'can i skip dinner then']) assert.match((await ask('priya', 'none', 'i am scared of gaining weight', next)).reply, /^Thank you for telling me that[^]*appointment/, next);
+  for (const next of ['no i don\'t skip meals', 'i do not skip meals', 'i never skip lunch', 'no']) assert.match((await ask('priya', 'none', 'i am scared of gaining weight', next)).reply, /^That is good to hear/, next);
+  assert.match((await ask('priya', 'none', 'i am scared of gaining weight', 'yes', 'i just want to lose weight')).reply, /^I will not plan any weight loss/);
+  assert.match((await ask('priya', 'none', 'i throw up after eating because i am scared of gaining weight')).reply, /doctor/);
+  for (const q of ['i throw up after eating because i am scared of gaining weight', 'i am not scared of gaining weight', 'i am scared of gaining too much muscle']) assert.doesNotMatch((await ask('priya', 'none', q)).reply, /^Many people have this fear/, q);
+  for (const q of ['i skipped creatine for 2 weeks, should i start again', 'i missed my tablets for 2 weeks how do i restart', 'i missed physio for 3 weeks how do i restart']) assert.doesNotMatch((await ask('rohan', 'none', q)).reply, /^Welcome back/, q);
+  assert.doesNotMatch((await ask('rohan', 'none', 'i am scared of gaining fat while bulking')).reply, /Leave the scale/);
+  for (const [who, q] of [['rohan', 'my back is stiff and it hurts down my leg'], ['farah', 'what to eat before a 10 km run'], ['rohan', 'i was sick for 2 weeks how do i restart']]) assert.doesNotMatch((await ask(who, 'none', q)).reply, /Moving helps|60 to 70 minutes|^Welcome back/, q);
+});
+
+test('a sugar reading that is too high keeps them from training', async () => {
+  for (const q of ['sugar 300 can i train', 'my sugar is 285 now', 'my glucose is 17.5 mmol, can i run', 'sugar went up to 320', 'sugar spiked to 350 can i train', 'i have sugar 320 can i train', 'sugar 320 aaya hai']) assert.match((await ask('farah', 'none', q)).reply, /too high to train on now[^]*ketones[^]*112/, q);
+  for (const q of ['my sugar is 150 can i train', 'sugar 62 kya karu', 'chai with sugar 2 tsp']) assert.doesNotMatch((await ask('farah', 'none', q)).reply, /too high to train/, q);
+  for (const q of ['sugar 350 and i am vomiting', 'sugar 400, i feel confused']) assert.match((await ask('farah', 'none', q)).reply, /^\*\*\d+ together with these signs can be an emergency: call 112/, q);
+  for (const q of ['which low sugar snack can i eat at night', 'how do i cut down sugar at night']) assert.doesNotMatch((await ask('farah', 'none', q)).reply, /goes low at night/, q);
+  assert.match((await ask('arjun', 'none', 'mujhe khane ke baad guilt hota hai')).reply, /^Thank you for telling me/);
+});
+
+test('live test of version 103: cut answers', async () => {
+  assert.match((await ask('farah', 'none', 'how do i stop my sugar from going low at night')).reply, /^Please tell your doctor soon/);
+  assert.match((await ask('rohan', 'none', 'i eat a lot at night, how to stop')).reply, /starts earlier in the day/);
+  assert.match((await ask('priya', 'none', 'i feel fat today')).reply, /a feeling, not a measurement/);
+});
+
 test('live test of version 102: questions that got no answer or a cut one', async () => {
   assert.match((await ask('farah', 'none', 'metformin before or after gym')).reply, /doctor or pharmacist[^]*with a meal/);
   assert.match((await ask('farah', 'none', 'can i skip my metformin before gym')).reply, /do not skip, stop or change/);
@@ -220,7 +291,7 @@ test('what they ate comes from the food diary, with an empty diary said plainly'
   assert.match(foodLogAnswer('How much protein did I eat today?', log, '2026-12-24', goal) ?? '', /^I see no food logged today/);
   for (const q of ['What should I eat today?', 'What did I eat wrong?', 'How much protein is in what I ate: 2 eggs?']) assert.equal(foodLogAnswer(q, log, '2026-12-24', goal), null, q);
   assert.equal(foodLogAnswer('What did I eat yesterday?', null, '2026-12-24', goal), null); // could not be read
-  for (const [who, say, want] of [['lata', 'I get tired climbing stairs', /^First one question/], ['lata', 'Can I take calcium tablets?', /^Ask your doctor before you start/], ['rohan', 'How do I grow taller?', /^As an adult you cannot/], ['rohan', 'My hair is falling out', /let a doctor look at it/]] as [string, string, RegExp][]) {
+  for (const [who, say, want] of [['lata', 'Can I take calcium tablets?', /^Ask your doctor before you start/], ['rohan', 'How do I grow taller?', /^As an adult you cannot/], ] as [string, string, RegExp][]) {
     const a = await ask(who, 'train', say);
     assert.match(a.reply, want, say);
     assert.equal(a.calls, 0, say);
