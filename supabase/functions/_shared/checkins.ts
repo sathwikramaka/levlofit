@@ -498,10 +498,10 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
     case 'extras_body':
       if (reason === START_POINT) {
         return {
-          kind, title: 'Where you start', intro: 'In a few weeks you will want to see how far you came. Both are optional, and only you can see them.',
+          kind, title: 'Where you start', intro: f.pregnant ? 'In a few weeks you will want to see how far you came. It is optional, and no AI sees it.' : 'In a few weeks you will want to see how far you came. Both are optional, and no AI sees them.',
           questions: [
             ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. Your weight can stand still while your waist gets smaller.' }]),
-            { id: 'photos', text: 'Take start photos: front, side and back?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Not for me')], optional: true, help: 'Same place, same light, relaxed. They are private: no AI sees them.' },
+            { id: 'photos', text: 'Take a start photo, from the front?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Not for me')], optional: true, help: 'Use your camera, then add the photo in Progress. Take the next one in the same place and light.' },
           ],
         };
       }
@@ -778,7 +778,7 @@ export function applyAnswers(
       if (typeof a.waist === 'number') e.profile.waist_cm = a.waist;
       if (a.extra_goal === 'yes') e.next = 'edit_goals';
       if (a.photos === 'yes') e.next = 'start_photos'; // builds before 1.2.3 show the note only
-      e.note = a.photos === 'yes' ? 'Saved. Open Progress and add your photos there. Then weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : 'Saved.';
+      e.note = a.photos === 'yes' ? 'Saved. Open Progress and add your photo there. Then weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : 'Saved.';
       return { ...e, rebuild: Object.keys(e.profile).length > 0 };
     }
     case 'too_hard': {
@@ -869,7 +869,7 @@ export function applyAnswers(
 
 // ------------------------------------------------------------------ coach brief
 
-const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery']);
+const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery', 'extras_body']);
 
 // ------------------------------------------------------------------ the day after a daily check-in
 
@@ -1007,7 +1007,7 @@ export function coachBrief(i: {
     ...(i.weights === false ? [] : [pct === null ? `Weight trend: not enough weigh-ins (${pts.length} in 6 weeks).` : `Weight trend: ${pct >= 0 ? '+' : ''}${Math.round(pct * 100) / 100}% of body weight a week (${pts.length} weigh-ins).`]),
     `Food diary: ${food14.length} of the last 14 days logged.`,
     lastTest ? `Last quick test: ${lastTest}.` : 'No quick test yet.',
-    ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([, v]) => typeof v === 'string' || Array.isArray(v)).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
+    ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([k, v]) => k !== 'build' && typeof v === 'string' || Array.isArray(v)).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
   ];
   // Their standing food answers, however long ago: a dietitian does not ask twice.
   const food = [eats.more.length && `can eat more ${picks(eats.more)}`, eats.avoid.length && `will not eat ${picks(eats.avoid)} (never suggest it)`, eats.powder && !foodHealth(f) && (eats.powder === 'no' ? 'wants protein from food only, no powder' : 'open to a protein powder'), eats.lowTarget && 'found the full protein target too much for now'].filter(Boolean);

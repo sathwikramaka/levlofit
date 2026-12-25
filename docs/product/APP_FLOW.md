@@ -47,7 +47,7 @@ none). An answer that changes the plan rebuilds it, then the card says what chan
 |---|---|
 | Find your level (quick test) | A plan with no test yet; asked once more after 3 logged sessions if skipped |
 | About you (build, sleep, what made them stop before) | The day after the plan, or the first logged session (from 2026-12-25; before, only after a session) |
-| Where you start (waist, private start photos) | Day 3 of the plan, until day 21; no AI sees the photos |
+| Where you start (waist, one private start photo from the front; the next app opens Progress at its photos) | Day 3 of the plan, until day 21; no AI gets the waist or the photo |
 | First week | 3 workouts logged |
 | Food talk (powder, foods to eat more of, foods they will not eat, how the protein target feels) | Day one, before the quick test and beside the day's one check-in; then about every 4 weeks for someone with 3 logged sessions in 14 days or 3 logged food days |
 | Food setup (budget, cooking time) | First food logged, the first week answered, or day 5 of the plan; at least 3 days after the food talk. After two "Not now" in a row the setup questions wait 3 days |
