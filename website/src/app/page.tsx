@@ -61,8 +61,11 @@ const faqs = [
 export default function Home() {
   return (
     <main id="main" className="overflow-x-clip">
-      <Hero />
-      <Day />
+      {/* One orange behind both: on some screens the dark page showed between them as a thin line. */}
+      <div className="scene-orange">
+        <Hero />
+        <Day />
+      </div>
       <Week />
       <Answers />
       <Estimate />

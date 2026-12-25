@@ -119,8 +119,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-geist),
 .scene-dark .phone { background: #2a2a2e; }
 
 /* ---- Hero: the bubble drops into the missing o, the words tip and find their level. Once, on load. ---- */
-/* The next section covers the film's last pixel row: a browser rounds that edge into a faint dark line. */
-.hero { position: relative; overflow: clip; margin-bottom: -1px; }
+.hero { position: relative; overflow: clip; }
 /* The film fills the hero: phones under the words on a narrow screen, beside them on a wide one. */
 /* On a narrow screen the film is only as tall as its picture, so every pixel sent is a pixel seen. */
 .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 18 / 25; }
