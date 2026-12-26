@@ -406,7 +406,7 @@ class _DietScreenState extends State<_DietScreen> {
             // The list can hold an added "Before training" fruit, so the plan's own meal is found by name; that fruit has no swap.
             // A meal in the diary has none either: the diary would keep the old food.
             onSwap: !(today && logged.contains(m.name)) && meals.any((x) => x.name == m.name) ? () => _swap(key, days, meals.indexWhere((x) => x.name == m.name), kcal: kcal, protein: protein) : null,
-            onAte: today ? () => _ate(m) : null,
+            onAte: today ? () => _ate(m, plain ? null : protein) : null,
             logged: today && logged.contains(m.name),
           ),
         ],
@@ -640,7 +640,8 @@ class _DietScreenState extends State<_DietScreen> {
   }
 
   /// Ate it: the meal's foods go into today's diary in one insert (all or none), as the diary's own rows.
-  Future<void> _ate(PlanMeal m) async {
+  /// The answer names the protein so far; [target] is null where more protein is not better for them.
+  Future<void> _ate(PlanMeal m, num? target) async {
     final meal = _messKeyOf(m.name);
     final rows = diaryItems(m, (c) => _rowCodes[c] ?? c);
     if (meal == null || rows.isEmpty) return;
@@ -651,15 +652,22 @@ class _DietScreenState extends State<_DietScreen> {
       HapticFeedback.lightImpact();
       final kept = (prefs.getStringList(_loggedKey) ?? const <String>[]).where((s) => s.startsWith('$day|'));
       await prefs.setStringList(_loggedKey, [...kept, '$day|${m.name}']);
-      unawaited(_readEaten());
+      await _readEaten();
       if (!mounted) return;
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${m.name} is in your food diary.${m.items.any((i) => i.unit == 'scoop') ? ' Log the shake from its label.' : ''}')));
+          content: Text('${m.name} is in your food diary.${m.items.any((i) => i.unit == 'scoop') ? ' Log the shake from its label.' : ''}${target == null ? '' : proteinSoFar(_eaten, target.toDouble())}')));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not log that meal. Nothing was added.')));
     }
   }
+}
+
+/// " 62 g protein so far, about 40 g to go." after a logged meal; nothing when the diary could not be read.
+@visibleForTesting
+String proteinSoFar(double? eaten, double target) {
+  final g = (eaten ?? 0).round(), low = (target * minProteinShare).round();
+  return g <= 0 ? '' : g >= low ? ' That is enough protein for today: $g g.' : ' $g g protein so far, about ${low - g} g to go.';
 }
 
 /// What the Food page says on top. [day] is null for today; [eaten] is the protein in today's diary (null: not read, or

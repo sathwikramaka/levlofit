@@ -92,12 +92,34 @@ Future<DayFacts> _loadDayFacts(DateTime today, String? firstMove) async {
   return (today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove]);
 }
 
+/// The days of the last month with a weigh-in, newest first.
+Future<List<DateTime>> _loadWeighed() async => [
+      for (final r in await supabase
+          .from('body_metrics')
+          .select('measured_on')
+          .eq('user_id', supabase.auth.currentUser!.id)
+          .not('weight_kg', 'is', null)
+          .gte('measured_on', _iso(DateTime.now().subtract(const Duration(days: 30))))
+          .order('measured_on', ascending: false))
+        DateTime.parse(r['measured_on'] as String),
+    ];
+
+/// Whether this is a morning to weigh in: a goal that needs the scale, before noon, nothing on it for two days and fewer than
+/// three times this week. Someone who never logs a weight after the first two weeks has no scale or no wish to, and is left alone.
+@visibleForTesting
+bool weighInDue({required String? weightGoal, required List<DateTime> weighed, required DateTime? since, required DateTime now}) {
+  if (!const {'cut', 'bulk', 'gain'}.contains(weightGoal) || now.hour >= 12) return false;
+  final today = _day(now);
+  if (weighed.isEmpty) return since != null && today.difference(_day(since)).inDays < 14;
+  return today.difference(weighed.first).inDays >= 2 && weighed.where((d) => !d.isBefore(_monday(now))).length < 3;
+}
+
 const _countWords = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 String _count(int n) => n < _countWords.length ? _countWords[n] : '$n';
 
 /// Today from a plan without Supabase, for tests. [now] fixes the day.
 @visibleForTesting
-Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const []}) => _Today(
+Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const [], List<DateTime>? weighed}) => _Today(
       data: (name: 'Asha Rao', profile: profile, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.home, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: moves),
       logged: logged,
       habits: habits,
@@ -111,6 +133,7 @@ Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {},
       now: now,
       loadFacts: (_, _) async => facts ?? (today: null, yesterday: null, last: null),
       loadTalks: () async => talks,
+      loadWeighed: () async => weighed ?? (throw StateError('not read')),
       banner: banner,
     );
 
@@ -131,6 +154,7 @@ class _Today extends StatefulWidget {
     this.now,
     this.loadFacts = _loadDayFacts,
     this.loadTalks = _loadTalks,
+    this.loadWeighed = _loadWeighed,
     this.banner,
   });
   final _Data data;
@@ -148,17 +172,24 @@ class _Today extends StatefulWidget {
   final DateTime? now; // tests only
   final Future<DayFacts> Function(DateTime today, String? firstMove) loadFacts;
   final Future<List<_Json>> Function() loadTalks;
+  final Future<List<DateTime>> Function() loadWeighed;
   final Widget? banner;
 
   @override
   State<_Today> createState() => _TodayState();
 }
 
+/// The day Today set lighter after a bad check-in the evening before; Train opens the same session. "Full session" undoes it.
+DateTime? _easyOn;
+String get _fullKey => 'full_session:${_iso(DateTime.now())}';
+bool _easySession() => _easyOn == _day(DateTime.now()) && !(prefs.getBool(_fullKey) ?? false);
+
 /// Set by a message's Start button: false for the whole session, true for the short one. Today starts it once.
 final startAsked = ValueNotifier<bool?>(null);
 
 class _TodayState extends State<_Today> {
   DayFacts? _facts;
+  List<DateTime>? _weighed; // days with a weigh-in; null until read, and offline
   List<_Json>? _talks; // what the coach and they talked about; null until read, and offline
   DateTime? _factsFor;
 
@@ -179,10 +210,13 @@ class _TodayState extends State<_Today> {
     super.dispose();
   }
 
-  void _startAsked() => WidgetsBinding.instance.addPostFrameCallback((_) {
+  void _startAsked() => WidgetsBinding.instance.addPostFrameCallback((_) async {
         final short = startAsked.value;
         if (short == null || !mounted) return;
         startAsked.value = null;
+        // Last night's check-in decides whether this one is lighter; two seconds at most, then it opens as planned.
+        if (_facts == null) await widget.loadFacts(_day(_now), null).then((f) => roughDay(f.yesterday) != null ? _easyOn = _day(_now) : null).timeout(const Duration(seconds: 2), onTimeout: () => null).catchError((Object _) => null);
+        if (!mounted) return;
         final p = _todayPlan(widget.data, _week(), _now), profile = widget.data.profile;
         // An old message, a rest day, a session already done or open on top, or something to read first: Today is enough.
         if (!p.training || widget.logged.contains(_day(_now)) || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -196,19 +230,42 @@ class _TodayState extends State<_Today> {
     if (old.data != widget.data || _factsFor != _day(_now)) _read();
   }
 
+  /// The next planned session after today, within a week.
+  ({String name, String when, int days})? _comingUp(WeekPlan week) {
+    final now = _now;
+    for (var i = 1; i <= 7; i++) {
+      final wd = (now.weekday - 1 + i) % 7 + 1;
+      final s = _sessionOn(widget.data, week, wd, now.weekday + i <= 7 ? widget.data.moves : const []);
+      if (s != null) return (name: (s.goal['name'] ?? s.goal['goal']) as String, when: i == 1 ? 'tomorrow' : 'on ${_weekdayNames[wd - 1]}', days: i);
+    }
+    return null;
+  }
+
+  /// "That is 2 of 3 this week. Next: Strength on Friday.", for the coach's words when today's session is done.
+  String _nextWords() {
+    final monday = _monday(_now), per = (widget.data.plan['trainingDaysPerWeek'] as int).clamp(1, 7), c = _comingUp(_week());
+    final done = {...widget.logged, _day(_now)}.where((d) => !d.isBefore(monday) && !d.isAfter(_day(_now))).length;
+    final of = firstWeekTarget(per, done, _week().days.keys, monday, joinedDay());
+    return ['That is ${done >= of ? 'your week done, ' : ''}$done of $of${done >= of ? '' : ' this week'}.', if (c != null) 'Next: ${c.name} ${c.when}.'].join(' ');
+  }
+
   String? _firstMove(_TodayPlan p) => checkInjury(p.ids, widget.data.profile['injuries'] as String?).ids.firstOrNull;
 
   Future<void> _read() async {
     final today = _factsFor = _day(_now);
     final f = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
+    if (roughDay(f.yesterday) != null) _easyOn = today;
     if (mounted && _factsFor == today) setState(() => _facts = f);
     final talks = await widget.loadTalks().then<List<_Json>?>((v) => v, onError: (Object _) => null);
     if (mounted && talks != null) setState(() => _talks = talks);
+    final weighed = await widget.loadWeighed().then<List<DateTime>?>((v) => v, onError: (Object _) => null);
+    if (mounted && weighed != null) setState(() => _weighed = weighed);
   }
 
   static String get _shortKey => 'short_session:${_iso(DateTime.now())}';
 
-  void _start(_TodayPlan p, {bool short = false}) {
+  void _start(_TodayPlan p, {bool short = false, bool full = false}) {
+    if (full) prefs.setBool(_fullKey, true);
     final name = (p.goal['name'] ?? p.goal['goal']) as String;
     if (sessionOpen(openSessionStart, DateTime.now())) {
       short = prefs.getBool(_shortKey) ?? false; // Continue opens the session as it was started
@@ -227,8 +284,10 @@ class _TodayState extends State<_Today> {
           onFinish: widget.logged.contains(_day(_now)) ? null : (m) => _log(p, m),
           injury: widget.data.profile['injuries'] as String?,
           sessionMinutes: short ? starterMinutes : widget.data.input['sessionMinutes'] as int?,
-          lighter: short || widget.data.lighter,
+          lighter: short || widget.data.lighter || _easySession(),
           medicalHold: widget.data.plan['medicalHold'] == true,
+          push: !_keepLight(widget.data),
+          next: _nextWords(),
           kind: (p.goal['kind'] as String?) ?? 'strength',
           gym: widget.data.tier == Tier.gym,
         ),
@@ -264,7 +323,7 @@ class _TodayState extends State<_Today> {
     final saved = await showModalBottomSheet<CheckIn>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => CheckInSheet(initial: _facts?.today, onSave: (a) => supabaseCheckIns.save(day, a)),
+      builder: (_) => CheckInSheet(initial: _facts?.today, trained: widget.logged.contains(_day(_now)), onSave: (a) => supabaseCheckIns.save(day, a)),
     );
     if (saved == null) return;
     bumpGame();
@@ -325,12 +384,7 @@ class _TodayState extends State<_Today> {
     final open = widget.now == null && sessionOpen(openSessionStart, now);
 
     // What comes next, and when.
-    ({String name, String when, int days})? coming;
-    for (var i = 1; i <= 7 && coming == null; i++) {
-      final wd = (now.weekday - 1 + i) % 7 + 1;
-      final s = _sessionOn(data, week, wd, now.weekday + i <= 7 ? data.moves : const []);
-      if (s != null) coming = (name: (s.goal['name'] ?? s.goal['goal']) as String, when: i == 1 ? 'tomorrow' : 'on ${_weekdayNames[wd - 1]}', days: i);
-    }
+    final coming = _comingUp(week);
     final next = coming == null ? null : 'Next: ${coming.name} ${coming.when}.';
     // What the two of them agreed for a day like this (the first talk, _shared/talk.ts), brought back when one was missed.
     final badDay = _keepLight(data) || _talks == null ? null : rememberedLine(_talks!, 'bad_day_line');
@@ -366,9 +420,9 @@ class _TodayState extends State<_Today> {
           ? 'Light only, until a doctor has cleared you.'
           : hurt
               ? 'Something hurt in a session this week. Stop any move that hurts, and tell the coach.'
-              : advice ??
+              : (advice != null && _easyOn == _day(DateTime.now()) && !_easySession() ? 'Your full session, as you chose. Stop earlier if it feels heavy.' : advice) ??
                   (data.lighter
-                      ? 'Made lighter for today, as you chose.'
+                      ? 'Lighter today: one set fewer on each move, and stop with 3 or more reps left.'
                       : fresh
                           ? 'Your first session. It is easy on purpose: it shows the coach where you start.'
                           : _facts?.last != null && first != null
@@ -403,7 +457,11 @@ class _TodayState extends State<_Today> {
           ? const []
           : [
               if (open)
-                LevelButton('Continue', tone: tone, onPressed: () => _start(p))
+                ...[
+                  LevelButton('Continue', tone: tone, onPressed: () => _start(p)),
+                  // Opening it is not doing it: the choice stays until it is taken.
+                  if (advice != null && !data.lighter && _easySession()) LevelLink('Full session', tone: tone, onPressed: () => _start(p, full: true)),
+                ]
               else if (firstDay)
                 LevelButton('Start $starterMinutes minutes', tone: tone, onPressed: () => _start(p, short: true))
               else if (!p.training)
@@ -417,7 +475,9 @@ class _TodayState extends State<_Today> {
                   LevelLink('I am unwell', tone: tone, onPressed: () => widget.onAskCoach('I am unwell today. Should I train?')),
               ] else ...[
                 LevelButton('Start workout', tone: tone, onPressed: () => _start(p)),
-                if (short) LevelLink('Only $starterMinutes min?', tone: tone, onPressed: () => _start(p, short: true)),
+                if (advice != null && !data.lighter && roughDay(_facts?.yesterday) != null)
+                  LevelLink('Full session', tone: tone, onPressed: () => _start(p, full: true))
+                else if (short) LevelLink('Only $starterMinutes min?', tone: tone, onPressed: () => _start(p, short: true)),
               ],
             ],
       children: [
@@ -446,6 +506,15 @@ class _TodayState extends State<_Today> {
           onTick: _recover,
           onOpen: _recover,
         ),
+        if (_weighed case final weighed? when !_keepLight(data) && !important.any((f) => f['id'] == 'kidney_protein') && weighInDue(weightGoal: plan['weightGoal'] as String?, weighed: weighed, since: widget.planSince, now: now))
+          _LinkRow(
+            title: 'Weigh in this morning',
+            detail: 'Before breakfast. 2 or 3 mornings a week are enough.',
+            onTap: () {
+              _openWeighIn = true;
+              widget.onOpen(_Tab.progress);
+            },
+          ),
         _LinkRow(
           title: checkedIn ? 'Your coach on today' : 'How is today going?',
           // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
@@ -488,12 +557,6 @@ class _TodayState extends State<_Today> {
           gap,
         ],
         if (important.isNotEmpty && !stop) ...[_ReviewRow(review: review, important: important), gap],
-        if (widget.planSince case final since? when back == null)
-          if (fewerDaysOffer(planned: perWeek, logged: logged, planSince: since, today: now) case final offer?)
-            if (!_FewerDaysCard.dismissed(since)) ...[
-              _FewerDaysCard(planned: perWeek, planSince: since, offer: offer, onChanged: widget.onPlanChanged),
-              gap,
-            ],
         if (widget.now == null) _ReadCard(slugs: readsFor(trainingDay: p.training, fresh: fresh), day: today),
       ],
     );

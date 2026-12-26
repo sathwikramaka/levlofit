@@ -45,7 +45,7 @@ List<StoryCard> weekStory(WeekReport r, {GameState? game, int? weekExp}) {
         art: RankReveal(rank: game.rank, size: 110, delay: const Duration(milliseconds: 200)),
         share: ShareCard(kicker: 'My level', big: 'Level ${game.level}', line: '${rankName(game.rank)} rank', facts: [if (weekExp != null) ('$weekExp', 'EXP this week')]),
       ),
-    (kicker: 'Next week', big: 'One thing', line: r.nextStep, art: null, share: null),
+    if (r.nextStep case final next?) (kicker: 'Next week', big: 'One thing', line: next, art: null, share: null),
   ];
 }
 

@@ -428,11 +428,31 @@ String? personalBest(List<SetLog> before, SetLog set) {
   return null;
 }
 
+/// The next weight up or down that a gym or a pair of dumbbells has: 2.5 kg, or 1 kg below 10. Down is about 10%.
+double stepUp(double kg) => kg < 10 ? kg + 1 : kg + 2.5;
+double stepDown(double kg) => kg <= 1 ? kg : kg < 12.5 ? kg - 1 : ((kg * 0.9) / 2.5).floor() * 2.5;
+String kgLabel(double kg) => '${kg % 1 == 0 ? kg.toInt() : kg} kg';
+
+/// The sets the next session starts from: without the first ones the coach corrected at once (5 reps or fewer, then less weight;
+/// 15 or more, then more), so "too heavy" today is not where the next session opens.
+List<SetLog> settled(List<SetLog> sets) {
+  double kg(SetLog s) => s.kg ?? 0;
+  var from = 0;
+  while (from + 1 < sets.length && kg(sets[from]) > 0 && (sets[from].reps <= 5 && kg(sets[from + 1]) < kg(sets[from]) || sets[from].reps >= 15 && kg(sets[from + 1]) > kg(sets[from]))) {
+    from++;
+  }
+  return sets.sublist(from);
+}
+
+/// Every set with a weight ended at 5 reps or fewer, where 8 to 12 are aimed for.
+bool tooHeavy(List<SetLog> sets) => sets.isNotEmpty && sets.every((s) => (s.kg ?? 0) > 1 && s.reps <= 5);
+
 /// The coach's next step for a lift, from last session's sets, by double progression (Handbook,
 /// "Sets, reps and progress", ACSM 2026): stay at a weight until every set reaches 12 reps, then add the
 /// smallest weight step you have and work back up from 8.
 String nextStep(List<SetLog> last) {
-  if (last.isEmpty) return 'First time: pick a weight you can lift 8 to 12 times with 1 to 3 reps left.';
+  last = settled(last);
+  if (last.isEmpty) return 'First time: pick a weight you can lift 8 to 12 times with 1 to 3 reps left. Without a weight, stop with 1 to 3 reps left and log how many you did.';
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   final reps = last.map((x) => x.reps).join(', ');
@@ -442,8 +462,10 @@ String nextStep(List<SetLog> last) {
     if (kg == null || kg == 0) {
       return 'Last time $reps at bodyweight. Every set hit 12: move to the next harder version of the move (see its page and the calisthenics ladders in the Handbook), or add weight if you have it, and aim for 8 or more.';
     }
-    return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today and aim for 8 or more.';
+    return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today, ${kgLabel(stepUp(kg))}, and aim for 8 or more.';
   }
+  if (tooHeavy(last)) return 'Last time $reps at $at. That was too heavy: start at ${kgLabel(stepDown(kg!))} today and aim for 8 clean reps.';
+  if (kg == null || kg == 0) return 'Last time: $reps reps. Same move today; beat at least one of those numbers.';
   return 'Last time $reps at $at. Same weight today; beat at least one of those numbers.';
 }
 
@@ -925,7 +947,7 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.kind = 'strength', this.gym = false});
+      {super.key, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
   final String kind; // the goal's session kind, for the warm-up
   final bool gym; // gym equipment, for the warm-up's cardio options
   final String title;
@@ -939,6 +961,8 @@ class SessionScreen extends StatefulWidget {
   final String? injury; // the user's injury note (profiles.injuries); null keeps the session as planned
   final int? sessionMinutes; // the person's session length, for the over-time notice
   final bool lighter; // a lighter day the person confirmed with Levlofit AI: one set fewer, more reps in reserve
+  final bool push; // false in a pregnancy or after recent pain: nothing here asks for more weight
+  final String? next; // "Next: Strength on Friday.", for the coach's words at the end
   final bool medicalHold; // plan.medicalHold: a health-screen flag, so every session uses the lighter dose, no added load
 
   @override
@@ -948,6 +972,7 @@ class SessionScreen extends StatefulWidget {
 class _SessionScreenState extends State<SessionScreen> {
   late DateTime _opened; // when the session was opened, for the minutes it took
   bool get _light => widget.lighter || widget.medicalHold;
+  bool get _push => widget.push && !widget.medicalHold;
   // The injury check runs over the whole day; each part (main session, each block) keeps its own moves that passed.
   // A run day's strength add-on goes first (see [liftFirstBlocks]): the moves are requested, and so listed, in that order.
   late final _lead = liftFirstBlocks(widget.kind, widget.blocks);
@@ -1110,9 +1135,9 @@ class _SessionScreenState extends State<SessionScreen> {
     if (saved == true) await _saveSet(id, setNo, reps, load);
   }
 
-  /// What the next set of [id] starts from: the numbers chosen on screen, else today's last set, else the same set last
-  /// time. Null the first time a lift is done, when nobody knows the weight yet.
-  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? _last[id]?.elementAtOrNull(_ticked[id] ?? 0) ?? _last[id]?.lastOrNull;
+  /// What the next set of [id] starts from: the numbers chosen on screen, else today's last set, else the coach's number for
+  /// today ([startSet]). Null the first time a lift is done, when nobody knows the weight yet.
+  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push);
 
   /// "Set done" on the move in front: saves the numbers on screen. A first-time lift asks for them.
   Future<void> _setDone(String id) async {
@@ -1136,13 +1161,21 @@ class _SessionScreenState extends State<SessionScreen> {
         'kg': load,
       });
       if (!mounted) return;
-      final best = personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
+      final reply = setReply((reps: reps, kg: load), more: setNo < setsFor(id, _levelOf(id), lighter: _light), push: _push && !_light && _advice.isEmpty);
+      // A set the coach calls too heavy is not cheered as a record in the same breath.
+      final best = reps <= 5 && (load ?? 0) > 1 ? null : personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
       setState(() {
         (_today[id] ??= []).add((reps: reps, kg: load));
         _ticked[id] = setNo;
         _draft.remove(id);
         if (best != null) (_bests[id] ??= {}).add(setNo);
+        if (reply?.next case final n?) _draft[id] = n;
       });
+      if (best == null && reply != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(reply.text), duration: const Duration(seconds: 6)));
+      }
       if (best != null) {
         HapticFeedback.heavyImpact();
         final what = load == null || load == 0 ? '$reps reps, bodyweight' : '${load % 1 == 0 ? load.toInt() : load} kg × $reps';
@@ -1150,7 +1183,7 @@ class _SessionScreenState extends State<SessionScreen> {
           content: Row(children: [
             const Icon(LvIcons.trophy, size: 20, color: accent),
             const SizedBox(width: 10),
-            Expanded(child: Text('New best on ${moveGuide[id]?.name ?? 'this lift'}: $what${best == 'reps' ? ' (most reps at this weight)' : ''}')),
+            Expanded(child: Text('New best on ${moveGuide[id]?.name ?? 'this lift'}: $what${best == 'reps' ? ' (most reps at this weight)' : ''}${reply == null ? '' : '. ${reply.text}'}')),
           ]),
         ));
       }
@@ -1258,9 +1291,9 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// After a logged session: how hard was it (1 to 10) and was there pain. Optional; saved on today's workout_logs
   /// row (rpe, and notes as "pain: ..."), and used for the next sessions' coaching notes.
-  Future<void> _askHowItWent() async {
+  Future<({int? rpe, Pain? pain, int? minutes})?> _askHowItWent() async {
     final answer = await showHowItWentSheet(context);
-    if (answer == null || (answer.rpe == null && answer.pain == null)) return;
+    if (answer == null || (answer.rpe == null && answer.pain == null)) return null;
     try {
       await supabase
           .from('workout_logs')
@@ -1281,6 +1314,7 @@ class _SessionScreenState extends State<SessionScreen> {
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your session is logged, but how it went could not be saved.')));
     }
+    return answer;
   }
 
   @override
@@ -1289,6 +1323,16 @@ class _SessionScreenState extends State<SessionScreen> {
     _scroll.dispose();
     if (_wp.awake) WakelockPlus.disable().catchError((Object _) {});
     super.dispose();
+  }
+
+  /// "Squat, 40 kg × 11": the first move with a new best today, and its best set.
+  String? _bestToday() {
+    for (final id in _ids) {
+      if (_bests[id]?.isEmpty ?? true) continue;
+      final top = [...?_today[id]]..sort((a, b) => (a.kg ?? 0) != (b.kg ?? 0) ? (b.kg ?? 0).compareTo(a.kg ?? 0) : b.reps.compareTo(a.reps));
+      if (top.isNotEmpty) return '${moveGuide[id]?.name ?? 'your lift'}, ${setLabel(top.first)}';
+    }
+    return null;
   }
 
   int get _totalSets => _ids.where((id) => !_missing.contains(id)).fold(0, (s, id) => s + setsFor(id, _levelOf(id), lighter: _light));
@@ -1307,7 +1351,7 @@ class _SessionScreenState extends State<SessionScreen> {
       _stopRest(); // the workout is over, so no more rest countdown
       HapticFeedback.heavyImpact();
       if (mounted) setState(() => _done = true);
-      if (mounted) await _askHowItWent();
+      final said = mounted ? await _askHowItWent() : null;
       if (mounted) {
         await Navigator.push(
           context,
@@ -1316,6 +1360,7 @@ class _SessionScreenState extends State<SessionScreen> {
             builder: (_) => SessionRecap(
               title: widget.title,
               totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, groupOf: (id) => moveGuide[id]?.group),
+              words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, next: widget.next, day: DateTime.now().difference(DateTime(2026)).inDays),
             ),
           ),
         );
@@ -1411,7 +1456,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final lift = id != null && isLift(id);
     final next = id == null ? null : _next(id);
     // No "add weight" hints while a doctor has not cleared harder training.
-    String? hintFor(String id) => !widget.medicalHold && isLift(id) ? liftHint(_last[id] ?? const [], _advice, lighter: _light) : null;
+    String? hintFor(String id) => _push && isLift(id) ? liftHint(_last[id] ?? const [], _advice, lighter: _light) : null;
     final finish = widget.onFinish == null || _done ? null : (_saving ? () {} : _finish);
 
     return LevelPage(

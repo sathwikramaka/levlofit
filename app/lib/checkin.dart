@@ -39,24 +39,29 @@ String checkInSummary(CheckIn? c) {
   ].join(', ');
 }
 
+/// Why the session after [y] is a lighter one, or null for a normal day.
+String? roughDay(CheckIn? y) {
+  if (y == null) return null;
+  final sleep = y['sleep'] as num? ?? 5, energy = y['energy'] as num? ?? 5;
+  return y['soreness'] == 3
+      ? 'you were very sore'
+      : sleep <= 2 && energy <= 2
+          ? 'sleep and energy were low'
+          : sleep == 1
+              ? 'you slept very badly'
+              : energy == 1
+                  ? 'you had very little energy'
+                  : null;
+}
+
 /// What to do today after yesterday's check-in, or null. The rules of dayAdvice in _shared/checkins.ts (which also counts
 /// three low days in a row): an easier session
 /// after a very sore or run-down day, no doubling up after a missed one, no eating less after a food day that slipped.
 /// [training]: a session still to do today, and no medical hold, pregnancy or recent pain.
 String? dayAfterAdvice(CheckIn? y, {required bool training}) {
   if (y == null) return null;
-  final sleep = y['sleep'] as num? ?? 5, energy = y['energy'] as num? ?? 5;
   if (training) {
-    final why = y['soreness'] == 3
-        ? 'you were very sore'
-        : sleep <= 2 && energy <= 2
-            ? 'sleep and energy were low'
-            : sleep == 1
-                ? 'you slept very badly'
-                : energy == 1
-                    ? 'you had very little energy'
-                    : null;
-    if (why != null) return 'Yesterday $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Levlofit AI can set it for you.';
+    if (roughDay(y) case final why?) return 'Yesterday $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Your session is set that way.';
     if (y['workout'] == 'skipped') return 'Do today\'s session as planned. Nothing from yesterday is added on top.';
   }
   if (y['food'] == 'not' || y['food'] == 'partly') return 'Back to your planned meals today. Do not eat less to make up for yesterday.';
@@ -180,8 +185,9 @@ class _CheckInCardState extends State<CheckInCard> {
 }
 
 class CheckInSheet extends StatefulWidget {
-  const CheckInSheet({super.key, this.initial, required this.onSave});
+  const CheckInSheet({super.key, this.initial, this.trained = false, required this.onSave});
   final CheckIn? initial;
+  final bool trained; // a session is logged today: the coach saw it, so that answer is already filled in
   final Future<void> Function(CheckIn answers) onSave;
 
   @override
@@ -191,6 +197,7 @@ class CheckInSheet extends StatefulWidget {
 class _CheckInSheetState extends State<CheckInSheet> {
   late final CheckIn _a = {
     for (final k in const ['workout', 'food', 'energy', 'sleep', 'soreness']) k: widget.initial?[k],
+    if (widget.trained && widget.initial?['workout'] == null) 'workout': 'done',
   };
   late final _note = TextEditingController(text: widget.initial?['note'] as String? ?? '');
   bool _saving = false;
@@ -205,7 +212,9 @@ class _CheckInSheetState extends State<CheckInSheet> {
   Future<void> _save() async {
     final note = _note.text.trim();
     final answers = {..._a, 'note': note.isEmpty ? null : note};
-    if (checkInEmpty(answers) && widget.initial == null) return Navigator.pop(context);
+    // Only what the coach filled in itself is no answer from the person.
+    final told = widget.trained && answers['workout'] == 'done' ? ({...answers}..remove('workout')) : answers;
+    if (checkInEmpty(told) && widget.initial == null) return Navigator.pop(context);
     setState(() {
       _saving = true;
       _error = null;

@@ -47,9 +47,10 @@ SessionTotals sessionTotals({
 String _kg(double v) => v >= 1000 ? '${(v / 1000).toStringAsFixed(1)} t' : '${v.round()} kg';
 
 class SessionRecap extends StatefulWidget {
-  const SessionRecap({super.key, required this.title, required this.totals, this.game});
+  const SessionRecap({super.key, required this.title, required this.totals, this.words, this.game});
   final String title; // the session's name
   final SessionTotals totals;
+  final String? words; // what the coach says about it (progression.dart sessionWords)
   final Future<GameState?> Function()? game; // tests only; the app syncs EXP here
 
   @override
@@ -133,6 +134,7 @@ class _SessionRecapState extends State<SessionRecap> {
           ),
           const SizedBox(height: 4),
           Text(widget.title, style: t.titleMedium),
+          if (widget.words case final words?) ...[const SizedBox(height: 16), Text(words, style: t.bodyLarge)],
           const SizedBox(height: 24),
           Row(children: [
             for (final (i, (value, label)) in facts.indexed)

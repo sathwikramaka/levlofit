@@ -42,6 +42,14 @@ void main() {
     expect(report(planned: 3, trained: {day(1), day(3)}).nextStep, contains('fixed days'));
   });
 
+  test('one plan at a time: after the coach\'s review of that week, the report gives none', () {
+    WeekReport at(DateTime? coach) => weeklyReport(monday: mon, plannedPerWeek: 5, trained: {day(1)}, food: const {}, checkinDays: const {}, weights: const [], coachAt: coach);
+    expect(at(day(6)).nextStep, isNull);
+    expect(at(day(9)).nextStep, isNull);
+    expect(at(day(-1)).nextStep, contains('lower training days'));
+    expect(at(null).nextStep, contains('lower training days'));
+  });
+
   test('weight difference only with 2+ weigh-ins in both weeks; rounded to 0.1 kg', () {
     final prev = [(day: day(-6), kg: 80.0), (day: day(-3), kg: 80.4)];
     expect(report(weights: [...prev, (day: day(1), kg: 79.9)]).weightChangeKg, isNull);

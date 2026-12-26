@@ -55,6 +55,25 @@ double? weeklyTrendPct(List<({DateTime day, double kg})> points) {
   };
 }
 
+/// The coach's answer to a weigh-in: what the scale says over weeks, never a word about one morning's number. [plain]: a doctor's
+/// hold, a pregnancy or recent pain, where the trend is not judged.
+@visibleForTesting
+String weighInReply(String? weightGoal, List<({DateTime day, double kg})> points, {List<dynamic>? band, bool plain = false}) {
+  if (plain || !const {'cut', 'lose', 'bulk', 'gain'}.contains(weightGoal)) return 'Saved.';
+  final sorted = [...points]..sort((a, b) => a.day.compareTo(b.day)), pct = weeklyTrendPct(sorted);
+  if (pct == null) {
+    return sorted.length < 2
+        ? 'Saved. One reading says little. Weigh in on 2 or 3 mornings a week, and in two weeks I can read the trend.'
+        : 'Saved, ${sorted.length} so far. After two weeks of them I can read the trend, so do not judge today\'s number.';
+  }
+  final v = verdict(weightGoal, pct, band: band);
+  return switch (v.title) {
+    'On track' => 'Saved. Your trend is on track, so change nothing.',
+    'Going down' => 'Saved. Your trend is going down while your plan adds food. If you eat to the plan and still lose weight, see a doctor.',
+    _ => 'Saved. Your trend is ${v.title.toLowerCase()}. One morning changes nothing; we look at it together in your weekly review.',
+  };
+}
+
 /// Plan weight change from real weigh-ins (batch B3): the average of the readings in the 7 days up to the newest one,
 /// to 0.1 kg, when it is 2 % or more away from the weight the plan uses; null otherwise. One reading alone moves with
 /// water and food, so a week's average is used. Only weights the plan engine accepts (30 to 250 kg) are proposed.
@@ -86,6 +105,9 @@ Future<bool> confirmPlanWeight(BuildContext context, {required num fromKg, requi
 /// Set by "Add photos" on the coach's card: Progress opens once with its photos in view.
 bool _openPhotos = false;
 
+/// Set by "Weigh in this morning" on Today: Progress opens once with the weight sheet up.
+bool _openWeighIn = false;
+
 class _ProgressScreen extends StatefulWidget {
   const _ProgressScreen({required this.data, this.level, required this.onPlanChanged});
   final Widget? level; // rank, rating and the challenge
@@ -114,7 +136,11 @@ class _ProgressScreenState extends State<_ProgressScreen> {
   void initState() {
     super.initState();
     _openPhotos = false;
-    _fetch();
+    final weigh = _openWeighIn;
+    _openWeighIn = false;
+    _fetch().then((_) {
+      if (weigh && mounted) _logBody(tape: false);
+    });
   }
 
   Future<void> _fetch() async {
@@ -188,10 +214,16 @@ class _ProgressScreenState extends State<_ProgressScreen> {
   /// After a weigh-in: propose the week's average as the plan weight; the plan changes only when the person confirms.
   Future<void> _offerPlanWeight() async {
     final planKg = widget.data.profile['weight_kg'] as num?;
-    final to = proposedPlanWeight(planKg, [
+    final points = [
       for (final b in _body)
         if (b['weight_kg'] != null) (day: DateTime.parse(b['measured_on'] as String), kg: (b['weight_kg'] as num).toDouble()),
-    ]);
+    ];
+    final to = proposedPlanWeight(planKg, points), plan = widget.data.plan;
+    if (to == null && mounted) {
+      final text = weighInReply(plan['weightGoal'] as String?, [for (final p in points) if (DateTime.now().difference(p.day).inDays <= 42) p],
+          band: ((plan['timeline'] as Map?)?['weightChange'] as Map?)?['percentPerWeek'] as List?, plain: _keepLight(widget.data));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 6)));
+    }
     if (to == null || !mounted || !await confirmPlanWeight(context, fromKg: planKg!, toKg: to)) return;
     var saved = false;
     try {
@@ -623,10 +655,14 @@ List<Widget> _progressBody(
     children: [for (final p in photos) photo(p)],
   );
 
+  // Sunday shows the week now ending (the Sunday recap opens here); other days, the last full week.
+  final reported = now.weekday == DateTime.sunday ? monday : DateTime(monday.year, monday.month, monday.day - 7);
+  final reportedDone = days.where((d) => !d.isBefore(reported) && d.isBefore(DateTime(reported.year, reported.month, reported.day + 7))).length;
   final report = weeklyReport(
-    // Sunday shows the week now ending (the Sunday recap opens here); other days, the last full week.
-    monday: DateTime.now().weekday == DateTime.sunday ? monday : monday.subtract(const Duration(days: 7)),
-    plannedPerWeek: perWeek,
+    monday: reported,
+    // The week someone joined in counts only the sessions that were still ahead, as on Today.
+    plannedPerWeek: firstWeekTarget(perWeek, reportedDone, _schedule(plan).keys, reported, joined),
+    coachAt: (coach?['answers'] as Map?)?['reply'] is String ? DateTime.tryParse('${coach?['answered_at']}')?.toLocal() : null,
     trained: days,
     food: food,
     checkinDays: checkinDays,
@@ -699,7 +735,7 @@ List<Widget> _progressBody(
           if (weights.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('Weigh in once a week, same time of day, and the trend appears here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+              child: Text('Weigh in on 2 or 3 mornings a week, before breakfast, and the trend appears here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
             )
           else ...[
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [

@@ -360,7 +360,9 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               preview: !isToday,
               injury: injury,
               sessionMinutes: minutes,
+              lighter: isToday && (data.lighter || _easySession()),
               medicalHold: light,
+              push: !_keepLight(data),
               kind: kind,
               gym: data.tier == Tier.gym,
               onFinish: isToday && !done

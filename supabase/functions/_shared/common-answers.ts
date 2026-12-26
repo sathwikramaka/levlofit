@@ -813,7 +813,7 @@ Later exercises in the session need only one or two light sets. Short of time? C
 - **Eat more often** if big plates are hard: a snack in the morning and one in the evening.
 - **Add food that is small but rich:** nuts, milk or curd if you have them, a spoon more oil or an extra roti.
 - **Train as planned,** so that more of the gain is muscle.
-- **Weigh in once a week.** No change after two weeks? Tell me, and we add food.`,
+- **Weigh in on 2 or 3 mornings a week.** No change after two weeks? Tell me, and we add food.`,
     source: 'Levlofit Handbook, Weight change answers',
   },
   {

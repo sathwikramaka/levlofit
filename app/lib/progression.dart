@@ -8,7 +8,7 @@
 // docs/PROGRESS.md, requirement 3). The double-progression rule itself (nextStep) follows the Handbook chapter
 // "Sets, reps and progress".
 
-import 'session.dart' show SetLog, nextStep;
+import 'session.dart' show SetLog, kgLabel, nextStep, settled, stepDown, stepUp, tooHeavy;
 
 /// How the session felt for pain, asked when it is finished.
 enum Pain { none, mild, stopped }
@@ -22,6 +22,15 @@ Pain? painFromNotes(String? notes) {
 
 typedef SessionLog = ({DateTime day, int? rpe, Pain? pain});
 
+/// Whether nothing may push today because of pain: a session of the last 7 days that pain stopped, or soreness or pain in 2 of the
+/// last 3 sessions. Some soreness once is normal after training and holds nothing back. The rule of painLately in _shared/checkins.ts.
+bool painLately(List<SessionLog> history, DateTime today) {
+  final past = [...history]..sort((a, b) => b.day.compareTo(a.day));
+  bool week(SessionLog s) => _date(today).difference(_date(s.day)).inDays <= 7;
+  final sore = past.take(3).where((s) => s.pain == Pain.mild || s.pain == Pain.stopped);
+  return past.any((s) => s.pain == Pain.stopped && week(s)) || sore.length >= 2 && week(sore.first);
+}
+
 /// One coaching note for today, most important first.
 enum AdviceKind { pain, returning, hardLast }
 
@@ -34,7 +43,6 @@ const longBreakDays = 14;
 const veryHardRpe = 9;
 
 DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
-DateTime _monday(DateTime d) => _date(d).subtract(Duration(days: d.weekday - 1));
 
 /// Notes for today's session from earlier sessions (any order; today's own log is ignored).
 List<Advice> sessionAdvice(List<SessionLog> history, DateTime today) {
@@ -61,13 +69,14 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today) {
 /// The hint for one lift, from its last sets and today's notes. A long break, a very hard last session or pain
 /// replace the usual "add weight" step with a hold or a lighter start, and so does a [lighter] day (3 or more reps left).
 String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false}) {
+  last = settled(last);
   final step = nextStep(last);
   if (last.isEmpty) return lighter ? 'First time: pick a weight that still leaves 3 or more reps after 8 to 12.' : step;
   final kinds = {for (final a in advice) a.kind};
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   if (kinds.contains(AdviceKind.pain)) return 'Last time: $at. Pain stopped you last session, so do not add weight; skip this move if it hurts.';
-  if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter and build back up.';
+  if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter${(kg ?? 0) > 1 ? ', at ${kgLabel(stepDown(kg!))},' : ''} and build back up.';
   if (lighter) return 'Last time: $at. Lighter day: no more than that, and stop with 3 or more reps left.';
   // A step up, loaded (add the smallest weight step) or bodyweight (the next harder version), waits after a very hard session.
   if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('harder version'))) {
@@ -75,6 +84,64 @@ String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false}) 
   }
   return step;
 }
+
+/// The numbers set [set] (0 for the first) of a lift starts from, so the screen shows what [liftHint] says: a step up when every
+/// set reached 12, a step down after a long break or when the weight was too heavy, else the same as last time. Null for a first
+/// time. [push]: false for a doctor's hold, a pregnancy or recent pain, where nothing may go up.
+SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true}) {
+  last = settled(last);
+  if (last.isEmpty) return null;
+  final base = set < last.length ? last[set] : last.last, kg = base.kg ?? 0;
+  if (kg <= 0) return base;
+  final kinds = {for (final a in advice) a.kind};
+  if (kinds.contains(AdviceKind.returning) || tooHeavy(last)) return (reps: 8, kg: stepDown(kg));
+  if (push && !lighter && kinds.isEmpty && last.every((s) => s.reps >= 12)) return (reps: 8, kg: stepUp(kg));
+  return base;
+}
+
+/// What the coach says right after a set that was far off the 8 to 12 aimed for, with the numbers the next set starts from;
+/// null for a set in range. [more]: a set of this move is still to come. [push] as in [startSet].
+({String text, SetLog? next})? setReply(SetLog s, {required bool more, bool push = true}) {
+  if (!more) return null;
+  final kg = s.kg ?? 0;
+  if (s.reps <= 5) {
+    if (kg <= 1) return (text: '${s.reps} is a start. Use an easier version for the next set, so you get to 8.', next: null);
+    final to = stepDown(kg);
+    return (text: 'That was too heavy for today. Your next set starts at ${kgLabel(to)}: aim for 8 clean reps.', next: (reps: 8, kg: to));
+  }
+  if (!push) return null;
+  if (kg > 0 && s.reps >= 15) return (text: 'That was light for you. Your next set starts at ${kgLabel(stepUp(kg))}.', next: (reps: 10, kg: stepUp(kg)));
+  if (kg <= 0 && s.reps >= 20) return (text: 'That was easy for you. Take 3 seconds on the way down in the next set.', next: null);
+  return null;
+}
+
+/// The coach's words when a session is done: the one thing that matters most from what the person said and did, then what comes
+/// next ([next], "That is 2 of 3 this week. Next: Strength on Friday."). [best]: today's new best, "Squat, 40 kg × 11"; [day] turns
+/// the plain lines, so two sessions in a row never end the same way. By the rules of [sessionAdvice], so today and next time never disagree. [light]: a
+/// doctor's hold, a pregnancy or recent pain; [lighter]: a lighter or short session by choice.
+String sessionWords({int? rpe, Pain? pain, String? best, bool light = false, bool lighter = false, String? next, int day = 0}) => [
+      if (pain == Pain.stopped)
+        'You stopped because of pain, and that was right. Rest that area, and leave out any move that hurts it.'
+      else if (pain == Pain.mild)
+        'Some soreness, noted. If it comes back in the same move, leave that move out and tell me.'
+      else if (light)
+        'Done, and light is right for now.'
+      else if ((rpe ?? 0) >= veryHardRpe)
+        'That was a very hard one. Next time we keep the same weights, so your body can catch up.'
+      else if (lighter)
+        'A lighter session. It counts in full.'
+      else if (best != null)
+        'A new best today: $best.'
+      else if (rpe != null && rpe <= 4)
+        'That felt easy. Next time, end each set with only 1 to 3 reps left.'
+      else
+        const [
+          'Good work. Next time starts from what you did today.',
+          'Done. Drink some water, eat your next meal, and sleep on time tonight.',
+          'That is the work that adds up. Your numbers are saved for next time.',
+        ][day % 3],
+      if (pain != Pain.stopped) ?next,
+    ].join(' ');
 
 /// A lift's best set on its first and latest logged day (heaviest load, then most reps), for the Progress page.
 typedef LiftProgress = ({String id, DateTime from, SetLog first, DateTime to, SetLog latest});
@@ -107,30 +174,6 @@ List<LiftProgress> liftProgress(List<Map<String, dynamic>> rows) {
 
 /// "40 kg × 8" or "12 reps" for a set without load.
 String setLabel(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${s.kg!.toStringAsFixed(s.kg! % 1 == 0 ? 0 : 1)} kg × ${s.reps}';
-
-// ---------------------------------------------------------------- schedule fit
-
-/// Rule "fewer days" v1 (2026-11-03, roadmap brief 7.1 and 7.3). Offers a smaller plan when the planned number of
-/// training days has not fitted the person's weeks; it never cuts days by itself and never adds any.
-/// - Data: the last [fewerDaysWeeks] full weeks (Monday to Sunday) before this week, all inside the current plan
-///   (a week that started before [planSince] does not count, so a plan change resets the count).
-/// - Threshold: every one of those weeks below the plan, with at least one session in total. No sessions at all is
-///   a break (holiday, illness), not evidence that the schedule is too big, so it gets no offer.
-/// - Offer: the average sessions a week, rounded up, at least 1 and at most one below the plan.
-/// Returns null when there is no offer. Like the rules above, a Levlofit coaching rule, not a sourced threshold.
-const fewerDaysWeeks = 3;
-
-({int suggested, List<int> perWeek})? fewerDaysOffer({required int planned, required Set<DateTime> logged, required DateTime planSince, required DateTime today}) {
-  if (planned < 2) return null;
-  final thisMonday = _monday(today);
-  final weeks = [for (var i = fewerDaysWeeks; i >= 1; i--) thisMonday.subtract(Duration(days: 7 * i))];
-  if (weeks.first.isBefore(_date(planSince))) return null;
-  final days = {for (final d in logged) _date(d)};
-  final perWeek = [for (final m in weeks) days.where((d) => !d.isBefore(m) && d.isBefore(m.add(const Duration(days: 7)))).length];
-  final total = perWeek.fold(0, (s, n) => s + n);
-  if (total == 0 || perWeek.any((n) => n >= planned)) return null;
-  return (suggested: (total / fewerDaysWeeks).ceil().clamp(1, planned - 1), perWeek: perWeek);
-}
 
 // ---------------------------------------------------------------- welcome back
 

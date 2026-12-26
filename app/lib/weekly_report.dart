@@ -29,7 +29,7 @@ typedef WeekReport = ({
   double? weightChangeKg, // this week's average minus the week before's, only with 2+ weigh-ins in each
   int weighIns,
   String observation,
-  String nextStep,
+  String? nextStep, // null once the coach's review of this week set one: one plan at a time
   List<String> missing,
 });
 
@@ -56,6 +56,7 @@ WeekReport weeklyReport({
   num? kcalTarget,
   num? proteinTarget,
   List<Map<String, dynamic>> sets = const [], // set_logs rows: exercise_id, performed_on, reps, kg
+  DateTime? coachAt, // the coach's last weekly or monthly reply: once it covers this week, the report gives no second plan
 }) {
   final start = _d(monday);
   bool inWeek(DateTime d, DateTime from) => !_d(d).isBefore(from) && _d(d).isBefore(from.add(const Duration(days: 7)));
@@ -123,7 +124,9 @@ WeekReport weeklyReport({
     weightChangeKg: weightChange,
     weighIns: thisWeek.length,
     observation: observation,
-    nextStep: next,
+    nextStep: coachAt != null && !_d(coachAt).isBefore(DateTime(start.year, start.month, start.day + 6))
+        ? null
+        : next,
     missing: missing,
   );
 }
@@ -223,10 +226,12 @@ class WeeklyReportCard extends StatelessWidget {
         ],
         if (r.checkinDays != 0) row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} of 7'),
         if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up, ${st.same} same, ${st.down} down'),
-        const SizedBox(height: 10),
-        Text('Next step', style: t.titleSmall),
-        const SizedBox(height: 4),
-        Text(r.nextStep, style: t.bodyMedium),
+        if (r.nextStep case final next?) ...[
+          const SizedBox(height: 10),
+          Text('Next step', style: t.titleSmall),
+          const SizedBox(height: 4),
+          Text(next, style: t.bodyMedium),
+        ],
         if (r.missing.isNotEmpty) ...[
           const SizedBox(height: 10),
           for (final m in r.missing) Text(m, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),

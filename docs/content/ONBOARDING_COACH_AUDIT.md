@@ -151,3 +151,43 @@ evidence), an extra meal in the meal plan (a larger job), and a target weight (t
 
 Tested on a throwaway backend, accounts deleted: a first week day by day, someone who joined a month ago, a medical hold, gaining without appetite, a quiet spell; the talk in the new app
 and in the released 1.2.4. Not tested: a real person. No dietitian or coach has read it.
+
+## 9. Day by day, from the first morning to the third month (2026-12-26, in code, not live)
+
+The question was whether it works like a real coach every day. The rules were played for 11 made-up people over 90 days each, and the app's own lines for
+4 people over 30 days, and every line was read. What a real coach would not have said or done, and what it does now:
+
+| Found | Now |
+|---|---|
+| "I have not heard from you" a few days after an answered question | An answer counts as hearing from them |
+| "How was your first week?" in week five | Only in the first 14 days, and not after a weekly review |
+| Two weeks in a row with one session of three, and the plan stayed as big | The review offers one day fewer; after three full weeks it offers the day back |
+| The weekly count or a shorter session changed without being named | Every change is said in the reply |
+| The same advice week after week, also when it "did not work" | Advice of the last two reviews is not repeated |
+| "No new best" was answered with the same line, without naming the move | First a lighter week is offered, then a different idea each time, with the move's name |
+| Weight stuck at the last food step: "two more steady weeks", for ever | Log 5 full days, then a doctor's check |
+| "Your next 7 days are lighter" after a break, but nothing was set | They are set |
+| A re-test only said "Saved" | It is compared with the last one, same version of the move only |
+| Pain last week was not mentioned in the review | It comes first, and no training focus is set |
+| The hint said "add weight", the screen showed the old weight | The screen starts from the coach's number |
+| 4 reps or 16 reps got no reaction | An answer at once, and the next set starts from another weight |
+| After a workout: totals only | One sentence that fits what they said, the week so far and the next session |
+| "Go lighter today" after a bad night, but the session stayed full | The session is set lighter; "Full session" is one tap |
+| Train ignored a lighter week that Today followed | Both open the same session |
+| A weigh-in was answered with nothing, and asked for "once", "2 or 3" and "3" times a week | Answered with the trend; 2 or 3 mornings everywhere |
+| A message said "same weight" on the day the weight goes up | It says the numbers are ready |
+| The weekly report told someone who joined on Thursday "1 of 3 sessions", and to cut training days | The week they joined counts only the sessions still ahead, as on Today |
+| The weekly report gave its own next step beside the one from the weekly review | Once the review is answered, the report and the week's story give no second one: one plan at a time |
+| 4 reps at a heavier weight: "New best. That was too heavy." | Only the correction, and the next session opens at the corrected weight |
+| "Some soreness" once stopped heavier weights, weigh-ins and the coach's own words for a week | Only pain that stopped a session, or soreness in 2 of the last 3, does that |
+| The evening questions asked "Training?" right after a logged session | It is already filled in |
+| "Your first weigh-ins mostly show water and food" two weeks in a row | Said once |
+| "Full session" disappeared once the session had been opened, and Today still said it was set lighter after choosing it | The choice stays, and Today says what was chosen |
+| "Two full weeks in a row for you" after two weeks with one session | "Two busy weeks in a row" |
+| "Some soreness" was answered with "A little pain, noted" | The coach repeats what was said |
+| "A lighter session, done as planned" with most sets left out | "A lighter session. It counts in full." |
+
+Permanent checks: `checkins.test.ts` plays 90 days for eight people; `coach_words_test.dart` and `today_test.dart` hold the app's side.
+
+Still not a coach: nobody sees the form, no real person has used it for a week, no coach or dietitian has read the rules, and the live AI's wording was not
+tested. Running gets advice but no week-to-week plan that builds distance. The monthly food check asks the same questions each time.
