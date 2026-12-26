@@ -237,6 +237,8 @@ and 12 broad questions were asked with `gpt-oss-20b` on the owner's computer.
 | The step card showed numbers and a goal only | The next small step, about 1,000 steps more; never the whole goal at once |
 | "Tell me everything I should do today" got a food table and no session | The day in order: train, eat, drink, sleep, tell me how it went, then "What could get in the way?" |
 | "Any suggestions for me?" told someone to end each move with a 1 to 2 rep max | The weakest point in their own logs first, then today's step |
+| "Weekend is coming and I always overeat" got talk of offsetting food | One meal to look forward to, normal meals around it, no payback, a doctor if eating feels out of control |
+| A check-in with today's session still ahead spoke of the next one | It speaks of today: a short one counts, and easier after a really bad night |
 | "What am I doing wrong?" and "the one thing to focus on" got general words | The same: from their logs, or in the first week the day itself |
 
 The answers in chat are written by code from the session, meals, targets and logs the app already sends; the AI is not asked. A condition, a pregnancy or a doctor's

@@ -535,7 +535,7 @@ class _TodayState extends State<_Today> {
         _LinkRow(
           title: checkedIn ? 'Your coach on today' : 'How is today going?',
           // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
-          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: p.training && !moved, next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).

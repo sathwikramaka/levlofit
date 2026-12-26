@@ -65,6 +65,20 @@ ${says(/\b(?:photos?|pictures?|selfies?|pics?)\b/) ? 'One photo shows the light 
 
 If thoughts about how you look or what you eat take up much of your day, please talk to a doctor. That deserves more than a coach.`;
   }
+  // Before it happens. Out of control or a named disorder is not this answer's: binge eating goes to health.ts.
+  if (says(/\b(?:weekends?|saturdays?|sundays?)\b/) && says(/\b(?:over ?eat(?:ing)?|eat(?:ing)? too much|lose control|go off (?:the |my )?(?:plan|diet|track)|ruin (?:it|everything|my (?:diet|week|progress)))\b/) && !says(/\bbing\w*/)) {
+    return `Weekends are different${n}: other people, other hours, more food around. That is normal, so plan for it instead of fighting it.
+
+- **Choose the one meal you look forward to** and enjoy it, without counting it as a mistake.
+- **Eat your normal breakfast and lunch that day.** Arriving very hungry is what makes it hard to stop.
+- **Start that meal with the protein and vegetables,** then the rest.
+- **The next meal is a normal one.** No skipping and no extra training to make up for it.
+
+If eating often feels out of your control, that is worth talking to a doctor about; it is not a matter of willpower.${doctor}
+
+Which meal is it usually, and who are you with?`;
+  }
+
   if (says(/\b(?:ate|eaten|had|khaya|kha liya|binged?)\b/) && says(/\b(?:feel|feeling) (?:so |very |really |too )?(?:guilty|terrible|awful|ashamed|disgust\w*|horrible|bad(?: about (?:myself|it|that|this))?(?=$|[,.!?]))|\bguilt\b|\bhate myself\b/) && !says(/\b(?:stomach|tummy|gas|acidity|bloat\w*|digest\w*|allerg\w*)\b/)) {
     return `You ate something you enjoy${n}. That is no failure, and you owe nothing for it. What you do over the week counts, not one day.
 
