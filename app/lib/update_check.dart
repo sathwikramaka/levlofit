@@ -20,8 +20,11 @@ import 'coach_nudges.dart' show decodeNudgePrefs, inQuietHours;
 import 'main.dart' show backendChoice, prefs;
 import 'reminders.dart' show notificationIcon;
 
-const updateUrl = String.fromEnvironment('LEVLOFIT_UPDATE_URL',
-    defaultValue: backendChoice == 'production' ? 'https://levlofit.pages.dev/version.json' : '');
+/// Built for Google Play (tools/build_play.sh): Play updates the app itself and refuses one that does so on its own.
+const playBuild = bool.fromEnvironment('LEVLOFIT_PLAY');
+const updateUrl = playBuild
+    ? ''
+    : String.fromEnvironment('LEVLOFIT_UPDATE_URL', defaultValue: backendChoice == 'production' ? 'https://levlofit.pages.dev/version.json' : '');
 const _dismissedKey = 'update_dismissed_build';
 
 /// [required]: this build is below the site's min_build, so the card has no Later button and cannot be dismissed.
@@ -107,6 +110,7 @@ Future<void> _watchForUpdates() async {
 @pragma('vm:entry-point')
 void updateWatchDispatcher() {
   Workmanager().executeTask((_, _) async {
+    if (updateUrl.isEmpty) return true; // left over from the website's version after a move to the Play version
     final res = await http.get(Uri.parse(updateUrl)).timeout(const Duration(seconds: 20));
     if (res.statusCode != 200) return true;
     final saved = await SharedPreferences.getInstance();

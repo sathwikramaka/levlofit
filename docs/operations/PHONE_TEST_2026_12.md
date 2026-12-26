@@ -19,6 +19,7 @@ Which file: the one named `most-phones` for almost every phone. If Android says 
 | 8 | Progress: look at the top, then "Play your week as a story" | What got stronger comes first, then the weeks kept; no scolding anywhere |
 | 9 | You > Reminders: set a coach message a few minutes ahead, lock the phone | It arrives, perhaps some minutes late; the whole text shows; the icon is not an empty square |
 | 10 | Leave the app closed for more than an hour first, then turn off mobile data and Wi-Fi, open the app | Your last plan is there in about five seconds with a clear note, and Food shows your meals |
+| 10a | Still without a connection: start a workout, log two sets, finish it and say how it went; tap Ate it on a meal, add a glass of water, do the check-in. Close the app completely, open it, then switch the connection on | Each one says it is kept on the phone and stays there after reopening. A few seconds after the connection is back, everything is in the app once, nothing twice |
 | 11 | Phone settings: largest font, then dark mode | Everything can still be read and tapped. With a dark app on a light phone, and a light app on a dark phone (You > Settings), can you still see the phone's own three buttons? |
 | 12 | Add both home screen widgets | They show today's session, the week and your level, and the weeks kept |
 | 13 | Use it for a normal day | Battery use and warmth stay normal |

@@ -34,7 +34,7 @@ Intended use: a free initial launch (owner decision 2026-10-18), with possible c
 | Free Exercise DB (yuhonas/free-exercise-db), 800+ exercises with images | Repository "License: Unlicense"; data credited to wrkout/exercises.json, whose README calls it a "public domain" dataset but contains no licence text and no statement of where the images came from; wrkout also sells a separate dataset that "can be used in commercial projects" | https://github.com/yuhonas/free-exercise-db ; https://github.com/wrkout/exercises.json | **Unclear for the images** (origin undocumented) | Do not adopt the images until their origin and rights are documented in writing; the text fields may be usable under the Unlicense, but provenance should be confirmed first |
 | INDB (Indian Nutrient Databank, Anuvaad) | Described as "open-access" in its paper; no licence text found; built mainly from IFCT 2017 plus UK and US databases, whose terms may carry over | https://pmc.ncbi.nlm.nih.gov/articles/PMC11277795 [S: search summary] | Unknown | Do not import until a licence is stated by the maintainers |
 | MuscleWiki | Paid API; terms forbid caching or redistribution (batch AS) | earlier batch | Paid only | Not used |
-| ExerciseDB paid plan | via RapidAPI or exercisedb.io | not re-checked | Paid | Owner decision before any revenue (no purchase made) |
+| ExerciseDB paid plan | via RapidAPI (AscendAPI) or one-time from exercisedb.io | exercisedb.io/terms, /pricing, /faq (2026-12-27) | Paid | See "Decision for the owner: exercise pictures" (no purchase made) |
 
 ## Replacement candidates checked 2026-10-22
 
@@ -56,10 +56,30 @@ Intended use: a free initial launch (owner decision 2026-10-18), with possible c
 | Gemma | Gemma Terms of Use (custom, prohibited-use policy, remote restriction right) | https://ai.google.dev/gemma/terms | Open weights, not open source |
 | vLLM (serving software) | Apache-2.0 | https://github.com/vllm-project/vllm | For self-hosting |
 
+## Decision for the owner: exercise pictures (checked 2026-12-27)
+
+The app uses 113 moving pictures from ExerciseDB V1 (AscendAPI). That is allowed while Levlofit earns nothing, with the credit shown
+(oss.exercisedb.dev/swagger, read again that day, unchanged). It ends with the first subscription, advert or paid feature.
+
+| Way | Cost | What the seller's pages say | What it means for us |
+|---|---|---|---|
+| **A. One-time dataset from exercisedb.io** (DevWorx Consulting, LLC; another company than AscendAPI) | Starter 199 US dollars, Pro 599, once | Perpetual licence for commercial products on mobile and web; files may be hosted or bundled by us; no resale or sharing as raw files; "as is", no refunds, updates not included (terms dated 2026-08-23) | **Recommended before the first income.** Starter is enough: 1,394 exercises, 180 and 360 pixels. Pictures would come from our own storage, so they also work better on a weak network. The files may never be put in the public repository. Work: match our 113 moves by name and look at each one |
+| B. AscendAPI through RapidAPI | Monthly, price not shown on the pages we could read | Paid plan needed for any commercial use. A search summary of their terms says the right ends with the subscription and data may not be stored; the terms page itself did not load | A cost every month, and the pictures disappear when it stops |
+| C. wger, single entries | Nothing | Each picture has its own Creative Commons licence and author | Still pictures, only part of the moves, a credit for each. The way out if no money may be spent |
+| D. Own pictures | Nothing | - | Tried in Blender and dropped by the owner on 2026-12-25 |
+
+Not said on the seller's pages, so ask before paying, through the form on exercisedb.io/contact:
+
+> Hello, I would like to buy the Starter package for one Android and web fitness app. Before I do, please confirm in writing: (1) the
+> licence covers an app that sells monthly subscriptions; (2) I may keep the GIFs in my own storage and show them in the app after
+> download; (3) you own the rights to all images in the package. Thank you.
+
+Also try the free sample on their home page first: the look must fit. Paying is the owner's step.
+
 ## Decisions still needed (owner)
 
 1. Write to NIN for IFCT 2017 reuse permission (applies even to a free app: no open licence was found).
-2. Before any revenue: ExerciseDB paid plan, or a replacement media set with documented rights.
+2. Before any revenue: way A above (one-time package), or another set with documented rights.
 3. Whether to show a licences screen in the app (Flutter's built-in licence page) and add the USDA and IFCT credits.
 
 ## Food table check 2026-12-24 (done early, before the other licences)

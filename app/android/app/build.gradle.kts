@@ -40,6 +40,10 @@ val healthConnect = rootProject.findProject(":healthconnect") != null
 // link scheme. Never for a store: it is refused for release builds signed with the release key (check below).
 val localTest = System.getenv("LEVLOFIT_LOCAL_TEST") == "true" || (findProperty("levlofit.localTest") as String?) == "true"
 
+// Google Play build (tools/build_play.sh, LEVLOFIT_PLAY=true): without the permission to install apps and without the
+// in-app updater, because Play accepts neither. The Dart side is --dart-define=LEVLOFIT_PLAY=true.
+val playBuild = System.getenv("LEVLOFIT_PLAY") == "true"
+
 android {
     // Compress native libraries inside the APK (Flutter engine, app code, ZXing): the direct download must stay under
     // Cloudflare Pages' 25 MiB file limit. Android unpacks them once at install, so the app takes a little more space.
@@ -91,6 +95,9 @@ android {
     if (healthConnect) {
         sourceSets.getByName("main").java.srcDir("src/healthConnect/kotlin")
     }
+
+    sourceSets.getByName("main").java.srcDir(if (playBuild) "src/play/kotlin" else "src/updater/kotlin")
+    if (playBuild) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
 
     buildTypes {
         release {
