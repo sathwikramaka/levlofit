@@ -71,7 +71,7 @@ export function DownloadSection() {
         )}
         {apk.url && (
           <p className="mt-3 max-w-md text-[15px] leading-relaxed">
-            Needs Android 7.0 or newer. Open the file after it downloads and allow your browser to install apps when Android asks. Updates install over it
+            Needs a 64-bit phone with Android 8.0 or newer. Open the file after it downloads and allow your browser to install apps when Android asks. Updates install over it
             and keep your data.{" "}
             <a href="/privacy" className="underline underline-offset-4">Privacy</a>,{" "}
             <a href="/delete-account" className="underline underline-offset-4">Delete your account</a>

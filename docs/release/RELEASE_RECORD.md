@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-27: Android 1.2.9 (build 34), workouts that hold without a signal, and the short website (owner-approved: save to GitHub, merge 82, release with every older version asked to update)
+
+- Released from `levlo/polish-129` at `2a2df69` (pull request 82) with 11 of 12 GitHub checks passed and the twelfth, a second run of the app tests on the same code, still running; version bump `3013d5b`. No database or server function change, no new data to the AI provider.
+- Published with `tools/release_android.sh`: `levlofit-1.2.9.apk`, SHA-256 `e278236c3754cd04731132d639cfa3b17689e6d0989522c9885ffa7b3e76c828`. The live download, `/version.json` and the build are the same file. `min_build` and the `MIN_APP_BUILD` secret are 34, so every older version is told to update.
+- Website: one short page that leads to the download, new app pictures, the coach first. The Handbook pages are gone; their old addresses lead to the home page. Published a second time the same night with the same app file, because the page named Android 7.0; the app needs Android 8.0 and a 64-bit phone.
+- New for users: a set logged without a signal ticks at once, stays on the phone and is saved later; a workout opens after about 3 seconds on a dead network; a workout left open counts from its sets; signing out warns when sets are not saved yet; no food twice in one meal; no protein chapters with kidney disease.
+- Checked before: 1,020 app tests, 8 tools tests, website lint, types and build; sets with the server stopped and with the connection hanging, on a throwaway backend; main screens on the emulator, also dark and with very large text.
+- Checked live: six addresses answer 200, the web app is the one from this build, two old Handbook addresses redirect. On the emulator the x86_64 file of this release went over 1.2.8 and starts.
+- Not checked: a real phone, a signed-in live account, and the live first model. No trainer, dietitian or doctor has read the rules.
+
 ## 2026-12-26: Android 1.2.8 (build 33), every suggestion a day needs, with coach-chat (function list version 118) and the website (owner-approved: save to GitHub and merge 81, this deploy, release with every older version asked to update)
 
 - Released from `levlo/coach-day` at `fc157b3` (pull request 81) after all 12 GitHub checks passed; version bump `8341cd7`. No database change, no new data to the AI provider. The website has no new words; it was rebuilt because it carries the APK and the web app.
