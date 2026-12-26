@@ -94,7 +94,19 @@ Future<DayFacts?> _keptDayFacts(DateTime today) async {
   }
 }
 
-Future<DayFacts> _loadDayFacts(DateTime today, String? firstMove) async {
+/// What Today shows once [read] has arrived: [before] is what it showed when the reading began, [now] what it shows by then.
+/// A check-in given in between is newer than what was read. Meals are the diary's, so one deleted there is gone here too;
+/// only when the diary could not be read ([foodRead] false) do the known ones stay.
+@visibleForTesting
+DayFacts mergeFacts(DayFacts? before, DayFacts? now, DayFacts read, {required bool foodRead}) => (
+      today: identical(now?.today, before?.today) ? read.today ?? now?.today : now?.today,
+      yesterday: read.yesterday,
+      last: read.last,
+      eaten: {...read.eaten, if (!foodRead) ...?now?.eaten},
+    );
+
+/// The day's facts, and whether the food diary could be read.
+Future<(DayFacts, bool)> _loadDayFacts(DateTime today, String? firstMove) async {
   Future<T?> safe<T>(Future<T?> Function() f) => f().then<T?>((v) => v, onError: (Object _) => null); // each is a bonus line, never a broken page
   final (now, before, sets, food) = await (
     safe(() => supabaseCheckIns.load(_iso(today))),
@@ -105,10 +117,10 @@ Future<DayFacts> _loadDayFacts(DateTime today, String? firstMove) async {
     safe<List<_Json>>(() => supabase.from('food_log').select('meal').eq('user_id', supabase.auth.currentUser!.id).eq('day', _iso(today))),
   ).wait;
   final kept = await loadKeptLogs(supabase.auth.currentUser!.id);
-  return (today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove], eaten: {
+  return ((today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove], eaten: {
     for (final f in food ?? const <_Json>[]) f['meal'] as String,
     for (final r in kept) if (r['kind'] == 'food' && r['day'] == _iso(today)) r['meal'] as String,
-  });
+  }), food != null);
 }
 
 /// The days of the last month with a weigh-in, newest first.
@@ -150,7 +162,7 @@ Widget todayForTest(Map<String, dynamic> plan, {Map<String, String>? meals, Set<
       planSince: planSince,
       onPlanChanged: () {},
       now: now,
-      loadFacts: (_, _) async => facts ?? (today: null, yesterday: null, last: null, eaten: const <String>{}),
+      loadFacts: (_, _) async => (facts ?? (today: null, yesterday: null, last: null, eaten: const <String>{}), true),
       meals: meals,
       loadTalks: () async => talks,
       loadWeighed: () async => weighed ?? (throw StateError('not read')),
@@ -192,7 +204,7 @@ class _Today extends StatefulWidget {
   final VoidCallback? onEditGoals;
   final DateTime? now; // tests only
   final Map<String, String>? meals; // tests only: today's planned meals
-  final Future<DayFacts> Function(DateTime today, String? firstMove) loadFacts;
+  final Future<(DayFacts, bool)> Function(DateTime today, String? firstMove) loadFacts;
   final Future<List<_Json>> Function() loadTalks;
   final Future<List<DateTime>> Function() loadWeighed;
   final Widget? banner;
@@ -242,7 +254,7 @@ class _TodayState extends State<_Today> {
         if (short == null || !mounted) return;
         startAsked.value = null;
         // Last night's check-in decides whether this one is lighter; two seconds at most, then it opens as planned.
-        if (_facts == null) await widget.loadFacts(_day(_now), null).then((f) => roughDay(f.yesterday) != null ? _easyOn = _day(_now) : null).timeout(const Duration(seconds: 2), onTimeout: () => null).catchError((Object _) => null);
+        if (_facts == null) await widget.loadFacts(_day(_now), null).then((f) => roughDay(f.$1.yesterday) != null ? _easyOn = _day(_now) : null).timeout(const Duration(seconds: 2), onTimeout: () => null).catchError((Object _) => null);
         if (!mounted) return;
         final p = _todayPlan(widget.data, _week(), _now), profile = widget.data.profile;
         // An old message, a rest day, a session already done or open on top, or something to read first: Today is enough.
@@ -282,13 +294,13 @@ class _TodayState extends State<_Today> {
     final today = _day(_now);
     if (_factsFor != today) _facts = null;
     _factsFor = today;
+    var before = _facts;
     unawaited(_keptDayFacts(today).then((k) {
-      if (mounted && k != null && _facts == null && _factsFor == today) setState(() => _facts = k);
+      if (mounted && k != null && _facts == null && _factsFor == today) setState(() => _facts = before = k);
     }));
-    final f = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
+    final (f, foodRead) = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
     if (roughDay(f.yesterday) != null) _easyOn = today;
-    // A check-in given while this was read is newer than what was read.
-    if (mounted && _factsFor == today) setState(() => _facts = (today: f.today ?? _facts?.today, yesterday: f.yesterday, last: f.last, eaten: {...f.eaten, ...?_facts?.eaten}));
+    if (mounted && _factsFor == today) setState(() => _facts = mergeFacts(before, _facts, f, foodRead: foodRead));
     final talks = await widget.loadTalks().then<List<_Json>?>((v) => v, onError: (Object _) => null);
     if (mounted && talks != null) setState(() => _talks = talks);
     final weighed = await widget.loadWeighed().then<List<DateTime>?>((v) => v, onError: (Object _) => null);

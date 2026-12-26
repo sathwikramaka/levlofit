@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:levlo/dashboard.dart' show DayFacts, mergeFacts;
 import 'package:levlo/kept_logs.dart';
 import 'package:levlo/offline_cache.dart';
 
@@ -65,6 +66,15 @@ void main() {
     final kept = [tick(1, 'eat', true), tick(2, 'recover', true), tick(3, 'eat', false)].fold(<KeptLog>[], keepLog);
     final today = DateTime.parse(day);
     expect(withKeptHabits({(today, 'eat'), (today, 'steps')}, kept), {(today, 'steps'), (today, 'recover')});
+  });
+
+  test('Today forgets a meal deleted from the diary, and keeps a check-in given while it was reading', () {
+    DayFacts facts(Map<String, int?>? said, Set<String> eaten) => (today: said, yesterday: null, last: null, eaten: eaten);
+    final shown = facts({'sleep': 1}, {'breakfast', 'lunch'});
+    expect(mergeFacts(shown, shown, facts({'sleep': 1}, {'lunch'}), foodRead: true).eaten, {'lunch'});
+    expect(mergeFacts(shown, shown, facts(null, {'dinner'}), foodRead: false), isA<DayFacts>().having((f) => f.eaten, 'eaten', {'breakfast', 'lunch', 'dinner'}).having((f) => f.today, 'today', {'sleep': 1}));
+    final edited = facts({'sleep': 3}, shown.eaten);
+    expect(mergeFacts(shown, edited, facts({'sleep': 1}, {'lunch'}), foodRead: true).today, {'sleep': 3});
   });
 
   test('what waits never gets too old, and an old list does not cost the saved plan', () async {
