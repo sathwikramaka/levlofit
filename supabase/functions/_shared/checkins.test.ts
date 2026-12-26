@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
   nextPace, plannedDays,
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, DAY_LINE, dayAdvice, withoutDayLines, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
-  stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, START_POINT, foodAnswers,
+  type PastCheckin, stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, START_POINT, foodAnswers,
 } from './checkins.ts';
+import { TALK_AGAIN, TALK_START, talkReply } from './talk.ts';
 import { readFileSync } from 'node:fs';
 
 const day = (offset: number, from = '2026-12-22') => new Date(Date.parse(`${from}T00:00:00Z`) + offset * 864e5).toISOString().slice(0, 10);
@@ -224,13 +225,13 @@ test('answers are checked against the card', () => {
   assert.deepEqual(cleanAnswers(test, { pushup_max: '12', plank_hold: 5000, pushup_variant: 'full' }), { pushup_max: 12, pushup_variant: 'full' });
 });
 
-test('about you: where they start, their day and their sleep, once, after the first session, only while unknown (2026-12-22)', () => {
+test('about you: where they start, their day and their sleep, once, from day three, only while unknown (2026-12-22)', () => {
   const blank = cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: null, sleepHours: null } });
   assert.deepEqual(blank.questions.map((q) => q.id), ['build', 'activity', 'sleep_hours']);
   const build = blank.questions[0];
   assert.ok(build.options!.some((o) => o.value === 'slim_soft' && /skinny fat/.test(o.label)));
   assert.ok(!build.options!.some((o) => /ecto|meso|endo/i.test(o.label)), 'no somatotype theory');
-  assert.deepEqual(cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: 'active', sleepHours: 7 } }).questions.map((q) => q.id), ['build', 'obstacle']);
+  assert.deepEqual(cardFor('about_you', { levelTests: [], daysPerWeek: 3, about: { bodyType: null, dailyActivity: 'active', sleepHours: 7 } }).questions.map((q) => q.id), ['build']);
   assert.deepEqual(cleanAnswers(blank, { build: 'slim_soft', activity: 'sedentary', sleep_hours: '6.5' }), { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 });
   assert.deepEqual(cleanAnswers(blank, { build: 'ectomorph' }), {}, 'only the listed builds');
   const e = applyAnswers('about_you', { build: 'slim_soft', activity: 'sedentary', sleep_hours: 6.5 }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] });
@@ -238,13 +239,13 @@ test('about you: where they start, their day and their sleep, once, after the fi
   assert.equal(e.rebuild, true, 'the plan is rebuilt with them');
 
   const none = { bodyType: null, dailyActivity: null, sleepHours: null };
-  const start = base({ levelTests: [], past: [], workouts: [] });
-  assert.ok(!kinds({ ...start, about: none, planCreatedAt: `${day(0)}T08:00:00Z` }).includes('about_you'), 'not on day one');
-  assert.ok(kinds({ ...start, about: none, planCreatedAt: `${day(-1)}T08:00:00Z` }).includes('about_you'), 'the next day, trained or not (2026-12-25)');
-  assert.ok(kinds({ ...start, about: none, workouts: sessions([-1]) }).includes('about_you'));
-  assert.ok(!kinds({ ...start, about: { bodyType: 'lean', dailyActivity: 'light', sleepHours: 8 }, workouts: sessions([-1]) }).includes('about_you'), 'all known');
-  assert.ok(!kinds({ ...start, workouts: sessions([-1]) }).includes('about_you'), 'unknown facts (older loader): never asked');
-  assert.ok(!kinds({ ...start, about: none, workouts: sessions([-1]), past: [{ kind: 'about_you', created_at: day(-5), answered_at: null, dismissed_at: day(-4) }] }).includes('about_you'), 'a "not now" is respected');
+  const talked: PastCheckin = { kind: 'about_you', reason: TALK_START, created_at: day(-2), answered_at: day(-2), dismissed_at: null, answers: { reason_now: 'strong' } };
+  const start = base({ levelTests: [], past: [talked], workouts: [], planCreatedAt: `${day(-3)}T08:00:00Z` });
+  assert.ok(kinds({ ...start, about: none }).includes('about_you'), 'trained or not (2026-12-25)');
+  assert.ok(!kinds({ ...start, about: none, planCreatedAt: `${day(-2)}T08:00:00Z` }).includes('about_you'), 'the first talk has its own day');
+  assert.ok(!kinds({ ...start, about: { bodyType: 'lean', dailyActivity: 'light', sleepHours: 8 } }).includes('about_you'), 'all known');
+  assert.ok(!kinds(start).includes('about_you'), 'unknown facts (older loader): never asked');
+  assert.ok(!kinds({ ...start, about: none, past: [talked, { kind: 'about_you', created_at: day(-1), answered_at: null, dismissed_at: day(-1) }] }).includes('about_you'), 'a "not now" is respected');
 });
 
 test('the first week asks one thing a day whether or not anything is logged, and waits after two "Not now" (2026-12-25)', () => {
@@ -261,9 +262,76 @@ test('the first week asks one thing a day whether or not anything is logged, and
   assert.deepEqual(cardFor('extras_body', { levelTests: [], daysPerWeek: 3, pregnant: true }, START_POINT).questions.map((q) => q.id), ['photos']);
   const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] };
   assert.equal(applyAnswers('extras_body', { photos: 'yes', waist: 90 }, ctx).next, 'start_photos');
-  const e = applyAnswers('about_you', { obstacle: 'time' }, ctx);
-  assert.match(e.note, /Only 25 min/);
+  const e = applyAnswers('about_you', {}, ctx);
+  assert.doesNotMatch(e.note, /rebuilt/);
   assert.equal(e.rebuild, false, 'nothing to rebuild for');
+});
+
+test('the first talk: why, what worked, what gets in the way and the bad-day plan, said back and remembered (2026-12-26)', () => {
+  const ctx = { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] };
+  // Before it existed is no reason to skip it: someone who already answered the body questions gets it too, once.
+  const old: PastCheckin = { kind: 'about_you', reason: 'You logged your first session.', created_at: day(-30), answered_at: day(-30), dismissed_at: null, answers: { build: 'lean' } };
+  assert.deepEqual(triggered(base({ past: [...base().past, old] })).find((d) => d.kind === 'about_you'), { kind: 'about_you', reason: TALK_START });
+  const card = cardFor('about_you', base(), TALK_START);
+  assert.deepEqual(card.questions.map((q) => q.id), ['reason_now', 'worked', 'gets_in_way', 'bad_day']);
+  for (const over of [{ medicalHold: true }, { pregnant: true }]) assert.ok(!cardFor('about_you', base(over), TALK_START).questions.some((q) => q.id === 'bad_day'), 'rest is always right there');
+  // Every combination reads as whole sentences, without guilt, and changes nothing in the plan.
+  const [why, worked, block, least] = card.questions.map((q) => [undefined, ...q.options!.map((o) => o.value)]);
+  for (const w of why) for (const k of worked) for (const b of block) for (const l of least) {
+    const raw = Object.fromEntries(Object.entries({ reason_now: w, worked: k, gets_in_way: b, bad_day: l }).filter(([, v]) => v));
+    const e = applyAnswers('about_you', cleanAnswers(card, raw), ctx);
+    assert.match(e.note, /^[A-Z].*\.$/s); assert.doesNotMatch(e.note, /undefined|null|—|fail|lazy|should have|\.\.|rebuilt/); assert.ok(e.note.length < 420, e.note);
+    assert.deepEqual([e.rebuild, e.profile, e.diet], [false, {}, {}]);
+  }
+  const e = applyAnswers('about_you', { reason_now: 'strong', worked: 'fixed_time', gets_in_way: 'tired', bad_day: 'first_move' }, ctx);
+  assert.equal(e.note, 'So you want to be strong. I will remember that.\nA fixed time worked for you before, so pick yours for this week now.\nAnd our plan for bad days. When you are too tired: do only the first move. That counts.');
+  assert.deepEqual(e.keep, { why_line: 'You want to be strong.', bad_day_line: 'When you are too tired: do only the first move. That counts.' });
+  const told: PastCheckin = { kind: 'about_you', reason: TALK_START, created_at: day(-20), answered_at: day(-20), dismissed_at: null, answers: { reason_now: 'strong', gets_in_way: 'tired', bad_day: 'first_move', reply: e.note, ...e.keep } };
+  // It comes back when they go quiet, warmly: no date, no count of days; and not where a doctor decides.
+  const quiet = base({ past: [...base().past, told] }), hello = cardFor('stopped_logging', quiet);
+  assert.match(hello.intro, /you want to be strong\. Nothing is lost/);
+  assert.doesNotMatch(cardFor('stopped_logging', { ...quiet, medicalHold: true }).intro, /strong/);
+  assert.match(applyAnswers('stopped_logging', { why: 'busy' }, { ...ctx, facts: quiet }).note, /only the first move/);
+  assert.doesNotMatch(triggered(quiet).find((d) => d.kind === 'stopped_logging')!.reason, /\d/);
+  // Never to the AI.
+  assert.doesNotMatch(coachBrief({ facts: quiet, due: { kind: 'about_you', reason: TALK_START } }), /strong\b(?! session)|tired|first move|reason_now|bad_day/);
+  // "The advice does not fit me" starts it again, once.
+  const month: PastCheckin = { kind: 'monthly_review', created_at: day(-3), answered_at: day(-3), dismissed_at: null, answers: { coaching: 'not_me' } };
+  assert.equal(triggered(base({ past: [...quiet.past, month] })).find((d) => d.kind === 'about_you')?.reason, TALK_AGAIN);
+  assert.ok(!kinds(base({ past: [...quiet.past, month, { ...told, reason: TALK_AGAIN, created_at: day(-2), answered_at: day(-2) }] })).includes('about_you'));
+});
+
+test('the first talk answers every answer, also without a plan for bad days', () => {
+  for (const w of ['time', 'tired', 'mood', 'away', 'food', 'results']) assert.notEqual(talkReply({ gets_in_way: w }).note, 'That is fine. You can tell me any time.', w);
+  assert.doesNotMatch(talkReply({ gets_in_way: 'time', bad_day: 'walk' }).note, /That counts/, 'a walk is not logged as a session');
+});
+
+test('days are counted on the person\'s own calendar: a sign-up at 1 am in India is not "yesterday"', () => {
+  const at = (today: string) => dueCheckin(base({ today, planCreatedAt: '2026-12-21T19:30:00Z', levelTests: [], workouts: [], past: [{ id: 1, kind: 'food_setup', reason: FOOD_START, created_at: '2026-12-21T19:31:00Z', answered_at: '2026-12-21T19:32:00Z', dismissed_at: null, answers: {} }] })).raise?.kind;
+  assert.equal(at('2026-12-22'), undefined, 'the same day for them');
+  assert.equal(at('2026-12-23'), 'about_you');
+});
+
+test('the first week, day by day: one talk a day, what is behind the goal first (2026-12-26)', () => {
+  const about = { bodyType: null, dailyActivity: 'light', sleepHours: null }, past: PastCheckin[] = [], asked: string[] = [];
+  for (let d = 0; d < 7; d++) {
+    const f = base({ today: day(d), planCreatedAt: `${day(0)}T04:00:00Z`, levelTests: [], tests: [], workouts: sessions([1, 3].filter((x) => x <= d)), past, about });
+    const got = dueCheckin(f).raise;
+    asked.push(got ? got.kind : '-');
+    if (got) past.unshift({ kind: got.kind, reason: got.reason, created_at: `${day(d)}T08:00:00Z`, answered_at: `${day(d)}T08:05:00Z`, dismissed_at: null, answers: {} });
+  }
+  assert.deepEqual(asked.slice(0, 5), ['food_setup', 'about_you', 'extras_body', 'about_you', 'food_setup']);
+});
+
+test('not hungry while gaining: one concrete idea, foods they may eat, another one next time (2026-12-26)', () => {
+  const ctx = (diet: Record<string, unknown>, past: PastCheckin[] = [], over = {}) => ({ daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], weightGoal: 'gain', diet, facts: base({ past }), ...over });
+  const tip = (...a: Parameters<typeof ctx>) => applyAnswers('food_off', { why: 'appetite' }, ctx(...a)).note;
+  const before: PastCheckin = { kind: 'food_off', created_at: day(-30), answered_at: day(-30), dismissed_at: null, answers: { why: 'appetite' } };
+  assert.match(tip({ diet_type: 'vegetarian' }), /roasted chana or peanuts/);
+  assert.match(tip({ diet_type: 'vegetarian' }, [before]), /Same plate, more food/);
+  assert.doesNotMatch(tip({ diet_type: 'vegan', restrictions: ['peanut'] }, [before]) + tip({ diet_type: 'vegan', restrictions: ['peanut'] }), /peanut|milk|ghee|curd|egg/);
+  assert.doesNotMatch(tip({}, [{ kind: 'food_setup', created_at: day(-9), answered_at: day(-9), dismissed_at: null, answers: { avoid: ['chana_rajma', 'curd'] } }]), /curd|chana/);
+  assert.doesNotMatch(tip({}, [], { conditions: ['diabetes'] }), /peanut|snack/, 'a condition: no food pushed');
 });
 
 test('proactive coach: a stalled weight on a cut offers one bounded food step, applied only when the plan was kept (2026-12-22)', () => {
@@ -473,4 +541,16 @@ test('gain weight: flat for 3 weeks offers more food; falling asks about eating 
   const step = applyAnswers('stall', { sessions: 'all', food: 'on', adjust: 'step' }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['bodybuilding'], sex: 'male', healthFlags: [], weightGoal: 'gain', pace: 'balanced' });
   assert.deepEqual(step.diet, { diet_pace: 'hard' });
   assert.match(step.note, /surplus is one step bigger/);
+});
+
+test('a reply says what changed, never only "saved" (2026-12-26)', () => {
+  const ctx = { daysPerWeek: 4, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [] };
+  const note = (kind: Parameters<typeof applyAnswers>[0], a: Parameters<typeof applyAnswers>[1]) => applyAnswers(kind, a, ctx).note;
+  assert.equal(note('week_one', { length: 'too_long', days: 'fewer' }), 'Done: from now on 3 sessions a week and 30 minutes a session.');
+  assert.equal(note('week_one', { length: 'right', days: 'keep' }), 'Good, then we keep your week as it is.');
+  assert.equal(note('fewer_sessions', { change: 'fewer_days' }), 'Done: from now on 3 sessions a week.');
+  assert.match(note('fewer_sessions', { why: 'pain', change: 'fewer_days' }), /doctor/);
+  assert.equal(note('extras_body', { waist: 84 }), '84 cm, written down. We measure again in about four weeks.');
+  assert.doesNotMatch(note('health_refresh', { flags: ['pregnancy'] }), /as planned/);
+  for (const k of CHECKIN_KINDS) if (!k.endsWith('_review')) assert.doesNotMatch(note(k, {}), /^Saved/, k);
 });

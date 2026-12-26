@@ -97,7 +97,7 @@ String _count(int n) => n < _countWords.length ? _countWords[n] : '$n';
 
 /// Today from a plan without Supabase, for tests. [now] fixes the day.
 @visibleForTesting
-Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner}) => _Today(
+Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const []}) => _Today(
       data: (name: 'Asha Rao', profile: profile, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.home, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: moves),
       logged: logged,
       habits: habits,
@@ -110,6 +110,7 @@ Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {},
       onPlanChanged: () {},
       now: now,
       loadFacts: (_, _) async => facts ?? (today: null, yesterday: null, last: null),
+      loadTalks: () async => talks,
       banner: banner,
     );
 
@@ -129,6 +130,7 @@ class _Today extends StatefulWidget {
     this.onEditGoals,
     this.now,
     this.loadFacts = _loadDayFacts,
+    this.loadTalks = _loadTalks,
     this.banner,
   });
   final _Data data;
@@ -145,6 +147,7 @@ class _Today extends StatefulWidget {
   final VoidCallback? onEditGoals;
   final DateTime? now; // tests only
   final Future<DayFacts> Function(DateTime today, String? firstMove) loadFacts;
+  final Future<List<_Json>> Function() loadTalks;
   final Widget? banner;
 
   @override
@@ -156,6 +159,7 @@ final startAsked = ValueNotifier<bool?>(null);
 
 class _TodayState extends State<_Today> {
   DayFacts? _facts;
+  List<_Json>? _talks; // what the coach and they talked about; null until read, and offline
   DateTime? _factsFor;
 
   DateTime get _now => widget.now ?? DateTime.now();
@@ -198,6 +202,8 @@ class _TodayState extends State<_Today> {
     final today = _factsFor = _day(_now);
     final f = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
     if (mounted && _factsFor == today) setState(() => _facts = f);
+    final talks = await widget.loadTalks().then<List<_Json>?>((v) => v, onError: (Object _) => null);
+    if (mounted && talks != null) setState(() => _talks = talks);
   }
 
   static String get _shortKey => 'short_session:${_iso(DateTime.now())}';
@@ -319,12 +325,15 @@ class _TodayState extends State<_Today> {
     final open = widget.now == null && sessionOpen(openSessionStart, now);
 
     // What comes next, and when.
-    String? next;
-    for (var i = 1; i <= 7 && next == null; i++) {
+    ({String name, String when, int days})? coming;
+    for (var i = 1; i <= 7 && coming == null; i++) {
       final wd = (now.weekday - 1 + i) % 7 + 1;
       final s = _sessionOn(data, week, wd, now.weekday + i <= 7 ? data.moves : const []);
-      if (s != null) next = 'Next: ${s.goal['name'] ?? s.goal['goal']} ${i == 1 ? 'tomorrow' : 'on ${_weekdayNames[wd - 1]}'}.';
+      if (s != null) coming = (name: (s.goal['name'] ?? s.goal['goal']) as String, when: i == 1 ? 'tomorrow' : 'on ${_weekdayNames[wd - 1]}', days: i);
     }
+    final next = coming == null ? null : 'Next: ${coming.name} ${coming.when}.';
+    // What the two of them agreed for a day like this (the first talk, _shared/talk.ts), brought back when one was missed.
+    final badDay = _keepLight(data) || _talks == null ? null : rememberedLine(_talks!, 'bad_day_line');
 
     final name = (p.goal['name'] ?? p.goal['goal']) as String;
     final first = moveGuide[_firstMove(p)]?.name;
@@ -341,13 +350,16 @@ class _TodayState extends State<_Today> {
       line = ['Your plan has no session today. An easy $starterMinutes minutes is a good way in, and resting is fine too.', ?next].join(' ');
     } else if (!p.training) {
       title = 'Rest is the plan today';
-      line = ['Your body adapts between sessions. A rest day counts as a day kept.', ?next].join(' ');
+      // Before the first session there is nothing to recover from.
+      line = [fresh ? 'Your planned meals and a good night: that is how we start.' : 'Your body adapts between sessions. A rest day counts as a day kept.', ?next].join(' ');
     } else if (comeback) {
       title = back != null ? 'Good to see you. Start small today.' : 'Start small today.';
       line = advice ??
           (back != null
               ? '${back.days == null ? 'It has been a while.' : 'Your last session was ${back.days} days ago.'} Go lighter than last time and build back up over a few sessions.'
-              : 'A short session is enough. Nothing from $missed is added on top.');
+              : badDay != null
+                  ? 'Nothing from $missed is added on top. We agreed on this for hard days. $badDay'
+                  : 'A short session is enough. Nothing from $missed is added on top.');
     } else {
       title = p.minutes == null ? '$name today' : '$name today, ${p.minutes}\u00a0minutes';
       line = hold
@@ -385,7 +397,6 @@ class _TodayState extends State<_Today> {
       off: left / 3,
       banner: widget.banner,
       kicker: '${_weekdayNames[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}',
-      trailing: _ProfileButton(data: data, onTap: () => widget.onOpen(_Tab.more)),
       title: title,
       subtitle: line,
       actions: moved
@@ -436,8 +447,9 @@ class _TodayState extends State<_Today> {
           onOpen: _recover,
         ),
         _LinkRow(
-          title: 'How is today going?',
-          detail: checkedIn ? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          title: checkedIn ? 'Your coach on today' : 'How is today going?',
+          // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
+          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).
@@ -458,6 +470,16 @@ class _TodayState extends State<_Today> {
               : '${_count(weeks)} ${weeks == 1 ? 'week' : 'weeks'} kept.${perWeek > 1 ? ' One missed day a week never breaks it.' : ''}',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
+        // What was agreed comes back on the days it matters, and the coach says when it is back.
+        if (_talks case final talks?)
+          _LinkRow(
+            title: 'You and your coach',
+            detail: switch (_keepLight(data) ? null : agreedNow(talks, now)) {
+              final a? => 'What we agreed: $a',
+              _ => _nextTalkLine(talks, joinedDay() ?? widget.planSince, now, done: logged.any((d) => !d.isBefore(monday))),
+            },
+            onTap: () => widget.onOpen(_Tab.talks),
+          ),
         gap,
         // One way to find the level at a time: when the plan has level tests, the coach's test card asks instead.
         if (!data.assessed.contains(goals.first['goal']) && data.levels.containsKey(goals.first['goal']) &&
@@ -518,28 +540,3 @@ class _RecoverSheetState extends State<_RecoverSheet> {
   }
 }
 
-/// Opens the person's own page: profile, tools and settings. In the same corner on every tab of the bar.
-class _ProfileButton extends StatelessWidget {
-  const _ProfileButton({required this.data, required this.onTap});
-  final _Data data;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        container: true, // read on its own, not joined to the heading below it
-        button: true,
-        label: 'Your profile, tools and settings',
-        excludeSemantics: true,
-        child: InkResponse(
-          radius: 26,
-          onTap: onTap,
-          child: Container(
-            margin: const EdgeInsets.all(3),
-            padding: const EdgeInsets.all(1.5),
-            // The ring keeps it a round button on a field of its own colour.
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface, width: 1.5)),
-            child: UserAvatar(name: data.name ?? '', avatar: data.profile['avatar'] as String?, photoUrl: data.profile['avatar_url'] as String?, size: 34),
-          ),
-        ),
-      );
-}

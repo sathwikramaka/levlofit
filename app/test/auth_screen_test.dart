@@ -87,9 +87,11 @@ void main() {
     expect(find.textContaining('By creating an account you agree'), findsOneWidget);
     await tester.enterText(emailField(), 'asha@example.com');
     await tester.enterText(passwordField(), 'short7!');
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Create account'));
     await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
     await tester.pump();
     expect(find.text('Use at least 8 characters'), findsOneWidget);
+    await tester.ensureVisible(find.text('I already have an account'));
     await tester.tap(find.text('I already have an account'));
     await tester.pump();
     expect(find.text('Welcome back'), findsOneWidget);

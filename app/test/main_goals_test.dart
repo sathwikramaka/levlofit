@@ -95,11 +95,11 @@ void main() {
 
   testWidgets('a body goal answers the weight question, so it is not asked again; "Get stronger" still asks it', (tester) async {
     await goalScreen(tester);
-    expect(find.text('Question 2 of about 10'), findsOneWidget);
+    expect(find.text('About you, 2 of about 10'), findsOneWidget);
     await pick(tester, 'Gain weight');
-    expect(find.text('Question 2 of about 10'), findsOneWidget, reason: 'the count does not jump under their finger');
+    expect(find.text('About you, 2 of about 10'), findsOneWidget, reason: 'the count does not jump under their finger');
     expect(find.textContaining('you are thin and want to weigh more'), findsOneWidget);
-    expect(find.text('Gain weight'), findsNWidgets(2), reason: 'the tile, and "Your plan so far" says it once');
+    expect(find.text('Gain weight'), findsOneWidget, reason: 'the tile');
     await pick(tester, 'Get stronger');
     expect(find.textContaining('Gain weight,'), findsNothing);
   });
@@ -121,7 +121,7 @@ void main() {
     await pick(tester, 'Gain weight');
     await next(tester);
     expect(find.text('How much time can you give?'), findsOneWidget);
-    expect(find.text('Question 6 of 10'), findsOneWidget, reason: 'their own answer keeps its question');
+    expect(find.textContaining(', 6 of 10'), findsOneWidget, reason: 'their own answer keeps its question');
   });
 
   testWidgets('Gain weight from start to the health check: weight lost without trying is asked; feet and inches become cm', (tester) async {
@@ -154,7 +154,7 @@ void main() {
     expect(planInWords({...plan('gain', 2090, 2490), 'review': [{'id': 'kidney_protein'}]}), allOf(contains('kidney doctor'), isNot(contains('every planned meal'))));
     expect(planInWords(plan('cut', 2310, 1960)), contains('350 less, so the fat goes'));
     expect(planInWords(plan('recomp', 2310, 2310)), contains('your weight holds'));
-    expect(planInWords(plan('maintain', 2090, 2090, hold: true)), isNot(contains('weigh yourself')));
+    expect(planInWords(plan('maintain', 2090, 2090, hold: true)), allOf(contains('light'), isNot(contains('weigh yourself'))));
     expect(planInWords(const {}), isNull);
   });
 

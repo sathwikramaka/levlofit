@@ -17,7 +17,7 @@ const sections: LegalSection[] = [
     body: (
       <ol>
         <li>Open Levlofit and sign in.</li>
-        <li>On Today, tap your picture at the top, then Your profile.</li>
+        <li>Tap More, then Your profile. In version 1.2.3 and older, tap your picture at the top of Today instead.</li>
         <li>Tap Delete account at the bottom, then confirm.</li>
         <li>Still setting up? Use the account menu at the top of the sign-up screens: it has Delete account too.</li>
       </ol>

@@ -5,8 +5,8 @@
 // a calendar of marks with a day drawer, and a progress page that answers "is this working?" before anything else.
 part of 'dashboard.dart';
 
-/// "You", behind the profile button on Today: the profile, and everything that is not used every day, in plain groups.
-/// The five tabs are not repeated here.
+/// "More", the last place on the bar: the profile, and everything that is not used every day, in plain groups.
+/// The other tabs are not repeated here.
 class _MoreScreen extends StatelessWidget {
   const _MoreScreen({this.data, required this.onOpen});
   final _Data? data; // null until the plan has loaded
@@ -25,7 +25,7 @@ class _MoreScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(title, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)), ...rows]),
         );
     final name = data?.name ?? '';
-    return _Page(title: name.isEmpty ? 'You' : name, bar: 'You', remember: true, children: [
+    return _Page(title: 'More', remember: true, children: [
       InkWell(
         onTap: () => onOpen(_Tab.profile),
         child: Semantics(
@@ -38,8 +38,8 @@ class _MoreScreen extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Your profile', style: t.titleMedium),
-                  Text('Details, picture and account', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+                  Text(name.isEmpty ? 'Your profile' : name, style: t.titleMedium),
+                  Text(name.isEmpty ? 'Details, picture and account' : 'Your profile: details, picture and account', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
                 ]),
               ),
               Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
@@ -47,6 +47,9 @@ class _MoreScreen extends StatelessWidget {
           ),
         ),
       ),
+      group('Your coach', [
+        row('You and your coach', 'What you agreed, and when you talk next', _Tab.talks),
+      ]),
       // What people come here for first (usability audit 2026-12-25): it was called "Protocol", three groups down.
       group('Plan and app', [
         row('Your plan', 'Change goals, days, food and budget', _Tab.protocol),
@@ -73,15 +76,108 @@ class _MoreScreen extends StatelessWidget {
   }
 }
 
+/// The person's own coach questions and answers, newest first: kinds, dates, and what the coach said back.
+Future<List<_Json>> _loadTalks() async => (await supabase
+        .from('coach_checkins')
+        .select('kind, created_at, answered_at, dismissed_at, answers')
+        .eq('user_id', supabase.auth.currentUser!.id)
+        .order('created_at', ascending: false)
+        .limit(100))
+    .cast<_Json>();
+
+/// A doctor's hold, pain in a session lately, or a pregnancy: no line may push, not even what was agreed before it.
+bool _keepLight(_Data d) => d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+
+/// When the coach is back, in one sentence. [done]: whether something is logged this week; null when the page does not know.
+String _nextTalkLine(List<_Json> talks, DateTime? since, DateTime now, {required bool? done}) {
+  final d = since == null ? null : nextLookBack(talks, since, now);
+  if (d == null) return 'Ask any time. The coach looks back with you once a month.';
+  final on = lookBackDay(d, now), when = on == 'today' ? 'today' : 'around $on', thisWeek = _monday(d) == _monday(now);
+  if (!thisWeek || done == null) return 'We look back at your week $when, if you logged something in it.';
+  return done ? 'We look back at your week $when.' : 'Log something this week, and we look back at it $when.';
+}
+
+/// "You and your coach": what is agreed, when they talk next, and every talk so far. A coach remembers, and so can they.
+class _TalksScreen extends StatefulWidget {
+  const _TalksScreen({required this.since, required this.light, this.load = _loadTalks, this.now});
+  final bool light; // see _keepLight
+  final DateTime? since;
+  final Future<List<_Json>> Function() load; // tests pass their own
+  final DateTime? now; // tests only
+
+  @override
+  State<_TalksScreen> createState() => _TalksScreenState();
+}
+
+class _TalksScreenState extends State<_TalksScreen> {
+  late Future<List<_Json>> _talks = widget.load();
+
+  static const _names = {
+    'level_test': 'Your quick test', 'week_one': 'Your first week', 'food_setup': 'How you eat', 'extras_body': 'Where you started',
+    'retest': 'Testing again', 'stall': 'A lift that stood still', 'too_hard': 'Sessions that felt too hard', 'pain': 'Pain in a session',
+    'low_recovery': 'Sleep and energy', 'food_off': 'Eating less than planned', 'fewer_sessions': 'Fewer sessions', 'stopped_logging': 'A quiet spell',
+    'back_after_break': 'Coming back', 'health_refresh': 'Your health answers', 'about_you': 'About you',
+    'weekly_review': 'Looking back at the week', 'monthly_review': 'Looking back at the month',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme, c = Theme.of(context).colorScheme;
+    final now = widget.now ?? DateTime.now();
+    return _Page(title: 'You and your coach', children: [
+      FutureBuilder(
+        future: _talks,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const ErrorLine('Could not load your talks. Check your connection.'),
+              const SizedBox(height: 16),
+              OutlinedButton(onPressed: () => setState(() { _talks = widget.load(); }), child: const Text('Try again')),
+            ]);
+          }
+          final talks = snap.data;
+          if (talks == null) return const Center(child: LevloMark(size: 48, animate: true));
+          final agreed = widget.light ? null : agreedNow(talks, now), past = [for (final r in talks) if (r['answered_at'] != null) r];
+          final why = widget.light ? null : rememberedLine(talks, 'why_line'), badDay = widget.light ? null : rememberedLine(talks, 'bad_day_line');
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (why != null) ...[const LevelHeading('Why you started'), Text(why, style: t.bodyLarge), const SizedBox(height: 24)],
+            if (badDay != null) ...[const LevelHeading('Our plan for hard days'), Text(badDay, style: t.bodyLarge), const SizedBox(height: 24)],
+            if (agreed != null) ...[const LevelHeading('What we agreed'), Text(agreed, style: t.bodyLarge), const SizedBox(height: 24)],
+            const LevelHeading('When we talk next'),
+            Text(_nextTalkLine(talks, widget.since, now, done: null), style: t.bodyLarge),
+            const SizedBox(height: 24),
+            const LevelHeading('What we talked about'),
+            if (past.isEmpty) Text('Nothing yet. My questions come on Today, one a day at most, and the answers are kept here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+            for (final r in past)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text((r['answers'] as Map?)?.keys.any(const {'reason_now', 'worked', 'gets_in_way', 'bad_day'}.contains) ?? false ? 'What this is about for you' : _names[r['kind']] ?? 'A question', style: t.titleMedium),
+                  Text(() { final d = DateTime.parse(r['answered_at'] as String).toLocal(); return '${d.day} ${_months[d.month - 1]} ${d.year}'; }(), style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+                  if ((r['answers'] as Map?)?['reply'] case final String reply) ...[const SizedBox(height: 6), Text(newTabNames(reply), style: t.bodyMedium)],
+                ]),
+              ),
+          ]);
+        },
+      ),
+    ]);
+  }
+}
+
+@visibleForTesting
+Widget talksForTest(List<Map<String, dynamic>> talks, {required DateTime since, required DateTime now, bool light = false}) => _TalksScreen(since: since, light: light, now: now, load: () async => talks);
+
 // ---------------------------------------------------------------- pages
 
 /// Shared page frame: big title, content, readable width. As the page scrolls, the big title fades away and the
 /// same title settles into the top bar, so the page always says where you are (a large-title collapse).
 class _Page extends StatefulWidget {
-  const _Page({required this.title, required this.children, this.subtitle, this.bar, this.remember = false});
+  const _Page({required this.title, required this.children, this.subtitle, this.bar, this.remember = false, this.foot});
   final String title;
   final String? bar; // the short name for the bar once a sentence of a title has scrolled away
   final String? subtitle;
+  final Widget? foot; // stays in view below the list, for a page that is lost without it (Save)
   final bool remember; // back from a page opened here returns to the same row
   final List<Widget> children;
 
@@ -106,14 +202,14 @@ class _PageState extends State<_Page> {
       appBar: AppBar(
         leading: const _ShellMenu(),
         // No back arrow on a bar tab: the small title lines up with the page below it.
-        leadingWidth: _BackScope.profileOf(context) == null ? null : 4,
-        actions: [if (_BackScope.profileOf(context) case final you?) Padding(padding: const EdgeInsets.only(right: 12), child: you)],
+        leadingWidth: _BackScope.of(context) == null ? 4 : null,
         title: ValueListenableBuilder(
           valueListenable: _collapse,
           builder: (_, p, child) => Opacity(opacity: p, child: Transform.translate(offset: Offset(0, 8 * (1 - p)), child: child)),
           child: Text(widget.bar ?? title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         ),
       ),
+      bottomNavigationBar: widget.foot == null ? null : Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: widget.foot),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -126,7 +222,7 @@ class _PageState extends State<_Page> {
             },
             child: ListView(
               key: widget.remember ? PageStorageKey(widget.bar ?? title) : null,
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 96), // the last row clears the coach's button
               children: staggered([
                 ValueListenableBuilder(
                   valueListenable: _collapse,
@@ -294,7 +390,6 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       tone: LevelTone.train,
       off: ((target - doneWeek) / target).clamp(0.0, 1.0),
       leading: _back(context, LevelTone.train.ink),
-      trailing: _BackScope.profileOf(context),
       kicker: '${isToday ? 'Today' : LevelWeek.names[_sel]}, ${day.day} ${_months[day.month - 1]}',
       title: s != null
           ? (minutes == null ? s.name : '${s.name}, $minutes\u00a0minutes')

@@ -44,7 +44,7 @@ functions() {
 }
 deno_() {
   step "deno: check" 'Check' bash -c "cd $F && '$DENO' check --lock=_test/deno.lock --frozen coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts"
-  step "deno: lint" 'Checked' bash -c "cd $F && '$DENO' lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/health.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/food-facts.ts _shared/red-flags.ts _shared/checkins.ts _shared/reviews.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts"
+  step "deno: lint" 'Checked' bash -c "cd $F && '$DENO' lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/health.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/food-facts.ts _shared/red-flags.ts _shared/checkins.ts _shared/talk.ts _shared/reviews.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts"
   step "deno: smoke (127.0.0.1 only)" 'passed' bash -c "cd $F && '$DENO' run --lock=_test/deno.lock --frozen --allow-env --allow-read --allow-net=127.0.0.1 _test/deno-smoke.ts"
 }
 db() { step "db: supabase test db (LOCAL)" 'Result|Tests=' supabase test db; }

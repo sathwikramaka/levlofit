@@ -120,6 +120,12 @@ void main() {
     expect(tone(tester), LevelTone.food);
   });
 
+  testWidgets('a rest day before the first session: how we start, not how a body recovers', (tester) async {
+    await show(tester, todayForTest(_plan(), planSince: _wed, now: _thu));
+    expect(find.textContaining('that is how we start'), findsOneWidget);
+    expect(find.textContaining('adapts between sessions'), findsNothing);
+  });
+
   testWidgets('joined on a rest day: a light start is offered, never on a medical hold', (tester) async {
     await show(tester, todayForTest(_plan(), planSince: _thu, now: _thu));
     expect(find.text('Start light today, or rest'), findsOneWidget);
@@ -164,7 +170,23 @@ void main() {
     await show(tester, todayForTest(_plan(), planSince: DateTime(2026, 12, 22), now: _wed));
     expect(find.textContaining('Your first session. It is easy on purpose'), findsOneWidget);
     expect(find.textContaining('slipped'), findsNothing);
-    expect(find.bySemanticsLabel('Your profile, tools and settings'), findsOneWidget, reason: 'not joined to the heading');
+  });
+
+  testWidgets('what was agreed stands on Today, but not over pain, a pregnancy or a doctor\'s hold', (tester) async {
+    final talks = [{'kind': 'weekly_review', 'created_at': '2026-12-21T06:00:00Z', 'answered_at': '2026-12-21T06:05:00Z', 'dismissed_at': null, 'answers': {'focus': '3 sessions.'}}];
+    Finder agreed() => find.text('What we agreed: 3 sessions.');
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, talks: talks));
+    expect(agreed(), findsOneWidget);
+    for (final (plan, profile) in [
+      (_plan(), const {'recent_pain': true}),
+      (_plan(), const {'health_flags': ['pregnancy']}),
+      ({..._plan(), 'medicalHold': true}, const <String, dynamic>{}),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, todayForTest(plan, logged: {_mon}, planSince: _old, now: _wed, talks: talks, profile: profile));
+      expect(agreed(), findsNothing);
+      expect(find.textContaining('We look back at your week'), findsOneWidget);
+    }
   });
 
   testWidgets('medical hold: the safety note leads, and nothing pushes', (tester) async {

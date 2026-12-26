@@ -126,5 +126,28 @@ beginner missing sessions, two hungry weeks, a long cut, a medical hold, and one
 - **Form review**: nobody watches a video. Cues and pictures only; it needs a person or paid AI.
 - **Live AI wording** was not tested; the reviews are written by code and do not depend on it.
 - **No dietitian or coach has read the rules**, and no real person has used them yet.
-- **Measurements** are weight and waist; chest, arms and hips are not asked.
+- **Measurements** are weight and waist; chest, arms and hips are not asked (left out again in section 8: little evidence that they help).
 - **No person behind the coach** to call when someone goes quiet; two nudges, then silence.
+
+## 8. Does it know the person? (research and build 2026-12-26, live since release 1.2.5)
+
+The question was whether the app asks what a coach asks. It asked for the body, the week and the food. It did not ask why, what had worked, or what
+they could still do on a bad day, and it did not come back to what was agreed. "Read" and "extract" as in section 5.
+
+| What a coach does | Source | Built |
+|---|---|---|
+| Asks why now, what was tried and what worked, what gets in the way, and refers to an answer when planning | Precision Nutrition: [first questionnaire](https://assets.precisionnutrition.com/2020/05/PN-Initial-Assessment-Triage-Q-2020.pdf), [intake](https://www.precisionnutrition.com/client-intake-form-for-health-coaches) (read) | First talk on day 1, also once for people who joined earlier; the answers come back later |
+| Checks the last commitment first, lets the client choose the focus, plans for obstacles, asks for feedback on the coaching | [NBHWC content outline](https://www.nbme.org/sites/default/files/2022-05/NBHWC_Content_Outline.pdf) (read) | Weekly: "Last week we agreed on something. How did it go?" and "What shall we work on?". Monthly: "does my coaching help you?" |
+| Agrees a plan for the bad day | [Planning, 2022 meta-analysis](https://www.mdpi.com/1660-4601/19/12/7337) (read): the effect is small when done online only | One line in their words, shown after a missed session. No promise that it works |
+| Does not repeat itself, and is open about being an AI | [Exerbot](https://escholarship.org/content/qt1785705w/qt1785705w.pdf), [empathy chatbot](https://arxiv.org/pdf/2606.26641), [AI peers](https://arxiv.org/pdf/2602.01918) (read) | The evening reply uses their own week; the page is still headed "Levlofit AI" |
+| Writes to a quiet client warmly, one detail, one easy question, no count of days | [Coachway](https://coachway.io/articles/client-re-engagement-message/) (read) | "Good to see you", with their own reason |
+| Small appetite while gaining: small meals often, richer food, drinks after meals | [Hillingdon Hospitals NHS](https://thh.nhs.uk/eating-well-with-a-small-appetite) and two NHS leaflets (read; written for ill patients) | One idea at a time that fits their diet, allergies and dislikes |
+
+Found on the way: the server counted the first days in London time, so someone who signed up between midnight and 5:30 in India got each question a day early. Fixed. The repeated health check cut its longer answers off ("Heart condition or high blood pressure diag…"); they are now rows
+that wrap. Several replies only said "Saved."; each now says what was heard or what changed ("Done: from now on 3 sessions a week").
+
+Left out on purpose: a 0 to 10 confidence score ("Can you do this week?" already asks it), chest, arm and hip measurements and a form checklist (little
+evidence), an extra meal in the meal plan (a larger job), and a target weight (the plan page already says what to expect per week).
+
+Tested on a throwaway backend, accounts deleted: a first week day by day, someone who joined a month ago, a medical hold, gaining without appetite, a quiet spell; the talk in the new app
+and in the released 1.2.4. Not tested: a real person. No dietitian or coach has read it.

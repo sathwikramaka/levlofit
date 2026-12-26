@@ -55,8 +55,8 @@ const sections: LegalSection[] = [
           diary when you tap Log it.
         </p>
         <p>
-          <strong>Coach check-ins:</strong> now and then the coach asks a few short questions, for example which foods you like or, once a week, how hungry, tired or stressed you were and what got in the way. Your answers are
-          stored with your account; those about hunger, energy, stress, waist and photos are never sent to the AI provider. You can dismiss any of them.
+          <strong>Coach check-ins:</strong> now and then the coach asks a few short questions, for example why your goal matters to you and what helps on a bad day, which foods you like or, once a week, how hungry, tired or stressed you were and what got in the way. Your answers are
+          stored with your account; your answers in the talk about why you started, in the weekly and monthly looks back, and about waist and photos are never sent to the AI provider. You can dismiss any of them.
         </p>
         <p>
           <strong>Feedback:</strong> anything you send with Send feedback in the app. Each feedback is emailed to the Levlofit team through Brevo, with your account email so we can reply.
@@ -168,7 +168,7 @@ const sections: LegalSection[] = [
         <p>
           <strong>What Levlofit AI sends to Groq.</strong> Each time you send a message, our server sends Groq: your message as you typed it (trimmed, up to 2,000 characters), and up to 12
           earlier messages from that chat; your first name; your equipment, training days, session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date,
-          goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins (such as how your first week went or what made you stop before), the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (your body type, waist, photos and answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
+          goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test), your last three answers to the coach’s own check-ins (such as how your first week went), the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (your body type, waist, photos and answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
           calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); this week&rsquo;s sessions as the Train tab shows them (moves, sets, reps, rest); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
           suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your health check asks you to see a doctor first, and
           whether you noted an injury (in your health check or as a confirmed Memory fact).

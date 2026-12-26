@@ -1,0 +1,80 @@
+# The coach's journey: how the app is built around a person and their coach
+
+Last updated: 2026-12-26. Owner request: understand the psychology of the user and of the coach, and give the app one clear structure from
+making an account to the plan and the daily updates, so that it feels like a real coach. Adds to `USABILITY_AUDIT_2026_12.md` (how people use
+screens) and `ONBOARDING_COACH_AUDIT.md` (what a coach does when). "Read" means the page was read; "extract" only a search result or abstract.
+
+## 1. What goes on in the person
+
+| What research says | Source | What it asks of the app |
+|---|---|---|
+| Wanting it for its own sake predicts staying; feeling able predicts taking part (66 studies) | Teixeira 2012, [PMC3441783](https://pmc.ncbi.nlm.nih.gov/articles/PMC3441783) (extract) | Let them choose, show what they can already do, never push |
+| Feedback on what someone did raises belief in themselves. Persuading them does not, and listing barriers goes with less of it. So did rising step by step in difficulty, which speaks against shrinking a plan for everyone (27 studies, small effects) | Ashford 2010, [PubMed 19586583](https://pubmed.ncbi.nlm.nih.gov/19586583/) (extract) | Say what they did, with the fact. No pep talk. Do not open a page with what went wrong. Offer a smaller week, never impose it |
+| Planning when and where, clear instruction and praise for effort go with more activity | Williams and French 2011, [PubMed 21321008](https://pubmed.ncbi.nlm.nih.gov/21321008/) (extract) | A day, a time, a first step |
+| How exercise feels while doing it predicts doing it again; how it feels after does not | Rhodes and Kates 2015, [Springer](https://link.springer.com/10.1007/s12160-015-9704-5) (extract) | A first session that is easy on purpose; ask how it felt and act on it |
+| The best of 53 gym programmes paid people a few cents for coming back after a miss | Milkman 2021, [Nature, via Caltech](https://authors.library.caltech.edu/records/mys88-cc756) (extract) | The return is the moment that counts, not the miss |
+| People stay with health apps for guidance, little to think about, good reminders, tailoring | Szinay 2021, [JMIR](https://mhealth.jmir.org/2021/12/e29098) (extract) | One next thing at a time |
+| People leave fastest right after installing; a median of 70% are gone within 100 days | [PMC11694054](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11694054/) (extract) | The first week carries the most care |
+
+## 2. What goes on in the coach
+
+A good working relationship is three things: agreeing on the goal, agreeing on the tasks, and a bond. In a study of a text coach for physical activity
+the relationship went with sticking to it, and making the coach look human did not help ([Leiden](https://scholarlypublications.universiteitleiden.nl/handle/1887/4245583), extract).
+So the coach here gets no face and no made-up name. It earns trust by behaviour:
+
+1. **Listens, and shows it.** Says back what it heard and what it will do with it.
+2. **Agrees the plan** instead of handing it over, and asks how sure they are. Precision Nutrition only sets a task the client is 9 to 10 out of 10 sure of.
+3. **Says when it will be back**, and is.
+4. **Remembers** what was agreed, and brings it up on the day it matters.
+5. **Answers what it asked.** A question without a reply is a form.
+6. **One change at a time**, never without a yes.
+
+## 3. Where the app fell short
+
+| Stage | Coach | App before |
+|---|---|---|
+| First screen | Says how working together goes | "Create your account" and a form |
+| Questions | Reacts to each answer | Ten forms in a row; "Your plan so far" lists, it does not answer |
+| Plan | "Can you do this?" | A long page to read, then "See my first day". Nobody asks whether it is doable, until the third session |
+| After the plan | "We talk again on Sunday" | Nothing says when the coach is back |
+| Each day | Remembers the week's agreement | The agreement stands in Progress, under the report |
+| Evening | Replies to "how was it" | "Saved. Tap to change it." The answer to a bad night comes the next day |
+| Any time | One message away | A tab like the others, one of five |
+
+## 4. The structure
+
+Six stages. Each has one question the person has, one thing the coach does, and one thing to do.
+
+| Stage | The person asks | The coach | On screen |
+|---|---|---|---|
+| 1 Meet | What is this, can I trust it? | Says how it works in three lines | First screen: asks, plans, stays; then the account |
+| 2 Listen | Does it get me? | Answers each answer | One topic a page; under the title, what the coach took from the last answer |
+| 3 Agree | Can I do this? | Shows the week, asks how sure they are, makes it smaller if not | Plan page: this week, when we talk, "Can you do this week?"; numbers and reasons below |
+| 4 Day | What now? | One thing now, then a reply in the evening | Today: the field with one button; the week's agreement; the coach's reply to the check-in |
+| 5 Week | Is it working? | Looks back, one win, one fix, next week | The weekly review; what was agreed goes to Today |
+| 6 Month and on | What next? | Decides with them | The monthly review; "You and your coach" keeps every talk and says when the next one is |
+
+**Navigation.** Bottom bar: Today, Train, Food, Progress, More (three lines). The coach is a small floating button on those pages, because a coach is
+someone beside you, not a place. It is the small robot of earlier versions, without words (owner, 2026-12-26: a wide button with a label covered too much), and opens "Levlofit AI". It is hidden while
+someone types, and is not there in a workout, a question sheet or the chat; the pages leave room below their last line for it. More takes the place of the profile picture.
+Risk: hidden or moved things are found less ([NN/g](https://www.nngroup.com/articles/hamburger-menus/)). Against it: the four daily pages stay named and visible, the coach's own
+questions stay on Today, and the plan page says what the robot is.
+
+**The website** needed no rebuild: it already opens with one promise and one button, and shows the week with the coach. Its
+Food and Progress pictures were retaken and the steps on its delete-account page changed; both go out with the app release. The opening film was
+recorded again the same day (robot, Levlofit AI, daily check-in, new bar), and the four coach answers on the home page now show the robot and its name.
+
+**The talk (2026-12-26, live since release 1.2.5).** Questions come one at a time beside the small robot, the answer stays in view, and the reply arrives in the same place, one thought
+a line. A form collects; a talk shows someone listened. The answers then have to come back, or asking was a form again: the bad-day plan on Today after a missed session,
+the reason in the month's look back, last week's agreement as the first question of the next review. The evening reply names their own week ("That is 2 of 3 this week.
+Next is Strength on Friday"), because people stop reading a coach that repeats itself.
+
+## 5. Never
+
+No guilt, no pretending to be a person, no "I am proud of you" for weight lost or food not eaten, no confidence question to someone on a medical hold
+(a doctor decides there), no praise without a fact behind it.
+
+## 6. Not known
+
+No real person has used this. The research is about people in studies, mostly not in India. Five people signing up while someone watches would tell more than
+another table.
