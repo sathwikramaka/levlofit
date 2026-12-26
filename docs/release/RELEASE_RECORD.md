@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-26: website only, the words from the psychology research (owner-approved: pull request, publish the website, merge 79)
+
+| What | Value | How checked |
+|---|---|---|
+| Website | Home page: new opening line, "You decide. It remembers.", the running steps, softer words about missed days, three new questions; two new search entries. Sources: `docs/design/COACH_JOURNEY_2027.md` section 7 | Seven addresses answer 200; the new lines are in the live page |
+| App and APK | Unchanged: 1.2.7 (build 32), min build 32 | version.json and the web app's main file equal to before; APK checksum compared before publishing |
+| Server | No function, secret or database change | - |
+
 ## 2026-12-26: Android 1.2.7 (build 32), the running plan that builds and the food talk that follows up, with the website, coach-chat (function list version 116) and generate-plan (73) (owner-approved: pull request, publish the website, both deploys, release with every older version asked to update, GitHub release, merge 78)
 
 - Released from `levlo/running-plan` at `3bf0a8a` (pull request 78) after all 12 GitHub checks passed; version bump `8fab075`. No database change.
