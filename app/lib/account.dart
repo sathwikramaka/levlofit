@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'home_widget.dart';
-import 'kept_sets.dart';
+import 'kept_logs.dart';
 import 'main.dart';
 import 'offline_cache.dart';
 import 'reminders.dart';
@@ -12,10 +12,10 @@ import 'reminders.dart';
 Future<void> signOutAndClearReminders() async {
   await Reminders.clearAll().catchError((_) {});
   await clearHomeWidget().catchError((_) {});
-  // Sets still waiting on the phone go with this last request, when there is a connection.
-  if (supabase.auth.currentUser?.id case final uid?) await sendKeptSets(uid);
+  // What still waits on the phone goes with this last request, when there is a connection.
+  if (supabase.auth.currentUser?.id case final uid?) await sendKept(uid);
   await clearOfflineRows();
-  await clearKeptSets();
+  await clearKept();
   await supabase.auth.signOut();
 }
 
@@ -26,21 +26,21 @@ Future<void> signOutEverywhereOrLocally() async {
     await signOutAndClearReminders();
   } catch (_) {
     await clearOfflineRows();
-    await clearKeptSets();
+    await clearKept();
     await supabase.auth.signOut(scope: SignOutScope.local).catchError((_) {});
   }
 }
 
-/// Signs out, but asks first when sets of a workout are only on this phone: signing out clears them.
+/// Signs out, but asks first when logs are only on this phone: signing out clears them.
 Future<void> confirmSignOut(BuildContext context) async {
   final uid = supabase.auth.currentUser?.id;
-  if (uid != null && !await sendKeptSets(uid)) {
+  if (uid != null && !await sendKept(uid)) {
     if (!context.mounted) return;
     final leave = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Some sets are not saved yet'),
-        content: const Text('There is no connection, so they are only on this phone. Signing out now removes them.'),
+        title: const Text('Not everything is saved yet'),
+        content: const Text('There is no connection, so what you logged last is only on this phone. Signing out now removes it.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Sign out anyway')),
           FilledButton(onPressed: () => Navigator.pop(d, false), child: const Text('Stay signed in')),
@@ -95,7 +95,7 @@ Future<void> confirmAndDeleteAccount(BuildContext context) async {
   await Reminders.clearAll().catchError((_) {});
   await clearHomeWidget().catchError((_) {});
   await clearOfflineRows();
-  await clearKeptSets();
+  await clearKept();
   // The user no longer exists server-side, so only clear the local session.
   await supabase.auth.signOut(scope: SignOutScope.local);
 }

@@ -92,13 +92,15 @@ class _HydrationScreenState extends State<_HydrationScreen> {
   }
 
   Future<void> _fetch() async {
+    var rows = _drinks?.where((r) => r['id'] != null).toList() ?? const <_Json>[];
     try {
       final since = _day(DateTime.now()).subtract(const Duration(days: 6));
-      final rows = await supabase.from('water_intake').select('id, taken_at, ml').eq('user_id', _uid).gte('taken_at', since.toUtc().toIso8601String()).order('taken_at', ascending: false);
-      if (mounted) setState(() => _drinks = rows);
-    } catch (_) {
-      if (mounted) setState(() => _drinks = const []);
-    }
+      rows = await supabase.from('water_intake').select('id, taken_at, ml').eq('user_id', _uid).gte('taken_at', since.toUtc().toIso8601String()).order('taken_at', ascending: false).timeout(const Duration(seconds: 8));
+    } catch (_) {} // then the ones on the phone
+    try {
+      rows = withKeptWater(rows, await loadKeptLogs(_uid));
+    } catch (_) {} // no account (tests)
+    if (mounted) setState(() => _drinks = rows);
   }
 
   Future<void> _add(int ml) async {
@@ -106,8 +108,12 @@ class _HydrationScreenState extends State<_HydrationScreen> {
     setState(() => _busy = true);
     HapticFeedback.mediumImpact();
     try {
-      final row = await supabase.from('water_intake').insert({'ml': ml}).select('id, taken_at, ml').single();
-      if (mounted) setState(() => _drinks = [row, ...?_drinks]);
+      final log = waterLog(ml);
+      if (!await saveLog(_uid, log)) throw StateError('water refused');
+      bumpGame();
+      if (!mounted) return;
+      setState(() => _drinks = [{'id': null, 'taken_at': log['at'], 'ml': ml}, ...?_drinks]);
+      if (logsWaiting) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection.')));
     } finally {
@@ -117,7 +123,12 @@ class _HydrationScreenState extends State<_HydrationScreen> {
 
   Future<void> _remove(_Json row) async {
     try {
-      await supabase.from('water_intake').delete().eq('id', row['id'] as int);
+      final at = row['taken_at'] as String, onlyHere = await dropKeptWater(_uid, at);
+      try {
+        await supabase.from('water_intake').delete().eq('user_id', _uid).eq('taken_at', at).timeout(const Duration(seconds: 8));
+      } catch (_) {
+        if (!onlyHere) rethrow;
+      }
       if (mounted) setState(() => _drinks = [...?_drinks]..remove(row));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not remove it. Check your connection and try again.')));
@@ -300,14 +311,15 @@ class _HabitsScreenState extends State<_HabitsScreen> {
         supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(since)),
         supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', since.toUtc().toIso8601String()),
       ]);
+      final kept = await loadKeptLogs(_uid);
       final w = <DateTime, int>{};
-      for (final r in water) {
+      for (final r in withKeptWater(water, kept)) {
         final d = _day(DateTime.parse(r['taken_at'] as String).toLocal());
         w[d] = (w[d] ?? 0) + (r['ml'] as int);
       }
       if (!mounted) return;
       setState(() {
-        _done = {for (final r in habits) (DateTime.parse(r['day'] as String), r['habit'] as String)};
+        _done = withKeptHabits({for (final r in habits) (DateTime.parse(r['day'] as String), r['habit'] as String)}, kept);
         _water = w;
         _loading = false;
       });
@@ -323,11 +335,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
     HapticFeedback.selectionClick();
     setState(() => _done = flip(!on));
     try {
-      if (on) {
-        await supabase.from('habit_logs').delete().eq('user_id', _uid).eq('day', _iso(key.$1)).eq('habit', habit);
-      } else {
-        await supabase.from('habit_logs').insert({'day': _iso(key.$1), 'habit': habit});
-      }
+      if (!await saveLog(_uid, {'kind': 'habit', 'day': _iso(key.$1), 'habit': habit, 'on': !on})) throw StateError('habit refused');
       bumpGame();
     } catch (_) {
       if (!mounted) return;

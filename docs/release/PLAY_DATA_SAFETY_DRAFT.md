@@ -16,7 +16,10 @@ Read from the release-signed test file of version 1.2.3 and the code on `levlo/a
 - **Exercise animations are loaded from ExerciseDB (AscendAPI) in every build**, so its servers may get the IP address. The privacy
   page and the app say so, and must keep saying so.
 - **`REQUEST_INSTALL_PACKAGES`** is there because the app updates itself from the website. Google Play does not accept an app that
-  updates itself outside Play: a Play build must leave out this permission and the updater. Not built; needed only if the app goes on Play.
+  updates itself outside Play: a Play build must leave out this permission and the updater. Not built; needed only if the app goes on Play. **Built 2026-12-27:** `tools/build_play.sh`
+  makes that build and stops when the permission or the updater is still in it (`PLAY_RELEASE.md`).
+- **Kept on the phone until sent (2026-12-27):** workouts with their sets, effort and pain, check-ins, planned meals, water and ticks wait in
+  the encrypted store when there is no connection, then go to the account. No new kind of data and no new receiver.
 - **Backup AI:** the privacy page and the app's policy on the branch name Cloudflare. They are not live yet, so the backup stays off.
 - Still no analytics, crash report, advertising or payment library.
 

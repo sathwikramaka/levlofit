@@ -3,6 +3,8 @@
 Nothing below has been reviewed, approved or licensed. This page lists what is missing and who must provide it; it does
 not grant anything. Full licensing detail and source checks: `docs/legal/LICENSING_REQUIREMENTS.md`.
 
+For a reviewer with one hour: `docs/content/EXPERT_REVIEW_PACK.md` (current rules, 2026-12-27; it wins where the table in section 2 is older).
+
 ## 1. Licensing
 
 | Content | Used where | Current state (evidence) | Needed | Blocks |

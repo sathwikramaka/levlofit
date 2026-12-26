@@ -6,12 +6,14 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "./wordmark";
 
 const links = [
-  { href: "/#what", label: "What it does" },
+  { href: "/#how", label: "Your plan" },
+  { href: "/#week", label: "Your week" },
+  { href: "/#food", label: "Indian food" },
+  { href: "/#today", label: "Today’s move" },
   { href: "/#faq", label: "Questions" },
-  { href: "/#download", label: "Download" },
 ];
 
-/** Header, mobile menu, theme toggle and back to top.
+/** Header, mobile menu, theme toggle, back to top, and the one observer that marks a scene as seen (.is-in).
  * The header wears the colour of the scene it is over (data-tone). */
 export function SiteChrome() {
   const [open, setOpen] = useState(false);
@@ -31,6 +33,18 @@ export function SiteChrome() {
   }, []);
 
   useEffect(() => {
+    // One observer for every [data-seen] scene; each plays once.
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }),
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    document.querySelectorAll("[data-seen]").forEach((el) => io.observe(el));
+
     // The header takes the colour of the scene it is over: a thin strip at the top of the screen watches for one.
     const strip = new IntersectionObserver(
       (entries) => {
@@ -44,6 +58,7 @@ export function SiteChrome() {
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => {
+      io.disconnect();
       strip.disconnect();
       setTone("");
       removeEventListener("scroll", onScroll);
@@ -82,12 +97,19 @@ export function SiteChrome() {
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link
+              href="/#download"
+              tabIndex={scrolled || path !== "/" ? 0 : -1}
+              className={`press inline-flex h-10 items-center rounded-full bg-ink px-4 text-[15px] font-bold text-on-ink transition-opacity duration-200 sm:px-5 ${scrolled || path !== "/" ? "" : "pointer-events-none opacity-0"}`}
+            >
+              Download
+            </Link>
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="press grid h-11 w-11 place-items-center rounded-full"
+              className="press grid max-[359px]:hidden h-11 w-11 place-items-center rounded-full"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                 {/* globals.css shows the sun in dark mode and the moon in light mode */}

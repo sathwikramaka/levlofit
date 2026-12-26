@@ -12,6 +12,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'exercise_guide.dart';
 import 'exercises.dart';
 import 'icons.dart';
+import 'kept_logs.dart';
 import 'kept_sets.dart';
 import 'main.dart';
 import 'progression.dart';
@@ -1296,11 +1297,11 @@ class _SessionScreenState extends State<SessionScreen> {
     return sessionNotes(pain, short: short);
   }
 
-  Future<void> _saveNotes(String notes) async => supabase
-      .from('workout_logs')
-      .update({'notes': notes})
-      .eq('user_id', supabase.auth.currentUser!.id)
-      .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10));
+  Future<bool> _saveNotes(String notes) => _saveSaid({'notes': notes});
+
+  /// What is said about today's workout, added to its log.
+  Future<bool> _saveSaid(Map<String, Object?> said) async =>
+      saveLog(supabase.auth.currentUser!.id, {'kind': 'workout', 'day': DateTime.now().toIso8601String().substring(0, 10), ...said});
 
   /// Keeps the non-lift ticks of today's session on the phone until it is finished (see [packTicks]).
   void _saveTicks() {
@@ -1396,11 +1397,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final answer = await showHowItWentSheet(context);
     if (answer == null || (answer.rpe == null && answer.pain == null)) return null;
     try {
-      await supabase
-          .from('workout_logs')
-          .update({'rpe': ?answer.rpe, 'notes': ?_notes(answer.pain)})
-          .eq('user_id', supabase.auth.currentUser!.id)
-          .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10));
+      if (!await _saveSaid({'rpe': answer.rpe, 'notes': _notes(answer.pain)})) throw StateError('answer refused');
       if (answer.pain == Pain.stopped && mounted) {
         await showDialog<void>(
           context: context,
@@ -1445,7 +1442,7 @@ class _SessionScreenState extends State<SessionScreen> {
       // The logging side reports its own errors; only a confirmed save marks the session done.
       final minutes = sessionMinutesSpent(_opened, DateTime.now());
       try {
-        await sendKeptSets(supabase.auth.currentUser!.id);
+        await sendKeptSets(supabase.auth.currentUser!.id).timeout(const Duration(seconds: 1), onTimeout: () => false);
       } catch (_) {} // no account (tests)
       if (!await widget.onFinish!(minutes)) return;
       try {
@@ -1456,7 +1453,7 @@ class _SessionScreenState extends State<SessionScreen> {
       _stopRest(); // the workout is over, so no more rest countdown
       HapticFeedback.heavyImpact();
       if (mounted) setState(() => _done = true);
-      if (_notes(null) case final n?) await _saveNotes(n).then((_) {}, onError: (Object _) {}); // before the question, which may be skipped
+      if (_notes(null) case final n?) await _saveNotes(n).catchError((Object _) => false); // before the question, which may be skipped
       final said = mounted ? await _askHowItWent() : null;
       final nextRun = said?.pain == Pain.stopped ? null : widget.nextRun?.call(said?.rpe, _notes(said?.pain));
       if (mounted) {

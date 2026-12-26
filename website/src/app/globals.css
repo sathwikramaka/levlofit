@@ -149,18 +149,136 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-geist),
   52%, 100% { transform: none; }
 }
 
+/* ---- One week with the coach ---- */
+.week { position: relative; }
+.week-stage { padding-block: 72px; }
+.week-day { display: grid; gap: 24px; padding-block: 40px; border-top: 1px solid var(--border); }
+.week-name { font-size: clamp(38px, 11.4vw, 150px); line-height: 1; }
+.week-message { display: flex; gap: 12px; border-radius: 22px; background: #f0eee9; color: #0e0e10; padding: 14px 16px; }
+.week-track { display: none; }
+.week-foot { padding-top: 24px; }
+@media (min-width: 1024px) { .week-day { grid-template-columns: 1fr minmax(0, 440px); align-items: center; gap: 48px; } .week-name { font-size: min(7.8vw, 124px); } }
+
+/* Pinned only when the script runs and motion is welcome; the list above is the page otherwise. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .js .week { height: 480vh; }
+  .js .week-stage { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto 1fr auto auto; padding-block: 96px 24px; overflow: clip; }
+  .js .week-days { display: grid; }
+  .js .week-day { grid-area: 1 / 1; border: 0; padding-block: 16px; align-content: center; visibility: hidden; transition: visibility 0s 0.2s; }
+  .js .week-day[data-pos="on"] { visibility: visible; transition-delay: 0s; }
+  .js .week-name, .js .week-note, .js .week-message { opacity: 0; transform: translateY(56px); transition: opacity 0.16s ease-out, transform 0.2s ease-out; }
+  .js [data-pos="past"] :is(.week-name, .week-note, .week-message) { transform: translateY(-40px); }
+  .js [data-pos="on"] :is(.week-name, .week-note, .week-message) { opacity: 1; transform: none; transition: opacity 0.3s ease-out, transform 0.6s var(--spring); }
+  .js [data-pos="on"] .week-note { transition-delay: 0.06s; }
+  .js [data-pos="on"] .week-message { transition-delay: 0.14s; }
+  .js [data-pos="on"] .week-message + .week-message { transition-delay: 0.26s; }
+  .js .week-track { display: block; position: relative; padding-top: 34px; transition: rotate 0.9s var(--spring); }
+  .js .week-track[data-tipped="true"] { rotate: 1.6deg; }
+  .week-line { position: absolute; inset: 9px -10vw auto; height: 3px; background: var(--ink); }
+  .week-runner { position: absolute; inset: 0 0 auto; }
+  .week-runner span { display: block; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--accent); }
+}
+.week-tick { display: block; width: 100%; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.week-tick[aria-current] { color: var(--ink); }
+
 /* ---- Section headings: one size, one voice ---- */
 .section-title { font-family: var(--font-unbounded); font-weight: 800; font-size: clamp(34px, 6vw, 84px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
 
-/* ---- What it does: four screens in a row; on a narrow screen the row is swiped ---- */
+/* ---- Ask ---- */
+.ask-row { position: relative; display: flex; width: 100%; min-height: 58px; align-items: center; padding-block: 12px; text-align: left; font-size: clamp(21px, 2.7vw, 38px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; color: var(--muted); }
+@media (min-width: 1024px) { .ask-row { min-height: 78px; } }
+.ask-row > span:last-child { transition: transform 0.35s var(--spring); }
+.ask-dot { position: absolute; left: 0; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--accent); scale: 0; transition: scale 0.25s var(--spring); }
+.ask-row[aria-pressed="true"] { color: var(--ink); }
+.ask-row[aria-pressed="true"] > span:last-child { transform: translateX(1em); }
+.ask-row[aria-pressed="true"] .ask-dot { scale: 1; }
+.chat { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; }
+.chat-me { justify-self: end; max-width: 85%; border-radius: 24px 24px 6px 24px; background: var(--ink); color: var(--on-ink); padding: 14px 20px; font-size: 17px; line-height: 1.4; }
+.chat-coach { display: grid; gap: 14px; border-radius: 6px 24px 24px 24px; background: var(--surface); padding: 24px; font-size: 16px; line-height: 1.5; }
+.chat:not([data-on="true"]) { opacity: 0; pointer-events: none; }
+.chat-me, .chat-coach { transition: opacity 0.3s ease-out, transform 0.5s var(--spring); }
+.chat:not([data-on="true"]) > * { transition-duration: 0s; }
+.chat:not([data-on="true"]) .chat-me { transform: translateX(32px); }
+.chat:not([data-on="true"]) .chat-coach { transform: translateY(28px); opacity: 0; }
+.chat[data-on="true"] .chat-coach { transition-delay: 0.16s; }
+
+/* ---- The check ---- */
+.say { display: inline-block; max-width: 100%; border-bottom: 3px solid var(--ink); background: transparent; color: var(--ink); font: inherit; line-height: 1.15; letter-spacing: inherit; text-align: center; border-radius: 0; }
+select.say { field-sizing: content; appearance: none; cursor: pointer; padding-inline: 0.15em; }
+select.say option { background: var(--surface); color: var(--ink); font-size: 17px; }
+.say:hover, .say:focus { border-color: var(--accent); }
+.bmi { position: relative; height: 22px; }
+.bmi::before { content: ""; position: absolute; inset: 9.5px 0 auto; height: 3px; background: var(--border); }
+.bmi-range { position: absolute; left: 22.5%; width: 32.5%; top: 7.5px; height: 7px; border-radius: 4px; background: var(--ink); }
+.bmi-runner { position: absolute; inset: 0; transition: transform 0.8s var(--spring); }
+.bmi-runner span { display: block; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .note { animation: note 0.5s var(--spring) both; }
+  @keyframes note { from { opacity: 0; transform: translateY(14px); } }
+}
+
+/* ---- The first week: a ball on each training day, all resting on one line ---- */
+.first-day { position: relative; padding-top: 40px; }
+.first-day::before { content: ""; position: absolute; inset: 37px 0 auto; height: 3px; background: var(--ink); }
+.first-ball { position: absolute; top: 9px; left: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); scale: 0; transform-origin: 50% 100%; transition: scale 0.45s var(--spring); }
+.first-day[data-on="true"] .first-ball { scale: 1; }
+@media (min-width: 640px) { .first-day { padding-top: 68px; } .first-day::before { inset: 65px 0 auto; } .first-ball { top: 13px; width: 52px; height: 52px; } }
+
+/* ---- The bad-day plan ---- */
+.pick { min-height: 46px; border-radius: 999px; border: 2px solid var(--border); padding-inline: 18px; font-size: 16px; font-weight: 600; }
+.pick:hover { border-color: var(--ink); }
+.pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+/* ---- In the gym: three screens that leave the page at their own pace ---- */
 .shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(66vw, 300px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
 .shots > * { scroll-snap-align: center; }
-@media (min-width: 1024px) { .shots { grid-auto-columns: 1fr; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 36px; } }
+@media (min-width: 1024px) {
+  .shots { grid-auto-columns: 1fr; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 40px; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .shots > * { animation: pass linear both; animation-timeline: view(); }
+      .shots > :nth-child(1) { --from: 70px; --to: -20px; }
+      .shots > :nth-child(2) { --from: 180px; --to: -110px; }
+      .shots > :nth-child(3) { --from: 300px; --to: -190px; }
+      @keyframes pass { from { transform: translateY(var(--from)); } to { transform: translateY(var(--to)); } }
+    }
+  }
+}
 
-/* ---- FAQ: the bubble slides over when an answer opens ---- */
-.faq-dot { flex: none; width: 34px; height: 14px; border-radius: 7px; background: var(--surface-2); }
-.faq-dot::after { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform 0.35s var(--spring), background-color 0.2s ease-out; }
-.faq[open] .faq-dot::after { transform: translateX(20px); background: var(--accent); }
+/* ---- Food: the names pass as the page scrolls; they stand still otherwise ---- */
+.names { overflow: clip; font-family: var(--font-unbounded); font-weight: 800; font-size: clamp(38px, 8.6vw, 128px); line-height: 1.12; letter-spacing: -0.035em; white-space: nowrap; }
+.names p:nth-child(2) { margin-left: -14vw; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .names p { animation: slide linear both; animation-timeline: view(); --to: -22vw; }
+    .names p:nth-child(2) { --to: 12vw; }
+    @keyframes slide { to { transform: translateX(var(--to)); } }
+  }
+}
+
+/* ---- The day: three ticks bring the ground to level. One flat shape turns and one ball rolls. ---- */
+.day { position: relative; overflow: clip; }
+.day-step { display: flex; width: 100%; min-height: 96px; align-items: center; gap: 20px; padding-block: 18px; text-align: left; }
+.day-tick { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 50%; transition: background-color 0.15s ease-out; }
+.day-tick svg { opacity: 0; scale: 0.6; transition: opacity 0.15s ease-out, scale 0.25s var(--spring); }
+.day-step[aria-pressed="true"] .day-tick { background: var(--ink); color: var(--bg); }
+.day-step[aria-pressed="true"] .day-tick svg { opacity: 1; scale: 1; }
+.day-ground { position: absolute; left: -10%; right: -10%; bottom: -236px; height: 280px; background: #0e0e10; transform-origin: 50% 0; rotate: -3.6deg; transition: rotate 0.7s cubic-bezier(0.2, 0, 0, 1); }
+.day-ground span { position: absolute; top: -52px; left: 50%; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: #f0eee9; transform: translateX(-30vw); transition: transform 0.7s cubic-bezier(0.2, 0, 0, 1); }
+.day-ground[data-done="1"] { rotate: -2.2deg; } .day-ground[data-done="1"] span { transform: translateX(-19vw); }
+.day-ground[data-done="2"] { rotate: -1deg; } .day-ground[data-done="2"] span { transform: translateX(-8vw); }
+.day-ground[data-done="3"] { rotate: 0deg; } .day-ground[data-done="3"] span { transform: none; }
+
+/* ---- Weeks kept: eight small levels. A short week tips; the row goes on. ---- */
+.weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 18px; }
+@media (min-width: 640px) { .weeks { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 28px; } }
+.weeks-level { position: relative; height: 34px; }
+.weeks-level::before { content: ""; position: absolute; inset: auto 0 4px; height: 5px; border-radius: 3px; background: var(--ink); }
+.weeks-level span { position: absolute; bottom: 9px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--accent); }
+.weeks-level { transform-origin: 50% 100%; transition: rotate 0.7s var(--spring); transition-delay: calc(var(--n) * 70ms); }
+.weeks [data-kept="false"] .weeks-level { rotate: -11deg; }
+.weeks [data-kept="false"] .weeks-level span { left: 24%; background: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .js .weeks:not(.is-in) .weeks-level { rotate: -11deg; } }
 
 /* ---- Inner pages: one flat field, its lower edge tilted, the bubble resting at the low end ---- */
 .field { --tilt: 4.4vw; --at: 10; position: relative; padding-bottom: calc(var(--tilt) + 72px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tilt)), 0 100%); }

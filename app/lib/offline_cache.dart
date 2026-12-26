@@ -1,6 +1,6 @@
 // The last dashboard data the server sent, kept on the phone so the plan, today's session and the move guides still
-// open without a connection. Read-only: a log needs the server (no stale or duplicate writes), except the sets of a
-// workout, which wait on the phone (kept_sets.dart).
+// open without a connection. Read-only: a log needs the server (no stale or duplicate writes), except a workout and its
+// sets, a check-in and a planned meal eaten, which wait on the phone (kept_sets.dart, kept_logs.dart).
 //
 // It holds health data (weight, measurements, plan, health flags), so it lives in the platform's secure store (Android
 // Keystore-backed AES, iOS Keychain), the same one as the sign-in session (secure_session.dart), never in plain
@@ -55,6 +55,45 @@ Future<({DateTime at, Map<String, dynamic> rows})?> readOfflineRows(String uid, 
   } catch (_) {} // undecryptable (key lost), corrupt or wrong shape: fall through and drop it
   await clearOfflineRows();
   return null;
+}
+
+/// Rows that wait on this phone, for one account at a time: from the encrypted store the first time, then from memory.
+class KeptStore {
+  KeptStore(this._name);
+  final String _name;
+  String? uid; // whose [rows] these are
+  List<Map<String, dynamic>> rows = const [];
+
+  /// Not by [readOfflineRows]: what waits here never gets too old to send, and nothing here may cost the saved plan.
+  Future<List<Map<String, dynamic>>> load(String of) async {
+    if (uid != of) {
+      final saved = await _read(of);
+      if (uid != of) {
+        rows = saved;
+        uid = of;
+      }
+    }
+    return rows;
+  }
+
+  Future<List<Map<String, dynamic>>> _read(String of) async {
+    try {
+      final j = jsonDecode(await offlineStore.read(key: _name) ?? '{}') as Map;
+      if (j['v'] == _version && j['uid'] == of) return [for (final r in (j['rows'] as Map)['sets'] as List) Map<String, dynamic>.from(r as Map)];
+    } catch (_) {} // undecryptable or corrupt: the next save replaces it
+    return const [];
+  }
+
+  Future<void> save(String of, List<Map<String, dynamic>> now) {
+    rows = now;
+    return saveOfflineRows(of, {'sets': now}, key: _name);
+  }
+
+  Future<void> clear() async {
+    uid = null;
+    rows = const [];
+    await offlineStore.delete(key: _name).catchError((_) {});
+  }
 }
 
 Future<bool> hasOfflineRows(String uid) async => await readOfflineRows(uid) != null;

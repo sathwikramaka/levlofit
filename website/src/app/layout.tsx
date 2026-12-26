@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   verification: { google: "mNYHL42gAyyiz16vHkzh6sCTU7Veo6XpGa28k9r6aQM" },
 };
 
-// Runs before paint: a saved theme never flashes the wrong colours.
-const init = `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
+// Runs before paint: a saved theme never flashes the wrong colours, and "js" lets the scroll scenes pin (globals.css).
+const init = `document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

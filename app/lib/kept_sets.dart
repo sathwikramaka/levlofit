@@ -33,36 +33,15 @@ List<KeptSet> dropSets(List<KeptSet> kept, String day, String id, int from) => [
   return (add: !there.any(equal), remove: [for (final a in there) if (!equal(a)) a['id']]);
 }
 
-const _key = 'offline_sets';
-String? _uid; // whose sets [_kept] are
-List<KeptSet> _kept = const [];
+final _store = KeptStore('offline_sets');
 
-/// This account's kept sets, from the phone's encrypted store the first time and from memory after that.
-Future<List<KeptSet>> loadKeptSets(String uid) async {
-  if (_uid != uid) {
-    final saved = await readOfflineRows(uid, key: _key);
-    if (_uid != uid) {
-      _kept = [for (final r in (saved?.rows['sets'] as List?) ?? const []) Map<String, dynamic>.from(r as Map)];
-      _uid = uid;
-    }
-  }
-  return _kept;
-}
+/// This account's kept sets.
+Future<List<KeptSet>> loadKeptSets(String uid) => _store.load(uid);
 
-Future<void> _save(String uid, List<KeptSet> kept) {
-  _kept = kept;
-  return saveOfflineRows(uid, {'sets': kept}, key: _key);
-}
+Future<void> addKeptSet(String uid, KeptSet set) async => _store.save(uid, keepSet(await loadKeptSets(uid), set));
+Future<void> dropKeptSets(String uid, String day, String id, int from) async => _store.save(uid, dropSets(await loadKeptSets(uid), day, id, from));
 
-Future<void> addKeptSet(String uid, KeptSet set) async => _save(uid, keepSet(await loadKeptSets(uid), set));
-Future<void> dropKeptSets(String uid, String day, String id, int from) async => _save(uid, dropSets(await loadKeptSets(uid), day, id, from));
-
-/// With the account's other offline data: on sign-out, session loss and account deletion.
-Future<void> clearKeptSets() async {
-  _uid = null;
-  _kept = const [];
-  await offlineStore.delete(key: _key).catchError((_) {});
-}
+Future<void> clearKeptSets() => _store.clear();
 
 Object? _refused;
 
@@ -98,9 +77,9 @@ Future<bool> _send(String uid) async {
         }
         if (plan.remove.isNotEmpty) await supabase.from('set_logs').delete().inFilter('id', plan.remove).timeout(wait);
       }
-      if (_uid != uid) return false; // signed out meanwhile
+      if (_store.uid != uid) return false; // signed out meanwhile
       // From the list as it is now: a set may have been added, undone or corrected meanwhile (maps compare by identity).
-      await _save(uid, [for (final r in _kept) waiting.contains(r) ? {...r, 'sent': true} : r]);
+      await _store.save(uid, [for (final r in _store.rows) waiting.contains(r) ? {...r, 'sent': true} : r]);
     }
   } catch (_) {
     return false;

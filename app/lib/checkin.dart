@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'game.dart' show bumpGame;
 import 'icons.dart';
+import 'kept_logs.dart';
 import 'main.dart';
 import 'theme.dart';
 
@@ -16,10 +17,11 @@ typedef CheckInStore = ({Future<CheckIn?> Function(String day) load, Future<void
 String _isoDay(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 final CheckInStore supabaseCheckIns = (
-  load: (day) async => await supabase.from('daily_checkins').select('workout, food, energy, sleep, soreness, note').eq('day', day).maybeSingle(),
-  // Upsert on (user_id, day): a second save the same day edits the row. Unanswered questions are sent as null, so
-  // clearing an answer clears it.
-  save: (day, answers) => supabase.from('daily_checkins').upsert({'day': day, ...answers, 'updated_at': DateTime.now().toUtc().toIso8601String()}, onConflict: 'user_id,day'),
+  load: (day) async => await keptCheckIn(supabase.auth.currentUser!.id, day) ?? await supabase.from('daily_checkins').select('workout, food, energy, sleep, soreness, note').eq('day', day).maybeSingle(),
+  // One row a day: a second save the same day edits it.
+  save: (day, answers) async {
+    if (!await saveLog(supabase.auth.currentUser!.id, {'kind': 'checkin', 'day': day, 'answers': answers})) throw StateError('check-in refused');
+  },
 );
 
 const workoutAnswers = [('done', 'Trained'), ('partly', 'Partly'), ('skipped', 'Skipped'), ('rest', 'Rest day')];
@@ -233,7 +235,8 @@ class _CheckInSheetState extends State<CheckInSheet> {
       _error = null;
     });
     try {
-      await widget.onSave(answers);
+      // An empty answer clears one only if it was shown here: without a signal the sheet opens blank, whatever was said earlier.
+      await widget.onSave({for (final e in answers.entries) if (e.value != null || widget.initial?[e.key] != null) e.key: e.value});
       bumpGame();
       HapticFeedback.selectionClick();
       if (mounted) Navigator.pop(context, answers);

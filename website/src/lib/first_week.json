@@ -1,0 +1,106 @@
+{
+  "days": {
+    "2": [
+      2,
+      5
+    ],
+    "3": [
+      1,
+      3,
+      5
+    ]
+  },
+  "first": {
+    "none": {
+      "minutes": 27,
+      "moves": [
+        {
+          "name": "Squat",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Push-up",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Inverted row",
+          "needs": "A sturdy table or low bar",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Glute bridge",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Dead bug",
+          "sets": 2,
+          "reps": false
+        }
+      ]
+    },
+    "home": {
+      "minutes": 31,
+      "moves": [
+        {
+          "name": "Goblet squat",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Dumbbell bench press",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Dumbbell row",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Dumbbell Romanian deadlift",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Dead bug",
+          "sets": 2,
+          "reps": false
+        }
+      ]
+    },
+    "gym": {
+      "minutes": 31,
+      "moves": [
+        {
+          "name": "Squat (loaded)",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Bench press",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Seated row",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Romanian deadlift",
+          "sets": 2,
+          "reps": true
+        },
+        {
+          "name": "Dead bug",
+          "sets": 2,
+          "reps": false
+        }
+      ]
+    }
+  }
+}
