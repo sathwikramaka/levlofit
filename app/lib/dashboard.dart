@@ -36,10 +36,11 @@ import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
 import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'offline_cache.dart';
 import 'onboarding.dart';
-import 'progression.dart' show Pain, LiftProgress, liftProgress, painFromNotes, painLately, painNote, setLabel, welcomeBack;
+import 'progression.dart' show Pain, LiftProgress, liftProgress, painFromNotes, painLately, setLabel, welcomeBack;
 import 'reminders.dart';
 import 'level.dart';
 import 'level_up.dart';
+import 'run_plan.dart';
 import 'rewards.dart';
 import 'session.dart';
 import 'share_card.dart';
@@ -345,7 +346,7 @@ class _DashboardState extends State<Dashboard> {
       supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when, coach_recommended, source').inFilter('goal', [for (final g in goals) g['goal']]),
       _proteinSources(latest['plan'] as _Json),
       // A year, so "weeks kept" on Today and on Progress count the same weeks.
-      supabase.from('workout_logs').select('performed_on, duration_min, goal, notes').eq('user_id', _uid).gte('performed_on', _iso(_day(now).subtract(const Duration(days: 371)))),
+      supabase.from('workout_logs').select('performed_on, duration_min, goal, rpe, notes').eq('user_id', _uid).gte('performed_on', _iso(_day(now).subtract(const Duration(days: 371)))),
       supabase.from('goal_levels').select('goal').eq('user_id', _uid),
       supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', _day(now).subtract(const Duration(days: levelUpWindow - 1)).toUtc().toIso8601String()),
       supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(_day(now).subtract(const Duration(days: levelUpWindow - 1)))),
@@ -408,6 +409,7 @@ class _DashboardState extends State<Dashboard> {
     _logged = {for (final r in logs) DateTime.parse(r['performed_on'] as String)};
     // Then Today gives no advice about training harder or lighter.
     profile['recent_pain'] = painLately([for (final r in logs) (day: DateTime.parse(r['performed_on'] as String), rpe: null, pain: painFromNotes(r['notes'] as String?))], now);
+    profile['runs'] = <RunLog>[for (final r in logs) (day: DateTime.parse(r['performed_on'] as String), goal: r['goal'] as String?, rpe: r['rpe'] as int?, notes: r['notes'] as String?)];
     _planSince = DateTime.tryParse((latest['created_at'] as String?) ?? '')?.toLocal(); // older offline copies lack it: no offer
     _minutes = {for (final r in logs) if (r['duration_min'] != null) DateTime.parse(r['performed_on'] as String): r['duration_min'] as int};
     _goalByDay = {for (final r in logs) if (r['goal'] != null) DateTime.parse(r['performed_on'] as String): r['goal'] as String};
@@ -447,7 +449,7 @@ class _DashboardState extends State<Dashboard> {
     if (d == null) return;
     final now = DateTime.now(), monday = _monday(now);
     final perWeek = (d.plan['trainingDaysPerWeek'] as int).clamp(1, 7);
-    final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile)));
+    final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: _estimatorOf(d));
     final p = _todayPlan(d, week, now);
     todaySession = p.forCoach;
     final weeksKept = weekStreak(_logged, monday, perWeek).weeks;
@@ -497,7 +499,7 @@ class _DashboardState extends State<Dashboard> {
     ]);
     final noTraining = d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
-    final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: sessionEstimator(d.tier, kitOf(d.profile)));
+    final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: _estimatorOf(d));
     final sessions = <DateTime, NudgeSession>{};
     for (var i = -7; i < 14; i++) {
       final day = DateTime(monday.year, monday.month, monday.day + i);

@@ -227,6 +227,19 @@ void main() {
       expect(w.days.containsKey(a.day), isFalse);
     });
 
+    test('with chosen weekdays the block never lands on a day they cannot train', () {
+      final p = {..._plan([_goal('running', 'endurance', 0, 3)], strengthAddOns: 1), 'schedule': {'preferredDays': [2, 3, 5], 'trainingTime': 'varies'}};
+      for (final run in [null, 27, 40]) {
+        final a = weekPlan(p, sessionMinutes: 45, estimate: (s, n) => run).addOns.single;
+        expect([2, 3, 5], contains(a.day));
+        expect(a.standalone, isFalse);
+      }
+      expect(weekPlan(p, sessionMinutes: 45, estimate: (s, n) => 27).notices, isEmpty, reason: 'a 27-minute run leaves room for it');
+      expect(weekPlan(p, sessionMinutes: 45, estimate: (s, n) => 40).notices.join(' '), contains('it stays on the days you chose'));
+      final spare = {...p, 'schedule': {'preferredDays': [2, 3, 5, 7], 'trainingTime': 'varies'}};
+      expect(weekPlan(spare, sessionMinutes: 45, estimate: (s, n) => null).addOns.single, isA<AddOn>().having((a) => a.standalone, 'own session', isTrue).having((a) => [2, 3, 5, 7].contains(a.day), 'on a chosen day', isTrue));
+    });
+
     test('without a time check the week keeps the old placement and the old time notice', () {
       final w = weekPlan(_plan([_goal('running', 'endurance', 2, 4)], strengthAddOns: 2), sessionMinutes: 45);
       expect(w.addOns.every((a) => !a.standalone && w.days.containsKey(a.day)), isTrue);

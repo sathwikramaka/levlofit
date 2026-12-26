@@ -182,7 +182,8 @@ class _LevelPageState extends State<LevelPage> {
                       child: Row(children: [
                         ?widget.leading,
                         Expanded(child: Text(widget.kicker, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: ink))),
-                        ?widget.trailing,
+                        // Large text wraps the words, not the buttons: capped here, or they run off a small phone.
+                        if (widget.trailing case final w?) MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: w),
                       ]),
                     ),
                     const SizedBox(height: 6),

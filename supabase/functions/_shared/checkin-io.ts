@@ -4,6 +4,7 @@
 //   POST { dismissCheckin: id }                -> { dismissed: true }
 // Check-in rows and test results are written by the server only (service role), after the answers are checked here;
 // settings go through the person's own client (their row-level rights), like a save from Protocol.
+import { planRun, runGoal, testsForRunner } from './run-plan.ts';
 import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, dueCheckin, foodAnswers, type PastCheckin, DAY_MS } from './checkins.ts';
 import { summariseFoodLog } from './coach-context.ts';
 import { isReview } from './reviews.ts';
@@ -28,9 +29,9 @@ export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>;
 export async function readCheckinFacts(db: Db, uid: string, today: string, opts: { lifts: boolean; weights?: boolean }): Promise<Loaded | null> {
   const [plan, profile, goals, workouts, lifts, weights, food, daily, tests, past, diet, phases] = await Promise.all([
     db.from('generated_plans').select('plan, input, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    db.from('profiles').select('sex, days_per_week, session_minutes, injuries, health_flags, body_type, daily_activity, sleep_hours, height_cm, weight_kg').eq('id', uid).maybeSingle(),
+    db.from('profiles').select('sex, birth_year, days_per_week, session_minutes, injuries, health_flags, body_type, daily_activity, sleep_hours, height_cm, weight_kg').eq('id', uid).maybeSingle(),
     db.from('user_goals').select('goal, priority, experience').eq('user_id', uid).order('priority', { ascending: true }),
-    db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 180)).order('performed_on', { ascending: true }).limit(1000),
+    db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 371)).order('performed_on', { ascending: true }).limit(1000), // a year, as the app reads: the running plan counts from its start
     opts.lifts
       ? db.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 120)).order('performed_on', { ascending: true }).limit(3000)
       : Promise.resolve({ data: [], error: null }),
@@ -84,6 +85,9 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     planKg: pr.weight_kg == null ? null : Number(pr.weight_kg),
     plansDeload: p.deload != null,
   };
+  facts.run = facts.medicalHold || facts.pregnant ? null : planRun(p, facts.workouts, today, { sessionMinutes: pr.session_minutes == null ? null : Number(pr.session_minutes) });
+  if (facts.run) facts.runLevel = runGoal(p)?.startLevel ?? 0;
+  if (facts.run) facts.levelTests = testsForRunner(facts.levelTests, facts.run.step, { hurt: injuredTests(pr.injuries as string | null).has('run_5k'), age: pr.birth_year == null ? null : Number(today.slice(0, 4)) - Number(pr.birth_year) });
   const experience = Object.fromEntries(((goals.data ?? []) as { goal: string; experience?: string | null }[]).filter((g) => g.experience).map((g) => [g.goal, String(g.experience)]));
   return { facts, profile: pr, goals: goalIds, experience, supplements: ((diet.data?.supplements as string[] | null) ?? []), pace: (diet.data?.diet_pace as string | null | undefined) ?? null };
 }

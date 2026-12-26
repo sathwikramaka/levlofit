@@ -66,6 +66,14 @@ void main() {
     expect(sessionWords(rpe: 10, pain: Pain.stopped, best: 'Squat, 40 kg × 8', next: 'Next: Strength on Friday.'), allOf(contains('pain'), isNot(contains('best')), isNot(contains('Next'))));
     expect(sessionWords(rpe: 3, best: 'Squat, 40 kg × 8', light: true), isNot(anyOf(contains('best'), contains('easy.'), contains('reps left'))));
     expect(sessionWords(rpe: 9, best: 'Squat, 40 kg × 8'), contains('same weights'));
+    // After a run: never a word about weights, reps or saved numbers, and easy is praised, not pushed.
+    for (final rpe in [null, 3, 6, 9]) {
+      for (var day = 0; day < 3; day++) {
+        expect(sessionWords(rpe: rpe, run: true, day: day), isNot(anyOf(contains('weight'), contains('reps'), contains('numbers'))));
+      }
+    }
+    expect(sessionWords(rpe: 5, run: true, cut: true), contains('stopped early'));
+    expect(sessionAdvice([(day: DateTime(2027, 1, 1), rpe: 9, pain: null)], DateTime(2027, 1, 3), run: true).single.text, contains('slowly'));
     expect(sessionWords(best: 'Squat, 40 kg × 8', next: 'Next: Strength on Friday.'), 'A new best today: Squat, 40 kg × 8. Next: Strength on Friday.');
     expect(sessionWords(rpe: 3), contains('1 to 3 reps left'));
     expect(sessionWords(rpe: 3, lighter: true), isNot(contains('1 to 3')));
