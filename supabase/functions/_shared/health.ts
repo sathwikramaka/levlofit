@@ -223,7 +223,7 @@ const LIMBS: [string, RegExp][] = [
 const NOT_ONLY_SORE = /\b(?:stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
 export type Pain = { part: string; area: Area | null };
 /** The joint a message says hurts, when that is all it says; null for anything a doctor should see first. */
-function onlySore(text: string): Pain | null {
+export function onlySore(text: string): Pain | null {
   const t = text.replace(/[’‘]/g, "'"), limbs = LIMBS.filter(([, re]) => re.test(t));
   if (limbs.length !== 1 || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
   // The first pattern is pain in a place and the third a sore joint; every other one is an illness or an injury with a name.
@@ -257,6 +257,7 @@ const EATING = /\b(?:eat\w*|foods?|meals?|diet|protein|breakfast|lunch|dinner|sn
 /** What they ask while [pain] is there: about the painful part or what loads it, other training, or something else. */
 export function painAsk(message: string, pain: Pain): 'part' | 'train' | 'other' {
   const t = message.replace(/[’‘]/g, "'"), eating = EATING.test(t) && !/\b(?:today'?s|my) (?:work ?-?out|session)\b.*\band\b/i.test(t);
+  if (pain.area && !eating && /\b(?:training|work ?-?outs?|exercises?|session|moves?|something)\b[^.?!]{0,30}\b(?:spar(?:es?|ing)|without (?:using|loading|hurting|stressing)|around|eas(?:y|ier) on|saf(?:e|er) for)\b/i.test(t)) return 'train';
   if (LIMBS.find(([p]) => p === pain.part)![1].test(t) && !/\b(?:get|come|go|be|bounce) back\b/i.test(t) || ABOUT_PAIN.test(t)) return 'part';
   if (eating || !TRAINING.test(t)) return 'other';
   return pain.area && LOADS[pain.area].test(t) ? 'part' : 'train';
@@ -275,7 +276,7 @@ export function withoutPain(reply: string, p: Pain): string {
 }
 
 export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null) =>
-  [DOCTOR_REPLY, condition && IN_APP, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
+  [DOCTOR_REPLY, condition && IN_APP, !followUp && pain?.area && `Until then, leave out every move that hurts your ${pain.part}. The rest is not lost: ask me for training that spares it, or about your food and your sleep.`, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
 
 // Back to training once a fever is over is the Handbook's own rule (Recovery, "Training when you are ill"); a fever they
 // have now, a named illness or a saved condition stays with the doctor.

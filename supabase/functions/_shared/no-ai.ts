@@ -240,7 +240,7 @@ const VAGUE = /^(?:is (?:it|this|that) (?:good|ok|okay|bad|safe|healthy|fine|wor
 /** A saved answer to a whole message, or null. Words from this file only; the figures are theirs or the source's. */
 export function savedAnswer(message: string, before: string[], p: Them): string | null {
   const t = bare(message), raw = message.toLowerCase().replace(/[\s!.,?🙏🙂😊👍]+$/u, '').trim(), name = p.firstName ? `, ${p.firstName}` : '';
-  if (/^(?:ok(?:ay)? |great |cool |nice )?(?:thanks?|thank you|thx|ty|shukriya|dhanyavaad)(?: (?:coach|bro|so much|a lot|again|buddy))*$/.test(raw)) {
+  if (/^(?:ok(?:ay)? |great |cool |nice )?(?:thanks?|thank you|thx|ty|shukriya|dhanyavaad)(?: (?:coach|bro|so much|a lot|again|buddy|for (?:your|the|all(?: the| your)?) (?:help|support)))*(?:[,.! ]+(?:you(?: are|'re)|this is|it is) (?:really |so |very )?(?:helping(?: me)?|helpful|great|the best)(?: (?:me|a lot|so much))*)?$/.test(raw)) {
     return p.session && p.logged === false ? `You're welcome${name}. Enjoy today's session, and tell me afterwards how it went.` : `You're welcome${name}. I am here when you need me.`;
   }
   if (!p.newChat && /^(?:(?:ok(?:ay)?|fine|sure|alright)[., !]+)?(?:hi+|hey+|hello+|namaste)(?: (?:coach|there|bro))*$/.test(raw)) return 'Hi! What can I help you with: training, food or recovery?';
@@ -248,7 +248,7 @@ export function savedAnswer(message: string, before: string[], p: Them): string 
   if (/^(?:who|what) are you$|^(?:are you|is this) (?:an? )?(?:real|human|person|bot|robot|ai|machine)(?: (?:person|human|coach|trainer))?(?: or (?:an? )?(?:real |human )?(?:bot|robot|ai|human|person))?$|^am i (?:talking|chatting) (?:to|with) (?:an? )?(?:real |human )?(?:person|human|bot|robot|ai)$/.test(t)) {
     return 'I am Levlofit AI, the coach in this app: a computer program, not a person. I know what you entered here, such as your plan, your logs and what you let me remember, and I use it to help with your training, food and recovery. I can make mistakes, and I am no doctor.';
   }
-  if (/^(?:can|should|how can|how do) i trust (?:you|your answers?|this|the app)$|^are (?:you|your answers) (?:always )?(?:right|correct|reliable|accurate)$|^how (?:accurate|reliable) (?:are you|are your answers|is this)$/.test(t)) {
+  if (/^(?:can|should|how can|how do|why (?:should|would|do)) i (?:trust|believe|listen to) (?:you|your answers?|this|the app)$|^are (?:you|your answers) (?:always )?(?:right|correct|reliable|accurate)$|^how (?:accurate|reliable) (?:are you|are your answers|is this)$/.test(t)) {
     return `Trust, but check. This is what stands behind my answers:
 
 - **Food figures** come from food databases, never from a guess. If a food is not in there, I say so.

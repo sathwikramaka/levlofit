@@ -2,6 +2,14 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-26: coach-chat only (function list version 117), answers to feelings and hard moments (owner-approved: save to GitHub, this deploy)
+
+- Deployed from `levlo/coach-feelings` at `dbee62b` with `supabase functions deploy coach-chat --use-api`. Before the deploy the live files equalled the last release; afterwards all 28 downloaded live files equal the commit. generate-plan (73) and the other functions, the database, the secrets, the website and the app (1.2.7, build 32) are unchanged.
+- New for users, without an app update: about 20 hard moments (giving up, gym fear, guilt after food, a stuck weight, no time, a first success) get a written answer that listens first, then one small step and a question. A sore joint still gets the doctor line, and now also an offer of training that spares it.
+- Checked before: 632 server tests, 249 strict AI checks with a scripted provider, Deno check, lint and 30 smoke checks; 69 answers read, 36 of them written by `gpt-oss-20b` on the owner's computer.
+- Checked live: signed-out calls answer 401 and the browser pre-check 204, so the function starts.
+- Not checked: a signed-in live account, and the live first model `gpt-oss-120b`. No real person has read the new answers yet.
+
 ## 2026-12-26: website only, the words from the psychology research (owner-approved: pull request, publish the website, merge 79)
 
 | What | Value | How checked |
