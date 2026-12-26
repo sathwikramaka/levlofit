@@ -74,7 +74,9 @@ android {
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
-        versionCode = flutter.versionCode
+        // The website's files are numbered 1000 to 4000 higher per processor type. The Play build has to be above all of
+        // them, or Android refuses to put it over the website's version.
+        versionCode = flutter.versionCode + (if (playBuild) 10000 else 0)
         versionName = flutter.versionName
         if (localTest) applicationId = "com.levlofit.app.localtest"
         manifestPlaceholders["appLabel"] = if (localTest) "Levlofit test" else "Levlofit"

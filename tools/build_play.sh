@@ -18,5 +18,5 @@ done
 MANIFEST=$(find build/app/intermediates/merged_manifest/release -name AndroidManifest.xml | head -1)
 [ -n "$MANIFEST" ] || { echo "No merged manifest found, so the permissions could not be checked." >&2; exit 1; }
 if grep -qE "REQUEST_INSTALL_PACKAGES|\.updates\"" "$MANIFEST"; then echo "The updater is still in the Play build: do not upload it." >&2; exit 1; fi
-echo "For Play Console: app/$AAB"
+echo "For Play Console: app/$AAB, version code $(grep -oE 'versionCode="[0-9]+"' "$MANIFEST" | grep -oE '[0-9]+')"
 grep -oE 'uses-permission[^>]*android:name="[^"]*"' "$MANIFEST" | sed 's/.*name="/  /; s/"$//' | sort -u
