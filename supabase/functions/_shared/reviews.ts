@@ -5,6 +5,7 @@
 // - At most one offer a review, the first that fits; nothing changes without a yes.
 // - No food or weight question or offer with a medical hold, a food-related condition or pregnancy.
 // - The week is Monday to Sunday, the same one the report in Progress shows (weekly_report.dart).
+import { runFor, runWords } from './run-plan.ts';
 import type { CheckinCard, CheckinFacts, PastCheckin, Question } from './checkins.ts';
 import { weeklyTrendPct } from './coach-context.ts';
 import { weightDirection } from './plan-engine.ts';
@@ -253,6 +254,9 @@ const KEPT_YES = ['What we agreed worked, so keep doing it.', 'Good, that is a h
 const KEPT: Record<string, string> = { partly: 'Partly is fine: that is how a plan gets better.', no: 'What we agreed did not fit your week, so here is something else.' };
 const hungerTip = (more: boolean) => `Against the hunger: vegetables and a protein food at every meal, eaten slowly.${more ? ' If it is still like this next week, I will look at the amounts.' : ''}`;
 
+/** Part of the week done: the same sentence four Sundays running is a machine talking. */
+const PARTLY: ((n: string) => string)[] = [(n) => `You got ${n} in, in a real week. That counts.`, (n) => `${n} done this week, and your body keeps what you gave it.`, (n) => `You made room for ${n} this week. Good.`, (n) => `${n} this week. Steady is what works over months.`];
+
 /** What the scale did over the last weeks, against the plan: they step on it because the coach asked, so the coach answers. */
 function weightLine(f: CheckinFacts, pct: number | null, low: number, top: number): string {
   const way = weightDirection(f.weightGoal);
@@ -278,7 +282,7 @@ export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string
     : w.done >= n ? (n === 1 ? 'Your planned session is done. Well done.' : n === 2 ? 'Both sessions are done. Well done.' : `All ${n} sessions done. Well done.`)
     : w.liftsUp ? `${w.liftsUp === 1 ? 'A lift' : `${w.liftsUp} lifts`} went up this week. That is progress.`
     : onAim ? 'Your weight is moving at the pace we planned.'
-    : w.done ? `${w.done} ${w.done === 1 ? 'session' : 'sessions'} in a real week still ${w.done === 1 ? 'counts' : 'count'}.`
+    : w.done ? PARTLY[reviews(f).length % PARTLY.length](w.done === 1 ? '1 session' : `${w.done} sessions`)
     : 'Thanks for telling me. That is how I can help.';
   const told = reviews(f).filter((p) => p.answered_at), run = told.findIndex((p) => p.answers?.obstacle !== a.obstacle), same = run < 0 ? told.length : run, tips = OBSTACLES[String(a.obstacle)], blocked = tips?.[same % tips.length]; // never last week's advice again
   const falling = !noFood(f) && way !== 'loss' && pct !== null && pct < -1;
@@ -306,7 +310,7 @@ export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string
   const also = blocked && fix !== blocked && !falling && a.obstacle !== 'tired' ? blocked : '';
   const cut = took?.id === 'fewer_days', plan = typeof took?.profile?.days_per_week === 'number' ? took.profile.days_per_week : smaller ? n - 1 : n, fewer = smaller && !cut ? `Your plan now has ${plan} ${plan === 1 ? 'day' : 'days'} a week; you can add the day back any time.` : '';
   const count = `${plan} ${plan === 1 ? 'session' : 'sessions'}${took?.lighterWeek ? ', all of them light' : ''}`;
-  const next = `Next week: ${count}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.`;
+  const next = `Next week: ${count}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.${f.run && !own && !took?.lighterWeek ? ` Your next run: ${runWords(runFor(f.run, f.run.perWeek)).replace(/^R/, 'r')}.` : ''}`;
   return {
     note: [[win, kept], [hurt || took || win.startsWith('Your weight') ? '' : weightLine(f, pct, low, top)], [fewer, fix, also], [chosen, a.coaching === 'much' ? 'Then I ask less: two questions in our weekly look back.' : a.coaching === 'not_me' ? 'Then I ask you again what this is about, in the next days, and start from there.' : ''], [a.obstacle === 'pain' ? '' : next]].map((l) => l.filter(Boolean).join(' ')).filter(Boolean).join('\n'), // a line each: the app shows them one after the other
     focus: own ? null : [`${count[0].toUpperCase()}${count.slice(1)}.`, chosen || blocked || (took || a.hunger === 'high' || a.appetite === 'too_much' ? '' : fix)].filter(Boolean).join(' '),

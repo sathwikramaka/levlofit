@@ -1,0 +1,103 @@
+// The running plan: small steps from "run 1 minute, walk 2" to 30 minutes without stopping, then one longer run a week.
+// Levlofit rules (docs/content/HYBRID_TRAINING_RESEARCH.md, H5 and H6): while walking is part of the run no step adds more than
+// about a third of running time; later the longest run grows by 10% at most (Schuster Frandsen 2025, an association, so nothing
+// is called safe or proven). The step is worked out from the logged runs.
+// The app draws the same plan (app/lib/run_plan.dart); run-plan.cases.json is tested on both sides, change them together.
+
+/** Run and walk seconds and how often; walk 0 is one run without stopping. */
+export type RunStep = { run: number; walk: number; times: number };
+export type LoggedRun = { day: string; rpe: number | null; stopped: boolean; short?: boolean }; // short: a lighter or shortened day, or the run not finished
+
+export const RUN_STEPS: RunStep[] = [
+  { run: 60, walk: 120, times: 7 }, { run: 90, walk: 120, times: 6 }, { run: 120, walk: 120, times: 6 }, { run: 180, walk: 120, times: 5 },
+  { run: 240, walk: 120, times: 5 }, { run: 300, walk: 120, times: 4 }, { run: 480, walk: 120, times: 3 }, { run: 720, walk: 60, times: 2 },
+  { run: 1200, walk: 0, times: 1 }, { run: 1500, walk: 0, times: 1 }, { run: 1800, walk: 0, times: 1 },
+];
+/** The step with 30 minutes without stopping. From here each step makes the week's longest run a little longer. */
+export const NONSTOP = RUN_STEPS.length - 1;
+/** Minutes of the week's longest run, from that step on. */
+export const LONGEST = [30, 33, 36, 39, 42, 46, 50, 55, 60];
+/** Plans from before this plan: their runs followed the old fixed text, so only runs from this day on count. */
+export const RUN_PLAN_FROM = '2026-12-27';
+const HARD_RPE = 8;
+
+const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+const startStep = (level: number) => (level <= 0 ? 0 : level === 1 ? 3 : NONSTOP);
+/** Runs a step takes: the week's planned runs, but never fewer than 2 (one run a week moves up every second week) or more than 3. */
+export const runsPerStep = (perWeek: number) => Math.min(3, Math.max(2, perWeek));
+/** The last step for a session length: the longest run stays inside it, and 30 minutes is always reachable. */
+/** The timed 5 km waits until they can run without stopping, and then it is asked for; from 65 the plan's own tests stand. */
+export function testsForRunner(tests: string[], step: number, o: { hurt: boolean; age: number | null }): string[] {
+  const out = step < startStep(1) ? tests.filter((t) => t !== 'run_5k')
+    : step >= NONSTOP && !o.hurt && (o.age ?? 0) < 65 && !tests.includes('run_5k') ? [...tests, 'run_5k'] : tests;
+  return out.every((t) => t === 'plank_hold' || t === 'sit_to_stand_30s') ? [] : out; // those say nothing about running, so they promise no level
+}
+
+const lastStep = (sessionMinutes: number | null) => NONSTOP + LONGEST.filter((m) => m <= Math.max(30, sessionMinutes ?? 45)).length - 1;
+
+/** Where someone is on the ladder. Kept in the plan's running goal when a plan is built, so a new level never counts old runs twice. */
+export interface RunState { step: number; done: number; first: string | null; last: string | null; hard: number; at: string }
+export const runStart = (level: number, at: string): RunState => ({ step: startStep(level), done: 0, first: null, last: null, hard: 0, at });
+
+/**
+ * The state on [today], from [from] and the runs logged since. A step up needs its runs done and a week since its first one. A
+ * hard run (effort 8 or more) or a short one does not count, two hard ones in a row go one step back, and so does a run that pain stopped. After two
+ * weeks or more without a run, one step back per week away. [held]: a doctor's hold or a pregnancy, no steps up.
+ */
+export function runState(from: RunState, runs: LoggedRun[], today: string, o: { perWeek: number; sessionMinutes: number | null; held?: boolean }): RunState {
+  const need = runsPerStep(o.perWeek), top = lastStep(o.sessionMinutes), s = { ...from, step: Math.min(from.step, top) };
+  const back = (n: number) => { s.step = Math.max(0, s.step - n); s.done = 0; s.first = null; s.hard = 0; };
+  let rested = false; // one break sets back once, also when the plan is rebuilt during it
+  const until = (day: string) => {
+    rested = false;
+    if (s.last && days(s.last, day) >= 14) { back(Math.floor(days(s.last, day) / 7)); rested = true; }
+    else if (!o.held && s.done >= need && s.first && days(s.first, day) >= 6) { if (s.step < top) s.step++; s.done = 0; s.first = null; }
+  };
+  for (const r of runs.filter((x) => x.day <= today && (from.last ? x.day > from.last : x.day >= from.at)).sort((a, b) => (a.day < b.day ? -1 : 1))) {
+    until(r.day);
+    s.last = r.day;
+    if (r.stopped) back(1);
+    else if (r.short) continue;
+    else if ((r.rpe ?? 0) >= HARD_RPE) { if (++s.hard >= 2) back(1); }
+    else if (!o.held) { s.hard = 0; s.done++; s.first ??= r.day; }
+  }
+  until(today);
+  return { ...s, last: rested ? null : s.last, at: today };
+}
+
+type Goal = { goal?: string; kind?: string; status?: string; startLevel?: number; sessionsPerWeek?: number; run?: RunState };
+/** The plan's running goal, when it has a run of its own in the week. */
+export const runGoal = (plan: Record<string, unknown>): Goal | null =>
+  ((plan.goals as Goal[] | undefined) ?? []).find((g) => (g.kind ?? (g.goal === 'running' ? 'endurance' : '')) === 'endurance' && g.status !== 'queued' && (g.sessionsPerWeek ?? 0) > 0) ?? null;
+/** The runner's state on [today] for a stored plan; null when the plan has no run. */
+export function planRun(plan: Record<string, unknown>, workouts: { day: string; goal: string | null; rpe: number | null; notes: string | null }[], today: string, o: { sessionMinutes: number | null; held?: boolean }): (RunState & { perWeek: number }) | null {
+  const g = runGoal(plan);
+  if (!g) return null;
+  const perWeek = g.sessionsPerWeek!, runs = workouts.filter((w) => w.goal === g.goal).map((w) => ({ day: w.day, rpe: w.rpe, stopped: /pain: stopped/.test(w.notes ?? ''), short: /run: short/.test(w.notes ?? '') }));
+  return { ...runState(g.run ?? runStart(g.startLevel ?? 0, RUN_PLAN_FROM), runs, today, { perWeek, ...o }), perWeek };
+}
+
+/** The run a place asks for: past 30 minutes, the last run of a step is the longer one and the others stay at 30. */
+export function runFor(p: { step: number; done: number }, perWeek: number): RunStep {
+  if (p.step <= NONSTOP) return RUN_STEPS[p.step];
+  const long = p.done === runsPerStep(perWeek) - 1;
+  return { run: (long ? LONGEST[p.step - NONSTOP] : 30) * 60, walk: 0, times: 1 };
+}
+
+const time = (s: number) => (s === 60 ? '1 minute' : s === 90 ? '90 seconds' : `${s / 60} minutes`);
+/** The run in words. The easy pace is the one rule that never changes. */
+export const runWords = (s: RunStep) =>
+  s.walk === 0 ? `Run ${time(s.run)} without stopping, at an easy pace you can talk at` : `Run ${time(s.run)}, walk ${time(s.walk)}, ${s.times} times, at an easy pace you can talk at`;
+
+/**
+ * What a rebuilt plan stores: the runner's own place. A level that was checked anew moves it: up to the new level's first step
+ * when that is further on, down to it when the level fell. Not around a doctor's hold ([held]: the old or the new plan), where
+ * the plan lowers the level by itself: clearing a hold never jumps anyone to a longer run.
+ */
+export function keepRun(was: (RunState & { perWeek: number }) | null, level: number, before: number, today: string, held: boolean): RunState {
+  const start = runStart(level, today);
+  if (!was) return start;
+  const { perWeek: _, ...now } = was;
+  const moved = !held && (level > before ? start.step > now.step : level < before && start.step < now.step);
+  return moved ? { ...start, last: now.last } : now;
+}

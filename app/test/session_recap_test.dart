@@ -33,7 +33,10 @@ void main() {
       'level': 4, 'into': 120, 'need': 350, 'rank': 'iron',
       'earned': [{'action': 'workout', 'ref': '', 'exp': 50}, {'action': 'pb', 'ref': 'a', 'exp': 10}, {'action': 'water', 'ref': '', 'exp': 15}],
     });
-    await tester.pumpWidget(MaterialApp(theme: lightTheme, home: SessionRecap(title: 'Strength A', totals: totals, game: () async => g)));
+    await tester.pumpWidget(MaterialApp(home: SessionRecap(title: 'Running', totals: sessionTotals(minutes: 27, today: const {}, bests: const {}, groupOf: (_) => null), game: () async => null)));
+    await tester.pumpAndSettle();
+    expect(find.text('Sets'), findsNothing, reason: 'a run has no sets');
+    await tester.pumpWidget(MaterialApp(theme: lightTheme, home: SessionRecap(key: UniqueKey(), title: 'Strength A', totals: totals, game: () async => g)));
     await tester.pump(const Duration(seconds: 4));
     expect(find.bySemanticsLabel('42 minutes'), findsOneWidget);
     expect(find.text('300 kg'), findsOneWidget);

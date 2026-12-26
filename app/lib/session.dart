@@ -16,6 +16,8 @@ import 'main.dart';
 import 'progression.dart';
 import 'reminders.dart';
 import 'level.dart';
+import 'run_plan.dart';
+import 'run_screen.dart';
 import 'motion_widgets.dart' show RestRing;
 import 'plates.dart';
 import 'session_recap.dart';
@@ -370,6 +372,7 @@ String? get openSessionStart {
   }
 }
 const _ticksKey = 'session_ticks';
+const _runCutKey = 'session_run_cut'; // the day a guided run was ended early, until that session is finished
 
 /// Ticks on moves that are not lifts (a lift's sets are saved to the database one by one, these are not until the
 /// session is finished), as JSON for the phone's storage; null when there is nothing to keep.
@@ -619,6 +622,12 @@ DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? session
   return (main: main, blocks: kept, blockLeftOut: leftOut, estimate: total());
 }
 
+/// What a session's row remembers beside its numbers: the pain answer, and a run cut [short], which does not move the running plan on.
+String? sessionNotes(Pain? pain, {bool short = false}) {
+  final n = [if (pain != null) painNote(pain), if (short) runShortNote].join('; ');
+  return n.isEmpty ? null : n;
+}
+
 /// The planning estimate of a goal's main session, for placing add-on blocks in the week (no injury check: it can
 /// only make a session shorter).
 int? Function(Json session, int nth) sessionEstimator(Tier tier, Set<Kit>? kit) => (s, nth) {
@@ -664,7 +673,7 @@ List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym =
         : 'Brisk walking or marching on the spot at an easy pace, until you feel warm and breathe a little faster.',
   );
   final joints = [
-    (move: 'Arm circles', dose: '10 forward, 10 back', how: 'Arms out to the sides, small circles growing bigger. Keep it pain-free.'),
+    if (kind != 'endurance') (move: 'Arm circles', dose: '10 forward, 10 back', how: 'Arms out to the sides, small circles growing bigger. Keep it pain-free.'),
     (move: 'Hip circles', dose: '5 each way', how: 'Hands on hips, feet apart, draw slow circles with your hips.'),
     if (back)
       (move: 'Cat-cow', dose: '6 slow reps', how: 'On hands and knees, gently round then arch your back within a comfortable range.')
@@ -674,12 +683,16 @@ List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym =
       (move: 'Glute bridge', dose: '10 slow reps', how: 'Lying on your back, knees bent, lift your hips and lower slowly. Skips deep knee bending.')
     else
       (move: 'Bodyweight squat', dose: '${level <= 1 ? 6 : 10} slow reps', how: 'To a comfortable depth, heels down, chest up.'),
-    if (upper)
+    if (kind == 'endurance')
+      ...const <WarmUpStep>[] // a run needs warm hips and legs, not a push-up
+    else if (upper)
       (move: 'Shoulder blade squeezes', dose: '10 reps', how: 'Arms by your sides, squeeze your shoulder blades together and relax. No weight on your hands.')
     else
       (move: 'Wall push-up', dose: '8 slow reps', how: 'Hands on a wall at shoulder height, lower your chest towards it and push back.'),
   ];
   final specific = switch (kind) {
+    // Someone who runs one minute at a time does not warm up with a jog of five.
+    'endurance' when level <= 1 => (move: 'Brisk walk', dose: '5 minutes', how: 'Faster and faster, until you breathe a little harder. The run timer starts with it.'),
     'endurance' => (move: 'Very easy jog', dose: '3–5 minutes', how: 'Slower than your main run; you should be able to talk in full sentences.'),
     'mobility' => (move: 'Slow breathing', dose: '5 breaths', how: 'Breathe in through the nose and out slowly before the first pose.'),
     _ => (
@@ -718,9 +731,10 @@ String runDose(int level) => level <= 0
 
 /// How much of a move, in words. Lifting doses: Handbook "Sets, reps and progress" (ACSM 2026).
 /// Stretch holds stay under the 60 s that can blunt strength for a while (Behm 2016).
-String doseFor(String id, int level, {bool lighter = false}) {
+/// [run]: today's run from the running plan (run_plan.dart); without one the level's own words.
+String doseFor(String id, int level, {bool lighter = false, RunStep? run}) {
   final sets = setsFor(id, level, lighter: lighter);
-  if (id == _run) return runDose(level);
+  if (id == _run) return run == null ? runDose(level) : runWords(run);
   if (id == '2Dk4xQV') return 'Rock slowly back and forth for 5 slow breaths, within a comfortable stretch';
   if (_poseNames.containsKey(id)) return 'Hold for 5 slow breaths, each side if one-sided';
   if (_stretches.contains(id)) return 'Hold 30 s or less, each side';
@@ -780,7 +794,8 @@ String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['i
 /// as a list, then each move numbered with its sets, reps and rest. The same moves, doses and injury check as the
 /// session screen; nothing here is ticked.
 class SessionPlanList extends StatelessWidget {
-  const SessionPlanList({super.key, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false});
+  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false});
+  final RunStep? run; // the running plan's run, on a run day
   final List<String> ids;
   final int level;
   final String kind;
@@ -837,7 +852,7 @@ class SessionPlanList extends StatelessWidget {
                     Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleMedium),
                     // The dose first and in ink: it is what the person does; the muscles and swaps are context.
                     Text(
-                      [doseFor(id, level, lighter: lighter), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
+                      [doseFor(id, level, lighter: lighter, run: run), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
                       style: t.bodyMedium,
                     ),
                     // The injury note, said where they plan the session and not only once it has started.
@@ -947,7 +962,9 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+      {super.key, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+  final RunStep? run; // a run day: the running plan's run for today (run_plan.dart); null on a doctor's hold
+  final String? Function(int? rpe, String? notes)? nextRun; // the run after this one, in words, once this one is logged
   final String kind; // the goal's session kind, for the warm-up
   final bool gym; // gym equipment, for the warm-up's cardio options
   final String title;
@@ -985,6 +1002,9 @@ class _SessionScreenState extends State<SessionScreen> {
   late final _fit = fitDay([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.level, _blocks, widget.sessionMinutes, lighter: _light);
   late final _levels = {for (final b in _blocks) for (final id in b.ids) id: b.level};
   int _levelOf(String id) => _levels[id] ?? widget.level;
+  /// A move's sets; the planned run is one thing to do, so it comes to the front and counts like a set.
+  int _sets(String id) => id == _run && widget.run != null ? 1 : setsFor(id, _levelOf(id), lighter: _light);
+  bool _runCut = false; // the guided run was ended early
   bool _full = false; // the person chose the full session over the shortened one
   List<String> get _ids => _full ? _check.ids : [..._fit.main.ids, for (final b in _fit.blocks) ...b.ids]; // the moves shown and counted
   List<String> get _leftOut => [..._fit.main.leftOut, ..._fit.blockLeftOut];
@@ -1025,8 +1045,9 @@ class _SessionScreenState extends State<SessionScreen> {
         unawaited(prefs.setString(_startKey, _opened.toIso8601String()));
         // Ticks on non-lift moves come back too (the person pressed Back, or the phone closed the app, mid-session).
         for (final e in restoreTicks(prefs.getString(_ticksKey), DateTime.now(), widget.title).entries) {
-          if (_check.ids.contains(e.key)) _ticked[e.key] = e.value.clamp(0, setsFor(e.key, _levelOf(e.key), lighter: _light));
+          if (_check.ids.contains(e.key)) _ticked[e.key] = e.value.clamp(0, _sets(e.key));
         }
+        _runCut = (_ticked[_run] ?? 0) > 0 && prefs.getString(_runCutKey) == runDay(DateTime.now());
       } catch (_) {} // no local storage (tests): the clock starts now
     }
     _loadLast();
@@ -1052,7 +1073,7 @@ class _SessionScreenState extends State<SessionScreen> {
         for (final r in rows)
           (day: DateTime.parse(r['performed_on'] as String), rpe: r['rpe'] as int?, pain: painFromNotes(r['notes'] as String?)),
       ];
-      if (mounted) setState(() => _advice = sessionAdvice(history, DateTime.now()));
+      if (mounted) setState(() => _advice = sessionAdvice(history, DateTime.now(), run: widget.run != null));
     } catch (_) {
       // No notes without history.
     }
@@ -1109,10 +1130,9 @@ class _SessionScreenState extends State<SessionScreen> {
                 Text('Set $setNo', style: monoLabel(sheet)),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Text('Reps', style: Theme.of(sheet).textTheme.titleMedium),
-                  const Spacer(),
+                  Expanded(child: Text('Reps', maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(sheet).textTheme.titleMedium)),
                   IconButton.outlined(tooltip: 'One rep less', onPressed: reps > 1 ? () => setSheet(() => reps--) : null, icon: const Icon(LvIcons.minus, size: 18)),
-                  SizedBox(width: 56, child: Text('$reps', textAlign: TextAlign.center, style: monoNumber(sheet, size: 28))),
+                  SizedBox(width: 56, child: FittedBox(fit: BoxFit.scaleDown, child: Text('$reps', style: monoNumber(sheet, size: 28)))),
                   IconButton.outlined(tooltip: 'One rep more', onPressed: reps < 100 ? () => setSheet(() => reps++) : null, icon: const Icon(LvIcons.plus, size: 18)),
                 ]),
                 const SizedBox(height: 12),
@@ -1205,13 +1225,36 @@ class _SessionScreenState extends State<SessionScreen> {
     setState(() => _ticked[id] = done + 1);
     _saveTicks();
     // Rest after each set except the very last one of the session, which also ends a rest still running.
-    _doneSets < _totalSets ? _startRest(_wp.rest ?? restFor(id)) : _stopRest();
+    _doneSets < _totalSets && id != _run ? _startRest(_wp.rest ?? restFor(id)) : _stopRest();
   }
+
+  /// The guided run: done in full or ended early, it is ticked; only a run in full moves the plan on (see [_notes]).
+  Future<void> _startRun() async {
+    _stopRest();
+    final whole = await Navigator.push<bool>(context, MaterialPageRoute(fullscreenDialog: true, builder: (_) => RunScreen(run: widget.run!)));
+    if (whole == null || !mounted) return;
+    _runCut = !whole;
+    if ((_ticked[_run] ?? 0) == 0) await _onSet(_run, 1);
+  }
+
+  /// What the running plan must know about this session, on the same line as the pain answer.
+  String? _notes(Pain? pain) {
+    final short = widget.run != null && (widget.lighter || _runCut || (_doneSets > 0 && (_ticked[_run] ?? 0) == 0));
+    return sessionNotes(pain, short: short);
+  }
+
+  Future<void> _saveNotes(String notes) async => supabase
+      .from('workout_logs')
+      .update({'notes': notes})
+      .eq('user_id', supabase.auth.currentUser!.id)
+      .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10));
 
   /// Keeps the non-lift ticks of today's session on the phone until it is finished (see [packTicks]).
   void _saveTicks() {
     if (widget.onFinish == null || widget.done) return; // only today's own session
+    if ((_ticked[_run] ?? 0) == 0) _runCut = false; // unticked: the next answer about the run stands on its own
     try {
+      unawaited(_runCut ? prefs.setString(_runCutKey, runDay(DateTime.now())) : prefs.remove(_runCutKey));
       final packed = packTicks(DateTime.now(), widget.title, _ticked);
       unawaited(packed == null ? prefs.remove(_ticksKey) : prefs.setString(_ticksKey, packed));
     } catch (_) {} // no local storage (tests)
@@ -1297,7 +1340,7 @@ class _SessionScreenState extends State<SessionScreen> {
     try {
       await supabase
           .from('workout_logs')
-          .update({'rpe': ?answer.rpe, if (answer.pain != null) 'notes': painNote(answer.pain!)})
+          .update({'rpe': ?answer.rpe, 'notes': ?_notes(answer.pain)})
           .eq('user_id', supabase.auth.currentUser!.id)
           .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10));
       if (answer.pain == Pain.stopped && mounted) {
@@ -1335,7 +1378,7 @@ class _SessionScreenState extends State<SessionScreen> {
     return null;
   }
 
-  int get _totalSets => _ids.where((id) => !_missing.contains(id)).fold(0, (s, id) => s + setsFor(id, _levelOf(id), lighter: _light));
+  int get _totalSets => _ids.where((id) => !_missing.contains(id)).fold(0, (s, id) => s + _sets(id));
   int get _doneSets => _ids.fold(0, (s, id) => s + (_ticked[id] ?? 0)); // a left-out move's sets stop counting
 
   Future<void> _finish() async {
@@ -1347,11 +1390,14 @@ class _SessionScreenState extends State<SessionScreen> {
       try {
         unawaited(prefs.remove(_startKey));
         unawaited(prefs.remove(_ticksKey));
+        unawaited(prefs.remove(_runCutKey));
       } catch (_) {} // no local storage (tests)
       _stopRest(); // the workout is over, so no more rest countdown
       HapticFeedback.heavyImpact();
       if (mounted) setState(() => _done = true);
+      if (_notes(null) case final n?) await _saveNotes(n).then((_) {}, onError: (Object _) {}); // before the question, which may be skipped
       final said = mounted ? await _askHowItWent() : null;
+      final nextRun = said?.pain == Pain.stopped ? null : widget.nextRun?.call(said?.rpe, _notes(said?.pain));
       if (mounted) {
         await Navigator.push(
           context,
@@ -1360,7 +1406,7 @@ class _SessionScreenState extends State<SessionScreen> {
             builder: (_) => SessionRecap(
               title: widget.title,
               totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, groupOf: (id) => moveGuide[id]?.group),
-              words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, next: widget.next, day: DateTime.now().difference(DateTime(2026)).inDays),
+              words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, run: widget.run != null, cut: _runCut, next: [?widget.next, ?nextRun].join(' '), day: DateTime.now().difference(DateTime(2026)).inDays),
             ),
           ),
         );
@@ -1449,7 +1495,7 @@ class _SessionScreenState extends State<SessionScreen> {
     }
 
     // The move in front: the one picked, else the first with sets left.
-    int setsOf(Map<String, dynamic> m) => setsFor(m['id'] as String, _levelOf(m['id'] as String), lighter: _light);
+    int setsOf(Map<String, dynamic> m) => _sets(m['id'] as String);
     final open = [for (final m in moves) if ((_ticked[m['id']] ?? 0) < setsOf(m)) m];
     final now = _done ? null : open.where((m) => m['id'] == _picked).firstOrNull ?? open.firstOrNull;
     final id = now?['id'] as String?;
@@ -1470,7 +1516,7 @@ class _SessionScreenState extends State<SessionScreen> {
         if (now != null && finish != null && _doneSets > 0) LevelLink('Finish', tone: tone, onPressed: _saving ? null : _finishEarly),
       ]),
       title: _done ? 'Session logged' : now != null ? moveName(now) : (_totalSets == 0 ? widget.title : 'Every set is done'),
-      subtitle: id == null ? null : (moveCues[id]?.firstOrNull ?? doseFor(id, _levelOf(id), lighter: _light)),
+      subtitle: id == null ? null : (id == _run && widget.run != null ? '${runWords(widget.run!)}.' : moveCues[id]?.firstOrNull ?? doseFor(id, _levelOf(id), lighter: _light)),
       aside: now == null || _wp.animations == Animations.hidden
           ? null
           : Semantics(
@@ -1514,11 +1560,14 @@ class _SessionScreenState extends State<SessionScreen> {
                 ),
                 const SizedBox(height: 10),
               ],
-              if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
+              if (id == _run && widget.run != null)
+                Text('${runSeconds(widget.run!) ~/ 60} minutes, ${roughKm(widget.run!)} (a rough guess).', style: t.bodyMedium?.copyWith(color: tone.ink))
+              else if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
             ],
       actions: [
         if (id != null) ...[
-          if (!widget.preview) SizedBox(width: double.infinity, height: MediaQuery.textScalerOf(context).scale(56).clamp(56, 90), child: LevelButton('Set done', tone: tone, onPressed: () => _setDone(id))),
+          if (!widget.preview) SizedBox(width: double.infinity, height: MediaQuery.textScalerOf(context).scale(56).clamp(56, 90), child: id == _run && widget.run != null ? LevelButton('Start the run', tone: tone, onPressed: _startRun) : LevelButton('Set done', tone: tone, onPressed: () => _setDone(id))),
+          if (!widget.preview && id == _run && widget.run != null) LevelLink('I ran it without the timer', tone: tone, onPressed: () => _onSet(_run, 1)),
           if (open.length > 1) LevelLink('Next move', tone: tone, onPressed: () => _bringUp(open[(open.indexOf(now!) + 1) % open.length]['id'] as String)),
           if (lift && widget.gym && (next?.kg ?? 0) >= 20) LevelLink('Plates', tone: tone, onPressed: () => showPlateSheet(context, next!.kg)),
         ] else if (finish != null)
@@ -1530,7 +1579,7 @@ class _SessionScreenState extends State<SessionScreen> {
           _InjuryNotice(label: 'See a doctor first', lines: const [medicalHoldNotice]),
           const SizedBox(height: 12),
         ] else if (widget.lighter) ...[
-          Text(lighterNotice, style: muted),
+          Text(widget.run == null ? lighterNotice : 'Lighter day: a shorter run, and one set fewer on the other moves.', style: muted),
           const SizedBox(height: 12),
         ],
         if (_check.note != null) ...[
@@ -1583,7 +1632,7 @@ class _SessionScreenState extends State<SessionScreen> {
         ],
         if (_advice.isNotEmpty) ...[const SizedBox(height: 14), _CoachNotes(advice: _advice)],
         const SizedBox(height: 22),
-        LevelHeading(_lead.isEmpty ? 'Main session' : 'Your session', fact: widget.preview ? '$_totalSets sets' : '$_doneSets of $_totalSets sets'),
+        LevelHeading(_lead.isEmpty ? 'Main session' : 'Your session', fact: widget.run != null ? (widget.preview ? null : '$_doneSets of $_totalSets done') : (widget.preview ? '$_totalSets sets' : '$_doneSets of $_totalSets sets')),
         for (final m in moves) ...[
           if (_lead.isNotEmpty && m['id'] == firstMainId) ...[
             const SizedBox(height: 18),
@@ -1594,6 +1643,7 @@ class _SessionScreenState extends State<SessionScreen> {
             Text(blockSummary(b), style: monoLabel(context)),
           ],
           _MoveRow(
+            run: widget.run,
             move: m,
             current: m['id'] == id,
             level: _levelOf(m['id'] as String),
@@ -1901,7 +1951,8 @@ class _InjuryNotice extends StatelessWidget {
 
 /// One move of the session: a tap on its name brings it to the front, a circle ticks a set.
 class _MoveRow extends StatelessWidget {
-  const _MoveRow({required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
+  const _MoveRow({this.run, required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
+  final RunStep? run;
   final Set<int> bests; // set numbers that were personal bests today
   final bool lighter;
   final List<SetLog> logged; // today's sets, shown so the numbers stay in sight
@@ -1917,7 +1968,7 @@ class _MoveRow extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final id = move['id'] as String;
-    final sets = setsFor(id, level, lighter: lighter);
+    final sets = id == _run && run != null ? 1 : setsFor(id, level, lighter: lighter);
     return Container(
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1940,7 +1991,7 @@ class _MoveRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(moveName(move), style: t.titleMedium),
                 const SizedBox(height: 2),
-                Text('${current ? 'Now. ' : ''}${doseFor(id, level, lighter: lighter)}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                Text('${current ? 'Now. ' : ''}${doseFor(id, level, lighter: lighter, run: run)}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ]),
             ),
             if (care != null) ...[
@@ -1953,7 +2004,7 @@ class _MoveRow extends StatelessWidget {
                 for (var s = 1; s <= sets; s++)
                   Semantics(
                     button: true,
-                    label: 'Set $s ${s <= ticked ? 'done' : 'not done'}',
+                    label: '${id == _run ? 'Run' : 'Set $s'} ${s <= ticked ? 'done' : 'not done'}',
                     child: GestureDetector(
                       onTap: () => onSet!(s),
                       child: AnimatedContainer(
@@ -2006,11 +2057,19 @@ class _RestBar extends StatelessWidget {
           child: Row(children: [
             Semantics(label: 'Rest, ${_clock(left)} left', excludeSemantics: true, child: RestRing(left: left, total: total, label: _clock(left), color: accent, track: onInk.withValues(alpha: 0.18))),
             const SizedBox(width: 10),
-            Text('Rest', style: monoLabel(context).copyWith(color: onInk)),
-            const Spacer(),
-            TextButton(onPressed: () => onAdjust(-15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('-15s')),
-            TextButton(onPressed: () => onAdjust(15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('+15s')),
-            TextButton(onPressed: onSkip, style: TextButton.styleFrom(foregroundColor: accent), child: const Text('Skip')),
+            Expanded(child: Text('Rest', maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: onInk))),
+            Flexible(
+              flex: 5,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Row(children: [
+                  TextButton(onPressed: () => onAdjust(-15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('-15s')),
+                  TextButton(onPressed: () => onAdjust(15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('+15s')),
+                  TextButton(onPressed: onSkip, style: TextButton.styleFrom(foregroundColor: accent), child: const Text('Skip')),
+                ]),
+              ),
+            ),
           ]),
         ),
       ),

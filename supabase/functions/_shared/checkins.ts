@@ -14,6 +14,7 @@ import { MOVES, UNWELL as UNWELL_TALK } from './swap.ts';
 import { HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
 import { restrictedMentions, restrictedTerms, weeklyTrendPct } from './coach-context.ts';
 import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult, startedOn } from './reviews.ts';
+import { NONSTOP, runFor, type RunState, runWords } from './run-plan.ts';
 import { appetiteTip, isTalk, isTalkAnswer, remembered, TALK_AGAIN, TALK_START, talkCard, talkReply } from './talk.ts';
 
 export const CHECKIN_KINDS = [
@@ -121,6 +122,8 @@ export interface CheckinFacts {
   pace?: string | null;
   heightCm?: number | null;
   planKg?: number | null; // the weight the plan was built from
+  runLevel?: number; // the running goal's level in the plan
+  run?: (RunState & { perWeek: number }) | null; // the running plan's place today (run-plan.ts); null without a run, and on a doctor's hold or a pregnancy
   plansDeload?: boolean; // the plan asks for lighter weeks (Level 2 and above)
 }
 
@@ -231,6 +234,8 @@ export function triggered(all: CheckinFacts): Due[] {
   const n = workouts.length;
   const planDay = dayOf(f.planCreatedAt);
   const tests = f.levelTests.length > 0 && !f.medicalHold && !f.pregnant;
+  // Someone who started at one minute at a time and now runs without stopping, with no 5 km yet.
+  const nonstop = tests && !!f.run && f.run.step >= NONSTOP && (f.runLevel ?? 0) <= 1 && f.levelTests.includes('run_5k') && !f.tests.some((t) => t.test === 'run_5k');
 
   // Pain: a session stopped by pain in the last 7 days, or pain in 2 of the last 3 sessions.
   const last3 = workouts.slice(-3);
@@ -270,10 +275,10 @@ export function triggered(all: CheckinFacts): Due[] {
 
   // Level test: no quick test yet. Asked from day one (the first workout is the test); after a "not now", asked once
   // more after 3 more logged sessions, then never by itself again. Saved with every field empty counts as a "not now".
-  if (tests && f.tests.length === 0) {
+  if (!(nonstop && f.levelTests.length === 1) && tests && f.tests.length === 0) {
     const dismissed = f.past.filter((p) => p.kind === 'level_test' && (p.dismissed_at || p.answered_at)).sort((a, b) => ms(b.created_at) - ms(a.created_at));
     const after = dismissed[0] ? workouts.filter((w) => ms(w.day) >= ms(dayOf((dismissed[0].dismissed_at ?? dismissed[0].answered_at)!))).length : 0;
-    if (dismissed.length === 0) out.set('level_test', 'Your first workout is the quick test that sets your level.');
+    if (dismissed.length === 0) out.set('level_test', f.workouts.length ? 'A quick test at the start of your next workout sets your level.' : 'Your first workout is the quick test that sets your level.');
     else if (dismissed.length === 1 && after >= 3) out.set('level_test', 'You have logged 3 sessions since the level test was skipped.');
   }
 
@@ -357,6 +362,10 @@ export function triggered(all: CheckinFacts): Due[] {
     if (done >= RETEST_SESSIONS && (!open || ms(open.created_at) < ms(lastTest) + DAY_MS || daysBetween(open.created_at, f.today) >= 28)) {
       out.set('retest', `You have logged ${done} sessions since your last test.`);
     }
+  }
+  // The coach says so, and the 5 km they were not ready for on day one is offered (testsForRunner lets it through only here).
+  if (nonstop && f.past.every((p) => p.kind !== 'retest' || daysBetween(p.created_at, f.today) >= 28)) {
+    out.set('retest', 'You run without stopping now. Time to see how far you have come.');
   }
 
   return PRIORITY.filter((k) => out.has(k)).map((k) => ({ kind: k, reason: out.get(k)! }));
@@ -498,10 +507,46 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
 }
 
 /** What a card is drawn from. Tests and the AI brief leave parts out; the reviews then ask without them. */
-type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget' | 'tests' | 'pace'>;
+type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget' | 'foodDays' | 'tests' | 'pace'>;
 const POWDER_QUESTION: Question = { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true };
 /** A condition, a medical hold or pregnancy: powder and a protein target are for their doctor, so neither is asked. */
 const foodHealth = (f: Partial<CheckinFacts>) => Boolean(f.medicalHold || f.pregnant || f.food?.conditions.length);
+
+/** Food check-ins since the start that came four weeks after the last one: each asks about something else. */
+const foodReviews = (past: PastCheckin[]) => past.filter((p) => p.kind === 'food_setup' && foodStage(p.reason) === 'review' && (p.answered_at || p.dismissed_at));
+const BUDGET_QUESTION: Question = { id: 'budget', text: 'Monthly food budget', type: 'choice', options: [yes('low', 'Under Rs 4,500'), yes('medium', 'Rs 4,500 to 9,000'), yes('high', 'Over Rs 9,000')], optional: true };
+const COOK_QUESTION: Question = { id: 'cook_time', text: 'Time to cook', type: 'choice', options: [yes('plenty', 'I can plan ahead'), yes('short', 'About 30 minutes'), yes('minimal', 'Under 10 minutes')], optional: true };
+/**
+ * The follow-up about every 4 weeks. A dietitian starts from what was agreed and what got in the way, not from the first
+ * form again; one standing answer is looked at each time, in turn: what to eat more of, what to leave out, money and time.
+ */
+function foodReview(f: CardFacts): Question[] {
+  const had = foodAnswers(f.past ?? []), first = foodTalk(f), q = (id: string) => first.filter((x) => x.id === id), kidney = f.food?.conditions.includes('kidney');
+  const wanted = kidney ? [] : had.more.slice(0, 2).map((x) => FOOD_PICKS[x].label.toLowerCase()), turn = foodReviews(f.past ?? []).length % 3;
+  return [
+    { id: 'did', text: wanted.length ? `You wanted to eat more ${wanted.join(' and ')}. How did it go?` : 'How did you get on with your food these weeks?', type: 'choice', options: wanted.length ? [yes('yes', 'Most days'), yes('partly', 'Some days'), yes('no', 'Hardly')] : [yes('yes', 'Well'), yes('partly', 'Up and down'), yes('no', 'Not well')], optional: true },
+    { id: 'hard', text: 'What makes it hard most often?', type: 'choice', options: [yes('nothing', 'Nothing, it goes well'), yes('time', 'No time to cook'), yes('cost', 'The cost'), yes('mess', 'The food at my mess or home'), yes('hunger', 'I am not hungry enough'), yes('cravings', 'Snacks and sweets'), yes('same', 'The same food every day')], optional: true },
+    ...q('target').map((x) => { const d = (f.foodDays ?? []).filter((y) => y.proteinG > 0); return d.length >= 3 && f.proteinTarget ? { ...x, help: `You logged about ${Math.round(d.reduce((n, y) => n + y.proteinG, 0) / d.length)} g a day on ${d.length} days.` } : x; }),
+    ...(turn === 0 && !kidney ? q('eat_more').map((x) => ({ ...x, text: 'What could you eat more of until we talk again?' })) : turn === 1 || turn === 0 ? q('avoid') : [BUDGET_QUESTION, COOK_QUESTION]),
+  ];
+}
+const HARD: Record<string, string[]> = {
+  time: ['Keep two meals you like that need no cooking, for the days without time.', 'Make tomorrow\'s protein food tonight, while you cook anyway.'],
+  mess: ['Take the protein food first, and more of it before more rice or roti.', 'Keep one protein food of your own that needs no fridge, for the days the menu has none.'],
+  same: ['Tap Swap under one meal in Food. The amounts stay right and the plate changes.', 'Keep the protein food and change what goes around it: another vegetable, another spice.'],
+  cravings: ['Have the sweet right after a meal, not instead of one, and enjoy it.', 'Look at the meal before the snack: more protein and vegetables there make the evening easier.'],
+};
+/** What the coach says to a food follow-up: how it went, one way around what was hard (the next one when it comes back), what stands. */
+function foodReply(a: Record<string, string | number | string[]>, o: { past: PastCheckin[]; diet: Record<string, unknown> | null; avoid: string[]; gain: boolean; doctor: boolean; first?: string }): string[] {
+  const before = foodReviews(o.past).filter((p) => p.answers?.hard === a.hard).length, tips = HARD[String(a.hard)];
+  const terms = restrictedTerms(o.diet), cheap = ['soya', 'dal', 'chana_rajma', 'eggs', 'sprouts'].filter((x) => !o.avoid.includes(x) && !restrictedMentions(FOOD_PICKS[x].label, terms, false).length).slice(0, 3).map((x) => FOOD_PICKS[x].label.toLowerCase());
+  const went = a.did === 'yes' ? 'Good, that is a habit now. Keep it.' : a.did === 'partly' ? 'Some days is a real start. Tie it to one fixed meal and it happens by itself.' : a.did === 'no' ? 'Then it did not fit your days, so we make it smaller: once a day is enough.' : '';
+  const way = o.doctor && ['hunger', 'cravings', 'cost'].includes(String(a.hard)) ? 'Please bring this up at your next visit to your doctor or dietitian, because your health decides what fits here.'
+    : a.hard === 'hunger' ? (o.gain ? appetiteTip(o.diet, o.past) : 'Try smaller meals more often, with a protein food in each.')
+    : a.hard === 'cost' ? (cheap.length ? `The cheapest protein you eat is ${cheap.join(', ')}. Build one meal a day on it.` : 'Ask me for a week of meals inside your budget.')
+    : tips ? tips[before % tips.length] : '';
+  return [went, way, o.first && Array.isArray(a.eat_more) ? `Until we talk again: ${o.first} once a day.` : ''].filter(Boolean);
+}
 
 /** The dietitian's questions, only about foods this person's diet and allergies allow. */
 function foodTalk(f: CardFacts): Question[] {
@@ -532,7 +577,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
         kind, title: kind === 'level_test' ? 'Find your level' : 'Time to re-test',
         intro: kind === 'level_test'
           ? 'About 10 minutes, as part of today’s session: warm up, then do each test once and rest 2 to 3 minutes between them. Your plan starts from what you can do, not from a guess.'
-          : 'The same tests as last time, done the same way, so the change is real. Warm up first and rest 2 to 3 minutes between tests.',
+          : `${f.tests?.length ? 'The same tests as last time, done the same way, so the change is real. ' : ''}${f.tests && f.levelTests.includes('run_5k') && !f.tests.some((t) => t.test === 'run_5k') ? 'The 5 km is new: you are ready for it now. ' : ''}Warm up first and rest 2 to 3 minutes between tests.`,
         questions: testQuestions(f.levelTests, kind === 'retest' ? f.tests : undefined),
       };
     case 'week_one':
@@ -551,13 +596,12 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
       if (foodStage(reason) !== 'kitchen') {
         return foodStage(reason) === 'start'
           ? { kind, title: 'Let’s talk about your food', intro: 'What a dietitian asks first, so your meals fit you. Skip any you like. Levlofit never suggests beef or pork.', questions: foodTalk(f) }
-          : { kind, title: 'How is the food going?', intro: 'The same questions as before: tell me what changed. Skip what is still right.', questions: foodTalk(f) };
+          : { kind, title: 'How is the food going?', intro: 'We look at what worked and change what did not. Skip any you like.', questions: foodReview(f) };
       }
       return {
         kind, title: 'Let’s fit your food to you', intro: 'Your meals so far use simple defaults. A few answers make them yours. Levlofit never suggests beef or pork.',
         questions: [
-          { id: 'budget', text: 'Monthly food budget', type: 'choice', options: [yes('low', 'Under Rs 4,500'), yes('medium', 'Rs 4,500 to 9,000'), yes('high', 'Over Rs 9,000')], optional: true },
-          { id: 'cook_time', text: 'Time to cook', type: 'choice', options: [yes('plenty', 'I can plan ahead'), yes('short', 'About 30 minutes'), yes('minimal', 'Under 10 minutes')], optional: true },
+          BUDGET_QUESTION, COOK_QUESTION,
           ...(foodHealth(f) || foodAnswers(f.past ?? []).powder ? [] : [POWDER_QUESTION]),
         ],
       };
@@ -773,6 +817,7 @@ export function levelsFromTests(results: Effects['tests'], goals: string[], sex:
   for (const g of goals) {
     const own = (GOAL_TESTS[g] ?? []).filter((t) => lv.has(t));
     const general = !own.length;
+    if (general && GOAL_TESTS[g]?.every((t) => t === 'run_5k')) continue; // a plank says nothing about running
     const use = general ? ['plank_hold', 'sit_to_stand_30s'].filter((t) => lv.has(t)) : own;
     if (!use.length) continue;
     let level = Math.min(MAX_TEST_LEVEL, ...use.map((t) => lv.get(t)!));
@@ -872,6 +917,10 @@ export function applyAnswers(
       else if (a.target === 'stretch') e.note = `Then build up: add one protein food a day${first ? `, starting with ${first}` : ''}.${from < now ? ` Get to ${from} g first; that already supports muscle.` : ''} Ask me how to close the gap any time.`;
       else if (a.budget || a.cook_time) e.note = `Got it. Your meals now fit ${[a.budget ? 'your budget' : '', a.cook_time ? 'the time you have to cook' : ''].filter(Boolean).join(' and ')}.`;
       else if (moved || a.eat_more || a.protein_powder) e.note = 'Got it. Your meals and my advice now follow what you told me.';
+      if (a.did || a.hard) {
+        const own = a.target || a.budget || a.cook_time || moved ? e.note : '';
+        e.note = [...foodReply(a, { past: ctx.facts?.past ?? [], diet: ctx.diet ?? null, avoid: refuses, gain: weightDirection(ctx.weightGoal ?? null) === 'gain', doctor: Boolean(ctx.conditions?.length || ctx.healthFlags.length), first: a.target === 'too_much' || a.target === 'stretch' ? undefined : first }), own].filter(Boolean).join('\n') || e.note;
+      }
       e.rebuild = Object.keys(e.diet).length > 0 || moved || (a.target === 'too_much' && !full && now > from) || (a.target === 'ok' && full !== null);
       return e;
     }
@@ -985,7 +1034,7 @@ export function applyAnswers(
 // ------------------------------------------------------------------ coach brief
 
 // Answers the AI never gets: body type, the first talk (talk.ts) and the reviews. The privacy page promises it: change it there first.
-const UNSENT = new Set(['build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply', 'focus',
+const UNSENT = new Set(['did', 'hard', 'build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply', 'focus',
   'reason_now', 'worked', 'gets_in_way', 'bad_day', 'why_line', 'bad_day_line', 'kept', 'work_on', 'coaching']);
 const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery', 'extras_body']);
 
@@ -1125,6 +1174,7 @@ export function coachBrief(i: {
     lastDay ? `Last logged session: ${lastDay} (${daysBetween(lastDay, f.today)} days ago).` : 'No session logged yet.',
     ...(i.weights === false ? [] : [pct === null ? `Weight trend: not enough weigh-ins (${pts.length} in 6 weeks).` : `Weight trend: ${pct >= 0 ? '+' : ''}${Math.round(pct * 100) / 100}% of body weight a week (${pts.length} weigh-ins).`]),
     `Food diary: ${food14.length} of the last 14 days logged.`,
+    ...(f.run ? [`Running plan: the next run is "${runWords(runFor(f.run, f.run.perWeek))}". Runs are planned in time, not distance. When they ask about running, use this run; never plan a longer or faster one.`] : []),
     lastTest ? `Last quick test: ${lastTest}.` : 'No quick test yet.',
     ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([k, v]) => !UNSENT.has(k) && (typeof v === 'string' || Array.isArray(v))).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
   ];

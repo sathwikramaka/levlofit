@@ -89,7 +89,7 @@ class _SessionRecapState extends State<SessionRecap> {
     final x = widget.totals;
     final g = _g;
     final workout = g?.earned.where((e) => e['action'] == 'workout' || e['action'] == 'pb').fold<int>(0, (n, e) => n + ((e['exp'] as num?)?.toInt() ?? 0));
-    final facts = <(String, String)>[
+    final facts = x.sets == 0 ? const <(String, String)>[] : <(String, String)>[ // a run has no sets: three noughts say nothing
       ('${x.sets}', x.sets == 1 ? 'Set' : 'Sets'),
       if (x.kg > 0) (_kg(x.kg), 'Lifted') else ('${x.reps}', 'Reps'),
       // A personal best is news; none is not: the third fact is then the moves done.
@@ -109,7 +109,7 @@ class _SessionRecapState extends State<SessionRecap> {
                   context,
                   ShareCard(kicker: 'Session done', big: '${x.minutes} min', line: widget.title, facts: facts),
                   fileName: 'session.png',
-                  text: '${widget.title}: ${x.minutes} min, ${x.sets} ${x.sets == 1 ? 'set' : 'sets'}.',
+                  text: '${widget.title}: ${x.minutes} min${x.sets == 0 ? '' : ', ${x.sets} ${x.sets == 1 ? 'set' : 'sets'}'}.',
                 ),
                 child: label('Share'),
               ),

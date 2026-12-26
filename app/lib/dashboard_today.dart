@@ -6,6 +6,7 @@ part of 'dashboard.dart';
 /// Today's session as every part of the app needs it: this page, the home screen widget and the coach.
 typedef _TodayPlan = ({
   bool training, // a session today, or an add-on's own short one on a rest day
+  bool own, // that add-on's own session
   _Json goal,
   List<String> ids, // with today's confirmed swaps
   List<AddOnBlock> blocks,
@@ -31,13 +32,13 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   // Add-on blocks: joined to today's session, or today's own short session on a rest day (week_schedule.dart).
   final own = from != null ? null : week.addOns.where((a) => a.day == now.weekday).firstOrNull;
   final blocks = blocksFor(week, now.weekday, data.tier, kit, from != null ? ids : const []);
-  final sessionMinutes = data.input['sessionMinutes'] as int?;
   return (
     training: from != null || own != null,
+    own: own != null,
     goal: own == null ? goal : {...own.session, 'name': '${own.name} add-on', 'startLevel': blocks.first.level},
     ids: own == null ? ids : blocks.first.ids,
     blocks: own == null ? blocks : const [],
-    minutes: own == null ? sessionMinutes : blocks.first.minutes + 5, // the block and a warm-up
+    minutes: own == null ? _dayMinutes(data, goal, ids, blocks, now) : blocks.first.minutes + 5, // the block and a warm-up
     forCoach: from == null ? null : (day: _iso(now), ids: planned, restDays: from == now.weekday ? freeLater : const <String>[]),
   );
 }
@@ -194,7 +195,7 @@ class _TodayState extends State<_Today> {
   DateTime? _factsFor;
 
   DateTime get _now => widget.now ?? DateTime.now();
-  WeekPlan _week() => weekPlan(widget.data.plan, sessionMinutes: widget.data.input['sessionMinutes'] as int?, estimate: sessionEstimator(widget.data.tier, kitOf(widget.data.profile)));
+  WeekPlan _week() => weekPlan(widget.data.plan, sessionMinutes: widget.data.input['sessionMinutes'] as int?, estimate: _estimatorOf(widget.data));
 
   @override
   void initState() {
@@ -276,6 +277,8 @@ class _TodayState extends State<_Today> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => SessionScreen(
+          run: p.own ? null : _runOf(widget.data, p.goal, _day(_now), lighter: widget.data.lighter || _easySession(), short: short),
+          nextRun: p.own ? null : (rpe, notes) => _nextRun(widget.data, _week(), _day(_now), rpe, notes),
           title: short ? 'Short session: $name' : name,
           ids: p.ids, // a short setting fits the session to time (fitToTime): the main lifts stay
           level: p.goal['startLevel'] as int,
@@ -386,6 +389,7 @@ class _TodayState extends State<_Today> {
     // What comes next, and when.
     final coming = _comingUp(week);
     final next = coming == null ? null : 'Next: ${coming.name} ${coming.when}.';
+    final run = p.own ? null : _runOf(data, p.goal, today, lighter: data.lighter || _easySession());
     // What the two of them agreed for a day like this (the first talk, _shared/talk.ts), brought back when one was missed.
     final badDay = _keepLight(data) || _talks == null ? null : rememberedLine(_talks!, 'bad_day_line');
 
@@ -420,6 +424,8 @@ class _TodayState extends State<_Today> {
           ? 'Light only, until a doctor has cleared you.'
           : hurt
               ? 'Something hurt in a session this week. Stop any move that hurts, and tell the coach.'
+              : run != null
+                  ? [?advice, if (advice == null && data.lighter) 'Lighter today.', '${runWords(run)}.'].join(' ')
               : (advice != null && _easyOn == _day(DateTime.now()) && !_easySession() ? 'Your full session, as you chose. Stop earlier if it feels heavy.' : advice) ??
                   (data.lighter
                       ? 'Lighter today: one set fewer on each move, and stop with 3 or more reps left.'
@@ -439,7 +445,8 @@ class _TodayState extends State<_Today> {
     final stop = important.any((f) => f['level'] == 'stop');
     final goals = (plan['goals'] as List).cast<_Json>();
 
-    final marks = _weekMarks(logged: logged, planned: (d) => _sessionOn(data, week, d, data.moves) != null, now: now, since: joinedDay());
+    final marks = _weekMarks(logged: logged, planned: (d) => _sessionOn(data, week, d, data.moves)?.own == false, // a short add-on day is a bonus, never "missed"
+        now: now, since: joinedDay());
     final done = logged.where((d) => !d.isBefore(monday) && d.isBefore(DateTime(monday.year, monday.month, monday.day + 7))).length;
     final target = firstWeekTarget(perWeek, done, week.days.keys, monday, joinedDay());
     final weeks = weekStreak(logged, monday, perWeek).weeks;

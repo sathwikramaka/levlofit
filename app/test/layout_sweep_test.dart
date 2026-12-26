@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/main.dart' show prefs;
 import 'package:levlo/reminders.dart' show Reminders;
+import 'package:levlo/run_plan.dart';
+import 'package:levlo/run_screen.dart';
 import 'package:levlo/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -95,6 +97,16 @@ void main() {
         testWidgets('$tab at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, tabForTest(tab, _plan), scale: scale, dark: dark));
       }
       testWidgets('Today at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, Scaffold(body: todayForTest(_plan)), scale: scale, dark: dark));
+      testWidgets('Guided run at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) async {
+        await sweep(tester, RunScreen(run: runSteps[1]), scale: scale, dark: dark);
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+        await tester.pump(const Duration(seconds: 2));
+        await tester.tap(find.text('Start'));
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(tester.takeException(), isNull, reason: 'running');
+        await tester.pumpWidget(const SizedBox());
+        await prefs.clear();
+      });
     }
   }
 }

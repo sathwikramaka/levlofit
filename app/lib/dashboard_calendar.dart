@@ -98,8 +98,9 @@ class _CalendarScreenState extends State<_CalendarScreen> {
     _fetch();
   }
 
-  /// Logs or removes training on a past day (or today). The future cannot be logged.
-  Future<void> _toggle(DateTime day) async {
+  /// Logs or removes training on a past day (or today). The future cannot be logged. Returns what to say about it: the day's sheet
+  /// shows it itself, since a message at the foot of the page would come up behind the sheet.
+  Future<String?> _toggle(DateTime day) async {
     final done = _records[day]?.trained ?? false;
     HapticFeedback.mediumImpact();
     try {
@@ -111,19 +112,18 @@ class _CalendarScreenState extends State<_CalendarScreen> {
         final existing = await supabase.from('workout_logs').select('id').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1);
         if (existing.isEmpty) await supabase.from('workout_logs').insert({'user_id': _uid, 'performed_on': _iso(day), 'goal': goal['goal']});
       }
-      if (!mounted) return;
-      setState(() => _records.putIfAbsent(day, _DayRecord.new).trained = !done);
-      if (!done) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_weekdayNames[day.weekday - 1]} is logged, and it counts. Add how it went, so I can plan from it.')));
+      if (mounted) setState(() => _records.putIfAbsent(day, _DayRecord.new).trained = !done);
+      return done ? null : 'It counts. Add how it went, so I can plan from it.';
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
+      return 'Could not save. Check your connection and try again.';
     }
   }
 
   /// Effort (1-10) and pain for a logged day, prefilled with what was saved. Same fields the post-session sheet writes.
-  Future<void> _editHowItWent(DateTime day) async {
+  Future<String?> _editHowItWent(DateTime day) async {
     try {
       final row = await supabase.from('workout_logs').select('rpe, notes, duration_min').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1).maybeSingle();
-      if (!mounted) return;
+      if (!mounted) return null;
       final answer = await showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(
         context: context,
         isScrollControlled: true,
@@ -132,15 +132,15 @@ class _CalendarScreenState extends State<_CalendarScreen> {
           child: HowItWentSheet(rpe: row?['rpe'] as int?, pain: painFromNotes(row?['notes'] as String?), minutes: row?['duration_min'] as int?, askMinutes: true),
         ),
       );
-      if (answer == null) return;
+      if (answer == null) return null;
       await supabase
           .from('workout_logs')
-          .update({'rpe': answer.rpe, 'notes': answer.pain == null ? null : painNote(answer.pain!), 'duration_min': answer.minutes})
+          .update({'rpe': answer.rpe, 'notes': sessionNotes(answer.pain, short: ((row?['notes'] as String?) ?? '').contains(runShortNote)), 'duration_min': answer.minutes})
           .eq('user_id', _uid)
           .eq('performed_on', _iso(day));
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved.')));
+      return 'Saved. I plan from it.';
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
+      return 'Could not save. Check your connection and try again.';
     }
   }
 
@@ -161,6 +161,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
     final t = Theme.of(context).textTheme;
     final future = day.isAfter(_day(DateTime.now()));
     final planned = _dayGoal[day.weekday];
+    String? said; // what the last tap did
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -195,13 +196,17 @@ class _CalendarScreenState extends State<_CalendarScreen> {
                   if (!future)
                     TextButton(
                       onPressed: () async {
-                        await _toggle(day);
-                        setSheet(() {});
+                        said = await _toggle(day);
+                        if (sheet.mounted) setSheet(() {});
                       },
                       child: Text(trained ? 'Remove' : 'Log it'),
                     ),
                 ]),
-                if (trained) Align(alignment: Alignment.centerLeft, child: TextButton.icon(style: flushTextButton, onPressed: () => _editHowItWent(day), icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit length, effort and pain'))),
+                if (trained) Align(alignment: Alignment.centerLeft, child: TextButton.icon(style: flushTextButton, onPressed: () async {
+                  said = await _editHowItWent(day) ?? said;
+                  if (sheet.mounted) setSheet(() {});
+                }, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit length, effort and pain'))),
+                if (said case final line?) Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(line, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)))),
                 if (measures.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text('Body', style: monoLabel(context)),

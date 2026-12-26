@@ -687,6 +687,16 @@ test('live test fixes: very low or very high BMI sends the person to a doctor wi
   assert.equal(normal.medicalHold, false);
 });
 
+test('nobody who has never run is timed over 5 km on day one', () => {
+  const ids = (goal: string, kind: string, experience: string) => generatePlan({ ...base, goals: [{ ...base.goals[0], goal, name: goal, kind: kind as never, experience: experience as never }] }).levelTests.map((t) => t.id);
+  for (const [g, k] of [['running', 'endurance'], ['general', 'general']]) {
+    assert.ok(!ids(g, k, 'none').includes('run_5k'), g);
+    assert.ok(ids(g, k, 'beginner').includes('run_5k'), g);
+  }
+  assert.deepEqual(ids('running', 'endurance', 'none'), [], 'no test can place them, so none is promised');
+  assert.ok(ids('general', 'general', 'none').includes('pushup_max'));
+});
+
 test('live test fixes: an older beginner gets gentle tests; an injury removes the tests that load it', () => {
   const older = generatePlan({ ...base, ageYears: 78, goals: [{ ...base.goals[0], goal: 'general', name: 'General fitness', kind: 'general' as never, experience: 'none' }] });
   const ids = older.levelTests.map((t) => t.id);

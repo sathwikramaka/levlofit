@@ -118,7 +118,7 @@ jobs:
             supabase/functions/_shared/handbook.test.ts \
             supabase/functions/_shared/research-assess.test.ts \
             supabase/functions/_shared/rate.test.ts \
-            supabase/functions/_shared/checkins.test.ts supabase/functions/_shared/reviews.test.ts \
+            supabase/functions/_shared/checkins.test.ts supabase/functions/_shared/reviews.test.ts supabase/functions/_shared/run-plan.test.ts \
             supabase/functions/_shared/websearch.test.ts \
             supabase/functions/_shared/site-answers.test.ts \
             supabase/functions/coach-chat/coach-chat.test.ts \

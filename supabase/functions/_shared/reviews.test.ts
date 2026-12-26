@@ -210,6 +210,15 @@ test('review answers stay out of what the AI is sent', () => {
   }
 });
 
+test('the weekly look back names the next run, never with pain, on a hold or in a lighter week', () => {
+  const run = { step: 3, done: 1, first: day(-3), last: day(-3), hard: 0, at: day(0), perWeek: 2 }, says = (over: Partial<CheckinFacts>, raw = {}) => /Your next run: run 3 minutes, walk 2 minutes, 5 times/.test(answer('weekly_review', f(over), raw).r.note);
+  assert.ok(says({ run }));
+  assert.ok(!says({ run: null }));
+  assert.ok(!says({ run }, { obstacle: 'pain' }));
+  const hard = { run, workouts: train(every(-44, 3), 9) };
+  assert.ok(says(hard, { adjust: 'keep' }) && !says(hard, { adjust: 'lighter_week' }));
+});
+
 test('every kind the code raises is allowed by the newest migration', async () => {
   const { readFileSync } = await import('node:fs');
   const sql = readFileSync(new URL('../../migrations/20261225400000_checkin_reviews.sql', import.meta.url), 'utf8');

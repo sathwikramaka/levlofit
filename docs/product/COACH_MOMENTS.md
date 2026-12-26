@@ -36,7 +36,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | End of the week | Looks back, asks how it was, answers | Sunday message, then the week's story; since release 1.2.4 the weekly review on Today: hunger or appetite, stress, energy, what got in the way, then one win, one fix, a line on what got in the way, and next week | Yes |
 | Weight moves too fast | Slows it down, says why | Offer in the review: a gentler pace | Yes |
 | Six or more weeks of steady training | Plans a lighter week | Offer in the review: seven lighter days | Yes |
-| Every 4 weeks | Goes over the food again; looks at the trend, waist, photo and whether the plan is doable | Food talk; monthly review | Yes |
+| Every 4 weeks | Goes over the food again: what they managed, what made it hard, one new topic (2026-12-26, live with release 1.2.7); looks at the trend, waist, photo and whether the plan is doable | Food talk; monthly review | Yes |
 | A long cut, or the goal reached | Break, or a new phase | Offers in the monthly review; every third one asks whether the goal is still right | Yes |
 
 ## Rules for the messages

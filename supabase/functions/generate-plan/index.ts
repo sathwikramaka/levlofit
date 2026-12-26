@@ -5,6 +5,7 @@
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import { ageFromBirthYear, buildRoadmap, generatePlan, type LevelRow, validateInput } from '../_shared/plan-engine.ts';
 import { FOOD_PICKS, foodAnswers, type PastCheckin } from '../_shared/checkins.ts';
+import { keepRun, planRun, runGoal } from '../_shared/run-plan.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 
 // Levels 4 and 5 need a tested pass, which has no server path yet; a client-written level is never trusted above 3.
@@ -97,6 +98,19 @@ export default {
     const checks = await ctx.supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when').in('goal', plan.goals.map((g) => g.goal));
     // A failed read would silently store a plan without its level checks; fail before saving instead.
     if (checks.error) return Response.json({ error: 'Could not build your plan' }, { status: 500 });
+    // The running plan goes on from where the runner is (run-plan.ts); a failed read must not send them back to the start.
+    const today = new Date().toISOString().slice(0, 10), runner = runGoal(plan as unknown as Record<string, unknown>);
+    if (runner) {
+      const [old, runs] = await Promise.all([
+        ctx.supabase.from('generated_plans').select('plan').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+        ctx.supabase.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', userId).gte('performed_on', new Date(Date.now() - 371 * 864e5).toISOString().slice(0, 10)).limit(1000),
+      ]);
+      if (old.error || runs.error) return Response.json({ error: 'Could not build your plan' }, { status: 500 });
+      const held = plan.medicalHold === true || (p.health_flags ?? []).includes('pregnancy');
+      const was = old.data ? planRun(old.data.plan as Record<string, unknown>, (runs.data ?? []).map((w) => ({ day: w.performed_on as string, goal: w.goal as string | null, rpe: w.rpe as number | null, notes: w.notes as string | null })), today, { sessionMinutes: p.session_minutes ?? null, held }) : null;
+      const before = (old.data?.plan ?? {}) as Record<string, unknown>;
+      runner.run = keepRun(was, runner.startLevel ?? 0, runGoal(before)?.startLevel ?? 0, today, held || before.medicalHold === true);
+    }
     const stored = { ...plan, roadmap: buildRoadmap(plan, (checks.data ?? []) as LevelRow[], new Set(assessed.keys())) };
 
     // One transaction: the plan and the dashboard gate are saved together; a retry with the same answers within two

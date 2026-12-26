@@ -246,6 +246,86 @@ class _PageState extends State<_Page> {
 
 /// Strength and running side by side for a plan that has both. The tips are Levlofit's own; the first line's range is
 /// ACSM's (Garber 2011: resistance exercise on 2 to 3 days a week). Research: docs/content/HYBRID_TRAINING_RESEARCH.md.
+/// "Your next run: run 4 minutes, ...", counted with today's run and its answers, as the plan stands on the next run day.
+String? _nextRun(_Data data, WeekPlan week, DateTime today, int? rpe, String? notes) {
+  final g = runGoal(data.plan), goal = g?['goal'] as String?;
+  final was = g == null ? null : _runOf(data, g, today);
+  if (goal == null || was == null) return null;
+  final RunLog done = (day: today, goal: goal, rpe: rpe, notes: notes);
+  data.profile['runs'] = [for (final l in (data.profile['runs'] as List<RunLog>?) ?? const <RunLog>[]) if (l.day != today) l, done];
+  for (var i = 1; i <= 7; i++) {
+    final day = DateTime(today.year, today.month, today.day + i);
+    if (week.days[day.weekday]?['goal'] != goal) continue;
+    final next = _runOf(data, g!, day)!;
+    return '${next == was ? 'Your next run is the same again' : 'Your next run'}: ${runShape(next).replaceFirst('R', 'r')}.';
+  }
+  return null;
+}
+
+/// The running plan: the run now, what comes next and when, and the whole way in steps.
+class _RunPlanCard extends StatelessWidget {
+  const _RunPlanCard(this.state);
+  final RunState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
+    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek), weeks = weeksToNonstop(s);
+    final top = s.step >= nonstop + longestRuns.length - 1;
+    return _Tile(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(header: true, child: Text('Your running plan', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        const SizedBox(height: 8),
+        Text('${runShape(now)}.', style: t.bodyLarge),
+        const SizedBox(height: 2),
+        Text('${runSeconds(now) ~/ 60} minutes, ${roughKm(now)}. The plan counts time; the distance is a rough guess.', style: muted),
+        const SizedBox(height: 10),
+        Text(
+          top
+              ? 'You run an hour without stopping. Keep it, or set a new goal with the coach.'
+              : s.done >= need
+                  ? 'All $need runs of this step are done. The next step comes a week after the first one.'
+                  : '${s.done} of $need runs done at this step. Then it gets a little longer.',
+          style: t.bodyMedium,
+        ),
+        if (weeks > 0) ...[
+          const SizedBox(height: 2),
+          Text('About $weeks ${weeks == 1 ? 'week' : 'weeks'} to 30 minutes without stopping, if the runs get done. A missed week only moves it.', style: t.bodyMedium),
+        ],
+        ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 8),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          title: Text('The whole way', style: t.titleSmall),
+          children: [
+            for (final (i, step) in runSteps.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 26, child: i < s.step ? Icon(LvIcons.check, size: 18, color: c.onSurface, semanticLabel: 'Behind you') : Text('${i + 1}', style: t.bodyMedium)),
+                  Expanded(child: Text('${i == s.step ? 'Now: ' : ''}${runShape(step)}', style: t.bodyMedium?.copyWith(fontWeight: i == s.step ? FontWeight.w700 : null))),
+                ]),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Text(
+                '${s.step > nonstop ? 'Now: ' : 'After that: '}one run a week gets a little longer, up to ${longestRuns.last} minutes or your session length. The others stay at 30.',
+                style: t.bodyMedium?.copyWith(fontWeight: s.step > nonstop ? FontWeight.w700 : null),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text('A run that felt very hard is repeated. After pain or two weeks away the plan goes back a step or more. These steps are Levlofit\'s own, built to grow slowly; no plan can promise you no injury.', style: muted),
+          ],
+        ),
+      ]),
+    );
+  }
+}
+
 class _HybridCard extends StatelessWidget {
   const _HybridCard({required this.balance, this.onOpen});
   final HybridBalance balance;
@@ -330,7 +410,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     final monday = _monday(now);
     final today = _day(now);
     final minutes = data.input['sessionMinutes'] as int?;
-    final week = weekPlan(plan, sessionMinutes: minutes, estimate: sessionEstimator(data.tier, kitOf(data.profile)));
+    final week = weekPlan(plan, sessionMinutes: minutes, estimate: _estimatorOf(data));
     final goals = (plan['goals'] as List).cast<_Json>();
     final phase = plan['phase'] as _Json?;
     final roadmap = plan['roadmap'] as _Json?;
@@ -341,7 +421,8 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
     final doneWeek = _logged.where((d) => !d.isBefore(monday) && d.isBefore(DateTime(monday.year, monday.month, monday.day + 7))).length;
     final target = firstWeekTarget(perWeek, doneWeek, week.days.keys, monday, joinedDay());
-    final marks = _weekMarks(logged: _logged, planned: (d) => _sessionOn(data, week, d, data.moves) != null, now: now, since: joinedDay());
+    final marks = _weekMarks(logged: _logged, planned: (d) => _sessionOn(data, week, d, data.moves)?.own == false, // a short add-on day is a bonus, never "missed"
+        now: now, since: joinedDay());
     final day = DateTime(monday.year, monday.month, monday.day + _sel);
     final isToday = day == today, done = _logged.contains(day);
     final s = _session(_sel, week);
@@ -352,7 +433,9 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           context,
           MaterialPageRoute<void>(
             builder: (_) => SessionScreen(
-              title: s!.name,
+              run: isToday ? _runOf(data, s!.goal, today, lighter: data.lighter || _easySession()) : _runOf(data, s!.goal, today),
+              nextRun: isToday ? (rpe, notes) => _nextRun(data, week, today, rpe, notes) : null,
+              title: s.name,
               ids: s.ids,
               level: s.level,
               blocks: s.blocks,
@@ -394,7 +477,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       leading: _back(context, LevelTone.train.ink),
       kicker: '${isToday ? 'Today' : LevelWeek.names[_sel]}, ${day.day} ${_months[day.month - 1]}',
       title: s != null
-          ? (minutes == null ? s.name : '${s.name}, $minutes\u00a0minutes')
+          ? switch (_dayMinutes(data, s.goal, s.ids, s.blocks, today)) { final m? => '${s.name}, $m\u00a0minutes', _ => s.name }
           : movedTo != null
               ? 'Session moved to ${LevelWeek.names[movedTo - 1]}'
               : 'Rest and recover',
@@ -424,14 +507,15 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         ),
         const SizedBox(height: 14),
         if (s != null) ...[
-          Text(light ? medicalHoldNotice : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
-          SessionPlanList(ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
+          SessionPlanList(run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],
+        if (_runOn(data, today) case final run?) _RunPlanCard(run),
         for (final a in week.addOns) Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(addOnLine(a), style: t.bodyMedium)),
         for (final n in week.notices) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(n, style: muted)),
         if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday), days: week.days, monday: monday, since: joinedDay()) case final b?) ...[
@@ -525,20 +609,52 @@ class _LinkRow extends StatelessWidget {
   return (goal: g, ids: sessionIds(g['kind'] as String? ?? 'strength', data.tier, g['startLevel'] as int, nth, goal: g['goal'] as String?, kit: kitOf(data.profile)), own: false);
 }
 
+/// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
+RunState? _runOn(_Data data, DateTime day) {
+  if (data.plan['medicalHold'] == true || ((data.profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return null;
+  return planRun(data.plan, (data.profile['runs'] as List<RunLog>?) ?? const [], day, sessionMinutes: data.profile['session_minutes'] as int?);
+}
+
+/// The run of a session of [goal] on [day]; null for any other session.
+RunStep? _runOf(_Data data, _Json goal, DateTime day, {bool lighter = false, bool short = false}) {
+  if (goal['goal'] != runGoal(data.plan)?['goal']) return null;
+  final s = _runOn(data, day);
+  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek));
+}
+
+/// Minutes of a day's session: the setting, or on a run day what the planned run really takes with its walks, the other moves and
+/// the add-on blocks.
+int? _dayMinutes(_Data data, _Json goal, List<String> ids, List<AddOnBlock> blocks, DateTime day) {
+  final run = _runOf(data, goal, day);
+  if (run == null) return data.input['sessionMinutes'] as int?;
+  final rest = [for (final id in ids) if (doseFor(id, 0) != runDose(0)) id]; // everything but the run
+  return estimateMinutes(rest, goal['startLevel'] as int? ?? 0)! + runSeconds(run) ~/ 60 + 3 + blocks.fold(0, (s, b) => s + b.minutes);
+}
+
+/// The planning minutes of a session, for placing add-on blocks. Someone who chose their weekdays gets the block on one of them,
+/// so a planned run counts with its real minutes there; without chosen days a run is taken to fill the setting, and the block has its own day.
+int? Function(_Json session, int nth) _estimatorOf(_Data data) {
+  final base = sessionEstimator(data.tier, kitOf(data.profile)), today = _day(DateTime.now());
+  if ((((data.plan['schedule'] as Map?)?['preferredDays'] as List?) ?? const []).isEmpty) return base;
+  return (s, nth) => _runOf(data, s, today) == null
+      ? base(s, nth)
+      : _dayMinutes(data, s, sessionIds(s['kind'] as String? ?? 'endurance', data.tier, s['startLevel'] as int? ?? 0, nth, goal: s['goal'] as String?, kit: kitOf(data.profile)), const [], today);
+}
+
 String _weekSheet(_Data data) {
   final plan = data.plan;
   final now = DateTime.now();
   final monday = _monday(now), today = _day(now);
   final minutes = data.input['sessionMinutes'] as int?;
-  final week = weekPlan(plan, sessionMinutes: minutes, estimate: sessionEstimator(data.tier, kitOf(data.profile)));
+  final week = weekPlan(plan, sessionMinutes: minutes, estimate: _estimatorOf(data));
   final dayGoal = week.days;
   final light = plan['medicalHold'] == true;
   final injury = data.profile['injuries'] as String?;
   String rest(String id) => restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s';
-  String move(String id, int level) => [
+  String move(String id, int level, [RunStep? run]) => [
         moveGuide[id]?.name ?? id,
         if (moveGuide[id]?.main case final m? when m.isNotEmpty) 'targets ${m.join(', ').toLowerCase()}',
-        doseFor(id, level, lighter: light),
+        doseFor(id, level, lighter: light, run: run),
         if (setsFor(id, level, lighter: light) > 0) 'rest ${rest(id)}',
       ].join(' | ');
   final out = <String>[
@@ -561,7 +677,7 @@ String _weekSheet(_Data data) {
     out.add('$head: ${g['name'] ?? g['goal']}, level $level${title == null ? '' : ' ($title)'}');
     out.add('  Warm-up: ${[for (final w in warmUpFor(kind: kind, level: level, gym: data.tier == Tier.gym, injury: injury, light: light)) '${w.move} ${w.dose}'].join('; ')}');
     for (final (n, id) in shown.indexed) {
-      out.add('  ${n + 1}. ${move(id, level)}');
+      out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today))}');
     }
     for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
       out.add('  Add-on: ${blockSummary(b)}${b.ids.isEmpty ? '' : ': ${[for (final id in b.ids) moveGuide[id]?.name ?? id].join(', ')}'}');

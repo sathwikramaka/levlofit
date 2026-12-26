@@ -260,12 +260,12 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
 
     final fitting = timed ? dayList.where(room).toList() : dayList;
     // A rest day can carry one block as its own session (5 min warm-up + the block); a hard block only where neither
-    // neighbour is a hard day, so the 48-hour spacing holds.
+    // neighbour is a hard day, so the 48-hour spacing holds. Never on a weekday the person said they cannot train.
     final restDays = !timed || fitting.isNotEmpty || addOnMinutes > sessionMinutes
         ? const <int>[]
         : [
             for (var d = 1; d <= 7; d++)
-              if (!days.containsKey(d) && !addOns.any((a) => a.day == d) && !(blockHard && (hardDay(d == 1 ? 7 : d - 1) || hardDay(d == 7 ? 1 : d + 1)))) d
+              if (!days.containsKey(d) && (preferred.isEmpty || preferred.contains(d)) && !addOns.any((a) => a.day == d) && !(blockHard && (hardDay(d == 1 ? 7 : d - 1) || hardDay(d == 7 ? 1 : d + 1)))) d
           ];
     if (restDays.isNotEmpty) {
       // Furthest from hard work first: a light block on the quietest rest day, ties to the earliest day.
@@ -286,6 +286,8 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
           ? 'a $addOnMinutes-minute add-on does not fit a $sessionMinutes-minute session of its own either'
           : days.length == 7
               ? 'there is no rest day to take it'
+              : preferred.isNotEmpty
+              ? 'it stays on the days you chose'
               : 'no rest day could take it without breaking recovery or doubling up';
     }
     used[day] = (used[day] ?? 0) + 1;

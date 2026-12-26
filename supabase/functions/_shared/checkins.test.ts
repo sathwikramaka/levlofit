@@ -60,11 +60,36 @@ test('the food talk comes again about every 4 weeks, only for someone who logs, 
   assert.ok(!kinds({ ...f, workouts: [] }).includes('food_setup'), 'not for someone who is away');
   assert.ok(!kinds({ ...f, today: day(-3) }).includes('food_setup'), 'not before 4 weeks');
   const card = cardFor('food_setup', f, due.reason);
-  assert.match(card.questions[0].help!, /food only/);
-  assert.match(card.questions[2].help!, /soya chunks/);
   // On the lower step the question is about moving up: "doable" must not bring back the amount that was too much.
-  assert.match(card.questions[3].text, /on 125 g .*full 172 g/);
-  assert.deepEqual(card.questions[3].options!.map((o) => o.value), ['ok', 'too_much']);
+  const target = card.questions.find((q) => q.id === 'target')!;
+  assert.match(target.text, /on 125 g .*full 172 g/);
+  assert.deepEqual(target.options!.map((o) => o.value), ['ok', 'too_much']);
+});
+
+test('the food follow-up starts from what was agreed and asks about something else each month', () => {
+  const review = (ago: number, answers: Record<string, unknown> = {}) => ({ ...talk(answers, ago), reason: 'It has been 28 days since we last talked about your food.' });
+  const card = (past: ReturnType<typeof talk>[], over: Partial<CheckinFacts> = {}) => cardFor('food_setup', base({ past, food: veg(), proteinTarget: 125, ...over }), 'It has been 28 days since we last talked about your food.');
+  const start = talk({ eat_more: ['dal', 'curd'], avoid: ['soya'] }, 90), seen = (past: ReturnType<typeof talk>[], over = {}) => card(past, over).questions.map((q) => q.id);
+  assert.match(card([start]).questions[0].text, /eat more dal and curd\. How did it go/);
+  assert.deepEqual([[start], [start, review(60)], [start, review(60), review(30)]].map((p) => seen(p).slice(3)), [['eat_more'], ['avoid'], ['budget', 'cook_time']]);
+  assert.ok(!seen([talk({}, 90)], { food: veg({ conditions: ['kidney'] }) }).some((id) => id === 'target' || id === 'eat_more'));
+  assert.match(card([start], { foodDays: [70, 80, 90].map((proteinG, i) => ({ day: day(-i), kcal: 1800, proteinG, entries: 4 })) }).questions[2].help!, /about 80 g a day on 3 days/);
+
+  const say = (a: Record<string, string | string[]>, past = [start], over = {}) => applyAnswers('food_setup', a, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], supplements: [], proteinTarget: 125, proteinFrom: 125, diet: veg().diet, food: foodAnswers(past), facts: base({ past }), ...over }).note;
+  assert.match(say({ did: 'no', hard: 'time', eat_more: ['dal'] }), /make it smaller.*\n.*need no cooking.*\nUntil we talk again: dal once a day\.$/s);
+  assert.notEqual(say({ hard: 'time' }), say({ hard: 'time' }, [start, review(30, { hard: 'time' })]), 'not the same tip twice in a row');
+  const cheap = say({ hard: 'cost' });
+  assert.match(cheap, /cheapest protein you eat is dal, chana or rajma, sprouts/);
+  assert.doesNotMatch(cheap, /soya|egg/, 'nothing they leave out, nothing their diet does not allow');
+  assert.match(say({ hard: 'cravings' }, [start], { conditions: ['diabetes'] }), /doctor or dietitian/);
+  assert.equal(applyAnswers('food_setup', { did: 'yes', hard: 'nothing' }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: [], sex: null, healthFlags: [] }).rebuild, false);
+  assert.doesNotMatch(coachBrief({ facts: base({ past: [review(3, { did: 'no', hard: 'cost' })] }), due: null }), /hard|cost/, 'how it went stays out of the AI');
+});
+
+test('the coach brief names the next run, so the AI never plans another one', () => {
+  const run = { step: 3, done: 1, first: day(-3), last: day(-3), hard: 0, at: day(0), perWeek: 2 };
+  assert.match(coachBrief({ facts: base({ run }), due: null }), /next run is "Run 3 minutes, walk 2 minutes, 5 times/);
+  assert.doesNotMatch(coachBrief({ facts: base({}), due: null }), /Running plan/);
 });
 
 test('food answers: the newest answer to each question counts, and they change the plan only when something changed', () => {
@@ -387,6 +412,23 @@ test('proactive coach: low protein adds one planned shake, low recovery can shor
   assert.deepEqual(applyAnswers('low_recovery', { load: 'shorter' }, { ...ctx, sessionMinutes: 20 }).profile, {}, 'never below the shortest session');
 });
 
+test('a beginner who now runs without stopping is told so and offered the 5 km, once', () => {
+  const run = (step: number) => ({ step, done: 0, first: null, last: '2026-11-01', hard: 0, at: '2026-08-01', perWeek: 3 });
+  const plank = [{ test: 'plank_hold', value: 40, variant: null, tested_on: '2026-10-20' }] as CheckinFacts['tests'];
+  const due = (over: Partial<CheckinFacts>) => triggered(base({ mainGoal: 'running', levelTests: ['plank_hold', 'run_5k'], tests: plank, ...over })).find((d) => d.kind === 'retest')?.reason ?? '';
+  assert.match(due({ run: run(10) }), /without stopping/);
+  assert.equal(due({ run: run(9) }), '');
+  assert.equal(due({ run: run(10), levelTests: ['plank_hold'] }), '');
+  const only = triggered(base({ mainGoal: 'running', levelTests: ['run_5k'], tests: [], run: run(10) })).map((d) => d.kind);
+  assert.ok(only.includes('retest') && !only.includes('level_test'), 'ten weeks in, nobody is asked to find their level');
+  assert.equal(due({ run: run(10), runLevel: 2 }), '', 'someone who ran before they came is not congratulated on it');
+  assert.equal(due({ run: run(10), runLevel: 2, tests: [] }), '');
+  assert.equal(due({ run: run(10), tests: [...plank, { test: 'run_5k', value: 38, variant: null, tested_on: '2026-10-20' }] as CheckinFacts['tests'] }), '');
+  const c = cardFor('retest', base({ levelTests: ['plank_hold', 'run_5k'], tests: plank }));
+  assert.match(c.intro, /same tests as last time.*5 km is new/);
+  assert.doesNotMatch(cardFor('retest', base({ levelTests: ['run_5k'], tests: [] })).intro, /last time/);
+});
+
 test('test levels follow the plan engine targets; knee push-ups and rows reach Level 1 at most', () => {
   assert.equal(testLevel('pushup_max', 12, 'full', 'male'), 2);
   assert.equal(testLevel('pushup_max', 30, 'knee', 'male'), 1);
@@ -398,6 +440,7 @@ test('test levels follow the plan engine targets; knee push-ups and rows reach L
   assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }, { test: 'pullup_max', value: 0, variant: 'full' }], ['strength', 'running'], 'male'), { strength: 0 },
     'the weakest relevant test places a goal; a goal without a result keeps its own level');
   assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }], ['bodybuilding'], 'male'), { bodybuilding: 3 }, 'capped at 3');
+  assert.deepEqual(levelsFromTests([{ test: 'plank_hold', value: 60, variant: null }], ['running', 'mobility'], 'male', { running: 'none' }), { mobility: 1 }, 'a plank never moves a runner on');
 });
 
 test('answers turn into setting changes the engine already understands', () => {

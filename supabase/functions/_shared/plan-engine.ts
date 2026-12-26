@@ -391,10 +391,14 @@ export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kin
     if (t.heavy && older) return false;
     if (t.heavy && (!hasBarbell || !input.goals.some((g) => t.forGoals?.includes(g.goal) && levelOf(g) >= 2))) return false;
     if (t.id === 'pullup_max' && !hasBar) return false;
+    // Nobody who has never run is timed over 5 km on day one: the running plan starts them at one minute at a time.
+    if (t.id === 'run_5k' && !input.goals.some((g) => t.forGoals?.includes(g.goal) && levelOf(g) >= 1 && activeGoals.some((a) => a.goal === g.goal))) return false;
     if (t.id === 'sit_to_stand_30s') return input.ageYears >= CHAIR_STAND_AGE;
     if (t.id === 'plank_hold') return true;
     return activeGoals.some((g) => t.forGoals?.includes(g.goal) || t.forKinds?.includes(g.kind));
   });
+  // A plank or chair stands place nobody as a runner (levelsFromTests): without the 5 km there is no test to promise them.
+  if (!picked.some((t) => t.id === 'run_5k') && activeGoals.every((g) => g.goal === 'running' || g.goal === 'hyrox')) return [];
   return picked.slice(0, MAX_TESTS).map((t) => ({
     id: t.id,
     name: t.name,

@@ -190,4 +190,35 @@ The question was whether it works like a real coach every day. The rules were pl
 Permanent checks: `checkins.test.ts` plays 90 days for eight people; `coach_words_test.dart` and `today_test.dart` hold the app's side.
 
 Still not a coach: nobody sees the form, no real person has used it for a week, no coach or dietitian has read the rules, and the live AI's wording was not
-tested. Running gets advice but no week-to-week plan that builds distance. The monthly food check asks the same questions each time.
+tested. Running got advice but no week-to-week plan, and the monthly food check asked the same questions each time: both are answered in section 10.
+
+## 10. A running plan that builds, and a food talk that follows up (2026-12-26, live with release 1.2.7)
+
+**The running plan.** Eleven steps, from "run 1 minute, walk 2 minutes, 7 times" to 30 minutes without stopping, then one longer run a week up to what the
+person's session length allows. A step moves on after 2 or 3 finished runs. A run that was very hard, stopped by pain, cut short or missed never moves it on; a
+long break or repeated hard runs step it back. A rebuilt plan keeps the runner's place. No plan on a doctor's hold or in a pregnancy. The plan is in time, not
+distance; the kilometres shown are marked as a rough guess. The steps are coaching judgement, not a proven programme.
+
+**The guided run.** Warm-up walk, runs and walks by the clock with a sound and a buzz, pause, skip, end early without blame.
+
+**The food talk every 4 weeks.** How it went, what makes it hard most often, how the protein target feels, and one topic that changes. The answer names the
+obstacle they gave.
+
+Found on the way, and corrected:
+
+| Before | Now |
+|---|---|
+| Someone who had never run was given a timed 5 km on day one | Asked for once the plan has them running without stopping, and the coach says so. With no test left that can place a runner, none is promised |
+| A 20-second plank could move a non-runner up a running level | A plank says nothing about running |
+| An extra strength session landed on a weekday the person said they cannot train, and the day was marked "missed" | It stays on their days; an extra session is never "missed" |
+| A run day opened with lifting advice, arm circles and wall push-ups | Running advice and a runner's warm-up |
+| After a run: "0 sets, 0 reps, 0 moves", "keep the same weights" | Words for a run, no empty numbers |
+| "3 sessions in a real week still count" every Sunday | Four ways to say it, in turn |
+| A run ended early counted as a full one after leaving the session and coming back | It stays a short run until the session is finished |
+| Logging a past day answered behind the open sheet, and so did "Could not save" | The sheet says it itself |
+| The rest countdown, the set sheet and the session header ran off a small phone with large text | They fit |
+
+Checked: 12 weeks of a new runner, an experienced runner, a runner with no other goal, a doctor's hold and a runner for whom every run is too hard, on a throwaway backend; the screens on the emulator, not on a real phone.
+
+Still not a coach: nobody sees the form, no real person has used it for a week, no coach or dietitian has read the rules, and the live AI's wording is not tested.
+A plan with 2 days a week and running as the second goal has only a 20-minute add-on, no building plan.
