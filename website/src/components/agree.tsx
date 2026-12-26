@@ -25,7 +25,7 @@ export function Agree() {
           </li>
         ))}
       </ol>
-      <p className="mt-8 max-w-[52ch] text-[17px] leading-relaxed">You can skip any question. Your days, your goal and your food only change when you say yes.</p>
+      <p className="mt-8 max-w-[52ch] text-[17px] leading-relaxed">You can skip any question. Once your plan is made, your days, your goal and your food only change when you say yes.</p>
       <BadDay />
       </div>
     </section>

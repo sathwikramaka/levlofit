@@ -25,8 +25,7 @@ export function WeeksKept() {
       </ol>
       <div className="mt-14 grid gap-x-16 gap-y-6 text-[17px] leading-relaxed text-muted sm:mt-20 md:grid-cols-2">
         <p className="max-w-[52ch]">
-          You can miss one planned session in any week. One short week a month does not count against you: illness, travel and exams happen. Nothing goes back to zero because
-          of a bad day.
+          You can miss one planned session in any week. One short week a month does not count against you: illness, travel and exams happen. One missed day changes nothing in your plan.
         </p>
         <p className="max-w-[52ch]">
           Coming back is what counts. After a break the coach offers a lighter start, not a double session. There is no reward for eating less, losing weight faster or

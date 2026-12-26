@@ -1,8 +1,8 @@
 /** What the app refuses to do. Each line is a rule of the app or the privacy page, not a slogan. */
 const lines = [
   ["Promise you a body by a date.", "It shows what studies found and what your own numbers do."],
-  ["Change your plan behind your back.", "A change to your days, your goal or your food waits for your yes."],
-  ["Count a bad day against you.", "There is no daily streak to lose."],
+  ["Change your plan behind your back.", "Once your plan is made, a change to your days, your goal or your food waits for your yes."],
+  ["Make you pay for a missed day.", "Your plan stays as it is, and nothing extra is added the next day."],
   ["Pretend to be a person, or a doctor.", "It is software, and when something needs a doctor it says so."],
   ["Sell what it knows about you.", "You can delete your account at any time, and your plans, logs and photos go with it."],
 ] as const;
