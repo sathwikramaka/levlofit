@@ -30,6 +30,7 @@ import 'handbook.dart';
 import 'hybrid_rules.dart';
 import 'home_widget.dart';
 import 'icons.dart';
+import 'kept_sets.dart';
 import 'main.dart';
 import 'mark.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
@@ -336,13 +337,34 @@ class _DashboardState extends State<Dashboard> {
     super.dispose();
   }
 
+  /// A session started on an earlier day and never finished counts from its sets: what was done counts in full, and a day
+  /// someone trained is never shown as missed. A day they removed themselves was finished first, so it stays removed.
+  Future<void> _countLeftOpen(_Json plan, DateTime now) async {
+    final start = openSessionStart, day = unfinishedDay(start, now);
+    if (day == null) return;
+    unawaited(setSessionStart(null)); // at once, so a second load does not count it again
+    try {
+      if (!await sendKeptSets(_uid)) throw StateError('sets not sent');
+      final [sets, logs] = await Future.wait([
+        for (final table in const ['set_logs', 'workout_logs']) supabase.from(table).select('id').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1),
+      ]).timeout(const Duration(seconds: 8));
+      if (sets.isEmpty || logs.isNotEmpty) return;
+      final goal = _schedule(plan)[day.weekday]?['goal'] ?? ((plan['goals'] as List).first as Map)['goal'];
+      await supabase.from('workout_logs').insert({'user_id': _uid, 'performed_on': _iso(day), 'goal': goal}).timeout(const Duration(seconds: 8));
+    } catch (_) {
+      if (openSessionStart == null) await setSessionStart(start); // the next load tries again
+    }
+  }
+
   /// Everything the dashboard shows, from the server.
   Future<_Rows> _fetchRows(DateTime now) async {
+    unawaited(sendKeptSets(_uid)); // sets logged without a signal
     final [profile, latest] = await Future.wait([
       supabase.from('profiles').select('display_name, sex, birth_year, height_cm, weight_kg, equipment, equipment_items, injuries, health_flags, days_per_week, session_minutes, water_target_ml, avatar').eq('id', _uid).single(),
       supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(1).single(),
     ]).timeout(const Duration(seconds: 8)); // a dead network can hang far longer; then the saved copy opens instead
     final goals = ((latest['plan'] as _Json)['goals'] as List).cast<_Json>();
+    await _countLeftOpen(latest['plan'] as _Json, now);
     final results = await Future.wait<Object?>([
       supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when, coach_recommended, source').inFilter('goal', [for (final g in goals) g['goal']]),
       _proteinSources(latest['plan'] as _Json),
@@ -1326,5 +1348,5 @@ Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynami
 String offlineLine(DateTime savedAt, DateTime now) {
   final mins = math.max(1, now.difference(savedAt).inMinutes);
   final age = mins < 60 ? '$mins min' : mins < 48 * 60 ? '${mins ~/ 60} h' : '${mins ~/ (24 * 60)} days';
-  return 'No connection yet. Showing your plan as of $age ago. Logging needs a connection. Tap to retry.';
+  return 'No connection yet. Showing your plan as of $age ago. Only workout sets can be logged now. Tap to retry.';
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'home_widget.dart';
+import 'kept_sets.dart';
 import 'main.dart';
 import 'offline_cache.dart';
 import 'reminders.dart';
@@ -11,7 +12,10 @@ import 'reminders.dart';
 Future<void> signOutAndClearReminders() async {
   await Reminders.clearAll().catchError((_) {});
   await clearHomeWidget().catchError((_) {});
+  // Sets still waiting on the phone go with this last request, when there is a connection.
+  if (supabase.auth.currentUser?.id case final uid?) await sendKeptSets(uid);
   await clearOfflineRows();
+  await clearKeptSets();
   await supabase.auth.signOut();
 }
 
@@ -22,6 +26,7 @@ Future<void> signOutEverywhereOrLocally() async {
     await signOutAndClearReminders();
   } catch (_) {
     await clearOfflineRows();
+    await clearKeptSets();
     await supabase.auth.signOut(scope: SignOutScope.local).catchError((_) {});
   }
 }
@@ -69,6 +74,7 @@ Future<void> confirmAndDeleteAccount(BuildContext context) async {
   await Reminders.clearAll().catchError((_) {});
   await clearHomeWidget().catchError((_) {});
   await clearOfflineRows();
+  await clearKeptSets();
   // The user no longer exists server-side, so only clear the local session.
   await supabase.auth.signOut(scope: SignOutScope.local);
 }
