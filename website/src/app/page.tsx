@@ -51,7 +51,7 @@ export default function Home() {
       <section id="what" className="scene-dark" data-tone="dark" aria-labelledby="what-title">
         <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 sm:py-28">
           <h2 id="what-title" className="section-title max-w-[16ch]">
-            Training, food and a coach in one app.
+            A coach for your training and your food.
           </h2>
           <ul className="shots mt-10 sm:mt-16" tabIndex={0} aria-label="What the app does">
             {points.map(([picture, title, text, alt]) => (
