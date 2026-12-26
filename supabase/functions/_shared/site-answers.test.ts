@@ -23,3 +23,11 @@ test('the website shows the answers the coach gives', () => {
   if (process.env.WRITE) writeFileSync(file, text);
   assert.equal(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), text);
 });
+
+test('the questions the website quotes are the ones the app asks', () => {
+  const read = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
+  const app = ['app/lib/onboarding.dart', 'supabase/functions/_shared/talk.ts', 'supabase/functions/_shared/reviews.ts'].map(read).join('\n');
+  const quoted = [...read('website/src/components/agree.tsx').matchAll(/“([^”]+)”/g)].map((m) => m[1]);
+  assert.equal(quoted.length, 4);
+  for (const q of quoted) assert.ok(app.includes(`'${q}'`), q);
+});

@@ -59,6 +59,9 @@ export function DownloadSection() {
         <h2 id="download-title" className="font-display text-[clamp(44px,10.5vw,150px)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance">
           Start where you are
         </h2>
+        <p className="mt-8 max-w-[44ch] text-[19px] leading-[1.45] font-medium">
+          About ten short pages of questions, then you see your first week and can make it smaller before you start. You sign up with an email or Google.
+        </p>
         <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-2 lg:gap-20">
         <div>
         <h3 className="mb-6 text-[22px] font-bold">On Android</h3>

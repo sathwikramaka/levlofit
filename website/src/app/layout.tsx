@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   // Absolute addresses for share pictures (Handbook chapter images); the same host as the sitemap.
   metadataBase: new URL("https://levlofit.pages.dev"),
   title: { default: "Levlofit: a coach for training and Indian food", template: "%s | Levlofit" },
-  description: "A coach on your phone for training and Indian food. It checks your answers, builds your week, writes to you when it matters and says why.",
+  description: "A coach on your phone for training and Indian food. It asks about your life first, agrees a week you can keep, and helps you back in after a bad one.",
   // Google Search Console ownership (not a secret; removing it unverifies the property).
   verification: { google: "mNYHL42gAyyiz16vHkzh6sCTU7Veo6XpGa28k9r6aQM" },
 };

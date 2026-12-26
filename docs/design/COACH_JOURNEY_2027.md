@@ -60,7 +60,7 @@ someone types, and is not there in a workout, a question sheet or the chat; the 
 Risk: hidden or moved things are found less ([NN/g](https://www.nngroup.com/articles/hamburger-menus/)). Against it: the four daily pages stay named and visible, the coach's own
 questions stay on Today, and the plan page says what the robot is.
 
-**The website** needed no rebuild: it already opens with one promise and one button, and shows the week with the coach. Its
+**The website** kept its build, and its words were written before this research; they were gone through line by line on 2026-12-26 (section 7). Its
 Food and Progress pictures were retaken and the steps on its delete-account page changed; both go out with the app release. The opening film was
 recorded again the same day (robot, Levlofit AI, daily check-in, new bar), and the four coach answers on the home page now show the robot and its name.
 
@@ -78,3 +78,25 @@ No guilt, no pretending to be a person, no "I am proud of you" for weight lost o
 
 No real person has used this. The research is about people in studies, mostly not in India. Five people signing up while someone watches would tell more than
 another table.
+
+## 7. The website's words (2026-12-26)
+
+Owner question: were the website's lines written from this research? Mostly not. Each line on the home page was then held against it. "Read" and
+"extract" as above. Two pages could not be opened and rest on their abstracts: Szinay 2020 and Baretta 2019.
+
+| Line or part | Why it says that | Source |
+|---|---|---|
+| Opening: "It asks about your life first, agrees a week you can keep, and helps you back in after a bad one" (was: checks answers, builds the week, writes to you) | What the person gets, in the order a coach works: listen, agree, be there after a miss | Section 2; Milkman 2021 |
+| New part "You decide. It remembers.": four real questions, from the first plan to the month | Agreeing goal and tasks makes the relationship. In a trial on vegetables, having a choice helped; soft wording alone did not | Section 2; [choice trial, 2019](https://dare.uva.nl/id/34e1735f-5e50-4a10-813c-b8838575b8f1) (extract) |
+| New part "Never run? Start with one minute.": all eleven steps to scale | A clear first step, and feeling able. That the steps suit people is our own judgement, and the page says so | Teixeira 2012; Williams and French 2011 |
+| "The very first one is easy on purpose" | How it feels during it decides whether they come back | Rhodes and Kates 2015 |
+| "Miss a day": a short week is "Short, and fine", and "Coming back is what counts" (was: "Let off", "never tells you off") | The return counts, not the miss; words of guilt went | Milkman 2021 |
+| Questions first: do I have to be fit, will I get results, what does the AI see | Doubts answered before the download. No result is promised | [NN/g on trust](https://www.nngroup.com/articles/trustworthy-design/) (read; small studies of shops and services, not health apps) |
+| Download: what happens next, and that an account is needed | Say it before they give anything | NN/g, as above |
+| Kept as they were: the day, the week with the coach, the four answers, the live check, gym, kitchen, Handbook | They already show what the app does instead of praising it | Own judgement |
+
+Not used: gain against loss wording. A 2012 meta-analysis found a small gain for good news, a 2026 review of inactive adults found no clear advantage
+([Gallagher and Updegraff](https://link.springer.com/content/pdf/10.1007/s12160-011-9308-7.pdf), [2026 review](https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2026.1782478/full), extracts).
+Not said: the price. Low cost is among the things that bring people to a health app ([Szinay 2020](https://www.jmir.org/2020/5/e17572), abstract) and people leave
+sites that hide it (NN/g), but the PRD keeps the word "free" off the site. The owner decides.
+Not known: whether these words bring more people. Nobody has been watched reading them.

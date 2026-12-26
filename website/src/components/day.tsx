@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /** The three steps of a day, in the app's own words (app/lib/dashboard_today.dart). */
 const steps = [
-  ["Move", "Your planned session, or a short one", "The session is on the first screen, with last time’s weight beside it. On a rest day this step is the rest."],
+  ["Move", "Your planned session, or a short one", "The session is on the first screen, with last time’s weight beside it. The very first one is easy on purpose. On a rest day this step is the rest."],
   ["Eat", "Your planned meals, with protein in each", "You tick it when you have eaten well. It never asks you to stay under a number."],
   ["Recover", "Sleep, stretch, or say how today went", "Any one of them counts. The coach uses it to set tomorrow."],
 ] as const;

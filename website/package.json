@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "engine": "node -e \"require('fs').cpSync('../supabase/functions/_shared/plan-engine.ts', 'src/lib/plan-engine.ts')\"",
+    "engine": "node -e \"for (const f of ['plan-engine.ts', 'run-plan.ts']) require('fs').cpSync('../supabase/functions/_shared/' + f, 'src/lib/' + f)\"",
     "predev": "npm run -s engine",
     "dev": "next dev",
     "prebuild": "npm run -s engine",

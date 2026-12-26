@@ -3,8 +3,10 @@ import Link from "next/link";
 import { Answers } from "@/components/answers";
 import { DownloadSection, webAppUrl } from "@/components/download";
 import { Day } from "@/components/day";
+import { Agree } from "@/components/agree";
 import { Estimate } from "@/components/estimate";
 import { Hero } from "@/components/hero";
+import { RunSteps } from "@/components/run-steps";
 import { Shelf } from "@/components/shelf";
 import { TodayChapter } from "@/components/today-chapter";
 import { Week } from "@/components/week";
@@ -32,6 +34,14 @@ const kitchen = [
 
 const faqs = [
   [
+    "Do I have to be fit, or have a gym?",
+    "No. You start where you are: at home, in a hostel room or in a gym. The first session is easy on purpose, and you can make the week smaller before it begins.",
+  ],
+  [
+    "Will I get results?",
+    "Nobody can promise you that. What helps most people is training most weeks, adding a little over time and eating enough protein, and the app is built around those three. It shows you your own numbers, so you can judge for yourself.",
+  ],
+  [
     "Will it message me all day?",
     "No. Two messages a day unless you change it, from one to four. You choose which kinds, at what times, and the hours it must stay quiet. If you miss sessions and go silent, it stops writing.",
   ],
@@ -43,6 +53,10 @@ const faqs = [
   [
     "I have a health condition. Can I use it?",
     "Tell it when you sign up. Heart symptoms, pregnancy and conditions that limit exercise put a doctor’s visit first. With kidney disease it does not plan your meals at all: a renal dietitian should, and the app keeps your food diary to show them.",
+  ],
+  [
+    "What does the AI get to see?",
+    "What you type, your first name, your plan and a short summary of your logs. When you talk about food, also your allergies and the food-related health conditions you chose. In a chat it does not get your email, your photos or the weight you logged, though your calorie target gives a rough idea of it. The privacy page lists everything.",
   ],
   ["Can I delete my account?", "Yes, from the account menu at any time. Your profile, plans and logs are deleted with it."],
   ["Why is it not on the Play Store?", "We share the app straight from this website first. A store listing may follow."],
@@ -69,6 +83,7 @@ export default function Home() {
       <Week />
       <Answers />
       <Estimate />
+      <Agree />
 
       <section id="gym" className="scene-dark" data-tone="dark" aria-labelledby="gym-title">
         <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-36">
@@ -89,6 +104,8 @@ export default function Home() {
           <p className="mt-12 max-w-[60ch] text-[14px] leading-relaxed text-muted">Sample account. Exercise animations by AscendAPI (ExerciseDB).</p>
         </div>
       </section>
+
+      <RunSteps />
 
       <section id="food" className="py-24 sm:py-36" aria-labelledby="food-title">
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
