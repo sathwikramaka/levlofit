@@ -8,6 +8,8 @@ money or decision. Nothing here has been sent to Google.
 - `tools/build_play.sh` builds the signed bundle (`app/build/app/outputs/bundle/release/app-release.aab`). It is the same app
   without the in-app updater: Play allows updates through Play only, and the permission to install apps
   (`REQUEST_INSTALL_PACKAGES`) is not allowed for an app that updates itself. The script stops when either is still inside.
+- Checked 2026-12-27: signed with the same certificate as the live app, version code 10034. On the emulator the same build as an APK went over the
+  released 1.2.9, opened to the welcome page and no longer holds the install permission. Not yet run on a real phone or signed in, and never uploaded.
 - It targets Android 16 (API 36), which Play has required for new apps since 31 August 2026.
 - Privacy policy and delete-account page: `levlofit.pages.dev/privacy` and `/delete-account`. Answers for the data form:
   `PLAY_DATA_SAFETY_DRAFT.md`.
