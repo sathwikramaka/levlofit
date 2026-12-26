@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-27: Android 1.3.0 (build 35), a whole day logged without a signal, and the full website without the Handbook (owner-approved: save to GitHub, merge 83, release with every older version asked to update)
+
+- Released from `levlo/website-rich` at `3ae870d` (pull request 83) after all GitHub checks passed; version bump `b143596`. No database or server function change, no new data to the AI provider.
+- Published with `tools/release_android.sh`: `levlofit-1.3.0.apk`, SHA-256 `daedbe34fa0e301698744036e30d5c88aa84ab7d26ab654754a27502db4b25cf`. The live download, `/version.json`, the GitHub release v1.3.0 and the build are the same file. `min_build` and the `MIN_APP_BUILD` secret are 35, so every older version is told to update.
+- Website: the full home page is back without the Handbook (the owner found the short one of 1.2.9 empty), with a first week, a bad-day plan, a move a day, five things the app will not do, a download button always in reach and a code to scan from a computer. Reasons: `docs/design/COACH_JOURNEY_2027.md` section 8.
+- New for users: without a signal a finished workout, how it went, check-ins, planned meals, water and ticks are kept on the phone and sent later; signing out asks first when something still waits; pages no longer go blank while they reload.
+- Checked before: 1,031 app tests, 259 server tests, 8 tools tests, website lint, types and build; the page at four widths, dark, without JavaScript and with reduced motion. On the emulator a 1.3.0 file went over 1.2.9: the stored data stayed and it opens.
+- Checked live: seven addresses answer 200, an old Handbook address redirects, the home page and the web app are the ones from this build; the live check and the bad-day plan were used at phone and desktop width without errors. On the emulator the x86_64 file of this release went over 1.2.9 and starts.
+- Not checked: a real phone, a signed-in live account, the live first model, and a real person reading the website. No trainer, dietitian or doctor has read the rules.
+
 ## 2026-12-27: Android 1.2.9 (build 34), workouts that hold without a signal, and the short website (owner-approved: save to GitHub, merge 82, release with every older version asked to update)
 
 - Released from `levlo/polish-129` at `2a2df69` (pull request 82) with 11 of 12 GitHub checks passed and the twelfth, a second run of the app tests on the same code, still running; version bump `3013d5b`. No database or server function change, no new data to the AI provider.
