@@ -2,6 +2,16 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-26: Android 1.2.6 (build 31), the coach that keeps its word every day, with the website, coach-chat (function list version 114) and generate-plan (71) (owner-approved: pull request, both deploys, release with every older version asked to update, GitHub release, merge 77)
+
+- Released from `levlo/coach-journey` at `fad3525` (pull request 77) after all 12 GitHub checks passed; version bump `cddd2eb`. No database change.
+- Order: the two functions first, because the app no longer has its own "Try fewer days" card and the coach's question replaces it. Before the deploy the live code equalled release 1.2.5; afterwards all 25 downloaded live files equal the commit, and signed-out calls answer 401.
+- Published with `tools/release_android.sh`: `levlofit-1.2.6.apk`, SHA-256 `d2a9f262bb03a6f8aa49cc66dedb37bb873edcb97adc0f017c0ab47c7fe89dd3`. The live download, `/version.json`, the GitHub release v1.2.6 and the build are the same file. `min_build` and the `MIN_APP_BUILD` secret are 31, so every older version is told to update.
+- New for users: a lighter session after a bad night with "Full session" one tap away; the workout opens at the coach's weight and answers a set far off; a fitting sentence after a workout; weigh-ins answered with the trend; a smaller plan offered after two short weeks and the day back later; advice that does not repeat; some soreness once no longer stops progress. List: `docs/content/ONBOARDING_COACH_AUDIT.md`, section 9.
+- Checked before: 974 app tests, 622 server and document tests, 249 plan checks; nine made-up people for up to 18 weeks on a throwaway backend; the changed screens on the emulator.
+- Checked live: nine addresses answer 200 and the six film files equal the repository. The public file has the same signing certificate as 1.2.5 and a higher version code. The emulator needs another processor type, so there the x86_64 file of the same release build was installed fresh and starts; installing over 1.2.5 was not tried.
+- Not checked: a real phone, a live account, Google sign-in, how the live AI words its answers, and the short message after logging a past day in the calendar. No dietitian or coach has read the rules.
+
 ## 2026-12-26: Android 1.2.5 (build 30), the coach that knows the person, with the website, coach-chat (function list version 112) and generate-plan (69) (owner-approved: commit and push, release with every older version asked to update, GitHub release, both deploys, merge 76)
 
 - Released from `levlo/coach-journey` at `da6701e` after all 12 GitHub checks passed; version bump `54d6ec5`. No database change.

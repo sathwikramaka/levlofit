@@ -90,4 +90,19 @@ void main() {
     await tester.pump();
     expect(find.textContaining('physiotherapist or doctor'), findsOneWidget);
   });
+
+  testWidgets('a session logged today is already filled in, and an answer given before stays', (tester) async {
+    CheckIn? saved;
+    Future<void> open(CheckIn? initial) => tester.pumpWidget(MaterialApp(home: Scaffold(body: CheckInSheet(key: UniqueKey(), initial: initial, trained: true, onSave: (a) async => saved = a))));
+    bool on(String label) => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label).first).selected;
+    await open(null);
+    expect(on('Trained'), isTrue);
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(saved, isNull, reason: 'what the coach filled in is not an answer');
+    await open({'workout': 'partly'});
+    expect(on('Trained'), isFalse);
+    expect(saved, isNull, reason: 'nothing is saved without a tap');
+  });
 }

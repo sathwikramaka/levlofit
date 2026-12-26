@@ -111,7 +111,9 @@ class _CalendarScreenState extends State<_CalendarScreen> {
         final existing = await supabase.from('workout_logs').select('id').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1);
         if (existing.isEmpty) await supabase.from('workout_logs').insert({'user_id': _uid, 'performed_on': _iso(day), 'goal': goal['goal']});
       }
-      if (mounted) setState(() => _records.putIfAbsent(day, _DayRecord.new).trained = !done);
+      if (!mounted) return;
+      setState(() => _records.putIfAbsent(day, _DayRecord.new).trained = !done);
+      if (!done) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_weekdayNames[day.weekday - 1]} is logged, and it counts. Add how it went, so I can plan from it.')));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
     }

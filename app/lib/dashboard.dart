@@ -36,7 +36,7 @@ import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
 import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'offline_cache.dart';
 import 'onboarding.dart';
-import 'progression.dart' show Pain, fewerDaysOffer, LiftProgress, liftProgress, painFromNotes, painNote, setLabel, welcomeBack;
+import 'progression.dart' show Pain, LiftProgress, liftProgress, painFromNotes, painLately, painNote, setLabel, welcomeBack;
 import 'reminders.dart';
 import 'level.dart';
 import 'level_up.dart';
@@ -406,9 +406,8 @@ class _DashboardState extends State<Dashboard> {
     final rows = (results[0] as List).cast<_Json>();
     final logs = (results[2] as List).cast<_Json>();
     _logged = {for (final r in logs) DateTime.parse(r['performed_on'] as String)};
-    // Pain in a session of the last 7 days: Today then gives no advice about training harder or lighter.
-    profile['recent_pain'] = logs.any((r) =>
-        const {Pain.mild, Pain.stopped}.contains(painFromNotes(r['notes'] as String?)) && now.difference(DateTime.parse(r['performed_on'] as String)).inDays <= 7);
+    // Then Today gives no advice about training harder or lighter.
+    profile['recent_pain'] = painLately([for (final r in logs) (day: DateTime.parse(r['performed_on'] as String), rpe: null, pain: painFromNotes(r['notes'] as String?))], now);
     _planSince = DateTime.tryParse((latest['created_at'] as String?) ?? '')?.toLocal(); // older offline copies lack it: no offer
     _minutes = {for (final r in logs) if (r['duration_min'] != null) DateTime.parse(r['performed_on'] as String): r['duration_min'] as int};
     _goalByDay = {for (final r in logs) if (r['goal'] != null) DateTime.parse(r['performed_on'] as String): r['goal'] as String};
@@ -486,12 +485,15 @@ class _DashboardState extends State<Dashboard> {
   /// What the coach messages may use (coach_nudges.dart): last week, this one and the next, and what is logged so far.
   Future<NudgeFacts> _nudgeFacts(_Data d, ReminderPrefs settings) async {
     final now = DateTime.now(), today = _day(now), monday = _monday(now);
-    final [sets as List, food as List, water as List, raised as List, you as _Json] = await Future.wait<dynamic>([
+    final [sets as List, food as List, water as List, raised as List, you as _Json, light as List, tonight as Map?, before as Map?] = await Future.wait<dynamic>([
       supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', _uid).order('performed_on', ascending: false).limit(300),
       supabase.from('food_log').select('day, meal').eq('user_id', _uid).order('day', ascending: false).limit(30),
       supabase.from('water_intake').select('ml').eq('user_id', _uid).gte('taken_at', today.toUtc().toIso8601String()),
       supabase.from('coach_checkins').select('kind, reason, created_at, answered_at, dismissed_at').eq('user_id', _uid).order('created_at', ascending: false).limit(100),
       supabase.from('profiles').select('body_type, daily_activity, sleep_hours').eq('id', _uid).single(),
+      supabase.from('session_changes').select('day').eq('user_id', _uid).eq('kind', 'lighter').eq('status', 'confirmed').gte('day', _iso(today)),
+      supabaseCheckIns.load(_iso(today)),
+      supabaseCheckIns.load(_iso(DateTime(today.year, today.month, today.day - 1))),
     ]);
     final noTraining = d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
@@ -522,6 +524,11 @@ class _DashboardState extends State<Dashboard> {
       // Fixed water reminders chosen: the coach adds none.
       waterTarget: settings.waterEveryH != null ? 0 : waterTarget(d.profile),
       short: (d.input['sessionMinutes'] as int? ?? 60) > starterMinutes,
+      easy: {
+        for (final r in light) DateTime.parse(r['day'] as String),
+        if (roughDay(before?.cast()) != null) today,
+        if (roughDay(tonight?.cast()) != null) DateTime(today.year, today.month, today.day + 1),
+      },
       noTraining: noTraining,
     );
   }
@@ -962,77 +969,6 @@ class _WeekBars extends StatelessWidget {
           bar('Active', '$minutes of $minutesTarget minutes', minutes / minutesTarget, progressColor(context)),
         ]),
       ),
-    );
-  }
-}
-
-/// The fewer-days offer (progression.dart fewerDaysOffer): the person decides; nothing changes until they tap Switch.
-/// "Keep" hides it for four weeks on this phone for this plan (keyed by the plan's build time, so a new plan asks afresh).
-class _FewerDaysCard extends StatefulWidget {
-  const _FewerDaysCard({required this.planned, required this.planSince, required this.offer, required this.onChanged});
-  final int planned;
-  final DateTime planSince;
-  final ({int suggested, List<int> perWeek}) offer;
-  final VoidCallback onChanged;
-
-  static String _key(DateTime planSince) => 'fewer_days_kept:${planSince.toUtc().toIso8601String()}';
-  static bool dismissed(DateTime planSince) {
-    final at = DateTime.tryParse(prefs.getString(_key(planSince)) ?? '');
-    return at != null && DateTime.now().difference(at).inDays < 28;
-  }
-
-  @override
-  State<_FewerDaysCard> createState() => _FewerDaysCardState();
-}
-
-class _FewerDaysCardState extends State<_FewerDaysCard> {
-  bool _busy = false;
-  bool _hidden = false;
-
-  Future<void> _switch() async {
-    setState(() => _busy = true);
-    try {
-      // Same path as Protocol: the profile setting, then a rebuilt plan (the old plan stays in history).
-      await supabase.from('profiles').update({'days_per_week': widget.offer.suggested}).eq('id', supabase.auth.currentUser!.id);
-      await supabase.functions.invoke('generate-plan');
-      widget.onChanged();
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not change your plan. Check your connection and try again.')));
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_hidden) return const SizedBox.shrink();
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final o = widget.offer;
-    final weeks = o.perWeek.join(', ');
-    return _Tile(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Try ${o.suggested} training ${o.suggested == 1 ? 'day' : 'days'} a week?', style: t.titleMedium),
-        const SizedBox(height: 4),
-        Text('The last three weeks you trained $weeks days, and your plan has ${widget.planned}. A plan that fits your week is '
-            'easier to keep, and you can add days again in Your plan at any time.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        const SizedBox(height: 6),
-        Row(children: [
-          TextButton(
-            onPressed: _busy
-                ? null
-                : () {
-                    prefs.setString(_FewerDaysCard._key(widget.planSince), DateTime.now().toIso8601String());
-                    setState(() => _hidden = true);
-                  },
-            child: Text('Keep ${widget.planned}'),
-          ),
-          const Spacer(),
-          FilledButton(onPressed: _busy ? null : _switch, child: Text(_busy ? 'Updating…' : 'Switch to ${o.suggested}')),
-        ]),
-      ]),
     );
   }
 }

@@ -9,9 +9,9 @@ final monday = DateTime(2027, 1, 4);
 DateTime at(int day, [int h = 0, int m = 0]) => DateTime(2027, 1, 4 + day, h, m);
 const NudgeSession strength = (name: 'Strength', first: 'Squat', last: '40 kg × 8');
 
-NudgeFacts facts({String? name = 'Asha Rao', Set<int> logged = const {}, int? active, bool noTraining = false, bool sessions = true, Set<String> eaten = const {}, int waterMl = 0, int? weighIn, Map<int, Map<String, String>> meals = const {}, int since = -1, String? best, Set<int> questions = const {}, TimeOfDay workoutAt = const TimeOfDay(hour: 18, minute: 0)}) => (
+NudgeFacts facts({String? name = 'Asha Rao', Set<int> logged = const {}, int? active, bool noTraining = false, bool sessions = true, NudgeSession session = strength, Set<int> easy = const {}, Set<String> eaten = const {}, int waterMl = 0, int? weighIn, Map<int, Map<String, String>> meals = const {}, int since = -1, String? best, Set<int> questions = const {}, TimeOfDay workoutAt = const TimeOfDay(hour: 18, minute: 0)}) => (
       name: name,
-      sessions: {if (sessions) for (final d in [0, 2, 4, 7, 9, 11]) at(d): strength},
+      sessions: {if (sessions) for (final d in [0, 2, 4, 7, 9, 11]) at(d): session},
       logged: {for (final d in logged) at(d)},
       questions: {for (final d in questions) at(d)},
       short: true,
@@ -24,12 +24,20 @@ NudgeFacts facts({String? name = 'Asha Rao', Set<int> logged = const {}, int? ac
       eaten: eaten,
       waterMl: waterMl,
       waterTarget: 2500,
+      easy: {for (final d in easy) at(d)},
       noTraining: noTraining,
     );
 NudgePrefs prefs({int perDay = 2, int from = 7, int to = 22, Set<NudgeKind> off = const {}}) => (off: off, times: const {}, perDay: perDay, from: from, to: to);
 List<NudgeKind> on(List<Nudge> l, int day) => [for (final n in l) if (n.at.day == 4 + day) n.kind];
 
 void main() {
+  test('a message never says the opposite of the session: a lighter day, or the next weight ready', () {
+    String workout(NudgeFacts f) => planNudges(f, prefs(perDay: 4), at(0, 6)).firstWhere((n) => n.kind == NudgeKind.workout).body;
+    expect(workout(facts(logged: {-2}, easy: {0})), contains('One set fewer'));
+    expect(workout(facts(logged: {-2}, session: (name: 'Strength', first: 'Squat', last: '40 kg × 12'))), contains('Your numbers for today are ready.'));
+    expect(workout(facts(logged: {-2}, session: (name: 'Strength', first: 'Push-up', last: '14 reps'))), contains('Your numbers for today are ready.'));
+  });
+
   test('a training day has the morning plan and the workout, with their name, session and last result', () {
     final l = planNudges(facts(), prefs(), at(0, 6));
     expect(on(l, 0), [NudgeKind.morning, NudgeKind.workout]);

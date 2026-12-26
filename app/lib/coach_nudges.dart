@@ -88,6 +88,7 @@ typedef NudgeFacts = ({
   int waterMl,
   int waterTarget,
   bool short, // the session is longer than the 25-minute one, so that can be offered
+  Set<DateTime> easy, // days with a lighter session: set by the coach, or after a bad check-in the evening before
   bool noTraining, // medical hold, pregnancy or recent pain: nothing about training
 });
 
@@ -270,12 +271,16 @@ List<Nudge> planNudges(NudgeFacts f, NudgePrefs p, DateTime now, {int days = 7, 
                 : '${session.first} first. Last time: ${session.last}.';
 
     if (session != null && w != null) {
-      final how = missed >= 2
+      // Every set at 12 or more: the app has the next weight ready, so this names none.
+      final ready = int.parse(RegExp(r'(\d+)(?: reps)?$').firstMatch(session.last ?? '0')?.group(1) ?? '0') >= 12;
+      final how = missed >= 2 || f.easy.contains(day)
           ? ' One set fewer on each move is enough today.'
           : f.logged.isEmpty && session.last == null
               ? ' Easy on purpose: it shows your coach where you start.'
               : session.last == null
                   ? ''
+                  : ready
+                  ? ' Your numbers for today are ready.'
                   : pick([' Match it, then try one more rep.', ' Same weight, cleaner reps counts too.', ' Beat it only if the form holds.']);
       add(NudgeKind.workout, hi('ready to train?'), '${both ? ask : ''}${start ?? 'Your moves are ready.'}$how${both ? weigh : ''}',
           time: w, buttons: ['start', if (f.short) 'short']);

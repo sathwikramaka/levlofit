@@ -10,10 +10,10 @@
 //   screen. The first food talk belongs to the intake (owner request 2026-12-23), so it does not use up its day.
 // - Questions are written here, never by the model. Answers are checked here before anything is saved.
 // All thresholds are Levlofit coaching rules (Encyclopedia doc 01, sections 1, 3 and 7), not sourced cut-offs.
-import { UNWELL as UNWELL_TALK } from './swap.ts';
+import { MOVES, UNWELL as UNWELL_TALK } from './swap.ts';
 import { HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
 import { restrictedMentions, restrictedTerms, weeklyTrendPct } from './coach-context.ts';
-import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult } from './reviews.ts';
+import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult, startedOn } from './reviews.ts';
 import { appetiteTip, isTalk, isTalkAnswer, remembered, TALK_AGAIN, TALK_START, talkCard, talkReply } from './talk.ts';
 
 export const CHECKIN_KINDS = [
@@ -31,6 +31,7 @@ const PRIORITY: CheckinKind[] = [
 export const DAY_MS = 864e5;
 export const OPEN_DAYS = 7; // an unanswered check-in older than this is closed and the rules run again
 export const WEEK_ONE_WORKOUTS = 3;
+export const WEEK_ONE_UNTIL_DAYS = 14; // later it is not their first week any more, and the weekly review asks
 export const EXTRAS_WORKOUTS = 6;
 export const EXTRAS_WEIGH_INS = 2;
 export const RETEST_SESSIONS = 12; // about every 4 weeks at 3 sessions a week (doc 01: re-test every 4 to 8 weeks)
@@ -107,7 +108,7 @@ export interface CheckinFacts {
   foodDays: { day: string; kcal: number; proteinG: number; entries: number }[];
   proteinOld?: boolean; // the plan's protein target is from an older rule (plan-change.ts, proteinOutdated)
   daily: { day: string; workout: string | null; sleep: number | null; energy: number | null; food?: string | null; soreness?: number | null }[];
-  tests: { test: string; tested_on: string }[];
+  tests: { test: string; tested_on: string; value?: number | null; variant?: string | null }[];
   past: PastCheckin[];
   // What the person already told us about themselves (profiles), so a card never asks it again. Absent: unknown.
   // How they eat, for the food talk. Absent: unknown. [conditions]: Build my plate's health conditions.
@@ -131,6 +132,12 @@ const ms = (d: string) => Date.parse(d.length === 10 ? `${d}T00:00:00Z` : d);
 const dayOf = (at: string) => (at.length === 10 ? at : new Date(ms(at) + 5.5 * 36e5).toISOString().slice(0, 10));
 const daysBetween = (a: string, b: string) => Math.round((ms(dayOf(b)) - ms(dayOf(a))) / DAY_MS);
 const PAIN = /pain: (mild|stopped)/;
+/** Nothing may push: pain stopped a session in the last 7 days, or soreness or pain in 2 of the last 3. Once is normal. The app's painLately (progression.dart). */
+function painLately(f: CheckinFacts): boolean {
+  const past = [...f.workouts].sort((a, b) => b.day.localeCompare(a.day)), week = (w: { day: string }) => daysBetween(w.day, f.today) <= 7;
+  const sore = past.slice(0, 3).filter((w) => PAIN.test(w.notes ?? ''));
+  return past.some((w) => /pain: stopped/.test(w.notes ?? '') && week(w)) || (sore.length >= 2 && week(sore[0]));
+}
 
 function lastRaised(past: PastCheckin[], kind: CheckinKind): PastCheckin | null {
   return past.filter((p) => p.kind === kind).sort((a, b) => ms(b.created_at) - ms(a.created_at))[0] ?? null;
@@ -272,27 +279,32 @@ export function triggered(all: CheckinFacts): Due[] {
 
   // Stopped logging: nothing logged for about 3 planned sessions; at most 2 nudges per silence.
   const answeredDays = f.daily.filter((d) => d.workout !== null).map((d) => d.day);
-  const lastActivity = [planDay, ...workouts.map((w) => w.day), ...answeredDays].sort().at(-1)!;
+  const lastTrained = [startedOn(f), ...workouts.map((w) => w.day), ...answeredDays].sort().at(-1)!;
+  // Someone who answered a question has been heard from: "I have not heard from you" the day after a review was untrue
+  // (90-day walk, 2026-12-26). A rebuilt plan gives a fresh start, but the two nudges count from the last training.
+  const lastActivity = [planDay, lastTrained, ...(n ? f.past.flatMap((p) => (p.answered_at ? [dayOf(p.answered_at)] : [])) : [])].sort().at(-1)!;
   const gap = daysBetween(lastActivity, f.today);
   const gapNeed = missedGapDays(f.daysPerWeek);
   if (gap >= gapNeed) {
-    const nudges = f.past.filter((p) => p.kind === 'stopped_logging' && ms(p.created_at) > ms(lastActivity) + DAY_MS - 1).sort((a, b) => ms(b.created_at) - ms(a.created_at));
+    const nudges = f.past.filter((p) => p.kind === 'stopped_logging' && ms(p.created_at) > ms(lastTrained) + DAY_MS - 1).sort((a, b) => ms(b.created_at) - ms(a.created_at));
     if (nudges.length < MAX_NUDGES && (!nudges[0] || daysBetween(nudges[0].created_at, f.today) >= gapNeed)) {
       out.set('stopped_logging', n === 0 ? 'Your first session is still waiting for you.' : 'I have not heard from you for a little while.');
     }
   }
 
   // Fewer sessions than planned for 3 full weeks (the plan-fit rule), asked once a month at most.
-  const per = fewerSessionsWeeks(f);
-  if (per && cooled(f, 'fewer_sessions')) out.set('fewer_sessions', `You logged ${per.join(', ')} sessions in the last 3 weeks; the plan has ${f.daysPerWeek}.`);
+  // Not while they are away (the coach is quiet then), and not when a review just made the same offer.
+  const per = fewerSessionsWeeks(f), offered = f.past.some((p) => p.answers?.offered === 'fewer_days' && daysBetween(p.created_at, f.today) < 28);
+  if (per && !offered && daysBetween(lastTrained, f.today) <= 10 && cooled(f, 'fewer_sessions')) out.set('fewer_sessions', `You logged ${per.join(', ')} sessions in the last 3 weeks; the plan has ${f.daysPerWeek}.`);
 
   // Stall: a lift with no new best across its last 6 sessions, or the weight trend off its aim for 3 weeks.
   if (!f.medicalHold && cooled(f, 'stall')) {
     const stuck = stalledLifts(f.lifts, f.today);
     const changed = lastFoodOffer(f.past); // a review just changed the food: two weeks to see what it does
     const offAim = weightOffAim(f) && !(changed && daysBetween(changed, f.today) < FOOD_WAIT_DAYS);
-    if (stuck.length) out.set('stall', `No new best on ${stuck.length === 1 ? 'one lift' : `${stuck.length} lifts`} across their last ${STALL_SESSIONS} sessions.`);
-    else if (offAim) out.set('stall', `Your weight trend has not moved toward your ${weightDirection(f.weightGoal)} aim for 3 weeks of weigh-ins.`);
+    // Someone who came to change their weight hears about that first; a lift that stands still can wait three weeks.
+    if (offAim) out.set('stall', `Your weight trend has not moved toward your ${weightDirection(f.weightGoal)} aim for 3 weeks of weigh-ins.`);
+    else if (stuck.length) out.set('stall', `No new best on ${stuck.length === 1 ? 'one lift' : `${stuck.length} lifts`} across their last ${STALL_SESSIONS} sessions.`);
   }
 
   // Food off target: 5 full logged days in the last 14 under 70% of the energy or protein target.
@@ -307,7 +319,7 @@ export function triggered(all: CheckinFacts): Due[] {
   if (review) out.set(review.kind, review.reason);
 
   // Setup questions, each asked once: after 3 workouts, after the first food log, after 6 workouts and 2 weigh-ins.
-  if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one')) out.set('week_one', `You have logged ${n} workouts.`);
+  if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one') && daysBetween(startedOn(f), f.today) <= WEEK_ONE_UNTIL_DAYS && !f.past.some((p) => isReview(p.kind))) out.set('week_one', `You have logged ${n} workouts.`);
 
   const planAge = daysBetween(planDay, f.today);
   // Two "Not now" in a row: the setup questions wait 3 days.
@@ -421,15 +433,48 @@ const TESTS: Record<string, Question> = {
 };
 export const TEST_IDS = ['pushup_max', 'pullup_max', 'squat_bw_ctrl', 'sit_to_stand_30s', 'plank_hold', 'run_5k'] as const;
 
-function testQuestions(levelTests: string[]): Question[] {
+const TEST_NAMES: Record<string, [string, string]> = { // as said in a sentence, and the unit
+  pushup_max: ['push-ups', ''], pullup_max: ['pull-ups', ''], squat_bw_ctrl: ['squats', ''], sit_to_stand_30s: ['chair stands', ''], plank_hold: ['plank', ' seconds'], run_5k: ['5 km', ' minutes'],
+};
+const lastResult = (had: CheckinFacts['tests'] | undefined, test: string) => (had ?? []).filter((t) => t.test === test && t.value != null).sort((a, b) => b.tested_on.localeCompare(a.tested_on))[0];
+/** What the re-test shows against the last one, test by test. Another version of a move is another test, so it is not compared. */
+export function testChange(now: Effects['tests'], had: CheckinFacts['tests'] | undefined): string {
+  const said = now.flatMap((t) => {
+    const before = lastResult(had, t.test), [name, unit] = TEST_NAMES[t.test];
+    if (!before || (before.variant ?? null) !== t.variant) return [];
+    const v = Number(before.value), better = t.test === 'run_5k' ? t.value < v : t.value > v;
+    return [{ better, text: t.value === v ? `${name} the same (${v}${unit})` : `${name} ${v} to ${t.value}${unit}` }];
+  });
+  if (!said.length) return 'Written down. We compare with it at the next test, after about 12 sessions.';
+  const line = `Since your last test: ${said.map((s) => s.text).join(', ')}.`, up = said.filter((s) => s.better).length;
+  return up ? `${line} ${up === said.length ? 'You are getting stronger, and here is the proof.' : 'That is real progress.'} Keep going; we test again after about 12 sessions.`
+    : `${line} One test on one day says little: sleep, food and a hard week all show. Your logged sessions count more, and we test again after about 12 of them.`;
+}
+
+function testQuestions(levelTests: string[], had?: CheckinFacts['tests']): Question[] {
   const ids = TEST_IDS.filter((t) => levelTests.includes(t));
   const qs: Question[] = [];
   for (const id of ids.length ? ids : ['pushup_max', 'plank_hold'] as const) {
-    qs.push(TESTS[id]);
+    const before = lastResult(had, id);
+    qs.push(before ? { ...TESTS[id], help: `Last time: ${before.value}${TEST_NAMES[id][1]}. ${TESTS[id].help}` } : TESTS[id]);
     if (id === 'pushup_max') qs.push(TESTS.pushup_variant);
     if (id === 'pullup_max') qs.push(TESTS.pullup_variant);
   }
   return qs;
+}
+
+/** The stall answers of the last 12 weeks: the lighter week is offered once, and each later answer is another one. */
+const stallsBefore = (past: PastCheckin[] | undefined, today: string | undefined) => (past ?? []).filter((p) => p.kind === 'stall' && p.answered_at && !!today && daysBetween(p.answered_at, today) < 84);
+/** One change for the lift that stands still, by name when we know it; without a load there is no weight to take off. */
+function stuckLift(f: CheckinFacts | undefined): string {
+  const stuck = f ? stalledLifts(f.lifts, f.today) : [], id = stuck[0], name = MOVES[id]?.label ? `"${MOVES[id].label}"` : 'the move that stands still';
+  const loaded = !id || f!.lifts.some((l) => l.exercise === id && (l.kg ?? 0) > 0);
+  const ideas = [
+    `For the next 3 weeks, do ${name} first in the session, while you are fresh, and rest a full 3 minutes between its sets.`,
+    loaded ? `On ${name}, take about 10% off the weight and build back up over 3 weeks. Many people pass their old best that way.` : `On ${name}, go slower: 3 seconds down and a short stop at the bottom. Fewer reps are fine; they do more.`,
+    `Give ${name} one more set in each session, for the next 3 weeks.`,
+  ];
+  return ideas[stallsBefore(f?.past, f?.today).length % ideas.length];
 }
 
 /** The card for a kind: its title, one line on why it helps, and its questions (built here, never by the model). */
@@ -453,7 +498,7 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
 }
 
 /** What a card is drawn from. Tests and the AI brief leave parts out; the reviews then ask without them. */
-type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget'>;
+type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget' | 'tests' | 'pace'>;
 const POWDER_QUESTION: Question = { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true };
 /** A condition, a medical hold or pregnancy: powder and a protein target are for their doctor, so neither is asked. */
 const foodHealth = (f: Partial<CheckinFacts>) => Boolean(f.medicalHold || f.pregnant || f.food?.conditions.length);
@@ -488,7 +533,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
         intro: kind === 'level_test'
           ? 'About 10 minutes, as part of today’s session: warm up, then do each test once and rest 2 to 3 minutes between them. Your plan starts from what you can do, not from a guess.'
           : 'The same tests as last time, done the same way, so the change is real. Warm up first and rest 2 to 3 minutes between tests.',
-        questions: testQuestions(f.levelTests),
+        questions: testQuestions(f.levelTests, kind === 'retest' ? f.tests : undefined),
       };
     case 'week_one':
       return {
@@ -516,7 +561,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
           ...(foodHealth(f) || foodAnswers(f.past ?? []).powder ? [] : [POWDER_QUESTION]),
         ],
       };
-    case 'extras_body':
+    case 'extras_body': {
       if (reason === START_POINT) {
         return {
           kind, title: 'Where you start', intro: f.pregnant ? 'In a few weeks you will want to see how far you came. It is optional, and no AI sees it.' : 'In a few weeks you will want to see how far you came. Both are optional, and no AI sees them.',
@@ -526,15 +571,18 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
           ],
         };
       }
+      const measured = (f.past ?? []).some((p) => p.answered_at && typeof p.answers?.waist === 'number' && !!f.today && daysBetween(p.answered_at, f.today) < 21);
       return {
-        kind, title: 'Ready for more?', intro: 'Two optional things that sharpen your plan.',
+        kind, title: 'Ready for more?', intro: measured ? 'You have found your rhythm. One optional thing.' : 'Two optional things that sharpen your plan.',
         questions: [
-          { id: 'waist', text: 'Waist at the navel', type: 'number', unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. For Indians it tracks health risk better than weight alone.' },
+          ...(measured ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. For Indians it tracks health risk better than weight alone.' }]),
           { id: 'extra_goal', text: 'Add an extra goal beside your main one?', type: 'choice', options: [yes('yes', 'Yes, show me'), yes('no', 'Not now')], optional: true },
         ],
       };
+    }
     case 'stall': {
       // Falling while the plan adds food is not a stall: a coach asks about eating, and sends it to a doctor if that is not it.
+      const lift = reason?.startsWith('No new best') && !f.medicalHold && !f.pregnant && !(f.past ?? []).some((p) => p.answers?.offered === 'lighter_week' && !!f.today && daysBetween(p.created_at, f.today) < 42) && !stallsBefore(f.past, f.today).some((p) => p.answers?.offered === 'lighter_week');
       const falling = weightDirection(f.weightGoal) === 'gain' && !!f.weights && !!f.today && (stallTrend({ weights: f.weights, today: f.today }) ?? 0) < -0.25;
       return {
         kind, title: falling ? 'Your weight is going down' : 'Progress has slowed',
@@ -545,7 +593,8 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
           // Proactive coach (owner request 2026-12-22): when the weight trend itself is off aim on a cut or a bulk (not a
           // lift that stalled), the card offers one bounded food change in place of the sleep question; a medical hold
           // never gets it. Applied only when sessions and eating were on plan.
-          f.weights && f.today && f.weightGoal && !f.medicalHold && weightOffAim({ weights: f.weights, today: f.today, weightGoal: f.weightGoal })
+          lift ? { id: 'adjust', text: 'Make the next 7 days lighter?', type: 'choice', options: [yes('lighter_week', 'Yes, a lighter week'), yes('as_planned', 'Train as planned')], optional: true, help: 'The same moves with one set fewer, and 3 or more reps left in every set. It lets tiredness fall; you do not lose strength in a week.' }
+          : f.weights && f.today && f.weightGoal && !f.medicalHold && nextPace(f.pace) && weightOffAim({ weights: f.weights, today: f.today, weightGoal: f.weightGoal })
             ? { id: 'adjust', text: f.weightGoal === 'cut' ? 'Should I trim your food a little?' : 'Should I add a little food?', type: 'choice', options: [yes('step', f.weightGoal === 'cut' ? 'Yes, one step less' : 'Yes, one step more'), yes('keep', 'Keep it 2 more weeks')], optional: true, help: 'One pace step, about 5% of your energy. The plan never goes below its safety floors.' }
             : { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
         ],
@@ -590,8 +639,10 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
     case 'stopped_logging': {
       // Warm, no count of days, one thing of theirs, one easy question: how coaches write to someone who went quiet.
       const why = f.medicalHold || f.pregnant ? null : remembered(f.past, 'why_line');
+      // The second and last nudge of a silence does not say the same thing twice.
+      const again = !!f.today && (f.past ?? []).some((p) => p.kind === 'stopped_logging' && (p.answered_at || p.dismissed_at) && daysBetween(p.created_at, f.today!) <= 30);
       return {
-        kind, title: 'Good to see you', intro: `${why ? `I remember what you told me: ${why[0].toLowerCase()}${why.slice(1)} ` : ''}Nothing is lost. I only know what you log, so tell me.`,
+        kind, title: again ? 'No rush' : 'Good to see you', intro: again ? 'When you are ready, one short session is enough to start again. I am here. What would help most?' : `${why ? `I remember what you told me: ${why[0].toLowerCase()}${why.slice(1)} ` : ''}Nothing is lost. I only know what you log, so tell me.`,
         questions: [{ id: 'why', text: 'What has been going on?', type: 'choice', options: [yes('not_logged', 'I trained but did not log it'), yes('busy', 'Busy'), yes('unwell', 'Unwell or injured'), yes('too_much', 'The plan is too much')], optional: true }],
       };
     }
@@ -758,6 +809,7 @@ export function applyAnswers(
     const now = [d && d !== ctx.daysPerWeek ? `${d} ${d === 1 ? 'session' : 'sessions'} a week` : null, m && m !== ctx.sessionMinutes ? `${m} minutes a session` : null].filter(Boolean).join(' and ');
     return now ? `Done: from now on ${now}.` : null;
   };
+  const SMALLEST = 'Your plan is already as small as I make it. On a full day do only the first move: that counts.';
   switch (kind) {
     case 'weekly_review':
     case 'monthly_review': {
@@ -780,7 +832,7 @@ export function applyAnswers(
       // A first test is capped by reported experience; a re-test moves on from the current level (checkin-io).
       e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex, kind === 'level_test' ? ctx.experience : {});
       e.rebuild = Object.keys(e.levels).length > 0;
-      e.note = e.tests.length
+      e.note = e.tests.length && kind === 'retest' ? testChange(e.tests, ctx.facts?.tests) : e.tests.length
         ? (e.rebuild ? 'Now I know where you stand. Your plan starts from what you can do, and we test again after about 12 sessions.' : 'Good, that is your start. We compare with it at the next test.')
         : 'No results entered. You can do the test on another day.';
       return e;
@@ -818,7 +870,8 @@ export function applyAnswers(
           : `I kept ${now} g: it is already the low end of the range that supports muscle. No need to get there at once: add one protein food a day${first ? `, starting with ${first}` : ''}, and we look again in about 4 weeks.`;
       } else if (a.target === 'ok' && full) e.note = `Good. Your protein target moves up to ${full} g.`;
       else if (a.target === 'stretch') e.note = `Then build up: add one protein food a day${first ? `, starting with ${first}` : ''}.${from < now ? ` Get to ${from} g first; that already supports muscle.` : ''} Ask me how to close the gap any time.`;
-      else if (moved || a.eat_more || a.protein_powder === 'no') e.note = 'Got it. Your meals and my advice now follow what you told me.';
+      else if (a.budget || a.cook_time) e.note = `Got it. Your meals now fit ${[a.budget ? 'your budget' : '', a.cook_time ? 'the time you have to cook' : ''].filter(Boolean).join(' and ')}.`;
+      else if (moved || a.eat_more || a.protein_powder) e.note = 'Got it. Your meals and my advice now follow what you told me.';
       e.rebuild = Object.keys(e.diet).length > 0 || moved || (a.target === 'too_much' && !full && now > from) || (a.target === 'ok' && full !== null);
       return e;
     }
@@ -826,7 +879,7 @@ export function applyAnswers(
       if (typeof a.waist === 'number') e.profile.waist_cm = a.waist;
       if (a.extra_goal === 'yes') e.next = 'edit_goals';
       if (a.photos === 'yes') e.next = 'start_photos'; // builds before 1.2.3 show the note only
-      e.note = a.photos === 'yes' ? 'Good. Open Progress and add your photo there. Then weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : typeof a.waist === 'number' ? `${a.waist} cm, written down. We measure again in about four weeks.` : e.note;
+      e.note = a.photos === 'yes' ? 'Good. Open Progress and add your photo there. Then weigh yourself on 2 or 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 2 or 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : typeof a.waist === 'number' ? `${a.waist} cm, written down. We measure again in about four weeks.` : e.note;
       return { ...e, rebuild: Object.keys(e.profile).length > 0 };
     }
     case 'too_hard': {
@@ -871,17 +924,19 @@ export function applyAnswers(
     case 'fewer_sessions':
       if (a.change === 'fewer_days') e.profile.days_per_week = days(-1);
       if (a.change === 'shorter') e.profile.session_minutes = minutes(-1);
-      e.note = newWeek() ?? (a.change === 'keep' ? 'Then we keep the plan, and I look at it with you again.' : e.note);
-      if (a.why === 'pain') e.note = 'Pain comes first: please see a doctor or physiotherapist about it before you train that area again.';
+      e.note = newWeek() ?? (a.change === 'keep' ? 'Then we keep the plan, and I look at it with you again.' : a.change ? SMALLEST : e.note);
+      if (a.why === 'pain') e.note = ['Pain comes first: please see a doctor or physiotherapist about it before you train that area again.', newWeek()].filter(Boolean).join(' ');
       break;
     case 'stopped_logging':
-      if (a.why === 'too_much') e.profile.days_per_week = days(-1);
+      if (a.why === 'too_much') { if (ctx.daysPerWeek > 1) e.profile.days_per_week = days(-1); else if (minutes(-1) < ctx.sessionMinutes) e.profile.session_minutes = minutes(-1); }
       if (a.why === 'not_logged') e.next = 'log_workout';
       e.note = a.why === 'unwell' ? 'Rest first. I’ll ask a quick health question before you train hard again.'
-        : a.why === 'not_logged' ? 'Log what you did so I can see it.' : a.why === 'busy' ? `${(ctx.facts && !ctx.facts.medicalHold && !ctx.facts.pregnant && remembered(ctx.facts.past, 'bad_day_line')) || 'Do one short session when you can.'} Even one session a week keeps most of your strength.` : e.note;
+        : a.why === 'not_logged' ? 'Log what you did so I can see it.' : a.why === 'busy' ? `${(ctx.facts && !ctx.facts.medicalHold && !ctx.facts.pregnant && remembered(ctx.facts.past, 'bad_day_line')) || 'Do one short session when you can.'} Even one session a week keeps most of your strength.`
+          : a.why === 'too_much' ? (newWeek() ? `${newWeek()} A plan you can keep is the right plan. Add it back any time.` : SMALLEST) : e.note;
       break;
     case 'back_after_break':
-      e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next.' : 'Glad you are back. Start a little lighter for a week.';
+      e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next. Your next 7 days are lighter: one set fewer on each move.' : 'Glad you are back. Your next 7 days are lighter: one set fewer on each move, with 3 or more reps left. After that we build up again.';
+      e.lighterWeek = true; // said on the card, so it is set and not left to them
       break;
     case 'health_refresh': {
       const picked = Array.isArray(a.flags) ? a.flags.filter((f) => f !== 'none') : [];
@@ -897,18 +952,29 @@ export function applyAnswers(
       const next = nextPace(ctx.pace);
       if (a.adjust === 'step' && adherent && next && weightDirection(ctx.weightGoal)) {
         e.diet.diet_pace = next;
-        e.note = `Done: your ${ctx.weightGoal === 'cut' ? 'deficit' : 'surplus'} is one step bigger (pace ${next}). Your new targets are on the Diet tab; weigh in 3 times a week so we can see it work.`;
+        e.note = `Done: your ${ctx.weightGoal === 'cut' ? 'deficit' : 'surplus'} is one step bigger (pace ${next}). Your new targets are on the Diet tab; weigh in on 2 or 3 mornings a week so we can see it work.`;
         break;
       }
+      if (a.adjust === 'lighter_week' && a.sessions !== 'few') {
+        e.lighterWeek = true;
+        e.keep = { offered: 'lighter_week' };
+        e.note = `Done: your next 7 days are lighter, one set fewer on each move. After that, add a little weight or one more rep.${a.food === 'under' ? ' Eat to your targets as well: training without enough food stands still.' : ''}`;
+        break;
+      }
+      if (a.adjust === 'lighter_week' || a.adjust === 'as_planned') e.keep = { offered: 'lighter_week' }; // so no review offers it again next Sunday
       if (a.adjust === 'step') {
         e.note = !adherent ? 'I kept your food as it is: when sessions or eating were off plan, fixing those comes first. Two steady weeks, then we look again.'
-          : 'You are already at the fastest safe pace, so I kept it. Two more steady weeks, with 3 weigh-ins a week, will show the trend.';
+          : 'You are already at the fastest safe pace, so I kept it. Two more steady weeks, with 2 or 3 weigh-ins a week, will show the trend.';
         break;
       }
-      e.note = a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
+      // Food already at the last step and the scale still off: the honest next thing is what is really eaten, then a doctor.
+      const limit = adherent && !next && ctx.facts && !ctx.facts.pregnant && weightOffAim(ctx.facts) ? weightDirection(ctx.weightGoal) : null;
+      e.note = limit ? `Your food is already at the last step I set, so I do not ${limit === 'gain' ? 'add more' : 'take more away'}. For 5 days, log everything, also ${limit === 'gain' ? 'what you left on the plate' : 'oil, sugar in tea and small bites'}: that is where the gap usually is. If it all adds up and your weight still does not move, ask a doctor for a check.`
+        : a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
         : a.food === 'under' ? 'Eat to your targets for 2 weeks before anything else changes.'
           : a.sleep === 'poor' ? 'Sleep is the next lever: 7 to 9 hours makes the same training work better.'
-            : 'You are doing the work. Take a lighter week, then add a little load or a set.';
+            : ctx.facts?.pregnant ? 'That is fine for now. Keeping your strength is the goal, not adding to it.'
+            : `You are doing the work, so we change one thing. ${stuckLift(ctx.facts)}`;
       break;
     }
   }
@@ -944,7 +1010,7 @@ const FASTING = /\b(?:fasting|ramadan|ramzan|roza|navratri|ekadashi|vrat|upwas|u
 export function dayAdvice(f: CheckinFacts, about: { message: string; before?: string[]; food: boolean; session: boolean }): { text: string; lighter: boolean } | null {
   const d = [...f.daily].filter((x) => { const ago = daysBetween(x.day, f.today); return ago === 0 || ago === 1; }).sort((a, b) => b.day.localeCompare(a.day))[0];
   if (!d) return null;
-  const pain = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day)).slice(-3).some((w) => PAIN.test(w.notes ?? '') && daysBetween(w.day, f.today) <= 7);
+  const pain = painLately(f);
   const trained = f.workouts.some((w) => w.day === f.today); // today's session is behind them
   const over = /\b(?:finished|completed|done with) (?:my |the |today'?s )?(?:work-?out|session|training|gym)\b/i.test(about.message);
   const training = about.session && TRAIN_NOW.test(about.message) && !NOT_NOW.test(about.message) && !trained && !over && (TRAINING_TALK.test(about.message) || (!about.food && /\b(today|tonight)\b/i.test(about.message))) && !pain && ![about.message, ...(about.before ?? []).slice(0, 2)].some((t) => UNWELL_TALK.test(t)) && !f.medicalHold && !f.pregnant;

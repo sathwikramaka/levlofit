@@ -13,7 +13,7 @@ void main() {
       expect(nextStep(bw), isNot(contains('smallest weight step')));
     }
     // Below 12 on a bodyweight move: keep going, as for a loaded one.
-    expect(nextStep(const [(reps: 9, kg: null), (reps: 11, kg: null)]), contains('Same weight today'));
+    expect(nextStep(const [(reps: 9, kg: null), (reps: 11, kg: null)]), contains('Same move today'));
     expect(isLift('qXTaZnJ'), isTrue); // barbell squat
     expect(isLift('iny3m5y'), isFalse); // dead bug, a core hold
     expect(isLift('oLrKqDH'), isFalse); // run

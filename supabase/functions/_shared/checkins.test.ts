@@ -115,7 +115,10 @@ test('a skipped level test is asked once more only after 3 more logged sessions'
 test('setup questions follow logs, not the calendar', () => {
   const fresh = base({ planCreatedAt: `${day(-30)}T08:00:00Z`, past: [], workouts: [] });
   assert.ok(!kinds(fresh).includes('week_one'), '30 days with nothing logged is not a finished first week');
-  assert.ok(kinds({ ...fresh, workouts: sessions([-3, -2, -1]) }).includes('week_one'));
+  assert.ok(!kinds({ ...fresh, workouts: sessions([-3, -2, -1]) }).includes('week_one'), 'a month in, it is not the first week any more');
+  const young = { ...fresh, planCreatedAt: `${day(-8)}T08:00:00Z` };
+  assert.ok(kinds({ ...young, workouts: sessions([-3, -2, -1]) }).includes('week_one'));
+  assert.ok(!kinds({ ...young, workouts: sessions([-3, -2, -1]), past: [{ kind: 'weekly_review', created_at: day(-1), answered_at: day(-1), dismissed_at: null }] }).includes('week_one'), 'the weekly look back already asked');
   assert.ok(kinds({ ...fresh, foodDays: [{ day: day(-1), kcal: 2000, proteinG: 90, entries: 4 }] }).includes('food_setup'));
   assert.ok(!kinds({ ...fresh, workouts: sessions([-6, -5, -4, -3, -2, -1]) }).includes('extras_body'), 'needs weigh-ins too');
   assert.ok(kinds({ ...fresh, workouts: sessions([-6, -5, -4, -3, -2, -1]), weights: [{ day: day(-5), kg: 70 }, { day: day(-1), kg: 70 }] }).includes('extras_body'));
@@ -553,4 +556,80 @@ test('a reply says what changed, never only "saved" (2026-12-26)', () => {
   assert.equal(note('extras_body', { waist: 84 }), '84 cm, written down. We measure again in about four weeks.');
   assert.doesNotMatch(note('health_refresh', { flags: ['pregnancy'] }), /as planned/);
   for (const k of CHECKIN_KINDS) if (!k.endsWith('_review')) assert.doesNotMatch(note(k, {}), /^Saved/, k);
+});
+
+// ------------------------------------------------------------------ 90 days, day by day (2026-12-26)
+
+type Person = { facts?: Partial<CheckinFacts>; train: (n: number, wd: number) => Partial<CheckinFacts['workouts'][number]> | null; lift?: (n: number) => { reps: number; kg: number | null }; kg?: (n: number) => number; answer?: (kind: string, a: Record<string, unknown>) => Record<string, unknown> };
+type Card = { n: number; kind: string; reason: string; asks: string[]; a: Record<string, unknown>; note: string; profile: Record<string, unknown>; focus: string; lighter: boolean; days: number };
+/** Every card the coach raises for one person over [N] days, answered at once, with the plan changes applied. */
+function walk(p: Person, N = 90): Card[] {
+  const at = (n: number) => day(n, '2026-12-23'), out: Card[] = [];
+  const f = base({ today: at(0), planCreatedAt: `${at(0)}T06:00:00Z`, startedAt: `${at(0)}T06:00:00Z`, phaseSince: `${at(0)}T06:00:00Z`, tests: [], past: [], levelTests: ['pushup_max', 'squat_bw_ctrl', 'plank_hold'], food: { diet: { diet_type: 'non_vegetarian' }, conditions: [], proteinFrom: 100 }, about: { bodyType: null, dailyActivity: 'sedentary', sleepHours: null }, planKg: 78, heightCm: 175, pace: 'balanced', ...p.facts });
+  for (let n = 0; n < N; n++) {
+    f.today = at(n);
+    const t = p.train(n, new Date(`${at(n)}T00:00:00Z`).getUTCDay());
+    if (t) { f.workouts.push({ day: at(n), goal: f.mainGoal, rpe: 7, notes: 'pain: none', ...t }); f.lifts.push({ exercise: 'qXTaZnJ', day: at(n), ...(p.lift?.(n) ?? { reps: 8 + (n % 5), kg: 40 + n / 7 }) }); }
+    if (p.kg && n % 3 === 0) f.weights.push({ day: at(n), kg: p.kg(n) });
+    const due = dueCheckin(f);
+    for (const c of due.close) c.dismissed_at = `${at(n)}T06:00:00Z`;
+    if (!due.raise) continue;
+    const card = cardFor(due.raise.kind, f, due.raise.reason), a: Record<string, unknown> = {};
+    for (const q of card.questions) a[q.id] = q.type === 'number' ? ({ waist: 88, sleep_hours: 7 } as Record<string, number>)[q.id] ?? 12 : q.type === 'multi' ? ['none'] : q.options![0].value;
+    const clean = cleanAnswers(card, p.answer?.(due.raise.kind, a) ?? a);
+    const e = applyAnswers(due.raise.kind, clean, { daysPerWeek: f.daysPerWeek, sessionMinutes: 45, injuries: null, goals: [f.mainGoal!], sex: 'male', healthFlags: [], weightGoal: f.weightGoal, pace: f.pace, diet: f.food!.diet, conditions: [], food: foodAnswers(f.past), proteinTarget: 125, proteinFrom: 100, facts: f });
+    out.push({ n, kind: due.raise.kind, reason: due.raise.reason, asks: card.questions.map((q) => q.id), a: clean, note: e.note, profile: e.profile, focus: String(e.keep?.focus ?? ''), lighter: !!e.lighterWeek, days: f.daysPerWeek });
+    f.past.unshift({ ...due.raise, created_at: `${at(n)}T06:00:00Z`, answered_at: `${at(n)}T07:00:00Z`, dismissed_at: null, answers: { ...clean, ...e.keep } });
+    for (const x of e.tests) f.tests.push({ test: x.test, tested_on: at(n), value: x.value, variant: x.variant });
+    if (e.profile.days_per_week) f.daysPerWeek = e.profile.days_per_week as number;
+    if (e.profile.sleep_hours) f.about!.sleepHours = 7;
+    if (e.profile.body_type) f.about!.bodyType = 'lean';
+    if (e.diet.diet_pace) f.pace = e.diet.diet_pace as string;
+    if (e.rebuild) f.planCreatedAt = `${at(n)}T07:00:00Z`;
+  }
+  return out;
+}
+const MWF = (wd: number) => [1, 3, 5].includes(wd);
+const PEOPLE: Record<string, Person> = {
+  'does everything': { train: (_n, wd) => (MWF(wd) ? {} : null) },
+  'no time': { train: (n, wd) => (wd === 1 || (wd === 5 && n % 14 < 7) ? {} : null), answer: (k, a) => (/review/.test(k) ? { ...a, kept: 'no', obstacle: 'time', work_on: 'you' } : k === 'fewer_sessions' ? { why: 'time', change: 'keep' } : a) },
+  'comes back on day 40': { train: (n, wd) => (n < 6 || n >= 40 ? (MWF(wd) ? {} : null) : null), answer: (k, a) => (k === 'stopped_logging' ? { why: 'too_much' } : a) },
+  'knee pain on day 21': { train: (n, wd) => (MWF(wd) ? { notes: n === 21 ? 'pain: stopped' : 'pain: none' } : null), answer: (k, a) => (k === 'pain' ? { area: 'knee', when: 'one_move' } : a) },
+  'one lift stands still': { train: (_n, wd) => (MWF(wd) ? {} : null), lift: () => ({ reps: 8, kg: 40 }), answer: (k, a) => (k === 'stall' ? { ...a, sessions: 'all', food: 'on' } : a) },
+  'gains too slowly': { facts: { weightGoal: 'gain', weightBand: [0.25, 0.5] }, train: (_n, wd) => (MWF(wd) ? {} : null), kg: () => 52, answer: (k, a) => (k === 'stall' ? { ...a, sessions: 'all', food: 'on' } : a) },
+  'a runner': { facts: { mainGoal: 'running', levelTests: ['run_5k', 'plank_hold'] }, train: (_n, wd) => (MWF(wd) ? {} : null) },
+  'waits for the doctor': { facts: { medicalHold: true, levelTests: [] }, train: (_n, wd) => (MWF(wd) ? {} : null) },
+};
+
+test('90 days with the coach: every change is said, nothing is untrue, and no advice repeats the week after', () => {
+  for (const [who, p] of Object.entries(PEOPLE)) {
+    const cards = walk(p);
+    assert.ok(cards.length >= 10, who);
+    const last = (n: number) => cards.filter((c) => c.n < n).at(-1);
+    for (const c of cards) {
+      const at = `${who}, day ${c.n}, ${c.kind}`;
+      if (c.profile.days_per_week && c.profile.days_per_week !== c.days) assert.match(c.note, /days? a week|sessions? a week/, `${at}: the week changed in silence`);
+      if (c.kind === 'stopped_logging' && /not heard/.test(c.reason)) assert.ok(c.n - (last(c.n)?.n ?? 0) >= 7, `${at}: they answered a card days ago`);
+      if (c.kind === 'week_one') assert.ok(c.n <= 14, `${at}: not the first week`);
+      assert.equal(/lighter week|7 days are lighter/.test(c.note), c.lighter, `${at}: a lighter week is said and set, or neither`);
+      if (who === 'a runner') assert.doesNotMatch(c.focus, /\brep\b|one set/, at);
+      if (who === 'waits for the doctor') assert.doesNotMatch(c.note, /add (?:one|a little|the)|heavier/, at);
+      if (who === 'knee pain on day 21' && c.n > 21) assert.ok(c.kind !== 'weekly_review' || c.n > 31 || /knee/.test(c.note), `${at}: the knee is forgotten`);
+    }
+    assert.ok(cards.filter((c) => /first weigh-ins/.test(c.note)).length <= 1, `${who}: first weigh-ins only once`);
+    const reviews = cards.filter((c) => /review/.test(c.kind) && c.focus);
+    reviews.slice(1).forEach((c, i) => assert.notEqual(c.focus.replace(/^.*?\. /, ''), reviews[i].focus.replace(/^.*?\. /, '') || '-', `${who}, day ${c.n}: last week's advice again`));
+  }
+  assert.ok(walk(PEOPLE['no time']).some((c) => c.asks.includes('adjust') && c.a.adjust === 'fewer_days' && c.n <= 25), 'two short weeks: a smaller plan is offered');
+  assert.ok(walk(PEOPLE['one lift stands still']).filter((c) => c.kind === 'stall').every((c, i, all) => !all.slice(0, i).some((x) => x.note === c.note) || i >= 3), 'a stuck lift gets another idea each time');
+  assert.match(walk(PEOPLE['gains too slowly']).filter((c) => c.kind === 'stall').at(-1)!.note, /last step I set/);
+});
+
+test('a re-test says what changed, and only against the same version of the move', () => {
+  const had = [{ test: 'pushup_max', tested_on: day(-30), value: 9, variant: 'full' }, { test: 'plank_hold', tested_on: day(-30), value: 40, variant: null }];
+  const note = (a: Record<string, string | number>) => applyAnswers('retest', a, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], facts: base({ tests: had }) }).note;
+  assert.match(note({ pushup_max: 12, pushup_variant: 'full', plank_hold: 40 }), /push-ups 9 to 12, plank the same \(40 seconds\)/);
+  assert.match(note({ pushup_max: 12, pushup_variant: 'knee', plank_hold: 30 }), /plank 40 to 30 seconds\. One test on one day/);
+  assert.doesNotMatch(note({ pushup_max: 12, pushup_variant: 'knee' }), /9 to/);
+  assert.match(cardFor('retest', base({ tests: had })).questions[0].help!, /^Last time: 9\./);
 });

@@ -29,6 +29,7 @@ void main() {
           eaten: const {},
           waterMl: 0,
           waterTarget: 2500,
+          easy: const {},
           noTraining: false,
         );
     final week = <Map<String, Object>>[];

@@ -1,6 +1,6 @@
 # Coach moments
 
-Last updated: 2026-12-25 (live since release 1.2.3): messages people want to open.
+Last updated: 2026-12-26 (live with release 1.2.6): a workout message never contradicts the session: on a lighter day it says one set fewer, and when every set may have reached 12 it says the numbers are ready. 2026-12-25 (live since release 1.2.3): messages people want to open.
 
 What a good human coach does on the days that matter, and what does it here. Owner request 2026-12-23: the coach guides
 each person day by day and writes first, in messages that feel written for them, about two a day.
@@ -20,7 +20,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Two missed in a row | Makes the return smaller | Message: one set fewer on each move | Yes |
 | Silence | Asks what happened, then gives space | Messages stop after the third missed session with nothing logged for 5 days; the "haven't seen a session" check-in, at most twice | Partly |
 | Back after weeks | Restarts lighter | Welcome-back check-in and lighter first sessions | No |
-| Fewer sessions than planned | Fits the plan to the life | Check-in after 3 weeks: fewer days or shorter sessions | No |
+| Fewer sessions than planned | Fits the plan to the life | Weekly review after 2 short weeks: one day fewer; check-in after 3 weeks: fewer days or shorter sessions; the day comes back after 3 full weeks | No |
 | Meals | Says the next meal, not a diet | Dinner or lunch message from their own plan, gone once that meal is logged | Yes |
 | Eating well under target | Asks what gets in the way | Food check-in after 5 logged days | No |
 | Bad food day, party, festival | No skipping meals to make up; how to choose there, not a menu | Day-after line; a wedding, party or festival is answered by code | Yes |

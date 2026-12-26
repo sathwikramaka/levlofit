@@ -207,6 +207,26 @@ void main() {
     expect(find.textContaining('Stop any move that hurts'), findsOneWidget);
   });
 
+  testWidgets('after a bad night the lighter session is the plan, and the full one is a choice', (tester) async {
+    const tired = (today: null, yesterday: {'sleep': 1}, last: null);
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: tired));
+    expect(find.textContaining('Your session is set that way'), findsOneWidget);
+    expect(find.text('Full session'), findsOneWidget);
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed));
+    expect(find.text('Full session'), findsNothing);
+  });
+
+  testWidgets('a weigh-in is asked for on a morning it is due, and never over pain', (tester) async {
+    final plan = {..._plan(), 'weightGoal': 'cut'}, morning = DateTime(_wed.year, _wed.month, _wed.day, 7);
+    await show(tester, todayForTest(plan, logged: {_mon}, planSince: _old, now: morning, weighed: [DateTime(_wed.year, _wed.month, _wed.day - 3)]));
+    expect(find.text('Weigh in this morning'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, todayForTest(plan, logged: {_mon}, planSince: _old, now: morning, weighed: [_wed]));
+    expect(find.text('Weigh in this morning'), findsNothing);
+    await show(tester, todayForTest(plan, logged: {_mon}, planSince: _old, now: morning, weighed: [DateTime(_wed.year, _wed.month, _wed.day - 3)], profile: const {'recent_pain': true}));
+    expect(find.text('Weigh in this morning'), findsNothing);
+  });
+
   test('the week: an extra session covers a missed day, and days before joining are not judged', () {
     const k = DayMark.kept, r = DayMark.rest, m = DayMark.missed, n = DayMark.now, o = DayMark.open, b = DayMark.before;
     expect(weekMarksForTest({_mon}, {1, 3, 5}, _fri), [k, r, m, r, n, o, o]);
