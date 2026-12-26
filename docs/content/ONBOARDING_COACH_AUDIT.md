@@ -152,7 +152,7 @@ evidence), an extra meal in the meal plan (a larger job), and a target weight (t
 Tested on a throwaway backend, accounts deleted: a first week day by day, someone who joined a month ago, a medical hold, gaining without appetite, a quiet spell; the talk in the new app
 and in the released 1.2.4. Not tested: a real person. No dietitian or coach has read it.
 
-## 9. Day by day, from the first morning to the third month (2026-12-26, in code, not live)
+## 9. Day by day, from the first morning to the third month (2026-12-26, live with release 1.2.6)
 
 The question was whether it works like a real coach every day. The rules were played for 11 made-up people over 90 days each, and the app's own lines for
 4 people over 30 days, and every line was read. What a real coach would not have said or done, and what it does now:

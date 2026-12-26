@@ -1,6 +1,6 @@
 # Coach moments
 
-Last updated: 2026-12-26 (in code, not live): a workout message never contradicts the session: on a lighter day it says one set fewer, and when every set may have reached 12 it says the numbers are ready. 2026-12-25 (live since release 1.2.3): messages people want to open.
+Last updated: 2026-12-26 (live with release 1.2.6): a workout message never contradicts the session: on a lighter day it says one set fewer, and when every set may have reached 12 it says the numbers are ready. 2026-12-25 (live since release 1.2.3): messages people want to open.
 
 What a good human coach does on the days that matter, and what does it here. Owner request 2026-12-23: the coach guides
 each person day by day and writes first, in messages that feel written for them, about two a day.
