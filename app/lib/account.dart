@@ -31,6 +31,27 @@ Future<void> signOutEverywhereOrLocally() async {
   }
 }
 
+/// Signs out, but asks first when sets of a workout are only on this phone: signing out clears them.
+Future<void> confirmSignOut(BuildContext context) async {
+  final uid = supabase.auth.currentUser?.id;
+  if (uid != null && !await sendKeptSets(uid)) {
+    if (!context.mounted) return;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Some sets are not saved yet'),
+        content: const Text('There is no connection, so they are only on this phone. Signing out now removes them.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Sign out anyway')),
+          FilledButton(onPressed: () => Navigator.pop(d, false), child: const Text('Stay signed in')),
+        ],
+      ),
+    );
+    if (leave != true) return;
+  }
+  await signOutAndClearReminders();
+}
+
 /// Asks first, then deletes the account on the server (photos first, then the account and everything linked to it),
 /// cancels its reminders on this phone and clears the local session. If the server call fails, nothing local
 /// changes and the person can try again.

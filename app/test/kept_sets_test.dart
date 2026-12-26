@@ -12,7 +12,14 @@ void main() {
     kept = keepSet(kept, set('2026-12-26', 'squat', 2));
     expect([for (final r in kept) '${r['performed_on']} ${r['set_no']}'], ['2026-12-24 2', '2026-12-26 1', '2026-12-26 2'], reason: 'an unsent set of another day stays');
     // The account already has the first set of today: its answer was lost, not the set.
-    expect(setsToSend(kept, [{'performed_on': '2026-12-26', 'exercise_id': 'squat', 'set_no': 1}]).map((r) => '${r['performed_on']} ${r['set_no']}'), ['2026-12-24 2', '2026-12-26 2']);
+    final account = [{'id': 'a', ...set('2026-12-26', 'squat', 1), 'kg': 60.0}];
+    expect(sendPlan(kept[1], account).add, isFalse);
+    expect(sendPlan(kept[1], account).remove, isEmpty);
+    expect(sendPlan(kept[2], account).add, isTrue);
+    // A corrected set takes the place of the earlier try, it is not skipped.
+    final corrected = sendPlan({...kept[1], 'kg': 62.5}, account);
+    expect(corrected.add, isTrue);
+    expect(corrected.remove, ['a']);
     expect(keepSet(kept, set('2026-12-26', 'squat', 2)), hasLength(3), reason: 'the same set replaces itself');
   });
 

@@ -60,7 +60,7 @@ check-ins and own supplements are not sent. Deleting an account removes its file
 **Devices.** Works at 320 dp and up; light and dark. Android `targetSdk 36`, `minSdk 26` from 1.1.0 (Health Connect
 steps in every build, owner approval 2026-11-12; `-Plevlofit.healthConnect=false` builds without it).
 **Offline.** Encrypted per-account copy of the last plan, the confirmed changes and the Diet tab's foods; read-only. Workout sets are the exception (`kept_sets.dart`): each is written to
-the same encrypted store first, then sent; before sending, sets the account already has are left out, so none is saved twice. It
+the same encrypted store first, then sent; before sending, sets the account already has are left out, so none is saved twice, and a corrected set replaces the earlier one. A workout opens after at most 3 seconds without the catalogue. It
 opens when the server has not answered in 2 seconds (`savedCopyAfter`, `offline_cache.dart`).
 **Coach messages.** `app/lib/coach_nudges.dart` is one pure function: facts, settings and the time in, the next 7 days'
 messages out. `reminders.dart` schedules them as dated one-off local notifications (ids 510 to 577, always inexact, so no

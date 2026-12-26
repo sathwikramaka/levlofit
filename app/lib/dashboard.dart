@@ -761,7 +761,7 @@ class _DashboardState extends State<Dashboard> {
             _Tab.profile => _ProfileScreen(
                 data: d,
                 onOpen: _open,
-                onSignOut: signOutAndClearReminders,
+                onSignOut: () => confirmSignOut(context),
                 onDelete: () => _confirmDelete(context),
                 onEditDetails: () => _editDetails(context, d),
                 onAvatarChanged: () => setState(() { _data = _load(); }),

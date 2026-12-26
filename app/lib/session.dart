@@ -776,7 +776,7 @@ Future<Moves> loadMoves(List<String> ids) async {
   final unknown = ids.where((i) => !_cache.containsKey(i)).toList();
   if (unknown.isNotEmpty) {
     try {
-      final rows = await supabase.from('exercises').select('id, name, gif_url, target_muscles').inFilter('id', unknown);
+      final rows = await supabase.from('exercises').select('id, name, gif_url, target_muscles').inFilter('id', unknown).timeout(const Duration(seconds: 3)); // then the guide: a workout must open on a dead network
       for (final r in rows) {
         _cache[r['id'] as String] = r;
       }
@@ -1032,7 +1032,7 @@ class _SessionScreenState extends State<SessionScreen> {
   final _ticked = <String, int>{};
   final _today = <String, List<SetLog>>{}; // sets logged in this session, by move
   Map<String, List<SetLog>> _last = {}; // the previous session's sets, by move
-  bool _noHistory = false; // it could not be read: nothing may say "First time"
+  bool _noHistory = true; // not read yet, or it could not be: nothing may say "First time"
   Map<String, List<SetLog>> _earlier = {}; // every set before today, by move (the last 300 rows)
   final Map<String, Set<int>> _bests = {}; // today's sets that were personal bests, by move
   final Map<String, SetLog> _draft = {}; // numbers chosen for the next set, not saved yet
@@ -1098,6 +1098,14 @@ class _SessionScreenState extends State<SessionScreen> {
     final lifts = _check.ids.where(isLift).toList();
     if (lifts.isEmpty) return;
     final today = DateTime.now().toIso8601String().substring(0, 10);
+    // Today's sets from the phone first: on a slow network the next set must not take the number of one already done.
+    if (!widget.preview) {
+      try {
+        final kept = await loadKeptSets(supabase.auth.currentUser!.id);
+        if (mounted) setState(() => _tickToday(splitSetLogs([for (final r in kept) if (lifts.contains(r['exercise_id'])) r], today).today, const {}));
+      } catch (_) {} // no storage (tests)
+    }
+    final before = {..._ticked};
     try {
       await sendKeptSets(supabase.auth.currentUser!.id); // first, so the read below has them
       final rows = await supabase
@@ -1115,23 +1123,21 @@ class _SessionScreenState extends State<SessionScreen> {
         setState(() {
           _last = split.last;
           _earlier = split.earlier;
-          _tickToday(split.today);
+          _tickToday(split.today, before);
+          _noHistory = false;
         });
       }
     } catch (_) {
-      // Without history the session still works, without a hint. Today's sets are also on the phone.
-      if (mounted) setState(() => _noHistory = true);
-      if (widget.preview) return;
-      try {
-        final kept = await loadKeptSets(supabase.auth.currentUser!.id);
-        if (mounted) setState(() => _tickToday(splitSetLogs([for (final r in kept) if (_ids.contains(r['exercise_id'])) r], today).today));
-      } catch (_) {} // no storage (tests)
+      // Without history the session still works, without a hint.
     }
   }
 
-  /// Sets already logged today stay ticked when the session is reopened.
-  void _tickToday(Map<String, List<SetLog>> today) {
+  /// Sets already logged today stay ticked when the session is reopened. A move that is no longer as it was [before] the
+  /// read, or of which the phone has more sets, stays as the person left it.
+  void _tickToday(Map<String, List<SetLog>> today, Map<String, int> before) {
     for (final e in today.entries) {
+      final now = _ticked[e.key] ?? 0;
+      if (now != (before[e.key] ?? 0) || now > e.value.length) continue;
       _today[e.key] = e.value;
       _ticked[e.key] = e.value.length;
     }
@@ -1139,7 +1145,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// A lift's set: ask for reps and load (prefilled from last time), save it, then tick it.
   Future<void> _logSet(String id, int setNo) async {
-    if (_savingSet) return;
+    if (_busy()) return;
     final prev = _next(id);
     var reps = prev?.reps ?? 10;
     final kg = TextEditingController(text: prev?.kg == null ? '' : '${prev!.kg! % 1 == 0 ? prev.kg!.toInt() : prev.kg}');
@@ -1193,6 +1199,14 @@ class _SessionScreenState extends State<SessionScreen> {
     return next == null ? _onSet(id, done + 1) : _saveSet(id, done + 1, next.reps, next.kg);
   }
 
+  bool _undoing = false;
+
+  /// A set is being saved or removed. A removal can take seconds on a slow network, so it says so.
+  bool _busy() {
+    if (_undoing) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Still removing the set. One moment.')));
+    return _savingSet || _undoing;
+  }
+
   bool _toldKept = false; // the no-connection line has been said
 
   /// Sends the kept sets; says once when there is no connection, and always when the server turned a set down.
@@ -1206,7 +1220,7 @@ class _SessionScreenState extends State<SessionScreen> {
   }
 
   Future<void> _saveSet(String id, int setNo, int reps, double? load) async {
-    if (_savingSet) return;
+    if (_busy()) return;
     if (reps > 100 || (load ?? 0) > 500) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('The log holds up to 500 kg and 100 reps a set. Check the numbers.')));
       return;
@@ -1221,8 +1235,8 @@ class _SessionScreenState extends State<SessionScreen> {
       if (!mounted) return;
       unawaited(_send(uid));
       final reply = setReply((reps: reps, kg: load), more: setNo < setsFor(id, _levelOf(id), lighter: _light), push: _push && !_light && _advice.isEmpty);
-      // A set the coach calls too heavy is not cheered as a record in the same breath.
-      final best = reps <= 5 && (load ?? 0) > 1 ? null : personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
+      // A set the coach calls too heavy is not cheered as a record in the same breath, nor one with nothing to compare to.
+      final best = _noHistory || (reps <= 5 && (load ?? 0) > 1) ? null : personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
       setState(() {
         (_today[id] ??= []).add((reps: reps, kg: load));
         _ticked[id] = setNo;
@@ -1301,6 +1315,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// Unticks back to [setNo] and removes those sets from today's log.
   Future<void> _undoSet(String id, int setNo) async {
+    if (isLift(id) && _busy()) return;
     final ticked = _ticked[id], sets = _today[id];
     _stopRest(); // the rest belonged to the set that is being removed
     setState(() {
@@ -1308,6 +1323,7 @@ class _SessionScreenState extends State<SessionScreen> {
       _today[id] = [...?_today[id]].take(setNo - 1).toList();
     });
     if (!isLift(id)) return _saveTicks();
+    _undoing = true; // no new set until this is done, or it would be removed with the old ones
     try {
       final uid = supabase.auth.currentUser!.id, day = DateTime.now().toIso8601String().substring(0, 10);
       await sendKeptSets(uid); // one on its way arrives first; then it can be removed
@@ -1325,6 +1341,8 @@ class _SessionScreenState extends State<SessionScreen> {
         _today[id] = [...?sets];
       });
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not remove the set. Check your connection and try again.')));
+    } finally {
+      _undoing = false;
     }
   }
 

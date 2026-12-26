@@ -25,11 +25,13 @@ List<KeptSet> dropSets(List<KeptSet> kept, String day, String id, int from) => [
         if (!(r['performed_on'] == day && r['exercise_id'] == id && (r['set_no'] as int) >= from)) r,
     ];
 
-/// The kept sets still to send. One the account already has is left out: a slow answer can hide that it arrived.
-List<KeptSet> setsToSend(List<KeptSet> kept, List<KeptSet> account) => [
-      for (final r in kept)
-        if (r['sent'] != true && !account.any((a) => _same(a, r))) r,
-    ];
+/// What the account needs for a kept set. One it already has is not added again (a slow answer can hide that it arrived);
+/// one with other numbers is an earlier try at the same set, so the phone's set takes its place.
+({bool add, List<Object?> remove}) sendPlan(KeptSet set, List<KeptSet> account) {
+  final there = [for (final a in account) if (_same(a, set)) a];
+  bool equal(KeptSet a) => a['reps'] == set['reps'] && a['kg'] == set['kg'];
+  return (add: !there.any(equal), remove: [for (final a in there) if (!equal(a)) a['id']]);
+}
 
 const _key = 'offline_sets';
 String? _uid; // whose sets [_kept] are
@@ -83,19 +85,22 @@ Future<bool> _send(String uid) async {
       final waiting = [for (final r in await loadKeptSets(uid)) if (r['sent'] != true) r];
       if (waiting.isEmpty) return true;
       final days = {for (final r in waiting) r['performed_on'] as String}.toList();
-      final account = await supabase.from('set_logs').select('performed_on, exercise_id, set_no').eq('user_id', uid).inFilter('performed_on', days).timeout(wait);
-      for (final r in setsToSend(waiting, account)) {
+      final account = await supabase.from('set_logs').select('id, performed_on, exercise_id, set_no, reps, kg').eq('user_id', uid).inFilter('performed_on', days).timeout(wait);
+      for (final r in waiting) {
+        final plan = sendPlan(r, account);
         try {
-          await supabase.from('set_logs').insert({...r}..remove('sent')).timeout(wait);
+          if (plan.add) await supabase.from('set_logs').insert({...r}..remove('sent')).timeout(wait);
         } on PostgrestException catch (e) {
           // A row the database can never take must not hold back the others.
           if (!RegExp('^2[23]').hasMatch(e.code ?? '')) rethrow;
           _refused = e;
+          continue;
         }
+        if (plan.remove.isNotEmpty) await supabase.from('set_logs').delete().inFilter('id', plan.remove).timeout(wait);
       }
       if (_uid != uid) return false; // signed out meanwhile
-      // From the list as it is now: a set may have been added or undone meanwhile.
-      await _save(uid, [for (final r in _kept) waiting.any((w) => _same(w, r)) ? {...r, 'sent': true} : r]);
+      // From the list as it is now: a set may have been added, undone or corrected meanwhile (maps compare by identity).
+      await _save(uid, [for (final r in _kept) waiting.contains(r) ? {...r, 'sent': true} : r]);
     }
   } catch (_) {
     return false;
