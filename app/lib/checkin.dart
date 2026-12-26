@@ -66,15 +66,29 @@ String? dayAfterAdvice(CheckIn? y, {required bool training}) {
 /// The coach's answer to a check-in, the moment it is saved: a question without a reply is a form. By the rules of
 /// [dayAfterAdvice], so tonight and tomorrow never disagree. The note is not read: only the person sees it. [light]: a doctor's hold, pain in a
 /// session or a pregnancy, where nothing may push. [ownMeals]: kidney disease, where the app plans no meals.
-String? checkInReply(CheckIn? c, {bool light = false, bool ownMeals = false}) {
+/// [next]: their next planned session and in how many days; [week]: sessions done and planned this week. With these the
+/// answer is about their own week: the same words every evening are what made people stop reading coaching apps.
+String? checkInReply(CheckIn? c, {bool light = false, bool ownMeals = false, ({String name, String when, int days})? next, ({int done, int of})? week}) {
   if (c == null || c.entries.every((e) => e.key == 'note' || e.value == null)) return null;
   final sleep = c['sleep'] as num? ?? 5, energy = c['energy'] as num? ?? 5;
   if (light) return 'Thanks for telling me. We keep it light, and rest is always fine.';
-  if (c['soreness'] == 3 || sleep == 1 || energy == 1 || sleep <= 2 && energy <= 2) return 'Thanks for telling me. If you train tomorrow, we go lighter.';
-  if (c['workout'] == 'skipped') return 'Thanks for telling me. Tomorrow goes on as planned; nothing is added on top.';
-  if (!ownMeals && (c['food'] == 'not' || c['food'] == 'partly')) return 'Thanks for telling me. Tomorrow, back to your planned meals, and no eating less to make up for today.';
-  if (c['workout'] == 'done') return 'You trained today, and that is what moves you on. Rest well.';
-  return 'Thanks, I have that. See you tomorrow.';
+  final up = next == null ? null : 'Next is ${next.name} ${next.when}';
+  if (c['soreness'] == 3 || sleep == 1 || energy == 1 || sleep <= 2 && energy <= 2) {
+    return next == null
+        ? 'Thanks for telling me. If you train tomorrow, go lighter.'
+        : next.days == 1
+            ? 'Thanks for telling me. Go lighter tomorrow: one set fewer on each move.'
+            : 'Thanks for telling me. No session tomorrow, so you have time to recover. $up, and lighter if you still feel it.';
+  }
+  if (c['workout'] == 'skipped') return 'Thanks for telling me. ${up == null ? 'Tomorrow goes on as planned' : '$up, as planned'}; nothing is added on top.';
+  if (!ownMeals && (c['food'] == 'not' || c['food'] == 'partly')) {
+    return '${c['workout'] == 'done' ? 'You trained today, and that counts.' : 'Thanks for telling me.'} Tomorrow, back to your planned meals, and no eating less to make up for today.';
+  }
+  if (c['workout'] == 'done') {
+    final count = week == null || week.done < 1 ? ', and that is what moves you on' : week.done >= week.of ? '. That is your week done, ${week.done} of ${week.of}' : '. That is ${week.done} of ${week.of} this week';
+    return 'You trained today$count. ${up == null ? 'Rest well.' : '$up, so rest well.'}';
+  }
+  return 'Thanks, I have that. ${up == null ? 'See you tomorrow.' : '$up.'}';
 }
 
 /// True when nothing in the check-in is answered (an empty save is not worth a row).

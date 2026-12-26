@@ -8,6 +8,7 @@
 import type { CheckinCard, CheckinFacts, PastCheckin, Question } from './checkins.ts';
 import { weeklyTrendPct } from './coach-context.ts';
 import { weightDirection } from './plan-engine.ts';
+import { appetiteTip, remembered } from './talk.ts';
 
 const DAY = 864e5;
 const at = (d: string) => Date.parse(d.length === 10 ? `${d}T00:00:00Z` : d);
@@ -160,6 +161,13 @@ function seen(f: CheckinFacts): string {
     w.food ? `Food logged on ${w.food} ${w.food === 1 ? 'day' : 'days'}.` : null].filter(Boolean).join(' ');
 }
 
+/** What the two agreed for the week this review looks at: from the review of the Sunday before, never an older one. */
+function agreedLast(f: CheckinFacts): string | null {
+  const before = iso(at(reviewSunday(f.today)) - 7 * DAY), r = reviews(f).find((p) => p.answered_at && reviewSunday(localDay(p.created_at)) === before);
+  return f.medicalHold || f.pregnant || typeof r?.answers?.focus !== 'string' ? null : r.answers.focus;
+}
+const tooMany = (f: CheckinFacts) => reviews(f, 'monthly_review').find((p) => p.answered_at)?.answers?.coaching === 'much';
+
 export function reviewCard(kind: ReviewKind, f: CheckinFacts): CheckinCard {
   const offer = reviewOffer(f, kind === 'monthly_review'), food = !noFood(f), way = weightDirection(f.weightGoal);
   const adjust = offer ? [pick('adjust', offer.text, [[offer.id, offer.yes], ['keep', offer.no]], offer.help)] : [];
@@ -167,24 +175,29 @@ export function reviewCard(kind: ReviewKind, f: CheckinFacts): CheckinCard {
     ? pick('appetite', 'Could you finish your meals?', [['easy', 'Yes, easily'], ['just', 'Just about'], ['too_much', 'Too much food']])
     : pick('hunger', 'Hungry between meals?', [['low', 'Hardly'], ['some', 'Now and then'], ['high', 'Most of the day']])];
   if (kind === 'monthly_review') {
-    const past = lastWaist(f), months = reviews(f, 'monthly_review').filter((p) => p.answered_at).length;
+    const past = lastWaist(f), months = reviews(f, 'monthly_review').filter((p) => p.answered_at).length, why = f.medicalHold || f.pregnant ? null : remembered(f.past, 'why_line');
     return {
-      kind, title: 'Your month, looked at together', intro: `${seen(f)} A few things only show over a month. Skip any you like.`.trim(),
+      kind, title: 'Your month, looked at together', intro: `${seen(f)} ${why ? `You told me why you started: ${why[0].toLowerCase()}${why.slice(1)}` : 'A few things only show over a month.'} Skip any you like.`.trim(),
       questions: [
         ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: `Relaxed, after breathing out.${past ? ` Last time: ${past} cm.` : ' It can shrink while the scale stands still.'}` }]),
         pick('photos', 'Take a photo to compare?', [['yes', 'Yes'], ['no', 'Not for me']], 'Same place, light and pose as before. No AI sees it.'),
         months % 3 === 2
           ? pick('goal', 'Three months in: is your main goal still the right one?', [['same', 'Yes'], ['change', 'I want to change it']])
           : pick('sure', 'Can you keep this plan up for 4 more weeks?', [['yes', 'Yes'], ['mostly', 'Mostly'], ['smaller', 'No, make it smaller']], 'A smaller plan you do beats a bigger one you do not.'),
-        ...hunger, ...adjust,
+        pick('coaching', 'And me: does my coaching help you?', [['good', 'Yes'], ['much', 'Too many questions'], ['not_me', 'The advice does not fit me']]),
+        ...adjust,
       ],
     };
   }
-  const w = week(f), short = reviews(f).find((p) => p.answered_at || p.dismissed_at)?.dismissed_at != null; // skipped last time: a shorter one
+  const w = week(f), agreed = agreedLast(f), short = tooMany(f) || reviews(f).find((p) => p.answered_at || p.dismissed_at)?.dismissed_at != null; // skipped last time, or too many for them: a shorter one
+  const weight: Question[] = food && way && !f.weights.some((x) => gap(x.day, f.today) <= 6) ? [{ id: 'weight', text: 'Weight this week, if you weighed yourself', type: 'number' as const, unit: 'kg', min: 30, max: 250, optional: true, help: 'One number says little; I read the trend over weeks.' }] : [];
+  // A coaching session in four taps: what we agreed, how it was, what got in the way, and they choose what comes next.
   const all: Question[] = [
-    ...hunger,
+    ...(agreed ? [pick('kept', 'Last week we agreed on something. How did it go?', [['yes', 'It worked'], ['partly', 'Partly'], ['no', 'Not this time']], agreed)] : []),
+    ...(agreed && short ? [] : agreed && weight.length && reviews(f).find((p) => p.answered_at)?.answers?.hunger !== 'high' ? weight : hunger), // one of the two when there is no room for both
     pick('obstacle', 'What got in the way most?', [['nothing', 'Nothing'], ['time', 'Time'], ['tired', 'Tired'], ['food', 'The food'], ['mood', 'Did not feel like it'], ['pain', 'Pain']]),
-    ...(food && way && !f.weights.some((x) => gap(x.day, f.today) <= 6) ? [{ id: 'weight', text: 'Weight this week, if you weighed yourself', type: 'number' as const, unit: 'kg', min: 30, max: 250, optional: true, help: 'One number says little; I read the trend over weeks.' }] : []),
+    ...(f.medicalHold || f.pregnant ? [] : [pick('work_on', 'What do you want to work on next week?', [['training', 'My training'], ...(food ? [['food', 'My food'] as [string, string]] : []), ['sleep', 'My sleep'], ['you', 'You choose']])]),
+    ...weight,
     pick('stress', 'How stressful was the week?', [['low', 'Calm'], ['some', 'Normal'], ['high', 'Very']]),
     ...(w.daily.filter((d) => d.energy !== null || d.sleep !== null).length < 3 ? [pick('energy', 'Energy and sleep?', [['good', 'Good'], ['ok', 'Okay'], ['poor', 'Poor']])] : []),
   ];
@@ -210,6 +223,13 @@ const OBSTACLES: Record<string, [string, string]> = {
   food: ['Change one meal, not all of them: tap Swap under the one that did not work.', 'Food was hard again: keep one easy meal you like and eat it on every busy day.'],
   mood: ['On a day like that, do only the first move and then decide. Most people carry on.', 'Swap one move for one you enjoy, or train with a friend once next week.'],
 };
+/** What they chose to work on: one small step, and the next one when they choose it again. Never an amount of food. */
+const WORK_ON: Record<string, string[]> = {
+  training: ['For your training: add one more rep somewhere in every session before you add weight.', 'For your training: film one set from the side and compare it with the pictures in "How to do it".', 'For your training: take 2 to 3 seconds on the way down, on every rep.'],
+  food: ['For your food: decide each evening what one meal of tomorrow will be.', 'For your food: put your protein food on the plate first, at every meal.', 'For your food: keep one easy meal you like, for the days when nothing goes to plan.'],
+  sleep: ['For your sleep: the same bedtime on four nights, with the phone out of reach.', 'For your sleep: no tea or coffee after 2 in the afternoon.', 'For your sleep: get up at the same time every day, weekends too.'],
+};
+const KEPT: Record<string, string> = { yes: 'What we agreed worked, so keep doing it.', partly: 'Partly is fine: that is how a plan gets better.', no: 'What we agreed did not fit your week, so here is something else.' };
 const hungerTip = (more: boolean) => `Against the hunger: vegetables and a protein food at every meal, eaten slowly.${more ? ' If it is still like this next week, I will look at the amounts.' : ''}`;
 
 /** [focus]: what the two of them agreed for the week, for Today: sessions and the one idea, never weight or a doctor's matter. */
@@ -226,29 +246,31 @@ export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string
     : w.done >= n ? (n === 1 ? 'Your planned session is done. Well done.' : `All ${n} sessions done. Well done.`)
     : w.liftsUp ? `${w.liftsUp === 1 ? 'A lift' : `${w.liftsUp} lifts`} went up this week. That is progress.`
     : onAim ? 'Your weight is moving at the pace we planned.'
-    : w.done ? `${w.done} ${w.done === 1 ? 'session' : 'sessions'} in a real week still counts.`
+    : w.done ? `${w.done} ${w.done === 1 ? 'session' : 'sessions'} in a real week still ${w.done === 1 ? 'counts' : 'count'}.`
     : 'Thanks for telling me. That is how I can help.';
-  const same = reviews(f).find((p) => p.answered_at)?.answers?.obstacle === a.obstacle ? 1 : 0, blocked = OBSTACLES[String(a.obstacle)]?.[same];
+  const told = reviews(f).filter((p) => p.answered_at), run = told.findIndex((p) => p.answers?.obstacle !== a.obstacle), same = (run < 0 ? told.length : run) % 2, blocked = OBSTACLES[String(a.obstacle)]?.[same]; // never last week's advice again
   const falling = !noFood(f) && way !== 'loss' && pct !== null && pct < -1;
   const own = f.medicalHold || f.pregnant || a.obstacle === 'pain' || falling; // a doctor's matter is said once, not every day
+  const steps = own || took ? undefined : WORK_ON[String(a.work_on)], chosen = steps?.[reviews(f).filter((p) => p.answers?.work_on === a.work_on).length % steps.length] ?? '';
+  const kept = own ? '' : KEPT[String(a.kept)] ?? '';
   const fix = a.obstacle === 'pain' ? 'Pain comes first: see a doctor or physiotherapist about it, and leave out any move that hurts.'
     : took ? took.done
     : falling ? 'Your weight is going down although your plan does not ask for it. Eat the full plan; if you do and it still falls, please see a doctor.'
     : a.obstacle === 'tired' ? blocked!
     : a.stress === 'high' || a.energy === 'poor' ? OBSTACLES.tired[0]
     : a.hunger === 'high' ? hungerTip(f.weightGoal === 'cut' && eased(f.pace) !== null)
-    : a.appetite === 'too_much' ? 'Split the food: smaller meals and one more snack. Drink between meals, not just before them.'
+    : a.appetite === 'too_much' ? appetiteTip(f.food?.diet ?? null, f.past)
     : blocked ? blocked
     : f.medicalHold || f.pregnant ? 'Keep every session easy until your doctor says otherwise.'
-    : smaller ? '' : lessons[Math.floor(at(w.sunday) / (7 * DAY)) % lessons.length];
+    : smaller || chosen ? '' : lessons[Math.floor(at(w.sunday) / (7 * DAY)) % lessons.length];
   // Asked and answered: "Time" never goes without a word because something else came first.
   const also = blocked && fix !== blocked && !falling && a.obstacle !== 'tired' ? blocked : '';
   const plan = smaller ? n - 1 : n, fewer = smaller ? `Your plan now has ${plan} ${plan === 1 ? 'day' : 'days'} a week; you can add the day back any time.` : '';
   const count = `${plan} ${plan === 1 ? 'session' : 'sessions'}${took?.lighterWeek ? ', all of them light' : ''}`;
   const next = `Next week: ${count}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.`;
   return {
-    note: [win, fewer, fix, also, a.obstacle === 'pain' ? '' : next].filter(Boolean).join(' '),
-    focus: own ? null : [`${count[0].toUpperCase()}${count.slice(1)}.`, blocked ?? (took || a.hunger === 'high' || a.appetite === 'too_much' ? '' : fix)].filter(Boolean).join(' '),
+    note: [[win, kept], [fewer, fix, also], [chosen, a.coaching === 'much' ? 'Then I ask less: two questions in our weekly look back.' : a.coaching === 'not_me' ? 'Then I ask you again what this is about, in the next days, and start from there.' : ''], [a.obstacle === 'pain' ? '' : next]].map((l) => l.filter(Boolean).join(' ')).filter(Boolean).join('\n'), // a line each: the app shows them one after the other
+    focus: own ? null : [`${count[0].toUpperCase()}${count.slice(1)}.`, chosen || blocked || (took || a.hunger === 'high' || a.appetite === 'too_much' ? '' : fix)].filter(Boolean).join(' '),
     offered: offer && a.adjust ? offer.id : null, took, days: smaller ? -1 : 0,
     metrics: { ...(typeof a.weight === 'number' ? { weight_kg: a.weight } : {}), ...(waist !== null ? { waist_cm: waist } : {}) },
     next: a.goal === 'change' ? 'edit_goals' : a.photos === 'yes' ? 'start_photos' : null,

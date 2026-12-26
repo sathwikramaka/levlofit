@@ -6,7 +6,7 @@
 // - Triggers are counts of logged things (workouts, sets, food days, weigh-ins, daily check-ins), never elapsed time
 //   alone. An unlogged week is unknown, not done: nothing here moves a level or a target on missing data.
 // - Someone who stops logging gets at most two gentle nudges, then the coach goes quiet until they come back.
-// - At most one check-in a day, at most 3 questions (the food talk has 4), every question skippable except the health
+// - At most one check-in a day, at most 3 questions (the first talk and the food talk have 4), every question skippable except the health
 //   screen. The first food talk belongs to the intake (owner request 2026-12-23), so it does not use up its day.
 // - Questions are written here, never by the model. Answers are checked here before anything is saved.
 // All thresholds are Levlofit coaching rules (Encyclopedia doc 01, sections 1, 3 and 7), not sourced cut-offs.
@@ -14,6 +14,7 @@ import { UNWELL as UNWELL_TALK } from './swap.ts';
 import { HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
 import { restrictedMentions, restrictedTerms, weeklyTrendPct } from './coach-context.ts';
 import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult } from './reviews.ts';
+import { appetiteTip, isTalk, isTalkAnswer, remembered, TALK_AGAIN, TALK_START, talkCard, talkReply } from './talk.ts';
 
 export const CHECKIN_KINDS = [
   'level_test', 'week_one', 'food_setup', 'extras_body', 'retest', 'stall', 'too_hard', 'pain', 'low_recovery',
@@ -52,7 +53,8 @@ const COOLDOWN_DAYS: Partial<Record<CheckinKind, number>> = { stall: 21, too_har
 // every 4 weeks. All of it is the kind 'food_setup'; the stored reason tells the talks apart, so no new kind is needed.
 /** The first days, as a coach picks up the rest after the first talk (owner decision 2026-12-25): one short card a day, whether or not
  * anything is logged yet. Before, someone who had not trained heard nothing until day 8, and nobody was asked for a start photo. */
-export const ABOUT_AFTER_DAYS = 1;
+export const TALK_AFTER_DAYS = 1; // what is behind the goal comes before the body questions (owner request 2026-12-26, talk.ts)
+export const ABOUT_AFTER_DAYS = 3;
 export const START_POINT_AFTER_DAYS = 2;
 export const START_POINT_UNTIL_DAYS = 21; // later it is no longer where they started
 export const KITCHEN_AFTER_DAYS = 4;
@@ -124,7 +126,9 @@ export interface CheckinFacts {
 export interface Due { kind: CheckinKind; reason: string }
 
 const ms = (d: string) => Date.parse(d.length === 10 ? `${d}T00:00:00Z` : d);
-const dayOf = (iso: string) => new Date(ms(iso)).toISOString().slice(0, 10);
+// A moment on the person's calendar; a plain date stays as it is. ponytail: India time; send the phone's offset if users
+// elsewhere get questions on the wrong day.
+const dayOf = (at: string) => (at.length === 10 ? at : new Date(ms(at) + 5.5 * 36e5).toISOString().slice(0, 10));
 const daysBetween = (a: string, b: string) => Math.round((ms(dayOf(b)) - ms(dayOf(a))) / DAY_MS);
 const PAIN = /pain: (mild|stopped)/;
 
@@ -274,7 +278,7 @@ export function triggered(all: CheckinFacts): Due[] {
   if (gap >= gapNeed) {
     const nudges = f.past.filter((p) => p.kind === 'stopped_logging' && ms(p.created_at) > ms(lastActivity) + DAY_MS - 1).sort((a, b) => ms(b.created_at) - ms(a.created_at));
     if (nudges.length < MAX_NUDGES && (!nudges[0] || daysBetween(nudges[0].created_at, f.today) >= gapNeed)) {
-      out.set('stopped_logging', n === 0 ? 'No session is logged since your plan started.' : `Nothing is logged since ${lastActivity}.`);
+      out.set('stopped_logging', n === 0 ? 'Your first session is still waiting for you.' : 'I have not heard from you for a little while.');
     }
   }
 
@@ -304,14 +308,17 @@ export function triggered(all: CheckinFacts): Due[] {
 
   // Setup questions, each asked once: after 3 workouts, after the first food log, after 6 workouts and 2 weigh-ins.
   if (n >= WEEK_ONE_WORKOUTS && !everRaised(f.past, 'week_one')) out.set('week_one', `You have logged ${n} workouts.`);
-  // About you (2026-12-22, the owner's own coach prompt asks these first): where they start, their day and their sleep,
-  // once, after the first logged session, only while one of them is unknown. Day one stays short.
+
   const planAge = daysBetween(planDay, f.today);
   // Two "Not now" in a row: the setup questions wait 3 days.
   const newest = [...f.past].sort((a, b) => ms(b.created_at) - ms(a.created_at)).slice(0, 2);
   const quiet = newest.length === 2 && newest.every((p) => p.dismissed_at) && daysBetween(newest[0].created_at, f.today) < 3;
-  if ((n >= 1 || planAge >= ABOUT_AFTER_DAYS) && !quiet && f.about && aboutQuestions(f.about).length > 0 && !everRaised(f.past, 'about_you')) {
-    out.set('about_you', n >= 1 ? 'You logged your first session. A few things about you sharpen your plan.' : 'I know your goal. Now a little about you.');
+  // The first talk the day after the plan, for people from before it too; again when they say the advice does not fit.
+  // Then the body questions (2026-12-22): where they start, their day and their sleep, once, only while one is unknown.
+  const talks = f.past.filter(isTalk), misfit = f.past.some((p) => p.answered_at && p.answers?.coaching === 'not_me' && !talks.some((t) => ms(t.created_at) >= ms(p.created_at)));
+  if (!quiet && planAge >= TALK_AFTER_DAYS && (!talks.length || misfit)) out.set('about_you', misfit ? TALK_AGAIN : TALK_START);
+  else if (!quiet && planAge >= ABOUT_AFTER_DAYS && f.about && aboutQuestions(f.about).length > 0 && !f.past.some((p) => p.kind === 'about_you' && !isTalk(p))) {
+    out.set('about_you', n >= 1 ? 'A few things about you sharpen your plan.' : 'I know your goal. Now a little about you.');
   }
   // The food talk: at the start; budget and cooking time once food is logged or the first week is done; then again about
   // every 4 weeks for someone who logs, so the food keeps fitting them.
@@ -352,12 +359,11 @@ export function dueCheckin(all: CheckinFacts, without: (kind: string) => boolean
   const open = f.past.filter((p) => !p.answered_at && !p.dismissed_at);
   const fresh = open.filter((p) => daysBetween(p.created_at, f.today) < OPEN_DAYS).sort((a, b) => PRIORITY.indexOf(a.kind as CheckinKind) - PRIORITY.indexOf(b.kind as CheckinKind));
   const close = open.filter((p) => !fresh.includes(p));
-  // One a day by the person's calendar. ponytail: India time; send the phone's offset if users elsewhere see two a day.
-  const localDay = (at: string) => dayOf(new Date(ms(at) + 5.5 * 36e5).toISOString());
+  // One a day by the person's calendar.
   const isStart = (p: PastCheckin) => p.kind === 'food_setup' && foodStage(p.reason) === 'start';
   const due = triggered(f).filter((d) => !without(d.kind)), spent = f.past.some((p) => {
     const handled = p.answered_at ?? p.dismissed_at;
-    return isStart(p) && handled ? false : localDay(p.created_at) === f.today || (handled != null && localDay(handled) === f.today); // yesterday's card answered today is today's
+    return isStart(p) && handled ? false : dayOf(p.created_at) === f.today || (handled != null && dayOf(handled) === f.today); // yesterday's card answered today is today's
   });
   // A first food talk or a review left open never holds back the quick test or a safety question for a week.
   const soft = (p: PastCheckin) => isStart(p) || isReview(p.kind);
@@ -446,16 +452,6 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
   ];
 }
 
-/** What ended earlier tries: the answer picks the coach's first advice. Kept out of the AI brief for now (UNSENT). */
-const OBSTACLE_QUESTION: Question = { id: 'obstacle', text: 'What made you stop before?', type: 'choice', options: [yes('time', 'No time'), yes('results', 'Saw no results'), yes('food', 'The food was hard'), yes('bored', 'Lost interest'), yes('first', 'This is my first try')], optional: true };
-const OBSTACLE_ADVICE: Record<string, string> = {
-  time: 'On a full day tap "Only 25 min?" on Today: a short session keeps the habit.',
-  results: 'This time I look at your logs every week, and we change one thing at a time when progress stops.',
-  food: 'We change one meal at a time. Swap any meal you do not like on the Food tab.',
-  bored: 'Ask me to swap a move any time, and watch your numbers go up from session to session.',
-  first: 'Good. For the first two weeks showing up is the whole job; the weights can wait.',
-};
-
 /** What a card is drawn from. Tests and the AI brief leave parts out; the reviews then ask without them. */
 type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget'>;
 const POWDER_QUESTION: Question = { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true };
@@ -504,10 +500,8 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
         ],
       };
     case 'about_you':
-      return {
-        kind, title: 'A little about you', intro: 'One tap each, so your energy and your plan fit you. Skip any you like.',
-        questions: [...aboutQuestions(f.about), OBSTACLE_QUESTION].slice(0, 3),
-      };
+      if (reason && isTalk({ reason })) return talkCard(f);
+      return { kind, title: 'A little about you', intro: 'One tap each, so your energy and your plan fit you. Skip any you like.', questions: aboutQuestions(f.about) };
     case 'food_setup':
       if (foodStage(reason) !== 'kitchen') {
         return foodStage(reason) === 'start'
@@ -533,7 +527,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
         };
       }
       return {
-        kind, title: 'Ready for more?', intro: 'You have been consistent. Two optional things that sharpen your plan.',
+        kind, title: 'Ready for more?', intro: 'Two optional things that sharpen your plan.',
         questions: [
           { id: 'waist', text: 'Waist at the navel', type: 'number', unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. For Indians it tracks health risk better than weight alone.' },
           { id: 'extra_goal', text: 'Add an extra goal beside your main one?', type: 'choice', options: [yes('yes', 'Yes, show me'), yes('no', 'Not now')], optional: true },
@@ -593,11 +587,14 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
           { id: 'change', text: 'What should change?', type: 'choice', options: [yes('fewer_days', 'Fewer days'), yes('shorter', 'Shorter sessions'), yes('keep', 'Keep the plan')], optional: true },
         ],
       };
-    case 'stopped_logging':
+    case 'stopped_logging': {
+      // Warm, no count of days, one thing of theirs, one easy question: how coaches write to someone who went quiet.
+      const why = f.medicalHold || f.pregnant ? null : remembered(f.past, 'why_line');
       return {
-        kind, title: 'I haven’t seen a session in a while', intro: 'No judgement. I only know what you log, so tell me what happened.',
-        questions: [{ id: 'why', text: 'What’s been going on?', type: 'choice', options: [yes('not_logged', 'I trained but did not log it'), yes('busy', 'Busy'), yes('unwell', 'Unwell or injured'), yes('too_much', 'The plan is too much')], optional: true }],
+        kind, title: 'Good to see you', intro: `${why ? `I remember what you told me: ${why[0].toLowerCase()}${why.slice(1)} ` : ''}Nothing is lost. I only know what you log, so tell me.`,
+        questions: [{ id: 'why', text: 'What has been going on?', type: 'choice', options: [yes('not_logged', 'I trained but did not log it'), yes('busy', 'Busy'), yes('unwell', 'Unwell or injured'), yes('too_much', 'The plan is too much')], optional: true }],
       };
+    }
     case 'back_after_break':
       return {
         kind, title: 'Welcome back', intro: 'Your first sessions back start lighter. What kept you away?',
@@ -748,13 +745,19 @@ export function applyAnswers(
   ctx: { daysPerWeek: number; sessionMinutes: number; injuries: string | null; goals: string[]; sex: string | null; healthFlags: string[]; supplements?: string[]; experience?: Record<string, string>; weightGoal?: string | null; pace?: string | null;
     diet?: Record<string, unknown> | null; conditions?: string[]; food?: FoodAnswers; proteinTarget?: number | null; proteinFrom?: number | null; proteinFull?: number | null; facts?: CheckinFacts },
 ): Effects {
-  const e: Effects = { profile: {}, diet: {}, tests: [], levels: {}, rebuild: false, next: null, note: 'Thanks. I’ll keep this in mind.' };
+  const e: Effects = { profile: {}, diet: {}, tests: [], levels: {}, rebuild: false, next: null, note: Object.keys(a).length ? 'Thanks. I’ll keep this in mind.' : 'That is fine. You can tell me any time.' };
   const minutes = (step: number) => {
     const i = MINUTES.indexOf(ctx.sessionMinutes);
     const at = i < 0 ? MINUTES.findIndex((m) => m >= ctx.sessionMinutes) : i;
     return MINUTES[Math.max(0, Math.min(MINUTES.length - 1, (at < 0 ? MINUTES.length - 1 : at) + step))];
   };
   const days = (step: number) => Math.max(1, Math.min(6, ctx.daysPerWeek + step));
+  // What an answer changed in their week, said back: "I'll keep this in mind" after a change hides that they were heard.
+  const newWeek = () => {
+    const d = e.profile.days_per_week as number | undefined, m = e.profile.session_minutes as number | undefined;
+    const now = [d && d !== ctx.daysPerWeek ? `${d} ${d === 1 ? 'session' : 'sessions'} a week` : null, m && m !== ctx.sessionMinutes ? `${m} minutes a session` : null].filter(Boolean).join(' and ');
+    return now ? `Done: from now on ${now}.` : null;
+  };
   switch (kind) {
     case 'weekly_review':
     case 'monthly_review': {
@@ -778,7 +781,7 @@ export function applyAnswers(
       e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex, kind === 'level_test' ? ctx.experience : {});
       e.rebuild = Object.keys(e.levels).length > 0;
       e.note = e.tests.length
-        ? (e.rebuild ? 'Saved. Your plan now starts from what you can do; re-test after about 12 sessions.' : 'Saved as your baseline.')
+        ? (e.rebuild ? 'Now I know where you stand. Your plan starts from what you can do, and we test again after about 12 sessions.' : 'Good, that is your start. We compare with it at the next test.')
         : 'No results entered. You can do the test on another day.';
       return e;
     }
@@ -788,14 +791,15 @@ export function applyAnswers(
       if (a.days === 'fewer') e.profile.days_per_week = days(-1);
       if (a.days === 'more') e.profile.days_per_week = days(1);
       if (typeof a.time === 'string') e.profile.training_time = a.time;
+      e.note = newWeek() ?? (a.length === 'right' || a.days === 'keep' ? 'Good, then we keep your week as it is.' : e.note);
       break;
     }
     case 'about_you': {
+      if (isTalkAnswer(a)) return { ...e, ...talkReply(a) };
       if (typeof a.build === 'string') e.profile.body_type = a.build;
       if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
       if (typeof a.sleep_hours === 'number') e.profile.sleep_hours = a.sleep_hours;
-      const tip = OBSTACLE_ADVICE[String(a.obstacle)];
-      e.note = tip ? `Saved. ${tip}` : a.build === 'slim_soft' ? 'Saved. For a slim-but-soft start, lifting with high protein usually adds muscle and trims fat together.' : 'Saved. Your plan is rebuilt with it.';
+      e.note = !Object.keys(a).length ? e.note : a.build === 'slim_soft' ? 'Good to know. For a slim-but-soft start, lifting with high protein usually adds muscle and trims fat together.' : 'Good to know. Your plan now uses it.';
       break;
     }
     case 'food_setup': {
@@ -814,7 +818,7 @@ export function applyAnswers(
           : `I kept ${now} g: it is already the low end of the range that supports muscle. No need to get there at once: add one protein food a day${first ? `, starting with ${first}` : ''}, and we look again in about 4 weeks.`;
       } else if (a.target === 'ok' && full) e.note = `Good. Your protein target moves up to ${full} g.`;
       else if (a.target === 'stretch') e.note = `Then build up: add one protein food a day${first ? `, starting with ${first}` : ''}.${from < now ? ` Get to ${from} g first; that already supports muscle.` : ''} Ask me how to close the gap any time.`;
-      else if (moved || a.eat_more || a.protein_powder === 'no') e.note = 'Saved. Your meals and my advice now follow these answers.';
+      else if (moved || a.eat_more || a.protein_powder === 'no') e.note = 'Got it. Your meals and my advice now follow what you told me.';
       e.rebuild = Object.keys(e.diet).length > 0 || moved || (a.target === 'too_much' && !full && now > from) || (a.target === 'ok' && full !== null);
       return e;
     }
@@ -822,13 +826,13 @@ export function applyAnswers(
       if (typeof a.waist === 'number') e.profile.waist_cm = a.waist;
       if (a.extra_goal === 'yes') e.next = 'edit_goals';
       if (a.photos === 'yes') e.next = 'start_photos'; // builds before 1.2.3 show the note only
-      e.note = a.photos === 'yes' ? 'Saved. Open Progress and add your photo there. Then weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : 'Saved.';
+      e.note = a.photos === 'yes' ? 'Good. Open Progress and add your photo there. Then weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : typeof a.waist === 'number' ? `${a.waist} cm, written down. We measure again in about four weeks.` : e.note;
       return { ...e, rebuild: Object.keys(e.profile).length > 0 };
     }
     case 'too_hard': {
       if (a.why === 'too_long') e.profile.session_minutes = minutes(-1);
       e.note = a.why === 'too_heavy' ? 'Next sessions: stop 2 to 3 reps short of failure and hold the weights until they feel steady.'
-        : a.why === 'bad_days' ? 'Take an easy day when you need one; ask Levlofit AI for a lighter session any time.' : e.note;
+        : a.why === 'bad_days' ? 'Take an easy day when you need one; ask Levlofit AI for a lighter session any time.' : newWeek() ?? e.note;
       break;
     }
     case 'pain': {
@@ -847,7 +851,7 @@ export function applyAnswers(
       if (a.load === 'shorter' && minutes(-1) < ctx.sessionMinutes) e.profile.session_minutes = minutes(-1);
       e.note = e.profile.session_minutes
         ? `Done: your sessions are now ${e.profile.session_minutes} minutes. Aim for 7 to 9 hours of sleep; tell me when you feel ready for more.`
-        : 'Saved. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
+        : 'Thanks for telling me. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
       break;
     }
     case 'food_off': {
@@ -859,21 +863,22 @@ export function applyAnswers(
       if (a.why === 'protein' && powder === 'yes' && !supps.includes('protein_powder') && !ctx.healthFlags.length && !ctx.conditions?.length) e.diet.supplements = [...supps, 'protein_powder'];
       const terms = restrictedTerms(ctx.diet ?? null);
       const theirs = ['dal', 'chana_rajma', 'soya', 'sprouts', 'paneer', 'curd', 'eggs'].filter((x) => !ctx.food?.avoid.includes(x) && !restrictedMentions(FOOD_PICKS[x].label, terms, false).length).slice(0, 5).map((x) => FOOD_PICKS[x].label.toLowerCase()).join(', ');
-      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? 'Try more frequent, smaller meals with protein in each.'
+      e.note = a.why === 'not_logged' ? 'Log every meal for a few days so the numbers are real.' : a.why === 'appetite' ? (weightDirection(ctx.weightGoal) === 'gain' && !ctx.healthFlags.length && !ctx.conditions?.length ? appetiteTip(ctx.diet ?? null, ctx.facts?.past ?? []) : 'Try more frequent, smaller meals with protein in each.')
         : a.why === 'protein' ? (e.diet.supplements ? 'Done: one protein shake a day is now part of your meals. Food still comes first; remove the shake in Build my plate any time.' : ctx.conditions?.includes('kidney') ? 'Ask your doctor how much protein suits you before you add any.' : `Food first: put one of these in every meal (${theirs}) and take some rice or roti out to make room. Ask me how to close the gap, and I give you amounts.`)
-          : 'Saved. Your meals are rebuilt to fit.';
+          : 'Got it. Your meals now fit that.';
       break;
     }
     case 'fewer_sessions':
       if (a.change === 'fewer_days') e.profile.days_per_week = days(-1);
       if (a.change === 'shorter') e.profile.session_minutes = minutes(-1);
+      e.note = newWeek() ?? (a.change === 'keep' ? 'Then we keep the plan, and I look at it with you again.' : e.note);
       if (a.why === 'pain') e.note = 'Pain comes first: please see a doctor or physiotherapist about it before you train that area again.';
       break;
     case 'stopped_logging':
       if (a.why === 'too_much') e.profile.days_per_week = days(-1);
       if (a.why === 'not_logged') e.next = 'log_workout';
       e.note = a.why === 'unwell' ? 'Rest first. I’ll ask a quick health question before you train hard again.'
-        : a.why === 'not_logged' ? 'Log what you did so I can see it.' : a.why === 'busy' ? 'Even one session a week keeps most of your strength.' : e.note;
+        : a.why === 'not_logged' ? 'Log what you did so I can see it.' : a.why === 'busy' ? `${(ctx.facts && !ctx.facts.medicalHold && !ctx.facts.pregnant && remembered(ctx.facts.past, 'bad_day_line')) || 'Do one short session when you can.'} Even one session a week keeps most of your strength.` : e.note;
       break;
     case 'back_after_break':
       e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next.' : 'Glad you are back. Start a little lighter for a week.';
@@ -883,7 +888,7 @@ export function applyAnswers(
       e.profile.health_flags = picked;
       const before = [...ctx.healthFlags].sort().join(',');
       e.rebuild = before !== [...picked].sort().join(',');
-      e.note = picked.some((f) => f !== 'pregnancy') ? 'Saved. Train light until a doctor clears you; your plan reflects that.' : 'Saved.';
+      e.note = picked.some((f) => f !== 'pregnancy') ? 'Thanks for telling me. Train light until a doctor clears you; your plan now does the same.' : picked.length ? 'Thanks for telling me. Your plan now takes it into account.' : 'Good to hear. We go on as planned.';
       return e;
     }
     case 'stall': {
@@ -913,9 +918,9 @@ export function applyAnswers(
 
 // ------------------------------------------------------------------ coach brief
 
-// Answers the AI never gets: body type, and what ended earlier tries. The live privacy page does not name the second one yet:
-// take 'obstacle' out only once the page that does is published.
-const UNSENT = new Set(['build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply', 'focus']);
+// Answers the AI never gets: body type, the first talk (talk.ts) and the reviews. The privacy page promises it: change it there first.
+const UNSENT = new Set(['build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply', 'focus',
+  'reason_now', 'worked', 'gets_in_way', 'bad_day', 'why_line', 'bad_day_line', 'kept', 'work_on', 'coaching']);
 const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery', 'extras_body']);
 
 // ------------------------------------------------------------------ the day after a daily check-in
@@ -1044,7 +1049,8 @@ export function coachBrief(i: {
   const food14 = f.foodDays.filter((d) => daysBetween(d.day, f.today) <= 13);
   const lastTest = f.tests.map((t) => t.tested_on).sort().at(-1) ?? null;
   // Health, pain and pregnancy answers never reach the model (as health findings and injury notes in coach-context).
-  const answered = f.past.filter((p) => p.answered_at && p.answers && !PRIVATE_KINDS.has(p.kind)).sort((a, b) => ms(b.answered_at!) - ms(a.answered_at!)).slice(0, 3);
+  // Nor do the first talk and the looks back (the privacy page says so).
+  const answered = f.past.filter((p) => p.answered_at && p.answers && !PRIVATE_KINDS.has(p.kind) && !isReview(p.kind) && !isTalk(p)).sort((a, b) => ms(b.answered_at!) - ms(a.answered_at!)).slice(0, 3);
   const eats = foodAnswers(f.past), picks = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase()).join(', ');
   const lines = [
     // 14-day audit: in a plan's first two weeks the expected count covers only the days since it started, so a coach

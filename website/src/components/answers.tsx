@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { FitBot } from "@/components/fit-bot";
 import answers from "@/lib/coach_answers.json";
 
 /** **bold** from the coach's own text. */
@@ -53,6 +54,13 @@ export function Answers() {
             <div key={a.topic} className="chat" data-on={i === on} aria-hidden={i !== on} inert={i !== on}>
               <p className="chat-me">{a.question}</p>
               <div className="chat-coach">
+                <p className="flex items-center gap-3 leading-tight">
+                  <FitBot />
+                  <span>
+                    <span className="block text-[17px] font-bold">Levlofit AI</span>
+                    <span className="block text-[14px] text-muted">Your coach, not a doctor</span>
+                  </span>
+                </p>
                 <Answer text={a.answer} />
               </div>
             </div>

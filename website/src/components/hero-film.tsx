@@ -44,7 +44,7 @@ export function HeroFilm() {
       <picture>
         <source media="(min-width: 1200px)" srcSet="/film/level-wide.webp" />
         <source media="(max-width: 640px)" srcSet="/film/level-phone.webp" />
-        <img src="/film/level-tall.webp" alt="Levlofit on three phones: the day's three steps, a set of squats beside last time's, and the day's meals" fetchPriority="high" />
+        <img src="/film/level-tall.webp" alt="Levlofit on three phones: the day's three steps, a set of deadlifts beside last time's, and the day's meals with the small robot that opens Levlofit AI" fetchPriority="high" />
       </picture>
       <video ref={ref} className="motion-only" muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
     </div>

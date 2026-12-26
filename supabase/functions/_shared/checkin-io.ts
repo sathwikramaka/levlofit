@@ -198,7 +198,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     const w = await ctx.supabase.from('goal_levels').upsert(Object.entries(levels).map(([goal, level]) => ({ goal, level, assessed_at: at })));
     if (w.error) return fail(500, 'Your level could not be saved, try again');
   }
-  const done = await ctx.supabaseAdmin.from('coach_checkins').update({ answered_at: new Date().toISOString(), answers: { ...answers, ...effects.keep } }).eq('id', row.id).eq('user_id', uid);
+  const done = await ctx.supabaseAdmin.from('coach_checkins').update({ answered_at: new Date().toISOString(), answers: { ...answers, reply: effects.note, ...effects.keep } }).eq('id', row.id).eq('user_id', uid);
   if (done.error) {
     console.error(JSON.stringify({ event: 'checkin_mark_failed', kind: row.kind }));
     if (row.kind === 'food_setup' || isReview(row.kind)) return fail(500, 'Your answers could not be saved, try again'); // some of them live only here

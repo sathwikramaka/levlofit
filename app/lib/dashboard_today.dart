@@ -325,12 +325,15 @@ class _TodayState extends State<_Today> {
     final open = widget.now == null && sessionOpen(openSessionStart, now);
 
     // What comes next, and when.
-    String? next;
-    for (var i = 1; i <= 7 && next == null; i++) {
+    ({String name, String when, int days})? coming;
+    for (var i = 1; i <= 7 && coming == null; i++) {
       final wd = (now.weekday - 1 + i) % 7 + 1;
       final s = _sessionOn(data, week, wd, now.weekday + i <= 7 ? data.moves : const []);
-      if (s != null) next = 'Next: ${s.goal['name'] ?? s.goal['goal']} ${i == 1 ? 'tomorrow' : 'on ${_weekdayNames[wd - 1]}'}.';
+      if (s != null) coming = (name: (s.goal['name'] ?? s.goal['goal']) as String, when: i == 1 ? 'tomorrow' : 'on ${_weekdayNames[wd - 1]}', days: i);
     }
+    final next = coming == null ? null : 'Next: ${coming.name} ${coming.when}.';
+    // What the two of them agreed for a day like this (the first talk, _shared/talk.ts), brought back when one was missed.
+    final badDay = _keepLight(data) || _talks == null ? null : rememberedLine(_talks!, 'bad_day_line');
 
     final name = (p.goal['name'] ?? p.goal['goal']) as String;
     final first = moveGuide[_firstMove(p)]?.name;
@@ -354,7 +357,9 @@ class _TodayState extends State<_Today> {
       line = advice ??
           (back != null
               ? '${back.days == null ? 'It has been a while.' : 'Your last session was ${back.days} days ago.'} Go lighter than last time and build back up over a few sessions.'
-              : 'A short session is enough. Nothing from $missed is added on top.');
+              : badDay != null
+                  ? 'Nothing from $missed is added on top. We agreed on this for hard days. $badDay'
+                  : 'A short session is enough. Nothing from $missed is added on top.');
     } else {
       title = p.minutes == null ? '$name today' : '$name today, ${p.minutes}\u00a0minutes';
       line = hold
@@ -444,7 +449,7 @@ class _TodayState extends State<_Today> {
         _LinkRow(
           title: checkedIn ? 'Your coach on today' : 'How is today going?',
           // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
-          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).

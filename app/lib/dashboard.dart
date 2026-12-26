@@ -490,7 +490,7 @@ class _DashboardState extends State<Dashboard> {
       supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', _uid).order('performed_on', ascending: false).limit(300),
       supabase.from('food_log').select('day, meal').eq('user_id', _uid).order('day', ascending: false).limit(30),
       supabase.from('water_intake').select('ml').eq('user_id', _uid).gte('taken_at', today.toUtc().toIso8601String()),
-      supabase.from('coach_checkins').select('kind, created_at, answered_at, dismissed_at').eq('user_id', _uid).order('created_at', ascending: false).limit(100),
+      supabase.from('coach_checkins').select('kind, reason, created_at, answered_at, dismissed_at').eq('user_id', _uid).order('created_at', ascending: false).limit(100),
       supabase.from('profiles').select('body_type, daily_activity, sleep_hours').eq('id', _uid).single(),
     ]);
     final noTraining = d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');

@@ -138,7 +138,10 @@ class _TalksScreenState extends State<_TalksScreen> {
           final talks = snap.data;
           if (talks == null) return const Center(child: LevloMark(size: 48, animate: true));
           final agreed = widget.light ? null : agreedNow(talks, now), past = [for (final r in talks) if (r['answered_at'] != null) r];
+          final why = widget.light ? null : rememberedLine(talks, 'why_line'), badDay = widget.light ? null : rememberedLine(talks, 'bad_day_line');
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (why != null) ...[const LevelHeading('Why you started'), Text(why, style: t.bodyLarge), const SizedBox(height: 24)],
+            if (badDay != null) ...[const LevelHeading('Our plan for hard days'), Text(badDay, style: t.bodyLarge), const SizedBox(height: 24)],
             if (agreed != null) ...[const LevelHeading('What we agreed'), Text(agreed, style: t.bodyLarge), const SizedBox(height: 24)],
             const LevelHeading('When we talk next'),
             Text(_nextTalkLine(talks, widget.since, now, done: null), style: t.bodyLarge),
@@ -150,7 +153,7 @@ class _TalksScreenState extends State<_TalksScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_names[r['kind']] ?? 'A question', style: t.titleMedium),
+                  Text((r['answers'] as Map?)?.keys.any(const {'reason_now', 'worked', 'gets_in_way', 'bad_day'}.contains) ?? false ? 'What this is about for you' : _names[r['kind']] ?? 'A question', style: t.titleMedium),
                   Text(() { final d = DateTime.parse(r['answered_at'] as String).toLocal(); return '${d.day} ${_months[d.month - 1]} ${d.year}'; }(), style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
                   if ((r['answers'] as Map?)?['reply'] case final String reply) ...[const SizedBox(height: 6), Text(newTabNames(reply), style: t.bodyMedium)],
                 ]),

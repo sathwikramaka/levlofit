@@ -94,8 +94,19 @@ typedef NudgeFacts = ({
 /// [buttons]: what the message can start straight away, "start" and "short".
 typedef Nudge = ({DateTime at, NudgeKind kind, String title, String body, List<String> buttons});
 
+/// The reasons that mark the first talk among the rows of kind 'about_you' (TALK_START and TALK_AGAIN in _shared/talk.ts).
+const talkReasons = {'I know your goal. Now I want to know what is behind it.', 'You said my advice does not fit you yet. Let us start from you again.'};
+
+/// What the coach wrote down in the first talk: "why_line" or "bad_day_line" of the newest answer that has one.
+String? rememberedLine(List<Map<String, dynamic>> raised, String line) {
+  for (final r in raised) {
+    if (r['answered_at'] != null && (r['answers'] as Map?)?[line] is String) return (r['answers'] as Map)[line] as String;
+  }
+  return null;
+}
+
 /// The coming days on which the coach will have a question on Today, by the first-weeks rules of _shared/checkins.ts (change
-/// them together). [raised]: this person's coach_checkins rows, newest first. Only days that are sure: a message never
+/// them together). [raised]: this person's coach_checkins rows with their reason, newest first. Only days that are sure: a message never
 /// promises a question that is not there.
 Set<DateTime> questionDays(List<Map<String, dynamic>> raised, DateTime? since, DateTime now, {required bool aboutKnown, required bool noTraining}) {
   if (since == null || raised.length > 1 && raised.take(2).every((r) => r['dismissed_at'] != null)) return const {}; // two "Not now": space
@@ -103,14 +114,17 @@ Set<DateTime> questionDays(List<Map<String, dynamic>> raised, DateTime? since, D
   DateTime made(Map<String, dynamic> r) => DateTime.parse(r['created_at'] as String).toLocal();
   final kinds = {for (final r in raised) r['kind']}, food = [for (final r in raised) if (r['kind'] == 'food_setup') r];
   final talk = food.isEmpty ? now : made(food.first);
-  var about = !aboutKnown && !kinds.contains('about_you'), start = !noTraining && !kinds.contains('extras_body'), kitchen = food.length < 2;
+  var firstTalk = !raised.any((r) => talkReasons.contains(r['reason']));
+  var about = !aboutKnown && !raised.any((r) => r['kind'] == 'about_you' && !talkReasons.contains(r['reason'])), start = !noTraining && !kinds.contains('extras_body'), kitchen = food.length < 2;
   // Today's card, left open, is still there in the morning; it is named once.
   final open = raised.any((r) => r['answered_at'] == null && r['dismissed_at'] == null && days(made(r), now) == 0);
   final out = <DateTime>{};
   for (var i = 1; i < 7; i++) {
     final day = _plus(_day(now), i), age = days(since, day);
     if (i == 1 && open) {
-    } else if (about && age >= 1) {
+    } else if (firstTalk && age >= 1) {
+      firstTalk = false;
+    } else if (about && age >= 3) {
       about = false;
     } else if (kitchen && age >= 4 && days(talk, day) >= 3) {
       kitchen = false;

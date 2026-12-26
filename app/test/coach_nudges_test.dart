@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:levlo/coach_nudges.dart';
@@ -153,16 +155,22 @@ void main() {
   });
 
   test('the coach\'s question is named only on days one is surely waiting', () {
-    Map<String, dynamic> row(String kind, int day, {bool answered = true, bool no = false}) => {'kind': kind, 'created_at': at(day, 8).toIso8601String(), 'answered_at': answered && !no ? at(day, 9).toIso8601String() : null, 'dismissed_at': no ? at(day, 9).toIso8601String() : null};
+    Map<String, dynamic> row(String kind, int day, {bool answered = true, bool no = false, String? reason}) => {'kind': kind, 'reason': reason, 'created_at': at(day, 8).toIso8601String(), 'answered_at': answered && !no ? at(day, 9).toIso8601String() : null, 'dismissed_at': no ? at(day, 9).toIso8601String() : null};
     Set<int> days(List<Map<String, dynamic>> rows, int now, {bool aboutKnown = false, bool noTraining = false, int since = 0}) =>
         {for (final d in questionDays(rows, at(since), at(now, 12), aboutKnown: aboutKnown, noTraining: noTraining)) d.day - 4};
-    // The first week as the server asks it (_shared/checkins.ts): about them, where they start, budget and cooking.
-    expect(days([row('food_setup', 0)], 0), {1, 2, 4});
-    expect(days([row('about_you', 1), row('food_setup', 0)], 1), {2, 4});
-    expect(days([row('food_setup', 4), row('extras_body', 2), row('about_you', 1), row('food_setup', 0)], 4), isEmpty);
-    expect(days([row('about_you', 1, answered: false), row('extras_body', 0), row('food_setup', 0)], 1), {2, 4}, reason: 'left open: named the next morning');
-    expect(days([row('about_you', 1, no: true), row('food_setup', 0, no: true)], 1), isEmpty, reason: 'two Not now: space');
-    expect(days([row('food_setup', 0)], 0, aboutKnown: true, noTraining: true), {4});
+    // The first week as the server asks it (_shared/checkins.ts): what is behind the goal, where they start, their body and day, the kitchen.
+    Map<String, dynamic> talk(int day, {bool answered = true, bool no = false}) => row('about_you', day, answered: answered, no: no, reason: talkReasons.first);
+    expect(days([row('food_setup', 0)], 0), {1, 2, 3, 4});
+    expect(days([talk(1), row('food_setup', 0)], 1), {2, 3, 4});
+    expect(days([row('food_setup', 4), row('about_you', 3), row('extras_body', 2), talk(1), row('food_setup', 0)], 4), isEmpty);
+    expect(days([talk(1, answered: false), row('extras_body', 0), row('food_setup', 0)], 1, aboutKnown: true), {2, 4}, reason: 'left open: named the next morning');
+    expect(days([talk(1, no: true), row('food_setup', 0, no: true)], 1), isEmpty, reason: 'two Not now: space');
+    expect(days([row('food_setup', 0)], 0, aboutKnown: true, noTraining: true), {1, 4});
+    // The words that tell the first talk apart are the server's own.
+    final server = File('../supabase/functions/_shared/talk.ts').readAsStringSync();
+    for (final r in talkReasons) {
+      expect(server, contains("'$r'"));
+    }
     expect(questionDays([], null, at(0), aboutKnown: false, noTraining: false), isEmpty);
     expect(planNudges(facts(questions: {1}), prefs(), at(1, 6)).first.body, startsWith('Your coach has a short question for you. '));
   });

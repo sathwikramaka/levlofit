@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, dueCheckin, type PastCheckin, triggered } from './checkins.ts';
 import { dueReview, phaseTrend, type ReviewKind, reviewCard, reviewOffer, reviewResult } from './reviews.ts';
+import { TALK_START } from './talk.ts';
 
 const TODAY = '2026-12-22'; // a Tuesday; the week looked at is 14 to 20 December
 const day = (n: number, from = TODAY) => new Date(Date.parse(`${from}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -18,7 +19,8 @@ const f = (over: Partial<CheckinFacts> = {}): CheckinFacts => ({
 });
 const answer = (kind: ReviewKind, facts: CheckinFacts, raw: Record<string, unknown>) => {
   const a = cleanAnswers(reviewCard(kind, facts), raw);
-  return { a, r: reviewResult(kind, facts, a), e: applyAnswers(kind, a, { daysPerWeek: facts.daysPerWeek, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], facts }) };
+  const r = reviewResult(kind, facts, a);
+  return { a, r: { ...r, note: r.note.replaceAll('\n', ' ') }, e: applyAnswers(kind, a, { daysPerWeek: facts.daysPerWeek, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], facts }) };
 };
 
 test('what got in the way is always answered, also when something else comes first; pain stands alone', () => {
@@ -162,9 +164,50 @@ test('what was agreed for the week: sessions and one idea, no weight, nothing th
   assert.match(applyAnswers('weekly_review', { obstacle: 'time' }, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', facts: f() } as never).keep!.focus as string, /25 minute/);
 });
 
+test('a look back is a talk: last week\'s agreement first, then they choose, and nothing is said twice in a row (2026-12-26)', () => {
+  const ids = (facts: CheckinFacts) => reviewCard('weekly_review', facts).questions.map((q) => q.id);
+  const agreed = (a: Record<string, unknown> = {}, ago = 9) => done('weekly_review', ago, { focus: '3 sessions. Pick fixed days.', ...a }); // answered on Sunday the 13th
+  const facts = f({ past: [agreed()] });
+  assert.deepEqual(ids(f({ weights: scale(80, -0.6), past: [agreed()] })), ['kept', 'hunger', 'obstacle', 'work_on']);
+  assert.deepEqual(ids(facts), ['kept', 'weight', 'obstacle', 'work_on'], 'no weigh-in this week: that is asked in place of hunger');
+  assert.equal(reviewCard('weekly_review', facts).questions[0].help, '3 sessions. Pick fixed days.');
+  assert.deepEqual(ids(f({ past: [agreed({}, 16)] })), ['hunger', 'obstacle', 'work_on', 'weight'], 'an agreement of two weeks ago is not brought up');
+  assert.deepEqual(ids(f({ medicalHold: true, past: [agreed()] })), ['obstacle', 'stress', 'energy'], 'a doctor decides: nothing to choose or to keep');
+  assert.ok(!reviewCard('weekly_review', f({ food: { diet: {}, conditions: ['kidney'], proteinFrom: null } })).questions.find((q) => q.id === 'work_on')!.options!.some((o) => o.value === 'food'));
+  const say = (a: Record<string, unknown>, past = [agreed()]) => answer('weekly_review', f({ past }), a).r;
+  assert.match(say({ kept: 'yes' }).note, /agreed worked/);
+  assert.match(say({ kept: 'no', work_on: 'food' }).note, /did not fit your week, so here is something else\. For your food/);
+  assert.match(say({ work_on: 'sleep' }).focus!, /^3 sessions\. For your sleep/, 'their choice is what is agreed');
+  assert.notEqual(say({ work_on: 'food' }).focus, say({ work_on: 'food' }, [agreed({ work_on: 'food' })]).focus, 'the next step, not the same one');
+  assert.doesNotMatch(say({ kept: 'no', work_on: 'training', obstacle: 'pain' }).note, /For your training|agreed/, 'pain stands alone');
+  // The same thing in the way three weeks running: the advice is never last week's.
+  const time = [done('weekly_review', 7, { obstacle: 'time' }), done('weekly_review', 14, { obstacle: 'time' })];
+  assert.match(answer('weekly_review', f({ past: time.slice(0, 1) }), { obstacle: 'time' }).r.note, /Time is short again/);
+  assert.doesNotMatch(answer('weekly_review', f({ past: time }), { obstacle: 'time' }).r.note, /Time is short again/);
+  for (const kept of ['yes', 'partly', 'no']) for (const work_on of ['training', 'food', 'sleep', 'you']) for (const obstacle of ['nothing', 'time', 'tired', 'food', 'mood', 'pain']) for (const hunger of ['low', 'high']) {
+    const { note, focus } = say({ kept, work_on, obstacle, hunger });
+    assert.doesNotMatch(note + focus, /undefined|only (?!25 min)\d|fail|miss|should have|lazy|—|beef|pork/i); assert.ok(note.length < 620, String(note.length) + note);
+  }
+});
+
+test('they can say how the coaching is, and it changes something (2026-12-26)', () => {
+  const month = (coaching: string) => done('monthly_review', 9, { coaching });
+  assert.equal(reviewCard('weekly_review', f({ past: [month('much')] })).questions.length, 2);
+  assert.equal(reviewCard('weekly_review', f({ past: [month('good')] })).questions.length, 4);
+  assert.match(answer('monthly_review', f({ past: [] }), { coaching: 'much' }).r.note, /Then I ask less/);
+  const why = done('about_you', 40, { why_line: 'You want to be strong.' });
+  assert.match(reviewCard('monthly_review', f({ past: [why] })).intro, /why you started: you want to be strong\./);
+  assert.doesNotMatch(reviewCard('monthly_review', f({ past: [why], pregnant: true })).intro, /strong/);
+});
+
 test('review answers stay out of what the AI is sent', () => {
-  const brief = coachBrief({ facts: f({ past: [done('weekly_review', 1, { hunger: 'high', stress: 'high', energy: 'poor', obstacle: 'pain', offered: 'ease_food', reply: 'secret reply', focus: 'secret focus', photos: 'yes' })] }), due: { kind: 'weekly_review', reason: 'Time to look at your week.' } });
-  assert.doesNotMatch(brief, /hunger|stress|energy|obstacle|secret|photos|DUE CHECK-IN/);
+  const brief = coachBrief({ facts: f({ past: [done('weekly_review', 1, { hunger: 'high', stress: 'high', energy: 'poor', obstacle: 'pain', offered: 'ease_food', kept: 'no', work_on: 'food', coaching: 'much', reply: 'secret reply', focus: 'secret focus', photos: 'yes' })] }), due: { kind: 'weekly_review', reason: 'Time to look at your week.' } });
+  assert.doesNotMatch(brief, /hunger|stress|energy|obstacle|kept|work_on|coaching|secret|photos|DUE CHECK-IN/);
+  // Cards that repeat their own words to them (the reason, the plan for bad days, last week's agreement) do not repeat them to the AI.
+  const past = [done('weekly_review', 7, { focus: 'secret focus', reply: 'secret reply', adjust: 'keep' }), { ...done('about_you', 9, { reason_now: 'strong', gets_in_way: 'tired', bad_day: 'first_move', why_line: 'secret why', bad_day_line: 'secret plan', reply: 'secret reply' }), reason: TALK_START }];
+  for (const kind of ['stopped_logging', 'monthly_review', 'weekly_review', 'fewer_sessions', 'about_you'] as const) {
+    assert.doesNotMatch(coachBrief({ facts: f({ past }), due: { kind, reason: TALK_START } }), /secret|reason_now|gets_in_way|bad_day|adjust|Answered (weekly|about)/, kind);
+  }
 });
 
 test('every kind the code raises is allowed by the newest migration', async () => {
