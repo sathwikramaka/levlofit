@@ -64,7 +64,7 @@ questions stay on Today, and the plan page says what the robot is.
 Food and Progress pictures were retaken and the steps on its delete-account page changed; both go out with the app release. The opening film was
 recorded again the same day (robot, Levlofit AI, daily check-in, new bar), and the four coach answers on the home page now show the robot and its name.
 
-**The talk (2026-12-26, built, not live yet).** Questions come one at a time beside the small robot, the answer stays in view, and the reply arrives in the same place, one thought
+**The talk (2026-12-26, live since release 1.2.5).** Questions come one at a time beside the small robot, the answer stays in view, and the reply arrives in the same place, one thought
 a line. A form collects; a talk shows someone listened. The answers then have to come back, or asking was a form again: the bad-day plan on Today after a missed session,
 the reason in the month's look back, last week's agreement as the first question of the next review. The evening reply names their own week ("That is 2 of 3 this week.
 Next is Strength on Friday"), because people stop reading a coach that repeats itself.

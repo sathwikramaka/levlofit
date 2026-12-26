@@ -129,7 +129,7 @@ beginner missing sessions, two hungry weeks, a long cut, a medical hold, and one
 - **Measurements** are weight and waist; chest, arms and hips are not asked (left out again in section 8: little evidence that they help).
 - **No person behind the coach** to call when someone goes quiet; two nudges, then silence.
 
-## 8. Does it know the person? (research and build 2026-12-26, not live yet)
+## 8. Does it know the person? (research and build 2026-12-26, live since release 1.2.5)
 
 The question was whether the app asks what a coach asks. It asked for the body, the week and the food. It did not ask why, what had worked, or what
 they could still do on a bad day, and it did not come back to what was agreed. "Read" and "extract" as in section 5.
