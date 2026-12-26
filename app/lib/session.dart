@@ -1442,7 +1442,7 @@ class _SessionScreenState extends State<SessionScreen> {
       // The logging side reports its own errors; only a confirmed save marks the session done.
       final minutes = sessionMinutesSpent(_opened, DateTime.now());
       try {
-        await sendKeptSets(supabase.auth.currentUser!.id).timeout(const Duration(seconds: 3), onTimeout: () => false);
+        await sendKeptSets(supabase.auth.currentUser!.id).timeout(const Duration(seconds: 1), onTimeout: () => false);
       } catch (_) {} // no account (tests)
       if (!await widget.onFinish!(minutes)) return;
       try {

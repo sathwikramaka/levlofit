@@ -452,7 +452,7 @@ class _DashboardState extends State<Dashboard> {
       tier: plan['medicalHold'] == true ? Tier.none : tierFor(profile['equipment'] as String?, profile['equipment_items'] as List?),
       assessed: {for (final r in (results[3] as List).cast<_Json>()) r['goal'] as String},
       water: water,
-      habits: {for (final r in (results[5] as List).cast<_Json>()) (DateTime.parse(r['day'] as String), r['habit'] as String)},
+      habits: withKeptHabits({for (final r in (results[5] as List).cast<_Json>()) (DateTime.parse(r['day'] as String), r['habit'] as String)}, kept),
       swaps: swaps,
       lighter: lighter,
       moves: moves,
@@ -645,12 +645,7 @@ class _DashboardState extends State<Dashboard> {
     HapticFeedback.selectionClick();
     setState(() => _habits = flip(!on));
     try {
-      final table = supabase.from('habit_logs');
-      if (on) {
-        await table.delete().eq('user_id', _uid).eq('day', _iso(key.$1)).eq('habit', habit);
-      } else {
-        await table.upsert({'day': _iso(key.$1), 'habit': habit}, onConflict: 'user_id,day,habit', ignoreDuplicates: true);
-      }
+      if (!await saveLog(_uid, {'kind': 'habit', 'day': _iso(key.$1), 'habit': habit, 'on': !on})) throw StateError('habit refused');
       bumpGame();
     } catch (_) {
       if (!mounted) return;
@@ -788,7 +783,9 @@ class _DashboardState extends State<Dashboard> {
   }
 
   /// Tabs that need the plan wait for it under the same menu button.
+  // The last data stays on the page while newer data loads: without a signal that takes seconds.
   Widget _withData(Widget Function(_Data d) page) => FutureBuilder(
+        initialData: _loaded,
         future: _data,
         builder: (context, snap) => snap.hasData
             ? page(snap.data!)
@@ -799,6 +796,7 @@ class _DashboardState extends State<Dashboard> {
       );
 
   Widget _home(BuildContext context) => FutureBuilder(
+        initialData: _loaded,
         future: _data,
         builder: (context, snap) {
           if (snap.hasError) {
@@ -1366,5 +1364,5 @@ Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynami
 String offlineLine(DateTime savedAt, DateTime now) {
   final mins = math.max(1, now.difference(savedAt).inMinutes);
   final age = mins < 60 ? '$mins min' : mins < 48 * 60 ? '${mins ~/ 60} h' : '${mins ~/ (24 * 60)} days';
-  return 'No connection yet. Showing your plan as of $age ago. Workouts, planned meals, water and check-ins are kept on this phone. Tap to retry.';
+  return 'No connection yet. Showing your plan as of $age ago. What you log on Today and in a workout is kept on this phone. Tap to retry.';
 }

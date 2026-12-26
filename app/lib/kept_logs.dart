@@ -1,10 +1,11 @@
-/// A finished workout, how it went, a check-in, a planned meal eaten and water, as the phone has them. Like the sets (kept_sets.dart), each
+/// A finished workout, how it went, a check-in, a ticked habit, a planned meal eaten and water, as the phone has them. Like the sets (kept_sets.dart), each
 /// is kept here first and then sent; without a signal it goes when the app next loads.
 ///
 /// A log is a map with `id`, `kind` and `day`, and per kind:
 /// - workout: goal, minutes, rpe, notes. One per day; what is said later is added to it.
 /// - checkin: answers. One per day; the last one counts.
 /// - food: meal, items ([code, grams]), and `before` once it was tried (see [foodArrived]).
+/// - habit: habit, on. One per habit and day; the last tick counts.
 /// - water: ml, at. The time to the microsecond tells whether it already arrived.
 library;
 
@@ -25,7 +26,7 @@ const keptLine = 'Kept on this phone. It is saved as soon as the connection allo
 
 /// [kept] with [log] added, last. Sent workouts of other days have done their work and go.
 List<KeptLog> keepLog(List<KeptLog> kept, KeptLog log) {
-  bool same(KeptLog r) => const {'workout', 'checkin'}.contains(log['kind']) && r['kind'] == log['kind'] && r['day'] == log['day'];
+  bool same(KeptLog r) => const {'workout', 'checkin', 'habit'}.contains(log['kind']) && r['kind'] == log['kind'] && r['day'] == log['day'] && r['habit'] == log['habit'];
   final earlier = log['kind'] == 'workout' ? kept.where(same).firstOrNull : null;
   return [
     for (final r in kept)
@@ -60,6 +61,13 @@ List<Map<String, dynamic>> withKeptWater(List<Map<String, dynamic>> drinks, List
   ];
 }
 
+/// The account's ticked habits, with the ticks still on the phone.
+Set<(DateTime, String)> withKeptHabits(Set<(DateTime, String)> ticked, List<KeptLog> kept) => {
+      ...ticked,
+      for (final r in kept)
+        if (r['kind'] == 'habit' && r['on'] == true) (DateTime.parse(r['day'] as String), r['habit'] as String),
+    }..removeWhere((h) => kept.any((r) => r['kind'] == 'habit' && r['on'] != true && r['habit'] == h.$2 && DateTime.parse(r['day'] as String) == h.$1));
+
 /// How often the meal's first food is in [diary], the account's rows of that day. A meal can truly be eaten twice, so the
 /// count from just before the first try tells whether that try arrived although its answer was lost.
 int sameFood(KeptLog log, List<Map<String, dynamic>> diary) {
@@ -89,7 +97,7 @@ Future<bool> saveLog(String uid, KeptLog log) async {
   final id = DateTime.now().microsecondsSinceEpoch, busy = _sending != null;
   await _store.save(uid, keepLog(await loadKeptLogs(uid), {...log, 'id': id}));
   final run = sendKeptLogs(uid);
-  if (!busy) await run.timeout(const Duration(seconds: 3), onTimeout: () => false);
+  if (!busy) await run.timeout(const Duration(seconds: 2), onTimeout: () => false);
   final mine = _refused.where((r) => r['id'] == id).toList();
   _refused.removeWhere(mine.contains);
   return mine.isEmpty;
@@ -98,7 +106,7 @@ Future<bool> saveLog(String uid, KeptLog log) async {
 /// Names, once, what the account did not take after it had waited on the phone.
 String? refusedLine() {
   if (_refused.isEmpty) return null;
-  const names = {'workout': 'a workout', 'checkin': 'a check-in', 'food': 'a meal', 'water': 'a drink'};
+  const names = {'workout': 'a workout', 'checkin': 'a check-in', 'food': 'a meal', 'habit': 'a tick', 'water': 'a drink'};
   final what = {for (final r in _refused) '${names[r['kind']]} of ${r['day']}'}.join(', ');
   _refused.clear();
   return 'Not saved: $what. Please add it again.';
@@ -182,6 +190,11 @@ Future<bool> _sendOne(String uid, KeptLog log) async {
     case 'checkin':
       // Unanswered questions are sent as null, so clearing an answer clears it.
       await supabase.from('daily_checkins').upsert({'day': day, ...log['answers'] as Map, 'updated_at': utcNow()}, onConflict: 'user_id,day').timeout(wait);
+    case 'habit':
+      final table = supabase.from('habit_logs');
+      log['on'] == true
+          ? await table.upsert({'day': day, 'habit': log['habit']}, onConflict: 'user_id,day,habit', ignoreDuplicates: true).timeout(wait)
+          : await table.delete().eq('user_id', uid).eq('day', day).eq('habit', log['habit'] as String).timeout(wait);
     case 'water':
       final table = supabase.from('water_intake');
       if ((await table.select('id').eq('user_id', uid).eq('taken_at', log['at'] as String).limit(1).timeout(wait)).isEmpty) {

@@ -82,6 +82,18 @@ List<DayMark> weekMarksForTest(Set<DateTime> logged, Set<int> planned, DateTime 
 /// food diary.
 typedef DayFacts = ({CheckIn? today, CheckIn? yesterday, String? last, Set<String> eaten});
 
+/// The part of [DayFacts] this phone knows by itself: answers still on their way are not asked for again on a slow network.
+Future<DayFacts?> _keptDayFacts(DateTime today) async {
+  try {
+    final uid = supabase.auth.currentUser!.id, day = _iso(today);
+    final meals = {for (final r in await loadKeptLogs(uid)) if (r['kind'] == 'food' && r['day'] == day) r['meal'] as String};
+    final said = await keptCheckIn(uid, day);
+    return said == null && meals.isEmpty ? null : (today: said, yesterday: null, last: null, eaten: meals);
+  } catch (_) {
+    return null; // no account (tests)
+  }
+}
+
 Future<DayFacts> _loadDayFacts(DateTime today, String? firstMove) async {
   Future<T?> safe<T>(Future<T?> Function() f) => f().then<T?>((v) => v, onError: (Object _) => null); // each is a bonus line, never a broken page
   final (now, before, sets, food) = await (
@@ -267,10 +279,16 @@ class _TodayState extends State<_Today> {
   String? _firstMove(_TodayPlan p) => checkInjury(p.ids, widget.data.profile['injuries'] as String?).ids.firstOrNull;
 
   Future<void> _read() async {
-    final today = _factsFor = _day(_now);
+    final today = _day(_now);
+    if (_factsFor != today) _facts = null;
+    _factsFor = today;
+    unawaited(_keptDayFacts(today).then((k) {
+      if (mounted && k != null && _facts == null && _factsFor == today) setState(() => _facts = k);
+    }));
     final f = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
     if (roughDay(f.yesterday) != null) _easyOn = today;
-    if (mounted && _factsFor == today) setState(() => _facts = f);
+    // A check-in given while this was read is newer than what was read.
+    if (mounted && _factsFor == today) setState(() => _facts = (today: f.today ?? _facts?.today, yesterday: f.yesterday, last: f.last, eaten: {...f.eaten, ...?_facts?.eaten}));
     final talks = await widget.loadTalks().then<List<_Json>?>((v) => v, onError: (Object _) => null);
     if (mounted && talks != null) setState(() => _talks = talks);
     final weighed = await widget.loadWeighed().then<List<DateTime>?>((v) => v, onError: (Object _) => null);

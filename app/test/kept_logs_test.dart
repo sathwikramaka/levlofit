@@ -60,6 +60,13 @@ void main() {
     expect([for (final d in drinks) d['ml']], [500, 250]);
   });
 
+  test('the last tick of a habit counts, on top of what the account has', () {
+    KeptLog tick(int id, String habit, bool on) => {'id': id, 'kind': 'habit', 'day': day, 'habit': habit, 'on': on};
+    final kept = [tick(1, 'eat', true), tick(2, 'recover', true), tick(3, 'eat', false)].fold(<KeptLog>[], keepLog);
+    final today = DateTime.parse(day);
+    expect(withKeptHabits({(today, 'eat'), (today, 'steps')}, kept), {(today, 'steps'), (today, 'recover')});
+  });
+
   test('what waits never gets too old, and an old list does not cost the saved plan', () async {
     FlutterSecureStorage.setMockInitialValues({
       'offline_logs': jsonEncode({'v': 1, 'uid': 'a', 'at': '2020-01-01T00:00:00Z', 'rows': {'sets': [{'id': 1, 'kind': 'food'}]}}),

@@ -311,14 +311,15 @@ class _HabitsScreenState extends State<_HabitsScreen> {
         supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(since)),
         supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', since.toUtc().toIso8601String()),
       ]);
+      final kept = await loadKeptLogs(_uid);
       final w = <DateTime, int>{};
-      for (final r in water) {
+      for (final r in withKeptWater(water, kept)) {
         final d = _day(DateTime.parse(r['taken_at'] as String).toLocal());
         w[d] = (w[d] ?? 0) + (r['ml'] as int);
       }
       if (!mounted) return;
       setState(() {
-        _done = {for (final r in habits) (DateTime.parse(r['day'] as String), r['habit'] as String)};
+        _done = withKeptHabits({for (final r in habits) (DateTime.parse(r['day'] as String), r['habit'] as String)}, kept);
         _water = w;
         _loading = false;
       });
@@ -334,11 +335,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
     HapticFeedback.selectionClick();
     setState(() => _done = flip(!on));
     try {
-      if (on) {
-        await supabase.from('habit_logs').delete().eq('user_id', _uid).eq('day', _iso(key.$1)).eq('habit', habit);
-      } else {
-        await supabase.from('habit_logs').insert({'day': _iso(key.$1), 'habit': habit});
-      }
+      if (!await saveLog(_uid, {'kind': 'habit', 'day': _iso(key.$1), 'habit': habit, 'on': !on})) throw StateError('habit refused');
       bumpGame();
     } catch (_) {
       if (!mounted) return;
