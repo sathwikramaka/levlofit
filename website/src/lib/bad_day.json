@@ -1,0 +1,134 @@
+{
+  "blocks": {
+    "text": "What usually gets in the way?",
+    "options": [
+      {
+        "value": "time",
+        "label": "No time"
+      },
+      {
+        "value": "tired",
+        "label": "Too tired"
+      },
+      {
+        "value": "mood",
+        "label": "I do not feel like it"
+      },
+      {
+        "value": "away",
+        "label": "Travel, exams, festivals"
+      },
+      {
+        "value": "food",
+        "label": "The food"
+      },
+      {
+        "value": "results",
+        "label": "I see no results"
+      }
+    ]
+  },
+  "least": {
+    "text": "On a bad day, what is the least you can still do?",
+    "options": [
+      {
+        "value": "first_move",
+        "label": "Only the first move"
+      },
+      {
+        "value": "short",
+        "label": "A short session"
+      },
+      {
+        "value": "walk",
+        "label": "A 20 minute walk"
+      },
+      {
+        "value": "rest",
+        "label": "Rest, then go on"
+      }
+    ]
+  },
+  "say": {
+    "time first_move": [
+      "When time runs out: do only the first move. That counts."
+    ],
+    "time short": [
+      "When time runs out: do a short session. That counts."
+    ],
+    "time walk": [
+      "When time runs out: walk for 20 minutes. That keeps the habit."
+    ],
+    "time rest": [
+      "When time runs out: rest, and go on with the next session."
+    ],
+    "tired first_move": [
+      "When you are too tired: do only the first move. That counts."
+    ],
+    "tired short": [
+      "When you are too tired: do a short session. That counts."
+    ],
+    "tired walk": [
+      "When you are too tired: walk for 20 minutes. That keeps the habit."
+    ],
+    "tired rest": [
+      "When you are too tired: rest, and go on with the next session."
+    ],
+    "mood first_move": [
+      "When you do not feel like it: do only the first move. That counts."
+    ],
+    "mood short": [
+      "When you do not feel like it: do a short session. That counts."
+    ],
+    "mood walk": [
+      "When you do not feel like it: walk for 20 minutes. That keeps the habit."
+    ],
+    "mood rest": [
+      "When you do not feel like it: rest, and go on with the next session."
+    ],
+    "away first_move": [
+      "When travel, exams or festivals come: do only the first move. That counts."
+    ],
+    "away short": [
+      "When travel, exams or festivals come: do a short session. That counts."
+    ],
+    "away walk": [
+      "When travel, exams or festivals come: walk for 20 minutes. That keeps the habit."
+    ],
+    "away rest": [
+      "When travel, exams or festivals come: rest, and go on with the next session."
+    ],
+    "food first_move": [
+      "When the food gets hard, tell me which meal, and we change that one.",
+      "On a bad day: do only the first move. That counts."
+    ],
+    "food short": [
+      "When the food gets hard, tell me which meal, and we change that one.",
+      "On a bad day: do a short session. That counts."
+    ],
+    "food walk": [
+      "When the food gets hard, tell me which meal, and we change that one.",
+      "On a bad day: walk for 20 minutes. That keeps the habit."
+    ],
+    "food rest": [
+      "When the food gets hard, tell me which meal, and we change that one.",
+      "On a bad day: rest, and go on with the next session."
+    ],
+    "results first_move": [
+      "I look at your logs every week, and we change one thing at a time when progress stops.",
+      "On a bad day: do only the first move. That counts."
+    ],
+    "results short": [
+      "I look at your logs every week, and we change one thing at a time when progress stops.",
+      "On a bad day: do a short session. That counts."
+    ],
+    "results walk": [
+      "I look at your logs every week, and we change one thing at a time when progress stops.",
+      "On a bad day: walk for 20 minutes. That keeps the habit."
+    ],
+    "results rest": [
+      "I look at your logs every week, and we change one thing at a time when progress stops.",
+      "On a bad day: rest, and go on with the next session."
+    ]
+  }
+}

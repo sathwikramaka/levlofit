@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "./wordmark";
 
 const links = [
-  { href: "/#how", label: "How it checks" },
+  { href: "/#how", label: "Your plan" },
   { href: "/#week", label: "Your week" },
   { href: "/#food", label: "Indian food" },
+  { href: "/#today", label: "Today’s move" },
   { href: "/#faq", label: "Questions" },
 ];
 
@@ -96,12 +97,19 @@ export function SiteChrome() {
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link
+              href="/#download"
+              tabIndex={scrolled || path !== "/" ? 0 : -1}
+              className={`press inline-flex h-10 items-center rounded-full bg-ink px-4 text-[15px] font-bold text-on-ink transition-opacity duration-200 sm:px-5 ${scrolled || path !== "/" ? "" : "pointer-events-none opacity-0"}`}
+            >
+              Download
+            </Link>
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="press grid h-11 w-11 place-items-center rounded-full"
+              className="press grid max-[359px]:hidden h-11 w-11 place-items-center rounded-full"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                 {/* globals.css shows the sun in dark mode and the moon in light mode */}

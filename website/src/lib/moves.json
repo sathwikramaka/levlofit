@@ -1,0 +1,83 @@
+[
+  {
+    "name": "Squat",
+    "group": "Thighs",
+    "cues": [
+      "Feet about shoulder-width apart, toes turned out slightly.",
+      "Sit down between your heels, knees travelling in line with your toes.",
+      "Go as low as you can keep your back neutral and heels down, then stand up."
+    ]
+  },
+  {
+    "name": "Glute bridge",
+    "group": "Hips and glutes",
+    "cues": [
+      "Lie on your back, knees bent and feet flat.",
+      "Squeeze your glutes and lift your hips until your body is straight from shoulders to knees.",
+      "Pause, then lower slowly."
+    ]
+  },
+  {
+    "name": "Incline push-up",
+    "group": "Chest",
+    "cues": [
+      "Put your hands on a sturdy bench, table or wall, a little wider than your shoulders.",
+      "Lower your chest towards your hands, elbows angled back, not flared straight out.",
+      "Press back up without letting your hips sag."
+    ]
+  },
+  {
+    "name": "Dead bug",
+    "group": "Core",
+    "cues": [
+      "Lie on your back, arms up and knees bent over your hips.",
+      "Press your lower back gently into the floor.",
+      "Slowly reach one arm back and the opposite leg out, return, then switch sides."
+    ]
+  },
+  {
+    "name": "Split squat",
+    "group": "Thighs",
+    "cues": [
+      "Stand in a long split stance, back heel off the floor.",
+      "Lower straight down until both knees are bent, front heel down.",
+      "Push through the front foot to stand up. Finish one side, then the other."
+    ]
+  },
+  {
+    "name": "Calf raise",
+    "group": "Calves",
+    "cues": [
+      "Stand tall, holding something for balance if you need to.",
+      "Rise onto the balls of your feet as high as you can.",
+      "Pause, then lower your heels slowly."
+    ]
+  },
+  {
+    "name": "Side bridge",
+    "group": "Core",
+    "cues": [
+      "Lie on your side with your elbow under your shoulder.",
+      "Lift your hips so your body is straight from head to feet.",
+      "Hold, breathing normally, then switch sides. Bend your knees to make it easier."
+    ]
+  },
+  {
+    "name": "Push-up",
+    "group": "Chest",
+    "cues": [
+      "Hands a little wider than your shoulders, body in one straight line from head to heels.",
+      "Lower your chest towards your hands, elbows angled back, not flared straight out.",
+      "Press back up without letting your hips sag."
+    ]
+  },
+  {
+    "name": "Lunge",
+    "group": "Thighs",
+    "cues": [
+      "Stand tall and take a long step.",
+      "Lower until both knees are bent, front knee in line with the toes and the front heel down.",
+      "Push through the front foot to come back up. Repeat on the other side."
+    ]
+  }
+]

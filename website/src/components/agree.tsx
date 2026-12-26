@@ -1,3 +1,5 @@
+import { BadDay } from "@/components/bad-day";
+
 /** What the coach agrees with a person, and when it comes back to it. Every line is something the app does: the plan page's
  * question (app/lib/onboarding.dart), the talk about the reason (_shared/talk.ts), and the reviews (_shared/reviews.ts). */
 const talks = [
@@ -9,7 +11,8 @@ const talks = [
 
 export function Agree() {
   return (
-    <section id="agree" className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-36" aria-labelledby="agree-title">
+    <section id="agree" className="bg-surface" aria-labelledby="agree-title">
+      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-36">
       <h2 id="agree-title" className="section-title max-w-[15ch]">
         You decide. It remembers.
       </h2>
@@ -23,6 +26,8 @@ export function Agree() {
         ))}
       </ol>
       <p className="mt-8 max-w-[52ch] text-[17px] leading-relaxed">You can skip any question. Your days, your goal and your food only change when you say yes.</p>
+      <BadDay />
+      </div>
     </section>
   );
 }

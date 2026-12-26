@@ -1,5 +1,6 @@
 "use client";
 
+import { FirstWeek, type Place } from "@/components/first-week";
 import { useEffect, useMemo, useRef, useState } from "react";
 // The app's own plan engine (copied from supabase/functions/_shared by "npm run engine" before every dev and build),
 // so the website and the app can never disagree on the numbers.
@@ -7,7 +8,8 @@ import { generatePlan, validateInput } from "@/lib/plan-engine";
 
 const GOALS = { cut: "lose fat", maintain: "stay the same", bulk: "gain muscle", gain: "gain weight" } as const;
 type Goal = keyof typeof GOALS;
-type Form = { age: string; sex: "male" | "female"; height: string; weight: string; goal: Goal; days: string };
+const PLACES: Record<Place, string> = { none: "with no equipment", home: "with dumbbells", gym: "in a gym" };
+type Form = { age: string; sex: "male" | "female"; height: string; weight: string; goal: Goal; days: string; place: Place };
 
 /** Runs the plan engine on a few answers. Returns the numbers, or the engine's own message for an answer out of range. */
 export function estimate(f: Form) {
@@ -33,7 +35,8 @@ export function estimate(f: Form) {
       kcal: n.energyKcal,
       protein: n.proteinG,
       notes: plan.review.filter((r) => r.level !== "advice").map(({ id, title, why, source }) => ({ id, title, why, source })),
-      changed: plan.review.some((r) => r.level === "change" || r.level === "stop"),
+      // No week to show while a doctor has to say yes first.
+      week: plan.medicalHold ? null : { sessions: plan.goals[0].sessionsPerWeek, reps: plan.goals[0].dose?.reps ?? "8 to 12" },
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Check your answers.";
@@ -76,7 +79,7 @@ const firstDays = [
 /** The app's first step, live: answers in a sentence, tested by the same rules before anything is planned. It opens on a
  * person whose goal gets changed. Nothing typed here leaves the page: no request, no storage. */
 export function Estimate() {
-  const [f, setF] = useState<Form>({ age: "22", sex: "male", height: "170", weight: "52", goal: "cut", days: "4" });
+  const [f, setF] = useState<Form>({ age: "22", sex: "male", height: "170", weight: "52", goal: "cut", days: "4", place: "none" });
   const r = useMemo(() => estimate(f), [f]);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const num = (k: "age" | "height" | "weight", label: string) => (
@@ -112,7 +115,13 @@ export function Estimate() {
                 <option key={d}>{d}</option>
               ))}
             </select>{" "}
-            days a week.
+            days a week,{" "}
+            <select aria-label="Where I train" value={f.place} onChange={set("place")} className="say">
+              {Object.entries(PLACES).map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
+            </select>
+            .
           </form>
           <div aria-live="polite">
             {r.ok ? (
@@ -155,6 +164,7 @@ export function Estimate() {
             )}
           </div>
         </div>
+        {r.ok && r.week && <FirstWeek sessions={r.week.sessions} reps={r.week.reps} place={f.place} />}
         <div className="mt-20 sm:mt-28">
           <h3 className="max-w-[24ch] text-[clamp(26px,3vw,40px)] leading-[1.12] font-bold tracking-[-0.025em]">Then it gets to know you, one short question card at a time.</h3>
           <ol className="mt-8 grid border-b border-line sm:mt-12 lg:grid-cols-6 lg:gap-6 lg:border-b-0">

@@ -6,8 +6,10 @@ import { Agree } from "@/components/agree";
 import { Estimate } from "@/components/estimate";
 import { Hero } from "@/components/hero";
 import { RunSteps } from "@/components/run-steps";
+import { TodaysMove } from "@/components/todays-move";
 import { Week } from "@/components/week";
 import { WeeksKept } from "@/components/weeks-kept";
+import { WillNot } from "@/components/will-not";
 import food from "@/screens/food.webp";
 import progress from "@/screens/progress.webp";
 import recap from "@/screens/recap.webp";
@@ -81,9 +83,9 @@ export default function Home() {
         <Hero />
         <Day />
       </div>
+      <Estimate />
       <Week />
       <Answers />
-      <Estimate />
       <Agree />
 
       <section id="gym" className="scene-dark" data-tone="dark" aria-labelledby="gym-title">
@@ -140,6 +142,8 @@ export default function Home() {
       </section>
 
       <WeeksKept />
+      <TodaysMove />
+      <WillNot />
 
       <section id="faq" className="mx-auto max-w-[1360px] px-5 pb-24 sm:px-8 sm:pb-36" aria-labelledby="faq-title">
         <div className="grid gap-12 border-t border-line pt-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20">

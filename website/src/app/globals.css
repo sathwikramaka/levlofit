@@ -217,6 +217,18 @@ select.say option { background: var(--surface); color: var(--ink); font-size: 17
   @keyframes note { from { opacity: 0; transform: translateY(14px); } }
 }
 
+/* ---- The first week: a ball on each training day, all resting on one line ---- */
+.first-day { position: relative; padding-top: 40px; }
+.first-day::before { content: ""; position: absolute; inset: 37px 0 auto; height: 3px; background: var(--ink); }
+.first-ball { position: absolute; top: 9px; left: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); scale: 0; transform-origin: 50% 100%; transition: scale 0.45s var(--spring); }
+.first-day[data-on="true"] .first-ball { scale: 1; }
+@media (min-width: 640px) { .first-day { padding-top: 68px; } .first-day::before { inset: 65px 0 auto; } .first-ball { top: 13px; width: 52px; height: 52px; } }
+
+/* ---- The bad-day plan ---- */
+.pick { min-height: 46px; border-radius: 999px; border: 2px solid var(--border); padding-inline: 18px; font-size: 16px; font-weight: 600; }
+.pick:hover { border-color: var(--ink); }
+.pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
 /* ---- In the gym: three screens that leave the page at their own pace ---- */
 .shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(66vw, 300px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
 .shots > * { scroll-snap-align: center; }
