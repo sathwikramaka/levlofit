@@ -132,6 +132,12 @@ Map<String, Food> withDishes(Map<String, Food> foods) => {
 /// rajma and chana stop at 2 katoris a meal.
 const _maxPortion = {'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
 
+/// A normal helping of a staple in one meal (owner request 2026-12-26: nobody sits down to 7 rotis or 10 idlis): 4 rotis,
+/// 3 bhakris, 450 g cooked rice, 6 idlis, 3 dosas, 4 chillas or theplas. A day is planned within these first, with the
+/// slots marked extra making up the energy; only a day that cannot reach its targets that way uses the slots' own limits.
+/// Levlofit's own rule of thumb, not a published limit.
+const _helping = {'A015': 150.0, 'A019': 120.0, 'A005': 120.0, 'A003': 120.0, 'dish:idli': 90.0, 'dish:dosa': 105.0, 'dish:ragi-dosa': 105.0, 'dish:besan-chilla': 120.0, 'dish:moong-chilla': 120.0, 'dish:thepla': 120.0};
+
 /// Planner food -> its USDA FoodData Central row (CC0; data/fdc/planner_map.csv, built by data/build_foods_fdc.py into
 /// 20261025200000_foods_usda_fdc.sql; a test keeps the two in step). The planner uses these first. A food without a
 /// USDA record (poha A011, ragi A010, paneer L003, rohu S006) falls back to its IFCT row, which the database shows only
@@ -512,6 +518,7 @@ final _meals = <(String, String, List<_Slot>, double)>[
     _s(['M004', 'L003', 'curd', 'dish:sattu'], 0, 0, 150, _Scale.protein, floor: 0, dense: true),
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 200),
     _s(['E012', 'E049', 'E028', 'E001'], 120, 120, 120, _Scale.fixed, floor: 120),
+    _s(['H012'], 0, 0, 40, _Scale.energy, floor: 0), // a handful of peanuts, only on a high-energy day
   ], 0.2),
   ('Lunch', '1 pm', [
     // One grain at lunch, rice or roti or bhakri, as the region eats it (owner request 2026-10-28: not both).
@@ -525,6 +532,7 @@ final _meals = <(String, String, List<_Slot>, double)>[
     _s(['dish:sprouts', 'B002', 'H012', 'dish:sattu', 'curd'], 30, 20, 150, _Scale.protein),
     _s(['E028', 'E047', 'E012', 'E049'], 120, 120, 120, _Scale.fixed, floor: 120),
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 0), // a glass of milk or chaas for those who take dairy; left out, never halved, on a tight day
+    _s(['muesli', 'oats', 'dish:sattu'], 0, 0, 80, _Scale.energy, floor: 0), // a bowl beside the snack, only on a high-energy day
   ], 0.0),
   ('Dinner', '8 pm', [
     _s(['A019', 'A005', 'A003', 'dish:sattu', 'H012'], 60, 30, 180, _Scale.energy, floor: 20),
@@ -533,6 +541,7 @@ final _meals = <(String, String, List<_Slot>, double)>[
     // Used only when the day is still short of protein: the densest food the person can eat, within its caps, as a
     // second dinner dish (a katori of dal or soya curry), never as a 5 pm curry.
     _s(['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true),
+    _s(['A015'], 0, 0, 100, _Scale.energy, floor: 0), // rice beside the rotis, only on a high-energy day
   ], 0.4),
 ];
 
@@ -711,7 +720,8 @@ List<PlanMeal> swappedMeals(List<DayPlan> days, int day, Map<int, int> swaps, {r
           if (slot.floor > 0) continue;
           g = 0; // an extra that may be left out, never a spoonful of it
         }
-        if (g > _capFor(i.code, slot)) continue;
+        // A swap grows a staple to a normal helping, and past it only where the day already was.
+        if (g > _capFor(i.code, slot, helping: up && i.grams <= _capFor(i.code, slot, helping: 1) ? 1 : double.infinity)) continue;
         final change = g / i.grams - 1;
         final left = (dayKcal + i.kcal * change - kcal).abs();
         if (left >= gap || (!up && (dayProtein + i.protein * change) / protein < minProteinShare)) continue;
@@ -733,7 +743,12 @@ List<PlanMeal> swappedMeals(List<DayPlan> days, int day, Map<int, int> swaps, {r
 const _wholePieces = {'A019', 'A005', 'A003', 'A010', 'dish:idli', 'dish:dosa', 'dish:ragi-dosa', 'dish:besan-chilla', 'dish:moong-chilla', 'dish:thepla'};
 
 /// Largest portion of [code] in slot [s]: fixed slots stop at their usual amount, others at the slot or food cap.
-double _capFor(String code, _Slot s) => s.scale == _Scale.fixed ? s.base : math.min(s.max, _maxPortion[code] ?? double.infinity);
+/// [helping]: also within so many normal helpings of the food ([_helping]).
+double _capFor(String code, _Slot s, {double helping = double.infinity}) =>
+    s.scale == _Scale.fixed ? s.base : [s.max, _maxPortion[code] ?? double.infinity, (_helping[code] ?? double.infinity) * helping].reduce(math.min);
+
+/// A slot that starts empty and only makes up energy the staples leave open (a richer snack, a handful of peanuts).
+bool _isExtra(_Slot s) => s.scale == _Scale.energy && s.base == 0;
 
 /// Breakfast foods used only when no breakfast dish can be made (no cooking at home, or under 10 minutes without a
 /// kettle): sprouted mung or roasted peanuts with the milk and fruit, so breakfast is never fruit alone.
@@ -792,7 +807,7 @@ typedef _Layer = ({int meal, _Slot slot, List<(Food, double)> options});
 List<_Layer> _layers(Map<String, Food> foods, bool Function(int meal, String code) okAt, double soyaCapG) => [
       for (final (mi, (_, _, slots, _)) in _meals.indexed)
         for (final slot in slots)
-          if (slot.codes.any((c) => okAt(mi, c)))
+          if (!_isExtra(slot) && slot.codes.any((c) => okAt(mi, c)))
             (
               meal: mi,
               slot: slot,
@@ -921,7 +936,9 @@ double templateProteinCeiling({
 /// [excluded] holds the plan's excluded food tags; [custom] free-text exclusions; [soyaCapG] the plan's soya limit.
 /// [proteinPowder]: the plan's supplement advice includes protein powder, so the check may point to it.
 /// Only foods that pass the diet, allergy, exclusion and budget filters are used, with their stored nutrition
-/// values. When both targets cannot be met, the day is the closest one found and [DayPlan.check] says so.
+/// values. [helping]: how many normal helpings of a staple one
+/// meal may hold; the day is tried with 1, then a little more, and last with the slots' own limits.
+/// When both targets cannot be met, the day is the closest one found and [DayPlan.check] says so.
 DayPlan planDay({
   required Map<String, Food> foods,
   required double kcal,
@@ -934,6 +951,7 @@ DayPlan planDay({
   bool proteinPowder = false,
   String? region,
   Map<int, Set<String>>? mealCodes,
+  double helping = 1,
 }) {
   final regional = {for (final r in regionsOf(region)) ...regionStaples[r]!};
   bool allowed(String code, int maxTier) => _allowed(foods, code, tier: maxTier, excluded: excluded, custom: custom, soyaCapG: soyaCapG);
@@ -964,7 +982,11 @@ DayPlan planDay({
     final picks = <_Pick>[];
     for (final (mi, (_, _, slots, _)) in _meals.indexed) {
       for (final (si, slot) in slots.indexed) {
-        final all = slot.codes.where((c) => okAt(mi, c)).toList();
+        if (helping.isInfinite && _isExtra(slot)) continue;
+        // Another food than the meal already has, never two rows of sattu; an extra is left out before it repeats one.
+        final open = slot.codes.where((c) => okAt(mi, c)).toList();
+        final fresh = [for (final c in open) if (!picks.any((p) => p.$1 == mi && p.$3.code == c)) c];
+        final all = fresh.isEmpty && !_isExtra(slot) ? open : fresh;
         if (all.isEmpty) continue; // a vegan breakfast has no milk
         if (slot.dense || (denseProtein && slot.scale == _Scale.protein)) {
           // Soya shares one daily limit, so a second soya slot would add almost nothing: take the next best.
@@ -974,7 +996,7 @@ DayPlan planDay({
           picks.add((mi, slot, foods[best]!));
           continue;
         }
-        final preferred = slot.codes.take(slot.prefer).where((c) => okAt(mi, c)).toList();
+        final preferred = slot.codes.take(slot.prefer).where(all.contains).toList();
         final local = (preferred.isEmpty ? all : preferred).where(regional.contains).toList();
         final pool = local.isNotEmpty ? local : (preferred.isEmpty ? all : preferred);
         picks.add((mi, slot, foods[pool[(day + si + mi) % pool.length]]!));
@@ -1004,6 +1026,11 @@ DayPlan planDay({
             ),
         if (oil != null && oilShare > 0 && cooks(mi)) _item(oil, (oilG * oilShare).roundToDouble()),
       ]..removeWhere((it) => it.grams <= 0);
+      // Two slots can end on the same food where little else is allowed: one row with both, as it is eaten.
+      for (var i = items.length - 1; i > 0; i--) {
+        final first = items.indexWhere((it) => it.code == items[i].code);
+        if (first < i) items[first] = _item(foods[items[i].code] ?? oil!, items[first].grams + items.removeAt(i).grams);
+      }
       if (items.isNotEmpty) meals.add((name: name, time: time, items: items));
     }
     double sum(double Function(PlanItem) f) => meals.fold(0.0, (s, m) => s + m.items.fold(0.0, (a, it) => a + f(it)));
@@ -1028,7 +1055,7 @@ DayPlan planDay({
     double maxFor(int i) {
       final code = picks[i].$3.code;
       final cap = code == 'X001' ? math.max(0.0, soyaCapG - soyaElsewhere(i)) : (_maxPortion[code] ?? double.infinity);
-      return math.min(picks[i].$2.max, cap);
+      return math.min(_capFor(code, picks[i].$2, helping: helping), cap);
     }
     // Every food keeps its own portion limit in an energy slot too (14-day audit: a cooking kitchen could get 140 g of
     // oats at one breakfast). Staples without a limit (rice, roti, poha) still scale to their slot's limit.
@@ -1103,7 +1130,7 @@ DayPlan planDay({
         grams[down] -= stepOf(down);
       }
       while (totalKcal() < kLo && moves-- > 0) {
-        final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && grams[i] + stepOf(i) <= energyMax(i), (i) => -i.toDouble()) ??
+        final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && grams[i] + stepOf(i) <= energyMax(i), (i) => _isExtra(picks[i].$2) ? i - 1000.0 : -i.toDouble()) ?? // extras last
             pickBy((i) => picks[i].$2.scale == _Scale.fixed && grams[i] + stepOf(i) <= picks[i].$2.base, (i) => -i.toDouble()) ??
             pickBy((i) => picks[i].$2.scale == _Scale.protein && !picks[i].$2.dense && grams[i] + stepOf(i) <= maxFor(i), d);
         if (up == null) break;
@@ -1121,7 +1148,7 @@ DayPlan planDay({
         if (down == null) break;
         grams[down] -= stepOf(down);
         while (totalKcal() < kLo && moves-- > 0) {
-          final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && fatRatio(i) <= maxFatEnergyShare && grams[i] + stepOf(i) <= energyMax(i), (i) => -fatRatio(i));
+          final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && fatRatio(i) <= maxFatEnergyShare && grams[i] + stepOf(i) <= energyMax(i), (i) => -fatRatio(i) - (_isExtra(picks[i].$2) ? 10 : 0));
           if (up == null) break;
           grams[up] += stepOf(up);
         }
@@ -1148,7 +1175,8 @@ DayPlan planDay({
       for (final (i, p) in bestPicks.indexed) {
         if (p.$2.scale != _Scale.protein || fatRatioOf(p.$3) <= maxFatEnergyShare) continue;
         final soyaElsewhere = bestPicks.indexed.any((e) => e.$1 != i && e.$2.$3.code == 'X001');
-        final options = p.$2.codes.where((c) => okAt(p.$1, c) && c != p.$3.code && !(c == 'X001' && soyaElsewhere)).map((c) => foods[c]!).toList()
+        bool there(String c) => bestPicks.any((e) => e.$1 == p.$1 && e.$3.code == c);
+        final options = p.$2.codes.where((c) => okAt(p.$1, c) && !there(c) && !(c == 'X001' && soyaElsewhere)).map((c) => foods[c]!).toList()
           ..sort((a, b) => fatRatioOf(a).compareTo(fatRatioOf(b)));
         if (options.isEmpty || fatRatioOf(options.first) >= fatRatioOf(p.$3)) continue;
         final tried = [...bestPicks]..[i] = (p.$1, p.$2, options.first);
@@ -1172,6 +1200,11 @@ DayPlan planDay({
   final densePicks = choose(denseProtein: true);
   final dense = build(densePicks);
   if (dense.check.feasible) return fatty(dense) ? leaner(densePicks, dense) : dense;
+
+  if (helping.isFinite) {
+    return planDay(
+        foods: foods, kcal: kcal, protein: protein, excluded: excluded, custom: custom, tier: tier, day: day, soyaCapG: soyaCapG, proteinPowder: proteinPowder, region: region, mealCodes: mealCodes, helping: helping < 1.5 ? helping + 0.25 : double.infinity);
+  }
 
   // Neither passed: search every day the planner can show. Its best day is used when it passes; its protein
   // ceiling makes any impossibility statement exact for the planner's rules.

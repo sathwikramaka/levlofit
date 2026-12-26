@@ -1087,7 +1087,12 @@ class _Grow extends StatelessWidget {
 
 /// Handbook chapters for Today's read: training ones on a training day, recovery and food ones on a rest day.
 /// In the first weeks ([fresh]) none about easing off or a stall: a beginner on day one was given "Deload week".
-List<String> readsFor({required bool trainingDay, bool fresh = false}) => trainingDay
+/// [ownMeals]: kidney disease, where a doctor sets the protein: nothing on protein or supplements.
+List<String> readsFor({required bool trainingDay, bool fresh = false, bool ownMeals = false}) => [
+      for (final s in _reads(trainingDay, fresh))
+        if (!ownMeals || !const {'protein', 'supplements-guide'}.contains(s)) s,
+    ];
+List<String> _reads(bool trainingDay, bool fresh) => trainingDay
     ? fresh ? const ['exercise-science', 'progressive-overload', 'protein'] : const ['progressive-overload', 'exercise-science', 'protein', 'deload-week', 'plateaus']
     : const ['sleep-guide', 'hydration', 'nutrition-fundamentals', 'calories-body-composition', 'supplements-guide'];
 

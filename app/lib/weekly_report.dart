@@ -34,8 +34,10 @@ typedef WeekReport = ({
 });
 
 /// Whether the report week ([monday] to the next Monday) ended before the account was created, so there is nothing to
-/// report yet (the card used to say "No training was logged this week" for a week the person was not here).
-bool weekBeforeJoin(DateTime monday, DateTime? joined) => joined != null && !_d(joined).isBefore(DateTime(monday.year, monday.month, monday.day + 7));
+/// report yet (the card used to say "No training was logged this week" for a week the person was not here). The same for
+/// the week they joined part way through, when nothing was logged in it ([done]).
+bool weekBeforeJoin(DateTime monday, DateTime? joined, {int done = 1}) =>
+    joined != null && !_d(joined).isBefore(DateTime(monday.year, monday.month, monday.day + (done == 0 ? 1 : 7)));
 
 /// Weigh-ins needed in each of the two weeks before a weight difference is shown.
 const minWeighInsPerWeek = 2;
@@ -99,6 +101,7 @@ WeekReport weeklyReport({
   ];
 
   final (String observation, String next) = switch (done) {
+    0 when trained.any((d) => !_d(d).isBefore(DateTime(start.year, start.month, start.day + 7))) => ('No training was logged that week.', 'You have trained again since. Keep your next planned day.'),
     0 => ('No training was logged this week.', 'Pick one day this week for a short session. Twenty minutes still counts.'),
     _ when done >= planned => (
         done == planned ? (planned == 1 ? 'You logged your planned session.' : 'You logged all of your $planned planned sessions.') : 'You logged $done sessions; $planned were planned.',

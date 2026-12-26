@@ -100,5 +100,9 @@ void main() {
   test('a beginner is not sent to read about a deload or a plateau in the first weeks', () {
     expect(readsFor(trainingDay: true, fresh: true).toSet().intersection({'deload-week', 'plateaus'}), isEmpty);
     expect(readsFor(trainingDay: true), containsAll(['deload-week', 'plateaus']));
+    // With kidney disease a doctor sets the protein.
+    for (final day in [true, false]) {
+      expect(readsFor(trainingDay: day, ownMeals: true).toSet().intersection({'protein', 'supplements-guide'}), isEmpty);
+    }
   });
 }

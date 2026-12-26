@@ -116,6 +116,8 @@ void main() {
       expect(weekBeforeJoin(week, DateTime(2026, 11, 29)), isFalse, reason: 'joined on that Sunday');
       expect(weekBeforeJoin(week, DateTime(2026, 11, 1)), isFalse);
       expect(weekBeforeJoin(week, null), isFalse, reason: 'unknown join date: show it');
+      expect(weekBeforeJoin(week, DateTime(2026, 11, 29), done: 0), isTrue, reason: 'joined on that Sunday and logged nothing: no report');
+      expect(weekBeforeJoin(week, DateTime(2026, 11, 23), done: 0), isFalse, reason: 'there from the Monday on');
     });
   });
 

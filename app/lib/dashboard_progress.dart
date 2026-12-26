@@ -697,7 +697,7 @@ List<Widget> _progressBody(
     _WeeksKept(weeks: weeks, perWeek: perWeek),
     const SizedBox(height: 26),
     // The week with its story one tap away.
-    if (!weekBeforeJoin(report.monday, joinedDay())) WeeklyReportCard(
+    if (!weekBeforeJoin(report.monday, joinedDay(), done: reportedDone)) WeeklyReportCard(
       report: report,
       story: _WeekStoryButton(report: report),
       // Only a week with training in it is offered for sharing.
@@ -1163,10 +1163,22 @@ class _WeekStoryButtonState extends State<_WeekStoryButton> {
   @override
   void initState() {
     super.initState();
-    if (openWeekStory.value) {
-      openWeekStory.value = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _open());
-    }
+    openWeekStory.addListener(_asked); // the weekly message, tapped while this page is already open
+    _asked();
+  }
+
+  @override
+  void dispose() {
+    openWeekStory.removeListener(_asked);
+    super.dispose();
+  }
+
+  void _asked() {
+    if (!openWeekStory.value) return;
+    openWeekStory.value = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _open();
+    });
   }
 
   Future<void> _open() async {

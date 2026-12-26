@@ -19,6 +19,7 @@ final running6 = _plan(6, 2, 0, [_goal('running', 'endurance', 2, 4)]);
 final running4 = _plan(4, 0, 2, [_goal('running', 'endurance', 2, 4)]);
 final mixed6 = _plan(6, 0, 0, [_goal('strength', 'strength', 3, 4), _goal('running', 'endurance', 1, 1), _goal('mobility', 'mobility', 1, 1)]);
 final runningFoundation = _plan(5, 2, 0, [_goal('running', 'endurance', 1, 3), _goal('strength', 'strength', 2, 0, status: 'queued')]);
+final lifterWithRun = _plan(2, 0, 0, [_goal('strength', 'strength', 1, 2), _goal('running', 'endurance', 0, 0, addOnBlocks: 1)]);
 final strength3 = _plan(3, 0, 0, [_goal('strength', 'strength', 1, 3)]);
 
 int count(WeekPlan w, String goal) => w.days.values.where((s) => s['goal'] == goal).length;
@@ -30,6 +31,11 @@ int hardPairs(WeekPlan w) {
 }
 
 void main() {
+  test('a running goal with only an add-on says it does not build, and what would; a run with its own day does not', () {
+    expect(weekPlan(lifterWithRun).notices.where((n) => n.contains('need a day of their own')), hasLength(1));
+    expect(weekPlan(mixed6).notices.where((n) => n.contains('need a day of their own')), isEmpty);
+  });
+
   test('running, level 2, 6 days: the 2 extra strength sessions get days, none back to back', () {
     final w = weekPlan(running6);
     expect(w.days.length, 6, reason: 'one session per training day');
