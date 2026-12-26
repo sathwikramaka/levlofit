@@ -192,7 +192,7 @@ Permanent checks: `checkins.test.ts` plays 90 days for eight people; `coach_word
 Still not a coach: nobody sees the form, no real person has used it for a week, no coach or dietitian has read the rules, and the live AI's wording was not
 tested. Running got advice but no week-to-week plan, and the monthly food check asked the same questions each time: both are answered in section 10.
 
-## 10. A running plan that builds, and a food talk that follows up (2026-12-26, in code, not live)
+## 10. A running plan that builds, and a food talk that follows up (2026-12-26, live with release 1.2.7)
 
 **The running plan.** Eleven steps, from "run 1 minute, walk 2 minutes, 7 times" to 30 minutes without stopping, then one longer run a week up to what the
 person's session length allows. A step moves on after 2 or 3 finished runs. A run that was very hard, stopped by pain, cut short or missed never moves it on; a
