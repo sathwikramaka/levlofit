@@ -6,14 +6,12 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "./wordmark";
 
 const links = [
-  { href: "/#week", label: "Your week" },
-  { href: "/#how", label: "How it checks" },
-  { href: "/#food", label: "Indian food" },
-  { href: "/handbook", label: "Handbook" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/#what", label: "What it does" },
+  { href: "/#faq", label: "Questions" },
+  { href: "/#download", label: "Download" },
 ];
 
-/** Header, mobile menu, theme toggle, back to top, and the one observer that marks a scene as seen (.is-in).
+/** Header, mobile menu, theme toggle and back to top.
  * The header wears the colour of the scene it is over (data-tone). */
 export function SiteChrome() {
   const [open, setOpen] = useState(false);
@@ -33,18 +31,6 @@ export function SiteChrome() {
   }, []);
 
   useEffect(() => {
-    // One observer for every [data-seen] scene; each plays once.
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }),
-      { rootMargin: "0px 0px -10% 0px" },
-    );
-    document.querySelectorAll("[data-seen]").forEach((el) => io.observe(el));
-
     // The header takes the colour of the scene it is over: a thin strip at the top of the screen watches for one.
     const strip = new IntersectionObserver(
       (entries) => {
@@ -58,7 +44,6 @@ export function SiteChrome() {
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => {
-      io.disconnect();
       strip.disconnect();
       setTone("");
       removeEventListener("scroll", onScroll);
@@ -111,17 +96,6 @@ export function SiteChrome() {
                   <path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
                 </g>
                 <path className="icon-moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => dispatchEvent(new Event("open-search"))}
-              aria-label="Search"
-              className="press grid h-11 w-11 place-items-center rounded-full"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
               </svg>
             </button>
             <button
