@@ -12,6 +12,8 @@ const INDEX: Entry[] = [
   { title: "Indian food", hint: "Home", href: "/#food", words: "ifct dal paneer rajma mess hostel allergy nutrition" },
   { title: "Estimate your daily target", hint: "Home", href: "/#how", words: "calories tdee protein maintenance calculator kcal rules who acsm issn icmr nin source plan check" },
   { title: "Download the Android app", hint: "Home", href: "/#download", words: "download apk android install app get" },
+  { title: "You agree the week together", hint: "Home", href: "/#agree", words: "review weekly monthly questions motivation too much smaller" },
+  { title: "Running plan for beginners", hint: "Home", href: "/#run", words: "run walk jog couch 5k 30 minutes" },
   { title: "In the gym", hint: "Home", href: "/#gym", words: "inside the app features workout muscle map progress sets rest timer" },
   { title: "Is the coach a person?", hint: "FAQ", href: "/#faq", words: "levlofit ai assistant chat bot doctor" },
   { title: "Allergies and intolerances", hint: "FAQ", href: "/#faq", words: "lactose gluten peanut" },

@@ -19,18 +19,18 @@ export function WeeksKept() {
             <p className="mt-5 text-[16px] font-bold sm:text-[18px]">
               {n} of {planned}
             </p>
-            <p className="text-[14px] text-muted">{n >= need ? "Kept" : "Let off"}</p>
+            <p className="text-[14px] text-muted">{n >= need ? "Kept" : "Short, and fine"}</p>
           </li>
         ))}
       </ol>
       <div className="mt-14 grid gap-x-16 gap-y-6 text-[17px] leading-relaxed text-muted sm:mt-20 md:grid-cols-2">
         <p className="max-w-[52ch]">
-          One planned session can always be missed. One short week a month is let off for illness, travel or exams. Nothing goes back to zero because of a bad day, and the
-          app never tells you off for it.
+          You can miss one planned session in any week. One short week a month does not count against you: illness, travel and exams happen. Nothing goes back to zero because
+          of a bad day.
         </p>
         <p className="max-w-[52ch]">
-          There is no reward for eating less, losing weight faster or training more than your plan asks. When you have been away, the coach offers a lighter start, not a
-          double session.
+          Coming back is what counts. After a break the coach offers a lighter start, not a double session. There is no reward for eating less, losing weight faster or
+          training more than your plan asks.
         </p>
       </div>
     </section>

@@ -17,7 +17,7 @@ export function Hero() {
             <span aria-hidden className="block">level</span>
           </h1>
           <p className="mt-7 max-w-[33ch] text-[19px] leading-[1.45] font-medium sm:text-[21px] min-[1200px]:max-w-[31ch] min-[1200px]:text-[19px] min-[1680px]:text-[21px]">
-            A coach on your phone for training and Indian food. It checks your answers, builds the week, and writes to you when it matters.
+            A coach on your phone for training and Indian food. It asks about your life first, agrees a week you can keep, and helps you back in after a bad one.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <DownloadButton onOrange />
