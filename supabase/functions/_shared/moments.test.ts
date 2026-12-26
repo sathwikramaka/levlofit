@@ -76,3 +76,11 @@ test('a sore joint still goes to the doctor, and the rest of the training is off
   assert.doesNotMatch(momentAnswer('I want to eat only salad for a week to lose weight', p)!, /photo/);
   assert.equal(onlySore('my knee is swollen and I cannot walk'), null);
 });
+
+test('a weekend that always goes wrong gets a plan, never a payback', () => {
+  for (const q of ['Weekend is coming and I always overeat', 'I always overeat on weekends', 'How do I stop overeating on Sundays?', 'every weekend I ruin my diet']) {
+    const r = momentAnswer(q, p);
+    assert.match(r ?? '', /one meal you look forward to[^]*No skipping[^]*Which meal/, q);
+  }
+  for (const q of ['Can I train on weekends?', 'I binge eat every weekend', 'What should I eat on Sunday?', 'I overeat at the weekend and then vomit']) assert.equal(momentAnswer(q, p), null, q);
+});

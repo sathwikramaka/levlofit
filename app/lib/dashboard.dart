@@ -44,6 +44,7 @@ import 'run_plan.dart';
 import 'rewards.dart';
 import 'session.dart';
 import 'share_card.dart';
+import 'coach_day.dart';
 import 'steps.dart' show StepsCard, healthPermissionScreenRequested, onHealthRationale;
 import 'supplement_guide.dart';
 import 'swaps.dart';
@@ -440,6 +441,8 @@ class _DashboardState extends State<Dashboard> {
       coachMealSheet = null; // a new plan has new meals
       coachWeekSheet = _weekSheet(_loaded!);
     } catch (_) {} // the coach then says to open Workout; never blocks the dashboard
+    // Only the page redraws when _data is done; the page out of sight that works out today's meals needs this one.
+    if (mounted) setState(() {});
     return _loaded!;
   }
 
@@ -817,7 +820,7 @@ class _DashboardState extends State<Dashboard> {
         // WHO 2020: 150 to 300 minutes of moderate activity a week; the plan carries the range.
         minutesTarget: ((d.plan['activityGuideline'] as _Json?)?['moderateMinutesPerWeek'] as List?)?.first as int? ?? 150,
       ),
-      StepsCard(target: born != null && DateTime.now().year - born >= 60 ? 6000 : 8000),
+      StepsCard(target: born != null && DateTime.now().year - born >= 60 ? 6000 : 8000, advise: !_keepLight(d)),
       const GameCard(celebrate: false, hero: 'progress'),
       _challenge(d, _logged),
     ]);

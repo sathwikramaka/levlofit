@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'icons.dart';
+import 'coach_day.dart' show stepAdvice;
 import 'game.dart' show bumpGame;
 import 'main.dart' show prefs, supabase;
 import 'theme.dart';
@@ -127,8 +128,9 @@ Map<String, dynamic>? coachStepsPayload(List<StepDay>? days, DateTime? readAt, D
 enum _State { loading, unsupported, notInstalled, updateRequired, notConnected, denied, connected, error }
 
 class StepsCard extends StatefulWidget {
-  const StepsCard({super.key, this.api, this.now, this.target = 8000});
+  const StepsCard({super.key, this.api, this.now, this.target = 8000, this.advise = true});
   final StepsApi? api; // tests only
+  final bool advise; // false: a doctor's hold, a pregnancy or recent pain, where nothing asks for more
   final int target; // the daily walking goal: 8,000, or 6,000 from 60 (Paluch 2022, as the Habits list)
   final DateTime Function()? now; // tests only
 
@@ -359,6 +361,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
             Text(todaySteps == null ? 'No steps recorded today yet' : '$todaySteps steps today', style: Theme.of(context).textTheme.titleMedium),
             Text('Goal ${widget.target}', style: muted),
             Text(avg == null ? 'No full day recorded in the last 6 days.' : 'About $avg a day over the days recorded.', style: muted),
+            if (stepAdvice(avg, widget.target) case final next? when widget.advise) Padding(padding: const EdgeInsets.only(top: 4), child: Text(next, style: Theme.of(context).textTheme.bodyMedium)),
           ]),
         ),
       ]),

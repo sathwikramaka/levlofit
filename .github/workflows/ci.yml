@@ -121,7 +121,7 @@ jobs:
             supabase/functions/_shared/checkins.test.ts supabase/functions/_shared/reviews.test.ts supabase/functions/_shared/run-plan.test.ts \
             supabase/functions/_shared/websearch.test.ts \
             supabase/functions/_shared/site-answers.test.ts \
-            supabase/functions/_shared/moments.test.ts \
+            supabase/functions/_shared/moments.test.ts supabase/functions/_shared/day-plan.test.ts \
             supabase/functions/coach-chat/coach-chat.test.ts \
             supabase/functions/delete-account/delete-account.test.ts \
             supabase/functions/send-feedback/send-feedback.test.ts \

@@ -28,6 +28,7 @@ import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compar
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { momentAnswer } from '../_shared/moments.ts';
+import { dayPlan } from '../_shared/day-plan.ts';
 import { againAnswer, foodToday, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
@@ -723,8 +724,13 @@ export default {
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
     const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions);
-    const ready = appHelp(message) ?? theirFood ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
-    let codeDraft: string | null = theirFood; // a meal the app put together
+    // The whole day, or the one thing to improve: from their session, meals and logs. Pain or illness talked about now comes first.
+    const theirDay = smallTalk || pain || health || later || currentTalk || editFrom !== null || lighterDay !== null ? null : dayPlan(message, {
+      week: sheet.week, meals: sheet.meals, today: localDay, logged: them.logged, waterMl: them.waterMl, proteinG: Number(nutrition.proteinG) || null, conditions: saved.conditions, health: careful, injured: them.injured === true, review: them.review,
+      planDays: loadedCheckins ? Math.floor((Date.parse(localDay) - Date.parse(loadedCheckins.facts.planCreatedAt.slice(0, 10))) / 864e5) : null,
+    });
+    const ready = appHelp(message) ?? theirFood ?? theirDay ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
+    let codeDraft: string | null = theirFood ?? theirDay; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
     const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
     const sessionAsk = ownInjury ? 'With my injury, which exercises should I do today?' : message;

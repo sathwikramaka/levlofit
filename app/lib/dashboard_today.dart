@@ -78,19 +78,21 @@ List<DayMark> _weekMarks({required Set<DateTime> logged, required bool Function(
 List<DayMark> weekMarksForTest(Set<DateTime> logged, Set<int> planned, DateTime now, {DateTime? since}) =>
     _weekMarks(logged: logged, planned: planned.contains, now: now, since: since);
 
-/// What Today reads by itself: today's and yesterday's check-in, and the last time the first move was trained.
-typedef DayFacts = ({CheckIn? today, CheckIn? yesterday, String? last});
+/// What Today reads by itself: today's and yesterday's check-in, the last time the first move was trained, and the meals in today's
+/// food diary.
+typedef DayFacts = ({CheckIn? today, CheckIn? yesterday, String? last, Set<String> eaten});
 
 Future<DayFacts> _loadDayFacts(DateTime today, String? firstMove) async {
   Future<T?> safe<T>(Future<T?> Function() f) => f().then<T?>((v) => v, onError: (Object _) => null); // each is a bonus line, never a broken page
-  final (now, before, sets) = await (
+  final (now, before, sets, food) = await (
     safe(() => supabaseCheckIns.load(_iso(today))),
     safe(() => supabaseCheckIns.load(_iso(DateTime(today.year, today.month, today.day - 1)))),
     safe<List<_Json>>(() async => firstMove == null
         ? const []
         : await supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', supabase.auth.currentUser!.id).eq('exercise_id', firstMove).order('performed_on', ascending: false).limit(20)),
+    safe<List<_Json>>(() => supabase.from('food_log').select('meal').eq('user_id', supabase.auth.currentUser!.id).eq('day', _iso(today))),
   ).wait;
-  return (today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove]);
+  return (today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove], eaten: {for (final f in food ?? const <_Json>[]) f['meal'] as String});
 }
 
 /// The days of the last month with a weigh-in, newest first.
@@ -120,7 +122,7 @@ String _count(int n) => n < _countWords.length ? _countWords[n] : '$n';
 
 /// Today from a plan without Supabase, for tests. [now] fixes the day.
 @visibleForTesting
-Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const [], List<DateTime>? weighed}) => _Today(
+Widget todayForTest(Map<String, dynamic> plan, {Map<String, String>? meals, Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const [], List<DateTime>? weighed}) => _Today(
       data: (name: 'Asha Rao', profile: profile, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.home, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: moves),
       logged: logged,
       habits: habits,
@@ -132,7 +134,8 @@ Widget todayForTest(Map<String, dynamic> plan, {Set<DateTime> logged = const {},
       planSince: planSince,
       onPlanChanged: () {},
       now: now,
-      loadFacts: (_, _) async => facts ?? (today: null, yesterday: null, last: null),
+      loadFacts: (_, _) async => facts ?? (today: null, yesterday: null, last: null, eaten: const <String>{}),
+      meals: meals,
       loadTalks: () async => talks,
       loadWeighed: () async => weighed ?? (throw StateError('not read')),
       banner: banner,
@@ -153,6 +156,7 @@ class _Today extends StatefulWidget {
     this.checkins,
     this.onEditGoals,
     this.now,
+    this.meals,
     this.loadFacts = _loadDayFacts,
     this.loadTalks = _loadTalks,
     this.loadWeighed = _loadWeighed,
@@ -171,6 +175,7 @@ class _Today extends StatefulWidget {
   final CoachCheckinApi? checkins; // null: no coach check-ins (tests, and offline)
   final VoidCallback? onEditGoals;
   final DateTime? now; // tests only
+  final Map<String, String>? meals; // tests only: today's planned meals
   final Future<DayFacts> Function(DateTime today, String? firstMove) loadFacts;
   final Future<List<_Json>> Function() loadTalks;
   final Future<List<DateTime>> Function() loadWeighed;
@@ -202,14 +207,19 @@ class _TodayState extends State<_Today> {
     super.initState();
     _read();
     startAsked.addListener(_startAsked);
+    _nudgeMealsChanged.addListener(_mealsReady);
     if (startAsked.value != null) _startAsked();
   }
 
   @override
   void dispose() {
     startAsked.removeListener(_startAsked);
+    _nudgeMealsChanged.removeListener(_mealsReady);
     super.dispose();
   }
+
+  /// Today's meals were built out of sight, or a meal was swapped: Eat names the new one.
+  void _mealsReady() => setState(() {});
 
   void _startAsked() => WidgetsBinding.instance.addPostFrameCallback((_) async {
         final short = startAsked.value;
@@ -330,7 +340,7 @@ class _TodayState extends State<_Today> {
     );
     if (saved == null) return;
     bumpGame();
-    if (mounted) setState(() => _facts = (today: saved, yesterday: _facts?.yesterday, last: _facts?.last));
+    if (mounted) setState(() => _facts = (today: saved, yesterday: _facts?.yesterday, last: _facts?.last, eaten: _facts?.eaten ?? const {}));
   }
 
   Future<void> _recover() => showModalBottomSheet<void>(
@@ -499,7 +509,7 @@ class _TodayState extends State<_Today> {
           onTick: (p.training || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
           onOpen: () => widget.onOpen(_Tab.workout),
         ),
-        LevelStep(title: 'Eat', detail: review.any((f) => f['id'] == 'kidney_protein') ? 'The meals your doctor or dietitian gave you' : 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
+        LevelStep(title: 'Eat', detail: review.any((f) => f['id'] == 'kidney_protein') ? 'The meals your doctor or dietitian gave you' : (_facts == null ? null : eatAdvice(widget.meals ?? _nudgeMeals(plan)[now.weekday] ?? const {}, _facts!.eaten, now, trained: moved)) ?? 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
         LevelStep(
           title: 'Recover',
           detail: ticked('sleep')
@@ -508,7 +518,7 @@ class _TodayState extends State<_Today> {
                   ? 'Stretched today'
                   : checkedIn
                       ? 'Told the coach how today went'
-                      : 'Sleep 7 hours or stretch',
+                      : recoverAdvice(now, light: _keepLight(data), trainsTomorrow: coming?.days == 1),
           done: recover,
           onTick: _recover,
           onOpen: _recover,
@@ -525,7 +535,7 @@ class _TodayState extends State<_Today> {
         _LinkRow(
           title: checkedIn ? 'Your coach on today' : 'How is today going?',
           // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
-          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: p.training && !moved, next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).

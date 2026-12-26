@@ -73,26 +73,39 @@ String? dayAfterAdvice(CheckIn? y, {required bool training}) {
 /// session or a pregnancy, where nothing may push. [ownMeals]: kidney disease, where the app plans no meals.
 /// [next]: their next planned session and in how many days; [week]: sessions done and planned this week. With these the
 /// answer is about their own week: the same words every evening are what made people stop reading coaching apps.
-String? checkInReply(CheckIn? c, {bool light = false, bool ownMeals = false, ({String name, String when, int days})? next, ({int done, int of})? week}) {
+/// [open]: a session is planned today and not done yet, so the answer is about that one and not about the next.
+String? checkInReply(CheckIn? c, {bool light = false, bool nap = true, bool open = false, bool ownMeals = false, ({String name, String when, int days})? next, ({int done, int of})? week}) {
   if (c == null || c.entries.every((e) => e.key == 'note' || e.value == null)) return null;
   final sleep = c['sleep'] as num? ?? 5, energy = c['energy'] as num? ?? 5;
   if (light) return 'Thanks for telling me. We keep it light, and rest is always fine.';
   final up = next == null ? null : 'Next is ${next.name} ${next.when}';
   if (c['soreness'] == 3 || sleep == 1 || energy == 1 || sleep <= 2 && energy <= 2) {
+    final early = sleep <= 2 ? ' Make tonight an early one.' : '';
+    if (open && c['workout'] == null) return 'Thanks for telling me. If you still train today, keep it short and stop with 3 or more reps left.$early';
     return next == null
-        ? 'Thanks for telling me. If you train tomorrow, go lighter.'
+        ? 'Thanks for telling me.$early If you train tomorrow, go lighter.'
         : next.days == 1
-            ? 'Thanks for telling me. Go lighter tomorrow: one set fewer on each move.'
-            : 'Thanks for telling me. No session tomorrow, so you have time to recover. $up, and lighter if you still feel it.';
+            ? 'Thanks for telling me.$early Go lighter tomorrow: one set fewer on each move.'
+            : 'Thanks for telling me.$early No session tomorrow, so you have time to recover. $up, and lighter if you still feel it.';
   }
   if (c['workout'] == 'skipped') return 'Thanks for telling me. ${up == null ? 'Tomorrow goes on as planned' : '$up, as planned'}; nothing is added on top.';
   if (!ownMeals && (c['food'] == 'not' || c['food'] == 'partly')) {
     return '${c['workout'] == 'done' ? 'You trained today, and that counts.' : 'Thanks for telling me.'} Tomorrow, back to your planned meals, and no eating less to make up for today.';
   }
+  // One of them poor on its own is no reason for a lighter session, but it is one for advice.
+  final tip = sleep == 2
+      ? 'Sleep was poor. ${nap ? 'A nap early in the afternoon helps, or go' : 'Go'} to bed 30 minutes earlier tonight. No tea or coffee late.'
+      : energy == 2
+          ? 'Energy was low, so eat your next meal on time and make it an early night.'
+          : c['soreness'] == 2
+              ? 'You are sore, so walk a little and keep those muscles easy. It should ease in a few days.'
+              : null;
   if (c['workout'] == 'done') {
     final count = week == null || week.done < 1 ? ', and that is what moves you on' : week.done >= week.of ? '. That is your week done, ${week.done} of ${week.of}' : '. That is ${week.done} of ${week.of} this week';
-    return 'You trained today$count. ${up == null ? 'Rest well.' : '$up, so rest well.'}';
+    return 'You trained today$count. ${tip ?? (up == null ? 'Rest well.' : '$up, so rest well.')}';
   }
+  if (open && c['workout'] == null) return '${tip ?? 'Thanks, I have that.'} Your session is still there today, and a short one counts.';
+  if (tip != null) return '$tip${up == null ? '' : ' $up.'}';
   return 'Thanks, I have that. ${up == null ? 'See you tomorrow.' : '$up.'}';
 }
 

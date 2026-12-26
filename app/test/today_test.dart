@@ -50,7 +50,7 @@ void main() {
   LevelTone tone(WidgetTester tester) => tester.widget<LevelField>(find.byType(LevelField)).tone;
 
   testWidgets('training day: the plan in the heading, one button, three open steps', (tester) async {
-    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg × 10')));
+    await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: (today: null, yesterday: null, last: '12.5 kg × 10', eaten: const {})));
     expect(find.text('Strength today, 45\u00a0minutes'), findsOneWidget);
     expect(find.textContaining('comes first. Last time: 12.5\u00A0kg\u00A0×\u00A010.'), findsOneWidget);
     expect(find.text('Start workout'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
   });
 
   testWidgets('medical hold: the safety note leads, and nothing pushes', (tester) async {
-    await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg × 5')));
+    await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg × 5', eaten: const {})));
     expect(find.text('Light only, until a doctor has cleared you.'), findsOneWidget);
     expect(find.text('See a doctor before hard training. Tap for why.'), findsOneWidget);
     expect(find.textContaining('slipped'), findsNothing);
@@ -199,7 +199,7 @@ void main() {
   });
 
   testWidgets('yesterday\'s check-in changes today\'s line; recent pain replaces it', (tester) async {
-    const sore = (today: null, yesterday: {'soreness': 3}, last: null);
+    const sore = (today: null, yesterday: {'soreness': 3}, last: null, eaten: <String>{});
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: sore));
     expect(find.textContaining('Yesterday you were very sore. Go lighter today'), findsOneWidget);
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: sore, profile: const {'recent_pain': true}));
@@ -208,7 +208,7 @@ void main() {
   });
 
   testWidgets('after a bad night the lighter session is the plan, and the full one is a choice', (tester) async {
-    const tired = (today: null, yesterday: {'sleep': 1}, last: null);
+    const tired = (today: null, yesterday: {'sleep': 1}, last: null, eaten: <String>{});
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, facts: tired));
     expect(find.textContaining('Your session is set that way'), findsOneWidget);
     expect(find.text('Full session'), findsOneWidget);
@@ -253,5 +253,19 @@ void main() {
     expect(bar().value.statusBarIconBrightness, Brightness.dark);
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed), dark: true);
     expect(bar().value.statusBarIconBrightness, Brightness.dark);
+  });
+
+  testWidgets('Eat and Recover say the next step of this day, and a doctor\'s meals stay the doctor\'s', (tester) async {
+    const meals = {'Breakfast': 'poha and curd', 'Lunch': 'rotis, dal and salad'};
+    const facts = (today: {'sleep': 2, 'energy': 4}, yesterday: null, last: null, eaten: {'breakfast'});
+    await show(tester, todayForTest(_plan(), meals: meals, logged: {_mon}, planSince: _old, now: _wed, facts: facts), width: 320, scale: 1.3);
+    expect(find.text('Lunch next: rotis, dal and salad.'), findsOneWidget);
+    expect(find.textContaining('A nap early in the afternoon'), findsOneWidget, reason: 'said once: by the coach, not by Recover as well');
+    expect(find.text('Told the coach how today went'), findsOneWidget);
+    expect(find.textContaining('30 minutes earlier tonight'), findsOneWidget);
+    final kidney = {..._plan(), 'review': [{'id': 'kidney_protein', 'level': 'stop', 'title': 'Kidney disease', 'why': 'Protein.', 'source': 'KDIGO'}]};
+    await show(tester, todayForTest(kidney, meals: meals, logged: {_mon}, planSince: _old, now: _wed, facts: facts));
+    expect(find.text('The meals your doctor or dietitian gave you'), findsOneWidget);
+    expect(find.textContaining('Lunch next'), findsNothing);
   });
 }
