@@ -223,7 +223,7 @@ Checked: 12 weeks of a new runner, an experienced runner, a runner with no other
 Still not a coach: nobody sees the form, no real person has used it for a week, no coach or dietitian has read the rules, and the live AI's wording is not tested.
 A plan with 2 days a week and running as the second goal has only a 20-minute add-on, no building plan.
 
-## 11. Every suggestion a day needs (2026-12-26, in code, not released or deployed)
+## 11. Every suggestion a day needs (2026-12-26, live with release 1.2.8)
 
 The question was whether the coach gives every suggestion a person needs, not only for training. The words on Today were read for each hour and kind of day,
 and 12 broad questions were asked with `gpt-oss-20b` on the owner's computer.

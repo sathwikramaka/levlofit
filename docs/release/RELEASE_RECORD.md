@@ -2,6 +2,17 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-26: Android 1.2.8 (build 33), every suggestion a day needs, with coach-chat (function list version 118) and the website (owner-approved: save to GitHub and merge 81, this deploy, release with every older version asked to update)
+
+- Released from `levlo/coach-day` at `fc157b3` (pull request 81) after all 12 GitHub checks passed; version bump `8341cd7`. No database change, no new data to the AI provider. The website has no new words; it was rebuilt because it carries the APK and the web app.
+- Order: coach-chat first, then the app. Before the deploy the live files equalled the last deploy; afterwards all 29 downloaded live files equal the commit, signed-out calls answer 401 and the browser pre-check 204. The other functions are unchanged.
+- Published with `tools/release_android.sh`: `levlofit-1.2.8.apk`, SHA-256 `ff6309d86eee14799274afdc5091d31707d35dfd854f4a0ff03f658e499b2b68`. The live download, `/version.json`, the GitHub release v1.2.8 and the build are the same file. `min_build` and the `MIN_APP_BUILD` secret are 33, so every older version is told to update.
+- New for users: Today names the next planned meal; a check-in gets one piece of advice; the step card gives the next small step; "What should I do today?" gets the whole day in order; "Any suggestions for me?" starts from their own logs; a plan for weekends that go wrong. List: `docs/content/ONBOARDING_COACH_AUDIT.md`, section 11.
+- Fixed: today's meals were worked out only after a first change of page, so until then the coach in chat and the meal messages had none to name.
+- Checked before: 1,015 app tests, 639 server tests, 249 strict AI checks with a scripted provider, Deno check, lint and 30 smoke checks; two made-up people on the emulator with a throwaway backend.
+- Checked live: nine addresses answer 200, the web app is the one from this build, and the six film files equal the repository. Installing over an older version was tried for the first time: on the emulator the x86_64 file of this release went over 1.2.7 and starts.
+- Not checked: a real phone, a signed-in live account, the step card on a device, and the live first model. No trainer or dietitian has read the rules.
+
 ## 2026-12-26: coach-chat only (function list version 117), answers to feelings and hard moments (owner-approved: save to GitHub, this deploy)
 
 - Deployed from `levlo/coach-feelings` at `dbee62b` with `supabase functions deploy coach-chat --use-api`. Before the deploy the live files equalled the last release; afterwards all 28 downloaded live files equal the commit. generate-plan (73) and the other functions, the database, the secrets, the website and the app (1.2.7, build 32) are unchanged.
