@@ -619,7 +619,7 @@ ${next}${health ? '\n\nBecause you have a health condition saved, tell your doct
 export function overateAnswer(message: string, gaining: boolean): string | null {
   const m = message.toLowerCase();
   if (m.length > 200 || !/\b(?:over ?ate|ate (?:way |far |so )?too much|binged|(?:had|ate) (?:a |my )?(?:big |huge )?cheat (?:day|meal)|zyada kha (?:liya|li))\b/.test(m) || /\b(?:stop|avoid|why|always|every|often|keep|purge\w*|vomit\w*|guilty)\b/.test(m)
-    || !/\b(?:skip\w*|fast(?:ing)?|starve|eat less|compensate|make up|burn|what (?:should|do|can|now)|should i|now)\b/.test(m) && !/^\W*(?:i|we) (?:over ?ate|ate (?:way |far |so )?too much|binged)(?: (?:yesterday|today|last night|at [\w ]{3,25}|on (?:sun|satur)day))?\W*$/.test(m)) return null;
+    || !/\b(?:skip\w*|fast(?:ing)?|starve|eat less|compensate|make up|burn|what (?:should|do|can|now)|should i|now|(?:not|n't|dont) eat\w*|eat nothing|no food)\b/.test(m) && !/^\W*(?:i|we) (?:over ?ate|ate (?:way |far |so )?too much|binged)(?: (?:yesterday|today|last night|at [\w ]{3,25}|on (?:sun|satur)day))?\W*$/.test(m)) return null;
   return `No need to make up for it. Eat your normal planned meals today, with protein in each one, and train as planned.\n\nOne big day changes very little; what you do over the week counts.${gaining ? ' You are gaining weight, so it hardly matters at all.' : ''} Skipping meals or doing extra cardio to pay for it mostly leaves you hungry, and the next big meal comes sooner.`;
 }
 /** "What did I lift last week?": from their log, never from the plan (the AI read the plan out as if it had been done, 2026-12-24). */

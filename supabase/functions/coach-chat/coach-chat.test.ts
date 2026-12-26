@@ -2919,7 +2919,8 @@ test('a saved injury that hurts now: only the doctor line, no model call, also f
   fakeLlm('Do leg curls instead.');
   const res = await post({ message: 'My knee hurts again, what can I do instead of squats?', threadId: THREAD });
   assert.equal(res.status, 200);
-  assert.equal((await res.json()).reply, DOCTOR_REPLY);
+  // Since 2026-12-26 the doctor line also says what is still possible; it names no exercise.
+  assert.match((await res.json()).reply, new RegExp(`^${DOCTOR_REPLY.replace(/[.]/g, '\\.')}\\n\\nUntil then, leave out every move that hurts your knee\\.`));
   assert.equal(calls.length, 0);
   const { healthFollowUp } = await import('../_shared/health.ts');
   assert.equal(healthFollowUp('can I do leg curls instead?', [{ role: 'assistant', content: DOCTOR_REPLY }, { role: 'user', content: 'My knee hurts again' }], { conditions: [], injuries: [INJURY] })?.ask, 'doctor');
