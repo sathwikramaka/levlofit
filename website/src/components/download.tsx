@@ -60,7 +60,7 @@ export function DownloadSection() {
           Start where you are
         </h2>
         <p className="mt-8 max-w-[44ch] text-[19px] leading-[1.45] font-medium">
-          About ten short pages of questions, then you see your first week and can make it smaller before you start. You sign up with an email or Google.
+          Tell the coach about your life, see your first week, and make it smaller if it looks like too much. You sign up with an email or Google.
         </p>
         <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-2 lg:gap-20">
         <div>
@@ -71,15 +71,10 @@ export function DownloadSection() {
         )}
         {apk.url && (
           <p className="mt-3 max-w-md text-[15px] leading-relaxed">
-            Needs Android 7.0 or newer. Open the file after it downloads and allow your browser to install apps when Android asks. Updates install over it
+            Needs a 64-bit phone with Android 8.0 or newer. Open the file after it downloads and allow your browser to install apps when Android asks. Updates install over it
             and keep your data.{" "}
             <a href="/privacy" className="underline underline-offset-4">Privacy</a>,{" "}
             <a href="/delete-account" className="underline underline-offset-4">Delete your account</a>
-          </p>
-        )}
-        {apk.sha256 && (
-          <p className="mt-3 max-w-md text-[12px] leading-relaxed break-all">
-            SHA-256: {apk.sha256}
           </p>
         )}
         </div>

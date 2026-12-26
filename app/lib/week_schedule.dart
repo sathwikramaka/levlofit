@@ -308,6 +308,10 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
     // Blocks follow the day's main session, so the order is only ever as advised when the block is the run.
     if (a.kind == 'endurance' && (days[a.day]!['kind'] ?? 'strength') == 'strength') notices.add('${_dayNames[a.day - 1]}: lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.');
   }
+  // A running goal without a day of its own has no running plan (runGoal): say so, and what would give it one.
+  for (final a in addOns.where((a) => a.kind == 'endurance')) {
+    notices.add('${a.name}: $addOnMinutes easy minutes a week keep you used to it. Runs that build up week by week need a day of their own: add a training day in Your plan.');
+  }
   for (final d in recoveryDays.keys.toList()..sort()) {
     notices.add('${_dayNames[d - 1]}: the ${recoveryDays[d]} add-on makes this a hard day next to another hard day, because no other day '
         'had room. Go lighter: stop every set with 3 or more reps left.');

@@ -13,6 +13,7 @@ import 'dashboard.dart';
 import 'error_report.dart';
 import 'exercises.dart' show animationNotice, drawingNotice;
 import 'mark.dart';
+import 'kept_sets.dart' show clearKeptSets;
 import 'offline_cache.dart';
 import 'secure_session.dart';
 import 'move_animation.dart' show DemoFigure, demoFigure;
@@ -403,6 +404,7 @@ class _GateState extends State<Gate> {
       forgetSteps().catchError((Object _) {});
       // The offline copy holds this account's health data: drop it on sign-out, session loss or a switch of account.
       clearOfflineRows();
+      clearKeptSets();
       if (id != null) prefs.setBool(signedInBeforeKey, true).catchError((Object _) => false);
       setState(() {
         _userId = id;

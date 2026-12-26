@@ -1,6 +1,6 @@
 // The last dashboard data the server sent, kept on the phone so the plan, today's session and the move guides still
-// open without a connection. Read-only: nothing is queued while offline, so a log always needs the server (no stale or
-// duplicate writes).
+// open without a connection. Read-only: a log needs the server (no stale or duplicate writes), except the sets of a
+// workout, which wait on the phone (kept_sets.dart).
 //
 // It holds health data (weight, measurements, plan, health flags), so it lives in the platform's secure store (Android
 // Keystore-backed AES, iOS Keychain), the same one as the sign-in session (secure_session.dart), never in plain

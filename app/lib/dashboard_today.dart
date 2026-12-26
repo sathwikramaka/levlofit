@@ -568,13 +568,14 @@ class _TodayState extends State<_Today> {
           ),
         gap,
         // One way to find the level at a time: when the plan has level tests, the coach's test card asks instead.
-        if (!data.assessed.contains(goals.first['goal']) && data.levels.containsKey(goals.first['goal']) &&
+        // Not before a doctor has cleared them: the check asks what someone can do, and moves the plan up.
+        if (!_keepLight(data) && !data.assessed.contains(goals.first['goal']) && data.levels.containsKey(goals.first['goal']) &&
             (widget.checkins == null || ((plan['levelTests'] as List?) ?? const []).isEmpty)) ...[
           _LevelPrompt(goalName: (goals.first['name'] ?? goals.first['goal']) as String, onTap: () => widget.onOpen(_Tab.workout)),
           gap,
         ],
         if (important.isNotEmpty && !stop) ...[_ReviewRow(review: review, important: important), gap],
-        if (widget.now == null) _ReadCard(slugs: readsFor(trainingDay: p.training, fresh: fresh), day: today),
+        if (widget.now == null) _ReadCard(slugs: readsFor(trainingDay: p.training, fresh: fresh, ownMeals: review.any((f) => f['id'] == 'kidney_protein')), day: today),
       ],
     );
   }

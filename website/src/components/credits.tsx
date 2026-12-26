@@ -34,22 +34,26 @@ const groups: [string, React.ReactNode][] = [
   ],
 ];
 
-/** Licences and credits at the bottom of every page (the footer), so nothing needs a separate page. */
+/** Licences and credits at the bottom of every page (the footer), folded. The id sits inside the fold, so the app's link to
+ * /#licences opens it. */
 export function Credits() {
   return (
-    <section id="licences" aria-labelledby="licences-title" className="mx-auto max-w-[1360px] border-t border-line px-5 py-10 sm:px-8">
-      <h2 id="licences-title" className="text-[15px] font-bold">
+    <details className="faq mx-auto max-w-[1360px] border-t border-line px-5 sm:px-8">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 text-[15px] font-bold [&::-webkit-details-marker]:hidden">
         Licences and credits
-      </h2>
-      <dl className="mt-5 grid gap-6 text-[13px] leading-relaxed text-muted sm:grid-cols-2">
-        {groups.map(([title, body]) => (
-          <div key={title}>
-            <dt className="font-semibold text-ink">{title}</dt>
-            <dd className="mt-1">{body}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-6 text-[13px] text-muted">Own something used here and the credit is wrong or missing? Email {CONTACT_EMAIL} and we fix or remove it.</p>
-    </section>
+        <span aria-hidden className="faq-dot" />
+      </summary>
+      <div id="licences" className="pb-10">
+        <dl className="grid gap-6 text-[13px] leading-relaxed text-muted sm:grid-cols-2">
+          {groups.map(([title, body]) => (
+            <div key={title}>
+              <dt className="font-semibold text-ink">{title}</dt>
+              <dd className="mt-1">{body}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 text-[13px] text-muted">Own something used here and the credit is wrong or missing? Email {CONTACT_EMAIL} and we fix or remove it.</p>
+      </div>
+    </details>
   );
 }

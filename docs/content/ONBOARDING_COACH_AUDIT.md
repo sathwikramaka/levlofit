@@ -221,7 +221,7 @@ Found on the way, and corrected:
 Checked: 12 weeks of a new runner, an experienced runner, a runner with no other goal, a doctor's hold and a runner for whom every run is too hard, on a throwaway backend; the screens on the emulator, not on a real phone.
 
 Still not a coach: nobody sees the form, no real person has used it for a week, no coach or dietitian has read the rules, and the live AI's wording is not tested.
-A plan with 2 days a week and running as the second goal has only a 20-minute add-on, no building plan.
+A plan with 2 days a week and running as the second goal has only a 20-minute add-on, no building plan. Since 2026-12-26 the running page says so and offers a third day.
 
 ## 11. Every suggestion a day needs (2026-12-26, live with release 1.2.8)
 

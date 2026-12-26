@@ -1,7 +1,7 @@
-// Next 16.4 static export writes segment prefetch files nested (handbook/__next.handbook/__PAGE__.txt) but the client
-// asks for them dotted (handbook/__next.handbook.__PAGE__.txt), so every client navigation logged a 404 and fell back
+// Next 16.4 static export writes segment prefetch files nested (terms/__next.terms/__PAGE__.txt) but the client
+// asks for them dotted (terms/__next.terms.__PAGE__.txt), so every client navigation logged a 404 and fell back
 // to a full page load. Copy each nested file to its dotted name. Runs after `next build`; no-op without out/.
-// ponytail: remove once Next writes the dotted names itself (check out/handbook after an upgrade).
+// ponytail: remove once Next writes the dotted names itself (check out/terms after an upgrade).
 import { cpSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
