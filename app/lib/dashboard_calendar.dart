@@ -105,7 +105,9 @@ class _CalendarScreenState extends State<_CalendarScreen> {
     HapticFeedback.mediumImpact();
     try {
       if (done) {
+        await sendKeptLogs(_uid); // one on its way arrives first; then it can be removed
         await supabase.from('workout_logs').delete().eq('user_id', _uid).eq('performed_on', _iso(day));
+        await dropKeptWorkout(_uid, _iso(day));
       } else {
         final goal = _dayGoal[day.weekday] ?? (widget.plan['goals'] as List).first as _Json;
         // A day already logged from the dashboard is not logged twice.
@@ -122,6 +124,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
   /// Effort (1-10) and pain for a logged day, prefilled with what was saved. Same fields the post-session sheet writes.
   Future<String?> _editHowItWent(DateTime day) async {
     try {
+      if (!await sendKeptLogs(_uid)) throw StateError('the workout is not sent yet');
       final row = await supabase.from('workout_logs').select('rpe, notes, duration_min').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1).maybeSingle();
       if (!mounted) return null;
       final answer = await showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(
@@ -138,6 +141,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
           .update({'rpe': answer.rpe, 'notes': sessionNotes(answer.pain, short: ((row?['notes'] as String?) ?? '').contains(runShortNote)), 'duration_min': answer.minutes})
           .eq('user_id', _uid)
           .eq('performed_on', _iso(day));
+      await dropKeptWorkout(_uid, _iso(day)); // what the phone kept is now the older answer
       return 'Saved. I plan from it.';
     } catch (_) {
       return 'Could not save. Check your connection and try again.';

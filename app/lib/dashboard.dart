@@ -30,6 +30,7 @@ import 'handbook.dart';
 import 'hybrid_rules.dart';
 import 'home_widget.dart';
 import 'icons.dart';
+import 'kept_logs.dart';
 import 'kept_sets.dart';
 import 'main.dart';
 import 'mark.dart';
@@ -358,7 +359,7 @@ class _DashboardState extends State<Dashboard> {
 
   /// Everything the dashboard shows, from the server.
   Future<_Rows> _fetchRows(DateTime now) async {
-    unawaited(sendKeptSets(_uid)); // sets logged without a signal
+    unawaited(sendKept(_uid).then((_) => _sayRefused())); // logged without a signal
     final [profile, latest] = await Future.wait([
       supabase.from('profiles').select('display_name, sex, birth_year, height_cm, weight_kg, equipment, equipment_items, injuries, health_flags, days_per_week, session_minutes, water_target_ml, avatar').eq('id', _uid).single(),
       supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(1).single(),
@@ -373,13 +374,14 @@ class _DashboardState extends State<Dashboard> {
       supabase.from('goal_levels').select('goal').eq('user_id', _uid),
       supabase.from('water_intake').select('taken_at, ml').eq('user_id', _uid).gte('taken_at', _day(now).subtract(const Duration(days: levelUpWindow - 1)).toUtc().toIso8601String()),
       supabase.from('habit_logs').select('day, habit').eq('user_id', _uid).gte('day', _iso(_day(now).subtract(const Duration(days: levelUpWindow - 1)))),
-    ]);
+    ]).timeout(const Duration(seconds: 8));
     return (profile: profile, latest: latest, results: results);
   }
 
   /// [server]: rows already on their way, when the saved copy opened first.
   Future<_Data> _load({Future<_Rows>? server}) async {
     final now = DateTime.now();
+    final kept = await loadKeptLogs(_uid);
     final rowsToCome = server ?? _fetchRows(now);
     late _Json profile, latest;
     late List<Object?> results;
@@ -423,12 +425,12 @@ class _DashboardState extends State<Dashboard> {
       }));
     }
     final water = <DateTime, int>{};
-    for (final r in (results[4] as List).cast<_Json>()) {
+    for (final r in withKeptWater((results[4] as List).cast<_Json>(), kept)) {
       final d = _day(DateTime.parse(r['taken_at'] as String).toLocal());
       water[d] = (water[d] ?? 0) + (r['ml'] as int);
     }
     final rows = (results[0] as List).cast<_Json>();
-    final logs = (results[2] as List).cast<_Json>();
+    final logs = withKeptWorkouts((results[2] as List).cast<_Json>(), kept);
     _logged = {for (final r in logs) DateTime.parse(r['performed_on'] as String)};
     // Then Today gives no advice about training harder or lighter.
     profile['recent_pain'] = painLately([for (final r in logs) (day: DateTime.parse(r['performed_on'] as String), rpe: null, pain: painFromNotes(r['notes'] as String?))], now);
@@ -600,7 +602,12 @@ class _DashboardState extends State<Dashboard> {
     HapticFeedback.mediumImpact();
     try {
       if (done) {
-        await supabase.from('workout_logs').delete().eq('user_id', _uid).eq('performed_on', _iso(today));
+        final onlyHere = await dropKeptWorkout(_uid, _iso(today));
+        try {
+          await supabase.from('workout_logs').delete().eq('user_id', _uid).eq('performed_on', _iso(today)).timeout(const Duration(seconds: 8));
+        } catch (_) {
+          if (!onlyHere) rethrow;
+        }
         if (mounted) {
           setState(() {
             _logged = {..._logged}..remove(today);
@@ -609,11 +616,9 @@ class _DashboardState extends State<Dashboard> {
           });
         }
       } else {
-        final existing = await supabase.from('workout_logs').select('id').eq('user_id', _uid).eq('performed_on', _iso(today)).limit(1);
-        if (existing.isEmpty) {
-          await supabase.from('workout_logs').insert({'user_id': _uid, 'performed_on': _iso(today), 'goal': goal, 'duration_min': minutes});
-        }
+        if (!await saveLog(_uid, {'kind': 'workout', 'day': _iso(today), 'goal': goal, 'minutes': minutes})) throw StateError('workout refused');
         if (mounted) {
+          if (logsWaiting) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
           setState(() {
             _logged = {..._logged, today};
             if (minutes != null) _minutes = {..._minutes, today: minutes};
@@ -848,6 +853,12 @@ class _DashboardState extends State<Dashboard> {
     ]);
   }
 
+  /// A log that waited on the phone and that the account then did not take: said once, so it can be added again.
+  void _sayRefused() {
+    if (!mounted) return;
+    if (refusedLine() case final line?) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(line)));
+  }
+
   bool _addingWater = false; // one glass at a time: a double tap must not log two
 
   /// One glass from the dashboard tile.
@@ -856,9 +867,16 @@ class _DashboardState extends State<Dashboard> {
     _addingWater = true;
     HapticFeedback.mediumImpact();
     try {
-      await supabase.from('water_intake').insert({'ml': 250});
+      if (!await saveLog(_uid, waterLog(250))) throw StateError('water refused');
       bumpGame();
-      if (mounted) setState(() { _data = _load(); });
+      if (!mounted) return;
+      if (logsWaiting) {
+        final today = _day(DateTime.now());
+        setState(() => _loaded?.water.update(today, (ml) => ml + 250, ifAbsent: () => 250));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
+      } else {
+        setState(() { _data = _load(); });
+      }
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection.')));
     } finally {
@@ -1348,5 +1366,5 @@ Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynami
 String offlineLine(DateTime savedAt, DateTime now) {
   final mins = math.max(1, now.difference(savedAt).inMinutes);
   final age = mins < 60 ? '$mins min' : mins < 48 * 60 ? '${mins ~/ 60} h' : '${mins ~/ (24 * 60)} days';
-  return 'No connection yet. Showing your plan as of $age ago. Only workout sets can be logged now. Tap to retry.';
+  return 'No connection yet. Showing your plan as of $age ago. Workouts, planned meals, water and check-ins are kept on this phone. Tap to retry.';
 }

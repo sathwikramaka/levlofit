@@ -647,14 +647,19 @@ class _DietScreenState extends State<_DietScreen> {
     if (meal == null || rows.isEmpty) return;
     try {
       final day = isoDay(DateTime.now());
-      await supabase.from('food_log').insert([for (final (code, grams) in rows) {'day': day, 'meal': meal, 'food_code': code, 'grams': grams}]);
+      if (!await saveLog(supabase.auth.currentUser!.id, {'kind': 'food', 'day': day, 'meal': meal, 'items': [for (final (code, grams) in rows) [code, grams]]})) throw StateError('meal refused');
       bumpGame();
       HapticFeedback.lightImpact();
       final kept = (prefs.getStringList(_loggedKey) ?? const <String>[]).where((s) => s.startsWith('$day|'));
       await prefs.setStringList(_loggedKey, [...kept, '$day|${m.name}']);
-      await _readEaten();
+      final waits = logsWaiting;
+      if (!waits) await _readEaten();
       if (!mounted) return;
       setState(() {});
+      if (waits) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('${m.name} is in your food diary.${m.items.any((i) => i.unit == 'scoop') ? ' Log the shake from its label.' : ''}${target == null ? '' : proteinSoFar(_eaten, target.toDouble())}')));
     } catch (_) {

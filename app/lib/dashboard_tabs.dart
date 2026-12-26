@@ -92,13 +92,15 @@ class _HydrationScreenState extends State<_HydrationScreen> {
   }
 
   Future<void> _fetch() async {
+    var rows = _drinks?.where((r) => r['id'] != null).toList() ?? const <_Json>[];
     try {
       final since = _day(DateTime.now()).subtract(const Duration(days: 6));
-      final rows = await supabase.from('water_intake').select('id, taken_at, ml').eq('user_id', _uid).gte('taken_at', since.toUtc().toIso8601String()).order('taken_at', ascending: false);
-      if (mounted) setState(() => _drinks = rows);
-    } catch (_) {
-      if (mounted) setState(() => _drinks = const []);
-    }
+      rows = await supabase.from('water_intake').select('id, taken_at, ml').eq('user_id', _uid).gte('taken_at', since.toUtc().toIso8601String()).order('taken_at', ascending: false).timeout(const Duration(seconds: 8));
+    } catch (_) {} // then the ones on the phone
+    try {
+      rows = withKeptWater(rows, await loadKeptLogs(_uid));
+    } catch (_) {} // no account (tests)
+    if (mounted) setState(() => _drinks = rows);
   }
 
   Future<void> _add(int ml) async {
@@ -106,8 +108,12 @@ class _HydrationScreenState extends State<_HydrationScreen> {
     setState(() => _busy = true);
     HapticFeedback.mediumImpact();
     try {
-      final row = await supabase.from('water_intake').insert({'ml': ml}).select('id, taken_at, ml').single();
-      if (mounted) setState(() => _drinks = [row, ...?_drinks]);
+      final log = waterLog(ml);
+      if (!await saveLog(_uid, log)) throw StateError('water refused');
+      bumpGame();
+      if (!mounted) return;
+      setState(() => _drinks = [{'id': null, 'taken_at': log['at'], 'ml': ml}, ...?_drinks]);
+      if (logsWaiting) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection.')));
     } finally {
@@ -117,7 +123,12 @@ class _HydrationScreenState extends State<_HydrationScreen> {
 
   Future<void> _remove(_Json row) async {
     try {
-      await supabase.from('water_intake').delete().eq('id', row['id'] as int);
+      final at = row['taken_at'] as String, onlyHere = await dropKeptWater(_uid, at);
+      try {
+        await supabase.from('water_intake').delete().eq('user_id', _uid).eq('taken_at', at).timeout(const Duration(seconds: 8));
+      } catch (_) {
+        if (!onlyHere) rethrow;
+      }
       if (mounted) setState(() => _drinks = [...?_drinks]..remove(row));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not remove it. Check your connection and try again.')));

@@ -13,7 +13,7 @@ import 'package:levlo/session.dart' show loadMoves, moveName;
 void main() {
   // Every catalogue id session.dart prescribes (7-character ExerciseDB ids in quotes).
   final prescribed = RegExp(r"'([A-Za-z0-9]{7})'").allMatches(File('lib/session.dart').readAsStringSync()).map((m) => m.group(1)!).toSet()
-    ..removeAll({'barbell'}); // a word in _kitWord, not an id
+    ..removeAll({'barbell', 'workout'}); // words in session.dart, not ids
 
   test('every prescribed move has a guide entry or is listed as missing, never both', () {
     final unaccounted = prescribed.where((id) => !moveGuide.containsKey(id) && !missingGuide.containsKey(id)).toList();

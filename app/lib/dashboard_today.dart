@@ -92,7 +92,11 @@ Future<DayFacts> _loadDayFacts(DateTime today, String? firstMove) async {
         : await supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', supabase.auth.currentUser!.id).eq('exercise_id', firstMove).order('performed_on', ascending: false).limit(20)),
     safe<List<_Json>>(() => supabase.from('food_log').select('meal').eq('user_id', supabase.auth.currentUser!.id).eq('day', _iso(today))),
   ).wait;
-  return (today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove], eaten: {for (final f in food ?? const <_Json>[]) f['meal'] as String});
+  final kept = await loadKeptLogs(supabase.auth.currentUser!.id);
+  return (today: now, yesterday: before, last: liftFacts(sets ?? const [], _iso(today)).last[firstMove], eaten: {
+    for (final f in food ?? const <_Json>[]) f['meal'] as String,
+    for (final r in kept) if (r['kind'] == 'food' && r['day'] == _iso(today)) r['meal'] as String,
+  });
 }
 
 /// The days of the last month with a weigh-in, newest first.
@@ -340,6 +344,7 @@ class _TodayState extends State<_Today> {
     );
     if (saved == null) return;
     bumpGame();
+    if (mounted && logsWaiting) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
     if (mounted) setState(() => _facts = (today: saved, yesterday: _facts?.yesterday, last: _facts?.last, eaten: _facts?.eaten ?? const {}));
   }
 

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import 'game.dart' show bumpGame;
+import 'kept_logs.dart';
 import 'main.dart';
 import 'motion_widgets.dart' show Skeleton;
 import 'packaged_food.dart' show addPackagedFood;
@@ -285,9 +286,11 @@ List<String> mostLogged(List<String> codes, {int take = 8}) {
 }
 
 final DiaryApi supabaseDiary = (
-  load: (day) async => [
-        for (final r in newestFirst(await supabase.from('food_log').select('id, meal, food_code, packaged_food_id, grams, created_at').eq('day', isoDay(day)))) entryFromRow(r)
-      ],
+  load: (day) async {
+    await sendKeptLogs(supabase.auth.currentUser!.id); // meals that waited on the phone, so the diary has them
+    final rows = await supabase.from('food_log').select('id, meal, food_code, packaged_food_id, grams, created_at').eq('day', isoDay(day));
+    return [for (final r in newestFirst(rows)) entryFromRow(r)];
+  },
   foods: (codes) async {
     final list = codes.where((c) => !c.startsWith(packagedPrefix)).toSet().toList();
     final own = {for (final c in codes) if (c.startsWith(packagedPrefix)) c.substring(packagedPrefix.length)}.toList();
