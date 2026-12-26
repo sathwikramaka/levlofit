@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "./wordmark";
 
 const links = [
-  { href: "/#what", label: "What it does" },
+  { href: "/#how", label: "How it checks" },
+  { href: "/#week", label: "Your week" },
+  { href: "/#food", label: "Indian food" },
   { href: "/#faq", label: "Questions" },
-  { href: "/#download", label: "Download" },
 ];
 
-/** Header, mobile menu, theme toggle and back to top.
+/** Header, mobile menu, theme toggle, back to top, and the one observer that marks a scene as seen (.is-in).
  * The header wears the colour of the scene it is over (data-tone). */
 export function SiteChrome() {
   const [open, setOpen] = useState(false);
@@ -31,6 +32,18 @@ export function SiteChrome() {
   }, []);
 
   useEffect(() => {
+    // One observer for every [data-seen] scene; each plays once.
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }),
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    document.querySelectorAll("[data-seen]").forEach((el) => io.observe(el));
+
     // The header takes the colour of the scene it is over: a thin strip at the top of the screen watches for one.
     const strip = new IntersectionObserver(
       (entries) => {
@@ -44,6 +57,7 @@ export function SiteChrome() {
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => {
+      io.disconnect();
       strip.disconnect();
       setTone("");
       removeEventListener("scroll", onScroll);
