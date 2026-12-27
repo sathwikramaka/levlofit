@@ -54,6 +54,19 @@ void main() {
     'man, vegan': req(2200, 105, vegan, sex: 'male', time: 'night'),
     'man, meat, small budget': req(2300, 112, nonVeg, tier: 1, sex: 'male', time: 'midday'),
   };
+  test('eggs: two a day at most, also for people who avoid dairy and soya, on every budget', () {
+    // Eggs were capped a meal, not a day: such a week once held eight a day (2026-12-27).
+    const eggs = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish'};
+    for (final (excluded, protein) in [(eggs, 135.0), ({...eggs, 'dairy'}, 110.0), ({...eggs, 'dairy', 'soy'}, 110.0)]) {
+      for (final tier in [1, 2]) {
+        for (final (d, day) in planWeek(req(2000, protein, excluded, tier: tier, sex: 'male')).indexed) {
+          expect(day.check.feasible, isTrue, reason: '$excluded, budget $tier, day $d');
+          expect(day.meals.expand((m) => m.items).where((i) => i.code == 'M004').fold(0.0, (s, i) => s + i.grams), lessThanOrEqualTo(100), reason: '$excluded, budget $tier, day $d');
+        }
+      }
+    }
+  });
+
   final weeks = {for (final p in people.entries) p.key: planWeek(p.value)};
   double sum(Iterable<PlanMeal> ms, double Function(PlanItem) f) => ms.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
 

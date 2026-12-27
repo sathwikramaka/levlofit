@@ -610,7 +610,7 @@ final _meals = <_Template>[
     _s(['C033', 'D076', 'C015', 'D036', 'D056', 'beans', 'peas', 'lauki', 'capsicum', 'mushroom', 'sarson', 'pumpkin', 'brinjal', 'curd'], 150, 150, 150, _Scale.fixed),
     // Used only when the day is still short of protein: the densest food the person can eat, within its caps, as a
     // second dinner dish (a katori of dal or soya curry), never as a 5 pm curry.
-    _s(['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true),
+    _s(['X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true), // no eggs: the slot above has them
     _s(['A015'], 0, 0, 100, _Scale.energy, floor: 0), // rice beside the rotis, only on a high-energy day
   ], 0.4),
 ];
@@ -1235,7 +1235,12 @@ DayPlan planDay({
   bool allowed(String code, int maxTier) => _allowed(foods, code, tier: maxTier, excluded: excluded, custom: custom, soyaCapG: soyaCapG);
   bool ok(String code) => allowed(code, tier);
   // Kitchen and mess (mealCodes): a meal the person makes uses only foods their equipment can make; null = any.
-  final okAt = _mealCheck(ok, mealCodes, skip);
+  final anyMeal = _mealCheck(ok, mealCodes, skip);
+  // Whole eggs in one meal a day, another meal each day, so two eggs (_maxPortion) is the most a day can hold: a day without
+  // dairy and soya once reached eight (2026-12-27).
+  final eggMeals = had.any((m) => m.items.any((i) => i.code == 'M004')) ? const <int>[] : [for (var mi = 0; mi < templates.length; mi++) if (templates[mi].$3.any((s) => s.codes.contains('M004')) && anyMeal(mi, 'M004')) mi];
+  final eggMeal = eggMeals.isEmpty ? -1 : eggMeals[day % eggMeals.length];
+  bool okAt(int mi, String c) => anyMeal(mi, c) && (c != 'M004' || mi == eggMeal);
   double density(Food f) => f.kcal <= 0 ? 0 : f.protein / f.kcal;
 
   DayCheck check(double k, double p, bool hasFood, {double? ceiling, bool hitStepLimit = false, double? fatShare, List<String> fatUnknown = const []}) {
@@ -1533,7 +1538,7 @@ DayPlan planDay({
         s += codes.where(r.contains).length * (i == 0 ? 0.3 : 0.1);
       }
       if (codes.contains('X001')) s += 0.5 + 0.4 * soyaDays;
-      // About one whole egg a day over the week (never over two, _maxPortion), and a handful of nuts or seeds a day (docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
+      // About one whole egg a day over the week, and a handful of nuts or seeds a day (docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
       s += 0.5 * math.max(0.0, eggsSoFar + gramsOf(const {'M004'}, all) / 50 - (before.length + 1));
       s += 0.6 * math.max(0.0, 1 - gramsOf(_nuts, all) / 30);
       final fat = d.check.fatEnergyShare ?? 0;

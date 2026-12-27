@@ -151,8 +151,8 @@ through the web app. People with medical conditions are told to involve a doctor
   - Sign-up asks the food budget, the time to cook, and which protein powder, if any (whey, plant, pea, soy, yeast or egg, only those
     their diet and allergies allow; "None, food only" is an answer). The coach does not ask these again. For yeast protein the
     app says the evidence for muscle is still thin.
-  - Next release: at most 2 whole eggs on a day and about one a day over the week; days with about 30 g of nuts or seeds are preferred
-    where the calories allow it. Under the vitamins and minerals, "What I cannot count for you" gives the WHO limits for salt and
+  - Next release: whole eggs in one meal a day, at most 2, usually about one a day over the week (up to two without dairy or soya);
+    days with nuts or seeds are preferred a little. Under the vitamins and minerals, "What I cannot count for you" gives the WHO limits for salt and
     sugar, and omega-3 for people who eat no fish.
   - The coach answers "how much a day" for soya, nuts, milk, paneer, oil and eggs, and about vitamin D, omega-3 and tea with meals, and says when a limit is Levlofit's own. It knows a
     planned meal can be changed, and says which vitamins the planned day is short of.

@@ -277,7 +277,7 @@ export type Them = {
 
 // Food around training. The first three that fit them; every figure is added by the food writer (buildFood).
 const BEFORE = ['1 banana + 200 ml milk', '1 banana + 150 g curd', '1 banana + 30 g roasted chana', '1 banana + 20 g almonds'];
-const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '3 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice', '150 g boiled chickpeas + 150 g cooked rice'];
+const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '2 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice', '150 g boiled chickpeas + 150 g cooked rice'];
 const AFTER_NO_STOVE = ['200 g curd + 1 banana + 30 g roasted chana', '300 ml milk + 1 banana + 20 g almonds', '100 g paneer + 1 apple', '60 g roasted chana + 1 banana'];
 const AROUND = /^what (?:should|can|do|could) i (?:eat|have) (before|after) (?:my |the |a )?(?:work-?outs?|gym|training|sessions?|exercis\w+|runs?|running|jog(?:ging)?)(?: sessions?)?(?: today)?$|^(pre|post)[- ]?work-?out (?:meals?|foods?|snacks?)(?: ideas?)?$/;
 

@@ -256,7 +256,7 @@ The owner asked for research on every diet and coaching rule, a report, and an a
 | "I cooked rajma instead of dal" and "Can I change my lunch?" went to the AI, which did not know the Change button | The coach says how to change that meal, and that the open meals move with it |
 | "What is missing from my diet?" got general words | It names what the planned day is short of, with foods they eat, from the same figures as the Food page |
 | "Is 50 g of soya a true maximum?" had no answer | It says no: it is Levlofit's own limit, and what the studies found |
-| The planner could give 3 whole eggs a day while the coach called about one a day well studied | At most 2 on a day, about one a day over the week |
+| The planner could give 3 whole eggs a day while the coach called about one a day well studied | At most 2 on a day, usually about one a day over the week |
 | The coach said the app has no calcium figures | It points to them |
 
 Still not a coach: nobody sees the form, no real person has used it for a week, and the live wording of the first AI model is not tested.

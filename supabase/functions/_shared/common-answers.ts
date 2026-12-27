@@ -251,7 +251,7 @@ So spread your protein over your meals, and do not worry when one is bigger. Rea
     answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. Studies disagree about eating more than that, so there is no exact limit I can give you.
 
 - **The yolk is not bad.** It holds part of the egg's protein and most of its vitamins, and also all of its cholesterol.
-- **In your plan:** at most 2 whole eggs on a day, and about one a day over the week.
+- **In your plan:** at most 2 whole eggs on a day, and usually about one a day over the week.
 - **Want more protein from eggs?** Add egg whites to one or two whole eggs.
 - **Look at the whole plate:** dal, vegetables, whole grains and little fried food matter more for your heart than one egg.
 
@@ -594,7 +594,7 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
 
 - **Why 50 g:** it gives about 26 g of protein. A large review calls 15 to 25 g of soya protein a day a sensible amount.
 - **What about more?** One day above it does you no harm. The rare problems in medical reports came from extreme amounts, such as more than a litre of soya drink a day for years.
-- **Why I stop there:** dal, chana and your other foods bring things that soya does not. Two or three days a week is plenty.
+- **Why I stop there:** dal, chana and your other foods bring things that soya does not. So I use those as well, and soya comes more often only when your protein target is high.
 
 With thyroid medicine, a kidney problem or a soya allergy, ask your doctor first.`,
     source: 'Messina, Frontiers in Nutrition, 2022; Reed, Reproductive Toxicology, 2021; Imai, 2022 (case report)',
@@ -604,7 +604,7 @@ With thyroid medicine, a kidney problem or a soya allergy, ask your doctor first
     words: 'nuts nut almonds almond badam peanuts peanut walnuts walnut cashews cashew pistachios max maximum limit per many eat eating handful soaked fat weight',
     not: /\b(?:butter|protein|calories|kcal|allerg\w*|oil|kidneys?)\b/,
     fact: 'Nuts: about 30 g a day, a small handful, was linked with less heart disease in pooled studies. Unsalted. They are rich in energy, so the portion counts.',
-    answer: `A small handful, about 30 g a day. That is about 20 to 25 almonds or two tablespoons of peanuts.
+    answer: `A small handful, about 30 g a day. That is about 20 to 25 almonds, or the same weight of peanuts.
 
 - **Why that much:** in pooled studies, people who ate about 28 g a day had less heart disease than people who ate none. That shows a link, not proof.
 - **Why not much more:** 30 g already has about 170 to 180 kcal.
