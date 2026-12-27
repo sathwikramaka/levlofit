@@ -11,7 +11,7 @@ import 'diet_plan_test.dart' show foodsForTest;
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   const veg = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish', 'egg'};
-  WeekRequest req({Set<String> excluded = veg, List<String> custom = const [], Map<int, Set<String>>? meals, bool topUp = false, double protein = 110}) => (
+  WeekRequest req({Set<String> excluded = veg, List<String> custom = const [], Map<int, Set<String>>? meals, bool topUp = false, double protein = 110}) => WeekRequest(
         foods: foodsForTest, kcal: 2200.0, protein: protein, excluded: excluded, custom: custom, tier: 2, soyaCapG: 50.0,
         proteinPowder: topUp, region: null, mealCodes: meals, topUpScoop: topUp,
       );
@@ -27,7 +27,7 @@ void main() {
         }
       }
     }
-    expect(week.expand((d) => d.meals).expand((m) => m.items).where((i) => i.unit == 'scoop').every((i) => i.code == 'supp:plant-protein'), isTrue);
+    expect(week.expand((d) => d.meals).expand((m) => m.items).where((i) => i.unit == 'scoop').every((i) => i.code == 'supp:plant'), isTrue);
   });
 
   test('milk dislike typed as "milk": the plan engine turns it into the dairy group, and the name match alone already drops milk', () {

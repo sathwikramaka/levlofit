@@ -23,8 +23,8 @@ const _profiles = <_Profile>[
   (label: 'F30 cut, vegetarian, sedentary, low budget', kcal: 1450.0, protein: 110.0, tier: 1, excluded: _veg, mustPass: false),
   (label: 'M35 cut, vegan, low budget', kcal: 2040.0, protein: 170.0, tier: 1, excluded: _vegan, mustPass: false),
   (label: 'M20 bulk, eggitarian, high budget', kcal: 2540.0, protein: 104.0, tier: 3, excluded: {'beef', 'fish', 'meat', 'pork', 'poultry', 'shellfish'}, mustPass: true),
-  // Misses since real minimum portions (2026-10-28: two rotis, a cup of rice, a katori of dal): about 125 g fits (eggs up to 3 and paneer up to 100 g a meal).
-  (label: 'F45 recomp, eggitarian, lactose-free, mid budget', kcal: 1760.0, protein: 140.0, tier: 2, excluded: _eggNoDairy, mustPass: false),
+  // Misses with real minimum portions (two rotis, a cup of rice, a katori of dal): about 126 g fits. 140 g until lunch could hold eggs (2026-12-27).
+  (label: 'F45 recomp, eggitarian, lactose-free, mid budget', kcal: 1760.0, protein: 145.0, tier: 2, excluded: _eggNoDairy, mustPass: false),
   (label: 'M28 bulk, vegetarian, low budget', kcal: 2260.0, protein: 96.0, tier: 1, excluded: _veg, mustPass: true),
 ];
 
@@ -53,14 +53,21 @@ List<String> _forbiddenWords(Set<String> excluded) => [
 // of every day that uses one food per slot, portions within [floor, cap], soya within its limit and energy within
 // target +5%; the smallest bound over a grid of multipliers is used. Update this table if the templates change.
 typedef _TSlot = (List<String> codes, double floor, double base, double max, bool fixed);
+// Changed 2026-12-27 with the planner: protein and curd at lunch, seeds and peanuts at breakfast, more pulses and vegetables.
 const _templates = <_TSlot>[
-  (['dish:poha', 'dish:idli', 'dish:besan-chilla', 'dish:upma', 'dish:dosa', 'dish:moong-chilla', 'dish:thepla', 'dish:ragi-dosa', 'dish:vermicelli'], 20, 60, 150, false),
-  (['M004', 'L003'], 0, 0, 150, false), (['L002'], 200, 200, 200, true), (['E012', 'E049', 'E028', 'E001'], 120, 120, 120, true),
-  (['A015', 'A019', 'A005'], 20, 100, 200, false), (['B021', 'B010', 'B013', 'B020', 'B002'], 30, 40, 90, false), (['D036', 'D056', 'C015', 'F002', 'C033'], 150, 150, 150, true), (['D043'], 100, 100, 100, true),
-  (['dish:sprouts', 'B002', 'H012', 'dish:sattu', 'curd'], 20, 30, 150, false), (['E028', 'E047', 'E012', 'E049'], 120, 120, 120, true), (['L002'], 0, 200, 200, true), (['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, false),
-  (['A019', 'A005', 'A003'], 20, 60, 180, false), (['N003', 'S006', 'L003', 'M004', 'X001', 'B020', 'B013'], 25, 100, 220, false), (['C033', 'D076', 'C015', 'D036', 'D056'], 150, 150, 150, true),
+  (['dish:poha', 'oats', 'dish:idli', 'dish:besan-chilla', 'cornflakes', 'dish:upma', 'dish:dosa', 'muesli', 'dish:moong-chilla', 'dish:daliya', 'dish:thepla', 'dish:ragi-dosa', 'dish:vermicelli'], 20, 60, 150, false),
+  (['M004', 'L003', 'curd', 'dish:sattu', 'tofu'], 0, 0, 150, false), (['L002'], 200, 200, 200, true), (['E012', 'E049', 'E028', 'E001'], 120, 120, 120, true),
+  (['sesame', 'pumpkinseed', 'flax'], 0, 10, 10, true), (['H012'], 0, 0, 40, false),
+  (['A015', 'A019', 'A005', 'dish:sattu'], 20, 100, 200, false), (['B021', 'B010', 'B013', 'B020', 'B002', 'B005', 'dish:sprouts'], 30, 40, 90, false),
+  (['D036', 'D056', 'C015', 'F002', 'C033', 'beans', 'lauki', 'brinjal', 'pumpkin', 'turai', 'karela', 'capsicum'], 150, 150, 150, true), (['D043', 'beetroot'], 100, 100, 100, true),
+  (['M004', 'L003', 'N003', 'S006', 'tofu', 'hungcurd'], 0, 0, 150, false), (['curd'], 0, 100, 100, true),
+  (['dish:sprouts', 'B002', 'H012', 'dish:sattu', 'curd', 'hungcurd', 'almonds'], 20, 30, 150, false), (['E028', 'E047', 'E012', 'E049', 'pomegranate', 'mango'], 120, 120, 120, true), (['L002'], 0, 200, 200, true),
+  (['muesli', 'oats', 'dish:sattu'], 0, 0, 80, false),
+  (['A019', 'A005', 'A003', 'dish:sattu', 'H012'], 20, 60, 180, false), (['N003', 'S006', 'L003', 'M004', 'tofu', 'X001', 'B020', 'B005', 'B013', 'B002', 'dish:sprouts'], 25, 100, 220, false),
+  (['C033', 'D076', 'C015', 'D036', 'D056', 'beans', 'peas', 'lauki', 'capsicum', 'mushroom', 'sarson', 'pumpkin', 'brinjal', 'curd'], 150, 150, 150, true),
+  (['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, false), (['A015'], 0, 0, 100, false),
 ];
-const _foodCap = {'dish:sprouts': 60.0, 'dish:sattu': 40.0, 'curd': 150.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
+const _foodCap = {'hungcurd': 200.0, 'B005': 70.0, 'tofu': 150.0, 'almonds': 25.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 225.0, 'S006': 225.0};
 
 double _oilKcalShown(double kcal) {
   final g = (27 * kcal / 2000).clamp(20.0, 30.0).roundToDouble();
@@ -214,7 +221,7 @@ void main() {
     test('when no varied day passes, the passing full-search day is returned', () {
       var fallbacks = 0;
       for (var day = 0; day < 7; day++) {
-        final d = planDay(foods: foods, kcal: 1760, protein: 129, excluded: _eggNoDairy, tier: 2, day: day);
+        final d = planDay(foods: foods, kcal: 1760, protein: 139, excluded: _eggNoDairy, tier: 2, day: day);
         expect(d.check.feasible, isTrue, reason: 'day $day: ${d.check.issues}');
         // Independently recomputed from the food table.
         var k = 0.0, pr = 0.0;
@@ -226,12 +233,12 @@ void main() {
           expect(foods.containsKey(i.code), isTrue, reason: 'day $day uses ${i.name}, which is not in the food list');
         }
         expect((k - 1760).abs() / 1760, lessThanOrEqualTo(kcalTolerance), reason: 'day $day energy $k');
-        expect(pr / 129, greaterThanOrEqualTo(minProteinShare), reason: 'day $day protein $pr');
+        expect(pr / 139, greaterThanOrEqualTo(minProteinShare), reason: 'day $day protein $pr');
         if (dalOf(d) != dalPool[(day + 2) % 3]) {
           fallbacks++;
           expect(d.check.proteinCeiling, isNotNull, reason: 'day $day: only the full search shows another dal');
         }
-        final again = planDay(foods: foods, kcal: 1760, protein: 129, excluded: _eggNoDairy, tier: 2, day: day);
+        final again = planDay(foods: foods, kcal: 1760, protein: 139, excluded: _eggNoDairy, tier: 2, day: day);
         expect(_items(again).map((i) => '${i.code}:${i.grams}').join(','), _items(d).map((i) => '${i.code}:${i.grams}').join(','));
       }
       expect(fallbacks, greaterThan(0), reason: 'this profile should exercise the fallback');
@@ -239,10 +246,10 @@ void main() {
 
     test('when no day passes at all, the miss is reported honestly', () {
       for (var day = 0; day < 7; day++) {
-        final d = planDay(foods: foods, kcal: 1760, protein: 132, excluded: _eggNoDairy, tier: 2, day: day);
+        final d = planDay(foods: foods, kcal: 1760, protein: 142, excluded: _eggNoDairy, tier: 2, day: day);
         expect(d.check.feasible, isFalse, reason: 'day $day');
         expect(d.check.issues.first, startsWith('Protein:'));
-        expect(d.check.proteinCeiling!, lessThan(132 * minProteinShare));
+        expect(d.check.proteinCeiling!, lessThan(142 * minProteinShare));
         expect(d.check.proteinCeiling!, lessThanOrEqualTo(dualBound(kcal: 1760, tier: 2, excluded: _eggNoDairy) + 2));
         for (final i in _items(d)) {
           expect(foodsForTest[i.code]!.tags.any(_eggNoDairy.contains), isFalse, reason: 'day $day ${i.name}');
@@ -276,7 +283,7 @@ void main() {
 
   test('F45 week varies across days while every day passes and respects every setting', () {
     const kcal = 1760.0, protein = 130.0;
-    final week = planWeek((foods: foodsForTest, kcal: kcal, protein: protein, excluded: _eggNoDairy, custom: const [], tier: 2, soyaCapG: 50, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false));
+    final week = planWeek(WeekRequest(foods: foodsForTest, kcal: kcal, protein: protein, excluded: _eggNoDairy, custom: const [], tier: 2, soyaCapG: 50, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false));
     final distinct = <String>{}, dals = <String>{}, staples = <String>{};
     for (final (day, d) in week.indexed) {
       // Independently recomputed from the food table and checked against the acceptance criteria.
@@ -304,7 +311,7 @@ void main() {
 
   test('identical inputs give identical F45 weeks', () {
     String key(List<DayPlan> w) => w.map((d) => _items(d).map((i) => '${i.code}:${i.grams}').join(',')).join('|');
-    WeekRequest r() => (foods: {...foodsForTest}, kcal: 1760.0, protein: 140.0, excluded: {..._eggNoDairy}, custom: const <String>[], tier: 2, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false);
+    WeekRequest r() => WeekRequest(foods: {...foodsForTest}, kcal: 1760.0, protein: 140.0, excluded: {..._eggNoDairy}, custom: const <String>[], tier: 2, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false);
     expect(key(planWeek(r())), key(planWeek(r())));
   });
 

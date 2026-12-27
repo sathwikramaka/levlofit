@@ -343,7 +343,7 @@ export function triggered(all: CheckinFacts): Due[] {
   const foodTalks = f.past.filter((p) => p.kind === 'food_setup'), lastTalk = lastRaised(f.past, 'food_setup');
   const active = f.foodDays.length >= 3 || workouts.filter((w) => daysBetween(w.day, f.today) <= 14).length >= 3;
   if (!lastTalk) out.set('food_setup', FOOD_START);
-  else if (!quiet && (f.foodDays.length >= 1 || weekOneDone || planAge >= KITCHEN_AFTER_DAYS) && daysBetween(lastTalk.created_at, f.today) >= 3 && !foodTalks.some((p) => foodStage(p.reason) === 'kitchen')) {
+  else if (!askedAtSignUp(f) && !quiet && (f.foodDays.length >= 1 || weekOneDone || planAge >= KITCHEN_AFTER_DAYS) && daysBetween(lastTalk.created_at, f.today) >= 3 && !foodTalks.some((p) => foodStage(p.reason) === 'kitchen')) {
     out.set('food_setup', f.foodDays.length >= 1 ? 'You started logging food.' : weekOneDone ? 'You finished your first training week.' : 'A few days of meals are behind you.');
   } else if (active && daysBetween(lastTalk.created_at, f.today) >= FOOD_REVIEW_DAYS) {
     out.set('food_setup', `It has been ${daysBetween(lastTalk.created_at, f.today)} days ${FOOD_REVIEW}`);
@@ -510,6 +510,8 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
 type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget' | 'foodDays' | 'tests' | 'pace'>;
 const POWDER_QUESTION: Question = { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true };
 /** A condition, a medical hold or pregnancy: powder and a protein target are for their doctor, so neither is asked. */
+/** Budget, cooking time and powder were asked at sign-up (2026-12-27): 'none' or a kind is saved then, null before that. */
+const askedAtSignUp = (f: Partial<CheckinFacts>) => typeof f.food?.diet.protein_powder === 'string';
 const foodHealth = (f: Partial<CheckinFacts>) => Boolean(f.medicalHold || f.pregnant || f.food?.conditions.length);
 
 /** Food check-ins since the start that came four weeks after the last one: each asks about something else. */
@@ -556,7 +558,7 @@ function foodTalk(f: CardFacts): Question[] {
   const avoid: Question = { id: 'avoid', text: 'Anything here you will not eat?', type: 'multi', options, optional: true, ...last(names(had.avoid)) };
   if (f.food?.conditions.includes('kidney')) return [avoid]; // how much protein is their doctor's call
   return [
-    ...(foodHealth(f) ? [] : [{ ...POWDER_QUESTION, ...last(had.powder === 'no' ? 'food only' : had.powder ?? '') }]),
+    ...(foodHealth(f) || (askedAtSignUp(f) && !had.powder) ? [] : [{ ...POWDER_QUESTION, ...last(had.powder === 'no' ? 'food only' : had.powder ?? '') }]),
     { id: 'eat_more', text: 'Which could you realistically eat more of?', type: 'multi', options, optional: true, ...last(names(had.more)) },
     avoid,
     ...(foodHealth(f) || !f.proteinTarget ? [] : [f.food?.proteinFull

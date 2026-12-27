@@ -40,7 +40,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     db.from('daily_checkins').select('day, workout, food, sleep, energy, soreness').eq('user_id', uid).gte('day', isoDaysAgo(today, 21)).order('day', { ascending: true }),
     db.from('fitness_tests').select('test, tested_on, value, variant').eq('user_id', uid).order('tested_on', { ascending: true }).limit(200),
     db.from('coach_checkins').select('id, kind, reason, created_at, answered_at, dismissed_at, answers').eq('user_id', uid).order('created_at', { ascending: false }).limit(200),
-    db.from('dietary_profiles').select('supplements, diet_pace, diet_type, restrictions, other_restrictions, health_conditions').eq('user_id', uid).maybeSingle(),
+    db.from('dietary_profiles').select('supplements, protein_powder, diet_pace, diet_type, restrictions, other_restrictions, health_conditions').eq('user_id', uid).maybeSingle(),
     // Every plan's day and weight goal, newest first: how long this phase runs (reviews.ts). Left out where weights are.
     opts.weights === false ? Promise.resolve({ data: [], error: null }) : db.from('generated_plans').select('created_at, goal:plan->>weightGoal').eq('user_id', uid).order('created_at', { ascending: false }).limit(200),
   ]);

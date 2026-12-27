@@ -32,6 +32,12 @@
   `python -I data/build_foods_fdc.py --everyday <sr folder>` from everyday_map.csv into
   supabase/migrations/20261225200000_foods_fdc_everyday.sql. Diary only (suggestible false). Bread carries the soy and dairy tags
   as a caution, because many loaves hold them.
+- 2026-12-27 (owner request in chat: a diet as a dietitian would build it): 42 more foods from the same SR Legacy release, 24 for the
+  meal planner and 18 for the diary, and vitamin A (nutrient 1106, µg RAE) and B12 (1178) for the rows that were already in, plus
+  the home recipes. Built with `node data/build_foods_fdc.mjs <sr folder>` from staples_map.csv into
+  supabase/migrations/20261227100000_foods_fdc_staples.sql (Node, because no Python is installed here; the same derivations as below).
+  Close matches, each said in its map row: paneer as queso fresco (sodium left out, as home paneer has no salt), rohu as carp, idli
+  and dosa from urad dal and rice, poha as rice. Prawns were left out (no fibre value). Ragi has no USDA record.
 - Derivations, all in the builder:
   - carb_g = carbohydrate by difference (1005) minus total dietary fibre (1079). This is available carbohydrate, the
     same meaning as the IFCT column (CHOAVLDF).

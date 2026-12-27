@@ -18,7 +18,7 @@ void main() {
   const veg = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish', 'egg'};
   const egg = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish'};
   const vegan = {...veg, 'dairy', 'honey'};
-  WeekRequest req(Set<String> excluded, {required int tier, double kcal = 2000, double protein = 80}) => (
+  WeekRequest req(Set<String> excluded, {required int tier, double kcal = 2000, double protein = 80}) => WeekRequest(
         foods: foods, kcal: kcal, protein: protein, excluded: excluded, custom: const [], tier: tier, soyaCapG: 50.0,
         proteinPowder: false, region: null, mealCodes: none, topUpScoop: false,
       );
@@ -26,18 +26,18 @@ void main() {
   const protein = {'curd', 'dish:sattu', 'dish:sprouts', 'L003', 'H012', 'L002'};
   const caps = {'dish:sattu': 60.0, 'H012': 40.0, 'curd': 150.0, 'dish:sprouts': 60.0};
 
-  test('the meals know they cannot cook; a kitchen that cooks never gets the no-cook foods at lunch or dinner', () {
+  test('the meals know they cannot cook; a kitchen that cooks never gets the no-cook foods at lunch or dinner (a katori of curd belongs to lunch since 2026-12-27)', () {
     expect(noCookMeal(none, 0), isTrue);
     expect(noCookMeal(none, 3), isTrue);
     expect(noCookMeal(null, 0), isFalse);
     expect(canMake('oats', <String>{}), isTrue, reason: 'overnight oats need nothing');
-    final cooking = planWeek((
+    final cooking = planWeek(WeekRequest(
       foods: foods, kcal: 2000.0, protein: 80.0, excluded: veg, custom: const <String>[], tier: 1, soyaCapG: 50.0,
       proteinPowder: false, region: null, mealCodes: null, topUpScoop: false,
     ));
     for (final d in cooking) {
       for (final m in d.meals.where((m) => m.name == 'Lunch' || m.name == 'Dinner')) {
-        expect(m.items.any((i) => i.code == 'curd' || i.code == 'dish:sattu' || i.code == 'dish:sprouts'), isFalse, reason: mealSummary(m));
+        expect(m.items.any((i) => i.code == 'dish:sattu' || i.code == 'dish:sprouts'), isFalse, reason: mealSummary(m));
       }
     }
   });

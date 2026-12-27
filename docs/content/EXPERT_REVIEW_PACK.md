@@ -25,6 +25,8 @@ Who, in this order: **dietitian** (numbers everybody gets), **doctor** (what the
 | 6 | Pregnancy: calories at maintenance, no losing or gaining phase; intensity and heavy lifting only as agreed with the doctor |  |
 | 7 | At most 50 g of dry soya chunks a day, for variety |  |
 | 8 | A day may lean on milk, curd, dal, soya, paneer, eggs or chicken, in normal helpings. Beef and pork are never suggested |  |
+| 8a | Planned days are chosen for fibre (25 g or more) and eight vitamins and minerals against the ICMR-NIN 2020 average need of an adult; "Enough" is shown from the average need, not the full allowance. Values are before cooking, and only half of vitamin C and folate is counted for cooked vegetables |  |
+| 8b | Pre-workout meal on training days: fruit, bread, oats, cornflakes or dates with a little milk, under 10 g fat |  |
 | 9 | Supplements are optional and come last: creatine, protein powder only when food does not reach the target, vitamin D and B12 with "get a blood test first" |  |
 
 Then open the Food page of the app for five minutes with the phone set to your own details. What would you change first?

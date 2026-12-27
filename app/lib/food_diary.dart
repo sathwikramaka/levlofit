@@ -1,7 +1,7 @@
 // Food diary: what was eaten, as IFCT 2017 foods and gram weights. Values per 100 g edible portion come from
 // public.foods at read time; nothing here estimates a nutrient that the table does not hold. Vitamins and minerals
-// are summed only over foods with a value; a missing value is reported, never treated as zero. No daily targets are
-// shown for them (reference intakes need review before they are shown as goals).
+// are summed only over foods with a value; a missing value is reported, never treated as zero. What an adult needs a day
+// stands on the Food page, next to the planned day (meal_edit.dart NutrientCheck), not here.
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,13 +30,15 @@ const diaryMicros = [
   ('sodium_mg', 'Sodium', 'mg'),
   ('vitamin_c_mg', 'Vitamin C', 'mg'),
   ('folate_ug', 'Folate', 'µg'),
+  ('vitamin_a_ug', 'Vitamin A', 'µg'),
+  ('vitamin_b12_ug', 'Vitamin B12', 'µg'),
 ];
 /// Food tags Levlofit never offers, in any search or plan (owner rule: no beef or pork anywhere; plan-engine.ts
 /// RULES.r_no_beef_pork). The beef and pork rows were removed (migration 20261222400000); queries still leave them out.
 const neverOfferedFoodTags = ['beef', 'pork'];
 
 const _foodColumns = 'code, name, name_hi, kcal, protein_g, fat_g, carb_g, fiber_g, '
-    'calcium_mg, iron_mg, zinc_mg, magnesium_mg, potassium_mg, sodium_mg, vitamin_c_mg, folate_ug';
+    'calcium_mg, iron_mg, zinc_mg, magnesium_mg, potassium_mg, sodium_mg, vitamin_c_mg, folate_ug, vitamin_a_ug, vitamin_b12_ug';
 
 const diaryMeals = ['breakfast', 'lunch', 'dinner', 'snack'];
 const diaryMealNames = {'breakfast': 'Breakfast', 'lunch': 'Lunch', 'dinner': 'Dinner', 'snack': 'Snacks'};
@@ -621,11 +623,23 @@ class _MicrosTile extends StatelessWidget {
               subtitle: m.missing == 0 ? null : Text('No value for ${m.missing} entr${m.missing == 1 ? 'y' : 'ies'}; the total may be higher.'),
               trailing: Text('${m.amount < 10 ? m.amount.toStringAsFixed(1) : m.amount.round()} $unit', style: t.bodyMedium),
             ),
-        Text('No daily targets are shown for these yet.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        Text('What you need a day stands on the Food page, under your planned meals.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
       ],
     );
   }
 }
+
+/// A table food and its weight, for a planned meal that was changed; packaged products are left out, as in recipes.
+Future<(FoodRow, double)?> pickTableFood(BuildContext context, {required Future<List<FoodRow>> Function(String) search, required String mealName}) =>
+    showModalBottomSheet<(FoodRow, double)>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _AddFoodSheet(search: (q) async => [for (final f in await search(q)) if (!f.code.startsWith(packagedPrefix)) f], mealName: mealName),
+    );
+
+/// The diet and allergy tags of one table food.
+Future<List<String>> foodTagsOf(String code) async => ((await supabase.from('foods').select('tags').eq('code', code).single())['tags'] as List).cast<String>();
 
 /// Search the food table, pick a food, enter grams. Pops with (food, grams).
 class _AddFoodSheet extends StatefulWidget {

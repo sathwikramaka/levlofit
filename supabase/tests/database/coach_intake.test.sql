@@ -43,7 +43,7 @@ select is((select count(*)::int from public.coach_checkins), 0, 'another person 
 select is((select count(*)::int from public.fitness_tests), 0, 'another person cannot read the test results');
 delete from public.coach_checkins;
 reset role;
-select is((select count(*)::int from public.coach_checkins), 1, 'another person''s delete removes nothing');
+select is((select count(*)::int from public.coach_checkins where user_id = '00000000-0000-0000-0000-0000000000e1'), 1, 'another person''s delete removes nothing');
 select is((select per_day from public.ai_daily_caps where bucket = 'web_search_day'), 30, 'web search is capped at 30 a day across the app');
 
 set local role anon;
