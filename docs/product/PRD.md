@@ -297,6 +297,7 @@ through the web app. People with medical conditions are told to involve a doctor
     can eat more of come first in its advice.
   - "Too much for now" starts the target at the low end of the useful range (1.6 g per kg), never below it; the next food talk asks
     whether they are ready for the full amount.
+  - A plan built by the older rule, whose target the meals cannot reach, shows one line and Update my plan on Food instead of "This day misses your targets"; the same answers build the new plan (next release).
   - The target never asks for more than their own food brings inside their calories (next release, engine 3.14): it goes by diet, foods left
     out, budget and kitchen, and is never under 0.85 g per kg. The plan says why, that more is fine, and that an easier pace leaves more room.
     2.2 g per kg is only for experienced lifters losing fat, no longer for beginners at the fastest pace.

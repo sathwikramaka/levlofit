@@ -51,7 +51,7 @@ So the app keeps 50 g, now says in the chat that it is its own limit, and at 2,0
 
 **Measured with the whole way from sign-up to the menu:** 1,600 invented people of every diet, budget, kitchen and goal, 11,200 planned days.
 
-- **With a stove or a hostel mess, every day reached its calories and protein.** 41 days fell short. All belong to people with neither, mostly big eaters who also avoid several foods. The app tells them so.
+- **With a stove or a hostel mess, every day reached its targets, counted as within 5% of the calories and at least 90% of the protein.** 41 days fell short. All belong to people with neither, mostly big eaters who also avoid several foods. The app tells them so.
 - **About 1 day in 100 has a little more than 30% of its energy from fat.** The app shows a note on such a day.
 - **About 3 people in 10 get a target under 1.6 g per kg,** and 1 in 10 under 1.2 g, because their calories or their foods leave no room for more.
 - **No excluded food was planned,** and the egg and soya limits held on every day.

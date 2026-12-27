@@ -1440,3 +1440,21 @@ export function buildRoadmap(plan: Plan, rows: LevelRow[], assessed: Set<string>
     steps,
   };
 }
+
+/** Lunch and dinner made with no stove, or in under 10 minutes: the app's menu then has fewer protein foods (diet_plan.dart
+ * equipmentOf and canMake). A hostel mess that gives both cooks for them. */
+function noStove(d: Record<string, unknown>): boolean {
+  const list = (d.kitchen_equipment as string[] | null) ?? [], mess = (d.mess_meals as string[] | null) ?? [];
+  if (mess.includes('lunch') && mess.includes('dinner')) return false;
+  if (d.cook_time === 'minimal') return true;
+  if (/stove|\bgas\b|induction|hot ?plate|cook ?top|burner/i.test(String(d.kitchen_other ?? ''))) return false;
+  if (list.length) return !list.includes('stove') && !list.includes('induction');
+  return d.kitchen === 'no_stove' || (!d.kitchen && mess.length > 0);
+}
+/** The food settings that set how much protein food can bring (3.14), from a dietary_profiles row. An own amount under Rs 150
+ * a day is the lowest band, as in the app's menu (diet_plan.dart budgetTier). A column that was not read stays out. */
+export function foodInputs(d: Record<string, unknown> | null | undefined): { budget?: PlanInput['budget']; noStove?: boolean } {
+  if (!d) return {};
+  const tier = d.budget_tier === 'custom' ? (d.budget_max_inr != null && Number(d.budget_max_inr) < 150 ? 'low' : 'medium') : d.budget_tier;
+  return { ...(tier ? { budget: tier as PlanInput['budget'] } : {}), ...('kitchen' in d ? { noStove: noStove(d) } : {}) };
+}

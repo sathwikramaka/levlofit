@@ -473,13 +473,13 @@ If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrat
 
 *Source: ${creatine.sources[0]}.*`;
   }
-  // The two numbers of the plan, asked for as such: no AI needed to read them out.
-  if (p.kcal && /^(?:so )?(?:how many|how much) (?:calories|kcal|calorie) (?:should|do|must|can|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|lose weight|lose fat|gain weight|gain muscle|build muscle))?(?: (?:a|per|every|each|in a) day| daily| today)?$|^(?:what(?: is|'s) )?my (?:daily )?(?:calorie|kcal|energy) (?:target|goal|limit)$/.test(t)) return `Your plan is ${p.kcal.toLocaleString('en-US')} kcal a day${p.proteinG ? `, with ${p.proteinG} g of protein` : ''}. The meals in your Diet tab add up to about that, so you do not have to count.
-
-It is an estimate from your age, height, weight, training and goal. Weigh in a few times a week: the trend shows whether it fits you, and I adjust the plan from it.`;
   const pace = paceAnswer(t, p.pace);
   if (pace) return p.health ? `${pace}\n\nWith your health in mind, ask your doctor whether this pace suits you.` : pace;
   if (p.health) return null;
+  // The two numbers of the plan, asked for as such: no AI needed to read them out. Never with a health matter: that is for their doctor.
+  if (p.kcal && /^(?:so )?(?:how many|how much) (?:calories|kcal|calorie) (?:should|do|must|can|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|lose weight|lose fat|gain weight|gain muscle|build muscle))?(?: (?:a|per|every|each|in a) day| daily| today)?$|^(?:what(?: is|'s) )?my (?:daily )?(?:calorie|kcal|energy) (?:target|goal|limit)$/.test(t)) return `Your plan is ${p.kcal.toLocaleString('en-US')} kcal a day${p.proteinG ? `, with ${p.proteinG} g of protein` : ''}. The meals in your Diet tab add up to about that, so you do not have to count.
+
+It is an estimate from your age, height, weight, training and goal. Weigh in a few times a week: the trend shows whether it fits you, and I adjust the plan from it.`;
   if (creatine && !p.supplements.some((s) => /creatine/i.test(s)) && (asked.test(t) || /^how much(?: and when)?(?: should i take(?: it)?)?(?: and when)?$/.test(t) && asked.test(bare(before[0] ?? '')))) {
     return `${asked.test(t) ? `${/^(?:should|can|do|is)/.test(t) ? 'You can, but you do not have to: training, food and sleep come first. ' : ''}Creatine monohydrate is the best-studied supplement for strength and power. It gives you more reps in hard sets and, over weeks, more strength and muscle when you train.` : 'If you decide to take it, a small amount every day is all it needs:'}
 

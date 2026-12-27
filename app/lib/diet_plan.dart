@@ -711,6 +711,12 @@ double oilGrams(double kcal) => (27 * kcal / 2000).clamp(20.0, 30.0).roundToDoub
 const kcalTolerance = 0.05;
 const minProteinShare = 0.90;
 
+/// A plan from before engine 3.14, whose protein target could ask for more than the person's food brings.
+bool oldProteinRule(Object? engineVersion) {
+  final v = [for (final x in '$engineVersion'.split('.')) int.tryParse(x) ?? -1];
+  return v.length > 1 && v[0] >= 0 && (v[0] < 3 || v[0] == 3 && v[1] < 14);
+}
+
 /// Total fat at or under 30% of energy for adults: WHO guideline on total fat intake (2023) and ICMR-NIN Dietary
 /// Guidelines for Indians (2024). Used only for a guidance message; it never changes the plan or its pass flag.
 const maxFatEnergyShare = 0.30;

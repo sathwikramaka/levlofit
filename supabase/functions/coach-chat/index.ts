@@ -44,7 +44,7 @@ import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RU
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
 import { onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
-import { weightDirection } from '../_shared/plan-engine.ts';
+import { foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
 // Failures that mean no provider can answer now (limit reached, provider down); a timeout or a bad key is not one.
@@ -495,6 +495,8 @@ export default {
     // A health problem that is not an emergency gets only "please see a doctor", and so does a saved injury that hurts
     // now; training or food around a saved condition is still answered, with the doctor line (owner decisions 2026-12-23).
     const listOf = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') as string[] : []);
+    // A plan from before engine 3.14 holds no budget and kitchen: with today's, the previews and the "older rules" line match a rebuild.
+    if (plan.data.input) plan.data.input = { ...(plan.data.input as object), ...foodInputs(diet.data as Record<string, unknown> | null) };
     const planInput = (plan.data.input ?? {}) as { healthFlags?: unknown; conditions?: unknown };
     const saved = {
       conditions: [...listOf(planInput.healthFlags), ...listOf(planInput.conditions), ...listOf(diet.data?.health_conditions)],
@@ -685,6 +687,7 @@ export default {
         savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
         kitchen,
         kidney: saved.conditions.includes('kidney'),
+        lowBudget: d?.budget_tier === 'low' || d?.budget_tier === 'custom' && typeof d?.budget_max_inr === 'number' && d.budget_max_inr < 150,
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal', quick: d?.cook_time === 'minimal' || Number(/\b(\d+) ?min(?:ute)?s?\b[^.?!]*\b(?:cook|make|prepare)|\b(?:cook|make|prepare)\w*\b[^.?!]*\b(\d+) ?min/i.exec(message)?.slice(1).find(Boolean) ?? 60) < 20,
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
@@ -711,9 +714,9 @@ export default {
       session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
       waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
       conditions: saved.conditions, badBack: injuredAreas.has('lowerBack'), injured: injuredAreas.size > 0, names: (text) => restrictedMentions(text, terms).length > 0,
-      pace: ((plan.data.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } } | null)?.timeline?.weightChange) ?? null,
+      pace: gentle ? null : ((plan.data.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } } | null)?.timeline?.weightChange) ?? null,
       days: loadedCheckins?.facts.daysPerWeek ?? null, review: loadedCheckins ? (first) => monthReview(loadedCheckins.facts, ((plan.data!.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } }).timeline?.weightChange) ?? null, isProgressTalk(message), first) : null,
-      kcal: Number(nutrition.energyKcal) || null, proteinG: Number(nutrition.proteinG) || null,
+      kcal: gentle ? null : Number(nutrition.energyKcal) || null, proteinG: Number(nutrition.proteinG) || null,
       supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };

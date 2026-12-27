@@ -2,7 +2,7 @@
 // written, and no answer shows the empty draft. Run: node --test supabase/functions/_eval/bank-off.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TALKS } from './bank.ts';
+import { PEOPLE, TALKS } from './bank.ts';
 import { faults } from './bank-checks.ts';
 import { play } from './bank-run.ts';
 
@@ -46,6 +46,47 @@ test('no AI: every way of eating gets an answer to the everyday food questions, 
   const [short] = await play([{ id: 'short', who: 'rohan', today: 'train', meals, food: { diet_type: 'vegetarian', restrictions: [] }, says: [{ say: 'Which vitamins am I missing in my plan?' }] }], async () => { throw new Error('provider down'); });
   assert.match(short.reply, /Vitamin A, 60% of the average need:\*\* add carrot, pumpkin or spinach\.[^]*Zinc, 72%[^]*Calcium, 88%/);
   assert.match(played.find((p) => p.talk.says[0].say.includes('calories'))!.reply, /^Your plan is [\d,]+ kcal a day, with \d+ g of protein/);
+});
+
+test('no AI: the plan\'s numbers are never read out over a health matter, and pace comes with the doctor', async () => {
+  const like = (id: string, change: (t: Record<string, any>) => void) => { const p = structuredClone(PEOPLE.rohan); change(p.tables); PEOPLE[id] = { ...p, id }; };
+  const flagged = (flag: string) => (t: Record<string, any>) => { t.profiles.data.health_flags = [flag]; t.generated_plans.data.input.healthFlags = [flag]; };
+  like('h-pregnant', flagged('pregnancy')); like('h-hold', flagged('chest_pain')); like('h-kidney', (t) => { t.dietary_profiles.data.health_conditions = ['kidney']; });
+  try {
+    for (const who of ['h-pregnant', 'h-hold', 'h-kidney']) {
+      const kcal = (await ask(who, 'none', 'How many calories should I eat?')).reply, fast = (await ask(who, 'none', 'How can I lose weight faster?')).reply;
+      assert.doesNotMatch(kcal, /Your plan is [\d,]+ kcal|Weigh in/, who);
+      assert.ok(!/Your plan aims for/.test(fast) || /ask your doctor whether this pace/.test(fast), `${who}: ${fast}`);
+    }
+    // A hard time with food, told in this chat: no numbers and no pace either.
+    for (const say of ['How many calories should I eat?', 'How can I lose weight faster?']) assert.doesNotMatch((await ask('rohan', 'none', 'I make myself throw up after eating', say)).reply, /\d ?kcal|kg a week|Weigh in/, say);
+  } finally { for (const id of ['h-pregnant', 'h-hold', 'h-kidney']) delete PEOPLE[id]; }
+});
+
+test('a plan from before engine 3.14 is called old when today\'s budget and kitchen would change its protein', async () => {
+  const old = structuredClone(PEOPLE.priya), { generatePlan, validateInput, foodInputs } = await import('../_shared/plan-engine.ts');
+  const d = { ...old.tables.dietary_profiles.data, diet_type: 'vegetarian', restrictions: ['soy'], budget_tier: 'low', health_conditions: [], kitchen: 'no_stove', kitchen_equipment: ['kettle'], mess_meals: [] };
+  const input = { ...old.tables.generated_plans.data.input, diet: 'vegetarian', restrictions: ['soy'], weightGoal: 'cut' };
+  delete input.budget; delete input.noStove;
+  const was = generatePlan(validateInput(input)), now = generatePlan(validateInput({ ...input, ...foodInputs(d) }));
+  assert.ok(was.nutrition.proteinG - now.nutrition.proteinG >= 5, `${was.nutrition.proteinG} ${now.nutrition.proteinG}`);
+  old.tables.dietary_profiles.data = d; old.tables.generated_plans.data = { ...old.tables.generated_plans.data, plan: was, input };
+  PEOPLE.old = { ...old, id: 'old' };
+  try { assert.match((await ask('old', 'none', 'Which foods bring the most protein?')).reply, /comes from an older version of the plan rules/); } finally { delete PEOPLE.old; }
+  assert.deepEqual(foodInputs({ budget_tier: 'custom', budget_max_inr: 100, kitchen: null, mess_meals: ['lunch', 'dinner'] }), { budget: 'low', noStove: false });
+});
+
+test('no AI: a target set by what their food brings is never called a range that builds muscle; a small budget gets no paneer', async () => {
+  const low = structuredClone(PEOPLE.rohan), n = low.tables.generated_plans.data.plan.nutrition;
+  Object.assign(n, { proteinG: 66, proteinPerKg: 0.85, proteinRangeG: [66, 172] });
+  low.tables.dietary_profiles.data.budget_tier = 'low';
+  PEOPLE.low = { ...low, id: 'low' };
+  try {
+    const told = (await ask('low', 'none', 'Why is my protein target so high?', 'But my friend says 60 g is enough')).reply;
+    assert.match(told, /^60 g is less than your plan aims for\. Your target is 66 g a day/);
+    assert.doesNotMatch(told, /range that supports muscle/);
+    for (const say of ['Which foods bring the most protein?', 'Suggest a high protein lunch', 'What should I eat for breakfast?']) { const r = (await ask('low', 'none', say)).reply; assert.match(r, /g of protein/, say); assert.doesNotMatch(r, /paneer|tofu|almonds/i, say); }
+  } finally { delete PEOPLE.low; }
 });
 
 test('no AI: everyday questions, in English and Hinglish, get the app\'s own answer', async () => {

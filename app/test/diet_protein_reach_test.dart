@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:levlo/dashboard.dart' show OldTargetCard;
 import 'package:levlo/diet_plan.dart';
 import 'package:levlo/meal_edit.dart';
 
@@ -43,6 +45,29 @@ void main() {
         before = mean;
       }
     }
+  });
+
+  test('only a plan from before engine 3.14 has the old protein rule', () {
+    for (final v in ['3.13.0', '3.9.2', '2.20.0']) {
+      expect(oldProteinRule(v), isTrue, reason: v);
+    }
+    for (final v in ['3.14.0', '3.15.1', '4.0.0', null, '', 'x.y']) {
+      expect(oldProteinRule(v), isFalse, reason: '$v');
+    }
+  });
+
+  testWidgets('the update card says so when it fails, and can be tried again', (t) async {
+    var calls = 0;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: OldTargetCard(onUpdate: () async {
+      if (++calls == 1) throw Exception('offline');
+    }))));
+    await t.tap(find.text('Update my plan'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Could not update your plan'), findsOneWidget);
+    await t.tap(find.text('Update my plan'));
+    await t.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.textContaining('Could not update your plan'), findsNothing);
   });
 
   test('a day too small for the smallest portions stays close to its calories', () {
