@@ -77,6 +77,10 @@ Go to a teacher for it, in person if you can. It fits well beside your plan on a
 
 - **First:** put a protein food in every meal.
 - **Then:** if you are still short most days, a powder is one option. So are dal, chana, curd and the other protein foods you already eat.`,
+    other: `You do not need it. Normal food can give you all the protein you need for building muscle. Powder is only a handy way to close a gap on days when your meals fall short.
+
+- **First:** put one of the protein foods you eat in every meal.
+- **Then:** if you are still short most days, a powder that fits what you avoid is one option. Check its label.`,
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
   },
   {
@@ -863,7 +867,7 @@ It will feel too slow at first, and that is right: most of a running week is eas
     source: 'Levlofit Handbook, Running and Endurance training',
   },
   {
-    id: 'hungry', need: [/\b(?:hungry|hunger|starving|bhook)\b/, /\b(?:always|constantly|all (?:the time|day)|so|still|very|stop|feel\w*|control|reduce|night)\b/], words: 'hungry hunger starving bhook always constantly all time day so still very stop feel feeling control reduce at night evening diet cutting losing weight while on after dinner',
+    id: 'hungry', need: [/\b(?:hungry|hunger|starving|bhook)\b/, /\b(?:always|constantly|all (?:the time|day)|so|still|very|stop|feel\w*|control|reduce|night)\b/], words: 'hungry hunger starving bhook always constantly all time day so still very stop feel feeling control reduce at night evening eat diet cutting losing weight while on after dinner',
     not: /\b(?:not|never|thirst\w*|shak\w*|dizz\w*)\b/,
     fact: 'Some hunger is normal in a calorie deficit; regular meals and food with fibre help. Constant hunger with low energy is a sign to slow the diet.',
     answer: `Some hunger is normal, most of all while you lose weight. These help most:
@@ -874,6 +878,17 @@ It will feel too slow at first, and that is right: most of a running week is eas
 
 If you are hungry all day for more than a week, with poor sleep or little energy, your diet is too strict. Tell me, and we slow it down.`,
     source: 'NHS, eight tips for healthy eating; Levlofit coaching guidance',
+  },
+  {
+    id: 'fibre', need: [/\bfib(?:re|er)s?\b/], words: 'fibre fiber fibres fibers food foods source sources rich high eat more intake target diet vegetables fruit grams g which per',
+    not: /\b(?:muscles?|twitch|supplements?|isabgol|psyllium|powder|constipat\w*|gas|bloat\w*|missing|my plan)\b/,
+    fact: 'Fibre: at least 25 g a day for adults (WHO). It comes from pulses, vegetables, whole fruit and whole grains.',
+    answer: `Aim for at least 25 g a day. Your planned days are built to reach that, so eating them as planned covers it.
+
+- **Where it comes from:** dal, chana and rajma, vegetables, whole fruit and whole grains.
+- **Whole fruit, not juice:** most of the fibre stays behind when you press it.
+- **If you eat little of it now,** go up over a week or two and drink enough water, so your stomach gets used to it.`,
+    source: 'World Health Organization, carbohydrate intake guideline, 2023; Levlofit coaching guidance',
   },
   {
     id: 'iron', need: [/\biron\b/, /\b(?:enough|more|get|foods?|sources?|rich|increase)\b/], words: 'iron enough more get getting food foods source sources rich increase vegetarian vegan diet from which what',

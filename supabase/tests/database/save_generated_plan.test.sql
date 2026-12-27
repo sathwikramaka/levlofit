@@ -1,8 +1,8 @@
--- pgTAP tests for 20261103200000_save_generated_plan.sql.
+-- pgTAP tests for 20261103200000_save_generated_plan.sql and 20261227500000_save_plan_latest.sql.
 -- Run locally: supabase test db (throwaway stack).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'p1@test.local'),
@@ -34,6 +34,10 @@ select throws_ok($$ select * from public.save_generated_plan('00000000-0000-0000
   'P0002', null, 'no profile: refused, nothing stored');
 select is((select count(*)::int from public.generated_plans where user_id = '00000000-0000-0000-0000-0000000000c2'), 0,
   'another person is untouched');
+-- Back to the first answers within two minutes: stored again, so the newest plan is the one they chose last.
+update public.generated_plans set created_at = now() - interval '1 minute' where input = '{"a":1}';
+select is((select reused from public.save_generated_plan('00000000-0000-0000-0000-0000000000c1', 'e1', '{"a":1}', '{"p":1}')),
+  false, 'going back to earlier answers stores the plan again');
 reset role;
 
 select * from finish();

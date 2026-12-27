@@ -1291,8 +1291,8 @@ export function generatePlan(raw: PlanInput): Plan {
     const food = Math.round(proteinKg * fullPerKg);
     findings.push({
       id: 'protein_from_food', level: 'advice', title: `${food} g of protein a day: what your food can bring`,
-      why: `Muscle gain levels off at about ${Math.round(proteinKg * wantedPerKg)} g a day for you. Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, days of ${eats} food you chose bring about ${food} g${input.supplements?.includes('protein_powder') ? ' with your scoop' : ''}, so your meals are planned to that.` +
-        (weightGoal === 'cut' && fullPerKg >= 1.2 ? ' That is still inside or above the 1.2 to 1.6 g per kg studied for losing fat.' : '') +
+      why: `Muscle gain levels off at about ${Math.round(proteinKg * wantedPerKg)} g a day for you. Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, days of ${eats} food bring about ${food} g${input.supplements?.includes('protein_powder') ? ' with your scoop' : ''}, so your meals are planned to that.` +
+        (weightGoal === 'cut' && fullPerKg >= 1.2 ? ` That is still ${fullPerKg > 1.6 ? 'above' : 'inside'} the 1.2 to 1.6 g per kg studied for losing fat.` : '') +
         (weightGoal === 'cut' && (input.pace ?? 'balanced') !== 'easy' ? ' An easier pace leaves more room for food.' : '') + ' Ask Levlofit AI which foods bring the most protein.',
       source: `${RULES.r_protein.source}; ${RULES.r_protein_food_reach.source}`,
     });

@@ -110,9 +110,12 @@ export function instead(message: string): string | null {
 const CHEAP_WORDS = new Set("give me show tell suggest list some what whats what's is are the a an of in for to my i can way ways get eat reach hit protein proteins high high-protein rich source sources food foods snack snacks option options meal cheap cheapest budget affordable low cost low-cost inexpensive most hostel room pg vegetarian veg vegan student students with on from day daily target".split(' '));
 /** Protein for little money, and nothing else asked. */
 export const cheapProtein = (message: string) => { const t = bare(message); return /\bprotein\b/.test(t) && /\b(?:cheap(?:est)?|budget|affordable|inexpensive|low[- ]cost)\b/.test(t) && t.split(/[\s,?.!]+/).filter(Boolean).every((w) => CHEAP_WORDS.has(w)); };
+const TOP_WORDS = new Set([...CHEAP_WORDS, ...'which bring brings give gives have has contain contains best good richest highest more very much me do does there indian'.split(' ')]);
+/** "Which foods bring the most protein?", which the plan itself tells them to ask: the foods that fit them, richest first. */
+const topProtein = (message: string) => { const t = bare(message); return /\bprotein\b/.test(t) && /\b(?:foods?|sources?)\b/.test(t) && /\b(?:most|high(?:est)?|high-protein|rich(?:est)?|best|good|more|sources?)\b/.test(t) && t.split(/[\s,?.!]+/).filter(Boolean).every((w) => TOP_WORDS.has(w)); };
 const SKIP_SHAKE = /^(?:(?:what (?:if|happens if|happens when)|can|is it ok(?:ay)?(?: if| to)?) )(?:i )?(?:skip|leave out|miss|do not take|don't take|stop)(?: taking)? (?:the |my |a )?(?:protein |whey )?(?:shakes?|whey|powder)(?: today| sometimes| one day)?$/;
 /** The line over the protein foods that fit them, for a question the list answers. */
-export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
+export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : topProtein(message) ? 'These foods fit your settings, the most protein first.' : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
 const CHEAP_LEAD = 'I have no shop prices, so compare them where you buy: the pack price divided by its grams of protein. These foods fit your settings.';
 
 /** "And if I eat the same thing at night too?" after a meal the app has added up: both together (live v98). */
@@ -254,7 +257,7 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (/^which (?:one |food |meal |of (?:these|them|those) )?has the (?:most|highest) protein$/.test(t)) return { kind: 'which', about: message, wants: /^The most protein in/m };
   if (MESS_ASK.test(typo)) return { kind: 'gap', about: message, wants: /^Build the plate around protein first/ };
   // "Paneer is too costly for me. What can I use instead?"
-  if (instead(message)) return { kind: 'gap', about: message, wants: /^For the protein in \d/m };
+  if (instead(message)) return { kind: 'gap', about: message, wants: /^(?:For the protein in \d|These fit your food settings and come closest)/m };
   if (/^how much protein (?:should|do|must|shall) i (?:eat|need|have|take|get)(?: (?:a|per|every|each|in a) day| daily)?$|^(?:protein kitna|kitna protein) (?:(?:lena|khana|chahiye|mujhe|roz|din me|hai) ?)+$/.test(t)
     || /\b\d{2,3} ?g(?:rams?)?(?: of protein)?(?: (?:a|per) day)? (?:is|are) (?:enough|too much|plenty)$/.test(t) && /\b(?:friends?|trainer|brother|sister|father|mother|dad|mom|mummy|papa|google|internet) (?:says?|said|told me|thinks?)\b/.test(t) && /protein/i.test(`${t} ${before[0] ?? ''}`)) return { kind: 'why', about: message, wants: /Your target is \d/ };
   if (/^why (?:is|are) my protein (?:target |goal )?(?:so |that |this )?(?:high|much|big)$|^how (?:did|do|have) you (?:work(?:ed)? out|calculated?|got|get|decided?|set) my protein(?: target| goal)?$/.test(t)) return { kind: 'why', about: message, wants: /^Your target is \d/m };
@@ -270,6 +273,7 @@ export type Them = {
   conditions: string[]; badBack?: boolean; injured?: boolean; // a saved back injury; any saved injury
   names: (text: string) => boolean; // the text names a food they must not eat
   pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
+  kcal?: number | null; proteinG?: number | null; // the plan's daily targets
   supplements: string[];
   days: number | null; review: ((firstOnly: boolean) => string) | null; // days: training days a week in the plan
   noStove: boolean; avoids: (food: string) => boolean; // avoids: their diet, allergies, and what they told the coach about a food
@@ -293,7 +297,8 @@ function aroundTraining(t: string): 'before' | 'after' | null {
 }
 /** "How much weight can I lose in a month safely?": the plan's own pace, by code. The AI called the slow end "too fast". */
 function paceAnswer(t: string, pace: Them['pace']): string | null {
-  const m = /^how (?:much|many) (?:weight|kgs?|kilos?|fat)? ?(?:can|should|could|will|do) i (?:safely )?(lose|gain|drop|put on)(?: safely| healthily)?(?: in| per| every| each)? (?:a|one|1|the)? ?(month|week)(?: safely| healthily| with (?:my|this) plan)?$/.exec(t), up = m && /gain|put on/.test(m[1]);
+  const quick = /^(?:how (?:can|do|should|to)(?: i)?|(?:can|could) i|i want to) (lose)(?: (?:some|my|this|the|more))?(?: (?:weight|fat|kgs?|kilos?|body fat))? (?:faster|quicker|quickly|fast|more quickly)$/.exec(t);
+  const m = quick ?? /^how (?:much|many) (?:weight|kgs?|kilos?|fat)? ?(?:can|should|could|will|do) i (?:safely )?(lose|gain|drop|put on)(?: safely| healthily)?(?: in| per| every| each)? (?:a|one|1|the)? ?(month|week)(?: safely| healthily| with (?:my|this) plan)?$/.exec(t), up = m && /gain|put on/.test(m[1]);
   if (!m || !pace || pace.kgPerWeek.length !== 2 || up !== (pace.direction === 'gain')) return null;
   const [lo, hi] = pace.kgPerWeek, month = (n: number) => (Math.round(n * 30.4 / 7 * 10) / 10).toFixed(1);
   return `Your plan aims for ${lo} to ${hi} kg a week${m[2] === 'month' ? `. That makes about ${month(lo)} to ${month(hi)} kg in a month` : `, or about ${month(lo)} to ${month(hi)} kg in a month`}.
@@ -468,6 +473,10 @@ If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrat
 
 *Source: ${creatine.sources[0]}.*`;
   }
+  // The two numbers of the plan, asked for as such: no AI needed to read them out.
+  if (p.kcal && /^(?:so )?(?:how many|how much) (?:calories|kcal|calorie) (?:should|do|must|can|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|lose weight|lose fat|gain weight|gain muscle|build muscle))?(?: (?:a|per|every|each|in a) day| daily| today)?$|^(?:what(?: is|'s) )?my (?:daily )?(?:calorie|kcal|energy) (?:target|goal|limit)$/.test(t)) return `Your plan is ${p.kcal.toLocaleString('en-US')} kcal a day${p.proteinG ? `, with ${p.proteinG} g of protein` : ''}. The meals in your Diet tab add up to about that, so you do not have to count.
+
+It is an estimate from your age, height, weight, training and goal. Weigh in a few times a week: the trend shows whether it fits you, and I adjust the plan from it.`;
   const pace = paceAnswer(t, p.pace);
   if (pace) return p.health ? `${pace}\n\nWith your health in mind, ask your doctor whether this pace suits you.` : pace;
   if (p.health) return null;

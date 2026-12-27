@@ -35,6 +35,15 @@ const ask = async (who: string, today: string, ...say: string[]) => {
   return { reply: p.at(-1)!.reply, calls: p.at(-1)!.calls, change: p.at(-1)!.body?.change ?? null };
 };
 
+test('no AI: every way of eating gets an answer to the everyday food questions, never a dropped one', async () => {
+  const diets = [['vegetarian'], ['vegan'], ['eggitarian'], ['non_vegetarian'], ['vegetarian', 'soy'], ['vegetarian', 'lactose'], ['vegetarian', 'gluten'], ['vegetarian', 'peanut'], ['vegan', 'soy']];
+  const says = ['Which foods bring the most protein?', 'How do I get more protein from food?', 'What should I eat for breakfast?', 'Suggest a high protein lunch', 'What should I eat for dinner?', 'What can I eat instead of paneer?', 'Do I need a protein shake?',
+    'How much protein should I eat a day?', 'How many calories should I eat?', 'How much fibre do I need?', 'I am hungry at night, what should I eat?', 'How can I lose weight faster?'];
+  const played = await play(diets.flatMap(([diet_type, ...restrictions]) => says.map((say) => ({ id: `${diet_type} ${restrictions}`, who: 'rohan', today: 'train', food: { diet_type, restrictions }, room: { mess: [] }, says: [{ say }] }))) as unknown as typeof TALKS, async () => { throw new Error('provider down'); });
+  assert.deepEqual(played.filter((p) => p.status !== 200 || p.calls || /very busy right now|kept coming back/.test(p.reply)).map((p) => `${p.talk.id}: ${p.talk.says[0].say}`), []);
+  assert.match(played.find((p) => p.talk.says[0].say.includes('calories'))!.reply, /^Your plan is [\d,]+ kcal a day, with \d+ g of protein/);
+});
+
 test('no AI: everyday questions, in English and Hinglish, get the app\'s own answer', async () => {
   for (const [who, say, want] of [
     ['rohan', ['Plan my food for today'], /This day has about [\d,]+ kcal/],
@@ -97,6 +106,12 @@ test('answers from the app itself: lifts, a day of food, the mess, the month, a 
   for (const q of ['Should I eat all day?', 'What did I eat today?', 'Give me a dinner']) assert.ok(!dayAsk(q), q);
   assert.match(listLead('What is the cheapest protein?') ?? '', /no shop prices/);
   assert.equal(listLead('What is my workout today?'), null);
+  // The plan's own note says "Ask Levlofit AI which foods bring the most protein".
+  for (const m of ['Which foods bring the most protein?', 'Which foods bring the most protein for me?', 'What are the best sources of protein?', 'high protein vegetarian foods list']) {
+    assert.match(listLead(m) ?? '', /most protein first/, m);
+    assert.match((await ask('rohan', 'none', m)).reply, /\*\*Protein foods that fit you, per serving:\*\*/, m);
+  }
+  for (const m of ['Which of these foods has more fibre than protein?', 'Is too much protein food bad for my kidney?']) assert.equal(listLead(m), null, m);
   // Figures of ideas already given are read back from them, never guessed.
   assert.match(ideaFigures('Two ideas that fit your food settings:\n\n- **Dal and rice**: about 420 kcal and 16 g of protein\n- **Curd bowl**: about 210 kcal and 11 g of protein') ?? '', /Dal and rice\*\*: 16 g of protein and 420 kcal/);
   assert.equal(ideaFigures('Train today.'), null);
