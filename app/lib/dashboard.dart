@@ -463,7 +463,7 @@ class _DashboardState extends State<Dashboard> {
     _shareToday();
     _scheduleReminders(_loaded!);
     try {
-      coachMealSheet = null; // a new plan has new meals
+      coachMealSheet = coachFoodNote = null; // a new plan has new meals
       coachWeekSheet = _weekSheet(_loaded!);
     } catch (_) {} // the coach then says to open Workout; never blocks the dashboard
     // Only the page redraws when _data is done; the page out of sight that works out today's meals needs this one.

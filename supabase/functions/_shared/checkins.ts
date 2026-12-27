@@ -542,7 +542,10 @@ const HARD: Record<string, string[]> = {
 function foodReply(a: Record<string, string | number | string[]>, o: { past: PastCheckin[]; diet: Record<string, unknown> | null; avoid: string[]; gain: boolean; doctor: boolean; first?: string }): string[] {
   const before = foodReviews(o.past).filter((p) => p.answers?.hard === a.hard).length, tips = HARD[String(a.hard)];
   const terms = restrictedTerms(o.diet), cheap = ['soya', 'dal', 'chana_rajma', 'eggs', 'sprouts'].filter((x) => !o.avoid.includes(x) && !restrictedMentions(FOOD_PICKS[x].label, terms, false).length).slice(0, 3).map((x) => FOOD_PICKS[x].label.toLowerCase());
-  const went = a.did === 'yes' ? 'Good, that is a habit now. Keep it.' : a.did === 'partly' ? 'Some days is a real start. Tie it to one fixed meal and it happens by itself.' : a.did === 'no' ? 'Then it did not fit your days, so we make it smaller: once a day is enough.' : '';
+  // Asked about a food they chose last time, or about their food in general (foodReview, 'did'): each has its own words.
+  const went = (foodAnswers(o.past).more.length
+    ? { yes: 'Good, that is a habit now. Keep it.', partly: 'Some days is a real start. Tie it to one fixed meal and it happens by itself.', no: 'Then it did not fit your days, so we make it smaller: once a day is enough.' }
+    : { yes: 'Good. What you do now works for you, so keep it.', partly: 'Up and down is normal, and you kept at it. Keep one meal the same every day, and the rest gets easier.', no: 'Then we make it easier, not stricter. Start with one planned meal a day.' })[String(a.did)] ?? '';
   const way = o.doctor && ['hunger', 'cravings', 'cost'].includes(String(a.hard)) ? 'Please bring this up at your next visit to your doctor or dietitian, because your health decides what fits here.'
     : a.hard === 'hunger' ? (o.gain ? appetiteTip(o.diet, o.past) : 'Try smaller meals more often, with a protein food in each.')
     : a.hard === 'cost' ? (cheap.length ? `The cheapest protein you eat is ${cheap.join(', ')}. Build one meal a day on it.` : 'Ask me for a week of meals inside your budget.')

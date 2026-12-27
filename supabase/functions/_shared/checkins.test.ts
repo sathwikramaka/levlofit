@@ -77,6 +77,8 @@ test('the food follow-up starts from what was agreed and asks about something el
 
   const say = (a: Record<string, string | string[]>, past = [start], over = {}) => applyAnswers('food_setup', a, { daysPerWeek: 3, sessionMinutes: 45, injuries: null, goals: ['strength'], sex: 'male', healthFlags: [], supplements: [], proteinTarget: 125, proteinFrom: 125, diet: veg().diet, food: foodAnswers(past), facts: base({ past }), ...over }).note;
   assert.match(say({ did: 'no', hard: 'time', eat_more: ['dal'] }), /make it smaller.*\n.*need no cooking.*\nUntil we talk again: dal once a day\.$/s);
+  assert.match(say({ did: 'partly' }), /Tie it to one fixed meal/);
+  assert.match(say({ did: 'partly' }, []), /^Up and down is normal/, 'no food was chosen before, so no "it"');
   assert.notEqual(say({ hard: 'time' }), say({ hard: 'time' }, [start, review(30, { hard: 'time' })]), 'not the same tip twice in a row');
   const cheap = say({ hard: 'cost' });
   assert.match(cheap, /cheapest protein you eat is dal, chana or rajma, sprouts/);

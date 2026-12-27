@@ -3,7 +3,7 @@
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { commonAnswer } from './common-answers.ts';
-import { plurals, SUPPLEMENTS } from './coach-context.ts';
+import { isFoodTalk, plurals, SUPPLEMENTS } from './coach-context.ts';
 import { firstAim, onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
 import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
@@ -110,9 +110,12 @@ export function instead(message: string): string | null {
 const CHEAP_WORDS = new Set("give me show tell suggest list some what whats what's is are the a an of in for to my i can way ways get eat reach hit protein proteins high high-protein rich source sources food foods snack snacks option options meal cheap cheapest budget affordable low cost low-cost inexpensive most hostel room pg vegetarian veg vegan student students with on from day daily target".split(' '));
 /** Protein for little money, and nothing else asked. */
 export const cheapProtein = (message: string) => { const t = bare(message); return /\bprotein\b/.test(t) && /\b(?:cheap(?:est)?|budget|affordable|inexpensive|low[- ]cost)\b/.test(t) && t.split(/[\s,?.!]+/).filter(Boolean).every((w) => CHEAP_WORDS.has(w)); };
+const TOP_WORDS = new Set([...CHEAP_WORDS, ...'which bring brings give gives have has contain contains best good richest highest more very much me do does there indian'.split(' ')]);
+/** "Which foods bring the most protein?", which the plan itself tells them to ask: the foods that fit them, richest first. */
+const topProtein = (message: string) => { const t = bare(message); return /\bprotein\b/.test(t) && /\b(?:foods?|sources?)\b/.test(t) && /\b(?:most|high(?:est)?|high-protein|rich(?:est)?|best|good|more|sources?)\b/.test(t) && t.split(/[\s,?.!]+/).filter(Boolean).every((w) => TOP_WORDS.has(w)); };
 const SKIP_SHAKE = /^(?:(?:what (?:if|happens if|happens when)|can|is it ok(?:ay)?(?: if| to)?) )(?:i )?(?:skip|leave out|miss|do not take|don't take|stop)(?: taking)? (?:the |my |a )?(?:protein |whey )?(?:shakes?|whey|powder)(?: today| sometimes| one day)?$/;
 /** The line over the protein foods that fit them, for a question the list answers. */
-export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
+export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : topProtein(message) ? 'These foods fit your settings, the most protein first.' : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
 const CHEAP_LEAD = 'I have no shop prices, so compare them where you buy: the pack price divided by its grams of protein. These foods fit your settings.';
 
 /** "And if I eat the same thing at night too?" after a meal the app has added up: both together (live v98). */
@@ -150,6 +153,75 @@ export function foodToday(message: string, meals: string | null, conditions: str
     `${conditions.length ? 'With the health condition you saved, show these meals to your doctor or a registered dietitian before you follow them. ' : ''}Do not like one of them? Swap it on the Food tab, or tell me what you have at home.`].join('\n');
 }
 
+const MEAL_SLOT = /\b(breakfast|lunch|dinner|snack)\b/;
+const COOKED_OTHER = /^(?:i|we|my (?:mom|mum|mother|wife|husband|roommate|cook)|mom|mum|mummy|amma|maa)(?: have|'ve| has)?(?: already| just)? (?:cooked|made|prepared|cooking|making|got) .*\b(?:instead|something (?:else|different)|(?:another|a different) (?:dish|meal|thing|curry))\b/;
+const WANT_OTHER = /^(?:i|we)(?:'d| would)? (?:want|like|love|prefer|feel like|need)\b.*\b(?:eat|eating|have|having|cook|make|take)\b.*\b(?:something|anything) (?:else|different)\b/;
+const CHANGE_MEAL = /^(?:(?:can|could|may|should|how (?:do|can|could|should|to))(?: i| we)?|i (?:want|need|would like) to) (?:change|swap|edit|replace|customi[sz]e|modify|adjust)\b.*\b(?:meals?|breakfast|lunch|dinner|snack)\b/;
+const NO_FOOD = /^(?:i|we) (?:do not|don't|dont) have (?:any |the )?([a-z ]{3,24}?)(?: at home| today| right now| now| left| with me)*(?:[,.]? (?:so )?(?:what (?:do|can|should|now)\b.*|is (?:that|it) (?:ok|okay|fine|a problem)))?$/;
+/**
+ * "I cooked rajma instead of dal", "Can I change my lunch?", "I don't have paneer at home": the way to do it in the app. The AI did
+ * not know that a planned meal can be changed (2026-12-27). Null when the app sent no meals (kidney disease, no plan), or when
+ * the message names a food they avoid: that has its own answer, never "eat what you cooked".
+ */
+export function mealChange(message: string, meals: string | null, conditions: string[], names: (text: string) => boolean): string | null {
+  const t = bare(message);
+  if (!meals || t.length > 140 || names(message) || /\b(?:allerg\w*|vomit\w*|sick|pain|hurts?|calories|kcal|protein|diabet\w*|pregnan\w*|recipe|suggest)\b/.test(t)) return null;
+  const cooked = COOKED_OTHER.test(t) && (/\b(?:cooked|cooking|prepared)\b/.test(t) || MEAL_SLOT.test(t) || isFoodTalk(t)), missing = NO_FOOD.exec(t)?.[1], none = missing !== undefined && onlyFoods(missing.replace(/^(?:moong|toor|masoor|urad|chana|brown|white|basmati|fresh) (?=[a-z])/, ''));
+  if (!cooked && !none && !WANT_OTHER.test(t) && !CHANGE_MEAL.test(t)) return null;
+  const slot = MEAL_SLOT.exec(t)?.[1], meal = slot ? `**${slot === 'snack' ? 'Evening snack' : slot[0].toUpperCase() + slot.slice(1)}**` : 'that meal';
+  return [cooked ? 'That is fine, eat what you cooked. Put it in your plan, and the rest of your day fits around it:' : none ? 'No problem, use what you have. Put it in your plan, and the rest of your day fits around it:' : 'Yes, any planned meal can be changed:', '',
+    `1. Open the **Diet** tab, find ${meal} and tap **Change**.`,
+    '2. For each food you can pick one that gives about the same, or take it out. **Add something else** is for anything you cooked.',
+    '3. Set the amounts and tap **Save this meal**.', '',
+    `The meals you have not eaten yet then change, so your protein, fibre, vitamins and minerals stay as close to your plan as they can. If the day still ends a little short, that is fine for one day: skip nothing.${conditions.length ? ' With the health condition you saved, keep to what your doctor or dietitian agreed with you.' : ''}`].join('\n');
+}
+
+// Foods for what a day is short of, each with a good amount in USDA FoodData Central; the first ones that fit the person are named.
+const GAPS: { key: string; name: string; ask: RegExp; foods: string[]; tip?: string }[] = [
+  { key: 'fibre', name: 'fibre', ask: /\bfib(?:re|er)\b/, foods: ['rajma', 'chana', 'guava', 'pear', 'oats'] },
+  { key: 'calcium', name: 'calcium', ask: /\bcalcium\b/, foods: ['curd', 'milk', 'paneer', 'sesame seeds', 'firm tofu', 'mustard greens'] },
+  { key: 'iron', name: 'iron', ask: /\biron\b/, foods: ['black-eyed peas (lobia)', 'rajma', 'spinach', 'sesame seeds'], tip: 'with something rich in vitamin C beside it, such as guava or lemon' },
+  { key: 'zinc', name: 'zinc', ask: /\bzinc\b/, foods: ['whole wheat roti', 'chana', 'bajra', 'pumpkin seeds'] },
+  { key: 'magnesium', name: 'magnesium', ask: /\bmagnesium\b/, foods: ['pumpkin seeds', 'bajra', 'spinach', 'almonds'] },
+  { key: 'vitamin c', name: 'vitamin C', ask: /\bvitamin c\b/, foods: ['guava', 'orange', 'capsicum', 'papaya'] },
+  { key: 'folate', name: 'folate', ask: /\bfol(?:ate|ic acid)\b/, foods: ['black-eyed peas (lobia)', 'chana', 'moong dal', 'spinach'] },
+  { key: 'vitamin a', name: 'vitamin A', ask: /\bvitamin a\b/, foods: ['carrot', 'pumpkin', 'spinach', 'sweet potato'] },
+  { key: 'vitamin b12', name: 'vitamin B12', ask: /\b(?:vitamin )?b ?12\b/, foods: ['eggs', 'milk', 'curd', 'fish'] },
+];
+const DIET_GAP_ASK = [
+  /^(?:what|which)\b.*\b(?:missing|lacking|short of|low in|deficient)\b/,
+  /^(?:is|are) (?:my|the|this) (?:\w+ )?(?:diet|food|meals?|(?:meal |diet |food )?plan) (?:\w+ )?(?:balanced|complete|healthy|enough)\b/,
+  /^(?:am i|are we|do i|will i|does (?:my|the|this) (?:diet|food|meal plan|plan)|do my meals)\b.*\b(?:get|getting|eat|eating|have|having|give|cover|contain|short|lacking|missing|low)\b/,
+  /^how much\b.*\b(?:am i|do i|does my|do my)\b.*\b(?:get|getting|eat|eating|have|give)\b/,
+];
+/**
+ * "What is missing from my diet?", "Am I getting enough iron?": from the figures the Food page shows for the planned day
+ * (app/lib/meal_edit.dart nutrientLine). Null without them: the app leaves them out in a pregnancy, kidney disease or on a doctor's hold.
+ */
+export function dayGaps(message: string, meals: string | null, conditions: string[], names: (text: string) => boolean): string | null {
+  const t = bare(message), lines = (meals ?? '').split('\n');
+  const said = /^Fibre (\d+) g \(25 or more\)\. Of the average need: (.+)\.$/.exec(lines.find((l) => l.startsWith('Fibre ')) ?? '');
+  if (!said || t.length > 110 || !DIET_GAP_ASK.some((r) => r.test(t)) || /\b(?:tablets?|pills?|supplements?|capsules?|tired|hair|skin|blood|test|report|pregnan\w*|sleep|workouts?|training|gym|exercise|steps|need)\b/.test(t)) return null;
+  const asked = GAPS.filter((g) => g.ask.test(t));
+  if (!asked.length && !/\b(?:diet|food|meals?|plan|vitamins?|minerals?|nutrients?|micro-?nutrients?|nutrition)\b/.test(t)) return null;
+  if (/\bprotein|calories|kcal\b/.test(t)) return null; // their own answers
+  const pct = new Map(said[2].split(', ').map((x) => /^(.+) (\d+)%$/.exec(x)).filter((m) => m !== null).map((m) => [m[1], Number(m[2])]));
+  pct.set('fibre', Math.round(Number(said[1]) / 25 * 100));
+  if (GAPS.some((g) => !pct.has(g.key))) return null;
+  const today = lines[0].includes('(today)'), day = today ? 'today' : `on ${lines[0][0]}${/^\w+/.exec(lines[0])![0].slice(1).toLowerCase()}`;
+  const seen = asked.length ? asked : GAPS, short = seen.filter((g) => pct.get(g.key)! < 95).sort((a, b) => pct.get(a.key)! - pct.get(b.key)!);
+  const list = (v: string[]) => (v.length < 2 ? v.join('') : `${v.slice(0, -1).join(', ')} and ${v.at(-1)}`);
+  const fix = (g: typeof GAPS[number]) => {
+    const foods = g.foods.filter((f) => !names(f)).slice(0, 3);
+    return `- **${g.name[0].toUpperCase()}${g.name.slice(1)}, ${pct.get(g.key)}% of the average need:** ${foods.length ? `add ${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}${g.tip ? `, ${g.tip}` : ''}.` : g.key === 'vitamin b12' ? 'plant foods hardly have any. Ask a doctor or pharmacist about a supplement, or choose foods with B12 added.' : 'the usual foods do not fit what you avoid, so ask a doctor for a blood test before you take anything.'}`;
+  };
+  const amount = asked.length === 1 && asked[0].key === 'fibre' ? `Your planned meals ${day} hold ${said[1]} g of fibre. 25 g or more a day is the aim, so ${Number(said[1]) >= 24 ? 'that is enough' : 'that is short'}.` : null;
+  return [amount ?? (short.length ? `Your planned meals ${day} are short of ${list(short.map((g) => g.name))}.${asked.length ? '' : ' The rest is covered.'}`
+    : `${/\b(?:missing|lack\w*|short|low|less)\b/.test(t) ? 'Nothing that I check' : 'Yes'}. Your planned meals ${day} cover ${asked.length ? list(asked.map((g) => `${g.name} (${pct.get(g.key)}% of the average need)`)) : 'fibre and all eight vitamins and minerals I check'}.`),
+  ...(short.length ? ['', ...short.map(fix), '', 'Tap **Change** on a meal in the **Diet** tab to add one of these.'] : []), '',
+  `This is what your plan holds, not what you logged, and not a blood test. If you are often tired or short of breath, see a doctor before you take tablets.${conditions.length ? ' With the health condition you saved, ask your doctor or dietitian before you change your food.' : ''}`].join('\n');
+}
+
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {
   if (message.length > 300 || /\n/.test(message.trim())) return null;
@@ -185,7 +257,7 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (/^which (?:one |food |meal |of (?:these|them|those) )?has the (?:most|highest) protein$/.test(t)) return { kind: 'which', about: message, wants: /^The most protein in/m };
   if (MESS_ASK.test(typo)) return { kind: 'gap', about: message, wants: /^Build the plate around protein first/ };
   // "Paneer is too costly for me. What can I use instead?"
-  if (instead(message)) return { kind: 'gap', about: message, wants: /^For the protein in \d/m };
+  if (instead(message)) return { kind: 'gap', about: message, wants: /^(?:For the protein in \d|These fit your food settings and come closest)/m };
   if (/^how much protein (?:should|do|must|shall) i (?:eat|need|have|take|get)(?: (?:a|per|every|each|in a) day| daily)?$|^(?:protein kitna|kitna protein) (?:(?:lena|khana|chahiye|mujhe|roz|din me|hai) ?)+$/.test(t)
     || /\b\d{2,3} ?g(?:rams?)?(?: of protein)?(?: (?:a|per) day)? (?:is|are) (?:enough|too much|plenty)$/.test(t) && /\b(?:friends?|trainer|brother|sister|father|mother|dad|mom|mummy|papa|google|internet) (?:says?|said|told me|thinks?)\b/.test(t) && /protein/i.test(`${t} ${before[0] ?? ''}`)) return { kind: 'why', about: message, wants: /Your target is \d/ };
   if (/^why (?:is|are) my protein (?:target |goal )?(?:so |that |this )?(?:high|much|big)$|^how (?:did|do|have) you (?:work(?:ed)? out|calculated?|got|get|decided?|set) my protein(?: target| goal)?$/.test(t)) return { kind: 'why', about: message, wants: /^Your target is \d/m };
@@ -201,6 +273,7 @@ export type Them = {
   conditions: string[]; badBack?: boolean; injured?: boolean; // a saved back injury; any saved injury
   names: (text: string) => boolean; // the text names a food they must not eat
   pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
+  kcal?: number | null; proteinG?: number | null; // the plan's daily targets
   supplements: string[];
   days: number | null; review: ((firstOnly: boolean) => string) | null; // days: training days a week in the plan
   noStove: boolean; avoids: (food: string) => boolean; // avoids: their diet, allergies, and what they told the coach about a food
@@ -208,7 +281,7 @@ export type Them = {
 
 // Food around training. The first three that fit them; every figure is added by the food writer (buildFood).
 const BEFORE = ['1 banana + 200 ml milk', '1 banana + 150 g curd', '1 banana + 30 g roasted chana', '1 banana + 20 g almonds'];
-const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '3 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice', '150 g boiled chickpeas + 150 g cooked rice'];
+const AFTER = ['150 g cooked chicken breast + 150 g cooked rice', '2 boiled eggs + 2 rotis', '100 g paneer + 2 rotis', '150 ml cooked dal + 150 g cooked rice + 100 g curd', '150 g firm tofu + 2 rotis', '150 g boiled rajma + 150 g cooked rice', '150 g boiled chickpeas + 150 g cooked rice'];
 const AFTER_NO_STOVE = ['200 g curd + 1 banana + 30 g roasted chana', '300 ml milk + 1 banana + 20 g almonds', '100 g paneer + 1 apple', '60 g roasted chana + 1 banana'];
 const AROUND = /^what (?:should|can|do|could) i (?:eat|have) (before|after) (?:my |the |a )?(?:work-?outs?|gym|training|sessions?|exercis\w+|runs?|running|jog(?:ging)?)(?: sessions?)?(?: today)?$|^(pre|post)[- ]?work-?out (?:meals?|foods?|snacks?)(?: ideas?)?$/;
 
@@ -224,7 +297,8 @@ function aroundTraining(t: string): 'before' | 'after' | null {
 }
 /** "How much weight can I lose in a month safely?": the plan's own pace, by code. The AI called the slow end "too fast". */
 function paceAnswer(t: string, pace: Them['pace']): string | null {
-  const m = /^how (?:much|many) (?:weight|kgs?|kilos?|fat)? ?(?:can|should|could|will|do) i (?:safely )?(lose|gain|drop|put on)(?: safely| healthily)?(?: in| per| every| each)? (?:a|one|1|the)? ?(month|week)(?: safely| healthily| with (?:my|this) plan)?$/.exec(t), up = m && /gain|put on/.test(m[1]);
+  const quick = /^(?:how (?:can|do|should|to)(?: i)?|(?:can|could) i|i want to) (lose)(?: (?:some|my|this|the|more))?(?: (?:weight|fat|kgs?|kilos?|body fat))? (?:faster|quicker|quickly|fast|more quickly)$/.exec(t);
+  const m = quick ?? /^how (?:much|many) (?:weight|kgs?|kilos?|fat)? ?(?:can|should|could|will|do) i (?:safely )?(lose|gain|drop|put on)(?: safely| healthily)?(?: in| per| every| each)? (?:a|one|1|the)? ?(month|week)(?: safely| healthily| with (?:my|this) plan)?$/.exec(t), up = m && /gain|put on/.test(m[1]);
   if (!m || !pace || pace.kgPerWeek.length !== 2 || up !== (pace.direction === 'gain')) return null;
   const [lo, hi] = pace.kgPerWeek, month = (n: number) => (Math.round(n * 30.4 / 7 * 10) / 10).toFixed(1);
   return `Your plan aims for ${lo} to ${hi} kg a week${m[2] === 'month' ? `. That makes about ${month(lo)} to ${month(hi)} kg in a month` : `, or about ${month(lo)} to ${month(hi)} kg in a month`}.
@@ -402,6 +476,10 @@ If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrat
   const pace = paceAnswer(t, p.pace);
   if (pace) return p.health ? `${pace}\n\nWith your health in mind, ask your doctor whether this pace suits you.` : pace;
   if (p.health) return null;
+  // The two numbers of the plan, asked for as such: no AI needed to read them out. Never with a health matter: that is for their doctor.
+  if (p.kcal && /^(?:so )?(?:how many|how much) (?:calories|kcal|calorie) (?:should|do|must|can|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|lose weight|lose fat|gain weight|gain muscle|build muscle))?(?: (?:a|per|every|each|in a) day| daily| today)?$|^(?:what(?: is|'s) )?my (?:daily )?(?:calorie|kcal|energy) (?:target|goal|limit)$/.test(t)) return `Your plan is ${p.kcal.toLocaleString('en-US')} kcal a day${p.proteinG ? `, with ${p.proteinG} g of protein` : ''}. The meals in your Diet tab add up to about that, so you do not have to count.
+
+It is an estimate from your age, height, weight, training and goal. Weigh in a few times a week: the trend shows whether it fits you, and I adjust the plan from it.`;
   if (creatine && !p.supplements.some((s) => /creatine/i.test(s)) && (asked.test(t) || /^how much(?: and when)?(?: should i take(?: it)?)?(?: and when)?$/.test(t) && asked.test(bare(before[0] ?? '')))) {
     return `${asked.test(t) ? `${/^(?:should|can|do|is)/.test(t) ? 'You can, but you do not have to: training, food and sleep come first. ' : ''}Creatine monohydrate is the best-studied supplement for strength and power. It gives you more reps in hard sets and, over weeks, more strength and muscle when you train.` : 'If you decide to take it, a small amount every day is all it needs:'}
 

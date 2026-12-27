@@ -44,7 +44,11 @@
 // bulk, in obesity recomposition or a cut. Someone underweight who picks another aim is told so. New health flag:
 // weight lost without trying, which waits for a doctor like the others.
 
-export const ENGINE_VERSION = '3.13.0';
+// 3.14 (2026-12-27, owner request: rules from research, working from start to end): 2.2 g of protein per kg is for an
+// experienced lifter only; the fastest pace no longer gives it to a beginner. The target is what the person's own food can
+// bring inside their calories (measured with the app's meal planner), so the meals, the coach and the plan say one number.
+
+export const ENGINE_VERSION = '3.14.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -60,6 +64,8 @@ export const SEXES = ['male', 'female'] as const;
 export const BODY_TYPES = ['lean', 'average', 'extra_fat', 'muscular', 'slim_soft'] as const;
 export const ACTIVITY = ['sedentary', 'light', 'active', 'very_active'] as const;
 export const PACES = ['easy', 'balanced', 'hard'] as const;
+export const BUDGETS = ['low', 'medium', 'high'] as const;
+export type Budget = (typeof BUDGETS)[number];
 export type Pace = (typeof PACES)[number];
 export const EQUIPMENT = ['none', 'home', 'gym', 'custom'] as const;
 // The health screen: the seven PAR-Q+ 2024 general questions plus the India items of Encyclopedia doc 01 (migration
@@ -129,6 +135,8 @@ export interface PlanInput {
   equipment?: Equipment;
   equipmentItems?: string[];
   supplements?: Supplement[]; // what the user is willing to use
+  budget?: Budget; // 3.14: the food budget; the lowest band buys less protein
+  noStove?: boolean; // 3.14: lunch and dinner come from a room with no stove (or under 10 minutes), so fewer protein foods fit
   pace?: Pace; // how far a cut, bulk or gain moves from maintenance (balanced when absent)
   conditions?: Condition[]; // Build my plate health conditions (3.3)
   trainingDays?: number[]; // weekdays the person can train, 1 = Monday (3.4); absent or empty = any day
@@ -258,11 +266,15 @@ export const RULES = {
   r_strength_min: { id: 'r_strength_min', appliesWhen: 'any adult', action: 'strength sessions a week, at least', value: 2, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_cardio_min: { id: 'r_cardio_min', appliesWhen: 'any adult', action: 'moderate aerobic minutes a week', value: [150, 300] as [number, number], evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
   r_older_multi: { id: 'r_older_multi', appliesWhen: 'age 65 or over', action: 'balance and strength work on this many days a week, at least', value: 3, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
-  r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day: 1.6 for most people (where the gain in muscle from more protein levels off), up to 2.2 for an experienced lifter cutting or recomposing, or anyone in a hard cut', value: [1.6, 2.2] as [number, number], evidence: ['research'], source: 'Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384, doi:10.1136/bjsports-2017-097608 (gains plateau at 1.62 g/kg, 95% CI up to 2.2); ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day: 1.6 for most people (where the gain in muscle from more protein levels off), 2.2 for an experienced lifter cutting or recomposing; never more than their food can bring (r_protein_food_reach)', value: [1.6, 2.2] as [number, number], evidence: ['research'], source: 'Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384, doi:10.1136/bjsports-2017-097608 (gains plateau at 1.62 g/kg, 95% CI up to 2.2); Leidy HJ et al. The role of protein in weight loss and maintenance. Am J Clin Nutr 2015 (1.2 to 1.6 g/kg while losing weight); ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_protein_ref_bmi: { id: 'r_protein_ref_bmi', appliesWhen: 'BMI 30 or more', action: 'protein is worked out from the weight at this BMI for the person\'s height, not the full body weight (the g per kg stays r_protein)', value: 30, evidence: ['research'], source: 'Protein requirement in obesity (Weijs, Curr Opin Clin Nutr Metab Care 2025;28(1):27-32), doi:10.1097/MCO.0000000000001087' },
-  // The best days the coach's own gap advice builds from the app's food data (2026-12-23), as a share of the day's
-  // energy and the most in grams: the low end of what 1,400 to 2,700 kcal days reached, also without soya.
-  r_protein_food_reach: { id: 'r_protein_food_reach', appliesWhen: 'vegetarian, eggitarian or vegan without protein powder', action: 'the share of the day\'s energy that protein reaches from food alone, and the most in grams; a target above it gets a note, never a silent miss', value: { vegetarian: { share: 0.24, most: 145 }, eggitarian: { share: 0.27, most: 155 }, vegan: { share: 0.22, most: 130 } }, evidence: ['coaching'], source: 'Levlofit estimate from days built with the app\'s food data' },
+  // Measured on whole weeks from the app's meal planner (2026-12-27): 4 diets, 7 sets of exclusions, 2 budgets and 1,200 to
+  // 2,600 kcal; the highest share every day of the week reached, less a step for safety. [under 1,350 kcal, under 1,600, above].
+  r_protein_food_reach: { id: 'r_protein_food_reach', appliesWhen: 'every plan but kidney disease', action: 'the share of the day\'s energy that protein reaches from food; the target is never above it (a daily scoop of protein powder counts on top), and never under the least per kg. Without a stove, at most noStoveG grams', value: {
+    low: { all: [0.20, 0.24, 0.24], noSoya: [0.18, 0.20, 0.20], noWheat: [0.16, 0.20, 0.22], neither: [0.14, 0.16, 0.18] },
+    usual: { all: [0.22, 0.26, 0.27], noSoya: [0.18, 0.20, 0.22], noWheat: [0.16, 0.22, 0.25], neither: [0.14, 0.18, 0.20] },
+    meat: { all: [0.22, 0.28, 0.32], noSoya: [0.22, 0.28, 0.32], noWheat: [0.16, 0.24, 0.30], neither: [0.14, 0.24, 0.28] },
+  } as Record<'low' | 'usual' | 'meat', Record<'all' | 'noSoya' | 'noWheat' | 'neither', [number, number, number]>>, noStoveG: { low: 90, usual: 125, noSoyaOrMilk: 70, noSoya: 100, neither: 45 }, least: 0.85, scoop: { kcal: 120, g: 24 }, evidence: ['coaching'], source: 'Levlofit measurement of whole weeks from the app\'s own meal planner; the least is the ICMR-NIN 2020 allowance (0.83 g per kg)' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
   r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
@@ -476,17 +488,34 @@ const RECOMMENDED_MAX_GOALS = 3;
 // in an energy deficit and when trying to gain muscle while losing fat (recomposition).
 // 3.9 (2026-12-22): 1.6 g/kg for everyone by default (Morton 2018: the gain in muscle from protein levels off at about
 // 1.6, with the upper confidence limit at 2.2). The top of the range is kept for those it helps most: an experienced
-// lifter (a strength goal at Level 2 or above) cutting or recomposing, and anyone on a hard cut. Before 3.9 every cut and
+// lifter (a strength goal at Level 2 or above) cutting or recomposing (3.14: no longer anyone on a hard cut; the studies
+// behind it are of trained people). Before 3.9 every cut and
 // recomposition got 2.0, so a BMI 35 beginner on 1,810 kcal was asked for 154 g a day, a third of her energy.
 const PROTEIN_RANGE: [number, number] = RULES.r_protein.value;
 const EXPERIENCED_LIFTER_LEVEL = 2;
 const KIDNEY_PROTEIN_PER_KG = 0.8;
 
-export function proteinPerKgFor(weightGoal: WeightGoal, goals: GoalInput[], pace: Pace | undefined): number {
+export function proteinPerKgFor(weightGoal: WeightGoal, goals: GoalInput[]): number {
   const lifter = goals.some((g) => g.kind === 'strength' && levelOf(g) >= EXPERIENCED_LIFTER_LEVEL);
-  const high = (weightGoal === 'cut' && (pace === 'hard' || lifter)) || (weightGoal === 'recomp' && lifter);
-  return high ? PROTEIN_RANGE[1] : PROTEIN_RANGE[0];
+  return lifter && (weightGoal === 'cut' || weightGoal === 'recomp') ? PROTEIN_RANGE[1] : PROTEIN_RANGE[0];
 }
+
+/** The most protein, in g a day, that food (and a daily scoop, when they chose protein powder) brings inside [kcal]. */
+function proteinReachG(input: PlanInput, kcal: number, excluded: Set<string>): number {
+  const { value, scoop } = RULES.r_protein_food_reach;
+  const by = input.budget === 'low' ? value.low : input.diet === 'non_vegetarian' ? value.meat : value.usual;
+  const soya = excluded.has('soy') || !!input.dislikes?.some((x) => /soy/i.test(x)), wheat = excluded.has('wheat');
+  const [small, middle, usual] = by[soya && wheat ? 'neither' : soya ? 'noSoya' : wheat ? 'noWheat' : 'all'];
+  const powder = input.supplements?.includes('protein_powder') && !input.healthFlags?.includes('pregnancy') && !input.conditions?.includes('pregnancy') ? scoop : { kcal: 0, g: 0 };
+  const food = kcal - powder.kcal;
+  const share = (food * (food < 1350 ? small : food < 1600 ? middle : usual)) / 4;
+  if (!input.noStove) return share + powder.g;
+  // Without a stove the portions run out before the calories do, so the limit is in grams.
+  const milk = excluded.has('dairy'), g = RULES.r_protein_food_reach.noStoveG;
+  const most = soya && milk ? g.neither : input.budget === 'low' ? (soya || milk ? g.noSoyaOrMilk : g.low) : soya ? g.noSoya : g.usual;
+  return Math.min(share, most) + powder.g;
+}
+
 // 3.8 (owner request 2026-12-22: a BMI 44 person was given about 240 g). Weijs 2025 works out protein needs in obesity
 // on body weight that does not exceed BMI 30, since full weight counts fat mass that needs little protein. The engine
 // keeps ISSN's g per kg and only changes the weight it multiplies; below BMI 30 nothing changes.
@@ -680,6 +709,8 @@ export function validateInput(raw: unknown): PlanInput {
     equipment: optOneOf('equipment', EQUIPMENT),
     equipmentItems: x.equipmentItems == null ? undefined : textList('equipmentItems', 20, 40),
     supplements: x.supplements == null ? undefined : listOf('supplements', SUPPLEMENTS),
+    budget: optOneOf('budget', BUDGETS),
+    noStove: x.noStove === true ? true : undefined,
     pace: optOneOf('pace', PACES),
     conditions: x.conditions == null ? undefined : listOf('conditions', CONDITIONS),
     trainingDays: x.trainingDays == null ? undefined : weekdays(x.trainingDays),
@@ -1213,9 +1244,18 @@ export function generatePlan(raw: PlanInput): Plan {
 
   // 3.11 (2026-12-25): kidney disease gets the guideline amount until their doctor sets another; before, it got the usual high protein.
   const kidney = input.conditions?.includes('kidney') ?? false;
-  const fullPerKg = kidney ? KIDNEY_PROTEIN_PER_KG : proteinPerKgFor(weightGoal, input.goals, input.pace);
-  const proteinPerKg = input.proteinStep === 'low' && !kidney ? PROTEIN_RANGE[0] : fullPerKg;
+  const excluded = new Set<string>([
+    ...ALWAYS_EXCLUDED,
+    ...DIET_EXCLUDES[input.diet],
+    ...input.restrictions.flatMap((r) => RESTRICTION_EXCLUDES[r]),
+    ...tagsFromWords(input.otherRestrictions ?? []),
+  ]);
   const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
+  const wantedPerKg = kidney ? KIDNEY_PROTEIN_PER_KG : proteinPerKgFor(weightGoal, input.goals);
+  // 3.14: never more than their food can bring, in steps of 0.05 g per kg, and never under the basic allowance.
+  const foodPerKg = Math.max(RULES.r_protein_food_reach.least, Math.floor((proteinReachG(input, energy, excluded) / proteinKg) * 20) / 20);
+  const fullPerKg = Math.min(wantedPerKg, foodPerKg);
+  const proteinPerKg = input.proteinStep === 'low' && !kidney ? Math.min(PROTEIN_RANGE[0], fullPerKg) : fullPerKg;
   const proteinG = Math.round(proteinKg * proteinPerKg);
   if (kidney) {
     findings.push({
@@ -1244,24 +1284,16 @@ export function generatePlan(raw: PlanInput): Plan {
   const [mealMin, mealMax] = RULES.r_protein_meal.value;
   const mealG = Math.min(mealMax, Math.max(mealMin, Math.round(proteinKg * 0.25)));
 
-  const excluded = new Set<string>([
-    ...ALWAYS_EXCLUDED,
-    ...DIET_EXCLUDES[input.diet],
-    ...input.restrictions.flatMap((r) => RESTRICTION_EXCLUDES[r]),
-    ...tagsFromWords(input.otherRestrictions ?? []),
-  ]);
-  // 3.10 (owner request 2026-12-23): a target that food alone will hardly reach is said when the plan is built, not found
-  // out at dinner. Not for a condition where the amount of protein is the doctor's call.
-  const eats = input.diet === 'vegetarian' && excluded.has('dairy') ? 'vegan' : input.diet;
-  const reachRule = eats === 'non_vegetarian' ? null : RULES.r_protein_food_reach.value[eats];
-  const reach = reachRule && Math.floor(Math.min((reachRule.share * energy) / 4, reachRule.most) / 5) * 5;
-  if (reach && proteinG > reach && !input.supplements?.includes('protein_powder') && !medicalHold && !input.healthFlags?.includes('pregnancy') && !input.conditions?.some((c) => c === 'kidney' || c === 'pregnancy')) {
-    const low = Math.round(proteinKg * PROTEIN_RANGE[0]);
+  // 3.10, changed in 3.14: the plan says why its protein is what food can bring, not the full amount for training. Not for a
+  // condition where the amount of protein is the doctor's call.
+  if (fullPerKg < wantedPerKg && !medicalHold && !input.healthFlags?.includes('pregnancy') && !input.conditions?.includes('pregnancy')) {
+    const eats = { vegetarian: 'vegetarian', eggitarian: 'eggitarian', vegan: 'vegan', non_vegetarian: 'non-vegetarian' }[input.diet];
+    const food = Math.round(proteinKg * fullPerKg);
     findings.push({
-      id: 'protein_from_food', level: 'advice', title: `${proteinG} g of protein is a stretch from food alone`,
-      why: `Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, a day of ${input.diet} food with protein in every meal reaches about ${reach} g. ` +
-        (reach >= low ? `Aim for ${low} g first: from there on it supports muscle, and more is a bonus.` : `Take ${reach} g as your target for now, spread over the day.`) +
-        (weightGoal === 'cut' && (input.pace ?? 'balanced') !== 'easy' ? ' An easier pace leaves more room for food.' : '') + ' Ask Levlofit AI how to close the gap with food.',
+      id: 'protein_from_food', level: 'advice', title: `${food} g of protein a day: what your food can bring`,
+      why: `Muscle gain levels off at about ${Math.round(proteinKg * wantedPerKg)} g a day for you. Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, days of ${eats} food bring about ${food} g${input.supplements?.includes('protein_powder') ? ' with your scoop' : ''}, so your meals are planned to that.` +
+        (weightGoal === 'cut' && fullPerKg >= 1.2 ? ` That is still ${fullPerKg > 1.6 ? 'above' : 'inside'} the 1.2 to 1.6 g per kg studied for losing fat.` : '') +
+        (weightGoal === 'cut' && (input.pace ?? 'balanced') !== 'easy' ? ' An easier pace leaves more room for food.' : '') + ' Ask Levlofit AI which foods bring the most protein.',
       source: `${RULES.r_protein.source}; ${RULES.r_protein_food_reach.source}`,
     });
   }
@@ -1323,7 +1355,7 @@ export function generatePlan(raw: PlanInput): Plan {
       },
       proteinPerKg,
       proteinWeightKg: proteinKg < input.weightKg ? proteinKg : null,
-      proteinRangeG: [Math.round(proteinKg * PROTEIN_RANGE[0]), Math.round(proteinKg * PROTEIN_RANGE[1])],
+      proteinRangeG: [Math.round(proteinKg * Math.min(PROTEIN_RANGE[0], fullPerKg)), Math.round(proteinKg * PROTEIN_RANGE[1])],
       ...(proteinPerKg < fullPerKg ? { proteinFullG: Math.round(proteinKg * fullPerKg) } : {}),
       proteinG,
       proteinPerMeal: { grams: mealG, everyHours: [3, 4], mealsToReachTarget: Math.ceil(proteinG / mealG), source: RULES.r_protein_meal.source },
@@ -1407,4 +1439,22 @@ export function buildRoadmap(plan: Plan, rows: LevelRow[], assessed: Set<string>
     intro: `${plan.phase.why} Each step comes from the Levlofit curriculum. You move on by passing its check, not by the calendar.`,
     steps,
   };
+}
+
+/** Lunch and dinner made with no stove, or in under 10 minutes: the app's menu then has fewer protein foods (diet_plan.dart
+ * equipmentOf and canMake). A hostel mess that gives both cooks for them. */
+function noStove(d: Record<string, unknown>): boolean {
+  const list = (d.kitchen_equipment as string[] | null) ?? [], mess = (d.mess_meals as string[] | null) ?? [];
+  if (mess.includes('lunch') && mess.includes('dinner')) return false;
+  if (d.cook_time === 'minimal') return true;
+  if (/stove|\bgas\b|induction|hot ?plate|cook ?top|burner/i.test(String(d.kitchen_other ?? ''))) return false;
+  if (list.length) return !list.includes('stove') && !list.includes('induction');
+  return d.kitchen === 'no_stove' || (!d.kitchen && mess.length > 0);
+}
+/** The food settings that set how much protein food can bring (3.14), from a dietary_profiles row. An own amount under Rs 150
+ * a day is the lowest band, as in the app's menu (diet_plan.dart budgetTier). A column that was not read stays out. */
+export function foodInputs(d: Record<string, unknown> | null | undefined): { budget?: PlanInput['budget']; noStove?: boolean } {
+  if (!d) return {};
+  const tier = d.budget_tier === 'custom' ? (d.budget_max_inr != null && Number(d.budget_max_inr) < 150 ? 'low' : 'medium') : d.budget_tier;
+  return { ...(tier ? { budget: tier as PlanInput['budget'] } : {}), ...('kitchen' in d ? { noStove: noStove(d) } : {}) };
 }

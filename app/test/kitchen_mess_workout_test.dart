@@ -102,8 +102,8 @@ void main() {
     });
 
     test('open to it: a day short of protein gets one scoop, and the day still lands on its calorie target', () {
-      final plain = planWeek(req(protein: 160));
-      final topped = planWeek(req(protein: 160, topUp: true));
+      final plain = planWeek(req(protein: 190));
+      final topped = planWeek(req(protein: 190, topUp: true));
       for (var i = 0; i < 7; i++) {
         final scoop = topped[i].meals.expand((m) => m.items).where((it) => it.unit == 'scoop');
         if (plain[i].check.proteinShare >= minProteinShare) {

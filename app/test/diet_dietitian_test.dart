@@ -54,6 +54,19 @@ void main() {
     'man, vegan': req(2200, 105, vegan, sex: 'male', time: 'night'),
     'man, meat, small budget': req(2300, 112, nonVeg, tier: 1, sex: 'male', time: 'midday'),
   };
+  test('eggs: two a day at most, also for people who avoid dairy and soya, on every budget', () {
+    // Eggs were capped a meal, not a day: such a week once held eight a day (2026-12-27).
+    const eggs = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish'};
+    for (final (excluded, protein) in [(eggs, 135.0), ({...eggs, 'dairy'}, 110.0), ({...eggs, 'dairy', 'soy'}, 110.0)]) {
+      for (final tier in [1, 2]) {
+        for (final (d, day) in planWeek(req(2000, protein, excluded, tier: tier, sex: 'male')).indexed) {
+          expect(day.check.feasible, isTrue, reason: '$excluded, budget $tier, day $d');
+          expect(day.meals.expand((m) => m.items).where((i) => i.code == 'M004').fold(0.0, (s, i) => s + i.grams), lessThanOrEqualTo(100), reason: '$excluded, budget $tier, day $d');
+        }
+      }
+    }
+  });
+
   final weeks = {for (final p in people.entries) p.key: planWeek(p.value)};
   double sum(Iterable<PlanMeal> ms, double Function(PlanItem) f) => ms.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
 
@@ -94,6 +107,15 @@ void main() {
         }
       }
       expect({for (final d in week) for (final m in d.meals) for (final i in m.items) i.code}.length, greaterThanOrEqualTo(25), reason: 'different foods in a week');
+      // The published food amounts the plan is held to: docs/content/NUTRITION_AND_COACHING_EVIDENCE.md.
+      double grams(DayPlan d, bool Function(PlanItem) test) => d.meals.expand((m) => m.items).where(test).fold(0.0, (s, i) => s + i.grams);
+      final eggs = [for (final d in week) grams(d, (i) => i.code == 'M004') / 50];
+      expect(eggs.every((e) => e <= 2), isTrue, reason: 'at most two whole eggs a day: $eggs');
+      expect(eggs.fold(0.0, (a, b) => a + b) / 7, lessThanOrEqualTo(1.3), reason: 'about one whole egg a day over the week: $eggs');
+      for (final (d, day) in week.indexed) {
+        expect(grams(day, (i) => const {'VEGETABLE', 'SALAD', 'FRUIT'}.contains(itemRole(i))), greaterThanOrEqualTo(400), reason: 'WHO: 400 g of vegetables and fruit, day $d');
+        expect(grams(day, (i) => i.unit == 'oil'), lessThanOrEqualTo(30), reason: 'ICMR-NIN: visible fat, day $d');
+      }
     });
   }
 

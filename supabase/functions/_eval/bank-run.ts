@@ -56,7 +56,7 @@ export async function play(talks: Talk[], answer: (a: Asked) => Promise<{ raw: s
       console.log = console.error = () => {};
       let status = 0, body: any = null;
       try {
-        const res = await handler(new Request('http://local/coach-chat', { method: 'POST', body: JSON.stringify({ message: say.say, country: 'IN', localDay: DAY, ...(messages.length ? { threadId: '11111111-1111-1111-1111-111111111111' } : {}), ...(sheet ? { sheet: { week: sheet } } : {}), ...(ids.length ? { today: { day: DAY, ids, restDays } } : {}) }) }));
+        const res = await handler(new Request('http://local/coach-chat', { method: 'POST', body: JSON.stringify({ message: say.say, country: 'IN', localDay: DAY, ...(messages.length ? { threadId: '11111111-1111-1111-1111-111111111111' } : {}), ...(sheet ? { sheet: { week: sheet, ...(talk.meals ? { meals: talk.meals } : {}) } } : {}), ...(ids.length ? { today: { day: DAY, ids, restDays } } : {}) }) }));
         status = res.status;
         body = await res.json().catch(() => null);
       } finally {

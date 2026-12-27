@@ -14,6 +14,47 @@ class _DietScreen extends StatefulWidget {
   State<_DietScreen> createState() => _DietScreenState();
 }
 
+/// For a plan whose protein target comes from the older rule and is out of reach for their food: one tap builds it again from
+/// the same answers. Without it every day would say that it misses the target.
+class OldTargetCard extends StatefulWidget {
+  const OldTargetCard({super.key, required this.onUpdate});
+  final Future<void> Function() onUpdate;
+
+  @override
+  State<OldTargetCard> createState() => _OldTargetCardState();
+}
+
+class _OldTargetCardState extends State<OldTargetCard> {
+  bool _busy = false, _failed = false;
+
+  Future<void> _update() async {
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    try {
+      await widget.onUpdate();
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Your protein target comes from an older rule and asks for more than your food can bring. Update your plan and your meals can reach it. Your answers stay as they are.', style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 10),
+          OutlinedButton(onPressed: _busy ? null : _update, child: Text(_busy ? 'Updating' : 'Update my plan')),
+          if (_failed) ...[
+            const SizedBox(height: 6),
+            Text('Could not update your plan. Check your connection and try again.', style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ]),
+      );
+}
+
 /// Weeks of meal plans already built, shared by every visit to the Diet tab. Keyed by every input that changes
 /// the result (diet_plan.dart weekKey), so a rebuild or a day switch never repeats the search.
 final _weekCache = WeekCache();
@@ -178,7 +219,7 @@ class _DietScreenState extends State<_DietScreen> {
     // No meals for kidney disease: the planner builds up to a protein target, and measured over whole weeks its days ran up
     // to 60% above a kidney limit (2026-12-25). Protein, salt, potassium and phosphate are a renal dietitian's to set.
     if (conditions.contains('kidney')) {
-      coachMealSheet = null;
+      coachMealSheet = coachFoodNote = null;
       return LevelPage(
         tone: LevelTone.food,
         off: 0,
@@ -308,6 +349,7 @@ class _DietScreenState extends State<_DietScreen> {
     final plain = widget.data.plan['medicalHold'] == true ||
         conditions.contains('kidney') || conditions.contains('pregnancy') || ((widget.data.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final ownMicros = {for (final e in edits.values) ...e.micros};
+    coachFoodNote = plain ? null : weekShortNote(week, request);
     // The day shown, for Levlofit AI: each meal's foods with kcal and macros (coach-chat PLANNED MEALS IN THE APP).
     String g1(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
     coachMealSheet = [
@@ -385,7 +427,12 @@ class _DietScreenState extends State<_DietScreen> {
           const SizedBox(height: 4),
           Text('You changed a meal, so ${_nameList(fit.moved)} changed with it. The day still gives you enough.', style: t.bodyMedium),
         ],
-        if (!within) ...[
+        if (oldProteinRule(widget.data.plan['engineVersion']) && week.any((d) => d.check.proteinShare < minProteinShare))
+          OldTargetCard(onUpdate: () async {
+            await supabase.functions.invoke('generate-plan');
+            widget.onChanged();
+          })
+        else if (!within) ...[
           const SizedBox(height: 4),
           Text(changed ? 'With your changes this day lands off your targets. One day does not matter: skip nothing.' : 'This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         ],
@@ -482,7 +529,7 @@ class _DietScreenState extends State<_DietScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              Text('Grams. Fat stays within 30% of your energy, fibre at 25 g or more, and carbs bring the rest.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              Text('Grams. The plan aims for fat within 30% of your energy and 25 g of fibre or more; carbs bring the rest.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               const SizedBox(height: 14),
               HealthyPlateCheck(meals: training?.meals ?? meals),
               if (!plain) ...[

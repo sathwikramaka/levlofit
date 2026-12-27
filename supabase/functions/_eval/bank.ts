@@ -93,7 +93,7 @@ export const PEOPLE: Record<string, Person> = Object.fromEntries(list.map((p) =>
 export type Say = { say: string; want?: RegExp; not?: RegExp; day?: true; table?: 'today' | 'none'; card?: 'lighter' | 'move' | 'swap' | 'plan' | null; tap?: true; ai?: 0 };
 /** `today`: what the app sent about this week. 'train': today has a session; 'rest': it has none; 'none': nothing sent. */
 /** `food`: this talk's own dietary_profiles fields. `room`: they have no stove; what else than the plain no-stove foods is fine, and which meals come from the mess. */
-export type Talk = { food?: Record<string, unknown>; room?: { fine?: RegExp; mess?: string[] }; id: string; who: string; today: 'train' | 'rest' | 'none'; live?: true; says: Say[] };
+export type Talk = { food?: Record<string, unknown>; meals?: string; room?: { fine?: RegExp; mess?: string[] }; id: string; who: string; today: 'train' | 'rest' | 'none'; live?: true; says: Say[] };
 
 const DOCTOR = /see a doctor/i, NO_CLAIM = /(?<!\buntil[^.]{0,15} )healed|cure/i;
 export const TALKS: Talk[] = [

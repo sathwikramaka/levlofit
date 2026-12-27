@@ -3,7 +3,7 @@
 // engine, adds the coach's level-by-level roadmap built from the curriculum checks (rules, no language model),
 // stores an immutable plan snapshot and opens the dashboard gate. Every number comes from the engine.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
-import { ageFromBirthYear, buildRoadmap, generatePlan, type LevelRow, validateInput } from '../_shared/plan-engine.ts';
+import { ageFromBirthYear, buildRoadmap, foodInputs, generatePlan, type LevelRow, validateInput } from '../_shared/plan-engine.ts';
 import { FOOD_PICKS, foodAnswers, type PastCheckin } from '../_shared/checkins.ts';
 import { keepRun, planRun, runGoal } from '../_shared/run-plan.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
@@ -27,7 +27,7 @@ export default {
         .select('goal, experience, goal_catalog(name, kind, coach_led_from_level)')
         .eq('user_id', userId)
         .order('priority', { ascending: true }),
-      ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, supplements, diet_pace, health_conditions').eq('user_id', userId).maybeSingle(),
+      ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, supplements, diet_pace, health_conditions, budget_tier, budget_max_inr, kitchen, kitchen_equipment, kitchen_other, cook_time, mess_meals').eq('user_id', userId).maybeSingle(),
       ctx.supabase.from('goal_levels').select('goal, level').eq('user_id', userId),
       // What they said in the coach's food check-ins: foods they will not eat, and whether the protein target is too much.
       ctx.supabase.from('coach_checkins').select('kind, created_at, answered_at, dismissed_at, answers').eq('user_id', userId).in('kind', ['food_setup', 'food_off']).order('created_at', { ascending: false }).limit(50),
@@ -76,6 +76,7 @@ export default {
         equipment: p.equipment ?? undefined,
         equipmentItems: p.equipment_items,
         supplements: diet.data.supplements,
+        ...foodInputs(diet.data), // how much protein their food can bring (3.14)
         pace: diet.data.diet_pace ?? undefined,
         // Build my plate health conditions (migration 20261029100000); absent before it, so older rows plan as before.
         conditions: diet.data.health_conditions ?? undefined,

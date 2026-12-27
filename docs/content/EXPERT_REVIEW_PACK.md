@@ -1,5 +1,8 @@
 # One hour with an expert
 
+**Optional since 2026-12-27.** The owner decided to rest the rules on published research instead of a review: `NUTRITION_AND_COACHING_EVIDENCE.md`.
+This page stays for the day someone qualified wants to read them.
+
 Prepared 2026-12-27 for the owner to send. **Nothing in Levlofit has been read by a qualified professional**, and no text may
 say so until the table at the end is filled in by one. The long lists stay in `REVIEW_PACKAGES.md`, `HANDBOOK_HIDDEN_REVIEW.md`,
 `HYBRID_TRAINING_REVIEW_PACKAGE.md` and `docs/legal/OUTSTANDING_REVIEWS.md`. This page is the part one person can do in about an hour.
@@ -19,11 +22,11 @@ Who, in this order: **dietitian** (numbers everybody gets), **doctor** (what the
 |---|---|---|
 | 1 | Energy: Mifflin-St Jeor times an activity factor. Losing fat 10, 15 or 20 % below that by pace; building muscle 5, 10 or 15 % above; someone who only wants to weigh more gets 300 to 500 kcal extra |  |
 | 2 | Never below 1,200 kcal for women and 1,500 kcal for men, and never below the estimated resting need |  |
-| 3 | Protein 1.6 g per kg of body weight; 2.2 for an experienced lifter losing fat, or anyone at the fastest pace. From BMI 30 the weight at BMI 30 for that height counts |  |
+| 3 | Protein 1.6 g per kg of body weight; 2.2 for an experienced lifter losing fat. Never more than the person's own food brings inside their calories, and never under 0.85 g per kg (0.8 with kidney disease). From BMI 30 the weight at BMI 30 for that height counts |  |
 | 4 | Kidney disease: 0.8 g of protein per kg until their doctor sets another amount, no planned meals, no creatine |  |
 | 5 | Diabetes, PCOS, thyroid, blood pressure, cholesterol, IBS: calories and protein stay the same, and the app points to a doctor or dietitian |  |
 | 6 | Pregnancy: calories at maintenance, no losing or gaining phase; intensity and heavy lifting only as agreed with the doctor |  |
-| 7 | At most 50 g of dry soya chunks a day, for variety |  |
+| 7 | At most 50 g of dry soya chunks a day, for variety; at most 2 whole eggs a day, usually about one a day over the week |  |
 | 8 | A day may lean on milk, curd, dal, soya, paneer, eggs or chicken, in normal helpings. Beef and pork are never suggested |  |
 | 8a | Planned days are chosen for fibre (25 g or more) and eight vitamins and minerals against the ICMR-NIN 2020 average need of an adult; "Enough" is shown from the average need, not the full allowance. Values are before cooking, and only half of vitamin C and folate is counted for cooked vegetables |  |
 | 8b | Pre-workout meal on training days: fruit, bread, oats, cornflakes or dates with a little milk, under 10 g fat |  |

@@ -181,7 +181,7 @@ Map<String, Food> withDishes(Map<String, Food> foods) => {
 
 /// Most a single portion of a food should reach in one meal, so the solver never asks for a bowl of peanuts; dals,
 /// rajma and chana stop at 2 katoris a meal.
-const _maxPortion = {'hungcurd': 200.0, 'B005': 70.0, 'tofu': 150.0, 'bread': 60.0, 'dates': 45.0, 'almonds': 25.0, 'sesame': 10.0, 'flax': 10.0, 'pumpkinseed': 10.0, 'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 225.0, 'S006': 225.0};
+const _maxPortion = {'hungcurd': 200.0, 'B005': 70.0, 'tofu': 150.0, 'bread': 60.0, 'dates': 45.0, 'almonds': 25.0, 'sesame': 10.0, 'flax': 10.0, 'pumpkinseed': 10.0, 'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 100.0, 'N003': 225.0, 'S006': 225.0};
 
 /// A normal helping of a staple in one meal (owner request 2026-12-26: nobody sits down to 7 rotis or 10 idlis): 4 rotis,
 /// 3 bhakris, 450 g cooked rice, 6 idlis, 3 dosas, 4 chillas or theplas. A day is planned within these first, with the
@@ -610,7 +610,7 @@ final _meals = <_Template>[
     _s(['C033', 'D076', 'C015', 'D036', 'D056', 'beans', 'peas', 'lauki', 'capsicum', 'mushroom', 'sarson', 'pumpkin', 'brinjal', 'curd'], 150, 150, 150, _Scale.fixed),
     // Used only when the day is still short of protein: the densest food the person can eat, within its caps, as a
     // second dinner dish (a katori of dal or soya curry), never as a 5 pm curry.
-    _s(['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true),
+    _s(['X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true), // no eggs: the slot above has them
     _s(['A015'], 0, 0, 100, _Scale.energy, floor: 0), // rice beside the rotis, only on a high-energy day
   ], 0.4),
 ];
@@ -628,6 +628,10 @@ final _preSnack = [
   _s(['bread', 'cornflakes', 'oats', 'dates'], 40, 30, 60, _Scale.energy, floor: 30),
   _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 0),
 ];
+
+/// The same on a day under [_smallDay] kcal, where the bread may be left out: the fruit is enough.
+const _smallDay = 1600;
+final _smallCarb = _s(['bread', 'cornflakes', 'oats', 'dates'], 40, 30, 60, _Scale.energy, floor: 0);
 
 /// The day's templates. [training]: a profiles.training_time on a training day, null on a rest day. Every training day has
 /// a pre-workout meal, and no meal falls into the session or right before it (owner request 2026-12-27).
@@ -707,6 +711,12 @@ double oilGrams(double kcal) => (27 * kcal / 2000).clamp(20.0, 30.0).roundToDoub
 const kcalTolerance = 0.05;
 const minProteinShare = 0.90;
 
+/// A plan from before engine 3.14, whose protein target could ask for more than the person's food brings.
+bool oldProteinRule(Object? engineVersion) {
+  final v = [for (final x in '$engineVersion'.split('.')) int.tryParse(x) ?? -1];
+  return v.length > 1 && v[0] >= 0 && (v[0] < 3 || v[0] == 3 && v[1] < 14);
+}
+
 /// Total fat at or under 30% of energy for adults: WHO guideline on total fat intake (2023) and ICMR-NIN Dietary
 /// Guidelines for Indians (2024). Used only for a guidance message; it never changes the plan or its pass flag.
 const maxFatEnergyShare = 0.30;
@@ -781,6 +791,7 @@ const _plates = 40;
 
 /// Foods nobody minds every day; the others should not come twice a day or two days running.
 const _everyDay = {'L002', 'curd', 'hungcurd', 'A015', 'A019', 'sesame', 'flax', 'pumpkinseed', 'D043', 'T012', 'T006'};
+const _nuts = {'H012', 'almonds', 'sesame', 'flax', 'pumpkinseed'};
 const _mains = {'N003', 'S006', 'L003', 'M004', 'tofu', 'X001'};
 
 /// Foods that count as the same one in a day: one leafy green, one moong.
@@ -789,6 +800,7 @@ String _family(String code) => switch (code) { 'C033' || 'sarson' => 'greens', '
 /// Cooking costs vitamin C and folate. Vegetables and pulses are planned raw or dry, so only half of theirs is counted: a
 /// careful round figure of Levlofit's own, not a lab value.
 double microKept(PlanItem i, String key) =>
+    key == 'calcium_mg' && i.code == 'C033' ? 0.2 : // spinach: the body takes in about a fifth of what it does from milk (Heaney 1988)
     (key == 'vitamin_c_mg' || key == 'folate_ug') && const {'VEGETABLE', 'DAL', 'GRAIN', 'BREAKFAST DISH'}.contains(itemRole(i)) && i.code != 'bread' ? 0.5 : 1;
 
 /// What [meals] give, in the order of [microKeys]. [per100] is a food's values per 100 g; a missing value adds nothing.
@@ -814,7 +826,7 @@ const _stepOf = {'hungcurd': 50.0, 'L003': 25.0, 'N003': 25.0, 'S006': 25.0, 'B0
 /// rice, two rotis or bhakris, one katori of dal, a plate of poha, two idlis, 50 g paneer, 75 g chicken or fish. Slots that start empty
 /// (floor 0) may still leave the food out altogether.
 const _minServing = {
-  'A015': 50.0, 'A019': 60.0, 'A005': 80.0, 'A003': 80.0, 'B021': 30.0, 'B010': 30.0, 'B013': 30.0, 'B020': 35.0, 'B002': 35.0, 'H012': 20.0,
+  'A015': 50.0, 'A019': 60.0, 'A005': 40.0, 'A003': 40.0, 'B021': 30.0, 'B010': 30.0, 'B013': 30.0, 'B020': 35.0, 'B002': 35.0, 'H012': 20.0,
   'oats': 30.0, 'cornflakes': 30.0, 'muesli': 40.0, 'dish:daliya': 40.0, 'dish:poha': 60.0, 'dish:upma': 50.0, 'dish:vermicelli': 50.0, 'dish:idli': 30.0, 'dish:sprouts': 40.0,
   'dish:sattu': 20.0, 'curd': 100.0, 'B005': 35.0, 'hungcurd': 100.0, 'tofu': 75.0, 'bread': 30.0, 'dates': 30.0, 'almonds': 15.0,
   'L003': 50.0, 'N003': 75.0, 'S006': 75.0,
@@ -992,7 +1004,8 @@ PlanItem ownItem({required String code, required String name, required double gr
 /// with less than a twelfth of the need is no help and is left out.
 List<PlanItem> richIn(WeekRequest r, int k) {
   double brings(PlanItem i) => (r.foods[i.code]?.micros[k] ?? 0) * i.grams / 100 * microKept(i, microKeys[k]);
-  return (cookable(r).where((i) => (_catalogue[i.code]?.$2 ?? 1) <= r.tier && brings(i) >= needsOf(r.sex).enough[k] / 12).toList()..sort((a, b) => brings(b).compareTo(brings(a)))).take(3).toList();
+  // Spinach holds calcium the body hardly takes in (Heaney 1988: 5% against 28% from milk), so it is never the calcium tip.
+  return (cookable(r).where((i) => !(i.code == 'C033' && microKeys[k] == 'calcium_mg') && (_catalogue[i.code]?.$2 ?? 1) <= r.tier && brings(i) >= needsOf(r.sex).enough[k] / 12).toList()..sort((a, b) => brings(b).compareTo(brings(a)))).take(3).toList();
 }
 
 /// One kitchen step up or down for a food on the plate: a roti, half a bowl of dal, 25 g of rice.
@@ -1154,13 +1167,15 @@ _Grid _gridSearch(List<_Layer> layers,
     final v = val[at];
     if (v == double.negativeInfinity) continue;
     if (v > ceiling) ceiling = v;
-    // Prefer, in order: protein reached with energy safely inside the band; protein reached; neither. Within a
-    // group, energy closest to the target, then more protein.
+    // Prefer, in order: protein reached with energy safely inside the band; protein reached; the most protein inside the
+    // band; neither. Within the others, energy closest to the target, then more protein. (Until 2026-12-27 a day that could
+    // not reach its protein got the energy closest to the target instead: 42 g where 60 was possible.)
     final k = at ~/ ns;
     final reach = v >= wantProtein;
     final safe = k >= lowFoodKcal && k + n <= b;
-    final group = reach && safe ? 0 : (reach ? 1 : 2);
-    final score = group * 1e9 + (k - (targetFoodKcal - n / 2)).abs() * 1000 - v;
+    final group = reach && safe ? 0 : (reach ? 1 : (safe ? 2 : 3));
+    final off = (k - (targetFoodKcal - n / 2)).abs();
+    final score = group * 1e9 + (group == 2 ? off - v * 1e4 : off * 1000 - v);
     if (score < bestScore) {
       bestScore = score;
       best = at;
@@ -1229,12 +1244,20 @@ DayPlan planDay({
   List<PlanMeal> had = const [],
   double? oilKcalOf,
 }) {
-  final templates = _templates(training);
+  final templates = [
+    for (final t in _templates(training))
+      (oilKcalOf ?? kcal) >= _smallDay ? t : (t.$1, t.$2, [for (final s in t.$3) identical(s, _preSnack[1]) ? _smallCarb : s], t.$4),
+  ];
   final regional = {for (final r in regionsOf(region)) ...regionStaples[r]!};
   bool allowed(String code, int maxTier) => _allowed(foods, code, tier: maxTier, excluded: excluded, custom: custom, soyaCapG: soyaCapG);
   bool ok(String code) => allowed(code, tier);
   // Kitchen and mess (mealCodes): a meal the person makes uses only foods their equipment can make; null = any.
-  final okAt = _mealCheck(ok, mealCodes, skip);
+  final anyMeal = _mealCheck(ok, mealCodes, skip);
+  // Whole eggs in one meal a day, another meal each day, so two eggs (_maxPortion) is the most a day can hold: a day without
+  // dairy and soya once reached eight (2026-12-27).
+  final eggMeals = had.any((m) => m.items.any((i) => i.code == 'M004')) ? const <int>[] : [for (var mi = 0; mi < templates.length; mi++) if (templates[mi].$3.any((s) => s.codes.contains('M004')) && anyMeal(mi, 'M004')) mi];
+  var eggMeal = eggMeals.isEmpty ? -1 : eggMeals[day % eggMeals.length];
+  bool okAt(int mi, String c) => anyMeal(mi, c) && (c != 'M004' || mi == eggMeal);
   double density(Food f) => f.kcal <= 0 ? 0 : f.protein / f.kcal;
 
   DayCheck check(double k, double p, bool hasFood, {double? ceiling, bool hitStepLimit = false, double? fatShare, List<String> fatUnknown = const []}) {
@@ -1475,6 +1498,8 @@ DayPlan planDay({
   if (helping < 1.5) {
     final recent = [for (final d in before.reversed.take(3)) {for (final m in d.meals) for (final i in m.items) i.code}];
     final soyaDays = before.where((d) => d.meals.any((m) => m.items.any((i) => i.code == 'X001'))).length;
+    double gramsOf(Set<String> codes, Iterable<PlanMeal> ms) => ms.expand((m) => m.items).where((i) => codes.contains(i.code)).fold(0.0, (t, i) => t + i.grams);
+    final eggsSoFar = gramsOf(const {'M004'}, before.expand((d) => d.meals)) / 50;
     List<_Pick> plate(int n) {
       final rnd = math.Random(day * 1000 + n), picks = <_Pick>[], used = {for (final m in had) for (final i in m.items) _family(i.code)};
       List<String> keep(List<String> from, bool Function(String) test) {
@@ -1530,6 +1555,9 @@ DayPlan planDay({
         s += codes.where(r.contains).length * (i == 0 ? 0.3 : 0.1);
       }
       if (codes.contains('X001')) s += 0.5 + 0.4 * soyaDays;
+      // About one whole egg a day over the week, and a handful of nuts or seeds a day (docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
+      s += 0.5 * math.max(0.0, eggsSoFar + gramsOf(const {'M004'}, all) / 50 - (before.length + 1));
+      s += 0.6 * math.max(0.0, 1 - gramsOf(_nuts, all) / 30);
       final fat = d.check.fatEnergyShare ?? 0;
       return s + (fat > maxFatEnergyShare ? 2 + (fat - maxFatEnergyShare) * 40 : 0);
     }
@@ -1561,16 +1589,34 @@ DayPlan planDay({
 
   // Neither passed: search every day the planner can show. Its best day is used when it passes; its protein
   // ceiling makes any impossibility statement exact for the planner's rules.
-  final layers = _layers(templates, foods, okAt, soyaCapG);
-  final grid = _gridSearch(layers,
-      budgetKcal: kcal * (1 + kcalTolerance) - oilKcal,
-      soyaCapG: soyaCapG,
-      targetFoodKcal: kcal - oilKcal,
-      lowFoodKcal: kcal * (1 - kcalTolerance) - oilKcal,
-      wantProtein: protein * minProteinShare + 1e-6);
+  // The eggs move to another meal when the day misses its protein with them in this one.
+  var layers = const <_Layer>[];
+  _Grid grid = (ceiling: 0, picks: const [], grams: const [], found: false);
+  for (final m in [eggMeal, ...eggMeals.where((m) => m != eggMeal)]) {
+    eggMeal = m;
+    final l = _layers(templates, foods, okAt, soyaCapG);
+    final g = _gridSearch(l,
+        budgetKcal: kcal * (1 + kcalTolerance) - oilKcal,
+        soyaCapG: soyaCapG,
+        targetFoodKcal: kcal - oilKcal,
+        lowFoodKcal: kcal * (1 - kcalTolerance) - oilKcal,
+        wantProtein: protein * minProteinShare + 1e-6);
+    if (layers.isEmpty || g.ceiling > grid.ceiling) (layers, grid) = (l, g);
+    if (grid.ceiling >= protein * minProteinShare) break;
+  }
   // Null when no template day fits within the energy limit at all: then there is no protein figure to give.
   final ceiling = grid.found ? grid.ceiling : null;
-  final searched = grid.found ? assemble(grid.picks, grid.grams, ceiling: ceiling) : null;
+  var searched = grid.found ? assemble(grid.picks, grid.grams, ceiling: ceiling) : null;
+  // A very small day whose smallest portions do not fit: the closest day above the limit, never one far over it.
+  for (var tol = 0.1; searched == null && tol < 0.35; tol += 0.05) {
+    final g = _gridSearch(layers, budgetKcal: kcal * (1 + tol) - oilKcal, soyaCapG: soyaCapG, targetFoodKcal: kcal - oilKcal, wantProtein: protein * minProteinShare);
+    if (g.found) searched = assemble(g.picks, g.grams, ceiling: null);
+  }
+  if (searched != null && grid.found && searched.check.kcalDeviation.abs() > kcalTolerance) {
+    // It reaches the protein only by passing the energy limit: the most protein inside the limit instead.
+    final g = _gridSearch(layers, budgetKcal: kcal * (1 + kcalTolerance) - oilKcal, soyaCapG: soyaCapG, targetFoodKcal: kcal - oilKcal, lowFoodKcal: kcal * (1 - kcalTolerance) - oilKcal, wantProtein: double.infinity);
+    if (g.found) searched = assemble(g.picks, g.grams, ceiling: ceiling);
+  }
   if (searched != null && searched.check.feasible) {
     // A passing day exists. Vary the week: keep this weekday's rotation food in every slot, freeing slots one
     // at a time (least valued variety first) only while no passing day keeps them. The first passing day
@@ -1618,7 +1664,9 @@ DayPlan planDay({
   }
 
   double miss(DayPlan p) => math.max(p.check.kcalDeviation.abs() / kcalTolerance, (minProteinShare - p.check.proteinShare) / (1 - minProteinShare));
-  final best = [rotation, dense, ?searched].reduce((a, b) => miss(b) < miss(a) ? b : a);
+  // A day inside the energy target comes before one that brings more protein by going over it.
+  final all = [rotation, dense, ?searched], inside = [for (final p in all) if (p.check.kcalDeviation.abs() <= kcalTolerance) p];
+  final best = (inside.isEmpty ? all : inside).reduce((a, b) => miss(b) < miss(a) ? b : a);
 
   // Energy limits of the templates themselves: verified sums of every slot's smallest and largest allowed portion,
   // so "even the smallest/largest portions" is said only when it is true for every day the planner can show.
@@ -2178,7 +2226,7 @@ DayPlan _planOne(WeekRequest r, int day, List<DayPlan> before) {
         enough: needsOf(r.sex).enough,
       );
   final d = plan(r.kcal, r.protein);
-  if (!r.topUpScoop || d.check.proteinShare >= minProteinShare) return d;
+  if (!r.topUpScoop || d.check.feasible) return d;
   final topped = addShake(plan(r.kcal - scoopKcal, r.protein - scoopProtein), 1, kcal: r.kcal, protein: r.protein, plant: r.excluded.contains('dairy'), powder: r.powder);
   return topped.check.proteinShare > d.check.proteinShare ? topped : d;
 }
