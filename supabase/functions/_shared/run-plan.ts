@@ -25,7 +25,6 @@ const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) 
 const startStep = (level: number) => (level <= 0 ? 0 : level === 1 ? 3 : NONSTOP);
 /** Runs a step takes: the week's planned runs, but never fewer than 2 (one run a week moves up every second week) or more than 3. */
 export const runsPerStep = (perWeek: number) => Math.min(3, Math.max(2, perWeek));
-/** The last step for a session length: the longest run stays inside it, and 30 minutes is always reachable. */
 /** The timed 5 km waits until they can run without stopping, and then it is asked for; from 65 the plan's own tests stand. */
 export function testsForRunner(tests: string[], step: number, o: { hurt: boolean; age: number | null }): string[] {
   const out = step < startStep(1) ? tests.filter((t) => t !== 'run_5k')

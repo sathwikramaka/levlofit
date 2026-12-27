@@ -46,7 +46,10 @@ done
 supabase secrets set "MIN_APP_BUILD=${MIN_BUILD:-$BUILD}" --project-ref ndeozgxowggkljluaccz
 
 # GitHub release: the bump committed on its own, the branch pushed (never forced), the live APK attached.
-git add app/pubspec.yaml app/lib/app_version.dart
+# The living documents name the release they describe; without this the checks fail on the bump and on the release tag.
+docs=(docs/product/{PRD,TRD,APP_FLOW,UI_UX_DESIGN_BRIEF,IMPLEMENTATION_PLAN}.md)
+sed -i "s/^\(Last updated: \)[0-9-]*, for release [0-9.]*\./\1$(date +%F), for release $VERSION./" "${docs[@]}"
+git add app/pubspec.yaml app/lib/app_version.dart "${docs[@]}"
 git diff --cached --quiet || git commit -q -m "Release $VERSION (build $BUILD): version bump"
 git push origin HEAD || { echo "Live, but the push was refused (GitHub has commits this branch lacks). Sort that out, then: gh release create v$VERSION ..." >&2; exit 1; }
 PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)

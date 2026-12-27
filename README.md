@@ -72,7 +72,7 @@ Never "free" in app or website copy: the owner may add ads or a subscription lat
 
 ```
 app/                 Flutter app (package name: levlo)
-  lib/               all app code (about 30,000 lines of Dart in 63 files; over 900 tests in test/)
+  lib/               all app code (about 32,000 lines of Dart in 70 files; over 1,000 tests in test/)
   test/              widget and unit tests
   android/           Android project; healthconnect module behind a build flag
   assets/            fonts, sounds, licence notices
@@ -134,7 +134,7 @@ Main app files (entry: `main.dart` -> `auth_screen.dart` -> `onboarding.dart` on
 | Food data | IFCT 2017 (NIN), USDA FoodData Central (CC0) | |
 | Body map | react-native-body-highlighter 3.2.0 outlines (MIT), converted | `tools/convert_body_map.py` |
 | Icons, fonts | Phosphor (MIT), Geist | |
-| CI | GitHub Actions: `ci.yml`, `keep-alive.yml` (pings Supabase every 3 days so the free project does not pause) | |
+| CI | GitHub Actions: `ci.yml`, nightly backups of the database and the photos, a daily health check, a weekly restore drill | |
 
 ```
  Android app (Flutter)
@@ -384,7 +384,7 @@ An 89-chapter book, live in the app since 2026-12-23 (`data/handbook_book/`, one
 
 ## 11. Database
 
-Supabase Postgres, 79 migrations in `supabase/migrations/`, RLS on every user table, owner-only policies, no
+Supabase Postgres, 85 migrations in `supabase/migrations/`, RLS on every user table, owner-only policies, no
 `anon` access to user tables or sequences, `TRUNCATE`, `REFERENCES` and `TRIGGER` revoked from client roles.
 
 | Group | Tables |
@@ -425,7 +425,8 @@ the Supabase dashboard (Account, Access Tokens).
 
 ## 13. Website
 
-`website/` (Next.js 16): home page, `privacy`, `terms`, `delete-account` (Play requirement), `version.json` (the app
+`website/` (Next.js 16): a home page that leads to the download (live check with a first week, a week with the coach, a bad-day plan, a move a
+day; no Handbook, which is only in the app), `privacy`, `terms`, `delete-account` (Play requirement), `version.json` (the app
 checks it once per start for updates). Lint, type check and build run in `verify.sh website`. Privacy text sections
 marked `REVIEW GATE` must stay in step with what the deployed functions do.
 
@@ -435,10 +436,10 @@ marked `REVIEW GATE` must stay in step with what the deployed functions do.
 
 One runner: `bash tools/verify.sh [suite ...]`. With no arguments it runs all suites.
 
-| Suite | Runs | Latest result (2026-12-02) |
+| Suite | Runs | Latest result (2026-12-27; `db` and `handbook` run in CI) |
 |---|---|---|
-| `flutter` | `flutter analyze`, `flutter test` | 781 pass, analyze clean |
-| `functions` | node tests (plan engine, LLM, body check, handbook, research and assessment, coach-chat, delete-account, generate-plan, eval, release docs), offline eval, strict tsc | 300 pass, eval 91/91 strict |
+| `flutter` | `flutter analyze`, `flutter test` | 1,031 pass, analyze clean |
+| `functions` | node tests (plan engine, LLM, body check, handbook, research and assessment, coach-chat, delete-account, generate-plan, eval, release docs), offline eval, strict tsc | pass, eval 249 strict |
 | `deno` | `deno check`, `deno lint`, local smoke | 30/30 |
 | `handbook` | v3 register tests, freshness, migration matches builder | pass |
 | `handbook4` | v4 book tests (structure, registers, review gates) | pass |
@@ -456,19 +457,19 @@ Every release is written up in [docs/release/RELEASE_RECORD.md](docs/release/REL
 [GitHub releases page](https://github.com/sathwikramaka/levlofit/releases); the current state of the work is in
 [docs/product/IMPLEMENTATION_PLAN.md](docs/product/IMPLEMENTATION_PLAN.md).
 
-**Live in production (2026-12-02)**
-- All 67 migrations in `supabase/migrations/` (history is not written, see
+**Live in production (2026-12-27)**
+- All 85 migrations in `supabase/migrations/` (history is not written, see
   [docs/release/MIGRATION_RECONCILIATION.md](docs/release/MIGRATION_RECONCILIATION.md)).
-- Edge Functions: `coach-chat` v57, `generate-plan` v50 (plan engine 3.6.0), `body-check` v27, `send-feedback` v20,
-  `delete-account` v36, all with `verify_jwt` on.
-- The Android app, the website and the web app at `/app/` (Cloudflare Pages), with `MIN_APP_BUILD` set so older builds are
+- Edge Functions `coach-chat`, `generate-plan`, `body-check`, `send-feedback` and `delete-account`, all with `verify_jwt` on;
+  their versions are in the release record.
+- The Android app 1.3.0, the website and the web app at `/app/` (Cloudflare Pages), with `MIN_APP_BUILD` set so older builds are
   told to update.
 
 **Open**
-- Nothing has been checked on a real phone since 1.0.10 (device checklists in `docs/operations/`).
+- The redesigned app has not been checked on a real phone ([steps](docs/operations/PHONE_TEST_2026_12.md)), and nobody outside has used
+  it for a week ([test week](docs/operations/FRIENDS_TEST_WEEK.md)).
 - The Hybrid training content has no coach, physician or dietitian sign-off
   ([review package](docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md)); the Handbook is not clinician-reviewed.
-- Photo backup needs `STORAGE_S3_KEY_ID` and `STORAGE_S3_SECRET` (the nightly job fails until then).
 - Before any revenue: IFCT permission, a paid ExerciseDB plan or own media, written permission for INDB.
 - Google Play (developer account, Data safety form, Health Connect declaration) and iOS (needs a Mac).
 
@@ -490,9 +491,8 @@ Install on a connected phone:
 adb install -r app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-Play Store bundle: `flutter build appbundle --release --dart-define=LEVLOFIT_BACKEND=production` (with the Health
-Connect flag only after the declaration is approved). Without `key.properties` a release build stops on purpose.
-Version: `app/pubspec.yaml` (`1.0.0+1`; split APKs add an ABI offset, arm64 = 2001).
+Play Store bundle: `tools/build_play.sh`, steps in [docs/release/PLAY_RELEASE.md](docs/release/PLAY_RELEASE.md). Without `key.properties` a release build stops on purpose.
+Version: `app/pubspec.yaml` (split APKs add an ABI offset, arm64 = 2000 + build).
 
 ---
 

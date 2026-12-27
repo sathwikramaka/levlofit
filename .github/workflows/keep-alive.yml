@@ -1,11 +1,11 @@
 # Keeps the free-tier Supabase project awake: free projects pause after 7 days without database activity, and the app
-# then stops working for everyone. Every 3 days this reads one row of the public goal catalogue (no user data).
+# then stops working for everyone. Run by hand, this reads one row of the public goal catalogue (no user data).
 # Secret: SUPABASE_DB_URL (same as the daily backup and the health check), so no extra secret is needed.
 name: Keep Supabase awake
 
+# Schedule turned off on 2026-12-23 at the owner's request: the old secrets were never set, so every run failed, and
+# the nightly database backup already reads the database every day. Run it by hand from the Actions tab if needed.
 on:
-  schedule:
-    - cron: "17 6 */3 * *"
   workflow_dispatch:
 
 permissions: {}

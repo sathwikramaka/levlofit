@@ -124,7 +124,7 @@ inference-docs.cerebras.ai/support/rate-limits, help.mistral.ai.
 
 **Not Gemini's free tier.** Its terms (read 2026-12-23) forbid personal information, medical advice and consumer apps, let
 people at Google read the prompts and use them for Google's products. Synthetic tests only.
-GitHub: `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`, and, **not yet set**, `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`.
+GitHub: `SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`, `STORAGE_S3_KEY_ID`, `STORAGE_S3_SECRET`.
 Sign-up bot check (checklist 3.9a): the Cloudflare Turnstile secret key goes only in Supabase Dashboard > Authentication >
 Attack Protection (captcha, provider Turnstile); the public site key is a build variable, `TURNSTILE_SITE_KEY`, for
 tools/build_site.sh. The live site carries the site key, so that script uses it by default (2026-12-25; it was stored nowhere,
@@ -167,10 +167,10 @@ Production changes need the owner's approval each time (`CLAUDE.md`). Migrations
 | Job | Schedule | Failure |
 |---|---|---|
 | `db-backup.yml` | Daily, encrypted, 30 days | GitHub email |
-| `storage-backup.yml` | Daily, encrypted, 30 days. **Fails until the S3 secrets are set** | GitHub email |
+| `storage-backup.yml` | Daily, encrypted, 30 days; green every night since 2026-12-23 | GitHub email |
 | `restore-drill.yml` | Weekly | GitHub email |
 | `ops-health.yml` | Daily, counts only | GitHub email |
-| `keep-alive.yml` | Keeps the free Supabase project and GitHub schedules from pausing | GitHub email |
+| `keep-alive.yml` | By hand only (owner, 2026-12-23): the nightly backup keeps the project active | GitHub email |
 
 Recovery: `docs/operations/BACKUP_RECOVERY_PLAN.md`. The repository is public: logs print counts only, and no real metrics go in docs.
 

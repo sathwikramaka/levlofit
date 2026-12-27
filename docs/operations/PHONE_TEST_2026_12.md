@@ -1,6 +1,6 @@
 # Phone test on your own phone
 
-For the app as it is now (written for 1.2.9, updated 2026-12-27; steps 10 and 11 need the version after it). About 25 minutes on a cheap
+For the app as it is now (1.3.0, 2026-12-27). About 25 minutes on a cheap
 Android phone. Update from the card in the app or from levlofit.pages.dev; your account and data stay. The app works on 64-bit phones
 with Android 8 or newer. The version is under More > Settings, at About.
 
