@@ -104,6 +104,9 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261225200000_foods_fdc_everyday | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: 572 foods before, 578 after, the other 572 unchanged (same hash). Live foods: 509 IFCT, 16 Levlofit home recipes, 53 USDA |
 | 20261225300000_gain_weight_goal | 2026-12-25 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-25: three checks widened and read back; profiles and plan_changes rows unchanged (same hash) |
 | 20261225400000_checkin_reviews | 2026-12-26 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-26: one check widened and read back; coach_checkins rows unchanged (same hash) |
+| 20261227100000_foods_fdc_staples | 2026-12-27 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-27: 578 foods before, 620 after, the other 578 unchanged apart from the two new columns (same hash); 109 foods hold vitamin A or B12 |
+| 20261227200000_powder_none | 2026-12-27 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-27: one check widened and read back; dietary_profiles rows unchanged (same hash) |
+| 20261227300000_sport_sessions | 2026-12-27 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-27: all 16 exercise rows were there already (1,500 before and after, same hash); five kettlebell levels added, other levels and goals unchanged (same hash) |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -225,13 +228,13 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (3), updated 2026-12-27
+## Pending production items (0), updated 2026-12-27
 
-20261227300000_sport_sessions (checklist 3.7bc): not applied. Data only: 16 exercise rows where missing, five kettlebell levels, and `goal_catalog.curriculum` true for kettlebell. Before generate-plan 3.13.0, coach-chat and the app, which logs sets on those exercises.
+20261227300000_sport_sessions (checklist 3.7bc): applied 2026-12-27 (RELEASE_RECORD.md). Data only: 16 exercise rows where missing, five kettlebell levels, and `goal_catalog.curriculum` true for kettlebell. Before generate-plan 3.13.0, coach-chat and the app, which logs sets on those exercises.
 
-20261227100000_foods_fdc_staples (checklist 3.7ba): not applied. Two new nullable columns on foods, 42 USDA foods inserted by code, vitamin A and B12 filled in for the USDA rows and home recipes already there; no delete. Before the app, whose Food page reads the new columns.
+20261227100000_foods_fdc_staples (checklist 3.7ba): applied 2026-12-27 (RELEASE_RECORD.md). Two new nullable columns on foods, 42 USDA foods inserted by code, vitamin A and B12 filled in for the USDA rows and home recipes already there; no delete. Before the app, whose Food page reads the new columns.
 
-20261227200000_powder_none (checklist 3.7bb): not applied. Widens one check, no data. Before the app, which saves the answer at sign-up, and before coach-chat.
+20261227200000_powder_none (checklist 3.7bb): applied 2026-12-27 (RELEASE_RECORD.md). Widens one check, no data. Before the app, which saves the answer at sign-up, and before coach-chat.
 
 20261225400000_checkin_reviews (checklist 3.7az): applied 2026-12-26 (RELEASE_RECORD.md). Widens one check, no data. Before coach-chat, which comes before the app.
 
