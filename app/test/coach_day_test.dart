@@ -15,7 +15,9 @@ void main() {
     expect(eatAdvice(meals, {'dinner'}, at(20)), 'Your planned meals are done for today.');
     expect(eatAdvice(meals, {}, at(23)), isNull);
     expect(eatAdvice(const {}, {}, at(12)), isNull, reason: 'nothing is named that was never planned');
-    expect(eatAdvice(const {'Dinner': 'rice and paneer'}, {}, at(12)), startsWith('Dinner next'), reason: 'lunch at the mess is left out');
+    expect(eatAdvice(const {'Dinner': 'rice and paneer'}, {}, at(12)), startsWith('Dinner later'), reason: 'lunch at the mess comes first');
+    expect(eatAdvice(const {'Evening snack': 'chana', 'Dinner': 'rice'}, {}, at(10)), startsWith('Evening snack later'), reason: 'breakfast and lunch at the mess come first');
+    expect(eatAdvice(const {'Evening snack': 'chana', 'Dinner': 'rice'}, {'breakfast', 'lunch'}, at(14)), startsWith('Evening snack next'));
   });
 
   test('Recover fits the hour; a hold gets rest and no stretching', () {

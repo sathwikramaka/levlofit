@@ -185,8 +185,8 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
-/// Levlofit AI, one tap away on every page of the bar: the robot of the earlier versions, small and still, so it stays out
-/// of the way (owner 2026-12-26: no big "Ask your coach" button).
+/// Levlofit AI, one tap away on every page of the bar: the robot of the earlier versions, small and without words, so it
+/// stays out of the way (owner 2026-12-26: no big "Ask your coach" button); it blinks and looks around (owner 2026-12-27).
 class _CoachButton extends StatelessWidget {
   const _CoachButton({required this.onTap});
   final VoidCallback onTap;
