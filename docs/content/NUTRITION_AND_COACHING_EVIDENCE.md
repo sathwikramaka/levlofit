@@ -49,7 +49,7 @@ So the app keeps 50 g, now says in the chat that it is its own limit, and at 2,0
 **Measured:** 36 planned weeks (vegetarian, vegetarian with eggs, vegan and with meat; three budgets; 1,500, 2,000 and 2,600 kcal). Every day meets its calorie and protein target.
 Vegetables with salad at least 400 g a day, fruit 240 g, oil 20 to 30 g, fat 17 to 30% of energy, never more than 2 eggs. In an earlier run saturated fat was 2 to 7% (estimated from USDA values) and fibre 37 to 71 g.
 
-**The price of the egg limit.** Someone who eats eggs but avoids soya, with a very high protein target (27% of the calories), now gets about 80 to 90% of it from food. Before, six to eight eggs filled that gap. A vegetarian who avoids soya was already in the same place. The app says so on such a day.
+**The price of the egg limit.** Someone who eats eggs but avoids soya, with a very high protein target (27% of the calories), now gets about 77 to 90% of it from food on most calorie levels. Before, six to eight eggs filled that gap. A vegetarian who avoids soya was already in the same place. The app says so on such a day, and with one scoop of protein powder, for those who want it, every measured week reached its target.
 
 **What the plans still do not reach.** At 1,500 kcal there is little room for nuts, and two or three of the eight vitamins and minerals fall short on a typical day.
 A vegan week has no vitamin B12 from food at any calorie level. The app shows both and says what to do about them.

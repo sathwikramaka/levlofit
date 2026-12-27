@@ -1239,7 +1239,7 @@ DayPlan planDay({
   // Whole eggs in one meal a day, another meal each day, so two eggs (_maxPortion) is the most a day can hold: a day without
   // dairy and soya once reached eight (2026-12-27).
   final eggMeals = had.any((m) => m.items.any((i) => i.code == 'M004')) ? const <int>[] : [for (var mi = 0; mi < templates.length; mi++) if (templates[mi].$3.any((s) => s.codes.contains('M004')) && anyMeal(mi, 'M004')) mi];
-  final eggMeal = eggMeals.isEmpty ? -1 : eggMeals[day % eggMeals.length];
+  var eggMeal = eggMeals.isEmpty ? -1 : eggMeals[day % eggMeals.length];
   bool okAt(int mi, String c) => anyMeal(mi, c) && (c != 'M004' || mi == eggMeal);
   double density(Food f) => f.kcal <= 0 ? 0 : f.protein / f.kcal;
 
@@ -1572,13 +1572,21 @@ DayPlan planDay({
 
   // Neither passed: search every day the planner can show. Its best day is used when it passes; its protein
   // ceiling makes any impossibility statement exact for the planner's rules.
-  final layers = _layers(templates, foods, okAt, soyaCapG);
-  final grid = _gridSearch(layers,
-      budgetKcal: kcal * (1 + kcalTolerance) - oilKcal,
-      soyaCapG: soyaCapG,
-      targetFoodKcal: kcal - oilKcal,
-      lowFoodKcal: kcal * (1 - kcalTolerance) - oilKcal,
-      wantProtein: protein * minProteinShare + 1e-6);
+  // The eggs move to another meal when the day misses its protein with them in this one.
+  var layers = const <_Layer>[];
+  _Grid grid = (ceiling: 0, picks: const [], grams: const [], found: false);
+  for (final m in [eggMeal, ...eggMeals.where((m) => m != eggMeal)]) {
+    eggMeal = m;
+    final l = _layers(templates, foods, okAt, soyaCapG);
+    final g = _gridSearch(l,
+        budgetKcal: kcal * (1 + kcalTolerance) - oilKcal,
+        soyaCapG: soyaCapG,
+        targetFoodKcal: kcal - oilKcal,
+        lowFoodKcal: kcal * (1 - kcalTolerance) - oilKcal,
+        wantProtein: protein * minProteinShare + 1e-6);
+    if (layers.isEmpty || g.ceiling > grid.ceiling) (layers, grid) = (l, g);
+    if (grid.ceiling >= protein * minProteinShare) break;
+  }
   // Null when no template day fits within the energy limit at all: then there is no protein figure to give.
   final ceiling = grid.found ? grid.ceiling : null;
   final searched = grid.found ? assemble(grid.picks, grid.grams, ceiling: ceiling) : null;
@@ -2189,7 +2197,7 @@ DayPlan _planOne(WeekRequest r, int day, List<DayPlan> before) {
         enough: needsOf(r.sex).enough,
       );
   final d = plan(r.kcal, r.protein);
-  if (!r.topUpScoop || d.check.proteinShare >= minProteinShare) return d;
+  if (!r.topUpScoop || d.check.feasible) return d;
   final topped = addShake(plan(r.kcal - scoopKcal, r.protein - scoopProtein), 1, kcal: r.kcal, protein: r.protein, plant: r.excluded.contains('dairy'), powder: r.powder);
   return topped.check.proteinShare > d.check.proteinShare ? topped : d;
 }
