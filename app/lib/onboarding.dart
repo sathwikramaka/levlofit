@@ -120,7 +120,7 @@ const _equipmentItems = [
 const _minuteOptions = [20, 30, 45, 60, 75, 90];
 
 /// "Strength + running" (hybrid training, owner decision 2026-12-02): Strength as the main goal and Running as the second,
-/// both ordinary catalogue goals. The plan engine gives a beginner one easy run a week beside the strength (3.6).
+/// both ordinary catalogue goals. The plan engine gives a beginner two of each (3.13).
 const strengthRunningGoals = ['strength', 'running'];
 
 /// True when [goals] (main goal first) already is the Strength + running pair, with nothing else asked for.
@@ -136,7 +136,7 @@ const mainGoals = <MainGoal>[
   (title: 'Gain weight', what: 'For when you are thin and want to weigh more: clearly more food each day, and lifting so part of it is muscle.', goals: ['bodybuilding'], weight: 'gain'),
   (title: 'Lose fat, gain muscle', what: 'Both slowly, at about the same weight. It works best when you are new to lifting.', goals: ['bodybuilding'], weight: 'recomp'),
   (title: 'Get stronger', what: 'Lift heavier, step by step.', goals: ['strength'], weight: null),
-  (title: 'Strength + running', what: 'Lift and run in one week. Strength leads, with an easy run beside it.', goals: strengthRunningGoals, weight: null),
+  (title: 'Strength + running', what: 'Lift and run in one week. It starts small, and both grow with you.', goals: strengthRunningGoals, weight: null),
   (title: 'Get fit and healthy', what: 'Move well, feel better, more energy. No weight target.', goals: ['general'], weight: 'general'),
   (title: 'Keep my weight', what: 'Stay where you are and get fitter and stronger.', goals: ['general'], weight: 'maintain'),
 ];
@@ -149,6 +149,10 @@ MainGoal? mainGoalOf(List<String> goals, String? weight) {
   }
   return null;
 }
+
+/// Goals the app no longer offers, because it cannot train them properly: yoga and mobility need someone who sees the pose, HYROX needs
+/// sleds and a SkiErg, functional fitness is a class (owner request 2026-12-27). Someone who already has one keeps it and its sessions.
+const retiredGoals = {'yoga', 'mobility', 'hyrox', 'functional_fitness'};
 
 /// Names of the goals the tiles use, for when the list of sports could not load.
 const _tileNames = {'general': 'General fitness', 'bodybuilding': 'Muscle building', 'strength': 'Strength', 'running': 'Running'};
@@ -217,7 +221,6 @@ class _OnboardingState extends State<Onboarding> {
   List<_Goal>? _catalog;
   bool _catalogFailed = false;
   final _scroll = ScrollController();
-  final _search = TextEditingController();
   final _name = TextEditingController();
   final _birthYear = TextEditingController();
   final _height = TextEditingController();
@@ -322,7 +325,7 @@ class _OnboardingState extends State<Onboarding> {
 
   @override
   void dispose() {
-    for (final c in [_feet, _inches, _name, _birthYear, _height, _weight, _otherInput, _search, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
+    for (final c in [_feet, _inches, _name, _birthYear, _height, _weight, _otherInput, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
       c.dispose();
     }
     _scroll.dispose();
@@ -419,7 +422,6 @@ class _OnboardingState extends State<Onboarding> {
       setState(() {
         _step = _steps[_index + 1];
         _asked = false;
-        _search.clear();
       });
       _toTop();
       if (_step == _Step.assess && _assessTurns.isEmpty && _assessLevels == null) _assessSend(null);
@@ -689,7 +691,6 @@ class _OnboardingState extends State<Onboarding> {
     setState(() {
       _step = _steps[_index - 1];
       _error = null;
-      _search.clear();
     });
     _toTop();
   }
@@ -859,7 +860,7 @@ class _OnboardingState extends State<Onboarding> {
     );
   }
 
-  /// Searchable goal catalog, grouped by category in catalog order.
+  /// The goal catalog, grouped by category in catalog order.
   List<Widget> _goalList(BuildContext context, {required String? header, required Set<String> exclude, required Widget Function(_Goal) tileFor}) {
     final catalog = _catalog;
     if (catalog == null) {
@@ -872,20 +873,9 @@ class _OnboardingState extends State<Onboarding> {
           const LinearProgressIndicator(minHeight: 4),
       ];
     }
-    final q = _search.text.trim().toLowerCase();
-    final shown = catalog.where((g) => !exclude.contains(g.id) && (q.isEmpty || g.name.toLowerCase().contains(q) || g.category.toLowerCase().contains(q)));
+    final shown = catalog.where((g) => !exclude.contains(g.id) && (!retiredGoals.contains(g.id) || widget.initialGoals.contains(g.id)));
     final widgets = <Widget>[
       if (header != null) ...[Text(header, style: Theme.of(context).textTheme.bodyMedium), const SizedBox(height: 12)],
-      TextField(
-        controller: _search,
-        onChanged: (_) => setState(() {}),
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Search ${catalog.length} sports and activities',
-          prefixIcon: const Icon(LvIcons.magnifyingGlass, size: 20),
-          suffixIcon: q.isEmpty ? null : IconButton(tooltip: 'Clear search', icon: const Icon(LvIcons.x, size: 18), onPressed: () => setState(_search.clear)),
-        ),
-      ),
     ];
     String? category;
     for (final g in shown) {
@@ -894,9 +884,6 @@ class _OnboardingState extends State<Onboarding> {
         widgets.addAll([const SizedBox(height: 20), Text(category, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 10)]);
       }
       widgets.addAll([tileFor(g), const SizedBox(height: 10)]);
-    }
-    if (shown.isEmpty) {
-      widgets.addAll([const SizedBox(height: 20), Text('Nothing matches "$q". Try a shorter word.', style: Theme.of(context).textTheme.bodySmall)]);
     }
     return widgets;
   }

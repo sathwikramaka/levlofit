@@ -118,7 +118,8 @@ test('every combination of 1 to 6 goals x every days-per-week: fits the days, ev
         assert.ok(plan.goals.filter((p) => p.status === 'queued').every((p) => p.sessionsPerWeek === 0 && p.addOnBlocksPerWeek === 0 && p.unlockWhen), label);
         assert.ok(plan.goals.filter((p) => p.status === 'active').length <= 3, label);
         // Foundation: only the main goal, plus (3.6) the first endurance extra beside a strength main goal.
-        const hybridRun = CATALOG.find((c) => c.goal === ids[0])!.kind === 'strength' && ids.slice(1).some((id) => CATALOG.find((c) => c.goal === id)!.kind === 'endurance');
+        const kindOf = (id: string) => CATALOG.find((c) => c.goal === id)!.kind, other = { strength: 'endurance', endurance: 'strength' }[kindOf(ids[0]) as string];
+        const hybridRun = !!other && ids.slice(1).some((id) => kindOf(id) === other);
         if (experience === 'none') assert.equal(plan.goals.filter((p) => p.status === 'active').length, hybridRun ? 2 : 1, label);
         assert.ok(plan.goals[0].sessionsPerWeek >= Math.min(2, cap), label);
         const strength = plan.goals.filter((p) => p.kind === 'strength').reduce((s, p) => s + p.sessionsPerWeek, 0);
@@ -264,9 +265,9 @@ test('validateInput: 2.0 fields validated and round-tripped', () => {
 test('3.0 level first: no basics means a foundation phase with only the main goal', () => {
   const plan = generatePlan({ ...base, goals: ['strength', 'running', 'yoga'].map((id) => g(id, 'none')), daysPerWeek: 5 });
   assert.equal(plan.phase.id, 'foundation');
-  // 3.6: Running, an endurance extra, trains as one easy session beside beginner strength; yoga still waits.
+  // 3.13: strength and running side by side, two and two; yoga still waits.
   assert.deepEqual(plan.goals.map((p) => p.status), ['active', 'active', 'queued']);
-  assert.equal(plan.goals[1].sessionsPerWeek, 1);
+  assert.deepEqual(plan.goals.slice(0, 2).map((x) => x.sessionsPerWeek), [2, 2]);
   assert.equal(plan.goals[2].unlockWhen, 'Strength reaches Level 3');
   assert.ok(plan.review.some((f) => f.id === 'goals_queued' && f.level === 'change'));
   assert.equal(plan.trainingDaysPerWeek, plan.goals[0].sessionsPerWeek + plan.goals[1].sessionsPerWeek + plan.extraStrengthSessions);
@@ -289,25 +290,30 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
   assert.equal(both.nutrition.energyKcal, 2600);
 });
 
-test('3.6 strength plus running: a beginner gets one easy run, kept to the main goal rule otherwise', () => {
+test('3.13 strength plus running: a beginner trains both, two and two, and only then the usual rule', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.12.0');
+  assert.equal(p.engineVersion, '3.13.0');
   assert.equal(p.phase.id, 'foundation');
-  assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 3], ['active', 1]]); // one run even at a high running level
+  assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 2], ['active', 2]]); // the lower of the two levels sets the week
   assert.equal(p.trainingDaysPerWeek, 4);
   const f = finding(p, 'hybrid_run');
   assert.equal(f?.level, 'info');
   assert.match(f!.source, /WHO/);
   assert.match(f!.source, /21694556/);
-  assert.match(p.phase.why, /one easy run/);
+  assert.match(p.phase.why, /strength and easy running side by side/);
+  assert.match(f!.why, /2 strength sessions and 2 easy runs/);
   assert.ok(!p.review.some((x) => x.id === 'goals_queued'));
   // WHO two strength days still hold on a 3-day week: strength gives up a day, the run stays.
   const three = run(3);
   assert.deepEqual(three.goals.map((x) => x.sessionsPerWeek), [2, 1]);
   assert.equal(three.trainingDaysPerWeek, 3);
-  // Running as the main goal, a non-strength main goal, or a medical flag: no bypass.
-  assert.equal(finding(generatePlan({ ...base, goals: [g('running', 'none'), g('strength', 'none')] }), 'hybrid_run'), undefined);
+  // The same with running as the main goal. Another kind of main goal, or a medical flag: no bypass.
+  const runner = generatePlan({ ...base, daysPerWeek: 3, goals: [g('running', 'none'), g('strength', 'none')] });
+  assert.deepEqual([runner.goals.map((x) => x.sessionsPerWeek), runner.strengthAddOns], [[2, 1], 1]);
+  assert.ok(finding(runner, 'hybrid_run'));
+  // On two days strength keeps both and the run follows one of them.
+  assert.deepEqual(run(2).goals.map((x) => [x.sessionsPerWeek, x.addOnBlocksPerWeek]), [[2, 0], [0, 1]]);
   assert.equal(generatePlan({ ...base, goals: [g('yoga', 'none'), g('running', 'none')] }).goals[1].status, 'queued');
   const held = run(5, { healthFlags: ['dizziness'] });
   assert.equal(held.goals[1].status, 'queued');
@@ -318,8 +324,17 @@ test('3.6 strength plus running: a beginner gets one easy run, kept to the main 
   assert.equal(finding(l2, 'hybrid_run'), undefined);
 });
 
+test('3.13 the hybrid week grows with the lower of the two levels', () => {
+  const split = (goal: string, lift: number, run: number, days?: number) => generatePlan({ ...base, daysPerWeek: days, goals: [{ ...g(goal), currentLevel: lift }, { ...g('running'), currentLevel: run }] }).goals.map((x) => x.sessionsPerWeek);
+  assert.deepEqual([split('strength', 0, 0), split('strength', 1, 1), split('strength', 2, 2), split('strength', 3, 3), split('strength', 5, 1)], [[2, 2], [3, 2], [3, 2], [3, 3], [3, 2]]);
+  assert.deepEqual([3, 4, 5, 6].map((d) => split('strength', 3, 3, d)), [[2, 1], [2, 2], [3, 2], [3, 3]]);
+  assert.deepEqual(split('bodybuilding', 3, 3, 6), [4, 2]);
+  // A third active goal: the usual priority model.
+  assert.equal(generatePlan({ ...base, goals: [{ ...g('strength'), currentLevel: 3 }, { ...g('running'), currentLevel: 3 }, g('mobility')] }).goals.filter((x) => x.status === 'active').length, 3);
+});
+
 test('3.0 extras unlock one at a time as the main goal levels up; the assessed level wins', () => {
-  const goals = (lvl: number) => ['running', 'strength', 'yoga', 'mobility'].map((id, i) => ({ ...g(id, 'none'), ...(i === 0 ? { currentLevel: lvl } : {}) }));
+  const goals = (lvl: number) => ['running', 'hyrox', 'yoga', 'mobility'].map((id, i) => ({ ...g(id, 'none'), ...(i === 0 ? { currentLevel: lvl } : {}) }));
   const active = (lvl: number) => generatePlan({ ...base, goals: goals(lvl) }).goals.filter((p) => p.status === 'active').length;
   assert.equal(active(1), 1);
   assert.equal(active(2), 2);

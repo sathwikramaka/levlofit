@@ -51,6 +51,7 @@ class _RunScreenState extends State<RunScreen> {
   Timer? _tick;
 
   int get _elapsed => (_banked + (_started == null ? 0 : widget.now().difference(_started!).inSeconds)).clamp(0, _total);
+  bool get _hasFast => widget.run.easy > 0;
   bool get _begun => _started != null || _banked > 0;
 
   @override
@@ -96,10 +97,10 @@ class _RunScreenState extends State<RunScreen> {
     setState(() {});
   }
 
-  /// Two buzzes to run, one to walk, so it can be told apart without looking.
+  /// Two buzzes to run (or run fast), one to walk (or run easy again), so it can be told apart without looking.
   void _cue() {
     HapticFeedback.heavyImpact();
-    if (_index < _parts.length && _parts[_index].kind == RunPart.run) {
+    if (_index < _parts.length && _parts[_index].kind == (_hasFast ? RunPart.fast : RunPart.run)) {
       Timer(const Duration(milliseconds: 250), HapticFeedback.heavyImpact);
     }
     if (_wp.sounds) Reminders.chime();
@@ -118,7 +119,7 @@ class _RunScreenState extends State<RunScreen> {
   void _skip() {
     final at = runAt(_parts, _elapsed);
     if (at.index >= _parts.length) return;
-    if (_parts[at.index].kind == RunPart.run && at.left > 10) _skipped = true;
+    if ((_parts[at.index].kind == RunPart.run || _parts[at.index].kind == RunPart.fast) && at.left > 10) _skipped = true;
     setState(() {
       _banked = _elapsed + at.left;
       if (_started != null) _started = widget.now();
@@ -166,7 +167,7 @@ class _RunScreenState extends State<RunScreen> {
 
   static String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
-  String _name(Part p) => switch (p.kind) { RunPart.warmUp => 'Walk to warm up', RunPart.run => 'Run', RunPart.walk => 'Walk', RunPart.coolDown => 'Walk to cool down' };
+  String _name(Part p) => switch (p.kind) { RunPart.warmUp => 'Walk to warm up', RunPart.run => _hasFast ? 'Run easy' : 'Run', RunPart.fast => 'Run faster', RunPart.walk => 'Walk', RunPart.coolDown => 'Walk to cool down' };
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +175,7 @@ class _RunScreenState extends State<RunScreen> {
     final muted = t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final at = runAt(_parts, _elapsed), i = at.index.clamp(0, _parts.length - 1), part = _parts[i];
     final next = i + 1 < _parts.length ? _parts[i + 1] : null;
-    final running = part.kind == RunPart.run;
+    final fast = part.kind == RunPart.fast, running = part.kind == RunPart.run || fast;
     final tone = running && _begun ? LevelTone.today : LevelTone.train; // orange to run, dark to walk: seen at arm's length
     return PopScope(
       canPop: !_begun,
@@ -189,10 +190,12 @@ class _RunScreenState extends State<RunScreen> {
             padding: const EdgeInsets.only(right: 4),
             child: IconButton(tooltip: 'Back', color: tone.ink, icon: const Icon(LvIcons.arrowLeft, size: 22), onPressed: _leave),
           ),
-          kicker: !_begun ? 'Your run today' : (widget.run.times > 1 && part.nth > 0 && part.kind != RunPart.coolDown ? 'Run ${part.nth} of ${widget.run.times}' : (_started == null ? 'Paused' : '')),
+          kicker: !_begun ? 'Your run today' : (widget.run.times > 1 && part.nth > 0 && part.kind != RunPart.coolDown ? '${_hasFast ? 'Fast part' : 'Run'} ${part.nth} of ${widget.run.times}' : (_started == null ? 'Paused' : '')),
           title: _begun ? _name(part) : runShape(widget.run),
           subtitle: !_begun
-              ? 'Five minutes of walking first. A sound and a buzz tell you when to run and when to walk.'
+              ? 'Five minutes of walking first. A sound and a buzz tell you when to ${_hasFast ? 'speed up and when to ease off' : 'run and when to walk'}.'
+              : fast
+                  ? '${fastPace(widget.run)[0].toUpperCase()}${fastPace(widget.run).substring(1)}.'
               : running
                   ? 'Easy pace. You should be able to say a full sentence.'
                   : part.kind == RunPart.walk
@@ -228,7 +231,7 @@ class _RunScreenState extends State<RunScreen> {
               Text('${_clock(_total - _elapsed)} left in all.', style: muted),
               const SizedBox(height: 18),
             ],
-            Text('Too fast to talk is too fast. Slow down, or walk: that is part of the plan.', style: t.bodyMedium),
+            Text(_hasFast ? 'If you cannot hold a fast part to its end, start the next one slower. Between them, run easy enough to talk, or walk.' : 'Too fast to talk is too fast. Slow down, or walk: that is part of the plan.', style: t.bodyMedium),
             const SizedBox(height: 10),
             Text('Stop for chest pain, dizziness or a sharp pain, and get help if it does not pass.', style: t.bodyMedium),
             const SizedBox(height: 10),

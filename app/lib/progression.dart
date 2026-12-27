@@ -45,7 +45,7 @@ const veryHardRpe = 9;
 DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Notes for today's session from earlier sessions (any order; today's own log is ignored).
-List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run = false}) {
+List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run = false, bool fast = false}) {
   final day = _date(today);
   final past = history.where((s) => _date(s.day).isBefore(day)).toList()..sort((a, b) => b.day.compareTo(a.day));
   if (past.isEmpty) return const [];
@@ -61,7 +61,7 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run =
   if (gap > longBreakDays) {
     out.add((kind: AdviceKind.returning, text: 'Your last session was $gap days ago. Start lighter than last time and build back up over the next sessions.'));
   } else if ((last.rpe ?? 0) >= veryHardRpe) {
-    out.add((kind: AdviceKind.hardLast, text: 'Your last session felt very hard (${last.rpe} out of 10). ${run ? 'Take this run slowly, and walk whenever you need to.' : 'Keep the same weights today rather than adding.'}'));
+    out.add((kind: AdviceKind.hardLast, text: 'Your last session felt very hard (${last.rpe} out of 10). ${fast ? 'Run the fast parts only if your legs feel ready. Taking the whole run easy is a good choice too.' : run ? 'Take this run slowly, and walk whenever you need to.' : 'Keep the same weights today rather than adding.'}'));
   }
   return out;
 }
@@ -123,14 +123,16 @@ SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter 
 /// next ([next], "That is 2 of 3 this week. Next: Strength on Friday."). [best]: today's new best, "Squat, 40 kg × 11"; [day] turns
 /// the plain lines, so two sessions in a row never end the same way. By the rules of [sessionAdvice], so today and next time never disagree. [light]: a
 /// doctor's hold, a pregnancy or recent pain; [lighter]: a lighter or short session by choice; [run]: a planned run, where easy is
-/// the aim and there are no weights to keep; [cut]: that run ended early.
-String sessionWords({int? rpe, Pain? pain, String? best, bool light = false, bool lighter = false, bool run = false, bool cut = false, String? next, int day = 0}) => [
+/// the aim and there are no weights to keep; [fast]: one with fast parts, which may feel hard; [cut]: that run ended early.
+String sessionWords({int? rpe, Pain? pain, String? best, bool light = false, bool lighter = false, bool run = false, bool fast = false, bool cut = false, String? next, int day = 0}) => [
       if (pain == Pain.stopped)
         'You stopped because of pain, and that was right. Rest that area, and leave out any move that hurts it.'
       else if (pain == Pain.mild)
         'Some soreness, noted. If it comes back in the same move, leave that move out and tell me.'
       else if (light)
         'Done, and light is right for now.'
+      else if (fast && !cut)
+        (rpe ?? 0) >= 10 ? 'That took everything. Start the fast parts a little slower next time, so the last one is as good as the first.' : 'The hard run of the week is done. Keep the others easy, so you are ready for the next one.'
       else if (run && (rpe ?? 0) >= veryHardRpe)
         'That was a very hard run. Go slower next time: when you cannot talk, it is too fast.'
       else if (cut)

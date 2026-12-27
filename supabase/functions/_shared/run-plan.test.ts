@@ -1,23 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { keepRun, type LoggedRun, LONGEST, NONSTOP, planRun, RUN_PLAN_FROM, RUN_STEPS, runFor, runStart, runState, runWords, testsForRunner } from './run-plan.ts';
+import { FAST_RUNS, fastRun, keepRun, type LoggedRun, LONGEST, NONSTOP, planRun, RUN_PLAN_FROM, RUN_STEPS, runFor, runStart, runState, runWords, testsForRunner } from './run-plan.ts';
 
-type Case = { name: string; level: number; perWeek: number; minutes: number; held?: boolean; today: string; runs: [string, number, boolean?, boolean?][]; // day, effort, stopped by pain, cut short
-  step: number; done: number; words: string };
+type Case = { name: string; level: number; perWeek: number; minutes: number; held?: boolean; quick?: boolean; today: string; runs: [string, number, boolean?, boolean?, boolean?][]; // day, effort, stopped by pain, cut short, fast parts
+  step: number; done: number; fast?: number; words: string };
 const place = (runs: LoggedRun[], today: string, o: { level: number; perWeek: number; sessionMinutes: number; held?: boolean }) => {
-  const { step, done } = runState(runStart(o.level, RUN_PLAN_FROM), runs, today, o);
-  return { step, done };
+  const { step, done, fast } = runState(runStart(o.level, RUN_PLAN_FROM), runs, today, o);
+  return { step, done, fast: fast! };
 };
-const shared = JSON.parse(readFileSync(new URL('./run-plan.cases.json', import.meta.url), 'utf8')) as { from: string; steps: number[][]; longest: number[]; cases: Case[] };
+const shared = JSON.parse(readFileSync(new URL('./run-plan.cases.json', import.meta.url), 'utf8')) as { from: string; steps: number[][]; longest: number[]; fast: number[][]; cases: Case[] };
 test('running plan: the ladder both sides are checked against', () => {
-  assert.deepEqual([shared.from, shared.steps, shared.longest], [RUN_PLAN_FROM, RUN_STEPS.map((s) => [s.run, s.walk, s.times]), LONGEST]);
+  assert.deepEqual([shared.from, shared.steps, shared.longest, shared.fast], [RUN_PLAN_FROM, RUN_STEPS.map((s) => [s.run, s.walk, s.times]), LONGEST, FAST_RUNS.map((s) => [s.run, s.walk, s.times, s.easy])]);
 });
 for (const c of shared.cases) {
   test(`running plan: ${c.name}`, () => {
-    const p = place(c.runs.map(([day, rpe, stopped, short]) => ({ day, rpe, stopped: stopped ?? false, short })), c.today, { level: c.level, perWeek: c.perWeek, sessionMinutes: c.minutes, held: c.held });
-    assert.deepEqual(p, { step: c.step, done: c.done });
-    assert.equal(runWords(runFor(p, c.perWeek)), c.words);
+    const p = place(c.runs.map(([day, rpe, stopped, short, fast]) => ({ day, rpe, stopped: stopped ?? false, short, fast })), c.today, { level: c.level, perWeek: c.perWeek, sessionMinutes: c.minutes, held: c.held });
+    assert.deepEqual(p, { step: c.step, done: c.done, fast: c.fast ?? 0 });
+    assert.equal(runWords(runFor(p, c.perWeek, c.quick ? p.fast : null)), c.words);
   });
 }
 
@@ -27,6 +27,15 @@ test('running plan: no step adds more than about a third of running time, and no
     if (i) assert.ok((s.run * s.times) / (RUN_STEPS[i - 1].run * RUN_STEPS[i - 1].times) <= 1.34, `step ${i}`);
   });
   LONGEST.forEach((m, i) => assert.ok(!i || m / LONGEST[i - 1] <= 1.1 + 1e-9, `${m} min`));
+});
+
+test('running plan: a run with fast parts is 30 minutes in all, at most 18 of them fast, and the last two take turns', () => {
+  FAST_RUNS.forEach((s, i) => {
+    assert.ok(s.easy >= 600 && s.easy + s.run * s.times + s.walk * (s.times - 1) < 1800, `run ${i}`);
+    assert.ok(s.run * s.times <= 1080, `run ${i}`);
+  });
+  assert.deepEqual([8, 9, 10].map((n) => fastRun(n).times), [4, 1, 4]);
+  assert.equal(planRun({ goals: [{ goal: 'running', kind: 'endurance', startLevel: 2, sessionsPerWeek: 2 }] }, [], '2027-01-04', { sessionMinutes: 45, easyOnly: true })!.quick, null);
 });
 
 test('running plan: a new runner with three easy runs a week reaches 30 minutes in 10 weeks and an hour in 18', () => {
@@ -47,13 +56,13 @@ test('running plan: a rebuilt plan carries on where the runner is, and a new lev
   const at = (p: Record<string, unknown>, today: string, more: typeof runs = []) => planRun(p, [...runs, ...more], today, { sessionMinutes: 45 })!;
   const now = at(plan({}), '2027-01-12');
   assert.deepEqual([now.step, now.done], [1, 1]);
-  const { perWeek: _, ...kept } = now;
+  const { perWeek: _, quick: _q, ...kept } = now;
   const later = [{ day: '2027-01-13', goal: 'running', rpe: 5, notes: null }];
   assert.deepEqual([at(plan({ run: kept }), '2027-01-14', later).step, at(plan({ run: kept }), '2027-01-14', later).done], [1, 2]);
   assert.deepEqual(at(plan({ run: kept }), '2027-01-14', later), at(plan({}), '2027-01-14', later));
   assert.equal(planRun({ goals: [{ goal: 'strength', kind: 'strength', sessionsPerWeek: 3 }] }, runs, '2027-01-12', { sessionMinutes: 45 }), null);
   // Rebuilt in the middle of a three week break: three steps back in all, not once for each rebuild.
-  const high = plan({ startLevel: 2 }), mid = at(high, '2027-01-26'), { perWeek: __, ...paused } = mid;
+  const high = plan({ startLevel: 2 }), mid = at(high, '2027-01-26'), { perWeek: __, quick: _r, ...paused } = mid;
   assert.equal(mid.step, NONSTOP - 1);
   assert.equal(at(plan({ startLevel: 2, run: paused }), '2027-02-01').step, NONSTOP - 1);
 });

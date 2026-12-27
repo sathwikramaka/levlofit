@@ -50,7 +50,7 @@ are kept current with every change.
 
 | Area | What the person gets |
 |---|---|
-| Onboarding | Name, goals (12 in the catalogue: muscle building, strength, powerlifting, aesthetic physique, calisthenics, general fitness, functional fitness, HYROX, kettlebell training, running, mobility, yoga; one main goal plus extras), experience per goal, body numbers and body type (including skinny-fat), body goal, schedule, health screen, equipment, allergies, diet type, monthly food budget, regional food, supplements, then a **level check** chat with Levlofit AI before the plan is built |
+| Onboarding | Name, goals (muscle building, strength, powerlifting, aesthetic physique, calisthenics, general fitness, kettlebell training, running, strength + running; one main goal plus extras), experience per goal, body numbers and body type (including skinny-fat), body goal, schedule, health screen, equipment, allergies, diet type, monthly food budget, regional food, supplements, then a **level check** chat with Levlofit AI before the plan is built |
 | Plan | Weekly sessions per goal, level-first (Level 0-1 trains the main goal only, plus one easy run a week when Running is a goal beside Strength), energy and protein targets, findings that change unsafe choices (for example cutting while underweight), an AI roadmap |
 | Hybrid training | A page under More: your strength and running week, a balance card, and research lines each tagged cited, experts differ, limited evidence or Levlofit tip, with full citations. One tap adds running or strength to your goals. Not reviewed by coaches or a doctor yet |
 | Workout | Today's session with exercise animations, sets, rest timer, logging, level checks to move up, swaps, lighter days, moving a session |

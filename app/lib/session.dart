@@ -762,8 +762,8 @@ DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? session
 }
 
 /// What a session's row remembers beside its numbers: the pain answer, and a run cut [short], which does not move the running plan on.
-String? sessionNotes(Pain? pain, {bool short = false}) {
-  final n = [if (pain != null) painNote(pain), if (short) runShortNote].join('; ');
+String? sessionNotes(Pain? pain, {bool short = false, bool fast = false}) {
+  final n = [if (pain != null) painNote(pain), if (short) runShortNote else if (fast) runFastNote].join('; ');
   return n.isEmpty ? null : n;
 }
 
@@ -1219,7 +1219,7 @@ class _SessionScreenState extends State<SessionScreen> {
         for (final r in rows)
           (day: DateTime.parse(r['performed_on'] as String), rpe: r['rpe'] as int?, pain: painFromNotes(r['notes'] as String?)),
       ];
-      if (mounted) setState(() => _advice = sessionAdvice(history, DateTime.now(), run: widget.run != null));
+      if (mounted) setState(() => _advice = sessionAdvice(history, DateTime.now(), run: widget.run != null, fast: (widget.run?.easy ?? 0) > 0));
     } catch (_) {
       // No notes without history.
     }
@@ -1425,7 +1425,7 @@ class _SessionScreenState extends State<SessionScreen> {
   /// What the running plan must know about this session, on the same line as the pain answer.
   String? _notes(Pain? pain) {
     final short = widget.run != null && (widget.lighter || _runCut || (_doneSets > 0 && (_ticked[_run] ?? 0) == 0));
-    return sessionNotes(pain, short: short);
+    return sessionNotes(pain, short: short, fast: (widget.run?.easy ?? 0) > 0);
   }
 
   Future<bool> _saveNotes(String notes) => _saveSaid({'notes': notes});
@@ -1595,7 +1595,7 @@ class _SessionScreenState extends State<SessionScreen> {
             builder: (_) => SessionRecap(
               title: widget.title,
               totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, groupOf: (id) => moveGuide[id]?.group),
-              words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, run: widget.run != null, cut: _runCut, next: [?widget.next, ?nextRun].join(' '), day: DateTime.now().difference(DateTime(2026)).inDays),
+              words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, run: widget.run != null, fast: (widget.run?.easy ?? 0) > 0, cut: _runCut, next: [?widget.next, ?nextRun].join(' '), day: DateTime.now().difference(DateTime(2026)).inDays),
             ),
           ),
         );

@@ -10,6 +10,7 @@ void main() {
   test('the ladder is the one the server uses', () {
     expect([for (final s in runSteps) [s.run, s.walk, s.times]], shared['steps']);
     expect(longestRuns, shared['longest']);
+    expect([for (final s in fastRuns) [s.run, s.walk, s.times, s.easy]], shared['fast']);
     expect(runPlanFrom, shared['from']);
   });
 
@@ -18,11 +19,11 @@ void main() {
     test('running plan: ${c['name']}', () {
       final runs = [
         for (final r in (c['runs'] as List).cast<List<dynamic>>())
-          (day: r[0] as String, rpe: r[1] as int?, stopped: r.length > 2 && r[2] == true, short: r.length > 3 && r[3] == true),
+          (day: r[0] as String, rpe: r[1] as int?, stopped: r.length > 2 && r[2] == true, short: r.length > 3 && r[3] == true, fast: r.length > 4 && r[4] == true),
       ];
       final s = runState(runStart(c['level'] as int, runPlanFrom, c['perWeek'] as int), runs, c['today'] as String, sessionMinutes: c['minutes'] as int, held: c['held'] == true);
-      expect((s.step, s.done), (c['step'], c['done']));
-      expect(runWords(runFor((step: s.step, done: s.done), s.perWeek)), c['words']);
+      expect((s.step, s.done, s.fast), (c['step'], c['done'], c['fast'] ?? 0));
+      expect(runWords(runFor((step: s.step, done: s.done), s.perWeek, quick: c['quick'] == true ? s.fast : null)), c['words']);
     });
   }
 
@@ -69,9 +70,20 @@ void main() {
     expect(runParts(runSteps[nonstop]).length, 3);
   });
 
+  test('a run with fast parts is 30 minutes of running, easy and fast in turn', () {
+    for (final s in fastRuns) {
+      final parts = runParts(s);
+      expect(parts.fold(0, (n, p) => n + p.seconds), 300 + 1800 + 180);
+      expect(parts.where((p) => p.kind == RunPart.fast).length, s.times);
+      expect(parts.every((p) => p.seconds > 0), isTrue);
+      expect(parts[1].kind, RunPart.run);
+    }
+    expect(roughKm(fastRuns.first), 'about 3.5 to 4.5 km');
+  });
+
   test('the distance is a rough range that grows with the plan', () {
     expect(roughKm(runSteps[0]), 'about 1.5 to 2 km');
     expect(roughKm(runSteps[nonstop]), 'about 3.5 to 4.5 km');
-    expect(roughKm((run: 3600, walk: 0, times: 1)), 'about 7 to 9 km');
+    expect(roughKm((run: 3600, walk: 0, times: 1, easy: 0)), 'about 7 to 9 km');
   });
 }

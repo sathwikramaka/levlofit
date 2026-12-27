@@ -5,6 +5,8 @@
 // Not reviewed by coaches, a physician or a dietitian yet: the screen says so. Never write "approved" here until
 // docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md has a signed record.
 
+import 'run_plan.dart' show longestRuns, nonstop;
+
 /// How well a line is backed: [cited] by the named sources, [contested] where they disagree, [limited] when it rests on
 /// one trial or a small body of work, [tip] when it is Levlofit's own practical advice.
 enum Evidence {
@@ -44,6 +46,11 @@ const hybridCitations = <String, Citation>{
   'roberts2021': (short: 'ACSM, Roberts 2021', full: 'Roberts WO et al. ACSM expert consensus statement on exertional heat illness: recognition, management, and return to activity. Curr Sports Med Rep 2021;20(9):470-484. doi:10.1249/JSR.0000000000000878'),
   'tainio2016': (short: 'Tainio 2016', full: 'Tainio M et al. Can air pollution negate the health benefits of cycling and walking? Prev Med 2016;87:233-236. doi:10.1016/j.ypmed.2016.02.002'),
   'burke2011': (short: 'Burke 2011', full: 'Burke LM, Hawley JA, Wong SH, Jeukendrup AE. Carbohydrates for training and competition. J Sports Sci 2011;29(Suppl 1):S17-S27. doi:10.1080/02640414.2011.585473'),
+  'huiberts2024': (short: 'Huiberts 2024', full: 'Huiberts RO et al. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024. doi:10.1007/s40279-023-01943-9'),
+  'llanoslagos2024': (short: 'Llanos-Lagos 2024', full: 'Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners\' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024. doi:10.1007/s40279-024-02018-z'),
+  'eihara2022': (short: 'Eihara 2022', full: 'Eihara Y et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis. Sports Med Open 2022. doi:10.1186/s40798-022-00511-1'),
+  'carvalho2022': (short: 'de Carvalho e Silva 2022', full: 'de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med Open 2022. doi:10.1186/s40798-022-00497-w'),
+  'frandsen2025': (short: 'Schuster Brandt Frandsen 2025', full: 'Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025. doi:10.1136/bjsports-2024-109380'),
   'riebe2015': (short: 'ACSM, Riebe 2015', full: 'Riebe D et al. Updating ACSM\'s recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479. doi:10.1249/MSS.0000000000000664'),
 };
 
@@ -62,6 +69,12 @@ const hybridResearch = <HybridRule>[
     refs: ['schumann2022', 'lundberg2022', 'wilson2012'],
   ),
   (
+    title: 'If anything slows, it is the legs',
+    body: 'Across 59 studies, adding cardio blunted leg strength gains in men but not in women, and made no difference to upper-body strength in either. That is why your plan keeps hard runs away from leg work.',
+    evidence: Evidence.cited,
+    refs: ['huiberts2024'],
+  ),
+  (
     title: 'Lift first, then run',
     body: 'When both fall on one day, lifting first gave slightly bigger lower-body strength gains in two reviews, one pooling 10 trials. Order made no difference to aerobic gains. The effect is small.',
     evidence: Evidence.cited,
@@ -75,9 +88,9 @@ const hybridResearch = <HybridRule>[
   ),
   (
     title: 'Lifting helps your running',
-    body: 'In trained runners, adding strength training improved running economy and distance performance; reviewers suggest 2 to 3 strength sessions a week. These studies did not test first-time runners.',
+    body: 'In trained runners, adding strength training improved running economy and distance performance; reviewers suggest 2 to 3 strength sessions a week. These studies did not test first-time runners. Heavy lifting did the most for running economy, so your main lifts get heavier as your level goes up.',
     evidence: Evidence.cited,
-    refs: ['blagrove2018', 'berryman2018'],
+    refs: ['blagrove2018', 'berryman2018', 'llanoslagos2024', 'eihara2022'],
   ),
   (
     title: 'Sleep and food do the building',
@@ -114,6 +127,18 @@ const hybridTips = <HybridRule>[
     refs: ['buist2008', 'nielsen2014'],
   ),
   (
+    title: 'Let the long run grow slowly',
+    body: 'In 5,205 runners, overuse injuries were more common when one run was over 10% longer than the longest of the past 30 days. Your long run grows by no more than that. It lowers a risk; it does not remove it.',
+    evidence: Evidence.tip,
+    refs: ['frandsen2025'],
+  ),
+  (
+    title: 'Fast running on fresh legs',
+    body: 'After lifting, runners are sorer and tire sooner in hard efforts, while easy runs change little. So the run with fast parts comes after a rest day where your week allows, and runs after lifting stay easy.',
+    evidence: Evidence.tip,
+    refs: ['carvalho2022'],
+  ),
+  (
     title: 'Keep hard days apart',
     body: 'Put a hard leg day and your longest run on different days, and lift and run on separate days when your week allows.',
     evidence: Evidence.tip,
@@ -138,6 +163,40 @@ const hybridTips = <HybridRule>[
     refs: [],
   ),
 ];
+
+/// The way from a first week to strong on both. Coaching rules: no study tests weekly layouts by level, and the page says so. The
+/// weeks are the plan engine's (hybridSplit), the runs the running plan's (run_plan.dart).
+typedef HybridStage = ({String title, String week, String lift, String run, String next});
+const hybridStages = <HybridStage>[
+  (
+    title: 'Start: learn both',
+    week: '2 strength sessions and 2 easy runs, with a third strength session from Level 1.',
+    lift: 'The basic lifts, 2 sets of 8 to 12, stopping well before your limit.',
+    run: 'Run a minute, walk two. Small steps up to 30 minutes without stopping.',
+    next: 'Strength Level 2, and 30 minutes of running without stopping.',
+  ),
+  (
+    title: 'Build: more of both',
+    week: '3 strength sessions and 2 runs.',
+    lift: '3 sets of 8 to 12, and more weight each time every set is full.',
+    run: 'One run has short fast parts, the other grows a little longer.',
+    next: 'Strength Level 3, and a longest run of 45 minutes.',
+  ),
+  (
+    title: 'Perform: strong and fast',
+    week: '3 strength sessions and up to 3 runs, when your running is at Level 3 too.',
+    lift: 'Heavy main lifts, 3 to 6 reps, and lighter work around them.',
+    run: 'One hard run, one easy, one long, up to 90 minutes if your days allow.',
+    next: 'For a race or a lifting meet, work with a coach who sees you train.',
+  ),
+];
+
+/// Which of [hybridStages] someone is in: the slower of the two sides sets it. [runStep] is the place in the running plan.
+int hybridStageOf(int strengthLevel, int? runStep) {
+  final run = runStep ?? 0;
+  if (strengthLevel < 2 || run < nonstop) return 0;
+  return strengthLevel < 3 || longestRuns[run - nonstop] < 45 ? 1 : 2;
+}
 
 /// Safety, shown last on the screen.
 const hybridSafety = <HybridRule>[

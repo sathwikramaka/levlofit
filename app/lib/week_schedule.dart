@@ -101,6 +101,20 @@ int _hardPairs(List<int> days, List<Json> order) {
   return pairs;
 }
 
+/// The week's first run is the one that can have fast parts (run_plan.dart), so it wants fresh legs: worst right after a hard day, next
+/// best right before one. Only with two runs or more a week, as one run stays easy.
+int _runCost(List<int> days, List<Json> order) {
+  final runs = [for (final (i, d) in days.indexed) if (goalKind(order[i]) == 'endurance') d];
+  if (runs.length < 2) return 0;
+  final hardOn = {for (final (i, d) in days.indexed) if (_isHard(order[i])) d};
+  final d = runs.first;
+  final pairs = runs.where((d) => runs.contains(d == 7 ? 1 : d + 1)).length; // legs and bones want a day between runs too
+  return (hardOn.contains(d == 1 ? 7 : d - 1) ? 2 : 0) + (hardOn.contains(d == 7 ? 1 : d + 1) ? 1 : 0) + pairs * 3;
+}
+
+/// Back-to-back hard days first, then the runs.
+int _recoveryCost(List<int> days, List<Json> order) => _hardPairs(days, order) * 30 + _runCost(days, order);
+
 int _sameGoalPairs(List<int> days, List<Json> order) {
   var pairs = 0;
   for (var i = 1; i < days.length; i++) {
@@ -109,17 +123,17 @@ int _sameGoalPairs(List<int> days, List<Json> order) {
   return pairs;
 }
 
-/// Orders [queue] over [days] with the fewest back-to-back hard days, then the fewest back-to-back repeats of a
-/// goal. Ties keep the round-robin order (primary goal first), so the result is stable for the same plan.
+/// Orders [queue] over [days] with the fewest back-to-back hard days, then fresh legs for the week's first run, then the
+/// fewest back-to-back repeats of a goal. Ties keep the round-robin order (primary goal first), so the result is stable for the same plan.
 List<Json> _arrange(List<int> days, List<Json> queue) {
   var best = queue;
-  var bestCost = (_hardPairs(days, queue), _sameGoalPairs(days, queue));
+  var bestCost = (_recoveryCost(days, queue), _sameGoalPairs(days, queue));
   final seen = <String>{};
   void search(List<Json> picked, List<Json> rest) {
     if (rest.isEmpty) {
       final key = picked.map((s) => s['goal']).join('|');
       if (!seen.add(key)) return;
-      final cost = (_hardPairs(days, picked), _sameGoalPairs(days, picked));
+      final cost = (_recoveryCost(days, picked), _sameGoalPairs(days, picked));
       if (cost.$1 < bestCost.$1 || (cost.$1 == bestCost.$1 && cost.$2 < bestCost.$2)) {
         best = picked;
         bestCost = cost;
@@ -145,7 +159,7 @@ List<List<int>> _daySets(int n, [int from = 1, List<int> picked = const []]) =>
 /// mobility) can sit between hard ones, so a mixed week can have fewer back-to-back hard days than the usual
 /// [weekPattern] gives: a beginner's three strength days and one run fell on Thursday and Friday back to back, while
 /// Monday, Tuesday, Wednesday and Friday leave none. The pattern stays unless another set of days has strictly fewer such
-/// pairs (with the best order of the sessions on each); among the better sets the one nearest the pattern wins, then the
+/// pairs, or as many and fresher legs for the first run (with the best order of the sessions on each); among the better sets the one nearest the pattern wins, then the
 /// earliest, so a plan moves as little as it can. A week of only hard sessions, or only light ones, keeps the pattern
 /// (the usual Monday, Tuesday, Thursday, Friday split): no light session can break the pairs up. Weekdays the person
 /// chose are never moved (see [trainingDaysFor]).
@@ -154,7 +168,7 @@ List<int> _daysForQueue(List<Json> queue) {
   final pattern = weekPattern[n]!;
   final sessions = queue.take(n).toList();
   if (sessions.every(_isHard) || !sessions.any(_isHard)) return pattern;
-  int cost(List<int> days) => _hardPairs(days, _arrange(days, sessions));
+  int cost(List<int> days) => _recoveryCost(days, _arrange(days, sessions));
   int distance(List<int> days) => [for (final (i, d) in days.indexed) (d - pattern[i]).abs()].fold(0, (a, b) => a + b);
   var best = pattern, bestCost = cost(pattern);
   for (final days in _daySets(n)) {

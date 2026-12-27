@@ -283,11 +283,11 @@ function soreAnswer(message: string, sheet: string | null, today: string, change
 
 // The moves the app keeps with a care note for that joint (the third column of moveLoads in app/lib/session.dart; a test compares them).
 export const CARE: Record<Area, string[]> = {
-  knee: ['Squat', 'Goblet squat', 'Lunge', 'Split squat', 'Step-up', 'Run', 'High knees'],
-  ankle: ['Lunge', 'Step-up', 'Run', 'Calf raise', 'High knees'],
-  wrist: ['Incline push-up', 'Shoulder press', 'Overhead press', 'Dip', 'Loaded carry', 'Bench press', 'Dumbbell bench press', 'Standing row', 'Inverted row', 'Dumbbell incline bench press', 'Dumbbell biceps curl', 'Dumbbell seated triceps extension'],
-  shoulder: ['Burpee', 'Mountain climber', 'Push-up', 'Incline push-up', 'Bench press', 'Dumbbell bench press', 'Pulldown', 'Standing row', 'Inverted row', 'Side bridge', 'Dumbbell incline bench press', 'Dumbbell lateral raise', 'Dumbbell seated triceps extension', 'Close-grip push-up'],
-  lowerBack: ['Squat', 'Loaded carry', 'Hanging leg raise', 'Dumbbell row'],
+  knee: ['Squat', 'Goblet squat', 'Lunge', 'Split squat', 'Step-up', 'Run', 'High knees', 'Kettlebell goblet squat', 'Front squat'],
+  ankle: ['Lunge', 'Step-up', 'Run', 'Calf raise', 'High knees', 'Pistol squat'],
+  wrist: ['Incline push-up', 'Shoulder press', 'Overhead press', 'Dip', 'Loaded carry', 'Bench press', 'Dumbbell bench press', 'Standing row', 'Inverted row', 'Dumbbell incline bench press', 'Dumbbell biceps curl', 'Dumbbell seated triceps extension', 'Kettlebell floor press', 'Kettlebell overhead press', 'Weighted dip', 'Close-grip bench press'],
+  shoulder: ['Burpee', 'Mountain climber', 'Push-up', 'Incline push-up', 'Bench press', 'Dumbbell bench press', 'Pulldown', 'Standing row', 'Inverted row', 'Side bridge', 'Dumbbell incline bench press', 'Dumbbell lateral raise', 'Dumbbell seated triceps extension', 'Close-grip push-up', 'Kettlebell floor press', 'Kettlebell clean', 'Decline push-up', 'L-sit', 'Close-grip bench press'],
+  lowerBack: ['Squat', 'Loaded carry', 'Hanging leg raise', 'Dumbbell row', 'Kettlebell row', 'One-leg glute bridge', 'Front squat'],
 };
 // The Workout tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
 export const listName = (n: string) => n.toLowerCase().replace(/ \(loaded\)$| against a wall$|^bodyweight (?=standing row$)/, '');

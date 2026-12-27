@@ -264,7 +264,8 @@ String? _nextRun(_Data data, WeekPlan week, DateTime today, int? rpe, String? no
 
 /// The running plan: the run now, what comes next and when, and the whole way in steps.
 class _RunPlanCard extends StatelessWidget {
-  const _RunPlanCard(this.state);
+  const _RunPlanCard(this.state, {this.easyOnly = false});
+  final bool easyOnly; // see _easyOnly
   final RunState state;
 
   @override
@@ -272,7 +273,7 @@ class _RunPlanCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
-    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek), weeks = weeksToNonstop(s);
+    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek, quick: easyOnly ? null : s.fast), weeks = weeksToNonstop(s);
     final top = s.step >= nonstop + longestRuns.length - 1;
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -284,7 +285,7 @@ class _RunPlanCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           top
-              ? 'You run an hour without stopping. Keep it, or set a new goal with the coach.'
+              ? 'You run ${longestRuns.last} minutes without stopping. Keep it, or set a new goal with the coach.'
               : s.done >= need
                   ? 'All $need runs of this step are done. The next step comes a week after the first one.'
                   : '${s.done} of $need runs done at this step. Then it gets a little longer.',
@@ -317,8 +318,13 @@ class _RunPlanCard extends StatelessWidget {
                 style: t.bodyMedium?.copyWith(fontWeight: s.step > nonstop ? FontWeight.w700 : null),
               ),
             ),
+            if (!easyOnly && s.perWeek >= 2)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Text('From 30 minutes on, one run a week also gets fast parts: short bursts first, then a brisk pace, then hard minutes. All other running stays easy.', style: t.bodyMedium),
+              ),
             const SizedBox(height: 6),
-            Text('A run that felt very hard is repeated. After pain or two weeks away the plan goes back a step or more. These steps are Levlofit\'s own, built to grow slowly; no plan can promise you no injury.', style: muted),
+            Text('An easy run that felt very hard is repeated. After pain or two weeks away the plan goes back a step or more. These steps are Levlofit\'s own, built to grow slowly; no plan can promise you no injury.', style: muted),
           ],
         ),
       ]),
@@ -508,7 +514,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         ),
         const SizedBox(height: 14),
         if (s != null) ...[
-          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
@@ -516,7 +522,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],
-        if (_runOn(data, today) case final run?) _RunPlanCard(run),
+        if (_runOn(data, today) case final run?) _RunPlanCard(run, easyOnly: _easyOnly(data)),
         for (final a in week.addOns) Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(addOnLine(a), style: t.bodyMedium)),
         for (final n in week.notices) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(n, style: muted)),
         if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday), days: week.days, monday: monday, since: joinedDay()) case final b?) ...[
@@ -613,7 +619,10 @@ class _LinkRow extends StatelessWidget {
 /// The moves that aim for other reps than 8 to 12 in this plan (session.dart planReps). Heavy sets of few reps wait on a doctor's
 /// hold, in a pregnancy, after recent pain, on a lighter day, and from 65 on.
 Map<String, Reps> _repsFor(_Data data, {bool lighter = false}) => planReps(data.plan['goals'] as List?,
-    light: lighter || _keepLight(data) || data.plan['medicalHold'] == true || DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000) >= 65);
+    light: lighter || _easyOnly(data));
+
+/// No heavy sets of few reps and no fast running: a doctor's hold, a pregnancy, recent pain, or 65 and over.
+bool _easyOnly(_Data data) => _keepLight(data) || DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000) >= 65;
 
 /// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
 RunState? _runOn(_Data data, DateTime day) {
@@ -625,7 +634,7 @@ RunState? _runOn(_Data data, DateTime day) {
 RunStep? _runOf(_Data data, _Json goal, DateTime day, {bool lighter = false, bool short = false}) {
   if (goal['goal'] != runGoal(data.plan)?['goal']) return null;
   final s = _runOn(data, day);
-  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek));
+  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek, quick: _easyOnly(data) ? null : s.fast));
 }
 
 /// Minutes of a day's session: the setting, or on a run day what the planned run really takes with its walks, the other moves and

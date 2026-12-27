@@ -138,7 +138,7 @@ class _CalendarScreenState extends State<_CalendarScreen> {
       if (answer == null) return null;
       await supabase
           .from('workout_logs')
-          .update({'rpe': answer.rpe, 'notes': sessionNotes(answer.pain, short: ((row?['notes'] as String?) ?? '').contains(runShortNote)), 'duration_min': answer.minutes})
+          .update({'rpe': answer.rpe, 'notes': sessionNotes(answer.pain, short: ((row?['notes'] as String?) ?? '').contains(runShortNote), fast: ((row?['notes'] as String?) ?? '').contains(runFastNote)), 'duration_min': answer.minutes})
           .eq('user_id', _uid)
           .eq('performed_on', _iso(day));
       await dropKeptWorkout(_uid, _iso(day)); // what the phone kept is now the older answer

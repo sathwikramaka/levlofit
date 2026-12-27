@@ -310,7 +310,7 @@ export function reviewResult(kind: ReviewKind, f: CheckinFacts, a: Record<string
   const also = blocked && fix !== blocked && !falling && a.obstacle !== 'tired' ? blocked : '';
   const cut = took?.id === 'fewer_days', plan = typeof took?.profile?.days_per_week === 'number' ? took.profile.days_per_week : smaller ? n - 1 : n, fewer = smaller && !cut ? `Your plan now has ${plan} ${plan === 1 ? 'day' : 'days'} a week; you can add the day back any time.` : '';
   const count = `${plan} ${plan === 1 ? 'session' : 'sessions'}${took?.lighterWeek ? ', all of them light' : ''}`;
-  const next = `Next week: ${count}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.${f.run && !own && !took?.lighterWeek ? ` Your next run: ${runWords(runFor(f.run, f.run.perWeek)).replace(/^R/, 'r')}.` : ''}`;
+  const next = `Next week: ${count}${way && !noFood(f) ? ', and your weight on 2 or 3 mornings' : ''}.${f.run && !own && !took?.lighterWeek ? ` Your next run: ${runWords(runFor(f.run, f.run.perWeek, f.run.quick)).replace(/^R/, 'r')}.` : ''}`;
   return {
     note: [[win, kept], [hurt || took || win.startsWith('Your weight') ? '' : weightLine(f, pct, low, top)], [fewer, fix, also], [chosen, a.coaching === 'much' ? 'Then I ask less: two questions in our weekly look back.' : a.coaching === 'not_me' ? 'Then I ask you again what this is about, in the next days, and start from there.' : ''], [a.obstacle === 'pain' ? '' : next]].map((l) => l.filter(Boolean).join(' ')).filter(Boolean).join('\n'), // a line each: the app shows them one after the other
     focus: own ? null : [`${count[0].toUpperCase()}${count.slice(1)}.`, chosen || blocked || (took || a.hunger === 'high' || a.appetite === 'too_much' ? '' : fix)].filter(Boolean).join(' '),

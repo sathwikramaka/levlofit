@@ -123,7 +123,7 @@ export interface CheckinFacts {
   heightCm?: number | null;
   planKg?: number | null; // the weight the plan was built from
   runLevel?: number; // the running goal's level in the plan
-  run?: (RunState & { perWeek: number }) | null; // the running plan's place today (run-plan.ts); null without a run, and on a doctor's hold or a pregnancy
+  run?: (RunState & { perWeek: number; quick?: number | null }) | null; // the running plan's place today (run-plan.ts); null without a run, and on a doctor's hold or a pregnancy
   plansDeload?: boolean; // the plan asks for lighter weeks (Level 2 and above)
 }
 
@@ -136,7 +136,7 @@ const dayOf = (at: string) => (at.length === 10 ? at : new Date(ms(at) + 5.5 * 3
 const daysBetween = (a: string, b: string) => Math.round((ms(dayOf(b)) - ms(dayOf(a))) / DAY_MS);
 const PAIN = /pain: (mild|stopped)/;
 /** Nothing may push: pain stopped a session in the last 7 days, or soreness or pain in 2 of the last 3. Once is normal. The app's painLately (progression.dart). */
-function painLately(f: CheckinFacts): boolean {
+export function painLately(f: Pick<CheckinFacts, 'workouts' | 'today'>): boolean {
   const past = [...f.workouts].sort((a, b) => b.day.localeCompare(a.day)), week = (w: { day: string }) => daysBetween(w.day, f.today) <= 7;
   const sore = past.slice(0, 3).filter((w) => PAIN.test(w.notes ?? ''));
   return past.some((w) => /pain: stopped/.test(w.notes ?? '') && week(w)) || (sore.length >= 2 && week(sore[0]));
@@ -800,7 +800,7 @@ export function testLevel(test: string, value: number, variant: string | null, s
 // Which tests place which goals (plan-engine TEST_TABLE forGoals); plank and chair stands place any goal without its own test.
 const GOAL_TESTS: Record<string, string[]> = {
   strength: ['pushup_max', 'pullup_max', 'squat_bw_ctrl'], general: ['pushup_max', 'run_5k'], calisthenics: ['pushup_max', 'pullup_max'],
-  bodybuilding: ['pushup_max'], aesthetic: ['pushup_max'], running: ['run_5k'], hyrox: ['run_5k'], powerlifting: ['squat_bw_ctrl', 'pushup_max'],
+  bodybuilding: ['pushup_max'], aesthetic: ['pushup_max'], running: ['run_5k'], hyrox: ['run_5k'], powerlifting: ['squat_bw_ctrl', 'pushup_max'], kettlebell: ['squat_bw_ctrl', 'pushup_max'],
 };
 export const MAX_TEST_LEVEL = 3; // as the goal_levels policy allows for anything but a passed level check
 
@@ -1176,7 +1176,7 @@ export function coachBrief(i: {
     lastDay ? `Last logged session: ${lastDay} (${daysBetween(lastDay, f.today)} days ago).` : 'No session logged yet.',
     ...(i.weights === false ? [] : [pct === null ? `Weight trend: not enough weigh-ins (${pts.length} in 6 weeks).` : `Weight trend: ${pct >= 0 ? '+' : ''}${Math.round(pct * 100) / 100}% of body weight a week (${pts.length} weigh-ins).`]),
     `Food diary: ${food14.length} of the last 14 days logged.`,
-    ...(f.run ? [`Running plan: the next run is "${runWords(runFor(f.run, f.run.perWeek))}". Runs are planned in time, not distance. When they ask about running, use this run; never plan a longer or faster one.`] : []),
+    ...(f.run ? [`Running plan: the next run is "${runWords(runFor(f.run, f.run.perWeek, f.run.quick))}". Runs are planned in time, not distance. When they ask about running, use this run; never plan a longer or faster one.`] : []),
     lastTest ? `Last quick test: ${lastTest}.` : 'No quick test yet.',
     ...answered.map((p) => `Answered ${p.kind.replace(/_/g, ' ')} on ${dayOf(p.answered_at!)}: ${Object.entries(p.answers ?? {}).filter(([k, v]) => !UNSENT.has(k) && (typeof v === 'string' || Array.isArray(v))).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ') || 'numbers only'}.`),
   ];

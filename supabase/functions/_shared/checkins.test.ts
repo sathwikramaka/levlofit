@@ -116,7 +116,7 @@ test('a food they will not eat leaves every meal the app plans, and nothing else
   assert.ok(all.length > 40);
   const out = (k: string) => all.filter((n) => FOOD_PICKS[k].keepOut.some((w) => n.includes(w)));
   assert.deepEqual(Object.fromEntries(Object.keys(FOOD_PICKS).map((k) => [k, out(k)])), {
-    curd: ['curd (dahi)'], milk: ['cow milk', 'corn flakes', 'muesli'], paneer: ['paneer (indian cottage cheese)'],
+    curd: ['curd (dahi)', 'hung curd'], milk: ['cow milk', 'corn flakes', 'muesli'], paneer: ['paneer (indian cottage cheese)'],
     dal: ['toor dal (split pigeon peas)', 'moong dal (split mung beans)', 'masoor dal (red lentils)', 'moong dal chilla (lentil pancake)'],
     chana_rajma: ['kidney beans (rajma)', 'black chickpeas (kala chana)'], soya: ['soya chunks'], sprouts: ['sprouted mung salad'],
     eggs: ['eggs, boiled'], chicken: ['chicken breast'], fish: ['rohu fish'],

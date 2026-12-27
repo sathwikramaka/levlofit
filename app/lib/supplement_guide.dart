@@ -124,7 +124,7 @@ List<({Supp item, String why})> suggestSupps({required String? dietType, require
   final g = guide ?? suppGuide;
   Supp? by(String id) => g.items.where((s) => s.id == id).firstOrNull;
   final veg = dietType == 'vegetarian' || dietType == 'vegan';
-  final strength = goals.any((x) => const {'strength', 'bodybuilding', 'powerlifting', 'calisthenics', 'hyrox', 'crossfit'}.contains(x));
+  final strength = goals.any((x) => const {'strength', 'bodybuilding', 'powerlifting', 'calisthenics', 'kettlebell', 'hyrox', 'functional_fitness'}.contains(x));
   return [
     if (by('vitamin_d') case final s? when !taking.contains(s.id))
       (item: s, why: 'Low vitamin D is common in India. Ask for a blood test first; take it if your level is low or your doctor advises.'),
