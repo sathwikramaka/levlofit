@@ -70,7 +70,7 @@ const hybridResearch = <HybridRule>[
   ),
   (
     title: 'If anything slows, it is the legs',
-    body: 'Across 59 studies, adding cardio blunted leg strength gains in men but not in women, and made no difference to upper-body strength in either. That is why your plan keeps hard runs away from leg work.',
+    body: 'Across 59 studies, adding cardio blunted leg strength gains in men but not in women, and made no difference to upper-body strength in either. That is why your plan has one faster run a week at most, and keeps the other runs easy.',
     evidence: Evidence.cited,
     refs: ['huiberts2024'],
   ),
@@ -134,7 +134,7 @@ const hybridTips = <HybridRule>[
   ),
   (
     title: 'Fast running on fresh legs',
-    body: 'After lifting, runners are sorer and tire sooner in hard efforts, while easy runs change little. So the run with fast parts comes after a rest day where your week allows, and runs after lifting stay easy.',
+    body: 'After lifting, runners are sorer and tire sooner in hard efforts, while easy runs change little. If your run with fast parts lands the day after lifting, run it easy, or trade days with your next run.',
     evidence: Evidence.tip,
     refs: ['carvalho2022'],
   ),
@@ -170,21 +170,21 @@ typedef HybridStage = ({String title, String week, String lift, String run, Stri
 const hybridStages = <HybridStage>[
   (
     title: 'Start: learn both',
-    week: '2 strength sessions and 2 easy runs, with a third strength session from Level 1.',
+    week: '2 strength sessions and 2 easy runs on 4 days, with a third strength session on 5 days from Level 1.',
     lift: 'The basic lifts, 2 sets of 8 to 12, stopping well before your limit.',
     run: 'Run a minute, walk two. Small steps up to 30 minutes without stopping.',
     next: 'Strength Level 2, and 30 minutes of running without stopping.',
   ),
   (
     title: 'Build: more of both',
-    week: '3 strength sessions and 2 runs.',
+    week: 'Up to 3 strength sessions and 2 or 3 runs, as your days allow.',
     lift: '3 sets of 8 to 12, and more weight each time every set is full.',
     run: 'One run has short fast parts, the other grows a little longer.',
     next: 'Strength Level 3, and a longest run of 45 minutes.',
   ),
   (
     title: 'Perform: strong and fast',
-    week: '3 strength sessions and up to 3 runs, when your running is at Level 3 too.',
+    week: 'Up to 3 strength sessions and 3 runs, when both are at Level 3. Up to 4 and 2 if muscle size is your main goal.',
     lift: 'Heavy main lifts, 3 to 6 reps, and lighter work around them.',
     run: 'One hard run, one easy, one long, up to 90 minutes if your days allow.',
     next: 'For a race or a lifting meet, work with a coach who sees you train.',

@@ -874,7 +874,7 @@ Iterable<_Slot> _slotsOf(String meal) => [null, 'evening', 'midday', 'early_morn
 typedef Rebalanced = ({List<PlanMeal> meals, Set<String> moved, bool onTarget});
 
 /// The day again after [fixed] meals were set by the person: the meals not in [fixed] or [eaten] take up the difference, so
-/// energy and protein land on target. Their portions move first; only when that is not enough do their foods change. A day
+/// energy and protein land on target, and win back the fibre, vitamins and minerals the changed meal took away. Their portions move first; only when that is not enough do their foods change. A day
 /// that cannot be brought back keeps the plan's normal meals: nobody is asked to skip food to make up for a big lunch.
 /// [scoops]: the shakes the week was planned around, on top of [r]'s targets; every shake stays in its meal.
 Rebalanced rebalanceDay(WeekRequest r, int day, List<PlanMeal> planned, Map<String, PlanMeal> fixed, {Set<String> eaten = const {}, List<DayPlan> before = const [], int scoops = 0}) {
@@ -891,15 +891,22 @@ Rebalanced rebalanceDay(WeekRequest r, int day, List<PlanMeal> planned, Map<Stri
         moved: {for (final (i, m) in ms.indexed) if (!held.contains(m.name) && mealSummary(m) != mealSummary(now[i])) m.name},
         onTarget: miss(ms) <= 1,
       );
-  if (miss(now) <= 1) return done(now);
+  // What the plan covered and the changed day no longer does, as shares of enough: fibre first, then the vitamins and minerals.
+  final need = needsOf(r.sex).enough;
+  List<double> covered(List<PlanMeal> ms) => [sum(ms, (i) => i.fiber) / fiberFloor, for (final (i, g) in dayMicros(ms, (c) => r.foods[c]?.micros).indexed) g / need[i]];
+  final had = [for (final x in covered(planned)) math.min(1.0, x)];
+  double lost(List<PlanMeal> ms) => [for (final (i, x) in covered(ms).indexed) math.max(0.0, had[i] - x)].fold(0.0, (a, b) => a + b);
+  // Energy and protein come before all else; within their range the lost nutrients decide.
+  double cost(List<PlanMeal> ms) => (miss(ms) > 1 ? 100 * miss(ms) : 0.02 * math.max(miss(ms), 0.5)) + lost(ms);
+  if (miss(now) <= 1 && lost(now) < 0.005) return done(now);
 
   // 1. The same foods, a kitchen step more or less at a time, for as long as that brings the day closer.
   final ms = [...now];
   for (var turn = 0; turn < 80; turn++) {
-    var least = miss(ms) - 1e-9;
+    var least = cost(ms) - 1e-9;
     List<PlanItem>? change;
     var at = -1;
-    if (least <= 0.5) break;
+    if (miss(ms) <= 0.5 && lost(ms) < 0.005) break;
     for (final (mi, m) in ms.indexed) {
       if (held.contains(m.name)) continue;
       final slots = _slotsOf(m.name);
@@ -910,7 +917,7 @@ Rebalanced rebalanceDay(WeekRequest r, int day, List<PlanMeal> planned, Map<Stri
         for (final g in [i.grams + step, i.grams - step]) {
           if (g > _capFor(i.code, slot, helping: 1) || g < math.max(math.max(_floorFor(i.code, slot), _minServing[i.code] ?? step), step)) continue;
           final items = [...m.items]..[ii] = _item(food!, g);
-          final x = miss([...ms]..[mi] = (name: m.name, time: m.time, items: items));
+          final x = cost([...ms]..[mi] = (name: m.name, time: m.time, items: items));
           if (x < least) (least, change, at) = (x, items, mi);
         }
       }
@@ -918,7 +925,7 @@ Rebalanced rebalanceDay(WeekRequest r, int day, List<PlanMeal> planned, Map<Stri
     if (change == null) break;
     ms[at] = (name: ms[at].name, time: ms[at].time, items: change);
   }
-  if (miss(ms) <= 1) return done(ms);
+  if (miss(ms) <= 1 && lost(ms) < 0.1) return done(ms);
 
   // 2. Other foods in the meals still open, for what the held ones leave.
   final kept = [for (final m in now) if (held.contains(m.name)) m];
@@ -933,9 +940,16 @@ Rebalanced rebalanceDay(WeekRequest r, int day, List<PlanMeal> planned, Map<Stri
       region: r.region, mealCodes: r.mealCodes, training: r.trainingOn(day), before: before, enough: needsOf(r.sex).enough, skip: skip, had: kept, oilKcalOf: wantKcal,
     );
     final again = [for (final m in now) held.contains(m.name) ? m : rest.meals.where((x) => x.name == m.name).map((x) => withShakes(x, m)).firstOrNull ?? m];
-    if (miss(again) < miss(ms)) return done(again);
+    // The vegetables and fruit of the plan stay when they serve as well: only what has to change changes.
+    bool green(PlanItem i) => const {'VEGETABLE', 'SALAD', 'FRUIT'}.contains(itemRole(i));
+    final same = [
+      for (final (i, m) in again.indexed)
+        held.contains(m.name) ? m : (name: m.name, time: m.time, items: [for (final x in m.items) if (!green(x)) x, for (final x in now[i].items) if (green(x)) x]),
+    ];
+    final other = cost(same) <= cost(again) ? same : again;
+    if (cost(other) < cost(ms)) return done(other);
   }
-  return done(miss(ms) < miss(now) ? ms : now);
+  return done(cost(ms) < cost(now) ? ms : now);
 }
 
 /// Foods to have instead of [code] in the same meal: what its slots hold, that this person can eat, make and afford, each

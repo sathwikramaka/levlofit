@@ -78,8 +78,8 @@ void main() {
       }
 
       expect(week(2, 2), 'R-LR-L-');
-      expect(week(3, 2), 'L-RL-LR');
-      expect(week(3, 3), 'L-RLRLR');
+      expect(week(3, 2), 'RL-LRL-');
+      expect(week(3, 3), 'RLRLRL-');
       expect(week(2, 1), 'L-R-L--');
     });
 

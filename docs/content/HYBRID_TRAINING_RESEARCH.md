@@ -149,10 +149,10 @@ coaching rules, shaped by what the studies do say, and the app labels them so.
 
 | Source | What it found | What the app does with it |
 |---|---|---|
-| Huiberts 2024 (59 studies, 1,346 people) | Lower-body strength gains were blunted in men (-0.43), not in women; no difference for the upper body | Hard runs and leg work are kept apart |
+| Huiberts 2024 (59 studies, 1,346 people) | Lower-body strength gains were blunted in men (-0.43), not in women; no difference for the upper body | One faster run a week at most, the rest easy |
 | Gao 2023 | Strength before endurance: slightly better leg strength (0.19); VO2max the same | Same-day order stays "lift first" |
-| Chen 2024 | Interval-type cardio interfered least | One faster run a week is allowed once 30 minutes go without stopping |
-| de Carvalho e Silva 2022 | After lifting: more soreness, less time to exhaustion, little change in submaximal runs | The run with fast parts follows a rest day where the week allows; runs after lifting are easy |
+| Chen 2024 | Small differences between types of cardio beside lifting; the ranges include zero | No type of run is ruled out; one faster run a week once 30 minutes go without stopping is a Levlofit rule |
+| de Carvalho e Silva 2022 | After lifting: more soreness, less time to exhaustion, little change in submaximal runs | The first run of the week is not put right after a hard day where the week allows; the app says to run a fast run easy, or trade days, if it lands after lifting |
 | Llanos-Lagos 2024; Eihara 2022 | High-load strength training improved runners' performance and economy, loads of 90% and over most | Main lifts move to 3 to 6 reps at Level 3 |
 | Casado 2022 | Highly trained runners alternate hard and easy days, mostly easy volume | One fast run a week at most, all other running easy |
 | Schuster Brandt Frandsen 2025 (5,205 runners) | One run over 10% longer than the longest of the last 30 days went with more overuse injuries | The long run grows by 10% at most, up to 90 minutes |

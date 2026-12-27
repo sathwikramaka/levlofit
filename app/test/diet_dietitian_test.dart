@@ -122,6 +122,15 @@ void main() {
       expect(after.moved, isNot(contains('Breakfast')), reason: who);
       double off(List<PlanMeal> ms) => (sum(ms, (i) => i.protein) - r.protein).abs() / r.protein + (sum(ms, (i) => i.kcal) - r.kcal).abs() / r.kcal;
       expect(off(after.meals), lessThanOrEqualTo(off([small, for (final m in day.meals) if (m.name != 'Lunch') m]) + 1e-9), reason: who);
+      // What the lunch gave in fibre, vitamins and minerals comes back too, as far as the open meals can carry it.
+      List<double> cover(List<PlanMeal> ms) => [sum(ms, (i) => i.fiber) / fiberFloor, for (final (i, g) in dayMicros(ms, (c) => r.foods[c]?.micros).indexed) g / needsOf(r.sex).enough[i]];
+      double short(List<PlanMeal> ms) => cover(ms).fold(0.0, (s, x) => s + (x < 1 ? 1 - x : 0));
+      final left = [small, for (final m in day.meals) if (m.name != 'Lunch') m];
+      if (Platform.environment['DIET_PRINT'] != null) {
+        // ignore: avoid_print
+        print('$who: planned ${short(day.meals).toStringAsFixed(2)}, changed ${short(left).toStringAsFixed(2)}, after ${short(after.meals).toStringAsFixed(2)}, moved ${after.moved}, on target ${after.onTarget}');
+      }
+      if (after.onTarget && short(left) > short(day.meals) + 0.02) expect(short(after.meals), lessThan(short(left)), reason: '$who: the lost nutrients');
       expect(after.meals.expand((m) => m.items).where((i) => i.code == 'X001').fold(0.0, (s, i) => s + i.grams), lessThanOrEqualTo(r.soyaCapG));
       for (final i in after.meals.expand((m) => m.items)) {
         expect(r.foods[i.code]?.tags.any(r.excluded.contains) ?? false, isFalse, reason: '$who: ${i.name}');
