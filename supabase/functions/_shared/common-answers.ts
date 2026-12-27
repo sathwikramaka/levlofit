@@ -880,7 +880,7 @@ If you are hungry all day for more than a week, with poor sleep or little energy
     source: 'NHS, eight tips for healthy eating; Levlofit coaching guidance',
   },
   {
-    id: 'fibre', need: [/\bfib(?:re|er)s?\b/], words: 'fibre fiber fibres fibers food foods source sources rich high eat more diet g which per',
+    id: 'fibre', need: [/\bfib(?:re|er)s?\b/], words: 'fibre fiber fibres fibers food foods source sources rich high eat more target diet fruit grams g which per',
     not: /\b(?:muscles?|twitch|supplements?|isabgol|psyllium|powder|constipat\w*|gas|bloat\w*|missing|my plan)\b/,
     fact: 'Fibre: at least 25 g a day for adults (WHO). It comes from pulses, vegetables, whole fruit and whole grains.',
     answer: `Aim for at least 25 g a day. Your planned days are built to reach that, so eating them as planned covers it.

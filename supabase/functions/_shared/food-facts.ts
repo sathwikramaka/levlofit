@@ -291,7 +291,7 @@ export type Limits = {
 };
 /** Who the day is for. [terms]: food words they must not be offered (restrictedTerms). [saved]: foods in their diary and planned meals. */
 export type Person = { diet: string | null; terms: string[]; saved: string; savedCodes: string[]; said: string[]; kitchen: Kitchen | null; kidney: boolean;
-  noSoaking?: boolean; quick?: boolean; lowBudget?: boolean; powder?: 'no' | 'offer' | 'plant' | null; askPowder?: boolean; shakes?: number }; // powder null: said nothing we can rely on, so none is offered
+  noSoaking?: boolean; quick?: boolean; lowBudget?: boolean; doctor?: boolean; powder?: 'no' | 'offer' | 'plant' | null; askPowder?: boolean; shakes?: number }; // powder null: said nothing we can rely on, so none is offered
 
 const NOT_LIKED = /\b(dislikes?|hates?|don'?t (?:like|eat|want|have|use|add|include|give|put|suggest)|doesn'?t (?:like|eat|want)|do not (?:like|eat|want|use|add|include|give|put|suggest)|does not (?:like|eat)|can'?t (?:eat|have|stand)|cannot eat|avoids?|allerg\w*|intoleran\w*|no|not|without|never|sick of|bored of|tired of|(?:can'?t|cannot) (?:get|find|afford)|(?:too|so|very) (?:costly|expensive|pricey)|ran out of)\b/i;
 // Turned down in this very message, named beside the refusal: "paneer is too costly", "I don't like oats", "without rice".
@@ -809,7 +809,7 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
     } else {
       // Ordinary plates: roti or rice with dal, curd, paneer, eggs or chicken; oats and muesli go with milk, never with soya chunks.
       const morning = slot === 'breakfast', second = options.length > 0, by = (names: string[]) => names.map((n) => FOODS.find((f) => f.name.replace(/^2 /, '').startsWith(n) && fine(f))).filter((f): f is Food => !!f && !was.some((i) => i.food === f && f.fit === 'energy'));
-      const base = p.kitchen ? noStoveBase(slot, was, facts, l) : by(morning ? ['dry oats', 'roti', 'dry poha', 'slice', 'cooked rice'] : ['roti', 'cooked rice', 'cooked quinoa'])[0], sweet = /oats|muesli|flakes/.test(base?.name ?? '');
+      const base = p.kitchen ? noStoveBase(slot, was, facts, l) : by(morning ? ['dry oats', 'roti', 'dry poha', 'slice', 'cooked rice'] : ['roti', 'cooked rice', 'jowar flatbread', 'bajra flatbread', 'cooked quinoa'])[0], sweet = /oats|muesli|flakes/.test(base?.name ?? '');
       if (!base) return null;
       const order = sweet ? /^(?:milk|boiled egg|paneer|curd|roasted chana|unsweetened soya milk)/ : morning ? (second ? /^(?:boiled egg|curd|paneer|milk|roasted chana|firm tofu|boiled chickpeas)/ : /^(?:boiled egg|paneer|curd|milk|roasted chana|firm tofu|boiled chickpeas)/)
         : second ? /^(?:boiled rajma|boiled chickpeas|cooked dal|curd|boiled egg|paneer|dry soya|roasted chana|firm tofu)/ : /^(?:cooked chicken|chicken|cooked dal|paneer|dry soya|curd|boiled egg|boiled chickpeas|roasted chana|firm tofu)/;
@@ -819,11 +819,12 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
       meal = [usual(grain ?? base), ...named.filter((f) => f !== grain).map(usual)];
       const has = () => meal.reduce((n, i) => n + value(facts, i, 'protein_g'), 0);
       const pulse = /dal|rajma|chickpeas|chana|soya/;
-      // Without milk, eggs, meat or fish the protein of a plate is two pulses, such as dal and soya chunks.
-      const pulses = from.some((f) => !pulse.test(f.name)) ? 1 : 2;
+      // Without paneer, eggs, meat or fish the protein of a plate is two pulses, such as dal and soya chunks: curd or milk brings too little.
+      // A breakfast with curd or milk stays with one, and is smaller.
+      const light = !from.some((f) => !pulse.test(f.name) && !/^(?:curd|milk|unsweetened soya milk)/.test(f.name)), pulses = light && !(morning && from.some((f) => !pulse.test(f.name))) ? 2 : 1;
       for (const f of from) if (has() < want * 0.95 && meal.length < 4 && !(pulse.test(f.name) && meal.filter((i) => pulse.test(i.food.name)).length >= pulses) && !(f.name === 'curd' && meal.some((i) => i.food.name === 'milk'))) meal.push(usual(f));
       for (const i of [...meal].reverse()) while (i.food !== base && has() < want * 0.95 && i.amount + i.food.step <= (i.food.code === SOYA ? l.soyaCap ?? 0 : i.food.max)) i.amount += i.food.step;
-      if (has() < want * (wantedProtein(message) ? 0.9 : morning && pulses === 2 ? 0.35 : 0.6)) return null; // a breakfast without milk, eggs and soya brings less, and its figure says so
+      if (has() < want * (wantedProtein(message) ? 0.9 : morning && light ? 0.35 : 0.6)) return null; // a breakfast without milk, eggs and soya brings less, and its figure says so
     }
     if (meal.length < 2 || l.kcal && meal.reduce((n, i) => n + value(facts, i, 'kcal'), 0) > l.kcal * 0.45) break;
     options.push(meal);
@@ -1534,7 +1535,7 @@ function dayPlus(l: Limits, facts: FoodFacts): string | null {
   const soya = items.filter((i) => i.food.code === SOYA).reduce((n, i) => n + i.amount, 0) && [...table.matchAll(SOYA_AMOUNT)].length > 0;
   const whole = last[0] === 'This day has', protein = sum('protein_g', last[2]);
   const goal = !whole || !l.proteinG ? '' : protein >= l.proteinG ? ` That reaches your plan's target of ${l.proteinG} g.`
-    : l.proteinFrom === l.proteinG && protein >= l.proteinG! ? ` That reaches your plan's target of ${l.proteinG} g.` : l.proteinFrom && protein >= l.proteinFrom ? ` That is inside your plan's useful range (${l.proteinFrom} to ${l.proteinG} g).` : ` Your plan's target is ${l.proteinG} g.`;
+    : l.proteinFrom && protein >= l.proteinFrom ? ` That is inside your plan's useful range (${l.proteinFrom} to ${l.proteinG} g).` : ` Your plan's target is ${l.proteinG} g.`;
   return `${whole ? 'The day in my last food table' : 'The foods in my last table'} (${last[1]} kcal and ${last[2]} g of protein) then ${whole ? 'comes' : 'come'} to about ${sum('kcal', last[1]).toLocaleString('en-US')} kcal and ${protein} g of protein.${goal}${soya && l.soyaCap ? ` That day already has soya chunks, and your plan's limit is ${l.soyaCap} g dry a day.` : ''}`;
 }
 
@@ -1600,14 +1601,16 @@ const WARNS = /\b(?:allerg\w*|intoleran\w*|doctor|pharmacist|dietitian|medicines
 /** "Why is my protein target so high?", "my friend says 60 g is enough": how the plan set it, from its own numbers. */
 function proteinWhy(l: Limits): string | null {
   const m = plainText(l.message), r = l.proteinRule, theirs = Number(/\b(\d{2,3})\s*g(?:rams?)?\b/i.exec(m)?.[1] ?? 0);
-  if (!r || !l.proteinG || !l.proteinFrom || l.person?.kidney || namesFood(m) || /\b(?:reach|hit|meet|lower|less|chang\w*|last|foods?|meals?|breakfast|lunch|dinner|snacks?)\b/i.test(m)) return null;
+  if (!r || !l.proteinG || namesFood(m) || /\b(?:reach|hit|meet|lower|less|chang\w*|last|foods?|meals?|breakfast|lunch|dinner|snacks?)\b/i.test(m)) return null;
   const why = /\b(?:why|how come|how (?:did|do|was|is|were)|where)\b[^.?!]*\bprotein\b[^.?!]*\b(?:targets?|goals?|high|much|numbers?|set|decid\w*|calculat\w*|work(?:ed)? out|come from)\b|\bprotein\b[^.?!]*\btoo (?:high|much)\b|\bhow much protein (?:should|do|must|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|get))?(?: (?:a|per|every|each|in a) day| daily)?\s*[?.!]*$|\bprotein kitna (?:(?:lena|khana|chahiye|mujhe|roz|din me|hai) ?)+\s*[?.!]*$|\bkitna protein (?:(?:lena|khana|chahiye|mujhe|roz|din me|hai) ?)+\s*[?.!]*$/i.test(m);
   const told = theirs > 0 && /\b(?:enough|too much|only need\w*)\b/i.test(m) && /\b(?:friends?|trainer|people|brother|sister|father|mother|dad|mom|google|internet|online|read|heard|says?|said|told|tells)\b/i.test(m) && /protein/i.test(`${m} ${l.last ?? ''}`);
   if (!why && !told) return null;
-  const range = `${l.proteinFrom} to ${r.top} g`, high = l.proteinG > l.proteinFrom, low = r.perKg < 1.6; // low: what their food can bring, not a range that builds muscle
-  const first = !told ? '' : low ? `${theirs < l.proteinG ? `${theirs} g is less than your plan aims for` : `${theirs} g is fine if your calories have room for it`}. ` : theirs < l.proteinFrom ? `${theirs} g is less than your training needs: for you the range that supports muscle is ${range} a day. ` : theirs <= r.top ? `${theirs} g is inside the range that supports muscle for you, ${range} a day. ` : `${theirs} g is more than you need: the range that supports muscle for you is ${range} a day, and more adds little. `;
+  // A health matter: how much protein is right is their doctor's to say, and no other number is called fine.
+  if (l.person?.doctor) return `Your target is ${l.proteinG} g a day, set with what you told the app about your health.${told && theirs !== l.proteinG ? ` I would not change it to ${theirs} g on someone's word.` : ''} Ask your doctor how much protein is right for you, and go by that number before the app's.`;
+  const range = `${l.proteinFrom} to ${r.top} g`, high = l.proteinG > (l.proteinFrom ?? l.proteinG), low = r.perKg < 1.6; // low: what their food can bring, not a range that builds muscle
+  const first = !told ? '' : low ? `${theirs < l.proteinG ? `${theirs} g is less than your plan aims for` : theirs <= r.top ? `${theirs} g is fine if your calories have room for it` : `${theirs} g is more than you need: over ${r.top} g adds little for you`}. ` : theirs < (l.proteinFrom ?? 0) ? `${theirs} g is less than your training needs: for you the range that supports muscle is ${range} a day. ` : theirs <= r.top ? `${theirs} g is inside the range that supports muscle for you, ${range} a day. ` : `${theirs} g is more than you need: the range that supports muscle for you is ${range} a day, and more adds little. `;
   // Engine 3.14: under 1.6 g per kg the target is what their food brings inside their calories, so the range is not the reason.
-  if (r.perKg < 1.6) return `${first}Your target is ${l.proteinG} g a day: ${r.perKg} g for each kg, counted on ${tidy(r.kg)} kg. Muscle gain levels off at about 1.6 g per kg (${Math.round(r.kg * 1.6)} g for you), but inside your calories your food brings about ${l.proteinG} g, so your meals are planned to that.${l.weightGoal === 'cut' ? ' While you lose fat, protein also helps you keep muscle and stay full.' : ''} More is fine when your calories have room for it.`;
+  if (r.perKg < 1.6) return `${first}Your target is ${l.proteinG} g a day: ${r.perKg} g for each kg, counted on ${tidy(r.kg)} kg. Muscle gain levels off at about 1.6 g per kg (${Math.round(r.kg * 1.6)} g for you), but inside your calories your food brings about ${l.proteinG} g, so your meals are planned to that.${l.weightGoal === 'cut' ? ' While you lose fat, protein also helps you keep muscle and stay full.' : ''}${told ? '' : ` Up to ${r.top} g is fine when your calories have room for it.`}`;
   return `${first}Your target is ${l.proteinG} g a day: ${r.perKg} g for each kg, counted on ${tidy(r.kg)} kg.${told ? '' : ` For people who train, 1.6 to 2.2 g per kg supports building and keeping muscle, which for you is ${range}.`}${l.weightGoal === 'cut' ? ' While you lose fat, protein also helps you keep muscle and stay full.' : ''}`
     + `${high ? ` If ${l.proteinG} g is hard to reach, aim for ${l.proteinFrom} g first: that is still inside the range.` : ` That is the low end of the range, so it is a floor to reach, not a high target.`}`;
 }

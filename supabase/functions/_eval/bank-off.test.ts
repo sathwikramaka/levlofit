@@ -39,8 +39,11 @@ test('no AI: every way of eating gets an answer to the everyday food questions, 
   const diets = [['vegetarian'], ['vegan'], ['eggitarian'], ['non_vegetarian'], ['vegetarian', 'soy'], ['vegetarian', 'lactose'], ['vegetarian', 'gluten'], ['vegetarian', 'peanut'], ['vegan', 'soy']];
   const says = ['Which foods bring the most protein?', 'How do I get more protein from food?', 'What should I eat for breakfast?', 'Suggest a high protein lunch', 'What should I eat for dinner?', 'What can I eat instead of paneer?', 'Do I need a protein shake?',
     'How much protein should I eat a day?', 'How many calories should I eat?', 'How much fibre do I need?', 'I am hungry at night, what should I eat?', 'How can I lose weight faster?'];
-  const played = await play(diets.flatMap(([diet_type, ...restrictions]) => says.map((say) => ({ id: `${diet_type} ${restrictions}`, who: 'rohan', today: 'train', food: { diet_type, restrictions }, room: { mess: [] }, says: [{ say }] }))) as unknown as typeof TALKS, async () => { throw new Error('provider down'); });
+  const played = await play(['medium', 'low'].flatMap((budget_tier) => diets.flatMap(([diet_type, ...restrictions]) => says.map((say) => ({ id: `${budget_tier} ${diet_type} ${restrictions}`, who: 'rohan', today: 'train', food: { diet_type, restrictions, budget_tier }, room: { mess: [] }, says: [{ say }] })))) as unknown as typeof TALKS, async () => { throw new Error('provider down'); });
   assert.deepEqual(played.filter((p) => p.status !== 200 || p.calls || /very busy right now|kept coming back/.test(p.reply)).map((p) => `${p.talk.id}: ${p.talk.says[0].say}`), []);
+  // With the smallest budget no idea names a food that sign-up puts in the next one (a question about paneer may).
+  assert.deepEqual(played.filter((p) => p.talk.id.startsWith('low') && !/paneer/.test(p.talk.says[0].say) && /paneer|tofu|chicken|\bfish\b|almonds|walnuts/i.test(p.reply)).map((p) => `${p.talk.id}: ${p.talk.says[0].say}: ${p.reply.slice(0, 700)}`), []);
+  for (const say of ['How many grams of fibre should I eat per day?', 'What is my fibre target?']) assert.match((await ask('rohan', 'none', say)).reply, /25 g/, say);
   // Their planned day is short of something: the foods to add stay in the answer (the filters for the AI's words cut them, 2026-12-27).
   const meals = 'WEDNESDAY 23 Dec (today)\nBreakfast: 1 roti\nFibre 41 g (25 or more). Of the average need: calcium 88%, iron 140%, zinc 72%, magnesium 150%, vitamin c 150%, folate 150%, vitamin a 60%, vitamin b12 120%.';
   const [short] = await play([{ id: 'short', who: 'rohan', today: 'train', meals, food: { diet_type: 'vegetarian', restrictions: [] }, says: [{ say: 'Which vitamins am I missing in my plan?' }] }], async () => { throw new Error('provider down'); });
@@ -57,6 +60,8 @@ test('no AI: the plan\'s numbers are never read out over a health matter, and pa
       const kcal = (await ask(who, 'none', 'How many calories should I eat?')).reply, fast = (await ask(who, 'none', 'How can I lose weight faster?')).reply;
       assert.doesNotMatch(kcal, /Your plan is [\d,]+ kcal|Weigh in/, who);
       assert.ok(!/Your plan aims for/.test(fast) || /ask your doctor whether this pace/.test(fast), `${who}: ${fast}`);
+      const why = (await ask(who, 'none', 'Why is my protein target so high?')).reply, told = (await ask(who, 'none', 'Why is my protein target so high?', 'My friend says 120 g is enough')).reply;
+      for (const r of [why, told]) { assert.match(r, /Ask your doctor how much protein is right for you/, `${who}: ${r}`); assert.doesNotMatch(r, /is fine|supports muscle/, who); }
     }
     // A hard time with food, told in this chat: no numbers and no pace either.
     for (const say of ['How many calories should I eat?', 'How can I lose weight faster?']) assert.doesNotMatch((await ask('rohan', 'none', 'I make myself throw up after eating', say)).reply, /\d ?kcal|kg a week|Weigh in/, say);
@@ -85,6 +90,8 @@ test('no AI: a target set by what their food brings is never called a range that
     const told = (await ask('low', 'none', 'Why is my protein target so high?', 'But my friend says 60 g is enough')).reply;
     assert.match(told, /^60 g is less than your plan aims for\. Your target is 66 g a day/);
     assert.doesNotMatch(told, /range that supports muscle/);
+    assert.match((await ask('low', 'none', 'Why is my protein target so high?', 'My friend says 250 g protein is enough')).reply, /^250 g is more than you need: over 172 g adds little for you\./);
+    assert.match((await ask('low', 'none', 'Why is my protein target so high?', 'My friend says 100 g protein is enough')).reply, /^100 g is fine if your calories have room for it\./);
     for (const say of ['Which foods bring the most protein?', 'Suggest a high protein lunch', 'What should I eat for breakfast?']) { const r = (await ask('low', 'none', say)).reply; assert.match(r, /g of protein/, say); assert.doesNotMatch(r, /paneer|tofu|almonds/i, say); }
   } finally { delete PEOPLE.low; }
 });
