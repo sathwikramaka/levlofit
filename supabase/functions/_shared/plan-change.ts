@@ -5,7 +5,7 @@
 // from its preview. The model only names the setting and the value, and nothing changes until the person confirms.
 import suppData from './supplements.json' with { type: 'json' };
 import {
-  ACTIVITY, type Activity, type Diet, DIETS, type Equipment, generatePlan, type Pace, PACES, type PlanInput, TRAINING_TIMES, type TrainingTime,
+  ACTIVITY, type Activity, type Budget, type Diet, DIETS, type Equipment, generatePlan, type Pace, PACES, type PlanInput, TRAINING_TIMES, type TrainingTime,
   validateInput, weightDirection, type WeightGoal, WEIGHT_GOALS,
 } from './plan-engine.ts';
 
@@ -59,7 +59,7 @@ export const SPECS: Record<string, Spec> = {
   activity: { field: 'daily_activity', values: ACTIVITY, engine: (i, v) => ({ ...i, dailyActivity: v as Activity }), now: (i) => i.dailyActivity ?? null },
   diet: { field: 'diet_type', values: DIETS, engine: (i, v) => ({ ...i, diet: v as Diet }), now: (i) => i.diet },
   train_time: { field: 'training_time', values: TRAINING_TIMES, engine: (i, v) => ({ ...i, trainingTime: v as TrainingTime }), now: (i) => i.trainingTime ?? 'varies' },
-  budget: { field: 'budget_tier', values: ['low', 'medium', 'high'], now: (_, r) => str(r.diet?.budget_tier) },
+  budget: { field: 'budget_tier', values: ['low', 'medium', 'high'], engine: (i, v) => ({ ...i, budget: v as Budget }), now: (_, r) => str(r.diet?.budget_tier) },
   cook_time: { field: 'cook_time', values: ['plenty', 'short', 'minimal'], now: (_, r) => str(r.diet?.cook_time) ?? 'plenty' },
   water: { field: 'water_target_ml', values: WATER, now: (_, r) => str(r.profile?.water_target_ml) ?? 'auto' },
   protein_powder: { field: 'protein_powder', values: POWDERS, now: (_, r) => str(r.diet?.protein_powder) },

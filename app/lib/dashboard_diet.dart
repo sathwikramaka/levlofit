@@ -178,7 +178,7 @@ class _DietScreenState extends State<_DietScreen> {
     // No meals for kidney disease: the planner builds up to a protein target, and measured over whole weeks its days ran up
     // to 60% above a kidney limit (2026-12-25). Protein, salt, potassium and phosphate are a renal dietitian's to set.
     if (conditions.contains('kidney')) {
-      coachMealSheet = null;
+      coachMealSheet = coachFoodNote = null;
       return LevelPage(
         tone: LevelTone.food,
         off: 0,
@@ -308,6 +308,7 @@ class _DietScreenState extends State<_DietScreen> {
     final plain = widget.data.plan['medicalHold'] == true ||
         conditions.contains('kidney') || conditions.contains('pregnancy') || ((widget.data.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final ownMicros = {for (final e in edits.values) ...e.micros};
+    coachFoodNote = plain ? null : weekShortNote(week, request);
     // The day shown, for Levlofit AI: each meal's foods with kcal and macros (coach-chat PLANNED MEALS IN THE APP).
     String g1(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
     coachMealSheet = [
@@ -482,7 +483,7 @@ class _DietScreenState extends State<_DietScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              Text('Grams. Fat stays within 30% of your energy, fibre at 25 g or more, and carbs bring the rest.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              Text('Grams. The plan aims for fat within 30% of your energy and 25 g of fibre or more; carbs bring the rest.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               const SizedBox(height: 14),
               HealthyPlateCheck(meals: training?.meals ?? meals),
               if (!plain) ...[

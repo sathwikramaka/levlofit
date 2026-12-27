@@ -11,6 +11,17 @@ import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.t
 // Levels 4 and 5 need a tested pass, which has no server path yet; a client-written level is never trusted above 3.
 export const MAX_SELF_ASSESSED_LEVEL = 3;
 
+/** Lunch and dinner made with no stove, or in under 10 minutes: the app's menu then has fewer protein foods (diet_plan.dart
+ * equipmentOf and canMake). A hostel mess that gives both cooks for them. */
+function noStove(d: Record<string, unknown>): boolean {
+  const list = (d.kitchen_equipment as string[] | null) ?? [], mess = (d.mess_meals as string[] | null) ?? [];
+  if (mess.includes('lunch') && mess.includes('dinner')) return false;
+  if (d.cook_time === 'minimal') return true;
+  if (/stove|\bgas\b|induction|hot ?plate|cook ?top|burner/i.test(String(d.kitchen_other ?? ''))) return false;
+  if (list.length) return !list.includes('stove') && !list.includes('induction');
+  return d.kitchen === 'no_stove' || (!d.kitchen && mess.length > 0);
+}
+
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
@@ -27,7 +38,7 @@ export default {
         .select('goal, experience, goal_catalog(name, kind, coach_led_from_level)')
         .eq('user_id', userId)
         .order('priority', { ascending: true }),
-      ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, supplements, diet_pace, health_conditions').eq('user_id', userId).maybeSingle(),
+      ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, supplements, diet_pace, health_conditions, budget_tier, budget_max_inr, kitchen, kitchen_equipment, kitchen_other, cook_time, mess_meals').eq('user_id', userId).maybeSingle(),
       ctx.supabase.from('goal_levels').select('goal, level').eq('user_id', userId),
       // What they said in the coach's food check-ins: foods they will not eat, and whether the protein target is too much.
       ctx.supabase.from('coach_checkins').select('kind, created_at, answered_at, dismissed_at, answers').eq('user_id', userId).in('kind', ['food_setup', 'food_off']).order('created_at', { ascending: false }).limit(50),
@@ -76,6 +87,10 @@ export default {
         equipment: p.equipment ?? undefined,
         equipmentItems: p.equipment_items,
         supplements: diet.data.supplements,
+        // The food budget sets how much protein food can bring (3.14); an own amount under Rs 150 a day is the lowest band, as in
+        // the app's menu (diet_plan.dart budgetTier).
+        budget: diet.data.budget_tier === 'custom' ? (diet.data.budget_max_inr != null && diet.data.budget_max_inr < 150 ? 'low' : 'medium') : diet.data.budget_tier ?? undefined,
+        noStove: noStove(diet.data),
         pace: diet.data.diet_pace ?? undefined,
         // Build my plate health conditions (migration 20261029100000); absent before it, so older rows plan as before.
         conditions: diet.data.health_conditions ?? undefined,

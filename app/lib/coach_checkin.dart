@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'coach_chat.dart' show FitBot;
+import 'coach_chat.dart' show FitBot, coachFoodNote;
 import 'icons.dart';
 import 'main.dart';
 import 'swaps.dart' show localDayNow;
@@ -378,6 +378,9 @@ class _CoachCheckinSheetState extends State<CoachCheckinSheet> {
               padding: const EdgeInsets.fromLTRB(0, 4, 12, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (intro.isNotEmpty) _coach(intro),
+                // The monthly look back at the food (checkins.ts foodReview), not the first food talk.
+                if (widget.checkin['kind'] == 'food_setup' && widget.checkin['title'] == 'How is the food going?')
+                  if (coachFoodNote case final note?) _coach(note),
                 for (var i = 0; i < qs.length; i++)
                   if (i == open || _done.contains(i)) ...[
                     _coach(qs[i]['text'] as String? ?? '', help: qs[i]['help'] as String?, live: i == open),

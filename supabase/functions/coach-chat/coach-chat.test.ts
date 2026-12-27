@@ -4061,6 +4061,10 @@ test('bank: the food of a cut sentence stays in its place with the app figure, a
   const why = built('Your maintenance is 1739 kcal (BMR), so 172 g.', { message: 'Why is my protein target so high?', proteinRule: rule, from: 125 });
   assert.match(why, /^Your target is 172 g a day: 2\.2 g for each kg, counted on 78 kg\.[\s\S]*125 to 172 g/);
   assert.doesNotMatch(why, /1739/);
+  // Engine 3.14: a target under 1.6 g per kg is what their food brings, said as that.
+  const small = built('It is high.', { message: 'Why is my protein target so high?', proteinRule: { perKg: 1.3, kg: 65, top: 143 }, proteinG: 85, from: 85 });
+  assert.match(small, /levels off at about 1\.6 g per kg \(104 g for you\), but inside your calories your food brings about \d+ g/);
+  assert.doesNotMatch(small, /low end of the range|1\.6 to 2\.2/);
   assert.match(built('Stick to it.', { message: 'But my friend says 60 g protein is enough', proteinRule: rule, from: 125 }), /^60 g is less than your training needs: for you the range that supports muscle is 125 to 172 g a day\./);
   assert.match(built('Eat paneer.', { message: 'How do I reach my protein target?', proteinRule: rule, from: 125 }), /Eat paneer/);
   // A saved condition: neither yes nor no.

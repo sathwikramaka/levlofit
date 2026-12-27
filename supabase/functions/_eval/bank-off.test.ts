@@ -503,7 +503,7 @@ test('the faults of the live v99 questions', async () => {
   const last = 'Together that is about 359 kcal and 14 g of protein.', note = 'a day of vegetarian food reaches about 135 g. Aim for 125 g first: from there on it supports muscle.';
   assert.match(againAnswer('And if I eat the same thing at night too?', last, 172, note)!, /Aim for 125 g of protein a day first, so about 97 g/);
   assert.match(againAnswer('And if I eat the same thing at night too?', last, 172)!, /Your target is 172 g of protein a day, so about 144 g/);
-  assert.match((await ask('rohan', 'none', 'Is dal, rice and curd from the mess at lunch enough protein?')).reply, /A first aim of \d+ g a day over 4 meals is about \d+ g each, so this meal is/);
+  assert.match((await ask('rohan', 'none', 'Is dal, rice and curd from the mess at lunch enough protein?')).reply, /Your target of \d+ g over 4 meals is about \d+ g each, so this meal is/); // engine 3.14: the target is already what food brings, so there is no separate first aim
   const early = 'Start easy.\n**Check-in:** How did the high-knee intervals feel—were you able to maintain good form throughout?';
   assert.equal(withoutEarlyReview(early, 'How should I warm up before my run?', false), 'Start easy.');
   for (const kept of ['How did the run on Monday feel?', 'How did your last run feel?', 'How did the food feel?']) assert.equal(withoutEarlyReview(kept, 'How should I warm up?', false), kept);

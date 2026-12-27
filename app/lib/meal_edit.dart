@@ -214,6 +214,24 @@ String nutrientLine(List<PlanMeal> meals, WeekRequest r, {Map<String, List<doubl
   return 'Fibre ${fiber.round()} g (25 or more). Of the average need: ${[for (var i = 0; i < got.length; i++) '${_nutrientNames[i].toLowerCase()} ${(got[i] / need[i] * 100).round()}%'].join(', ')}.';
 }
 
+/// For the monthly food talk: what the planned week as a whole is short of, at most two, and a food for each. Averaged over
+/// the seven days, because needs are met over a week, not a day. From the planned meals, not from what was eaten.
+String weekShortNote(List<DayPlan> week, WeekRequest r) {
+  final need = needsOf(r.sex).enough, days = [for (final d in week) dayMicros(d.meals, (code) => r.foods[code]?.micros)];
+  final share = [for (var k = 0; k < need.length; k++) days.fold(0.0, (s, d) => s + d[k]) / week.length / need[k]];
+  final short = [for (var k = 0; k < share.length; k++) if (share[k] < 0.95) k]..sort((a, b) => share[a].compareTo(share[b]));
+  if (short.isEmpty) return 'I looked at your planned week: it covers the vitamins and minerals I can count.';
+  String name(int k) => microKeys[k].startsWith('vitamin') ? _nutrientNames[k] : _nutrientNames[k].toLowerCase();
+  final two = short.take(2).toList();
+  return 'I looked at your planned week. ${two.map((k) => '${k == two.first ? _nutrientNames[k] : name(k)} reaches ${(share[k] * 100).round()}%').join(' and ')} of what an adult needs. ${[
+    for (final k in two)
+      if (richIn(r, k) case final from when from.isNotEmpty)
+        'For ${name(k)}, have one of these more often, in place of a similar food: ${from.take(2).map(servingLabel).join(' or ')}.'
+      else if (microKeys[k] == 'vitamin_b12_ug')
+        'Plants hardly have vitamin B12: ask a doctor or pharmacist about a supplement, or choose foods with B12 added.',
+  ].join(' ')}'.trim();
+}
+
 const _nutrientNames = ['Calcium', 'Iron', 'Zinc', 'Magnesium', 'Vitamin C', 'Folate', 'Vitamin A', 'Vitamin B12'];
 
 /// What a dietitian adds to any plan and no planned gram can show: WHO's limits for salt and sugar, and omega-3 for those

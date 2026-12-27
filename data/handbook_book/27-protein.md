@@ -17,7 +17,7 @@ Protein does not build muscle on its own. Training asks your body to adapt, and 
 These figures are per kg of body weight, except the last row. If you train and eat between about 1.4 and 2.0 g per kg, you are in the supported range.
 > evidence: Evidence: strong, from a meta-analysis
 > In a meta-analysis of 49 studies, muscle gains from training levelled off at about 1.6 g of protein per kg a day, with a 95% confidence interval reaching 2.2 g per kg. {morton2018}
-Levlofit sets most plans at 1.6 g per kg, and 2.2 g per kg for experienced lifters who are cutting or recomposing and for anyone on a hard cut. From a BMI of 30, it counts the weight at BMI 30 for your height.
+Levlofit aims for 1.6 g per kg in most plans, and 2.2 g per kg for experienced lifters who are cutting or recomposing. It never sets more than your own food can bring inside your calories, so on a small day your target can be lower. From a BMI of 30, it counts the weight at BMI 30 for your height.
 
 ## Per meal, and across the day
 Your total for the day comes first. How you spread it is a smaller refinement.

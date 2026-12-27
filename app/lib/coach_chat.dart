@@ -22,6 +22,10 @@ import 'theme.dart';
 /// Set by the dashboard (week) and the Diet tab (meals); null until then.
 String? coachWeekSheet, coachMealSheet;
 
+/// What the planned week is short of, for the monthly food talk (meal_edit.dart weekShortNote). Set by the Diet tab; null in a
+/// pregnancy, with kidney disease or on a doctor's hold, whose needs differ.
+String? coachFoodNote;
+
 /// A question for the coach's tab: the shell opens the tab, and the chat there takes the question, sends it in a new
 /// chat and sets this back to null.
 final coachAsk = ValueNotifier<String?>(null);

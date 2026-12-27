@@ -1600,6 +1600,8 @@ function proteinWhy(l: Limits): string | null {
   if (!why && !told) return null;
   const range = `${l.proteinFrom} to ${r.top} g`, high = l.proteinG > l.proteinFrom;
   const first = !told ? '' : theirs < l.proteinFrom ? `${theirs} g is less than your training needs: for you the range that supports muscle is ${range} a day. ` : theirs <= r.top ? `${theirs} g is inside the range that supports muscle for you, ${range} a day. ` : `${theirs} g is more than you need: the range that supports muscle for you is ${range} a day, and more adds little. `;
+  // Engine 3.14: under 1.6 g per kg the target is what their food brings inside their calories, so the range is not the reason.
+  if (r.perKg < 1.6) return `${first}Your target is ${l.proteinG} g a day: ${r.perKg} g for each kg, counted on ${tidy(r.kg)} kg. Muscle gain levels off at about 1.6 g per kg (${Math.round(r.kg * 1.6)} g for you), but inside your calories your food brings about ${l.proteinG} g, so your meals are planned to that.${l.weightGoal === 'cut' ? ' While you lose fat, protein also helps you keep muscle and stay full.' : ''} More is fine when your calories have room for it.`;
   return `${first}Your target is ${l.proteinG} g a day: ${r.perKg} g for each kg, counted on ${tidy(r.kg)} kg.${told ? '' : ` For people who train, 1.6 to 2.2 g per kg supports building and keeping muscle, which for you is ${range}.`}${l.weightGoal === 'cut' ? ' While you lose fat, protein also helps you keep muscle and stay full.' : ''}`
     + `${high ? ` If ${l.proteinG} g is hard to reach, aim for ${l.proteinFrom} g first: that is still inside the range.` : ` That is the low end of the range, so it is a floor to reach, not a high target.`}`;
 }
