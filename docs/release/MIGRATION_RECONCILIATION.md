@@ -230,7 +230,7 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (2), updated 2026-12-27
+## Pending production items (0), updated 2026-12-27
 
 20261227400000_handbook_protein_rule (checklist 3.7bd): applied 2026-12-28 (RELEASE_RECORD.md). One sentence of the Handbook chapter Protein. With generate-plan 3.14.
 
