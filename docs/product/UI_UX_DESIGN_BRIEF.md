@@ -73,7 +73,7 @@ reading. Headings 30 to 32 px in 800, part headings 16 to 17 px, body 15 to 16, 
 | Parts of a page | Heading in sentence case, content, a hairline; no box |
 | Plate meal card | Plate picture, name and time, kcal and protein; closed, one line per food with its kcal; a tap opens the table with grams, protein, carbs and fat; Swap, Change and Ate it. Tags say "as you cooked it" and "changed to fit your day" |
 | Change this meal | Bottom sheet: each food with round minus and plus buttons, household servings, like-for-like swaps as chips, "Add something else"; one Save button |
-| Vitamins and minerals | A table under the day: what the meals bring, "Enough" or "Short" in words as well as colour, then foods that bring more. No red, no blame. Under it a small title and three or four plain sentences, "What I cannot count for you" (next release) |
+| Vitamins and minerals | A table under the day: what the meals bring, "Enough" or "Short" in words as well as colour, then foods that bring more. No red, no blame. Under it a small title and two or three plain sentences, "What I cannot count for you" (next release) |
 | Info card | Label plus short lines: training day, supplements |
 | Coach | Opens on "What do you need today, <name>?" and five questions as rows; your messages in charcoal, replies on the page, pill composer |
 | Level field | One flat colour at the top of a page, its lower edge tilted up to 6 degrees with a 30 px ball on it; each finished step brings it nearer to level (0.45 s, none with reduced motion). Orange: today's work. Green: rest and food. Graphite: a running session (`level.dart`) |

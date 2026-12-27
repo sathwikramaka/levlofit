@@ -5135,6 +5135,9 @@ test('the coach knows a meal can be changed and what the planned day is short of
   assert.match(dayGaps('What is missing from my diet?', meals(80), [], no)!, /^Your planned meals today are short of vitamin B12 and iron\. The rest is covered\.[\s\S]*B12, 12% of the average need:\*\* add eggs, milk or curd/);
   assert.match(dayGaps('Which vitamins am I lacking?', meals(80), [], (x) => /egg|milk|curd|fish/i.test(x))!, /B12, 12%[^\n]*plant foods hardly have any/);
   assert.match(dayGaps('Am I getting enough iron?', meals(130), [], no)!, /^Yes\. Your planned meals today cover iron \(130% of the average need\)/);
+  const full = meals(130).replace('vitamin b12 12%', 'vitamin b12 110%');
+  assert.match(dayGaps('What is missing from my diet?', full, [], no)!, /^Nothing that I check\. Your planned meals today cover fibre and all eight/);
+  assert.match(dayGaps('Is my diet balanced?', full, [], no)!, /^Yes\. Your planned meals/);
   assert.match(dayGaps('How much fibre am I getting?', meals(80), [], no)!, /^Your planned meals today hold 38 g of fibre/);
   for (const m of ['Am I getting enough sleep?', 'Am I getting enough protein?', 'Do I need iron tablets?', 'How much iron do I need?', 'Is my plan enough training?']) assert.equal(dayGaps(m, meals(80), [], no), null, m);
   assert.equal(dayGaps('Is my diet balanced?', meals(80).replace(/\nFibre.*/, ''), [], no), null, 'left out in a pregnancy or on a hold');

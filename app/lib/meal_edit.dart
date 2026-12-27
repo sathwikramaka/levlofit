@@ -216,12 +216,11 @@ String nutrientLine(List<PlanMeal> meals, WeekRequest r, {Map<String, List<doubl
 
 const _nutrientNames = ['Calcium', 'Iron', 'Zinc', 'Magnesium', 'Vitamin C', 'Folate', 'Vitamin A', 'Vitamin B12'];
 
-/// What a dietitian adds to any plan and no planned gram can show: WHO's limits for salt and sugar, vitamin D, and omega-3
-/// for those who eat no fish (sources in docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
+/// What a dietitian adds to any plan and no planned gram can show: WHO's limits for salt and sugar, and omega-3 for those
+/// who eat no fish. Vitamin D is in the supplements right below (sources in docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
 List<String> beyondTheCount(Set<String> excluded) => [
       'Salt: less than 5 g a day in all your food, just under a teaspoon. Use iodised salt.',
       'Sugar in tea, sweets and soft drinks: 50 g a day at most, and 25 g is better. That is 12 and 6 level teaspoons.',
-      'Vitamin D: food brings very little, and low levels are common in India. A blood test tells you, so ask a doctor before you take tablets.',
       if (excluded.contains('fish')) 'Omega-3 without fish: a spoon of ground flaxseed or a few walnuts on most days, unless you are allergic to them.',
     ];
 

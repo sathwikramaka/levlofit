@@ -214,7 +214,7 @@ export function dayGaps(message: string, meals: string | null, conditions: strin
   };
   const amount = asked.length === 1 && asked[0].key === 'fibre' ? `Your planned meals ${day} hold ${said[1]} g of fibre. 25 g or more a day is the aim, so ${Number(said[1]) >= 24 ? 'that is enough' : 'that is short'}.` : null;
   return [amount ?? (short.length ? `Your planned meals ${day} are short of ${list(short.map((g) => g.name))}.${asked.length ? '' : ' The rest is covered.'}`
-    : `Yes. Your planned meals ${day} cover ${asked.length ? list(asked.map((g) => `${g.name} (${pct.get(g.key)}% of the average need)`)) : 'fibre and all eight vitamins and minerals I check'}.`),
+    : `${/\b(?:missing|lack\w*|short|low|less)\b/.test(t) ? 'Nothing that I check' : 'Yes'}. Your planned meals ${day} cover ${asked.length ? list(asked.map((g) => `${g.name} (${pct.get(g.key)}% of the average need)`)) : 'fibre and all eight vitamins and minerals I check'}.`),
   ...(short.length ? ['', ...short.map(fix), '', 'Tap **Change** on a meal in the **Diet** tab to add one of these.'] : []), '',
   `This is what your plan holds, not what you logged, and not a blood test. If you are often tired or short of breath, see a doctor before you take tablets.${conditions.length ? ' With the health condition you saved, ask your doctor or dietitian before you change your food.' : ''}`].join('\n');
 }

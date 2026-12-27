@@ -151,7 +151,7 @@ Order below the steps: safety note first when a doctor is needed, then the coach
 One green field: protein so far and how much is enough, **Add what you ate**, Recipes. Then day chips ─> meals ─> Supplements ─>
 plate key ─> Build my plate ─> notes ─> targets and protein foods ─> recipes with AI.
 
-On a training day the meals include a **pre-workout meal** and a **post-workout meal**, each with its time. The targets part ends with **Vitamins and minerals**, and under it **What I cannot count for you**: salt, sugar, vitamin D and, without fish, omega-3 (next release).
+On a training day the meals include a **pre-workout meal** and a **post-workout meal**, each with its time. The targets part ends with **Vitamins and minerals**, and under it **What I cannot count for you**: salt, sugar and, without fish, omega-3 (next release).
 
 - Each meal lists its foods with their kcal; tap a meal for the table (grams, protein, carbs, fat, subtotal). A total-for-the-day table follows the meals. **Swap** takes that meal from another day. **Change** opens the meal: minus and plus per food, a swap for the same kind of food, take out, or something else they cooked; saving fits the open meals of the day around it (next release). **Ate it** logs it to the diary (today only).
 - **Build my plate** has 3 steps: budget; diet and regions; health, protein scoops and the kind of powder, creatine and own supplements, pace.

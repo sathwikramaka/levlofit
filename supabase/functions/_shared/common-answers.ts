@@ -593,7 +593,7 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
     answer: `Up to 50 g of dry chunks a day is a good limit, and it is the most I put in your plan. It is not a proven maximum: researchers have not found one for a healthy man or woman.
 
 - **Why 50 g:** it gives about 26 g of protein. Reviews call about 15 to 25 g of soya protein a day a sensible amount.
-- **What about more?** One day above it does you no harm. The rare problems in medical reports came from extreme amounts, such as more than a litre of soya milk a day for years.
+- **What about more?** One day above it does you no harm. The rare problems in medical reports came from extreme amounts, such as more than a litre of soya drink a day for years.
 - **Why I stop there:** dal, chana and your other foods bring things that soya does not. Two or three days a week is plenty.
 
 With thyroid medicine, a kidney problem or a soya allergy, ask your doctor first.`,
@@ -639,6 +639,9 @@ The reason is saturated fat. Paneer is rich in it, and the World Health Organiza
 - **Easiest way to keep to it:** use a spoon, not the bottle.
 - **Where it hides:** fried snacks, restaurant gravies and parathas.
 - **Ghee:** a teaspoon is fine as part of that amount. Use oil for the rest.`,
+    other: `About 27 g a day in all, for someone who eats 2,000 kcal. That is about 6 level teaspoons. Your plan already has it measured into each meal.
+
+Use a spoon, not the bottle. Fried snacks and restaurant gravies hide the most.`,
     source: 'ICMR-NIN, Recommended Dietary Allowances, 2020',
   },
   {
@@ -664,11 +667,11 @@ The reason is saturated fat. Paneer is rich in it, and the World Health Organiza
     fact: 'Omega-3 without fish: flaxseed, walnuts, chia, mustard and soya bean oil give the plant kind. The body turns only a little of it into the kind in fish. Whether vegetarians need capsules is not settled.',
     answer: `From seeds, nuts and oil. They have the plant kind of omega-3:
 
-- **Flaxseed (alsi):** a spoon a day, ground, in curd, atta or on dal. This is the cheapest way.
+- **Flaxseed (alsi):** a spoon a day, ground, in atta or on dal. This is the cheapest way.
 - **Walnuts:** a few on most days.
 - **Mustard oil:** good for part of your cooking.
 
-Your body turns only a little of the plant kind into the kind found in fish. Whether that is a problem for vegetarians is not settled, so I do not tell you to buy capsules.`,
+Your body turns a little of it into EPA and DHA, the two other kinds. Whether that little is enough is not settled, so algal oil capsules are an option, not a must.`,
     source: 'ICMR-NIN, Recommended Dietary Allowances, 2020; Burdge, 2022',
   },
   {

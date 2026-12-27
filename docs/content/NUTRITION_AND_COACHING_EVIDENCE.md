@@ -4,7 +4,7 @@ Written 2026-12-27 on the owner's request: research every diet and coaching rule
 
 ## 1. The result
 
-- **31 rules checked: 28 stay as they were, 3 changed.** Two things the coach says were put right as well. All five are in section 2.
+- **32 rules checked: 29 stay as they were, 3 changed.** Two things the coach says were put right as well. All five are in section 2.
 - **No rule was found to be dangerous.** The largest correction: the planner could give 3 whole eggs a day for many days, more than the research supports as a routine.
 - **What this is:** the app's rules now follow published guidelines and studies that are named here. **No dietitian, doctor or coach has checked them.** The app and the website may not say that one has.
 - **What research cannot do:** look at a blood test, a medicine list or a person's movement. So the app keeps sending people with kidney disease, diabetes, a pregnancy, an eating disorder or warning signs to a doctor. That is what the guidelines themselves say, and it is why these lines stay.
@@ -42,7 +42,7 @@ So the app keeps 50 g, now says in the chat that it is its own limit, and plans 
 |---|---|---|---|
 | 1 | Up to 3 whole eggs a day; 2.4 a day on average for a man on a small budget eating 2,600 kcal | Never more than 2 on a day, about one a day or less over the week | Zhong 2019, Drouin-Chartier 2020, Carson 2020, Fuller 2015 and 2018 |
 | 2 | Nuts and seeds only by chance, often none | Days with a handful are preferred where the calories allow it | Aune 2016, Balakrishna 2022 |
-| 3 | The Food page said "Use iodised salt" and nothing else about salt, sugar, vitamin D or omega-3 | A short part, "What I cannot count for you", with the limit for salt and sugar, vitamin D, and omega-3 for people who eat no fish | WHO, ICMR-NIN 2020, Siddiqee 2021 |
+| 3 | The Food page said "Use iodised salt" and nothing else about salt, sugar or omega-3 from food | A short part, "What I cannot count for you", with the limit for salt and sugar, and omega-3 for people who eat no fish | WHO, ICMR-NIN 2020 |
 | 4 | The coach had no checked answer to "how much a day" for soya, nuts, milk, paneer or oil, nor for vitamin D, omega-3 and tea with meals | It has one for each, and says when a limit is the app's own | Section 1 |
 | 5 | The coach said the app has no calcium figures. That was wrong since release 1.3.1 | It points to the vitamins and minerals on the Food page | Checked in the app |
 
@@ -71,7 +71,8 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 | Fibre 25 g or more | Keep | WHO: 25 g | Read: WHO |
 | Whole eggs | **Changed** | Section 2 | Read |
 | Nuts and seeds | **Changed** | About 28 g a day goes with 21% less heart disease. That is a link, not proof. India 2024: 35 g | Read: Aune 2016. Second-hand: India 2024 |
-| Salt, sugar, vitamin D, omega-3 | **Changed** | Section 1. Two in three Indian adults in the studies had low vitamin D | Read: WHO, Siddiqee 2021, ICMR-NIN 2020 |
+| Salt, sugar, omega-3 | **Changed** | Section 1. India asks for 2.2 g of omega-3 fat a day, which flaxseed and walnuts can bring | Read: WHO, ICMR-NIN 2020 |
+| Vitamin D3 as an option, after a blood test | Keep | Two in three Indian adults in the studies had low vitamin D | Read: Siddiqee 2021 |
 | Soya 50 g dry | Keep, worded honestly | Section 1 | Read |
 | Vitamin B12 for vegetarians and vegans: a blood test, then a supplement | Keep | Half of 119 Indian vegetarians in one study were deficient | Read: Naik 2018, Academy of Nutrition and Dietetics 2025 |
 | Tea and coffee an hour away from meals | Keep, now also in the chat | Waiting an hour halved tea's effect on iron. A small study with 12 women | Read: Ahmad Fuzi 2017 |
