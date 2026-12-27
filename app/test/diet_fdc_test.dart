@@ -1,53 +1,31 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:levlo/diet_plan.dart';
 
-// The planner on licensed data only: the USDA FoodData Central rows that 20261025200000_foods_usda_fdc.sql and
-// 20261103100000_foods_fdc_breakfast.sql insert, with every IFCT row hidden (as in a release, food_sources.ifct2017.release_allowed = false).
+import 'diet_dietitian_test.dart' show releaseFoods;
 
-/// The generated rows, read back from the migration.
-List<Map<String, dynamic>> _fdcRows() {
-  final sql = [
-    for (final f in ['20261025200000_foods_usda_fdc.sql', '20261103100000_foods_fdc_breakfast.sql']) File('../supabase/migrations/$f').readAsStringSync(),
-  ].join('\n');
-  double? n(String v) => v == 'null' ? null : double.parse(v);
-  // Curd (FDC 171284) comes from 20261129200000_foods_fdc_cooked.sql, the only row of that file the planner uses (2026-12-22).
-  final cooked = File('../supabase/migrations/20261129200000_foods_fdc_cooked.sql').readAsLinesSync().where((l) => l.startsWith("('FDC171284',")).join('\n');
-  return [
-    for (final m in RegExp(r"^\('(FDC\d+)', '([^']*)', '[^']*', array\[([^\]]*)\]::text\[\], (\S+), (\S+), (\S+), (\S+), (\S+),", multiLine: true)
-        .allMatches('$sql\n$cooked'))
-      {
-        'code': m[1],
-        'name': m[2],
-        'tags': [for (final t in m[3]!.split(',')) if (t.trim().isNotEmpty) t.trim().replaceAll("'", '')],
-        'kcal': n(m[4]!),
-        'protein_g': n(m[5]!),
-        'fat_g': n(m[6]!),
-        'carb_g': n(m[7]!),
-        'fiber_g': n(m[8]!),
-      },
-  ];
-}
+// The planner on licensed data only: the USDA FoodData Central rows the migrations insert, with every IFCT row hidden (as in a release, food_sources.ifct2017.release_allowed = false).
+
+/// The generated rows, read back from the migrations.
+List<Map<String, dynamic>> _fdcRows() => [for (final r in releaseFoods()) if (plannerFdcCodes.values.contains(r['code'])) r];
 
 void main() {
   final rows = _fdcRows();
 
   test('the planner map matches the generated USDA rows, one for one', () {
-    expect(rows, hasLength(35));
+    expect(rows, hasLength(plannerFdcCodes.values.toSet().length));
     expect(plannerFdcCodes.values.toSet(), {for (final r in rows) r['code']});
     expect(plannerCodes, containsAll(plannerFdcCodes.values));
   });
 
-  test('with IFCT hidden, the planner gets the USDA foods under its own codes and none of the four without a record', () {
+  test('with IFCT hidden, the planner gets the USDA foods under its own codes and ragi, without a record, stays out', () {
     final foods = plannerFoods(rows);
     expect(foods.keys.where((k) => !k.startsWith('dish:')).toSet(), plannerFdcCodes.keys.toSet());
     expect(foods.keys.where((k) => k.startsWith('dish:')).toSet(),
-        {'dish:moong-chilla', 'dish:upma', 'dish:besan-chilla', 'dish:thepla', 'dish:sprouts', 'dish:daliya', 'dish:sattu'},
-        reason: 'the dishes made wholly of USDA foods; poha, idli, dosa, ragi dosa and vermicelli still need IFCT');
+        {'dish:moong-chilla', 'dish:upma', 'dish:besan-chilla', 'dish:thepla', 'dish:sprouts', 'dish:daliya', 'dish:sattu', 'dish:poha', 'dish:idli', 'dish:dosa', 'dish:vermicelli'},
+        reason: 'the dishes made wholly of USDA foods; ragi dosa still needs IFCT');
     expect(foods['oats']!.kcal, 379, reason: 'rolled oats, FDC 173904');
     expect(foods['B011']!.kcal, foods['B010']!.kcal, reason: 'whole moong for sprouts is the same USDA record as moong');
-    expect(foods.keys, isNot(containsAll(['A011', 'A010', 'L003', 'S006'])));
+    expect(foods.keys, isNot(contains('A010')));
     expect(foods['B020']!.code, 'B020', reason: 'planner rules stay keyed by planner code');
     expect(foods['B020']!.kcal, 337, reason: 'kidney beans, FDC 173744');
     expect(foods['X001']!.carb, closeTo(16.42, 0.01), reason: 'available carbohydrate, not the by-difference total');
@@ -60,7 +38,7 @@ void main() {
       {'code': 'L003', 'name': 'Paneer', 'tags': ['dairy'], 'kcal': 258, 'protein_g': 18.86, 'carb_g': 3.0, 'fat_g': 14.8, 'fiber_g': 0.0},
     ]);
     expect(foods['B020']!.kcal, 337);
-    expect(foods['L003']!.kcal, 258, reason: 'no USDA record: the IFCT row is the fallback where it is allowed');
+    expect(foods['L003']!.kcal, 299, reason: 'fresh white cheese, FDC 172223');
   });
 
   test('breakfast cereals: a week offers them, and diet and gluten settings keep the wrong ones out', () {

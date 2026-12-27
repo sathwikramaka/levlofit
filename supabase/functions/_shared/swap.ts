@@ -15,7 +15,7 @@ const K: Area = 'knee', A: Area = 'ankle', W: Area = 'wrist', S: Area = 'shoulde
  * Every move the app's sessions prescribe: label, the areas whose injury sets it aside (session.dart moveLoads), the
  * main target a replacement must share, and the kit it needs (every item; words as in [allowedEquipment]).
  */
-export const MOVES: Record<string, { label: string; setAside: Area[]; target: string; kit: string[] }> = {
+export const MOVES: Record<string, { label: string; setAside: Area[]; target: string; kit: string[]; hard?: true }> = {
   'LIlE5Tn': { label: 'Jump squat', setAside: [K, A], target: 'quads', kit: ['body weight'] },
   'dK9394r': { label: 'Burpee', setAside: [K, A, W], target: 'cardio', kit: ['body weight'] },
   'RJgzwny': { label: 'Mountain climber', setAside: [W], target: 'cardio', kit: ['body weight'] },
@@ -73,6 +73,23 @@ export const MOVES: Record<string, { label: string; setAside: Area[]; target: st
   'fUBheHs': { label: 'Seated row', setAside: [], target: 'back', kit: ['cable'] },
   'u0cNiij': { label: 'Glute bridge', setAside: [], target: 'glutes', kit: ['body weight'] },
   'iny3m5y': { label: 'Dead bug', setAside: [], target: 'core', kit: ['body weight'] },
+  // 2026-12-27: the kettlebell, calisthenics and powerlifting sessions
+  'ZA8b5hc': { label: 'Kettlebell goblet squat', setAside: [], target: 'quads', kit: ['kettlebell'] },
+  'rg59QCH': { label: 'Kettlebell floor press', setAside: [], target: 'chest', kit: ['kettlebell'] },
+  'g9AsZ8P': { label: 'Kettlebell row', setAside: [], target: 'back', kit: ['kettlebell'] },
+  'yCvYdi7': { label: 'Kettlebell overhead press', setAside: [S], target: 'shoulders', kit: ['kettlebell'] },
+  'LHWF7us': { label: 'Kettlebell clean', setAside: [B, W], target: 'hamstrings', kit: ['kettlebell'] },
+  'uTBt1HV': { label: 'Scapular pull-up', setAside: [S], target: 'back', kit: ['pull-up bar'] },
+  'rmEukuS': { label: 'One-leg glute bridge', setAside: [], target: 'glutes', kit: ['body weight'] },
+  'HMzLjXx': { label: 'Weighted pull-up', setAside: [S], target: 'back', kit: ['pull-up bar'], hard: true },
+  'i5cEhka': { label: 'Decline push-up', setAside: [W], target: 'chest', kit: ['body weight'] },
+  'A9qxk2F': { label: 'Archer push-up', setAside: [W, S], target: 'chest', kit: ['body weight'], hard: true },
+  'nqs5HGV': { label: 'Pistol squat', setAside: [K], target: 'quads', kit: ['body weight'], hard: true },
+  'UpWmA5E': { label: 'L-sit', setAside: [W], target: 'core', kit: ['body weight'], hard: true },
+  'K1vlode': { label: 'Weighted dip', setAside: [S], target: 'chest', kit: ['dip bars'], hard: true },
+  'zG0zs85': { label: 'Front squat', setAside: [W], target: 'quads', kit: ['barbell'] },
+  'J6Dx1Mu': { label: 'Close-grip bench press', setAside: [], target: 'triceps', kit: ['barbell', 'bench'] },
+  'eZyBC3j': { label: 'Barbell row', setAside: [B], target: 'back', kit: ['barbell'] },
 };
 
 /** A swap the model asks for, as the last lines of its reply: "SWAP: <move id> -> <replacement id>". */
@@ -171,6 +188,8 @@ export function swapRefusal(from: string, to: string, today: string[] | null, r:
   if (today && !today.includes(from)) return 'not_today';
   if (!(from in MOVES) || !(to in MOVES)) return 'not_a_move';
   if (from === to) return 'same';
+  // A pistol squat or a weighted dip only for someone whose own session already holds a move that hard.
+  if (today && MOVES[to].hard && !today.some((id) => MOVES[id]?.hard)) return 'not_a_move';
   if (today && today.includes(to)) return 'already_today';
   if (MOVES[from].target !== MOVES[to].target) return 'muscle';
   if (r.equipment && MOVES[to].kit.some((e) => !r.equipment!.has(e))) return 'equipment';
@@ -229,7 +248,7 @@ export function otherMoves(message: string, r: SwapRules): string | null {
   const [, kind] = MOVE_WORDS.find(([re]) => re.test(turned)) ?? [], from = kind ? Object.values(MOVES).filter((x) => kind.test(x.label)) : [];
   if (!kind || !from.length) return null;
   const targets = new Set(from.map((x) => x.target)), seen = new Set<string>();
-  const ok = Object.values(MOVES).filter((x) => targets.has(x.target) && !kind.test(x.label) && !/jump/i.test(x.label) && (!r.equipment || x.kit.every((k) => r.equipment!.has(k))) && !x.setAside.some((a) => r.injury.areas.has(a)) && !(r.injury.any && !r.injury.areas.size && x.setAside.length) && !seen.has(x.label) && seen.add(x.label)).slice(0, 4);
+  const ok = Object.values(MOVES).filter((x) => !x.hard && targets.has(x.target) && !kind.test(x.label) && !/jump/i.test(x.label) && (!r.equipment || x.kit.every((k) => r.equipment!.has(k))) && !x.setAside.some((a) => r.injury.areas.has(a)) && !(r.injury.any && !r.injury.areas.size && x.setAside.length) && !seen.has(x.label) && seen.add(x.label)).slice(0, 4);
   if (!ok.length) return null;
   return `You can leave ${kind.source === 'burpee' ? 'burpees' : 'it'} out. ${ok.length > 1 ? 'These train' : 'This trains'} the same muscles:
 

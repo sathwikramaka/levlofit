@@ -14,7 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'account.dart';
 import 'coach_nudges.dart' show lookBackDay, nextLookBack;
 import 'country.dart';
-import 'diet_plan.dart' show budgetOptions, cookTimeOptions, dailyFromMonthly, equipmentList, kitchenEquipmentOptions, legacyKitchen, messMealOptions, minProteinShare, regionOptions, regionSelected, toggleRegion;
+import 'diet_plan.dart' show budgetOptions, cookTimeOptions, dailyFromMonthly, equipmentList, foodTagsOut, kitchenEquipmentOptions, legacyKitchen, messMealOptions, minProteinShare, powderChoices, powderShort, regionOptions, regionSelected, toggleRegion;
 import 'icons.dart';
 import 'level.dart';
 import 'main.dart';
@@ -117,12 +117,10 @@ const _equipmentItems = [
   'Barbell and plates',
 ];
 
-const _supplements = {'protein_powder': ('Protein powder', 'Whey or plant protein, only to top up food'), 'creatine': ('Creatine', 'Creatine monohydrate')};
-
 const _minuteOptions = [20, 30, 45, 60, 75, 90];
 
 /// "Strength + running" (hybrid training, owner decision 2026-12-02): Strength as the main goal and Running as the second,
-/// both ordinary catalogue goals. The plan engine gives a beginner one easy run a week beside the strength (3.6).
+/// both ordinary catalogue goals. The plan engine gives a beginner two of each (3.13).
 const strengthRunningGoals = ['strength', 'running'];
 
 /// True when [goals] (main goal first) already is the Strength + running pair, with nothing else asked for.
@@ -138,7 +136,7 @@ const mainGoals = <MainGoal>[
   (title: 'Gain weight', what: 'For when you are thin and want to weigh more: clearly more food each day, and lifting so part of it is muscle.', goals: ['bodybuilding'], weight: 'gain'),
   (title: 'Lose fat, gain muscle', what: 'Both slowly, at about the same weight. It works best when you are new to lifting.', goals: ['bodybuilding'], weight: 'recomp'),
   (title: 'Get stronger', what: 'Lift heavier, step by step.', goals: ['strength'], weight: null),
-  (title: 'Strength + running', what: 'Lift and run in one week. Strength leads, with an easy run beside it.', goals: strengthRunningGoals, weight: null),
+  (title: 'Strength + running', what: 'Lift and run in one week. It starts small, and both grow with you.', goals: strengthRunningGoals, weight: null),
   (title: 'Get fit and healthy', what: 'Move well, feel better, more energy. No weight target.', goals: ['general'], weight: 'general'),
   (title: 'Keep my weight', what: 'Stay where you are and get fitter and stronger.', goals: ['general'], weight: 'maintain'),
 ];
@@ -151,6 +149,10 @@ MainGoal? mainGoalOf(List<String> goals, String? weight) {
   }
   return null;
 }
+
+/// Goals the app no longer offers, because it cannot train them properly: yoga and mobility need someone who sees the pose, HYROX needs
+/// sleds and a SkiErg, functional fitness is a class (owner request 2026-12-27). Someone who already has one keeps it and its sessions.
+const retiredGoals = {'yoga', 'mobility', 'hyrox', 'functional_fitness'};
 
 /// Names of the goals the tiles use, for when the list of sports could not load.
 const _tileNames = {'general': 'General fitness', 'bodybuilding': 'Muscle building', 'strength': 'Strength', 'running': 'Running'};
@@ -212,14 +214,13 @@ class _OnboardingState extends State<Onboarding> {
   // The weight question is left out when the main goal has answered it; that only changes on the goal screen itself.
   List<_Step> get _steps => [
         if (widget.goalsOnly) ...[_Step.primary, if (!_weightSaid) _Step.phase, _Step.extras, _Step.experience, _Step.assess]
-        else ...[_Step.name, _Step.primary, _Step.experience, _Step.body, if (!_weightSaid) _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.kitchen],
+        else ...[_Step.name, _Step.primary, _Step.experience, _Step.body, if (!_weightSaid) _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.kitchen, _Step.diet],
         _Step.build,
       ];
   late var _step = _steps.first;
   List<_Goal>? _catalog;
   bool _catalogFailed = false;
   final _scroll = ScrollController();
-  final _search = TextEditingController();
   final _name = TextEditingController();
   final _birthYear = TextEditingController();
   final _height = TextEditingController();
@@ -235,10 +236,7 @@ class _OnboardingState extends State<Onboarding> {
   bool _noHealth = false;
   final _items = <String>{}; // custom equipment
   final _itemInput = TextEditingController();
-  final _supp = <String>{};
-  final _ownSupp = <String>[]; // the person's own supplements, saved to dietary_profiles.other_supplements
-  final _ownSuppInput = TextEditingController();
-  bool _noSupp = false;
+  String? _powder; // 'none' or a kind of [powderChoices], saved to dietary_profiles.protein_powder
   Map<String, dynamic>? _plan; // returned by generate-plan, explained on the review step
   final _goals = <String>[]; // order = priority, first is primary
   final _level = <String, String>{};
@@ -327,7 +325,7 @@ class _OnboardingState extends State<Onboarding> {
 
   @override
   void dispose() {
-    for (final c in [_feet, _inches, _ownSuppInput, _name, _birthYear, _height, _weight, _otherInput, _search, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
+    for (final c in [_feet, _inches, _name, _birthYear, _height, _weight, _otherInput, _sleep, _injuries, _itemInput, _monthly, _assessInput]) {
       c.dispose();
     }
     _scroll.dispose();
@@ -347,9 +345,9 @@ class _OnboardingState extends State<Onboarding> {
         ? (part: 'eat', what: 'how you eat')
         : _noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty ? null : (part: 'allergies', what: 'allergies. Pick None if you have none'),
     _Step.kitchen => _noKitchen || _equip.isNotEmpty || _mess.isNotEmpty ? null : (part: '', what: 'where your food comes from'),
-    _Step.diet => _diet != null && _budget != null && (_budget != 'custom' || (int.tryParse(_monthly.text) ?? 0) >= 900) && (_noSupp || _supp.isNotEmpty || _ownSupp.isNotEmpty)
-        ? null
-        : (part: '', what: 'an answer on this page'),
+    _Step.diet => _budget == null || (_budget == 'custom' && (int.tryParse(_monthly.text) ?? 0) < 900)
+        ? (part: 'budget', what: 'what you spend on food')
+        : _asksPowder && !_powderFits ? (part: 'powder', what: 'protein powder, or No, food only') : null,
     _Step.assess => !_assessBusy && (_assessLevels != null || _assessSkipped) ? null : (part: '', what: 'your answer, or tap Skip'),
     _Step.body => _sex == null ? (part: 'sex', what: 'sex, for the energy formula') : null, // the form checks the numbers itself
     _Step.phase => _weightGoal == null ? (part: '', what: 'what you want for your weight') : null,
@@ -391,7 +389,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.experience => (title: 'How much have you trained?', why: 'You start where you are, and move up by passing tests.'),
     _Step.restrictions => (title: 'What do you eat, and what must I keep out?', why: 'Allergies stay out of every meal. Levlofit never suggests beef or pork.'),
     _Step.kitchen => (title: 'Where does your food come from?', why: 'I only plan meals you can really get or make where you live.'),
-    _Step.diet => (title: 'How do you eat, and what can you spend?', why: 'Levlofit never suggests beef or pork.'),
+    _Step.diet => (title: 'What can you spend on food?', why: 'Good food does not need a big budget. I plan inside yours.'),
     _Step.assess => (title: 'Let me check where you really are', why: 'A few short questions before I build anything.'),
     _Step.body => (title: 'What are your body numbers?', why: 'Your numbers set your energy and protein. Only you can see them.'),
     _Step.phase => (title: 'And your weight?', why: 'It decides how much you eat. I check it against your numbers before building anything.'),
@@ -424,7 +422,6 @@ class _OnboardingState extends State<Onboarding> {
       setState(() {
         _step = _steps[_index + 1];
         _asked = false;
-        _search.clear();
       });
       _toTop();
       if (_step == _Step.assess && _assessTurns.isEmpty && _assessLevels == null) _assessSend(null);
@@ -495,6 +492,11 @@ class _OnboardingState extends State<Onboarding> {
         _goals..clear()..addAll(goals)..addAll(extras);
       });
 
+  /// Powder is their doctor's call with a condition or a pregnancy, so it is not asked then.
+  bool get _asksPowder => _health.where(_asksHealth).isEmpty && _cond.isEmpty;
+  Set<String> get _keptOut => foodTagsOut(_diet, _avoid);
+  bool get _powderFits => _powder == 'none' || powderChoices(_keptOut).contains(_powder);
+
   double? get _bmi {
     final cm = double.tryParse(_height.text), kg = double.tryParse(_weight.text);
     return cm == null || kg == null || cm <= 0 ? null : kg / (cm / 100 * cm / 100);
@@ -508,16 +510,6 @@ class _OnboardingState extends State<Onboarding> {
   void _fromFeet() {
     final ft = int.tryParse(_feet.text), inch = double.tryParse(_inches.text.isEmpty ? '0' : _inches.text);
     _height.text = ft == null || inch == null || inch >= 12 ? '' : ((ft * 12 + inch) * 2.54).toStringAsFixed(1);
-  }
-
-  void _addOwnSupp() {
-    final v = _ownSuppInput.text.trim();
-    if (v.length < 2 || _ownSupp.length >= 10) return;
-    setState(() {
-      if (!_ownSupp.any((o) => o.toLowerCase() == v.toLowerCase())) _ownSupp.add(v);
-      _noSupp = false;
-      _ownSuppInput.clear();
-    });
   }
 
   void _addOther() {
@@ -557,6 +549,7 @@ class _OnboardingState extends State<Onboarding> {
       _Step.health => heardHealth(none: _noHealth, injury: _injuries.text),
       _Step.equipment => '${_equipment[_gear]?.$1}: got it.',
       _Step.restrictions => _avoid.isNotEmpty || _other.isNotEmpty ? 'I keep those out of every meal.' : '${_diets[_diet]?.$1}: got it.',
+      _Step.kitchen => _mess.isNotEmpty && _equip.isEmpty ? 'The mess: I plan around it.' : null,
       _ => null,
     };
   }
@@ -698,7 +691,6 @@ class _OnboardingState extends State<Onboarding> {
     setState(() {
       _step = _steps[_index - 1];
       _error = null;
-      _search.clear();
     });
     _toTop();
   }
@@ -778,14 +770,14 @@ class _OnboardingState extends State<Onboarding> {
     await supabase.from('dietary_profiles').upsert({
       'user_id': uid,
       'diet_type': _diet,
-      if (_budget != null) 'budget_tier': _budget, // not asked on day one: the database default (medium) until food setup
+      'budget_tier': _budget,
       'budget_max_inr': _budget == 'custom' ? dailyFromMonthly(int.parse(_monthly.text)) : null,
       'cuisine_region': _region,
       if (_cond.isNotEmpty) 'health_conditions': [for (final k in _foodConditions.keys) if (_cond.contains(k) && (k != 'pcos' || _sex != 'male')) k],
       'restrictions': _avoid.toList(),
       'other_restrictions': _other,
-      'supplements': _supp.toList(),
-      'other_supplements': _ownSupp,
+      'supplements': [if (_asksPowder && _powder != 'none') 'protein_powder'],
+      'protein_powder': _asksPowder ? _powder : 'none', // set: asked at sign-up, so no check-in asks again
       ...extra.diet,
     });
   }
@@ -813,7 +805,7 @@ class _OnboardingState extends State<Onboarding> {
               off: _step == _Step.review ? 0 : 1 - _index / questions,
               kicker: switch (_step) { _Step.review => 'Your plan', _Step.build => 'Last step', 
                 // Some goals answer the weight question too, so the count is only sure once a goal is picked.
-                _ when !widget.goalsOnly && _index < 2 => '$_chapter, ${_index + 1} of about 10',
+                _ when !widget.goalsOnly && _index < 2 => '$_chapter, ${_index + 1} of about 11',
                 _ when !widget.goalsOnly => '$_chapter, ${_index + 1} of $questions',
                 _ => 'Question ${_index + 1} of $questions' },
               small: true,
@@ -868,7 +860,7 @@ class _OnboardingState extends State<Onboarding> {
     );
   }
 
-  /// Searchable goal catalog, grouped by category in catalog order.
+  /// The goal catalog, grouped by category in catalog order.
   List<Widget> _goalList(BuildContext context, {required String? header, required Set<String> exclude, required Widget Function(_Goal) tileFor}) {
     final catalog = _catalog;
     if (catalog == null) {
@@ -881,20 +873,9 @@ class _OnboardingState extends State<Onboarding> {
           const LinearProgressIndicator(minHeight: 4),
       ];
     }
-    final q = _search.text.trim().toLowerCase();
-    final shown = catalog.where((g) => !exclude.contains(g.id) && (q.isEmpty || g.name.toLowerCase().contains(q) || g.category.toLowerCase().contains(q)));
+    final shown = catalog.where((g) => !exclude.contains(g.id) && (!retiredGoals.contains(g.id) || widget.initialGoals.contains(g.id)));
     final widgets = <Widget>[
       if (header != null) ...[Text(header, style: Theme.of(context).textTheme.bodyMedium), const SizedBox(height: 12)],
-      TextField(
-        controller: _search,
-        onChanged: (_) => setState(() {}),
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Search ${catalog.length} sports and activities',
-          prefixIcon: const Icon(LvIcons.magnifyingGlass, size: 20),
-          suffixIcon: q.isEmpty ? null : IconButton(tooltip: 'Clear search', icon: const Icon(LvIcons.x, size: 18), onPressed: () => setState(_search.clear)),
-        ),
-      ),
     ];
     String? category;
     for (final g in shown) {
@@ -903,9 +884,6 @@ class _OnboardingState extends State<Onboarding> {
         widgets.addAll([const SizedBox(height: 20), Text(category, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 10)]);
       }
       widgets.addAll([tileFor(g), const SizedBox(height: 10)]);
-    }
-    if (shown.isEmpty) {
-      widgets.addAll([const SizedBox(height: 20), Text('Nothing matches "$q". Try a shorter word.', style: Theme.of(context).textTheme.bodySmall)]);
     }
     return widgets;
   }
@@ -1185,19 +1163,7 @@ class _OnboardingState extends State<Onboarding> {
 
       case _Step.diet:
         return [
-          for (final MapEntry(key: d, value: (title, sub)) in _diets.entries) ...[
-            ChoiceTile(
-              title: title,
-              subtitle: sub,
-              selected: _diet == d,
-              enabled: !(d == 'eggitarian' && _avoid.contains('egg')),
-              disabledNote: 'Not available with an egg allergy',
-              onTap: () => setState(() => _diet = d),
-            ),
-            gap,
-          ],
-          const SizedBox(height: 16),
-          const FieldLabel('Food budget'),
+          FieldLabel('What you spend on food', key: _part('budget')),
           for (final (k, title, sub) in [...budgetOptions, ('custom', 'My own amount', 'Enter what you spend on food in a month')]) ...[
             ChoiceTile(title: title, subtitle: sub, selected: _budget == k, onTap: () => setState(() => _budget = k)),
             gap,
@@ -1212,78 +1178,27 @@ class _OnboardingState extends State<Onboarding> {
             ),
             gap,
           ],
-          const SizedBox(height: 16),
-          const FieldLabel('Your regional food (pick all you eat)'),
-          for (final (k, title, sub) in regionOptions) ...[
-            ChoiceTile(title: title, subtitle: sub, selected: regionSelected(_region, k), onTap: () => setState(() => _region = toggleRegion(_region, k))),
-            gap,
+          if (_equip.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            const FieldLabel('Time you have to cook a meal'),
+            for (final (k, title, sub) in cookTimeOptions) ...[
+              ChoiceTile(title: title, subtitle: sub, selected: _cookTime == k, onTap: () => setState(() => _cookTime = k)),
+              gap,
+            ],
           ],
-          const SizedBox(height: 16),
-          const FieldLabel('Time to cook'),
-          for (final (k, title, sub) in cookTimeOptions) ...[
-            ChoiceTile(title: title, subtitle: sub, selected: _cookTime == k, onTap: () => setState(() => _cookTime = k)),
-            gap,
-          ],
-          const SizedBox(height: 16),
-          const FieldLabel('Open to supplements?'),
-          ChoiceTile(
-            title: 'No supplements',
-            subtitle: 'Food only',
-            selected: _noSupp,
-            onTap: () => setState(() {
-              _noSupp = !_noSupp;
-              if (_noSupp) {
-                _supp.clear();
-                _ownSupp.clear();
-              }
-            }),
-          ),
-          gap,
-          for (final MapEntry(key: k, value: (title, sub)) in _supplements.entries) ...[
-            ChoiceTile(
-              title: title,
-              subtitle: sub,
-              selected: _supp.contains(k),
-              onTap: () => setState(() {
-                _supp.contains(k) ? _supp.remove(k) : _supp.add(k);
-                _noSupp = false;
-              }),
-            ),
-            gap,
-          ],
-          const FieldLabel('Taking something else?'),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _ownSuppInput,
-                maxLength: 40,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.done,
-                enabled: _ownSupp.length < 10,
-                onSubmitted: (_) => _addOwnSupp(),
-                decoration: const InputDecoration(hintText: 'e.g. vitamin D, fish oil', counterText: ''),
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(height: 48, child: OutlinedButton(onPressed: _addOwnSupp, child: const Text('Add'))),
-          ]),
-          if (_ownSupp.isNotEmpty) ...[
-            const SizedBox(height: 10),
+          if (_asksPowder) ...[
+            const SizedBox(height: 20),
+            FieldLabel('Do you use a protein powder?', key: _part('powder')),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final o in _ownSupp)
-                InputChip(
-                  label: Text(o),
-                  onDeleted: () => setState(() => _ownSupp.remove(o)),
-                  deleteButtonTooltipMessage: 'Remove $o',
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
+              _Pill('No, food only', selected: _powder == 'none', onTap: () => setState(() => _powder = 'none')),
+              for (final k in powderChoices(_keptOut)) _Pill(powderShort[k]!, selected: _powder == k, onTap: () => setState(() => _powder = k)),
             ]),
+            const SizedBox(height: 10),
+            Text(
+              'Food comes first, and you do not need a powder. If you use one, I plan one scoop a day and build your meals around it. You can change this any day.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
           ],
-          const SizedBox(height: 10),
-          Text(
-            'I only suggest what the evidence supports for your goals, with the dose and the reason. Your own are listed on your plate, not checked or counted.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
         ];
 
       case _Step.body:

@@ -1345,7 +1345,7 @@ Within 2 to 12 weeks your blood circulation gets better, and your training can f
 
 No SkiErg? A rower or a bike comes closest. No sandbag? Do the lunges with your body weight. Weights and distances can change, so check the official rules before you race.
 
-Want your plan built around it? Open Workout, tap Edit goals and choose HYROX.`,
+I cannot plan the stations, as they need a SkiErg and sleds. I can build the base for it: open Workout, tap Edit goals and choose Strength and Running, then practise the stations at a gym that has them.`,
     source: 'Levlofit Handbook, HYROX and combining training; hyrox.com, race format; Eddens, Sports Medicine, 2018',
   },
   {

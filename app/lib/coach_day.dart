@@ -6,13 +6,21 @@ const _mealUntil = {'Breakfast': 11, 'Lunch': 16, 'Evening snack': 19, 'Dinner':
 const _diaryKey = {'Breakfast': 'breakfast', 'Lunch': 'lunch', 'Evening snack': 'snack', 'Dinner': 'dinner'}; // food_log.meal
 
 /// The next planned meal not eaten yet, by the hour; null when no meal can be named. [meals]: today's, as Food last showed
-/// them, without mess meals. [eaten]: today's meals in the diary. A meal that has passed unlogged is never brought up.
-String? eatAdvice(Map<String, String> meals, Set<String> eaten, DateTime now, {bool trained = false}) {
+/// them, without mess meals. [eaten]: today's meals in the diary. A meal that has passed unlogged is never brought up. With a
+/// mess meal still to come first, the planned one is "later", not "next" (a morning said "Evening snack next").
+/// [preUntil]: the hour today's session starts, when the plan has a "Before training" meal; it comes first from two hours before.
+String? eatAdvice(Map<String, String> meals, Set<String> eaten, DateTime now, {bool trained = false, int? preUntil}) {
   if (meals.isEmpty) return null;
+  if (meals['Before training'] case final foods? when preUntil != null && !trained && !eaten.contains('snack') && now.hour < preUntil && now.hour >= preUntil - 2) return 'Before training next: $foods.';
+  var word = 'next';
   for (final MapEntry(key: name, value: until) in _mealUntil.entries) {
     final foods = meals[name];
-    if (foods == null || now.hour >= until || eaten.contains(_diaryKey[name])) continue;
-    return '${trained ? 'You trained, so eat well. ' : ''}$name next: $foods.';
+    if (now.hour >= until || eaten.contains(_diaryKey[name])) continue;
+    if (foods == null) {
+      word = 'later';
+      continue;
+    }
+    return '${trained ? 'You trained, so eat well. ' : ''}$name $word: $foods.';
   }
   return eaten.contains('dinner') ? 'Your planned meals are done for today.' : null;
 }

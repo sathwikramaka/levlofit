@@ -66,8 +66,8 @@ void main() {
     final chestBodyweight = filteredMoves(group: 'Chest', equipment: 'Bodyweight');
     expect(chestBodyweight.map((m) => m.$2.name), containsAll(['Push-up', 'Incline push-up']));
     expect(chestBodyweight.map((m) => m.$2.name), isNot(contains('Bench press')));
-    expect(filteredMoves(group: 'Back', difficulty: 'Advanced').map((m) => m.$2.name), ['Pull-up']);
-    expect(filteredMoves(group: 'Chest', equipment: 'Kettlebell'), isEmpty);
+    expect(filteredMoves(group: 'Back', difficulty: 'Advanced').map((m) => m.$2.name), ['Pull-up', 'Weighted pull-up']);
+    expect(filteredMoves(group: 'Chest', equipment: 'Kettlebell').map((m) => m.$2.name), ['Kettlebell floor press']);
   });
 
   testWidgets('tapping the chest on the body map selects Chest; back view offers Back; groups are labelled', (tester) async {

@@ -2,6 +2,17 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-27: Android 1.3.1 (build 36), the diet for more than protein, hybrid training by level and sports with their own sessions, with three migrations, generate-plan (77), coach-chat (function list version 122) and the website (owner-approved: the three migrations, both deploys, release with every older version asked to update, website, merge 85)
+
+- Released from `levlo/hybrid-and-sports` at `11c44f7` (pull request 85) after all 12 GitHub checks passed; version bump `7471b49`. No new data to the AI provider.
+- Database first, after the daily backup of the night before succeeded. Migrations 20261227100000_foods_fdc_staples, 20261227200000_powder_none and 20261227300000_sport_sessions, one DO block each through `supabase db query --linked --project-ref` (history not written), with checks inside that cancel everything on a difference. Foods 578 to 620, the old ones unchanged apart from the two new vitamin columns; `protein_powder` also takes `none`, no diet row changed; five kettlebell levels added, the 16 exercise rows were there already.
+- Then generate-plan 76 to 77 (engine 3.13.0) and coach-chat 121 to 122. Before, the live files were those of the last deploys; afterwards all downloaded live files equal the commit, signed-out calls answer 401 and the browser pre-check 204. The other functions are unchanged.
+- Published with `tools/release_android.sh`: `levlofit-1.3.1.apk`, SHA-256 `9de5a8e0deb8468a6df94a97a8ef411eac365101d684025c8ef9e93f9e56da6e`. The live download, `/version.json`, the GitHub release v1.3.1 and the build are the same file. `min_build` and the `MIN_APP_BUILD` secret are 36, so every older version is told to update.
+- New for users: meals planned for fibre, vitamins and minerals too; a meal before training; any meal changed to what was cooked, with the open meals adjusting; food budget, cooking time and protein powder asked at sign-up; strength and running shared by level, one faster run a week from 30 minutes without stopping; sessions of their own for calisthenics, kettlebell and powerlifting; yoga, mobility, HYROX and functional fitness no longer offered (whoever holds one keeps it); the app follows the phone's theme; the coach robot blinks and looks around.
+- Checked before: 1,076 app tests, 638 server tests, 249 strict AI checks with a scripted provider, 30 Deno smoke checks, 376 database tests; on the emulator with a throwaway backend a sign-up to the built plan, a changed lunch that stays after a restart, the Hybrid page and a run day, light and dark.
+- Checked live: seven addresses answer 200, the home page and the web app are the ones from this build. The x86_64 file of this release installs fresh on the emulator and starts in the phone's dark theme.
+- Not checked: installing over 1.3.0, a real phone, a signed-in live account, a guided fast run to its end, and the live first model. No trainer, dietitian or doctor has read the rules.
+
 ## 2026-12-27: Android 1.3.0 (build 35), a whole day logged without a signal, and the full website without the Handbook (owner-approved: save to GitHub, merge 83, release with every older version asked to update)
 
 - Released from `levlo/website-rich` at `3ae870d` (pull request 83) after all GitHub checks passed; version bump `b143596`. No database or server function change, no new data to the AI provider.

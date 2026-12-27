@@ -43,6 +43,8 @@ class _DietScreenState extends State<_DietScreen> {
   String? _buildingKey; // the week being built in the background, so it is started only once
   String? _failedKey; // a week that could not be built; not retried on every rebuild
   double? _eaten; // protein in today's diary; null until it is read
+  Map<String, Map<String, MealEdit>> _edits = const {}; // day -> meal -> what the person cooked instead (this phone only)
+  final _fitted = <String, Rebalanced>{}; // a changed day is worked out once
   Map<String, String> _rowCodes = const {}; // planner code -> the food table row it was planned from (Ate it)
 
   /// Builds all seven days for [request] off the UI thread, then rebuilds with the cached result.
@@ -65,6 +67,9 @@ class _DietScreenState extends State<_DietScreen> {
   @override
   void initState() {
     super.initState();
+    try {
+      _edits = mealEditsFrom(jsonDecode(prefs.getString(_editsKey) ?? '{}') as _Json, isoDay(DateTime.now()));
+    } catch (_) {} // an unreadable copy: the planned meals show
     _fetch();
     _readEaten();
   }
@@ -120,7 +125,7 @@ class _DietScreenState extends State<_DietScreen> {
     final slow = Timer(savedCopyAfter, showSaved);
     try {
       final [rows as List, diet as _Json?] = await Future.wait<dynamic>([
-        supabase.from('foods').select('code, name, tags, kcal, protein_g, carb_g, fat_g, fiber_g').inFilter('code', plannerCodes),
+        supabase.from('foods').select('code, name, tags, kcal, protein_g, carb_g, fat_g, fiber_g, ${microKeys.join(', ')}').inFilter('code', plannerCodes),
         supabase.from('dietary_profiles').select('diet_type, diet_pace, budget_tier, budget_min_inr, budget_max_inr, cuisine_region, restrictions, supplements, other_supplements, protein_powder, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals').eq('user_id', supabase.auth.currentUser!.id).maybeSingle(),
       ]);
       fresh = true;
@@ -202,7 +207,7 @@ class _DietScreenState extends State<_DietScreen> {
     final messMeals = ((_choices['mess_meals'] as List?) ?? const []).cast<String>();
     final cookTime = _choices['cook_time'] as String?;
     final powderAdvised = supps.any((x) => x['name'] == 'Protein powder');
-    final WeekRequest request = (
+    final request = WeekRequest(
       foods: foods,
       kcal: kcal - scoopKcal * scoops,
       protein: protein - scoopProtein * scoops,
@@ -215,6 +220,10 @@ class _DietScreenState extends State<_DietScreen> {
       mealCodes: mealCodes(foods.keys, have: have, cookTime: cookTime, messMeals: messMeals),
       // Protein powder only when they said they are open to it (the plan's advice lists it), chose no fixed shakes,
       // the budget is above the lowest band, and they did not tell Build my plate about kidney disease or pregnancy.
+      powder: _choices['protein_powder'] as String?,
+      sex: widget.data.profile['sex'] as String?,
+      trainingDays: {for (final d in weekPlan(widget.data.plan).days.keys) d - 1},
+      trainingTime: (widget.data.plan['schedule'] as _Json?)?['trainingTime'] as String?,
       topUpScoop: powderAdvised && scoops == 0 && _tier >= 2 && !conditions.contains('kidney') && !conditions.contains('pregnancy'),
     );
     final key = weekKey(request);
@@ -229,15 +238,19 @@ class _DietScreenState extends State<_DietScreen> {
       ]);
     }
     final days = [for (final d in week) addShake(d, scoops, kcal: kcal, protein: protein, plant: excluded.contains('dairy'), powder: _choices['protein_powder'] as String?)];
-    _keepForNudges(days, key, messMeals, kcal: kcal, protein: protein);
+    List<PlanMeal> mealsOf(int d) => _mealsOf(days, d, key, request, scoops, kcal: kcal, protein: protein).meals;
+    _keepForNudges(mealsOf, messMeals);
     final plan = days[_day];
     final swaps = _swapsFor(key, _day);
-    // A swapped meal is the same meal from another day of this week: same templates, diet, budget and kitchen rules,
-    // its portions fitted to this day.
-    final meals = swappedMeals(days, _day, swaps, kcal: kcal, protein: protein);
+    final edits = _edits[_dateOf(_day)] ?? const <String, MealEdit>{};
+    // A swapped meal is the same meal from another day of this week: same templates, diet, budget and kitchen rules, its
+    // portions fitted to this day. A meal the person changed stays as they set it, and the others make up for it.
+    final fit = _mealsOf(days, _day, key, request, scoops, kcal: kcal, protein: protein);
+    final meals = fit.meals;
+    final changed = swaps.isNotEmpty || edits.isNotEmpty;
     double sum(double Function(PlanItem) f) => meals.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
     final DayPlan shown = (meals: meals, kcal: sum((i) => i.kcal), protein: sum((i) => i.protein), carb: sum((i) => i.carb), fat: sum((i) => i.fat), fiber: sum((i) => i.fiber), check: plan.check);
-    final within = swaps.isEmpty ? plan.check.feasible : dayOnTarget(eatenKcal: shown.kcal, eatenProtein: shown.protein, kcal: kcal, protein: protein);
+    final within = !changed ? plan.check.feasible : dayOnTarget(eatenKcal: shown.kcal, eatenProtein: shown.protein, kcal: kcal, protein: protein);
     // A training day (the week view's days, 1 = Monday): mark the pre- and post-workout meals; no food is added.
     final training = weekPlan(widget.data.plan).days.containsKey(_day + 1)
         ? workoutDay(meals, (widget.data.plan['schedule'] as _Json?)?['trainingTime'] as String?)
@@ -280,9 +293,9 @@ class _DietScreenState extends State<_DietScreen> {
     final short = protein - shown.protein;
     // Everything that is not a meal sits in one place under the meals; a missed target is also said at the top.
     final notes = [
-      if (!within && swaps.isEmpty) ...[...plan.check.issues, ...plan.check.options],
-      if (!within && swaps.isNotEmpty)
-        'With your swaps this day comes to ${shown.kcal.round()} kcal and ${shown.protein.round()} g protein. Swap a meal back to land on your targets.',
+      if (!within && !changed) ...[...plan.check.issues, ...plan.check.options],
+      if (!within && changed)
+        'With your changes this day comes to ${shown.kcal.round()} kcal and ${shown.protein.round()} g protein. That is fine for one day: eat the other meals as they stand, skip nothing, and go on as planned tomorrow.',
       ...plan.check.guidance,
       if (within && short > protein * 0.05)
         'Food in this plan gives ${shown.protein.round()} g of your ${protein.round()} g protein. '
@@ -291,21 +304,24 @@ class _DietScreenState extends State<_DietScreen> {
       if (dayOilGrams(shown) > 0) dayOilLabel(shown),
       ?kitchenNote(have, cookTime, messMeals),
     ];
+    // Someone with a pregnancy or a doctor's hold gets the meals without a protein range or nutrient needs: theirs differ.
+    final plain = widget.data.plan['medicalHold'] == true ||
+        conditions.contains('kidney') || conditions.contains('pregnancy') || ((widget.data.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+    final ownMicros = {for (final e in edits.values) ...e.micros};
     // The day shown, for Levlofit AI: each meal's foods with kcal and macros (coach-chat PLANNED MEALS IN THE APP).
     String g1(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
     coachMealSheet = [
       '${_days[_day].toUpperCase()}${today ? ' (today)' : ''}, ${dayKind.title.toLowerCase()}; target ${kcal.round()} kcal, ${protein.round()} g protein; planned ${shown.kcal.round()} kcal, ${shown.protein.round()} g protein.',
       for (final m in training?.meals ?? meals) ...[
         '${m.name} (${m.time}): ${m.items.fold(0.0, (s, i) => s + i.kcal).round()} kcal, P ${g1(m.items.fold(0.0, (s, i) => s + i.protein))} C ${g1(m.items.fold(0.0, (s, i) => s + i.carb))} F ${g1(m.items.fold(0.0, (s, i) => s + i.fat))}',
+        if (edits.containsKey(m.name)) '  (the person changed this meal to what they cooked)',
         for (final i in m.items) '  ${i.unit == 'oil' ? 'cooking oil ${i.grams.round()} g' : '${servingLabel(i)} (${exactLabel(i)})'}: ${i.kcal.round()} kcal, P ${g1(i.protein)} C ${g1(i.carb)} F ${g1(i.fat)}',
       ],
+      if (!plain) nutrientLine(meals, request, own: ownMicros),
       if (suppLines.isNotEmpty) 'Supplements: ${[for (final l in suppLines) '${l.name} (${l.how})'].join('; ')}',
     ].join('\n');
     final daySheet = LevelWeek.names[_day];
-    // What was eaten so far, for today only. Someone with kidney disease, a pregnancy or a doctor's hold gets the meals
-    // without a protein range: more is not better for them.
-    final plain = widget.data.plan['medicalHold'] == true ||
-        conditions.contains('kidney') || conditions.contains('pregnancy') || ((widget.data.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+    // What was eaten so far, for today only.
     final head = foodHead(
       day: today ? null : daySheet,
       meals: dayMeals.length,
@@ -365,9 +381,13 @@ class _DietScreenState extends State<_DietScreen> {
         ]),
         const SizedBox(height: 14),
         Text('This day: about ${shown.kcal.round()} kcal and ${shown.protein.round()} g protein. Your plan asks for ${kcal.round()} kcal and ${protein.round()} g.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        if (changed && within && fit.moved.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text('You changed a meal, so ${_nameList(fit.moved)} changed with it. The day still gives you enough.', style: t.bodyMedium),
+        ],
         if (!within) ...[
           const SizedBox(height: 4),
-          Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+          Text(changed ? 'With your changes this day lands off your targets. One day does not matter: skip nothing.' : 'This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
         ],
         if (training != null) ...[
           const SizedBox(height: 4),
@@ -378,9 +398,9 @@ class _DietScreenState extends State<_DietScreen> {
           // Training days: the meals around the session get their own section (ISSN nutrient timing, Kerksick 2017), worded as the Handbook and the coach do.
           if (training != null && (mi == training.pre || mi == training.post))
             _SectionHead(
-              title: mi == training.pre ? 'Before training' : 'After training',
+              title: mi == training.pre ? 'Pre-workout meal' : 'Post-workout meal',
               line: mi == training.pre
-                  ? 'A meal a few hours before, or a light snack closer to it: carbs and some protein, little fat and fibre.'
+                  ? 'Easy carbs with a little protein, and not much fat or fibre, so it sits well while you train.'
                   : 'A meal with protein and carbs within the next few hours. There is no rush.',
               supps: [for (final r in suppRef) if (r.ref?.timing == (mi == training.pre ? 'pre' : 'post')) r.line.name],
             ),
@@ -390,6 +410,7 @@ class _DietScreenState extends State<_DietScreen> {
               if (training != null && mi == training.pre) 'before training',
               if (training != null && mi == training.post) 'after training',
               if (messMeals.contains(_messKeyOf(m.name))) 'from the mess',
+              if (edits.containsKey(m.name)) 'as you cooked it' else if (fit.moved.contains(m.name)) 'changed to fit your day',
             ]) {
               [] => null,
               final tags => tags.join(', '),
@@ -405,7 +426,8 @@ class _DietScreenState extends State<_DietScreen> {
             ],
             // The list can hold an added "Before training" fruit, so the plan's own meal is found by name; that fruit has no swap.
             // A meal in the diary has none either: the diary would keep the old food.
-            onSwap: !(today && logged.contains(m.name)) && meals.any((x) => x.name == m.name) ? () => _swap(key, days, meals.indexWhere((x) => x.name == m.name), kcal: kcal, protein: protein) : null,
+            onSwap: !edits.containsKey(m.name) && !(today && logged.contains(m.name)) && meals.any((x) => x.name == m.name) ? () => _swap(key, days, meals.indexWhere((x) => x.name == m.name), kcal: kcal, protein: protein) : null,
+            onEdit: !(today && logged.contains(m.name)) && meals.any((x) => x.name == m.name) ? () => _edit(m, days[_day].meals.firstWhere((x) => x.name == m.name), request) : null,
             onAte: today ? () => _ate(m, plain ? null : protein) : null,
             logged: today && logged.contains(m.name),
           ),
@@ -449,7 +471,7 @@ class _DietScreenState extends State<_DietScreen> {
                         child: Text(h, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: monoLabel(context).copyWith(fontSize: 10)),
                       ),
                   ]),
-                  TableRow(children: [label('Target'), cell('${kcal.round()}'), cell('${protein.round()}'), cell('–'), cell('–'), cell('–')]),
+                  TableRow(children: [label('Target'), cell('${kcal.round()}'), cell('${protein.round()}'), cell('${((kcal * (1 - maxFatEnergyShare) - 4 * protein) / 4).round()}+'), cell('≤${(kcal * maxFatEnergyShare / 9).round()}'), cell('${fiberFloor.round()}+')]),
                   TableRow(
                     decoration: BoxDecoration(color: c.surfaceContainerHighest),
                     children: [
@@ -460,9 +482,13 @@ class _DietScreenState extends State<_DietScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              Text('Grams. Your plan sets energy and protein; carbs, fat and fibre follow from the foods.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              Text('Grams. Fat stays within 30% of your energy, fibre at 25 g or more, and carbs bring the rest.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               const SizedBox(height: 14),
               HealthyPlateCheck(meals: training?.meals ?? meals),
+              if (!plain) ...[
+                const SizedBox(height: 18),
+                NutrientCheck(request: request, meals: meals, own: ownMicros),
+              ],
             ]),
           );
         }),
@@ -580,10 +606,49 @@ class _DietScreenState extends State<_DietScreen> {
     };
   }
 
+  String get _editsKey => 'diet_edits:${supabase.auth.currentUser?.id}';
+
+  /// The next date that is weekday [d] (0 = Monday), today included.
+  String _dateOf(int d) {
+    final now = DateTime.now();
+    return isoDay(DateTime(now.year, now.month, now.day + (d - (now.weekday - 1)) % 7));
+  }
+
+  /// The meals of weekday [d] as they stand: the plan, its swaps, and what the person cooked instead, with the meals still
+  /// open fitted around the changed and the eaten ones.
+  Rebalanced _mealsOf(List<DayPlan> days, int d, String week, WeekRequest request, int scoops, {required double kcal, required double protein}) {
+    final swaps = _swapsFor(week, d), meals = swappedMeals(days, d, swaps, kcal: kcal, protein: protein);
+    final edits = _edits[_dateOf(d)] ?? const <String, MealEdit>{};
+    if (swaps.isEmpty && edits.isEmpty) return (meals: meals, moved: const {}, onTarget: days[d].check.feasible);
+    final eaten = d == DateTime.now().weekday - 1 ? _loggedToday() : const <String>{};
+    final fixed = {
+      for (final mi in swaps.keys) if (mi < meals.length) meals[mi].name: meals[mi],
+      for (final m in meals) if (edits[m.name] case final e?) m.name: (name: m.name, time: m.time, items: e.items),
+    };
+    final key = '$week|$d|$scoops|$eaten|${fixed.entries.map((e) => '${e.key}:${[for (final i in e.value.items) '${i.code}${i.grams}']}').join()}';
+    return _fitted[key] ??= rebalanceDay(request, d, meals, fixed, eaten: eaten, before: days.take(d).toList(), scoops: scoops);
+  }
+
+  /// "I cooked something else": the sheet, then the change kept for this one day.
+  Future<void> _edit(PlanMeal m, PlanMeal planned, WeekRequest request) async {
+    HapticFeedback.selectionClick();
+    final day = _dateOf(_day), old = _edits[day]?[m.name];
+    final e = await showMealEdit(context, request: request, meal: m, planned: planned, edited: old, search: supabaseDiary.search, tagsOf: foodTagsOf);
+    if (e == null || !mounted) return;
+    setState(() => _edits = {
+          ..._edits,
+          day: {...?_edits[day], m.name: e}..removeWhere((_, x) => x.items.isEmpty),
+        });
+    await prefs.setString(_editsKey, jsonEncode({for (final d in _edits.entries) d.key: {for (final x in d.value.entries) x.key: mealEditJson(x.value)}}));
+  }
+
   /// Another version of meal [mi] from this week, the ones that keep the day on its targets first (nextSwap).
   void _swap(String week, List<DayPlan> days, int mi, {required double kcal, required double protein}) {
     final swaps = _swapsFor(week, _day);
-    String title(int d) => days[d].meals.length > mi ? mealTitle(days[d].meals[mi]) : '';
+    // The same meal by name, and never an ordinary snack in the place of the one before a session.
+    final training = weekPlan(widget.data.plan).days, name = days[_day].meals[mi].name;
+    bool sameKind(int d) => (name != 'Evening snack' && name != beforeName) || training.containsKey(d + 1) == training.containsKey(_day + 1);
+    String title(int d) => sameKind(d) ? days[d].meals.where((m) => m.name == name).map(mealTitle).firstOrNull ?? '' : '';
     bool fits(int d) {
       final items = swappedMeals(days, _day, {...swaps, mi: d}, kcal: kcal, protein: protein).expand((m) => m.items);
       double sum(double Function(PlanItem) f) => items.fold(0.0, (s, i) => s + f(i));
@@ -614,14 +679,14 @@ class _DietScreenState extends State<_DietScreen> {
 
   /// The week's lunches and so on, with swaps, for the coach messages (coach_nudges.dart). Kept with the plan they belong
   /// to: after a new plan nothing old is named. Mess meals are left out: the mess decides those.
-  void _keepForNudges(List<DayPlan> days, String week, List<String> messMeals, {required double kcal, required double protein}) {
+  void _keepForNudges(List<PlanMeal> Function(int day) mealsOf, List<String> messMeals) {
     try {
       final text = jsonEncode({
         'plan': jsonEncode(widget.data.plan['nutrition']),
         'meals': {
           for (var d = 0; d < 7; d++)
             '${d + 1}': {
-              for (final m in swappedMeals(days, d, _swapsFor(week, d), kcal: kcal, protein: protein))
+              for (final m in mealsOf(d))
                 if (!messMeals.contains(_messKeyOf(m.name))) m.name: mealSpoken(m),
             },
         },
@@ -833,6 +898,8 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
       conditions: ((widget.choices['health_conditions'] as List?) ?? const []).cast<String>());
   late final _monthly = TextEditingController(
       text: widget.choices['budget_max_inr'] == null ? '' : '${monthlyFromDaily(widget.choices['budget_max_inr'] as int)}');
+  late String? _powder = widget.choices['protein_powder'] == 'none' ? null : widget.choices['protein_powder'] as String?;
+  Set<String> get _keptOut => foodTagsOut(_d['diet_type'] as String?, _restrictions);
   int _step = 0;
   bool _saving = false;
   String? _error;
@@ -881,6 +948,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
         'other_supplements': _own,
         'health_conditions': _conditions.toList(),
         'whey_scoops': _scoops,
+        'protein_powder': _scoops == 0 ? 'none' : (powderChoices(_keptOut).contains(_powder) ? _powder : null),
       }).eq('user_id', supabase.auth.currentUser!.id);
       await prefs.remove(_scoopsKey); // the account holds them now (B2)
       await prefs.remove(_conditionsKey);
@@ -981,6 +1049,13 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
             selected: {_scoops},
             onSelectionChanged: (s) => setState(() => _scoops = s.first),
           ),
+          if (_scoops > 0) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final k in powderChoices(_keptOut))
+                ChoiceChip(label: Text(powderShort[k]!), selected: _powder == k, onSelected: (_) => setState(() => _powder = k)),
+            ]),
+          ],
           const SizedBox(height: 6),
           Text('Added after training on training days, otherwise to your evening snack, with meals planned around it. '
               'A typical 30 g scoop: 120 kcal and 24 g protein; check your tub\'s label.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
@@ -1059,4 +1134,10 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
 }
 
 /// The mess_meals key of a planner meal name.
-String? _messKeyOf(String meal) => switch (meal) { 'Breakfast' => 'breakfast', 'Lunch' => 'lunch', 'Evening snack' => 'snack', 'Dinner' => 'dinner', _ => null };
+String? _messKeyOf(String meal) => switch (meal) { 'Breakfast' => 'breakfast', 'Lunch' => 'lunch', 'Evening snack' || beforeName => 'snack', 'Dinner' => 'dinner', _ => null };
+
+/// "lunch and dinner".
+String _nameList(Iterable<String> names) {
+  final xs = [for (final n in names) n == beforeName ? 'the pre-workout meal' : n.toLowerCase()];
+  return xs.length < 2 ? xs.join() : '${xs.take(xs.length - 1).join(', ')} and ${xs.last}';
+}

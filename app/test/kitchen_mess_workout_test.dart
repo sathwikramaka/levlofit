@@ -8,7 +8,7 @@ import 'diet_plan_test.dart' show foodsForTest;
 // for people open to it, plain English food words, and a warm-up before every session.
 void main() {
   const veg = {'beef', 'pork', 'meat', 'poultry', 'fish', 'shellfish', 'egg'};
-  WeekRequest req({Map<int, Set<String>>? meals, bool topUp = false, double protein = 110, Set<String> excluded = veg, int tier = 2}) => (
+  WeekRequest req({Map<int, Set<String>>? meals, bool topUp = false, double protein = 110, Set<String> excluded = veg, int tier = 2}) => WeekRequest(
         foods: foodsForTest, kcal: 2200.0, protein: protein, excluded: excluded, custom: const <String>[], tier: tier, soyaCapG: 50.0,
         proteinPowder: topUp, region: null, mealCodes: meals, topUpScoop: topUp,
       );
@@ -53,7 +53,7 @@ void main() {
 
     test('kettle and blender at home, lunch and dinner from the mess: home meals use only kettle-made or no-cook food', () {
       final meals = mealCodes(foodsForTest.keys, have: {'kettle', 'blender'}, messMeals: ['lunch', 'dinner'])!;
-      expect(meals.keys.toSet(), {0, 2}, reason: 'breakfast and the snack are made at home; mess meals are not limited');
+      expect(meals.keys.toSet(), {0, 2, 4}, reason: 'breakfast, the snack and the bite before training are made at home; mess meals are not limited');
       final week = planWeek(req(meals: meals));
       for (final d in week) {
         for (final m in d.meals.where((m) => m.name == 'Breakfast' || m.name == 'Evening snack')) {
@@ -120,7 +120,7 @@ void main() {
     test('dairy excluded: the shake is plant protein', () {
       final week = planWeek(req(protein: 160, topUp: true, excluded: {...veg, 'dairy'}));
       final scoops = week.expand((d) => d.meals).expand((m) => m.items).where((i) => i.unit == 'scoop').toList();
-      expect(scoops.every((i) => i.code == 'supp:plant-protein'), isTrue);
+      expect(scoops.every((i) => i.code == 'supp:plant'), isTrue);
     });
   });
 

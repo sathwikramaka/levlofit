@@ -18,7 +18,7 @@ void main() {
   for (final (label, excluded) in [('vegetarian', veg), ('non-veg', nonVeg)]) {
     for (final kcal in [1800.0, 2750.0, 3400.0]) {
       test('$label at $kcal kcal: cereals stay within their portion and the day still meets its targets', () {
-        final w = planWeek((
+        final w = planWeek(WeekRequest(
           foods: foods, kcal: kcal, protein: kcal / 20, excluded: excluded, custom: const <String>[], tier: 2, soyaCapG: 50.0,
           proteinPowder: false, region: null, mealCodes: null, topUpScoop: false,
         ));
@@ -37,7 +37,7 @@ void main() {
     for (final (have, mess, time) in [(<String>{'kettle'}, const ['breakfast', 'lunch', 'dinner'], 'minimal'), (<String>{}, const <String>[], null), (<String>{'kettle'}, const <String>[], 'short'), (<String>{'stove', 'pressure_cooker'}, const <String>[], null)]) {
       for (final excluded in [veg, nonVeg, {...veg, 'dairy'}]) {
         for (final kcal in [1600.0, 2400.0, 2980.0, 3400.0]) {
-          final w = planWeek((
+          final w = planWeek(WeekRequest(
             foods: foods, kcal: kcal, protein: kcal / 25, excluded: excluded, custom: const <String>[], tier: 1, soyaCapG: 50.0,
             proteinPowder: false, region: 'north', mealCodes: mealCodes(foods.keys, have: have, cookTime: time, messMeals: mess), topUpScoop: false,
           ));
@@ -56,7 +56,7 @@ void main() {
       for (final (excluded, top) in [(veg, 3000.0), (nonVeg, 3000.0), ({...veg, 'dairy'}, 2600.0)]) {
         for (final kcal in [2200.0, 2600.0, 3000.0]) {
           if (kcal > top || (excluded.contains('dairy') && kcal < 2600)) continue; // a vegan's protein at 2,200 kcal needs one bigger plate
-          final w = planWeek((
+          final w = planWeek(WeekRequest(
             foods: foodsForTest, kcal: kcal, protein: 120.0, excluded: excluded, custom: const <String>[], tier: 2, soyaCapG: 50.0,
             proteinPowder: false, region: region, mealCodes: null, topUpScoop: false,
           ));

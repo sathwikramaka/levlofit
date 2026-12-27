@@ -98,7 +98,7 @@ Future<void> main() async {
     authOptions: FlutterAuthClientOptions(localStorage: kIsWeb ? null : SecureSessionStorage(sessionKeyFor(supabaseUrl))),
   );
   installErrorReporting();
-  themeMode.value = ThemeMode.values.asNameMap()[prefs.getString('theme')] ?? ThemeMode.light;
+  themeMode.value = ThemeMode.values.asNameMap()[prefs.getString('theme')] ?? ThemeMode.system;
   demoFigure.value = DemoFigure.values.asNameMap()[prefs.getString(demoFigureKey)] ?? DemoFigure.man;
   runApp(const LevloApp());
 }
@@ -110,8 +110,8 @@ const signedInBeforeKey = 'signed_in_before';
 /// Which figure demonstrates moves: chosen on a move page, else from the profile's sex (dashboard), on this device.
 const demoFigureKey = 'demo_figure';
 
-/// Light, dark or follow the phone. Changed from Profile, remembered on this device.
-final themeMode = ValueNotifier(ThemeMode.light);
+/// Light, dark or follow the phone, which is the default (owner 2026-12-27). Changed from Profile, remembered on this device.
+final themeMode = ValueNotifier(ThemeMode.system);
 
 void setThemeMode(ThemeMode mode) {
   themeMode.value = mode;

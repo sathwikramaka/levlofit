@@ -19,6 +19,10 @@ Set<String> _allIds() => {
         for (final tier in Tier.values)
           for (var level = 0; level <= 5; level++)
             for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, level, i, goal: goal),
+      // The sports with their own sessions.
+      for (final goal in ['calisthenics', 'kettlebell', 'powerlifting'])
+        for (var level = 0; level <= 5; level++)
+          for (var i = 0; i < 6; i++) ...sessionIds('strength', Tier.gym, level, i, goal: goal),
     };
 
 void main() {
@@ -192,7 +196,7 @@ void main() {
       final ids = sessionIds('skill', Tier.none, 2, 0, kit: <Kit>{}); // pull-up and dip swapped out
       final c = checkInjury(ids, 'shoulder');
       expect(c.setAside, isEmpty, reason: 'the overhead moves are already gone');
-      expect(c.care['B1EVP9F'], {BodyArea.shoulder});
+      expect(c.care['x6KpKpq'], {BodyArea.shoulder});
     });
   });
 }

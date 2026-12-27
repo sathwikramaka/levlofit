@@ -1,14 +1,14 @@
 # Hybrid training: research brief
 
-Written 2026-12-02 for the hybrid training feature (44 sources; the India section, the sleep and protein line and the four gap searches were added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
+Written 2026-12-02 for the hybrid training feature (44 sources, 61 since 2026-12-27; the India section, the sleep and protein line and the four gap searches were added the same day). Status: **the in-app Hybrid training section (`app/lib/hybrid_rules.dart`) states only what is
 in this brief, each line tagged cited, contested, limited evidence or Levlofit tip; a test checks every DOI against this
 file. Nothing else here is user-facing, and nothing goes into the Handbook until the next book migration.** Practical
 rules with no direct study are labelled **Levlofit tip** (owner decision 10, `docs/product/OWNER_DECISIONS.md`). Not
 reviewed by coaches, a physician or a dietitian (section 7).
 
 "Hybrid training" here means concurrent training: strength work and endurance work (in Levlofit, running) in the same
-week. It is not the same as the catalogue's `hybrid` session kind, which today means HYROX and functional-fitness
-circuits.
+week. It is not the same as the catalogue's `hybrid` session kind, which means HYROX and functional-fitness
+circuits (not offered since 2026-12-27).
 
 ## 1. How this was checked
 
@@ -141,6 +141,48 @@ Each row is a candidate rule, the evidence behind it, and how it must be labelle
 | H7 | Strength work stays in a runner's week (two to three sessions at most for a running-main plan, heavy loads). | Berryman 2018; Blagrove 2018; Rønnestad 2014 | Cited |
 | H8 | Plan a lighter week for the whole hybrid load together, running included. | Existing Handbook text; no new evidence | Practical guidance, already labelled so |
 | H9 | Remind people that sleep of 7 or more hours and protein matter more when load is high. | Watson 2015; Jäger 2017; Fullagar 2015 is mixed | Cited for the numbers, no stronger claim |
+
+## 3a. From beginner to strong at both (added 2026-12-27)
+
+Read as abstracts in Europe PMC on 2026-12-27. **No study found tests weekly layouts by level.** The layouts are Levlofit
+coaching rules, shaped by what the studies do say, and the app labels them so.
+
+| Source | What it found | What the app does with it |
+|---|---|---|
+| Huiberts 2024 (59 studies, 1,346 people) | Lower-body strength gains were blunted in men (-0.43), not in women; no difference for the upper body | One faster run a week at most, the rest easy |
+| Gao 2023 | Strength before endurance: slightly better leg strength (0.19); VO2max the same | Same-day order stays "lift first" |
+| Chen 2024 | Small differences between types of cardio beside lifting; the ranges include zero | No type of run is ruled out; one faster run a week once 30 minutes go without stopping is a Levlofit rule |
+| de Carvalho e Silva 2022 | After lifting: more soreness, less time to exhaustion, little change in submaximal runs | The first run of the week is not put right after a hard day where the week allows; the app says to run a fast run easy, or trade days, if it lands after lifting |
+| Llanos-Lagos 2024; Eihara 2022 | High-load strength training improved runners' performance and economy, loads of 90% and over most | Main lifts move to 3 to 6 reps at Level 3 |
+| Casado 2022 | Highly trained runners alternate hard and easy days, mostly easy volume | One fast run a week at most, all other running easy |
+| Schuster Brandt Frandsen 2025 (5,205 runners) | One run over 10% longer than the longest of the last 30 days went with more overuse injuries | The long run grows by 10% at most, up to 90 minutes |
+
+| Stage | Week | Lifting | Running |
+|---|---|---|---|
+| Start (both Level 0, or running under 30 minutes) | 2 + 2 on four days; 3 + 2 from Level 1 on five days | 2 sets of 8 to 12 | run and walk, to 30 minutes without stopping |
+| Build (Level 2) | 3 + 2 | 3 sets of 8 to 12 | one run with fast parts, one that grows longer |
+| Perform (both Level 3) | 3 + 3 on six days (4 + 2 when the main goal is muscle size) | main lifts 3 to 6 reps | one fast, one easy, one long |
+
+Fast runs, in order, always 30 minutes of running in all: 4 then 6 short bursts of 20 seconds, 3 times 4 minutes brisk, 2 times 8
+minutes brisk, 5 times 2 minutes hard, 16 minutes brisk, 4 times 3 minutes hard, 18 minutes brisk; then the last two in turn. None on
+a doctor's hold, in a pregnancy, after recent pain, with one run a week, or from 65 on.
+
+## 3b. The other sports (added 2026-12-27)
+
+What each sport in the app trains, and the studies behind the kind of training. The exercise lists are Levlofit coaching rules.
+
+- **Strength and powerlifting.** Heavy loads gave the largest gains in maximal strength (Schoenfeld 2017, 21 studies; Currier 2023),
+  so main lifts go to 3 to 6 reps from Level 3 (powerlifting from Level 2). Androulakis-Korakakis 2021 looked at the least
+  powerlifters need and describes 1 to 3 assistance moves per lift at about 6 to 10 reps; the third session (front squat, close-grip bench) follows that idea.
+- **Muscle building and aesthetic.** Muscle grew the same across light and heavy loads (Schoenfeld 2017); more sets helped (Currier
+  2023). Unchanged: 8 to 12 reps, two extra moves from Level 2.
+- **Calisthenics.** Push-ups matched to a light bench press gave similar strength and muscle in 8 weeks (Kikuchi 2017, 18 men); harder
+  and harder push-up versions raised bench strength in 4 weeks (Kotarsky 2018, 23 men). So progress is a harder version, and the app names it.
+- **Kettlebell.** Swings twice a week for 6 weeks raised maximal and explosive strength (Lake 2012). Barbell lifting raised strength
+  more than kettlebells (Otto 2012). Ten weeks carried over to the clean and jerk and other lifts (Manocchia 2013). Eight weeks at work eased neck, shoulder and back pain
+  but did not improve aerobic fitness (Jay 2011). No swings or cleans before Level 2; no Turkish get-up, which needs someone in the room.
+- **Not offered any more:** yoga and mobility (nobody sees the pose), HYROX (needs sleds and a SkiErg), functional fitness (a class). People
+  who already picked one keep it. To offer one again, take its id out of `retiredGoals` in `app/lib/onboarding.dart`.
 
 ## 4. Limits and gaps
 
@@ -383,3 +425,20 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
     doi:10.1080/02640414.2011.585473. PMID 21660838. *(abstract)*
 44. WHO Expert Consultation. Appropriate body-mass index for Asian populations and its implications for policy and intervention
     strategies. Lancet. 2004;363(9403):157-163. doi:10.1016/S0140-6736(03)15268-3. PMID 14726171. *(abstract)*
+45. Huiberts RO et al. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med. 2024. doi:10.1007/s40279-023-01943-9. PMID 37847373. *(abstract, 2026-12-27)*
+46. Gao J et al. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front Physiol. 2023. doi:10.3389/fphys.2023.1072679. PMID 36776981. *(abstract, 2026-12-27)*
+47. Chen Y et al. Comparative efficacy of concurrent training types on lower limb strength and muscular hypertrophy: A systematic review and network meta-analysis. J Exerc Sci Fit. 2024. doi:10.1016/j.jesf.2023.12.005. PMID 38187085. *(abstract, 2026-12-27)*
+48. Eihara Y et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis. Sports Med Open. 2022. doi:10.1186/s40798-022-00511-1. PMID 36370207. *(abstract, 2026-12-27)*
+49. Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med. 2024. doi:10.1007/s40279-024-02018-z. PMID 38627351. *(abstract, 2026-12-27)*
+50. de Carvalho E Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med Open. 2022. doi:10.1186/s40798-022-00497-w. PMID 35976540. *(abstract, 2026-12-27)*
+51. Casado A et al. Training Periodization, Methods, Intensity Distribution, and Volume in Highly Trained and Elite Distance Runners: A Systematic Review. Int J Sports Physiol Perform. 2022. doi:10.1123/ijspp.2021-0435. PMID 35418513. *(abstract, 2026-12-27)*
+52. Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med. 2025. doi:10.1136/bjsports-2024-109380. PMID 40623829. *(abstract, 2026-12-27)*
+53. Currier BS et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023. doi:10.1136/bjsports-2023-106807. PMID 37414459. *(abstract, 2026-12-27)*
+54. Schoenfeld BJ et al. Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis. J Strength Cond Res. 2017. doi:10.1519/jsc.0000000000002200. PMID 28834797. *(abstract, 2026-12-27)*
+55. Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front Sports Act Living. 2021. doi:10.3389/fspor.2021.713655. PMID 34527944. *(abstract, 2026-12-27)*
+56. Kikuchi N et al. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit. 2017. doi:10.1016/j.jesf.2017.06.003. PMID 29541130. *(abstract, 2026-12-27)*
+57. Kotarsky CJ et al. Effect of Progressive Calisthenic Push-up Training on Muscle Strength and Thickness. J Strength Cond Res. 2018. doi:10.1519/jsc.0000000000002345. PMID 29466268. *(abstract, 2026-12-27)*
+58. Otto WH et al. Effects of weightlifting vs. kettlebell training on vertical jump, strength, and body composition. J Strength Cond Res. 2012. doi:10.1519/jsc.0b013e31824f233e. PMID 22344061. *(abstract, 2026-12-27)*
+59. Lake JP et al. Kettlebell swing training improves maximal and explosive strength. J Strength Cond Res. 2012. doi:10.1519/jsc.0b013e31825c2c9b. PMID 22580981. *(abstract, 2026-12-27)*
+60. Manocchia P et al. Transference of kettlebell training to strength, power, and endurance. J Strength Cond Res. 2013. doi:10.1519/jsc.0b013e31825770fe. PMID 22549084. *(abstract, 2026-12-27)*
+61. Jay K et al. Kettlebell training for musculoskeletal and cardiovascular health: a randomized controlled trial. Scand J Work Environ Health. 2011. doi:10.5271/sjweh.3136. PMID 21107513. *(abstract, 2026-12-27)*

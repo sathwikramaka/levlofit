@@ -6,7 +6,7 @@ import 'diet_plan_test.dart' show foodsForTest;
 
 // B6: meals only from foods the person's kitchen and cooking time can make; sessions on the weekdays they can train.
 void main() {
-  List<DayPlan> week({String? kitchen, String? cookTime, Set<String> excluded = const {'beef', 'pork'}, int tier = 2}) => planWeek((
+  List<DayPlan> week({String? kitchen, String? cookTime, Set<String> excluded = const {'beef', 'pork'}, int tier = 2}) => planWeek(WeekRequest(
         foods: foodsForKitchen(foodsForTest, kitchen: kitchen, cookTime: cookTime),
         kcal: 2200.0, protein: 110.0, excluded: excluded, custom: const <String>[], tier: tier, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false,
       ));
@@ -14,8 +14,8 @@ void main() {
 
   test('defaults change nothing: the full kitchen plans the same week as before B6', () {
     expect(foodsForKitchen(foodsForTest).length, foodsForTest.length);
-    expect(weekKey((foods: foodsForKitchen(foodsForTest, kitchen: 'full', cookTime: 'plenty'), kcal: 2200.0, protein: 110.0, excluded: const {'beef'}, custom: const <String>[], tier: 2, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false)),
-        weekKey((foods: foodsForTest, kcal: 2200.0, protein: 110.0, excluded: const {'beef'}, custom: const <String>[], tier: 2, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false)));
+    expect(weekKey(WeekRequest(foods: foodsForKitchen(foodsForTest, kitchen: 'full', cookTime: 'plenty'), kcal: 2200.0, protein: 110.0, excluded: const {'beef'}, custom: const <String>[], tier: 2, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false)),
+        weekKey(WeekRequest(foods: foodsForTest, kcal: 2200.0, protein: 110.0, excluded: const {'beef'}, custom: const <String>[], tier: 2, soyaCapG: 50.0, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false)));
   });
 
   test('stove only: no toor dal, rajma or kala chana in any meal', () {

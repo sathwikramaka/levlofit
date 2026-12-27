@@ -25,7 +25,7 @@ import 'exercises.dart';
 import 'coach_nudges.dart';
 import 'game.dart' show GameCard, bumpGame, gameRefresh, syncGame;
 import 'story.dart' show StoryViewer, openWeekStory, weekStory;
-import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, neverOfferedFoodTags, supabaseDiary;
+import 'food_diary.dart' show EmptyFoodsText, FoodCredit, FoodDiaryScreen, diaryTotals, entryFromRow, foodDataPendingText, isoDay, matchesFoodQuery, neverOfferedFoodTags, supabaseDiary, foodTagsOf;
 import 'handbook.dart';
 import 'hybrid_rules.dart';
 import 'home_widget.dart';
@@ -33,6 +33,7 @@ import 'icons.dart';
 import 'kept_logs.dart';
 import 'kept_sets.dart';
 import 'main.dart';
+import 'meal_edit.dart';
 import 'mark.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
 import 'move_animation.dart' show DemoFigure, demoFigure;
@@ -185,8 +186,8 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
-/// Levlofit AI, one tap away on every page of the bar: the robot of the earlier versions, small and still, so it stays out
-/// of the way (owner 2026-12-26: no big "Ask your coach" button).
+/// Levlofit AI, one tap away on every page of the bar: the robot of the earlier versions, small and without words, so it
+/// stays out of the way (owner 2026-12-26: no big "Ask your coach" button); it blinks and looks around (owner 2026-12-27).
 class _CoachButton extends StatelessWidget {
   const _CoachButton({required this.onTap});
   final VoidCallback onTap;

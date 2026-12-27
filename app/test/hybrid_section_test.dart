@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/hybrid_rules.dart';
 import 'package:levlo/main.dart' show prefs;
+import 'package:levlo/run_plan.dart' show longestRuns, nonstop;
 import 'package:levlo/theme.dart';
 import 'package:levlo/week_schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -160,6 +161,15 @@ void main() {
       expect(hybridSwitch(_plan([bare('strength', 3)]))!.label, 'Add running to my plan');
     });
 
+    test('the stage is set by the slower side: lifting level or running plan', () {
+      expect(hybridStageOf(0, null), 0);
+      expect(hybridStageOf(4, 3), 0, reason: 'strong, but new to running');
+      expect(hybridStageOf(1, 20), 0, reason: 'a runner who is new to lifting');
+      expect(hybridStageOf(2, nonstop), 1);
+      expect(hybridStageOf(3, nonstop), 1, reason: 'the longest run is still 30 minutes');
+      expect(hybridStageOf(3, nonstop + longestRuns.indexWhere((m) => m >= 45)), 2);
+    });
+
     test('one word per session kind', () {
       expect([for (final k in ['strength', 'endurance', 'mobility', 'hybrid', 'skill', null]) kindWord(k)], ['Lift', 'Run', 'Flex', 'Mix', 'Mix', 'Lift']);
     });
@@ -181,11 +191,12 @@ void main() {
         expect(find.text(g), findsOneWidget, reason: g);
       }
       expect(find.text(hybridNotReviewed), findsOneWidget);
-      // Evidence tags: 8 cited (6 research and 2 safety lines), 1 experts differ, 1 limited, 6 tips.
-      expect(find.text('Cited'), findsNWidgets(8));
+      // Evidence tags: 9 cited (7 research and 2 safety lines), 1 experts differ, 1 limited, 8 tips.
+      expect(find.text('Cited'), findsNWidgets(9));
       expect(find.text('Experts differ'), findsOneWidget);
       expect(find.text('Limited evidence'), findsOneWidget);
-      expect(find.text('Levlofit tip'), findsNWidgets(6));
+      expect(find.text('Levlofit tip'), findsNWidgets(8));
+      expect(find.text('You are here'), findsOneWidget);
       // The hybrid plan offers no switch.
       expect(find.byType(FilledButton), findsNothing);
     });

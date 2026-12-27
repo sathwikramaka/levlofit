@@ -28,7 +28,7 @@ select is((select count(*)::int from public.daily_checkins), 0, 'another person 
 delete from public.daily_checkins;
 
 reset role;
-select is((select count(*)::int from public.daily_checkins), 1, 'another person''s delete removes nothing');
+select is((select count(*)::int from public.daily_checkins where user_id = '00000000-0000-0000-0000-0000000000d1'), 1, 'another person''s delete removes nothing');
 set local role anon;
 select throws_ok($$ select * from public.daily_checkins $$, '42501', null, 'anon has no access');
 reset role;

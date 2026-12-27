@@ -163,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1.5 mg'), findsOneWidget); // iron 1.02 x 1.5
     // zinc, magnesium, potassium, sodium, vitamin C, folate: rice has no value
-    expect(find.text('No value for 1 entry; the total may be higher.'), findsNWidgets(6));
+    expect(find.text('No value for 1 entry; the total may be higher.'), findsNWidgets(8));
   });
 
   testWidgets('remove asks first; Keep leaves the entry', (tester) async {

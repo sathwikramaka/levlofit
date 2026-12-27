@@ -38,6 +38,7 @@ class _HybridScreen extends StatelessWidget {
       subtitle: 'Strength and running in one week.',
       children: [
         ..._status(context, week, monday, balance),
+        if (balance != null) group('From beginner to strong at both', [_path(context)]),
         group('What the research says', [const _RuleList(rules: hybridResearch)]),
         group('Levlofit tips', [const _RuleList(rules: hybridTips)]),
         group('Safety', [const _RuleList(rules: hybridSafety)]),
@@ -134,6 +135,39 @@ class _HybridScreen extends StatelessWidget {
         ]),
       ),
     ];
+  }
+
+  /// The three stages, with the one the person is in and what moves them on.
+  Widget _path(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final muted = t.bodyMedium?.copyWith(color: c.onSurfaceVariant);
+    final strength = (data.plan['goals'] as List).cast<_Json>().where((g) => goalKind(g) == 'strength' && g['status'] != 'queued').firstOrNull;
+    final now = hybridStageOf((strength?['startLevel'] as int?) ?? 0, _runOn(data, _day(DateTime.now()))?.step);
+    return _Tile(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (i, s) in hybridStages.indexed) ...[
+          if (i > 0) Divider(height: 28, color: c.outline),
+          Row(children: [
+            Expanded(child: Text(s.title, style: t.titleMedium)),
+            if (i < now) Icon(LvIcons.check, size: 18, color: c.onSurface, semanticLabel: 'Behind you'),
+            if (i == now) Text('You are here', style: monoLabel(context)),
+          ]),
+          const SizedBox(height: 4),
+          Text(s.week, style: t.bodyMedium),
+          if (i == now) ...[
+            const SizedBox(height: 8),
+            Text('Strength: ${s.lift}', style: muted),
+            const SizedBox(height: 4),
+            Text('Running: ${s.run}', style: muted),
+            const SizedBox(height: 8),
+            Text('${i == hybridStages.length - 1 ? 'After that' : 'You move on at'}: ${s.next}', style: t.bodyMedium),
+          ],
+        ],
+        const SizedBox(height: 16),
+        Text('These weeks are Levlofit\'s own coaching rules. No study has tested which week is best at which level.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+      ]),
+    );
   }
 
   /// One weekday in the strip: the day, what the plan has on it, and a check once it is logged.

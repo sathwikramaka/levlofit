@@ -63,11 +63,12 @@ class MacroTable extends StatelessWidget {
 /// One meal: when, what in household servings, its numbers in one quiet line, Swap and Ate it; a tap opens the grams.
 /// [onAte] is null when the meal is not today's (only today can be logged); [logged] once it is in the diary.
 class PlateMealCard extends StatefulWidget {
-  const PlateMealCard({super.key, required this.meal, this.tag, this.notes = const [], this.onSwap, this.onAte, this.logged = false});
+  const PlateMealCard({super.key, required this.meal, this.tag, this.notes = const [], this.onSwap, this.onEdit, this.onAte, this.logged = false});
   final PlanMeal meal;
   final String? tag; // before or after training, from the mess
   final List<String> notes;
   final VoidCallback? onSwap;
+  final VoidCallback? onEdit; // they cooked something else, or another amount
   final Future<void> Function()? onAte;
   final bool logged;
 
@@ -131,7 +132,7 @@ class _PlateMealCardState extends State<PlateMealCard> {
           ]),
         ),
         for (final n in widget.notes) Padding(padding: const EdgeInsets.only(top: 6), child: Text(n, style: muted)),
-        if (widget.logged || widget.onAte != null || widget.onSwap != null)
+        if (widget.logged || widget.onAte != null || widget.onSwap != null || widget.onEdit != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -165,6 +166,7 @@ class _PlateMealCardState extends State<PlateMealCard> {
                   HapticFeedback.selectionClick();
                   widget.onSwap!();
                 }),
+              if (widget.onEdit != null) LevelLink('Change', onPressed: widget.onEdit),
             ]),
           ),
       ]),

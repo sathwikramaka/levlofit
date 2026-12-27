@@ -10,7 +10,7 @@ void main() {
     ...foodsForTest,
     'curd': foodFromRow({'code': 'curd', 'name': 'Curd (dahi)', 'tags': ['dairy'], 'kcal': 61, 'protein_g': 3.47, 'carb_g': 4.66, 'fat_g': 3.25, 'fiber_g': 0}),
   });
-  WeekRequest req(Set<String> excluded, {Map<int, Set<String>>? meals, String? region}) => (
+  WeekRequest req(Set<String> excluded, {Map<int, Set<String>>? meals, String? region}) => WeekRequest(
         foods: foods, kcal: 2260.0, protein: 96.0, excluded: excluded, custom: const [], tier: 1, soyaCapG: 50.0,
         proteinPowder: false, region: region, mealCodes: meals, topUpScoop: false,
       );

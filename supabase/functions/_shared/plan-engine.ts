@@ -44,7 +44,7 @@
 // bulk, in obesity recomposition or a cut. Someone underweight who picks another aim is told so. New health flag:
 // weight lost without trying, which waits for a doctor like the others.
 
-export const ENGINE_VERSION = '3.12.0';
+export const ENGINE_VERSION = '3.13.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -294,6 +294,8 @@ const PHYSIQUE = ['bodybuilding', 'aesthetic'];
 const DOSE_TABLE: DoseRow[] = [
   { goals: ['calisthenics'], minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '5 to 12 per variation', repsInReserve: '2 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 10', note: 'Move to the next variation when you reach the top of the rep range with control.' } },
   { goals: ['calisthenics'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '3 to 8 on a hard variation', repsInReserve: '1 to 2', restSeconds: '120 to 180', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
+  { goals: ['kettlebell'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3', reps: '8 to 12; swings 10 to 15', repsInReserve: '1 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '8 to 12', note: 'Move to a heavier bell when every set reaches the top of the rep range.' } },
+  { goals: ['powerlifting'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3', reps: '3 to 6 on the squat, bench press and deadlift, 5 to 8 on their variations, 8 to 12 on the rest', repsInReserve: '1 to 3', restSeconds: '120 to 180 on main lifts', weeklyHardSetsPerMuscle: '10 to 15', note: 'Main lifts at about 80% of your best single or more.' } },
   { goals: PHYSIQUE, minLevel: 2, maxLevel: 2, dose: { setsPerExercise: '3, plus 2 extra isolation exercises', reps: '6 to 15', repsInReserve: '1 to 3; 0 to 1 on the last isolation set', restSeconds: '60 to 120 on isolation, longer on big lifts', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
   { goals: PHYSIQUE, minLevel: 3, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '6 to 20', repsInReserve: '0 to 2', restSeconds: '60 to 180', weeklyHardSetsPerMuscle: '12 to 20', note: 'Raise sets only while recovery keeps up.' } },
   { kind: 'strength', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '8 to 12', repsInReserve: '2 to 4', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 8', note: 'Add load once every set reaches the top of the rep range (double progression).' } },
@@ -325,7 +327,7 @@ export interface LevelTest {
 // Encyclopedia 17, section 3. Thresholds are Levlofit coaching estimates, to be adjusted with real user data.
 interface TestRow { id: string; name: string; how: string; forGoals?: string[]; forKinds?: SessionKind[]; heavy?: boolean; men: string[]; women?: string[] }
 const TEST_TABLE: TestRow[] = [
-  { id: 'pushup_max', name: 'Push-ups', how: 'Strict push-ups in one set, chest to a fist-high mark, body straight.', forGoals: ['strength', 'general', 'calisthenics', 'bodybuilding', 'aesthetic'], men: ['5 incline or knee push-ups', '10', '25', '40'], women: ['3 knee push-ups', '5', '15', '25'] },
+  { id: 'pushup_max', name: 'Push-ups', how: 'Strict push-ups in one set, chest to a fist-high mark, body straight.', forGoals: ['strength', 'general', 'calisthenics', 'bodybuilding', 'aesthetic', 'kettlebell'], men: ['5 incline or knee push-ups', '10', '25', '40'], women: ['3 knee push-ups', '5', '15', '25'] },
   { id: 'pullup_max', name: 'Pull-ups', how: 'Strict pull-ups from a dead hang, chin over the bar.', forGoals: ['calisthenics', 'strength'], men: ['5 inverted rows', '1 to 3', '8', '15'] },
   { id: 'squat_bw_ctrl', name: 'Controlled squats', how: 'Squats taking 3 seconds down, to your full depth.', forKinds: ['strength'], men: ['10 bodyweight squats', '20 bodyweight squats', 'goblet squat with a quarter of your body weight, 10 times', 'back squat with your body weight, 5 times'] },
   { id: 'squat_5rm_ratio', name: 'Squat, best 5 reps', how: 'Heaviest back squat you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '0.75', '1.0', '1.5'] },
@@ -917,13 +919,24 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
   }
 
   // Equipment versus goals.
-  if (input.equipment === 'none' && input.goals.some((g) => g.goal === 'powerlifting')) {
+  const has = (word: string) => (input.equipmentItems ?? []).some((i) => i.toLowerCase().includes(word));
+  const noBarbell = input.equipment === 'custom' ? !(has('barbell') && has('bench')) : input.equipment === 'none' || input.equipment === 'home';
+  if (noBarbell && input.goals.some((g) => g.goal === 'powerlifting')) {
     findings.push({
       id: 'powerlifting_no_equipment',
       level: 'advice',
       title: 'Powerlifting needs a barbell',
-      why: 'Squat, bench press and deadlift need a barbell and plates. Until you have gym access, the plan builds the same patterns with bodyweight and single-leg work.',
+      why: 'Squat, bench press and deadlift need a barbell, plates and a bench. Until you have them, the plan builds the same patterns with what you own.',
       source: `${SRC.curriculum}, ch. 8`,
+    });
+  }
+  if ((input.equipment === 'none' || input.equipment === 'custom' && !has('kettlebell')) && input.goals.some((g) => g.goal === 'kettlebell')) {
+    findings.push({
+      id: 'kettlebell_no_equipment',
+      level: 'advice',
+      title: 'Kettlebell training needs a kettlebell',
+      why: 'Until you have one, the plan builds the same patterns with what you own. One bell you can press 8 times is enough to start.',
+      source: 'Levlofit coaching rule',
     });
   }
 
@@ -954,24 +967,34 @@ const bodyHold = (input: PlanInput) => {
 const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy') || bodyHold(input);
 const extrasAllowed = (primaryLevel: number) => (primaryLevel <= FOUNDATION_MAX_LEVEL ? 0 : primaryLevel === 2 ? 1 : RECOMMENDED_MAX_GOALS - 1);
 
-/** Index of the endurance extra that trains beside a beginner's strength (3.6), or -1. Strength main goal at Level 1 or
- * below, no medical flag; only the first endurance extra, and only when the foundation rule would otherwise queue it. */
-function hybridRunIndex(input: PlanInput): number {
-  const primary = input.goals[0];
-  if (primary.kind !== 'strength' || levelOf(primary) > FOUNDATION_MAX_LEVEL || hasMedicalFlag(input)) return -1;
-  return input.goals.findIndex((g, i) => i > 0 && g.kind === 'endurance');
+/** Index of the goal that makes a week hybrid: the first run beside a strength main goal, or the first strength goal beside a
+ * running one (3.13; until then only a run beside strength). -1 without one, or with a medical flag. A beginner trains it from the
+ * first day, where the foundation rule would queue any other extra. */
+function hybridIndex(input: PlanInput): number {
+  const kind = input.goals[0].kind, other = kind === 'strength' ? 'endurance' : kind === 'endurance' ? 'strength' : null;
+  return !other || hasMedicalFlag(input) ? -1 : input.goals.findIndex((g, i) => i > 0 && g.kind === other);
+}
+const beginnerHybrid = (input: PlanInput) => levelOf(input.goals[0]) <= FOUNDATION_MAX_LEVEL && hybridIndex(input) > 0;
+
+/** Lifting and running days of a week with both (3.13), main goal first: two and two for a new starter, then three and two, then three
+ * and three once both are at Level 3. Four and two when the main goal is muscle size. Levlofit coaching rules: no study tests weekly
+ * layouts by level (docs/content/HYBRID_TRAINING_RESEARCH.md, section 3a). Under 3 days the usual rule stands. */
+function hybridSplit(main: GoalPlan, other: GoalPlan, maxDays: number): [number, number] | null {
+  const level = Math.min(main.startLevel, other.startLevel), days = Math.min(maxDays, level <= 0 ? 4 : level <= 2 ? 5 : 6);
+  if (days < 3) return null;
+  return days === 6 && PHYSIQUE.includes(main.goal) ? [4, 2] : [Math.ceil(days / 2), Math.floor(days / 2)];
 }
 
 function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
   const primary = input.goals[0];
   const allowed = extrasAllowed(levelOf(primary));
-  const hybridRun = hybridRunIndex(input);
+  const hybrid = hybridIndex(input), pair = beginnerHybrid(input) ? hybrid : -1;
   const plans = input.goals.map((g, i): GoalPlan => {
     const level = levelOf(g);
-    const active = i <= allowed || i === hybridRun;
+    const active = i <= allowed || i === pair;
     // Curriculum ch.8: beginners train 2-3 full-body sessions a week.
     // Ch.29: the primary goal gets the main volume, others the minimum effective dose.
-    const sessions = !active ? 0 : i === 0 ? (level <= 1 ? 3 : 4) : level <= 1 || i === hybridRun ? 1 : 2;
+    const sessions = !active ? 0 : i === 0 ? (level <= 1 ? 3 : 4) : level <= 1 || i === pair ? 1 : 2;
     return {
       goal: g.goal,
       name: g.name,
@@ -991,6 +1014,15 @@ function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
           : `you finish or drop one of your ${RECOMMENDED_MAX_GOALS} active goals`,
     };
   });
+
+  const active = plans.filter((p) => p.status === 'active');
+  if (active.length === 2 && active[1] === plans[hybrid]) {
+    const split = hybridSplit(active[0], active[1], maxDays);
+    if (split) {
+      [active[0].sessionsPerWeek, active[1].sessionsPerWeek] = split;
+      return plans;
+    }
+  }
 
   // Ch.29 priority model over the active goals, applied until the week fits in maxDays:
   // 1. extras drop to 1 session (lowest priority first), 2. primary drops to its minimum,
@@ -1079,7 +1111,7 @@ export function generatePlan(raw: PlanInput): Plan {
     ? {
         id: 'foundation' as const,
         title: 'Foundation phase',
-        why: `You are at Level ${primary.startLevel} in ${primary.name}. The plan builds your basics there first, with full-body strength at least twice a week, before adding anything else${hybridRunIndex(input) > 0 ? ' (one easy run a week is the only addition)' : ''}.`,
+        why: `You are at Level ${primary.startLevel} in ${primary.name}. The plan builds your basics there first, with full-body strength at least twice a week, before adding anything else${beginnerHybrid(input) ? ' (strength and easy running side by side is the only addition)' : ''}.`,
         source: `${SRC.curriculum}, p.2, ch. 2 and 8; ${SRC.who}`,
       }
     : {
@@ -1088,13 +1120,14 @@ export function generatePlan(raw: PlanInput): Plan {
         why: `Your basics are in place (Level ${primary.startLevel} in ${primary.name}). ${primary.name} keeps the main volume and extra goals train at the minimum that still moves them forward.`,
         source: `${SRC.curriculum}, p.2 and ch. 29`,
       };
-  if (hybridRunIndex(input) > 0) {
-    const run = goals[hybridRunIndex(input)];
+  if (beginnerHybrid(input)) {
+    const both = [primary, goals[hybridIndex(input)]], lift = both.find((x) => x.kind === 'strength')!, run = both.find((x) => x.kind === 'endurance')!;
+    const n = (k: number, one: string) => `${k} ${one}${k === 1 ? '' : 's'}`;
     findings.push({
       id: 'hybrid_run',
       level: 'info',
-      title: `One easy ${run.name} session beside your strength`,
-      why: `WHO advises aerobic activity and muscle strengthening together. Your plan keeps strength first and adds one easy ${run.name} session a week, at a pace you can talk at. No study has tested a beginner starting both at once, so the dose is deliberately small.`,
+      title: 'Strength and running side by side',
+      why: `WHO advises aerobic activity and muscle strengthening together. Your week has ${n(lift.sessionsPerWeek, 'strength session')} and ${run.sessionsPerWeek ? n(run.sessionsPerWeek, 'easy run') : 'a short easy run after lifting'}, at a pace you can talk at. No study has tested the best split for a beginner starting both at once, so this one is our coaching rule and starts small.`,
       source: `${SRC.who}; ${SRC.acsmGarber}`,
     });
   }
@@ -1119,8 +1152,8 @@ export function generatePlan(raw: PlanInput): Plan {
     });
   }
   const active = goals.filter((x) => x.status === 'active' && (x.sessionsPerWeek > 0 || x.addOnBlocksPerWeek > 0));
-  // A beginner's one easy run (3.6) already has its own finding; this one is for hard cardio beside strength.
-  if (hybridRunIndex(input) < 0 && active.some((x) => x.kind === 'endurance') && active.some((x) => x.kind === 'strength' || x.kind === 'hybrid')) {
+  // A beginner's easy runs (3.6) already has its own finding; this one is for hard cardio beside strength.
+  if (!beginnerHybrid(input) && active.some((x) => x.kind === 'endurance') && active.some((x) => x.kind === 'strength' || x.kind === 'hybrid')) {
     findings.push({
       id: 'concurrent_spacing',
       level: 'info',

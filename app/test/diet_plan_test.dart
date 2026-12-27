@@ -133,7 +133,7 @@ void main() {
     expect(exactLabel(item('C033', 'Spinach', 150, 'raw')), '150 g raw');
     expect(exactLabel(item('E012', 'Banana', 120, 'raw')), '120 g');
     expect(servingLabel(item('L002', 'Cow milk', 200, 'ml')), '1 glass (200 ml) milk');
-    expect(servingLabel(item('M004', 'Eggs, boiled', 100, 'egg')), '2 boiled eggs');
+    expect(servingLabel(item('M004', 'Eggs, boiled', 100, 'egg')), '2 eggs, boiled or as a curry');
     expect(servingLabel(item('T012', 'Sunflower oil', 10, 'oil')), '2 tsp cooking oil');
     expect(servingLabel(item('E012', 'Banana', 60, 'raw')), '½ banana');
     expect(servingLabel(item('N003', 'Chicken breast', 150, 'raw')), 'Chicken curry (150 g raw boneless chicken)');
@@ -173,7 +173,7 @@ void main() {
     final food = planDay(foods: foodsForTest, kcal: kcal - 2 * scoopKcal, protein: protein - 2 * scoopProtein, excluded: {'beef', 'pork'});
     final d = addShake(food, 2, kcal: kcal, protein: protein, plant: false);
     final snack = d.meals.firstWhere((m) => m.name == 'Evening snack');
-    expect(servingLabel(snack.items.first), '2 scoops whey in water');
+    expect(servingLabel(snack.items.first), '2 scoops whey protein in water');
     expect(exactLabel(snack.items.first), '60 g powder');
     expect(d.protein, closeTo(food.protein + 48, 1e-9));
     expect(d.kcal, closeTo(food.kcal + 240, 1e-9));

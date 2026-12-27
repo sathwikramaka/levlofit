@@ -264,7 +264,8 @@ String? _nextRun(_Data data, WeekPlan week, DateTime today, int? rpe, String? no
 
 /// The running plan: the run now, what comes next and when, and the whole way in steps.
 class _RunPlanCard extends StatelessWidget {
-  const _RunPlanCard(this.state);
+  const _RunPlanCard(this.state, {this.easyOnly = false});
+  final bool easyOnly; // see _easyOnly
   final RunState state;
 
   @override
@@ -272,7 +273,7 @@ class _RunPlanCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
-    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek), weeks = weeksToNonstop(s);
+    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek, quick: easyOnly ? null : s.fast), weeks = weeksToNonstop(s);
     final top = s.step >= nonstop + longestRuns.length - 1;
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -284,7 +285,7 @@ class _RunPlanCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           top
-              ? 'You run an hour without stopping. Keep it, or set a new goal with the coach.'
+              ? 'You run ${longestRuns.last} minutes without stopping. Keep it, or set a new goal with the coach.'
               : s.done >= need
                   ? 'All $need runs of this step are done. The next step comes a week after the first one.'
                   : '${s.done} of $need runs done at this step. Then it gets a little longer.',
@@ -317,8 +318,13 @@ class _RunPlanCard extends StatelessWidget {
                 style: t.bodyMedium?.copyWith(fontWeight: s.step > nonstop ? FontWeight.w700 : null),
               ),
             ),
+            if (!easyOnly && s.perWeek >= 2)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Text('From 30 minutes on, one run a week also gets fast parts: short bursts first, then a brisk pace, then hard minutes. All other running stays easy.', style: t.bodyMedium),
+              ),
             const SizedBox(height: 6),
-            Text('A run that felt very hard is repeated. After pain or two weeks away the plan goes back a step or more. These steps are Levlofit\'s own, built to grow slowly; no plan can promise you no injury.', style: muted),
+            Text('An easy run that felt very hard is repeated. After pain or two weeks away the plan goes back a step or more. These steps are Levlofit\'s own, built to grow slowly; no plan can promise you no injury.', style: muted),
           ],
         ),
       ]),
@@ -350,7 +356,7 @@ class _HybridCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text('ACSM advises strength training on 2 to 3 days a week.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 4),
-          Text('Levlofit tips: keep runs easy, at a pace you can talk at, and raise your run time in small steps.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          Text('Levlofit tips: keep most runs easy, at a pace you can talk at, and raise your run time in small steps.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           if (onOpen != null) Align(alignment: Alignment.centerLeft, child: TextButton(style: flushTextButton, onPressed: onOpen, child: const Text('Open hybrid training'))),
         ]),
       ),
@@ -433,6 +439,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           context,
           MaterialPageRoute<void>(
             builder: (_) => SessionScreen(
+              reps: _repsFor(data, lighter: isToday && (data.lighter || _easySession())),
               run: isToday ? _runOf(data, s!.goal, today, lighter: data.lighter || _easySession()) : _runOf(data, s!.goal, today),
               nextRun: isToday ? (rpe, notes) => _nextRun(data, week, today, rpe, notes) : null,
               title: s.name,
@@ -465,7 +472,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             Text(blockSummary(b), style: t.titleSmall),
             if (b.ids.isNotEmpty) ...[
               const SizedBox(height: 8),
-              MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: injury, lighter: light),
+              MoveStrip(reps: _repsFor(data), ids: b.ids, level: b.level, tile: 80, injury: injury, lighter: light),
             ],
           ]),
         );
@@ -507,15 +514,15 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         ),
         const SizedBox(height: 14),
         if (s != null) ...[
-          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
-          SessionPlanList(run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
+          SessionPlanList(reps: _repsFor(data), run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],
-        if (_runOn(data, today) case final run?) _RunPlanCard(run),
+        if (_runOn(data, today) case final run?) _RunPlanCard(run, easyOnly: _easyOnly(data)),
         for (final a in week.addOns) Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(addOnLine(a), style: t.bodyMedium)),
         for (final n in week.notices) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(n, style: muted)),
         if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday), days: week.days, monday: monday, since: joinedDay()) case final b?) ...[
@@ -609,6 +616,14 @@ class _LinkRow extends StatelessWidget {
   return (goal: g, ids: sessionIds(g['kind'] as String? ?? 'strength', data.tier, g['startLevel'] as int, nth, goal: g['goal'] as String?, kit: kitOf(data.profile)), own: false);
 }
 
+/// The moves that aim for other reps than 8 to 12 in this plan (session.dart planReps). Heavy sets of few reps wait on a doctor's
+/// hold, in a pregnancy, after recent pain, on a lighter day, and from 65 on.
+Map<String, Reps> _repsFor(_Data data, {bool lighter = false}) => planReps(data.plan['goals'] as List?,
+    light: lighter || _easyOnly(data));
+
+/// No heavy sets of few reps and no fast running: a doctor's hold, a pregnancy, recent pain, or 65 and over.
+bool _easyOnly(_Data data) => _keepLight(data) || DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000) >= 65;
+
 /// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
 RunState? _runOn(_Data data, DateTime day) {
   if (data.plan['medicalHold'] == true || ((data.profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return null;
@@ -619,7 +634,7 @@ RunState? _runOn(_Data data, DateTime day) {
 RunStep? _runOf(_Data data, _Json goal, DateTime day, {bool lighter = false, bool short = false}) {
   if (goal['goal'] != runGoal(data.plan)?['goal']) return null;
   final s = _runOn(data, day);
-  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek));
+  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek, quick: _easyOnly(data) ? null : s.fast));
 }
 
 /// Minutes of a day's session: the setting, or on a run day what the planned run really takes with its walks, the other moves and
@@ -649,12 +664,12 @@ String _weekSheet(_Data data) {
   final week = weekPlan(plan, sessionMinutes: minutes, estimate: _estimatorOf(data));
   final dayGoal = week.days;
   final light = plan['medicalHold'] == true;
-  final injury = data.profile['injuries'] as String?;
+  final injury = data.profile['injuries'] as String?, reps = _repsFor(data);
   String rest(String id) => restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s';
   String move(String id, int level, [RunStep? run]) => [
         moveGuide[id]?.name ?? id,
         if (moveGuide[id]?.main case final m? when m.isNotEmpty) 'targets ${m.join(', ').toLowerCase()}',
-        doseFor(id, level, lighter: light, run: run),
+        doseFor(id, level, lighter: light, run: run, reps: reps),
         if (setsFor(id, level, lighter: light) > 0) 'rest ${rest(id)}',
       ].join(' | ');
   final out = <String>[

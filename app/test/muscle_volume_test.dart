@@ -63,7 +63,7 @@ void main() {
               expect(sessionIds('strength', tier, level, i, goal: goal), base, reason: '$goal at Level $level is still the foundation session');
             }
           }
-          for (final goal in ['strength', 'general', 'calisthenics', 'powerlifting', null]) {
+          for (final goal in ['strength', 'general', null]) {
             for (final level in [0, 1, 2, 3, 5]) {
               expect(sessionIds('strength', tier, level, i, goal: goal), base, reason: '$goal at Level $level');
             }

@@ -225,7 +225,13 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-12-26
+## Pending production items (3), updated 2026-12-27
+
+20261227300000_sport_sessions (checklist 3.7bc): not applied. Data only: 16 exercise rows where missing, five kettlebell levels, and `goal_catalog.curriculum` true for kettlebell. Before generate-plan 3.13.0, coach-chat and the app, which logs sets on those exercises.
+
+20261227100000_foods_fdc_staples (checklist 3.7ba): not applied. Two new nullable columns on foods, 42 USDA foods inserted by code, vitamin A and B12 filled in for the USDA rows and home recipes already there; no delete. Before the app, whose Food page reads the new columns.
+
+20261227200000_powder_none (checklist 3.7bb): not applied. Widens one check, no data. Before the app, which saves the answer at sign-up, and before coach-chat.
 
 20261225400000_checkin_reviews (checklist 3.7az): applied 2026-12-26 (RELEASE_RECORD.md). Widens one check, no data. Before coach-chat, which comes before the app.
 

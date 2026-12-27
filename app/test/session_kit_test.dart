@@ -98,7 +98,7 @@ void main() {
         expect(ids, isNot(contains('9WTm7dq')), reason: 'dip needs dip bars');
         // I3tsCnC is the catalogue's hanging leg raise (looked up 2026-10-17): it needs the bar too.
         expect(ids, isNot(contains('I3tsCnC')), reason: 'hanging leg raise needs a bar');
-        expect(ids, ['bZGHsAZ', 'I4hDWkc', 'B1EVP9F', '9E25EOx', 'iny3m5y']);
+        expect(ids, ['bZGHsAZ', 'I4hDWkc', 'x6KpKpq', '9E25EOx', 'iny3m5y']);
       }
     });
 
@@ -138,6 +138,8 @@ void main() {
         ..._before.values.expand((l) => l),
         for (final tier in Tier.values)
           for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, growthFromLevel, i, goal: 'bodybuilding'),
+        for (var level = 0; level <= 5; level++)
+          for (var i = 0; i < 2; i++) ...sessionIds('strength', Tier.gym, level, i, goal: 'calisthenics'),
       };
       for (final MapEntry(:key, :value) in kitSwaps.entries) {
         expect(known, contains(key));

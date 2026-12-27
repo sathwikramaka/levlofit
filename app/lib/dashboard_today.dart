@@ -321,6 +321,7 @@ class _TodayState extends State<_Today> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => SessionScreen(
+          reps: _repsFor(widget.data, lighter: short || widget.data.lighter || _easySession()),
           run: p.own ? null : _runOf(widget.data, p.goal, _day(_now), lighter: widget.data.lighter || _easySession(), short: short),
           nextRun: p.own ? null : (rpe, notes) => _nextRun(widget.data, _week(), _day(_now), rpe, notes),
           title: short ? 'Short session: $name' : name,
@@ -544,7 +545,7 @@ class _TodayState extends State<_Today> {
           onTick: (p.training || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
           onOpen: () => widget.onOpen(_Tab.workout),
         ),
-        LevelStep(title: 'Eat', detail: review.any((f) => f['id'] == 'kidney_protein') ? 'The meals your doctor or dietitian gave you' : (_facts == null ? null : eatAdvice(widget.meals ?? _nudgeMeals(plan)[now.weekday] ?? const {}, _facts!.eaten, now, trained: moved)) ?? 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
+        LevelStep(title: 'Eat', detail: review.any((f) => f['id'] == 'kidney_protein') ? 'The meals your doctor or dietitian gave you' : (_facts == null ? null : eatAdvice(widget.meals ?? _nudgeMeals(plan)[now.weekday] ?? const {}, _facts!.eaten, now, trained: moved, preUntil: p.training ? switch (plan['schedule']) { {'trainingTime': 'early_morning'} => 6, {'trainingTime': 'midday'} => 13, _ => null } : null)) ?? 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
         LevelStep(
           title: 'Recover',
           detail: ticked('sleep')

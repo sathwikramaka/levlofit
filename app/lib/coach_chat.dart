@@ -1,5 +1,6 @@
 // Levlofit AI: a full-screen chat in the shape people know from ChatGPT. Chats in a side list, one memory
 // across them, replies that write themselves in, and any sent message can be edited or a reply regenerated.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -90,43 +91,126 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
     );
 
 /// Levlofit AI's face: a robot head with a sweatband, a visor with two eyes and an antenna, on a round charcoal badge.
-class FitBot extends StatelessWidget {
+/// It blinks every few seconds and now and then looks to a side or nods, so it feels awake (owner 2026-12-27). Between two
+/// moves nothing runs but one timer; with reduced motion, off screen or in the background it holds still.
+class FitBot extends StatefulWidget {
   const FitBot({super.key, required this.size});
   final double size;
 
   @override
+  State<FitBot> createState() => _FitBotState();
+}
+
+class _FitBotState extends State<FitBot> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final _move = AnimationController(vsync: this);
+  Timer? _next;
+  var _act = BotAct.blink;
+  var _turn = 0;
+  var _awake = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _wake();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _wake();
+
+  void _wake() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    final awake = !MediaQuery.disableAnimationsOf(context) && TickerMode.valuesOf(context).enabled && (state == null || state == AppLifecycleState.resumed);
+    if (awake == _awake) return;
+    _awake = awake;
+    _next?.cancel();
+    if (awake) {
+      _wait();
+    } else {
+      _move.value = 0;
+    }
+  }
+
+  void _wait() => _next = Timer(Duration(milliseconds: 2400 + (_turn * 1370) % 2300), () {
+        if (!mounted || !_awake) return;
+        _act = botActs[_turn++ % botActs.length];
+        _move
+          ..duration = Duration(milliseconds: _act == BotAct.blink ? 220 : _act == BotAct.doubleBlink ? 460 : 1500)
+          ..forward(from: 0).whenComplete(() {
+            if (mounted && _awake) _wait();
+          });
+      });
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _move.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
-          width: size,
-          height: size,
+          width: widget.size,
+          height: widget.size,
           // The thin light edge keeps the badge apart from a dark page.
           decoration: BoxDecoration(shape: BoxShape.circle, color: charcoal, border: Border.all(color: cloud.withValues(alpha: 0.35))),
-          child: const CustomPaint(painter: _FitBotPainter()),
+          child: RepaintBoundary(child: AnimatedBuilder(animation: _move, builder: (_, _) => CustomPaint(painter: _FitBotPainter(botPose(_act, _move.value))))),
         ),
       );
 }
 
+enum BotAct { blink, doubleBlink, lookLeft, lookRight, nod }
+
+/// The order of its moves: mostly blinks, with a look or a nod in between.
+const botActs = [BotAct.blink, BotAct.lookLeft, BotAct.blink, BotAct.nod, BotAct.doubleBlink, BotAct.lookRight];
+
+/// How it stands at [t] (0 to 1) of a move, on the 64-unit grid: [open] eyes from 0 to 1, [look] sideways, [dip] of the head and
+/// [glow] of the antenna. At 0 and at 1 it always stands still, so one move never jumps into the next.
+typedef BotPose = ({double open, double look, double dip, double glow});
+BotPose botPose(BotAct act, double t) {
+  if (t <= 0 || t >= 1) return (open: 1, look: 0, dip: 0, glow: 0);
+  double hump(double x) => math.sin(math.pi * x.clamp(0, 1)); // 0, up to 1, back to 0
+  double hold(double x) => Curves.easeInOutCubic.transform((x < 0.5 ? x * 4 : (1 - x) * 4).clamp(0, 1).toDouble()); // there, stay, back
+  return switch (act) {
+    BotAct.blink => (open: 1 - hump(t), look: 0, dip: 0, glow: 0),
+    BotAct.doubleBlink => (open: 1 - hump(t < 0.5 ? t * 2 : t * 2 - 1), look: 0, dip: 0, glow: 0),
+    BotAct.lookLeft => (open: 1, look: -2.6 * hold(t), dip: 0, glow: 0),
+    BotAct.lookRight => (open: 1, look: 2.6 * hold(t), dip: 0, glow: 0),
+    BotAct.nod => (open: 1 - 0.35 * hump(t), look: 0, dip: 2.2 * hump((t * 2) % 1), glow: hump(t)),
+  };
+}
+
 class _FitBotPainter extends CustomPainter {
-  const _FitBotPainter();
+  const _FitBotPainter(this.pose);
+  final BotPose pose;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 64); // drawn on a 64-unit grid
     final fill = Paint()..isAntiAlias = true;
     void box(double x, double y, double w, double h, double r, Color color) => canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)), fill..color = color);
+    canvas.translate(0, pose.dip); // the head nods; the badge stays
     box(31, 12, 2, 7, 1, cloud); // antenna
-    canvas.drawCircle(const Offset(32, 11), 2.6, fill..color = accent);
+    canvas.drawCircle(const Offset(32, 11), 2.6 + 0.9 * pose.glow, fill..color = accent);
     box(13, 21, 4, 12, 2, cloud); // ears
     box(47, 21, 4, 12, 2, cloud);
     box(16, 18, 32, 28, 10, cloud); // head
     box(16, 22.5, 32, 4.5, 0, accent); // sweatband
     box(20, 29, 24, 12, 6, charcoal); // visor
-    box(25.5, 32.5, 4, 5, 2, accent); // eyes
-    box(34.5, 32.5, 4, 5, 2, accent);
+    final h = 0.8 + 4.2 * pose.open; // shut, an eye is a thin line
+    box(25.5 + pose.look, 35 - h / 2, 4, h, math.min(2, h / 2), accent); // eyes
+    box(34.5 + pose.look, 35 - h / 2, 4, h, math.min(2, h / 2), accent);
   }
 
   @override
-  bool shouldRepaint(_FitBotPainter old) => false;
+  bool shouldRepaint(_FitBotPainter old) => old.pose != pose;
 }
 
 class _Msg {

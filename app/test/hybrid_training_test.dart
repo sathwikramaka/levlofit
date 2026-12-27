@@ -71,6 +71,18 @@ void main() {
       expect(weekPlan(running).days.keys.toList()..sort(), weekPattern[2]);
     });
 
+    test('two runs or more: a day between them, and the first one, which can have fast parts, never right after lifting', () {
+      String week(int lift, int run) {
+        final w = weekPlan(_plan(lift + run, [_goal('strength', 'strength', lift), _goal('running', 'endurance', run)]));
+        return [for (var d = 1; d <= 7; d++) w.days[d] == null ? '-' : (w.days[d]!['goal'] == 'running' ? 'R' : 'L')].join();
+      }
+
+      expect(week(2, 2), 'R-LR-L-');
+      expect(week(3, 2), 'RL-LRL-');
+      expect(week(3, 3), 'RLRLRL-');
+      expect(week(2, 1), 'L-R-L--');
+    });
+
     test('for every mix of lifting and running days: never more hard pairs than the usual pattern, and the pattern when equal', () {
       for (var n = 2; n <= 7; n++) {
         for (var run = 1; run < n; run++) {
@@ -89,7 +101,7 @@ void main() {
             baseline = [baseline, pairs({for (var i = 0; i < n; i++) if (mask & (1 << i) == 0) pattern[i]})].reduce((a, b) => a < b ? a : b);
           }
           expect(pairs(hard), lessThanOrEqualTo(baseline), reason: '$lift lifting + $run running');
-          if (pairs(hard) == baseline) expect(days, pattern, reason: 'no better set: the pattern stays ($lift + $run)');
+          if (pairs(hard) == baseline && run < 2) expect(days, pattern, reason: 'no better set: the pattern stays ($lift + $run)');
         }
       }
     });

@@ -8,7 +8,7 @@
 // docs/PROGRESS.md, requirement 3). The double-progression rule itself (nextStep) follows the Handbook chapter
 // "Sets, reps and progress".
 
-import 'session.dart' show SetLog, kgLabel, nextStep, settled, stepDown, stepUp, tooHeavy;
+import 'session.dart' show Reps, SetLog, heavier, heavyAt, kgLabel, lightAt, nextStep, settled, stepDown, tooHeavy, usualReps;
 
 /// How the session felt for pain, asked when it is finished.
 enum Pain { none, mild, stopped }
@@ -45,7 +45,7 @@ const veryHardRpe = 9;
 DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Notes for today's session from earlier sessions (any order; today's own log is ignored).
-List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run = false}) {
+List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run = false, bool fast = false}) {
   final day = _date(today);
   final past = history.where((s) => _date(s.day).isBefore(day)).toList()..sort((a, b) => b.day.compareTo(a.day));
   if (past.isEmpty) return const [];
@@ -61,17 +61,18 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run =
   if (gap > longBreakDays) {
     out.add((kind: AdviceKind.returning, text: 'Your last session was $gap days ago. Start lighter than last time and build back up over the next sessions.'));
   } else if ((last.rpe ?? 0) >= veryHardRpe) {
-    out.add((kind: AdviceKind.hardLast, text: 'Your last session felt very hard (${last.rpe} out of 10). ${run ? 'Take this run slowly, and walk whenever you need to.' : 'Keep the same weights today rather than adding.'}'));
+    out.add((kind: AdviceKind.hardLast, text: 'Your last session felt very hard (${last.rpe} out of 10). ${fast ? 'Run the fast parts only if your legs feel ready. Taking the whole run easy is a good choice too.' : run ? 'Take this run slowly, and walk whenever you need to.' : 'Keep the same weights today rather than adding.'}'));
   }
   return out;
 }
 
 /// The hint for one lift, from its last sets and today's notes. A long break, a very hard last session or pain
 /// replace the usual "add weight" step with a hold or a lighter start, and so does a [lighter] day (3 or more reps left).
-String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false}) {
-  last = settled(last);
-  final step = nextStep(last);
-  if (last.isEmpty) return lighter ? 'First time: pick a weight that still leaves 3 or more reps after 8 to 12.' : step;
+/// [r]: the reps the move aims for in this plan (planReps); [harder] as in [nextStep].
+String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, Reps r = usualReps, String? harder}) {
+  last = settled(last, r);
+  final step = nextStep(last, r: r, harder: harder);
+  if (last.isEmpty) return lighter ? 'First time: pick a weight that still leaves 3 or more reps after ${r.lo} to ${r.hi}.' : step;
   final kinds = {for (final a in advice) a.kind};
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
@@ -79,7 +80,7 @@ String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false}) 
   if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter${(kg ?? 0) > 1 ? ', at ${kgLabel(stepDown(kg!))},' : ''} and build back up.';
   if (lighter) return 'Last time: $at. Lighter day: no more than that, and stop with 3 or more reps left.';
   // A step up, loaded (add the smallest weight step) or bodyweight (the next harder version), waits after a very hard session.
-  if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('harder version'))) {
+  if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('go heavier') || step.contains('harder version'))) {
     return 'Last time: $at, and the session felt very hard. Keep $at today.';
   }
   return step;
@@ -88,30 +89,33 @@ String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false}) 
 /// The numbers set [set] (0 for the first) of a lift starts from, so the screen shows what [liftHint] says: a step up when every
 /// set reached 12, a step down after a long break or when the weight was too heavy, else the same as last time. Null for a first
 /// time. [push]: false for a doctor's hold, a pregnancy or recent pain, where nothing may go up.
-SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true}) {
-  last = settled(last);
+SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true, Reps r = usualReps}) {
+  last = settled(last, r);
   if (last.isEmpty) return null;
   final base = set < last.length ? last[set] : last.last, kg = base.kg ?? 0;
   if (kg <= 0) return base;
   final kinds = {for (final a in advice) a.kind};
-  if (kinds.contains(AdviceKind.returning) || tooHeavy(last)) return (reps: 8, kg: stepDown(kg));
-  if (push && !lighter && kinds.isEmpty && last.every((s) => s.reps >= 12)) return (reps: 8, kg: stepUp(kg));
+  if (kinds.contains(AdviceKind.returning) || tooHeavy(last, r)) return (reps: r.lo, kg: stepDown(kg));
+  if (push && !lighter && kinds.isEmpty && last.every((s) => s.reps >= r.hi)) return (reps: r.lo, kg: heavier(kg, last.map((s) => s.reps).reduce((a, b) => a < b ? a : b), r));
   return base;
 }
 
 /// What the coach says right after a set that was far off the 8 to 12 aimed for, with the numbers the next set starts from;
 /// null for a set in range. [more]: a set of this move is still to come. [push] as in [startSet].
-({String text, SetLog? next})? setReply(SetLog s, {required bool more, bool push = true}) {
+({String text, SetLog? next})? setReply(SetLog s, {required bool more, bool push = true, Reps r = usualReps}) {
   if (!more) return null;
   final kg = s.kg ?? 0;
-  if (s.reps <= 5) {
-    if (kg <= 1) return (text: '${s.reps} is a start. Use an easier version for the next set, so you get to 8.', next: null);
+  if (s.reps <= heavyAt(r)) {
+    if (kg <= 1) return (text: '${s.reps} is a start. Use an easier version for the next set, so you get to ${r.lo}.', next: null);
     final to = stepDown(kg);
-    return (text: 'That was too heavy for today. Your next set starts at ${kgLabel(to)}: aim for 8 clean reps.', next: (reps: 8, kg: to));
+    return (text: 'That was too heavy for today. Your next set starts at ${kgLabel(to)}: aim for ${r.lo} clean reps.', next: (reps: r.lo, kg: to));
   }
   if (!push) return null;
-  if (kg > 0 && s.reps >= 15) return (text: 'That was light for you. Your next set starts at ${kgLabel(stepUp(kg))}.', next: (reps: 10, kg: stepUp(kg)));
-  if (kg <= 0 && s.reps >= 20) return (text: 'That was easy for you. Take 3 seconds on the way down in the next set.', next: null);
+  if (kg > 0 && s.reps >= lightAt(r)) {
+    final to = heavier(kg, s.reps, r);
+    return (text: 'That was light for you. Your next set starts at ${kgLabel(to)}.', next: (reps: r.lo + 2, kg: to));
+  }
+  if (kg <= 0 && s.reps >= r.hi + 8) return (text: 'That was easy for you. Take 3 seconds on the way down in the next set.', next: null);
   return null;
 }
 
@@ -119,14 +123,16 @@ SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter 
 /// next ([next], "That is 2 of 3 this week. Next: Strength on Friday."). [best]: today's new best, "Squat, 40 kg × 11"; [day] turns
 /// the plain lines, so two sessions in a row never end the same way. By the rules of [sessionAdvice], so today and next time never disagree. [light]: a
 /// doctor's hold, a pregnancy or recent pain; [lighter]: a lighter or short session by choice; [run]: a planned run, where easy is
-/// the aim and there are no weights to keep; [cut]: that run ended early.
-String sessionWords({int? rpe, Pain? pain, String? best, bool light = false, bool lighter = false, bool run = false, bool cut = false, String? next, int day = 0}) => [
+/// the aim and there are no weights to keep; [fast]: one with fast parts, which may feel hard; [cut]: that run ended early.
+String sessionWords({int? rpe, Pain? pain, String? best, bool light = false, bool lighter = false, bool run = false, bool fast = false, bool cut = false, String? next, int day = 0}) => [
       if (pain == Pain.stopped)
         'You stopped because of pain, and that was right. Rest that area, and leave out any move that hurts it.'
       else if (pain == Pain.mild)
         'Some soreness, noted. If it comes back in the same move, leave that move out and tell me.'
       else if (light)
         'Done, and light is right for now.'
+      else if (fast && !cut)
+        (rpe ?? 0) >= 10 ? 'That took everything. Start the fast parts a little slower next time, so the last one is as good as the first.' : 'The hard run of the week is done. Keep the others easy, so you are ready for the next one.'
       else if (run && (rpe ?? 0) >= veryHardRpe)
         'That was a very hard run. Go slower next time: when you cannot talk, it is too fast.'
       else if (cut)

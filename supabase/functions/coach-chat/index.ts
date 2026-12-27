@@ -674,7 +674,8 @@ export default {
       // they asked or already take it.
       const takes = listOf(d?.supplements).includes('protein_powder') || Number(d?.whey_scoops) > 0;
       const health = saved.conditions.length > 0 || !!facts0?.medicalHold || !!facts0?.pregnant;
-      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok')
+      const signedNo = d?.protein_powder === 'none' && !takes; // "No, food only" at sign-up
+      const heard = powderSays ?? powderSaid([message]) ?? (eats.powder === 'no' && (eats.powderInChat || !takes) ? 'no' : eats.powder === 'yes' ? (health ? null : 'ok') : signedNo ? 'no'
         : powderSaid([...(inputs.recentUserMessages ?? []), ...known.filter((f) => f.status === 'confirmed').map((f) => f.fact).reverse()]));
       const powder = heard === 'no' || listOf(d?.other_restrictions).some((o) => powderSaid([`no ${o}`]) === 'no') || (!heard && !takes && (health && ![message, ...(inputs.recentUserMessages ?? [])].some(isSupplementTalk))) ? 'no' as const
         : !facts0 || health ? null
