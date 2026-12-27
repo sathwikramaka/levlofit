@@ -118,6 +118,23 @@ final moveGuide = <String, MoveGuide>{
   'NbVPDMW': (name: 'Dumbbell biceps curl', group: 'Arms', main: const ['Biceps brachii', 'Brachialis'], assist: const ['Forearm flexors (grip)'], equipment: 'Dumbbells', versions: const []),
   'DsgkuIt': (name: 'Dumbbell lateral raise', group: 'Shoulders', main: const ['Deltoid, lateral'], assist: const ['Trapezius, upper fibres'], equipment: 'Dumbbells', versions: const []),
   'kont8Ut': (name: 'Dumbbell seated triceps extension', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Deltoid, anterior'], equipment: 'Dumbbells and a seat', versions: const []),
+  // 2026-12-27: the sports' own moves; name, muscles and kit read from the catalogue, each animation looked at.
+  'ZA8b5hc': (name: 'Kettlebell goblet squat', group: 'Thighs', main: _squatMain, assist: const ['Adductors', 'Erector spinae', 'Core'], equipment: 'Kettlebell', versions: const ['yn8yg1r', 'QChZi3x']),
+  'rg59QCH': (name: 'Kettlebell floor press', group: 'Chest', main: _pushMain, assist: const [], equipment: 'Kettlebell', versions: const ['I4hDWkc', 'SpYC0Kp']),
+  'g9AsZ8P': (name: 'Kettlebell row', group: 'Back', main: _rowMain, assist: const ['Biceps brachii', 'Forearm flexors (grip)'], equipment: 'Kettlebell', versions: const ['BJ0Hz5L', 'bZGHsAZ']),
+  'yCvYdi7': (name: 'Kettlebell overhead press', group: 'Shoulders', main: const ['Deltoid, anterior', 'Deltoid, lateral', 'Triceps brachii'], assist: const ['Core'], equipment: 'Kettlebell', versions: const ['A6wtbuL']),
+  'LHWF7us': (name: 'Kettlebell clean', group: 'Hips and glutes', main: _hingeMain, assist: const ['Quadriceps', 'Core', 'Forearm flexors (grip)'], equipment: 'Kettlebell', versions: const ['UHJlbu3']),
+  'uTBt1HV': (name: 'Scapular pull-up', group: 'Back', main: const ['Trapezius, lower fibres', 'Rhomboids'], assist: const ['Latissimus dorsi', 'Forearm flexors (grip)'], equipment: 'Pull-up bar', versions: const ['wd4ds3s']),
+  'rmEukuS': (name: 'One-leg glute bridge', group: 'Hips and glutes', main: const ['Gluteus maximus'], assist: const ['Hamstrings', 'Quadriceps'], equipment: 'No equipment', versions: const ['u0cNiij']),
+  'HMzLjXx': (name: 'Weighted pull-up', group: 'Back', main: const ['Latissimus dorsi'], assist: const ['Biceps brachii', 'Brachialis', 'Forearm flexors (grip)'], equipment: 'Pull-up bar and a weight', versions: const ['lBDjFxJ', 'bZGHsAZ']),
+  'i5cEhka': (name: 'Decline push-up', group: 'Chest', main: _pushMain, assist: const ['Serratus anterior', 'Core'], equipment: 'A bench, chair or step', versions: const ['I4hDWkc', 'B1EVP9F']),
+  'A9qxk2F': (name: 'Archer push-up', group: 'Chest', main: _pushMain, assist: const ['Core'], equipment: 'No equipment', versions: const ['i5cEhka', 'I4hDWkc']),
+  'nqs5HGV': (name: 'Pistol squat', group: 'Thighs', main: _squatMain, assist: _legAssist, equipment: 'No equipment', versions: const ['9E25EOx']),
+  'UpWmA5E': (name: 'L-sit', group: 'Core', main: const ['Rectus abdominis', 'Hip flexors (iliopsoas)'], assist: const ['Triceps brachii'], equipment: 'No equipment', versions: const ['I3tsCnC', 'iny3m5y']),
+  'K1vlode': (name: 'Weighted dip', group: 'Chest', main: _pushMain, assist: const [], equipment: 'Dip bars and a weight', versions: const ['9WTm7dq', 'x6KpKpq']),
+  'zG0zs85': (name: 'Front squat', group: 'Thighs', main: _squatMain, assist: const ['Adductors', 'Erector spinae', 'Core'], equipment: null, versions: const ['qXTaZnJ', 'yn8yg1r']),
+  'J6Dx1Mu': (name: 'Close-grip bench press', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Pectoralis major', 'Deltoid, anterior'], equipment: null, versions: const ['EIeI8Vf', 'x6KpKpq']),
+  'eZyBC3j': (name: 'Barbell row', group: 'Back', main: _rowMain, assist: const ['Biceps brachii', 'Erector spinae', 'Forearm flexors (grip)'], equipment: null, versions: const ['fUBheHs', 'BJ0Hz5L']),
   'x6KpKpq': (name: 'Close-grip push-up', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Pectoralis major', 'Deltoid, anterior'], equipment: 'No equipment', versions: const ['I4hDWkc', 'B1EVP9F']),
   'X6C6i5Y': (name: 'Triceps dip', group: 'Arms', main: const ['Triceps brachii'], assist: const ['Pectoralis major', 'Deltoid, anterior'], equipment: 'A sturdy chair or bench', versions: const ['9RT8oQW']),
   '2Dk4xQV': (name: 'Rocking frog stretch', group: 'Mobility', main: const ['Gluteus maximus', 'Hamstrings', 'Quadriceps'], assist: const [], equipment: 'A mat', versions: const []),
@@ -161,20 +178,20 @@ String equipmentKind(MoveGuide g) {
   if (e == null) return 'Gym';
   if (e.contains('Dumbbell')) return 'Dumbbells';
   if (e.contains('Kettlebell')) return 'Kettlebell';
-  if (e == 'Pull-up bar' || e == 'Dip bars') return 'Bars';
+  if (e.startsWith('Pull-up bar') || e.startsWith('Dip bars')) return 'Bars';
   return 'Bodyweight';
 }
 
 /// Levlofit's own difficulty rating per move (owner request 2026-10-27, pending coach review): how much strength,
 /// skill or load a first attempt needs. Not a study claim. Unlisted moves are intermediate.
 const difficultyLevels = ['Beginner', 'Intermediate', 'Advanced'];
-const _beginnerMoves = {
+const _beginnerMoves = {'rg59QCH', 'g9AsZ8P', 'ZA8b5hc', 
   'NbVPDMW', 'DsgkuIt', 'kont8Ut',
   'B1EVP9F', 'RVwzP10', 'fUBheHs', 'BJ0Hz5L', 'znQUdHY', 'QChZi3x', 'yn8yg1r', 'RRWFUcw', 'IZVHb27', 'aXtJhlg', 'u0cNiij',
   'iny3m5y', 'bJYHBIN', 'oLrKqDH', '9RT8oQW', 'wd4ds3s', 'ealLwvX', 'DIVyqrU', '01qpYSe', 'bWlZvXh', 'HIgYKAB', 'K5xgdvI',
   '2jl9K55', '6sYyrRX', '99rWm7w', 'DeDThfG', 'f38OEuO', 'JbC2iaV', '2Dk4xQV',
 };
-const _advancedMoves = {'lBDjFxJ', 'ila4NZS', 'I3tsCnC', '9WTm7dq'};
+const _advancedMoves = {'HMzLjXx', 'A9qxk2F', 'nqs5HGV', 'UpWmA5E', 'K1vlode', 'lBDjFxJ', 'ila4NZS', 'I3tsCnC', '9WTm7dq'};
 
 String difficultyOf(String id) => _beginnerMoves.contains(id) ? 'Beginner' : (_advancedMoves.contains(id) ? 'Advanced' : 'Intermediate');
 
@@ -255,6 +272,22 @@ final moveCues = <String, List<String>>{
   'NbVPDMW': ['Stand tall with a dumbbell in each hand, palms forward and elbows by your sides.', 'Curl the weights up without swinging your body.', 'Lower slowly until your arms are straight.'],
   'DsgkuIt': ['Stand tall with a light dumbbell in each hand and a slight bend in your elbows.', 'Raise your arms out to the sides until they reach about shoulder height.', 'Lower slowly. Go light: control matters more than the weight.'],
   'kont8Ut': ['Sit tall holding one dumbbell in both hands over your head.', 'Bend your elbows to lower it behind your head, upper arms close to your ears.', 'Straighten your arms to lift it back up.'],
+  'ZA8b5hc': ['Hold the kettlebell by its horns against your chest.', ..._squatCues],
+  'rg59QCH': ['Lie on your back with the kettlebell in one hand, your elbow on the floor and your wrist straight.', 'Press it up until your arm is straight, over your shoulder.', 'Lower slowly until your upper arm touches the floor. Finish one side, then the other.'],
+  'g9AsZ8P': ['Take a long step forward, lean from the hips with a flat back and rest your free forearm on the front thigh.', 'Pull the kettlebell towards your hip, elbow close to your body.', 'Lower until your arm is straight. Finish one side, then the other.'],
+  'yCvYdi7': ['Hold the kettlebell at your shoulder, wrist straight and the bell resting on your forearm.', 'Tighten your glutes and stomach, then press straight up.', 'Lower it back to your shoulder with control. Finish one side, then the other.'],
+  'LHWF7us': ['Stand tall with the kettlebell hanging in one hand and a flat back.', 'Push your hips back, then stand up fast and guide the bell up close to your body.', 'Let it settle softly at your shoulder. If it bangs your forearm, use a lighter bell and keep it closer.'],
+  'uTBt1HV': ['Hang from the bar with straight arms.', 'Without bending your elbows, pull your shoulders down away from your ears.', 'Hold for a second, then let them rise slowly. Keep your toes on a chair to make it easier.'],
+  'rmEukuS': ['Lie on your back with one foot flat and the other leg straight.', 'Push through the heel and lift your hips, keeping them level.', 'Pause, then lower slowly. Finish one side, then the other.'],
+  'HMzLjXx': ['Hang a weight from a belt, or wear a backpack with a few books in it.', ..._verticalPullCues.skip(1)],
+  'i5cEhka': ['Put your feet on a sturdy bench or chair and your hands on the floor, a little wider than your shoulders.', ..._pushUpCues.skip(1)],
+  'A9qxk2F': ['Start in a push-up position with your hands much wider than your shoulders.', 'Lower towards one hand while the other arm stays straight.', 'Press back to the middle, then go to the other side. Do it on your knees or against a bench to make it easier.'],
+  'nqs5HGV': ['Stand on one leg with the other held straight in front of you.', 'Sit down slowly on that leg, heel on the floor and knee in line with your toes.', 'Stand back up. Hold a door frame, or sit down to a chair, until you can do it freely.'],
+  'UpWmA5E': ['Sit with straight legs and your hands flat beside your hips.', 'Push the floor away until your hips lift, shoulders down.', 'Lift your legs too, or keep one foot down, and hold while you breathe.'],
+  'K1vlode': ['Hang a weight from a belt, or wear a backpack, and support yourself on straight arms.', 'Bend your elbows to lower until your upper arms are about level with the bars.', 'Press back up to straight arms. Go back to your own weight if your shoulders complain.'],
+  'zG0zs85': ['Rest the bar on the front of your shoulders with your elbows high, in a rack with safety bars.', ..._squatCues],
+  'J6Dx1Mu': ['Lie on the bench and grip the bar at about shoulder width.', 'Lower it with control to your lower chest, elbows close to your body.', 'Press up until your arms are straight. Use a spotter or safety bars for heavy sets.'],
+  'eZyBC3j': ['Lean forward from the hips with the bar hanging at arm\'s length.', ..._rowCues],
   'x6KpKpq': ['Start in a push-up position with your hands closer than shoulder-width, under your chest.', 'Lower with your elbows close to your ribs.', 'Press back up, body in one straight line. Go onto your knees, or use a bench, to make it easier.'],
   'X6C6i5Y': ['Sit on the edge of a sturdy chair or bench with your hands beside your hips, then slide your hips forward off it.', 'Bend your elbows to lower a little, keeping your back close to the seat.', 'Press back up. Bend your knees to make it easier, and stop if your shoulders pinch.'],
   '9WTm7dq': ['Support yourself on the bars with straight arms, shoulders down.', 'Bend your elbows to lower until your upper arms are about level with the bars, or less if your shoulders complain.', 'Press back up to straight arms.'],

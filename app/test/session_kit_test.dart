@@ -138,6 +138,8 @@ void main() {
         ..._before.values.expand((l) => l),
         for (final tier in Tier.values)
           for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, growthFromLevel, i, goal: 'bodybuilding'),
+        for (var level = 0; level <= 5; level++)
+          for (var i = 0; i < 2; i++) ...sessionIds('strength', Tier.gym, level, i, goal: 'calisthenics'),
       };
       for (final MapEntry(:key, :value) in kitSwaps.entries) {
         expect(known, contains(key));

@@ -294,6 +294,8 @@ const PHYSIQUE = ['bodybuilding', 'aesthetic'];
 const DOSE_TABLE: DoseRow[] = [
   { goals: ['calisthenics'], minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '5 to 12 per variation', repsInReserve: '2 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 10', note: 'Move to the next variation when you reach the top of the rep range with control.' } },
   { goals: ['calisthenics'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '3 to 8 on a hard variation', repsInReserve: '1 to 2', restSeconds: '120 to 180', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
+  { goals: ['kettlebell'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3', reps: '8 to 12; swings 10 to 15', repsInReserve: '1 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '8 to 12', note: 'Move to a heavier bell when every set reaches the top of the rep range.' } },
+  { goals: ['powerlifting'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3', reps: '3 to 6 on the squat, bench press and deadlift, 5 to 8 on their variations, 8 to 12 on the rest', repsInReserve: '1 to 3', restSeconds: '120 to 180 on main lifts', weeklyHardSetsPerMuscle: '10 to 15', note: 'Main lifts at about 80% of your best single or more.' } },
   { goals: PHYSIQUE, minLevel: 2, maxLevel: 2, dose: { setsPerExercise: '3, plus 2 extra isolation exercises', reps: '6 to 15', repsInReserve: '1 to 3; 0 to 1 on the last isolation set', restSeconds: '60 to 120 on isolation, longer on big lifts', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
   { goals: PHYSIQUE, minLevel: 3, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '6 to 20', repsInReserve: '0 to 2', restSeconds: '60 to 180', weeklyHardSetsPerMuscle: '12 to 20', note: 'Raise sets only while recovery keeps up.' } },
   { kind: 'strength', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '8 to 12', repsInReserve: '2 to 4', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 8', note: 'Add load once every set reaches the top of the rep range (double progression).' } },
@@ -917,13 +919,24 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
   }
 
   // Equipment versus goals.
-  if (input.equipment === 'none' && input.goals.some((g) => g.goal === 'powerlifting')) {
+  const has = (word: string) => (input.equipmentItems ?? []).some((i) => i.toLowerCase().includes(word));
+  const noBarbell = input.equipment === 'custom' ? !(has('barbell') && has('bench')) : input.equipment === 'none' || input.equipment === 'home';
+  if (noBarbell && input.goals.some((g) => g.goal === 'powerlifting')) {
     findings.push({
       id: 'powerlifting_no_equipment',
       level: 'advice',
       title: 'Powerlifting needs a barbell',
-      why: 'Squat, bench press and deadlift need a barbell and plates. Until you have gym access, the plan builds the same patterns with bodyweight and single-leg work.',
+      why: 'Squat, bench press and deadlift need a barbell, plates and a bench. Until you have them, the plan builds the same patterns with what you own.',
       source: `${SRC.curriculum}, ch. 8`,
+    });
+  }
+  if ((input.equipment === 'none' || input.equipment === 'custom' && !has('kettlebell')) && input.goals.some((g) => g.goal === 'kettlebell')) {
+    findings.push({
+      id: 'kettlebell_no_equipment',
+      level: 'advice',
+      title: 'Kettlebell training needs a kettlebell',
+      why: 'Until you have one, the plan builds the same patterns with what you own. One bell you can press 8 times is enough to start.',
+      source: 'Levlofit coaching rule',
     });
   }
 

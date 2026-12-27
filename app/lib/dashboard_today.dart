@@ -321,6 +321,7 @@ class _TodayState extends State<_Today> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => SessionScreen(
+          reps: _repsFor(widget.data, lighter: short || widget.data.lighter || _easySession()),
           run: p.own ? null : _runOf(widget.data, p.goal, _day(_now), lighter: widget.data.lighter || _easySession(), short: short),
           nextRun: p.own ? null : (rpe, notes) => _nextRun(widget.data, _week(), _day(_now), rpe, notes),
           title: short ? 'Short session: $name' : name,

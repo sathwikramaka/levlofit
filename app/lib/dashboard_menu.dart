@@ -433,6 +433,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           context,
           MaterialPageRoute<void>(
             builder: (_) => SessionScreen(
+              reps: _repsFor(data, lighter: isToday && (data.lighter || _easySession())),
               run: isToday ? _runOf(data, s!.goal, today, lighter: data.lighter || _easySession()) : _runOf(data, s!.goal, today),
               nextRun: isToday ? (rpe, notes) => _nextRun(data, week, today, rpe, notes) : null,
               title: s.name,
@@ -465,7 +466,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             Text(blockSummary(b), style: t.titleSmall),
             if (b.ids.isNotEmpty) ...[
               const SizedBox(height: 8),
-              MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: injury, lighter: light),
+              MoveStrip(reps: _repsFor(data), ids: b.ids, level: b.level, tile: 80, injury: injury, lighter: light),
             ],
           ]),
         );
@@ -511,7 +512,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
-          SessionPlanList(run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
+          SessionPlanList(reps: _repsFor(data), run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],
@@ -609,6 +610,11 @@ class _LinkRow extends StatelessWidget {
   return (goal: g, ids: sessionIds(g['kind'] as String? ?? 'strength', data.tier, g['startLevel'] as int, nth, goal: g['goal'] as String?, kit: kitOf(data.profile)), own: false);
 }
 
+/// The moves that aim for other reps than 8 to 12 in this plan (session.dart planReps). Heavy sets of few reps wait on a doctor's
+/// hold, in a pregnancy, after recent pain, on a lighter day, and from 65 on.
+Map<String, Reps> _repsFor(_Data data, {bool lighter = false}) => planReps(data.plan['goals'] as List?,
+    light: lighter || _keepLight(data) || data.plan['medicalHold'] == true || DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000) >= 65);
+
 /// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
 RunState? _runOn(_Data data, DateTime day) {
   if (data.plan['medicalHold'] == true || ((data.profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return null;
@@ -649,12 +655,12 @@ String _weekSheet(_Data data) {
   final week = weekPlan(plan, sessionMinutes: minutes, estimate: _estimatorOf(data));
   final dayGoal = week.days;
   final light = plan['medicalHold'] == true;
-  final injury = data.profile['injuries'] as String?;
+  final injury = data.profile['injuries'] as String?, reps = _repsFor(data);
   String rest(String id) => restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s';
   String move(String id, int level, [RunStep? run]) => [
         moveGuide[id]?.name ?? id,
         if (moveGuide[id]?.main case final m? when m.isNotEmpty) 'targets ${m.join(', ').toLowerCase()}',
-        doseFor(id, level, lighter: light, run: run),
+        doseFor(id, level, lighter: light, run: run, reps: reps),
         if (setsFor(id, level, lighter: light) > 0) 'rest ${rest(id)}',
       ].join(' | ');
   final out = <String>[

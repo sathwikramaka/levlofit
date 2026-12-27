@@ -19,6 +19,10 @@ Set<String> _allIds() => {
         for (final tier in Tier.values)
           for (var level = 0; level <= 5; level++)
             for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, level, i, goal: goal),
+      // The sports with their own sessions.
+      for (final goal in ['calisthenics', 'kettlebell', 'powerlifting'])
+        for (var level = 0; level <= 5; level++)
+          for (var i = 0; i < 6; i++) ...sessionIds('strength', Tier.gym, level, i, goal: goal),
     };
 
 void main() {

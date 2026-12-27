@@ -75,6 +75,9 @@ const kitSwaps = {
   'SpYC0Kp': (Kit.bench, 'I4hDWkc'), // dumbbell bench press -> push-up
   'ns0SIbU': (Kit.bench, 'B1EVP9F'), // dumbbell incline bench press -> incline push-up (a table or wall will do)
   'I3tsCnC': (Kit.pullUpBar, 'iny3m5y'), // hanging leg raise -> dead bug (core, without a bar)
+  'uTBt1HV': (Kit.pullUpBar, 'wd4ds3s'), // scapular pull-up -> standing row
+  'HMzLjXx': (Kit.pullUpBar, 'bZGHsAZ'), // weighted pull-up -> inverted row
+  'K1vlode': (Kit.dipBars, 'x6KpKpq'), // weighted dip -> close-grip push-up
 };
 
 /// [ids] with each move the user cannot do swapped out, keeping order and dropping any repeat a swap creates.
@@ -93,6 +96,8 @@ List<String> fitKit(List<String> ids, Set<Kit>? kit) {
 /// row as another way (walk of 2026-12-25). Gym lifts need a gym, dumbbell lifts dumbbells, the rest their one piece of kit.
 bool canDoMove(String id, Tier tier, Set<Kit>? kit) {
   if (tier == Tier.gym) return true;
+  if (_barbellMoves.contains(id)) return kit != null && kit.contains(Kit.barbell);
+  if (_bellMoves.contains(id)) return kit == null ? tier == Tier.home : kit.contains(Kit.kettlebell);
   Set<String> of(Tier t) => {for (final s in _strength[t]!) ...s, for (final s in _growthExtras[t]!) ...s};
   final body = of(Tier.none), home = of(Tier.home);
   if (of(Tier.gym).difference(home).difference(body).contains(id)) return false;
@@ -134,6 +139,95 @@ const _growthExtras = {
     ['X6C6i5Y'], // triceps dip
   ],
 };
+// Sessions of their own for the sports the app trains (owner request 2026-12-27; docs/content/HYBRID_TRAINING_RESEARCH.md, section
+// "The other sports"). Until then calisthenics, powerlifting and kettlebell all got the general strength session. The exercises and
+// their order are Levlofit coaching rules; the studies behind them cover the kind of training, not these lists.
+/// Calisthenics by level: first control and rows, then strict pull-ups, dips and push-ups, then the same patterns made harder.
+const _calisthenics = [
+  [
+    ['bZGHsAZ', 'B1EVP9F', 'QChZi3x', 'uTBt1HV', 'iny3m5y'], // inverted row, incline push-up, squat, scapular pull-up, dead bug
+    ['wd4ds3s', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt'], // standing row, push-up, split squat, glute bridge, side bridge
+  ],
+  [
+    ['lBDjFxJ', 'I4hDWkc', '9E25EOx', 'rmEukuS', 'I3tsCnC'], // pull-up, push-up, split squat, one-leg bridge, hanging leg raise
+    ['9WTm7dq', 'bZGHsAZ', 'i5cEhka', 'IZVHb27', 'RKjH6Lt'], // dip, inverted row, decline push-up, lunge, side bridge
+  ],
+  [
+    ['HMzLjXx', 'A9qxk2F', 'nqs5HGV', 'rmEukuS', 'UpWmA5E'], // weighted pull-up, archer push-up, pistol squat, one-leg bridge, L-sit
+    ['K1vlode', 'lBDjFxJ', 'i5cEhka', '9E25EOx', 'I3tsCnC'], // weighted dip, pull-up, decline push-up, split squat, hanging leg raise
+  ],
+];
+/// The next harder version of a bodyweight move, named when every set reaches the top of its reps.
+const harderMove = {
+  'B1EVP9F': 'I4hDWkc', 'I4hDWkc': 'i5cEhka', 'i5cEhka': 'A9qxk2F', 'wd4ds3s': 'bZGHsAZ', 'bZGHsAZ': 'lBDjFxJ', 'uTBt1HV': 'lBDjFxJ', 'lBDjFxJ': 'HMzLjXx',
+  '9WTm7dq': 'K1vlode', 'QChZi3x': '9E25EOx', '9E25EOx': 'nqs5HGV', 'u0cNiij': 'rmEukuS',
+};
+/// Kettlebell: slow lifts and the hip hinge first (levels 0 and 1), swings and cleans once the hinge is there.
+const _kettlebell = [
+  [
+    ['ZA8b5hc', 'rg59QCH', 'g9AsZ8P', 'u0cNiij', 'iny3m5y'], // goblet squat, floor press, row, glute bridge, dead bug
+    ['rR0LJzx', 'yCvYdi7', 'IZVHb27', 'qPEzJjA', 'RKjH6Lt'], // Romanian deadlift, overhead press, lunge, carry, side bridge
+  ],
+  [
+    ['UHJlbu3', 'ZA8b5hc', 'yCvYdi7', 'g9AsZ8P', 'iny3m5y'], // swing, goblet squat, overhead press, row, dead bug
+    ['LHWF7us', 'rg59QCH', 'IZVHb27', 'qPEzJjA', 'RKjH6Lt'], // clean, floor press, lunge, carry, side bridge
+  ],
+];
+/// Powerlifting: the three lifts, each on its own day from level 2; the bench comes back every session because it recovers fastest.
+const _powerlifting = [
+  ['qXTaZnJ', 'EIeI8Vf', 'eZyBC3j', 'iny3m5y'], // squat, bench press, barbell row, dead bug
+  ['ila4NZS', 'J6Dx1Mu', 'RVwzP10', '9E25EOx', 'RKjH6Lt'], // deadlift, close-grip bench, pulldown, split squat, side bridge
+  ['zG0zs85', 'EIeI8Vf', 'wQ2c4XD', 'RVwzP10', 'iny3m5y'], // front squat, bench press, Romanian deadlift, pulldown, dead bug
+];
+const _barbellMoves = {'zG0zs85', 'J6Dx1Mu', 'eZyBC3j'};
+const _bellMoves = {'ZA8b5hc', 'rg59QCH', 'g9AsZ8P', 'yCvYdi7', 'LHWF7us'};
+
+/// The session of a sport with its own list; null where the person's kit does not allow it (the general session then trains the same
+/// patterns) or the goal has none.
+List<String>? _sportIds(String? goal, Tier tier, int level, int index, Set<Kit>? kit) {
+  final gym = tier == Tier.gym;
+  switch (goal) {
+    case 'calisthenics':
+      // The home preset is dumbbells and bands: no bar to hang from.
+      return fitKit(_calisthenics[level <= 1 ? 0 : level == 2 ? 1 : 2][index % 2], kit ?? (gym ? null : const {}));
+    case 'kettlebell' when gym || (kit == null ? tier == Tier.home : kit.contains(Kit.kettlebell)):
+      return _kettlebell[level <= 1 ? 0 : 1][index % 2];
+    case 'powerlifting' when gym || (kit != null && kit.containsAll({Kit.barbell, Kit.bench})):
+      return [for (final id in _powerlifting[index % (level <= 1 ? 2 : 3)]) id == 'RVwzP10' && !gym ? 'bZGHsAZ' : id];
+  }
+  return null;
+}
+
+// ---- how many reps -------------------------------------------------------------------------------------------------
+/// The reps a set aims for: work up from [lo], and more weight (or a harder version) once every set reaches [hi].
+typedef Reps = ({int lo, int hi});
+const Reps usualReps = (lo: 8, hi: 12);
+
+/// A set at this many reps or fewer was too heavy, and at this many or more too light (5 and 15 for 8 to 12).
+int heavyAt(Reps r) => r.lo > 4 ? r.lo - 3 : 1;
+int lightAt(Reps r) => r.hi + 3;
+
+/// The moves of this plan that aim for other reps than 8 to 12. Heavy sets of few reps build strength best in trained people
+/// (Schoenfeld 2017, Currier 2023, Androulakis-Korakakis 2021), so the barbell lifts go to 3 to 6 for strength from level 3 and for
+/// powerlifting from level 2, and hard bodyweight moves to 3 to 8 in calisthenics from level 2: the same numbers as the plan's dose
+/// table (plan-engine.ts DOSE_TABLE). One range per move and plan, so its history always means the same. [light]: a doctor's hold, a
+/// pregnancy, recent pain, a lighter day or 65 and over keep 8 to 12.
+Map<String, Reps> planReps(List<dynamic>? goals, {bool light = false}) {
+  final out = <String, Reps>{'UHJlbu3': (lo: 10, hi: 15)};
+  if (light) return out;
+  for (final g in (goals ?? const []).cast<Map<String, dynamic>>()) {
+    final goal = g['goal'], level = g['startLevel'] as int? ?? 0;
+    if (g['status'] == 'queued' || (g['kind'] ?? 'strength') != 'strength') continue;
+    if (goal == 'calisthenics') {
+      if (level >= 2) for (final id in const ['lBDjFxJ', '9WTm7dq', 'HMzLjXx', 'K1vlode', 'A9qxk2F', 'nqs5HGV']) { out[id] = (lo: 3, hi: 8); }
+    } else if (goal == 'powerlifting' ? level >= 2 : level >= 3 && goal != 'kettlebell' && !_growthGoals.contains(goal)) {
+      for (final id in const ['qXTaZnJ', 'EIeI8Vf', 'ila4NZS', 'znQUdHY']) { out[id] = (lo: 3, hi: 6); }
+      for (final id in _barbellMoves.difference(const {'eZyBC3j'})) { out[id] = (lo: 5, hi: 8); }
+    }
+  }
+  return out;
+}
+
 const _skillBasics = ['bZGHsAZ', 'B1EVP9F', '9RT8oQW', 'QChZi3x', 'iny3m5y']; // levels 0 and 1
 const _skillBuilt = ['lBDjFxJ', 'I4hDWkc', '9WTm7dq', '9E25EOx', 'I3tsCnC']; // pull-up, push-up, dip, split squat, leg raise
 const _endurance = ['ealLwvX', 'DFGXwZr', 'oLrKqDH', 'bJYHBIN', '0mB6wHO']; // drills, run, calf raise, stretch
@@ -159,10 +253,11 @@ const _poseNames = {
 const _stretches = {'DFGXwZr', '0mB6wHO', '99rWm7w', 'DeDThfG', 'f38OEuO', 'JbC2iaV'};
 const _drills = {'ealLwvX'};
 const _carries = {'qPEzJjA'};
-const _core = {'iny3m5y', 'RKjH6Lt', 'I3tsCnC'};
+const _core = {'iny3m5y', 'RKjH6Lt', 'I3tsCnC', 'UpWmA5E'};
 const _run = 'oLrKqDH';
 // Multi-joint lifts get the longer rest.
-const _compounds = {'qXTaZnJ', 'EIeI8Vf', 'fUBheHs', 'wQ2c4XD', 'ila4NZS', 'znQUdHY', 'RVwzP10', 'yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'A6wtbuL', 'lBDjFxJ', '9WTm7dq'};
+const _compounds = {'qXTaZnJ', 'EIeI8Vf', 'fUBheHs', 'wQ2c4XD', 'ila4NZS', 'znQUdHY', 'RVwzP10', 'yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'A6wtbuL', 'lBDjFxJ', '9WTm7dq',
+  'zG0zs85', 'J6Dx1Mu', 'eZyBC3j', 'ZA8b5hc', 'rg59QCH', 'g9AsZ8P', 'yCvYdi7', 'LHWF7us', 'HMzLjXx', 'K1vlode', 'A9qxk2F', 'nqs5HGV'};
 
 /// Rest after a set, in seconds: 2 min or more maximises strength on big lifts (Grgic 2018);
 /// over 60 s gives a small edge for muscle growth (Singer 2024), so 90 s for the rest.
@@ -250,6 +345,24 @@ const moveLoads = <String, (String, Set<BodyArea>, Set<BodyArea>)>{
   'x6KpKpq': ('Close-grip push-up', {_w}, {_s}),
   // Hands behind and body weight through the wrists and shoulders, like the dip on the floor above: both set aside.
   'X6C6i5Y': ('Triceps dip', {_s, _w}, {}),
+  // 2026-12-27: the moves of the kettlebell, calisthenics and powerlifting sessions (each animation looked at before use). Loads
+  // mirror the closest move above.
+  'ZA8b5hc': ('Kettlebell goblet squat', {}, {_k}),
+  'rg59QCH': ('Kettlebell floor press', {}, {_s, _w}),
+  'g9AsZ8P': ('Kettlebell row', {}, {_b}),
+  'yCvYdi7': ('Kettlebell overhead press', {_s}, {_w}),
+  'LHWF7us': ('Kettlebell clean', {_b, _w}, {_s}),
+  'uTBt1HV': ('Scapular pull-up', {_s}, {}),
+  'rmEukuS': ('One-leg glute bridge', {}, {_b}),
+  'HMzLjXx': ('Weighted pull-up', {_s}, {}),
+  'i5cEhka': ('Decline push-up', {_w}, {_s}),
+  'A9qxk2F': ('Archer push-up', {_w, _s}, {}),
+  'nqs5HGV': ('Pistol squat', {_k}, {_a}),
+  'UpWmA5E': ('L-sit', {_w}, {_s}),
+  'K1vlode': ('Weighted dip', {_s}, {_w}),
+  'zG0zs85': ('Front squat', {_w}, {_k, _b}),
+  'J6Dx1Mu': ('Close-grip bench press', {}, {_s, _w}),
+  'eZyBC3j': ('Barbell row', {_b}, {}),
 };
 
 final _areaWords = <BodyArea, RegExp>{
@@ -325,7 +438,7 @@ String careNote(Set<BodyArea> areas) => 'Loads your ${areas.map(areaName).join('
 
 /// Exercise ids for one session of [kind] at [level]. [index] is which session of that goal this is in the week.
 /// [kit] (from [kitFor]) swaps out moves that need kit the user does not have; null keeps the lists unchanged.
-List<String> sessionIds(String kind, Tier tier, int level, int index, {String? goal, Set<Kit>? kit}) => fitKit(
+List<String> sessionIds(String kind, Tier tier, int level, int index, {String? goal, Set<Kit>? kit}) => _sportIds(goal, tier, level, index, kit) ?? fitKit(
       switch (kind) {
         _ when goal == 'yoga' => _yoga,
         'skill' => level <= 1 ? _skillBasics : _skillBuilt,
@@ -451,37 +564,49 @@ double stepDown(double kg) => kg <= 1 ? kg : kg < 12.5 ? kg - 1 : ((kg * 0.9) / 
 String kgLabel(double kg) => '${kg % 1 == 0 ? kg.toInt() : kg} kg';
 
 /// The sets the next session starts from: without the first ones the coach corrected at once (5 reps or fewer, then less weight;
-/// 15 or more, then more), so "too heavy" today is not where the next session opens.
-List<SetLog> settled(List<SetLog> sets) {
+/// 15 or more, then more, where 8 to 12 are aimed for), so "too heavy" today is not where the next session opens.
+List<SetLog> settled(List<SetLog> sets, [Reps r = usualReps]) {
   double kg(SetLog s) => s.kg ?? 0;
   var from = 0;
-  while (from + 1 < sets.length && kg(sets[from]) > 0 && (sets[from].reps <= 5 && kg(sets[from + 1]) < kg(sets[from]) || sets[from].reps >= 15 && kg(sets[from + 1]) > kg(sets[from]))) {
+  while (from + 1 < sets.length && kg(sets[from]) > 0 && (sets[from].reps <= heavyAt(r) && kg(sets[from + 1]) < kg(sets[from]) || sets[from].reps >= lightAt(r) && kg(sets[from + 1]) > kg(sets[from]))) {
     from++;
   }
   return sets.sublist(from);
 }
 
 /// Every set with a weight ended at 5 reps or fewer, where 8 to 12 are aimed for.
-bool tooHeavy(List<SetLog> sets) => sets.isNotEmpty && sets.every((s) => (s.kg ?? 0) > 1 && s.reps <= 5);
+bool tooHeavy(List<SetLog> sets, [Reps r = usualReps]) => sets.isNotEmpty && sets.every((s) => (s.kg ?? 0) > 1 && s.reps <= heavyAt(r));
+
+/// The weight after every set reached the top of its reps. Usually one step. Sets far above a low range (a lift that just went from
+/// 8 to 12 reps to 3 to 6) take the weight the same strength allows at the top of the new range (Epley), rounded down.
+double heavier(double kg, int reps, Reps r) {
+  final up = stepUp(kg);
+  if (r.hi >= usualReps.hi || reps < lightAt(r)) return up;
+  final same = (kg * (1 + reps / 30) / (1 + r.hi / 30) / 2.5).floor() * 2.5;
+  return same > up ? same : up;
+}
 
 /// The coach's next step for a lift, from last session's sets, by double progression (Handbook,
-/// "Sets, reps and progress", ACSM 2026): stay at a weight until every set reaches 12 reps, then add the
-/// smallest weight step you have and work back up from 8.
-String nextStep(List<SetLog> last) {
-  last = settled(last);
-  if (last.isEmpty) return 'First time: pick a weight you can lift 8 to 12 times with 1 to 3 reps left. Without a weight, stop with 1 to 3 reps left and log how many you did.';
+/// "Sets, reps and progress", ACSM 2026): stay at a weight until every set reaches the top of its
+/// reps (12), then add the smallest weight step you have and work back up from the bottom (8). [harder]: the name of the next
+/// harder version of a bodyweight move ([harderMove]).
+String nextStep(List<SetLog> last, {Reps r = usualReps, String? harder}) {
+  last = settled(last, r);
+  if (last.isEmpty) return 'First time: pick a weight you can lift ${r.lo} to ${r.hi} times with 1 to 3 reps left. Without a weight, stop with 1 to 3 reps left and log how many you did.';
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   final reps = last.map((x) => x.reps).join(', ');
-  if (last.every((x) => x.reps >= 12)) {
+  if (last.every((x) => x.reps >= r.hi)) {
     // A bodyweight move has no weight step to add: the Handbook's calisthenics chapter makes it harder by changing the
     // position (a push-up on the knees, then on the toes), which changes the work without adding weight.
     if (kg == null || kg == 0) {
-      return 'Last time $reps at bodyweight. Every set hit 12: move to the next harder version of the move (see its page and the calisthenics ladders in the Handbook), or add weight if you have it, and aim for 8 or more.';
+      return 'Last time $reps at bodyweight. Every set hit ${r.hi}: move to ${harder == null ? 'the next harder version of the move (see its page and the calisthenics ladders in the Handbook)' : 'the harder version, the ${harder.toLowerCase()}'}, or add weight if you have it, and aim for ${r.lo} or more.';
     }
-    return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today, ${kgLabel(stepUp(kg))}, and aim for 8 or more.';
+    final least = last.map((x) => x.reps).reduce((a, b) => a < b ? a : b), to = heavier(kg, least, r);
+    if (to > stepUp(kg)) return 'Last time $reps at $at. This lift is ${r.lo} to ${r.hi} reps now, so go heavier: ${kgLabel(to)}, and aim for ${r.lo} or more.';
+    return 'Last time $reps at $at. Every set hit ${r.hi}: add the smallest weight step today, ${kgLabel(to)}, and aim for ${r.lo} or more.';
   }
-  if (tooHeavy(last)) return 'Last time $reps at $at. That was too heavy: start at ${kgLabel(stepDown(kg!))} today and aim for 8 clean reps.';
+  if (tooHeavy(last, r)) return 'Last time $reps at $at. That was too heavy: start at ${kgLabel(stepDown(kg!))} today and aim for ${r.lo} clean reps.';
   if (kg == null || kg == 0) return 'Last time: $reps reps. Same move today; beat at least one of those numbers.';
   return 'Last time $reps at $at. Same weight today; beat at least one of those numbers.';
 }
@@ -746,7 +871,7 @@ String runDose(int level) => level <= 0
 /// How much of a move, in words. Lifting doses: Handbook "Sets, reps and progress" (ACSM 2026).
 /// Stretch holds stay under the 60 s that can blunt strength for a while (Behm 2016).
 /// [run]: today's run from the running plan (run_plan.dart); without one the level's own words.
-String doseFor(String id, int level, {bool lighter = false, RunStep? run}) {
+String doseFor(String id, int level, {bool lighter = false, RunStep? run, Map<String, Reps> reps = const {}}) {
   final sets = setsFor(id, level, lighter: lighter);
   if (id == _run) return run == null ? runDose(level) : runWords(run);
   if (id == '2Dk4xQV') return 'Rock slowly back and forth for 5 slow breaths, within a comfortable stretch';
@@ -754,9 +879,11 @@ String doseFor(String id, int level, {bool lighter = false, RunStep? run}) {
   if (_stretches.contains(id)) return 'Hold 30 s or less, each side';
   if (_drills.contains(id)) return 'Warm-up, until you feel loose';
   if (_carries.contains(id)) return '$sets walks, stop before grip or posture fades';
+  if (id == 'UpWmA5E') return '$sets holds, 10 to 20 seconds each, one foot down if you need it';
   final setWord = sets == 1 ? 'set' : 'sets';
   if (_core.contains(id)) return '$sets $setWord, slow and controlled';
-  return lighter ? '$sets $setWord × 8–12 reps, 3 or more left in the tank' : '$sets $setWord × 8–12 reps, 1–3 left in the tank';
+  final r = reps[id] ?? usualReps;
+  return '$sets $setWord × ${r.lo}–${r.hi} reps, ${lighter ? '3 or more' : '1–3'} left in the tank';
 }
 
 final _cache = <String, Map<String, dynamic>>{};
@@ -808,7 +935,8 @@ String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['i
 /// as a list, then each move numbered with its sets, reps and rest. The same moves, doses and injury check as the
 /// session screen; nothing here is ticked.
 class SessionPlanList extends StatelessWidget {
-  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false});
+  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false, this.reps = const {}});
+  final Map<String, Reps> reps; // planReps
   final RunStep? run; // the running plan's run, on a run day
   final List<String> ids;
   final int level;
@@ -866,7 +994,7 @@ class SessionPlanList extends StatelessWidget {
                     Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleMedium),
                     // The dose first and in ink: it is what the person does; the muscles and swaps are context.
                     Text(
-                      [doseFor(id, level, lighter: lighter, run: run), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
+                      [doseFor(id, level, lighter: lighter, run: run, reps: reps), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
                       style: t.bodyMedium,
                     ),
                     // The injury note, said where they plan the session and not only once it has started.
@@ -889,7 +1017,8 @@ class SessionPlanList extends StatelessWidget {
 }
 
 class MoveStrip extends StatelessWidget {
-  const MoveStrip({super.key, required this.ids, required this.level, this.tile = 128, this.injury, this.lighter = false, this.dose = true});
+  const MoveStrip({super.key, required this.ids, required this.level, this.tile = 128, this.injury, this.lighter = false, this.dose = true, this.reps = const {}});
+  final Map<String, Reps> reps; // planReps
   final bool dose; // false: names only (Today), the session screen shows each move's dose
   final bool lighter; // a lighter day or a medical hold: the preview shows the dose the session will ask for
   final List<String> ids;
@@ -955,7 +1084,7 @@ class MoveStrip extends StatelessWidget {
                       // Flexible: with large system text the second dose line gives way instead of overflowing the strip.
                       if (dose) Flexible(
                         child: Text(
-                          m == null ? ' ' : doseFor(m['id'] as String, level, lighter: lighter),
+                          m == null ? ' ' : doseFor(m['id'] as String, level, lighter: lighter, reps: reps),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: t.bodySmall?.copyWith(fontSize: 11, height: 1.3, color: c.onSurfaceVariant),
@@ -976,7 +1105,8 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+      {super.key, this.reps = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+  final Map<String, Reps> reps; // the moves that aim for other reps than 8 to 12 (planReps)
   final RunStep? run; // a run day: the running plan's run for today (run_plan.dart); null on a doctor's hold
   final String? Function(int? rpe, String? notes)? nextRun; // the run after this one, in words, once this one is logged
   final String kind; // the goal's session kind, for the warm-up
@@ -1016,6 +1146,7 @@ class _SessionScreenState extends State<SessionScreen> {
   late final _fit = fitDay([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.level, _blocks, widget.sessionMinutes, lighter: _light);
   late final _levels = {for (final b in _blocks) for (final id in b.ids) id: b.level};
   int _levelOf(String id) => _levels[id] ?? widget.level;
+  Reps _repsOf(String id) => widget.reps[id] ?? usualReps;
   /// A move's sets; the planned run is one thing to do, so it comes to the front and counts like a set.
   int _sets(String id) => id == _run && widget.run != null ? 1 : setsFor(id, _levelOf(id), lighter: _light);
   bool _runCut = false; // the guided run was ended early
@@ -1190,7 +1321,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// What the next set of [id] starts from: the numbers chosen on screen, else today's last set, else the coach's number for
   /// today ([startSet]). Null the first time a lift is done, when nobody knows the weight yet.
-  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push);
+  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push, r: _repsOf(id));
 
   /// "Set done" on the move in front: saves the numbers on screen. A first-time lift asks for them.
   Future<void> _setDone(String id) async {
@@ -1235,9 +1366,9 @@ class _SessionScreenState extends State<SessionScreen> {
       await addKeptSet(uid, {...row, 'sent': false});
       if (!mounted) return;
       unawaited(_send(uid));
-      final reply = setReply((reps: reps, kg: load), more: setNo < setsFor(id, _levelOf(id), lighter: _light), push: _push && !_light && _advice.isEmpty);
+      final reply = setReply((reps: reps, kg: load), more: setNo < setsFor(id, _levelOf(id), lighter: _light), push: _push && !_light && _advice.isEmpty, r: _repsOf(id));
       // A set the coach calls too heavy is not cheered as a record in the same breath, nor one with nothing to compare to.
-      final best = _noHistory || (reps <= 5 && (load ?? 0) > 1) ? null : personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
+      final best = _noHistory || (reps <= heavyAt(_repsOf(id)) && (load ?? 0) > 1) ? null : personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
       setState(() {
         (_today[id] ??= []).add((reps: reps, kg: load));
         _ticked[id] = setNo;
@@ -1560,7 +1691,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final lift = id != null && isLift(id);
     final next = id == null ? null : _next(id);
     // No "add weight" hints while a doctor has not cleared harder training.
-    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light) : null;
+    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light, r: _repsOf(id), harder: moveGuide[harderMove[id]]?.name) : null;
     final finish = widget.onFinish == null || _done ? null : (_saving ? () {} : _finish);
 
     return LevelPage(
@@ -1574,7 +1705,7 @@ class _SessionScreenState extends State<SessionScreen> {
         if (now != null && finish != null && _doneSets > 0) LevelLink('Finish', tone: tone, onPressed: _saving ? null : _finishEarly),
       ]),
       title: _done ? 'Session logged' : now != null ? moveName(now) : (_totalSets == 0 ? widget.title : 'Every set is done'),
-      subtitle: id == null ? null : (id == _run && widget.run != null ? '${runWords(widget.run!)}.' : moveCues[id]?.firstOrNull ?? doseFor(id, _levelOf(id), lighter: _light)),
+      subtitle: id == null ? null : (id == _run && widget.run != null ? '${runWords(widget.run!)}.' : moveCues[id]?.firstOrNull ?? doseFor(id, _levelOf(id), lighter: _light, reps: widget.reps)),
       aside: now == null || _wp.animations == Animations.hidden
           ? null
           : Semantics(
@@ -1620,7 +1751,7 @@ class _SessionScreenState extends State<SessionScreen> {
               ],
               if (id == _run && widget.run != null)
                 Text('${runSeconds(widget.run!) ~/ 60} minutes, ${roughKm(widget.run!)} (a rough guess).', style: t.bodyMedium?.copyWith(color: tone.ink))
-              else if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
+              else if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light, reps: widget.reps), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light, reps: widget.reps).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,|holds,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
             ],
       actions: [
         if (id != null) ...[
@@ -1701,6 +1832,7 @@ class _SessionScreenState extends State<SessionScreen> {
             Text(blockSummary(b), style: monoLabel(context)),
           ],
           _MoveRow(
+            reps: widget.reps,
             run: widget.run,
             move: m,
             current: m['id'] == id,
@@ -2009,7 +2141,8 @@ class _InjuryNotice extends StatelessWidget {
 
 /// One move of the session: a tap on its name brings it to the front, a circle ticks a set.
 class _MoveRow extends StatelessWidget {
-  const _MoveRow({this.run, required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
+  final Map<String, Reps> reps;
+  const _MoveRow({this.reps = const {}, this.run, required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
   final RunStep? run;
   final Set<int> bests; // set numbers that were personal bests today
   final bool lighter;
@@ -2049,7 +2182,7 @@ class _MoveRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(moveName(move), style: t.titleMedium),
                 const SizedBox(height: 2),
-                Text('${current ? 'Now. ' : ''}${doseFor(id, level, lighter: lighter, run: run)}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                Text('${current ? 'Now. ' : ''}${doseFor(id, level, lighter: lighter, run: run, reps: reps)}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ]),
             ),
             if (care != null) ...[
