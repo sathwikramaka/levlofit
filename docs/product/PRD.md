@@ -112,7 +112,7 @@ through the web app. People with medical conditions are told to involve a doctor
   first, then run" note citing Eddens 2018 and Murlasits 2018. Workout shows a card: strength sessions and runs done
   against plan, running minutes, ACSM's 2 to 3 strength days, and two labelled Levlofit tips. From engine 3.13.0 (next release) the two share the
   week by the lower of the two levels: 2 + 2 on up to four days at Level 0, five days at Levels 1 and 2, up to six (3 + 3, or 4 + 2 when the
-  main goal is muscle size) from Level 3; a day between runs, and the first run not right after a hard leg day. In release 1.3.0 and before: easy runs only (the extra training day moves the energy target up one activity band, 1.375 to 1.55 for a beginner on 3 strength days, about 13%; owner accepted this on 2026-12-02); no
+  main goal is muscle size) from Level 3; a day between runs, the first run not right after a hard leg day, and as few training days in a row as the week allows. In release 1.3.0 and before: easy runs only (the extra training day moves the energy target up one activity band, 1.375 to 1.55 for a beginner on 3 strength days, about 13%; owner accepted this on 2026-12-02); no
   interval run, no distance logging (minutes and RPE as before). Research with 44 sources, including the heat, air, fuelling and cut-off searches (an Indian athlete fuelling figure was not found), and the open gaps (heat, air,
   fuelling, no trial in Indian adults): `docs/content/HYBRID_TRAINING_RESEARCH.md`. **Not trainer-reviewed**: the review
   package `docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md` has an empty sign-off table, and no screen may say
@@ -143,7 +143,7 @@ through the web app. People with medical conditions are told to involve a doctor
   - A training day has a pre-workout meal: easy carbs, a little protein, little fat and fibre, timed to the hour they train.
     Gram amounts are Levlofit's rule; research supports eating before longer sessions, not one exact dose.
   - Any meal can be changed ("Change"): more or less of a food, a like-for-like swap, or something else they cooked, from the
-    planner's foods or the whole food table. The meals still open are fitted around it: portions first, then foods. When a day
+    planner's foods or the whole food table. The meals still open are fitted around it, for energy and protein first and then for the fibre, vitamins and minerals the change took away: portions first, then foods. When a day
     cannot be brought back the app says so plainly and never cuts meals; the next day is a normal day. A food that breaks their
     diet or an allergy is asked about first. Changes last for that one day.
   - "Vitamins and minerals" under the day shows what the planned meals bring, "Enough" or "Short", and foods that bring more. Values
