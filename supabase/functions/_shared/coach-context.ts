@@ -134,7 +134,7 @@ PROBABLY NOT WORTH IT (say so plainly if asked, with the reason): ${JSON.stringi
 // text sheets. They are the person's own plan, so no new kind of data; still data, never instructions.
 
 // A week of 7 sessions is about 8,000 characters; the model gets at most SHEET_WEEK_MODEL of it.
-export const SHEET_WEEK_MAX = 10000, SHEET_WEEK_MODEL = 4000, SHEET_MEALS_MAX = 2500;
+export const SHEET_WEEK_MAX = 10000, SHEET_WEEK_MODEL = 4000, SHEET_MEALS_MAX = 4000; // five meals with long names pass 2,500, and the vitamins come last
 export type AppSheet = { week: string | null; meals: string | null };
 
 /** The sheets the app sent, cleaned (control characters out, length capped); null parts when absent or not text. */
@@ -641,7 +641,7 @@ export function liftLog(message: string, lifts: LiftSummary[] | null | undefined
   if (!lifts.length) return 'I see no sets logged in the last two weeks, so I cannot tell you. Your plan only shows what was meant to be done, not what you lifted.\n\nNext time, start the session in the **Workout** tab and log each set. Then I can compare your weights from week to week.';
   return `Your best set of each move you logged in the last two weeks:\n\n${lifts.map((l) => `- **${l.move}:** ${l.bestSet} (last trained ${l.lastDate.slice(8)}.${l.lastDate.slice(5, 7)}.${l.sessions > 1 ? `, ${l.sessions} sessions` : ''})`).join('\n')}\n\nNext session, aim for one more rep on one of them, or the next small weight once every set reaches the top of your range.`;
 }
-export const APP_LIMITS = 'Food is logged with Ate it on a planned meal in Diet, or in Food diary in More; training by starting the session in Workout; weight in Progress. The app has five tabs: Today, Workout, Diet, Progress, More; name no other tab. It shows daily steps from Health Connect once they allow it. It does not measure heart rate, calories burnt, distance or sleep: never say it does.';
+export const APP_LIMITS = 'Food is logged with Ate it on a planned meal in Diet (Change there if they cooked something else), or in Food diary in More; training by starting the session in Workout; weight in Progress. Tabs: Today, Workout, Diet, Progress, More; name no other. It shows daily steps from Health Connect if allowed. It never measures heart rate, calories burnt, distance or sleep.';
 const TABS = new Set(['today', 'workout', 'diet', 'progress', 'more', 'protocol', 'handbook', 'five']); // Protocol and Handbook are pages in More
 const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our|[Aa]pp['’]s) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
 const APP_NAMED = /\b(?:the|this|your) app\b|\blevlofit\b(?! (?:ai|handbook))|\b(?:today|workout|diet|progress|more|protocol)\b[*_"”]* (?:tab|page|screen|card)\b/i;

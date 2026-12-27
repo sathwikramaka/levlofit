@@ -29,7 +29,7 @@ import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownW
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
-import { againAnswer, foodToday, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { againAnswer, dayGaps, foodToday, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -724,7 +724,8 @@ export default {
     const fixed = moment ?? leftOutFood ?? movesNow ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
-    const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions);
+    const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions)
+      ?? (editFrom !== null || pain || health ? null : mealChange(message, sheet.meals, saved.conditions, them.names) ?? dayGaps(message, sheet.meals, saved.conditions, them.names));
     // The whole day, or the one thing to improve: from their session, meals and logs. Pain or illness talked about now comes first.
     const theirDay = smallTalk || pain || health || later || currentTalk || editFrom !== null || lighterDay !== null ? null : dayPlan(message, {
       week: sheet.week, meals: sheet.meals, today: localDay, logged: them.logged, waterMl: them.waterMl, proteinG: Number(nutrition.proteinG) || null, conditions: saved.conditions, health: careful, injured: them.injured === true, review: them.review,
@@ -834,7 +835,7 @@ export default {
     }
     // Its own claims about the body and its own times and distances stay only when something checked says them too.
     let poor = false, lost = false, thin = false; // hardly anything of it was left, or not the answer itself
-    if (!busy && !codeOnly && !fixed && !smallTalk) {
+    if (!busy && !codeOnly && !fixed && !theirFood && !smallTalk) { // theirFood: written from the app's own figures
       const known = `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`, near = hits.filter((h) => h.passage.evidence !== 'disputed').map((h) => h.passage.text);
       const check = (draft: string) => {
         const kept = withoutUnsupported(draft, known, (id) => hits.some((h) => h.passage.id === id), near);

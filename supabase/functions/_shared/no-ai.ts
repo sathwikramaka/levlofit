@@ -3,7 +3,7 @@
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { commonAnswer } from './common-answers.ts';
-import { plurals, SUPPLEMENTS } from './coach-context.ts';
+import { isFoodTalk, plurals, SUPPLEMENTS } from './coach-context.ts';
 import { firstAim, onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
 import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
@@ -148,6 +148,75 @@ export function foodToday(message: string, meals: string | null, conditions: str
     ...rows.flatMap((r) => [`**${r.name}**: ${r.n[0]} kcal, ${Math.round(Number(r.n[1]))} g of protein`, ...r.foods.map((x) => `- ${x}`), '']),
     `Together about ${sums[3]} kcal and ${sums[4]} g of protein; your plan asks for ${sums[1]} kcal and ${sums[2]} g.`, '',
     `${conditions.length ? 'With the health condition you saved, show these meals to your doctor or a registered dietitian before you follow them. ' : ''}Do not like one of them? Swap it on the Food tab, or tell me what you have at home.`].join('\n');
+}
+
+const MEAL_SLOT = /\b(breakfast|lunch|dinner|snack)\b/;
+const COOKED_OTHER = /^(?:i|we|my (?:mom|mum|mother|wife|husband|roommate|cook)|mom|mum|mummy|amma|maa)(?: have|'ve| has)?(?: already| just)? (?:cooked|made|prepared|cooking|making|got) .*\b(?:instead|something (?:else|different)|(?:another|a different) (?:dish|meal|thing|curry))\b/;
+const WANT_OTHER = /^(?:i|we)(?:'d| would)? (?:want|like|love|prefer|feel like|need)\b.*\b(?:eat|eating|have|having|cook|make|take)\b.*\b(?:something|anything) (?:else|different)\b/;
+const CHANGE_MEAL = /^(?:(?:can|could|may|should|how (?:do|can|could|should|to))(?: i| we)?|i (?:want|need|would like) to) (?:change|swap|edit|replace|customi[sz]e|modify|adjust)\b.*\b(?:meals?|breakfast|lunch|dinner|snack)\b/;
+const NO_FOOD = /^(?:i|we) (?:do not|don't|dont) have (?:any |the )?([a-z ]{3,24}?)(?: at home| today| right now| now| left| with me)*(?:[,.]? (?:so )?(?:what (?:do|can|should|now)\b.*|is (?:that|it) (?:ok|okay|fine|a problem)))?$/;
+/**
+ * "I cooked rajma instead of dal", "Can I change my lunch?", "I don't have paneer at home": the way to do it in the app. The AI did
+ * not know that a planned meal can be changed (2026-12-27). Null when the app sent no meals (kidney disease, no plan), or when
+ * the message names a food they avoid: that has its own answer, never "eat what you cooked".
+ */
+export function mealChange(message: string, meals: string | null, conditions: string[], names: (text: string) => boolean): string | null {
+  const t = bare(message);
+  if (!meals || t.length > 140 || names(message) || /\b(?:allerg\w*|vomit\w*|sick|pain|hurts?|calories|kcal|protein|diabet\w*|pregnan\w*|recipe|suggest)\b/.test(t)) return null;
+  const cooked = COOKED_OTHER.test(t) && (/\b(?:cooked|cooking|prepared)\b/.test(t) || MEAL_SLOT.test(t) || isFoodTalk(t)), missing = NO_FOOD.exec(t)?.[1], none = missing !== undefined && onlyFoods(missing.replace(/^(?:moong|toor|masoor|urad|chana|brown|white|basmati|fresh) (?=[a-z])/, ''));
+  if (!cooked && !none && !WANT_OTHER.test(t) && !CHANGE_MEAL.test(t)) return null;
+  const slot = MEAL_SLOT.exec(t)?.[1], meal = slot ? `**${slot === 'snack' ? 'Evening snack' : slot[0].toUpperCase() + slot.slice(1)}**` : 'that meal';
+  return [cooked ? 'That is fine, eat what you cooked. Put it in your plan, and the rest of your day fits around it:' : none ? 'No problem, use what you have. Put it in your plan, and the rest of your day fits around it:' : 'Yes, any planned meal can be changed:', '',
+    `1. Open the **Diet** tab, find ${meal} and tap **Change**.`,
+    '2. For each food you can pick one that gives about the same, or take it out. **Add something else** is for anything you cooked.',
+    '3. Set the amounts and tap **Save this meal**.', '',
+    `The meals you have not eaten yet then change, so your protein, fibre, vitamins and minerals stay as close to your plan as they can. If the day still ends a little short, that is fine for one day: skip nothing.${conditions.length ? ' With the health condition you saved, keep to what your doctor or dietitian agreed with you.' : ''}`].join('\n');
+}
+
+// Foods for what a day is short of, each with a good amount in USDA FoodData Central; the first ones that fit the person are named.
+const GAPS: { key: string; name: string; ask: RegExp; foods: string[]; tip?: string }[] = [
+  { key: 'fibre', name: 'fibre', ask: /\bfib(?:re|er)\b/, foods: ['rajma', 'chana', 'guava', 'pear', 'oats'] },
+  { key: 'calcium', name: 'calcium', ask: /\bcalcium\b/, foods: ['curd', 'milk', 'paneer', 'sesame seeds', 'firm tofu', 'mustard greens'] },
+  { key: 'iron', name: 'iron', ask: /\biron\b/, foods: ['black-eyed peas (lobia)', 'rajma', 'spinach', 'sesame seeds'], tip: 'with something rich in vitamin C beside it, such as guava or lemon' },
+  { key: 'zinc', name: 'zinc', ask: /\bzinc\b/, foods: ['whole wheat roti', 'chana', 'bajra', 'pumpkin seeds'] },
+  { key: 'magnesium', name: 'magnesium', ask: /\bmagnesium\b/, foods: ['pumpkin seeds', 'bajra', 'spinach', 'almonds'] },
+  { key: 'vitamin c', name: 'vitamin C', ask: /\bvitamin c\b/, foods: ['guava', 'orange', 'capsicum', 'papaya'] },
+  { key: 'folate', name: 'folate', ask: /\bfol(?:ate|ic acid)\b/, foods: ['black-eyed peas (lobia)', 'chana', 'moong dal', 'spinach'] },
+  { key: 'vitamin a', name: 'vitamin A', ask: /\bvitamin a\b/, foods: ['carrot', 'pumpkin', 'spinach', 'sweet potato'] },
+  { key: 'vitamin b12', name: 'vitamin B12', ask: /\b(?:vitamin )?b ?12\b/, foods: ['eggs', 'milk', 'curd', 'fish'] },
+];
+const DIET_GAP_ASK = [
+  /^(?:what|which)\b.*\b(?:missing|lacking|short of|low in|deficient)\b/,
+  /^(?:is|are) (?:my|the|this) (?:\w+ )?(?:diet|food|meals?|(?:meal |diet |food )?plan) (?:\w+ )?(?:balanced|complete|healthy|enough)\b/,
+  /^(?:am i|are we|do i|will i|does (?:my|the|this) (?:diet|food|meal plan|plan)|do my meals)\b.*\b(?:get|getting|eat|eating|have|having|give|cover|contain|short|lacking|missing|low)\b/,
+  /^how much\b.*\b(?:am i|do i|does my|do my)\b.*\b(?:get|getting|eat|eating|have|give)\b/,
+];
+/**
+ * "What is missing from my diet?", "Am I getting enough iron?": from the figures the Food page shows for the planned day
+ * (app/lib/meal_edit.dart nutrientLine). Null without them: the app leaves them out in a pregnancy, kidney disease or on a doctor's hold.
+ */
+export function dayGaps(message: string, meals: string | null, conditions: string[], names: (text: string) => boolean): string | null {
+  const t = bare(message), lines = (meals ?? '').split('\n');
+  const said = /^Fibre (\d+) g \(25 or more\)\. Of the average need: (.+)\.$/.exec(lines.find((l) => l.startsWith('Fibre ')) ?? '');
+  if (!said || t.length > 110 || !DIET_GAP_ASK.some((r) => r.test(t)) || /\b(?:tablets?|pills?|supplements?|capsules?|tired|hair|skin|blood|test|report|pregnan\w*|sleep|workouts?|training|gym|exercise|steps|need)\b/.test(t)) return null;
+  const asked = GAPS.filter((g) => g.ask.test(t));
+  if (!asked.length && !/\b(?:diet|food|meals?|plan|vitamins?|minerals?|nutrients?|micro-?nutrients?|nutrition)\b/.test(t)) return null;
+  if (/\bprotein|calories|kcal\b/.test(t)) return null; // their own answers
+  const pct = new Map(said[2].split(', ').map((x) => /^(.+) (\d+)%$/.exec(x)).filter((m) => m !== null).map((m) => [m[1], Number(m[2])]));
+  pct.set('fibre', Math.round(Number(said[1]) / 25 * 100));
+  if (GAPS.some((g) => !pct.has(g.key))) return null;
+  const today = lines[0].includes('(today)'), day = today ? 'today' : `on ${lines[0][0]}${/^\w+/.exec(lines[0])![0].slice(1).toLowerCase()}`;
+  const seen = asked.length ? asked : GAPS, short = seen.filter((g) => pct.get(g.key)! < 95).sort((a, b) => pct.get(a.key)! - pct.get(b.key)!);
+  const list = (v: string[]) => (v.length < 2 ? v.join('') : `${v.slice(0, -1).join(', ')} and ${v.at(-1)}`);
+  const fix = (g: typeof GAPS[number]) => {
+    const foods = g.foods.filter((f) => !names(f)).slice(0, 3);
+    return `- **${g.name[0].toUpperCase()}${g.name.slice(1)}, ${pct.get(g.key)}% of the average need:** ${foods.length ? `add ${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}${g.tip ? `, ${g.tip}` : ''}.` : g.key === 'vitamin b12' ? 'plant foods hardly have any. Ask a doctor or pharmacist about a supplement, or choose foods with B12 added.' : 'ask a dietitian, as the usual foods do not fit what you avoid.'}`;
+  };
+  const amount = asked.length === 1 && asked[0].key === 'fibre' ? `Your planned meals ${day} hold ${said[1]} g of fibre. 25 g or more a day is the aim, so ${Number(said[1]) >= 24 ? 'that is enough' : 'that is short'}.` : null;
+  return [amount ?? (short.length ? `Your planned meals ${day} are short of ${list(short.map((g) => g.name))}.${asked.length ? '' : ' The rest is covered.'}`
+    : `Yes. Your planned meals ${day} cover ${asked.length ? list(asked.map((g) => `${g.name} (${pct.get(g.key)}% of the average need)`)) : 'fibre and all eight vitamins and minerals I check'}.`),
+  ...(short.length ? ['', ...short.map(fix), '', 'Tap **Change** on a meal in the **Diet** tab to add one of these.'] : []), '',
+  `This is what your plan holds, not what you logged, and not a blood test. If you are often tired or short of breath, see a doctor before you take tablets.${conditions.length ? ' With the health condition you saved, ask your doctor or dietitian before you change your food.' : ''}`].join('\n');
 }
 
 /** One known question, or null. [before]: what they said before, newest first. */

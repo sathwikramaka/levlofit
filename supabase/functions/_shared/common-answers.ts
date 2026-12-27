@@ -28,8 +28,50 @@ const FILL = new Set(`a an the i me my we you your is are am be do does did can 
 
 export const COMMON: Topic[] = [
   {
+    id: 'powder-kinds', need: [/\b(?:whey|pea|soya?|yeast|plant|vegan)\b.*\b(?:proteins?|powders?|whey)\b|\bprotein powders?\b/, /\b(?:which|better|best|good|same|or|vs|versus|difference|choose|work)\b/],
+    words: 'which protein proteins powder powders should i buy choose take use is are pea soy soya whey yeast plant vegan based as good better best than or vs versus the same difference between and what muscle muscles build building gain growth work works for me kind type one does do',
+    not: /\b(?:when|before|after|kidneys?|safe|much|many|scoops?|brand|cheap\w*|milks?|tofu|chunks?)\b/,
+    fact: 'Protein powders: pea and soy gave about the same muscle and strength gains as whey in training studies; yeast protein has little research. Food comes first, and nobody needs a powder.',
+    answer: `Take the one you tolerate and like. With training, the kind makes little difference:
+
+- **Whey:** the most studied. It is made from milk.
+- **Soy:** in nine studies together, strength and muscle grew about as much as with whey or other animal protein.
+- **Pea:** in a 12-week study with 161 men, it did about as well as whey. The maker of the pea protein paid for that study.
+- **Yeast:** new, with little research on muscle so far.
+
+You do not need any of them if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it. Check the label for what you avoid.`,
+    other: `Take the one that fits what you avoid, and check the label for it. In the studies so far, the common plant powders did about as well as the dairy ones for muscle and strength, so you lose nothing.
+
+You do not need any powder if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it.`,
+    source: 'Messina, International Journal of Sport Nutrition and Exercise Metabolism, 2018; Babault, Journal of the International Society of Sports Nutrition, 2015',
+  },
+  {
+    id: 'fast-run', need: [/\b(?:fast(?:er)?|quick|hard|brisk)\b/, /\b(?:one of (?:my|the) (?:\w+ )?runs|(?:fast(?:er)?|quick|hard|brisk) (?:runs?|parts?|bits?)|runs? (?:fast|hard|with fast))\b/],
+    words: 'what is are a the why one of my runs run fast faster quick hard brisk part parts bit bits with do does have has i should this week weekly plan in how each every need to there',
+    not: /\b(?:pain\w*|hurts?|heart|how fast|lose|fat)\b/,
+    fact: 'One run a week has fast parts once the person can run 30 minutes without stopping: easy running with short faster parts. The other runs stay easy. If it lands the day after lifting: run it easy or trade days.',
+    answer: `It is an easy run with a few short faster parts in it. You get one a week once you can run 30 minutes without stopping, and your other runs stay easy.
+
+- **Why:** most of your week builds your base. A little faster running on top teaches your legs and lungs a new pace.
+- **How:** run easy first. In a fast part, go quicker but stay relaxed, never a full sprint. Then run easy until your breath is back.
+- **Tired, or the day after lifting?** Run it easy, or trade days with your next run. You lose nothing.
+
+One faster run a week is our own coaching rule. Studies do not agree on the best mix of easy and hard running.`,
+    source: 'Levlofit coaching rule; Rosenblat, Sports Medicine, 2025',
+  },
+  {
+    id: 'no-yoga', need: [/\b(?:yoga|mobility|asanas?|surya namaskar)\b/, /\b(?:teach|train|app|plan|why|goal|add|where|find|option|coach)\b/],
+    words: 'can you teach train me yoga mobility asana asanas surya namaskar in the app is there no not why plan my goal add where find option coach do does have a for to i want',
+    not: /\b(?:pain\w*|back|pregnan\w*|instead|after|before|weight|sore)\b/, anyone: true,
+    fact: 'Levlofit has no yoga or mobility plan: the coach cannot see a pose, so it cannot correct it. Yoga is a fine extra on a rest day.',
+    answer: `Not from me. In yoga the shape of the pose is the training, and I cannot see you to correct it. I would rather say so than give you a list of poses.
+
+Go to a teacher for it, in person if you can. It fits well beside your plan on a rest day. I look after your strength, your running and your food.`,
+    source: 'Levlofit coaching rule',
+  },
+  {
     id: 'whey', need: [/\bwhey\b|\bprotein (?:powders?|shakes?|supplements?|tubs?)\b/], words: 'not tub buy buying must have to without grow growing trainer gym whey protein powder powders shake shakes supplement supplements muscle muscles build grow gain gains food without optional mandatory compulsory',
-    not: /\b(?:which|best|when|how|after|before|safe|start|worst|without)\b/,
+    not: /\b(?:which|best|better|good|same|or|when|how|after|before|safe|start|worst|without|pea|soya?|yeast|plant|vegan)\b/,
     fact: 'Nobody needs whey: food can give all the protein. Powder is only a practical way to close a gap.',
     answer: `You do not need it. Normal food can give you all the protein you need for building muscle. Powder is only a handy way to close a gap on days when your meals fall short.
 
@@ -675,7 +717,7 @@ Stay with one version for several weeks, so your log can show progress.`,
     source: 'American College of Sports Medicine, resistance training, 2026; Levlofit Handbook, Building a push session',
   },
   {
-    id: 'fasted', need: [/\b(?:empty stomach|khali pet|fasted|without (?:eating|food|breakfast)|before breakfast)\b/, /\b(?:train\w*|work-?out|gym|exercis\w*|run|running|lift\w*|cardio)\b/], words: 'empty stomach khali pet fasted without eating food breakfast before train training workout work gym exercise exercising run running lift lifting cardio morning early subah sakte sakta sakti hai hu fine burn more fat better',
+    id: 'fasted', need: [/\b(?:no time (?:to eat|for (?:food|breakfast))|empty stomach|khali pet|fasted|without (?:eating|food|breakfast)|before breakfast)\b/, /\b(?:train\w*|work-?out|gym|exercis\w*|run|running|lift\w*|cardio)\b/], words: 'have no time to for the empty stomach khali pet fasted without eating food breakfast before train training workout work gym exercise exercising run running lift lifting cardio morning early subah sakte sakta sakti hai hu fine burn more fat better',
     not: /\b(?:faint\w*|dizzy|shaky|ramadan|vrat)\b/,
     fact: 'Training without eating first is a choice of schedule. Eat a protein meal soon after; the day\'s total matters most.',
     answer: `You can. Training without eating first is a question of what fits your morning, not of better or worse results. What you eat over the whole day decides.

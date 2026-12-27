@@ -2716,7 +2716,7 @@ test('planned meals are printed from the app sheet, with no total when the sheet
   const out = built('Here is today:\n\nPLANNED MEALS TABLE\n\nEnjoy.', { sheet });
   assert.match(out, /\| \*\*Total\*\* \|  \| \*\*500\*\* \| \*\*27\*\* \| \*\*55\*\* \| \*\*16\*\* \|/);
   assert.doesNotMatch(out, /PLANNED MEALS TABLE/);
-  assert.doesNotMatch(plannedTable(sheet.padEnd(2500, '.'))!.join('\n'), /Total/);
+  assert.doesNotMatch(plannedTable(sheet.padEnd(4000, '.'))!.join('\n'), /Total/);
   assert.match(built('PLANNED MEALS TABLE'), /^Open the Diet tab once/);
 });
 
@@ -5115,6 +5115,38 @@ test('what to eat today is the Food tab\'s own day, never a second plan; with ki
   const reply = (await (await post({ message: 'What should I eat today?', threadId: THREAD, localDay: '2026-12-23', sheet: { meals } })).json()).reply;
   assert.equal(reply, day, 'nothing after it rewrites the plan');
   assert.equal(calls.length, 0, 'no AI needed');
+});
+
+test('the coach knows a meal can be changed and what the planned day is short of, and neither answer is rewritten (2026-12-27)', async (t) => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-23T08:00:00Z'));
+  const { mealChange, dayGaps } = await import('../_shared/no-ai.ts');
+  const food = '  2 rotis from whole wheat flour with a very long name (60 g flour): 200 kcal, P 7 C 40 F 1';
+  const meals = (iron: number) => ['WED (today), training day; target 2020 kcal, 93 g protein; planned 1979 kcal, 88 g protein.',
+    ...['Breakfast (8 am)', 'Before training (4 pm)', 'Lunch (1 pm)', 'Evening snack (6 pm)', 'Dinner (8 pm)'].flatMap((m) => [`${m}: 395 kcal, P 17 C 60 F 9`, ...Array(6).fill(food)]),
+    `Fibre 38 g (25 or more). Of the average need: calcium 116%, iron ${iron}%, zinc 120%, magnesium 150%, vitamin c 300%, folate 200%, vitamin a 140%, vitamin b12 12%.`].join('\n');
+  const no = () => false, dairy = (x: string) => /paneer|curd|milk/i.test(x);
+  assert.ok(meals(80).length > 2500, 'the vitamins come after a long day of meals');
+  for (const m of ['I cooked rajma instead of dal today', 'I made paneer for lunch instead', 'We cooked something else tonight']) assert.match(mealChange(m, meals(80), [], no)!, /^That is fine, eat what you cooked[\s\S]*tap \*\*Change\*\*/, m);
+  for (const m of ['Can I change my lunch?', 'How do I swap a meal in my plan?', 'I want to eat something else for dinner']) assert.match(mealChange(m, meals(80), [], no)!, /^Yes, any planned meal can be changed/, m);
+  assert.match(mealChange("I don't have moong dal at home, what do I do?", meals(80), [], no)!, /^No problem/);
+  assert.equal(mealChange('I made paneer for lunch instead', meals(80), [], dairy), null, 'a food they avoid is never waved through');
+  for (const m of ['Can I change my workout?', 'I made progress instead of quitting', 'I vomited after lunch, can I change my dinner?', "I don't have time", 'I cooked rajma']) assert.equal(mealChange(m, meals(80), [], no), null, m);
+  assert.equal(mealChange('Can I change my lunch?', null, [], no), null);
+  assert.match(dayGaps('What is missing from my diet?', meals(80), [], no)!, /^Your planned meals today are short of vitamin B12 and iron\. The rest is covered\.[\s\S]*B12, 12% of the average need:\*\* add eggs, milk or curd/);
+  assert.match(dayGaps('Which vitamins am I lacking?', meals(80), [], (x) => /egg|milk|curd|fish/i.test(x))!, /B12, 12%[^\n]*plant foods hardly have any/);
+  assert.match(dayGaps('Am I getting enough iron?', meals(130), [], no)!, /^Yes\. Your planned meals today cover iron \(130% of the average need\)/);
+  assert.match(dayGaps('How much fibre am I getting?', meals(80), [], no)!, /^Your planned meals today hold 38 g of fibre/);
+  for (const m of ['Am I getting enough sleep?', 'Am I getting enough protein?', 'Do I need iron tablets?', 'How much iron do I need?', 'Is my plan enough training?']) assert.equal(dayGaps(m, meals(80), [], no), null, m);
+  assert.equal(dayGaps('Is my diet balanced?', meals(80).replace(/\nFibre.*/, ''), [], no), null, 'left out in a pregnancy or on a hold');
+  useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: ['lactose'], other_restrictions: [] } } }));
+  fakeLlm(['Eat less rice.', 'Eat less rice.', 'Eat less rice.']);
+  const ask = async (message: string) => (await (await post({ message, threadId: THREAD, localDay: '2026-12-23', sheet: { meals: meals(80) } })).json()).reply as string;
+  const gaps = await ask('What is missing from my diet?');
+  assert.match(gaps, /^Your planned meals today are short of vitamin B12 and iron/);
+  assert.match(gaps, /plant foods hardly have any/, 'vegetarian without milk: no eggs, milk, curd or fish named');
+  assert.equal(await ask('I cooked rajma instead of dal today'), mealChange('I cooked rajma instead of dal today', meals(80), [], no));
+  assert.equal(calls.length, 0, 'no AI needed');
+  assert.doesNotMatch(await ask('I made paneer for lunch instead'), /eat what you cooked/);
 });
 
 test('gain weight: the coach judges the scale by the plan\'s own range, offers the goal and its paces, and sends no kilograms of the person (owner request 2026-12-25)', async () => {
