@@ -592,7 +592,7 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
     fact: 'Soya: researchers have found no proven maximum for a healthy adult. The usual studied amount is about 15 to 25 g of soya protein a day. The plan uses at most 50 g of dry chunks (about 26 g of protein), a Levlofit limit for variety, not a safety limit. The rare case reports of harm were about more than a litre of soya milk a day for years.',
     answer: `Up to 50 g of dry chunks a day is a good limit, and it is the most I put in your plan. It is not a proven maximum: researchers have not found one for a healthy man or woman.
 
-- **Why 50 g:** it gives about 26 g of protein. Reviews call about 15 to 25 g of soya protein a day a sensible amount.
+- **Why 50 g:** it gives about 26 g of protein. A large review calls 15 to 25 g of soya protein a day a sensible amount.
 - **What about more?** One day above it does you no harm. The rare problems in medical reports came from extreme amounts, such as more than a litre of soya drink a day for years.
 - **Why I stop there:** dal, chana and your other foods bring things that soya does not. Two or three days a week is plenty.
 
