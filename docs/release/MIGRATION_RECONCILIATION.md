@@ -107,6 +107,8 @@ Cloud history was written by `apply_migration` with apply-time versions; local f
 | 20261227100000_foods_fdc_staples | 2026-12-27 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-27: 578 foods before, 620 after, the other 578 unchanged apart from the two new columns (same hash); 109 foods hold vitamin A or B12 |
 | 20261227200000_powder_none | 2026-12-27 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-27: one check widened and read back; dietary_profiles rows unchanged (same hash) |
 | 20261227300000_sport_sessions | 2026-12-27 through `supabase db query --linked --project-ref` (one DO block that cancels everything on a difference), history not written | Applied 2026-12-27: all 16 exercise rows were there already (1,500 before and after, same hash); five kettlebell levels added, other levels and goals unchanged (same hash) |
+| 20261227400000_handbook_protein_rule | not applied | Pending: one Handbook sentence, with generate-plan 3.14 (checklist 3.7bd) |
+| 20261227500000_save_plan_latest | not applied | Pending: `save_generated_plan` reuses only the newest plan (checklist 3.7be) |
 
 Schema fingerprint: grants, columns, constraints, indexes, policies, functions, triggers, storage buckets/policies,
 auth trigger and extensions are identical between cloud and a local `supabase db reset`, except the
@@ -228,7 +230,11 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-12-27
+## Pending production items (2), updated 2026-12-27
+
+20261227400000_handbook_protein_rule (checklist 3.7bd): not applied. One sentence of the Handbook chapter Protein. With generate-plan 3.14.
+
+20261227500000_save_plan_latest (checklist 3.7be): not applied. Function only. A setting changed and changed back within two minutes kept the plan of the first change.
 
 20261227300000_sport_sessions (checklist 3.7bc): applied 2026-12-27 (RELEASE_RECORD.md). Data only: 16 exercise rows where missing, five kettlebell levels, and `goal_catalog.curriculum` true for kettlebell. Before generate-plan 3.13.0, coach-chat and the app, which logs sets on those exercises.
 
