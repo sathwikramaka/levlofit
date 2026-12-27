@@ -216,6 +216,15 @@ String nutrientLine(List<PlanMeal> meals, WeekRequest r, {Map<String, List<doubl
 
 const _nutrientNames = ['Calcium', 'Iron', 'Zinc', 'Magnesium', 'Vitamin C', 'Folate', 'Vitamin A', 'Vitamin B12'];
 
+/// What a dietitian adds to any plan and no planned gram can show: WHO's limits for salt and sugar, vitamin D, and omega-3
+/// for those who eat no fish (sources in docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
+List<String> beyondTheCount(Set<String> excluded) => [
+      'Salt: less than 5 g a day in all your food, just under a teaspoon. Use iodised salt.',
+      'Sugar in tea, sweets and soft drinks: 50 g a day at most, and 25 g is better. That is 12 and 6 level teaspoons.',
+      'Vitamin D: food brings very little, and low levels are common in India. A blood test tells you, so ask a doctor before you take tablets.',
+      if (excluded.contains('fish')) 'Omega-3 without fish: a spoon of ground flaxseed or a few walnuts on most days, unless you are allergic to them.',
+    ];
+
 /// Fibre, vitamins and minerals of the day against what an adult needs (ICMR-NIN 2020), and what to eat for the ones it
 /// is short of. Never shown in a pregnancy or on a doctor's hold: their needs are not these.
 class NutrientCheck extends StatelessWidget {
@@ -279,7 +288,11 @@ class NutrientCheck extends StatelessWidget {
       for (final k in short.take(2)) Padding(padding: const EdgeInsets.only(top: 6), child: Text(fix(k), style: t.bodyMedium)),
       const SizedBox(height: 8),
       Text('"Enough" is the average need of an adult (ICMR-NIN 2020; fibre from the WHO). Counted from the raw foods, with half the vitamin C and folate left out for cooking. '
-          'Added salt and shakes are not counted. Use iodised salt.', style: muted),
+          'Added salt and shakes are not counted.', style: muted),
+      const SizedBox(height: 14),
+      Text('What I cannot count for you', style: t.titleSmall),
+      const SizedBox(height: 4),
+      for (final line in beyondTheCount(request.excluded)) Padding(padding: const EdgeInsets.only(top: 6), child: Text(line, style: t.bodyMedium)),
     ]);
   }
 }

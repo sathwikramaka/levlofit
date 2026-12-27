@@ -219,9 +219,10 @@ void main() {
     String dalOf(DayPlan d) => d.meals.firstWhere((m) => m.name == 'Lunch').items.map((i) => i.code).firstWhere(dalPool.contains);
 
     test('when no varied day passes, the passing full-search day is returned', () {
+      // 131 g since the two-egg limit (2026-12-27): the most this cut food list reaches is 119 g, 90% of it.
       var fallbacks = 0;
       for (var day = 0; day < 7; day++) {
-        final d = planDay(foods: foods, kcal: 1760, protein: 139, excluded: _eggNoDairy, tier: 2, day: day);
+        final d = planDay(foods: foods, kcal: 1760, protein: 131, excluded: _eggNoDairy, tier: 2, day: day);
         expect(d.check.feasible, isTrue, reason: 'day $day: ${d.check.issues}');
         // Independently recomputed from the food table.
         var k = 0.0, pr = 0.0;
@@ -233,12 +234,12 @@ void main() {
           expect(foods.containsKey(i.code), isTrue, reason: 'day $day uses ${i.name}, which is not in the food list');
         }
         expect((k - 1760).abs() / 1760, lessThanOrEqualTo(kcalTolerance), reason: 'day $day energy $k');
-        expect(pr / 139, greaterThanOrEqualTo(minProteinShare), reason: 'day $day protein $pr');
+        expect(pr / 131, greaterThanOrEqualTo(minProteinShare), reason: 'day $day protein $pr');
         if (dalOf(d) != dalPool[(day + 2) % 3]) {
           fallbacks++;
           expect(d.check.proteinCeiling, isNotNull, reason: 'day $day: only the full search shows another dal');
         }
-        final again = planDay(foods: foods, kcal: 1760, protein: 139, excluded: _eggNoDairy, tier: 2, day: day);
+        final again = planDay(foods: foods, kcal: 1760, protein: 131, excluded: _eggNoDairy, tier: 2, day: day);
         expect(_items(again).map((i) => '${i.code}:${i.grams}').join(','), _items(d).map((i) => '${i.code}:${i.grams}').join(','));
       }
       expect(fallbacks, greaterThan(0), reason: 'this profile should exercise the fallback');

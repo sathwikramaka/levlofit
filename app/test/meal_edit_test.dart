@@ -154,6 +154,11 @@ void main() {
     expect(find.textContaining('Vitamin B12 is hardly found in plant foods'), findsOneWidget);
     expect(find.text('Calcium'), findsOneWidget);
     expect(nutrientLine(planWeek(r)[0].meals, r), contains('vitamin b12 0%'));
+    for (final line in beyondTheCount(vegan)) {
+      expect(find.text(line), findsOneWidget);
+    }
+    expect(beyondTheCount(vegan).last, startsWith('Omega-3 without fish'));
+    expect(beyondTheCount(nonVeg).any((l) => l.startsWith('Omega-3')), isFalse, reason: 'fish brings it');
   });
 
   test('the diary counts vitamin A and B12 too', () => expect(diary.diaryMicros.map((m) => m.$1), containsAll(microKeys)));

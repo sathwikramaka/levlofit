@@ -61,7 +61,7 @@ One faster run a week is our own coaching rule. Studies do not agree on the best
   },
   {
     id: 'no-yoga', need: [/\b(?:yoga|mobility|asanas?|surya namaskar)\b/, /\b(?:teach|train|app|plan|why|goal|add|where|find|option|coach)\b/],
-    words: 'can you teach train me yoga mobility asana asanas surya namaskar in the app is there no not why plan my goal add where find option coach do does have a for to i want',
+    words: 'can you train me yoga mobility asana asanas surya namaskar in the app is there no not why plan my goal add find option coach do does have a for to i want',
     not: /\b(?:pain\w*|back|pregnan\w*|instead|after|before|weight|sore)\b/, anyone: true,
     fact: 'Levlofit has no yoga or mobility plan: the coach cannot see a pose, so it cannot correct it. Yoga is a fine extra on a rest day.',
     answer: `Not from me. In yoga the shape of the pose is the training, and I cannot see you to correct it. I would rather say so than give you a list of poses.
@@ -130,6 +130,7 @@ If a full stomach keeps you awake, eat a little earlier or a little less.`,
   },
   {
     id: 'ghee', need: [/\bghee\b/], words: 'ghee eat eating fat weight healthy unhealthy loss lose losing spoon spoons tsp tbsp roti rotis dal add put gain cooking daily heart',
+    not: /\b(?:how (?:much|many)|max\w*|limits?|too much)\b/,
     fact: 'Ghee is mostly saturated fat. WHO: at most 10% of the day\'s energy from saturated fat. Small amounts fit. Never advise a tablespoon or more as a daily target.',
     answer: `A little ghee is fine. It is not a health food and not a poison: it is almost pure fat, and most of that is saturated.
 
@@ -244,12 +245,13 @@ So spread your protein over your meals, and do not worry when one is bigger. Rea
     source: 'International Society of Sports Nutrition, protein and exercise, 2017; Schoenfeld and Aragon, 2018',
   },
   {
-    id: 'eggs', need: [/\beggs?\b/, /\b(?:how many|cholesterol|heart|daily|every ?day)\b/], words: 'whole daily 2 3 4 5 6 7 8 boiled egg eggs whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove',
+    id: 'eggs', need: [/\beggs?\b/, /\b(?:how many|limits?|max\w*|too many|cholesterol|heart|daily|every ?day)\b/], words: 'limit max maximum per safe whole daily 2 3 4 5 6 7 8 boiled egg eggs whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove',
     not: /\b(?:protein|calories|kcal|yolks?)\b/,
     fact: 'Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults; studies disagree on more, and with diabetes the risk may be higher. No official daily limit fits everyone. The yolk is not bad.',
     answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. Studies disagree about eating more than that, so there is no exact limit I can give you.
 
 - **The yolk is not bad.** It holds part of the egg's protein and most of its vitamins, and also all of its cholesterol.
+- **In your plan:** at most 2 whole eggs on a day, and about one a day over the week.
 - **Want more protein from eggs?** Add egg whites to one or two whole eggs.
 - **Look at the whole plate:** dal, vegetables, whole grains and little fried food matter more for your heart than one egg.
 
@@ -396,7 +398,7 @@ If your sessions take too long, tell me how many minutes you have and I will sho
 - **Okra (bhindi) and leafy greens such as kale:** spinach does not count, because your body can use little of its calcium.
 - **Bread and other foods made with fortified flour:** check the label.
 
-The app has no calcium figures for food, so I cannot add up your day. If you have avoided dairy for a long time, ask your doctor whether you get enough.`,
+The Food page shows how much calcium your planned day gives, under **Fibre, vitamins and minerals**. If you have avoided dairy for a long time, ask your doctor whether you get enough.`,
     source: 'NHS, vitamins and minerals: calcium',
   },
   {
@@ -584,11 +586,108 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
     source: 'NHS, the vegetarian diet; Singla, Indian Journal of Endocrinology and Metabolism, 2019',
   },
   {
+    id: 'soya-limit', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too (?:much|many)|(?:per|a|each) day|every ?day|daily)\b/],
+    words: 'soya soy soybean soybeans chunks chunk nuggets dry g gram grams gm 25 30 40 50 60 70 80 100 max maximum limit limits upper per many eat eating man men male woman women guys boys harmful harm',
+    not: /\b(?:protein|calories|kcal|powders?|isolate|milk|sauce|oil|thyroid|testosterone|hormones?|o?estrogen|breasts?|boobs|kidneys?|recipe|cook\w*|cost|price)\b/,
+    fact: 'Soya: researchers have found no proven maximum for a healthy adult. The usual studied amount is about 15 to 25 g of soya protein a day. The plan uses at most 50 g of dry chunks (about 26 g of protein), a Levlofit limit for variety, not a safety limit. The rare case reports of harm were about more than a litre of soya milk a day for years.',
+    answer: `Up to 50 g of dry chunks a day is a good limit, and it is the most I put in your plan. It is not a proven maximum: researchers have not found one for a healthy man or woman.
+
+- **Why 50 g:** it gives about 26 g of protein. Reviews call about 15 to 25 g of soya protein a day a sensible amount.
+- **What about more?** One day above it does you no harm. The rare problems in medical reports came from extreme amounts, such as more than a litre of soya milk a day for years.
+- **Why I stop there:** dal, chana and your other foods bring things that soya does not. Two or three days a week is plenty.
+
+With thyroid medicine, a kidney problem or a soya allergy, ask your doctor first.`,
+    source: 'Messina, Frontiers in Nutrition, 2022; Reed, Reproductive Toxicology, 2021; Imai, 2022 (case report)',
+  },
+  {
+    id: 'nuts-limit', need: [/\b(?:nuts?|almonds?|badam|peanuts?|walnuts?|cashews?|pistachios?)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too (?:much|many)|(?:per|a|each) day|every ?day|daily)\b/],
+    words: 'nuts nut almonds almond badam peanuts peanut walnuts walnut cashews cashew pistachios max maximum limit per many eat eating handful soaked fat weight',
+    not: /\b(?:butter|protein|calories|kcal|allerg\w*|oil|kidneys?)\b/,
+    fact: 'Nuts: about 30 g a day, a small handful, was linked with less heart disease in pooled studies. Unsalted. They are rich in energy, so the portion counts.',
+    answer: `A small handful, about 30 g a day. That is about 20 to 25 almonds or two tablespoons of peanuts.
+
+- **Why that much:** in pooled studies, people who ate about 28 g a day had less heart disease than people who ate none. That shows a link, not proof.
+- **Why not much more:** 30 g already has about 170 to 180 kcal.
+- **Which ones:** the cheap ones count too. Take them plain or roasted, without salt.`,
+    source: 'Aune, BMC Medicine, 2016',
+  },
+  {
+    id: 'milk-limit', need: [/\b(?:milk|curd|dahi)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too much)\b/],
+    words: 'milk curd dahi glass glasses max maximum limit per many drink eat eating ml g grams gm',
+    not: /\b(?:protein|calories|kcal|calcium|b12|soya?|kidneys?|cholesterol|cost|price|sugar)\b/,
+    fact: 'Milk and curd: the Indian guidelines plan about 300 ml a day in a 2,000 kcal diet. More is fine when it fits the day.',
+    answer: `About 300 ml of milk or curd a day is what the Indian guidelines plan for someone who eats 2,000 kcal. More is fine if it fits your day: your plan can use more, because milk and curd are cheap protein and bring calcium and B12.`,
+    source: 'ICMR-NIN, Dietary Guidelines for Indians, 2024',
+  },
+  {
+    id: 'paneer-limit', need: [/\bpaneer\b/, /\b(?:how (?:much|many)|max\w*|limits?|too much)\b/],
+    words: 'paneer max maximum limit per eat eating g gram grams gm',
+    not: /\b(?:protein|calories|kcal|calcium|kidneys?|cholesterol|cost|price|recipe)\b/,
+    fact: 'Paneer has no official limit. It is rich in saturated fat, which WHO limits to 10% of the day\'s energy, so one helping a day is a Levlofit rule.',
+    answer: `Nobody has set an official limit for paneer. My own rule is one helping a day, about 75 to 100 g.
+
+The reason is saturated fat. Paneer is rich in it, and the World Health Organization advises keeping it under 10% of your day's energy. Take dal, curd, soya or another protein at your other meals.`,
+    source: "Levlofit's own rule; World Health Organization, healthy diet",
+  },
+  {
+    id: 'oil-limit', need: [/\b(?:oil|ghee)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too much)\b/],
+    words: 'oil ghee cooking cook max maximum limit per many spoon spoons teaspoon teaspoons tablespoon tablespoons tsp tbsp ml g grams eat',
+    not: /\b(?:omega\S*|fish|protein|calories|kcal|hair|skin|cholesterol|cost|price)\b/,
+    fact: 'Cooking fat, oil and ghee together: about 27 g a day at 2,000 kcal (ICMR-NIN 2020), about 6 level teaspoons. Less at fewer calories.',
+    answer: `About 27 g a day in all, for someone who eats 2,000 kcal. That is about 6 level teaspoons, with oil, ghee and butter counted together. Your plan already has it measured into each meal.
+
+- **Easiest way to keep to it:** use a spoon, not the bottle.
+- **Where it hides:** fried snacks, restaurant gravies and parathas.
+- **Ghee:** a teaspoon is fine as part of that amount. Use oil for the rest.`,
+    source: 'ICMR-NIN, Recommended Dietary Allowances, 2020',
+  },
+  {
+    id: 'vitamin-d', need: [/\bvitamin ?-?d3?\b/],
+    words: 'vitamin vitamins d d3 supplement supplements tablet tablets sun sunlight food foods vegetarian vegetarians india indians natural naturally source sources',
+    not: /\b(?:deficien\w+|low|pain\w*|dose|iu|60000|60k|much|many)\b/,
+    fact: 'Vitamin D: food brings very little; skin makes it in the sun. Low levels are common: 68% of adults in pooled South Asian studies. A blood test comes first; give no dose.',
+    answer: `Maybe, and a blood test tells you. Food brings very little vitamin D. Your skin makes it in the sun, and low levels are common here: in studies from South Asia put together, about two in three adults were low.
+
+- **Sun:** some time outdoors in daylight on most days, without burning.
+- **Food:** eggs and oily fish have a little, and some milk has it added. Check the pack.
+- **Tablets:** only after a blood test, in the amount your doctor gives you. Too much can harm you.`,
+    other: `Maybe, and a blood test tells you. Food brings very little vitamin D. Your skin makes it in the sun, and low levels are common here: in studies from South Asia put together, about two in three adults were low.
+
+- **Sun:** some time outdoors in daylight on most days, without burning.
+- **Tablets:** only after a blood test, in the amount your doctor gives you. Too much can harm you.`,
+    source: 'Siddiqee, BMC Public Health, 2021',
+  },
+  {
+    id: 'omega-3', need: [/\bomega ?-?3s?\b/],
+    words: 'omega omega-3 omega3 3 vegetarian vegetarians vegan vegans veg source sources food foods fish without eat supplement supplements capsule capsules',
+    not: /\b(?:deficien\w+|dose|mg|heart|triglycerides?|joints?|pain\w*|much|many)\b/,
+    fact: 'Omega-3 without fish: flaxseed, walnuts, chia, mustard and soya bean oil give the plant kind. The body turns only a little of it into the kind in fish. Whether vegetarians need capsules is not settled.',
+    answer: `From seeds, nuts and oil. They have the plant kind of omega-3:
+
+- **Flaxseed (alsi):** a spoon a day, ground, in curd, atta or on dal. This is the cheapest way.
+- **Walnuts:** a few on most days.
+- **Mustard oil:** good for part of your cooking.
+
+Your body turns only a little of the plant kind into the kind found in fish. Whether that is a problem for vegetarians is not settled, so I do not tell you to buy capsules.`,
+    source: 'ICMR-NIN, Recommended Dietary Allowances, 2020; Burdge, 2022',
+  },
+  {
+    id: 'tea-meals', need: [/\b(?:tea|chai|coffee)\b/, /\b(?:meals?|lunch|dinner|breakfast|food|eating)\b/, /\b(?:when|after|before|with|gap|between|long)\b/],
+    words: 'tea chai coffee meal meals lunch dinner breakfast food eating drink drinking gap between hour hours',
+    not: /\b(?:sugar|sleep|night|gym|workout|training|weight|fat|acid\w*|gas|green|fasting|bp|empty)\b/,
+    fact: 'Tea and coffee with a meal lower the iron the body takes from it. In a small trial, tea an hour after the meal did about half the harm of tea with the meal. Leave about an hour.',
+    answer: `Leave about an hour between your meal and your tea or coffee. With the meal, they lower how much iron your body takes from the food. In a small study, waiting one hour halved that effect.
+
+It matters most if you eat vegetarian, have heavy periods or were told your iron is low. Lemon, tomato or a fruit with the meal helps the other way.`,
+    source: 'Ahmad Fuzi, American Journal of Clinical Nutrition, 2017',
+  },
+  {
     id: 'soya-men', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:testosterone|hormones?|estrogen|oestrogen|men|man|male|boobs|breasts?|females?)\b/], words: 'breast breasts boobs friends give gives grow soya soy soybean soybeans chunks tofu milk testosterone hormone hormones estrogen oestrogen men man male males lower lowers low reduce reduces increase affect affects eat eating females',
+    not: /\b(?:how (?:much|many)|max\w*|limits?|too much|(?:per|a|each) day)\b/,
     fact: 'Soya does not lower testosterone or change male hormones: meta-analyses of clinical studies found no effect at any dose tested.',
     answer: `Soya is fine for men. Reviews that pooled the clinical studies found that soya foods and soya protein do not change testosterone or other male hormones, at any amount tested.
 
-It is one of the richest vegetarian proteins, so keep it. In your plan I count at most 50 g of dry chunks a day, to leave room for other foods.`,
+It is one of the richest vegetarian proteins, so keep it. Researchers have not found a proven maximum for a healthy man. Your plan uses at most 50 g of dry chunks a day, about 26 g of protein: that is my own careful limit, so that other foods get room too.`,
     source: 'Hamilton-Reeves, Fertility and Sterility, 2010; Reed, Reproductive Toxicology, 2021',
   },
   {
@@ -1552,7 +1651,7 @@ const RICE_SUGAR = 'The hour is not the problem, the portion is. Rice raises you
 // What turns one of these questions into another one: a number, an illness or medicine, a body signal, a comparison, their own data.
 const CHANGES = /^(?:water|juice|soda|cola|lassi|chaas|buttermilk|tea|chai|oil|salt|oats|poha|idli|dosa|sprouts?|nuts?|almonds?|peanuts?|dates|potato\w*|salad|vegetables?|tofu|fish|vitamins?|iron|zinc|omega\S*|collagen|not|no|never|none|without|instead|vs|versus|or|than|except|if|because|recipe|recipes|plan|table|list|log|logged|today|tonight|tomorrow|yesterday|pain|painful|hurts?|hurting|ache|aches|sick|ill|fever|cold|cough|dizzy|faint|vomit\w*|nause\w*|bleed\w*|blood|heart|chest|pressure|bp|sugar|diabet\w*|disease|conditions?|problems?|stones?|failure|attack|stroke|epilep\w*|hernia|arthritis|migraine|thyroid|pcos|pcod|cholesterol|kidney\w*|liver|asthma|cancer|gout|uric|acidity|gas|ibs|allerg\w*|intoleran\w*|pregnan\w*|breastfeed\w*|baby|surgery|operation|injur\w*|fracture\w*|doctor|medicines?|medication|tablets?|pills?|insulin|antibiotics?|steroids?|child|children|kids?|son|daughter|teen\w*|father|mother|parents|dog|marathon|competition|show|depress\w*|anxi\w*|stress\w*|starv\w*|purge|laxative\w*|cost|price|brand|rupees|rs|cheap\w*|chicken|paneer|eggs?|milk|curd|dal|creatine|kcal|calories|protein|grams?|much|many)$/;
 
-// A word one of the other questions is about: "how much water should I drink on running days?" is not about alcohol.
+// A word one of the other questions is about (so no everyday words such as "where" or "teach" in a `words` list, 2026-12-27): "how much water should I drink on running days?" is not about alcohol.
 const ELSEWHERE = new Set(COMMON.flatMap((c) => c.words.split(' ')));
 
 // What someone with a saved condition asks about it. The AI's own answers here were wrong or cut to pieces: training on the

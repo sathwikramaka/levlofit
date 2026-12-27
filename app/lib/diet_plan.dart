@@ -181,7 +181,7 @@ Map<String, Food> withDishes(Map<String, Food> foods) => {
 
 /// Most a single portion of a food should reach in one meal, so the solver never asks for a bowl of peanuts; dals,
 /// rajma and chana stop at 2 katoris a meal.
-const _maxPortion = {'hungcurd': 200.0, 'B005': 70.0, 'tofu': 150.0, 'bread': 60.0, 'dates': 45.0, 'almonds': 25.0, 'sesame': 10.0, 'flax': 10.0, 'pumpkinseed': 10.0, 'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 225.0, 'S006': 225.0};
+const _maxPortion = {'hungcurd': 200.0, 'B005': 70.0, 'tofu': 150.0, 'bread': 60.0, 'dates': 45.0, 'almonds': 25.0, 'sesame': 10.0, 'flax': 10.0, 'pumpkinseed': 10.0, 'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 100.0, 'N003': 225.0, 'S006': 225.0};
 
 /// A normal helping of a staple in one meal (owner request 2026-12-26: nobody sits down to 7 rotis or 10 idlis): 4 rotis,
 /// 3 bhakris, 450 g cooked rice, 6 idlis, 3 dosas, 4 chillas or theplas. A day is planned within these first, with the
@@ -781,6 +781,7 @@ const _plates = 40;
 
 /// Foods nobody minds every day; the others should not come twice a day or two days running.
 const _everyDay = {'L002', 'curd', 'hungcurd', 'A015', 'A019', 'sesame', 'flax', 'pumpkinseed', 'D043', 'T012', 'T006'};
+const _nuts = {'H012', 'almonds', 'sesame', 'flax', 'pumpkinseed'};
 const _mains = {'N003', 'S006', 'L003', 'M004', 'tofu', 'X001'};
 
 /// Foods that count as the same one in a day: one leafy green, one moong.
@@ -1475,6 +1476,8 @@ DayPlan planDay({
   if (helping < 1.5) {
     final recent = [for (final d in before.reversed.take(3)) {for (final m in d.meals) for (final i in m.items) i.code}];
     final soyaDays = before.where((d) => d.meals.any((m) => m.items.any((i) => i.code == 'X001'))).length;
+    double gramsOf(Set<String> codes, Iterable<PlanMeal> ms) => ms.expand((m) => m.items).where((i) => codes.contains(i.code)).fold(0.0, (t, i) => t + i.grams);
+    final eggsSoFar = gramsOf(const {'M004'}, before.expand((d) => d.meals)) / 50;
     List<_Pick> plate(int n) {
       final rnd = math.Random(day * 1000 + n), picks = <_Pick>[], used = {for (final m in had) for (final i in m.items) _family(i.code)};
       List<String> keep(List<String> from, bool Function(String) test) {
@@ -1530,6 +1533,9 @@ DayPlan planDay({
         s += codes.where(r.contains).length * (i == 0 ? 0.3 : 0.1);
       }
       if (codes.contains('X001')) s += 0.5 + 0.4 * soyaDays;
+      // About one whole egg a day over the week (never over two, _maxPortion), and a handful of nuts or seeds a day (docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
+      s += 0.5 * math.max(0.0, eggsSoFar + gramsOf(const {'M004'}, all) / 50 - (before.length + 1));
+      s += 0.6 * math.max(0.0, 1 - gramsOf(_nuts, all) / 30);
       final fat = d.check.fatEnergyShare ?? 0;
       return s + (fat > maxFatEnergyShare ? 2 + (fat - maxFatEnergyShare) * 40 : 0);
     }
