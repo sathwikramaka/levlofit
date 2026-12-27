@@ -1,0 +1,55 @@
+slug: power-and-speed
+title: Power, speed and Olympic lifting
+summary: How strength turns into power, how to train jumps and sprints, how to protect your hamstrings, and where the Olympic lifts fit.
+
+## Chapter overview
+Power is strength used quickly. It is built by moving with full intent while fresh, on a base of strength. [[athletic-power|Athletic power]] covers landing, jumping and a movement menu; this chapter adds the science, sprinting, hamstring protection and the Olympic lifts.
+
+## Strength comes first
+> evidence: Evidence: review
+> A review concluded that greater muscular strength can improve general sport skills such as jumping, sprinting and changing direction, and that stronger athletes perform better in sport-specific tasks. {suchomel2016}
+So for most people the fastest route to more power is getting stronger, then learning to use that strength quickly.
+
+## Keep power work fresh
+> evidence: Evidence: moderate
+> A review of 43 studies found that adding cardio to strength training cost some explosive strength, more so when both were done in the same session than when they were at least 3 hours apart. {schumann2022}
+This is a Levlofit tip: put jumps, sprints and fast lifts early in a session, keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down.
+
+## Jumps and plyometrics
+> evidence: Evidence: strong
+> A meta-analysis of 56 studies found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions and more than 50 jumps a session, combining jump types. {saez2009}
+These are common coaching amounts for a session, counted in foot contacts. Start at the low end.
+| Level | Examples | Foot contacts a session |
+| Beginner | Squat jumps, box jumps landing softly, skipping, pogo hops | 60 to 100 |
+| Intermediate | Repeated broad jumps, lateral bounds, single-leg hops | 100 to 120 |
+| Advanced | Depth jumps, bounding, single-leg depth work | 120 to 140, fewer for depth jumps |
+
+## Sprinting
+This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train acceleration with less strain at top speed.
+
+## Protect your hamstrings
+> evidence: Evidence: strong, from a meta-analysis
+> A meta-analysis found that injury prevention programmes including the Nordic hamstring exercise reduced hamstring injuries by up to 51%, essentially halving the rate across several sports. {vandyk2019}
+To do a Nordic curl: kneel with your ankles held, keep your body straight from knees to head, and lower yourself forward as slowly as you can, catching yourself with your hands. Start with a few slow reps once or twice a week.
+
+## The Olympic lifts
+The snatch and the clean and jerk move a bar from the floor to overhead in one or two fast movements. They demand mobility, timing and a qualified coach watching you. Their simpler parts, such as the hang power clean, jump shrug and push press, train power with less technique to learn. This is Levlofit guidance: if you have no coach, kettlebell swings, medicine ball throws and jumps give much of the benefit with less risk.
+> warn: Get coaching
+> Learn the Olympic lifts, depth jumps and top-speed sprinting with a coach who can watch you in person. Stop if you feel pain in a joint or tendon.
+
+## A sample power block
+This is a Levlofit example, twice a week, before your strength work.
+:: steps Power block
+Warm up | 10 minutes, including landing drills.
+Box jumps | 4 sets of 3, stepping down, 2 minutes' rest.
+Medicine ball throws | 3 sets of 5 each side, rotating.
+Kettlebell swings or hang power cleans | 5 sets of 3, 2 to 3 minutes' rest.
+Sprints | 6 x 20 metres, walking back plus a minute's rest.
+::
+
+## Key takeaways
+- Get stronger first; strength underpins jumping, sprinting and changing direction.
+- Train power fresh, in short sets, away from long cardio.
+- Programmes of over 10 weeks with varied jumps gave the largest jump gains.
+- The Nordic hamstring exercise roughly halves hamstring injuries.
+- Learn Olympic lifts with a coach; swings and throws are a simpler start.

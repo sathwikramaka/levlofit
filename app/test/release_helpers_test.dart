@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/app_version.dart';
@@ -69,6 +70,19 @@ void main() {
     expect(find.text('Update'), findsOneWidget);
   });
 
+  testWidgets('the update card fits at 320 dp and 200% text, its buttons under its text', (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
+      home: Scaffold(body: Padding(padding: const EdgeInsets.all(20), child: UpdateBanner(check: () async => (version: '1.0.4', build: 6, url: 'https://x.test/a.apk', required: false, sha256: '')))),
+    ));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.byType(FilledButton)).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.textContaining('is available')).dy));
+  });
+
   testWidgets('update card shows, and Later hides it', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: UpdateBanner(check: () async => (version: '1.0.1', build: 2, url: 'https://x.test/a.apk', required: false, sha256: ''))),
@@ -90,5 +104,32 @@ void main() {
     expect(row['app_version'], appVersion);
     expect(errorRow('x', null, platform: TargetPlatform.windows, web: true)!['platform'], 'web');
     expect(errorRow('   ', null, platform: TargetPlatform.android, web: false), isNull);
+  });
+
+  test('update notification: a newer version once, never for this version or a failed read', () {
+    const body = '{"version":"1.0.9","build":11,"url":"https://x.test/a.apk"}';
+    expect(updateToNotify(body, currentBuild: 10)?.version, '1.0.9');
+    expect(updateToNotify(body, currentBuild: 10, alreadyNotified: 11), isNull);
+    expect(updateToNotify(body, currentBuild: 10, alreadyNotified: 10)?.build, 11);
+    expect(updateToNotify(body, currentBuild: 11), isNull);
+    expect(updateToNotify('not json', currentBuild: 10), isNull);
+  });
+
+  test('update notification has its own sound on its own loud channel, and the sound ships in the APK', () {
+    final loud = updateNotificationDetails();
+    expect(loud.channelId, 'levlo_updates_v2');
+    expect(loud.importance, Importance.high);
+    expect(loud.playSound, isTrue);
+    expect(loud.silent, isFalse);
+    expect(updateNotificationDetails(quiet: true).silent, isTrue); // their quiet hours
+    expect((loud.sound! as RawResourceAndroidNotificationSound).sound, 'levlo_update');
+    final wav = File('android/app/src/main/res/raw/levlo_update.wav').readAsBytesSync();
+    expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+    expect(wav.length, greaterThan(50000)); // about 1.5 s, not an empty file
+    // The chime is one sound in three places: Android, iPhone and the rest timer.
+    final chime = File('android/app/src/main/res/raw/levlo_chime.wav').readAsBytesSync();
+    expect(File('assets/sounds/levlo_chime.wav').readAsBytesSync(), chime);
+    expect(File('ios/Runner/levlo_chime.wav').readAsBytesSync(), chime);
+    expect(File('android/app/src/main/res/raw/keep.xml').readAsStringSync(), contains('@raw/levlo_update'));
   });
 }

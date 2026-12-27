@@ -227,17 +227,17 @@ void main() {
       expect(w.days.containsKey(a.day), isFalse);
     });
 
-    test('reminders: training days by session name, plus a rest day that carries an add-on session', () {
-      final p = _plan([_goal('strength', 'strength', 3, 4), _goal('running', 'endurance', 1, 0, addOnBlocks: 1)]);
-      final w = weekPlan(p, sessionMinutes: 45, estimate: sessionEstimator(Tier.gym, null));
-      final r = reminderSessions(w);
-      final own = w.addOns.single;
-      expect(r[own.day], 'Running add-on');
-      for (final e in w.days.entries) {
-        expect(r[e.key], e.value['name']);
+    test('with chosen weekdays the block never lands on a day they cannot train', () {
+      final p = {..._plan([_goal('running', 'endurance', 0, 3)], strengthAddOns: 1), 'schedule': {'preferredDays': [2, 3, 5], 'trainingTime': 'varies'}};
+      for (final run in [null, 27, 40]) {
+        final a = weekPlan(p, sessionMinutes: 45, estimate: (s, n) => run).addOns.single;
+        expect([2, 3, 5], contains(a.day));
+        expect(a.standalone, isFalse);
       }
-      expect(r.length, w.days.length + 1);
-      expect(reminderSessions(weekPlan(p)), {for (final e in weekPlan(p).days.entries) e.key: e.value['name']}, reason: 'no time check: training days only');
+      expect(weekPlan(p, sessionMinutes: 45, estimate: (s, n) => 27).notices, isEmpty, reason: 'a 27-minute run leaves room for it');
+      expect(weekPlan(p, sessionMinutes: 45, estimate: (s, n) => 40).notices.join(' '), contains('it stays on the days you chose'));
+      final spare = {...p, 'schedule': {'preferredDays': [2, 3, 5, 7], 'trainingTime': 'varies'}};
+      expect(weekPlan(spare, sessionMinutes: 45, estimate: (s, n) => null).addOns.single, isA<AddOn>().having((a) => a.standalone, 'own session', isTrue).having((a) => [2, 3, 5, 7].contains(a.day), 'on a chosen day', isTrue));
     });
 
     test('without a time check the week keeps the old placement and the old time notice', () {
@@ -334,9 +334,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     final mainSets = main.fold<int>(0, (s, id) => s + setsFor(id, 3));
     final blockSets = block.ids.where((id) => id != missingId).fold<int>(0, (s, id) => s + setsFor(id, 0));
-    expect(find.textContaining('OF ${mainSets + blockSets} SETS'), findsOneWidget, reason: 'main sets at level 3, block sets at level 0, missing move not counted');
-    await tester.scrollUntilVisible(find.textContaining('ADD-ON: EXTRA STRENGTH'), 300);
-    expect(find.textContaining('ADD-ON: EXTRA STRENGTH'), findsOneWidget);
+    expect(find.textContaining('of ${mainSets + blockSets} sets'), findsOneWidget, reason: 'main sets at level 3, block sets at level 0, missing move not counted');
+    await tester.scrollUntilVisible(find.textContaining('Add-on: Extra strength'), 300);
+    expect(find.textContaining('Add-on: Extra strength'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('1 move could not be loaded'), 300);
     expect(find.textContaining('1 move could not be loaded'), findsOneWidget);
   });
@@ -352,8 +352,8 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     final lightSets = main.fold<int>(0, (s, id) => s + setsFor(id, 1, lighter: true));
     expect(lightSets, lessThan(main.fold<int>(0, (s, id) => s + setsFor(id, 1))), reason: 'the hold must remove sets');
-    expect(find.textContaining('OF $lightSets SETS'), findsOneWidget);
-    expect(find.text('SEE A DOCTOR FIRST'), findsOneWidget);
+    expect(find.textContaining('of $lightSets sets'), findsOneWidget);
+    expect(find.text('See a doctor first'), findsOneWidget);
     expect(find.text(medicalHoldNotice), findsOneWidget);
     expect(find.text(lighterNotice), findsNothing, reason: 'the doctor notice replaces the lighter-day line');
     expect(find.textContaining('left in the tank'), findsWidgets);

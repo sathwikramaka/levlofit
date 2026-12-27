@@ -48,6 +48,19 @@ final foodsForTest = withDishes({
 });
 
 void main() {
+  test('a meal swap offers the meals that keep the day on target first, then the rest, then the own one', () {
+    const week = ['poha', 'cereal', 'eggs', 'poha', '', 'upma', 'eggs']; // own day: 0
+    const fitting = {2, 5};
+    final shown = <String>[];
+    var now = 0;
+    for (var i = 0; i < 4; i++) {
+      now = nextSwap(now: now, own: 0, title: (d) => week[d], fits: fitting.contains);
+      shown.add(week[now]);
+    }
+    expect(shown, ['eggs', 'upma', 'cereal', 'poha']);
+    expect(nextSwap(now: 0, own: 0, title: (_) => 'same', fits: (_) => true), 0, reason: 'nothing else to offer');
+  });
+
   test('every diet and budget lands near the plan targets, all week, and respects exclusions', () {
     const diets = {
       'non_vegetarian': {'beef', 'pork'},
@@ -127,6 +140,17 @@ void main() {
     expect(exactLabel(item('A019', 'Wheat atta (roti)', 60, 'dry')), '60 g dry wheat atta');
     final meal = (name: 'Lunch', time: '1 pm', items: [item('A019', 'Wheat atta (roti)', 60, 'dry'), item('B010', 'Moong dal', 30, 'dry'), item('T012', 'Sunflower oil', 10, 'oil')]);
     expect(mealSummary(meal), '2 rotis (whole-wheat flatbreads) + 1 bowl (150 ml) moong dal');
+    expect(mealSpoken(meal), 'rotis and moong dal');
+    // Every food a plan can name reads as a food in a coach message: no amounts, brackets or units.
+    for (final ex in [{'beef', 'pork'}, {'beef', 'pork', 'egg', 'meat', 'poultry', 'fish'}, {'beef', 'pork', 'egg', 'meat', 'poultry', 'fish', 'dairy'}]) {
+      for (final region in [null, 'north', 'south', 'east', 'west']) {
+        for (var d = 0; d < 7; d++) {
+          for (final m in planDay(foods: foodsForTest, kcal: 2800, protein: 130, excluded: ex, day: d, region: region).meals) {
+            expect(mealSpoken(m), isNot(matches(RegExp(r'[\d½()+]|\b(g|ml|servings?|bowls?|glass)\b|^$'))), reason: mealSummary(m));
+          }
+        }
+      }
+    }
     final day = planDay(foods: foodsForTest, kcal: 2200, protein: 110, excluded: {'beef', 'pork'});
     expect(dayOilLabel(day), startsWith('Cooking oil for the whole day: '));
     // Breakfast is a breakfast dish (idli, poha, chilla...), never roti and sabzi, for every diet and region.

@@ -52,7 +52,8 @@ void main() {
   testWidgets('card: shows the swap and writes nothing until a button is tapped; Swap confirms', (tester) async {
     final f = fake();
     await card(tester, f.api);
-    expect(find.text('Goblet squat → Split squat'), findsOneWidget);
+    expect(find.text('Goblet squat'), findsOneWidget);
+    expect(find.text('Split squat'), findsOneWidget);
     expect(f.calls, isEmpty);
     await tester.tap(find.text('Swap'));
     await tester.pump();
@@ -115,7 +116,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(sent.single['today'], {'day': '2026-10-24', 'ids': ['yn8yg1r', 'SpYC0Kp'], 'restDays': ['2026-10-25']});
-    expect(find.text('SWAP TODAY\'S MOVE?'), findsOneWidget);
+    expect(find.text('Swap today\'s move?'), findsOneWidget);
     expect(f.calls, isEmpty, reason: 'the reply alone changes nothing');
   });
 
@@ -178,7 +179,7 @@ void main() {
   testWidgets('move card: says the day and writes nothing until Move is tapped', (tester) async {
     final f = fake();
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: LighterCard(proposal: (id: 9, kind: 'move', day: '2026-10-21', toDay: '2026-10-23'), api: f.api))));
-    expect(find.text("MOVE TODAY'S SESSION?"), findsOneWidget);
+    expect(find.text("Move today's session?"), findsOneWidget);
     expect(find.textContaining('Train on Friday instead'), findsOneWidget);
     expect(f.calls, isEmpty);
     await tester.tap(find.text('Move'));
@@ -190,7 +191,7 @@ void main() {
   testWidgets('lighter card: writes nothing until tapped; confirm and Not now call the server', (tester) async {
     final f = fake();
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: LighterCard(proposal: (id: 7, kind: 'lighter', day: '2026-10-24', toDay: null), api: f.api))));
-    expect(find.text('MAKE TODAY LIGHTER?'), findsOneWidget);
+    expect(find.text('Make today lighter?'), findsOneWidget);
     expect(f.calls, isEmpty);
     await tester.tap(find.text('Make it lighter'));
     await tester.pump();
@@ -225,8 +226,8 @@ void main() {
           dismiss: (id) async => calls.add('dismiss $id'),
         ))));
     await show();
-    expect(find.text('Body goal: Cut (lose fat) → Maintain'), findsOneWidget);
-    expect(find.textContaining('2600 kcal a day · 128 g protein a day · 3 training days a week'), findsOneWidget);
+    expect(find.text('Body goal: Maintain'), findsOneWidget);
+    expect(find.textContaining('2600 kcal a day, 128 g protein a day, 3 training days a week'), findsOneWidget);
     expect(find.textContaining('days a day'), findsNothing, reason: 'device test 2026-10-28: was "3 training days a day"');
     expect(calls, isEmpty, reason: 'nothing happens until a tap');
     await tester.tap(find.text('Not now'));
@@ -249,7 +250,7 @@ void main() {
           confirm: (_) async => 'Your plan stays light until a doctor clears you, so more training days were not added.',
           dismiss: (_) async {},
         ))));
-    expect(find.text('Training days a week: 3 days → 6 days'), findsOneWidget);
+    expect(find.text('Training days a week: 6 days'), findsOneWidget);
     await tester.tap(find.text('Change plan'));
     await tester.pumpAndSettle();
     expect(find.textContaining('doctor clears you'), findsOneWidget);

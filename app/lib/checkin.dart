@@ -1,10 +1,13 @@
 // Daily check-in (roadmap Stage 3, brief 5.2): how today went, every answer optional and editable. One row per day in
-// daily_checkins (migration 20261103300000), own-row only. Stored and shown back; no plan rule reads it yet, and it is
-// not sent to the AI coach.
+// daily_checkins (migration 20261103300000), own-row only. The day after a bad day it changes the advice: dayAfterAdvice
+// here, and dayAdvice in supabase/functions/_shared/checkins.ts for the chat (change them together). Never sent to the
+// AI provider.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'game.dart' show bumpGame;
 import 'icons.dart';
+import 'kept_logs.dart';
 import 'main.dart';
 import 'theme.dart';
 
@@ -14,10 +17,11 @@ typedef CheckInStore = ({Future<CheckIn?> Function(String day) load, Future<void
 String _isoDay(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 final CheckInStore supabaseCheckIns = (
-  load: (day) async => await supabase.from('daily_checkins').select('workout, food, energy, sleep, soreness, note').eq('day', day).maybeSingle(),
-  // Upsert on (user_id, day): a second save the same day edits the row. Unanswered questions are sent as null, so
-  // clearing an answer clears it.
-  save: (day, answers) => supabase.from('daily_checkins').upsert({'day': day, ...answers, 'updated_at': DateTime.now().toUtc().toIso8601String()}, onConflict: 'user_id,day'),
+  load: (day) async => await keptCheckIn(supabase.auth.currentUser!.id, day) ?? await supabase.from('daily_checkins').select('workout, food, energy, sleep, soreness, note').eq('day', day).maybeSingle(),
+  // One row a day: a second save the same day edits it.
+  save: (day, answers) async {
+    if (!await saveLog(supabase.auth.currentUser!.id, {'kind': 'checkin', 'day': day, 'answers': answers})) throw StateError('check-in refused');
+  },
 );
 
 const workoutAnswers = [('done', 'Trained'), ('partly', 'Partly'), ('skipped', 'Skipped'), ('rest', 'Rest day')];
@@ -34,7 +38,77 @@ String checkInSummary(CheckIn? c) {
     if (c['energy'] != null) 'Energy ${c['energy']}/5',
     if (c['sleep'] != null) 'Sleep ${c['sleep']}/5',
     if (label(sorenessAnswers, c['soreness']) case final s?) 'Soreness: ${s.toLowerCase()}',
-  ].join('  ·  ');
+  ].join(', ');
+}
+
+/// Why the session after [y] is a lighter one, or null for a normal day.
+String? roughDay(CheckIn? y) {
+  if (y == null) return null;
+  final sleep = y['sleep'] as num? ?? 5, energy = y['energy'] as num? ?? 5;
+  return y['soreness'] == 3
+      ? 'you were very sore'
+      : sleep <= 2 && energy <= 2
+          ? 'sleep and energy were low'
+          : sleep == 1
+              ? 'you slept very badly'
+              : energy == 1
+                  ? 'you had very little energy'
+                  : null;
+}
+
+/// What to do today after yesterday's check-in, or null. The rules of dayAdvice in _shared/checkins.ts (which also counts
+/// three low days in a row): an easier session
+/// after a very sore or run-down day, no doubling up after a missed one, no eating less after a food day that slipped.
+/// [training]: a session still to do today, and no medical hold, pregnancy or recent pain.
+String? dayAfterAdvice(CheckIn? y, {required bool training}) {
+  if (y == null) return null;
+  if (training) {
+    if (roughDay(y) case final why?) return 'Yesterday $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Your session is set that way.';
+    if (y['workout'] == 'skipped') return 'Do today\'s session as planned. Nothing from yesterday is added on top.';
+  }
+  if (y['food'] == 'not' || y['food'] == 'partly') return 'Back to your planned meals today. Do not eat less to make up for yesterday.';
+  return null;
+}
+
+/// The coach's answer to a check-in, the moment it is saved: a question without a reply is a form. By the rules of
+/// [dayAfterAdvice], so tonight and tomorrow never disagree. The note is not read: only the person sees it. [light]: a doctor's hold, pain in a
+/// session or a pregnancy, where nothing may push. [ownMeals]: kidney disease, where the app plans no meals.
+/// [next]: their next planned session and in how many days; [week]: sessions done and planned this week. With these the
+/// answer is about their own week: the same words every evening are what made people stop reading coaching apps.
+/// [open]: a session is planned today and not done yet, so the answer is about that one and not about the next.
+String? checkInReply(CheckIn? c, {bool light = false, bool nap = true, bool open = false, bool ownMeals = false, ({String name, String when, int days})? next, ({int done, int of})? week}) {
+  if (c == null || c.entries.every((e) => e.key == 'note' || e.value == null)) return null;
+  final sleep = c['sleep'] as num? ?? 5, energy = c['energy'] as num? ?? 5;
+  if (light) return 'Thanks for telling me. We keep it light, and rest is always fine.';
+  final up = next == null ? null : 'Next is ${next.name} ${next.when}';
+  if (c['soreness'] == 3 || sleep == 1 || energy == 1 || sleep <= 2 && energy <= 2) {
+    final early = sleep <= 2 ? ' Make tonight an early one.' : '';
+    if (open && c['workout'] == null) return 'Thanks for telling me. If you still train today, keep it short and stop with 3 or more reps left.$early';
+    return next == null
+        ? 'Thanks for telling me.$early If you train tomorrow, go lighter.'
+        : next.days == 1
+            ? 'Thanks for telling me.$early Go lighter tomorrow: one set fewer on each move.'
+            : 'Thanks for telling me.$early No session tomorrow, so you have time to recover. $up, and lighter if you still feel it.';
+  }
+  if (c['workout'] == 'skipped') return 'Thanks for telling me. ${up == null ? 'Tomorrow goes on as planned' : '$up, as planned'}; nothing is added on top.';
+  if (!ownMeals && (c['food'] == 'not' || c['food'] == 'partly')) {
+    return '${c['workout'] == 'done' ? 'You trained today, and that counts.' : 'Thanks for telling me.'} Tomorrow, back to your planned meals, and no eating less to make up for today.';
+  }
+  // One of them poor on its own is no reason for a lighter session, but it is one for advice.
+  final tip = sleep == 2
+      ? 'Sleep was poor. ${nap ? 'A nap early in the afternoon helps, or go' : 'Go'} to bed 30 minutes earlier tonight. No tea or coffee late.'
+      : energy == 2
+          ? 'Energy was low, so eat your next meal on time and make it an early night.'
+          : c['soreness'] == 2
+              ? 'You are sore, so walk a little and keep those muscles easy. It should ease in a few days.'
+              : null;
+  if (c['workout'] == 'done') {
+    final count = week == null || week.done < 1 ? ', and that is what moves you on' : week.done >= week.of ? '. That is your week done, ${week.done} of ${week.of}' : '. That is ${week.done} of ${week.of} this week';
+    return 'You trained today$count. ${tip ?? (up == null ? 'Rest well.' : '$up, so rest well.')}';
+  }
+  if (open && c['workout'] == null) return '${tip ?? 'Thanks, I have that.'} Your session is still there today, and a short one counts.';
+  if (tip != null) return '$tip${up == null ? '' : ' $up.'}';
+  return 'Thanks, I have that. ${up == null ? 'See you tomorrow.' : '$up.'}';
 }
 
 /// True when nothing in the check-in is answered (an empty save is not worth a row).
@@ -99,18 +173,11 @@ class _CheckInCardState extends State<CheckInCard> {
     final t = Theme.of(context).textTheme;
     final summary = checkInSummary(_answers);
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(color: summary.isEmpty ? c.primary : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
-          child: Icon(summary.isEmpty ? LvIcons.notePencil : LvIcons.checkCircle, size: 20, color: summary.isEmpty ? c.onPrimary : c.primary),
-        ),
-        const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DAILY CHECK-IN', style: monoLabel(context)),
+            Text('Daily check-in', style: t.titleMedium),
             const SizedBox(height: 2),
             if (_loading)
               Text('Loading…', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))
@@ -125,20 +192,17 @@ class _CheckInCardState extends State<CheckInCard> {
         Icon(summary.isEmpty ? LvIcons.caretRight : LvIcons.pencilSimple, size: 16, color: c.onSurfaceVariant),
       ]),
     );
-    return Pressable(
-      child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius), side: BorderSide(color: c.outline)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: _loading ? null : (_failed ? _load : _open), child: Semantics(button: true, label: 'Daily check-in', child: body)),
-      ),
+    return InkWell(
+      onTap: _loading ? null : (_failed ? _load : _open),
+      child: Semantics(button: true, label: 'Daily check-in', child: Container(decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))), child: body)),
     );
   }
 }
 
 class CheckInSheet extends StatefulWidget {
-  const CheckInSheet({super.key, this.initial, required this.onSave});
+  const CheckInSheet({super.key, this.initial, this.trained = false, required this.onSave});
   final CheckIn? initial;
+  final bool trained; // a session is logged today: the coach saw it, so that answer is already filled in
   final Future<void> Function(CheckIn answers) onSave;
 
   @override
@@ -148,6 +212,7 @@ class CheckInSheet extends StatefulWidget {
 class _CheckInSheetState extends State<CheckInSheet> {
   late final CheckIn _a = {
     for (final k in const ['workout', 'food', 'energy', 'sleep', 'soreness']) k: widget.initial?[k],
+    if (widget.trained && widget.initial?['workout'] == null) 'workout': 'done',
   };
   late final _note = TextEditingController(text: widget.initial?['note'] as String? ?? '');
   bool _saving = false;
@@ -162,13 +227,17 @@ class _CheckInSheetState extends State<CheckInSheet> {
   Future<void> _save() async {
     final note = _note.text.trim();
     final answers = {..._a, 'note': note.isEmpty ? null : note};
-    if (checkInEmpty(answers) && widget.initial == null) return Navigator.pop(context);
+    // Only what the coach filled in itself is no answer from the person.
+    final told = widget.trained && answers['workout'] == 'done' ? ({...answers}..remove('workout')) : answers;
+    if (checkInEmpty(told) && widget.initial == null) return Navigator.pop(context);
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      await widget.onSave(answers);
+      // An empty answer clears one only if it was shown here: without a signal the sheet opens blank, whatever was said earlier.
+      await widget.onSave({for (final e in answers.entries) if (e.value != null || widget.initial?[e.key] != null) e.key: e.value});
+      bumpGame();
       HapticFeedback.selectionClick();
       if (mounted) Navigator.pop(context, answers);
     } catch (_) {
@@ -183,7 +252,27 @@ class _CheckInSheetState extends State<CheckInSheet> {
           ChoiceChip(label: Text(label), selected: _a[key] == v, onSelected: (on) => setState(() => _a[key] = on ? v : null)),
       ]);
 
-  List<(int, String)> _scale(String low, String high) => [for (var i = 1; i <= 5; i++) (i, i == 1 ? '1 $low' : i == 5 ? '5 $high' : '$i')];
+  /// 1 to 5 in one row, with the ends named in the question above it.
+  Widget _scale(String key, String what) => Row(children: [
+        for (var i = 1; i <= 5; i++) ...[
+          if (i > 1) const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              label: '$what $i of 5',
+              excludeSemantics: true,
+              button: true,
+              selected: _a[key] == i,
+              onTap: () => setState(() => _a[key] = _a[key] == i ? null : i),
+              child: ChoiceChip(
+                label: SizedBox(width: double.infinity, child: Text('$i', textAlign: TextAlign.center)),
+                showCheckmark: false,
+                selected: _a[key] == i,
+                onSelected: (on) => setState(() => _a[key] = on ? i : null),
+              ),
+            ),
+          ),
+        ],
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -201,10 +290,10 @@ class _CheckInSheetState extends State<CheckInSheet> {
           _chips('workout', workoutAnswers),
           q('Food plan'),
           _chips('food', foodAnswers),
-          q('Energy'),
-          _chips('energy', _scale('low', 'high')),
-          q('Sleep last night'),
-          _chips('sleep', _scale('poor', 'great')),
+          q('Energy, from 1 low to 5 high'),
+          _scale('energy', 'Energy'),
+          q('Sleep last night, from 1 poor to 5 great'),
+          _scale('sleep', 'Sleep'),
           q('Muscle soreness'),
           _chips('soreness', sorenessAnswers),
           if (_a['soreness'] == 3)

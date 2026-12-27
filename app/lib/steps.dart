@@ -1,8 +1,8 @@
-// Phone steps from Health Connect (Android). Daily totals only, last 7 days, read when the person opens Progress;
+// Phone steps from Health Connect (Android). Daily totals only, last 7 days, read when the person opens Today;
 // never in the background. Steps stay on this phone (no table, no upload); only when the person switches on
 // "Share with Levlofit AI" are the 7 daily totals sent with a coach message. The Android side is compiled only into
-// builds made with -Plevlofit.healthConnect=true (android/healthconnect); every other build reports "unsupported" and
-// requests nothing. Checked on an Android 16 phone 2026-10-17 (grant, revoke and re-allow in Health Connect, totals
+// builds with the healthconnect module (every build since 1.0.13; -Plevlofit.healthConnect=false leaves it out); a build
+// without it reports "unsupported" and requests nothing. Checked on an Android 16 phone 2026-10-17 (grant, revoke and re-allow in Health Connect, totals
 // equal to Health Connect's own, account switch, disconnect, privacy links, denial, reboot, R8 release build); the
 // 30-minute stale label on a phone and Android 13 or older were not run (docs/operations/STEP_COUNTER_DEVICE_CHECKLIST.md).
 import 'dart:async';
@@ -10,7 +10,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'main.dart' show prefs;
+import 'icons.dart';
+import 'coach_day.dart' show stepAdvice;
+import 'game.dart' show bumpGame;
+import 'main.dart' show prefs, supabase;
 import 'theme.dart';
 
 enum StepsAvailability { unsupported, notInstalled, updateRequired, available }
@@ -125,8 +128,10 @@ Map<String, dynamic>? coachStepsPayload(List<StepDay>? days, DateTime? readAt, D
 enum _State { loading, unsupported, notInstalled, updateRequired, notConnected, denied, connected, error }
 
 class StepsCard extends StatefulWidget {
-  const StepsCard({super.key, this.api, this.now});
+  const StepsCard({super.key, this.api, this.now, this.target = 8000, this.advise = true});
   final StepsApi? api; // tests only
+  final bool advise; // false: a doctor's hold, a pregnancy or recent pain, where nothing asks for more
+  final int target; // the daily walking goal: 8,000, or 6,000 from 60 (Paluch 2022, as the Habits list)
   final DateTime Function()? now; // tests only
 
   @override
@@ -207,6 +212,20 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
         _state = _State.connected;
       });
     }
+    if (widget.api == null) _tickSteps(today, days);
+  }
+
+  /// The step goal met today ticks the Steps habit, once a day on this phone, so it counts for the daily quest
+  /// (game_sync reads habit_logs; the phone's step count itself never leaves the phone).
+  Future<void> _tickSteps(DateTime today, List<StepDay> days) async {
+    final steps = days.where((d) => d.day == today).firstOrNull?.steps;
+    final key = 'steps_ticked:${isoDate(today)}';
+    if (steps == null || steps < widget.target || prefs.getBool(key) == true) return;
+    try {
+      await supabase.from('habit_logs').upsert({'day': isoDate(today), 'habit': 'steps'}, onConflict: 'user_id,day,habit', ignoreDuplicates: true);
+      await prefs.setBool(key, true);
+      bumpGame();
+    } catch (_) {} // offline: tried again on the next read
   }
 
   Future<void> _connect() async {
@@ -214,7 +233,7 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
       context: context,
       builder: (d) => AlertDialog(
         title: const Text('Connect Health Connect?'),
-        content: const Text('Levlofit reads your daily step totals for the last 7 days, only while you look at Progress. '
+        content: const Text('Levlofit reads your daily step totals for the last 7 days, only while you look at Today. '
             'They stay on this phone. Levlofit AI sees them only if you switch on sharing below. '
             'You can disconnect here or remove access in Health Connect at any time.'),
         actions: [
@@ -256,12 +275,13 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (_state == _State.unsupported) return const SizedBox.shrink(); // nothing the person can act on
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
     Widget line(String s) => Text(s, style: muted);
     final children = <Widget>[
-      Text('STEPS  ·  HEALTH CONNECT', style: monoLabel(context)),
+      Text('Steps, from Health Connect', style: t.titleMedium),
       const SizedBox(height: 8),
       ...switch (_state) {
         _State.loading => [const LinearProgressIndicator(minHeight: 2)],
@@ -276,7 +296,8 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
           ],
         _State.notConnected => [
             line('See your daily steps next to your training. Read only while you look at this page.'),
-            Align(alignment: Alignment.centerLeft, child: FilledButton.tonal(onPressed: _busy ? null : _connect, child: const Text('Connect'))),
+            const SizedBox(height: 12),
+            Align(alignment: Alignment.centerLeft, child: OutlinedButton(onPressed: _busy ? null : _connect, child: const Text('Connect'))),
           ],
         _State.denied => [
             line('Levlofit does not have access to your steps. Nothing is read.'),
@@ -293,9 +314,15 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
         _State.connected => _connected(context, muted),
       },
     ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    // Material: the sharing switch draws its ink on it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      ),
     );
   }
 
@@ -305,12 +332,65 @@ class _StepsCardState extends State<StepsCard> with WidgetsBindingObserver {
     final today = DateTime(now.year, now.month, now.day);
     final avg = dailyAverage(days, today);
     final todaySteps = days.last.steps;
-    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final c = Theme.of(context).colorScheme;
+    final green = progressColor(context);
+    final top = [widget.target, for (final d in days) d.steps ?? 0].reduce((a, b) => a > b ? a : b);
     return [
-      Text(todaySteps == null ? 'No steps recorded today yet' : '$todaySteps steps today', style: Theme.of(context).textTheme.titleMedium),
-      Text(avg == null ? 'No full day recorded in the last 6 days.' : 'About $avg a day over the days recorded.', style: muted),
-      const SizedBox(height: 6),
-      Text([for (final d in days) '${names[d.day.weekday - 1]} ${d.steps ?? '–'}'].join('   '), style: muted),
+      Row(children: [
+        // Today against the walking goal; past the goal the ring stays full.
+        SizedBox(
+          width: 78,
+          height: 78,
+          child: Stack(alignment: Alignment.center, children: [
+            SizedBox.expand(
+              child: CircularProgressIndicator(
+                value: ((todaySteps ?? 0) / widget.target).clamp(0.0, 1.0),
+                strokeWidth: 9,
+                strokeCap: StrokeCap.round,
+                backgroundColor: c.surfaceContainerHighest,
+                color: green,
+              ),
+            ),
+            Icon(LvIcons.personSimpleRun, color: green),
+          ]),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(todaySteps == null ? 'No steps recorded today yet' : '$todaySteps steps today', style: Theme.of(context).textTheme.titleMedium),
+            Text('Goal ${widget.target}', style: muted),
+            Text(avg == null ? 'No full day recorded in the last 6 days.' : 'About $avg a day over the days recorded.', style: muted),
+            if (stepAdvice(avg, widget.target) case final next? when widget.advise) Padding(padding: const EdgeInsets.only(top: 4), child: Text(next, style: Theme.of(context).textTheme.bodyMedium)),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: 14),
+      // The last 7 days as bars; a day with no data stays an empty track, never a zero.
+      SizedBox(
+        height: 64,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (final d in days)
+            Expanded(
+              child: Semantics(
+                label: '${const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][d.day.weekday - 1]}: ${d.steps ?? 'no data'}',
+                excludeSemantics: true,
+                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  Container(
+                    width: 14,
+                    height: 4 + 40 * ((d.steps ?? 0) / top),
+                    decoration: BoxDecoration(
+                      color: d.steps == null ? c.surfaceContainerHighest : ((d.steps ?? 0) >= widget.target ? green : green.withValues(alpha: 0.45)),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(names[d.day.weekday - 1], style: monoLabel(context).copyWith(fontSize: 10)),
+                ]),
+              ),
+            ),
+        ]),
+      ),
       if (stepsStale(_readAt!, now)) Text('Read at ${_readAt!.hour.toString().padLeft(2, '0')}:${_readAt!.minute.toString().padLeft(2, '0')}; may be out of date.', style: muted),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,

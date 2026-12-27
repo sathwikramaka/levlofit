@@ -42,6 +42,14 @@ void main() {
     expect(report(planned: 3, trained: {day(1), day(3)}).nextStep, contains('fixed days'));
   });
 
+  test('one plan at a time: after the coach\'s review of that week, the report gives none', () {
+    WeekReport at(DateTime? coach) => weeklyReport(monday: mon, plannedPerWeek: 5, trained: {day(1)}, food: const {}, checkinDays: const {}, weights: const [], coachAt: coach);
+    expect(at(day(6)).nextStep, isNull);
+    expect(at(day(9)).nextStep, isNull);
+    expect(at(day(-1)).nextStep, contains('lower training days'));
+    expect(at(null).nextStep, contains('lower training days'));
+  });
+
   test('weight difference only with 2+ weigh-ins in both weeks; rounded to 0.1 kg', () {
     final prev = [(day: day(-6), kg: 80.0), (day: day(-3), kg: 80.4)];
     expect(report(weights: [...prev, (day: day(1), kg: 79.9)]).weightChangeKg, isNull);
@@ -50,16 +58,15 @@ void main() {
     expect(r.missing.where((m) => m.startsWith('Weight')), isEmpty);
   });
 
-  testWidgets('card lays out at phone width and shows the trend caveat with weight', (tester) async {
+  testWidgets('card lays out at phone width and leaves weight to its own section', (tester) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final r = report(trained: {day(0)}, weights: [(day: day(-6), kg: 70), (day: day(-2), kg: 70), (day: day(1), kg: 70.5), (day: day(3), kg: 70.5)]);
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: WeeklyReportCard(report: r)))));
     expect(tester.takeException(), isNull);
-    expect(find.text('LAST WEEK  ·  26 OCT TO 1 NOV'), findsOneWidget);
-    expect(find.text('+0.5 kg'), findsOneWidget);
-    expect(find.textContaining('6-week trend'), findsOneWidget);
+    expect(find.text('Last week, 26 Oct to 1 Nov'), findsOneWidget);
+    expect(find.textContaining('0.5 kg'), findsNothing);
   });
 
   test('food vs targets: averages only over logged days, only from 3 days, unknown items counted', () {
@@ -101,6 +108,6 @@ void main() {
     expect(find.text('1900 / 2200 kcal'), findsOneWidget);
     expect(find.text('95 / 120 g'), findsOneWidget);
     expect(find.textContaining('Meals you did not log are not counted'), findsOneWidget);
-    expect(find.text('1 up · 0 same · 0 down'), findsOneWidget);
+    expect(find.text('1 up, 0 same, 0 down'), findsOneWidget);
   });
 }

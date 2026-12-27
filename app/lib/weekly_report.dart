@@ -3,6 +3,8 @@
 // short for a weight trend, so weight is shown as a plain difference of averages and never drives the advice.
 import 'package:flutter/material.dart';
 
+import 'icons.dart';
+import 'share_card.dart';
 import 'theme.dart';
 
 typedef Weigh = ({DateTime day, double kg});
@@ -27,9 +29,15 @@ typedef WeekReport = ({
   double? weightChangeKg, // this week's average minus the week before's, only with 2+ weigh-ins in each
   int weighIns,
   String observation,
-  String nextStep,
+  String? nextStep, // null once the coach's review of this week set one: one plan at a time
   List<String> missing,
 });
+
+/// Whether the report week ([monday] to the next Monday) ended before the account was created, so there is nothing to
+/// report yet (the card used to say "No training was logged this week" for a week the person was not here). The same for
+/// the week they joined part way through, when nothing was logged in it ([done]).
+bool weekBeforeJoin(DateTime monday, DateTime? joined, {int done = 1}) =>
+    joined != null && !_d(joined).isBefore(DateTime(monday.year, monday.month, monday.day + (done == 0 ? 1 : 7)));
 
 /// Weigh-ins needed in each of the two weeks before a weight difference is shown.
 const minWeighInsPerWeek = 2;
@@ -50,6 +58,7 @@ WeekReport weeklyReport({
   num? kcalTarget,
   num? proteinTarget,
   List<Map<String, dynamic>> sets = const [], // set_logs rows: exercise_id, performed_on, reps, kg
+  DateTime? coachAt, // the coach's last weekly or monthly reply: once it covers this week, the report gives no second plan
 }) {
   final start = _d(monday);
   bool inWeek(DateTime d, DateTime from) => !_d(d).isBefore(from) && _d(d).isBefore(from.add(const Duration(days: 7)));
@@ -92,6 +101,7 @@ WeekReport weeklyReport({
   ];
 
   final (String observation, String next) = switch (done) {
+    0 when trained.any((d) => !_d(d).isBefore(DateTime(start.year, start.month, start.day + 7))) => ('No training was logged that week.', 'You have trained again since. Keep your next planned day.'),
     0 => ('No training was logged this week.', 'Pick one day this week for a short session. Twenty minutes still counts.'),
     _ when done >= planned => (
         done == planned ? (planned == 1 ? 'You logged your planned session.' : 'You logged all of your $planned planned sessions.') : 'You logged $done sessions; $planned were planned.',
@@ -101,7 +111,7 @@ WeekReport weeklyReport({
       ),
     _ when done * 2 < planned => (
         'You logged $done of $planned planned sessions.',
-        'If $planned days a week is hard to fit, you can lower training days in Protocol. A plan you can keep beats a bigger one.',
+        'If $planned days a week is hard to fit, you can lower training days in Your plan. A plan you can keep beats a bigger one.',
       ),
     _ => ('You logged $done of $planned planned sessions.', 'Choose fixed days for your sessions this week and set a workout reminder.'),
   };
@@ -117,7 +127,9 @@ WeekReport weeklyReport({
     weightChangeKg: weightChange,
     weighIns: thisWeek.length,
     observation: observation,
-    nextStep: next,
+    nextStep: coachAt != null && !_d(coachAt).isBefore(DateTime(start.year, start.month, start.day + 6))
+        ? null
+        : next,
     missing: missing,
   );
 }
@@ -155,9 +167,29 @@ StrengthTrend? strengthTrend(List<Map<String, dynamic>> sets, DateTime monday) {
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/// '3 NOV TO 9 NOV' for the week starting [monday].
+String weekSpan(DateTime monday) {
+  final sun = monday.add(const Duration(days: 6));
+  return '${monday.day} ${_months[monday.month - 1]} to ${sun.day} ${_months[sun.month - 1]}';
+}
+
+/// The shareable picture of a week: sessions, the weeks kept and lifts up. Food and weight stay private.
+ShareCard weekShareCard(WeekReport r, {required int streakWeeks}) => ShareCard(
+      kicker: 'My week, ${weekSpan(r.monday)}',
+      big: '${r.done} of ${r.planned} sessions',
+      line: r.done >= r.planned ? 'Every planned session done.' : 'Showing up, one session at a time.',
+      facts: [
+        ('$streakWeeks', streakWeeks == 1 ? 'Week kept' : 'Weeks kept'),
+        if (r.strength case final s?) ('${s.up}', 'Lifts up'),
+        if (r.checkinDays case final d?) ('$d of 7', 'Check-ins'),
+      ],
+    );
+
 class WeeklyReportCard extends StatelessWidget {
-  const WeeklyReportCard({super.key, required this.report});
+  const WeeklyReportCard({super.key, required this.report, this.onShare, this.story});
   final WeekReport report;
+  final VoidCallback? onShare;
+  final Widget? story; // the "play your week" button, under the headline
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +197,6 @@ class WeeklyReportCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final r = report;
     final sun = r.monday.add(const Duration(days: 6));
-    final w = r.weightChangeKg;
     Widget row(String label, String value) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
@@ -174,15 +205,20 @@ class WeeklyReportCard extends StatelessWidget {
           ]),
         );
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('LAST WEEK  ·  ${r.monday.day} ${_months[r.monday.month - 1].toUpperCase()} TO ${sun.day} ${_months[sun.month - 1].toUpperCase()}', style: monoLabel(context)),
-        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: Text('${sun.isBefore(_d(DateTime.now())) ? 'Last' : 'This'} week, ${weekSpan(r.monday)}', style: monoLabel(context))),
+          if (onShare != null)
+            IconButton(onPressed: onShare, tooltip: 'Share your week', visualDensity: VisualDensity.compact, icon: const Icon(LvIcons.shareNetwork, size: 20)),
+        ]),
         Text(r.observation, style: t.titleMedium),
+        if (story case final s?) ...[const SizedBox(height: 12), s],
         const SizedBox(height: 10),
-        row('Training sessions', '${r.done} / ${r.planned}'),
-        row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} / 7'),
+        row('Training sessions', '${r.done} of ${r.planned}'),
+        // A day count of nothing says nothing: the row waits until there is something in it.
+        if (r.foodDays != 0) row('Days with food logged', r.foodDays == null ? '–' : '${r.foodDays} of 7'),
         if (r.intake case final i?) ...[
           row('Calories, daily average', i.kcalTarget == null ? '${i.kcal} kcal' : '${i.kcal} / ${i.kcalTarget!.round()} kcal'),
           row('Protein, daily average', i.proteinTarget == null ? '${i.protein} g' : '${i.protein} / ${i.proteinTarget!.round()} g'),
@@ -191,16 +227,14 @@ class WeeklyReportCard extends StatelessWidget {
               '${i.unknown > 0 ? ' ${i.unknown} logged item${i.unknown == 1 ? '' : 's'} had no food values and added nothing.' : ''}',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
-        row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} / 7'),
-        if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up · ${st.same} same · ${st.down} down'),
-        if (w != null) row('Weight, average vs week before', '${w > 0 ? '+' : ''}${w.toStringAsFixed(1)} kg'),
-        if (w != null)
-          Text('One week of weight moves with water and food; the 6-week trend above is the one to judge by.',
-              style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        const SizedBox(height: 10),
-        Text('NEXT STEP', style: monoLabel(context)),
-        const SizedBox(height: 4),
-        Text(r.nextStep, style: t.bodyMedium),
+        if (r.checkinDays != 0) row('Daily check-ins', r.checkinDays == null ? '–' : '${r.checkinDays} of 7'),
+        if (r.strength case final st?) row('Lifts vs your last session', '${st.up} up, ${st.same} same, ${st.down} down'),
+        if (r.nextStep case final next?) ...[
+          const SizedBox(height: 10),
+          Text('Next step', style: t.titleSmall),
+          const SizedBox(height: 4),
+          Text(next, style: t.bodyMedium),
+        ],
         if (r.missing.isNotEmpty) ...[
           const SizedBox(height: 10),
           for (final m in r.missing) Text(m, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),

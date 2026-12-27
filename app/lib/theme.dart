@@ -9,11 +9,14 @@ const accent = Color(0xFFFF6A1A); // Levlofit Orange: fills only
 const graphite = Color(0xFF0E0E10);
 const cloud = Color(0xFFF0EEE9);
 const softGrey = Color(0xFFECECEE); // light page background (soft card look, owner request 2026-11-07)
-const charcoal = Color(0xFF3A3A3E); // the floating bottom bar
-const cardRadius = 28.0;
+const charcoal = Color(0xFF3A3A3E);
+const cardRadius = 20.0;
 
 /// Progress and done fills: green, the one colour beside the orange. Pair it with a number or label.
 Color progressColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF8CC67A) : const Color(0xFF7DB86A);
+
+/// Done as text or a small mark (DESIGN.md `success`): readable where the progress green is too light for text.
+Color successColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF5FB482) : const Color(0xFF2F7D4F);
 
 // Role mapping: primary = accent, secondary = ink, tertiary = accent-text,
 // surfaceContainerHighest = surface-2, onSurfaceVariant = muted, outline = border.
@@ -56,9 +59,13 @@ const _dark = ColorScheme(
 final lightTheme = _build(_light, softGrey);
 final darkTheme = _build(_dark, graphite);
 
-/// Small section label in Geist, 12 px with light tracking. Pass the text already uppercased.
+/// A text button that starts at its card's text edge: the default 12 dp side padding pushed "Check my real level" and
+/// "Open hybrid training" in from the text above them (seen on an emulator, 2026-12-03). Height stays 44 dp.
+final flushTextButton = TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 8));
+
+/// Small section label: sentence case, never capitals (redesign 2026-12-24).
 TextStyle monoLabel(BuildContext context) =>
-    GoogleFonts.geist(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurfaceVariant);
+    GoogleFonts.geist(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant);
 
 /// Geist with tabular figures, for numbers that change.
 TextStyle monoNumber(BuildContext context, {double size = 28}) => GoogleFonts.geist(
@@ -67,6 +74,19 @@ TextStyle monoNumber(BuildContext context, {double size = 28}) => GoogleFonts.ge
   color: Theme.of(context).colorScheme.onSurface,
   fontFeatures: const [FontFeature.tabularFigures()],
 );
+
+/// Choices on one line that scrolls sideways, so filters never push the list they filter off the screen.
+class ChipRow extends StatelessWidget {
+  const ChipRow({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
+    child: Row(children: [for (final x in children) Padding(padding: const EdgeInsets.only(right: 8), child: x)]),
+  );
+}
 
 /// Inputs get a visible label above them, never placeholder-only.
 class FieldLabel extends StatelessWidget {
@@ -107,13 +127,22 @@ class ErrorLine extends StatelessWidget {
   }
 }
 
-/// UI motion: 150-250 ms, ease-out on enter, none under reduced motion.
-Duration motion(BuildContext context, [int ms = 220]) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : Duration(milliseconds: ms);
+/// Motion tokens (DESIGN.md 9): every animation picks one of these, so the app moves at one rhythm.
+abstract final class Motion {
+  static const short = 160; // taps, toggles, small fades
+  static const medium = 240; // cards, sheets, screen changes
+  static const long = 360; // larger moves, emphasis
+  static const reveal = 700; // bars and rings filling
+  static const moment = 900; // counts and celebrations
+}
+
+/// A duration from [Motion], or none under reduced motion.
+Duration motion(BuildContext context, [int ms = Motion.medium]) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : Duration(milliseconds: ms);
 
 /// The brand ease (DESIGN.md, logo motion): fast start, long soft settle.
 const spring = Cubic(0.32, 0.72, 0, 1);
 
-/// Fades and lifts its child into place once, staggered by [index] so lists arrive in order.
+/// Fades its child in once. Short on purpose: a long page must never sit empty while sections wait their turn.
 class Reveal extends StatelessWidget {
   const Reveal({super.key, required this.child, this.index = 0});
   final Widget child;
@@ -121,18 +150,13 @@ class Reveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = motion(context, 520 + 60 * index.clamp(0, 8));
+    final d = motion(context, Motion.short);
     if (d == Duration.zero) return child;
-    // The stagger lives in the curve: each later item waits a little longer inside the same timeline.
-    final delay = (60 * index.clamp(0, 8)) / d.inMilliseconds;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: d,
-      curve: Interval(delay, 1, curve: spring),
-      builder: (_, v, c) => Opacity(
-        opacity: v,
-        child: Transform.translate(offset: Offset(0, 18 * (1 - v)), child: c),
-      ),
+      curve: Curves.easeOut,
+      builder: (_, v, c) => Opacity(opacity: v, child: c),
       child: child,
     );
   }
@@ -153,7 +177,7 @@ class CountUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = num.tryParse(value);
-    final d = motion(context, 900);
+    final d = motion(context, Motion.moment);
     if (n == null || d == Duration.zero) return Text(value, style: style);
     final decimals = value.contains('.') ? value.split('.').last.length : 0;
     return TweenAnimationBuilder<double>(
@@ -163,6 +187,70 @@ class CountUp extends StatelessWidget {
       builder: (_, v, _) => Text(v.toStringAsFixed(decimals), style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
     );
   }
+}
+
+/// A full-height column with Spacers that still fits when it cannot: at large text sizes (to 200 %) it scrolls
+/// instead of overflowing; otherwise it fills the screen exactly as a plain Column would.
+class FillOrScroll extends StatelessWidget {
+  const FillOrScroll({super.key, required this.child});
+  final Widget child; // a Column, usually with Spacers
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(constraints: BoxConstraints(minHeight: box.maxHeight), child: IntrinsicHeight(child: child)),
+        ),
+      );
+}
+
+/// A number that rolls like an odometer when it changes: each digit that differs slides up out of view and the new
+/// one slides in under it. Tabular figures keep the width steady. Still under reduced motion.
+class RollingNumber extends StatelessWidget {
+  const RollingNumber(this.value, {super.key, required this.style, this.prefix = ''});
+  final int value;
+  final TextStyle style;
+  final String prefix; // e.g. '+', not animated
+
+  @override
+  Widget build(BuildContext context) {
+    final s = style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final d = motion(context, Motion.long);
+    final digits = value.abs().toString().split('');
+    return Semantics(
+      label: '$prefix${value < 0 ? '-' : ''}${digits.join()}',
+      excludeSemantics: true,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (prefix.isNotEmpty || value < 0) Text('$prefix${value < 0 ? '-' : ''}', style: s),
+        for (final (i, ch) in digits.indexed)
+          ClipRect(
+            key: ValueKey('place-${digits.length - i}'),
+            child: AnimatedSwitcher(
+              duration: d,
+              switchInCurve: spring,
+              switchOutCurve: Curves.easeInCubic,
+              // Keyed by place from the right, so 9 -> 10 rolls the ones and adds a tens digit.
+              transitionBuilder: (child, a) {
+                final incoming = child.key == ValueKey('${digits.length - i}:$ch');
+                return SlideTransition(
+                  position: Tween(begin: Offset(0, incoming ? 1 : -1), end: Offset.zero).animate(a),
+                  child: FadeTransition(opacity: a, child: child),
+                );
+              },
+              child: Text(ch, key: ValueKey('${digits.length - i}:$ch'), style: s),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// The word on a [ButtonSegment]: at large text it shrinks to fit instead of breaking in the middle.
+class SegmentLabel extends StatelessWidget {
+  const SegmentLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
 }
 
 /// Presses in slightly under the finger, like a physical key.
@@ -184,7 +272,7 @@ class _PressableState extends State<Pressable> {
     onPointerDown: (_) => _set(true),
     onPointerUp: (_) => _set(false),
     onPointerCancel: (_) => _set(false),
-    child: AnimatedScale(scale: _down ? 0.98 : 1, duration: motion(context, 140), curve: Curves.easeOutCubic, child: widget.child),
+    child: AnimatedScale(scale: _down ? 0.98 : 1, duration: motion(context, Motion.short), curve: Curves.easeOutCubic, child: widget.child),
   );
 }
 
@@ -209,6 +297,10 @@ class _RiseTransitions extends PageTransitionsBuilder {
   }
 }
 
+/// Pill at rest, a rounded square while pressed: the press is felt in the shape, then springs back.
+final _pressMorph = WidgetStateProperty.resolveWith<OutlinedBorder>((states) =>
+    states.contains(WidgetState.pressed) ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)) : const StadiumBorder());
+
 ThemeData _build(ColorScheme c, Color bg) {
   final r12 = BorderRadius.circular(18);
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
@@ -218,13 +310,17 @@ ThemeData _build(ColorScheme c, Color bg) {
 
   final text = GoogleFonts.geistTextTheme(ThemeData(brightness: c.brightness).textTheme)
       .copyWith(
-        headlineMedium: GoogleFonts.geist(fontSize: 30, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.75),
+        // Emphasized (Material 3 Expressive): page titles and big questions heavier and tighter than body headings.
+        headlineMedium: GoogleFonts.geist(fontSize: 34, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -1.2),
+        headlineSmall: GoogleFonts.geist(fontSize: 26, height: 1.15, fontWeight: FontWeight.w700, letterSpacing: -0.7),
         titleLarge: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5),
-        titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.geist(fontSize: 16, height: 1.5),
-        bodyMedium: GoogleFonts.geist(fontSize: 15, height: 1.5),
-        labelLarge: GoogleFonts.geist(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600),
-        bodySmall: GoogleFonts.geist(fontSize: 13, height: 1.45),
+        titleMedium: GoogleFonts.geist(fontSize: 17, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
+        titleSmall: GoogleFonts.geist(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
+        // Material spaces small text out by up to half a pixel a letter; Geist is drawn to need none.
+        bodyLarge: GoogleFonts.geist(fontSize: 16, height: 1.5, letterSpacing: 0),
+        bodyMedium: GoogleFonts.geist(fontSize: 15, height: 1.5, letterSpacing: 0),
+        labelLarge: GoogleFonts.geist(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0),
+        bodySmall: GoogleFonts.geist(fontSize: 13, height: 1.45, letterSpacing: 0),
       )
       .apply(bodyColor: c.onSurface, displayColor: c.onSurface);
 
@@ -232,7 +328,9 @@ ThemeData _build(ColorScheme c, Color bg) {
     colorScheme: c,
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: _RiseTransitions(),
+        // Android: the system back gesture previews the screen underneath (predictive back); taps and buttons use
+        // the platform's fade-forwards move.
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(), // keeps the iOS back swipe
         TargetPlatform.windows: _RiseTransitions(),
         TargetPlatform.macOS: _RiseTransitions(),
@@ -250,32 +348,31 @@ ThemeData _build(ColorScheme c, Color bg) {
         disabledBackgroundColor: c.surfaceContainerHighest,
         disabledForegroundColor: c.onSurfaceVariant,
         minimumSize: const Size(64, 52),
-        shape: const StadiumBorder(),
         textStyle: GoogleFonts.geist(fontSize: 16, fontWeight: FontWeight.w700),
-      ),
+      ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.onSurface,
         side: BorderSide(color: c.onSurface.withValues(alpha: 0.25)),
         minimumSize: const Size(64, 52),
-        shape: const StadiumBorder(),
         textStyle: GoogleFonts.geist(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
+      ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: c.onSurface,
         minimumSize: const Size(44, 44),
-        shape: const StadiumBorder(),
         textStyle: GoogleFonts.geist(fontSize: 15, fontWeight: FontWeight.w600),
-      ),
+      ).copyWith(shape: _pressMorph, animationDuration: const Duration(milliseconds: Motion.short)),
     ),
     inputDecorationTheme: InputDecorationTheme(
+      errorMaxLines: 3, // a narrow field (height, weight) says the whole sentence
       filled: true,
       fillColor: c.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       hintStyle: TextStyle(color: c.onSurfaceVariant),
+      floatingLabelStyle: TextStyle(color: c.onSurfaceVariant),
       border: border(c.outline),
       enabledBorder: border(c.outline),
       focusedBorder: border(c.onSurface, 1.5),
@@ -289,17 +386,24 @@ ThemeData _build(ColorScheme c, Color bg) {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(cardRadius),
-        side: BorderSide(color: c.outline),
+        side: BorderSide.none,
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.surface,
+      titleTextStyle: GoogleFonts.geist(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: c.onSurface),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: c.surface,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius))),
+    ),
+    // Off must be seen too: a dark ring and thumb, not grey on grey.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.onPrimary : c.onSurfaceVariant),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : Colors.transparent),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : c.onSurfaceVariant),
     ),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
@@ -308,7 +412,8 @@ ThemeData _build(ColorScheme c, Color bg) {
       selectedColor: c.secondary,
       secondarySelectedColor: c.secondary,
       checkmarkColor: c.onSecondary,
-      labelStyle: GoogleFonts.geist(fontSize: 14, fontWeight: FontWeight.w500, color: c.onSurface),
+      // FilterChip reads labelStyle whether selected or not, so the colour follows the state.
+      labelStyle: GoogleFonts.geist(fontSize: 14, fontWeight: FontWeight.w500, color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? c.onSecondary : c.onSurface)),
       secondaryLabelStyle: GoogleFonts.geist(fontSize: 14, fontWeight: FontWeight.w600, color: c.onSecondary),
       showCheckmark: false,
     ),

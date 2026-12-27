@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_widget_label">Levlofit today</string>
+    <string name="today_widget_description">Today\'s session and your week so far</string>
+    <string name="streak_widget_label">Levlofit weeks kept</string>
+    <string name="streak_widget_description">How many weeks you have kept</string>
+</resources>

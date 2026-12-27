@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb, kReleaseMode, visibleForTesting;
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode, visibleForTesting;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show MethodChannel, SystemUiOverlayStyle, rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -13,12 +13,14 @@ import 'dashboard.dart';
 import 'error_report.dart';
 import 'exercises.dart' show animationNotice, drawingNotice;
 import 'mark.dart';
+import 'kept_logs.dart' show clearKept;
 import 'offline_cache.dart';
 import 'secure_session.dart';
 import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'onboarding.dart';
 import 'reminders.dart';
 import 'steps.dart' show forgetSteps;
+import 'supplement_guide.dart' show loadSuppGuide;
 import 'theme.dart';
 
 // Cloud project "levlo" (ap-south-1). The publishable key is public by design; RLS protects data.
@@ -65,6 +67,10 @@ void registerBundledLicenses() => LicenseRegistry.addLicense(() async* {
       // Barcode reading: zxing-cpp (Apache-2.0) and zint (BSD-3-Clause), compiled into flutter_zxing.
       yield LicenseEntryWithLineBreaks(['zxing-cpp'], await rootBundle.loadString('assets/licenses/zxing-cpp-LICENSE'));
       yield LicenseEntryWithLineBreaks(['zint'], await rootBundle.loadString('assets/licenses/zint-LICENSE'));
+      // Bundled fonts (assets/google_fonts), all SIL Open Font License 1.1: Geist (Vercel), Unbounded, Noto Serif.
+      yield LicenseEntryWithLineBreaks(['Geist (font)'], await rootBundle.loadString('assets/licenses/Geist-OFL.txt'));
+      yield LicenseEntryWithLineBreaks(['Unbounded (font)'], await rootBundle.loadString('assets/licenses/Unbounded-OFL.txt'));
+      yield LicenseEntryWithLineBreaks(['Noto Serif (font)'], await rootBundle.loadString('assets/licenses/NotoSerif-OFL.txt'));
       yield const LicenseEntryWithLineBreaks(['Packaged food data: Open Food Facts'],
           'Product data from Open Food Facts (https://openfoodfacts.org), made available under the Open Database License (ODbL 1.0), '
           'https://opendatacommons.org/licenses/odbl/1-0/. Individual contents under the Database Contents License.');
@@ -82,6 +88,7 @@ Future<void> main() async {
     return;
   }
   prefs = await SharedPreferences.getInstance(); // before Supabase: the secure session store moves an old session out of it
+  await loadSuppGuide(); // a small bundled file: supplement timing and facts for Diet and the Handbook
   await Supabase.initialize(
     url: supabaseUrl,
     publishableKey: supabaseKey,
@@ -98,6 +105,7 @@ Future<void> main() async {
 
 /// Device settings: theme choice and which one-time screens were seen.
 late final SharedPreferences prefs;
+const signedInBeforeKey = 'signed_in_before';
 
 /// Which figure demonstrates moves: chosen on a move page, else from the profile's sex (dashboard), on this device.
 const demoFigureKey = 'demo_figure';
@@ -108,6 +116,40 @@ final themeMode = ValueNotifier(ThemeMode.light);
 void setThemeMode(ThemeMode mode) {
   themeMode.value = mode;
   prefs.setString('theme', mode.name);
+}
+
+/// The phone's own bars in the app's theme: without it, Android draws a dark bar under a light screen on phones with
+/// the three-button bar.
+SystemUiOverlayStyle systemBars(ThemeData t) => (t.brightness == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: t.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: t.brightness == Brightness.light ? Brightness.dark : Brightness.light,
+    );
+
+class SystemBars extends StatefulWidget {
+  const SystemBars({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<SystemBars> createState() => _SystemBarsState();
+}
+
+class _SystemBarsState extends State<SystemBars> {
+  Brightness? _sent;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final b = Theme.of(context).brightness;
+    if (b == _sent || kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    _sent = b;
+    final page = (b == Brightness.light ? lightTheme : darkTheme).scaffoldBackgroundColor;
+    // Android 15 and newer colour the three-button bar from the window's background (MainActivity.kt).
+    unawaited(const MethodChannel('levlofit/window').invokeMethod<void>('background', page.toARGB32()).catchError((_) {}));
+  }
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion(value: systemBars(Theme.of(context)), child: widget.child);
 }
 
 class LevloApp extends StatelessWidget {
@@ -123,7 +165,7 @@ class LevloApp extends StatelessWidget {
           darkTheme: darkTheme,
           themeMode: mode,
           // The splash sits over the app while the Gate loads underneath, so it never adds waiting time.
-          builder: (context, child) => Splash(child: child!),
+          builder: (context, child) => SystemBars(child: Splash(child: child!)),
           home: const Gate(),
         ),
       );
@@ -176,17 +218,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     Widget row(IconData icon, String title, String body, Widget action) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: EdgeInsets.zero,
           child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.outline)),
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, color: c.onPrimary, size: 20),
-              ),
+              Icon(icon, color: c.onSurface, size: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -205,7 +242,8 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(padding: const EdgeInsets.fromLTRB(24, 32, 24, 24), children: staggered([
+            child: Column(children: [
+              Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(24, 32, 24, 24), children: staggered([
               const Align(alignment: Alignment.centerLeft, child: LevloMark(size: 48, animate: true)),
               const SizedBox(height: 20),
               Text('A few permissions', style: t.headlineMedium),
@@ -215,14 +253,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               row(
                 Icons.notifications_none,
                 'Notifications',
-                kIsWeb ? 'Reminders show inside the app while it is open on the web.' : 'Training, water and weigh-in reminders, with the Levlofit sound. You choose which ones in Reminders.',
+                kIsWeb ? 'Reminders show inside the app while it is open on the web.' : 'Messages from your coach about your plan, two a day unless you choose otherwise, and any reminders you add. You choose which ones and when in Reminders.',
                 kIsWeb
                     ? Text('In the app', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))
                     : _notifications == true
                         ? Text('On', style: t.labelLarge?.copyWith(color: c.tertiary))
                         : _asked
                             ? Text('Off. You can turn them on later in Reminders or in your phone settings.', style: t.labelLarge?.copyWith(color: c.tertiary))
-                            : FilledButton(
+                            : OutlinedButton(
                                 onPressed: () async {
                                   await Reminders.requestPermission();
                                   _asked = true;
@@ -235,9 +273,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 row(
                   Icons.alarm,
                   'Reminders on time',
-                  'So reminders arrive at the minute you set. This is a system setting, not a pop-up: the button opens Android\'s '
-                      'Alarms & reminders page, where you switch Levlofit on and come back. Without it, reminders still come, just '
-                      'possibly a few minutes late, and some phones may hold them briefly to save battery either way.',
+                  'Switch Levlofit on in Android\'s Alarms & reminders page, then come back. Without it, messages can come up to an hour late.',
                   timing == ReminderTiming.exact
                       ? Text('On', style: t.labelLarge?.copyWith(color: c.tertiary))
                       : OutlinedButton(onPressed: Reminders.requestExactTiming, child: const Text('Open Alarms & reminders')),
@@ -246,9 +282,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   Text('Asked when needed', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
               row(Icons.lock_outline, 'Your data', 'Your plan, logs and photos are stored in your own account, protected so only you can read them. Delete your account any time from Profile.',
                   Text('Always on', style: t.labelLarge?.copyWith(color: c.onSurfaceVariant))),
-              const SizedBox(height: 10),
-              FilledButton(onPressed: _finish, child: const Text('Continue')),
-            ])),
+            ]))),
+              // Always in view: nothing on this page has to be allowed to go on.
+              Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 14), child: SizedBox(width: double.infinity, child: FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: c.secondary, foregroundColor: c.onSecondary, minimumSize: const Size(64, 54)),
+                onPressed: _finish,
+                child: const Text('Continue'),
+              ))),
+            ]),
           ),
         ),
       ),
@@ -330,7 +371,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
 /// What the start screen says when the account could not be loaded. Only a network failure is "could not reach"; a
 /// server refusal (for example an account that no longer exists) says so and points to signing out.
 @visibleForTesting
-String gateLoadError(Object error) => error is PostgrestException || error is AuthException
+String gateLoadError(Object error) => serverAnswered(error)
     ? 'Could not load your account. Try again, or sign out and sign in again.'
     : 'Could not reach Levlofit. Check your connection.';
 
@@ -363,6 +404,8 @@ class _GateState extends State<Gate> {
       forgetSteps().catchError((Object _) {});
       // The offline copy holds this account's health data: drop it on sign-out, session loss or a switch of account.
       clearOfflineRows();
+      clearKept();
+      if (id != null) prefs.setBool(signedInBeforeKey, true).catchError((Object _) => false);
       setState(() {
         _userId = id;
         _onboarded = id == null ? null : _loadOnboarded();
@@ -377,21 +420,40 @@ class _GateState extends State<Gate> {
   }
 
   Future<bool> _loadOnboarded() async {
+    final id = _userId!;
+    final server = _serverOnboarded(id);
     try {
-      // Self-heal a missing profile row (RLS: own id only, id column only; no-op when it exists).
-      await supabase.from('profiles').upsert({'id': _userId}, ignoreDuplicates: true).timeout(const Duration(seconds: 8));
-      return (await supabase.from('profiles').select('onboarding_complete').eq('id', _userId!).single())['onboarding_complete'] as bool;
+      return await server.timeout(savedCopyAfter);
     } catch (e) {
-      // No connection, but this phone holds a plan from an earlier visit: open it read-only (offline_cache.dart).
-      if (e is! PostgrestException && e is! AuthException && await hasOfflineRows(_userId!)) return true;
-      rethrow;
+      if (serverAnswered(e)) rethrow;
+      // No or slow connection, but this phone holds a plan from an earlier visit: open it (offline_cache.dart). What the
+      // server says later still counts, such as an account that is gone.
+      if (!await hasOfflineRows(id)) return server;
+      void answer(Future<bool> Function() said) {
+        if (mounted && _userId == id) setState(() { _onboarded = said(); });
+      }
+
+      unawaited(server.then((done) {
+        if (!done) answer(() async => false);
+      }, onError: (Object e) {
+        if (serverAnswered(e)) answer(() async => throw e);
+      }));
+      return true;
     }
+  }
+
+  Future<bool> _serverOnboarded(String id) async {
+    // Self-heal a missing profile row (RLS: own id only, id column only; no-op when it exists).
+    await supabase.from('profiles').upsert({'id': id}, ignoreDuplicates: true).timeout(const Duration(seconds: 8));
+    return (await supabase.from('profiles').select('onboarding_complete').eq('id', id).single().timeout(const Duration(seconds: 8)))['onboarding_complete'] as bool;
   }
 
   @override
   Widget build(BuildContext context) {
     if (_recovering) return SetPasswordScreen(onDone: () => setState(() => _recovering = false));
-    if (_userId == null) return const AuthScreen();
+    if (_userId != null && prefs.getBool(signedInBeforeKey) != true) prefs.setBool(signedInBeforeKey, true).catchError((Object _) => false);
+    // A new install opens on sign-up; a phone that has signed in before opens on sign-in (on-screen test 2026-12-22).
+    if (_userId == null) return AuthScreen(startWithSignUp: prefs.getBool(signedInBeforeKey) != true && supabase.auth.currentUser == null);
     return FutureBuilder<bool>(
       key: ValueKey(_userId),
       future: _onboarded,

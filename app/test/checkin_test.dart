@@ -6,8 +6,8 @@ void main() {
   test('summary lists only what was answered, in neutral words', () {
     expect(checkInSummary(null), '');
     expect(checkInSummary({'workout': null, 'energy': null}), '');
-    expect(checkInSummary({'workout': 'skipped', 'energy': 2, 'soreness': 0}), 'Training: skipped  ·  Energy 2/5  ·  Soreness: none');
-    expect(checkInSummary({'food': 'partly', 'sleep': 5}), 'Food plan: partly  ·  Sleep 5/5');
+    expect(checkInSummary({'workout': 'skipped', 'energy': 2, 'soreness': 0}), 'Training: skipped, Energy 2/5, Soreness: none');
+    expect(checkInSummary({'food': 'partly', 'sleep': 5}), 'Food plan: partly, Sleep 5/5');
   });
 
   test('empty check-in: nulls and blank notes only', () {
@@ -42,7 +42,7 @@ void main() {
     expect(rows['2026-11-03']!['workout'], 'done');
     expect(rows['2026-11-03']!['soreness'], 1);
     expect(rows['2026-11-03']!['energy'], isNull);
-    expect(find.text('Training: trained  ·  Soreness: a little'), findsOneWidget);
+    expect(find.text('Training: trained, Soreness: a little'), findsOneWidget);
   });
 
   testWidgets('edit: earlier answers are preselected and can be cleared', (tester) async {
@@ -69,6 +69,19 @@ void main() {
     expect(find.text('How did today go?'), findsOneWidget);
   });
 
+  test('the day after: lighter when very sore or run down, no doubling up, no eating less', () {
+    String? a(CheckIn? y, {bool training = true}) => dayAfterAdvice(y, training: training);
+    expect(a({'soreness': 3}), startsWith('Yesterday you were very sore. Go lighter today: one set fewer'));
+    expect(a({'sleep': 2, 'energy': 2}), contains('sleep and energy were low'));
+    expect(a({'energy': 1}), contains('very little energy'));
+    expect(a({'workout': 'skipped'}), contains('Nothing from yesterday is added on top'));
+    expect(a({'soreness': 3, 'food': 'not'}, training: false), contains('Do not eat less'));
+    for (final CheckIn? y in [null, {}, {'sleep': 2, 'energy': 4}, {'soreness': 2, 'food': 'followed', 'workout': 'done'}]) {
+      expect(a(y), isNull);
+    }
+    expect(a({'soreness': 3}, training: false), isNull);
+  });
+
   testWidgets('very sore shows the conservative care note', (tester) async {
     await pumpCard(tester);
     await tester.tap(find.byType(CheckInCard));
@@ -76,5 +89,20 @@ void main() {
     await tester.tap(find.text('Very sore'));
     await tester.pump();
     expect(find.textContaining('physiotherapist or doctor'), findsOneWidget);
+  });
+
+  testWidgets('a session logged today is already filled in, and an answer given before stays', (tester) async {
+    CheckIn? saved;
+    Future<void> open(CheckIn? initial) => tester.pumpWidget(MaterialApp(home: Scaffold(body: CheckInSheet(key: UniqueKey(), initial: initial, trained: true, onSave: (a) async => saved = a))));
+    bool on(String label) => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label).first).selected;
+    await open(null);
+    expect(on('Trained'), isTrue);
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(saved, isNull, reason: 'what the coach filled in is not an answer');
+    await open({'workout': 'partly'});
+    expect(on('Trained'), isFalse);
+    expect(saved, isNull, reason: 'nothing is saved without a tap');
   });
 }

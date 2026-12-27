@@ -1,4 +1,18 @@
-# Owner decisions (updated 2026-10-18)
+# Owner decisions (updated 2026-12-23)
+
+## Decided by the owner on 2026-12-23
+
+- Saved injury that hurts now: the coach gives only the doctor line, no workout advice for that body part.
+- Paneer: at most 100 g in a meal everywhere; the coach's 150 g became 100 g to match the plan.
+- Crisis reply: stays word for word as it is (a test now holds the text).
+- After a doctor reply for a sore joint or muscle: questions that are not about that part are answered, with the doctor line. After
+  fever, chest pain or another illness the coach keeps refusing.
+- Calories burnt by exercise: only a figure from a checked Handbook passage. There is none today, so the coach gives none.
+- Clinical Handbook passages stay hidden.
+- Food data: the 16 Indian dishes are in, since 2026-12-22 as Levlofit home recipes; their file (20261222700000) was added to the
+  repository on 2026-12-25 (owner's yes).
+- People in a hostel or PG who cook with a kettle or a blender: coach and meal plans use only what works with that equipment, no stove
+  or oven unless they say they have one.
 
 ## Decided by the owner on 2026-10-18
 

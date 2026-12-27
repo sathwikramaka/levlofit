@@ -11,9 +11,9 @@ void main() {
       r('row', '2026-10-03', 8, 20),
     ]);
     expect(p.map((x) => x.id), ['squat', 'push_up']);
-    expect(setLabel(p.first.first), '40 kg x 8');
-    expect(setLabel(p.first.latest), '50 kg x 8');
+    expect(setLabel(p.first.first), '40 kg × 8');
+    expect(setLabel(p.first.latest), '50 kg × 8');
     expect(setLabel(p.last.latest), '12 reps');
-    expect(setLabel((reps: 5, kg: 22.5)), '22.5 kg x 5');
+    expect(setLabel((reps: 5, kg: 22.5)), '22.5 kg × 5');
   });
 }

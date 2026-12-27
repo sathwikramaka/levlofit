@@ -3,20 +3,28 @@
 // site unless --dart-define=LEVLOFIT_UPDATE_URL overrides it (1.0.0 and 1.0.1 shipped without the define, so they never
 // checked). Other builds, the web app (it cannot install an APK) and offline starts show nothing.
 // Update installs inside the app on Android (installUpdate, android/.../UpdateInstaller.kt); the browser is the fallback.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'app_version.dart';
+import 'coach_nudges.dart' show decodeNudgePrefs, inQuietHours;
 import 'main.dart' show backendChoice, prefs;
-import 'theme.dart';
+import 'reminders.dart' show notificationIcon;
 
-const updateUrl = String.fromEnvironment('LEVLOFIT_UPDATE_URL',
-    defaultValue: backendChoice == 'production' ? 'https://levlofit.pages.dev/version.json' : '');
+/// Built for Google Play (tools/build_play.sh): Play updates the app itself and refuses one that does so on its own.
+const playBuild = bool.fromEnvironment('LEVLOFIT_PLAY');
+const updateUrl = playBuild
+    ? ''
+    : String.fromEnvironment('LEVLOFIT_UPDATE_URL', defaultValue: backendChoice == 'production' ? 'https://levlofit.pages.dev/version.json' : '');
 const _dismissedKey = 'update_dismissed_build';
 
 /// [required]: this build is below the site's min_build, so the card has no Later button and cannot be dismissed.
@@ -43,6 +51,7 @@ Future<Update?>? _check;
 
 Future<Update?> checkForUpdate({http.Client? client}) => _check ??= () async {
       if (updateUrl.isEmpty || kIsWeb) return null;
+      unawaited(_watchForUpdates());
       try {
         final res = await (client ?? http.Client()).get(Uri.parse(updateUrl)).timeout(const Duration(seconds: 8));
         if (res.statusCode != 200) return null;
@@ -57,6 +66,71 @@ Future<Update?> checkForUpdate({http.Client? client}) => _check ??= () async {
         return null;
       }
     }();
+
+// ---- notification when a new version is out ------------------------------------------------------------------------
+// Levlofit has no push service, so the phone asks: Android runs this about every 12 hours with a network, even when the
+// app is closed, and notifies once per version. The timing is Android's: it can be late, and battery savers can delay it.
+
+const _notifiedKey = 'update_notified_build';
+
+/// The update notification's own sound (res/raw/levlo_update.wav, made by tools/sounds/make_sounds.mjs): the coach's
+/// notes, then one step higher. Only update notifications use it, so the sound alone says "a new version is out".
+/// High importance, so it sounds and shows at the top of the screen; in their quiet hours [quiet] it comes without a sound.
+AndroidNotificationDetails updateNotificationDetails({bool quiet = false}) => AndroidNotificationDetails(
+  'levlo_updates_v2',
+  'App updates',
+  channelDescription: 'When a new version of Levlofit is out, with its own sound',
+  importance: Importance.high,
+  priority: Priority.high,
+  playSound: true,
+  silent: quiet,
+  sound: const RawResourceAndroidNotificationSound('levlo_update'),
+  color: const Color(0xFFFF6A1A),
+);
+const _watchTask = 'levlofit_update_watch';
+
+/// The update to notify about: only a newer version, and only once for each one.
+Update? updateToNotify(String body, {int currentBuild = appBuild, int? alreadyNotified}) {
+  final u = parseUpdate(body, currentBuild: currentBuild);
+  return u == null || u.build == alreadyNotified ? null : u;
+}
+
+Future<void> _watchForUpdates() async {
+  if (defaultTargetPlatform != TargetPlatform.android) return;
+  try {
+    await Workmanager().initialize(updateWatchDispatcher);
+    await Workmanager().registerPeriodicTask(_watchTask, _watchTask,
+        frequency: const Duration(hours: 12),
+        constraints: Constraints(networkType: NetworkType.connected),
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.keep);
+  } catch (_) {} // the card on the dashboard still offers the update
+}
+
+/// Runs in Android's background worker, apart from the app: nothing from main() is set up here.
+@pragma('vm:entry-point')
+void updateWatchDispatcher() {
+  Workmanager().executeTask((_, _) async {
+    if (updateUrl.isEmpty) return true; // left over from the website's version after a move to the Play version
+    final res = await http.get(Uri.parse(updateUrl)).timeout(const Duration(seconds: 20));
+    if (res.statusCode != 200) return true;
+    final saved = await SharedPreferences.getInstance();
+    final u = updateToNotify(res.body, alreadyNotified: saved.getInt(_notifiedKey));
+    if (u == null) return true;
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings(notificationIcon)));
+    // v1 used the phone's default sound; Android fixes a channel's sound when it is created, so v2 is a new channel.
+    await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.deleteNotificationChannel(channelId: 'levlo_updates_v1');
+    await plugin.show(
+      id: 2, // below the reminder ids, so the reminder schedule never cancels it
+      title: 'Levlofit ${u.version} is ready',
+      body: 'It takes about a minute. Your plan and logs stay as they are.',
+      notificationDetails: NotificationDetails(
+          android: updateNotificationDetails(quiet: inQuietHours(decodeNudgePrefs(saved.getString('coach_nudges')), TimeOfDay.now()))),
+    );
+    await saved.setInt(_notifiedKey, u.build);
+    return true;
+  });
+}
 
 const _installer = MethodChannel('levlofit/update');
 
@@ -102,18 +176,18 @@ class _UpdateBannerState extends State<UpdateBanner> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
               decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.primary)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(u.required ? 'UPDATE NEEDED' : 'UPDATE READY', style: monoLabel(context)),
-                    const SizedBox(height: 2),
-                    Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
-                        style: t.bodyMedium),
-                    if (_note != null) ...[const SizedBox(height: 4), Text(_note!, style: t.bodySmall)],
-                  ]),
-                ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(u.required ? 'Install Levlofit ${u.version} to keep using the coach.' : 'Levlofit ${u.version} is available.',
+                    style: t.titleMedium),
+                if (_note != null) ...[const SizedBox(height: 4), Text(_note!, style: t.bodySmall)],
+                const SizedBox(height: 12),
+                // The buttons sit under the text and wrap, so large text on a narrow phone never squeezes either.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (!u.required) TextButton(
                   onPressed: () {
                     setState(() => _hidden = true);
@@ -140,6 +214,8 @@ class _UpdateBannerState extends State<UpdateBanner> {
                           }
                         },
                   child: Text(_installing ? 'Downloading...' : 'Update'),
+                ),
+                  ]),
                 ),
               ]),
             ),

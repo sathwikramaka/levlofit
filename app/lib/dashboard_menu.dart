@@ -1,59 +1,240 @@
-// The side menu and the pages it opens: Workout, Diet, Calendar, Progress, plus tools and learning.
+// The person's own page ("You") and the Workout page, plus the shared page frame. Diet, Calendar and Progress live in dashboard_diet.dart,
+// dashboard_calendar.dart and dashboard_progress.dart (split out on 2026-12-03, code unchanged).
 // A part of dashboard.dart so the pages share its plan helpers (schedule, tiles, sheets) without exporting them.
 // Calendar and Progress take their shape from the owner's earlier APS project (ideas only, rebuilt here):
 // a calendar of marks with a day drawer, and a progress page that answers "is this working?" before anything else.
 part of 'dashboard.dart';
 
-/// Three lines of unequal length; the short ones stretch under the finger.
-class _MenuButton extends StatefulWidget {
-  const _MenuButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  State<_MenuButton> createState() => _MenuButtonState();
-}
-
-class _MenuButtonState extends State<_MenuButton> {
-  bool _hot = false;
+/// "More", the last place on the bar: the profile, and everything that is not used every day, in plain groups.
+/// The other tabs are not repeated here.
+class _MoreScreen extends StatelessWidget {
+  const _MoreScreen({this.data, required this.onOpen});
+  final _Data? data; // null until the plan has loaded
+  final ValueChanged<_Tab> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    Widget line(double w) => AnimatedContainer(
-          duration: motion(context, 260),
-          curve: spring,
-          width: w,
-          height: 1.6,
-          decoration: BoxDecoration(color: c.onSurface, borderRadius: BorderRadius.circular(1)),
+    final t = Theme.of(context).textTheme;
+    Widget row(String label, String detail, _Tab tab) => _LinkRow(title: label, detail: detail, onTap: () {
+          HapticFeedback.selectionClick();
+          onOpen(tab);
+        });
+    Widget group(String title, List<Widget> rows) => Padding(
+          padding: const EdgeInsets.only(top: 32),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(title, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)), ...rows]),
         );
-    return Semantics(
-      button: true,
-      label: 'Open menu',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hot = true),
-        onExit: (_) => setState(() => _hot = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque, // the whole slot is the target; the visible disc stays small
-          onTapDown: (_) => setState(() => _hot = true),
-          onTapCancel: () => setState(() => _hot = false),
-          onTap: () {
-            setState(() => _hot = false);
-            HapticFeedback.selectionClick();
-            widget.onTap();
-          },
-          child: Center(
-            child: Container(
-              width: 34,
-              height: 34,
-              padding: const EdgeInsets.only(left: 10),
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.outline), color: c.surface),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                line(14),
-                const SizedBox(height: 3),
-                line(_hot ? 14 : 8),
-                const SizedBox(height: 3),
-                line(_hot ? 14 : 11),
+    final name = data?.name ?? '';
+    return _Page(title: 'More', remember: true, children: [
+      InkWell(
+        onTap: () => onOpen(_Tab.profile),
+        child: Semantics(
+          button: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+            child: Row(children: [
+              UserAvatar(name: name, avatar: data?.profile['avatar'] as String?, photoUrl: data?.profile['avatar_url'] as String?, size: 56),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name.isEmpty ? 'Your profile' : name, style: t.titleMedium),
+                  Text(name.isEmpty ? 'Details, picture and account' : 'Your profile: details, picture and account', style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+                ]),
+              ),
+              Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
+            ]),
+          ),
+        ),
+      ),
+      group('Your coach', [
+        row('You and your coach', 'What you agreed, and when you talk next', _Tab.talks),
+      ]),
+      // What people come here for first (usability audit 2026-12-25): it was called "Protocol", three groups down.
+      group('Plan and app', [
+        row('Your plan', 'Change goals, days, food and budget', _Tab.protocol),
+        row('Reminders', 'Which messages, and when', _Tab.reminders),
+        row('Settings', 'Look, privacy and your data', _Tab.settings), // its own row, not inside Profile (owner, 2026-11-12)
+      ]),
+      group('Learn', [
+        row('Handbook', 'Why the plan is built this way', _Tab.handbook),
+        row('Exercise library', 'Every move, with pictures', _Tab.library),
+        row('Glossary', 'Gym words in plain English', _Tab.glossary),
+      ]),
+      group('Training', [
+        row('Hybrid training', 'Strength and running in one week', _Tab.hybrid),
+        row('Calendar', 'Every day you have logged', _Tab.calendar),
+        row('Habits', 'Small things, ticked by the day', _Tab.habits),
+      ]),
+      group('Food and body', [
+        row('Food diary', 'What you ate, in grams', _Tab.foodDiary),
+        row('Food library', 'Indian foods with their numbers', _Tab.foods),
+        row('Water', 'Glasses today', _Tab.hydration),
+        row('BMI calculator', 'And what it cannot tell you', _Tab.bmi),
+      ]),
+    ]);
+  }
+}
+
+/// The person's own coach questions and answers, newest first: kinds, dates, and what the coach said back.
+Future<List<_Json>> _loadTalks() async => (await supabase
+        .from('coach_checkins')
+        .select('kind, created_at, answered_at, dismissed_at, answers')
+        .eq('user_id', supabase.auth.currentUser!.id)
+        .order('created_at', ascending: false)
+        .limit(100))
+    .cast<_Json>();
+
+/// A doctor's hold, pain in a session lately, or a pregnancy: no line may push, not even what was agreed before it.
+bool _keepLight(_Data d) => d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+
+/// When the coach is back, in one sentence. [done]: whether something is logged this week; null when the page does not know.
+String _nextTalkLine(List<_Json> talks, DateTime? since, DateTime now, {required bool? done}) {
+  final d = since == null ? null : nextLookBack(talks, since, now);
+  if (d == null) return 'Ask any time. The coach looks back with you once a month.';
+  final on = lookBackDay(d, now), when = on == 'today' ? 'today' : 'around $on', thisWeek = _monday(d) == _monday(now);
+  if (!thisWeek || done == null) return 'We look back at your week $when, if you logged something in it.';
+  return done ? 'We look back at your week $when.' : 'Log something this week, and we look back at it $when.';
+}
+
+/// "You and your coach": what is agreed, when they talk next, and every talk so far. A coach remembers, and so can they.
+class _TalksScreen extends StatefulWidget {
+  const _TalksScreen({required this.since, required this.light, this.load = _loadTalks, this.now});
+  final bool light; // see _keepLight
+  final DateTime? since;
+  final Future<List<_Json>> Function() load; // tests pass their own
+  final DateTime? now; // tests only
+
+  @override
+  State<_TalksScreen> createState() => _TalksScreenState();
+}
+
+class _TalksScreenState extends State<_TalksScreen> {
+  late Future<List<_Json>> _talks = widget.load();
+
+  static const _names = {
+    'level_test': 'Your quick test', 'week_one': 'Your first week', 'food_setup': 'How you eat', 'extras_body': 'Where you started',
+    'retest': 'Testing again', 'stall': 'A lift that stood still', 'too_hard': 'Sessions that felt too hard', 'pain': 'Pain in a session',
+    'low_recovery': 'Sleep and energy', 'food_off': 'Eating less than planned', 'fewer_sessions': 'Fewer sessions', 'stopped_logging': 'A quiet spell',
+    'back_after_break': 'Coming back', 'health_refresh': 'Your health answers', 'about_you': 'About you',
+    'weekly_review': 'Looking back at the week', 'monthly_review': 'Looking back at the month',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme, c = Theme.of(context).colorScheme;
+    final now = widget.now ?? DateTime.now();
+    return _Page(title: 'You and your coach', children: [
+      FutureBuilder(
+        future: _talks,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const ErrorLine('Could not load your talks. Check your connection.'),
+              const SizedBox(height: 16),
+              OutlinedButton(onPressed: () => setState(() { _talks = widget.load(); }), child: const Text('Try again')),
+            ]);
+          }
+          final talks = snap.data;
+          if (talks == null) return const Center(child: LevloMark(size: 48, animate: true));
+          final agreed = widget.light ? null : agreedNow(talks, now), past = [for (final r in talks) if (r['answered_at'] != null) r];
+          final why = widget.light ? null : rememberedLine(talks, 'why_line'), badDay = widget.light ? null : rememberedLine(talks, 'bad_day_line');
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (why != null) ...[const LevelHeading('Why you started'), Text(why, style: t.bodyLarge), const SizedBox(height: 24)],
+            if (badDay != null) ...[const LevelHeading('Our plan for hard days'), Text(badDay, style: t.bodyLarge), const SizedBox(height: 24)],
+            if (agreed != null) ...[const LevelHeading('What we agreed'), Text(agreed, style: t.bodyLarge), const SizedBox(height: 24)],
+            const LevelHeading('When we talk next'),
+            Text(_nextTalkLine(talks, widget.since, now, done: null), style: t.bodyLarge),
+            const SizedBox(height: 24),
+            const LevelHeading('What we talked about'),
+            if (past.isEmpty) Text('Nothing yet. My questions come on Today, one a day at most, and the answers are kept here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+            for (final r in past)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text((r['answers'] as Map?)?.keys.any(const {'reason_now', 'worked', 'gets_in_way', 'bad_day'}.contains) ?? false ? 'What this is about for you' : _names[r['kind']] ?? 'A question', style: t.titleMedium),
+                  Text(() { final d = DateTime.parse(r['answered_at'] as String).toLocal(); return '${d.day} ${_months[d.month - 1]} ${d.year}'; }(), style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+                  if ((r['answers'] as Map?)?['reply'] case final String reply) ...[const SizedBox(height: 6), Text(newTabNames(reply), style: t.bodyMedium)],
+                ]),
+              ),
+          ]);
+        },
+      ),
+    ]);
+  }
+}
+
+@visibleForTesting
+Widget talksForTest(List<Map<String, dynamic>> talks, {required DateTime since, required DateTime now, bool light = false}) => _TalksScreen(since: since, light: light, now: now, load: () async => talks);
+
+// ---------------------------------------------------------------- pages
+
+/// Shared page frame: big title, content, readable width. As the page scrolls, the big title fades away and the
+/// same title settles into the top bar, so the page always says where you are (a large-title collapse).
+class _Page extends StatefulWidget {
+  const _Page({required this.title, required this.children, this.subtitle, this.bar, this.remember = false, this.foot});
+  final String title;
+  final String? bar; // the short name for the bar once a sentence of a title has scrolled away
+  final String? subtitle;
+  final Widget? foot; // stays in view below the list, for a page that is lost without it (Save)
+  final bool remember; // back from a page opened here returns to the same row
+  final List<Widget> children;
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  final _collapse = ValueNotifier(0.0); // 0 = big title in view, 1 = scrolled past it
+
+  @override
+  void dispose() {
+    _collapse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final title = widget.title, subtitle = widget.subtitle;
+    return Scaffold(
+      appBar: AppBar(
+        leading: const _ShellMenu(),
+        // No back arrow on a bar tab: the small title lines up with the page below it.
+        leadingWidth: _BackScope.of(context) == null ? 4 : null,
+        title: ValueListenableBuilder(
+          valueListenable: _collapse,
+          builder: (_, p, child) => Opacity(opacity: p, child: Transform.translate(offset: Offset(0, 8 * (1 - p)), child: child)),
+          child: Text(widget.bar ?? title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+      ),
+      bottomNavigationBar: widget.foot == null ? null : Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: widget.foot),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: NotificationListener<Notification>(
+            onNotification: (n) {
+              // The metrics notification is the only one when the list opens at a remembered place.
+              final m = switch (n) { ScrollUpdateNotification(depth: 0) => n.metrics, ScrollMetricsNotification(depth: 0) => n.metrics, _ => null };
+              if (m != null && m.axis == Axis.vertical) _collapse.value = (m.pixels / 44).clamp(0.0, 1.0);
+              return false;
+            },
+            child: ListView(
+              key: widget.remember ? PageStorageKey(widget.bar ?? title) : null,
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 96), // the last row clears the coach's button
+              children: staggered([
+                ValueListenableBuilder(
+                  valueListenable: _collapse,
+                  builder: (_, p, child) => Opacity(opacity: 1 - p, child: child),
+                  child: Text(title, style: t.headlineMedium),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 6),
+                  Text(subtitle, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ],
+                const SizedBox(height: 20),
+                ...widget.children,
               ]),
             ),
           ),
@@ -63,182 +244,127 @@ class _MenuButtonState extends State<_MenuButton> {
   }
 }
 
-class _Menu extends StatelessWidget {
-  const _Menu({required this.current, required this.data, required this.onSelect});
-  final _Tab current;
-  final _Data? Function() data;
-  final ValueChanged<_Tab> onSelect;
+/// Strength and running side by side for a plan that has both. The tips are Levlofit's own; the first line's range is
+/// ACSM's (Garber 2011: resistance exercise on 2 to 3 days a week). Research: docs/content/HYBRID_TRAINING_RESEARCH.md.
+/// "Your next run: run 4 minutes, ...", counted with today's run and its answers, as the plan stands on the next run day.
+String? _nextRun(_Data data, WeekPlan week, DateTime today, int? rpe, String? notes) {
+  final g = runGoal(data.plan), goal = g?['goal'] as String?;
+  final was = g == null ? null : _runOf(data, g, today);
+  if (goal == null || was == null) return null;
+  final RunLog done = (day: today, goal: goal, rpe: rpe, notes: notes);
+  data.profile['runs'] = [for (final l in (data.profile['runs'] as List<RunLog>?) ?? const <RunLog>[]) if (l.day != today) l, done];
+  for (var i = 1; i <= 7; i++) {
+    final day = DateTime(today.year, today.month, today.day + i);
+    if (week.days[day.weekday]?['goal'] != goal) continue;
+    final next = _runOf(data, g!, day)!;
+    return '${next == was ? 'Your next run is the same again' : 'Your next run'}: ${runShape(next).replaceFirst('R', 'r')}.';
+  }
+  return null;
+}
+
+/// The running plan: the run now, what comes next and when, and the whole way in steps.
+class _RunPlanCard extends StatelessWidget {
+  const _RunPlanCard(this.state);
+  final RunState state;
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final first = (data()?.name ?? '').split(' ').first;
-
-    void go(_Tab tab) {
-      Navigator.pop(context);
-      onSelect(tab);
-    }
-
-    Widget item(IconData icon, String label, _Tab tab) => _MenuItem(icon: icon, label: label, selected: current == tab, onTap: () => go(tab));
-
-    final items = <Widget>[
-      const _MenuSection('TRAIN'),
-      item(LvIcons.house, 'Dashboard', _Tab.home),
-      item(LvIcons.barbell, 'Workout', _Tab.workout),
-      item(LvIcons.notePencil, 'Protocol', _Tab.protocol),
-      item(LvIcons.calendarBlank, 'Calendar', _Tab.calendar),
-      item(LvIcons.chartLineUp, 'Progress', _Tab.progress),
-      const _MenuSection('FUEL'),
-      item(LvIcons.forkKnife, 'Diet', _Tab.diet),
-      item(LvIcons.drop, 'Hydration', _Tab.hydration),
-      item(LvIcons.forkKnife, 'Food diary', _Tab.foodDiary),
-      item(LvIcons.magnifyingGlass, 'Food library', _Tab.foods),
-      const _MenuSection('HABITS AND TOOLS'),
-      item(LvIcons.checkCircle, 'Habits', _Tab.habits),
-      item(LvIcons.scales, 'BMI calculator', _Tab.bmi),
-      const _MenuSection('LEARN'),
-      item(LvIcons.bookOpen, 'Handbook', _Tab.handbook),
-      item(LvIcons.personSimpleRun, 'Exercise library', _Tab.library),
-      item(LvIcons.lightbulb, 'Glossary', _Tab.glossary),
-      const SizedBox(height: 8),
-      _MenuItem(
-        icon: LvIcons.sparkle,
-        label: 'Levlofit AI',
-        accent: true,
-        onTap: () {
-          final page = Navigator.of(context).context;
-          Navigator.pop(context);
-          openCoach(page);
-        },
-      ),
-    ];
-
-    return Drawer(
-      width: math.min(320, MediaQuery.sizeOf(context).width * 0.86),
-      backgroundColor: c.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.horizontal(right: Radius.circular(28))),
-      child: SafeArea(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 12, 8),
-            child: Row(children: [
-              const LevloMark(size: 36, animate: true),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(first.isEmpty ? 'Levlofit' : first, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleLarge),
-                  Text('Find your level', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+    final c = Theme.of(context).colorScheme;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
+    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek), weeks = weeksToNonstop(s);
+    final top = s.step >= nonstop + longestRuns.length - 1;
+    return _Tile(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(header: true, child: Text('Your running plan', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        const SizedBox(height: 8),
+        Text('${runShape(now)}.', style: t.bodyLarge),
+        const SizedBox(height: 2),
+        Text('${runSeconds(now) ~/ 60} minutes, ${roughKm(now)}. The plan counts time; the distance is a rough guess.', style: muted),
+        const SizedBox(height: 10),
+        Text(
+          top
+              ? 'You run an hour without stopping. Keep it, or set a new goal with the coach.'
+              : s.done >= need
+                  ? 'All $need runs of this step are done. The next step comes a week after the first one.'
+                  : '${s.done} of $need runs done at this step. Then it gets a little longer.',
+          style: t.bodyMedium,
+        ),
+        if (weeks > 0) ...[
+          const SizedBox(height: 2),
+          Text('About $weeks ${weeks == 1 ? 'week' : 'weeks'} to 30 minutes without stopping, if the runs get done. A missed week only moves it.', style: t.bodyMedium),
+        ],
+        ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 8),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          title: Text('The whole way', style: t.titleSmall),
+          children: [
+            for (final (i, step) in runSteps.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 26, child: i < s.step ? Icon(LvIcons.check, size: 18, color: c.onSurface, semanticLabel: 'Behind you') : Text('${i + 1}', style: t.bodyMedium)),
+                  Expanded(child: Text('${i == s.step ? 'Now: ' : ''}${runShape(step)}', style: t.bodyMedium?.copyWith(fontWeight: i == s.step ? FontWeight.w700 : null))),
                 ]),
               ),
-              IconButton(tooltip: 'Close menu', onPressed: () => Navigator.pop(context), icon: const Icon(LvIcons.x, size: 20)),
-            ]),
-          ),
-          Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), children: staggered(items))),
-          Divider(height: 1, color: c.outline),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: Column(children: [
-              item(LvIcons.timer, 'Reminders', _Tab.reminders),
-              item(LvIcons.userCircle, 'Profile', _Tab.profile),
-            ]),
-          ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Text(
+                '${s.step > nonstop ? 'Now: ' : 'After that: '}one run a week gets a little longer, up to ${longestRuns.last} minutes or your session length. The others stay at 30.',
+                style: t.bodyMedium?.copyWith(fontWeight: s.step > nonstop ? FontWeight.w700 : null),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text('A run that felt very hard is repeated. After pain or two weeks away the plan goes back a step or more. These steps are Levlofit\'s own, built to grow slowly; no plan can promise you no injury.', style: muted),
+          ],
+        ),
+      ]),
+    );
+  }
+}
+
+class _HybridCard extends StatelessWidget {
+  const _HybridCard({required this.balance, this.onOpen});
+  final HybridBalance balance;
+  final VoidCallback? onOpen; // the Hybrid training section; no link where it is already open
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final b = balance;
+    final run = '${b.runDone} of ${b.runPlanned} ${b.runPlanned == 1 ? 'run' : 'runs'}${b.runMinutes > 0 ? ', ${b.runMinutes} min' : ''}';
+    return _Tile(
+      child: Semantics(
+        container: true,
+        label: 'Strength and running this week. Strength ${b.strengthDone} of ${b.strengthPlanned}. Running $run.',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Strength + running', style: monoLabel(context)),
+          const SizedBox(height: 8),
+          Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleMedium),
+          const SizedBox(height: 2),
+          Text('Running: $run', style: t.titleMedium),
+          const SizedBox(height: 8),
+          Text('ACSM advises strength training on 2 to 3 days a week.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          const SizedBox(height: 4),
+          Text('Levlofit tips: keep runs easy, at a pace you can talk at, and raise your run time in small steps.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          if (onOpen != null) Align(alignment: Alignment.centerLeft, child: TextButton(style: flushTextButton, onPressed: onOpen, child: const Text('Open hybrid training'))),
         ]),
       ),
     );
   }
 }
 
-class _MenuSection extends StatelessWidget {
-  const _MenuSection(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(12, 20, 12, 8), child: Text(text, style: monoLabel(context)));
-}
-
-class _MenuItem extends StatelessWidget {
-  const _MenuItem({required this.icon, required this.label, required this.onTap, this.selected = false, this.accent = false});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool selected, accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final lit = accent || selected;
-    return Pressable(
-      child: Material(
-        color: selected ? c.surfaceContainerHighest : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            child: Row(children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(color: lit ? c.primary : c.surface, borderRadius: BorderRadius.circular(11), border: lit ? null : Border.all(color: c.outline)),
-                child: Icon(icon, size: 19, color: lit ? c.onPrimary : c.onSurface),
-              ),
-              const SizedBox(width: 14),
-              Expanded(child: Text(label, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 16))),
-              if (!selected) Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------- pages
-
-/// Shared page frame: eyebrow, big title, staggered content, readable width.
-class _Page extends StatelessWidget {
-  const _Page({required this.eyebrow, required this.title, required this.children, this.subtitle});
-  final String eyebrow, title;
-  final String? subtitle;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(leading: const _ShellMenu()),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
-            children: staggered([
-              Text(eyebrow, style: monoLabel(context)),
-              const SizedBox(height: 6),
-              Text(title, style: t.headlineMedium),
-              if (subtitle != null) ...[
-                const SizedBox(height: 6),
-                Text(subtitle!, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              ],
-              const SizedBox(height: 24),
-              ...children,
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _WorkoutScreen extends StatefulWidget {
-  const _WorkoutScreen({required this.data, required this.logged, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
+  const _WorkoutScreen({required this.data, required this.logged, this.minutes = const {}, this.goalByDay = const {}, this.onOpenHybrid, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
   final _Data data;
   final Set<DateTime> logged;
+  final Map<DateTime, int> minutes; // minutes trained per logged day, when known
+  final Map<DateTime, String> goalByDay; // the goal each logged day was trained for
+  final VoidCallback? onOpenHybrid; // the Hybrid training section
   final VoidCallback onEditGoals;
   final Future<bool> Function(String goal, int? minutes) onToggleToday;
   final VoidCallback onPlanChanged; // a level check rebuilt the plan
@@ -249,6 +375,7 @@ class _WorkoutScreen extends StatefulWidget {
 
 class _WorkoutScreenState extends State<_WorkoutScreen> {
   late Set<DateTime> _logged = widget.logged;
+  int _sel = DateTime.now().weekday - 1; // the day shown in full, Monday 0; today at first
 
   Future<void> _checkLevel(_Json g) async {
     final changed = await Navigator.push<bool>(
@@ -258,36 +385,153 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     if (changed == true) widget.onPlanChanged();
   }
 
+  /// The session of day [i] (0 = Monday) with its moves and what joins it, or null on a rest day.
+  ({_Json goal, String name, int level, List<String> ids, List<AddOnBlock> blocks})? _session(int i, WeekPlan week) {
+    final data = widget.data;
+    final s = _sessionOn(data, week, i + 1, data.moves);
+    if (s == null) return null;
+    return (
+      goal: s.goal,
+      name: (s.goal['name'] ?? s.goal['goal']) as String,
+      level: s.goal['startLevel'] as int,
+      ids: s.ids,
+      blocks: s.own ? const [] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), s.ids),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
     final data = widget.data;
     final plan = data.plan;
     final now = DateTime.now();
     final monday = _monday(now);
     final today = _day(now);
     final minutes = data.input['sessionMinutes'] as int?;
-    final week = weekPlan(plan, sessionMinutes: minutes, estimate: sessionEstimator(data.tier, kitOf(data.profile)));
-    final dayGoal = week.days;
+    final week = weekPlan(plan, sessionMinutes: minutes, estimate: _estimatorOf(data));
     final goals = (plan['goals'] as List).cast<_Json>();
     final phase = plan['phase'] as _Json?;
     final roadmap = plan['roadmap'] as _Json?;
-    return _Page(
-      eyebrow: 'WORKOUT',
-      title: phase == null ? 'Your training week' : phase['title'] as String,
-      subtitle: phase?['why'] as String?,
+    final light = plan['medicalHold'] == true;
+    final injury = data.profile['injuries'] as String?;
+
+    // The week, and the day picked in it.
+    final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
+    final doneWeek = _logged.where((d) => !d.isBefore(monday) && d.isBefore(DateTime(monday.year, monday.month, monday.day + 7))).length;
+    final target = firstWeekTarget(perWeek, doneWeek, week.days.keys, monday, joinedDay());
+    final marks = _weekMarks(logged: _logged, planned: (d) => _sessionOn(data, week, d, data.moves)?.own == false, // a short add-on day is a bonus, never "missed"
+        now: now, since: joinedDay());
+    final day = DateTime(monday.year, monday.month, monday.day + _sel);
+    final isToday = day == today, done = _logged.contains(day);
+    final s = _session(_sel, week);
+    final movedTo = data.moves.where((m) => m.$1 == _sel + 1).map((m) => m.$2).firstOrNull;
+    final kind = s?.goal['kind'] as String? ?? 'strength';
+
+    void open() => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => SessionScreen(
+              run: isToday ? _runOf(data, s!.goal, today, lighter: data.lighter || _easySession()) : _runOf(data, s!.goal, today),
+              nextRun: isToday ? (rpe, notes) => _nextRun(data, week, today, rpe, notes) : null,
+              title: s.name,
+              ids: s.ids,
+              level: s.level,
+              blocks: s.blocks,
+              done: done,
+              preview: !isToday,
+              injury: injury,
+              sessionMinutes: minutes,
+              lighter: isToday && (data.lighter || _easySession()),
+              medicalHold: light,
+              push: !_keepLight(data),
+              kind: kind,
+              gym: data.tier == Tier.gym,
+              onFinish: isToday && !done
+                  ? (spent) async {
+                      final saved = await widget.onToggleToday(s.goal['goal'] as String, spent);
+                      if (saved && mounted) setState(() => _logged = {..._logged, today});
+                      return saved;
+                    }
+                  : null,
+            ),
+          ),
+        );
+
+    Widget block(AddOnBlock b) => Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(blockSummary(b), style: t.titleSmall),
+            if (b.ids.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: injury, lighter: light),
+            ],
+          ]),
+        );
+    final lead = s == null ? const <AddOnBlock>[] : liftFirstBlocks(kind, s.blocks);
+
+    return LevelPage(
+      tone: LevelTone.train,
+      off: ((target - doneWeek) / target).clamp(0.0, 1.0),
+      leading: _back(context, LevelTone.train.ink),
+      kicker: '${isToday ? 'Today' : LevelWeek.names[_sel]}, ${day.day} ${_months[day.month - 1]}',
+      title: s != null
+          ? switch (_dayMinutes(data, s.goal, s.ids, s.blocks, today)) { final m? => '${s.name}, $m\u00a0minutes', _ => s.name }
+          : movedTo != null
+              ? 'Session moved to ${LevelWeek.names[movedTo - 1]}'
+              : 'Rest and recover',
+      subtitle: s == null
+          ? (movedTo != null ? null : 'Walk, stretch, sleep well and eat your plan.')
+          : [
+              if (done) 'Done.',
+              s.goal['levelAssessed'] == false ? 'Level not checked yet, so the lightest dose.' : 'Level ${s.level} of 5${switch (data.levels[s.goal['goal']]?['title']) { final String l => ', ${l.toLowerCase()}', _ => '' }}.',
+              ?switch (trainingTimeLabel(plan)) { final l? => 'You train ${l == 'Night' || l == 'Midday' ? 'at' : 'in the'} ${l.toLowerCase()}.', _ => null },
+            ].join(' '),
+      actions: [
+        if (s != null)
+          isToday && !done
+              ? LevelButton(sessionOpen(openSessionStart, now) ? 'Continue' : 'Start workout', tone: LevelTone.train, onPressed: open)
+              : LevelLink('View session', tone: LevelTone.train, onPressed: open),
+      ],
       children: [
-        if (roadmap != null) ...[
-          _Roadmap(roadmap: roadmap),
-          const SizedBox(height: 24),
+        LevelHeading('This week', fact: weekSessions(doneWeek, target)),
+        LevelWeek(
+          marks: marks,
+          today: now.weekday - 1,
+          selected: _sel,
+          onDay: (i) {
+            HapticFeedback.selectionClick();
+            setState(() => _sel = i);
+          },
+        ),
+        const SizedBox(height: 14),
+        if (s != null) ...[
+          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
+          for (final b in lead) block(b),
+          const SizedBox(height: 18),
+          SessionPlanList(run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
+          for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
+          const SizedBox(height: 8),
         ],
-        Row(children: [
-          Expanded(child: Text('YOUR GOALS', style: monoLabel(context))),
-          TextButton.icon(onPressed: widget.onEditGoals, icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit goals')),
+        if (_runOn(data, today) case final run?) _RunPlanCard(run),
+        for (final a in week.addOns) Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(addOnLine(a), style: t.bodyMedium)),
+        for (final n in week.notices) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(n, style: muted)),
+        if (hybridBalance(plan, _weekLogs(widget.goalByDay, widget.minutes, monday), days: week.days, monday: monday, since: joinedDay()) case final b?) ...[
+          const SizedBox(height: 16),
+          _HybridCard(balance: b, onOpen: widget.onOpenHybrid),
+        ] else if (widget.onOpenHybrid != null) ...[
+          const SizedBox(height: 8),
+          _LinkRow(title: 'Hybrid training', detail: 'Strength and running in one week', onTap: widget.onOpenHybrid!),
+        ],
+        const SizedBox(height: 22),
+        // A Wrap, so at large text on a narrow phone the button drops under the heading instead of overflowing.
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Semantics(header: true, child: Text('Your goals', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+          LevelLink('Edit goals', onPressed: widget.onEditGoals),
         ]),
-        const SizedBox(height: 4),
-        for (final (i, g) in goals.indexed) ...[
+        for (final (i, g) in goals.indexed)
           _GoalCard(
             goal: g,
             primary: i == 0,
@@ -296,131 +540,150 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             onOpen: data.levels[g['goal']] == null ? null : () => _showLevel(context, (g['name'] ?? g['goal']) as String, data.levels[g['goal']]!),
             onCheck: data.levels.containsKey(g['goal']) && g['status'] != 'queued' ? () => _checkLevel(g) : null,
           ),
-          const SizedBox(height: 8),
+        if (roadmap != null || phase != null) ...[
+          const SizedBox(height: 16),
+          _Roadmap(roadmap: roadmap, phase: phase),
         ],
-        const SizedBox(height: 20),
-        Text('THIS WEEK  ·  ${dayGoal.length} DAYS${minutes == null ? '' : '  ·  $minutes MIN'}${switch (trainingTimeLabel(plan)) { final l? => '  ·  ${l.toUpperCase()}', _ => '' }}',
-            style: monoLabel(context)),
-        const SizedBox(height: 8),
-        for (final a in week.addOns)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text(addOnLine(a), style: t.bodyMedium),
-          ),
-        for (final n in week.notices)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Text(n, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          ),
-        if (week.addOns.isNotEmpty || week.notices.isNotEmpty) const SizedBox(height: 8),
-        for (var i = 0; i < 7; i++) ...[
-          Builder(builder: (context) {
-            final day = monday.add(Duration(days: i));
-            final done = _logged.contains(day);
-            final isToday = day == today;
-            // A session moved with Levlofit AI shows on its new day; the day it left says where it went (swaps.dart).
-            final src = sessionDayFor(i + 1, dayGoal.keys.toSet(), data.moves);
-            final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
-            // A rest day may carry an add-on as its own short session; a training day may carry blocks after it.
-            final own = src == null && movedTo == null && dayGoal[i + 1] == null ? week.addOns.where((a) => a.day == i + 1).firstOrNull : null;
-            final ownBlock = own == null ? null : blocksFor(week, i + 1, data.tier, kitOf(data.profile), const []).first;
-            final g = own == null ? dayGoal[src] : {...own.session, 'name': '${own.name} add-on', 'startLevel': ownBlock!.level};
-            if (g == null) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                child: Row(children: [
-                  SizedBox(width: 52, child: Text(_days[i], style: monoLabel(context).copyWith(color: isToday ? c.tertiary : null))),
-                  Expanded(
-                    child: Text(movedTo != null ? 'Session moved to ${_days[movedTo - 1]}' : dayGoal.containsKey(i + 1) ? 'Open session' : 'Rest and recover',
-                        style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-                  ),
-                  if (done) Icon(LvIcons.checkCircle, size: 18, color: c.primary),
-                ]),
-              );
-            }
-            final name = (g['name'] ?? g['goal']) as String;
-            final level = g['startLevel'] as int;
-            final List<String> ids;
-            if (ownBlock != null) {
-              ids = ownBlock.ids;
-            } else {
-              // Which session of this goal it is (by its planned day), so A and B alternate as on the dashboard.
-              final nth = [for (var d = 1; d < src!; d++) if (dayGoal[d]?['goal'] == g['goal']) d].length;
-              ids = sessionIds(g['kind'] as String? ?? 'strength', data.tier, level, nth, goal: g['goal'] as String?, kit: kitOf(data.profile));
-            }
-            final blocks = own != null ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids);
-            final levelRow = data.levels[g['goal']];
-            return _Tile(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Text('${_days[i]}  ${day.day}${isToday ? '  ·  TODAY' : ''}', style: monoLabel(context).copyWith(color: isToday ? c.tertiary : null)),
-                  const Spacer(),
-                  if (done) Text('DONE', style: monoLabel(context).copyWith(color: c.tertiary)),
-                ]),
-                const SizedBox(height: 6),
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(name, style: t.titleMedium),
-                      Text(
-                        [g['levelAssessed'] == false ? 'Level not assessed, lightest dose' : 'Level $level', if (levelRow != null) levelRow['title'] as String, if (minutes != null) '$minutes min'].join('  ·  '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                      ),
-                    ]),
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: 'Start $name',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => SessionScreen(
-                          title: name,
-                          ids: ids,
-                          level: level,
-                          blocks: blocks,
-                          done: done,
-                          injury: data.profile['injuries'] as String?,
-                          sessionMinutes: minutes,
-                          medicalHold: data.plan['medicalHold'] == true,
-                          kind: g['kind'] as String? ?? 'strength',
-                          gym: data.tier == Tier.gym,
-                          onFinish: isToday && !done
-                              ? () async {
-                                  // An add-on day logs its own length (the block and a warm-up), not the session setting.
-                                  final saved = await widget.onToggleToday(g['goal'] as String, ownBlock == null ? minutes : ownBlock.minutes + 5);
-                                  if (saved && mounted) setState(() => _logged = {..._logged, today});
-                                  return saved;
-                                }
-                              : null,
-                        ),
-                      ),
-                    ),
-                    icon: const Icon(LvIcons.play, size: 18),
-                  ),
-                ]),
-                const SizedBox(height: 12),
-                MoveStrip(ids: ids, level: level, tile: 104, injury: data.profile['injuries'] as String?, lighter: data.plan['medicalHold'] == true),
-                for (final b in blocks) ...[
-                  const SizedBox(height: 10),
-                  Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
-                  if (b.ids.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    MoveStrip(ids: b.ids, level: b.level, tile: 80, injury: data.profile['injuries'] as String?, lighter: data.plan['medicalHold'] == true),
-                  ],
-                ],
-              ]),
-            );
-          }),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         _Sources(plan: plan),
       ],
     );
   }
+}
+
+/// The back arrow of a level page, only when the page was opened from another one.
+Widget? _back(BuildContext context, Color ink) {
+  final back = context.dependOnInheritedWidgetOfExactType<_BackScope>()?.onBack;
+  return back == null ? null : Padding(padding: const EdgeInsets.only(right: 4), child: Transform.translate(offset: const Offset(-12, 0), child: BackButton(color: ink, onPressed: back)));
+}
+
+/// A line that opens another page: words, a hairline and a small arrow, no box.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.title, this.detail, required this.onTap});
+  final String title;
+  final String? detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(title, style: t.titleMedium),
+                if (detail != null) Text(detail!, style: t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant)),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// The week as text for Levlofit AI: each day's session as the Workout tab shows it (moves, sets, reps, rest, target
+/// muscles, warm-up), rest days, moved sessions and add-on blocks. The same rules as the tab; built on the phone.
+/// The session of weekday [day] (1 = Monday) with its moves: the plan's own day after [moves], or a rest day's add-on.
+({_Json goal, List<String> ids, bool own})? _sessionOn(_Data data, WeekPlan week, int day, List<(int, int)> moves) {
+  final src = sessionDayFor(day, week.days.keys.toSet(), moves);
+  if (src == null) {
+    if (moves.any((m) => m.$1 == day) || week.days[day] != null) return null;
+    final own = week.addOns.where((a) => a.day == day).firstOrNull;
+    if (own == null) return null;
+    final block = blocksFor(week, day, data.tier, kitOf(data.profile), const []).first;
+    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: block.ids, own: true);
+  }
+  final g = week.days[src]!;
+  final nth = [for (var d = 1; d < src; d++) if (week.days[d]?['goal'] == g['goal']) d].length;
+  return (goal: g, ids: sessionIds(g['kind'] as String? ?? 'strength', data.tier, g['startLevel'] as int, nth, goal: g['goal'] as String?, kit: kitOf(data.profile)), own: false);
+}
+
+/// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
+RunState? _runOn(_Data data, DateTime day) {
+  if (data.plan['medicalHold'] == true || ((data.profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return null;
+  return planRun(data.plan, (data.profile['runs'] as List<RunLog>?) ?? const [], day, sessionMinutes: data.profile['session_minutes'] as int?);
+}
+
+/// The run of a session of [goal] on [day]; null for any other session.
+RunStep? _runOf(_Data data, _Json goal, DateTime day, {bool lighter = false, bool short = false}) {
+  if (goal['goal'] != runGoal(data.plan)?['goal']) return null;
+  final s = _runOn(data, day);
+  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek));
+}
+
+/// Minutes of a day's session: the setting, or on a run day what the planned run really takes with its walks, the other moves and
+/// the add-on blocks.
+int? _dayMinutes(_Data data, _Json goal, List<String> ids, List<AddOnBlock> blocks, DateTime day) {
+  final run = _runOf(data, goal, day);
+  if (run == null) return data.input['sessionMinutes'] as int?;
+  final rest = [for (final id in ids) if (doseFor(id, 0) != runDose(0)) id]; // everything but the run
+  return estimateMinutes(rest, goal['startLevel'] as int? ?? 0)! + runSeconds(run) ~/ 60 + 3 + blocks.fold(0, (s, b) => s + b.minutes);
+}
+
+/// The planning minutes of a session, for placing add-on blocks. Someone who chose their weekdays gets the block on one of them,
+/// so a planned run counts with its real minutes there; without chosen days a run is taken to fill the setting, and the block has its own day.
+int? Function(_Json session, int nth) _estimatorOf(_Data data) {
+  final base = sessionEstimator(data.tier, kitOf(data.profile)), today = _day(DateTime.now());
+  if ((((data.plan['schedule'] as Map?)?['preferredDays'] as List?) ?? const []).isEmpty) return base;
+  return (s, nth) => _runOf(data, s, today) == null
+      ? base(s, nth)
+      : _dayMinutes(data, s, sessionIds(s['kind'] as String? ?? 'endurance', data.tier, s['startLevel'] as int? ?? 0, nth, goal: s['goal'] as String?, kit: kitOf(data.profile)), const [], today);
+}
+
+String _weekSheet(_Data data) {
+  final plan = data.plan;
+  final now = DateTime.now();
+  final monday = _monday(now), today = _day(now);
+  final minutes = data.input['sessionMinutes'] as int?;
+  final week = weekPlan(plan, sessionMinutes: minutes, estimate: _estimatorOf(data));
+  final dayGoal = week.days;
+  final light = plan['medicalHold'] == true;
+  final injury = data.profile['injuries'] as String?;
+  String rest(String id) => restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s';
+  String move(String id, int level, [RunStep? run]) => [
+        moveGuide[id]?.name ?? id,
+        if (moveGuide[id]?.main case final m? when m.isNotEmpty) 'targets ${m.join(', ').toLowerCase()}',
+        doseFor(id, level, lighter: light, run: run),
+        if (setsFor(id, level, lighter: light) > 0) 'rest ${rest(id)}',
+      ].join(' | ');
+  final out = <String>[
+    'Week of ${monday.day} ${_months[monday.month - 1]}; ${dayGoal.length} training days${minutes == null ? '' : ', $minutes min sessions'}${light ? '; medical hold: lighter dose, no added load' : ''}.',
+  ];
+  for (var i = 0; i < 7; i++) {
+    final day = monday.add(Duration(days: i));
+    final head = '${_days[i].toUpperCase()} ${day.day} ${_months[day.month - 1]}${day == today ? ' (today)' : ''}';
+    final session = _sessionOn(data, week, i + 1, data.moves);
+    if (session == null) {
+      final movedTo = data.moves.where((m) => m.$1 == i + 1).map((m) => m.$2).firstOrNull;
+      out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1].toUpperCase()}' : 'rest day'}');
+      continue;
+    }
+    final (goal: g, :ids, :own) = session;
+    final level = g['startLevel'] as int;
+    final kind = g['kind'] as String? ?? 'strength';
+    final shown = checkInjury(ids, injury).ids;
+    final title = data.levels[g['goal']]?['title'] as String?;
+    out.add('$head: ${g['name'] ?? g['goal']}, level $level${title == null ? '' : ' ($title)'}');
+    out.add('  Warm-up: ${[for (final w in warmUpFor(kind: kind, level: level, gym: data.tier == Tier.gym, injury: injury, light: light)) '${w.move} ${w.dose}'].join('; ')}');
+    for (final (n, id) in shown.indexed) {
+      out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today))}');
+    }
+    for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
+      out.add('  Add-on: ${blockSummary(b)}${b.ids.isEmpty ? '' : ': ${[for (final id in b.ids) moveGuide[id]?.name ?? id].join(', ')}'}');
+    }
+  }
+  return out.join('\n');
 }
 
 /// One goal: where you stand on the ladder, whether it trains now or waits, and the level check.
@@ -435,93 +698,82 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final muted = t.bodySmall?.copyWith(fontSize: 14, color: c.onSurfaceVariant);
     final queued = goal['status'] == 'queued';
     final level = goal['startLevel'] as int;
-    return Opacity(
-      opacity: queued ? 0.72 : 1,
-      child: _Tile(
-        onTap: onOpen,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Text(primary ? 'MAIN GOAL' : (queued ? 'WAITING' : 'ALSO TRAINING'), style: monoLabel(context).copyWith(color: primary ? c.tertiary : null)),
-            const Spacer(),
-            if (!queued) Text((goal['sessionsPerWeek'] as int) > 0 ? '${goal['sessionsPerWeek']}x / WK' : '+20 MIN', style: monoLabel(context)),
-          ]),
-          const SizedBox(height: 8),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('L', style: monoNumber(context, size: 16).copyWith(color: c.onSurfaceVariant)),
-            Text('$level', style: monoNumber(context, size: 30)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text((goal['name'] ?? goal['goal']) as String, style: t.titleMedium),
-                if (levelRow != null) Text(levelRow!['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-              ]),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          // Six levels, 0 to 5: where you stand on the ladder.
-          Row(children: [
-            for (var l = 0; l <= 5; l++) ...[
+    final often = goal['sessionsPerWeek'] as int;
+    return Container(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(children: [
               Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(color: l <= level && !queued ? c.primary : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(2)),
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text((goal['name'] ?? goal['goal']) as String, style: t.titleMedium),
+                  Text(
+                    queued
+                        ? 'Waiting. Unlocks when ${goal['unlockWhen']}'
+                        : ['${primary ? 'Main goal' : 'Also training'}, ${often == 0 ? '20 minutes more' : often == 1 ? 'once a week' : '$often times a week'}', if (levelRow != null) levelRow!['title'] as String].join('. '),
+                    style: muted,
+                  ),
+                  if (!queued) ...[
+                    const SizedBox(height: 10),
+                    // Six levels, 0 to 5: where you stand on the ladder.
+                    Semantics(
+                      label: 'Level $level of 5',
+                      excludeSemantics: true,
+                      child: Row(children: [
+                        Text('Level $level', style: t.labelLarge),
+                        const SizedBox(width: 12),
+                        for (var l = 1; l <= 5; l++)
+                          Expanded(
+                            child: Container(
+                              height: 5,
+                              margin: const EdgeInsets.only(right: 4),
+                              decoration: BoxDecoration(color: l <= level ? c.onSurface : c.outlineVariant, borderRadius: BorderRadius.circular(3)),
+                            ),
+                          ),
+                      ]),
+                    ),
+                  ],
+                ]),
               ),
-              if (l < 5) const SizedBox(width: 3),
-            ],
-          ]),
-          if (queued) ...[
-            const SizedBox(height: 10),
-            Row(children: [
-              Icon(LvIcons.timer, size: 16, color: c.onSurfaceVariant),
-              const SizedBox(width: 8),
-              Expanded(child: Text('Unlocks when ${goal['unlockWhen']}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
+              if (onOpen != null) ...[const SizedBox(width: 12), Icon(LvIcons.caretRight, size: 16, color: c.onSurfaceVariant)],
             ]),
-          ],
-          if (onCheck != null) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: onCheck,
-                icon: Icon(assessed ? LvIcons.trendUp : LvIcons.checkCircle, size: 16),
-                label: Text(assessed ? 'Ready to level up? Check again' : 'Check my real level'),
-              ),
-            ),
-          ],
-        ]),
-      ),
+          ),
+        ),
+        if (onCheck != null)
+          Transform.translate(offset: const Offset(-10, 0), child: LevelLink(assessed ? 'Ready to level up? Check again' : 'Check my real level', onPressed: onCheck)),
+      ]),
     );
   }
 }
 
-/// The personal step-by-step path, written by Levlofit AI from the plan and the curriculum level checks.
+// The personal step-by-step path, written by Levlofit AI from the plan and the curriculum level checks.
 class _Roadmap extends StatelessWidget {
-  const _Roadmap({required this.roadmap});
-  final _Json roadmap;
+  const _Roadmap({required this.roadmap, required this.phase});
+  final _Json? roadmap, phase;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final steps = ((roadmap['steps'] as List?) ?? const []).cast<_Json>();
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(28), border: Border.all(color: c.outline)),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? c.surface : charcoal, borderRadius: BorderRadius.circular(23)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(LvIcons.trendUp, size: 16, color: c.primary),
-            const SizedBox(width: 8),
-            Flexible(child: Text('YOUR PATH  ·  COACH PLAN', overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.65)))),
-          ]),
-          const SizedBox(height: 10),
-          Text(roadmap['intro'] as String? ?? '', style: t.bodyMedium?.copyWith(color: cloud.withValues(alpha: 0.85))),
-          const SizedBox(height: 14),
+    final steps = ((roadmap?['steps'] as List?) ?? const []).cast<_Json>();
+    return Material(
+      type: MaterialType.transparency,
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: Text('Your path', style: t.titleMedium),
+        subtitle: phase == null ? null : Text(phase!['title'] as String, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        childrenPadding: const EdgeInsets.only(bottom: 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (phase?['why'] != null) ...[Text(phase!['why'] as String, style: t.bodyMedium), const SizedBox(height: 14)],
           for (final (i, s) in steps.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
@@ -530,1811 +782,24 @@ class _Roadmap extends StatelessWidget {
                   width: 26,
                   height: 26,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: i == 0 ? c.primary : Colors.transparent, shape: BoxShape.circle, border: Border.all(color: i == 0 ? c.primary : cloud.withValues(alpha: 0.4))),
-                  child: Text('${i + 1}', style: monoNumber(context, size: 12).copyWith(color: i == 0 ? graphite : cloud)),
+                  decoration: BoxDecoration(color: i == 0 ? c.primary : Colors.transparent, shape: BoxShape.circle, border: i == 0 ? null : Border.all(color: c.onSurfaceVariant)),
+                  child: Text('${i + 1}', style: monoNumber(context, size: 12).copyWith(color: i == 0 ? c.onPrimary : c.onSurface)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s['title'] as String, style: t.titleMedium?.copyWith(color: cloud)),
+                    Text(s['title'] as String, style: t.titleSmall),
                     const SizedBox(height: 2),
-                    Text(s['focus'] as String, style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.75))),
+                    Text(s['focus'] as String, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                     const SizedBox(height: 4),
-                    Text('Move on when: ${s['moveOnWhen']}', style: t.bodySmall?.copyWith(color: c.primary)),
+                    Text('Move on when: ${s['moveOnWhen']}', style: t.bodySmall),
                   ]),
                 ),
               ]),
             ),
-          Text('Built by Levlofit coaching rules from the curriculum level checks. No AI writes your training.', style: t.bodySmall?.copyWith(color: cloud.withValues(alpha: 0.5), fontSize: 11)),
-        ]),
-      ),
-    );
-  }
-}
-
-class _DietScreen extends StatefulWidget {
-  const _DietScreen({required this.data, required this.onChanged});
-  final _Data data;
-  final VoidCallback onChanged; // Build my plate saved new choices and rebuilt the plan
-
-  @override
-  State<_DietScreen> createState() => _DietScreenState();
-}
-
-/// Weeks of meal plans already built, shared by every visit to the Diet tab. Keyed by every input that changes
-/// the result (diet_plan.dart weekKey), so a rebuild or a day switch never repeats the search.
-final _weekCache = WeekCache();
-
-class _DietScreenState extends State<_DietScreen> {
-  Map<String, Food>? _foods;
-  int _day = DateTime.now().weekday - 1;
-  int _tier = 2;
-  String? _region; // cuisine_region: staples preferred in the rotation (diet_plan.dart regionStaples)
-  _Json _choices = const {}; // dietary_profiles: diet_type, budget_tier, cuisine_region, diet_pace
-  String? _error;
-  String? _buildingKey; // the week being built in the background, so it is started only once
-  String? _failedKey; // a week that could not be built; not retried on every rebuild
-  Map<String, String> _rowCodes = const {}; // planner code -> the food table row it was planned from (Ate it)
-
-  /// Builds all seven days for [request] off the UI thread, then rebuilds with the cached result.
-  void _buildWeek(String key, WeekRequest request) {
-    if (_buildingKey == key || _failedKey == key) return;
-    _buildingKey = key;
-    planWeekInBackground(request).then((week) {
-      // Cached under its own key, so a finished older week can never stand in for the week now requested.
-      _weekCache.put(key, week);
-      // Only the computation the screen is still waiting for clears the marker and rebuilds; an older one
-      // finishing later must not clear the marker of a newer week that is still running.
-      if (mounted && _buildingKey == key) setState(() => _buildingKey = null);
-    }, onError: (Object _) {
-      if (!mounted) return;
-      _failedKey = key; // remembered for these inputs only
-      if (_buildingKey == key) setState(() => _buildingKey = null);
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
-
-  @override
-  void didUpdateWidget(_DietScreen old) {
-    super.didUpdateWidget(old);
-    if (old.data != widget.data) _fetch(); // a rebuilt plan may come with new budget or region
-  }
-
-  Future<void> _openBuilder() async {
-    HapticFeedback.selectionClick();
-    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => _BuildMyPlate(data: widget.data, choices: _choices)));
-    if (changed == true) widget.onChanged();
-  }
-
-  /// Choices made before B2 live only on this phone: copy them to the account once, then forget the phone's copy.
-  /// Kidney disease and pregnancy change the plan (plan engine 3.3), so the plan is rebuilt for them.
-  Future<void> _movePlateToAccount(PlateChoices plate) async {
-    try {
-      await supabase.from('dietary_profiles').update({'health_conditions': plate.conditions, 'whey_scoops': plate.scoops}).eq('user_id', supabase.auth.currentUser!.id);
-      await prefs.remove(_conditionsKey);
-      await prefs.remove(_scoopsKey);
-      if (plate.conditions.any(planConditions.contains)) {
-        await supabase.functions.invoke('generate-plan');
-        widget.onChanged();
-      }
-    } catch (_) {
-      // Best effort: the phone's copy stays and is used until a later move succeeds.
-    }
-  }
-
-  Future<void> _fetch() async {
-    try {
-      final [rows, diet] = await Future.wait<dynamic>([
-        supabase.from('foods').select('code, name, tags, kcal, protein_g, carb_g, fat_g, fiber_g').inFilter('code', plannerCodes),
-        supabase.from('dietary_profiles').select('diet_type, diet_pace, budget_tier, budget_min_inr, budget_max_inr, cuisine_region, restrictions, supplements, other_supplements, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals').eq('user_id', supabase.auth.currentUser!.id).maybeSingle(),
-      ]);
-      final tier = diet?['budget_tier'] as String?;
-      final hi = diet?['budget_max_inr'] as int?;
-      if (!mounted) return;
-      final plate = plateChoices((diet as _Json?) ?? const {}, localConditions: prefs.getStringList(_conditionsKey), localScoops: prefs.getInt(_scoopsKey));
-      if (plate.fromPhone && diet != null) unawaited(_movePlateToAccount(plate));
-      setState(() {
-        _foods = plannerFoods((rows as List).cast<Map<String, dynamic>>());
-        _rowCodes = plannerRowCodes(rows.cast<Map<String, dynamic>>());
-        _tier = budgetTier(tier, hi);
-        _region = diet?['cuisine_region'] as String?;
-        _choices = {...?diet, 'health_conditions': plate.conditions, 'whey_scoops': plate.scoops};
-      });
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Could not load your meal plan. Check your connection.');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final food = widget.data.plan['nutrition'] as _Json;
-    final kcal = (food['energyKcal'] as num).toDouble();
-    final protein = (food['proteinG'] as num).toDouble();
-    final foods = _foods;
-    if (foods == null) {
-      return _Page(eyebrow: 'DIET', title: 'Your plate', children: [
-        if (_error != null) ErrorLine(_error!) else const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
-      ]);
-    }
-    if (foods.isEmpty) {
-      // No food source is licensed for this build yet (food_sources): no meal plan rather than one built from nothing.
-      return _Page(eyebrow: 'DIET', title: 'Your plate', children: [
-        Text('${kcal.round()} kcal and ${protein.round()} g protein a day', style: t.titleMedium),
-        const SizedBox(height: 8),
-        Text(foodDataPendingText, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-      ]);
-    }
-    final supps = ((food['supplements'] as List?) ?? const []).cast<_Json>();
-    final excluded = {...(food['excludedFoodTags'] as List).cast<String>()};
-    final custom = ((food['customExclusions'] as List?) ?? const []).cast<String>();
-    // Protein powder: the food is planned around the shakes (Build my plate, or chosen at sign-up).
-    final chosenSupps = ((_choices['supplements'] as List?) ?? const []).cast<String>();
-    final conditions = ((_choices['health_conditions'] as List?) ?? const []).cast<String>();
-    final scoops = effectiveScoops(saved: _choices['whey_scoops'] as int? ?? 0, supplements: chosenSupps, conditions: conditions);
-    // Kitchen and mess: meals made at home use only what the equipment and time allow; mess meals are not limited.
-    final have = equipmentOf(_choices['kitchen'] as String?, _choices['kitchen_equipment'] as List?, _choices['kitchen_other'] as String?);
-    final messMeals = ((_choices['mess_meals'] as List?) ?? const []).cast<String>();
-    final cookTime = _choices['cook_time'] as String?;
-    final powderAdvised = supps.any((x) => x['name'] == 'Protein powder');
-    final WeekRequest request = (
-      foods: foods,
-      kcal: kcal - scoopKcal * scoops,
-      protein: protein - scoopProtein * scoops,
-      excluded: excluded,
-      custom: custom,
-      tier: _tier,
-      soyaCapG: ((food['maxSoyaChunksDryG'] as num?) ?? 50).toDouble(),
-      proteinPowder: supps.any((x) => (x['name'] as String).toLowerCase().contains('protein')),
-      region: _region,
-      mealCodes: mealCodes(foods.keys, have: have, cookTime: cookTime, messMeals: messMeals),
-      // Protein powder only when they said they are open to it (the plan's advice lists it), chose no fixed shakes,
-      // the budget is above the lowest band, and they did not tell Build my plate about kidney disease or pregnancy.
-      topUpScoop: powderAdvised && scoops == 0 && _tier >= 2 && !conditions.contains('kidney') && !conditions.contains('pregnancy'),
-    );
-    final key = weekKey(request);
-    final week = _weekCache.get(key);
-    if (week == null) {
-      _buildWeek(key, request);
-      return _Page(eyebrow: 'DIET', title: 'Your plate', children: [
-        if (_failedKey == key)
-          const ErrorLine('Could not build your meal plan. Reopen the Diet tab to try again.')
-        else
-          const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
-      ]);
-    }
-    final days = [for (final d in week) addShake(d, scoops, kcal: kcal, protein: protein, plant: excluded.contains('dairy'))];
-    final plan = days[_day];
-    final swaps = _swapsFor(key, _day);
-    // A swapped meal is the same meal from another day of this week: same templates, diet, budget and kitchen rules.
-    final meals = [for (final (mi, m) in plan.meals.indexed) days[swaps[mi] ?? _day].meals.elementAtOrNull(mi) ?? m];
-    double sum(double Function(PlanItem) f) => meals.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
-    final DayPlan shown = (meals: meals, kcal: sum((i) => i.kcal), protein: sum((i) => i.protein), carb: sum((i) => i.carb), fat: sum((i) => i.fat), fiber: sum((i) => i.fiber), check: plan.check);
-    final within = swaps.isEmpty ? plan.check.feasible : ((shown.kcal - kcal) / kcal).abs() <= kcalTolerance && shown.protein / protein >= minProteinShare;
-    // A training day (the week view's days, 1 = Monday): mark the pre- and post-workout meals; no food is added.
-    final training = weekPlan(widget.data.plan).days.containsKey(_day + 1)
-        ? workoutDay(meals, (widget.data.plan['schedule'] as _Json?)?['trainingTime'] as String?)
-        : null;
-    final today = _day == DateTime.now().weekday - 1;
-    final logged = _loggedToday();
-    final dayKind = trainingSummary(training);
-    final suppLines = supplementLines(
-      advice: supps,
-      chosen: chosenSupps,
-      own: ((_choices['other_supplements'] as List?) ?? const []).cast<String>(),
-      scoops: scoops,
-      plant: excluded.contains('dairy'),
-    );
-    final short = protein - shown.protein;
-    // Everything that is not a meal sits in one place under the meals; a missed target is also said at the top.
-    final notes = [
-      if (!within && swaps.isEmpty) ...[...plan.check.issues, ...plan.check.options],
-      if (!within && swaps.isNotEmpty)
-        'With your swaps this day comes to ${shown.kcal.round()} kcal and ${shown.protein.round()} g protein. Swap a meal back to land on your targets.',
-      ...plan.check.guidance,
-      if (within && short > protein * 0.05)
-        'Food in this plan gives ${shown.protein.round()} g of your ${protein.round()} g protein. '
-            '${supps.any((x) => (x['name'] as String).toLowerCase().contains('protein')) ? 'The protein powder in your plan can cover the last ${short.round()} g.' : 'A slightly bigger portion of the protein foods would add about ${short.round()} g, but it may take the day over your calorie target.'}',
-      if (training != null) training.note,
-      if (dayOilGrams(shown) > 0) dayOilLabel(shown),
-      ?kitchenNote(have, cookTime, messMeals),
-      if (conditions.isNotEmpty)
-        'You told Build my plate about ${conditions.map((k) => _conditionNames[k] ?? k).join(', ').toLowerCase()}. '
-            'This plan is not adjusted for ${conditions.length == 1 ? 'it' : 'them'}: show it to your doctor or a registered dietitian before you follow it.',
-    ];
-    return _Page(
-      eyebrow: 'DIET  ·  YOUR PLATE',
-      title: 'Your plate',
-      subtitle: 'Your meals in household servings. Swap any meal you do not fancy; tap one for grams.',
-      children: [
-        Text('${shown.kcal.round()} kcal  ·  ${shown.protein.round()} g protein', style: monoNumber(context, size: 22)),
-        const SizedBox(height: 2),
-        Text('Your target: ${kcal.round()} kcal and ${protein.round()} g protein a day', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        if (!within)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text('This day misses your targets. See the notes below the meals.', style: t.bodyMedium?.copyWith(color: c.tertiary)),
-          ),
-        const SizedBox(height: 14),
-        // Day picker: each day rotates the foods so the week does not repeat.
-        SizedBox(
-          height: 44,
-          child: ListView(scrollDirection: Axis.horizontal, children: [
-            for (var d = 0; d < 7; d++)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
-                  label: Text(_days[d]),
-                  selected: _day == d,
-                  onSelected: (_) {
-                    HapticFeedback.selectionClick();
-                    setState(() => _day = d);
-                  },
-                ),
-              ),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        PlateInfoCard(title: dayKind.title, lines: [for (final l in dayKind.lines) (name: null, text: l)]),
-        const SizedBox(height: 10),
-        for (final (mi, m) in (training?.meals ?? meals).indexed) ...[
-          PlateMealCard(
-            meal: m,
-            tag: switch ([
-              if (training != null && mi == training.pre) 'PRE-WORKOUT',
-              if (training != null && mi == training.post) 'POST-WORKOUT',
-              if (messMeals.contains(_messKeyOf(m.name))) 'FROM THE MESS',
-            ]) {
-              [] => null,
-              final tags => tags.join('  ·  '),
-            },
-            notes: [
-              if (messMeals.contains(_messKeyOf(m.name)))
-                'Take the closest items at the mess. Short on protein? Add an extra serving of ${messProteinHint(excluded, custom)} if served.'
-              else
-                ?prepNote(m, have),
-              if (training != null && mi == training.pre) 'Eat this before you train. It is part of your day\'s food, not extra.',
-              if (training != null && mi == training.post) 'Eat this after you train: it brings your protein. It is part of your day\'s food, not extra.',
-            ],
-            // The list can hold an added "Before training" fruit, so the plan's own meal is found by name; that fruit has no swap.
-            onSwap: meals.any((x) => x.name == m.name) ? () => _swap(key, days, meals.indexWhere((x) => x.name == m.name)) : null,
-            onAte: today ? () => _ate(m) : null,
-            logged: today && logged.contains(m.name),
-          ),
-          const SizedBox(height: 10),
-        ],
-        if (suppLines.isNotEmpty) ...[
-          PlateInfoCard(title: 'SUPPLEMENTS', lines: [for (final l in suppLines) (name: l.name, text: l.how)]),
-          const SizedBox(height: 10),
-        ],
-        const PlateKey(),
-        const SizedBox(height: 14),
-        _PlateChoices(choices: _choices, onTap: _openBuilder),
-        if (notes.isNotEmpty)
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-              initiallyExpanded: !within,
-              title: Text('NOTES FOR THIS DAY  ·  ${notes.length}', style: monoLabel(context)),
-              childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final n in notes) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(n, style: t.bodyMedium))],
-            ),
-          ),
-        Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-            title: Text('TARGETS, SUPPLEMENTS AND PROTEIN FOODS', style: monoLabel(context)),
-            childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            children: _fuelDetails(context, widget.data.plan, widget.data.proteins),
-          ),
-        ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: () => openCoach(context, prompt: 'Help me cook today\'s Levlofit meal plan. Suggest simple Indian recipes using these foods and amounts.'),
-          icon: const Icon(LvIcons.sparkle, size: 18),
-          label: const Text('Recipes for today with Levlofit AI'),
-        ),
-        const SizedBox(height: 12),
-        FoodCredit(
-            trail: 'Cooking oil: ICMR-NIN Dietary Guidelines for Indians 2024 (27 g at 2000 kcal), scaled to your energy by Levlofit. '
-                'Packaged cereals vary by brand: your pack\'s label is exact. Swap like for like and the totals stay close.',
-            style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-      ],
-    );
-  }
-
-  // Swaps and Ate it marks live on this phone (conveniences, not part of the plan): swaps per weekday for the
-  // current week's inputs, so a rebuilt plan starts clean; Ate it marks per date (the diary holds the food itself).
-  String get _swapsKey => 'diet_swaps:${supabase.auth.currentUser?.id}';
-  String get _loggedKey => 'diet_logged:${supabase.auth.currentUser?.id}';
-
-  /// Meal index -> the weekday it is taken from, for [day] of the week built as [week].
-  Map<int, int> _swapsFor(String week, int day) {
-    final saved = prefs.getStringList(_swapsKey) ?? const [];
-    if (saved.isEmpty || saved.first != week) return {};
-    return {
-      for (final s in saved.skip(1))
-        if (s.split(':') case [final d, final mi, final src] when int.tryParse(d) == day) int.parse(mi): int.parse(src),
-    };
-  }
-
-  /// The next weekday whose version of meal [mi] differs from the one shown; the day's own meal again after a turn.
-  void _swap(String week, List<DayPlan> days, int mi) {
-    final swaps = _swapsFor(week, _day);
-    String title(int d) => days[d].meals.length > mi ? mealTitle(days[d].meals[mi]) : '';
-    final shown = title(swaps[mi] ?? _day);
-    var src = swaps[mi] ?? _day;
-    for (var k = 0; k < 7; k++) {
-      src = (src + 1) % 7;
-      if (title(src).isNotEmpty && title(src) != shown) break;
-    }
-    src == _day ? swaps.remove(mi) : swaps[mi] = src;
-    final saved = prefs.getStringList(_swapsKey) ?? const [];
-    final others = saved.isNotEmpty && saved.first == week ? saved.skip(1).where((s) => !s.startsWith('$_day:')) : const <String>[];
-    setState(() {});
-    unawaited(prefs.setStringList(_swapsKey, [week, ...others, for (final e in swaps.entries) '$_day:${e.key}:${e.value}']));
-  }
-
-  /// Meal names logged with Ate it today.
-  Set<String> _loggedToday() {
-    final prefix = '${isoDay(DateTime.now())}|';
-    return {for (final s in prefs.getStringList(_loggedKey) ?? const <String>[]) if (s.startsWith(prefix)) s.substring(prefix.length)};
-  }
-
-  /// Ate it: the meal's foods go into today's diary in one insert (all or none), as the diary's own rows.
-  Future<void> _ate(PlanMeal m) async {
-    final meal = _messKeyOf(m.name);
-    final rows = diaryItems(m, (c) => _rowCodes[c] ?? c);
-    if (meal == null || rows.isEmpty) return;
-    try {
-      final day = isoDay(DateTime.now());
-      await supabase.from('food_log').insert([for (final (code, grams) in rows) {'day': day, 'meal': meal, 'food_code': code, 'grams': grams}]);
-      HapticFeedback.lightImpact();
-      final kept = (prefs.getStringList(_loggedKey) ?? const <String>[]).where((s) => s.startsWith('$day|'));
-      await prefs.setStringList(_loggedKey, [...kept, '$day|${m.name}']);
-      if (!mounted) return;
-      setState(() {});
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${m.name} is in your food diary.${m.items.any((i) => i.unit == 'scoop') ? ' Log the shake from its label.' : ''}')));
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not log that meal. Nothing was added.')));
-    }
-  }
-}
-
-/// The plate choices in one line, with the way into Build my plate.
-class _PlateChoices extends StatelessWidget {
-  const _PlateChoices({required this.choices, required this.onTap});
-  final _Json choices;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = Theme.of(context).colorScheme;
-    String pick(List<(String, String, String)> options, Object? v) => options.where((o) => o.$1 == v).firstOrNull?.$2 ?? '';
-    final line = [
-      regionLabel(choices['cuisine_region'] as String?),
-      _dietNames[choices['diet_type']] ?? '',
-      choices['budget_tier'] == 'custom' && choices['budget_max_inr'] != null
-          ? rupeesAMonth(monthlyFromDaily(choices['budget_max_inr'] as int))
-          : pick(budgetOptions, choices['budget_tier']),
-      '${_paceNames[choices['diet_pace'] ?? 'balanced']} pace',
-    ].where((s) => s.isNotEmpty).join('  ·  ');
-    return _Tile(
-      onTap: onTap,
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('BUILD MY PLATE', style: monoLabel(context)),
-            const SizedBox(height: 4),
-            Text(line, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-          ]),
-        ),
-        Icon(LvIcons.pencilSimple, size: 18, color: c.onSurfaceVariant),
-      ]),
-    );
-  }
-}
-
-// Before B2 these lived only on the phone; now they are read once, moved to dietary_profiles and removed.
-String get _scoopsKey => 'whey_scoops:${supabase.auth.currentUser?.id}';
-String get _conditionsKey => 'plate_conditions:${supabase.auth.currentUser?.id}';
-
-/// Build my plate conditions that change the plan itself (plan engine 3.3); the others only add a doctor note.
-const planConditions = {'kidney', 'pregnancy'};
-
-typedef PlateChoices = ({List<String> conditions, int scoops, bool fromPhone});
-
-/// Build my plate's health conditions and shake scoops: the account's (dietary_profiles, B2) when it has any, else the
-/// ones this phone kept before B2 (fromPhone: they still need moving to the account). Unknown values are dropped,
-/// scoops kept to 0 to 3, as the database allows.
-PlateChoices plateChoices(Map<String, dynamic> account, {List<String>? localConditions, int? localScoops}) {
-  List<String> known(Iterable<Object?> xs) => [for (final x in xs) if (_conditionNames.containsKey(x)) x as String];
-  final conditions = known((account['health_conditions'] as List?) ?? const []);
-  final scoops = (account['whey_scoops'] as int?) ?? 0;
-  final phone = known(localConditions ?? const []);
-  final phoneScoops = (localScoops ?? 0).clamp(0, 3);
-  final useAccount = conditions.isNotEmpty || scoops > 0 || (phone.isEmpty && phoneScoops == 0);
-  return useAccount
-      ? (conditions: conditions, scoops: scoops.clamp(0, 3), fromPhone: false)
-      : (conditions: phone, scoops: phoneScoops, fromPhone: true);
-}
-
-/// Health step of Build my plate. Lactose and gluten change the food list (dietary_profiles.restrictions); the
-/// others are not diets Levlofit can plan without a clinician, so the plan shows a see-your-doctor note instead.
-const _foodConditions = [
-  ('lactose', 'Milk allergy or lactose intolerance', 'No milk, paneer, curd, ghee or whey; a protein shake becomes plant protein'),
-  ('gluten', 'Gluten intolerance', 'Wheat is left out: rice, millets, idli and dosa instead'),
-];
-const _conditionNames = {
-  'diabetes': 'Diabetes',
-  'pcos': 'PCOD or PCOS',
-  'thyroid': 'A thyroid condition',
-  'hypertension': 'High blood pressure',
-  'cholesterol': 'High cholesterol',
-  'kidney': 'Kidney disease',
-  'ibs': 'IBS or gut problems',
-  'pregnancy': 'Pregnancy',
-};
-
-const _dietNames = {'vegetarian': 'Vegetarian', 'eggitarian': 'Eggitarian', 'non_vegetarian': 'Non-vegetarian', 'vegan': 'Vegan'};
-const _paceNames = {'easy': 'Easy', 'balanced': 'Balanced', 'hard': 'Hard'};
-const _paceOptions = [
-  ('easy', 'Easy', 'A small daily gap or surplus. Slowest, and the easiest to keep up.'),
-  ('balanced', 'Balanced', 'The usual pace for most people.'),
-  ('hard', 'Hard', 'A bigger gap or surplus. Faster, harder to sustain; for short phases.'),
-];
-
-/// Build my plate: three short steps (budget; diet and region; health, protein powder and pace), then the plan is
-/// rebuilt. Pops true when the choices were saved.
-class _BuildMyPlate extends StatefulWidget {
-  const _BuildMyPlate({required this.data, required this.choices});
-  final _Data data;
-  final _Json choices;
-
-  @override
-  State<_BuildMyPlate> createState() => _BuildMyPlateState();
-}
-
-class _BuildMyPlateState extends State<_BuildMyPlate> {
-  late final _Json _d = {
-    'cuisine_region': widget.choices['cuisine_region'] ?? 'any',
-    'diet_type': widget.choices['diet_type'],
-    'budget_tier': widget.choices['budget_tier'],
-    'diet_pace': widget.choices['diet_pace'] ?? 'balanced',
-  };
-  late final Set<String> _restrictions = {...((widget.choices['restrictions'] as List?) ?? const []).cast<String>()};
-  late final Set<String> _conditions = {...((widget.choices['health_conditions'] as List?) ?? const []).cast<String>()};
-  late final _chosenSupps = {...((widget.choices['supplements'] as List?) ?? const []).cast<String>()};
-  late final _own = [...((widget.choices['other_supplements'] as List?) ?? const []).cast<String>()];
-  final _ownInput = TextEditingController();
-  // Starts where the Diet tab is: protein powder chosen at sign-up shows as its scoop, so saving here cannot lose it.
-  late int _scoops = effectiveScoops(
-      saved: widget.choices['whey_scoops'] as int? ?? 0,
-      supplements: _chosenSupps.toList(),
-      conditions: ((widget.choices['health_conditions'] as List?) ?? const []).cast<String>());
-  late final _monthly = TextEditingController(
-      text: widget.choices['budget_max_inr'] == null ? '' : '${monthlyFromDaily(widget.choices['budget_max_inr'] as int)}');
-  int _step = 0;
-  bool _saving = false;
-  String? _error;
-
-  int? get _ownMonthly => int.tryParse(_monthly.text.trim());
-
-  @override
-  void dispose() {
-    _monthly.dispose();
-    _ownInput.dispose();
-    super.dispose();
-  }
-
-  void _addOwn() {
-    final v = _ownInput.text.trim();
-    if (v.length < 2 || _own.length >= 10) return;
-    setState(() {
-      if (!_own.any((o) => o.toLowerCase() == v.toLowerCase())) _own.add(v);
-      _ownInput.clear();
-    });
-  }
-
-  static const _titles = ['Your food budget', 'How you eat', 'Anything else?'];
-
-  bool get _ready => switch (_step) {
-        0 => _d['budget_tier'] != null && (_d['budget_tier'] != 'custom' || (_ownMonthly ?? 0) >= 900),
-        1 => _d['diet_type'] != null,
-        _ => true,
-      };
-
-  Future<void> _build() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    var saved = false;
-    try {
-      final supps = {..._chosenSupps};
-      _scoops > 0 ? supps.add('protein_powder') : supps.remove('protein_powder');
-      await supabase.from('dietary_profiles').update({
-        ..._d,
-        'budget_min_inr': null,
-        'budget_max_inr': _d['budget_tier'] == 'custom' ? dailyFromMonthly(_ownMonthly!) : null,
-        'restrictions': _restrictions.toList(),
-        'supplements': supps.toList(),
-        'other_supplements': _own,
-        'health_conditions': _conditions.toList(),
-        'whey_scoops': _scoops,
-      }).eq('user_id', supabase.auth.currentUser!.id);
-      await prefs.remove(_scoopsKey); // the account holds them now (B2)
-      await prefs.remove(_conditionsKey);
-      saved = true;
-      await supabase.functions.invoke('generate-plan');
-      HapticFeedback.heavyImpact();
-      if (mounted) Navigator.pop(context, true);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = saved
-            ? 'Your choices are saved, but your plan could not be rebuilt. Try again.'
-            : 'Could not save. Check your connection and try again.');
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  List<Widget> _tiles(String key, List<(String, String, String)> options) => [
-        for (final (k, title, sub) in options) ...[
-          key == 'cuisine_region'
-              ? ChoiceTile(title: title, subtitle: sub, selected: regionSelected(_d[key] as String?, k), onTap: () => setState(() => _d[key] = toggleRegion(_d[key] as String?, k)))
-              : ChoiceTile(title: title, subtitle: sub, selected: _d[key] == k, onTap: () => setState(() => _d[key] = k)),
-          const SizedBox(height: 10),
-        ],
-      ];
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = Theme.of(context).colorScheme;
-    final food = widget.data.plan['nutrition'] as _Json;
-    final last = _step == _titles.length - 1;
-    final body = switch (_step) {
-      0 => [
-          Text('Your plan is ${(food['energyKcal'] as num).round()} kcal and ${(food['proteinG'] as num).round()} g protein a day, '
-              'from your profile. Pick what you spend on food.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          const SizedBox(height: 14),
-          ..._tiles('budget_tier', [...budgetOptions, ('custom', 'My own amount', 'Enter what you spend on food in a month')]),
-          if (_d['budget_tier'] == 'custom')
-            TextField(
-              controller: _monthly,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Food budget for a month', prefixText: 'Rs ', suffixText: 'a month', helperText: 'At least Rs 900'),
-            ),
-        ],
-      1 => [
-          ..._tiles('diet_type', [for (final MapEntry(:key, :value) in _dietNames.entries) (key, value, switch (key) {
-            'vegetarian' => 'Dairy, no egg, meat or fish',
-            'eggitarian' => 'Vegetarian plus eggs',
-            'vegan' => 'No animal products',
-            _ => 'Chicken, fish and eggs',
-          })]),
-          const SizedBox(height: 8),
-          Text('FOOD FROM', style: monoLabel(context)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (k, title, _) in regionOptions)
-              ChoiceChip(
-                label: Text(title),
-                selected: regionSelected(_d['cuisine_region'] as String?, k),
-                onSelected: (_) => setState(() => _d['cuisine_region'] = toggleRegion(_d['cuisine_region'] as String?, k)),
-              ),
-          ]),
-          const SizedBox(height: 6),
-          Text('Pick more than one to mix them.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        ],
-      _ => [
-          Text('All optional.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          const SizedBox(height: 14),
-          Text('HEALTH', style: monoLabel(context)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (k, title, _) in _foodConditions)
-              FilterChip(
-                label: Text(title),
-                selected: _restrictions.contains(k),
-                onSelected: (on) => setState(() => on ? _restrictions.add(k) : _restrictions.remove(k)),
-              ),
-            for (final MapEntry(key: k, value: title) in _conditionNames.entries)
-              FilterChip(
-                label: Text(title),
-                selected: _conditions.contains(k),
-                onSelected: (on) => setState(() => on ? _conditions.add(k) : _conditions.remove(k)),
-              ),
-          ]),
-          const SizedBox(height: 6),
-          Text('Milk and gluten change your food. The others add a note to check the plan with your doctor.',
-              style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          const SizedBox(height: 20),
-          Text('PROTEIN POWDER A DAY', style: monoLabel(context)),
-          const SizedBox(height: 8),
-          SegmentedButton<int>(
-            showSelectedIcon: false,
-            segments: const [ButtonSegment(value: 0, label: Text('None')), ButtonSegment(value: 1, label: Text('1 scoop')), ButtonSegment(value: 2, label: Text('2')), ButtonSegment(value: 3, label: Text('3'))],
-            selected: {_scoops},
-            onSelectionChanged: (s) => setState(() => _scoops = s.first),
-          ),
-          const SizedBox(height: 6),
-          Text('Added after training on training days, otherwise to your evening snack, with meals planned around it. '
-              'A typical 30 g scoop: 120 kcal and 24 g protein; check your tub\'s label.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          const SizedBox(height: 20),
-          Text('OTHER SUPPLEMENTS', style: monoLabel(context)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            FilterChip(
-              label: const Text('Creatine'),
-              selected: _chosenSupps.contains('creatine'),
-              onSelected: (on) => setState(() => on ? _chosenSupps.add('creatine') : _chosenSupps.remove('creatine')),
-            ),
-            for (final o in _own)
-              InputChip(label: Text(o), onDeleted: () => setState(() => _own.remove(o)), deleteButtonTooltipMessage: 'Remove $o'),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _ownInput,
-                maxLength: 40,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.done,
-                enabled: _own.length < 10,
-                onSubmitted: (_) => _addOwn(),
-                decoration: const InputDecoration(hintText: 'Add your own, e.g. vitamin D, fish oil', counterText: ''),
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(height: 48, child: OutlinedButton(onPressed: _addOwn, child: const Text('Add'))),
-          ]),
-          const SizedBox(height: 6),
-          Text('Your own are listed on your plate. Levlofit does not check them or count them in your targets.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          const SizedBox(height: 20),
-          Text('PACE', style: monoLabel(context)),
-          const SizedBox(height: 8),
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: [for (final (k, title, _) in _paceOptions) ButtonSegment(value: k, label: Text(title))],
-            selected: {_d['diet_pace'] as String},
-            onSelectionChanged: (s) => setState(() => _d['diet_pace'] = s.first),
-          ),
-          const SizedBox(height: 6),
-          Text(_paceOptions.firstWhere((o) => o.$1 == _d['diet_pace'], orElse: () => _paceOptions[1]).$3, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        ],
-    };
-    return Scaffold(
-      appBar: AppBar(title: const Text('Build my plate')),
-      body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(24, 8, 24, 32), children: [
-          Text('STEP ${_step + 1} OF ${_titles.length}', style: monoLabel(context).copyWith(color: c.tertiary)),
-          const SizedBox(height: 6),
-          LinearProgressIndicator(value: (_step + 1) / _titles.length, minHeight: 3),
-          const SizedBox(height: 18),
-          Text(_titles[_step], style: t.headlineSmall),
-          const SizedBox(height: 14),
-          ...body,
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorLine(_error!)),
-          const SizedBox(height: 18),
-          Row(children: [
-            if (_step > 0) ...[
-              OutlinedButton(onPressed: _saving ? null : () => setState(() => _step--), child: const Text('Back')),
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: FilledButton(
-                onPressed: !_ready || _saving ? null : (last ? _build : () => setState(() => _step++)),
-                child: Text(_saving ? 'Building your plate...' : (last ? 'Build my 7-day plate' : 'Next')),
-              ),
-            ),
-          ]),
-        ]),
-      ),
-    );
-  }
-}
-
-/// The mess_meals key of a planner meal name.
-String? _messKeyOf(String meal) => switch (meal) { 'Breakfast' => 'breakfast', 'Lunch' => 'lunch', 'Evening snack' => 'snack', 'Dinner' => 'dinner', _ => null };
-
-// ---------------------------------------------------------------- calendar
-
-const _monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-/// What happened on one day, from every source the calendar shows.
-class _DayRecord {
-  bool trained = false;
-  _Json? body; // body_metrics row
-  int photos = 0;
-}
-
-enum _Mark { training, body, photo }
-
-class _CalendarScreen extends StatefulWidget {
-  const _CalendarScreen({required this.plan});
-  final _Json plan;
-
-  @override
-  State<_CalendarScreen> createState() => _CalendarScreenState();
-}
-
-class _CalendarScreenState extends State<_CalendarScreen> {
-  DateTime _anchor = _day(DateTime.now()); // any day inside the shown month or week
-  bool _week = false;
-  final _shown = {..._Mark.values}; // the legend is the filter
-  Map<DateTime, _DayRecord> _records = {};
-  bool _loading = true;
-  int _dir = 1;
-  late final _dayGoal = _schedule(widget.plan);
-
-  String get _uid => supabase.auth.currentUser!.id;
-
-  (DateTime, DateTime) get _range {
-    if (_week) {
-      final m = _monday(_anchor);
-      return (m, m.add(const Duration(days: 7)));
-    }
-    return (DateTime(_anchor.year, _anchor.month), DateTime(_anchor.year, _anchor.month + 1));
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
-
-  int _fetchSeq = 0; // only the latest month's answer is shown, however the replies arrive
-
-  Future<void> _fetch() async {
-    final n = ++_fetchSeq;
-    setState(() => _loading = true);
-    final (from, to) = _range;
-    try {
-      final [logs, body, photos] = await Future.wait([
-        supabase.from('workout_logs').select('performed_on').eq('user_id', _uid).gte('performed_on', _iso(from)).lt('performed_on', _iso(to)),
-        supabase.from('body_metrics').select().eq('user_id', _uid).gte('measured_on', _iso(from)).lt('measured_on', _iso(to)),
-        supabase.from('progress_photos').select('taken_on').eq('user_id', _uid).gte('taken_on', _iso(from)).lt('taken_on', _iso(to)),
-      ]);
-      final records = <DateTime, _DayRecord>{};
-      _DayRecord at(String iso) => records.putIfAbsent(DateTime.parse(iso), _DayRecord.new);
-      for (final r in logs) {
-        at(r['performed_on'] as String).trained = true;
-      }
-      for (final r in body) {
-        at(r['measured_on'] as String).body = r;
-      }
-      for (final r in photos) {
-        at(r['taken_on'] as String).photos++;
-      }
-      if (n != _fetchSeq) return; // a newer month was asked for meanwhile
-      _records = records;
-    } catch (_) {
-      if (n != _fetchSeq) return;
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not load the calendar. Check your connection.')));
-    }
-    if (mounted) setState(() => _loading = false);
-  }
-
-  void _shift(int n) {
-    HapticFeedback.selectionClick();
-    setState(() {
-      _dir = n;
-      _anchor = _week ? _anchor.add(Duration(days: 7 * n)) : DateTime(_anchor.year, _anchor.month + n);
-    });
-    _fetch();
-  }
-
-  void _today() {
-    final today = _day(DateTime.now());
-    setState(() {
-      _dir = _anchor.isBefore(today) ? 1 : -1;
-      _anchor = today;
-    });
-    _fetch();
-  }
-
-  /// Logs or removes training on a past day (or today). The future cannot be logged.
-  Future<void> _toggle(DateTime day) async {
-    final done = _records[day]?.trained ?? false;
-    HapticFeedback.mediumImpact();
-    try {
-      if (done) {
-        await supabase.from('workout_logs').delete().eq('user_id', _uid).eq('performed_on', _iso(day));
-      } else {
-        final goal = _dayGoal[day.weekday] ?? (widget.plan['goals'] as List).first as _Json;
-        // A day already logged from the dashboard is not logged twice.
-        final existing = await supabase.from('workout_logs').select('id').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1);
-        if (existing.isEmpty) await supabase.from('workout_logs').insert({'user_id': _uid, 'performed_on': _iso(day), 'goal': goal['goal']});
-      }
-      if (mounted) setState(() => _records.putIfAbsent(day, _DayRecord.new).trained = !done);
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
-    }
-  }
-
-  /// Effort (1-10) and pain for a logged day, prefilled with what was saved. Same fields the post-session sheet writes.
-  Future<void> _editHowItWent(DateTime day) async {
-    try {
-      final row = await supabase.from('workout_logs').select('rpe, notes, duration_min').eq('user_id', _uid).eq('performed_on', _iso(day)).limit(1).maybeSingle();
-      if (!mounted) return;
-      final answer = await showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(
-        context: context,
-        isScrollControlled: true,
-        builder: (sheet) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
-          child: HowItWentSheet(rpe: row?['rpe'] as int?, pain: painFromNotes(row?['notes'] as String?), minutes: row?['duration_min'] as int?, askMinutes: true),
-        ),
-      );
-      if (answer == null) return;
-      await supabase
-          .from('workout_logs')
-          .update({'rpe': answer.rpe, 'notes': answer.pain == null ? null : painNote(answer.pain!), 'duration_min': answer.minutes})
-          .eq('user_id', _uid)
-          .eq('performed_on', _iso(day));
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved.')));
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
-    }
-  }
-
-  Set<_Mark> _marks(DateTime d) {
-    final r = _records[d];
-    if (r == null) return const {};
-    return {if (r.trained) _Mark.training, if (r.body != null) _Mark.body, if (r.photos > 0) _Mark.photo}.intersection(_shown);
-  }
-
-  Color _markColor(ColorScheme c, _Mark m) => switch (m) {
-        _Mark.training => c.primary,
-        _Mark.body => c.onSurface,
-        _Mark.photo => const Color(0xFFFFB27A),
-      };
-
-  void _openDay(DateTime day) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final future = day.isAfter(_day(DateTime.now()));
-    final planned = _dayGoal[day.weekday];
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheet) => StatefulBuilder(
-        builder: (sheet, setSheet) {
-          final r = _records[day];
-          final body = r?.body;
-          final measures = [
-            if (body?['weight_kg'] != null) ('Weight', '${body!['weight_kg']} kg'),
-            if (body?['body_fat_pct'] != null) ('Body fat', '${body!['body_fat_pct']} %'),
-            for (final (k, label) in _measureFields)
-              if (body?[k] != null) (label, '${body![k]} cm'),
-          ];
-          final trained = r?.trained ?? false;
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_days[day.weekday - 1], style: monoLabel(context)),
-                const SizedBox(height: 4),
-                Text('${day.day} ${_monthNames[day.month - 1]} ${day.year}', style: t.titleLarge),
-                const SizedBox(height: 16),
-                Row(children: [
-                  Container(width: 10, height: 10, decoration: BoxDecoration(color: trained ? c.primary : c.outline, shape: BoxShape.circle)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      trained ? 'Training logged' : (planned != null ? 'Planned: ${planned['name'] ?? planned['goal']}' : 'Rest day'),
-                      style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  if (!future)
-                    TextButton(
-                      onPressed: () async {
-                        await _toggle(day);
-                        setSheet(() {});
-                      },
-                      child: Text(trained ? 'Remove' : 'Log it'),
-                    ),
-                ]),
-                if (trained) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => _editHowItWent(day), icon: const Icon(LvIcons.pencilSimple, size: 16), label: const Text('Edit length, effort and pain'))),
-                if (measures.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text('BODY', style: monoLabel(context)),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 18, runSpacing: 6, children: [
-                    for (final (label, v) in measures)
-                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(label, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                        Text(v, style: monoNumber(context, size: 16)),
-                      ]),
-                  ]),
-                ],
-                if ((r?.photos ?? 0) > 0) ...[
-                  const SizedBox(height: 12),
-                  Text('${r!.photos} progress photo${r.photos == 1 ? '' : 's'}. See them on Progress.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-                ],
-              ]),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final today = _day(DateTime.now());
-    final (from, to) = _range;
-    final last = to.subtract(const Duration(days: 1));
-    final training = _records.values.where((r) => r.trained).length;
-    final label = _week ? '${from.day} ${_months[from.month - 1]} to ${last.day} ${_months[last.month - 1]}' : '${_monthNames[_anchor.month - 1]} ${_anchor.year}';
-    return _Page(
-      eyebrow: 'CALENDAR',
-      title: 'Where you are',
-      subtitle: 'Every day you trained, weighed in, measured or took a photo. Tap a day for details.',
-      children: [
-        SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('Month')), ButtonSegment(value: true, label: Text('Week'))],
-          selected: {_week},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) {
-            HapticFeedback.selectionClick();
-            setState(() => _week = s.first);
-            _fetch();
-          },
-        ),
-        const SizedBox(height: 14),
-        _Tile(
-          child: Column(children: [
-            Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, style: t.titleMedium),
-                  Text(_loading ? ' ' : '$training SESSION${training == 1 ? '' : 'S'}', style: monoLabel(context).copyWith(fontSize: 10, color: c.tertiary)),
-                ]),
-              ),
-              IconButton(tooltip: 'Previous', onPressed: () => _shift(-1), icon: const Icon(LvIcons.caretLeft, size: 20)),
-              TextButton(onPressed: _today, child: const Text('Today')),
-              IconButton(tooltip: 'Next', onPressed: () => _shift(1), icon: const Icon(LvIcons.caretRight, size: 20)),
-            ]),
-            const SizedBox(height: 12),
-            AnimatedSwitcher(
-              duration: motion(context, 360),
-              switchInCurve: spring,
-              transitionBuilder: (child, a) => FadeTransition(
-                opacity: a,
-                child: SlideTransition(position: Tween(begin: Offset(0.08 * _dir, 0), end: Offset.zero).animate(a), child: child),
-              ),
-              child: KeyedSubtree(key: ValueKey('$_week $from'), child: _week ? _weekList(context, from, today) : _monthGrid(context, from, today)),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        // The legend is the filter: tap to show or hide a source.
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final (m, text) in [(_Mark.training, 'Training'), (_Mark.body, 'Weight and tape'), (_Mark.photo, 'Photos')])
-            FilterChip(
-              selected: _shown.contains(m),
-              showCheckmark: false,
-              avatar: Container(width: 10, height: 10, decoration: BoxDecoration(color: _markColor(c, m), shape: BoxShape.circle)),
-              label: Text(text),
-              onSelected: (on) => setState(() => on ? _shown.add(m) : _shown.remove(m)),
-            ),
-        ]),
-        const SizedBox(height: 10),
-        Text('Ringed days are planned sessions. Train on any day; every logged day counts.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-      ],
-    );
-  }
-
-  Widget _dots(ColorScheme c, Set<_Mark> marks, {double size = 5}) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final m in marks)
-          Container(width: size, height: size, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(color: _markColor(c, m), shape: BoxShape.circle)),
-      ]);
-
-  Widget _monthGrid(BuildContext context, DateTime first, DateTime today) {
-    final c = Theme.of(context).colorScheme;
-    final lead = first.weekday - 1;
-    final days = DateTime(first.year, first.month + 1, 0).day;
-    return Column(children: [
-      Row(children: [for (final d in _days) Expanded(child: Text(d.substring(0, 1), textAlign: TextAlign.center, style: monoLabel(context)))]),
-      const SizedBox(height: 6),
-      GridView.count(
-        crossAxisCount: 7,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        childAspectRatio: 0.82,
-        children: [
-          for (var i = 0; i < lead; i++) const SizedBox(),
-          for (var n = 1; n <= days; n++)
-            Builder(builder: (context) {
-              final day = DateTime(first.year, first.month, n);
-              final marks = _marks(day);
-              final trained = marks.contains(_Mark.training);
-              final planned = _dayGoal.containsKey(day.weekday) && !day.isBefore(today) && !trained;
-              final isToday = day == today;
-              return Semantics(
-                button: true,
-                label: '$n ${_monthNames[first.month - 1]}${trained ? ', trained' : planned ? ', planned' : ''}',
-                child: InkResponse(
-                  onTap: () => _openDay(day),
-                  radius: 24,
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    AnimatedContainer(
-                      duration: motion(context, 260),
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: trained ? c.primary : Colors.transparent,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: trained ? c.primary : (isToday ? c.onSurface : planned ? c.outline : Colors.transparent), width: isToday ? 1.5 : 1),
-                      ),
-                      child: Text('$n', style: monoNumber(context, size: 13).copyWith(color: trained ? c.onPrimary : (day.isAfter(today) ? c.onSurfaceVariant : c.onSurface))),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(height: 5, child: _dots(c, marks.difference({_Mark.training}))),
-                  ]),
-                ),
-              );
-            }),
+          Text('Built by Levlofit coaching rules from the curriculum level checks. No AI writes your training.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
       ),
-    ]);
-  }
-
-  Widget _weekList(BuildContext context, DateTime monday, DateTime today) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return Column(children: [
-      for (var i = 0; i < 7; i++)
-        Builder(builder: (context) {
-          final day = monday.add(Duration(days: i));
-          final trained = _records[day]?.trained ?? false;
-          final planned = _dayGoal[day.weekday];
-          return InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => _openDay(day),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-              child: Row(children: [
-                SizedBox(
-                  width: 48,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_days[i], style: monoLabel(context).copyWith(color: day == today ? c.tertiary : null)),
-                    Text('${day.day}', style: monoNumber(context, size: 20)),
-                  ]),
-                ),
-                Expanded(
-                  child: Text(
-                    trained ? 'Trained' : (planned != null ? '${planned['name'] ?? planned['goal']}' : 'Rest'),
-                    style: t.bodyLarge?.copyWith(color: !trained && planned == null ? c.onSurfaceVariant : null, fontWeight: trained ? FontWeight.w600 : null),
-                  ),
-                ),
-                _dots(c, _marks(day), size: 8),
-              ]),
-            ),
-          );
-        }),
-    ]);
-  }
-}
-
-// ---------------------------------------------------------------- progress
-
-const _measureFields = [('waist_cm', 'Waist'), ('chest_cm', 'Chest'), ('hips_cm', 'Hips'), ('arm_cm', 'Arm'), ('thigh_cm', 'Thigh'), ('neck_cm', 'Neck')];
-
-typedef _Photo = ({String id, String path, DateTime day, String? url});
-
-/// Least-squares weight trend as % of body weight per week, or null without enough data
-/// (at least 3 weigh-ins spread over 14 days or more).
-@visibleForTesting
-double? weeklyTrendPct(List<({DateTime day, double kg})> points) {
-  if (points.length < 3 || points.last.day.difference(points.first.day).inDays < 14) return null;
-  final x = [for (final p in points) p.day.difference(points.first.day).inDays.toDouble()];
-  final y = [for (final p in points) p.kg];
-  final mx = x.reduce((a, b) => a + b) / x.length, my = y.reduce((a, b) => a + b) / y.length;
-  var num = 0.0, den = 0.0;
-  for (var i = 0; i < x.length; i++) {
-    num += (x[i] - mx) * (y[i] - my);
-    den += (x[i] - mx) * (x[i] - mx);
-  }
-  return den == 0 ? null : num / den * 7 / my * 100;
-}
-
-/// The verdict: is the scale moving the way the plan intends?
-/// Cut 0.5 to 1 % a week (ISSN, Aragon 2017); lean gain 0.25 to 0.5 % a week (Iraki 2019); otherwise steady.
-@visibleForTesting
-({String title, String detail}) verdict(String? weightGoal, double? pct) {
-  if (pct == null) return (title: 'Not enough data yet', detail: 'Weigh in at least 3 times over 2 weeks and the trend appears here.');
-  final rate = '${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(2)} % of body weight a week';
-  return switch (weightGoal) {
-    'cut' || 'lose' => pct > -0.5
-        ? (title: 'Slower than planned', detail: '$rate. A cut aims for 0.5 to 1 %. Check portions and daily steps before eating less.')
-        : pct < -1.0
-            ? (title: 'Faster than planned', detail: '$rate. Faster than 1 % risks muscle. Consider eating a little more.')
-            : (title: 'On track', detail: '$rate, inside the 0.5 to 1 % range for a cut.'),
-    'bulk' || 'gain' => pct < 0.25
-        ? (title: 'Slower than planned', detail: '$rate. A lean gain aims for 0.25 to 0.5 %.')
-        : pct > 0.5
-            ? (title: 'Faster than planned', detail: '$rate. Above 0.5 % adds mostly fat for most people.')
-            : (title: 'On track', detail: '$rate, inside the 0.25 to 0.5 % range for a lean gain.'),
-    _ => pct.abs() <= 0.25
-        ? (title: 'Holding steady', detail: '$rate. Steady weight is the aim; watch strength and the tape.')
-        : (title: pct > 0 ? 'Drifting up' : 'Drifting down', detail: '$rate. More than expected while holding weight.'),
-  };
-}
-
-/// Plan weight change from real weigh-ins (batch B3): the average of the readings in the 7 days up to the newest one,
-/// to 0.1 kg, when it is 2 % or more away from the weight the plan uses; null otherwise. One reading alone moves with
-/// water and food, so a week's average is used. Only weights the plan engine accepts (30 to 250 kg) are proposed.
-double? proposedPlanWeight(num? planKg, List<({DateTime day, double kg})> weighIns) {
-  if (planKg == null || planKg <= 0 || weighIns.isEmpty) return null;
-  final newest = weighIns.map((w) => w.day).reduce((a, b) => a.isAfter(b) ? a : b);
-  final week = [for (final w in weighIns) if (!w.day.isAfter(newest) && newest.difference(w.day).inDays < 7) w.kg];
-  final avg = (week.reduce((a, b) => a + b) / week.length * 10).round() / 10;
-  if (avg < 30 || avg > 250) return null;
-  return (avg - planKg).abs() / planKg >= 0.02 ? avg : null;
-}
-
-/// Asks before the plan changes: true only when the person taps Update plan.
-Future<bool> confirmPlanWeight(BuildContext context, {required num fromKg, required double toKg}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: Text('Update your plan to $toKg kg?'),
-        content: Text('Your weigh-ins this week average $toKg kg; your plan still uses $fromKg kg. Calories, protein and '
-            'your meal plan are worked out from your weight, so updating recalculates them. Nothing else changes.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Not now')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Update plan')),
-        ],
-      ),
-    ) ??
-    false;
-
-class _ProgressScreen extends StatefulWidget {
-  const _ProgressScreen({required this.data, required this.onPlanChanged});
-  final _Data data;
-  final VoidCallback onPlanChanged; // the person confirmed a new plan weight and the plan was rebuilt
-
-  @override
-  State<_ProgressScreen> createState() => _ProgressScreenState();
-}
-
-class _ProgressScreenState extends State<_ProgressScreen> {
-  List<_Json>? _logs;
-  List<_Json> _body = [];
-  List<_Json> _sets = [];
-  Map<DateTime, DayFood>? _food; // logged food per day, last 14 days, for the weekly report; null when the read failed
-  Set<DateTime>? _checkinDays; // same window; null when the read failed
-  List<_Photo> _photos = [];
-  String? _error;
-  bool _uploading = false;
-
-  String get _uid => supabase.auth.currentUser!.id;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
-
-  Future<void> _fetch() async {
-    try {
-      final since = _iso(DateTime.now().subtract(const Duration(days: 15)));
-      // Report-only reads: a failure (or daily_checkins not yet migrated) shows as unknown in the report, not a broken page.
-      // Same entries and food values as the food diary, summed per day (diaryTotals), so the report and diary agree.
-      final foodRead = () async {
-        final rows = await supabase.from('food_log').select('id, day, meal, food_code, packaged_food_id, grams').gte('day', since).limit(500);
-        final entries = [for (final r in rows) (day: DateTime.parse(r['day'] as String), entry: entryFromRow(r))];
-        final foods = await supabaseDiary.foods({for (final e in entries) e.entry.foodCode});
-        return <DateTime, DayFood>{
-          for (final day in {for (final e in entries) e.day})
-            day: () {
-              final t = diaryTotals([for (final e in entries) if (e.day == day) e.entry], foods);
-              return (kcal: t.kcal, protein: t.protein, unknown: t.unknownFoods);
-            }(),
-        };
-      }().then<Map<DateTime, DayFood>?>((r) => r, onError: (_) => null);
-      final checkinRead = supabase.from('daily_checkins').select('day').gte('day', since).limit(20).then<List<_Json>?>((r) => r, onError: (_) => null);
-      final [logs, body, photos, sets] = await Future.wait([
-        supabase.from('workout_logs').select('performed_on, duration_min').eq('user_id', _uid).order('performed_on', ascending: true).limit(2000),
-        supabase.from('body_metrics').select().eq('user_id', _uid).order('measured_on', ascending: true).limit(730),
-        supabase.from('progress_photos').select('id, path, taken_on').eq('user_id', _uid).order('taken_on', ascending: false).limit(60),
-        // Lift sets of the last 12 weeks for the strength card.
-        supabase.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', _uid)
-            .gte('performed_on', _iso(DateTime.now().subtract(const Duration(days: 84)))).limit(2000),
-      ]);
-      final food = await foodRead;
-      final checkins = await checkinRead;
-      // Private bucket: each photo gets a short-lived signed link.
-      final urls = <String, String>{
-        if (photos.isNotEmpty)
-          for (final r in await supabase.storage.from('progress-photos').createSignedUrlsResult([for (final p in photos) p['path'] as String], 3600))
-            if (r case SignedUrlSuccess(:final path, :final signedUrl)) path: signedUrl,
-      };
-      if (!mounted) return;
-      setState(() {
-        _logs = logs;
-        _body = body;
-        _sets = sets;
-        _food = food;
-        _checkinDays = checkins == null ? null : {for (final r in checkins) DateTime.parse(r['day'] as String)};
-        _photos = [
-          for (final p in photos) (id: p['id'] as String, path: p['path'] as String, day: DateTime.parse(p['taken_on'] as String), url: urls[p['path']]),
-        ];
-        _error = null;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Could not load your progress. Check your connection.');
-    }
-  }
-
-  /// Saves only the given columns for that day; other measurements on the same day stay.
-  Future<void> _saveBody(DateTime day, Map<String, num> values) async {
-    try {
-      await supabase.from('body_metrics').upsert({'user_id': _uid, 'measured_on': _iso(day), ...values}, onConflict: 'user_id,measured_on');
-      HapticFeedback.mediumImpact();
-      await _fetch();
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check the numbers and your connection.')));
-      return;
-    }
-    if (values.containsKey('weight_kg')) await _offerPlanWeight();
-  }
-
-  /// After a weigh-in: propose the week's average as the plan weight; the plan changes only when the person confirms.
-  Future<void> _offerPlanWeight() async {
-    final planKg = widget.data.profile['weight_kg'] as num?;
-    final to = proposedPlanWeight(planKg, [
-      for (final b in _body)
-        if (b['weight_kg'] != null) (day: DateTime.parse(b['measured_on'] as String), kg: (b['weight_kg'] as num).toDouble()),
-    ]);
-    if (to == null || !mounted || !await confirmPlanWeight(context, fromKg: planKg!, toKg: to)) return;
-    var saved = false;
-    try {
-      await supabase.from('profiles').update({'weight_kg': to}).eq('id', _uid);
-      saved = true;
-      await supabase.functions.invoke('generate-plan');
-      widget.onPlanChanged();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Plan updated for $to kg.')));
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(saved
-              ? 'Your weight is saved, but the plan could not be rebuilt. Save your details in Profile to retry.'
-              : 'Could not update your plan. Check your connection.'),
-        ));
-      }
-    }
-  }
-
-  Future<void> _logBody({required bool tape}) async {
-    final fields = tape ? _measureFields : const [('weight_kg', 'Weight, kg'), ('body_fat_pct', 'Body fat %, only from a real measurement')];
-    final lastWeight = _body.lastWhere((b) => b['weight_kg'] != null, orElse: () => const {})['weight_kg'];
-    // Every field starts empty: a pre-filled last weight would be saved as a new reading when only body fat is logged.
-    final controllers = {for (final (k, _) in fields) k: TextEditingController()};
-    var day = _day(DateTime.now());
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheet) => StatefulBuilder(
-        builder: (sheet, setSheet) {
-          final t = Theme.of(sheet).textTheme;
-          return Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tape ? 'MEASUREMENTS' : 'WEIGH-IN', style: monoLabel(sheet)),
-                  const SizedBox(height: 6),
-                  Text(tape ? 'Log measurements' : 'Log your weight', style: t.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(
-                    tape
-                        ? 'Centimetres. Same tape, same spot, same time of day, every 2 to 4 weeks. Fill only what you measured.'
-                        : 'Same time of day, before food. One reading means little; the trend over weeks matters.',
-                    style: t.bodySmall?.copyWith(color: Theme.of(sheet).colorScheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await showDatePicker(context: sheet, initialDate: day, firstDate: DateTime(2020), lastDate: _day(DateTime.now()));
-                      if (picked != null) setSheet(() => day = picked);
-                    },
-                    icon: const Icon(LvIcons.calendarBlank, size: 18),
-                    label: Text(day == _day(DateTime.now()) ? 'Today' : '${day.day} ${_months[day.month - 1]} ${day.year}'),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(spacing: 12, runSpacing: 12, children: [
-                    for (final (k, label) in fields)
-                      SizedBox(
-                        width: tape ? 150 : double.infinity,
-                        child: TextField(
-                          controller: controllers[k],
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}(\.\d?)?$'))],
-                          style: monoNumber(sheet, size: 18),
-                          decoration: InputDecoration(labelText: label, hintText: k == 'weight_kg' && lastWeight != null ? 'Last: $lastWeight' : null),
-                        ),
-                      ),
-                  ]),
-                  const SizedBox(height: 20),
-                  SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(sheet, true), child: const Text('Save'))),
-                ]),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-    final values = <String, num>{
-      for (final e in controllers.entries) e.key: ?double.tryParse(e.value.text),
-    };
-    // Not disposed here: the sheet is still animating out (and rebuilding as the keyboard closes) when this runs, and
-    // a disposed controller in it throws (found on the phone, 2026-10-28). They hold no resources and are collected
-    // with the sheet.
-    if (saved == true && values.isNotEmpty) await _saveBody(day, values);
-  }
-
-  Future<void> _addPhoto() async {
-    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 85);
-    if (file == null || !mounted) return;
-    setState(() => _uploading = true);
-    try {
-      final png = file.name.toLowerCase().endsWith('.png');
-      final path = '$_uid/${DateTime.now().millisecondsSinceEpoch}.${png ? 'png' : 'jpg'}';
-      await supabase.storage.from('progress-photos').uploadBinary(path, await file.readAsBytes(), fileOptions: FileOptions(contentType: png ? 'image/png' : 'image/jpeg'));
-      await supabase.from('progress_photos').insert({'path': path, 'taken_on': _iso(DateTime.now())});
-      HapticFeedback.mediumImpact();
-      await _fetch();
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not upload the photo. Use a JPG or PNG under 8 MB.')));
-    } finally {
-      if (mounted) setState(() => _uploading = false);
-    }
-  }
-
-  Future<void> _deletePhoto(_Photo p) async {
-    try {
-      await supabase.storage.from('progress-photos').remove([p.path]);
-      await supabase.from('progress_photos').delete().eq('id', p.id);
-      await _fetch();
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not delete the photo.')));
-    }
-  }
-
-  void _viewPhoto(_Photo p) => Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (route) => Scaffold(
-            backgroundColor: Colors.black,
-            appBar: AppBar(
-              backgroundColor: Colors.black,
-              foregroundColor: Colors.white,
-              title: Text('${p.day.day} ${_months[p.day.month - 1]} ${p.day.year}'),
-              actions: [
-                IconButton(
-                  tooltip: 'Delete photo',
-                  icon: const Icon(LvIcons.trash),
-                  onPressed: () async {
-                    final ok = await showDialog<bool>(
-                      context: route,
-                      builder: (d) => AlertDialog(
-                        title: const Text('Delete this photo?'),
-                        content: const Text('It is removed from your account for good.'),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
-                          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Delete')),
-                        ],
-                      ),
-                    );
-                    if (ok != true || !route.mounted) return;
-                    Navigator.pop(route);
-                    _deletePhoto(p);
-                  },
-                ),
-              ],
-            ),
-            body: Center(child: InteractiveViewer(child: p.url == null ? const SizedBox() : Image.network(p.url!, webHtmlElementStrategy: WebHtmlElementStrategy.prefer))),
-          ),
-        ),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final logs = _logs;
-    if (logs == null) {
-      return _Page(eyebrow: 'PROGRESS', title: 'Is this working?', children: [
-        if (_error != null) ErrorLine(_error!) else const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: LevloMark(size: 48, animate: true))),
-      ]);
-    }
-    return _Page(
-      eyebrow: 'PROGRESS',
-      title: 'Is this working?',
-      children: [
-        const StepsCard(),
-        ..._progressBody(
-        context,
-        plan: widget.data.plan,
-        logs: logs,
-        body: _body,
-        sets: _sets,
-        food: _food,
-        checkinDays: _checkinDays,
-        photos: _photos,
-        uploading: _uploading,
-        onLogWeight: () => _logBody(tape: false),
-        onLogTape: () => _logBody(tape: true),
-        onAddPhoto: _addPhoto,
-        onViewPhoto: _viewPhoto,
-      ),
-      ],
     );
   }
-}
-
-/// Renders the progress body from rows, without Supabase, so layout can be tested.
-@visibleForTesting
-Widget progressBodyForTest(Map<String, dynamic> plan, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> body) => Builder(
-      builder: (context) => _Page(
-        eyebrow: 'PROGRESS',
-        title: 'Is this working?',
-        children: _progressBody(context, plan: plan, logs: logs, body: body, photos: const [], uploading: false, onLogWeight: () {}, onLogTape: () {}, onAddPhoto: () {}, onViewPhoto: (_) {}),
-      ),
-    );
-
-List<Widget> _progressBody(
-  BuildContext context, {
-  required _Json plan,
-  required List<_Json> logs,
-  required List<_Json> body,
-  List<_Json> sets = const [],
-  Map<DateTime, DayFood>? food = const {},
-  Set<DateTime>? checkinDays = const {},
-  required List<_Photo> photos,
-  required bool uploading,
-  required VoidCallback onLogWeight,
-  required VoidCallback onLogTape,
-  required VoidCallback onAddPhoto,
-  required void Function(_Photo) onViewPhoto,
-}) {
-  final c = Theme.of(context).colorScheme;
-  final t = Theme.of(context).textTheme;
-  final now = DateTime.now();
-  final monday = _monday(now);
-  final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
-  final days = {for (final l in logs) DateTime.parse(l['performed_on'] as String)};
-  final minutes = logs.fold<int>(0, (s, l) => s + ((l['duration_min'] as int?) ?? 0));
-  // Sessions in each of the last 12 weeks, oldest first.
-  final weeks = [
-    for (var w = 11; w >= 0; w--) days.where((d) => !d.isBefore(monday.subtract(Duration(days: 7 * w))) && d.isBefore(monday.subtract(Duration(days: 7 * (w - 1))))).length,
-  ];
-  // Adherence over the last 4 full weeks.
-  final adherence = (100 * weeks.sublist(7, 11).fold(0, (s, n) => s + n) / (perWeek * 4)).clamp(0, 100).round();
-
-  final weights = [
-    for (final b in body)
-      if (b['weight_kg'] != null) (day: DateTime.parse(b['measured_on'] as String), kg: (b['weight_kg'] as num).toDouble()),
-  ];
-  final v = verdict(plan['weightGoal'] as String?, weeklyTrendPct([for (final w in weights) if (now.difference(w.day).inDays <= 42) w]));
-  final change = weights.length > 1 ? weights.last.kg - weights.first.kg : null;
-  final lifts = liftProgress(sets);
-  final fat = body.lastWhere((b) => b['body_fat_pct'] != null, orElse: () => const {})['body_fat_pct'];
-  final tape = [
-    for (final (k, label) in _measureFields)
-      if (body.where((b) => b[k] != null).toList() case final rows when rows.isNotEmpty)
-        (label: label, now: (rows.last[k] as num).toDouble(), from: (rows.first[k] as num).toDouble()),
-  ];
-  Widget photo(_Photo p, {double radius = 10}) => GestureDetector(
-        onTap: () => onViewPhoto(p),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: p.url == null ? ColoredBox(color: c.surfaceContainerHighest) : Image.network(p.url!, fit: BoxFit.cover, webHtmlElementStrategy: WebHtmlElementStrategy.prefer),
-        ),
-      );
-
-  return [
-    // The verdict leads, as the answer to the page's question.
-    Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(28), border: Border.all(color: c.outline)),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? c.surface : charcoal, borderRadius: BorderRadius.circular(23)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('WEIGHT TREND  ·  LAST 6 WEEKS', style: monoLabel(context).copyWith(color: cloud.withValues(alpha: 0.65))),
-          const SizedBox(height: 8),
-          Text(v.title, style: t.headlineMedium?.copyWith(color: cloud)),
-          const SizedBox(height: 6),
-          Text(v.detail, style: t.bodyMedium?.copyWith(color: cloud.withValues(alpha: 0.75))),
-        ]),
-      ),
-    ),
-    const SizedBox(height: 12),
-    WeeklyReportCard(
-      report: weeklyReport(
-        monday: monday.subtract(const Duration(days: 7)),
-        plannedPerWeek: perWeek,
-        trained: days,
-        food: food,
-        checkinDays: checkinDays,
-        weights: weights,
-        kcalTarget: (plan['nutrition'] as _Json?)?['energyKcal'] as num?,
-        proteinTarget: (plan['nutrition'] as _Json?)?['proteinG'] as num?,
-        sets: sets,
-      ),
-    ),
-    const SizedBox(height: 12),
-    IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _Stat(value: '$adherence', label: 'ADHERENCE %', accent: true)),
-        const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${days.length}', label: 'SESSIONS')),
-        const SizedBox(width: 10),
-        Expanded(child: _Stat(value: '${_Bento._weekStreak(days, monday, perWeek)}', label: 'WEEK STREAK')),
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const _Label('STRENGTH  ·  LAST 12 WEEKS'),
-        if (lifts.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Log your sets in a session, on two or more days, and your best set for each lift shows here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else ...[
-          for (final l in lifts.take(6))
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
-              child: Row(children: [
-                Expanded(child: Text(moveName({'id': l.id, 'name': l.id.replaceAll('_', ' ')}), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
-                Text('${setLabel(l.first)}  →  ', style: monoNumber(context, size: 13).copyWith(color: c.onSurfaceVariant)),
-                Text(setLabel(l.latest), style: monoNumber(context, size: 15)),
-              ]),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text('Best set on your first and latest day. A flat week is normal; look at the change over a month.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          ),
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('BODY WEIGHT', trailing: TextButton.icon(onPressed: onLogWeight, icon: const Icon(LvIcons.plus, size: 16), label: const Text('Log'))),
-        if (weights.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Weigh in once a week, same time of day, and the trend appears here.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else ...[
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            CountUp(weights.last.kg.toStringAsFixed(1), style: monoNumber(context, size: 34)),
-            const SizedBox(width: 6),
-            Padding(padding: const EdgeInsets.only(bottom: 5), child: Text('kg', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant))),
-            const SizedBox(width: 12),
-            if (change != null) Expanded(child: Text('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} KG SINCE START', textAlign: TextAlign.right, style: monoLabel(context))),
-          ]),
-          if (fat != null) Text('Body fat $fat %', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-          if (weights.length > 1) ...[
-            const SizedBox(height: 14),
-            SizedBox(
-              height: 96,
-              width: double.infinity,
-              child: _Grow(builder: (g) => CustomPaint(painter: _LinePainter(values: [for (final w in weights) w.kg], grow: g, color: c.primary))),
-            ),
-          ],
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('MEASUREMENTS', trailing: TextButton.icon(onPressed: onLogTape, icon: const Icon(LvIcons.ruler, size: 16), label: const Text('Log'))),
-        if (tape.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Waist, chest, hips, arm, thigh and neck, every 2 to 4 weeks. The tape shows change the scale hides.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else
-          for (final m in tape)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
-              child: Row(children: [
-                Expanded(child: Text(m.label, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
-                if (m.now != m.from) ...[
-                  Icon(m.now < m.from ? LvIcons.trendDown : LvIcons.trendUp, size: 16, color: c.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Text('${m.now >= m.from ? '+' : ''}${(m.now - m.from).toStringAsFixed(1)}', style: monoNumber(context, size: 13).copyWith(color: c.onSurfaceVariant)),
-                  const SizedBox(width: 16),
-                ],
-                Text('${m.now.toStringAsFixed(1)} cm', style: monoNumber(context, size: 15)),
-              ]),
-            ),
-      ]),
-    ),
-    const SizedBox(height: 12),
-    const BodyCheckCard(),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label(
-          'PHOTOS',
-          trailing: TextButton.icon(
-            onPressed: uploading ? null : onAddPhoto,
-            icon: uploading ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LvIcons.camera, size: 16),
-            label: const Text('Add'),
-          ),
-        ),
-        if (photos.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Same light, pose, distance and time of day, every few weeks. Private to your account.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-          )
-        else ...[
-          const SizedBox(height: 8),
-          if (photos.length > 1) ...[
-            // First and latest side by side: change you cannot see day to day.
-            Row(children: [
-              for (final (label, p) in [('FIRST', photos.last), ('LATEST', photos.first)]) ...[
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    AspectRatio(aspectRatio: 3 / 4, child: photo(p, radius: 14)),
-                    const SizedBox(height: 4),
-                    Text('$label  ·  ${p.day.day} ${_months[p.day.month - 1].toUpperCase()}', style: monoLabel(context).copyWith(fontSize: 10)),
-                  ]),
-                ),
-                if (label == 'FIRST') const SizedBox(width: 10),
-              ],
-            ]),
-            const SizedBox(height: 12),
-          ],
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 6,
-            crossAxisSpacing: 6,
-            childAspectRatio: 3 / 4,
-            children: [for (final p in photos) photo(p)],
-          ),
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    _Tile(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Label('TRAINING, LAST 12 WEEKS', trailing: Text('TARGET $perWeek / WK', style: monoLabel(context))),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 120,
-          width: double.infinity,
-          child: _Grow(builder: (g) => CustomPaint(painter: _WeeksPainter(weeks: weeks, target: perWeek, grow: g, bar: c.primary, track: c.surfaceContainerHighest, line: c.onSurfaceVariant))),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [Text('12 WK AGO', style: monoLabel(context)), const Spacer(), Text('THIS WEEK', style: monoLabel(context))]),
-        if (minutes > 0) ...[
-          const SizedBox(height: 12),
-          Text('${(minutes / 60).toStringAsFixed(1)} hours trained in total', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
-        ],
-      ]),
-    ),
-    const SizedBox(height: 12),
-    Text('Trend targets: ISSN position stand on diets and body composition (Aragon et al., 2017); off-season gain rates (Iraki et al., 2019).',
-        style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-  ];
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, this.accent = false});
-  final String value, label;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) => _Tile(
-        padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CountUp(value, style: monoNumber(context, size: 28).copyWith(color: accent ? Theme.of(context).colorScheme.tertiary : null)),
-          const SizedBox(height: 4),
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: monoLabel(context).copyWith(fontSize: 10))),
-        ]),
-      );
-}
-
-class _WeeksPainter extends CustomPainter {
-  _WeeksPainter({required this.weeks, required this.target, required this.grow, required this.bar, required this.track, required this.line});
-  final List<int> weeks;
-  final int target;
-  final double grow;
-  final Color bar, track, line;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final top = math.max(7, math.max(target, weeks.fold(0, math.max))).toDouble();
-    const gap = 6.0;
-    final w = (size.width - gap * (weeks.length - 1)) / weeks.length;
-    for (final (i, n) in weeks.indexed) {
-      final x = i * (w + gap);
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 0, w, size.height), const Radius.circular(6)), Paint()..color = track);
-      final h = size.height * (n / top) * grow;
-      if (h > 0) canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height - h, w, h), const Radius.circular(6)), Paint()..color = bar);
-    }
-    // Dashed target line.
-    final y = size.height * (1 - target / top);
-    final pen = Paint()
-      ..color = line
-      ..strokeWidth = 1;
-    for (var x = 0.0; x < size.width; x += 8) {
-      canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, size.width), y), pen);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WeeksPainter old) => old.grow != grow || old.weeks != weeks || old.bar != bar;
-}
-
-class _LinePainter extends CustomPainter {
-  _LinePainter({required this.values, required this.grow, required this.color});
-  final List<double> values;
-  final double grow;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final lo = values.reduce(math.min) - 0.5, hi = values.reduce(math.max) + 0.5;
-    Offset at(int i) => Offset(size.width * i / (values.length - 1), size.height * (1 - (values[i] - lo) / (hi - lo)));
-    final path = Path()..moveTo(at(0).dx, at(0).dy);
-    for (var i = 1; i < values.length; i++) {
-      path.lineTo(at(i).dx, at(i).dy);
-    }
-    // Draws left to right as it grows in.
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, -6, size.width * grow, size.height + 12));
-    final fill = Path.from(path)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(
-      fill,
-      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)]).createShader(Offset.zero & size),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-    if (grow == 1) canvas.drawCircle(at(values.length - 1), 4.5, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_LinePainter old) => old.grow != grow || old.values != values;
 }

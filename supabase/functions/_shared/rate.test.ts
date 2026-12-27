@@ -44,9 +44,9 @@ test('refusals: 429 with the caller message when limited, a generic 503 otherwis
   assert.doesNotMatch(JSON.stringify(await down.json()), /PGRST|P0001|cap|database/i);
 });
 
-test('LIMITS match the buckets in check_rate (migration 20261027200000)', () => {
+test('LIMITS match the buckets in check_rate (migration 20261222300000)', () => {
   assert.deepEqual(Object.values(LIMITS).map((l) => [l.bucket, l.limit]), [
-    ['coach_chat_hour', 30], ['coach_chat_day', 150], ['generate_plan_day', 20], ['body_check_day', 3],
+    ['coach_chat_hour', 30], ['coach_chat_day', 150], ['generate_plan_day', 20], ['body_check_day', 3], ['web_search_day', 5],
   ]);
 });
 

@@ -1,5 +1,6 @@
 """Run: python -I data/fdc/test_build_foods_fdc.py  (synthetic FDC rows only; no real data needed)"""
 import csv
+import re
 import sys
 import tempfile
 import unittest
@@ -61,6 +62,42 @@ class Build(unittest.TestCase):
         self.assertEqual((rows[0]["kcal"], rows[0]["kcal_estimated"]), (129, True))
         self.assertIsNone(rows[1]["kcal"], "no energy and incomplete macros: missing, not zero")
 
+    def test_a_record_without_any_values_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.run_build([(1, "sr_legacy_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Pigeon peas")],
+                           [(1, 1003, 10)])
+
+    def test_old_nutrient_numbers_in_the_survey_release_are_read(self):
+        rows, _ = self.run_build([(1, "survey_fndds_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Pigeon peas")],
+                                 [(1, 208, 299), (1, 203, 7.85), (1, 204, 9.2), (1, 205, 46.13), (1, 291, 9.7), (1, 303, 2.2), (2, 1008, 343)])
+        r = rows[0]
+        self.assertEqual((r["kcal"], r["protein_g"], r["fat_g"], round(r["carb_g"], 2), r["iron_mg"]), (299, 7.85, 9.2, 36.43, 2.2))
+        b.require_macros(rows[:1])
+        with self.assertRaises(SystemExit):
+            b.require_macros(rows)
+
+    def test_the_dishes_come_back_complete_and_without_beef_or_pork(self):
+        rows = b.read_map(b.DISHES[0])
+        self.assertEqual(len(rows), 16)
+        self.assertFalse({r["planner_code"] for r in rows} & {r["planner_code"] for r in b.read_map(b.COOKED[0])})
+        for r in rows:
+            self.assertFalse({"beef", "pork", "meat"} & set(r["tags"].split(";")), r["planner_code"])
+        root = Path(__file__).resolve().parents[2] / "supabase/migrations"
+        codes = lambda f: set(re.findall(r"'(FDC\d+)'", (root / f).read_text(encoding="utf-8")))
+        self.assertEqual(codes("20261222600000_foods_fdc_dishes.sql"), codes("20261222500000_remove_empty_fdc_dishes.sql"))
+
+    def test_the_everyday_foods_have_the_same_figures_as_the_coach(self):
+        root = Path(__file__).resolve().parents[2]
+        sql = (root / "supabase/migrations/20261225200000_foods_fdc_everyday.sql").read_text(encoding="utf-8")
+        coach = (root / "supabase/functions/_shared/food-facts.ts").read_text(encoding="utf-8")
+        rows = b.read_map(b.EVERYDAY[0])
+        self.assertEqual(sql.count("\n('FDC"), len(rows))
+        for r in rows:
+            m = re.search(r"\('(FDC\d+)', '" + re.escape(r["levlofit_name"]) + r"',.*?::text\[\], ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+), [\d.]+, false, false", sql)
+            c = re.search(rf"code: '{m[1]}'.*?kcal: ([\d.]+), protein_g: ([\d.]+), carb_g: ([\d.]+), fat_g: ([\d.]+)", coach)
+            kcal, protein, fat, carb = map(float, m.groups()[1:])
+            self.assertEqual((kcal, protein, carb, fat), tuple(map(float, c.groups())), r["levlofit_name"])
+
     def test_a_description_must_match_exactly_once(self):
         with self.assertRaises(SystemExit):
             self.run_build([(1, "sr_legacy_food", "Lentils, raw")], [])
@@ -70,7 +107,7 @@ class Build(unittest.TestCase):
 
     def test_the_same_name_in_both_releases_takes_sr_legacy(self):
         rows, _ = self.run_build([(1, "foundation_food", "Lentils, pink or red, raw"), (2, "sr_legacy_food", "Lentils, pink or red, raw"),
-                                  (3, "sr_legacy_food", "Pigeon peas")], [(2, 1008, 358)])
+                                  (3, "sr_legacy_food", "Pigeon peas")], [(2, 1008, 358), (3, 1008, 343)])
         self.assertEqual((rows[0]["code"], rows[0]["kcal"]), ("FDC2", 358))
 
     def test_the_real_map_is_well_formed(self):

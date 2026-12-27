@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:levlo/main.dart' show prefs;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/exercises.dart';
 import 'package:levlo/tools.dart';
@@ -8,6 +10,10 @@ import 'package:levlo/tools.dart';
 // Phone width (375 x 812, a common small Android size). The in-app browser cannot take input under mobile
 // emulation, so these interactions are checked here; a real device pass is still in the plan.
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance(); // the reminder settings read local switches
+  });
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   void phone(WidgetTester tester) {
@@ -20,7 +26,7 @@ void main() {
     phone(tester);
     await tester.pumpWidget(const MaterialApp(home: BmiScreen(heightCm: 160, weightKg: 58, age: 30)));
     await tester.pumpAndSettle();
-    expect(find.text('22.7'), findsOneWidget);
+    expect(find.textContaining('22.7 kg/m²'), findsOneWidget);
     await tester.tap(find.text('ft in, lb'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, '5'), findsOneWidget);
@@ -39,7 +45,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('YOUR OWN'), findsOneWidget);
+    expect(find.text('Your own'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -48,10 +54,10 @@ void main() {
     // The catalogue read fails, as with the empty local catalogue.
     await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'I4hDWkc', load: () async => throw Exception('offline'))));
     await tester.pump(const Duration(seconds: 1));
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400)); // past the demonstration picture
+    expect(find.text('Push-up', skipOffstage: false), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900)); // past the demonstration picture and the steps
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Push-up'), findsOneWidget);
-    expect(find.text('No equipment'), findsOneWidget); // guide wording kept as written (catalogue tags are title-cased)
+    expect(find.text('No equipment', skipOffstage: false), findsOneWidget); // guide wording kept as written (catalogue tags are title-cased)
     expect(find.text('None'), findsNothing);
     for (final v in ['Incline push-up', 'Bench press', 'Dumbbell bench press']) {
       expect(find.widgetWithText(InkWell, v), findsOneWidget, reason: v);
@@ -62,6 +68,8 @@ void main() {
       navigatorObservers: [_Pushes(pushed)],
       home: ExerciseScreen(id: 'I4hDWkc', load: () async => throw Exception('offline')),
     ));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
     await tester.pump(const Duration(seconds: 1));
     pushed.clear();
     await tester.tap(find.widgetWithText(InkWell, 'Incline push-up'));

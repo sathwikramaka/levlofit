@@ -107,6 +107,7 @@ Future<String> savePackaged(Packaged p, {String? id}) async {
 /// The label check before saving: an error to show, or null. Same bounds as the database.
 String? packagedProblem(Packaged p) {
   if (p.name.trim().length < 2) return 'Enter the product name';
+  if (isBeefOrPorkProduct('${p.name} ${p.brand ?? ''}')) return beefPorkProductText;
   for (final (v, label, max) in [(p.kcal, 'Energy', 900.0), (p.protein, 'Protein', 100.0), (p.fat, 'Fat', 100.0), (p.carb, 'Carbs', 100.0)]) {
     if (v == null) return '$label per 100 g is missing: copy it from the label';
     if (v < 0 || v > max) return '$label per 100 g looks wrong: check the label';
@@ -115,3 +116,16 @@ String? packagedProblem(Packaged p) {
   if ((p.protein ?? 0) + (p.fat ?? 0) + (p.carb ?? 0) > 100.5) return 'Protein, fat and carbs add up to more than 100 g: check the label';
   return null;
 }
+
+/// Levlofit never offers or logs beef or pork (owner rule). Shown when a packaged product names either.
+const beefPorkProductText = 'Levlofit does not log beef or pork products. Pick another product.';
+
+// Always beef or pork, whatever else the name says.
+final _alwaysBeefPork = RegExp(r'\b(beef|pork|bacon|hams?|veal|lard|prosciutto|gelatine?)\b', caseSensitive: false);
+// Usually pork in a cured meat, unless the name says what else it is made of ("chicken salami" is fine).
+final _curedMeat = RegExp(r'\b(salami|pepperoni|chorizo|sausages?|frankfurters?|hot ?dogs?)\b', caseSensitive: false);
+final _otherMeat = RegExp(r'\b(chicken|turkey|fish|mutton|lamb|goat|veg|vegetarian|vegan|soya|soy|plant)\b', caseSensitive: false);
+
+/// True when a product's name (and brand) names beef or pork, or a cured meat that is not said to be another meat.
+bool isBeefOrPorkProduct(String text) =>
+    _alwaysBeefPork.hasMatch(text) || (_curedMeat.hasMatch(text) && !_otherMeat.hasMatch(text));

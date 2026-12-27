@@ -26,6 +26,36 @@ String _dayKey(DayPlan d) =>
     '${d.check.feasible}|${d.meals.map((m) => '${m.name}:${m.items.map((i) => '${i.code}=${i.grams}').join(',')}').join(';')}|${d.check.issues.join('/')}';
 
 void main() {
+  test('every swap of the week keeps the day on target, or is as near as its portions allow', () {
+    var swaps = 0, before = 0, after = 0;
+    for (final (kcal, protein, excluded) in [(1870.0, 102.0, {'meat', 'fish', 'egg'}), (2400.0, 130.0, <String>{}), (1600.0, 90.0, {'meat', 'fish', 'egg', 'dairy'})]) {
+      final week = planWeek((foods: foodsForTest, kcal: kcal, protein: protein, excluded: excluded, custom: const [], tier: 2, soyaCapG: 50, proteinPowder: false, region: null, mealCodes: null, topUpScoop: false));
+      double sum(Iterable<PlanMeal> m, double Function(PlanItem) f) => m.expand((x) => x.items).fold(0.0, (s, i) => s + f(i));
+      bool ok(List<PlanMeal> m) => dayOnTarget(eatenKcal: sum(m, (i) => i.kcal), eatenProtein: sum(m, (i) => i.protein), kcal: kcal, protein: protein);
+      expect(swappedMeals(week, 0, const {}, kcal: kcal, protein: protein), week[0].meals, reason: 'no swap, nothing changes');
+      for (var d = 0; d < 7; d++) {
+        for (var mi = 0; mi < week[d].meals.length; mi++) {
+          for (var from = 0; from < 7; from++) {
+            if (from == d || !week[d].check.feasible) continue;
+            final raw = [for (final (i, m) in week[d].meals.indexed) i == mi ? week[from].meals[i] : m];
+            final fitted = swappedMeals(week, d, {mi: from}, kcal: kcal, protein: protein);
+            swaps++;
+            if (ok(raw)) before++;
+            if (ok(fitted)) after++;
+            if (ok(raw)) expect(fitted, raw, reason: 'a swap that already fits stays as it is');
+            expect((sum(fitted, (i) => i.kcal) - kcal).abs(), lessThanOrEqualTo((sum(raw, (i) => i.kcal) - kcal).abs() + 0.001));
+            for (final i in fitted[mi].items) {
+              expect(i.grams, greaterThan(0));
+              expect(week[from].meals[mi].items.map((x) => x.code), contains(i.code), reason: 'only foods of the chosen meal');
+            }
+          }
+        }
+      }
+    }
+    printOnFailure('on target: $before before, $after after, of $swaps swaps');
+    expect(after / swaps, greaterThan(0.85), reason: '$before before, $after after, of $swaps');
+  });
+
   group('planWeek', () {
     test('gives exactly the seven planDay results, Monday first', () {
       final r = _req();

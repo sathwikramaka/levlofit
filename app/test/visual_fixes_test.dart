@@ -99,6 +99,8 @@ void main() {
   testWidgets('5: guide tags show the wording as written', (tester) async {
     await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'K5xgdvI', load: () async => throw Exception('offline'))));
     await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900)); // the steps come first
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('A strap or towel'), findsOneWidget);
     expect(find.text('A Strap Or Towel'), findsNothing);
     expect(find.text('Hamstrings'), findsOneWidget);
@@ -119,9 +121,9 @@ void main() {
 
     const empty = PostgrestException(message: 'no rows', code: 'PGRST116');
     await show('K5xgdvI', empty);
-    expect(find.text('The animation and steps for this move are not in the catalogue yet.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('More details for this move are not in the catalogue yet.'), 300); // below the move's animation
     await show('K5xgdvI', Exception('offline'));
-    expect(find.text('The animation and steps could not load. Check your connection.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('More details could not load. Check your connection.'), 300); // below the move's animation
     await show('zzzzzzz', empty);
     expect(find.text('This exercise is not in the catalogue yet.'), findsOneWidget);
     await show('zzzzzzz', Exception('offline'));

@@ -6,6 +6,16 @@ Writes supabase/migrations/20261025200000_foods_usda_fdc.sql. Nothing is downloa
     python -I data/build_foods_fdc.py --breakfast <folders>
 builds data/fdc/breakfast_map.csv (breakfast cereals and dish ingredients, 2026-11-03) into its own migration,
 20261103100000_foods_fdc_breakfast.sql, so the applied 2026-10-25 migration is never rewritten.
+    python -I data/build_foods_fdc.py --cooked <SR Legacy folder> <FNDDS survey folder>
+builds data/fdc/cooked_map.csv (owner request 2026-11-29: cooked staples and Indian dishes, logged as eaten) into
+20261129200000_foods_fdc_cooked.sql. These rows are for the food diary only (suggestible false): the meal planner keeps
+building from raw ingredients, so plans do not change.
+    python -I data/build_foods_fdc.py --dishes <FNDDS survey folder>
+builds data/fdc/dishes_map.csv (the 16 Indian dishes again, 2026-12-22, now with values) into
+20261222600000_foods_fdc_dishes.sql. Diary only too. Every dish needs kcal, protein, fat and carbohydrate, or it stops.
+    python -I data/build_foods_fdc.py --everyday <SR Legacy folder>
+builds data/fdc/everyday_map.csv (2026-12-25: tofu, hung curd, peanut butter, bread, egg white, which the coach knew and
+the diary search did not) into 20261225200000_foods_fdc_everyday.sql. Diary only too, and every food needs its macros.
 
 Rules:
 - Only rows of data/fdc/planner_map.csv with match "exact" or "close" are built; "none" rows are reported, never
@@ -30,11 +40,18 @@ ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "data/fdc/planner_map.csv"
 OUT = ROOT / "supabase/migrations/20261025200000_foods_usda_fdc.sql"
 BREAKFAST = (ROOT / "data/fdc/breakfast_map.csv", ROOT / "supabase/migrations/20261103100000_foods_fdc_breakfast.sql")
+COOKED = (ROOT / "data/fdc/cooked_map.csv", ROOT / "supabase/migrations/20261129200000_foods_fdc_cooked.sql")
+DISHES = (ROOT / "data/fdc/dishes_map.csv", ROOT / "supabase/migrations/20261222600000_foods_fdc_dishes.sql")
+EVERYDAY = (ROOT / "data/fdc/everyday_map.csv", ROOT / "supabase/migrations/20261225200000_foods_fdc_everyday.sql")
 
 MACROS = {"protein_g": 1003, "fat_g": 1004, "carb_g": 1005, "fiber_g": 1079}
 MICROS = {"calcium_mg": 1087, "iron_mg": 1089, "zinc_mg": 1095, "sodium_mg": 1093, "potassium_mg": 1092,
           "magnesium_mg": 1090, "vitamin_c_mg": 1162, "folate_ug": 1177}
 ENERGY = (1008, 2047, 2048)
+# The FNDDS survey release writes the old nutrient numbers (208) in food_nutrient.nutrient_id, not the ids (1008) the
+# other releases use. No FDC nutrient id is below 1000, so the two never collide. Pairs from FDC nutrient.csv.
+OLD_NUMBERS = {203: 1003, 204: 1004, 205: 1005, 208: 1008, 291: 1079, 301: 1087, 303: 1089, 304: 1090, 306: 1092,
+               307: 1093, 309: 1095, 401: 1162, 417: 1177}
 
 
 def read_map(path=MAP):
@@ -57,12 +74,13 @@ def read_release(folders):
         folder = Path(folder)
         with open(folder / "food.csv", encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
-                if r["data_type"] in ("sr_legacy_food", "foundation_food"):
+                if r["data_type"] in ("sr_legacy_food", "foundation_food", "survey_fndds_food"):
                     foods[r["fdc_id"]] = (r["description"], r["data_type"])
         with open(folder / "food_nutrient.csv", encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
                 if r["fdc_id"] in foods and r["amount"] not in ("", None):
-                    values.setdefault(r["fdc_id"], {})[int(r["nutrient_id"])] = float(r["amount"])
+                    n = int(r["nutrient_id"])
+                    values.setdefault(r["fdc_id"], {})[OLD_NUMBERS.get(n, n)] = float(r["amount"])
     return foods, values
 
 
@@ -83,6 +101,10 @@ def build(mapping, foods, values):
             raise SystemExit(f"{m['planner_code']}: {len(hits)} FDC records named {m['fdc_description']!r} (need exactly 1)")
         fid = hits[0][0]
         v = values.get(fid, {})
+        if not v:
+            # A record with no nutrient values at all means the release was read wrongly (16 FNDDS dishes went live
+            # this way on 2026-12-02 and broke the diary search): stop instead of writing an empty food.
+            raise SystemExit(f"{m['planner_code']}: FDC {fid} ({m['fdc_description']!r}) has no nutrient values in the release")
         row = {k: v.get(n) for k, n in MACROS.items()}
         row.update({k: v.get(n) for k, n in MICROS.items()})
         by_difference = row["carb_g"]
@@ -101,6 +123,13 @@ def build(mapping, foods, values):
     return rows, missing
 
 
+def require_macros(rows):
+    for r in rows:
+        empty = [k for k in ("kcal", "protein_g", "fat_g", "carb_g") if r[k] is None]
+        if empty:
+            raise SystemExit(f"{r['planner_code']} {r['name']}: no {', '.join(empty)}")
+
+
 def sql_value(x):
     if x is None:
         return "null"
@@ -111,7 +140,7 @@ def sql_value(x):
     return "'" + str(x).replace("'", "''") + "'"
 
 
-def to_sql(rows, missing):
+def to_sql(rows, missing, suggestible=True):
     cols = ["code", "name", "food_group", "tags", "kcal", "protein_g", "fat_g", "carb_g", "fiber_g", "suggestible",
             "kcal_estimated", "source", "source_ref", *MICROS]
     lines = [
@@ -125,7 +154,7 @@ def to_sql(rows, missing):
     for r in rows:
         tags = "array[" + ",".join(sql_value(t) for t in r["tags"]) + "]::text[]"
         vals.append("(" + ", ".join([sql_value(r["code"]), sql_value(r["name"]), "'USDA FoodData Central'", tags,
-                                      sql_value(r["kcal"]), *(sql_value(r[k]) for k in MACROS), "true",
+                                      sql_value(r["kcal"]), *(sql_value(r[k]) for k in MACROS), sql_value(suggestible),
                                       sql_value(r["kcal_estimated"]), "'usda_fdc'", sql_value(r["fdc_id"]),
                                       *(sql_value(r[k]) for k in MICROS), sql_value(r["note"])]) + ")")
     fix = [
@@ -134,15 +163,19 @@ def to_sql(rows, missing):
         "from public.foods n where n.source = 'usda_fdc' and f.source = 'usda_fdc' and f.source_ref = n.source_ref",
         "  and n.code = 'FDC' || n.source_ref and f.code <> n.code;",
     ]
-    return "\n".join(lines) + "\n" + ",\n".join(vals) + ";\n" + "\n".join(fix) + "\n"
+    # Codes are unique: running a migration again, or a row already there, changes nothing.
+    return "\n".join(lines) + "\n" + ",\n".join(vals) + "\non conflict (code) do nothing;\n" + "\n".join(fix) + "\n"
 
 
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    (path, out), folders = (BREAKFAST, argv[2:]) if argv[1] == "--breakfast" else ((MAP, OUT), argv[1:])
+    mode = {"--breakfast": BREAKFAST, "--cooked": COOKED, "--dishes": DISHES, "--everyday": EVERYDAY}.get(argv[1])
+    (path, out), folders = (mode, argv[2:]) if mode else ((MAP, OUT), argv[1:])
     rows, missing = build(read_map(path), *read_release(folders))
-    out.write_text(to_sql(rows, missing), encoding="utf-8")
+    if mode in (DISHES, EVERYDAY):
+        require_macros(rows)
+    out.write_text(to_sql(rows, missing, suggestible=mode not in (COOKED, DISHES, EVERYDAY)), encoding="utf-8")
     print(f"{len(rows)} foods written to {out.name}; not covered: {', '.join(missing) or 'none'}")
 
 

@@ -1,0 +1,44 @@
+slug: yoga-and-pilates
+title: Yoga, Pilates and foam rolling
+summary: What yoga, Pilates and foam rolling do for strength, balance and flexibility, where they fit beside lifting and cardio, and a short daily mobility routine.
+
+## Chapter overview
+Yoga, Pilates and foam rolling are popular ways to move better and feel better. This chapter sets out what the research shows for each and how to fit them around your training. [[mobility-flexibility|Mobility and flexibility]] covers range of motion in more depth.
+
+## Yoga
+> evidence: Evidence: moderate, from a meta-analysis
+> A meta-analysis of 12 studies in older adults found yoga had moderate positive effects on muscle strength, balance, mobility and lower-body flexibility. {shin2021}
+> The same analysis found no significant effect on cardiorespiratory endurance. {shin2021}
+Styles range from gentle, such as hatha and yin, to demanding, such as ashtanga and power yoga. This is a Levlofit tip: yoga is a good extra for balance and flexibility, but pair it with progressive strength training and cardio, because it does not train your heart and lungs much.
+
+## Pilates
+> evidence: Evidence: low, from a systematic review
+> A review of 11 studies found no difference between Pilates and other forms of exercise for strength, balance or flexibility, while noting that the evidence was of very low to low quality. {pinto2022}
+So Pilates, on a mat or a reformer, is a fine way to train if you enjoy it. It complements progressive strength and cardio training rather than replacing them. This is Levlofit guidance.
+
+## Foam rolling
+> evidence: Evidence: moderate, from a meta-analysis
+> A meta-analysis found that foam rolling before exercise gave a small, short-term gain in flexibility of about 4%, without reducing muscle performance, and that rolling reduced how sore muscles felt by about 6%. {wiewelhove2019}
+> The authors described the overall effects as rather minor. {wiewelhove2019}
+This is a Levlofit tip: use a foam roller if it helps you feel looser, for a minute or two per area, but don't count on it to improve your results.
+
+> warn: Check with your doctor
+> If you have glaucoma, high blood pressure that is not controlled, recent eye surgery or osteoporosis, or you are pregnant, ask your doctor which poses and positions to avoid, such as upside-down poses and deep forward bends.
+
+## A 10-minute daily mobility routine
+This is a Levlofit example. Move slowly and stay in a range that feels comfortable.
+:: steps Daily mobility
+Cat-cow | 10 slow reps.
+World's greatest stretch | 5 each side.
+90/90 hip switches | 10 reps.
+Deep squat hold | 60 seconds, holding a support if needed.
+Knee-to-wall ankle rocks | 10 each side.
+Upper-back open books | 8 each side.
+Wall slides | 10 reps.
+::
+
+## Key takeaways
+- Yoga improved strength, balance and flexibility in older adults, but not cardio fitness.
+- Pilates gave similar results to other exercise; pick it if you enjoy it.
+- Foam rolling gives a small, short-term gain in flexibility and feels good; the effects are minor.
+- Keep progressive strength training and cardio as the base, with these as extras.

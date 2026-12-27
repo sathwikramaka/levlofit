@@ -4,6 +4,8 @@
 // stores an immutable plan snapshot and opens the dashboard gate. Every number comes from the engine.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import { ageFromBirthYear, buildRoadmap, generatePlan, type LevelRow, validateInput } from '../_shared/plan-engine.ts';
+import { FOOD_PICKS, foodAnswers, type PastCheckin } from '../_shared/checkins.ts';
+import { keepRun, planRun, runGoal } from '../_shared/run-plan.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 
 // Levels 4 and 5 need a tested pass, which has no server path yet; a client-written level is never trusted above 3.
@@ -18,7 +20,7 @@ export default {
     const rate = await checkLimits(ctx.supabase, [LIMITS.planDay]);
     if (rate !== 'ok') return rateRefusal(rate, 'You have rebuilt your plan many times today. Try again tomorrow.');
 
-    const [profile, goals, diet, levels] = await Promise.all([
+    const [profile, goals, diet, levels, talks] = await Promise.all([
       ctx.supabase.from('profiles').select('display_name, birth_year, sex, height_cm, weight_kg, weight_goal, body_type, days_per_week, session_minutes, daily_activity, sleep_hours, health_flags, injuries, equipment, equipment_items, training_days, training_time').eq('id', userId).single(),
       ctx.supabase
         .from('user_goals')
@@ -27,9 +29,11 @@ export default {
         .order('priority', { ascending: true }),
       ctx.supabase.from('dietary_profiles').select('diet_type, restrictions, other_restrictions, supplements, diet_pace, health_conditions').eq('user_id', userId).maybeSingle(),
       ctx.supabase.from('goal_levels').select('goal, level').eq('user_id', userId),
+      // What they said in the coach's food check-ins: foods they will not eat, and whether the protein target is too much.
+      ctx.supabase.from('coach_checkins').select('kind, created_at, answered_at, dismissed_at, answers').eq('user_id', userId).in('kind', ['food_setup', 'food_off']).order('created_at', { ascending: false }).limit(50),
     ]);
     // A failed levels read would silently plan from the self-rating instead of the assessed level: fail, save nothing.
-    if (profile.error || goals.error || diet.error || levels.error) return Response.json({ error: 'Could not read your answers' }, { status: 500 });
+    if (profile.error || goals.error || diet.error || levels.error || talks.error) return Response.json({ error: 'Could not read your answers' }, { status: 500 });
     if (!profile.data.birth_year || !diet.data) return Response.json({ error: 'Finish onboarding first' }, { status: 409 });
     // A goal without its catalogue row (removed from the catalogue, or not readable) cannot be planned.
     if (goals.data.some((g) => !g.goal_catalog)) {
@@ -38,7 +42,7 @@ export default {
     }
 
     const assessed = new Map((levels.data ?? []).map((l) => [l.goal as string, Math.min(l.level as number, MAX_SELF_ASSESSED_LEVEL)]));
-    const p = profile.data;
+    const p = profile.data, food = foodAnswers((talks.data ?? []) as PastCheckin[]);
     let input;
     try {
       input = validateInput({
@@ -78,6 +82,8 @@ export default {
         // Training weekdays and time (migration 20261029300000); absent before it, so older rows plan as before.
         trainingDays: p.training_days ?? undefined,
         trainingTime: p.training_time ?? undefined,
+        dislikes: food.avoid.length ? food.avoid.flatMap((x) => FOOD_PICKS[x].keepOut) : undefined,
+        proteinStep: food.lowTarget ? 'low' : undefined,
       });
     } catch (e) {
       // The plan engine's own checks throw a plain Error with a readable reason; anything else (a TypeError from an
@@ -92,6 +98,19 @@ export default {
     const checks = await ctx.supabase.from('curriculum_levels').select('goal, level, title, practice, advance_when').in('goal', plan.goals.map((g) => g.goal));
     // A failed read would silently store a plan without its level checks; fail before saving instead.
     if (checks.error) return Response.json({ error: 'Could not build your plan' }, { status: 500 });
+    // The running plan goes on from where the runner is (run-plan.ts); a failed read must not send them back to the start.
+    const today = new Date().toISOString().slice(0, 10), runner = runGoal(plan as unknown as Record<string, unknown>);
+    if (runner) {
+      const [old, runs] = await Promise.all([
+        ctx.supabase.from('generated_plans').select('plan').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+        ctx.supabase.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', userId).gte('performed_on', new Date(Date.now() - 371 * 864e5).toISOString().slice(0, 10)).limit(1000),
+      ]);
+      if (old.error || runs.error) return Response.json({ error: 'Could not build your plan' }, { status: 500 });
+      const held = plan.medicalHold === true || (p.health_flags ?? []).includes('pregnancy');
+      const was = old.data ? planRun(old.data.plan as Record<string, unknown>, (runs.data ?? []).map((w) => ({ day: w.performed_on as string, goal: w.goal as string | null, rpe: w.rpe as number | null, notes: w.notes as string | null })), today, { sessionMinutes: p.session_minutes ?? null, held }) : null;
+      const before = (old.data?.plan ?? {}) as Record<string, unknown>;
+      runner.run = keepRun(was, runner.startLevel ?? 0, runGoal(before)?.startLevel ?? 0, today, held || before.medicalHold === true);
+    }
     const stored = { ...plan, roadmap: buildRoadmap(plan, (checks.data ?? []) as LevelRow[], new Set(assessed.keys())) };
 
     // One transaction: the plan and the dashboard gate are saved together; a retry with the same answers within two

@@ -14,6 +14,11 @@ Set<String> _allIds() => {
             for (var i = 0; i < 2; i++)
               for (final kit in [null, <Kit>{}]) ...sessionIds(kind, tier, level, i, kit: kit),
       ...sessionIds('mobility', Tier.none, 0, 0, goal: 'yoga'),
+      // Muscle building and Aesthetic physique add accessories from Level 2.
+      for (final goal in ['bodybuilding', 'aesthetic'])
+        for (final tier in Tier.values)
+          for (var level = 0; level <= 5; level++)
+            for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, level, i, goal: goal),
     };
 
 void main() {

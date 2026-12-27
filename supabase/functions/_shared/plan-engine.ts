@@ -24,8 +24,27 @@
 //
 // 3.5: the energy working is stored, not only the result: estimated maintenance (TDEE), the activity factor and what
 // set it, the goal factor and any safety floor. The app shows them; Levlofit AI quotes them and never recalculates.
+//
+// 3.6: strength plus running (owner decision 2026-12-02, research in docs/content/HYBRID_TRAINING_RESEARCH.md). A strength
+// main goal at Level 0 or 1 keeps its first endurance extra active at one easy session a week, so a beginner gets the
+// aerobic half of the WHO advice instead of a queued goal. Without a medical flag only; every other extra still waits.
+//
+// 3.7: the plan generator data (Levlofit Encyclopedia 17, owner request 2026-12-22). The rules the engine already used
+// now come from one table, RULES, each with its evidence (research, guideline or coaching rule) and source; tests pin
+// every value. New in the plan, all read from that data and none written by a language model: a training dose for each
+// active goal (sets, reps, reps in reserve, rest, weekly hard sets) by goal and level; the level tests that place and
+// advance each goal, adjusted for women and older adults and withheld during a medical hold or pregnancy; what the plan
+// can honestly promise and by when (timeline); protein per meal; a deload and a busy-week rule; and three findings
+// (older adults, spacing hard cardio from heavy legs, midday heat). Energy, protein targets, BMI bands, sessions per
+// week and the goal order are unchanged from 3.6.
 
-export const ENGINE_VERSION = '3.5.0';
+// 3.12 (owner request 2026-12-25): "Gain weight" is a goal of its own. For someone thin who wants to weigh more it adds a
+// fixed 300, 400 or 500 kcal a day by pace (NHS), where a lean bulk adds only 5 to 15%: about 200 kcal for a small person.
+// It is never swapped for recomposition because of a "slim but soft" build; above the healthy BMI range it becomes a lean
+// bulk, in obesity recomposition or a cut. Someone underweight who picks another aim is told so. New health flag:
+// weight lost without trying, which waits for a doctor like the others.
+
+export const ENGINE_VERSION = '3.12.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -33,14 +52,22 @@ export const SESSION_KINDS = ['strength', 'endurance', 'hybrid', 'skill', 'mobil
 export const EXPERIENCE = ['none', 'beginner', 'intermediate', 'advanced'] as const;
 export const DIETS = ['vegetarian', 'eggitarian', 'vegan', 'non_vegetarian'] as const;
 export const RESTRICTIONS = ['lactose', 'gluten', 'peanut', 'tree_nut', 'soy', 'egg', 'fish', 'shellfish'] as const;
-export const WEIGHT_GOALS = ['cut', 'bulk', 'recomp', 'maintain', 'general'] as const;
+export const WEIGHT_GOALS = ['cut', 'bulk', 'gain', 'recomp', 'maintain', 'general'] as const;
+/** Which way a body goal moves the scale: down for a cut, up for a lean bulk or a weight gain, null for the rest. Every
+ * rule that depends on a deficit or a surplus asks this, so a goal added later cannot be missed. */
+export const weightDirection = (goal: string | null | undefined): 'loss' | 'gain' | null => (goal === 'cut' ? 'loss' : goal === 'bulk' || goal === 'gain' ? 'gain' : null);
 export const SEXES = ['male', 'female'] as const;
 export const BODY_TYPES = ['lean', 'average', 'extra_fat', 'muscular', 'slim_soft'] as const;
 export const ACTIVITY = ['sedentary', 'light', 'active', 'very_active'] as const;
 export const PACES = ['easy', 'balanced', 'hard'] as const;
 export type Pace = (typeof PACES)[number];
 export const EQUIPMENT = ['none', 'home', 'gym', 'custom'] as const;
-export const HEALTH_FLAGS = ['heart_condition', 'chest_pain', 'dizziness', 'pregnancy', 'other_medical'] as const;
+// The health screen: the seven PAR-Q+ 2024 general questions plus the India items of Encyclopedia doc 01 (migration
+// 20261222300000_coach_intake). Every flag but pregnancy puts training on a medical hold until a doctor clears it.
+export const HEALTH_FLAGS = [
+  'heart_condition', 'chest_pain', 'dizziness', 'pregnancy', 'other_medical', 'chronic_medicine', 'bone_joint', 'supervised_only',
+  'diabetes', 'thyroid', 'breathless', 'recent_birth', 'unplanned_loss',
+] as const;
 export const SUPPLEMENTS = ['protein_powder', 'creatine'] as const;
 // Build my plate health conditions (dietary_profiles.health_conditions, 3.3). Only kidney and pregnancy change the plan;
 // the rest show a see-your-doctor note in the app.
@@ -59,6 +86,17 @@ export type BodyType = (typeof BODY_TYPES)[number];
 export type Activity = (typeof ACTIVITY)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
 export type HealthFlag = (typeof HEALTH_FLAGS)[number];
+const HEALTH_WORDS: Record<HealthFlag, string> = {
+  heart_condition: 'a heart condition or high blood pressure', chest_pain: 'chest pain', dizziness: 'dizziness or fainting',
+  pregnancy: 'a pregnancy', other_medical: 'a long-term medical condition', chronic_medicine: 'medicine for a long-term condition',
+  bone_joint: 'a bone, joint or muscle problem', supervised_only: 'a doctor asking for supervised exercise only',
+  diabetes: 'diabetes or prediabetes', thyroid: 'thyroid disease', breathless: 'breathlessness or unusual tiredness', recent_birth: 'a recent birth', unplanned_loss: 'weight lost without trying',
+};
+/** The flags a person reported, in words, for the clearance finding ("chest pain and diabetes or prediabetes"). */
+export function healthReason(flags: readonly HealthFlag[]): string {
+  const words = [...new Set(flags.filter((f) => f !== 'pregnancy'))].map((f) => HEALTH_WORDS[f]);
+  return words.length <= 1 ? (words[0] ?? 'a medical condition') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+}
 export type Supplement = (typeof SUPPLEMENTS)[number];
 
 export interface GoalInput {
@@ -91,10 +129,12 @@ export interface PlanInput {
   equipment?: Equipment;
   equipmentItems?: string[];
   supplements?: Supplement[]; // what the user is willing to use
-  pace?: Pace; // how far a cut or bulk moves from maintenance (balanced when absent)
+  pace?: Pace; // how far a cut, bulk or gain moves from maintenance (balanced when absent)
   conditions?: Condition[]; // Build my plate health conditions (3.3)
   trainingDays?: number[]; // weekdays the person can train, 1 = Monday (3.4); absent or empty = any day
   trainingTime?: TrainingTime; // when they usually can train (3.4)
+  dislikes?: string[]; // 3.10: foods they said they will not eat in a food check-in; kept out by name, never a whole food group
+  proteinStep?: 'low'; // 3.10: they said the full protein target is too much for now
 }
 
 export type FindingLevel = 'stop' | 'change' | 'advice' | 'info';
@@ -118,6 +158,7 @@ export interface GoalPlan {
   kind: SessionKind;
   status: 'active' | 'queued'; // queued goals wait for the main goal to level up
   unlockWhen: string | null;
+  dose: Dose | null; // 3.7: how hard and how much per session at this level; null while queued or for skill sports
 }
 
 export interface SupplementAdvice {
@@ -147,25 +188,271 @@ export interface Plan {
   strengthAddOns: number;
   trainingDaysPerWeek: number;
   activityGuideline: { moderateMinutesPerWeek: [number, number] };
+  // 3.7 (plan generator data): the tests that place and advance the active goals, what to expect and by when, and two
+  // standing rules for lighter weeks.
+  levelTests: LevelTest[];
+  timeline: Timeline;
+  deload: { afterWeeks: [number, number]; how: string; evidence: EvidenceKind[]; source: string } | null;
+  busyWeek: { strengthSessionsPerWeek: number; how: string; evidence: EvidenceKind[]; source: string };
   nutrition: {
     bmrKcal: number;
     energyKcal: number; // the goal-adjusted daily target
     // 3.5: how energyKcal was reached. maintenanceKcal = BMR x activity.factor (estimated TDEE); energyKcal =
-    // maintenance x goalFactor, raised to a floor when floor is set. All rounded to 10 kcal like energyKcal.
+    // maintenance x goalFactor (a gain adds goalAddKcal instead), raised to a floor when floor is set. All rounded to 10 kcal like energyKcal.
     energy: {
       maintenanceKcal: number;
       activity: { factor: number; from: 'training_days' | 'daily_activity'; trainingDaysPerWeek: number; dailyActivity: Activity | null };
-      goalFactor: number; // 0.8-0.9 cut, 1.05-1.15 bulk, 1.0 otherwise
+      goalFactor: number; // 0.8-0.9 cut, 1.05-1.15 bulk, 1.0 otherwise; for a gain, what the added kcal come to
+      goalAddKcal?: number; // 3.12: a gain adds this many kcal a day instead of multiplying
       floor: 'bmr' | 'cut_minimum' | null; // which safety floor raised the target, if any
     };
     proteinPerKg: number;
+    proteinWeightKg: number | null; // 3.8: the BMI 30 weight proteinPerKg is multiplied by; null when it is full body weight
+    proteinFullG?: number; // 3.10: the full target, only while a lower first step is in use
+    proteinRangeG: [number, number]; // 3.9: the useful range, 1.6 to 2.2 g per kg of the same weight (Morton 2018)
     proteinG: number;
+    proteinPerMeal: { grams: number; everyHours: [number, number]; mealsToReachTarget: number; source: string }; // 3.7
     maxSoyaChunksDryG: number;
     excludedFoodTags: string[];
     customExclusions: string[];
     supplements: SupplementAdvice[];
   };
   sources: string[];
+}
+
+// ---- Plan generator data (Levlofit Encyclopedia 17, 2026-12-22) -------------------------------------------------
+// research = studies read for the encyclopedia; guideline = a position stand or public-health guideline; coaching = a
+// Levlofit rule where research gives no exact number. A coaching value is a default the coach may change, not a finding.
+export type EvidenceKind = 'research' | 'guideline' | 'coaching';
+
+const DATA_SRC = {
+  nhsGain: 'NHS, Healthy ways to gain weight: around 300 to 500 extra calories a day for adults, https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/',
+  helms2014: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20',
+  iraki2019: 'Iraki J et al. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154',
+  schumann2022: 'Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612',
+  racinais2015: 'Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49:1164-1173',
+  bickel2011: 'Bickel CS, Cross JM, Bamman MM. Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 2011;43(7):1177-1187',
+  bell2023: 'Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87',
+  mujika2000: 'Mujika I, Padilla S. Detraining: loss of training-induced physiological and performance adaptations. Part I. Sports Med 2000;30(2):79-87',
+  milanovic2015: 'Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training and continuous endurance training for VO2max improvements: a systematic review and meta-analysis. Sports Med 2015;45(10):1469-1481',
+  benito2020: 'Benito PJ et al. A systematic review with meta-analysis of the effect of resistance training on whole-body muscle growth in healthy adult males. Int J Environ Res Public Health 2020;17(4):1285',
+  lally2010: 'Lally P et al. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol 2010;40(6):998-1009',
+  refalo2023: 'Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665',
+  pelland2025: 'Pelland JC et al. The resistance training dose response: meta-regressions on weekly volume and frequency. Sports Med 2025;56(2):481-505',
+  seiler2010: 'Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? Int J Sports Physiol Perform 2010;5(3):276-291',
+  encyclopedia: 'Levlofit Encyclopedia 17: structured data for the plan generator (2026-12-22)',
+} as const;
+
+export interface Rule {
+  id: string;
+  appliesWhen: string;
+  action: string;
+  evidence: EvidenceKind[];
+  source: string;
+}
+
+/** The plan rules as data (Encyclopedia 17, section 5). Numbers the engine uses are read from here, so a rule and the
+ * plan can never disagree; the tests pin each value. */
+export const RULES = {
+  r_screen_stop: { id: 'r_screen_stop', appliesWhen: 'a health flag other than pregnancy', action: 'medical hold: every goal at Level 1 or below until a doctor clears it', value: 1, evidence: ['guideline'], source: 'ACSM pre-participation health screening (Riebe et al., Med Sci Sports Exerc 2015)' },
+  r_strength_min: { id: 'r_strength_min', appliesWhen: 'any adult', action: 'strength sessions a week, at least', value: 2, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
+  r_cardio_min: { id: 'r_cardio_min', appliesWhen: 'any adult', action: 'moderate aerobic minutes a week', value: [150, 300] as [number, number], evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
+  r_older_multi: { id: 'r_older_multi', appliesWhen: 'age 65 or over', action: 'balance and strength work on this many days a week, at least', value: 3, evidence: ['guideline'], source: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)' },
+  r_protein: { id: 'r_protein', appliesWhen: 'every plan', action: 'protein, g per kg a day: 1.6 for most people (where the gain in muscle from more protein levels off), up to 2.2 for an experienced lifter cutting or recomposing, or anyone in a hard cut', value: [1.6, 2.2] as [number, number], evidence: ['research'], source: 'Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384, doi:10.1136/bjsports-2017-097608 (gains plateau at 1.62 g/kg, 95% CI up to 2.2); ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_protein_ref_bmi: { id: 'r_protein_ref_bmi', appliesWhen: 'BMI 30 or more', action: 'protein is worked out from the weight at this BMI for the person\'s height, not the full body weight (the g per kg stays r_protein)', value: 30, evidence: ['research'], source: 'Protein requirement in obesity (Weijs, Curr Opin Clin Nutr Metab Care 2025;28(1):27-32), doi:10.1097/MCO.0000000000001087' },
+  // The best days the coach's own gap advice builds from the app's food data (2026-12-23), as a share of the day's
+  // energy and the most in grams: the low end of what 1,400 to 2,700 kcal days reached, also without soya.
+  r_protein_food_reach: { id: 'r_protein_food_reach', appliesWhen: 'vegetarian, eggitarian or vegan without protein powder', action: 'the share of the day\'s energy that protein reaches from food alone, and the most in grams; a target above it gets a note, never a silent miss', value: { vegetarian: { share: 0.24, most: 145 }, eggitarian: { share: 0.27, most: 155 }, vegan: { share: 0.22, most: 130 } }, evidence: ['coaching'], source: 'Levlofit estimate from days built with the app\'s food data' },
+  r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
+  r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
+  r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
+  r_bulk_rate: { id: 'r_bulk_rate', appliesWhen: 'a bulk', action: 'target weekly gain, % of body weight (the low end at Level 3 and above)', value: [0.25, 0.5] as [number, number], evidence: ['research'], source: DATA_SRC.iraki2019 },
+  r_gain_surplus: { id: 'r_gain_surplus', appliesWhen: 'weight gain', action: 'extra kcal a day above maintenance, by pace (easy, balanced, hard)', value: [300, 400, 500] as [number, number, number], evidence: ['guideline'], source: DATA_SRC.nhsGain },
+  r_gain_rate: { id: 'r_gain_rate', appliesWhen: 'weight gain', action: 'expected gain, kg a week: what 300 to 500 extra kcal a day come to at about 7,700 kcal a kg', value: [0.25, 0.5] as [number, number], evidence: ['coaching'], source: DATA_SRC.nhsGain },
+  r_concurrent: { id: 'r_concurrent', appliesWhen: 'strength and endurance both active', action: 'hours between hard cardio and heavy leg work, at least, or different days', value: 3, evidence: ['research'], source: DATA_SRC.schumann2022 },
+  r_heat: { id: 'r_heat', appliesWhen: 'training at midday', action: 'move hard sessions to the cooler hours; keep sweat loss under this % of body weight', value: 2, evidence: ['guideline', 'research'], source: DATA_SRC.racinais2015 },
+  r_deload: { id: 'r_deload', appliesWhen: 'Level 2 and above in a strength, physique or hybrid goal', action: 'one lighter week after this many weeks of hard training (4 to 8), or sooner when sessions stall and sleep is poor', value: [4, 8] as [number, number], evidence: ['coaching'], source: DATA_SRC.bell2023 },
+  r_maintain: { id: 'r_maintain', appliesWhen: 'a busy period', action: 'strength sessions a week that keep strength (adults under 60, 60 and over); keep the weights, cut sets to about a third', value: [1, 2] as [number, number], evidence: ['research'], source: DATA_SRC.bickel2011 },
+  r_no_beef_pork: { id: 'r_no_beef_pork', appliesWhen: 'every diet', action: 'never offered', value: ['beef', 'pork'] as string[], evidence: ['coaching'], source: 'Levlofit product rule (owner)' },
+} as const;
+
+export interface Dose {
+  setsPerExercise: string;
+  reps: string;
+  repsInReserve: string; // how many more good reps you could have done at the end of a set
+  restSeconds: string;
+  weeklyHardSetsPerMuscle: string | null;
+  note: string | null;
+  evidence: EvidenceKind[];
+  source: string;
+}
+
+const DOSE_SRC = `ACSM Position Stand: Resistance Training Prescription (2026); ${DATA_SRC.refalo2023}; ${DATA_SRC.pelland2025}; ${DATA_SRC.encyclopedia} (numbers per row are Levlofit defaults)`;
+// Encyclopedia 17, section 6.2. Rows are tried in order; the first whose goals (or kind) and level match is used.
+interface DoseRow { goals?: string[]; kind?: SessionKind; minLevel: number; maxLevel: number; dose: Omit<Dose, 'evidence' | 'source'> & { evidence?: EvidenceKind[]; source?: string } }
+const PHYSIQUE = ['bodybuilding', 'aesthetic'];
+const DOSE_TABLE: DoseRow[] = [
+  { goals: ['calisthenics'], minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '5 to 12 per variation', repsInReserve: '2 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 10', note: 'Move to the next variation when you reach the top of the rep range with control.' } },
+  { goals: ['calisthenics'], minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '3 to 8 on a hard variation', repsInReserve: '1 to 2', restSeconds: '120 to 180', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
+  { goals: PHYSIQUE, minLevel: 2, maxLevel: 2, dose: { setsPerExercise: '3, plus 2 extra isolation exercises', reps: '6 to 15', repsInReserve: '1 to 3; 0 to 1 on the last isolation set', restSeconds: '60 to 120 on isolation, longer on big lifts', weeklyHardSetsPerMuscle: '10 to 15', note: null } },
+  { goals: PHYSIQUE, minLevel: 3, maxLevel: 5, dose: { setsPerExercise: '3 to 4', reps: '6 to 20', repsInReserve: '0 to 2', restSeconds: '60 to 180', weeklyHardSetsPerMuscle: '12 to 20', note: 'Raise sets only while recovery keeps up.' } },
+  { kind: 'strength', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '8 to 12', repsInReserve: '2 to 4', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 8', note: 'Add load once every set reaches the top of the rep range (double progression).' } },
+  { kind: 'strength', minLevel: 2, maxLevel: 2, dose: { setsPerExercise: '3', reps: '6 to 12', repsInReserve: '1 to 3', restSeconds: '120 on compound lifts, 90 on others', weeklyHardSetsPerMuscle: '8 to 12', note: null } },
+  { kind: 'strength', minLevel: 3, maxLevel: 5, dose: { setsPerExercise: '3 to 5 on main lifts, 2 to 3 on accessories', reps: '3 to 6 on main lifts, 8 to 12 on accessories', repsInReserve: '1 to 3', restSeconds: '120 to 180 on main lifts', weeklyHardSetsPerMuscle: '10 to 15', note: 'Main lifts at about 80% of your best single or more.' } },
+  { kind: 'hybrid', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: '2', reps: '8 to 12', repsInReserve: '2 to 3', restSeconds: '90 to 120', weeklyHardSetsPerMuscle: '6 to 10', note: 'Plus easy aerobic work you can talk through.' } },
+  { kind: 'hybrid', minLevel: 2, maxLevel: 5, dose: { setsPerExercise: '3', reps: '6 to 12', repsInReserve: '1 to 3', restSeconds: '120 on compound lifts', weeklyHardSetsPerMuscle: '8 to 12', note: 'About 80% of the running easy, 20% hard.', evidence: ['research', 'coaching'], source: `${DATA_SRC.seiler2010}; ${DATA_SRC.encyclopedia}` } },
+  { kind: 'endurance', minLevel: 0, maxLevel: 1, dose: { setsPerExercise: 'run-walk intervals', reps: '20 to 30 minutes', repsInReserve: 'easy: you can talk in full sentences', restSeconds: 'walk breaks as needed', weeklyHardSetsPerMuscle: null, note: 'Every session easy for now.', evidence: ['coaching'], source: DATA_SRC.encyclopedia } },
+  { kind: 'endurance', minLevel: 2, maxLevel: 5, dose: { setsPerExercise: 'one quality session a week, the rest easy', reps: 'easy sessions by time', repsInReserve: 'about 80% easy, 20% hard', restSeconds: 'full recovery between hard intervals', weeklyHardSetsPerMuscle: null, note: null, evidence: ['research', 'coaching'], source: `${DATA_SRC.seiler2010}; ${DATA_SRC.encyclopedia}` } },
+  { kind: 'mobility', minLevel: 0, maxLevel: 5, dose: { setsPerExercise: '2 to 3 holds', reps: '30 to 60 seconds', repsInReserve: 'comfortable, never into pain', restSeconds: 'none needed', weeklyHardSetsPerMuscle: null, note: 'As its own session or as add-on blocks.', evidence: ['coaching'], source: DATA_SRC.encyclopedia } },
+];
+
+/** The training dose for a goal at a level, or null where the data has none (skill sports). */
+export function doseFor(goal: string, kind: SessionKind, level: number): Dose | null {
+  const row = DOSE_TABLE.find((r) => (r.goals ? r.goals.includes(goal) : r.kind === kind) && level >= r.minLevel && level <= r.maxLevel);
+  if (!row) return null;
+  return { evidence: ['research', 'guideline', 'coaching'], source: DOSE_SRC, ...row.dose } as Dose;
+}
+
+export interface LevelTest {
+  id: string;
+  name: string;
+  how: string;
+  levels: { level: number; target: string }[]; // the result that places you at each level, 1 to 4
+  evidence: EvidenceKind[];
+  source: string;
+}
+
+// Encyclopedia 17, section 3. Thresholds are Levlofit coaching estimates, to be adjusted with real user data.
+interface TestRow { id: string; name: string; how: string; forGoals?: string[]; forKinds?: SessionKind[]; heavy?: boolean; men: string[]; women?: string[] }
+const TEST_TABLE: TestRow[] = [
+  { id: 'pushup_max', name: 'Push-ups', how: 'Strict push-ups in one set, chest to a fist-high mark, body straight.', forGoals: ['strength', 'general', 'calisthenics', 'bodybuilding', 'aesthetic'], men: ['5 incline or knee push-ups', '10', '25', '40'], women: ['3 knee push-ups', '5', '15', '25'] },
+  { id: 'pullup_max', name: 'Pull-ups', how: 'Strict pull-ups from a dead hang, chin over the bar.', forGoals: ['calisthenics', 'strength'], men: ['5 inverted rows', '1 to 3', '8', '15'] },
+  { id: 'squat_bw_ctrl', name: 'Controlled squats', how: 'Squats taking 3 seconds down, to your full depth.', forKinds: ['strength'], men: ['10 bodyweight squats', '20 bodyweight squats', 'goblet squat with a quarter of your body weight, 10 times', 'back squat with your body weight, 5 times'] },
+  { id: 'squat_5rm_ratio', name: 'Squat, best 5 reps', how: 'Heaviest back squat you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '0.75', '1.0', '1.5'] },
+  { id: 'bench_5rm_ratio', name: 'Bench press, best 5 reps', how: 'Heaviest bench press you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '0.5', '0.75', '1.0'] },
+  { id: 'deadlift_5rm_ratio', name: 'Deadlift, best 5 reps', how: 'Heaviest deadlift you can do 5 times, divided by your body weight.', forGoals: ['strength', 'powerlifting'], heavy: true, men: ['-', '1.0', '1.25', '1.75'] },
+  { id: 'run_5k', name: '5 km', how: 'Time for 5 km, run or run-walk.', forGoals: ['running', 'hyrox', 'general'], men: ['finished, walk breaks allowed', 'under 40 min', 'under 30 min', 'under 25 min'] },
+  { id: 'sit_to_stand_30s', name: 'Chair stands', how: 'Full stands from a chair, arms crossed, in 30 seconds.', men: ['8', '12', '15', '18'] },
+  { id: 'plank_hold', name: 'Front plank', how: 'Hold with a straight line from head to heels; stop when the hips sag.', men: ['20 s', '45 s', '90 s', '-'] },
+];
+// Women: upper-body ratio targets at about 0.75 of the men's column, lower body at about 0.85 (coaching rule; relative
+// gains are similar between sexes, absolute starting strength is not).
+const WOMEN_RATIO: Record<string, number> = { squat_5rm_ratio: 0.85, bench_5rm_ratio: 0.75, deadlift_5rm_ratio: 0.85 };
+const OLDER_ADULT_AGE = 65; // WHO's older-adult band; no heavy maximal tests unsupervised (coaching rule)
+const CHAIR_STAND_AGE = 60;
+const MAX_TESTS = 5;
+
+function testTargets(t: TestRow, sex: Sex): string[] {
+  if (sex === 'female' && t.women) return t.women;
+  const f = sex === 'female' ? WOMEN_RATIO[t.id] : undefined;
+  if (!f) return t.men;
+  return t.men.map((v) => (v === '-' ? v : (Math.round((Number(v) * f) / 0.05 + 1e-9) * 0.05).toFixed(2).replace(/0$/, '')));
+}
+
+const OLDER_BEGINNER_SKIP = new Set(['run_5k', 'squat_bw_ctrl', 'pullup_max']);
+// Tests that load an injured area are left out (live test 2026-12-22: "left knee ACL tear, squats and stairs hurt"
+// still got the full-depth squat test). Keyword match on the person's own words; anything unclear keeps the test out.
+const INJURY_TESTS: { match: RegExp; tests: string[] }[] = [
+  { match: /\b(knee|knees|acl|mcl|pcl|menisc\w*|patell\w*|hip|hips|ankle|ankles|foot|feet|achilles|shin|shins|calf|calves|hamstring\w*|quad\w*|groin|stairs?)\b/i,
+    tests: ['squat_bw_ctrl', 'sit_to_stand_30s', 'run_5k', 'squat_5rm_ratio', 'deadlift_5rm_ratio'] },
+  { match: /\b(back|spine|spinal|disc|discs|sciatica|lumbar|slipped)\b/i, tests: ['squat_bw_ctrl', 'run_5k', 'squat_5rm_ratio', 'deadlift_5rm_ratio', 'pullup_max'] },
+  { match: /\b(shoulder|shoulders|rotator|elbow|elbows|wrist|wrists|hand|hands|chest|pec|pecs|neck)\b/i,
+    tests: ['pushup_max', 'pullup_max', 'plank_hold', 'bench_5rm_ratio'] },
+];
+
+/** The test ids an injury note rules out. */
+export function injuredTests(injuries: string | undefined | null): Set<string> {
+  const out = new Set<string>();
+  if (!injuries) return out;
+  for (const r of INJURY_TESTS) if (r.match.test(injuries)) r.tests.forEach((t) => out.add(t));
+  return out;
+}
+
+/** The level tests for the goals that train now, or none while a doctor's clearance or pregnancy rules out maximal efforts. */
+export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kind: SessionKind }[], hold: boolean): LevelTest[] {
+  const pregnant = (input.healthFlags ?? []).includes('pregnancy') || (input.conditions?.includes('pregnancy') ?? false);
+  if (hold || pregnant) return [];
+  const older = input.ageYears >= OLDER_ADULT_AGE;
+  // An older beginner gets the gentle tests only (chair stands, push-ups to a bench, plank), never a timed 5 km, deep
+  // squats or pull-ups on day one (live test 2026-12-22: a 78-year-old beginner was given a timed 5 km).
+  const olderBeginner = older && input.goals.length > 0 && levelOf(input.goals[0]) <= FOUNDATION_MAX_LEVEL;
+  const hurt = injuredTests(input.injuries);
+  // 3.8.1 (14-day audit): a test needs the kit it uses and a coach-safe starting point. A home or no-equipment
+  // beginner was given "heaviest bench press for 5 reps" and pull-ups from a bar they did not have. Barbell 5-rep tests
+  // now need a gym (or a barbell they listed) and a goal already at Level 2, where those tests start to place anyone;
+  // pull-ups need a bar. Unknown equipment keeps the old behaviour.
+  const items = (input.equipmentItems ?? []).join(' ').toLowerCase();
+  const kit = input.equipment;
+  const hasBarbell = kit === undefined || kit === 'gym' || /barbell/.test(items);
+  const hasBar = kit === undefined || kit === 'gym' || kit === 'home' || /pull-?up bar/.test(items);
+  const picked = TEST_TABLE.filter((t) => {
+    if (hurt.has(t.id)) return false;
+    if (olderBeginner && OLDER_BEGINNER_SKIP.has(t.id)) return false;
+    if (t.heavy && older) return false;
+    if (t.heavy && (!hasBarbell || !input.goals.some((g) => t.forGoals?.includes(g.goal) && levelOf(g) >= 2))) return false;
+    if (t.id === 'pullup_max' && !hasBar) return false;
+    // Nobody who has never run is timed over 5 km on day one: the running plan starts them at one minute at a time.
+    if (t.id === 'run_5k' && !input.goals.some((g) => t.forGoals?.includes(g.goal) && levelOf(g) >= 1 && activeGoals.some((a) => a.goal === g.goal))) return false;
+    if (t.id === 'sit_to_stand_30s') return input.ageYears >= CHAIR_STAND_AGE;
+    if (t.id === 'plank_hold') return true;
+    return activeGoals.some((g) => t.forGoals?.includes(g.goal) || t.forKinds?.includes(g.kind));
+  });
+  // A plank or chair stands place nobody as a runner (levelsFromTests): without the 5 km there is no test to promise them.
+  if (!picked.some((t) => t.id === 'run_5k') && activeGoals.every((g) => g.goal === 'running' || g.goal === 'hyrox')) return [];
+  return picked.slice(0, MAX_TESTS).map((t) => ({
+    id: t.id,
+    name: t.name,
+    how: t.how,
+    levels: testTargets(t, input.sex).map((target, i) => ({ level: i + 1, target })).filter((l) => l.target !== '-'),
+    evidence: ['coaching'],
+    source: `${DATA_SRC.encyclopedia}, level tests (coaching estimates)`,
+  }));
+}
+
+export interface Timeline {
+  weightChange: { direction: 'loss' | 'gain'; percentPerWeek: [number, number]; kgPerWeek: [number, number]; why: string; evidence: EvidenceKind[]; source: string } | null;
+  expectations: { id: string; text: string; evidence: EvidenceKind[]; source: string }[];
+}
+
+/** What the plan can honestly promise, with the evidence behind each range (Encyclopedia 17, section 7). */
+export function timelineFor(input: PlanInput, weightGoal: WeightGoal, primaryLevel: number, kinds: Set<SessionKind>, goals: Set<string>): Timeline {
+  const kg = (pct: number) => Math.round((input.weightKg * pct) / 100 * 100) / 100;
+  let weightChange: Timeline['weightChange'] = null;
+  if (weightGoal === 'cut') {
+    const [lo, hi] = RULES.r_cut_rate.value;
+    weightChange = {
+      direction: 'loss', percentPerWeek: [lo, hi], kgPerWeek: [kg(lo), kg(hi)],
+      why: `Losing ${lo}% to ${hi}% of your body weight a week keeps muscle best${input.bodyType === 'lean' ? '; you are already lean, so aim for the lower end' : ''}. Judge it on your seven-day weight average, not one weigh-in.`,
+      evidence: RULES.r_cut_rate.evidence.slice(), source: RULES.r_cut_rate.source,
+    };
+  } else if (weightGoal === 'bulk') {
+    const [lo, hi] = RULES.r_bulk_rate.value;
+    const top = primaryLevel >= 3 ? lo : hi;
+    weightChange = {
+      direction: 'gain', percentPerWeek: [lo, top], kgPerWeek: [kg(lo), kg(top)],
+      why: `Gaining ${lo === top ? `about ${lo}%` : `${lo}% to ${top}%`} of your body weight a week adds muscle without much extra fat${primaryLevel >= 3 ? '; at your level, slower gains are mostly muscle' : ''}.`,
+      evidence: RULES.r_bulk_rate.evidence.slice(), source: RULES.r_bulk_rate.source,
+    };
+  }
+  if (weightGoal === 'gain') {
+    const [lo, hi] = RULES.r_gain_rate.value;
+    const pct = (k: number) => Math.round((k / input.weightKg) * 1000) / 10;
+    weightChange = {
+      direction: 'gain', percentPerWeek: [pct(lo), pct(hi)], kgPerWeek: [lo, hi],
+      why: `That is about what ${RULES.r_gain_surplus.value[0]} to ${RULES.r_gain_surplus.value[2]} extra kcal a day bring. Lifting turns part of it into muscle. The first week can jump more from food and water, so judge it on your weekly average.`,
+      evidence: RULES.r_gain_rate.evidence.slice(), source: RULES.r_gain_rate.source,
+    };
+  }
+  const expectations: Timeline['expectations'] = [];
+  if (kinds.has('endurance') || kinds.has('hybrid')) {
+    expectations.push({ id: 'vo2max', text: 'Aerobic fitness rises quickly in the first 6 to 12 weeks for people who were not training, with or without hard intervals.', evidence: ['research'], source: DATA_SRC.milanovic2015 });
+  }
+  if (input.sex === 'male' && input.ageYears <= 40 && ['strength', 'bodybuilding', 'aesthetic', 'calisthenics', 'powerlifting', 'general'].some((g) => goals.has(g))) {
+    expectations.push({ id: 'lean_mass', text: 'In studies of men aged 18 to 40, training programmes of weeks to months added about 1 to 2 kg of lean mass on average; individual results vary widely.', evidence: ['research'], source: DATA_SRC.benito2020 });
+  }
+  expectations.push({ id: 'strength_kept', text: 'Trained strength holds for about 4 weeks without training, so a missed week or two costs little.', evidence: ['research'], source: DATA_SRC.mujika2000 });
+  expectations.push({ id: 'habit', text: 'Training starts to feel automatic after about two months for most people, though it ranges widely.', evidence: ['research'], source: DATA_SRC.lally2010 });
+  return { weightChange, expectations };
 }
 
 // Curriculum ch.2 + ch.31: self-reported experience only sets the entry level.
@@ -177,29 +464,52 @@ const MAX_TRAINING_DAYS = 6;
 // Curriculum ch.8: 2 full sessions a week is the minimum that still progresses a skill.
 const PRIMARY_MIN_SESSIONS = 2;
 // WHO 2020 guidelines: muscle-strengthening activity on 2 or more days a week.
-const MIN_STRENGTH_DAYS = 2;
+const MIN_STRENGTH_DAYS = RULES.r_strength_min.value;
 // WHO 2020 guidelines: 150-300 min of moderate aerobic activity a week.
-const WHO_MODERATE_MINUTES: [number, number] = [150, 300];
+const WHO_MODERATE_MINUTES: [number, number] = RULES.r_cardio_min.value;
 // Curriculum p.2 and ch.29: 1 primary + 1-2 secondary goals.
 const RECOMMENDED_MAX_GOALS = 3;
 
 // ISSN protein position stand (Jäger 2017): 1.4-2.0 g/kg/day; the top of the range is most useful
 // in an energy deficit and when trying to gain muscle while losing fat (recomposition).
-const PROTEIN_PER_KG: Record<WeightGoal, number> = { cut: 2.0, recomp: 2.0, bulk: 1.6, maintain: 1.6, general: 1.4 };
-const PROTEIN_RANGE: [number, number] = [1.4, 2.0];
+// 3.9 (2026-12-22): 1.6 g/kg for everyone by default (Morton 2018: the gain in muscle from protein levels off at about
+// 1.6, with the upper confidence limit at 2.2). The top of the range is kept for those it helps most: an experienced
+// lifter (a strength goal at Level 2 or above) cutting or recomposing, and anyone on a hard cut. Before 3.9 every cut and
+// recomposition got 2.0, so a BMI 35 beginner on 1,810 kcal was asked for 154 g a day, a third of her energy.
+const PROTEIN_RANGE: [number, number] = RULES.r_protein.value;
+const EXPERIENCED_LIFTER_LEVEL = 2;
+const KIDNEY_PROTEIN_PER_KG = 0.8;
+
+export function proteinPerKgFor(weightGoal: WeightGoal, goals: GoalInput[], pace: Pace | undefined): number {
+  const lifter = goals.some((g) => g.kind === 'strength' && levelOf(g) >= EXPERIENCED_LIFTER_LEVEL);
+  const high = (weightGoal === 'cut' && (pace === 'hard' || lifter)) || (weightGoal === 'recomp' && lifter);
+  return high ? PROTEIN_RANGE[1] : PROTEIN_RANGE[0];
+}
+// 3.8 (owner request 2026-12-22: a BMI 44 person was given about 240 g). Weijs 2025 works out protein needs in obesity
+// on body weight that does not exceed BMI 30, since full weight counts fat mass that needs little protein. The engine
+// keeps ISSN's g per kg and only changes the weight it multiplies; below BMI 30 nothing changes.
+const PROTEIN_REF_BMI = RULES.r_protein_ref_bmi.value;
+/** The weight protein is counted on: full weight below BMI 30, the weight at BMI 30 for this height from 30 up. */
+export function proteinWeightKg(weightKg: number, heightCm: number): number {
+  const ref = Math.round(PROTEIN_REF_BMI * (heightCm / 100) ** 2 * 10) / 10;
+  return Math.min(weightKg, ref);
+}
 
 // Levlofit settings: about 15% below estimated needs for fat loss and 10% above for lean gain. Aragon 2017 (ISSN
 // diets and body composition) supports a sustained deficit for fat loss, larger when body fat is higher, and a
 // surplus for lean gain, but gives no percentages; Helms 2014 suggests losing about 0.5-1% of body weight a week.
-const ENERGY_FACTOR: Record<WeightGoal, number> = { cut: 0.85, bulk: 1.1, recomp: 1.0, maintain: 1.0, general: 1.0 };
+// A gain (3.12) adds kcal instead of a percentage: see GAIN_KCAL.
 // Pace (3.1.0, owner request 2026-10-27) moves only a cut or a bulk; balanced is the 3.0 factor. A 10-20% deficit
 // and a 5-15% surplus stay inside the rates the diet sources support (SRC.issnDiet).
 const PACE_FACTOR: Record<'cut' | 'bulk', Record<Pace, number>> = {
   cut: { easy: 0.9, balanced: 0.85, hard: 0.8 },
   bulk: { easy: 1.05, balanced: 1.1, hard: 1.15 },
 };
+// NHS, Healthy ways to gain weight: about 300 to 500 extra kcal a day for adults. A percentage gives the smallest people,
+// who need it most, the least.
+const GAIN_KCAL: Record<Pace, number> = { easy: RULES.r_gain_surplus.value[0], balanced: RULES.r_gain_surplus.value[1], hard: RULES.r_gain_surplus.value[2] };
 // Levlofit rule: a cut never goes below 1,200 kcal (women) or 1,500 kcal (men) a day, nor above maintenance.
-export const CUT_FLOOR_KCAL = { female: 1200, male: 1500 } as const;
+export const CUT_FLOOR_KCAL = { female: RULES.r_cut_floor.value[0], male: RULES.r_cut_floor.value[1] } as const;
 
 // Standard activity multipliers used with Mifflin-St Jeor. The higher of the training-based and
 // the lifestyle-based factor is used, so an active job is not ignored and nothing is counted twice.
@@ -237,7 +547,7 @@ export function tagsFromWords(words: string[]): string[] {
 }
 
 // Product rule for an India-first app: never offered, for any diet.
-const ALWAYS_EXCLUDED = ['beef', 'pork'];
+const ALWAYS_EXCLUDED: readonly string[] = RULES.r_no_beef_pork.value;
 
 const DIET_EXCLUDES: Record<Diet, string[]> = {
   vegetarian: ['meat', 'poultry', 'fish', 'shellfish', 'egg'],
@@ -262,6 +572,7 @@ const SRC = {
   curriculum: 'Self-Coaching Athlete Master Curriculum (2026)',
   acsmScreen: 'ACSM pre-participation health screening (Riebe et al., Med Sci Sports Exerc 2015)',
   who: 'WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)',
+  kdigoProtein: 'KDIGO 2024 Clinical Practice Guideline for Chronic Kidney Disease (0.8 g/kg a day for adults with CKD G3 to G5; avoid more than 1.3 g/kg a day)',
   issnProtein: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)',
   issnDiet: 'ISSN Position Stand: Diets and Body Composition (Aragon et al., 2017)',
   issnCreatine: 'ISSN Position Stand: Creatine supplementation (Kreider et al., 2017)',
@@ -269,7 +580,11 @@ const SRC = {
   bmiWho: 'WHO adult BMI classification (WHO Technical Report Series 894, 2000)',
   sleep: 'Recommended sleep for adults, 7 h or more (Watson et al., AASM/SRS consensus 2015)',
   mifflin: 'Mifflin-St Jeor equation (Mifflin et al., 1990)',
+  acsmGarber: 'ACSM Position Stand: Quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), PMID 21694556',
+  nhsGain: DATA_SRC.nhsGain,
+  must: 'BAPEN Malnutrition Universal Screening Tool (MUST): unplanned weight loss in the past 3 to 6 months',
   acsmRt: 'ACSM Position Stand: Resistance Training Prescription (2026), PMID 41843416',
+  proteinObesity: RULES.r_protein_ref_bmi.source,
 };
 
 /** Age from the year of birth alone (no full date of birth is stored, by design): the youngest age the person can be
@@ -367,6 +682,8 @@ export function validateInput(raw: unknown): PlanInput {
     conditions: x.conditions == null ? undefined : listOf('conditions', CONDITIONS),
     trainingDays: x.trainingDays == null ? undefined : weekdays(x.trainingDays),
     trainingTime: optOneOf('trainingTime', TRAINING_TIMES),
+    dislikes: x.dislikes == null ? undefined : textList('dislikes', 20, 40),
+    proteinStep: optOneOf('proteinStep', ['low'] as const),
   };
   for (const [k, v] of Object.entries(optional)) if (v !== undefined) (input as unknown as Record<string, unknown>)[k] = v;
   return input;
@@ -398,16 +715,54 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'medical_clearance',
       level: 'stop',
       title: 'Check with a doctor before hard training',
-      why: 'You reported a heart condition, chest pain, dizziness or another medical condition. Start with light activity only until a doctor clears you for harder training.',
+      why: `You reported ${healthReason(flags)} on the health screen. Start with light activity only until a doctor clears you for harder training.`,
       source: SRC.acsmScreen,
     });
-    if (weightGoal === 'cut' || weightGoal === 'bulk') weightGoal = 'maintain';
+    if (flags.includes('unplanned_loss')) {
+      findings.push({
+        id: 'unplanned_loss',
+        level: 'stop',
+        title: 'Losing weight without trying: see a doctor first',
+        why: 'Weight that drops on its own can come from an illness, and a doctor should find the cause before a plan tries to change it. Until then eat your full meals and do not cut food. Your plan holds your weight and keeps training light; the way up starts once the doctor agrees.',
+        source: `${SRC.must}; ${SRC.nhsGain}`,
+      });
+    }
+    if (weightDirection(weightGoal)) weightGoal = 'maintain';
     findings.push({
       id: 'medical_hold',
       level: 'change',
       title: 'Light training until a doctor clears you',
-      why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose${input.weightGoal === 'cut' || input.weightGoal === 'bulk' ? ', and energy stays at maintenance instead of a cut or bulk' : ''}.`,
+      why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose${weightDirection(input.weightGoal) === 'loss' ? ', and energy stays at maintenance instead of a cut' : weightDirection(input.weightGoal) === 'gain' ? ', and energy stays at maintenance: the extra food to gain waits for the same check' : ''}.`,
       source: SRC.acsmScreen,
+    });
+  }
+  if (bmi < THIN_HOLD_BMI) {
+    findings.push({
+      id: 'very_underweight',
+      level: 'stop',
+      title: 'See a doctor before you train hard',
+      why: `Your BMI is ${bmi}, well below the healthy range (18.5 and above). A weight this low can come from an illness or from not eating enough, and it raises the risk of injury and of low energy. Please see a doctor first. Until then the plan keeps training light${bmi < SEVERE_THIN_BMI ? ', and weight gain should be guided by a doctor or dietitian' : ' and focuses on eating enough'}.`,
+      source: SRC.bmiWho,
+    });
+    // A cut is moved to maintenance below (cut_underweight); below 16 a surplus waits for a doctor too.
+    if (bmi < SEVERE_THIN_BMI && weightDirection(weightGoal) === 'gain') weightGoal = 'maintain';
+  }
+  if (bmi >= OBESITY_HOLD_BMI) {
+    findings.push({
+      id: 'very_high_bmi',
+      level: 'stop',
+      title: 'Check with a doctor before hard training',
+      why: `Your BMI is ${bmi}. At this size a doctor's check before harder training keeps your heart and joints safe. Until then the plan keeps training light and joint-friendly; steady fat loss is still the aim. Your protein target is worked out from the weight at BMI 30 for your height, not your full weight: ask the doctor or a dietitian to confirm it.`,
+      source: `${SRC.bmiWho}; ${SRC.acsmScreen}; ${SRC.proteinObesity}`,
+    });
+  }
+  if (bodyHold(input) && !findings.some((f) => f.id === 'medical_hold')) {
+    findings.push({
+      id: 'medical_hold',
+      level: 'change',
+      title: 'Light training until a doctor clears you',
+      why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose.`,
+      source: SRC.bmiWho,
     });
   }
   if (flags.includes('pregnancy')) {
@@ -418,7 +773,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       why: 'Regular moderate activity is recommended in pregnancy, but intensity, heavy lifting and any cutting phase should be agreed with your doctor. The plan keeps energy at maintenance.',
       source: SRC.who,
     });
-    if (weightGoal === 'cut' || weightGoal === 'bulk') weightGoal = 'maintain';
+    if (weightDirection(weightGoal)) weightGoal = 'maintain';
   }
 
   // Phase versus body composition.
@@ -432,25 +787,63 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       source: SRC.bmiWho,
     });
   }
-  if (weightGoal === 'bulk' && category === 'obese') {
+  // Below the healthy range with another aim: say it, and leave the choice to them (one tap on the review screen).
+  if (category === 'underweight' && bmi >= THIN_HOLD_BMI && !flags.length && input.weightGoal !== 'gain') {
+    findings.push({
+      id: 'underweight_gain',
+      level: 'advice',
+      title: 'I would pick Gain weight for you',
+      why: `Your BMI is ${bmi}, below the healthy range (18.5 and above). ${weightGoal === 'bulk' ? 'Gain muscle adds a small amount of food' : 'This plan keeps you at this weight'}; Gain weight adds ${RULES.r_gain_surplus.value[0]} to ${RULES.r_gain_surplus.value[2]} kcal a day with the same lifting, so you reach a healthy weight sooner. If your weight has dropped without trying, see a doctor first.`,
+      source: `${SRC.bmiWho}; ${SRC.nhsGain}`,
+    });
+  }
+  const asked = weightGoal === 'gain' ? 'Weight gain' : 'Bulking';
+  if (weightGoal === 'gain' && category === 'overweight') {
+    weightGoal = 'bulk';
+    findings.push({
+      id: 'gain_above_range',
+      level: 'change',
+      title: 'Weight gain changed to muscle gain',
+      why: `Your BMI is ${bmi}, above the healthy range (18.5 to 24.9). A smaller surplus with lifting adds muscle without much extra fat. If you carry a lot of muscle, BMI reads high; watch your waist as well as the scale.`,
+      source: `${SRC.bmiWho}; ${SRC.issnDiet}`,
+    });
+  } else if (weightGoal === 'gain') {
+    // Sign-up asks this on the health screen; Edit goals, Protocol and the coach's plan change do not, so the plan says it.
+    findings.push({
+      id: 'gain_check',
+      level: 'advice',
+      title: 'Did your weight drop without trying?',
+      why: 'If you lost weight in the last 6 months without meaning to, see a doctor before you follow this plan. If you have always been thin, go ahead.',
+      source: `${SRC.must}; ${SRC.nhsGain}`,
+    });
+  } else if (weightGoal === 'bulk' && category === 'overweight') {
+    findings.push({
+      id: 'bulk_overweight',
+      level: 'advice',
+      title: 'Watch your waist while you gain',
+      why: `Your BMI is ${bmi}, above the healthy range (18.5 to 24.9). The surplus is small on purpose. If your waist grows faster than your lifts, change your body goal to Recomposition.`,
+      source: `${SRC.bmiWho}; ${SRC.issnDiet}`,
+    });
+  }
+  if (weightDirection(weightGoal) === 'gain' && category === 'obese') {
     weightGoal = primaryLevel <= 1 ? 'recomp' : 'cut';
     findings.push({
       id: 'bulk_high_fat',
       level: 'change',
-      title: primaryLevel <= 1 ? 'Bulking changed to recomposition' : 'Bulking changed to cutting',
+      title: primaryLevel <= 1 ? `${asked} changed to recomposition` : `${asked} changed to cutting`,
       why:
         primaryLevel <= 1
           ? 'Your BMI is already high. New lifters carrying extra fat can build muscle while losing fat at maintenance calories with high protein, so a surplus is not needed.'
           : 'Your BMI is already high. Losing some fat first makes a later muscle-gain phase healthier and more effective.',
       source: primaryLevel <= 1 ? SRC.recomp : SRC.issnDiet,
     });
-  } else if (weightGoal === 'bulk' && input.bodyType === 'slim_soft' && primaryLevel <= 1) {
+  } else if (weightGoal === 'bulk' && input.bodyType === 'slim_soft' && primaryLevel <= 1 && category !== 'underweight') {
     weightGoal = 'recomp';
     findings.push({
       id: 'bulk_slim_soft',
       level: 'change',
       title: 'Bulking changed to recomposition',
-      why: 'You picked a slim-but-soft build (your own description, not a measurement) and you are new to training. At this stage lifting with high protein at maintenance usually adds muscle and reduces fat together, without the extra fat a surplus brings.',
+      why: 'You picked a slim-but-soft build (your own description, not a measurement) and you are new to training. At this stage lifting with high protein at maintenance usually adds muscle and reduces fat together, without the extra fat a surplus brings. So your calories hold your weight for now. If you want the scale itself to go up, pick Gain weight.',
       source: SRC.recomp,
     });
   }
@@ -547,19 +940,38 @@ export function levelOf(g: GoalInput): number {
 const FOUNDATION_MAX_LEVEL = 1;
 // Medical hold (3.2): the highest level any goal trains at until a doctor clears the person; the same cap as the
 // level check with a health flag (assess.ts).
-export const MEDICAL_MAX_LEVEL = 1;
-const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy');
+export const MEDICAL_MAX_LEVEL = RULES.r_screen_stop.value;
+// Body size outside the range a self-guided plan should start from: a doctor first, light training until then (live
+// test 2026-12-22: BMI 14.7 got a normal training plan). WHO: below 17 is moderate, below 16 severe thinness; 40 and
+// above is class III obesity.
+const THIN_HOLD_BMI = 17;
+const SEVERE_THIN_BMI = 16;
+const OBESITY_HOLD_BMI = 40;
+const bodyHold = (input: PlanInput) => {
+  const b = bmiOf(input);
+  return b < THIN_HOLD_BMI || b >= OBESITY_HOLD_BMI;
+};
+const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy') || bodyHold(input);
 const extrasAllowed = (primaryLevel: number) => (primaryLevel <= FOUNDATION_MAX_LEVEL ? 0 : primaryLevel === 2 ? 1 : RECOMMENDED_MAX_GOALS - 1);
+
+/** Index of the endurance extra that trains beside a beginner's strength (3.6), or -1. Strength main goal at Level 1 or
+ * below, no medical flag; only the first endurance extra, and only when the foundation rule would otherwise queue it. */
+function hybridRunIndex(input: PlanInput): number {
+  const primary = input.goals[0];
+  if (primary.kind !== 'strength' || levelOf(primary) > FOUNDATION_MAX_LEVEL || hasMedicalFlag(input)) return -1;
+  return input.goals.findIndex((g, i) => i > 0 && g.kind === 'endurance');
+}
 
 function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
   const primary = input.goals[0];
   const allowed = extrasAllowed(levelOf(primary));
+  const hybridRun = hybridRunIndex(input);
   const plans = input.goals.map((g, i): GoalPlan => {
     const level = levelOf(g);
-    const active = i <= allowed;
+    const active = i <= allowed || i === hybridRun;
     // Curriculum ch.8: beginners train 2-3 full-body sessions a week.
     // Ch.29: the primary goal gets the main volume, others the minimum effective dose.
-    const sessions = !active ? 0 : i === 0 ? (level <= 1 ? 3 : 4) : level <= 1 ? 1 : 2;
+    const sessions = !active ? 0 : i === 0 ? (level <= 1 ? 3 : 4) : level <= 1 || i === hybridRun ? 1 : 2;
     return {
       goal: g.goal,
       name: g.name,
@@ -570,6 +982,7 @@ function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
       addOnBlocksPerWeek: 0,
       kind: g.kind,
       status: active ? 'active' : 'queued',
+      dose: active ? doseFor(g.goal, g.kind, level) : null,
       // Extra number i unlocks when the main goal reaches Level i + 1; past the cap, a slot must free up.
       unlockWhen: active
         ? null
@@ -666,7 +1079,7 @@ export function generatePlan(raw: PlanInput): Plan {
     ? {
         id: 'foundation' as const,
         title: 'Foundation phase',
-        why: `You are at Level ${primary.startLevel} in ${primary.name}. The plan builds your basics there first, with full-body strength at least twice a week, before adding anything else.`,
+        why: `You are at Level ${primary.startLevel} in ${primary.name}. The plan builds your basics there first, with full-body strength at least twice a week, before adding anything else${hybridRunIndex(input) > 0 ? ' (one easy run a week is the only addition)' : ''}.`,
         source: `${SRC.curriculum}, p.2, ch. 2 and 8; ${SRC.who}`,
       }
     : {
@@ -675,6 +1088,16 @@ export function generatePlan(raw: PlanInput): Plan {
         why: `Your basics are in place (Level ${primary.startLevel} in ${primary.name}). ${primary.name} keeps the main volume and extra goals train at the minimum that still moves them forward.`,
         source: `${SRC.curriculum}, p.2 and ch. 29`,
       };
+  if (hybridRunIndex(input) > 0) {
+    const run = goals[hybridRunIndex(input)];
+    findings.push({
+      id: 'hybrid_run',
+      level: 'info',
+      title: `One easy ${run.name} session beside your strength`,
+      why: `WHO advises aerobic activity and muscle strengthening together. Your plan keeps strength first and adds one easy ${run.name} session a week, at a pace you can talk at. No study has tested a beginner starting both at once, so the dose is deliberately small.`,
+      source: `${SRC.who}; ${SRC.acsmGarber}`,
+    });
+  }
   if (queued.length) {
     findings.push({
       id: 'goals_queued',
@@ -682,6 +1105,37 @@ export function generatePlan(raw: PlanInput): Plan {
       title: foundation ? 'Foundation first, other goals later' : `${queued.length} ${queued.length === 1 ? 'goal waits' : 'goals wait'} for now`,
       why: `${queued.map((g) => g.name).join(', ')} ${queued.length === 1 ? 'is' : 'are'} on hold so your training is not split thin. The next one switches on when ${queued[0].unlockWhen}${queued.length > 1 ? ', and the rest follow one at a time' : ''}.`,
       source: `${SRC.curriculum}, p.2 and ch. 29`,
+    });
+  }
+
+  // 3.7 findings from the plan generator data.
+  if (input.ageYears >= OLDER_ADULT_AGE) {
+    findings.push({
+      id: 'older_adults',
+      level: 'advice',
+      title: `Balance and strength on ${RULES.r_older_multi.value} or more days`,
+      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. Add a few balance drills, such as single-leg stands, to your warm-ups.`,
+      source: RULES.r_older_multi.source,
+    });
+  }
+  const active = goals.filter((x) => x.status === 'active' && (x.sessionsPerWeek > 0 || x.addOnBlocksPerWeek > 0));
+  // A beginner's one easy run (3.6) already has its own finding; this one is for hard cardio beside strength.
+  if (hybridRunIndex(input) < 0 && active.some((x) => x.kind === 'endurance') && active.some((x) => x.kind === 'strength' || x.kind === 'hybrid')) {
+    findings.push({
+      id: 'concurrent_spacing',
+      level: 'info',
+      title: 'Keep hard cardio away from heavy legs',
+      why: `Adding cardio to lifting did not reduce muscle growth or maximal strength on average; explosive strength suffered mainly when both were in the same session. Put hard runs and heavy leg sessions on different days, or at least ${RULES.r_concurrent.value} hours apart.`,
+      source: RULES.r_concurrent.source,
+    });
+  }
+  if (input.trainingTime === 'midday') {
+    findings.push({
+      id: 'midday_heat',
+      level: 'advice',
+      title: 'Midday training in hot months',
+      why: `In the hot season, move hard sessions to the early morning or evening, ease the pace in heat, and drink enough that you lose less than ${RULES.r_heat.value}% of your body weight in sweat.`,
+      source: RULES.r_heat.source,
     });
   }
 
@@ -715,14 +1169,47 @@ export function generatePlan(raw: PlanInput): Plan {
   const trainingFactor = trainingDaysPerWeek <= 3 ? 1.375 : trainingDaysPerWeek <= 5 ? 1.55 : 1.725;
   const activity = Math.max(trainingFactor, input.dailyActivity ? ACTIVITY_FACTOR[input.dailyActivity] : 0);
   const maintenance = bmr * activity;
-  const factor = weightGoal === 'cut' || weightGoal === 'bulk' ? PACE_FACTOR[weightGoal][input.pace ?? 'balanced'] : ENERGY_FACTOR[weightGoal];
+  const pace = input.pace ?? 'balanced';
+  const addKcal = weightGoal === 'gain' ? GAIN_KCAL[pace] : 0;
+  const factor = weightGoal === 'cut' || weightGoal === 'bulk' ? PACE_FACTOR[weightGoal][pace] : 1;
+  const wanted = maintenance * factor + addKcal;
   // Safety floors: never below estimated BMR; a cut never below the sex floor (capped at maintenance).
-  let energy = Math.max(bmr, maintenance * factor);
+  let energy = Math.max(bmr, wanted);
   if (weightGoal === 'cut') energy = Math.max(energy, Math.min(CUT_FLOOR_KCAL[input.sex], maintenance));
-  const floor = energy === maintenance * factor ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
+  const floor = energy === wanted ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
-  const proteinPerKg = Math.min(PROTEIN_RANGE[1], Math.max(PROTEIN_RANGE[0], PROTEIN_PER_KG[weightGoal]));
-  const proteinG = Math.round(input.weightKg * proteinPerKg);
+  // 3.11 (2026-12-25): kidney disease gets the guideline amount until their doctor sets another; before, it got the usual high protein.
+  const kidney = input.conditions?.includes('kidney') ?? false;
+  const fullPerKg = kidney ? KIDNEY_PROTEIN_PER_KG : proteinPerKgFor(weightGoal, input.goals, input.pace);
+  const proteinPerKg = input.proteinStep === 'low' && !kidney ? PROTEIN_RANGE[0] : fullPerKg;
+  const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
+  const proteinG = Math.round(proteinKg * proteinPerKg);
+  if (kidney) {
+    findings.push({
+      id: 'kidney_protein', level: 'stop', title: 'Ask your kidney doctor how much protein you may have',
+      why: `With kidney disease more protein is not better. Until your doctor or a renal dietitian gives you your own number, the plan asks for ${proteinG} g a day, about 0.8 g per kg.`,
+      source: SRC.kdigoProtein,
+    });
+  }
+  if (proteinKg < input.weightKg && bmiValue < OBESITY_HOLD_BMI) {
+    findings.push({
+      id: 'protein_reference_weight',
+      level: 'info',
+      title: 'Protein is set from a lighter reference weight',
+      why: `At a BMI of ${bmiValue}, a target from your full ${input.weightKg} kg would count weight that needs little protein. Your ${proteinG} g a day uses ${proteinKg} kg, the weight at BMI 30 for your height. A doctor or dietitian can confirm it.`,
+      source: `${SRC.proteinObesity}; ${SRC.issnProtein}`,
+    });
+  }
+  if (proteinPerKg < fullPerKg) {
+    findings.push({
+      id: 'protein_step', level: 'change', title: `Protein starts at ${proteinG} g a day`,
+      why: `You said ${Math.round(proteinKg * fullPerKg)} g was too much for now. ${proteinG} g is the low end of the range that supports muscle, so it is a sound first step. The next food check-in asks whether you are ready to move up.`,
+      source: RULES.r_protein.source,
+    });
+  }
+  // ISSN: about 0.25 g/kg per meal, 20 to 40 g, every 3 to 4 hours.
+  const [mealMin, mealMax] = RULES.r_protein_meal.value;
+  const mealG = Math.min(mealMax, Math.max(mealMin, Math.round(proteinKg * 0.25)));
 
   const excluded = new Set<string>([
     ...ALWAYS_EXCLUDED,
@@ -730,6 +1217,21 @@ export function generatePlan(raw: PlanInput): Plan {
     ...input.restrictions.flatMap((r) => RESTRICTION_EXCLUDES[r]),
     ...tagsFromWords(input.otherRestrictions ?? []),
   ]);
+  // 3.10 (owner request 2026-12-23): a target that food alone will hardly reach is said when the plan is built, not found
+  // out at dinner. Not for a condition where the amount of protein is the doctor's call.
+  const eats = input.diet === 'vegetarian' && excluded.has('dairy') ? 'vegan' : input.diet;
+  const reachRule = eats === 'non_vegetarian' ? null : RULES.r_protein_food_reach.value[eats];
+  const reach = reachRule && Math.floor(Math.min((reachRule.share * energy) / 4, reachRule.most) / 5) * 5;
+  if (reach && proteinG > reach && !input.supplements?.includes('protein_powder') && !medicalHold && !input.healthFlags?.includes('pregnancy') && !input.conditions?.some((c) => c === 'kidney' || c === 'pregnancy')) {
+    const low = Math.round(proteinKg * PROTEIN_RANGE[0]);
+    findings.push({
+      id: 'protein_from_food', level: 'advice', title: `${proteinG} g of protein is a stretch from food alone`,
+      why: `Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, a day of ${input.diet} food with protein in every meal reaches about ${reach} g. ` +
+        (reach >= low ? `Aim for ${low} g first: from there on it supports muscle, and more is a bonus.` : `Take ${reach} g as your target for now, spread over the day.`) +
+        (weightGoal === 'cut' && (input.pace ?? 'balanced') !== 'easy' ? ' An easier pace leaves more room for food.' : '') + ' Ask Levlofit AI how to close the gap with food.',
+      source: `${RULES.r_protein.source}; ${RULES.r_protein_food_reach.source}`,
+    });
+  }
 
   const levels = input.goals.map((g) => ({ name: g.name, level: levelOf(g) }));
   const bmi = { value: bmiValue, category: bmiCategory(bmiValue) };
@@ -754,6 +1256,23 @@ export function generatePlan(raw: PlanInput): Plan {
     strengthAddOns,
     trainingDaysPerWeek,
     activityGuideline: { moderateMinutesPerWeek: WHO_MODERATE_MINUTES },
+    levelTests: levelTestsFor(input, active.map((x) => ({ goal: x.goal, kind: x.kind })), medicalHold),
+    timeline: timelineFor(input, weightGoal, primary.startLevel, new Set(active.map((x) => x.kind)), new Set(active.map((x) => x.goal))),
+    deload:
+      primary.startLevel >= 2 && (primary.kind === 'strength' || primary.kind === 'hybrid')
+        ? {
+            afterWeeks: RULES.r_deload.value,
+            how: 'One lighter week: half to two thirds of your usual sets, stopping 3 or more reps short of failure. Take it sooner if several sessions stall and your sleep is poor.',
+            evidence: RULES.r_deload.evidence.slice(),
+            source: RULES.r_deload.source,
+          }
+        : null,
+    busyWeek: {
+      strengthSessionsPerWeek: input.ageYears >= 60 ? RULES.r_maintain.value[1] : RULES.r_maintain.value[0],
+      how: 'In a busy stretch, keep the same weights and cut your sets to about a third. That keeps your strength until normal weeks return.',
+      evidence: RULES.r_maintain.evidence.slice(),
+      source: RULES.r_maintain.source,
+    },
     nutrition: {
       bmrKcal: Math.round(bmr),
       energyKcal: Math.round(energy / 10) * 10,
@@ -765,14 +1284,19 @@ export function generatePlan(raw: PlanInput): Plan {
           trainingDaysPerWeek,
           dailyActivity: input.dailyActivity ?? null,
         },
-        goalFactor: factor,
+        goalFactor: addKcal ? Math.round((wanted / maintenance) * 100) / 100 : factor,
+        ...(addKcal ? { goalAddKcal: addKcal } : {}),
         floor,
       },
       proteinPerKg,
+      proteinWeightKg: proteinKg < input.weightKg ? proteinKg : null,
+      proteinRangeG: [Math.round(proteinKg * PROTEIN_RANGE[0]), Math.round(proteinKg * PROTEIN_RANGE[1])],
+      ...(proteinPerKg < fullPerKg ? { proteinFullG: Math.round(proteinKg * fullPerKg) } : {}),
       proteinG,
+      proteinPerMeal: { grams: mealG, everyHours: [3, 4], mealsToReachTarget: Math.ceil(proteinG / mealG), source: RULES.r_protein_meal.source },
       maxSoyaChunksDryG: excluded.has('soy') ? 0 : MAX_SOYA_CHUNKS_DRY_G,
       excludedFoodTags: [...excluded].sort(),
-      customExclusions: input.otherRestrictions ?? [],
+      customExclusions: [...new Set([...(input.otherRestrictions ?? []), ...(input.dislikes ?? [])])],
       supplements: supplementAdvice(input, proteinG, excluded),
     },
     sources: [
@@ -812,8 +1336,11 @@ export function buildRoadmap(plan: Plan, rows: LevelRow[], assessed: Set<string>
   if (!assessed.has(primary.goal) && row(primary.goal, 0)) {
     steps.push({
       title: 'Check your real level',
-      focus: `Answer the level check for ${primary.name} so training starts exactly where you are, not where a guess put you.`,
-      moveOnWhen: 'Done once. Repeat it whenever you believe you have moved up.',
+      // Sign-up has no level check since 2026-12-22: the first workout opens with the quick test, so that is what is named.
+      focus: plan.levelTests?.length
+        ? `Your first workout opens with a quick test: ${plan.levelTests.map((t) => t.name.toLowerCase()).join(', ')}. It shows me where you really start.`
+        : `Answer the level check for ${primary.name} so training starts exactly where you are, not where a guess put you.`,
+      moveOnWhen: 'You have done it once. Repeat it whenever you feel stronger.',
     });
   }
   for (const level of [primary.startLevel, primary.startLevel + 1]) {

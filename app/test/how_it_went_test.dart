@@ -7,6 +7,10 @@ import 'package:levlo/session.dart';
 
 Future<({int? rpe, Pain? pain, int? minutes})?> _open(WidgetTester tester, Future<void> Function() act) async {
   ({int? rpe, Pain? pain, int? minutes})? result;
+  // A phone, where the sheet has the room it has on a device (the effort scale is two rows of five).
+  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     home: Builder(
       builder: (context) => Scaffold(

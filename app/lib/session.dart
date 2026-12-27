@@ -2,18 +2,30 @@
 // that show them as animated GIFs. Doses follow the Handbook chapter "Sets, reps and progress" (ACSM 2026):
 // 2 to 3 sets per lift, a rep range such as 8 to 12, ending sets with 1 to 3 reps in reserve.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'exercise_guide.dart';
 import 'exercises.dart';
 import 'icons.dart';
+import 'kept_logs.dart';
+import 'kept_sets.dart';
 import 'main.dart';
 import 'progression.dart';
 import 'reminders.dart';
+import 'level.dart';
+import 'run_plan.dart';
+import 'run_screen.dart';
+import 'motion_widgets.dart' show RestRing;
+import 'plates.dart';
+import 'session_recap.dart';
 import 'theme.dart';
 import 'week_schedule.dart' show Json, WeekPlan, addOnMinutes;
+import 'workout_prefs.dart';
 
 enum Tier { none, home, gym }
 
@@ -61,6 +73,7 @@ const kitSwaps = {
   'lBDjFxJ': (Kit.pullUpBar, 'bZGHsAZ'), // pull-up -> inverted row (a sturdy table or low bar)
   '9WTm7dq': (Kit.dipBars, 'B1EVP9F'), // dip -> incline push-up
   'SpYC0Kp': (Kit.bench, 'I4hDWkc'), // dumbbell bench press -> push-up
+  'ns0SIbU': (Kit.bench, 'B1EVP9F'), // dumbbell incline bench press -> incline push-up (a table or wall will do)
   'I3tsCnC': (Kit.pullUpBar, 'iny3m5y'), // hanging leg raise -> dead bug (core, without a bar)
 };
 
@@ -74,6 +87,17 @@ List<String> fitKit(List<String> ids, Set<Kit>? kit) {
     if (!out.contains(use)) out.add(use);
   }
   return out;
+}
+
+/// Whether someone who trains with [tier] and [kit] can do move [id]: "No equipment" was offered a seated row and a dumbbell
+/// row as another way (walk of 2026-12-25). Gym lifts need a gym, dumbbell lifts dumbbells, the rest their one piece of kit.
+bool canDoMove(String id, Tier tier, Set<Kit>? kit) {
+  if (tier == Tier.gym) return true;
+  Set<String> of(Tier t) => {for (final s in _strength[t]!) ...s, for (final s in _growthExtras[t]!) ...s};
+  final body = of(Tier.none), home = of(Tier.home);
+  if (of(Tier.gym).difference(home).difference(body).contains(id)) return false;
+  if (tier == Tier.none && home.difference(body).contains(id)) return false;
+  return fitKit([id], kit ?? (tier == Tier.none ? const {} : null)).first == id;
 }
 
 // ExerciseDB ids (public.exercises), all with working animations. Two sessions, A and B, alternate within a week.
@@ -91,9 +115,31 @@ const _strength = {
     ['9E25EOx', 'B1EVP9F', 'wd4ds3s', 'IZVHb27', 'RKjH6Lt'], // split squat, incline push-up, row, lunge, side bridge
   ],
 };
+// Muscle building and Aesthetic physique add two accessory moves to each of the two sessions from Level 2 (owner-approved
+// 2026-12-03, docs/content/MUSCLE_VOLUME_PROPOSAL.md). The full-body sessions alone give chest and shoulders about 6 hard
+// sets a week at four sessions, and arms none directly; ACSM 2026 (Currier et al., Med Sci Sports Exerc 58(4):851-872)
+// found muscle growth was enhanced at 10 or more sets a week. The extras come last, so a shortened session drops them
+// before any main lift ([fitToTime]); the foundation levels 0 and 1 stay as they were.
+const _growthGoals = {'bodybuilding', 'aesthetic'};
+const growthFromLevel = 2;
+const _growthDumbbell = [
+  ['ns0SIbU', 'NbVPDMW'], // incline dumbbell press, dumbbell curl
+  ['DsgkuIt', 'kont8Ut'], // lateral raise, seated triceps extension
+];
+const _growthExtras = {
+  Tier.gym: _growthDumbbell,
+  Tier.home: _growthDumbbell,
+  Tier.none: [
+    ['x6KpKpq'], // close-grip push-up
+    ['X6C6i5Y'], // triceps dip
+  ],
+};
 const _skillBasics = ['bZGHsAZ', 'B1EVP9F', '9RT8oQW', 'QChZi3x', 'iny3m5y']; // levels 0 and 1
 const _skillBuilt = ['lBDjFxJ', 'I4hDWkc', '9WTm7dq', '9E25EOx', 'I3tsCnC']; // pull-up, push-up, dip, split squat, leg raise
 const _endurance = ['ealLwvX', 'DFGXwZr', 'oLrKqDH', 'bJYHBIN', '0mB6wHO']; // drills, run, calf raise, stretch
+// Levels 0 and 1 as Curriculum ch. 21 has them (squat, lunge, push-up, carry, easy running). Until 2026-12-25 a beginner, also one
+// waiting for a doctor's yes, got swings, burpees and jump squats on day one.
+const _hybridBasics = ['QChZi3x', 'IZVHb27', 'I4hDWkc', 'qPEzJjA', 'oLrKqDH'];
 const _hybridKit = ['UHJlbu3', 'IZVHb27', 'dK9394r', 'qPEzJjA', 'oLrKqDH']; // swing, lunge, burpee, carry, run
 const _hybridBody = ['LIlE5Tn', 'IZVHb27', 'dK9394r', 'RJgzwny', 'oLrKqDH']; // jump squat, lunge, burpee, climber, run
 const _mobility = ['DFGXwZr', '0mB6wHO', '99rWm7w', 'DeDThfG', 'f38OEuO', 'JbC2iaV'];
@@ -195,6 +241,15 @@ const moveLoads = <String, (String, Set<BodyArea>, Set<BodyArea>)>{
   'fUBheHs': ('Seated row', {}, {}),
   'u0cNiij': ('Glute bridge', {}, {}),
   'iny3m5y': ('Dead bug', {}, {}),
+  // 2026-12-03: the muscle-building accessories (names, muscles and equipment read from the catalogue). The elbow is not one
+  // of the five areas this check reads, so a note naming only the elbow is reported as not checked, never as safe.
+  'ns0SIbU': ('Dumbbell incline bench press', {}, {_s, _w}),
+  'NbVPDMW': ('Dumbbell biceps curl', {}, {_w}),
+  'DsgkuIt': ('Dumbbell lateral raise', {}, {_s}),
+  'kont8Ut': ('Dumbbell seated triceps extension', {}, {_s, _w}),
+  'x6KpKpq': ('Close-grip push-up', {_w}, {_s}),
+  // Hands behind and body weight through the wrists and shoulders, like the dip on the floor above: both set aside.
+  'X6C6i5Y': ('Triceps dip', {_s, _w}, {}),
 };
 
 final _areaWords = <BodyArea, RegExp>{
@@ -275,9 +330,13 @@ List<String> sessionIds(String kind, Tier tier, int level, int index, {String? g
         _ when goal == 'yoga' => _yoga,
         'skill' => level <= 1 ? _skillBasics : _skillBuilt,
         'endurance' => _endurance,
+        'hybrid' when level <= 1 => [for (final id in _hybridBasics) if (tier != Tier.none || !_carries.contains(id)) id],
         'hybrid' => tier == Tier.none ? _hybridBody : _hybridKit,
         'mobility' => _mobility,
-        _ => _strength[tier]![index % 2],
+        _ => [
+            ..._strength[tier]![index % 2],
+            if (_growthGoals.contains(goal) && level >= growthFromLevel) ..._growthExtras[tier]![index % 2],
+          ],
       },
       kit,
     );
@@ -287,15 +346,143 @@ bool isLift(String id) => setsFor(id, 1) > 0 && !_carries.contains(id) && !_core
 
 typedef SetLog = ({int reps, double? kg});
 
+/// Minutes from opening a session to finishing it, so the week's active minutes are what was done, not what was
+/// planned. At least 1; capped at 4 hours in case the screen was left open.
+/// When today's session started: a start saved earlier today (the person left the screen and came back), or [now].
+/// A start over 4 hours old is a session left open, not this one.
+DateTime sessionStart(String? saved, DateTime now) {
+  final s = saved == null ? null : DateTime.tryParse(saved);
+  final sameDay = s != null && s.year == now.year && s.month == now.month && s.day == now.day;
+  return sameDay && !s.isAfter(now) && now.difference(s).inHours < 4 ? s : now;
+}
+
+/// What a failed set save says. Only a network failure is about the connection; the server turning the set down (a move
+/// missing from the catalogue, say) is not, so it says to try again.
+@visibleForTesting
+String setSaveError(Object error) =>
+    error is PostgrestException ? 'Could not save the set. Try again in a moment.' : 'Could not save the set. Check your connection.';
+
+const _startKey = 'session_started';
+
+/// The earlier day of a session that was started and never finished; null when there is none. As in [sessionStart], only
+/// after 4 hours: a workout that runs past midnight is still going on, and counts once, when it is finished.
+DateTime? unfinishedDay(String? saved, DateTime now) {
+  final s = saved == null ? null : DateTime.tryParse(saved);
+  if (s == null || now.difference(s).inHours < 4) return null;
+  final day = DateTime(s.year, s.month, s.day);
+  return day.isBefore(DateTime(now.year, now.month, now.day)) ? day : null;
+}
+
+/// Takes the start of an unfinished session off the phone, or puts it back.
+Future<void> setSessionStart(String? start) async => start == null ? await prefs.remove(_startKey) : await prefs.setString(_startKey, start);
+
+/// A session opened today and not finished: Today then says "Continue", also after the phone closed the app.
+bool sessionOpen(String? saved, DateTime now) => sessionStart(saved, now) != now;
+String? get openSessionStart {
+  try {
+    return prefs.getString(_startKey);
+  } catch (_) {
+    return null; // no storage: nothing is open
+  }
+}
+const _ticksKey = 'session_ticks';
+const _runCutKey = 'session_run_cut'; // the day a guided run was ended early, until that session is finished
+
+/// Ticks on moves that are not lifts (a lift's sets are saved to the database one by one, these are not until the
+/// session is finished), as JSON for the phone's storage; null when there is nothing to keep.
+String? packTicks(DateTime now, String title, Map<String, int> ticked) {
+  final keep = {for (final e in ticked.entries) if (e.value > 0 && !isLift(e.key)) e.key: e.value};
+  return keep.isEmpty ? null : jsonEncode({'at': now.toIso8601String(), 'title': title, 'ticks': keep});
+}
+
+/// The ticks saved by [packTicks] for this session, when it is the same session reopened: the same title, saved earlier
+/// today and under 4 hours ago (the same rule as [sessionStart]). Anything else, or anything unreadable, is none.
+Map<String, int> restoreTicks(String? saved, DateTime now, String title) {
+  try {
+    final m = jsonDecode(saved ?? '') as Map;
+    final at = DateTime.parse(m['at'] as String);
+    final fresh = at.year == now.year && at.month == now.month && at.day == now.day && !at.isAfter(now) && now.difference(at).inHours < 4;
+    if (!fresh || m['title'] != title) return const {};
+    return {for (final e in (m['ticks'] as Map).entries) if (e.value is int && (e.value as int) > 0) e.key as String: e.value as int};
+  } catch (_) {
+    return const {};
+  }
+}
+
+int sessionMinutesSpent(DateTime opened, DateTime finished) => (finished.difference(opened).inSeconds / 60).round().clamp(1, 240);
+
+/// Set rows newest day first, split into today's sets and each lift's most recent earlier session. A set number logged
+/// twice today keeps its latest entry.
+({Map<String, List<SetLog>> last, Map<String, List<SetLog>> today, Map<String, List<SetLog>> earlier}) splitSetLogs(List<Map<String, dynamic>> rows, String today) {
+  final last = <String, List<SetLog>>{};
+  final earlier = <String, List<SetLog>>{}; // every set before today, for personal bests
+  final day = <String, String>{};
+  final now = <String, Map<int, SetLog>>{};
+  for (final r in rows) {
+    final id = r['exercise_id'] as String;
+    final on = r['performed_on'] as String;
+    final log = (reps: r['reps'] as int, kg: (r['kg'] as num?)?.toDouble());
+    if (on == today) {
+      (now[id] ??= {})[r['set_no'] as int] = log;
+      continue;
+    }
+    (earlier[id] ??= []).add(log);
+    day.putIfAbsent(id, () => on);
+    if (day[id] == on) (last[id] ??= []).add(log);
+  }
+  return (last: last, earlier: earlier, today: {for (final e in now.entries) e.key: (e.value.keys.toList()..sort()).map((k) => e.value[k]!).toList()});
+}
+
+/// A new personal best for this lift, or null: the heaviest weight ever, or the most repetitions ever at a weight
+/// lifted before (bodyweight counts as one weight). Nothing counts as a best the first time a lift is logged.
+String? personalBest(List<SetLog> before, SetLog set) {
+  if (before.isEmpty) return null;
+  final kg = set.kg ?? 0;
+  final heaviest = before.map((s) => s.kg ?? 0).reduce((a, b) => a > b ? a : b);
+  if (kg > heaviest) return 'heaviest';
+  final atWeight = before.where((s) => (s.kg ?? 0) == kg).map((s) => s.reps);
+  if (atWeight.isNotEmpty && set.reps > atWeight.reduce((a, b) => a > b ? a : b)) return 'reps';
+  return null;
+}
+
+/// The next weight up or down that a gym or a pair of dumbbells has: 2.5 kg, or 1 kg below 10. Down is about 10%.
+double stepUp(double kg) => kg < 10 ? kg + 1 : kg + 2.5;
+double stepDown(double kg) => kg <= 1 ? kg : kg < 12.5 ? kg - 1 : ((kg * 0.9) / 2.5).floor() * 2.5;
+String kgLabel(double kg) => '${kg % 1 == 0 ? kg.toInt() : kg} kg';
+
+/// The sets the next session starts from: without the first ones the coach corrected at once (5 reps or fewer, then less weight;
+/// 15 or more, then more), so "too heavy" today is not where the next session opens.
+List<SetLog> settled(List<SetLog> sets) {
+  double kg(SetLog s) => s.kg ?? 0;
+  var from = 0;
+  while (from + 1 < sets.length && kg(sets[from]) > 0 && (sets[from].reps <= 5 && kg(sets[from + 1]) < kg(sets[from]) || sets[from].reps >= 15 && kg(sets[from + 1]) > kg(sets[from]))) {
+    from++;
+  }
+  return sets.sublist(from);
+}
+
+/// Every set with a weight ended at 5 reps or fewer, where 8 to 12 are aimed for.
+bool tooHeavy(List<SetLog> sets) => sets.isNotEmpty && sets.every((s) => (s.kg ?? 0) > 1 && s.reps <= 5);
+
 /// The coach's next step for a lift, from last session's sets, by double progression (Handbook,
 /// "Sets, reps and progress", ACSM 2026): stay at a weight until every set reaches 12 reps, then add the
 /// smallest weight step you have and work back up from 8.
 String nextStep(List<SetLog> last) {
-  if (last.isEmpty) return 'First time: pick a weight you can lift 8 to 12 times with 1 to 3 reps left.';
+  last = settled(last);
+  if (last.isEmpty) return 'First time: pick a weight you can lift 8 to 12 times with 1 to 3 reps left. Without a weight, stop with 1 to 3 reps left and log how many you did.';
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   final reps = last.map((x) => x.reps).join(', ');
-  if (last.every((x) => x.reps >= 12)) return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today and aim for 8 or more.';
+  if (last.every((x) => x.reps >= 12)) {
+    // A bodyweight move has no weight step to add: the Handbook's calisthenics chapter makes it harder by changing the
+    // position (a push-up on the knees, then on the toes), which changes the work without adding weight.
+    if (kg == null || kg == 0) {
+      return 'Last time $reps at bodyweight. Every set hit 12: move to the next harder version of the move (see its page and the calisthenics ladders in the Handbook), or add weight if you have it, and aim for 8 or more.';
+    }
+    return 'Last time $reps at $at. Every set hit 12: add the smallest weight step today, ${kgLabel(stepUp(kg))}, and aim for 8 or more.';
+  }
+  if (tooHeavy(last)) return 'Last time $reps at $at. That was too heavy: start at ${kgLabel(stepDown(kg!))} today and aim for 8 clean reps.';
+  if (kg == null || kg == 0) return 'Last time: $reps reps. Same move today; beat at least one of those numbers.';
   return 'Last time $reps at $at. Same weight today; beat at least one of those numbers.';
 }
 
@@ -313,9 +500,9 @@ int totalSets(List<String> ids, List<String> missing, int level) =>
 /// Rough minutes for a session as prescribed: 5 min warm-up, about 40 s of work per set plus the rest shown after
 /// it, 1 min per hold or drill. A Levlofit planning estimate, not a measured time. Null when the session has a run
 /// block, whose length the session does not set.
-int? estimateMinutes(List<String> ids, int level) {
+int? estimateMinutes(List<String> ids, int level, {bool lighter = false}) {
   if (ids.contains(_run)) return null;
-  return ((300 + ids.fold(0, (s, id) => s + _moveSeconds(id, level))) / 60).round();
+  return ((300 + ids.fold(0, (s, id) => s + _moveSeconds(id, level, lighter: lighter))) / 60).round();
 }
 
 /// The notice when the estimate runs past the person's session length (5 min of slack), else null.
@@ -327,6 +514,10 @@ String? overTimeNotice(int? estimate, int? sessionMinutes) => estimate == null |
 /// estimate for what is shown.
 typedef TimeFit = ({List<String> ids, List<String> leftOut, int? estimate});
 
+/// The first-session starter's length setting: short, and every strength session at levels 1 and 2 fits it once
+/// lighter (test/session_time_test.dart).
+const starterMinutes = 25;
+
 /// Never trims a session below this many moves (a full-body session keeps a lower-body, a push and a pull).
 const minMovesWhenShortened = 3;
 
@@ -337,8 +528,8 @@ const minMovesWhenShortened = 3;
 /// [minMovesWhenShortened] moves, and no set or dose changes. Unchanged when it already fits, when there is no
 /// setting, or when the session cannot be estimated (a run block). It may still run over when only protected moves
 /// are left; the over-time notice then still shows.
-TimeFit fitToTime(List<String> ids, int level, int? sessionMinutes) {
-  var estimate = estimateMinutes(ids, level);
+TimeFit fitToTime(List<String> ids, int level, int? sessionMinutes, {bool lighter = false}) {
+  var estimate = estimateMinutes(ids, level, lighter: lighter);
   bool over() => overTimeNotice(estimate, sessionMinutes) != null;
   if (!over()) return (ids: ids, leftOut: const [], estimate: estimate);
   final keep = [...ids];
@@ -346,7 +537,7 @@ TimeFit fitToTime(List<String> ids, int level, int? sessionMinutes) {
   for (var i = keep.length - 1; i >= 0 && over() && keep.length > minMovesWhenShortened; i--) {
     if (_compounds.contains(keep[i])) continue;
     leftOut.insert(0, keep.removeAt(i));
-    estimate = estimateMinutes(keep, level);
+    estimate = estimateMinutes(keep, level, lighter: lighter);
   }
   return (ids: keep, leftOut: leftOut, estimate: estimate);
 }
@@ -367,14 +558,14 @@ String shortenedNotice(List<String> names, int? estimate, int sessionMinutes) =>
 typedef AddOnBlock = ({String name, String goal, String kind, int level, List<String> ids, int minutes});
 
 /// Seconds a move takes as prescribed: about 40 s of work per set plus the rest after it; 1 min per hold or drill.
-int _moveSeconds(String id, int level) {
-  final sets = setsFor(id, level);
+int _moveSeconds(String id, int level, {bool lighter = false}) {
+  final sets = setsFor(id, level, lighter: lighter);
   return sets == 0 ? 60 : sets * (40 + restFor(id));
 }
 
 /// Minutes for a block of [ids] at [level]; a block with the easy run always takes the whole add-on time.
-int blockMinutes(List<String> ids, int level) =>
-    ids.contains(_run) ? addOnMinutes : (ids.fold(0, (s, id) => s + _moveSeconds(id, level)) / 60).round();
+int blockMinutes(List<String> ids, int level, {bool lighter = false}) =>
+    ids.contains(_run) ? addOnMinutes : (ids.fold(0, (s, id) => s + _moveSeconds(id, level, lighter: lighter)) / 60).round();
 
 /// The block for the session [spec] (a plan goal, or the extra-strength session), never repeating [exclude]. The
 /// week's other session variant fills in when the first one is already in the day. Empty (0 min) only when every
@@ -403,12 +594,21 @@ AddOnBlock addOnBlock(Json spec, Tier tier, {Set<Kit>? kit, List<String> exclude
   return (name: (spec['name'] ?? goal) as String, goal: goal, kind: kind, level: level, ids: ids, minutes: ids.isEmpty ? 0 : blockMinutes(ids, level));
 }
 
+/// The strength add-on blocks that go BEFORE a run session: lift first, then run. Eddens 2018 and Murlasits 2018 (about 10
+/// trials each): lower-body strength gains were a little larger with strength before endurance, and the order made no
+/// difference to aerobic gains. A run day's add-on used to follow the run. Empty for any other main session.
+List<AddOnBlock> liftFirstBlocks(String mainKind, List<AddOnBlock> blocks) =>
+    mainKind == 'endurance' ? [for (final b in blocks) if (b.kind == 'strength' && b.ids.isNotEmpty) b] : const [];
+
+const liftFirstNotice =
+    'Lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.';
+
 /// The block's header line on the session screen.
 String blockSummary(AddOnBlock b) => b.ids.isEmpty
     ? 'Add-on: ${b.name}. Every move is already covered by today\'s session.'
     : b.ids.contains(_run)
-        ? 'Add-on: ${b.name}  ·  about ${b.minutes} min: the drill, then an easy run for the rest of the time'
-        : 'Add-on: ${b.name}  ·  about ${b.minutes} min';
+        ? 'Add-on: ${b.name}, about ${b.minutes} min: the drill, then an easy run for the rest of the time'
+        : 'Add-on: ${b.name}, about ${b.minutes} min';
 
 /// A day fitted to the person's session length: the main session's fit, the blocks as kept, the block moves left out
 /// (in block order) and the estimate for everything shown.
@@ -418,9 +618,9 @@ typedef DayFit = ({TimeFit main, List<AddOnBlock> blocks, List<String> blockLeft
 /// The main session first gives up its accessories under [fitToTime] (budget: the setting less the blocks' minutes);
 /// then blocks lose moves, last block and last move first, keeping one move each. Main lifts and doses never change.
 /// A run session cannot be estimated, so nothing is trimmed then. Still over afterwards: the over-time notice shows.
-DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? sessionMinutes) {
+DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? sessionMinutes, {bool lighter = false}) {
   int blocksTotal(List<AddOnBlock> bs) => bs.fold(0, (s, b) => s + b.minutes);
-  final main = fitToTime(ids, level, sessionMinutes == null || blocks.isEmpty ? sessionMinutes : sessionMinutes - blocksTotal(blocks));
+  final main = fitToTime(ids, level, sessionMinutes == null || blocks.isEmpty ? sessionMinutes : sessionMinutes - blocksTotal(blocks), lighter: lighter);
   final kept = [...blocks];
   final leftOut = <String>[];
   int? total() => main.estimate == null ? null : main.estimate! + blocksTotal(kept);
@@ -434,6 +634,12 @@ DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? session
     }
   }
   return (main: main, blocks: kept, blockLeftOut: leftOut, estimate: total());
+}
+
+/// What a session's row remembers beside its numbers: the pain answer, and a run cut [short], which does not move the running plan on.
+String? sessionNotes(Pain? pain, {bool short = false}) {
+  final n = [if (pain != null) painNote(pain), if (short) runShortNote].join('; ');
+  return n.isEmpty ? null : n;
 }
 
 /// The planning estimate of a goal's main session, for placing add-on blocks in the week (no injury check: it can
@@ -475,13 +681,13 @@ List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym =
   final knee = has(['knee', 'ankle', 'hip']), upper = has(['shoulder', 'wrist', 'elbow']), back = has(['back', 'spine', 'disc']);
   final pulse = (
     move: 'Easy cardio',
-    dose: '${light ? 3 : 2}–3 minutes',
+    dose: light ? '3 minutes' : '2–3 minutes',
     how: gym
         ? 'Walk briskly, or use a bike, rower or treadmill at an easy pace, until you feel warm and breathe a little faster.'
         : 'Brisk walking or marching on the spot at an easy pace, until you feel warm and breathe a little faster.',
   );
   final joints = [
-    (move: 'Arm circles', dose: '10 forward, 10 back', how: 'Arms out to the sides, small circles growing bigger. Keep it pain-free.'),
+    if (kind != 'endurance') (move: 'Arm circles', dose: '10 forward, 10 back', how: 'Arms out to the sides, small circles growing bigger. Keep it pain-free.'),
     (move: 'Hip circles', dose: '5 each way', how: 'Hands on hips, feet apart, draw slow circles with your hips.'),
     if (back)
       (move: 'Cat-cow', dose: '6 slow reps', how: 'On hands and knees, gently round then arch your back within a comfortable range.')
@@ -491,12 +697,16 @@ List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym =
       (move: 'Glute bridge', dose: '10 slow reps', how: 'Lying on your back, knees bent, lift your hips and lower slowly. Skips deep knee bending.')
     else
       (move: 'Bodyweight squat', dose: '${level <= 1 ? 6 : 10} slow reps', how: 'To a comfortable depth, heels down, chest up.'),
-    if (upper)
+    if (kind == 'endurance')
+      ...const <WarmUpStep>[] // a run needs warm hips and legs, not a push-up
+    else if (upper)
       (move: 'Shoulder blade squeezes', dose: '10 reps', how: 'Arms by your sides, squeeze your shoulder blades together and relax. No weight on your hands.')
     else
       (move: 'Wall push-up', dose: '8 slow reps', how: 'Hands on a wall at shoulder height, lower your chest towards it and push back.'),
   ];
   final specific = switch (kind) {
+    // Someone who runs one minute at a time does not warm up with a jog of five.
+    'endurance' when level <= 1 => (move: 'Brisk walk', dose: '5 minutes', how: 'Faster and faster, until you breathe a little harder. The run timer starts with it.'),
     'endurance' => (move: 'Very easy jog', dose: '3–5 minutes', how: 'Slower than your main run; you should be able to talk in full sentences.'),
     'mobility' => (move: 'Slow breathing', dose: '5 breaths', how: 'Breathe in through the nose and out slowly before the first pose.'),
     _ => (
@@ -524,11 +734,21 @@ List<WarmUpStep> cooldownFor({required String kind}) => [
 const medicalHoldNotice = 'Light training only until a doctor clears you: one set fewer on each move, 3 or more reps in reserve, '
     'and no added weight. Stop and get help for chest pain, dizziness or feeling unwell.';
 
+/// The easy run's dose by level, from the same curriculum rows the Workout goal card shows (Curriculum ch. 14: Level 0
+/// "1 min run / 2 min walk x 6-8, comfortable", Level 1 "build toward 15-30 min continuous"). Before 1.2.1 every level
+/// read "Main block at an easy pace", which on a 45 or 60 minute setting told a new runner to run most of the session.
+String runDose(int level) => level <= 0
+    ? 'Run 1 minute, walk 2 minutes, repeat 6 to 8 times, at an easy pace you can talk at'
+    : level == 1
+        ? 'Easy running you can talk through, walking whenever you need to, building toward 15 to 30 minutes without stopping'
+        : 'Main block at an easy pace you can talk at';
+
 /// How much of a move, in words. Lifting doses: Handbook "Sets, reps and progress" (ACSM 2026).
 /// Stretch holds stay under the 60 s that can blunt strength for a while (Behm 2016).
-String doseFor(String id, int level, {bool lighter = false}) {
+/// [run]: today's run from the running plan (run_plan.dart); without one the level's own words.
+String doseFor(String id, int level, {bool lighter = false, RunStep? run}) {
   final sets = setsFor(id, level, lighter: lighter);
-  if (id == _run) return 'Main block at an easy pace you can talk at';
+  if (id == _run) return run == null ? runDose(level) : runWords(run);
   if (id == '2Dk4xQV') return 'Rock slowly back and forth for 5 slow breaths, within a comfortable stretch';
   if (_poseNames.containsKey(id)) return 'Hold for 5 slow breaths, each side if one-sided';
   if (_stretches.contains(id)) return 'Hold 30 s or less, each side';
@@ -557,7 +777,7 @@ Future<Moves> loadMoves(List<String> ids) async {
   final unknown = ids.where((i) => !_cache.containsKey(i)).toList();
   if (unknown.isNotEmpty) {
     try {
-      final rows = await supabase.from('exercises').select('id, name, gif_url, target_muscles').inFilter('id', unknown);
+      final rows = await supabase.from('exercises').select('id, name, gif_url, target_muscles').inFilter('id', unknown).timeout(const Duration(seconds: 3)); // then the guide: a workout must open on a dead network
       for (final r in rows) {
         _cache[r['id'] as String] = r;
       }
@@ -584,8 +804,93 @@ String missingMovesText(int n) => n == 1
 String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['id']]?.name ?? (m['name'] as String).split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
 
 /// A horizontal strip of animated moves with names and doses. Tapping a move opens its detail.
+/// A session written out as a plan sheet (owner request 2026-11-12, after the owner's own workout page): the warm-up
+/// as a list, then each move numbered with its sets, reps and rest. The same moves, doses and injury check as the
+/// session screen; nothing here is ticked.
+class SessionPlanList extends StatelessWidget {
+  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false});
+  final RunStep? run; // the running plan's run, on a run day
+  final List<String> ids;
+  final int level;
+  final String kind;
+  final Tier tier;
+  final Set<Kit>? kit;
+  final bool lighter;
+  final String? injury;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
+    final check = checkInjury(ids, injury);
+    return FutureBuilder(
+      future: loadMoves(check.ids),
+      builder: (context, snap) {
+        final found = {for (final m in snap.data?.found ?? const <Map<String, dynamic>>[]) m['id'] as String: m};
+        final names = {for (final e in found.entries) e.key: moveName(e.value)};
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Warm-up, about 5 min', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          for (final w in warmUpFor(kind: kind, level: level, gym: tier == Tier.gym, injury: injury, light: lighter))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: w.move, style: t.bodyMedium), TextSpan(text: ', ${w.dose}', style: muted)]))),
+              ]),
+            ),
+          const SizedBox(height: 14),
+          Text('Main session, ${check.ids.length} moves', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          for (final (i, id) in check.ids.indexed)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: c.outline))),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // The move's animation, as in the session: tap for its page (steps, muscles, versions).
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Semantics(
+                    button: true,
+                    label: '${names[id] ?? moveGuide[id]?.name ?? 'Move'}, open how to do it',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
+                      child: SizedBox.square(dimension: 64, child: ExerciseGif(found[id]?['gif_url'] as String?, id: id)),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(names[id] ?? moveGuide[id]?.name ?? 'Move', style: t.titleMedium),
+                    // The dose first and in ink: it is what the person does; the muscles and swaps are context.
+                    Text(
+                      [doseFor(id, level, lighter: lighter, run: run), if (setsFor(id, level, lighter: lighter) > 0) 'rest ${restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s'}'].join(', '),
+                      style: t.bodyMedium,
+                    ),
+                    // The injury note, said where they plan the session and not only once it has started.
+                    if (check.care[id] case final areas?) Text(careNote(areas), style: t.bodyMedium),
+                    if (moveGuide[id]?.main case final m? when m.isNotEmpty)
+                      Text('Targets ${m.map(plainMuscle).join(', ')}', style: muted),
+                    // Same muscles, another way: any one of these does the job (Levlofit AI can make a swap stick).
+                    if ([for (final v in moveGuide[id]?.versions ?? const <String>[]) if (canDoMove(v, tier, kit) && checkInjury([v], injury).ids.isNotEmpty && moveGuide[v]?.name != moveGuide[id]?.name) ?moveGuide[v]?.name].take(3).toList() case final alt when alt.isNotEmpty)
+                      Text('Or: ${alt.join(', ')}', style: muted),
+                  ]),
+                ),
+              ]),
+            ),
+          if (check.setAside.isNotEmpty)
+            Text('${check.setAside.length} ${check.setAside.length == 1 ? 'move is' : 'moves are'} set aside for your injury note.', style: muted),
+        ]);
+      },
+    );
+  }
+}
+
 class MoveStrip extends StatelessWidget {
-  const MoveStrip({super.key, required this.ids, required this.level, this.tile = 128, this.injury, this.lighter = false});
+  const MoveStrip({super.key, required this.ids, required this.level, this.tile = 128, this.injury, this.lighter = false, this.dose = true});
+  final bool dose; // false: names only (Today), the session screen shows each move's dose
   final bool lighter; // a lighter day or a medical hold: the preview shows the dose the session will ask for
   final List<String> ids;
   final int level;
@@ -599,7 +904,7 @@ class MoveStrip extends StatelessWidget {
     final check = checkInjury(ids, injury);
     final shown = check.ids;
     return SizedBox(
-      height: tile + 54,
+      height: tile + 8 + MediaQuery.textScalerOf(context).scale(dose ? 46 : 22), // 54 and 30 at normal text; grows with large text
       child: FutureBuilder(
         future: loadMoves(shown),
         builder: (context, snap) {
@@ -648,7 +953,7 @@ class MoveStrip extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(m == null ? ' ' : moveName(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.labelLarge),
                       // Flexible: with large system text the second dose line gives way instead of overflowing the strip.
-                      Flexible(
+                      if (dose) Flexible(
                         child: Text(
                           m == null ? ' ' : doseFor(m['id'] as String, level, lighter: lighter),
                           maxLines: 2,
@@ -671,7 +976,9 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.kind = 'strength', this.gym = false});
+      {super.key, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+  final RunStep? run; // a run day: the running plan's run for today (run_plan.dart); null on a doctor's hold
+  final String? Function(int? rpe, String? notes)? nextRun; // the run after this one, in words, once this one is logged
   final String kind; // the goal's session kind, for the warm-up
   final bool gym; // gym equipment, for the warm-up's cardio options
   final String title;
@@ -679,11 +986,14 @@ class SessionScreen extends StatefulWidget {
   final int level;
   final List<AddOnBlock> blocks; // add-on blocks after the main session, each at its own goal's level
   final Future<Moves> Function(List<String> ids)? moves; // tests only; the app loads from the catalogue
-  final Future<bool> Function()? onFinish; // logs today's session and says whether it saved; null when not today's
+  final Future<bool> Function(int minutes)? onFinish; // logs today's session with the minutes spent; says whether it saved; null when not today's
   final bool done;
+  final bool preview; // another day's session: the moves and doses to read, nothing to tick and none of today's sets
   final String? injury; // the user's injury note (profiles.injuries); null keeps the session as planned
   final int? sessionMinutes; // the person's session length, for the over-time notice
   final bool lighter; // a lighter day the person confirmed with Levlofit AI: one set fewer, more reps in reserve
+  final bool push; // false in a pregnancy or after recent pain: nothing here asks for more weight
+  final String? next; // "Next: Strength on Friday.", for the coach's words at the end
   final bool medicalHold; // plan.medicalHold: a health-screen flag, so every session uses the lighter dose, no added load
 
   @override
@@ -691,17 +1001,24 @@ class SessionScreen extends StatefulWidget {
 }
 
 class _SessionScreenState extends State<SessionScreen> {
+  late DateTime _opened; // when the session was opened, for the minutes it took
   bool get _light => widget.lighter || widget.medicalHold;
+  bool get _push => widget.push && !widget.medicalHold;
   // The injury check runs over the whole day; each part (main session, each block) keeps its own moves that passed.
-  late final _check = checkInjury([...widget.ids, for (final b in widget.blocks) ...b.ids], widget.injury);
+  // A run day's strength add-on goes first (see [liftFirstBlocks]): the moves are requested, and so listed, in that order.
+  late final _lead = liftFirstBlocks(widget.kind, widget.blocks);
+  late final _check = checkInjury([for (final b in _lead) ...b.ids, ...widget.ids, for (final b in widget.blocks) if (!_lead.contains(b)) ...b.ids], widget.injury);
   late final List<AddOnBlock> _blocks = [
     for (final b in widget.blocks)
       if ([for (final id in b.ids) if (_check.ids.contains(id)) id] case final ids)
         (name: b.name, goal: b.goal, kind: b.kind, level: b.level, ids: ids, minutes: ids.isEmpty ? 0 : blockMinutes(ids, b.level)),
   ];
-  late final _fit = fitDay([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.level, _blocks, widget.sessionMinutes);
+  late final _fit = fitDay([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.level, _blocks, widget.sessionMinutes, lighter: _light);
   late final _levels = {for (final b in _blocks) for (final id in b.ids) id: b.level};
   int _levelOf(String id) => _levels[id] ?? widget.level;
+  /// A move's sets; the planned run is one thing to do, so it comes to the front and counts like a set.
+  int _sets(String id) => id == _run && widget.run != null ? 1 : setsFor(id, _levelOf(id), lighter: _light);
+  bool _runCut = false; // the guided run was ended early
   bool _full = false; // the person chose the full session over the shortened one
   List<String> get _ids => _full ? _check.ids : [..._fit.main.ids, for (final b in _fit.blocks) ...b.ids]; // the moves shown and counted
   List<String> get _leftOut => [..._fit.main.leftOut, ..._fit.blockLeftOut];
@@ -709,13 +1026,19 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// The estimate for [shown] moves: the main session's (with its warm-up) plus each block's.
   int? _estimateOf(List<String> shown) {
-    final main = estimateMinutes([for (final id in shown) if (!_levels.containsKey(id)) id], widget.level);
+    final main = estimateMinutes([for (final id in shown) if (!_levels.containsKey(id)) id], widget.level, lighter: _light);
     return main == null ? null : main + _blocks.fold(0, (s, b) => s + blockMinutes([for (final id in b.ids) if (shown.contains(id)) id], b.level));
   }
   List<String> _missing = const []; // ids with no catalogue row; their sets do not count
   final _ticked = <String, int>{};
   final _today = <String, List<SetLog>>{}; // sets logged in this session, by move
   Map<String, List<SetLog>> _last = {}; // the previous session's sets, by move
+  bool _noHistory = true; // not read yet, or it could not be: nothing may say "First time"
+  Map<String, List<SetLog>> _earlier = {}; // every set before today, by move (the last 300 rows)
+  final Map<String, Set<int>> _bests = {}; // today's sets that were personal bests, by move
+  final Map<String, SetLog> _draft = {}; // numbers chosen for the next set, not saved yet
+  String? _picked; // the move brought to the front by hand; else the first with sets left
+  final _scroll = ScrollController();
   List<Advice> _advice = const []; // notes from earlier sessions: pain, a long break, effort, a lighter week
   bool _saving = false;
   bool _savingSet = false; // one set save at a time, so a double tap cannot store the same set twice
@@ -724,10 +1047,24 @@ class _SessionScreenState extends State<SessionScreen> {
   Timer? _rest;
   DateTime? _restEnds;
   int _restTotal = 0;
+  int _lastTick = 0; // the last countdown second that ticked
 
   @override
   void initState() {
     super.initState();
+    _opened = DateTime.now();
+    if (_wp.awake) WakelockPlus.enable().catchError((Object _) {}); // the phone stays awake between sets
+    if (widget.onFinish != null && !widget.done) {
+      try {
+        _opened = sessionStart(prefs.getString(_startKey), _opened);
+        unawaited(prefs.setString(_startKey, _opened.toIso8601String()));
+        // Ticks on non-lift moves come back too (the person pressed Back, or the phone closed the app, mid-session).
+        for (final e in restoreTicks(prefs.getString(_ticksKey), DateTime.now(), widget.title).entries) {
+          if (_check.ids.contains(e.key)) _ticked[e.key] = e.value.clamp(0, _sets(e.key));
+        }
+        _runCut = (_ticked[_run] ?? 0) > 0 && prefs.getString(_runCutKey) == runDay(DateTime.now());
+      } catch (_) {} // no local storage (tests): the clock starts now
+    }
     _loadLast();
     _loadAdvice();
     _moves.then((m) {
@@ -751,7 +1088,7 @@ class _SessionScreenState extends State<SessionScreen> {
         for (final r in rows)
           (day: DateTime.parse(r['performed_on'] as String), rpe: r['rpe'] as int?, pain: painFromNotes(r['notes'] as String?)),
       ];
-      if (mounted) setState(() => _advice = sessionAdvice(history, DateTime.now()));
+      if (mounted) setState(() => _advice = sessionAdvice(history, DateTime.now(), run: widget.run != null));
     } catch (_) {
       // No notes without history.
     }
@@ -761,35 +1098,56 @@ class _SessionScreenState extends State<SessionScreen> {
   Future<void> _loadLast() async {
     final lifts = _check.ids.where(isLift).toList();
     if (lifts.isEmpty) return;
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    // Today's sets from the phone first: on a slow network the next set must not take the number of one already done.
+    if (!widget.preview) {
+      try {
+        final kept = await loadKeptSets(supabase.auth.currentUser!.id);
+        if (mounted) setState(() => _tickToday(splitSetLogs([for (final r in kept) if (lifts.contains(r['exercise_id'])) r], today).today, const {}));
+      } catch (_) {} // no storage (tests)
+    }
+    final before = {..._ticked};
     try {
-      final today = DateTime.now().toIso8601String().substring(0, 10);
+      await sendKeptSets(supabase.auth.currentUser!.id); // first, so the read below has them
       final rows = await supabase
           .from('set_logs')
           .select('exercise_id, performed_on, set_no, reps, kg')
           .eq('user_id', supabase.auth.currentUser!.id)
           .inFilter('exercise_id', lifts)
-          .lt('performed_on', today)
+          .lte('performed_on', today)
           .order('performed_on', ascending: false)
           .order('set_no', ascending: true)
-          .limit(300);
-      final last = <String, List<SetLog>>{};
-      final day = <String, String>{};
-      for (final r in rows) {
-        final id = r['exercise_id'] as String;
-        day.putIfAbsent(id, () => r['performed_on'] as String);
-        if (day[id] != r['performed_on']) continue;
-        (last[id] ??= []).add((reps: r['reps'] as int, kg: (r['kg'] as num?)?.toDouble()));
+          .limit(300)
+          .timeout(const Duration(seconds: 8)); // ponytail: bests compare against the last 300 sets; read a per-lift maximum if logs grow long
+      final split = splitSetLogs(rows, widget.preview ? '' : today); // seen from another day, today's sets are "last time"
+      if (mounted) {
+        setState(() {
+          _last = split.last;
+          _earlier = split.earlier;
+          _tickToday(split.today, before);
+          _noHistory = false;
+        });
       }
-      if (mounted) setState(() => _last = last);
     } catch (_) {
-      // Without history the session still works; the hint says it is the first time.
+      // Without history the session still works, without a hint.
+    }
+  }
+
+  /// Sets already logged today stay ticked when the session is reopened. A move that is no longer as it was [before] the
+  /// read, or of which the phone has more sets, stays as the person left it.
+  void _tickToday(Map<String, List<SetLog>> today, Map<String, int> before) {
+    for (final e in today.entries) {
+      final now = _ticked[e.key] ?? 0;
+      if (now != (before[e.key] ?? 0) || now > e.value.length) continue;
+      _today[e.key] = e.value;
+      _ticked[e.key] = e.value.length;
     }
   }
 
   /// A lift's set: ask for reps and load (prefilled from last time), save it, then tick it.
   Future<void> _logSet(String id, int setNo) async {
-    if (_savingSet) return;
-    final prev = _today[id]?.lastOrNull ?? _last[id]?.elementAtOrNull(setNo - 1) ?? _last[id]?.lastOrNull;
+    if (_busy()) return;
+    final prev = _next(id);
     var reps = prev?.reps ?? 10;
     final kg = TextEditingController(text: prev?.kg == null ? '' : '${prev!.kg! % 1 == 0 ? prev.kg!.toInt() : prev.kg}');
     final saved = await showModalBottomSheet<bool>(
@@ -802,21 +1160,20 @@ class _SessionScreenState extends State<SessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('SET $setNo', style: monoLabel(sheet)),
+                Text('Set $setNo', style: monoLabel(sheet)),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Text('Reps', style: Theme.of(sheet).textTheme.titleMedium),
-                  const Spacer(),
-                  IconButton.outlined(onPressed: reps > 1 ? () => setSheet(() => reps--) : null, icon: const Icon(LvIcons.minus, size: 18)),
-                  SizedBox(width: 56, child: Text('$reps', textAlign: TextAlign.center, style: monoNumber(sheet, size: 28))),
-                  IconButton.outlined(onPressed: reps < 100 ? () => setSheet(() => reps++) : null, icon: const Icon(LvIcons.plus, size: 18)),
+                  Expanded(child: Text('Reps', maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(sheet).textTheme.titleMedium)),
+                  IconButton.outlined(tooltip: 'One rep less', onPressed: reps > 1 ? () => setSheet(() => reps--) : null, icon: const Icon(LvIcons.minus, size: 18)),
+                  SizedBox(width: 56, child: FittedBox(fit: BoxFit.scaleDown, child: Text('$reps', style: monoNumber(sheet, size: 28)))),
+                  IconButton.outlined(tooltip: 'One rep more', onPressed: reps < 100 ? () => setSheet(() => reps++) : null, icon: const Icon(LvIcons.plus, size: 18)),
                 ]),
                 const SizedBox(height: 12),
                 TextField(
                   controller: kg,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}(\.\d?)?$'))],
-                  decoration: const InputDecoration(labelText: 'Weight, leave empty for bodyweight', suffixText: 'kg'),
+                  decoration: const InputDecoration(labelText: 'Weight in kg (empty for bodyweight)', suffixText: 'kg'),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(sheet, true), child: const Text('Log set'))),
@@ -827,64 +1184,197 @@ class _SessionScreenState extends State<SessionScreen> {
       ),
     );
     final load = double.tryParse(kg.text);
-    kg.dispose();
-    if (saved != true || _savingSet) return;
+    // Not disposed: the sheet is still animating away with this field on screen, and disposing now throws.
+    if (saved == true) await _saveSet(id, setNo, reps, load);
+  }
+
+  /// What the next set of [id] starts from: the numbers chosen on screen, else today's last set, else the coach's number for
+  /// today ([startSet]). Null the first time a lift is done, when nobody knows the weight yet.
+  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push);
+
+  /// "Set done" on the move in front: saves the numbers on screen. A first-time lift asks for them.
+  Future<void> _setDone(String id) async {
+    HapticFeedback.mediumImpact();
+    final done = _ticked[id] ?? 0;
+    final next = isLift(id) ? _next(id) : null;
+    return next == null ? _onSet(id, done + 1) : _saveSet(id, done + 1, next.reps, next.kg);
+  }
+
+  bool _undoing = false;
+
+  /// A set is being saved or removed. A removal can take seconds on a slow network, so it says so.
+  bool _busy() {
+    if (_undoing) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Still removing the set. One moment.')));
+    return _savingSet || _undoing;
+  }
+
+  bool _toldKept = false; // the no-connection line has been said
+
+  /// Sends the kept sets; says once when there is no connection, and always when the server turned a set down.
+  Future<void> _send(String uid) async {
+    final sent = await sendKeptSets(uid), refused = takeRefusedSet();
+    if (!mounted) return;
+    if (refused != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(setSaveError(refused))));
+    if (sent || _toldKept) return;
+    _toldKept = true;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No connection. Your sets are kept on this phone and saved when you are back online.'), duration: Duration(seconds: 6)));
+  }
+
+  Future<void> _saveSet(String id, int setNo, int reps, double? load) async {
+    if (_busy()) return;
+    if (reps > 100 || (load ?? 0) > 500) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('The log holds up to 500 kg and 100 reps a set. Check the numbers.')));
+      return;
+    }
     _savingSet = true;
     try {
       // The phone's own date, the same one the history read and undo use (the column default is the server's UTC
       // date, which is yesterday in India before 05:30).
-      await supabase.from('set_logs').insert({
-        'performed_on': DateTime.now().toIso8601String().substring(0, 10),
-        'exercise_id': id,
-        'set_no': setNo,
-        'reps': reps,
-        'kg': load,
-      });
+      final row = {'performed_on': DateTime.now().toIso8601String().substring(0, 10), 'exercise_id': id, 'set_no': setNo, 'reps': reps, 'kg': load};
+      final uid = supabase.auth.currentUser!.id;
+      await addKeptSet(uid, {...row, 'sent': false});
       if (!mounted) return;
+      unawaited(_send(uid));
+      final reply = setReply((reps: reps, kg: load), more: setNo < setsFor(id, _levelOf(id), lighter: _light), push: _push && !_light && _advice.isEmpty);
+      // A set the coach calls too heavy is not cheered as a record in the same breath, nor one with nothing to compare to.
+      final best = _noHistory || (reps <= 5 && (load ?? 0) > 1) ? null : personalBest([...?_earlier[id], ...?_today[id]], (reps: reps, kg: load));
       setState(() {
         (_today[id] ??= []).add((reps: reps, kg: load));
         _ticked[id] = setNo;
+        _draft.remove(id);
+        if (best != null) (_bests[id] ??= {}).add(setNo);
+        if (reply?.next case final n?) _draft[id] = n;
       });
-      if (_doneSets < _totalSets) _startRest(restFor(id));
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save the set. Check your connection.')));
+      if (best == null && reply != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(reply.text), duration: const Duration(seconds: 6)));
+      }
+      if (best != null) {
+        HapticFeedback.heavyImpact();
+        final what = load == null || load == 0 ? '$reps reps, bodyweight' : '${load % 1 == 0 ? load.toInt() : load} kg × $reps';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Row(children: [
+            const Icon(LvIcons.trophy, size: 20, color: accent),
+            const SizedBox(width: 10),
+            Expanded(child: Text('New best on ${moveGuide[id]?.name ?? 'this lift'}: $what${best == 'reps' ? ' (most reps at this weight)' : ''}${reply == null ? '' : '. ${reply.text}'}')),
+          ]),
+        ));
+      }
+      _doneSets < _totalSets ? _startRest(_wp.rest ?? restFor(id)) : _stopRest();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(setSaveError(e))));
     } finally {
       _savingSet = false;
     }
   }
 
+  /// A tap on set [s] of move [id]: a ticked set is undone (with the ones after it); otherwise the next set is logged.
+  /// Shared by the set table and the list of moves.
+  Future<void> _onSet(String id, int s) async {
+    final done = _ticked[id] ?? 0;
+    if (s <= done) return _undoSet(id, s);
+    // Sets fill in order; lifts ask for reps and load first.
+    if (isLift(id)) return _logSet(id, done + 1);
+    setState(() => _ticked[id] = done + 1);
+    _saveTicks();
+    // Rest after each set except the very last one of the session, which also ends a rest still running.
+    _doneSets < _totalSets && id != _run ? _startRest(_wp.rest ?? restFor(id)) : _stopRest();
+  }
+
+  /// The guided run: done in full or ended early, it is ticked; only a run in full moves the plan on (see [_notes]).
+  Future<void> _startRun() async {
+    _stopRest();
+    final whole = await Navigator.push<bool>(context, MaterialPageRoute(fullscreenDialog: true, builder: (_) => RunScreen(run: widget.run!)));
+    if (whole == null || !mounted) return;
+    _runCut = !whole;
+    if ((_ticked[_run] ?? 0) == 0) await _onSet(_run, 1);
+  }
+
+  /// What the running plan must know about this session, on the same line as the pain answer.
+  String? _notes(Pain? pain) {
+    final short = widget.run != null && (widget.lighter || _runCut || (_doneSets > 0 && (_ticked[_run] ?? 0) == 0));
+    return sessionNotes(pain, short: short);
+  }
+
+  Future<bool> _saveNotes(String notes) => _saveSaid({'notes': notes});
+
+  /// What is said about today's workout, added to its log.
+  Future<bool> _saveSaid(Map<String, Object?> said) async =>
+      saveLog(supabase.auth.currentUser!.id, {'kind': 'workout', 'day': DateTime.now().toIso8601String().substring(0, 10), ...said});
+
+  /// Keeps the non-lift ticks of today's session on the phone until it is finished (see [packTicks]).
+  void _saveTicks() {
+    if (widget.onFinish == null || widget.done) return; // only today's own session
+    if ((_ticked[_run] ?? 0) == 0) _runCut = false; // unticked: the next answer about the run stands on its own
+    try {
+      unawaited(_runCut ? prefs.setString(_runCutKey, runDay(DateTime.now())) : prefs.remove(_runCutKey));
+      final packed = packTicks(DateTime.now(), widget.title, _ticked);
+      unawaited(packed == null ? prefs.remove(_ticksKey) : prefs.setString(_ticksKey, packed));
+    } catch (_) {} // no local storage (tests)
+  }
+
   /// Unticks back to [setNo] and removes those sets from today's log.
   Future<void> _undoSet(String id, int setNo) async {
+    if (isLift(id) && _busy()) return;
+    final ticked = _ticked[id], sets = _today[id];
+    _stopRest(); // the rest belonged to the set that is being removed
     setState(() {
       _ticked[id] = setNo - 1;
       _today[id] = [...?_today[id]].take(setNo - 1).toList();
     });
-    if (!isLift(id)) return;
+    if (!isLift(id)) return _saveTicks();
+    _undoing = true; // no new set until this is done, or it would be removed with the old ones
     try {
-      await supabase
-          .from('set_logs')
-          .delete()
-          .eq('user_id', supabase.auth.currentUser!.id)
-          .eq('exercise_id', id)
-          .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10))
-          .gte('set_no', setNo);
-    } catch (_) {}
+      final uid = supabase.auth.currentUser!.id, day = DateTime.now().toIso8601String().substring(0, 10);
+      await sendKeptSets(uid); // one on its way arrives first; then it can be removed
+      // Sets that never left the phone are only there.
+      final here = [for (final r in await loadKeptSets(uid)) if (r['performed_on'] == day && r['exercise_id'] == id && (r['set_no'] as int) >= setNo) r];
+      if (here.length < (ticked ?? 0) - setNo + 1 || here.any((r) => r['sent'] == true)) {
+        await supabase.from('set_logs').delete().eq('user_id', uid).eq('exercise_id', id).eq('performed_on', day).gte('set_no', setNo).timeout(const Duration(seconds: 8));
+      }
+      await dropKeptSets(uid, day, id, setNo);
+    } catch (_) {
+      // Still in the log, so it stays ticked here too.
+      if (!mounted) return;
+      setState(() {
+        _ticked[id] = ticked ?? setNo;
+        _today[id] = [...?sets];
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not remove the set. Check your connection and try again.')));
+    } finally {
+      _undoing = false;
+    }
   }
+
+  final WorkoutPrefs _wp = loadWorkoutPrefs(); // Settings > During a workout
+  bool _flash = false; // the one orange flash when rest ends
 
   int get _restLeft => _restEnds == null ? 0 : _restEnds!.difference(DateTime.now()).inMilliseconds.clamp(0, 1 << 30) ~/ 1000;
 
   void _startRest(int seconds) {
     _rest?.cancel();
+    _lastTick = 0;
     setState(() {
       _restTotal = seconds;
       _restEnds = DateTime.now().add(Duration(seconds: seconds));
     });
     _rest = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted) return;
+      // A light tick on each of the last three seconds, so the next set can start without looking.
+      if (_restLeft > 0 && _restLeft <= 3 && _restLeft != _lastTick) {
+        _lastTick = _restLeft;
+        HapticFeedback.selectionClick();
+      }
       if (_restLeft <= 0) {
+        _lastTick = 0;
         _stopRest();
         HapticFeedback.heavyImpact();
-        Reminders.chime();
+        if (_wp.sounds) Reminders.chime();
+        if (_wp.flash) {
+          setState(() => _flash = true);
+          Future.delayed(const Duration(milliseconds: 700), () => mounted ? setState(() => _flash = false) : null);
+        }
       } else {
         setState(() {});
       }
@@ -903,15 +1393,11 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// After a logged session: how hard was it (1 to 10) and was there pain. Optional; saved on today's workout_logs
   /// row (rpe, and notes as "pain: ..."), and used for the next sessions' coaching notes.
-  Future<void> _askHowItWent() async {
-    final answer = await showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(context: context, builder: (_) => const HowItWentSheet());
-    if (answer == null || (answer.rpe == null && answer.pain == null)) return;
+  Future<({int? rpe, Pain? pain, int? minutes})?> _askHowItWent() async {
+    final answer = await showHowItWentSheet(context);
+    if (answer == null || (answer.rpe == null && answer.pain == null)) return null;
     try {
-      await supabase
-          .from('workout_logs')
-          .update({'rpe': ?answer.rpe, if (answer.pain != null) 'notes': painNote(answer.pain!)})
-          .eq('user_id', supabase.auth.currentUser!.id)
-          .eq('performed_on', DateTime.now().toIso8601String().substring(0, 10));
+      if (!await _saveSaid({'rpe': answer.rpe, 'notes': _notes(answer.pain)})) throw StateError('answer refused');
       if (answer.pain == Pain.stopped && mounted) {
         await showDialog<void>(
           context: context,
@@ -926,25 +1412,63 @@ class _SessionScreenState extends State<SessionScreen> {
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your session is logged, but how it went could not be saved.')));
     }
+    return answer;
   }
 
   @override
   void dispose() {
     _rest?.cancel();
+    _scroll.dispose();
+    if (_wp.awake) WakelockPlus.disable().catchError((Object _) {});
     super.dispose();
   }
 
-  int get _totalSets => _ids.where((id) => !_missing.contains(id)).fold(0, (s, id) => s + setsFor(id, _levelOf(id), lighter: _light));
+  /// "Squat, 40 kg × 11": the first move with a new best today, and its best set.
+  String? _bestToday() {
+    for (final id in _ids) {
+      if (_bests[id]?.isEmpty ?? true) continue;
+      final top = [...?_today[id]]..sort((a, b) => (a.kg ?? 0) != (b.kg ?? 0) ? (b.kg ?? 0).compareTo(a.kg ?? 0) : b.reps.compareTo(a.reps));
+      if (top.isNotEmpty) return '${moveGuide[id]?.name ?? 'your lift'}, ${setLabel(top.first)}';
+    }
+    return null;
+  }
+
+  int get _totalSets => _ids.where((id) => !_missing.contains(id)).fold(0, (s, id) => s + _sets(id));
   int get _doneSets => _ids.fold(0, (s, id) => s + (_ticked[id] ?? 0)); // a left-out move's sets stop counting
 
   Future<void> _finish() async {
     setState(() => _saving = true);
     try {
       // The logging side reports its own errors; only a confirmed save marks the session done.
-      if (!await widget.onFinish!()) return;
+      final minutes = sessionMinutesSpent(_opened, DateTime.now());
+      try {
+        await sendKeptSets(supabase.auth.currentUser!.id).timeout(const Duration(seconds: 1), onTimeout: () => false);
+      } catch (_) {} // no account (tests)
+      if (!await widget.onFinish!(minutes)) return;
+      try {
+        unawaited(prefs.remove(_startKey));
+        unawaited(prefs.remove(_ticksKey));
+        unawaited(prefs.remove(_runCutKey));
+      } catch (_) {} // no local storage (tests)
+      _stopRest(); // the workout is over, so no more rest countdown
       HapticFeedback.heavyImpact();
       if (mounted) setState(() => _done = true);
-      if (mounted) await _askHowItWent();
+      if (_notes(null) case final n?) await _saveNotes(n).catchError((Object _) => false); // before the question, which may be skipped
+      final said = mounted ? await _askHowItWent() : null;
+      final nextRun = said?.pain == Pain.stopped ? null : widget.nextRun?.call(said?.rpe, _notes(said?.pain));
+      if (mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (_) => SessionRecap(
+              title: widget.title,
+              totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, groupOf: (id) => moveGuide[id]?.group),
+              words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, run: widget.run != null, cut: _runCut, next: [?widget.next, ?nextRun].join(' '), day: DateTime.now().difference(DateTime(2026)).inDays),
+            ),
+          ),
+        );
+      }
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Check your connection and try again.')));
     } finally {
@@ -954,196 +1478,360 @@ class _SessionScreenState extends State<SessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Stack(children: [
+      _scaffold(context),
+      // Rest is over: one orange flash over everything, if chosen in Settings. Never blocks a tap.
+      IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _flash ? 0.55 : 0,
+          duration: motion(context, Motion.short),
+          child: const ColoredBox(color: accent, child: SizedBox.expand()),
+        ),
+      ),
+    ]);
+  }
+
+  /// Finishing from the top bar with sets left asks once, so a stray tap does not log half a session.
+  Future<void> _finishEarly() async {
+    final left = _totalSets - _doneSets;
+    if (left > 0) {
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: Text('Finish with $left ${left == 1 ? 'set' : 'sets'} left?'),
+          content: const Text('What you did counts in full.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Keep going')),
+            TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Finish')),
+          ],
+        ),
+      );
+      if (sure != true) return;
+    }
+    return _finish();
+  }
+
+  void _bringUp(String id) {
+    setState(() => _picked = id);
+    if (_scroll.hasClients) _scroll.animateTo(0, duration: motion(context, 300) + const Duration(milliseconds: 1), curve: Curves.easeOutCubic);
+  }
+
+  Widget _scaffold(BuildContext context) => Scaffold(
+        body: FutureBuilder(future: _moves, builder: _page),
+        bottomNavigationBar: _restEnds == null ? null : _RestBar(left: _restLeft, total: _restTotal, onAdjust: _adjustRest, onSkip: _stopRest),
+      );
+
+  Widget _page(BuildContext context, AsyncSnapshot<Moves> snap) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final progress = _totalSets == 0 ? 0.0 : _doneSets / _totalSets;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title, style: t.titleMedium),
-        actions: [
-          IconButton(tooltip: 'Timer', icon: const Icon(LvIcons.timer, size: 22), onPressed: () => showTimerSheet(context)),
-          const SizedBox(width: 8),
+    const tone = LevelTone.train;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
+    final back = Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: IconButton(tooltip: 'Back', color: tone.ink, icon: const Icon(LvIcons.arrowLeft, size: 22), onPressed: () => Navigator.maybePop(context)),
+    );
+    final loaded = snap.data?.found;
+    if (loaded == null) {
+      return LevelPage(tone: tone, off: 1, leading: back, kicker: '', title: widget.title, children: [
+        if (snap.hasError) const ErrorLine('Could not load this session. Check your connection.') else const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator())),
+      ]);
+    }
+    final missing = snap.data!.missing;
+    final moves = [for (final m in loaded) if (_ids.contains(m['id'])) m];
+    final leftOutNames = [for (final m in loaded) if (_leftOut.contains(m['id'])) moveName(m)];
+    // The first shown move of each block gets the block's header; a block with none shown gets it at the end.
+    final headers = <String, AddOnBlock>{};
+    final firstMainId = moves.where((m) => widget.ids.contains(m['id'])).firstOrNull?['id'];
+    final emptyBlocks = <(AddOnBlock, bool)>[]; // with whether it was planned empty (covered by the session)
+    for (final (i, b) in _blocks.indexed) {
+      final first = moves.where((m) => b.ids.contains(m['id'])).firstOrNull;
+      if (first == null) {
+        emptyBlocks.add((b, widget.blocks[i].ids.isEmpty));
+      } else {
+        headers[first['id'] as String] = b;
+      }
+    }
+
+    // The move in front: the one picked, else the first with sets left.
+    int setsOf(Map<String, dynamic> m) => _sets(m['id'] as String);
+    final open = [for (final m in moves) if ((_ticked[m['id']] ?? 0) < setsOf(m)) m];
+    final now = _done ? null : open.where((m) => m['id'] == _picked).firstOrNull ?? open.firstOrNull;
+    final id = now?['id'] as String?;
+    final lift = id != null && isLift(id);
+    final next = id == null ? null : _next(id);
+    // No "add weight" hints while a doctor has not cleared harder training.
+    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light) : null;
+    final finish = widget.onFinish == null || _done ? null : (_saving ? () {} : _finish);
+
+    return LevelPage(
+      tone: tone,
+      off: _done ? 0 : _totalSets == 0 ? 1 : 1 - _doneSets / _totalSets,
+      controller: _scroll,
+      leading: back,
+      kicker: now == null ? '' : 'Move ${moves.indexOf(now) + 1} of ${moves.length}',
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(tooltip: 'Timer', color: tone.ink, icon: const Icon(LvIcons.timer, size: 22), onPressed: () => showTimerSheet(context)),
+        if (now != null && finish != null && _doneSets > 0) LevelLink('Finish', tone: tone, onPressed: _saving ? null : _finishEarly),
+      ]),
+      title: _done ? 'Session logged' : now != null ? moveName(now) : (_totalSets == 0 ? widget.title : 'Every set is done'),
+      subtitle: id == null ? null : (id == _run && widget.run != null ? '${runWords(widget.run!)}.' : moveCues[id]?.firstOrNull ?? doseFor(id, _levelOf(id), lighter: _light)),
+      aside: now == null || _wp.animations == Animations.hidden
+          ? null
+          : Semantics(
+              button: true,
+              label: 'How to do it',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id!))),
+                child: Container(
+                  width: _wp.animations == Animations.small ? 64 : 104,
+                  height: _wp.animations == Animations.small ? 64 : 104,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  child: ExerciseGif(now['gif_url'] as String?, id: id),
+                ),
+              ),
+            ),
+      header: id == null
+          ? const []
+          : [
+              const SizedBox(height: 18),
+              if (lift && next != null && !widget.preview) ...[
+                _Stepper(
+                  value: next.kg == null || next.kg == 0 ? 'Bodyweight' : '${kgText(next.kg!)} kg',
+                  size: next.kg == null || next.kg == 0 ? 30 : 52,
+                  less: 'Less weight',
+                  more: 'More weight',
+                  onLess: (next.kg ?? 0) <= 0 ? null : () => setState(() => _draft[id] = (reps: next.reps, kg: next.kg! <= 2.5 ? null : next.kg! - 2.5)),
+                  // A doctor has not cleared added load yet.
+                  onMore: widget.medicalHold || (next.kg ?? 0) >= 500 ? null : () => setState(() => _draft[id] = (reps: next.reps, kg: (next.kg ?? 0) + 2.5)),
+                  onTap: () => _logSet(id, (_ticked[id] ?? 0) + 1),
+                ),
+                const SizedBox(height: 8),
+                _Stepper(
+                  value: '${next.reps} ${next.reps == 1 ? 'rep' : 'reps'}',
+                  size: 24,
+                  less: 'One rep less',
+                  more: 'One rep more',
+                  onLess: next.reps <= 1 ? null : () => setState(() => _draft[id] = (reps: next.reps - 1, kg: next.kg)),
+                  onMore: next.reps >= 100 ? null : () => setState(() => _draft[id] = (reps: next.reps + 1, kg: next.kg)),
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (id == _run && widget.run != null)
+                Text('${runSeconds(widget.run!) ~/ 60} minutes, ${roughKm(widget.run!)} (a rough guess).', style: t.bodyMedium?.copyWith(color: tone.ink))
+              else if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
+            ],
+      actions: [
+        if (id != null) ...[
+          if (!widget.preview) SizedBox(width: double.infinity, height: MediaQuery.textScalerOf(context).scale(56).clamp(56, 90), child: id == _run && widget.run != null ? LevelButton('Start the run', tone: tone, onPressed: _startRun) : LevelButton('Set done', tone: tone, onPressed: () => _setDone(id))),
+          if (!widget.preview && id == _run && widget.run != null) LevelLink('I ran it without the timer', tone: tone, onPressed: () => _onSet(_run, 1)),
+          if (open.length > 1) LevelLink('Next move', tone: tone, onPressed: () => _bringUp(open[(open.indexOf(now!) + 1) % open.length]['id'] as String)),
+          if (lift && widget.gym && (next?.kg ?? 0) >= 20) LevelLink('Plates', tone: tone, onPressed: () => showPlateSheet(context, next!.kg)),
+        ] else if (finish != null)
+          LevelButton(_doneSets == 0 ? 'Mark session done' : 'Finish and log session', tone: tone, onPressed: finish),
+      ],
+      children: [
+        // Safety first, then what changed about today's session.
+        if (widget.medicalHold) ...[
+          _InjuryNotice(label: 'See a doctor first', lines: const [medicalHoldNotice]),
+          const SizedBox(height: 12),
+        ] else if (widget.lighter) ...[
+          Text(widget.run == null ? lighterNotice : 'Lighter day: a shorter run, and one set fewer on the other moves.', style: muted),
+          const SizedBox(height: 12),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: progress),
-            duration: motion(context, 400),
-            curve: spring,
-            builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 3),
+        if (_check.note != null) ...[
+          _InjuryNotice(lines: injuryNotice(_check)),
+          const SizedBox(height: 12),
+        ],
+        if (leftOutNames.isNotEmpty) ...[
+          Text(
+            _full
+                ? 'Full session: about ${_estimateOf([for (final id in _check.ids) if (!missing.contains(id)) id])} min with the rests shown.'
+                : shortenedNotice(leftOutNames, _fit.estimate, widget.sessionMinutes!),
+            style: muted,
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              style: flushTextButton,
+              onPressed: () => setState(() => _full = !_full),
+              child: Text(_full ? 'Shorten to fit ${widget.sessionMinutes} min' : 'Show full session'),
+            ),
+          ),
+        ],
+        if (overTimeNotice(_estimateOf([for (final id in _ids) if (!missing.contains(id)) id]), widget.sessionMinutes)
+            case final note? when !_full || leftOutNames.isEmpty) ...[
+          Text(note, style: muted),
+          const SizedBox(height: 12),
+        ],
+        if (_lead.isNotEmpty) ...[
+          Text(liftFirstNotice, style: muted),
+          const SizedBox(height: 12),
+        ],
+        if (_doneSets == 0) _WarmUp(steps: warmUpFor(kind: _lead.isEmpty ? widget.kind : 'strength', level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
+        if (lift) ...[
+          const SizedBox(height: 14),
+          if (!widget.preview) _SetTable(
+            sets: setsOf(now!),
+            today: _today[id] ?? const [],
+            last: _last[id] ?? const [],
+            bests: _bests[id] ?? const {},
+            onSet: (s) => _onSet(id, s),
+          ),
+          if (hintFor(id) case final hint?) ...[
+            const SizedBox(height: 12),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(padding: const EdgeInsets.only(top: 2), child: Icon(LvIcons.chatCircle, size: 18, color: c.onSurfaceVariant)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(hint, style: t.bodyMedium)),
+            ]),
+          ],
+        ],
+        if (_advice.isNotEmpty) ...[const SizedBox(height: 14), _CoachNotes(advice: _advice)],
+        const SizedBox(height: 22),
+        LevelHeading(_lead.isEmpty ? 'Main session' : 'Your session', fact: widget.run != null ? (widget.preview ? null : '$_doneSets of $_totalSets done') : (widget.preview ? '$_totalSets sets' : '$_doneSets of $_totalSets sets')),
+        for (final m in moves) ...[
+          if (_lead.isNotEmpty && m['id'] == firstMainId) ...[
+            const SizedBox(height: 18),
+            Text('Then, main session', style: monoLabel(context)),
+          ],
+          if (headers[m['id']] case final b?) ...[
+            const SizedBox(height: 18),
+            Text(blockSummary(b), style: monoLabel(context)),
+          ],
+          _MoveRow(
+            run: widget.run,
+            move: m,
+            current: m['id'] == id,
+            level: _levelOf(m['id'] as String),
+            lighter: _light,
+            ticked: _ticked[m['id']] ?? 0,
+            logged: _today[m['id']] ?? const [],
+            bests: _bests[m['id']] ?? const {},
+            care: _check.care[m['id']] == null ? null : careNote(_check.care[m['id']]!),
+            onPick: open.contains(m) && m['id'] != id ? () => _bringUp(m['id'] as String) : null,
+            onSet: widget.preview
+                ? null
+                : (s) {
+                    HapticFeedback.selectionClick();
+                    _onSet(m['id'] as String, s);
+                  },
+          ),
+        ],
+        const SizedBox(height: 12),
+        for (final (b, planned) in emptyBlocks) ...[
+          Text(planned ? blockSummary(b) : 'Add-on: ${b.name}. Its moves could not be loaded or are set aside today.', style: muted),
+          const SizedBox(height: 12),
+        ],
+        if (missing.isNotEmpty) ...[
+          ErrorLine('${missingMovesText(missing.length)} Your other moves and sets still count.'),
+          const SizedBox(height: 12),
+        ],
+        _WarmUp(steps: cooldownFor(kind: widget.kind), title: 'Cooldown, about 5 min', note: 'After your last set. Not counted in your sets.'),
+        if (now != null && finish != null) ...[
+          const SizedBox(height: 20),
+          OutlinedButton(onPressed: finish, child: Text(_doneSets == 0 ? 'Mark session done' : 'Finish and log session')),
+        ],
+        const SizedBox(height: 16),
+        Text('Warm up first, stop any move that hurts, and rest long enough to repeat good reps. $exerciseMediaCredit.', style: muted),
+      ],
+    );
+  }
+}
+
+/// A number to read from the floor, with a big minus and plus. A tap on the number types it instead.
+class _Stepper extends StatelessWidget {
+  const _Stepper({required this.value, required this.size, required this.less, required this.more, required this.onLess, required this.onMore, this.onTap});
+  final String value, less, more;
+  final double size;
+  final VoidCallback? onLess, onMore, onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget round(String tip, IconData icon, VoidCallback? onPressed) => IconButton(
+          tooltip: tip,
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onPressed();
+                },
+          style: IconButton.styleFrom(
+            minimumSize: const Size.square(52),
+            foregroundColor: cloud,
+            disabledForegroundColor: cloud.withValues(alpha: 0.3),
+            side: BorderSide(color: cloud.withValues(alpha: onPressed == null ? 0.2 : 0.5), width: 1.5),
+          ),
+          icon: Icon(icon, size: 22),
+        );
+    return Row(children: [
+      round(less, LvIcons.minus, onLess),
+      Expanded(
+        child: Semantics(
+          button: onTap != null,
+          hint: onTap == null ? null : 'Type the numbers',
+          child: InkWell(
+            onTap: onTap,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(value, maxLines: 1, style: monoNumber(context, size: size).copyWith(color: cloud, fontWeight: FontWeight.w800, height: 1.1)),
+              ),
+            ),
           ),
         ),
       ),
-      body: FutureBuilder(
-        future: _moves,
-        builder: (context, snap) {
-          if (snap.hasError) return const Padding(padding: EdgeInsets.all(24), child: ErrorLine('Could not load this session. Check your connection.'));
-          final loaded = snap.data?.found;
-          if (loaded == null) return const Center(child: CircularProgressIndicator());
-          final missing = snap.data!.missing;
-          final moves = [for (final m in loaded) if (_ids.contains(m['id'])) m];
-          final leftOutNames = [for (final m in loaded) if (_leftOut.contains(m['id'])) moveName(m)];
-          // The first shown move of each block gets the block's header; a block with none shown gets it at the end.
-          final headers = <String, AddOnBlock>{};
-          final emptyBlocks = <(AddOnBlock, bool)>[]; // with whether it was planned empty (covered by the session)
-          for (final (i, b) in _blocks.indexed) {
-            final first = moves.where((m) => b.ids.contains(m['id'])).firstOrNull;
-            if (first == null) {
-              emptyBlocks.add((b, widget.blocks[i].ids.isEmpty));
-            } else {
-              headers[first['id'] as String] = b;
-            }
-          }
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
-                children: staggered([
-                  Text('${moves.length} MOVES  ·  $_doneSets OF $_totalSets SETS', style: monoLabel(context)),
-                  const SizedBox(height: 14),
-                  if (_advice.isNotEmpty) ...[
-                    _CoachNotes(advice: _advice),
-                    const SizedBox(height: 12),
-                  ],
-                  if (leftOutNames.isNotEmpty) ...[
-                    Text(
-                      _full
-                          ? 'Full session: about ${_estimateOf([for (final id in _check.ids) if (!missing.contains(id)) id])} min with the rests shown.'
-                          : shortenedNotice(leftOutNames, _fit.estimate, widget.sessionMinutes!),
-                      style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: () => setState(() => _full = !_full),
-                        child: Text(_full ? 'Shorten to fit ${widget.sessionMinutes} min' : 'Show full session'),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  if (overTimeNotice(_estimateOf([for (final id in _ids) if (!missing.contains(id)) id]), widget.sessionMinutes)
-                      case final note? when !_full || leftOutNames.isEmpty) ...[
-                    Text(note, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                    const SizedBox(height: 12),
-                  ],
-                  if (widget.medicalHold) ...[
-                    _InjuryNotice(label: 'SEE A DOCTOR FIRST', lines: const [medicalHoldNotice]),
-                    const SizedBox(height: 12),
-                  ] else if (widget.lighter) ...[
-                    Text(lighterNotice, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                    const SizedBox(height: 12),
-                  ],
-                  if (_check.note != null) ...[
-                    _InjuryNotice(lines: injuryNotice(_check)),
-                    const SizedBox(height: 12),
-                  ],
-                  _WarmUp(steps: warmUpFor(kind: widget.kind, level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
-                  const SizedBox(height: 12),
-                  Text('MAIN SESSION', style: monoLabel(context)),
-                  const SizedBox(height: 10),
-                  for (final (i, m) in moves.indexed) ...[
-                    if (headers[m['id']] case final b?) ...[
-                      const SizedBox(height: 8),
-                      Text(blockSummary(b).toUpperCase(), style: monoLabel(context)),
-                      const SizedBox(height: 10),
-                    ],
-                    _MoveCard(
-                      number: i + 1,
-                      move: m,
-                      level: _levelOf(m['id'] as String),
-                      lighter: _light,
-                      ticked: _ticked[m['id']] ?? 0,
-                      // No "add weight" hints while a doctor has not cleared harder training.
-                      hint: !widget.medicalHold && isLift(m['id'] as String) ? liftHint(_last[m['id']] ?? const [], _advice) : null,
-                      care: _check.care[m['id']] == null ? null : careNote(_check.care[m['id']]!),
-                      onSet: (s) {
-                        HapticFeedback.selectionClick();
-                        final id = m['id'] as String;
-                        final done = _ticked[id] ?? 0;
-                        if (s <= done) {
-                          _undoSet(id, s);
-                          return;
-                        }
-                        // Sets fill in order; lifts ask for reps and load first.
-                        if (isLift(id)) {
-                          _logSet(id, done + 1);
-                          return;
-                        }
-                        setState(() => _ticked[id] = done + 1);
-                        // Rest after each set except the very last one of the session.
-                        if (_doneSets < _totalSets) _startRest(restFor(id));
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  for (final (b, planned) in emptyBlocks) ...[
-                    Text(planned
-                            ? blockSummary(b)
-                            : 'Add-on: ${b.name}. Its moves could not be loaded or are set aside today.',
-                        style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                    const SizedBox(height: 12),
-                  ],
-                  if (missing.isNotEmpty) ...[
-                    ErrorLine('${missingMovesText(missing.length)} Your other moves and sets still count.'),
-                    const SizedBox(height: 12),
-                  ],
-                  _WarmUp(steps: cooldownFor(kind: widget.kind), title: 'COOLDOWN  ·  ABOUT 5 MIN', note: 'After your last set. Not counted in your sets.'),
-                  const SizedBox(height: 12),
-                  Text('Warm up first, stop any move that hurts, and rest long enough to repeat good reps. $exerciseMediaCredit.',
-                      style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-                ]),
+      round(more, LvIcons.plus, onMore),
+    ]);
+  }
+}
+
+String _setText(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${kgText(s.kg!)} kg × ${s.reps}';
+
+/// Last time beside today. A tap on a done set takes it (and the ones after it) back; on an open one it types the numbers.
+class _SetTable extends StatelessWidget {
+  const _SetTable({required this.sets, required this.today, required this.last, required this.bests, required this.onSet});
+  final int sets;
+  final List<SetLog> today, last;
+  final Set<int> bests;
+  final ValueChanged<int> onSet;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final muted = t.bodyMedium?.copyWith(color: c.onSurfaceVariant);
+    Widget row(Widget a, Widget b, Widget d) => Row(children: [SizedBox(width: MediaQuery.textScalerOf(context).scale(34) + 6, child: a), Expanded(child: b), Expanded(child: d)]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      row(Text('Set', style: muted, softWrap: false), Text('Last time', style: muted), Text('Today', style: muted)),
+      const SizedBox(height: 6),
+      for (var s = 1; s <= sets; s++)
+        Semantics(
+          button: true,
+          label: 'Set $s, ${today.elementAtOrNull(s - 1) == null ? 'not done' : 'done, ${_setText(today[s - 1])}'}${last.elementAtOrNull(s - 1) == null ? '' : ', last time ${_setText(last[s - 1])}'}',
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: () => onSet(s),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.outline))),
+              child: row(
+                Text('$s', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                Text(last.elementAtOrNull(s - 1) == null ? '' : _setText(last[s - 1]), style: muted),
+                today.elementAtOrNull(s - 1) == null
+                    ? const SizedBox.shrink()
+                    : Row(children: [
+                        Icon(bests.contains(s) ? LvIcons.trophy : LvIcons.check, size: 18, color: bests.contains(s) ? c.tertiary : successColor(context)),
+                        const SizedBox(width: 6),
+                        Expanded(child: Text('${_setText(today[s - 1])}${bests.contains(s) ? ', best' : ''}', style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700))),
+                      ]),
               ),
             ),
-          );
-        },
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: SizedBox(
-          width: 600,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            AnimatedSwitcher(
-              duration: motion(context, 300),
-              switchInCurve: spring,
-              transitionBuilder: (child, a) => FadeTransition(opacity: a, child: SizeTransition(sizeFactor: a, alignment: Alignment.bottomCenter, child: child)),
-              child: _restEnds == null
-                  ? const SizedBox(width: double.infinity, key: ValueKey('no-rest'))
-                  : Padding(
-                      key: const ValueKey('rest'),
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _RestBar(left: _restLeft, total: _restTotal, onAdjust: _adjustRest, onSkip: _stopRest),
-                    ),
-            ),
-            if (widget.onFinish != null)
-              SizedBox(
-                height: 56,
-                child: AnimatedSwitcher(
-                  duration: motion(context, 300),
-                  child: _done
-                      ? Container(
-                          key: const ValueKey('done'),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: c.secondary, borderRadius: BorderRadius.circular(16)),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(LvIcons.checkCircle, color: c.primary),
-                            const SizedBox(width: 8),
-                            Text('Session logged', style: t.titleMedium?.copyWith(color: c.onSecondary)),
-                          ]),
-                        )
-                      : FilledButton(
-                          key: const ValueKey('finish'),
-                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                          onPressed: _saving ? null : _finish,
-                          child: Text(_doneSets == 0 ? 'Mark session done' : 'Finish and log session'),
-                        ),
-                ),
-              ),
-          ]),
+          ),
         ),
-      ),
-    );
+    ]);
   }
 }
 
@@ -1157,16 +1845,22 @@ class _CoachNotes extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('FROM YOUR LAST SESSIONS', style: monoLabel(context).copyWith(color: c.tertiary)),
+        Text('From your last sessions', style: t.titleSmall),
         const SizedBox(height: 6),
         for (final a in advice) Padding(padding: const EdgeInsets.only(top: 4), child: Text(a.text, style: t.bodySmall)),
       ]),
     );
   }
 }
+
+/// Opens [HowItWentSheet]. isScrollControlled lifts Flutter's default cap of 9/16 of the screen, which left Save below the
+/// sheet's fold on phones (found on an Android 15 emulator, 2026-12-03; see test/sheet_height_test.dart).
+Future<({int? rpe, Pain? pain, int? minutes})?> showHowItWentSheet(BuildContext context) =>
+    showModalBottomSheet<({int? rpe, Pain? pain, int? minutes})>(context: context, isScrollControlled: true, builder: (_) => const HowItWentSheet());
 
 /// Effort (1 to 10) and pain after a session. Both optional; "Skip" saves nothing.
 class HowItWentSheet extends StatefulWidget {
@@ -1209,10 +1903,18 @@ class HowItWentSheetState extends State<HowItWentSheet> {
           const SizedBox(height: 16),
           Text('How hard was it, from 1 (very easy) to 10 (as hard as possible)?', style: t.bodyMedium),
           const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          // Two even rows of five, so 1 to 10 reads as a scale rather than a ragged run of chips.
+          LayoutBuilder(builder: (context, box) => Wrap(spacing: 8, runSpacing: 8, children: [
             for (var i = 1; i <= 10; i++)
-              ChoiceChip(label: Text('$i'), selected: _rpe == i, onSelected: (on) => setState(() => _rpe = on ? i : null)),
-          ]),
+              SizedBox(
+                width: (box.maxWidth - 4 * 8) / 5,
+                child: ChoiceChip(
+                  label: SizedBox(width: double.infinity, child: Text('$i', textAlign: TextAlign.center)),
+                  selected: _rpe == i,
+                  onSelected: (on) => setState(() => _rpe = on ? i : null),
+                ),
+              ),
+          ])),
           const SizedBox(height: 16),
           Text('Any pain?', style: t.bodyMedium),
           const SizedBox(height: 8),
@@ -1250,7 +1952,7 @@ class HowItWentSheetState extends State<HowItWentSheet> {
 /// The injury check's notes at the top of a session.
 /// The warm-up section above the main moves: about 5 minutes, nothing to tick.
 class _WarmUp extends StatelessWidget {
-  const _WarmUp({required this.steps, this.title = 'WARM-UP  ·  ABOUT 5 MIN', this.note = 'Not counted in your sets. Stop any move that hurts.'});
+  const _WarmUp({required this.steps, this.title = 'Warm-up, about 5 min', this.note = 'Not counted in your sets. Stop any move that hurts.'});
   final List<WarmUpStep> steps;
   final String title, note;
 
@@ -1258,28 +1960,34 @@ class _WarmUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(cardRadius), border: Border.all(color: c.outline)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: monoLabel(context)),
-        const SizedBox(height: 4),
-        Text(note, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-        for (final (i, s) in steps.indexed)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${i + 1}. ${s.move}  ·  ${s.dose}', style: t.titleSmall),
-              Text(s.how, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-            ]),
-          ),
-      ]),
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        maintainState: true,
+        tilePadding: EdgeInsets.zero,
+        title: Text(title, style: t.titleMedium),
+        subtitle: Text(note, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+        childrenPadding: const EdgeInsets.only(bottom: 14),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, s) in steps.indexed)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${i + 1}. ${s.move}, ${s.dose}', style: t.titleSmall),
+                Text(s.how, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ]),
+            ),
+        ],
+      ),
     );
   }
 }
 
 class _InjuryNotice extends StatelessWidget {
-  const _InjuryNotice({required this.lines, this.label = 'INJURY CHECK'});
+  const _InjuryNotice({required this.lines, this.label = 'Injury check'});
   final List<String> lines;
   final String label;
 
@@ -1299,37 +2007,35 @@ class _InjuryNotice extends StatelessWidget {
   }
 }
 
-class _MoveCard extends StatelessWidget {
-  const _MoveCard({required this.number, required this.move, required this.level, required this.ticked, required this.hint, required this.onSet, this.care, this.lighter = false});
+/// One move of the session: a tap on its name brings it to the front, a circle ticks a set.
+class _MoveRow extends StatelessWidget {
+  const _MoveRow({this.run, required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
+  final RunStep? run;
+  final Set<int> bests; // set numbers that were personal bests today
   final bool lighter;
+  final List<SetLog> logged; // today's sets, shown so the numbers stay in sight
   final String? care; // injury caution for this move, from the injury check
-  final int number;
   final Map<String, dynamic> move;
+  final bool current; // the move in front
   final int level, ticked;
-  final String? hint; // the coach's next step for a lift
-  final ValueChanged<int> onSet;
+  final VoidCallback? onPick;
+  final ValueChanged<int>? onSet; // null: nothing to tick (another day's session)
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final id = move['id'] as String;
-    final sets = setsFor(id, level, lighter: lighter);
-    final complete = sets > 0 && ticked >= sets;
-    return AnimatedContainer(
-      duration: motion(context, 260),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(cardRadius),
-        border: Border.all(color: complete ? c.primary : c.outline, width: complete ? 1.5 : 1),
-      ),
-      padding: const EdgeInsets.all(12),
+    final sets = id == _run && run != null ? 1 : setsFor(id, level, lighter: lighter);
+    return Container(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        GestureDetector(
+        if (loadWorkoutPrefs().animations != Animations.hidden) GestureDetector(
           onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
           child: Container(
-            width: 104,
-            height: 104,
+            width: loadWorkoutPrefs().animations == Animations.small ? 48 : 72,
+            height: loadWorkoutPrefs().animations == Animations.small ? 48 : 72,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
             child: ExerciseGif(move['gif_url'] as String?, id: id),
@@ -1338,44 +2044,48 @@ class _MoveCard extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$number'.padLeft(2, '0'), style: monoLabel(context).copyWith(color: c.tertiary)),
-            const SizedBox(height: 2),
-            Text(moveName(move), style: t.titleMedium),
-            const SizedBox(height: 2),
-            Text(doseFor(id, level, lighter: lighter), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
-            if (hint != null) ...[
-              const SizedBox(height: 6),
-              Text(hint!, style: t.bodySmall?.copyWith(color: c.tertiary, fontWeight: FontWeight.w600)),
-            ],
+            InkWell(
+              onTap: onPick,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(moveName(move), style: t.titleMedium),
+                const SizedBox(height: 2),
+                Text('${current ? 'Now. ' : ''}${doseFor(id, level, lighter: lighter, run: run)}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ]),
+            ),
             if (care != null) ...[
               const SizedBox(height: 6),
               Text(care!, style: t.bodySmall?.copyWith(color: c.error, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(height: 10),
-            if (sets > 0)
+            if (sets > 0 && onSet != null)
               Wrap(spacing: 8, children: [
                 for (var s = 1; s <= sets; s++)
                   Semantics(
                     button: true,
-                    label: 'Set $s ${s <= ticked ? 'done' : 'not done'}',
+                    label: '${id == _run ? 'Run' : 'Set $s'} ${s <= ticked ? 'done' : 'not done'}',
                     child: GestureDetector(
-                      onTap: () => onSet(s),
+                      onTap: () => onSet!(s),
                       child: AnimatedContainer(
-                        duration: motion(context, 220),
+                        duration: motion(context, Motion.medium),
                         curve: spring,
-                        width: 36,
-                        height: 36,
+                        width: 44,
+                        height: 44,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: s <= ticked ? c.primary : Colors.transparent,
+                          color: s <= ticked ? progressColor(context) : Colors.transparent,
                           shape: BoxShape.circle,
-                          border: Border.all(color: s <= ticked ? c.primary : c.outline, width: 1.5),
+                          border: Border.all(color: s <= ticked ? progressColor(context) : c.onSurfaceVariant, width: 1.5),
                         ),
-                        child: s <= ticked ? Icon(LvIcons.check, size: 16, color: c.onPrimary) : Text('$s', style: monoNumber(context, size: 13)),
+                        child: s <= ticked ? const Icon(LvIcons.check, size: 18, color: graphite) : Text('$s', style: monoNumber(context, size: 14)),
                       ),
                     ),
                   ),
               ]),
+            for (final (i, l) in logged.indexed)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 8 : 0),
+                child: Text('Set ${i + 1}: ${l.reps} reps${l.kg == null || l.kg == 0 ? ', bodyweight' : ' at ${l.kg! % 1 == 0 ? l.kg!.toInt() : l.kg} kg'}${bests.contains(i + 1) ? ', new best' : ''}', style: t.bodySmall?.copyWith(color: bests.contains(i + 1) ? c.tertiary : c.onSurfaceVariant, fontWeight: bests.contains(i + 1) ? FontWeight.w600 : null)),
+              ),
           ]),
         ),
       ]),
@@ -1398,30 +2108,35 @@ class _RestBar extends StatelessWidget {
     const onInk = cloud;
     return Material(
       color: Theme.of(context).brightness == Brightness.dark ? c.surfaceContainerHighest : graphite,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        LinearProgressIndicator(value: total == 0 ? 0 : left / total, minHeight: 3, backgroundColor: Colors.transparent),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
           child: Row(children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('REST', style: monoLabel(context).copyWith(color: onInk.withValues(alpha: 0.6), fontSize: 10)),
-              Text(_clock(left), style: monoNumber(context, size: 26).copyWith(color: onInk)),
-            ]),
-            const Spacer(),
-            TextButton(onPressed: () => onAdjust(-15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('-15s')),
-            TextButton(onPressed: () => onAdjust(15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('+15s')),
-            FilledButton(onPressed: onSkip, style: FilledButton.styleFrom(minimumSize: const Size(64, 40)), child: const Text('Skip')),
+            Semantics(label: 'Rest, ${_clock(left)} left', excludeSemantics: true, child: RestRing(left: left, total: total, label: _clock(left), color: accent, track: onInk.withValues(alpha: 0.18))),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Rest', maxLines: 1, overflow: TextOverflow.ellipsis, style: monoLabel(context).copyWith(color: onInk))),
+            Flexible(
+              flex: 5,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Row(children: [
+                  TextButton(onPressed: () => onAdjust(-15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('-15s')),
+                  TextButton(onPressed: () => onAdjust(15), style: TextButton.styleFrom(foregroundColor: onInk), child: const Text('+15s')),
+                  TextButton(onPressed: onSkip, style: TextButton.styleFrom(foregroundColor: accent), child: const Text('Skip')),
+                ]),
+              ),
+            ),
           ]),
         ),
-      ]),
+      ),
     );
   }
 }
 
 /// A free timer for anything in a session: countdown presets or a stopwatch.
-Future<void> showTimerSheet(BuildContext context) => showModalBottomSheet<void>(context: context, builder: (_) => const SafeArea(child: _TimerSheet()));
+Future<void> showTimerSheet(BuildContext context) => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const SafeArea(child: SingleChildScrollView(child: _TimerSheet())));
 
 class _TimerSheet extends StatefulWidget {
   const _TimerSheet();
@@ -1488,7 +2203,7 @@ class _TimerSheetState extends State<_TimerSheet> {
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('Timer')), ButtonSegment(value: true, label: Text('Stopwatch'))],
+          segments: const [ButtonSegment(value: false, label: SegmentLabel('Timer')), ButtonSegment(value: true, label: SegmentLabel('Stopwatch'))],
           selected: {_stopwatch},
           showSelectedIcon: false,
           onSelectionChanged: running

@@ -51,14 +51,15 @@ are kept current with every change.
 | Area | What the person gets |
 |---|---|
 | Onboarding | Name, goals (12 in the catalogue: muscle building, strength, powerlifting, aesthetic physique, calisthenics, general fitness, functional fitness, HYROX, kettlebell training, running, mobility, yoga; one main goal plus extras), experience per goal, body numbers and body type (including skinny-fat), body goal, schedule, health screen, equipment, allergies, diet type, monthly food budget, regional food, supplements, then a **level check** chat with Levlofit AI before the plan is built |
-| Plan | Weekly sessions per goal, level-first (Level 0-1 trains the main goal only), energy and protein targets, findings that change unsafe choices (for example cutting while underweight), an AI roadmap |
+| Plan | Weekly sessions per goal, level-first (Level 0-1 trains the main goal only, plus one easy run a week when Running is a goal beside Strength), energy and protein targets, findings that change unsafe choices (for example cutting while underweight), an AI roadmap |
+| Hybrid training | A page under More: your strength and running week, a balance card, and research lines each tagged cited, experts differ, limited evidence or Levlofit tip, with full citations. One tap adds running or strength to your goals. Not reviewed by coaches or a doctor yet |
 | Workout | Today's session with exercise animations, sets, rest timer, logging, level checks to move up, swaps, lighter days, moving a session |
 | Exercise library | MuscleWiki-style front and back body map; tap a muscle to see only the moves where it is a main mover; filters by equipment and difficulty |
 | Diet | A 7-day Indian meal plan built by **Build my plate** (region, diet, budget, health conditions, protein powder, pace), meals titled as plates ("Roti + Rajma + Sabzi + Salad"), real portions, cooking oil once a day |
 | Food diary, foods, recipes | Search Indian foods (IFCT 2017 and USDA FoodData Central values), log meals, see daily totals |
 | Hydration, habits, calendar, progress | Water target and logging, daily habits, a month calendar of everything logged, body metrics, progress photos, phone steps (Health Connect) |
 | Reminders | Daily and custom reminders, alarm-clock precision on Android |
-| Handbook | A 43-chapter cited visual book in five parts, read like a textbook |
+| Handbook | An 89-chapter cited visual book in volumes, read like a textbook |
 | Levlofit AI | Chat coach that knows the person's plan and logs, cites the Handbook and live research, corrects wrong ideas, proposes swaps and changes the person confirms |
 | Body check | Optional photo posture notes (photo sent once, never stored) |
 | Account | Email or Google sign-in, profile, avatar, settings, delete account (also on the website) |
@@ -71,22 +72,22 @@ Never "free" in app or website copy: the owner may add ads or a subscription lat
 
 ```
 app/                 Flutter app (package name: levlo)
-  lib/               all app code (about 19,500 lines of Dart; 492 tests in test/)
+  lib/               all app code (about 32,000 lines of Dart in 70 files; over 1,000 tests in test/)
   test/              widget and unit tests
   android/           Android project; healthconnect module behind a build flag
   assets/            fonts, sounds, licence notices
   third_party/       patched flutter_local_notifications (LEVLOFIT_PATCH.md)
 supabase/
-  migrations/        45 reviewed SQL migrations, forward-only
-  functions/         Edge Functions (Deno): coach-chat, generate-plan, delete-account, body-check
+  migrations/        79 reviewed SQL migrations, forward-only
+  functions/         Edge Functions (Deno): coach-chat, generate-plan, delete-account, body-check, send-feedback
     _shared/         plan engine, coach context, handbook retrieval, research, assessment, LLM client, rate limits
-    _eval/           offline coach evaluation (83 strict cases)
+    _eval/           offline coach evaluation (over 240 strict checks)
     _test/           Supabase and npm test doubles, frozen Deno lock
   tests/             pgTAP database tests
 website/             Next.js marketing site (home, privacy, terms, delete-account)
 data/                builders for foods, handbook and evidence registers (Python)
-  handbook_v4/       the 43-chapter book builder, claims and sources registers
-  evidence/          claim extraction, v3 registers
+  handbook_book/     the 89-chapter book builder, claims and sources registers
+  evidence/          claim extraction and checks
   ifct2017/ fdc/     food data sources
 tools/               verify.sh, production apply/backup scripts, converters
 docs/                plans, checklists, audits, decisions (see section 22)
@@ -103,7 +104,7 @@ Main app files (entry: `main.dart` -> `auth_screen.dart` -> `onboarding.dart` on
 | `main.dart` | start-up, `prefs` (SharedPreferences), bundled licence registration, backend chosen by `--dart-define=LEVLOFIT_BACKEND` |
 | `auth_screen.dart`, `account.dart` | Google and email sign-in, sign-out, account loading errors |
 | `onboarding.dart` | onboarding steps, the AI level check, goal editing; saves profile, diet, goals and levels, then calls `generate-plan` |
-| `dashboard.dart` (+ `dashboard_menu.dart`, `dashboard_tabs.dart`, `dashboard_layout.dart`) | shell and tabs: home, workout, protocol, diet and Build my plate, hydration, habits, calendar, progress, foods, diary, BMI, handbook, library, reminders, settings, profile, privacy text |
+| `dashboard.dart` (+ `dashboard_menu.dart`, `dashboard_diet.dart`, `dashboard_calendar.dart`, `dashboard_progress.dart`, `dashboard_hybrid.dart`, `dashboard_tabs.dart`, `dashboard_layout.dart`) | shell and tabs: home, workout, protocol, diet and Build my plate, hydration, habits, calendar, progress, foods, diary, BMI, handbook, library, reminders, settings, profile, privacy text |
 | `diet_plan.dart` | the meal planner (pure Dart, section 8) |
 | `session.dart`, `week_schedule.dart`, `progression.dart`, `swaps.dart` | today's session, doses, rest timer, week view, confirmed swaps and lighter or moved sessions |
 | `level_up.dart`, `rewards.dart` | level checks against the curriculum's pass rules; celebrations |
@@ -133,7 +134,7 @@ Main app files (entry: `main.dart` -> `auth_screen.dart` -> `onboarding.dart` on
 | Food data | IFCT 2017 (NIN), USDA FoodData Central (CC0) | |
 | Body map | react-native-body-highlighter 3.2.0 outlines (MIT), converted | `tools/convert_body_map.py` |
 | Icons, fonts | Phosphor (MIT), Geist | |
-| CI | GitHub Actions: `ci.yml`, `keep-alive.yml` (pings Supabase every 3 days so the free project does not pause) | |
+| CI | GitHub Actions: `ci.yml`, nightly backups of the database and the photos, a daily health check, a weekly restore drill | |
 
 ```
  Android app (Flutter)
@@ -284,6 +285,9 @@ account.
 - **Energy**: Mifflin-St Jeor BMR times an activity factor, then a cut or surplus scaled by **pace** (easy, balanced,
   hard). Protein in g/kg by goal.
 - **Sessions**: per goal per week within the person's days, with full-body strength in the foundation phase.
+- **Strength + running** (3.6): a strength main goal at Level 0 or 1 keeps its first endurance extra at one easy session a
+  week (a medical flag keeps the old rule). Weekdays the person did not choose go where a mixed week has the fewest
+  back-to-back hard days (`week_schedule.dart`). Research and sources: `docs/content/HYBRID_TRAINING_RESEARCH.md`.
 - **Supplements**: creatine and protein powder only when the person is open to them and nothing medical is flagged.
 - **AI roadmap**: an optional model-written roadmap (steps and when to move on); the plan saves without it.
 
@@ -357,7 +361,8 @@ Per message:
 
 ## 10. The Handbook
 
-A 43-chapter book in five parts (v4, live since step A24):
+An 89-chapter book, live in the app since 2026-12-23 (`data/handbook_book/`, one file per chapter). It grew from this
+43-chapter outline (v4):
 
 | Part | Chapters |
 |---|---|
@@ -367,11 +372,11 @@ A 43-chapter book in five parts (v4, live since step A24):
 | D. Train for your goal | general fitness, muscle, strength, physique, calisthenics, mobility and yoga, kettlebells, running, HYROX |
 | E. Staying with it, for life | soreness and injury, busy weeks, home training, training as a woman, after 40, mood and motivation, your first 12 weeks |
 
-- Built by `data/handbook_v4/build_handbook_v4.py` from the v3 content (`data/build_handbook.py`) into
-  `supabase/migrations/20261028200000_handbook_v4_book.sql`. Edit the builders, never the migration.
+- Built by `data/handbook_book/build.py` (89 chapters) into its migration. Edit the builder, never a migration. The
+  older v3 and v4 builders were removed on 2026-12-22; their migrations stay as history.
 - Every chapter is mostly visual blocks (stats, steps, compare, bars, scale, week, plate, cycle, table, flow, band),
   ends with key points and up next, and lists numbered references.
-- Evidence registers: `data/handbook_v4/claims_register.csv` and `sources_register.csv` record each claim's review
+- Evidence registers: `data/handbook_book/claims_register.csv` and `sources_register.csv` record each claim's review
   status; `extract_claims.py --sync` keeps them and the coach's passages file in step.
 - Not clinician-reviewed (owner decision): the app says "not medical advice and not reviewed by a clinician".
 
@@ -379,7 +384,7 @@ A 43-chapter book in five parts (v4, live since step A24):
 
 ## 11. Database
 
-Supabase Postgres, 45 migrations in `supabase/migrations/`, RLS on every user table, owner-only policies, no
+Supabase Postgres, 85 migrations in `supabase/migrations/`, RLS on every user table, owner-only policies, no
 `anon` access to user tables or sequences, `TRUNCATE`, `REFERENCES` and `TRIGGER` revoked from client roles.
 
 | Group | Tables |
@@ -410,6 +415,7 @@ SHA-256 and applies each file unchanged in one transaction.
 | `coach-chat` | Levlofit AI chat, the level check (`assess`), action confirmations (`confirmSwap`, `confirmChange`) |
 | `delete-account` | removes the person's Storage files and the account (cascades every row) |
 | `body-check` | one-shot photo notes with consent; nothing stored |
+| `send-feedback` | emails feedback written in the app to the owner |
 
 Deploy (owner-approved only): `supabase login`, then
 `supabase functions deploy <name> --project-ref <ref>`, verify, then `supabase logout` and delete the CLI token in
@@ -419,7 +425,8 @@ the Supabase dashboard (Account, Access Tokens).
 
 ## 13. Website
 
-`website/` (Next.js 16): home page, `privacy`, `terms`, `delete-account` (Play requirement), `version.json` (the app
+`website/` (Next.js 16): a home page that leads to the download (live check with a first week, a week with the coach, a bad-day plan, a move a
+day; no Handbook, which is only in the app), `privacy`, `terms`, `delete-account` (Play requirement), `version.json` (the app
 checks it once per start for updates). Lint, type check and build run in `verify.sh website`. Privacy text sections
 marked `REVIEW GATE` must stay in step with what the deployed functions do.
 
@@ -429,14 +436,14 @@ marked `REVIEW GATE` must stay in step with what the deployed functions do.
 
 One runner: `bash tools/verify.sh [suite ...]`. With no arguments it runs all suites.
 
-| Suite | Runs | Latest result (2026-10-28) |
+| Suite | Runs | Latest result (2026-12-27; `db` and `handbook` run in CI) |
 |---|---|---|
-| `flutter` | `flutter analyze`, `flutter test` | 492 pass, analyze clean |
-| `functions` | node tests (plan engine, LLM, body check, handbook, research and assessment, coach-chat, delete-account, generate-plan, eval, release docs), offline eval, strict tsc | 223 pass, eval 83/83 strict |
-| `deno` | `deno check`, `deno lint`, local smoke | 16/16 |
+| `flutter` | `flutter analyze`, `flutter test` | 1,031 pass, analyze clean |
+| `functions` | node tests (plan engine, LLM, body check, handbook, research and assessment, coach-chat, delete-account, generate-plan, eval, release docs), offline eval, strict tsc | pass, eval 249 strict |
+| `deno` | `deno check`, `deno lint`, local smoke | 30/30 |
 | `handbook` | v3 register tests, freshness, migration matches builder | pass |
 | `handbook4` | v4 book tests (structure, registers, review gates) | pass |
-| `db` | `supabase test db` (pgTAP) on a local stack | needs a fresh local stack (the dev stack is behind) |
+| `db` | `supabase test db` (pgTAP) on a local stack | 321/321 on a throwaway stack (never the dev database) |
 | `website` | lint, build, tsc | pass |
 
 Phone checks used a throwaway stack and `adb`. Checklists:
@@ -446,27 +453,25 @@ Phone checks used a throwaway stack and `adb`. Checklists:
 
 ## 15. Release status and what is open
 
-**Live in production**
-- All 45 migrations, including the 43-chapter Handbook (A24) and IFCT food values (A20).
-- Edge Functions: `coach-chat` v21 (level check, honest coach, research), `generate-plan` v19, `delete-account`
-  v13, `body-check` v1. `LLM_DATA_APPROVED=groq` set.
-- Brevo SMTP for sign-up email; Google sign-in.
+Every release is written up in [docs/release/RELEASE_RECORD.md](docs/release/RELEASE_RECORD.md) and on the
+[GitHub releases page](https://github.com/sathwikramaka/levlofit/releases); the current state of the work is in
+[docs/product/IMPLEMENTATION_PLAN.md](docs/product/IMPLEMENTATION_PLAN.md).
 
-**Built**
-- Signed release APK 1.0.0+1 (`--split-per-abi`, production backend, Health Connect on), installed on the owner's
-  phone.
+**Live in production (2026-12-27)**
+- All 85 migrations in `supabase/migrations/` (history is not written, see
+  [docs/release/MIGRATION_RECONCILIATION.md](docs/release/MIGRATION_RECONCILIATION.md)).
+- Edge Functions `coach-chat`, `generate-plan`, `body-check`, `send-feedback` and `delete-account`, all with `verify_jwt` on;
+  their versions are in the release record.
+- The Android app 1.3.0, the website and the web app at `/app/` (Cloudflare Pages), with `MIN_APP_BUILD` set so older builds are
+  told to update.
 
 **Open**
-- A23 smoke test on the phone (sign-up, level check, plan, diet, coach with sources, reminders, steps, delete
-  account).
-- Google Play: developer account, store listing, Data safety form ([draft](docs/release/PLAY_DATA_SAFETY_DRAFT.md)),
-  **Health Connect declaration** before publishing a build with step counting.
-- Website deploy with the updated privacy text.
-- Coach memory of Build my plate scoops and conditions is per phone; moving it to the account needs a migration.
-- ExerciseDB is non-commercial: switch it off or buy a plan before ads or a subscription.
-- Handbook: new key points and chapters are not yet reviewed, so the coach does not cite them; legal review of
-  privacy and terms is the owner's self-review.
-- iOS (needs a Mac).
+- The redesigned app has not been checked on a real phone ([steps](docs/operations/PHONE_TEST_2026_12.md)), and nobody outside has used
+  it for a week ([test week](docs/operations/FRIENDS_TEST_WEEK.md)).
+- The Hybrid training content has no coach, physician or dietitian sign-off
+  ([review package](docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md)); the Handbook is not clinician-reviewed.
+- Before any revenue: IFCT permission, a paid ExerciseDB plan or own media, written permission for INDB.
+- Google Play (developer account, Data safety form, Health Connect declaration) and iOS (needs a Mac).
 
 Full checklist with every approval gate: [docs/release/RELEASE_CHECKLIST.md](docs/release/RELEASE_CHECKLIST.md).
 
@@ -486,9 +491,8 @@ Install on a connected phone:
 adb install -r app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-Play Store bundle: `flutter build appbundle --release --dart-define=LEVLOFIT_BACKEND=production` (with the Health
-Connect flag only after the declaration is approved). Without `key.properties` a release build stops on purpose.
-Version: `app/pubspec.yaml` (`1.0.0+1`; split APKs add an ABI offset, arm64 = 2001).
+Play Store bundle: `tools/build_play.sh`, steps in [docs/release/PLAY_RELEASE.md](docs/release/PLAY_RELEASE.md). Without `key.properties` a release build stops on purpose.
+Version: `app/pubspec.yaml` (split APKs add an ABI offset, arm64 = 2000 + build).
 
 ---
 

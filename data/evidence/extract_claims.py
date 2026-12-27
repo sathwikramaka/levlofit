@@ -1,7 +1,7 @@
 """Handbook claims register: extract every statement from the Handbook and check the evidence register covers it.
 
-The Handbook content lives in data/build_handbook.py (CHAPTERS, SRC). This script reads it without running the
-builder, splits every block into claim units, and keeps two CSV registers next to this file:
+The Handbook content lives in data/handbook_book/build.py (CHAPTERS, SRC). This script reads it without running the
+builder, splits every block into claim units, and keeps two CSV registers next to the builder:
 
   claims_register.csv   one row per claim unit: where it is, what it says, the numbers in it, the sources the
                         block cites, automatic flags, and the human review columns (status, supporting passage,
@@ -36,12 +36,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BUILDER = HERE.parent / "build_handbook.py"
-CLAIMS_CSV = HERE / "claims_register.csv"
-SOURCES_CSV = HERE / "sources_register.csv"
+BOOK = HERE.parent / "handbook_book"
+BUILDER = BOOK / "build.py"
+CLAIMS_CSV = BOOK / "claims_register.csv"
+SOURCES_CSV = BOOK / "sources_register.csv"
 
 # Block fields that carry layout or references, not statements.
-META = {"t", "source", "kind", "tone", "grade", "ref"}  # ref: a chapter link in Handbook v4 "Up next" blocks
+META = {"t", "source", "kind", "tone", "grade", "ref", "neutral"}  # ref: a chapter link in Handbook v4 "Up next" blocks
 
 CLAIM_COLUMNS = [
     "claim_id", "chapter", "part", "block", "block_type", "field", "auto_kind", "text", "text_sha", "numbers",
@@ -101,6 +102,15 @@ def _render(value) -> str:
     return str(value)
 
 
+INLINE_SOURCE = re.compile(r"\s*\{([a-z0-9-]+)\}")  # the book's inline markup (data/handbook_book/build.py)
+INLINE_LINK = re.compile(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]")
+
+
+def _plain(text: str) -> str:
+    """Claim text as a reader sees it: no source marks, bold marks or chapter link syntax."""
+    return INLINE_LINK.sub(r"\1", INLINE_SOURCE.sub("", text)).replace("**", "").strip()
+
+
 def _is_leaf(value, path: str = "") -> bool:
     """An item to treat as one claim: text, a table row or header, or a dict with no lists inside. Other lists of
     text (compare and cycle items) are split, one unit per entry."""
@@ -137,7 +147,7 @@ def _units(block: dict):
 def _auto_kind(text: str, block_type: str, field: str) -> str:
     if NUMBER.search(text):
         return "numeric"
-    if block_type == "week" or field.endswith(("title", "head")) or len(text.split()) <= 3:
+    if block_type in ("week", "h2", "h3") or field.endswith(("title", "head")) or len(text.split()) <= 3:
         return "label"
     return "statement"
 
@@ -154,15 +164,17 @@ def extract(module) -> list[dict]:
                 if field == "unit":
                     continue  # the unit is folded into each item of that block
                 text = _render(item)
-                if block["t"] == "table" and field.startswith("rows[") and isinstance(item, list) and block.get("head"):
+                if block["t"] in ("table", "rows") and field.startswith("rows[") and isinstance(item, list) and block.get("head"):
                     # A table row reads on its own only with its column names.
                     text = "; ".join(f"{_render(h)}: {_render(v)}" for h, v in zip(block["head"], item))
+                inline = list(dict.fromkeys(INLINE_SOURCE.findall(text)))
+                text = _plain(text)
                 numeric_item = isinstance(item, dict) and any(isinstance(v, (int, float)) for v in item.values())
                 if unit_suffix and numeric_item:
                     text += unit_suffix
                 direct = item.get("source") if isinstance(item, dict) else None
                 direct = direct or block.get("source")
-                direct_list = [direct] if direct else []
+                direct_list = ([direct] if direct else []) + inline
                 kind = _auto_kind(text, block["t"], field)
                 flags = []
                 if kind == "numeric" and not direct_list:
@@ -211,9 +223,33 @@ def _write(path: Path, columns: list[str], rows: list[dict]) -> None:
 def merge_claims(extracted: list[dict], existing: list[dict]) -> tuple[list[dict], dict]:
     """New register rows: extracted facts plus kept review columns. Changed text after review becomes 'stale'."""
     old = {r["claim_id"]: r for r in existing}
+    # A claim that only moved (a block inserted above it shifts its id) keeps its review: same chapter, same text.
+    # Pass 1: same id and same text. Pass 2: same text under another old id. Pass 3: the old row at the same id.
+    used, match = set(), {}
+    for r in extracted:
+        p = old.get(r["claim_id"])
+        if p is not None and p.get("text_sha") == r["text_sha"]:
+            match[r["claim_id"]] = p
+            used.add(p["claim_id"])
+    by_text = {}
+    for p in existing:
+        if p["claim_id"] not in used:
+            by_text.setdefault((p.get("chapter"), p.get("text_sha")), []).append(p)
+    for r in extracted:
+        if r["claim_id"] in match:
+            continue
+        cands = [p for p in by_text.get((r.get("chapter"), r["text_sha"]), []) if p["claim_id"] not in used]
+        if cands:
+            match[r["claim_id"]] = cands[0]
+            used.add(cands[0]["claim_id"])
+    for r in extracted:
+        p = old.get(r["claim_id"])
+        if r["claim_id"] not in match and p is not None and p["claim_id"] not in used:
+            match[r["claim_id"]] = p
+            used.add(p["claim_id"])
     out, changes = [], {"added": [], "removed": [], "stale": []}
     for r in extracted:
-        prev = old.get(r["claim_id"])
+        prev = match.get(r["claim_id"])
         row = dict(r)
         if prev is None:
             row.update({k: "" for k in CLAIM_HUMAN})
@@ -228,8 +264,7 @@ def merge_claims(extracted: list[dict], existing: list[dict]) -> tuple[list[dict
             elif prev.get("text_sha") != r["text_sha"] and row["evidence_status"] == "auto_label" and r["auto_kind"] != "label":
                 row["evidence_status"] = "unreviewed"
         out.append(row)
-    ids = {r["claim_id"] for r in extracted}
-    changes["removed"] = [i for i in old if i not in ids]
+    changes["removed"] = [i for i in old if i not in used]
     return out, changes
 
 
@@ -317,10 +352,15 @@ def check(module, claims: list[dict], sources: list[dict], strict: bool = False)
     return errors, {"per_chapter": per, "total": total}
 
 
-PASSAGES_JSON = HERE / "handbook-passages.json"   # v3 record; coach-chat ships the v4 file (data/handbook_v4/test_book.py)
+PASSAGES_JSON = HERE.parent.parent / "supabase" / "functions" / "_shared" / "handbook-book-passages.json"  # what coach-chat ships
 
 
-NAV_BLOCKS = {"next", "part"}
+NAV_BLOCKS = {"next", "part", "h2", "h3"}
+# The book's closing list of sources is a bibliography, not knowledge for the coach to retrieve and quote.
+NOT_RETRIEVED_CHAPTERS = {"sources"}
+# Reviewed, but wrong for the coach: a list of myths or mistakes backs the mistake itself in the coach's claim check
+# ("only 30 g of protein per meal"), and the plate's drink line outranks Hydration for "how much water".
+NOT_RETRIEVED_PASSAGES = {"training-answers:b03", "training-answers:b20", "mobility-flexibility:b26", "healthy-plate:b04"}
 
 
 def build_passages(module, claims: list[dict]) -> dict:
@@ -334,7 +374,7 @@ def build_passages(module, claims: list[dict]) -> dict:
     titles = {c["slug"]: c["title"] for c in module.CHAPTERS}
     passages, used = [], set()
     for pid, units in blocks.items():
-        if units[0]["block_type"] in NAV_BLOCKS:
+        if units[0]["block_type"] in NAV_BLOCKS or units[0]["chapter"] in NOT_RETRIEVED_CHAPTERS or pid in NOT_RETRIEVED_PASSAGES:
             continue  # navigation (Handbook v4 "Up next", part openers) is not knowledge to retrieve
         chapter = units[0]["chapter"]
         claims_ = [u for u in units if u["auto_kind"] != "label"]
@@ -382,7 +422,7 @@ def build_passages(module, claims: list[dict]) -> dict:
             "claimIds": [u["claim_id"] for u in units],
         })
     return {
-        "generatedBy": "data/evidence/extract_claims.py --sync (from data/build_handbook.py and claims_register.csv); do not edit",
+        "generatedBy": getattr(module, "GENERATED_BY", "data/evidence/extract_claims.py --sync (from data/handbook_book/build.py and claims_register.csv); do not edit"),
         "sources": {k: module.SRC[k] for k in sorted(used)},
         "passages": passages,
     }

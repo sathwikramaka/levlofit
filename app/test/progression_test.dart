@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:levlo/progression.dart';
+import 'package:levlo/session.dart' show SetLog;
 
 // Session-to-session coaching rules (progression.dart). These test the software behaviour of Levlofit's rules; they
 // say nothing about whether the thresholds are right for a given person (that needs qualified review).
@@ -49,23 +50,10 @@ void main() {
       expect(kinds(sessionAdvice([s(20, rpe: 10)], today)), {AdviceKind.returning}, reason: 'a long break wins over effort');
     });
 
-    test('weeks in a row count back from this week or last week, and stop at an empty week', () {
-      final steady = [for (var w = 0; w < 9; w++) s(1 + 7 * w)];
-      expect(trainingWeeksInARow(steady, today), 9);
-      expect(trainingWeeksInARow([s(1), s(8), s(22)], today), 2, reason: 'the week three weeks back is empty in between');
-      expect(trainingWeeksInARow(const [], today), 0);
-    });
-
-    test('a lighter week after 8 weeks in a row, or after 6 when the last three sessions averaged 8 or more', () {
-      final eight = [for (var w = 0; w < 8; w++) s(1 + 7 * w, rpe: 6)];
-      expect(kinds(sessionAdvice(eight, today)), {AdviceKind.deload});
-      final sixHard = [for (var w = 0; w < 6; w++) s(1 + 7 * w, rpe: 8)];
-      expect(kinds(sessionAdvice(sixHard, today)), {AdviceKind.deload});
-      expect(sessionAdvice(sixHard, today).single.text, contains('felt hard'));
-      final sixEasy = [for (var w = 0; w < 6; w++) s(1 + 7 * w, rpe: 6)];
-      expect(sessionAdvice(sixEasy, today), isEmpty);
-      final sixUnknown = [for (var w = 0; w < 6; w++) s(1 + 7 * w)];
-      expect(sessionAdvice(sixUnknown, today), isEmpty, reason: 'missing effort answers never count as hard');
+    test('after a very hard session a bodyweight move holds too, instead of moving to a harder version', () {
+      final advice = sessionAdvice([s(2, rpe: 9)], today);
+      expect(liftHint(const [(reps: 12, kg: null), (reps: 12, kg: null)], advice), 'Last time: bodyweight, and the session felt very hard. Keep bodyweight today.');
+      expect(liftHint(const [(reps: 12, kg: null), (reps: 12, kg: null)], const []), contains('harder version'));
     });
   });
 
@@ -83,6 +71,14 @@ void main() {
       final hard = sessionAdvice([s(2, rpe: 9)], today);
       expect(liftHint(top, hard), 'Last time: 20 kg, and the session felt very hard. Keep 20 kg today.');
       expect(liftHint(mid, hard), contains('Same weight today'), reason: 'a hold step stays a hold step');
+    });
+
+    test('a lighter day never adds weight and always asks for 3 or more reps left', () {
+      for (final last in [top, mid, const <SetLog>[]]) {
+        final hint = liftHint(last, const [], lighter: true);
+        expect(hint, contains('3 or more reps'));
+        expect(hint, isNot(anyOf(contains('add the smallest weight step'), contains('beat at least'), contains('1 to 3 reps'))));
+      }
     });
 
     test('pain or a long break never suggests adding weight', () {

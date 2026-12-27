@@ -13,7 +13,7 @@ cleanup); the applied result is the current tools/ files.
 | Data | Backed up by | Recovery point (worst case) | Restore tested |
 |---|---|---|---|
 | Database (public, auth, storage metadata) | db-backup.yml daily, AES-256 artifact, 30 days | about 24 h | Weekly restore-drill.yml (database only), local rehearsals |
-| progress-photos bucket (progress photos, profile pictures) | storage-backup.yml daily (2026-11-03; **inactive until the owner adds STORAGE_S3_KEY_ID / STORAGE_S3_SECRET**), AES-256 artifact, 30 days; tools/backup_prod.sh by hand | about 24 h once active; **unbounded until then** | tools/storage_restore_drill.sh on a throwaway stack with synthetic photos (PASS 2026-11-03); never with production files |
+| progress-photos bucket (progress photos, profile pictures) | storage-backup.yml daily (green every night since 2026-12-23, when the owner had added the two keys), AES-256 artifact, 30 days; tools/backup_prod.sh by hand | about 24 h | tools/storage_restore_drill.sh on a throwaway stack with synthetic photos (PASS 2026-11-03); never with production files |
 | Body-check photos | not stored anywhere (request only) | n/a | n/a |
 | App offline copy, reminders | phone only, encrypted secure store, never backed up (allowBackup false) | n/a, rebuilt from the server | n/a |
 
@@ -33,9 +33,9 @@ whether photos need a scheduled copy (it would need a Storage access secret in G
 - Logs show counts only (the repository is public; object names start with user ids).
 
 **Alerting:** a failed run fails the workflow, and GitHub emails the repository owner (the same alert as ops-health.yml).
-keep-alive.yml stops GitHub pausing scheduled workflows on an inactive repository.
+keep-alive.yml is manual only since 2026-12-23, so it no longer stops GitHub pausing scheduled workflows on an inactive repository (GitHub pauses them after 60 days without a commit).
 
-**To activate (owner):**
+**Set up by the owner on 2026-12-22, for the record:**
 1. Supabase > Project Settings > Storage > S3 access keys: create a key.
 2. GitHub > Settings > Secrets and variables > Actions: add `STORAGE_S3_KEY_ID` and `STORAGE_S3_SECRET`.
 3. Actions > "Daily Storage backup" > Run workflow once, and check it is green.

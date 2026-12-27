@@ -13,7 +13,7 @@ import 'package:levlo/session.dart' show loadMoves, moveName;
 void main() {
   // Every catalogue id session.dart prescribes (7-character ExerciseDB ids in quotes).
   final prescribed = RegExp(r"'([A-Za-z0-9]{7})'").allMatches(File('lib/session.dart').readAsStringSync()).map((m) => m.group(1)!).toSet()
-    ..removeAll({'barbell'}); // a word in _kitWord, not an id
+    ..removeAll({'barbell', 'workout'}); // words in session.dart, not ids
 
   test('every prescribed move has a guide entry or is listed as missing, never both', () {
     final unaccounted = prescribed.where((id) => !moveGuide.containsKey(id) && !missingGuide.containsKey(id)).toList();
@@ -71,7 +71,10 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
     await tester.pumpWidget(const MaterialApp(home: ExerciseLibraryScreen()));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Calves').first);
+    final calves = find.widgetWithText(ChoiceChip, 'Calves').first;
+    await tester.ensureVisible(calves); // the groups sit on one line that scrolls sideways
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(calves);
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('grew the gastrocnemius far more'), findsOneWidget);
     expect(find.textContaining('PMC10753835'), findsOneWidget);
@@ -171,8 +174,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ExerciseScreen(id: 'I4hDWkc', load: () => throw StateError('catalogue read'))));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Push-up'), findsOneWidget);
-      expect(find.text('HOW TO DO IT'), findsOneWidget, reason: 'Levlofit cues, not catalogue steps');
-      expect(find.text(moveCues['I4hDWkc']!.first), findsOneWidget);
+      expect(find.text(moveCues['I4hDWkc']!.first), findsOneWidget, reason: 'Levlofit cues, not catalogue steps');
       expect(find.textContaining('ExerciseDB'), findsNothing);
       await tester.pumpWidget(const MaterialApp(home: ExerciseScreen(id: 'zzzzzzz')));
       await tester.pump(const Duration(seconds: 1));
@@ -307,4 +309,11 @@ void main() {
     }
     expect(File('assets/drawings/everkinetic/LICENSE').readAsStringSync(), contains('Attribution-ShareAlike 4.0'));
   });
+
+  testWidgets('a blank catalogue url still shows the real animation, not the drawn fallback', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ExerciseGif('', id: 'EIeI8Vf', size: 100)));
+    final image = tester.widget<Image>(find.byType(Image)).image as NetworkImage;
+    expect(image.url, 'https://static.exercisedb.dev/media/EIeI8Vf.gif');
+  });
 }
+

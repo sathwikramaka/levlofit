@@ -80,7 +80,7 @@ void main() {
     Reminders.timingOverride = () async => ReminderTiming.inexact;
     await show(tester);
     expect(find.text('Reminders on time'), findsOneWidget);
-    expect(find.textContaining('system setting, not a pop-up'), findsOneWidget);
+    expect(find.textContaining('Alarms & reminders page, then come back'), findsOneWidget);
     expect(find.text('Open Alarms & reminders'), findsOneWidget);
   });
 
@@ -152,6 +152,7 @@ void main() {
     expect(requests, 1);
     await tester.pumpWidget(MaterialApp(home: tabForTest('settings', const {'trainingDaysPerWeek': 3, 'goals': []})));
     await tester.pump(const Duration(seconds: 2));
+    await tester.scrollUntilVisible(find.text('Notifications and reminders'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Notifications and reminders'), findsOneWidget);
   });
 
@@ -186,7 +187,7 @@ void main() {
 
   group('exact and inexact scheduling plans', () {
     const zone = 'Asia/Kolkata';
-    final slots = slotsFor((enabled: true, workout: const TimeOfDay(hour: 18, minute: 0), waterEveryH: 3, weighInWeekday: 1, waterWindow: null), const {1: 'S', 3: 'S'});
+    final slots = slotsFor((enabled: true, workout: const TimeOfDay(hour: 18, minute: 0), waterEveryH: 3, weighInWeekday: 1, waterWindow: null));
 
     test('every slot id is unique, so one reminder never posts twice', () {
       expect(slots.map((s) => s.id).toSet().length, slots.length);

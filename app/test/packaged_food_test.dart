@@ -44,6 +44,10 @@ void main() {
     expect(packagedProblem(p(kcal: 950)), contains('Energy'));
     expect(packagedProblem(p(protein: 50, fat: 30, carb: 30)), contains('more than 100 g'));
     expect(packagedProblem(p(name: 'x')), 'Enter the product name');
+    expect(packagedProblem(p(name: 'Pork salami')), beefPorkProductText);
+    expect(packagedProblem(p(name: 'Salami slices')), beefPorkProductText);
+    expect(packagedProblem(p(name: 'Chicken salami')), isNull);
+    expect(packagedProblem(p(name: 'Hamburger buns')), isNull);
   });
 
   test('diary keys a packaged entry as pkg:<id>', () {

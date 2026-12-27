@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ launch: the mark on graphite, its bubble sliding in, overshooting slightly and settling (DESIGN.md 4).
+     Scaled to sit inside the system's round icon mask. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp" android:viewportWidth="120" android:viewportHeight="120">
+            <group android:pivotX="60" android:pivotY="60" android:scaleX="0.6" android:scaleY="0.6">
+                <path
+                    android:pathData="M26,26 L26,94 L94,94"
+                    android:strokeColor="#F0EEE9"
+                    android:strokeWidth="20"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round" />
+                <group android:name="bubble" android:translateX="40">
+                    <path android:name="dot" android:fillColor="#FF6A1A" android:fillAlpha="0" android:pathData="M54,60 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="bubble">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="900"
+                android:interpolator="@android:anim/overshoot_interpolator"
+                android:propertyName="translateX"
+                android:startOffset="150"
+                android:valueFrom="40"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="dot">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="300" android:startOffset="150" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -101,20 +101,19 @@ class _BodyCheckCardState extends State<BodyCheckCard> {
     final t = Theme.of(context).textTheme;
     final r = _result;
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.surfaceContainerHigh, borderRadius: BorderRadius.circular(24), border: Border.all(color: c.outline)),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.outline))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('BODY CHECK  ·  OPTIONAL', style: monoLabel(context)),
-        const SizedBox(height: 8),
         Text('Get posture notes and training focus from one photo.', style: t.titleMedium),
         const SizedBox(height: 4),
         Text('Only if you want to. Nothing is saved.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 12),
         if (r != null) ...[
-          for (final o in r.observations) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('·  $o', style: t.bodyMedium)),
+          for (final o in r.observations) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(o, style: t.bodyMedium)),
           if (r.focus.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('SUGGESTED FOCUS', style: monoLabel(context)),
+            Text('Suggested focus', style: monoLabel(context)),
             const SizedBox(height: 6),
             for (final f in r.focus) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(focusAdvice[f]!, style: t.bodyMedium)),
           ],

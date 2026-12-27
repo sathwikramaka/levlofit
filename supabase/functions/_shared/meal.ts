@@ -32,7 +32,7 @@ export function diaryFoods(rows: Json[], max = 30): DiaryFood[] {
 
 /** The foods the model may use: diary foods that fit the person's diet (restrictedTerms). */
 export function loggableFoods(foods: DiaryFood[], terms: string[]): DiaryFood[] {
-  return foods.filter((f) => restrictedMentions(f.name, terms).length === 0);
+  return foods.filter((f) => restrictedMentions(f.name, terms, false).length === 0);
 }
 
 export function mealBlock(foods: DiaryFood[]): string {
@@ -55,7 +55,7 @@ export function checkMeal(lines: RegExpMatchArray[], offered: DiaryFood[], terms
     if (!food) return 'not_offered';
     const grams = Number(l[3]);
     if (!(grams > 0 && grams <= 2000)) return 'grams';
-    if (restrictedMentions(food.name, terms).length) return 'excluded';
+    if (restrictedMentions(food.name, terms, false).length) return 'excluded';
     items.push({ code: food.code, name: food.name, grams });
   }
   return { meal: [...meals][0] as Meal, items };

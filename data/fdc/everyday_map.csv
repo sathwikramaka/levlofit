@@ -1,0 +1,7 @@
+planner_code,levlofit_name,tags,fdc_description,match,disclosure
+C040,Firm tofu,soy,"Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",exact,
+C041,"Hung curd (plain Greek yogurt)",dairy,"Yogurt, Greek, plain, whole milk",close,"USDA values for plain whole-milk Greek yogurt. Home hung curd varies with the milk and how long it hangs."
+C042,Peanut butter (no salt),peanut,"Peanut butter, smooth style, without salt",close,"USDA values for a US peanut butter without added salt, which may hold a little sugar and oil. Jars differ, so check the label."
+C043,White bread,gluten;wheat;soy;dairy,"Bread, white, commercially prepared (includes soft bread crumbs)",close,"USDA values for US shop bread. Indian loaves differ, and many hold milk or soya, so check the label. A slice is about 25 to 30 g."
+C044,Whole wheat bread (brown bread),gluten;wheat;soy;dairy,"Bread, whole-wheat, commercially prepared",close,"USDA values for US whole wheat bread. Many Indian brown breads are mostly maida, and many hold milk or soya, so check the label. A slice is about 25 to 30 g."
+C045,Egg whites (raw),egg,"Egg, white, raw, fresh",exact,

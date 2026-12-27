@@ -71,7 +71,7 @@ class _ScanBarcodeScreenState extends State<ScanBarcodeScreen> {
         ],
       ),
     );
-    c.dispose();
+    // Not disposed: the sheet is still animating away with this field on screen, and disposing now throws.
     if (code != null && validBarcode(code)) {
       _finish(code);
     } else if (code != null && mounted) {
@@ -236,7 +236,7 @@ class _PackagedFoodFormState extends State<PackagedFoodForm> {
         const SizedBox(height: 10),
         TextField(controller: _brand, decoration: const InputDecoration(labelText: 'Brand (optional)')),
         const SizedBox(height: 18),
-        Text('PER 100 G, AS ON THE PACK', style: t.labelSmall),
+        Text('Per 100 g, as on the pack', style: t.labelSmall),
         const SizedBox(height: 8),
         num('kcal', 'Energy', 'kcal'),
         const SizedBox(height: 10),

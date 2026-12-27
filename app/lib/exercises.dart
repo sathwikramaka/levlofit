@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'exercise_guide.dart';
 import 'icons.dart';
+import 'motion_widgets.dart' show EmptyArt, EmptyState, Skeleton;
 import 'main.dart';
 import 'move_animation.dart';
 import 'move_animations.dart';
@@ -146,6 +147,8 @@ class _MoveDemoState extends State<MoveDemo> {
   }
 }
 
+final _catalogueId = RegExp(r'^[A-Za-z0-9]{7}$'); // an ExerciseDB V1 id
+
 const _bodyParts = ['chest', 'back', 'shoulders', 'upper arms', 'lower arms', 'upper legs', 'lower legs', 'waist', 'cardio', 'neck'];
 
 String _title(String s) => s.split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
@@ -158,9 +161,9 @@ class ExerciseGif extends StatelessWidget {
   final double? size;
   final String? id; // the move, for its licensed drawing when no animation may be shown
 
-  /// The catalogue url, else the ExerciseDB V1 media address for a catalogue id (same host and pattern), so a move
+  /// The catalogue url (a blank one counts as none), else the ExerciseDB V1 media address for a catalogue id (same host and pattern), so a move
   /// still animates when its catalogue row has not loaded.
-  String? get _src => url ?? (id != null && RegExp(r'^[A-Za-z0-9]{7}$').hasMatch(id!) ? 'https://static.exercisedb.dev/media/$id.gif' : null);
+  String? get _src => (url?.trim().isNotEmpty ?? false) ? url : (id != null && _catalogueId.hasMatch(id!) ? 'https://static.exercisedb.dev/media/$id.gif' : null);
 
   @override
   Widget build(BuildContext context) => Container(
@@ -172,6 +175,7 @@ class ExerciseGif extends StatelessWidget {
         ? Padding(padding: const EdgeInsets.all(6), child: MoveDemo(id))
         : Image.network(
             _src!,
+            key: ValueKey(_src), // a new move starts empty: never the last move's picture while this one loads or fails
             fit: BoxFit.contain,
             // The media host sends no CORS headers; an <img> element still shows it on web. Mobile is unaffected.
             webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
@@ -201,6 +205,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   String? _part;
   String? _group; // muscle group open in the Levlofit moves guide
   bool _loading = false, _done = false, _failed = false;
+  int _gen = 0; // bumped on every new search or filter, so a page for an older one is dropped
+  Timer? _typing; // searches a moment after typing stops
 
   @override
   void initState() {
@@ -214,13 +220,17 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
 
   @override
   void dispose() {
+    _typing?.cancel();
     _search.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   void _reset({String? query, String? part, bool clearPart = false}) {
+    _typing?.cancel();
+    _gen++;
     setState(() {
+      _loading = false;
       _query = query ?? _query;
       _part = clearPart ? null : (part ?? _part);
       _items.clear();
@@ -232,21 +242,22 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
 
   Future<void> _more() async {
     if (_loading || _done) return;
+    final gen = _gen;
     setState(() => _loading = true);
     try {
       var req = supabase.from('exercises').select('id, name, gif_url, target_muscles').eq('has_media', true);
       if (_part != null) req = req.contains('body_parts', [_part!]);
       if (_query.trim().isNotEmpty) req = req.textSearch('search', _query.trim(), config: 'english', type: TextSearchType.websearch);
       final rows = await req.order('name', ascending: true).range(_items.length, _items.length + _page - 1);
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return; // the search or filter changed while this page loaded
       setState(() {
         _items.addAll(List<_Json>.from(rows));
         _done = rows.length < _page;
       });
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && gen == _gen) setState(() => _failed = true);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && gen == _gen) setState(() => _loading = false);
     }
   }
 
@@ -255,7 +266,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(leading: widget.leading, title: const Text('Exercise library')),
+      appBar: AppBar(leading: widget.leading),
       body: CustomScrollView(
         controller: _scroll,
         slivers: [
@@ -263,7 +274,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
             sliver: SliverList.list(
               children: [
-                Reveal(child: Text('See every move.', style: t.headlineMedium)),
+                Reveal(child: Text('Exercise library', style: t.headlineMedium)),
                 const SizedBox(height: 6),
                 Reveal(
                   index: 1,
@@ -273,7 +284,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Reveal(
+                if (exerciseDbContent) ...[_searchField(), const SizedBox(height: 24)],
+                // While they search, the results come first.
+                if (_query.trim().isEmpty) Reveal(
                   index: 2,
                   child: _MuscleGuide(group: _group, onGroup: (g) => setState(() => _group = g == _group ? null : g)),
                 ),
@@ -288,23 +301,16 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     );
   }
 
-  /// Search, body-part chips and the animation grid (development builds only).
-  List<Widget> _catalogue(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = Theme.of(context).colorScheme;
-    return [
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        sliver: SliverList.list(
-          children: [
-            Reveal(
-              index: 2,
-              child: TextField(
+  Widget _searchField() => TextField(
                 controller: _search,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (v) => _reset(query: v),
+                // Results follow the typing, a moment after it stops (no need to press search).
                 onChanged: (v) {
-                  if (v.isEmpty && _query.isNotEmpty) _reset(query: '');
+                  _typing?.cancel();
+                  _typing = Timer(const Duration(milliseconds: 350), () {
+                    if (mounted && v.trim() != _query.trim()) _reset(query: v);
+                  });
                 },
                 decoration: InputDecoration(
                   hintText: 'Search: squat, biceps, dumbbell',
@@ -320,9 +326,17 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                           },
                         ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 14),
+              );
+
+  /// Body-part chips and the animation grid.
+  List<Widget> _catalogue(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        sliver: SliverList.list(
+          children: [
             SizedBox(
               height: 44,
               child: ListView(
@@ -368,9 +382,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
               const SizedBox(height: 12),
               OutlinedButton(onPressed: () => _reset(), child: const Text('Try again')),
             ] else if (_loading)
-              const LinearProgressIndicator(minHeight: 4)
+              const Skeleton(cards: 2, lines: 0, cardHeight: 180)
             else if (_items.isEmpty)
-              Text('Nothing found. Try a simpler word, or another body part.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+              const EmptyState(art: EmptyArt.search, text: 'Nothing found. Try a simpler word, or another body part.'),
             const SizedBox(height: 16),
             Text(exerciseMediaCredit, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ],
@@ -412,7 +426,7 @@ class _ExerciseCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 if (target.isNotEmpty)
                   Text(
-                    target.first.toUpperCase(),
+                    '${target.first[0].toUpperCase()}${target.first.substring(1)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: monoLabel(context).copyWith(color: c.tertiary),
@@ -463,8 +477,8 @@ class ExerciseScreen extends StatelessWidget {
                     guide!,
                     ErrorLine(
                       missing
-                          ? 'The animation and steps for this move are not in the catalogue yet.'
-                          : 'The animation and steps could not load. Check your connection.',
+                          ? 'More details for this move are not in the catalogue yet.'
+                          : 'More details could not load. Check your connection.',
                     ),
                   );
                 }
@@ -487,20 +501,21 @@ class ExerciseScreen extends StatelessWidget {
                     else
                       ...staggered([
                         Text(guide?.name ?? _title(row['name'] as String), style: t.headlineMedium),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
+                        // How to do it comes first: that is what they opened the page for.
+                        if ((row['instructions'] as List).isNotEmpty || moveCues[id] != null) ...[
+                          _Steps((row['instructions'] as List).isEmpty ? moveCues[id]! : (row['instructions'] as List).cast<String>()),
+                          const SizedBox(height: 12),
+                        ],
                         if (guide != null && guide.main.isNotEmpty)
                           _GuideTags(guide)
                         else ...[
-                          _Tags('WORKS', (row['target_muscles'] as List).cast<String>(), strong: true),
-                          _Tags('ALSO', (row['secondary_muscles'] as List).cast<String>()),
+                          _Tags('Works', (row['target_muscles'] as List).cast<String>()),
+                          _Tags('Also', (row['secondary_muscles'] as List).cast<String>()),
                         ],
-                        _Tags('EQUIPMENT', (row['equipment'] as List).cast<String>()),
+                        _Tags('Equipment', (row['equipment'] as List).cast<String>()),
                         if (guide != null && guide.versions.isNotEmpty) _Versions(guide.versions),
-                        const SizedBox(height: 12),
-                        Text('HOW TO DO IT', style: monoLabel(context)),
-                        const SizedBox(height: 12),
-                        _Steps((row['instructions'] as List).cast<String>()),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 16),
                         Text(exerciseMediaCredit, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
                       ]),
                   ],
@@ -522,8 +537,8 @@ class _FigureChoice extends StatelessWidget {
       showSelectedIcon: false,
       style: const ButtonStyle(visualDensity: VisualDensity.compact),
       segments: const [
-        ButtonSegment(value: DemoFigure.man, label: Text('Man')),
-        ButtonSegment(value: DemoFigure.woman, label: Text('Woman')),
+        ButtonSegment(value: DemoFigure.man, label: SegmentLabel('Man')),
+        ButtonSegment(value: DemoFigure.woman, label: SegmentLabel('Woman')),
       ],
       selected: {f},
       onSelectionChanged: (s) {
@@ -540,7 +555,16 @@ class _FigureChoice extends StatelessWidget {
 Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget footer) => ListView(
   padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
   children: [
-    if (moveVectorAnimations[id] != null || moveAnimations[id] != null || moveDrawings[id] != null) ...[
+    // A catalogue id has its animation on the media host even when the catalogue row is missing or did not load.
+    if (exerciseDbContent && _catalogueId.hasMatch(id)) ...[
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: AspectRatio(aspectRatio: 1, child: Hero(tag: 'ex-$id', child: ExerciseGif(null, id: id))),
+        ),
+      ),
+      const SizedBox(height: 20),
+    ] else if (moveVectorAnimations[id] != null || moveAnimations[id] != null || moveDrawings[id] != null) ...[
       Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
@@ -565,19 +589,17 @@ Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget foote
       const SizedBox(height: 16),
     ],
     Text(guide.name, style: Theme.of(context).textTheme.headlineMedium),
-    const SizedBox(height: 14),
-    _GuideTags(guide),
-    if (guide.versions.isNotEmpty) _Versions(guide.versions),
+    const SizedBox(height: 16),
     if (moveCues[id] case final cues?) ...[
-      const SizedBox(height: 12),
-      Text('HOW TO DO IT', style: monoLabel(context)),
-      const SizedBox(height: 12),
       _Steps(cues),
       Text(
         'General technique cues from Levlofit, pending expert review. Stop if a move hurts.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
+      const SizedBox(height: 20),
     ],
+    _GuideTags(guide),
+    if (guide.versions.isNotEmpty) _Versions(guide.versions),
     const SizedBox(height: 8),
     footer,
   ],
@@ -622,49 +644,26 @@ class _Steps extends StatelessWidget {
   }
 }
 
+/// One fact about a move: a label and plain text. Not chips, which look like something to tap.
 class _Tags extends StatelessWidget {
-  const _Tags(this.label, this.items, {this.strong = false, this.titleCase = true});
+  const _Tags(this.label, this.items, {this.titleCase = true});
   final String label;
   final List<String> items;
-  final bool strong;
   final bool titleCase; // catalogue values are lower case; Levlofit's own guide text is written as shown
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final c = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 96,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 7),
-              child: Text(label, style: monoLabel(context)),
-            ),
-          ),
+          SizedBox(width: 96, child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(label, style: monoLabel(context)))),
           Expanded(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final m in items)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: strong ? c.primary : c.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: strong ? c.primary : c.outline),
-                    ),
-                    child: Text(
-                      titleCase ? _title(m) : m,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: strong ? c.onPrimary : c.onSurface),
-                    ),
-                  ),
-              ],
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final m in items) Text(titleCase ? _title(m) : m, style: Theme.of(context).textTheme.bodyMedium),
+            ]),
           ),
         ],
       ),
@@ -681,10 +680,10 @@ class _GuideTags extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _Tags('GROUP', [g.group], strong: true, titleCase: false),
-      _Tags(g.group == 'Mobility' ? 'STRETCHES' : 'WORKS', g.main, titleCase: false),
-      _Tags('HELPS', g.assist, titleCase: false),
-      if (g.equipment != null) _Tags('NEEDS', [g.equipment!], titleCase: false),
+      _Tags('Group', [g.group], titleCase: false),
+      _Tags(g.group == 'Mobility' ? 'Stretches' : 'Works', g.main, titleCase: false),
+      _Tags('Helps', g.assist, titleCase: false),
+      if (g.equipment != null) _Tags('Needs', [g.equipment!], titleCase: false),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Text(
@@ -702,48 +701,19 @@ class _Versions extends StatelessWidget {
   final List<String> ids;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 7),
-            child: Text('VERSIONS', style: monoLabel(context)),
-          ),
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const SizedBox(height: 16),
+    Text('Other versions', style: Theme.of(context).textTheme.titleMedium),
+    for (final id in ids)
+      if (moveGuide[id] case final g?)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          shape: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.outline)),
+          title: Text(g.name),
+          trailing: const Icon(LvIcons.caretRight, size: 16),
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
         ),
-        Expanded(
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final id in ids)
-                if (moveGuide[id] case final g?)
-                  // Not an ActionChip: a chip has a fixed height, so a long name ("Dumbbell Romanian deadlift") was cut off
-                  // at phone width (device check 2026-10-24). This box grows to a second line instead.
-                  Material(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: Theme.of(context).colorScheme.outline)),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          child: Text(g.name, style: Theme.of(context).textTheme.labelLarge),
-                        ),
-                      ),
-                    ),
-                  ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  ]);
 }
 
 /// Browse the moves Levlofit prescribes by muscle group, with the anatomical regions of each group.
@@ -759,9 +729,7 @@ class _MuscleGuide extends StatefulWidget {
 class _MuscleGuideState extends State<_MuscleGuide> {
   String? _equipment, _difficulty;
 
-  Widget _chips(List<String> options, String? value, ValueChanged<String?> onChanged) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
+  Widget _chips(List<String> options, String? value, ValueChanged<String?> onChanged) => ChipRow(
         children: [
           for (final o in options)
             ChoiceChip(label: Text(o), selected: value == o, showCheckmark: false, onSelected: (_) => onChanged(value == o ? null : o)),
@@ -778,7 +746,7 @@ class _MuscleGuideState extends State<_MuscleGuide> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('LEVLOFIT MOVES BY MUSCLE', style: monoLabel(context)),
+        Text('By muscle', style: t.titleLarge),
         const SizedBox(height: 4),
         Text('Tap a muscle to see its exercises, or pick a group below.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         const SizedBox(height: 12),
@@ -794,19 +762,17 @@ class _MuscleGuideState extends State<_MuscleGuide> {
           ),
         ),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        ChipRow(
           children: [
             for (final name in muscleRegions.keys) ChoiceChip(label: Text(name), selected: g == name, showCheckmark: false, onSelected: (_) => widget.onGroup(name)),
           ],
         ),
         const SizedBox(height: 14),
-        Text('EQUIPMENT', style: monoLabel(context)),
+        Text('Equipment', style: monoLabel(context)),
         const SizedBox(height: 8),
         _chips(equipmentKinds, _equipment, (v) => setState(() => _equipment = v)),
         const SizedBox(height: 14),
-        Text('DIFFICULTY', style: monoLabel(context)),
+        Text('Difficulty', style: monoLabel(context)),
         const SizedBox(height: 8),
         _chips(difficultyLevels, _difficulty, (v) => setState(() => _difficulty = v)),
         const SizedBox(height: 4),
@@ -814,7 +780,7 @@ class _MuscleGuideState extends State<_MuscleGuide> {
         if (g != null) ...[
           const SizedBox(height: 14),
           if (muscleRegions[g]!.isNotEmpty) ...[
-            for (final r in muscleRegions[g]!) Text('·  $r', style: t.bodyMedium),
+            for (final r in muscleRegions[g]!) Text(r, style: t.bodyMedium),
             const SizedBox(height: 6),
             Text(regionNote, style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             const SizedBox(height: 8),
@@ -831,10 +797,11 @@ class _MuscleGuideState extends State<_MuscleGuide> {
           for (final (id, m) in moves)
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: SizedBox.square(dimension: 56, child: ExerciseGif(null, id: id)),
               title: Text(m.name),
               subtitle: Text([
-                if (m.main.isEmpty) 'Conditioning: many muscles at once' else '${m.group == 'Mobility' ? 'Stretches ' : ''}${m.main.join('  ·  ')}',
-                '${difficultyOf(id)}  ·  ${equipmentKind(m)}',
+                if (m.main.isEmpty) 'Conditioning: many muscles at once' else '${m.group == 'Mobility' ? 'Stretches ' : ''}${m.main.join(', ')}',
+                '${difficultyOf(id)}, ${equipmentKind(m)}',
               ].join('\n')),
               isThreeLine: true,
               trailing: const Icon(LvIcons.caretRight, size: 16),
@@ -892,7 +859,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
           sliver: SliverList.list(children: [
-            Text('LEVLOFIT MOVES', style: monoLabel(context)),
+            Text('Levlofit moves', style: monoLabel(context)),
             const SizedBox(height: 8),
             if (moves.isEmpty) Text('No Levlofit move trains this muscle yet.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
             for (final (id, m) in moves)
@@ -900,7 +867,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: SizedBox.square(dimension: 56, child: ExerciseGif(null, id: id)),
                 title: Text(m.name),
-                subtitle: Text('${difficultyOf(id)}  ·  ${equipmentKind(m)}'),
+                subtitle: Text('${difficultyOf(id)}, ${equipmentKind(m)}'),
                 trailing: const Icon(LvIcons.caretRight, size: 16),
                 onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(id: id))),
               ),
@@ -918,7 +885,7 @@ class _MuscleExercisesScreenState extends State<MuscleExercisesScreen> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(snap.connectionState != ConnectionState.done ? 'MORE EXERCISES' : 'MORE EXERCISES  ·  ${rows.length}', style: monoLabel(context)),
+                      child: Text(snap.connectionState != ConnectionState.done ? 'More exercises' : rows.isEmpty ? '' : 'More exercises, ${rows.length}', style: monoLabel(context)),
                     ),
                   ),
                   if (snap.connectionState != ConnectionState.done)

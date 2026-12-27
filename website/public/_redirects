@@ -1,0 +1,3 @@
+# The Handbook left the website on 2026-12-26 (owner decision); it is in the app.
+/handbook / 301
+/handbook/* / 301

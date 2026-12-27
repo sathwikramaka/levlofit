@@ -45,6 +45,8 @@ const _catalogue = <String, (String, int, String)>{
   'X001': ('Soya chunks', 1, 'dry'),
   'H012': ('Peanuts', 1, 'raw'),
   'L002': ('Cow milk', 1, 'ml'),
+  // Owner request 2026-12-22 (his own coach prompt): curd and sattu as cheap no-cook protein.
+  'curd': ('Curd (dahi)', 1, 'raw'),
   'M004': ('Eggs, boiled', 1, 'egg'),
   'L003': ('Paneer (Indian cottage cheese)', 2, 'raw'),
   'N003': ('Chicken breast', 2, 'raw'),
@@ -79,6 +81,7 @@ const _catalogue = <String, (String, int, String)>{
   'dish:thepla': ('Thepla (spiced flatbread)', 1, 'dry'),
   'dish:sprouts': ('Sprouted mung salad', 1, 'dry'),
   'dish:daliya': ('Daliya (broken wheat porridge)', 1, 'dry'),
+  'dish:sattu': ('Sattu drink (roasted gram flour)', 1, 'dry'),
 };
 
 /// Breakfast and snack dishes (owner request 2026-10-28: plans people actually eat; nobody wants roti and sabzi at
@@ -97,6 +100,10 @@ const dishRecipes = <String, (String, List<(String, double)>)>{
   'dish:thepla': ('Thepla (spiced flatbread)', [('A019', 0.85), ('B001', 0.15)]),
   'dish:sprouts': ('Sprouted mung salad', [('B011', 1.0)]),
   'dish:daliya': ('Daliya (broken wheat porridge)', [('A021', 1.0)]),
+  // Sattu is roasted Bengal gram (chana) flour, stirred into water or milk. USDA has no sattu record, so it takes the
+  // values of USDA chickpea flour (besan, FDC 174288): the same seed, milled; roasting mostly removes water, so per
+  // gram sattu is a little richer than these values. A Levlofit convention, disclosed here.
+  'dish:sattu': ('Sattu drink (roasted gram flour)', [('B001', 1.0)]),
 };
 
 /// Ingredients only dishes use, read with the planner's foods.
@@ -123,7 +130,13 @@ Map<String, Food> withDishes(Map<String, Food> foods) => {
 
 /// Most a single portion of a food should reach in one meal, so the solver never asks for a bowl of peanuts; dals,
 /// rajma and chana stop at 2 katoris a meal.
-const _maxPortion = {'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
+const _maxPortion = {'dish:sprouts': 60.0, 'dish:sattu': 60.0, 'curd': 150.0, 'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 40.0, 'B002': 70.0, 'B021': 60.0, 'B010': 60.0, 'B013': 60.0, 'B020': 70.0, 'L003': 100.0, 'M004': 150.0, 'N003': 220.0, 'S006': 220.0};
+
+/// A normal helping of a staple in one meal (owner request 2026-12-26: nobody sits down to 7 rotis or 10 idlis): 4 rotis,
+/// 3 bhakris, 450 g cooked rice, 6 idlis, 3 dosas, 4 chillas or theplas. A day is planned within these first, with the
+/// slots marked extra making up the energy; only a day that cannot reach its targets that way uses the slots' own limits.
+/// Levlofit's own rule of thumb, not a published limit.
+const _helping = {'A015': 150.0, 'A019': 120.0, 'A005': 120.0, 'A003': 120.0, 'dish:idli': 90.0, 'dish:dosa': 105.0, 'dish:ragi-dosa': 105.0, 'dish:besan-chilla': 120.0, 'dish:moong-chilla': 120.0, 'dish:thepla': 120.0};
 
 /// Planner food -> its USDA FoodData Central row (CC0; data/fdc/planner_map.csv, built by data/build_foods_fdc.py into
 /// 20261025200000_foods_usda_fdc.sql; a test keeps the two in step). The planner uses these first. A food without a
@@ -132,7 +145,7 @@ const _maxPortion = {'oats': 80.0, 'cornflakes': 60.0, 'muesli': 80.0, 'H012': 4
 const plannerFdcCodes = {
   'A015': 'FDC169756', 'A019': 'FDC168893', 'A005': 'FDC168943', 'A003': 'FDC169702', 'B013': 'FDC174284', 'B021': 'FDC172436',
   'B010': 'FDC174256', 'B020': 'FDC173744', 'B002': 'FDC173756', 'X001': 'FDC174275', 'H012': 'FDC172430', 'L002': 'FDC171265',
-  'M004': 'FDC173424', 'N003': 'FDC171077', 'E012': 'FDC173944', 'E049': 'FDC169926', 'E028': 'FDC173044', 'E001': 'FDC171688',
+  'M004': 'FDC173424', 'N003': 'FDC171077', 'curd': 'FDC171284', 'E012': 'FDC173944', 'E049': 'FDC169926', 'E028': 'FDC173044', 'E001': 'FDC171688',
   'E047': 'FDC169097', 'D036': 'FDC169986', 'D056': 'FDC169260', 'C015': 'FDC169975', 'C033': 'FDC168462', 'F002': 'FDC170393',
   'D043': 'FDC168409', 'D076': 'FDC170457', 'T012': 'FDC171025', 'T006': 'FDC172337',
   // 20261103100000_foods_fdc_breakfast.sql (data/fdc/breakfast_map.csv): cereals, and dish ingredients that had only
@@ -157,6 +170,19 @@ Map<String, Food> plannerFoods(Iterable<Map<String, dynamic>> rows) {
 
 /// Everyday staples by region (owner request 2026-10-27): Levlofit's own grouping of the planner's grains, dals and
 /// fish, used as a preference in the weekday rotation, never as a rule. 'any' (or null) mixes all regions.
+/// How the protein target was worked out, for the Fuel card. Plan engine 3.8 counts protein on the weight at BMI 30
+/// for the person's height when their BMI is 30 or more (Weijs 2025), and stores that weight as proteinWeightKg (null on
+/// full body weight); older plans and anyone under BMI 30 show plain g per kg.
+String proteinBasis(Map<String, dynamic> nutrition) {
+  final perKg = nutrition['proteinPerKg'];
+  final ref = nutrition['proteinWeightKg'] as num?;
+  // Engine 3.9: the useful range, 1.6 to 2.2 g per kg (Morton 2018); older plans have none.
+  final range = nutrition['proteinRangeG'];
+  final upTo = range is List && range.length == 2 && (range[1] as num) > (nutrition['proteinG'] as num? ?? 0) ? ', range ${range[0]} to ${range[1]} g' : '';
+  if (ref == null) return '$perKg g per kg$upTo';
+  return '$perKg g per kg of ${ref % 1 == 0 ? ref.toInt() : ref} kg (BMI 30 weight)$upTo';
+}
+
 // ---- energy working (plan engine 3.5) ---------------------------------------------------------------------------
 
 const _activityNames = {'sedentary': 'mostly sitting', 'light': 'light', 'active': 'on your feet', 'very_active': 'very active'};
@@ -179,10 +205,11 @@ List<(String, String, String)>? energyWorking(Map<String, dynamic> nutrition) {
       '× ${a['factor']}',
     ),
     ('Maintenance (TDEE)', 'estimated: BMR × activity factor', _kcal(e['maintenanceKcal'] as num)),
-    ('Goal adjustment', f == 1 ? 'none: you eat at maintenance' : f < 1 ? '$pct % below maintenance' : '$pct % above maintenance', '× $f'),
+    if (e['goalAddKcal'] case final num add) ('Goal adjustment', 'extra food to gain weight', '+ ${_kcal(add)}')
+    else ('Goal adjustment', f == 1 ? 'none: you eat at maintenance' : f < 1 ? '$pct % below maintenance' : '$pct % above maintenance', '× $f'),
     (
       'Your daily target',
-      switch (e['floor']) { 'bmr' => 'raised to your BMR', 'cut_minimum' => 'raised to the minimum for a cut', _ => 'maintenance × goal adjustment' },
+      switch (e['floor']) { 'bmr' => 'raised to your BMR', 'cut_minimum' => 'raised to the minimum for a cut', _ => e['goalAddKcal'] is num ? 'maintenance + extra food' : 'maintenance × goal adjustment' },
       _kcal(nutrition['energyKcal'] as num),
     ),
   ];
@@ -214,12 +241,13 @@ const cookTimeOptions = [
 
 /// The equipment a person has. The saved list when they answered it; otherwise their older kitchen answer
 /// (full = stove and pressure cooker, stove_only = stove, no_stove = nothing), so an unchanged account plans as before.
-/// 'none' means no personal cooking equipment.
-Set<String> equipmentOf(String? kitchen, [List<Object?>? saved, String? custom]) {
+/// 'none' means no personal cooking equipment. Someone who eats from a mess ([mess]) and never answered has none either:
+/// a hostel room has no stove unless they say so (owner decision 2026-12-23).
+Set<String> equipmentOf(String? kitchen, [List<Object?>? saved, String? custom, List<Object?>? mess]) {
   final list = {...?saved?.whereType<String>()};
   final base = list.isNotEmpty
       ? (list..remove('none'))
-      : switch (kitchen) { 'no_stove' => <String>{}, 'stove_only' => {'stove'}, _ => {'stove', 'pressure_cooker'} };
+      : switch (kitchen) { 'no_stove' => <String>{}, 'stove_only' => {'stove'}, _ => (mess ?? const []).isNotEmpty ? <String>{} : {'stove', 'pressure_cooker'} };
   return {...base, ...customEquipment(custom).used.values};
 }
 
@@ -272,8 +300,10 @@ const _makeWith = <String, List<Set<String>>>{
   'L002': _noCook, 'H012': _noCook, 'L003': _noCook, 'D043': _noCook, // milk, peanuts, paneer, cucumber salad
   'E012': _noCook, 'E049': _noCook, 'E028': _noCook, 'E001': _noCook, 'E047': _noCook, // fruit
   'dish:sprouts': _noCook, // sprouted at home over a day; nothing is cooked
+  'curd': _noCook, 'dish:sattu': _noCook, // curd as bought or set at home; sattu stirred into water or milk
   'cornflakes': _noCook, 'muesli': _noCook, // a bowl with milk
-  'oats': [{'stove'}, {'induction'}, {'microwave'}, {'kettle'}, {'multi_kettle'}], // oats soften in just-boiled water or milk
+  // Oats soften in just-boiled water or milk, or soaked overnight with nothing at all (2026-12-22, the no-cook day).
+  'oats': [{'stove'}, {'induction'}, {'microwave'}, {'kettle'}, {'multi_kettle'}, <String>{}],
   'B021': _pressure, 'B020': _pressure, 'B002': _pressure, // toor dal, kidney beans, black chickpeas
   'A015': [{'stove'}, {'induction'}, {'microwave'}, {'multi_kettle'}], // rice
   'B010': [{'stove'}, {'induction'}, {'multi_kettle'}], 'B013': [{'stove'}, {'induction'}, {'multi_kettle'}], // moong, masoor dal
@@ -351,7 +381,7 @@ String? kitchenNote(Set<String> have, String? cookTime, [List<String> messMeals 
   ];
   final home = parts.isEmpty ? null : 'Meals you make are planned for ${parts.join(' and ')}.';
   final fromMess = mess.isEmpty ? null : 'Your ${mess.join(', ')} ${mess.length == 1 ? 'comes' : 'come'} from the mess: pick the closest items there.';
-  return home == null && fromMess == null ? null : '${[?home, ?fromMess].join(' ')} Change it in Protocol.';
+  return home == null && fromMess == null ? null : '${[?home, ?fromMess].join(' ')} Change it in Your plan.';
 }
 
 /// How to make a home meal with a kettle, multi-purpose kettle, microwave or blender, when that is what the person
@@ -363,9 +393,13 @@ String? prepNote(PlanMeal m, Set<String> have) {
     if (have.contains('kettle') || have.contains('multi_kettle'))
       if (codes.contains('dish:poha')) 'Poha: cover with just-boiled water from the kettle for 3 to 4 minutes, drain, add lemon, salt and peanuts.',
     if (have.contains('kettle') || have.contains('multi_kettle') || have.contains('microwave'))
-      if (codes.contains('oats')) 'Oats: stir into just-boiled water or hot milk, cover for 3 to 4 minutes.',
+      // A plain kettle is for water only, so hot milk needs one of the other two.
+      if (codes.contains('oats')) 'Oats: stir into just-boiled water${have.contains('multi_kettle') || have.contains('microwave') ? ' or hot milk' : ''}, cover for 3 to 4 minutes.',
     if (have.contains('kettle') || have.contains('multi_kettle') || have.contains('microwave'))
       if (codes.contains('X001')) 'Soya chunks: soak in boiling water for 10 minutes, squeeze out the water, then season.',
+    if (!have.contains('kettle') && !have.contains('multi_kettle') && !have.contains('microwave'))
+      if (codes.contains('oats')) 'Oats: soak overnight in milk, curd or water in a covered bowl, then eat cold with the fruit.',
+    if (codes.contains('dish:sattu')) 'Sattu: stir into a glass of water with lemon and a pinch of salt and roasted jeera, or into milk. No cooking.',
     if (have.contains('multi_kettle') && codes.intersection({'A015', 'B010', 'B013', 'M004'}).isNotEmpty)
       'Rice, dal and eggs cook in the multi-purpose kettle: follow its manual for water and time.',
     if (have.contains('microwave') && codes.intersection({'A015', 'D036', 'D056', 'C015', 'C033', 'F002', 'D076'}).isNotEmpty)
@@ -379,7 +413,7 @@ String? prepNote(PlanMeal m, Set<String> have) {
 // ---- pre- and post-workout meals ----------------------------------------------------------------------------------
 
 /// When a session usually starts for each profiles.training_time, in hours (Levlofit conventions).
-const _trainingHour = {'early_morning': 6.0, 'morning': 10.0, 'midday': 13.0, 'evening': 18.0, 'night': 20.5};
+const trainingHour = {'early_morning': 6.0, 'morning': 10.0, 'midday': 13.0, 'evening': 18.0, 'night': 20.5};
 
 double _hourOf(String time) {
   final m = RegExp(r'^(\d+)(?::(\d+))? (am|pm)$').firstMatch(time);
@@ -403,8 +437,8 @@ typedef WorkoutDay = ({List<PlanMeal> meals, int? pre, int? post, String note});
 WorkoutDay workoutDay(List<PlanMeal> meals, String? trainingTime) {
   const why = 'They are part of your planned food, not extra. When your daily calories and protein are met, exact timing matters little.';
   // No fixed time ("It varies", or an older plan): mark the meals for the most common session, and say so.
-  final known = _trainingHour.containsKey(trainingTime);
-  final start = _trainingHour[trainingTime] ?? _trainingHour['evening']!;
+  final known = trainingHour.containsKey(trainingTime);
+  final start = trainingHour[trainingTime] ?? trainingHour['evening']!;
   final list = [...meals];
   int? pre = list.lastIndexWhere((m) => _hourOf(m.time) >= start - 3 && _hourOf(m.time) <= start - 1);
   if (pre < 0) {
@@ -435,7 +469,7 @@ WorkoutDay workoutDay(List<PlanMeal> meals, String? trainingTime) {
     }
   }
   final when = _clock(start);
-  final note = '${known ? 'Training around $when' : 'Your training time varies, so this assumes about $when (set a time in Protocol for a better fit)'}: '
+  final note = '${known ? 'Training around $when' : 'Your training time varies, so this assumes about $when (set a time in Your plan for a better fit)'}: '
       '${pre == null ? '' : '${list[pre].name} is your pre-workout meal and '}'
       '${list[post].name} your post-workout meal${late ? ' (eat it after training)' : ''}. $why';
   return (meals: list, pre: pre, post: post, note: note);
@@ -457,9 +491,9 @@ String toggleRegion(String? value, String region) {
 
 bool regionSelected(String? value, String region) => region == 'any' ? regionsOf(value).isEmpty : regionsOf(value).contains(region);
 const regionStaples = <String, Set<String>>{
-  'north': {'A019', 'A003', 'B020', 'B002', 'L003', 'dish:besan-chilla', 'dish:moong-chilla', 'dish:poha', 'dish:thepla'},
-  'south': {'A015', 'A010', 'B021', 'B010', 'dish:idli', 'dish:dosa', 'dish:ragi-dosa', 'dish:upma'},
-  'east': {'A015', 'A011', 'B013', 'S006', 'dish:poha', 'dish:vermicelli', 'dish:upma'},
+  'north': {'A019', 'A003', 'B020', 'B002', 'L003', 'dish:besan-chilla', 'dish:moong-chilla', 'dish:poha', 'dish:thepla', 'dish:sattu'},
+  'south': {'A015', 'A010', 'B021', 'B010', 'dish:idli', 'dish:dosa', 'dish:ragi-dosa', 'dish:upma', 'curd'},
+  'east': {'A015', 'A011', 'B013', 'S006', 'dish:poha', 'dish:vermicelli', 'dish:upma', 'dish:sattu'},
   'west': {'A005', 'A003', 'A011', 'B010', 'B021', 'dish:poha', 'dish:thepla', 'dish:besan-chilla', 'dish:upma'},
 };
 
@@ -481,29 +515,33 @@ final _meals = <(String, String, List<_Slot>, double)>[
     _s(['dish:poha', 'oats', 'dish:idli', 'dish:besan-chilla', 'cornflakes', 'dish:upma', 'dish:dosa', 'muesli', 'dish:moong-chilla',
         'dish:daliya', 'dish:thepla', 'dish:ragi-dosa', 'dish:vermicelli', ..._breakfastFallback], 60, 30, 150, _Scale.energy, floor: 20),
     // Eggs or paneer bhurji only when the day needs the protein; the breakfast dish and milk come first.
-    _s(['M004', 'L003'], 0, 0, 150, _Scale.protein, floor: 0, dense: true),
+    _s(['M004', 'L003', 'curd', 'dish:sattu'], 0, 0, 150, _Scale.protein, floor: 0, dense: true),
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 200),
     _s(['E012', 'E049', 'E028', 'E001'], 120, 120, 120, _Scale.fixed, floor: 120),
+    _s(['H012'], 0, 0, 40, _Scale.energy, floor: 0), // a handful of peanuts, only on a high-energy day
   ], 0.2),
   ('Lunch', '1 pm', [
     // One grain at lunch, rice or roti or bhakri, as the region eats it (owner request 2026-10-28: not both).
-    _s(['A015', 'A019', 'A005'], 100, 50, 200, _Scale.energy, floor: 20),
-    _s(['B021', 'B010', 'B013', 'B020', 'B002'], 40, 30, 90, _Scale.protein),
-    _s(['D036', 'D056', 'C015', 'F002', 'C033'], 150, 150, 150, _Scale.fixed),
+    _s(['A015', 'A019', 'A005', 'dish:sattu'], 100, 50, 200, _Scale.energy, floor: 20),
+    _s(['B021', 'B010', 'B013', 'B020', 'B002', 'dish:sprouts'], 40, 30, 90, _Scale.protein),
+    _s(['D036', 'D056', 'C015', 'F002', 'C033', 'curd'], 150, 150, 150, _Scale.fixed),
     _s(['D043'], 100, 100, 100, _Scale.fixed),
   ], 0.4),
   ('Evening snack', '5 pm', [
-    _s(['dish:sprouts', 'B002', 'H012'], 30, 20, 60, _Scale.protein),
+    // Slot max 150 g for a bowl of curd; every other snack keeps its own cap (_maxPortion: 60 g sprouts as before).
+    _s(['dish:sprouts', 'B002', 'H012', 'dish:sattu', 'curd'], 30, 20, 150, _Scale.protein),
     _s(['E028', 'E047', 'E012', 'E049'], 120, 120, 120, _Scale.fixed, floor: 120),
     _s(['L002'], 200, 200, 200, _Scale.fixed, step: 200, floor: 0), // a glass of milk or chaas for those who take dairy; left out, never halved, on a tight day
+    _s(['muesli', 'oats', 'dish:sattu'], 0, 0, 80, _Scale.energy, floor: 0), // a bowl beside the snack, only on a high-energy day
   ], 0.0),
   ('Dinner', '8 pm', [
-    _s(['A019', 'A005', 'A003'], 60, 30, 180, _Scale.energy, floor: 20),
-    _s(['N003', 'S006', 'L003', 'M004', 'X001', 'B020', 'B013'], 100, 25, 220, _Scale.protein, prefer: 4),
-    _s(['C033', 'D076', 'C015', 'D036', 'D056'], 150, 150, 150, _Scale.fixed),
+    _s(['A019', 'A005', 'A003', 'dish:sattu', 'H012'], 60, 30, 180, _Scale.energy, floor: 20),
+    _s(['N003', 'S006', 'L003', 'M004', 'X001', 'B020', 'B013', 'dish:sprouts'], 100, 25, 220, _Scale.protein, prefer: 4),
+    _s(['C033', 'D076', 'C015', 'D036', 'D056', 'curd'], 150, 150, 150, _Scale.fixed),
     // Used only when the day is still short of protein: the densest food the person can eat, within its caps, as a
     // second dinner dish (a katori of dal or soya curry), never as a 5 pm curry.
     _s(['M004', 'X001', 'L003', 'B013', 'B010', 'B021'], 0, 0, 100, _Scale.protein, floor: 0, dense: true),
+    _s(['A015'], 0, 0, 100, _Scale.energy, floor: 0), // rice beside the rotis, only on a high-energy day
   ], 0.4),
 ];
 
@@ -614,6 +652,19 @@ typedef DayCheck = ({
   double? fatEnergyShare,
   List<String> guidance,
 });
+/// Whether a day's food lands on its targets, by the planner's own tolerances.
+bool dayOnTarget({required double eatenKcal, required double eatenProtein, required double kcal, required double protein}) =>
+    ((eatenKcal - kcal) / kcal).abs() <= kcalTolerance && eatenProtein / protein >= minProteinShare;
+
+/// The weekday the next swap takes a meal from, [now] being the one shown and [own] the day itself. Goes round: first
+/// every meal of the week that keeps the day on its targets, then the others, then the day's own meal again.
+int nextSwap({required int now, required int own, required String Function(int) title, required bool Function(int) fits}) {
+  final seen = {'', title(own)};
+  final others = [for (var k = 1; k < 7; k++) (own + k) % 7].where((d) => seen.add(title(d))).toList();
+  final round = [own, ...others.where(fits), ...others.where((d) => !fits(d))];
+  return round[(round.indexWhere((d) => title(d) == title(now)) + 1) % round.length];
+}
+
 typedef DayPlan = ({List<PlanMeal> meals, double kcal, double protein, double carb, double fat, double fiber, DayCheck check});
 
 PlanItem _item(Food f, double g) {
@@ -628,7 +679,7 @@ typedef _Pick = (int, _Slot, Food); // meal index, slot, food
 double _stepFor(String code, _Slot s) => code == 'M004' ? 50 : (_wholePieces.contains(code) ? _servings[code]!.$1 : (_stepOf[code] ?? s.step));
 
 /// Kitchen steps: 25 g raw rice (about 75 g cooked), half a bowl of dal.
-const _stepOf = {'oats': 10.0, 'cornflakes': 10.0, 'muesli': 10.0, 'dish:daliya': 20.0, 'A015': 25.0, 'B021': 15.0, 'B010': 15.0, 'B013': 15.0, 'B020': 17.5, 'B002': 17.5, 'dish:poha': 30.0, 'dish:upma': 25.0, 'dish:vermicelli': 25.0, 'dish:sprouts': 20.0};
+const _stepOf = {'oats': 10.0, 'cornflakes': 10.0, 'muesli': 10.0, 'dish:daliya': 20.0, 'A015': 25.0, 'B021': 15.0, 'B010': 15.0, 'B013': 15.0, 'B020': 17.5, 'B002': 17.5, 'dish:poha': 30.0, 'dish:upma': 25.0, 'dish:vermicelli': 25.0, 'dish:sprouts': 20.0, 'dish:sattu': 10.0, 'curd': 50.0};
 
 /// The smallest portion a plate shows of a food (owner request 2026-10-28: nobody eats 20 g of rice): 50 g raw
 /// rice, two rotis or bhakris, one katori of dal, a plate of poha, two idlis, 50 g paneer, 75 g chicken or fish. Slots that start empty
@@ -636,6 +687,7 @@ const _stepOf = {'oats': 10.0, 'cornflakes': 10.0, 'muesli': 10.0, 'dish:daliya'
 const _minServing = {
   'A015': 50.0, 'A019': 60.0, 'A005': 80.0, 'A003': 80.0, 'B021': 30.0, 'B010': 30.0, 'B013': 30.0, 'B020': 35.0, 'B002': 35.0, 'H012': 20.0,
   'oats': 30.0, 'cornflakes': 30.0, 'muesli': 40.0, 'dish:daliya': 40.0, 'dish:poha': 60.0, 'dish:upma': 50.0, 'dish:vermicelli': 50.0, 'dish:idli': 30.0, 'dish:sprouts': 40.0,
+  'dish:sattu': 20.0, 'curd': 100.0,
   'L003': 50.0, 'N003': 75.0, 'S006': 75.0,
 };
 
@@ -646,21 +698,80 @@ double _floorFor(String code, _Slot s) {
   return (math.max(s.floor, _minServing[code] ?? 0) / step).ceil() * step;
 }
 
+/// The meals of [day] with its swaps ([swaps]: meal -> the weekday it comes from). A swapped meal keeps its foods; its
+/// portions move by kitchen steps, inside the planner's servings and limits, until the day is back on its targets.
+List<PlanMeal> swappedMeals(List<DayPlan> days, int day, Map<int, int> swaps, {required double kcal, required double protein}) {
+  final meals = [for (final (mi, m) in days[day].meals.indexed) days[swaps[mi] ?? day].meals.elementAtOrNull(mi) ?? m];
+  double sum(double Function(PlanItem) f) => meals.expand((m) => m.items).fold(0.0, (s, i) => s + f(i));
+  bool onTarget() => dayOnTarget(eatenKcal: sum((i) => i.kcal), eatenProtein: sum((i) => i.protein), kcal: kcal, protein: protein);
+  for (var turn = 0; turn < 60 && !onTarget(); turn++) {
+    final dayKcal = sum((i) => i.kcal), dayProtein = sum((i) => i.protein);
+    final up = dayKcal < kcal;
+    (int, int, double)? best; // meal, item, new grams
+    var gap = (dayKcal - kcal).abs();
+    for (final mi in swaps.keys.where((mi) => mi < meals.length)) {
+      final slots = _meals.where((x) => x.$1 == meals[mi].name).expand((x) => x.$3);
+      for (final (ii, i) in meals[mi].items.indexed) {
+        final slot = i.unit == 'oil' || i.unit == 'scoop' || i.grams <= 0 ? null : slots.where((s) => s.codes.contains(i.code) && i.grams <= _capFor(i.code, s)).firstOrNull;
+        if (slot == null || (up && i.code == 'X001')) continue; // soya stays under the day's own limit
+        final step = _stepFor(i.code, slot);
+        var g = i.grams + (up ? step : -step);
+        if (g < math.max(_floorFor(i.code, slot), _minServing[i.code] ?? step)) {
+          if (slot.floor > 0) continue;
+          g = 0; // an extra that may be left out, never a spoonful of it
+        }
+        // A swap grows a staple to a normal helping, and past it only where the day already was.
+        if (g > _capFor(i.code, slot, helping: up && i.grams <= _capFor(i.code, slot, helping: 1) ? 1 : double.infinity)) continue;
+        final change = g / i.grams - 1;
+        final left = (dayKcal + i.kcal * change - kcal).abs();
+        if (left >= gap || (!up && (dayProtein + i.protein * change) / protein < minProteinShare)) continue;
+        gap = left;
+        best = (mi, ii, g);
+      }
+    }
+    if (best == null) break;
+    final (mi, ii, g) = best;
+    final m = meals[mi], i = m.items[ii], k = g / i.grams;
+    final PlanItem item = (code: i.code, name: i.name, grams: g, unit: i.unit, kcal: i.kcal * k, protein: i.protein * k, carb: i.carb * k, fat: i.fat * k, fiber: i.fiber * k);
+    meals[mi] = (name: m.name, time: m.time, items: [for (final (n, x) in m.items.indexed) if (n != ii) x else if (g > 0) item]);
+  }
+  return meals;
+}
+
 /// Foods served as whole pieces (rotis, bhakris, idlis, dosas, chillas, theplas): portions move one piece at a time,
 /// so a plan never says "½ roti".
 const _wholePieces = {'A019', 'A005', 'A003', 'A010', 'dish:idli', 'dish:dosa', 'dish:ragi-dosa', 'dish:besan-chilla', 'dish:moong-chilla', 'dish:thepla'};
 
 /// Largest portion of [code] in slot [s]: fixed slots stop at their usual amount, others at the slot or food cap.
-double _capFor(String code, _Slot s) => s.scale == _Scale.fixed ? s.base : math.min(s.max, _maxPortion[code] ?? double.infinity);
+/// [helping]: also within so many normal helpings of the food ([_helping]).
+double _capFor(String code, _Slot s, {double helping = double.infinity}) =>
+    s.scale == _Scale.fixed ? s.base : [s.max, _maxPortion[code] ?? double.infinity, (_helping[code] ?? double.infinity) * helping].reduce(math.min);
+
+/// A slot that starts empty and only makes up energy the staples leave open (a richer snack, a handful of peanuts).
+bool _isExtra(_Slot s) => s.scale == _Scale.energy && s.base == 0;
 
 /// Breakfast foods used only when no breakfast dish can be made (no cooking at home, or under 10 minutes without a
 /// kettle): sprouted mung or roasted peanuts with the milk and fruit, so breakfast is never fruit alone.
 const _breakfastFallback = ['dish:sprouts', 'H012'];
 
-/// The planner's per-meal check: [ok] (diet, allergies, budget), the meal's kitchen or mess limits, and the breakfast
-/// fallback only when no breakfast dish passes.
+/// No-cook meals (owner request 2026-12-22): foods added to a meal's slots that are used only when that meal is made
+/// at home with no way to cook a grain (no stove, induction, microwave or multi-purpose kettle), so a day without
+/// cooking still has real meals: overnight oats with curd or sattu at breakfast; sattu, sprouts and curd at lunch;
+/// sattu or peanuts, sprouts and curd at dinner. Kitchens that can cook plan exactly as before.
+const _noCookOnly = <int, Set<String>>{
+  0: {'curd', 'dish:sattu'},
+  1: {'dish:sattu', 'dish:sprouts', 'curd'},
+  3: {'dish:sattu', 'H012', 'dish:sprouts', 'curd'},
+};
+const _grainStaples = {'A015', 'A019', 'A005', 'A003'};
+
+/// Whether meal [mi] is made at home with no way to cook a grain.
+bool noCookMeal(Map<int, Set<String>>? mealCodes, int mi) => mealCodes?[mi] != null && !mealCodes![mi]!.any(_grainStaples.contains);
+
+/// The planner's per-meal check: [ok] (diet, allergies, budget), the meal's kitchen or mess limits, the breakfast
+/// fallback only when no breakfast dish passes, and the no-cook foods only in meals that cannot cook.
 bool Function(int, String) _mealCheck(bool Function(String) ok, Map<int, Set<String>>? mealCodes) {
-  bool base(int mi, String c) => ok(c) && (mealCodes?[mi]?.contains(c) ?? true);
+  bool base(int mi, String c) => ok(c) && (mealCodes?[mi]?.contains(c) ?? true) && (!(_noCookOnly[mi]?.contains(c) ?? false) || noCookMeal(mealCodes, mi));
   // Only when the kitchen limits breakfast (mealCodes[0]); an unlimited kitchen plans exactly as before.
   final dishOk = mealCodes?[0] == null || _meals[0].$3[0].codes.where((c) => !_breakfastFallback.contains(c)).any((c) => base(0, c));
   return (mi, c) => mi == 0 && _breakfastFallback.contains(c) ? !dishOk && base(0, c) : base(mi, c);
@@ -696,7 +807,7 @@ typedef _Layer = ({int meal, _Slot slot, List<(Food, double)> options});
 List<_Layer> _layers(Map<String, Food> foods, bool Function(int meal, String code) okAt, double soyaCapG) => [
       for (final (mi, (_, _, slots, _)) in _meals.indexed)
         for (final slot in slots)
-          if (slot.codes.any((c) => okAt(mi, c)))
+          if (!_isExtra(slot) && slot.codes.any((c) => okAt(mi, c)))
             (
               meal: mi,
               slot: slot,
@@ -825,7 +936,9 @@ double templateProteinCeiling({
 /// [excluded] holds the plan's excluded food tags; [custom] free-text exclusions; [soyaCapG] the plan's soya limit.
 /// [proteinPowder]: the plan's supplement advice includes protein powder, so the check may point to it.
 /// Only foods that pass the diet, allergy, exclusion and budget filters are used, with their stored nutrition
-/// values. When both targets cannot be met, the day is the closest one found and [DayPlan.check] says so.
+/// values. [helping]: how many normal helpings of a staple one
+/// meal may hold; the day is tried with 1, then a little more, and last with the slots' own limits.
+/// When both targets cannot be met, the day is the closest one found and [DayPlan.check] says so.
 DayPlan planDay({
   required Map<String, Food> foods,
   required double kcal,
@@ -838,6 +951,7 @@ DayPlan planDay({
   bool proteinPowder = false,
   String? region,
   Map<int, Set<String>>? mealCodes,
+  double helping = 1,
 }) {
   final regional = {for (final r in regionsOf(region)) ...regionStaples[r]!};
   bool allowed(String code, int maxTier) => _allowed(foods, code, tier: maxTier, excluded: excluded, custom: custom, soyaCapG: soyaCapG);
@@ -868,7 +982,11 @@ DayPlan planDay({
     final picks = <_Pick>[];
     for (final (mi, (_, _, slots, _)) in _meals.indexed) {
       for (final (si, slot) in slots.indexed) {
-        final all = slot.codes.where((c) => okAt(mi, c)).toList();
+        if (helping.isInfinite && _isExtra(slot)) continue;
+        // Another food than the meal already has, never two rows of sattu; an extra is left out before it repeats one.
+        final open = slot.codes.where((c) => okAt(mi, c)).toList();
+        final fresh = [for (final c in open) if (!picks.any((p) => p.$1 == mi && p.$3.code == c)) c];
+        final all = fresh.isEmpty && !_isExtra(slot) ? open : fresh;
         if (all.isEmpty) continue; // a vegan breakfast has no milk
         if (slot.dense || (denseProtein && slot.scale == _Scale.protein)) {
           // Soya shares one daily limit, so a second soya slot would add almost nothing: take the next best.
@@ -878,7 +996,7 @@ DayPlan planDay({
           picks.add((mi, slot, foods[best]!));
           continue;
         }
-        final preferred = slot.codes.take(slot.prefer).where((c) => okAt(mi, c)).toList();
+        final preferred = slot.codes.take(slot.prefer).where(all.contains).toList();
         final local = (preferred.isEmpty ? all : preferred).where(regional.contains).toList();
         final pool = local.isNotEmpty ? local : (preferred.isEmpty ? all : preferred);
         picks.add((mi, slot, foods[pool[(day + si + mi) % pool.length]]!));
@@ -908,6 +1026,11 @@ DayPlan planDay({
             ),
         if (oil != null && oilShare > 0 && cooks(mi)) _item(oil, (oilG * oilShare).roundToDouble()),
       ]..removeWhere((it) => it.grams <= 0);
+      // Two slots can end on the same food where little else is allowed: one row with both, as it is eaten.
+      for (var i = items.length - 1; i > 0; i--) {
+        final first = items.indexWhere((it) => it.code == items[i].code);
+        if (first < i) items[first] = _item(foods[items[i].code] ?? oil!, items[first].grams + items.removeAt(i).grams);
+      }
       if (items.isNotEmpty) meals.add((name: name, time: time, items: items));
     }
     double sum(double Function(PlanItem) f) => meals.fold(0.0, (s, m) => s + m.items.fold(0.0, (a, it) => a + f(it)));
@@ -932,8 +1055,11 @@ DayPlan planDay({
     double maxFor(int i) {
       final code = picks[i].$3.code;
       final cap = code == 'X001' ? math.max(0.0, soyaCapG - soyaElsewhere(i)) : (_maxPortion[code] ?? double.infinity);
-      return math.min(picks[i].$2.max, cap);
+      return math.min(_capFor(code, picks[i].$2, helping: helping), cap);
     }
+    // Every food keeps its own portion limit in an energy slot too (14-day audit: a cooking kitchen could get 140 g of
+    // oats at one breakfast). Staples without a limit (rice, roti, poha) still scale to their slot's limit.
+    double energyMax(int i) => maxFor(i);
 
     double totalKcal() => oilKcal + [for (final (i, p) in picks.indexed) p.$3.kcal * grams[i] / 100].fold(0.0, (s, v) => s + v);
     double totalProtein() => [for (final (i, p) in picks.indexed) p.$3.protein * grams[i] / 100].fold(0.0, (s, v) => s + v);
@@ -956,7 +1082,7 @@ DayPlan planDay({
       if (fromE > 0) {
         final f = (1 + (kcal - totalKcal()) / fromE).clamp(0.5, 2.0);
         for (final i in eIdx) {
-          grams[i] = (grams[i] * f).clamp(math.max(picks[i].$2.min, _floorFor(picks[i].$3.code, picks[i].$2)), picks[i].$2.max);
+          grams[i] = (grams[i] * f).clamp(math.min(math.max(picks[i].$2.min, _floorFor(picks[i].$3.code, picks[i].$2)), energyMax(i)), energyMax(i));
         }
       }
     }
@@ -1004,7 +1130,7 @@ DayPlan planDay({
         grams[down] -= stepOf(down);
       }
       while (totalKcal() < kLo && moves-- > 0) {
-        final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && grams[i] + stepOf(i) <= picks[i].$2.max, (i) => -i.toDouble()) ??
+        final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && grams[i] + stepOf(i) <= energyMax(i), (i) => _isExtra(picks[i].$2) ? i - 1000.0 : -i.toDouble()) ?? // extras last
             pickBy((i) => picks[i].$2.scale == _Scale.fixed && grams[i] + stepOf(i) <= picks[i].$2.base, (i) => -i.toDouble()) ??
             pickBy((i) => picks[i].$2.scale == _Scale.protein && !picks[i].$2.dense && grams[i] + stepOf(i) <= maxFor(i), d);
         if (up == null) break;
@@ -1022,7 +1148,7 @@ DayPlan planDay({
         if (down == null) break;
         grams[down] -= stepOf(down);
         while (totalKcal() < kLo && moves-- > 0) {
-          final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && fatRatio(i) <= maxFatEnergyShare && grams[i] + stepOf(i) <= picks[i].$2.max, (i) => -fatRatio(i));
+          final up = pickBy((i) => picks[i].$2.scale == _Scale.energy && fatRatio(i) <= maxFatEnergyShare && grams[i] + stepOf(i) <= energyMax(i), (i) => -fatRatio(i) - (_isExtra(picks[i].$2) ? 10 : 0));
           if (up == null) break;
           grams[up] += stepOf(up);
         }
@@ -1049,7 +1175,8 @@ DayPlan planDay({
       for (final (i, p) in bestPicks.indexed) {
         if (p.$2.scale != _Scale.protein || fatRatioOf(p.$3) <= maxFatEnergyShare) continue;
         final soyaElsewhere = bestPicks.indexed.any((e) => e.$1 != i && e.$2.$3.code == 'X001');
-        final options = p.$2.codes.where((c) => okAt(p.$1, c) && c != p.$3.code && !(c == 'X001' && soyaElsewhere)).map((c) => foods[c]!).toList()
+        bool there(String c) => bestPicks.any((e) => e.$1 == p.$1 && e.$3.code == c);
+        final options = p.$2.codes.where((c) => okAt(p.$1, c) && !there(c) && !(c == 'X001' && soyaElsewhere)).map((c) => foods[c]!).toList()
           ..sort((a, b) => fatRatioOf(a).compareTo(fatRatioOf(b)));
         if (options.isEmpty || fatRatioOf(options.first) >= fatRatioOf(p.$3)) continue;
         final tried = [...bestPicks]..[i] = (p.$1, p.$2, options.first);
@@ -1074,6 +1201,11 @@ DayPlan planDay({
   final dense = build(densePicks);
   if (dense.check.feasible) return fatty(dense) ? leaner(densePicks, dense) : dense;
 
+  if (helping.isFinite) {
+    return planDay(
+        foods: foods, kcal: kcal, protein: protein, excluded: excluded, custom: custom, tier: tier, day: day, soyaCapG: soyaCapG, proteinPowder: proteinPowder, region: region, mealCodes: mealCodes, helping: helping < 1.5 ? helping + 0.25 : double.infinity);
+  }
+
   // Neither passed: search every day the planner can show. Its best day is used when it passes; its protein
   // ceiling makes any impossibility statement exact for the planner's rules.
   final layers = _layers(foods, okAt, soyaCapG);
@@ -1092,9 +1224,11 @@ DayPlan planDay({
     // wins; the fully free search above is the last resort. The top-up slot is always free.
     String? weekdayFood(_Layer l) {
       final si = _meals[l.meal].$3.indexOf(l.slot);
-      final all = l.slot.codes.where(ok).toList();
+      // No-cook foods count only in a meal that cannot cook, so a cooking kitchen rotates exactly as before.
+      bool fits(String c) => ok(c) && (!(_noCookOnly[l.meal]?.contains(c) ?? false) || noCookMeal(mealCodes, l.meal));
+      final all = l.slot.codes.where(fits).toList();
       if (all.isEmpty) return null;
-      final preferred = l.slot.codes.take(l.slot.prefer).where(ok).toList();
+      final preferred = l.slot.codes.take(l.slot.prefer).where(fits).toList();
       final pool = preferred.isEmpty ? all : preferred;
       return pool[(day + si + l.meal) % pool.length];
     }
@@ -1162,7 +1296,7 @@ DayPlan planDay({
   final upgrade = tier >= 3 ? const <String>[] : [for (final code in _catalogue.keys) if (!ok(code) && allowed(code, 3) && density(foods[code]!) >= 0.08) _catalogue[code]!.$1];
   final options = <String>[
     if (c.proteinShare < minProteinShare && proteinPowder) 'The protein powder in your plan\'s supplement advice can cover the remaining ${(protein - best.protein).round()} g.',
-    if (upgrade.isNotEmpty) 'A higher food budget in your protocol would add ${upgrade.join(', ')}.',
+    if (upgrade.isNotEmpty) 'A higher food budget in Your plan would add ${upgrade.join(', ')}.',
     'Your targets are general estimates from your profile, not medical advice. A registered dietitian can set targets that fit you.',
   ];
   return (
@@ -1239,6 +1373,8 @@ const _servings = <String, _Serving>{
   'dish:thepla': (30, 'thepla (spiced flatbread)', 'theplas (spiced flatbreads)'),
   'dish:sprouts': (40, 'serving sprouted mung salad (40 g dry)', 'servings sprouted mung salad (40 g dry each)'),
   'dish:daliya': (40, 'bowl daliya, broken wheat porridge (40 g dry)', 'bowls daliya, broken wheat porridge (40 g dry each)'),
+  'dish:sattu': (30, 'glass sattu drink (30 g sattu)', 'glasses sattu drink (30 g sattu each)'),
+  'curd': (100, 'katori curd (100 g)', 'katoris curd (100 g each)'),
   'oats': (40, 'bowl oats porridge (40 g dry)', 'bowls oats porridge (40 g dry each)'),
   'cornflakes': (30, 'bowl corn flakes (30 g)', 'bowls corn flakes (30 g each)'),
   'muesli': (45, 'bowl muesli (45 g)', 'bowls muesli (45 g each)'),
@@ -1289,7 +1425,7 @@ String servingLabel(PlanItem i) {
 String exactLabel(PlanItem i) => i.unit == 'scoop'
     ? '${i.grams.round()} g powder'
     : i.code.startsWith('dish:')
-    ? '${i.grams.round()} g dry ${switch (i.code) { 'dish:sprouts' => 'moong', 'dish:daliya' => 'broken wheat', _ => 'mix' }}'
+    ? '${i.grams.round()} g dry ${switch (i.code) { 'dish:sprouts' => 'moong', 'dish:daliya' => 'broken wheat', 'dish:sattu' => 'sattu', _ => 'mix' }}'
     : i.code == riceCode
     ? '${i.grams.round()} g raw rice'
     : switch (i.unit) {
@@ -1308,13 +1444,13 @@ String exactLabel(PlanItem i) => i.unit == 'scoop'
 /// What a plate item is for, shown as a small label: grain, dal, protein, vegetable, salad, fruit, dairy, snack, shake.
 String itemRole(PlanItem i) => switch (i.code) {
       _ when i.unit == 'scoop' => 'SHAKE',
-      _ when i.code.startsWith('dish:') => i.code == 'dish:sprouts' ? 'PROTEIN' : 'BREAKFAST DISH',
+      _ when i.code.startsWith('dish:') => i.code == 'dish:sprouts' || i.code == 'dish:sattu' ? 'PROTEIN' : 'BREAKFAST DISH',
       'A015' || 'A019' || 'A005' || 'A003' || 'A010' || 'A011' => 'GRAIN',
       'oats' || 'cornflakes' || 'muesli' => 'BREAKFAST CEREAL',
       'B021' || 'B010' || 'B013' || 'B020' || 'B002' => 'DAL',
       'X001' || 'L003' || 'N003' || 'S006' || 'M004' => 'PROTEIN',
       'D043' || 'D076' => 'SALAD',
-      'L002' => 'DAIRY',
+      'L002' || 'curd' => 'DAIRY',
       'H012' => 'SNACK',
       'T012' || 'T006' => 'OIL',
       _ when i.code.startsWith('E') => 'FRUIT',
@@ -1337,21 +1473,25 @@ String mealTitle(PlanMeal m) {
   return m.items.where((i) => i.unit != 'oil').map(name).toSet().join(' + ');
 }
 
-/// The plate picture's four parts (grain, protein, veg, fruit and milk) as shares of the meal's energy, oil left out.
-/// Zero parts stay in the map so the picture keeps its order.
-Map<String, double> plateShares(PlanMeal m) {
-  final kcal = {'grain': 0.0, 'protein': 0.0, 'veg': 0.0, 'fruit': 0.0};
-  for (final i in m.items.where((i) => i.unit != 'oil')) {
-    final part = switch (itemRole(i)) {
-      'GRAIN' || 'BREAKFAST DISH' || 'BREAKFAST CEREAL' => 'grain',
-      'VEGETABLE' || 'SALAD' => 'veg',
-      'FRUIT' || 'DAIRY' => 'fruit',
-      _ => 'protein', // dal, protein foods, peanuts, sprouts, shakes
-    };
-    kcal[part] = kcal[part]! + i.kcal;
+/// The day's food on the healthy plate (Harvard's Healthy Eating Plate, ICMR-NIN 2024), by weight: vegetables and fruit,
+/// grains, protein foods. Milk, curd, oil and shakes sit beside the plate, so they are left out. Shares of 0 to 1.
+({double vegFruit, double grains, double protein}) plateCheck(List<PlanMeal> meals) {
+  var veg = 0.0, grain = 0.0, prot = 0.0;
+  for (final i in [for (final m in meals) ...m.items]) {
+    if (i.unit == 'oil' || i.unit == 'scoop') continue;
+    switch (itemRole(i)) {
+      case 'VEGETABLE' || 'SALAD' || 'FRUIT':
+        veg += i.grams;
+      case 'GRAIN' || 'BREAKFAST DISH' || 'BREAKFAST CEREAL':
+        grain += i.grams;
+      case 'DAIRY':
+        break;
+      default:
+        prot += i.grams;
+    }
   }
-  final total = kcal.values.fold(0.0, (s, v) => s + v);
-  return {for (final e in kcal.entries) e.key: total <= 0 ? 0.0 : e.value / total};
+  final total = veg + grain + prot;
+  return total <= 0 ? (vegFruit: 0.0, grains: 0.0, protein: 0.0) : (vegFruit: veg / total, grains: grain / total, protein: prot / total);
 }
 
 /// Diary rows (food table code, grams) for a planned meal the person ate: dishes as their recipe ingredients, each
@@ -1374,6 +1514,21 @@ Map<String, String> plannerRowCodes(Iterable<Map<String, dynamic>> rows) {
 
 /// One line for the whole meal, oil left out: "2 rotis (whole-wheat flatbreads) + 1 bowl (150 ml) moong dal + ...".
 String mealSummary(PlanMeal m) => m.items.where((i) => i.unit != 'oil').map(servingLabel).join(' + ');
+
+/// The meal as a coach texts it, foods only: "rava upma, milk and banana". The amounts are on the Food tab.
+String mealSpoken(PlanMeal m) {
+  final foods = {
+    for (final i in m.items)
+      if (i.unit != 'oil')
+        servingLabel(i)
+            .replaceAll(RegExp(r'\s*\(.*?\)'), '')
+            .split(',')
+            .first
+            .replaceFirst(RegExp(r'^[\d½]+ (g cooked |g |(bowl|katori|serving|glasse?|cup|plate|scoop)s? )?'), '')
+            .toLowerCase(),
+  }.toList();
+  return foods.length < 2 ? foods.join() : '${foods.take(foods.length - 1).join(', ')} and ${foods.last}';
+}
 
 /// Cooking oil for the whole day in teaspoons, shown once rather than per meal, as a dietitian writes it.
 double dayOilGrams(DayPlan d) => d.meals.expand((m) => m.items).where((i) => i.unit == 'oil').fold(0.0, (s, i) => s + i.grams);
@@ -1499,6 +1654,7 @@ List<SupplementLine> supplementLines({
   required List<String> own,
   required int scoops,
   required bool plant,
+  String? powder,
 }) {
   String named(String part) => (advice.where((a) => (a['name'] as String).contains(part)).firstOrNull?['how'] as String?) ?? '';
   final creatine = named('Creatine');
@@ -1506,7 +1662,7 @@ List<SupplementLine> supplementLines({
   return [
     if (scoops > 0)
       (
-        name: plant ? 'Plant protein powder' : 'Whey protein',
+        name: powderName(powder, plant: plant),
         how: '$scoops ${scoops == 1 ? 'scoop' : 'scoops'} a day, about ${(scoopGrams * scoops).round()} g, in water. It is already in your meals above, '
             'after training on training days. Check your tub\'s label. Change it in Build my plate.',
       )
@@ -1524,19 +1680,26 @@ List<SupplementLine> supplementLines({
 
 /// The line above the meals: whether the day is a training day, and which meals go around the session.
 ({String title, List<String> lines}) trainingSummary(WorkoutDay? w) {
-  if (w == null) return (title: 'REST DAY', lines: const ['No pre- or post-workout meal today. Eat your meals as usual.']);
+  if (w == null) return (title: 'Rest day', lines: const ['No pre- or post-workout meal today. Eat your meals as usual.']);
   String of(int? i) => i == null ? 'none needed' : '${w.meals[i].name}, ${w.meals[i].time}';
-  return (title: 'TRAINING DAY', lines: ['Pre-workout: ${of(w.pre)}', 'Post-workout: ${of(w.post)}']);
+  return (title: 'Training day', lines: ['Pre-workout: ${of(w.pre)}', 'Post-workout: ${of(w.post)}']);
 }
 
 /// [d], planned for the targets minus [scoops] shakes, with the shake added to the evening snack (after training for
 /// most people) and the day's totals and checks recomputed against the full [kcal] and [protein] targets.
 /// [plant]: dairy is excluded, so the shake is a plant protein.
-DayPlan addShake(DayPlan d, int scoops, {required double kcal, required double protein, required bool plant}) {
+/// The protein powder the person uses (dietary_profiles.protein_powder); without one, plant when dairy is excluded.
+const powderNames = {
+  'whey': 'Whey protein', 'plant': 'Plant protein powder', 'yeast': 'Yeast protein powder', 'soy': 'Soy protein powder',
+  'pea': 'Pea protein powder', 'egg': 'Egg white protein powder',
+};
+String powderName(String? kind, {required bool plant}) => powderNames[kind] ?? powderNames[plant ? 'plant' : 'whey']!;
+
+DayPlan addShake(DayPlan d, int scoops, {required double kcal, required double protein, required bool plant, String? powder}) {
   if (scoops <= 0) return d;
   final shake = (
-    code: plant ? 'supp:plant-protein' : 'supp:whey',
-    name: plant ? 'Plant protein powder' : 'Whey protein',
+    code: (powder ?? (plant ? 'plant' : 'whey')) == 'whey' ? 'supp:whey' : 'supp:plant-protein',
+    name: powderName(powder, plant: plant),
     grams: scoopGrams * scoops,
     unit: 'scoop',
     kcal: scoopKcal * scoops,

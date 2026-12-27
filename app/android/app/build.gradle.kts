@@ -30,7 +30,7 @@ val hasReleaseSigning = missingSigning.isEmpty()
 val debugSignedRelease = System.getenv("LEVLOFIT_DEBUG_SIGNED_RELEASE") == "true" ||
     (findProperty("levlofit.debugSignedRelease") as String?) == "true"
 
-// Health Connect steps: off unless the build asks for it (settings.gradle.kts includes :healthconnect then). On, it
+// Health Connect steps: on unless the build turns it off (settings.gradle.kts includes :healthconnect then). On, it
 // adds the READ_STEPS module, the Health Connect client and the Kotlin bridge, and raises minSdk to 26 (the client's
 // minimum), so Android 7.x is not supported by such a build.
 val healthConnect = rootProject.findProject(":healthconnect") != null
@@ -39,6 +39,10 @@ val healthConnect = rootProject.findProject(":healthconnect") != null
 // com.levlofit.app.localtest labelled "Levlofit test", next to the store app, with its own data and its own sign-in
 // link scheme. Never for a store: it is refused for release builds signed with the release key (check below).
 val localTest = System.getenv("LEVLOFIT_LOCAL_TEST") == "true" || (findProperty("levlofit.localTest") as String?) == "true"
+
+// Google Play build (tools/build_play.sh, LEVLOFIT_PLAY=true): without the permission to install apps and without the
+// in-app updater, because Play accepts neither. The Dart side is --dart-define=LEVLOFIT_PLAY=true.
+val playBuild = System.getenv("LEVLOFIT_PLAY") == "true"
 
 android {
     // Compress native libraries inside the APK (Flutter engine, app code, ZXing): the direct download must stay under
@@ -70,7 +74,9 @@ android {
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
-        versionCode = flutter.versionCode
+        // The website's files are numbered 1000 to 4000 higher per processor type. The Play build has to be above all of
+        // them, or Android refuses to put it over the website's version.
+        versionCode = flutter.versionCode + (if (playBuild) 10000 else 0)
         versionName = flutter.versionName
         if (localTest) applicationId = "com.levlofit.app.localtest"
         manifestPlaceholders["appLabel"] = if (localTest) "Levlofit test" else "Levlofit"
@@ -91,6 +97,9 @@ android {
     if (healthConnect) {
         sourceSets.getByName("main").java.srcDir("src/healthConnect/kotlin")
     }
+
+    sourceSets.getByName("main").java.srcDir(if (playBuild) "src/play/kotlin" else "src/updater/kotlin")
+    if (playBuild) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
 
     buildTypes {
         release {

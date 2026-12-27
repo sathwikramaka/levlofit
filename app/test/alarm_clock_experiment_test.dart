@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:levlo/main.dart' show prefs;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/reminders.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -9,6 +11,10 @@ import 'package:timezone/timezone.dart' as tz;
 
 // The alarm-clock timing experiment: one standalone test alarm, kept apart from saved reminders.
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance(); // the reminder settings read local switches
+  });
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
     tzdata.initializeTimeZones(); // the app does this in Reminders._init
@@ -39,7 +45,7 @@ void main() {
   });
 
   test('normal reminders never use the test id, and their plan never cancels or reschedules the test alarm', () {
-    final slots = slotsFor(prefsOn, const {1: 'S'}, custom: custom);
+    final slots = slotsFor(prefsOn, custom: custom);
     expect(slots.map((s) => s.id), isNot(contains(alarmClockTestId)));
     const zone = 'Asia/Kolkata';
     final pending = {for (final s in slots) s.id: slotKey(s, ReminderTiming.exact, zone), alarmClockTestId: 'lvtest|alarmClock|16|45'};
@@ -80,8 +86,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home: tabForTest('reminders', const {'trainingDaysPerWeek': 3, 'goals': []})));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.textContaining('TIMING EXPERIMENT'), findsOneWidget);
-    expect(find.text('YOUR OWN'), findsOneWidget);
+    expect(find.textContaining('Timing experiment'), findsOneWidget);
+    expect(find.text('Your own'), findsOneWidget);
     await tester.tap(find.text('Schedule test alarm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));

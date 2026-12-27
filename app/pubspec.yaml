@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.10+12
+version: 1.3.0+35
 
 environment:
   sdk: ^3.13.4
@@ -47,6 +47,13 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_secure_storage: ^11.2.0
   flutter_zxing: ^3.1.0
+  workmanager: ^0.10.10
+  share_plus: ^13.3.1
+  wakelock_plus: ^1.8.2
+  # Sign-up bot check (lib/captcha.dart): the check page's return link on Android and iOS, and the popup message in
+  # the web app. Both were already in the lockfile through supabase_flutter; same versions.
+  app_links: ^7.2.2
+  web: ^1.1.2
 dependency_overrides:
   flutter_local_notifications:
     path: third_party/flutter_local_notifications
@@ -90,10 +97,16 @@ flutter:
 
   assets:
     - assets/sounds/levlo_chime.wav
+    - assets/supplements.json
     - assets/fonts/PHOSPHOR-LICENSE
     - assets/licenses/react-native-body-highlighter-LICENSE
     - assets/licenses/zxing-cpp-LICENSE
     - assets/licenses/zint-LICENSE
+    - assets/licenses/Geist-OFL.txt
+    - assets/licenses/Unbounded-OFL.txt
+    - assets/licenses/NotoSerif-OFL.txt
+    # Fonts the app uses, bundled so the first launch needs no network (google_fonts reads assets/google_fonts first).
+    - assets/google_fonts/
     - assets/drawings/everkinetic/
     - assets/animations/cdc/
 
@@ -101,6 +114,9 @@ flutter:
     - family: PhosphorLight
       fonts:
         - asset: assets/fonts/Phosphor-Light.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

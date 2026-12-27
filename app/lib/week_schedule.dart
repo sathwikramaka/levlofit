@@ -137,6 +137,36 @@ List<Json> _arrange(List<int> days, List<Json> queue) {
   return best;
 }
 
+/// Every way to choose [n] weekdays (1 = Monday), each list sorted, in order.
+List<List<int>> _daySets(int n, [int from = 1, List<int> picked = const []]) =>
+    picked.length == n ? [picked] : [for (var d = from; d <= 7 - (n - picked.length) + 1; d++) ..._daySets(n, d + 1, [...picked, d])];
+
+/// The weekdays for a person who chose none (owner decision 2026-12-02). A session that is not hard (an easy run,
+/// mobility) can sit between hard ones, so a mixed week can have fewer back-to-back hard days than the usual
+/// [weekPattern] gives: a beginner's three strength days and one run fell on Thursday and Friday back to back, while
+/// Monday, Tuesday, Wednesday and Friday leave none. The pattern stays unless another set of days has strictly fewer such
+/// pairs (with the best order of the sessions on each); among the better sets the one nearest the pattern wins, then the
+/// earliest, so a plan moves as little as it can. A week of only hard sessions, or only light ones, keeps the pattern
+/// (the usual Monday, Tuesday, Thursday, Friday split): no light session can break the pairs up. Weekdays the person
+/// chose are never moved (see [trainingDaysFor]).
+List<int> _daysForQueue(List<Json> queue) {
+  final n = queue.length.clamp(1, 7);
+  final pattern = weekPattern[n]!;
+  final sessions = queue.take(n).toList();
+  if (sessions.every(_isHard) || !sessions.any(_isHard)) return pattern;
+  int cost(List<int> days) => _hardPairs(days, _arrange(days, sessions));
+  int distance(List<int> days) => [for (final (i, d) in days.indexed) (d - pattern[i]).abs()].fold(0, (a, b) => a + b);
+  var best = pattern, bestCost = cost(pattern);
+  for (final days in _daySets(n)) {
+    final c = cost(days);
+    if (c < bestCost || (c == bestCost && distance(days) < distance(best))) {
+      best = days;
+      bestCost = c;
+    }
+  }
+  return best;
+}
+
 /// Builds the week from a stored plan. [sessionMinutes] is the person's session length. [estimate] gives a main
 /// session's minutes (null when it cannot be estimated, such as a run); with both, add-on blocks are placed by time:
 /// on a training day with room, else as a short session of their own on a rest day that keeps recovery spacing, else
@@ -172,10 +202,10 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
   }
   // B6: the weekdays the person can train (plan.schedule.preferredDays, plan engine 3.4), else the usual pattern.
   final preferred = ((plan['schedule'] as Map?)?['preferredDays'] as List?)?.whereType<int>().toList() ?? const <int>[];
-  final dayList = trainingDaysFor(queue.length, preferred);
+  final dayList = preferred.any((d) => d >= 1 && d <= 7) ? trainingDaysFor(queue.length, preferred) : _daysForQueue(queue);
   if (preferred.isNotEmpty && queue.length > preferred.toSet().length) {
     notices.add('Your plan has ${queue.length} sessions but you chose ${preferred.toSet().length} ${preferred.toSet().length == 1 ? 'weekday' : 'weekdays'}, so some sessions are on other days. '
-        'Save your Protocol to rebuild the plan for your days.');
+        'Open Your plan and save it to rebuild it for your days.');
   }
   final placed = _arrange(dayList, queue.take(dayList.length).toList());
   final days = {for (final (i, d) in dayList.indexed) d: placed[i]};
@@ -230,12 +260,12 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
 
     final fitting = timed ? dayList.where(room).toList() : dayList;
     // A rest day can carry one block as its own session (5 min warm-up + the block); a hard block only where neither
-    // neighbour is a hard day, so the 48-hour spacing holds.
+    // neighbour is a hard day, so the 48-hour spacing holds. Never on a weekday the person said they cannot train.
     final restDays = !timed || fitting.isNotEmpty || addOnMinutes > sessionMinutes
         ? const <int>[]
         : [
             for (var d = 1; d <= 7; d++)
-              if (!days.containsKey(d) && !addOns.any((a) => a.day == d) && !(blockHard && (hardDay(d == 1 ? 7 : d - 1) || hardDay(d == 7 ? 1 : d + 1)))) d
+              if (!days.containsKey(d) && (preferred.isEmpty || preferred.contains(d)) && !addOns.any((a) => a.day == d) && !(blockHard && (hardDay(d == 1 ? 7 : d - 1) || hardDay(d == 7 ? 1 : d + 1)))) d
           ];
     if (restDays.isNotEmpty) {
       // Furthest from hard work first: a light block on the quietest rest day, ties to the earliest day.
@@ -256,6 +286,8 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
           ? 'a $addOnMinutes-minute add-on does not fit a $sessionMinutes-minute session of its own either'
           : days.length == 7
               ? 'there is no rest day to take it'
+              : preferred.isNotEmpty
+              ? 'it stays on the days you chose'
               : 'no rest day could take it without breaking recovery or doubling up';
     }
     used[day] = (used[day] ?? 0) + 1;
@@ -269,6 +301,16 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
     final total = (mainMinutes[d] ?? sessionMinutes!) + addOnMinutes * used[d]!;
     notices.add('${_dayNames[d - 1]}: the session with its add-on runs about $total min, over your $sessionMinutes-minute setting, '
         'because ${overDays[d]}. Accessory moves are left out first; the session shows what still fits.');
+  }
+  // Strength and a run on one day (hybrid training): lifting first. Eddens 2018 and Murlasits 2018 (about 10 trials each):
+  // lower-body strength gains were a little larger with strength before endurance; order made no difference to aerobic gains.
+  for (final a in addOns.where((a) => !a.standalone && days[a.day] != null)) {
+    // Blocks follow the day's main session, so the order is only ever as advised when the block is the run.
+    if (a.kind == 'endurance' && (days[a.day]!['kind'] ?? 'strength') == 'strength') notices.add('${_dayNames[a.day - 1]}: lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.');
+  }
+  // A running goal without a day of its own has no running plan (runGoal): say so, and what would give it one.
+  for (final a in addOns.where((a) => a.kind == 'endurance')) {
+    notices.add('${a.name}: $addOnMinutes easy minutes a week keep you used to it. Runs that build up week by week need a day of their own: add a training day in Your plan.');
   }
   for (final d in recoveryDays.keys.toList()..sort()) {
     notices.add('${_dayNames[d - 1]}: the ${recoveryDays[d]} add-on makes this a hard day next to another hard day, because no other day '
@@ -284,14 +326,79 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
   return (days: days, addOns: addOns, notices: notices);
 }
 
-/// Reminder sessions: each training weekday's session name, plus a rest day that carries an add-on session of its own.
-Map<int, String> reminderSessions(WeekPlan w) => {
-      for (final e in w.days.entries) e.key: (e.value['name'] ?? e.value['goal'] ?? 'Your session') as String,
-      for (final a in w.addOns)
-        if (a.standalone) a.day: '${a.name} add-on',
-    };
-
 /// One line per add-on, for the week header: "+20 min Strength on Tue", or "Strength, own 25-min session on Thu".
 String addOnLine(AddOn a) => a.standalone
     ? '${a.name}, own ${addOnMinutes + 5}-min session on ${_dayNames[a.day - 1]}'
     : '+$addOnMinutes min ${a.name} on ${_dayNames[a.day - 1]}';
+
+/// This week's strength and running against the plan, for a plan that has both (hybrid training, owner decision
+/// 2026-12-02); null otherwise. [logs] are the week's workout logs: the goal id and, when known, the minutes.
+/// Strength planned counts the engine's extra strength sessions; a log whose goal is not in the plan counts as strength.
+typedef HybridBalance = ({int strengthDone, int strengthPlanned, int runDone, int runPlanned, int runMinutes});
+/// [days] (the week's planned weekdays, as [weekPlan] gives them), [monday] and [since] (the day the account was created)
+/// let the first week count only the planned days from sign-up on ([firstWeekTarget]).
+HybridBalance? hybridBalance(Json plan, Iterable<({String goal, int? minutes})> logs, {Map<int, Json>? days, DateTime? monday, DateTime? since}) {
+  final goals = ((plan['goals'] as List?) ?? const []).cast<Json>().where((g) => g['status'] != 'queued').toList();
+  int planned(String kind) => goals.where((g) => goalKind(g) == kind).fold(0, (n, g) => n + ((g['sessionsPerWeek'] as int?) ?? 0));
+  final runPlanned = planned('endurance');
+  final strengthPlanned = planned('strength') + ((plan['extraStrengthSessions'] as int?) ?? 0);
+  if (runPlanned == 0 || strengthPlanned == 0) return null;
+  final kindOf = {for (final g in goals) g['goal']: goalKind(g)};
+  var strength = 0, runs = 0, minutes = 0;
+  for (final l in logs) {
+    if ((kindOf[l.goal] ?? 'strength') == 'endurance') {
+      runs++;
+      minutes += l.minutes ?? 0;
+    } else if ((kindOf[l.goal] ?? 'strength') == 'strength') {
+      strength++;
+    }
+  }
+  if (days != null && monday != null) {
+    Iterable<int> daysOf(String kind) => [for (final e in days.entries) if (goalKind(e.value) == kind) e.key];
+    return (
+      strengthDone: strength,
+      strengthPlanned: firstWeekTarget(strengthPlanned, strength, daysOf('strength'), monday, since),
+      runDone: runs,
+      runPlanned: firstWeekTarget(runPlanned, runs, daysOf('endurance'), monday, since),
+      runMinutes: minutes,
+    );
+  }
+  return (strengthDone: strength, strengthPlanned: strengthPlanned, runDone: runs, runPlanned: runPlanned, runMinutes: minutes);
+}
+
+/// A week's session target in the week the account was created: only the planned days from sign-up on count, so a Thursday
+/// sign-up is not shown "0 of 3" for sessions that fell on Monday to Wednesday. [target] is the weekly target, [done] what is
+/// logged this week, [plannedWeekdays] the weekdays the plan trains (1 = Monday), [monday] this week's Monday and [since]
+/// the day the account was created (null when unknown). Unchanged for any other week. Never below what is already done
+/// (a session on an unplanned day counts) and never below 1 (any day still counts).
+int firstWeekTarget(int target, int done, Iterable<int> plannedWeekdays, DateTime monday, DateTime? since) {
+  if (since == null || !since.isAfter(monday)) return target;
+  final ahead = plannedWeekdays.where((d) => !DateTime(monday.year, monday.month, monday.day + d - 1).isBefore(since)).length;
+  final capped = ahead > done ? ahead : done;
+  return (capped < target ? capped : target).clamp(1, 7);
+}
+
+/// The week's sessions in words, for Today, Train and the home screen widget. Before the first one: what is planned, no zero.
+String weekSessions(int done, int target) => '${done == 0 ? '' : '$done of '}$target ${target == 1 ? 'session' : 'sessions'}${done == 0 ? ' planned' : ''}';
+
+/// A plan goal's session kind. Plans from before the engine stored a kind: Running is endurance, anything else strength
+/// (strength is also what the rest of the app assumes for a missing kind).
+String goalKind(Json g) => (g['kind'] as String?) ?? (g['goal'] == 'running' ? 'endurance' : 'strength');
+
+/// One word for a session kind, for the hybrid week strip: Lift, Run, Flex (mobility) or Mix (circuits and skill).
+String kindWord(String? kind) => switch (kind) { 'endurance' => 'Run', 'mobility' => 'Flex', 'hybrid' || 'skill' => 'Mix', _ => 'Lift' };
+
+/// What the Hybrid training section offers a plan that does not yet train strength and running together: the button's
+/// label and the goal ids to open Edit goals with (the person's goals first, main goal first, so nothing is dropped
+/// unless it is the Strength + running preset on a plan with neither). Null when the plan already has both kinds of
+/// goal, or has six goals and no room (MAX_GOALS in the plan engine).
+({String label, List<String> goals})? hybridSwitch(Json plan) {
+  final goals = ((plan['goals'] as List?) ?? const []).cast<Json>();
+  final ids = [for (final g in goals) g['goal'] as String];
+  final kinds = {for (final g in goals) goalKind(g)};
+  final run = kinds.contains('endurance'), lift = kinds.contains('strength');
+  if (run && lift) return null;
+  if (!run && !lift) return (label: 'Switch to Strength + running', goals: const ['strength', 'running']);
+  if (ids.length >= 6) return null;
+  return run ? (label: 'Add strength to my plan', goals: [...ids, 'strength']) : (label: 'Add running to my plan', goals: [...ids, 'running']);
+}

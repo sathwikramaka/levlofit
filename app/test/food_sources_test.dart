@@ -60,7 +60,7 @@ void main() {
   });
 
   test('no screen hard-codes the IFCT credit any more', () {
-    for (final f in ['dashboard.dart', 'dashboard_menu.dart', 'dashboard_tabs.dart', 'food_diary.dart']) {
+    for (final f in ['dashboard.dart', 'dashboard_menu.dart', 'dashboard_diet.dart', 'dashboard_calendar.dart', 'dashboard_progress.dart', 'dashboard_tabs.dart', 'food_diary.dart']) {
       final src = File('lib/$f').readAsLinesSync().where((l) => !l.trimLeft().startsWith('//'));
       expect(src.where((l) => l.contains("'") && l.contains('IFCT 2017') && !l.contains('foodSourceCredits') && !l.contains("'ifct2017':")), isEmpty, reason: f);
     }

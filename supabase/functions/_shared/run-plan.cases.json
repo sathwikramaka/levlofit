@@ -1,0 +1,23 @@
+{
+  "from": "2026-12-27",
+  "steps": [[60,120,7],[90,120,6],[120,120,6],[180,120,5],[240,120,5],[300,120,4],[480,120,3],[720,60,2],[1200,0,1],[1500,0,1],[1800,0,1]],
+  "longest": [30,33,36,39,42,46,50,55,60],
+  "cases": [
+    {"name":"a new runner starts at 1 minute run, 2 minutes walk","level":0,"perWeek":3,"minutes":45,"today":"2027-01-04","runs":[],"step":0,"done":0,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"},
+    {"name":"three runs in one week move up the week after","level":0,"perWeek":3,"minutes":45,"today":"2027-01-11","runs":[["2027-01-04",5],["2027-01-06",5],["2027-01-08",6]],"step":1,"done":0,"words":"Run 90 seconds, walk 2 minutes, 6 times, at an easy pace you can talk at"},
+    {"name":"not before a week has passed","level":0,"perWeek":3,"minutes":45,"today":"2027-01-09","runs":[["2027-01-04",5],["2027-01-06",5],["2027-01-08",6]],"step":0,"done":3,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"},
+    {"name":"one run a week moves up every second week","level":0,"perWeek":1,"minutes":45,"today":"2027-01-18","runs":[["2027-01-04",5],["2027-01-11",5]],"step":1,"done":0,"words":"Run 90 seconds, walk 2 minutes, 6 times, at an easy pace you can talk at"},
+    {"name":"a hard run does not count","level":0,"perWeek":2,"minutes":45,"today":"2027-01-12","runs":[["2027-01-04",5],["2027-01-07",9]],"step":0,"done":1,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"},
+    {"name":"two hard runs in a row go one step back","level":1,"perWeek":2,"minutes":45,"today":"2027-01-08","runs":[["2027-01-04",8],["2027-01-07",9]],"step":2,"done":0,"words":"Run 2 minutes, walk 2 minutes, 6 times, at an easy pace you can talk at"},
+    {"name":"a run that pain stopped goes one step back","level":1,"perWeek":2,"minutes":45,"today":"2027-01-05","runs":[["2027-01-04",5,true]],"step":2,"done":0,"words":"Run 2 minutes, walk 2 minutes, 6 times, at an easy pace you can talk at"},
+    {"name":"three weeks away go three steps back","level":2,"perWeek":3,"minutes":45,"today":"2027-01-25","runs":[["2027-01-04",5]],"step":7,"done":0,"words":"Run 12 minutes, walk 1 minute, 2 times, at an easy pace you can talk at"},
+    {"name":"past 30 minutes only the last run of the week is longer","level":2,"perWeek":3,"minutes":60,"today":"2027-01-15","runs":[["2027-01-04",5],["2027-01-06",5],["2027-01-08",5],["2027-01-11",5],["2027-01-13",5]],"step":11,"done":2,"words":"Run 33 minutes without stopping, at an easy pace you can talk at"},
+    {"name":"the other runs stay at 30 minutes","level":2,"perWeek":3,"minutes":60,"today":"2027-01-13","runs":[["2027-01-04",5],["2027-01-06",5],["2027-01-08",5],["2027-01-11",5]],"step":11,"done":1,"words":"Run 30 minutes without stopping, at an easy pace you can talk at"},
+    {"name":"a 30 minute setting holds at 30 minutes","level":2,"perWeek":2,"minutes":30,"today":"2027-01-18","runs":[["2027-01-04",5],["2027-01-07",5],["2027-01-11",5],["2027-01-14",5]],"step":10,"done":0,"words":"Run 30 minutes without stopping, at an easy pace you can talk at"},
+    {"name":"a doctor's hold or a pregnancy never moves up","level":0,"perWeek":2,"minutes":45,"held":true,"today":"2027-01-18","runs":[["2027-01-04",5],["2027-01-07",5],["2027-01-11",5]],"step":0,"done":0,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"},
+    {"name":"runs from before this plan do not move anyone up","level":0,"perWeek":2,"minutes":45,"today":"2026-12-28","runs":[["2026-12-10",5],["2026-12-14",5],["2026-12-20",5]],"step":0,"done":0,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"},
+    {"name":"a run that was cut short does not count and is no step back","level":0,"perWeek":2,"minutes":45,"today":"2027-01-12","runs":[["2027-01-04",5],["2027-01-07",5,false,true]],"step":0,"done":1,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"},
+    {"name":"short runs keep the place through a busy month","level":1,"perWeek":2,"minutes":45,"today":"2027-02-01","runs":[["2027-01-04",5],["2027-01-14",4,false,true],["2027-01-24",4,false,true]],"step":3,"done":1,"words":"Run 3 minutes, walk 2 minutes, 5 times, at an easy pace you can talk at"},
+    {"name":"a run dated tomorrow waits until tomorrow","level":0,"perWeek":2,"minutes":45,"today":"2027-01-06","runs":[["2027-01-04",5],["2027-01-07",5]],"step":0,"done":1,"words":"Run 1 minute, walk 2 minutes, 7 times, at an easy pace you can talk at"}
+  ]
+}

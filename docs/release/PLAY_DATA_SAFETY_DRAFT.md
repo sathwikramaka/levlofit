@@ -5,6 +5,24 @@ current code and the privacy text in website/src/app/privacy/page.tsx (dated 13 
 the Levlofit AI paragraphs). Every answer below must be re-checked against the deployed app and the reviewed policy
 before it is entered in Play Console (RELEASE_READINESS_AUDIT.md R6, R10).
 
+## Checked against the app on 2026-12-25 (this wins where older lines below differ)
+
+Read from the release-signed test file of version 1.2.3 and the code on `levlo/app-redesign`.
+
+- **Steps:** the build has Health Connect (`health.READ_STEPS`, minSdk 26). The [HC] rows below apply and the form needs the Health
+  Connect declaration (Steps, read).
+- **Camera:** `CAMERA` is asked for when a barcode is scanned; the picture stays on the phone, only the number is looked up.
+- **Messages from the coach** come through a background check on the phone (`workmanager`), not a push service. No Firebase.
+- **Exercise animations are loaded from ExerciseDB (AscendAPI) in every build**, so its servers may get the IP address. The privacy
+  page and the app say so, and must keep saying so.
+- **`REQUEST_INSTALL_PACKAGES`** is there because the app updates itself from the website. Google Play does not accept an app that
+  updates itself outside Play: a Play build must leave out this permission and the updater. Not built; needed only if the app goes on Play. **Built 2026-12-27:** `tools/build_play.sh`
+  makes that build and stops when the permission or the updater is still in it (`PLAY_RELEASE.md`).
+- **Kept on the phone until sent (2026-12-27):** workouts with their sets, effort and pain, check-ins, planned meals, water and ticks wait in
+  the encrypted store when there is no connection, then go to the account. No new kind of data and no new receiver.
+- **Backup AI:** the privacy page and the app's policy on the branch name Cloudflare. They are not live yet, so the backup stays off.
+- Still no analytics, crash report, advertising or payment library.
+
 ## Evidence used
 
 - app/pubspec.yaml dependencies: supabase_flutter, google_fonts, flutter_svg, http, image_picker,
@@ -52,9 +70,8 @@ before it is entered in Play Console (RELEASE_READINESS_AUDIT.md R6, R10).
 Data kept only on the device (theme choice, cookie notice, dashboard layout, reminder schedules in the OS) is not
 "collected" under Play's definition: confirm with the reviewer.
 
-Third-party requests that expose the IP address: Google Fonts (font download). Since 2026-10-24 release builds make no
-ExerciseDB request (licensed-content mode; only debug and profile builds load its animations). The privacy text still
-names ExerciseDB and should drop it once the reviewer confirms. Whether Google Fonts needs a data-safety entry is a
+Third-party requests that expose the IP address: Google Fonts (font download). ExerciseDB (exercise
+animations, in every build since 2026-10-27; named in the privacy text). Whether Google Fonts needs a data-safety entry is a
 reviewer question.
 
 ## Store listing draft (facts only; marketing copy is the owner's)
@@ -77,6 +94,9 @@ reviewer question.
 5. Health Connect / step counter (area 16): code complete behind a build flag; a flagged build needs the owner's
    approval, the [HC] rows above, a Health Connect declaration (data type: Steps, read) and the privacy policy link
    Health Connect shows (docs/operations/STEP_COUNTER_DEVICE_CHECKLIST.md item 10).
-5a. A second AI provider (LLM_FALLBACK_*) would be another service provider receiving the same chat context; name it
-   in the privacy text first (REVIEW GATE) and in this form.
+5a. Backup AI providers (LLM_FALLBACK_*, LLM_FALLBACK2_*) are further service providers. Built 2026-12-24, **not switched on**:
+   Cloudflare Workers AI and, optionally, OpenRouter with its host. When Groq's free limit is spent they would get exactly
+   what Groq gets: the chat context and, in the level check, age, sex, height and weight. Never the body check photo. No
+   new data type, so the table above stays; the service provider answer must name them. Order: live privacy page and app
+   policy, this form, and only then LLM_DATA_APPROVED.
 6. Content rating questionnaire, target audience and news-app declarations: owner, in Play Console.

@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import 'captcha.dart';
 import 'dashboard.dart' show showPrivacyPolicy;
 import 'icons.dart';
 import 'main.dart';
@@ -32,6 +33,10 @@ const _googleG =
 /// Mobile scheme is registered in AndroidManifest.xml and ios/Runner/Info.plist.
 /// On the web the app lives under the website's /app/ path, so the page's own path is kept (query and hash dropped).
 String get authRedirect => kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : 'com.levlofit.app://login-callback';
+
+/// What the sign-in screen says for a failure: the server's own message for a refusal, a plain offline line for anything else.
+@visibleForTesting
+String authError(Object e) => _authError(e);
 
 String _authError(Object e) => switch (e) {
   AuthRetryableFetchException() => _offline, // never show the raw client error or endpoint
@@ -68,7 +73,13 @@ Widget _passwordField({
 );
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.captchaCheck = askCaptchaToken, this.startWithSignUp = false});
+
+  /// Shows the bot check and returns its token (captcha.dart); tests pass their own.
+  final Future<String?> Function(BuildContext context) captchaCheck;
+
+  /// Opens on "Create your account": main.dart passes true on a phone that has never been signed in.
+  final bool startWithSignUp;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -79,7 +90,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
-  bool _signUp = false;
+  late bool _signUp = widget.startWithSignUp;
   bool _hidden = true;
   bool _busy = false;
   String? _error;
@@ -88,6 +99,11 @@ class _AuthScreenState extends State<AuthScreen> {
   // The Google button is always shown. The settings check records whether the server has the provider on
   // (null = unknown, e.g. offline); when it is off, a tap explains instead of opening a raw error page.
   bool? _googleOn;
+  // Bot check (captcha.dart): only once Supabase asks for it.
+  final _captcha = CaptchaGuard();
+
+  /// Runs a protected auth request through the bot check.
+  Future<T> _checked<T>(Future<T> Function(String? token) call) => _captcha.run(call, () => widget.captchaCheck(context));
 
   @override
   void initState() {
@@ -138,17 +154,17 @@ class _AuthScreenState extends State<AuthScreen> {
     final email = _email.text.trim();
     await _run(() async {
       if (_signUp) {
-        final res = await supabase.auth.signUp(email: email, password: _password.text, emailRedirectTo: authRedirect);
+        final res = await _checked((t) => supabase.auth.signUp(email: email, password: _password.text, emailRedirectTo: authRedirect, captchaToken: t));
         // No session means the project requires email confirmation first.
         if (res.session == null) _awaitCode(OtpType.signup);
         return;
       }
       try {
-        await supabase.auth.signInWithPassword(email: email, password: _password.text);
+        await _checked((t) => supabase.auth.signInWithPassword(email: email, password: _password.text, captchaToken: t));
       } on AuthException catch (e) {
         if (e.code != ErrorCode.emailNotConfirmed.code) rethrow;
         // Signed up earlier but never confirmed: send a fresh code.
-        await supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect);
+        await _checked((t) => supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect, captchaToken: t));
         _awaitCode(OtpType.signup);
       }
     });
@@ -171,7 +187,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
     await _run(() async {
-      await supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect);
+      await _checked((t) => supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect, captchaToken: t));
       _awaitCode(OtpType.recovery);
     });
   }
@@ -194,9 +210,9 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _resend() => _run(() async {
     final email = _email.text.trim();
     if (_awaiting == OtpType.recovery) {
-      await supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect);
+      await _checked((t) => supabase.auth.resetPasswordForEmail(email, redirectTo: authRedirect, captchaToken: t));
     } else {
-      await supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect);
+      await _checked((t) => supabase.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: authRedirect, captchaToken: t));
     }
     _notice = 'New code sent. Codes expire after an hour.';
   });
@@ -261,6 +277,11 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _swap() => setState(() {
+        _signUp = !_signUp;
+        _error = null;
+      });
+
   Widget _formView(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return AutofillGroup(
@@ -270,15 +291,35 @@ class _AuthScreenState extends State<AuthScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: staggered([
-            const Align(alignment: Alignment.centerLeft, child: LevloWordmark()),
-            const SizedBox(height: 48),
-            Text(_signUp ? 'Create your account' : 'Welcome back', style: t.headlineMedium),
-            const SizedBox(height: 8),
-            Text(
-              _signUp ? 'Your coach asks a few questions, then builds your plan.' : 'Sign in to pick up where you left off.',
-              style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 32),
+            Row(children: [
+              const Expanded(child: Align(alignment: Alignment.centerLeft, child: LevloWordmark())),
+              // Someone with an account finds the way in without scrolling past the form.
+              if (_signUp) TextButton(onPressed: _busy ? null : _swap, child: const Text('Sign in')),
+            ]),
+            SizedBox(height: _signUp ? 28 : 48),
+            // How working together goes, before anyone is asked for an address (docs/design/COACH_JOURNEY_2027.md).
+            if (_signUp) ...[
+              Text('Meet your coach', style: t.headlineMedium),
+              const SizedBox(height: 14),
+              for (final (what, how) in const [
+                ('Asks', 'about your goal, your week, your health and your food.'),
+                ('Plans', 'your training and your meals around the answers.'),
+                ('Stays', 'with you: one thing to do each day, and a look back at your week.'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text.rich(TextSpan(children: [TextSpan(text: '$what ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: how)]), style: t.bodyLarge),
+                ),
+              Text('It is an AI, and it sends you to a doctor when a doctor should decide.', style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 28),
+              Text('Create your account', style: t.titleLarge),
+              const SizedBox(height: 14),
+            ] else ...[
+              Text('Welcome back', style: t.headlineMedium),
+              const SizedBox(height: 8),
+              Text('Sign in to pick up where you left off.', style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 32),
+            ],
             ...[
               OutlinedButton(
                 onPressed: _busy ? null : _google,
@@ -287,7 +328,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     SvgPicture.string(_googleG, width: 18, height: 18),
                     const SizedBox(width: 12),
-                    const Text('Continue with Google'),
+                    // Wraps instead of overflowing at 200% text on a 320 dp phone (auth_screen_test.dart).
+                    const Flexible(child: Text('Continue with Google', textAlign: TextAlign.center)),
                   ],
                 ),
               ),
@@ -297,7 +339,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Expanded(child: Divider()),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('OR USE EMAIL', style: monoLabel(context)),
+                    child: Text('Or use email', style: monoLabel(context)),
                   ),
                   const Expanded(child: Divider()),
                 ],
@@ -339,12 +381,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                      _signUp = !_signUp;
-                      _error = null;
-                    }),
+              onPressed: _busy ? null : _swap,
               child: Text(_signUp ? 'I already have an account' : 'New to Levlofit? Create an account'),
             ),
             // DPDP Act notice before consent: the policy is readable before an account exists.

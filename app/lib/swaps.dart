@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'food_diary.dart' show isoDay;
+import 'game.dart' show bumpGame;
 import 'main.dart';
-import 'theme.dart';
+import 'supplement_guide.dart' show suppGuide;
 
 typedef SwapProposal = ({int id, String day, String fromId, String fromName, String toId, String toName});
 
@@ -79,7 +80,7 @@ final SwapApi supabaseSwaps = (
   // Today on this phone: the diary day the person sees.
   logMeal: (m) => supabase.from('food_log').insert([
         for (final i in m.items) {'day': isoDay(DateTime.now()), 'meal': m.meal, 'food_code': i.code, 'grams': i.grams},
-      ]),
+      ]).then((_) => bumpGame()),
 );
 
 /// A meal the coach proposes from the person's own diary foods (batch 3d), checked by the server; nothing is
@@ -111,7 +112,7 @@ class MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final meal = '${proposal.meal[0].toUpperCase()}${proposal.meal.substring(1)}';
     return _ActionCard(
-      label: 'LOG THIS MEAL?',
+      label: 'Log this meal?',
       line: '$meal: ${proposal.items.map((i) => '${i.name} ${_grams(i.grams)}').join(', ')}',
       note: 'Amounts are estimates: change them in your food diary any time.',
       confirmText: 'Log it',
@@ -154,8 +155,9 @@ class SwapCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _ActionCard(
         key: ValueKey('swap-${proposal.id}'),
-        label: "SWAP TODAY'S MOVE?",
-        line: '${proposal.fromName} → ${proposal.toName}',
+        label: "Swap today's move?",
+        was: proposal.fromName,
+        line: proposal.toName,
         note: 'Checked against your equipment and injury notes. Stop any move that hurts.',
         confirmText: 'Swap',
         doneText: "Swapped. Today's session now has ${proposal.toName}.",
@@ -190,12 +192,32 @@ PlanChangeProposal? planChangeFromJson(Object? j) {
   );
 }
 
-const planFieldNames = {'weight_goal': 'Body goal', 'diet_pace': 'Pace', 'days_per_week': 'Training days a week'};
-const _planValueNames = {
-  'cut': 'Cut (lose fat)', 'bulk': 'Bulk (gain muscle)', 'recomp': 'Recomposition', 'maintain': 'Maintain', 'general': 'General fitness',
-  'easy': 'Easy', 'balanced': 'Balanced', 'hard': 'Hard',
+const planFieldNames = {
+  'weight_goal': 'Body goal', 'diet_pace': 'Pace', 'days_per_week': 'Training days a week', 'session_minutes': 'Minutes a session',
+  'equipment': 'Equipment', 'daily_activity': 'Daily activity', 'diet_type': 'Diet', 'training_time': 'When you train',
+  'budget_tier': 'Food budget', 'cook_time': 'Cooking time', 'water_target_ml': 'Daily water target', 'protein_powder': 'Protein powder',
+  'supplement_add': 'Add supplement', 'supplement_remove': 'Remove supplement',
 };
-String planValueName(String field, String? v) => v == null ? 'not set' : field == 'days_per_week' ? '$v ${v == '1' ? 'day' : 'days'}' : _planValueNames[v] ?? v;
+const _planValueNames = {
+  'cut': 'Cut (lose fat)', 'bulk': 'Bulk (gain muscle)', 'gain': 'Gain weight', 'recomp': 'Recomposition', 'maintain': 'Maintain', 'general': 'General fitness',
+  'easy': 'Easy', 'balanced': 'Balanced', 'hard': 'Hard',
+  'none': 'None', 'home': 'Home dumbbells', 'gym': 'Gym',
+  'sedentary': 'Mostly sitting', 'light': 'Light', 'active': 'On my feet', 'very_active': 'Very active',
+  'vegan': 'Vegan', 'vegetarian': 'Vegetarian', 'eggitarian': 'Eggitarian', 'non_vegetarian': 'Non-veg',
+  'early_morning': 'Early morning', 'morning': 'Morning', 'midday': 'Midday', 'evening': 'Evening', 'night': 'Night', 'varies': 'It varies',
+  'low': 'Under Rs 4,500 a month', 'medium': 'Rs 4,500 to 9,000 a month', 'high': 'Over Rs 9,000 a month',
+  'plenty': 'I can plan ahead', 'short': 'About 30 minutes', 'minimal': 'Under 10 minutes', 'auto': 'Auto',
+  'whey': 'Whey', 'plant': 'Plant', 'yeast': 'Yeast', 'soy': 'Soy', 'pea': 'Pea', 'egg': 'Egg white',
+};
+String planValueName(String field, String? v) => v == null
+    ? (field == 'protein_powder' ? 'by your diet' : 'not set')
+    : switch (field) {
+        'days_per_week' => '$v ${v == '1' ? 'day' : 'days'}',
+        'session_minutes' => '$v min',
+        'water_target_ml' => v == 'auto' ? 'Auto' : '$v ml',
+        'supplement_add' || 'supplement_remove' => suppGuide.items.where((s) => s.id == v).firstOrNull?.name ?? v.replaceAll('_', ' '),
+        _ => _planValueNames[v] ?? v,
+      };
 
 /// Confirms on the server (which checks it again and writes the setting), then rebuilds the plan with generate-plan
 /// and refreshes the app. Null when done, else the reason to show.
@@ -210,7 +232,7 @@ Future<String?> confirmPlanChangeOnServer(int id) async {
     await supabase.functions.invoke('generate-plan');
   } catch (_) {
     swapsChanged.value++;
-    return 'Your setting is saved, but the plan could not be rebuilt. Open Protocol and save to rebuild it.';
+    return 'Your setting is saved, but the plan could not be rebuilt. Open Your plan and save to rebuild it.';
   }
   swapsChanged.value++;
   return null;
@@ -230,11 +252,12 @@ class PlanChangeCard extends StatelessWidget {
       if (p.energyKcal != null) '${p.energyKcal} kcal a day',
       if (p.proteinG != null) '${p.proteinG} g protein a day',
       if (p.trainingDays != null) '${p.trainingDays} training days a week',
-    ].join(' · ');
+    ].join(', ');
     return _ActionCard(
       key: ValueKey('plan-change-${p.id}'),
-      label: 'CHANGE YOUR PLAN?',
-      line: '${planFieldNames[p.field]}: ${planValueName(p.field, p.from)} → ${planValueName(p.field, p.value)}',
+      label: 'Change your plan?',
+      was: p.field.startsWith('supplement_') ? null : '${planFieldNames[p.field]}: ${planValueName(p.field, p.from)}',
+      line: '${planFieldNames[p.field]}: ${planValueName(p.field, p.value)}',
       note: '${numbers.isEmpty ? '' : 'New plan: $numbers, worked out by the plan engine. '}Your plan is rebuilt only if you tap Change plan.',
       confirmText: 'Change plan',
       doneText: 'Done. Your plan is rebuilt.',
@@ -259,7 +282,7 @@ class LighterCard extends StatelessWidget {
   Widget build(BuildContext context) => proposal.kind == 'move'
       ? _ActionCard(
           key: ValueKey('change-${proposal.id}'),
-          label: "MOVE TODAY'S SESSION?",
+          label: "Move today's session?",
           line: 'Train on ${weekdayName(proposal.toDay!)} instead; today becomes a rest day.',
           note: 'Only this week changes. Your reminders keep the usual days.',
           confirmText: 'Move',
@@ -269,7 +292,7 @@ class LighterCard extends StatelessWidget {
         )
       : _ActionCard(
           key: ValueKey('change-${proposal.id}'),
-          label: 'MAKE TODAY LIGHTER?',
+          label: 'Make today lighter?',
           line: 'One set fewer on each move, 3 or more reps in reserve.',
           note: 'Pain, dizziness or feeling ill: rest instead and see a doctor.',
           confirmText: 'Make it lighter',
@@ -303,6 +326,7 @@ class _ActionCard extends StatefulWidget {
   const _ActionCard({
     super.key,
     required this.label,
+    this.was,
     required this.line,
     required this.note,
     required this.confirmText,
@@ -311,6 +335,7 @@ class _ActionCard extends StatefulWidget {
     required this.onDismiss,
   });
   final String label, line, note, confirmText, doneText;
+  final String? was; // what it replaces, where the change swaps one thing for another
   final Future<String?> Function() onConfirm; // null when done, else the reason to show
   final Future<void> Function() onDismiss;
 
@@ -348,26 +373,46 @@ class _ActionCardState extends State<_ActionCard> {
     if (mounted) setState(() => (_busy = false, _outcome = 'Kept as planned.'));
   }
 
+  Widget _row(BuildContext context, String label, String text, {bool old = false}) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final body = Theme.of(context).textTheme.bodyLarge;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ConstrainedBox(constraints: const BoxConstraints(minWidth: 48), child: Padding(padding: const EdgeInsets.only(right: 10), child: Text(label, style: body?.copyWith(color: muted)))),
+        Expanded(child: Text(text, style: old ? body?.copyWith(color: muted, decoration: TextDecoration.lineThrough) : body?.copyWith(fontWeight: FontWeight.w700))),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-      decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8, bottom: 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      decoration: BoxDecoration(color: scheme.surface, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(widget.label, style: monoLabel(context)),
-        const SizedBox(height: 4),
-        Text(widget.line, style: t.bodyMedium),
+        Text(widget.label, style: t.titleMedium),
+        const SizedBox(height: 8),
+        if (widget.was case final was?) ...[
+          _row(context, 'Was', was, old: true),
+          _row(context, 'Now', widget.line),
+        ] else
+          Text(widget.line, style: t.bodyLarge),
         Padding(padding: const EdgeInsets.only(top: 4), child: Text(widget.note, style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant))),
         if (_outcome case final done?)
           Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(done, style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant)))
         else
-          Wrap(spacing: 4, children: [
-            TextButton(onPressed: _busy ? null : _confirm, child: Text(widget.confirmText)),
-            TextButton(onPressed: _busy ? null : _notNow, child: const Text('Not now')),
-          ]),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              FilledButton(onPressed: _busy ? null : _confirm, child: Text(widget.confirmText)),
+              TextButton(onPressed: _busy ? null : _notNow, child: const Text('Not now')),
+            ]),
+          ),
       ]),
     );
   }

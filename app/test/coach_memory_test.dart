@@ -56,9 +56,9 @@ void main() {
   testWidgets('memory sheet: confirmed and waiting facts are shown apart, with what each means', (tester) async {
     final f = fake([mornings, knee]);
     await sheet(tester, f.api);
-    expect(find.text('REMEMBERED'), findsOneWidget);
-    expect(find.text('WAITING FOR YOUR OK'), findsOneWidget);
-    expect(find.textContaining('Only you can see these'), findsOneWidget);
+    expect(find.text('Remembered'), findsOneWidget);
+    expect(find.text('Waiting for your OK'), findsOneWidget);
+    expect(find.textContaining('Only you can see it'), findsOneWidget);
     expect(find.textContaining('Not used until you confirm'), findsOneWidget);
     expect(find.textContaining('confirmed facts go to our AI provider'), findsOneWidget);
     expect(find.textContaining('an injury fact only when you ask about training, movement or pain'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('fact-7')), matching: find.byTooltip('Remember this')));
     await tester.pumpAndSettle();
     expect(f.calls, contains('confirm 7'));
-    expect(find.text('WAITING FOR YOUR OK'), findsNothing);
+    expect(find.text('Waiting for your OK'), findsNothing);
     expect(f.rows.every((r) => r.confirmed), isTrue);
   });
 
@@ -155,7 +155,7 @@ void main() {
 
   testWidgets('chat: a suggested fact is asked about, not saved, until the person taps Remember', (tester) async {
     final f = await chatWithSuggestion(tester);
-    expect(find.text('REMEMBER THIS? · INJURY'), findsOneWidget);
+    expect(find.text('Remember this?'), findsOneWidget);
     expect(find.textContaining('it is sent to our AI provider when you ask about training'), findsOneWidget, reason: 'an injury suggestion says where it goes');
     expect(f.calls.where((c) => c.startsWith('confirm')), isEmpty, reason: 'nothing is confirmed by the reply itself');
     await tester.tap(find.text('Remember'));

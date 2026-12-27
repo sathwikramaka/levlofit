@@ -7,9 +7,8 @@
 #              and a strict typecheck of the modules that do not depend on Deno
 #   deno       Deno 2 typecheck and lint of the Edge Function entry points, plus a runtime smoke test (no network
 #              beyond 127.0.0.1, dummy values only)
-#   handbook   evidence-register tests, register + retrieval-passage freshness, that the committed Handbook
-#              migration is exactly what data/build_handbook.py generates, the v4 draft book tests, and that the
-#              food micronutrient migration matches data/build_food_micros.py
+#   handbook   evidence-register tests, register + retrieval-passage freshness for the Handbook book
+#              (data/handbook_book), and that the food micronutrient migration matches data/build_food_micros.py
 #   database   local Supabase stack on the runner (Docker), every migration applied from scratch, pgTAP tests
 #
 # Not run here, on purpose:
@@ -117,13 +116,21 @@ jobs:
             supabase/functions/_shared/body-check.test.ts \
             supabase/functions/_shared/llm.test.ts \
             supabase/functions/_shared/handbook.test.ts \
+            supabase/functions/_shared/research-assess.test.ts \
             supabase/functions/_shared/rate.test.ts \
+            supabase/functions/_shared/checkins.test.ts supabase/functions/_shared/reviews.test.ts supabase/functions/_shared/run-plan.test.ts \
+            supabase/functions/_shared/websearch.test.ts \
+            supabase/functions/_shared/site-answers.test.ts \
+            supabase/functions/_shared/moments.test.ts supabase/functions/_shared/day-plan.test.ts \
             supabase/functions/coach-chat/coach-chat.test.ts \
             supabase/functions/delete-account/delete-account.test.ts \
             supabase/functions/send-feedback/send-feedback.test.ts \
             supabase/functions/generate-plan/generate-plan.test.ts \
             supabase/functions/_eval/eval.test.ts \
-            tools/release_docs.test.mjs
+            supabase/functions/_eval/history.test.ts \
+            supabase/functions/_eval/bank-off.test.ts \
+            tools/release_docs.test.mjs \
+            tools/next_version.test.mjs
       - name: AI evaluation (scripted provider, offline; exits 1 on any strict failure)
         run: node supabase/functions/_eval/run.ts
       - name: Strict typecheck of modules that run without Deno
@@ -151,7 +158,7 @@ jobs:
       - name: Typecheck entry points
         run: deno check --lock=_test/deno.lock --frozen coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts
       - name: Lint entry points and shared modules
-        run: deno lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _test/deno-smoke.ts
+        run: deno lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/health.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/food-facts.ts _shared/red-flags.ts _shared/checkins.ts _shared/talk.ts _shared/reviews.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts
       - name: Runtime smoke test (dummy values, network limited to 127.0.0.1)
         run: deno run --lock=_test/deno.lock --frozen --allow-env --allow-read --allow-net=127.0.0.1 _test/deno-smoke.ts
 
@@ -170,14 +177,10 @@ jobs:
         run: python -I data/evidence/test_extract_claims.py -v
       - name: USDA FoodData Central builder tests (synthetic rows; the real import needs the owner-approved download)
         run: python -I data/fdc/test_build_foods_fdc.py -v
-      - name: Register and retrieval passages are in sync with the Handbook
-        run: python -I data/evidence/extract_claims.py --check
-      - name: Committed Handbook migration matches the builder
-        run: |
-          python -I data/build_handbook.py
-          git diff --exit-code -- supabase/migrations/20261007400000_handbook_v3.sql
-      - name: Handbook v4 draft book tests
-        run: python -I data/handbook_v4/test_book.py
+      - name: Levlofit home-recipe builder tests (synthetic rows; the real build needs the SR Legacy download)
+        run: python -I data/fdc/test_build_home_recipes.py -v
+      - name: Register and retrieval passages are in sync with the Handbook (the whole book)
+        run: python -X utf8 -I data/evidence/extract_claims.py --check
       - name: Committed food micronutrient migration matches the builder
         run: |
           python -I data/build_food_micros.py

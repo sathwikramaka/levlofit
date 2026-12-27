@@ -1,0 +1,37 @@
+slug: womens-training
+title: Women's training in depth: the cycle, energy and menopause
+summary: What the research says about training across the menstrual cycle, why missed periods matter, and how to train through menopause.
+
+## Chapter overview
+Women gain strength and muscle from the same training as men, and most training rules apply unchanged. This chapter covers the questions that are specific to women. It goes deeper than [[women|Training as a woman]]. Pregnancy and the months after birth are medical topics: please follow your doctor's or midwife's advice for those.
+
+## Training across your cycle
+> evidence: Evidence: moderate, from an umbrella review
+> A review of the evidence concluded that, so far, short-term changes in reproductive hormones across the menstrual cycle have not been shown to affect strength performance, muscle growth or strength gains appreciably. {colenso2023}
+> The authors state that building resistance training plans around cyclical hormone changes is not an evidence-based approach. {colenso2023}
+> evidence: Evidence: moderate, from a meta-analysis
+> A meta-analysis found exercise performance might be trivially lower in the early follicular phase, around your period, and recommended a personalised approach based on each woman's own response. {mcnulty2020}
+So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms lower the load or choose a lighter session.
+
+## Missed periods are a signal
+> warn: See a doctor
+> Periods that stop or become irregular are not a normal result of training. They can be a sign of eating too little for your training, and a doctor should check them. [[under-eating|Eating too little]] explains why.
+
+## Iron
+> evidence: Evidence: from a review of clinical guidelines
+> Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath. {mansour2020}
+> The guidelines reviewed use a blood test of ferritin to check iron status. {mansour2020}
+If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance.
+
+## Menopause
+> evidence: Evidence: moderate, from a meta-analysis
+> A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip. {shojaa2020}
+> Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. {shojaa2020}
+This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor.
+[[strong-for-life|Strong for life]] covers strength, power and balance training as you get older.
+
+## Key takeaways
+- The menstrual cycle has not been shown to change strength or muscle gains in a way that needs a special plan.
+- Train by how you feel; ease off on heavy-symptom days.
+- Missed periods are a reason to see a doctor, not a sign of good training.
+- After menopause, exercise has a small but real benefit for bone density; keep lifting and add weight-bearing exercise.

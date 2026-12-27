@@ -19,3 +19,7 @@ Every media source Levlofit ships must appear here with its licence. No unlicens
 - Real-human clips (YMove, Pexels): owner prefers the anatomy style. Downloads deleted 2026-09-29.
 - YMove clips also carried a visible "your move." watermark.
 - FitnessProgramer / Gymvisual style GIFs from the old APS project: watermarked, licence unverified.
+
+## Website hero film (`media/hero-film`, 2026-12-24)
+
+- Our own 3D scene (Blender, free) with recordings of our own app; the exercise animations on its screens are ExerciseDB by AscendAPI, credited on the page.

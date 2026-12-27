@@ -118,7 +118,11 @@ void main() {
   test('F45: every day passes the energy and protein checks and still carries the fat guidance', () {
     final week = _week(_profiles[4]);
     expect(week.every((d) => d.check.feasible), isTrue);
-    expect(week.every((d) => d.check.guidance.single.contains('of this day\'s energy comes from fat')), isTrue);
+    // Since sattu (2026-12-22) some days are lean enough to need no fat line; every day over the limit still has it.
+    for (final d in week) {
+      final over = d.check.fatEnergyShare! > maxFatEnergyShare;
+      expect(d.check.guidance.where((g) => g.contains('of this day\'s energy comes from fat')).length, over ? 1 : 0);
+    }
   });
 
   test('a missing fat value on a planned food hides the share on every day and names the food', () {

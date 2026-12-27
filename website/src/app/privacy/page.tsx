@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
           your food budget, your water target, whether you are open to supplements, and any supplements you add.
         </p>
         <p>
-          <strong>Health check:</strong> what you tell us about a heart condition, chest pain, fainting or dizziness, pregnancy or another condition that limits exercise, and any
+          <strong>Health check:</strong> what you tell us about a heart condition, chest pain, fainting or dizziness, pregnancy or another condition that limits exercise, conditions that change what you should eat (such as kidney disease or PCOS), and any
           injury you describe. We use this only to keep your plan safe, for example by asking you to see a doctor first.
         </p>
         <p>
@@ -55,6 +55,10 @@ const sections: LegalSection[] = [
           diary when you tap Log it.
         </p>
         <p>
+          <strong>Coach check-ins:</strong> now and then the coach asks a few short questions, for example why your goal matters to you and what helps on a bad day, which foods you like or, once a week, how hungry, tired or stressed you were and what got in the way. Your answers are
+          stored with your account; your answers in the talk about why you started, in the weekly and monthly looks back, and about waist and photos are never sent to the AI provider. You can dismiss any of them.
+        </p>
+        <p>
           <strong>Feedback:</strong> anything you send with Send feedback in the app. Each feedback is emailed to the Levlofit team through Brevo, with your account email so we can reply.
         </p>
         <p>
@@ -75,11 +79,11 @@ const sections: LegalSection[] = [
           your phone, and a copy of your latest plan, profile answers and recent logs so the app opens without a connection. These stay on the device and are
           never sent to us.
         </p>
-        {/* REVIEW GATE: applies only to Android builds made with the Health Connect option; legal review before publishing. */}
+        {/* Applies to every Android build since 1.0.13 (owner approval 2026-11-12). Legal review still outstanding. */}
         <p>
           <strong>Steps from Health Connect (Android, only if you connect it):</strong> the app reads your daily step totals for the last 7 days while you look
-          at its Progress page. They stay on your phone and are not stored on our servers. If you switch on sharing, those totals are sent with your coach
-          messages about steps or walking, as described below. Disconnect in Progress, or remove access in Health Connect, at any time.
+          at its Today page. They stay on your phone and are not stored on our servers. If you switch on sharing, those totals are sent with your coach
+          messages about steps or walking, as described below. Disconnect on Today, or remove access in Health Connect, at any time.
         </p>
         <p>
           <strong>Body check (optional, only if you use it):</strong> after you agree each time, the photo you choose is sent once to Groq, which may process it
@@ -122,6 +126,17 @@ const sections: LegalSection[] = [
             <strong>Groq</strong> runs Levlofit AI and may process your messages outside India. See below for exactly what it receives.
           </li>
           <li>
+            <strong>Cloudflare</strong> may answer for Levlofit AI when Groq is busy or down. See &ldquo;If Groq is busy or down&rdquo; below.
+          </li>
+          <li>
+            <strong>Tavily</strong> runs the web search behind Levlofit AI&rsquo;s answers about recent things. It receives a few topic words, never your account or
+            profile, and may process them outside India. See &ldquo;Web search&rdquo; below.
+          </li>
+          <li>
+            <strong>Europe PMC, MedlinePlus and Wikipedia</strong> receive a few topic words when you ask a question about facts or evidence. See &ldquo;Research
+            search&rdquo; below.
+          </li>
+          <li>
             <strong>Open Food Facts</strong> receives a barcode number, and your IP address, only when you look up a packaged food.
           </li>
           <li>
@@ -141,25 +156,47 @@ const sections: LegalSection[] = [
             <strong>Cloudflare</strong> (Pages) hosts this website, the Android download and the iPhone web app. The website&rsquo;s fonts are served with the site itself, not loaded from Google. The app asks this
             website once per start whether a newer version exists, so the host may receive your IP address.
           </li>
+          {/* REVIEW GATE: publish with the release that turns on the sign-up check (captcha in Supabase Auth). */}
+          <li>
+            <strong>Cloudflare Turnstile</strong> checks that a real person is signing up, signing in with a password or asking for a new code, only when that check is
+            switched on. It runs on our check page and receives your IP address and technical details about your browser and device, not your email or password. Our
+            sign-in provider sends Cloudflare only the check&rsquo;s result token and your IP address to confirm it.
+          </li>
         </ul>
         {/* REVIEW GATE: the two paragraphs below (what Levlofit AI sends, and the summary and coach-action paragraph) describe the coach-chat code in this repository. Publish them only after the
             deployed coach-chat function is confirmed to match it and LLM_BASE_URL is confirmed unset or pointing at Groq. */}
         <p>
           <strong>What Levlofit AI sends to Groq.</strong> Each time you send a message, our server sends Groq: your message as you typed it (trimmed, up to 2,000 characters), and up to 12
           earlier messages from that chat; your first name; your equipment, training days, session length, daily activity, sleep hours, water target and the weekdays and time of day you can train; the date,
-          goal and minutes of each workout logged in the last 14 days; a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
-          calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
+          goal and minutes of each workout logged in the last 14 days; a short brief from your logs (sessions logged in the last 14 days and the last one, how many days you kept the food diary, the date of your last quick test, your next planned run), your last three answers to the coach’s own check-ins (such as how your first week went), the foods you told it you can eat more of or will not eat, whether you want protein powder, and the coach’s next check-in question with the reason it is due (your body type, waist, photos and answers about health, pain or pregnancy are left out); a summary of your current plan (phase, weight goal, goals and levels, sessions per week, next steps, and
+          calorie and protein targets, with the BMR, activity factor and maintenance estimate behind them); this week&rsquo;s sessions as the Train tab shows them (moves, sets, reps, rest); the facts you confirmed in Memory (an injury fact only when your chat is about training, movement or pain, at most three;
           suggestions you have not confirmed are never sent); and two yes-or-no flags: whether your health check asks you to see a doctor first, and
-          whether you noted an injury (in your health check or as a confirmed Memory fact). Only when your chat is about food, or a reply has to be checked against your food settings, it also sends your diet type,
+          whether you noted an injury (in your health check or as a confirmed Memory fact).
+        </p>
+        <p>
+          Only when your chat is about food, or a reply has to be checked against your food settings, it also sends the day of planned meals you last opened in Food, your diet type,
           allergies and intolerances, foods you exclude, food budget and any suggested supplements, the health conditions and protein shakes a day you chose in
           Build my plate, your kitchen equipment, cooking time, meals from a hostel or PG mess and your own kitchen notes, and your food diary totals for each of the last 7 days you
-          logged (energy, protein, carbohydrate, fat and fibre; not the foods themselves). Only when your chat is about lifting, it sends, for each move you
-          logged in the last 14 days, its name, how many days you trained it, the last day and your best set (reps and weight). Only when your chat is about
+          logged (energy, protein, carbohydrate, fat and fibre; not the foods themselves).
+        </p>
+        <p>
+          Only when your chat is about lifting, it sends, for each move you
+          logged in the last 14 days, its name, how many days you trained it, the last day and your best set (reps and weight).
+        </p>
+        <p>
+          Only when your chat is about
           your progress (results, consistency, effort, soreness or pain, weight), it sends figures our server works out from your records: sessions logged in
           the last 28 days against your plan, your effort ratings, how many sessions you marked as mildly painful or stopped by pain, your weight trend over
-          6 weeks as a percentage a week (not your weight itself), and your food diary averages against your targets. Only when your chat is about
-          steps or walking, and only if you switched on sharing in the app&rsquo;s Progress page, it sends your daily step totals for the last 7 days from
+          6 weeks as a percentage a week (not your weight itself), and your food diary averages against your targets.
+        </p>
+        <p>
+          Only when your chat is about
+          steps or walking, and only if you switched on sharing on the app&rsquo;s Today page, it sends your daily step totals for the last 7 days from
           Health Connect.
+        </p>
+        <p>
+          The app also tells our server the country your mobile network reports, so an emergency reply names the right number; it is not
+          saved or sent to Groq.
         </p>
         <p>
           In a long chat it also sends the running summary of that chat&rsquo;s older messages, as part of the chat. To write that summary, our server sends
@@ -179,15 +216,23 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>Research search.</strong> When you ask Levlofit AI a question about facts or evidence, our server sends a few topic words taken from
-          your question to Europe PMC (run by EMBL-EBI) and Wikipedia (run by the Wikimedia Foundation) to find review articles and a short summary.
+          your question to Europe PMC (run by EMBL-EBI), MedlinePlus (run by the US National Library of Medicine) and Wikipedia (run by the Wikimedia Foundation) to find review articles, a health topic and a short summary.
           Numbers, names inside a sentence and common personal words are removed first, and nothing from your profile, plan, logs or Memory is sent.
           The search comes from our server, so those services do not see your IP address. A word that opens a sentence is searched as written, so
           leave out details you do not want searched.
         </p>
-        {/* REVIEW GATE: publish only once the owner has decided whether a second provider is configured (LLM_FALLBACK_*). */}
         <p>
-          <strong>If Groq is unavailable.</strong> We may set up a second AI provider that answers when Groq is down or busy. It would receive exactly what Groq
-          receives for that message. We will name it here before it is switched on.
+          <strong>Web search.</strong> When you ask Levlofit AI about something recent, such as news, prices, a launch or a new study, our server may send a few topic
+          words from your question to Tavily, a web search service, and use the pages it finds in the answer, with links. The words are picked the same way as for
+          research search: numbers, names inside a sentence and common personal words are removed first, and nothing from your profile, plan, logs or Memory is sent.
+          The search comes from our server, so Tavily does not see your IP address or who asked. We allow up to 5 of these searches a day for each person. When web
+          search is off or the day&rsquo;s searches are used up, nothing is sent and the coach answers from the Handbook.
+        </p>
+        {/* REVIEW GATE: this text and the app's policy must be live before LLM_DATA_APPROVED names cloudflare (TRD section 4). */}
+        <p>
+          <strong>If Groq is busy or down.</strong> Cloudflare (its Workers AI service) may answer instead. It then receives exactly what Groq would have received for
+          that message or level check, and may process it outside India. Cloudflare says it neither stores this nor trains AI models on it. Your body check photo
+          never goes to Cloudflare. We will name any other AI provider here before it is switched on.
         </p>
         <p>
           Outside the level check, Groq does not receive your email, account ID, year of birth, sex, height, weight, waist or other measurements, body type, health check answers, the
@@ -230,7 +275,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Under India&rsquo;s Digital Personal Data Protection Act, 2023, you can ask to see, correct or erase your personal data, withdraw consent, and raise a
-          grievance. Most of this you can do in the app: edit most answers in Profile and Protocol (email us to correct the rest), or delete your account in Profile (steps, including deleting without the app: <Link href="/delete-account">delete your account</Link>).
+          grievance. Most of this you can do in the app: edit most answers in Your profile and in the settings of your plan (email us to correct the rest), or delete your account in Your profile (steps, including deleting without the app: <Link href="/delete-account">delete your account</Link>).
         </p>
         <p>
           You can also nominate someone to exercise these rights for you if you die or become unable to. Tell us their name and email from your account email.
@@ -267,10 +312,9 @@ const sections: LegalSection[] = [
 export default function Privacy() {
   return (
     <LegalPage
-      eyebrow="Privacy"
       title="Privacy policy"
       intro="What Levlofit collects, why, who processes it, and how you delete it. Written to be read, not skimmed past."
-      updated="28 October 2026"
+      updated="24 December 2026"
       sections={sections}
     />
   );

@@ -1,5 +1,9 @@
 # AI provider comparison for the Levlofit coach (updated 2026-10-18; for the owner's choice)
 
+**Update 2026-12-23:** Groq is live; when a free limit is spent the coach goes on with Groq's other free models, then
+optionally OpenRouter's `z-ai/glm-5.3:free`. Current limits, terms and steps: `docs/product/TRD.md`, section 5 (secrets).
+The rest is the 2026-10-18 comparison.
+
 Nothing has been selected, configured or called. No real user data has been sent anywhere; no key exists. Every fact
 is tagged **[O]** (read on the provider's or licensor's own page on 2026-10-18) or **[S]** (secondary reporting, not
 confirmed on an official page). Prices and limits change often: re-check on the day you decide. Not researched:

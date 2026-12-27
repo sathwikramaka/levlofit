@@ -46,6 +46,7 @@ export function fakeClient(tables, ops = []) {
         gte(c, v) { rec.filters.push(['gte', c, v]); return b; },
         gt(c, v) { rec.filters.push(['gt', c, v]); return b; },
         lt(c, v) { rec.filters.push(['lt', c, v]); return b; },
+        like(c, v) { rec.filters.push(['like', c, v]); return b; },
         in(c, v) { rec.filters.push(['in', c, v]); return b; },
         order() { return b; },
         limit(n) { rec.limit = n; return b; },

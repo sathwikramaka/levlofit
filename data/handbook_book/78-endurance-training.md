@@ -1,0 +1,70 @@
+# Reference
+slug: endurance-training
+title: Endurance training in depth
+summary: How much easy and hard work to do, which intervals help, how to build up distance safely, how to taper and how to fuel long sessions.
+
+## Chapter overview
+Endurance comes mostly from a lot of easy aerobic work, plus a smaller amount of hard intervals, built up gradually so your muscles, tendons and bones keep pace with your heart and lungs. This chapter goes deeper than [[running-guide|Running]] and [[cardio-intensity|Easy, moderate and hard cardio]]. It applies to running, cycling, swimming, rowing and walking alike.
+
+## How much easy and how much hard
+> evidence: Evidence: moderate, from studies of trained athletes
+> A review of training records found that most well-trained and elite endurance athletes train in a pyramid: a high share of high-volume, low-intensity training, with less threshold work and less hard work. {stoggl2015}
+> The same review reports a common model of 75 to 80% of training at low intensity, about 5% at threshold and 15 to 20% hard. {stoggl2015}
+> evidence: Evidence: no clear winner
+> A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised split (mostly easy, some very hard, little in between) and a pyramidal split. {rosenblat2025}
+These numbers come from trained athletes. This is a Levlofit tip, not a research finding: whatever your level, keep easy days truly easy, and make no more than one to three sessions a week hard.
+
+## Zone 2 and easy cardio
+"Zone 2" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. Claims that it is uniquely good for burning fat are stronger on social media than in trials. Its real value is that it lets you do a lot of training without much fatigue. This is Levlofit guidance.
+> evidence: Evidence: strong, for health
+> WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or an equivalent combination. {who2020}
+
+## Intervals
+> evidence: Evidence: moderate
+> A meta-analysis of controlled trials found that high-intensity interval training (HIT) raised maximal oxygen uptake (VO2max) a little more than continuous endurance training. {milanovic2015}
+The formats below are common coaching practice, not tested prescriptions. Pick one at a time.
+| Type | Example | What it trains |
+| Long intervals | 4 x 4 minutes hard, 3 minutes easy between | Top-end aerobic fitness |
+| Threshold | 3 x 10 minutes at "comfortably hard", where you can say a few words | Holding a strong pace for longer |
+| Short intervals | 10 to 20 rounds of 30 seconds hard, 30 seconds easy | Aerobic fitness and speed, with less monotony |
+| Sprint intervals | 4 to 6 x 30 seconds all-out, 4 minutes easy between | Large gains for little time; very demanding |
+| Hills | 6 to 10 x 30 to 90 seconds uphill, walk or jog down | Leg strength and power with less impact |
+> warn: Build up first
+> Hard intervals are for people who already have a few weeks of easy training. Stop at once for chest pain, dizziness or unusual breathlessness.
+
+## Building distance safely
+> evidence: Evidence: moderate, from one large cohort
+> In a study of more than 5,200 runners, overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link. {frandsen2025}
+So watch your longest single run, not only your weekly total. This is a Levlofit tip: let your next long run be at most about 10% longer than your longest run of the past month.
+
+## Strength training for runners
+> evidence: Evidence: moderate
+> A review of 24 studies in runners with at least six months of experience found that adding strength training usually improved running economy by 2 to 8%, and tended to improve time-trial performance over 1.5 to 10 km, without harming body composition. It suggested two to three strength sessions a week. {blagrove2018}
+Heavy lifting, explosive lifts and jumps were all used in those studies. [[combining-training|Hybrid training]] explains how to fit both into one week.
+
+## Plans for common goals
+These ranges are common coaching practice, not research findings. Beginners should stay at the low end, and your Levlofit plan sets your own sessions.
+| Goal | Typical week | Key sessions | Plan length |
+| First 5 km, from walking | 3 walk-run sessions | 1 minute run, 2 minutes walk, building to 30 minutes of running | 8 to 10 weeks |
+| Faster 5 km | 20 to 40 km | One interval session, one tempo run, one long run | 8 to 12 weeks |
+| 10 km | 30 to 50 km | Threshold intervals, a long run of up to about 15 km | 10 to 12 weeks |
+| Half marathon | 35 to 60 km | Tempo runs, a long run of up to 18 to 20 km | 12 to 16 weeks |
+| Marathon | 50 to 90 km | A long run of up to 30 to 35 km, race-pace segments | 16 to 20 weeks |
+
+## Tapering before a race
+> evidence: Evidence: moderate
+> A meta-analysis found that the best taper lasted about two weeks, with training volume cut by 41 to 60% and training intensity kept the same. {bosquet2007}
+In practice: in the last two weeks, run less but keep a little of your faster running, so you arrive fresh but sharp.
+
+## Fuel for long sessions
+> evidence: Evidence: moderate
+> A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single carbohydrate source can be used at up to about 60 g an hour, and ultra-endurance events call for about 90 g an hour, which needs a mix of carbohydrate types such as glucose with fructose. {jeukendrup2014}
+Bananas, dates and jaggery snacks are easy Indian choices. This is a Levlofit tip: practise eating on long training runs before you rely on it in a race. [[hydration|Hydration and electrolytes]] covers drinks and heat.
+
+## Key takeaways
+- Most endurance training should be easy; keep one to three sessions a week hard.
+- Intervals raise VO2max a little more than steady training, in small doses.
+- Keep each long run within about 10% of your longest run of the past month.
+- Runners gain economy from two to three strength sessions a week.
+- Taper for about two weeks: less volume, same intensity.
+- Fuel sessions over an hour with carbohydrate you have practised with.

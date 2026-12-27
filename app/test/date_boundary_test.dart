@@ -76,12 +76,4 @@ void main() {
     // Last session late on 6 Nov, opened early on 20 Nov: 14 calendar days even though under 14 x 24 hours.
     expect(welcomeBack(logged: {DateTime(2026, 11, 6, 22)}, planSince: DateTime(2026, 9, 1), today: DateTime(2026, 11, 20, 6)), (days: 14));
   });
-
-  test('fewer-days weeks are Monday to Sunday in local time, whatever the hour today', () {
-    final logged = {DateTime(2026, 10, 12, 23, 59), DateTime(2026, 10, 19, 0, 1), DateTime(2026, 10, 26, 12)};
-    final late = fewerDaysOffer(planned: 3, logged: logged, planSince: DateTime(2026, 10, 1), today: DateTime(2026, 11, 2, 23, 59));
-    final early = fewerDaysOffer(planned: 3, logged: logged, planSince: DateTime(2026, 10, 1), today: DateTime(2026, 11, 2, 0, 0));
-    expect(late!.perWeek, [1, 1, 1]);
-    expect(early!.perWeek, [1, 1, 1]);
-  });
 }

@@ -27,17 +27,16 @@ F=supabase/functions
 handbook() {
   step "handbook: register tests" '^(Ran|OK)' python -I data/evidence/test_extract_claims.py
   step "food data: FDC builder tests" '^(Ran|OK)' python -I data/fdc/test_build_foods_fdc.py
+  step "food data: home-recipe builder tests" '^(Ran|OK)' python -I data/fdc/test_build_home_recipes.py
   step "handbook: freshness --check" 'reviewed' python -I data/evidence/extract_claims.py --check
-  # Builder output must equal the working-tree migration (the builder rewrites it; a difference means it was stale).
-  step "handbook: migration matches builder" 'identical' bash -c 'M=supabase/migrations/20261007400000_handbook_v3.sql; B=$(mktemp); cp "$M" "$B";
-    python -I data/build_handbook.py >/dev/null && if cmp -s "$M" "$B"; then echo identical; rm -f "$B"; else echo "migration was stale; builder output written, old copy at $B"; exit 1; fi'
 }
-handbook4() {  # Handbook v4 book draft (data/handbook_v4): builds the draft only, never the production migration
-  step "handbook4: draft book tests" '^(Ran|OK)' python -I data/handbook_v4/test_book.py
+handbook4() {  # The 77-chapter Handbook book (data/handbook_book)
+  step "handbook book: builds and checks" 'chapters' python -X utf8 data/handbook_book/build.py
+  step "handbook book: register --check" 'reviewed' python -X utf8 data/evidence/extract_claims.py --check --builder data/handbook_book/build.py --claims data/handbook_book/claims_register.csv --sources data/handbook_book/sources_register.csv --passages supabase/functions/_shared/handbook-book-passages.json
 }
 functions() {
-  step "functions: node tests" '^# pass' node --test $F/_shared/plan-engine.test.ts $F/_shared/llm.test.ts $F/_shared/body-check.test.ts $F/_shared/handbook.test.ts $F/_shared/research-assess.test.ts $F/_shared/rate.test.ts \
-    $F/coach-chat/coach-chat.test.ts $F/delete-account/delete-account.test.ts $F/send-feedback/send-feedback.test.ts $F/generate-plan/generate-plan.test.ts $F/_eval/eval.test.ts tools/release_docs.test.mjs
+  step "functions: node tests" '^# pass' node --test $F/_shared/plan-engine.test.ts $F/_shared/llm.test.ts $F/_shared/body-check.test.ts $F/_shared/handbook.test.ts $F/_shared/research-assess.test.ts $F/_shared/rate.test.ts $F/_shared/checkins.test.ts $F/_shared/reviews.test.ts $F/_shared/websearch.test.ts $F/_shared/moments.test.ts $F/_shared/day-plan.test.ts \
+    $F/coach-chat/coach-chat.test.ts $F/delete-account/delete-account.test.ts $F/send-feedback/send-feedback.test.ts $F/generate-plan/generate-plan.test.ts $F/_eval/eval.test.ts $F/_eval/history.test.ts $F/_eval/bank-off.test.ts tools/release_docs.test.mjs tools/next_version.test.mjs
   step "functions: offline eval" '^strict:' node $F/_eval/run.ts
   step "functions: strict tsc" '.' bash -c "website/node_modules/.bin/tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler \
     --allowImportingTsExtensions --resolveJsonModule --lib es2022,dom --types node --typeRoots website/node_modules/@types \
@@ -45,7 +44,7 @@ functions() {
 }
 deno_() {
   step "deno: check" 'Check' bash -c "cd $F && '$DENO' check --lock=_test/deno.lock --frozen coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts"
-  step "deno: lint" 'Checked' bash -c "cd $F && '$DENO' lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _test/deno-smoke.ts"
+  step "deno: lint" 'Checked' bash -c "cd $F && '$DENO' lint coach-chat/index.ts generate-plan/index.ts delete-account/index.ts body-check/index.ts send-feedback/index.ts _shared/body-check.ts _shared/coach-context.ts _shared/health.ts _shared/llm.ts _shared/handbook.ts _shared/rate.ts _shared/plan-engine.ts _shared/swap.ts _shared/meal.ts _shared/food-facts.ts _shared/red-flags.ts _shared/checkins.ts _shared/talk.ts _shared/reviews.ts _shared/checkin-io.ts _shared/websearch.ts _test/deno-smoke.ts"
   step "deno: smoke (127.0.0.1 only)" 'passed' bash -c "cd $F && '$DENO' run --lock=_test/deno.lock --frozen --allow-env --allow-read --allow-net=127.0.0.1 _test/deno-smoke.ts"
 }
 db() { step "db: supabase test db (LOCAL)" 'Result|Tests=' supabase test db; }
