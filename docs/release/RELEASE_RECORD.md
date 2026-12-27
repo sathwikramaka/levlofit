@@ -2,6 +2,17 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-28: Android 1.3.2 (build 37), food and coaching rules from published research and a protein target food can reach, with two database changes, generate-plan (function list version 79) and coach-chat (124) (owner-approved: both database changes, both deploys, release with every older version asked to update, website, save to GitHub and merge 87)
+
+- Released from `levlo/coach-knows-plan` at `bcb1e82` (pull request 87); version bump `f697108`. The app went out before the GitHub checks had run, in the order the owner approved; the same tests had passed on this computer. No new data to the AI provider.
+- Database first, the backup of the night before had succeeded. 20261227400000_handbook_protein_rule: one sentence of the chapter Protein, the other 88 chapters unchanged (same hash). 20261227500000_save_plan_latest: function only, execute stays with service_role.
+- Then generate-plan (engine 3.14.0) and coach-chat. Before, the live files were those of the main branch; afterwards all downloaded live files equal the commit, signed-out calls answer 401 and the browser pre-check 204. The other functions are unchanged.
+- Published with `tools/release_android.sh`: `levlofit-1.3.2.apk`, SHA-256 `11608ebf695b6fdbed7a61afbf44817e389cc32cd3d379ce93e0215364a24319`. The live download, `/version.json`, the GitHub release v1.3.2 and the build are the same file, signed with the same key as 1.3.1. `min_build` and the `MIN_APP_BUILD` secret are 37, so every older version is told to update.
+- New for users: a protein target their own food can bring, by diet, foods left out, budget, kitchen and calories; "Update my plan" on Food where an older target is out of reach; at most 2 eggs a day; limits for salt and sugar on Food; the coach's own answers to everyday food questions for every way of eating; the monthly food talk names what the week is short of; no calorie numbers from the coach over a health matter. The research is in `docs/content/NUTRITION_AND_COACHING_EVIDENCE.md`.
+- Checked before: 1,083 app tests, 643 server tests, 8 document checks, 1,600 invented people with 11,200 planned days (41 days short, all without a stove or a mess); on the emulator with a throwaway backend a sign-up, the plan, a training day, an old plan updated with one tap, the coach and the food talk.
+- Checked live: the home page, the web app, privacy, terms and delete-account answer 200; the home page and the web app are the ones from this build.
+- Not checked: installing this release over 1.3.1 (the emulator holds a test copy with another key), the last coach fixes on a phone, the hours between the server deploy and a person's app update, a real phone, a signed-in live account, and the live first model. No dietitian, doctor or trainer has read the rules.
+
 ## 2026-12-27: Android 1.3.1 (build 36), the diet for more than protein, hybrid training by level and sports with their own sessions, with three migrations, generate-plan (77), coach-chat (function list version 122) and the website (owner-approved: the three migrations, both deploys, release with every older version asked to update, website, merge 85)
 
 - Released from `levlo/hybrid-and-sports` at `11c44f7` (pull request 85) after all 12 GitHub checks passed; version bump `7471b49`. No new data to the AI provider.
