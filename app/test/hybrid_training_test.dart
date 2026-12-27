@@ -77,8 +77,8 @@ void main() {
         return [for (var d = 1; d <= 7; d++) w.days[d] == null ? '-' : (w.days[d]!['goal'] == 'running' ? 'R' : 'L')].join();
       }
 
-      expect(week(2, 2), 'R-LRL--');
-      expect(week(3, 2), 'RLRL-L-');
+      expect(week(2, 2), 'R-LR-L-');
+      expect(week(3, 2), 'L-RL-LR');
       expect(week(3, 3), 'RLRLRL-');
       expect(week(2, 1), 'L-R-L--');
     });

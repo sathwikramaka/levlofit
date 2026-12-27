@@ -1472,6 +1472,7 @@ DayPlan planDay({
         for (final slot in slots) {
           final open = [for (final c in slot.codes) if (okAt(mi, c) && !picks.any((p) => p.$1 == mi && p.$3.code == c)) c];
           if (open.isEmpty) continue;
+          if (open.first == 'curd' && slot.scale == _Scale.fixed && picks.any((p) => p.$1 == mi && p.$3.code == 'hungcurd')) continue; // one curd a meal
           var pool = keep(open, (c) => _everyDay.contains(c) || !used.contains(_family(c)));
           final main = picks.any((p) => p.$1 == mi && _mains.contains(p.$3.code));
           if (slot.dense && main) pool = keep(pool, (c) => !_mains.contains(c)); // one main a meal; beside it a dal

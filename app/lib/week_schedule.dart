@@ -109,11 +109,12 @@ int _runCost(List<int> days, List<Json> order) {
   final hardOn = {for (final (i, d) in days.indexed) if (_isHard(order[i])) d};
   final d = runs.first;
   final pairs = runs.where((d) => runs.contains(d == 7 ? 1 : d + 1)).length; // legs and bones want a day between runs too
-  return (hardOn.contains(d == 1 ? 7 : d - 1) ? 2 : 0) + (hardOn.contains(d == 7 ? 1 : d + 1) ? 1 : 0) + pairs * 3;
+  final threes = days.where((d) => days.contains(d + 1) && days.contains(d + 2)).length; // only between weeks that are equal otherwise: fewer days in a row
+  return ((hardOn.contains(d == 1 ? 7 : d - 1) ? 2 : 0) + (hardOn.contains(d == 7 ? 1 : d + 1) ? 1 : 0) + pairs * 3) * 10 + threes;
 }
 
 /// Back-to-back hard days first, then the runs.
-int _recoveryCost(List<int> days, List<Json> order) => _hardPairs(days, order) * 30 + _runCost(days, order);
+int _recoveryCost(List<int> days, List<Json> order) => _hardPairs(days, order) * 300 + _runCost(days, order);
 
 int _sameGoalPairs(List<int> days, List<Json> order) {
   var pairs = 0;

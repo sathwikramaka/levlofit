@@ -11,7 +11,7 @@ const _diaryKey = {'Breakfast': 'breakfast', 'Lunch': 'lunch', 'Evening snack': 
 /// [preUntil]: the hour today's session starts, when the plan has a "Before training" meal; it comes first from two hours before.
 String? eatAdvice(Map<String, String> meals, Set<String> eaten, DateTime now, {bool trained = false, int? preUntil}) {
   if (meals.isEmpty) return null;
-  if (meals['Before training'] case final foods? when preUntil != null && !trained && now.hour < preUntil && now.hour >= preUntil - 2) return 'Before training next: $foods.';
+  if (meals['Before training'] case final foods? when preUntil != null && !trained && !eaten.contains('snack') && now.hour < preUntil && now.hour >= preUntil - 2) return 'Before training next: $foods.';
   var word = 'next';
   for (final MapEntry(key: name, value: until) in _mealUntil.entries) {
     final foods = meals[name];

@@ -196,7 +196,7 @@ void main() {
       final ids = sessionIds('skill', Tier.none, 2, 0, kit: <Kit>{}); // pull-up and dip swapped out
       final c = checkInjury(ids, 'shoulder');
       expect(c.setAside, isEmpty, reason: 'the overhead moves are already gone');
-      expect(c.care['B1EVP9F'], {BodyArea.shoulder});
+      expect(c.care['x6KpKpq'], {BodyArea.shoulder});
     });
   });
 }

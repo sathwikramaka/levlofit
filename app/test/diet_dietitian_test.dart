@@ -89,6 +89,7 @@ void main() {
         final greens = day.meals.expand((m) => m.items).where((i) => i.code == 'C033' || i.code == 'sarson').length;
         expect(greens, lessThanOrEqualTo(1), reason: 'leafy greens once a day at most, day $d');
         for (final m in day.meals) {
+          expect(m.items.where((i) => i.code == 'curd' || i.code == 'hungcurd').length, lessThan(2), reason: 'one curd a meal');
           expect(m.items.where((i) => const {'N003', 'S006', 'L003', 'tofu', 'X001'}.contains(i.code)).length, lessThanOrEqualTo(1), reason: 'one main protein in ${m.name}, day $d');
         }
       }
@@ -114,7 +115,7 @@ void main() {
       final week = weeks[who]!, day = week[0], lunch = day.meals.firstWhere((m) => m.name == 'Lunch');
       final breakfast = day.meals.firstWhere((m) => m.name == 'Breakfast');
       // They cooked only the grain and the vegetable: the protein of lunch is gone.
-      final small = (name: lunch.name, time: lunch.time, items: [for (final i in lunch.items) if (const {'GRAINS', 'VEG'}.contains(itemRole(i)) || i.unit == 'oil') i]);
+      final small = (name: lunch.name, time: lunch.time, items: [for (final i in lunch.items) if (const {'GRAIN', 'VEGETABLE'}.contains(itemRole(i)) || i.unit == 'oil') i]);
       final after = rebalanceDay(r, 0, day.meals, {'Lunch': small}, eaten: {'Breakfast'});
       expect(after.meals.firstWhere((m) => m.name == 'Lunch').items, small.items, reason: who);
       expect(after.meals.firstWhere((m) => m.name == 'Breakfast'), breakfast, reason: who);

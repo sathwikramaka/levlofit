@@ -98,7 +98,7 @@ void main() {
         expect(ids, isNot(contains('9WTm7dq')), reason: 'dip needs dip bars');
         // I3tsCnC is the catalogue's hanging leg raise (looked up 2026-10-17): it needs the bar too.
         expect(ids, isNot(contains('I3tsCnC')), reason: 'hanging leg raise needs a bar');
-        expect(ids, ['bZGHsAZ', 'I4hDWkc', 'B1EVP9F', '9E25EOx', 'iny3m5y']);
+        expect(ids, ['bZGHsAZ', 'I4hDWkc', 'x6KpKpq', '9E25EOx', 'iny3m5y']);
       }
     });
 

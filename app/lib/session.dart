@@ -71,7 +71,7 @@ Kit? _kitWord(String s) => s.contains('dumbbell')
 /// move these sessions already use, so it has a working animation, and it trains the same pattern.
 const kitSwaps = {
   'lBDjFxJ': (Kit.pullUpBar, 'bZGHsAZ'), // pull-up -> inverted row (a sturdy table or low bar)
-  '9WTm7dq': (Kit.dipBars, 'B1EVP9F'), // dip -> incline push-up
+  '9WTm7dq': (Kit.dipBars, 'x6KpKpq'), // dip -> close-grip push-up (the triceps again; an incline one was easier than the person can do)
   'SpYC0Kp': (Kit.bench, 'I4hDWkc'), // dumbbell bench press -> push-up
   'ns0SIbU': (Kit.bench, 'B1EVP9F'), // dumbbell incline bench press -> incline push-up (a table or wall will do)
   'I3tsCnC': (Kit.pullUpBar, 'iny3m5y'), // hanging leg raise -> dead bug (core, without a bar)

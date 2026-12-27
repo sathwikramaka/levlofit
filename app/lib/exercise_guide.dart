@@ -78,7 +78,7 @@ final moveGuide = <String, MoveGuide>{
   'IZVHb27': (name: 'Lunge', group: 'Thighs', main: _squatMain, assist: _legAssist, equipment: null, versions: _others(_singleLeg, 'IZVHb27')),
   'aXtJhlg': (name: 'Step-up', group: 'Thighs', main: _squatMain, assist: _legAssist, equipment: 'A step or sturdy box', versions: _others(_singleLeg, 'aXtJhlg')),
   'wQ2c4XD': (name: 'Romanian deadlift', group: 'Thighs', main: _hingeMain, assist: const ['Erector spinae', 'Adductors', 'Forearm flexors (grip)'], equipment: null, versions: _others(_hinge, 'wQ2c4XD')),
-  'rR0LJzx': (name: 'Dumbbell Romanian deadlift', group: 'Thighs', main: _hingeMain, assist: const ['Erector spinae', 'Adductors', 'Forearm flexors (grip)'], equipment: 'Dumbbells', versions: _others(_hinge, 'rR0LJzx')),
+  'rR0LJzx': (name: 'Dumbbell Romanian deadlift', group: 'Thighs', main: _hingeMain, assist: const ['Erector spinae', 'Adductors', 'Forearm flexors (grip)'], equipment: 'Dumbbells or a kettlebell', versions: _others(_hinge, 'rR0LJzx')),
   'ila4NZS': (name: 'Deadlift', group: 'Thighs', main: const ['Gluteus maximus', 'Hamstrings', 'Quadriceps'], assist: const ['Erector spinae', 'Adductors', 'Trapezius', 'Forearm flexors (grip)'], equipment: null, versions: _others(_hinge, 'ila4NZS')),
   'u0cNiij': (name: 'Glute bridge', group: 'Hips and glutes', main: const ['Gluteus maximus'], assist: const ['Hamstrings'], equipment: 'No equipment', versions: const []),
   'UHJlbu3': (name: 'Kettlebell swing', group: 'Hips and glutes', main: _hingeMain, assist: const ['Erector spinae', 'Core', 'Forearm flexors (grip)'], equipment: 'Kettlebell', versions: const []),
