@@ -213,7 +213,7 @@ export function dayGaps(message: string, meals: string | null, conditions: strin
   const list = (v: string[]) => (v.length < 2 ? v.join('') : `${v.slice(0, -1).join(', ')} and ${v.at(-1)}`);
   const fix = (g: typeof GAPS[number]) => {
     const foods = g.foods.filter((f) => !names(f)).slice(0, 3);
-    return `- **${g.name[0].toUpperCase()}${g.name.slice(1)}, ${pct.get(g.key)}% of the average need:** ${foods.length ? `add ${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}${g.tip ? `, ${g.tip}` : ''}.` : g.key === 'vitamin b12' ? 'plant foods hardly have any. Ask a doctor or pharmacist about a supplement, or choose foods with B12 added.' : 'ask a dietitian, as the usual foods do not fit what you avoid.'}`;
+    return `- **${g.name[0].toUpperCase()}${g.name.slice(1)}, ${pct.get(g.key)}% of the average need:** ${foods.length ? `add ${foods.length > 1 ? `${foods.slice(0, -1).join(', ')} or ${foods.at(-1)}` : foods[0]}${g.tip ? `, ${g.tip}` : ''}.` : g.key === 'vitamin b12' ? 'plant foods hardly have any. Ask a doctor or pharmacist about a supplement, or choose foods with B12 added.' : 'the usual foods do not fit what you avoid, so ask a doctor for a blood test before you take anything.'}`;
   };
   const amount = asked.length === 1 && asked[0].key === 'fibre' ? `Your planned meals ${day} hold ${said[1]} g of fibre. 25 g or more a day is the aim, so ${Number(said[1]) >= 24 ? 'that is enough' : 'that is short'}.` : null;
   return [amount ?? (short.length ? `Your planned meals ${day} are short of ${list(short.map((g) => g.name))}.${asked.length ? '' : ' The rest is covered.'}`

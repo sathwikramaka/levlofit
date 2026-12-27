@@ -41,6 +41,10 @@ test('no AI: every way of eating gets an answer to the everyday food questions, 
     'How much protein should I eat a day?', 'How many calories should I eat?', 'How much fibre do I need?', 'I am hungry at night, what should I eat?', 'How can I lose weight faster?'];
   const played = await play(diets.flatMap(([diet_type, ...restrictions]) => says.map((say) => ({ id: `${diet_type} ${restrictions}`, who: 'rohan', today: 'train', food: { diet_type, restrictions }, room: { mess: [] }, says: [{ say }] }))) as unknown as typeof TALKS, async () => { throw new Error('provider down'); });
   assert.deepEqual(played.filter((p) => p.status !== 200 || p.calls || /very busy right now|kept coming back/.test(p.reply)).map((p) => `${p.talk.id}: ${p.talk.says[0].say}`), []);
+  // Their planned day is short of something: the foods to add stay in the answer (the filters for the AI's words cut them, 2026-12-27).
+  const meals = 'WEDNESDAY 23 Dec (today)\nBreakfast: 1 roti\nFibre 41 g (25 or more). Of the average need: calcium 88%, iron 140%, zinc 72%, magnesium 150%, vitamin c 150%, folate 150%, vitamin a 60%, vitamin b12 120%.';
+  const [short] = await play([{ id: 'short', who: 'rohan', today: 'train', meals, food: { diet_type: 'vegetarian', restrictions: [] }, says: [{ say: 'Which vitamins am I missing in my plan?' }] }], async () => { throw new Error('provider down'); });
+  assert.match(short.reply, /Vitamin A, 60% of the average need:\*\* add carrot, pumpkin or spinach\.[^]*Zinc, 72%[^]*Calcium, 88%/);
   assert.match(played.find((p) => p.talk.says[0].say.includes('calories'))!.reply, /^Your plan is [\d,]+ kcal a day, with \d+ g of protein/);
 });
 
