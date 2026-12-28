@@ -402,7 +402,7 @@ test('balance goes to a doctor, nuts with a peanut allergy are weighed, an age n
 });
 
 test('late period, running heart rate and bigger arms are answered; no egg in a drink; the check-in line only where it helps', async () => {
-  for (const [who, say, want] of [['priya', 'My period is late, is it because of training?', /can be the cause, but it is not the only one[^]*pregnant/], ['arjun', 'What should my heart rate be when I run?', /full sentences[^]*\| 60 \| 83 to 116/], ['dev', 'How long until I see bigger arms?', /^Nobody can give you an exact date/]] as [string, string, RegExp][]) {
+  for (const [who, say, want] of [['priya', 'My period is late, is it because of training?', /can be the cause, but it is not the only one[^]*pregnant/], ['arjun', 'What should my heart rate be when I run?', /full sentences[^]*\| 60 \| 106 to 126/], ['dev', 'How long until I see bigger arms?', /^Nobody can give you an exact date/]] as [string, string, RegExp][]) {
     const a = await ask(who, 'train', say);
     assert.match(a.reply, want, say);
     assert.equal(a.calls, 0, say);

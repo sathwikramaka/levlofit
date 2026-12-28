@@ -2843,7 +2843,7 @@
     "gao2023",
     "blagrove2018"
    ],
-   "evidence": "unsourced",
+   "evidence": "checked",
    "clinicalReview": true,
    "claimIds": [
     "heart-rate-calories:b04:title",
@@ -14661,7 +14661,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "rows",
-   "text": "Supplement | Best time | Reference intake (adults) | Upper limit. Supplement: Vitamin D3; Best time: With a main meal that has some fat; Reference intake (adults): 600 IU (15 mcg) a day; Upper limit: 4,000 IU (100 mcg) a day unless a doctor prescribes more. Supplement: Vitamin B12; Best time: Once a day, any time; Reference intake (adults): 2.2 mcg a day; Upper limit: None set; tablets often carry far more because little is absorbed. Supplement: Omega-3 (EPA plus DHA); Best time: With a meal, to absorb it and avoid fishy burps; Reference intake (adults): No Indian reference intake; capsules give 250 to 1,000 mg; Upper limit: Up to 5 g a day from supplements raises no safety concern; ask a doctor first if you take blood thinners or have a heart rhythm problem. Supplement: Iron; Best time: Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium; Reference intake (adults): 19 mg (men), 29 mg (women) a day; Upper limit: 45 mg a day without medical advice. Supplement: Magnesium; Best time: With dinner; Reference intake (adults): 400 to 420 mg (men), 310 to 320 mg (women) from all food; Upper limit: 350 mg a day from supplements. Supplement: Calcium; Best time: With meals, no more than 500 mg at once; Reference intake (adults): 1,000 mg a day; Upper limit: 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together. Supplement: Creatine monohydrate; Best time: Any time, every day; Reference intake (adults): 3 to 5 g a day; Upper limit: Not set; long-term use at these doses is safe in healthy people",
+   "text": "Supplement | Best time | Reference intake (adults) | Upper limit. Supplement: Vitamin D3; Best time: With a main meal that has some fat; Reference intake (adults): 600 IU (15 mcg) a day; Upper limit: 4,000 IU (100 mcg) a day unless a doctor prescribes more. Supplement: Vitamin B12; Best time: Once a day, any time; Reference intake (adults): 2.2 mcg a day; Upper limit: None set; tablets often carry far more because little is absorbed. Supplement: Omega-3 (EPA plus DHA); Best time: With a meal, to absorb it and avoid fishy burps; Reference intake (adults): No Indian reference intake; capsules give 250 to 1,000 mg; Upper limit: Up to 5 g a day from supplements raises no safety concern; ask a doctor first if you take blood thinners or have a heart rhythm problem. Supplement: Iron; Best time: Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium; Reference intake (adults): 19 mg (men), 29 mg (women) a day; Upper limit: 45 mg a day without medical advice. Supplement: Magnesium; Best time: With dinner; Reference intake (adults): 440 mg (men), 370 mg (women) from all food; Upper limit: 350 mg a day from supplements. Supplement: Calcium; Best time: With meals, no more than 500 mg at once; Reference intake (adults): 1,000 mg a day; 1,200 mg for women from 51; Upper limit: 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together. Supplement: Creatine monohydrate; Best time: Any time, every day; Reference intake (adults): 3 to 5 g a day; Upper limit: Not set; long-term use at these doses is safe in healthy people",
    "sources": [
     "efsa2012",
     "icmr2020",
@@ -25557,7 +25557,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, cross-country skiing and swimming (effect size 0.52, 95% CI 0.33 to 0.70), mainly through a lower energy cost of movement. Training for maximal force did best.. A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough.. The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain.",
+   "text": "Evidence: moderate. A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, skiing and swimming (0.52, 0.33 to 0.70), mainly through a lower energy cost, more power and more strength. Training for maximal force did best.. A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough.. The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain.",
    "sources": [
     "berryman2018",
     "blagrove2018",

@@ -298,17 +298,24 @@ const userNote = (p: Passage): string => (p.evidence === 'checked' || p.evidence
 const PASSAGE_CHARS = 700;
 
 /**
- * A long passage (a table, the glossary) is shown in part: the 700 characters, from a sentence start, that hold most
- * of the question's words. Its first 700 are only the default, or "What is a deload?" would show the terms under A.
+ * A long passage (a table, the glossary) is shown in part: the 700 characters that hold most of the question's words,
+ * from the start of a sentence, or in a table from the start of a row, so no value stands without its name. Its first 700 are only the default, or "What is a deload?" would show the terms under A.
  */
 export function excerpt(text: string, query: string): string {
   if (text.length <= PASSAGE_CHARS) return text;
   const want = new Set(tokens(query).filter((t) => !GENERIC.has(t)));
   let from = 0, most = -1;
-  for (const start of [0, ...[...text.matchAll(/[.;]\s+(?=[A-Z"])/g)].map((m) => m.index! + m[0].length)]) {
+  // "Claim | Answer. Claim: ...; Answer: ..." is a table: its rows start with the first column's name.
+  const column = /(?:^|\. )([^.|:]{1,60}?) \| /.exec(text)?.[1];
+  const starts = column
+    ? [...text.matchAll(/[.;]\s+/g)].map((m) => m.index! + m[0].length).filter((i) => text.startsWith(`${column}: `, i))
+    : [...text.matchAll(/\.\s+(?=[A-Z"])/g)].map((m) => m.index! + m[0].length);
+  for (const start of [0, ...starts]) {
     // Counted in the first 450 characters, so the row that matched is never the one cut off at the end.
     const found = new Set(tokens(text.slice(start, start + 450)).filter((t) => want.has(t))).size;
-    if (found > most) [from, most] = [start, found];
+    // A row named in the question beats a row that only mentions the word (calcium inside the iron row).
+    const named = column && start && tokens(text.slice(start, text.indexOf(';', start))).some((t) => want.has(t)) ? 1 : 0;
+    if (found + named > most) [from, most] = [start, found + named];
   }
   const end = Math.min(text.length, from + PASSAGE_CHARS);
   return `${from ? '…' : ''}${text.slice(from, end)}${end < text.length ? '…' : ''}`;

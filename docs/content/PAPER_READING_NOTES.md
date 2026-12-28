@@ -1021,7 +1021,8 @@ for every goal; now it says who was studied and that training was not.
 ### Settled for the whole Handbook (2026-12-29)
 - **Asked by the owner:** every chapter to follow what the studies show, with no old or wrong line left.
 - **Done:** all 89 chapters read line by line against these notes; 72 changed or got their own sources. Every one of the 3,449 statements in
-  `claims_register.csv` has a verdict; 630 rest on a quoted passage.
+  `claims_register.csv` has a verdict; 641 rest on a quoted passage.
 - **Not proven by this:** 1,013 factual lines have no source of their own (mostly common coaching practice), and some sources could be opened only as
   a summary or not at all (`sources_register.csv` says which). No qualified person has reviewed the book.
 - **Changed in the coach:** arms 4 to 10 hard sets; B12 (daily milk is no guarantee); calcium 1,000 mg (ICMR-NIN); highest pulse 208 minus 0.7 times age.
+  Moderate pulse is 64 to 76% of the highest (ACSM table), as in the Handbook. Magnesium 440 mg for men and 370 mg for women (ICMR-NIN 2020).

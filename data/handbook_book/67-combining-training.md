@@ -54,7 +54,7 @@ Those athletes were already endurance trained, so the analysis does not settle h
 
 ## Strength helps your running
 > evidence: Evidence: moderate
-> A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, cross-country skiing and swimming (effect size 0.52, 95% CI 0.33 to 0.70), mainly through a lower energy cost of movement. Training for maximal force did best. {berryman2018}
+> A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, skiing and swimming (0.52, 0.33 to 0.70), mainly through a lower energy cost, more power and more strength. Training for maximal force did best. {berryman2018}
 > A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough. {blagrove2018}
 > The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain. {llanos2024}
 Those runners already had months of experience, so for a first-time runner the benefit is not shown.

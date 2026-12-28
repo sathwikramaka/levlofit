@@ -1256,21 +1256,21 @@ Until you know, train at an easy level.`,
   {
     id: 'run-heart-rate', need: [/\b(?:heart ?rate|pulse|bpm)\b/, /\b(?:run|running|jog|jogging|cardio|walk|walking|exercise|training|cycling|workout)\b/, /\b(?:what|which|how high|should|target|good|normal|best)\b/], words: 'what which how high should my heart rate heartrate pulse bpm be when while during i for run running jog jogging cardio walk walking exercise training cycling workout target good normal best zone is a the easy',
     not: /\b(?:rest|resting|sleep|palpitations?|chest|pain|fat[- ]?burn\w*)\b/,
-    fact: 'Heart rate: maximum about 208 minus 0.7 times the age (Tanaka 2001), off by 10 beats or more for some; moderate effort about 50 to 70 percent of it, hard effort 70 to 85 percent (American Heart Association). The talk test needs no watch.',
+    fact: 'Heart rate: maximum about 208 minus 0.7 times the age (Tanaka 2001), off by 10 beats or more for some; moderate effort about 64 to 76 percent of it, hard effort 77 to 95 percent (ACSM, Garber 2011). The talk test needs no watch.',
     answer: `For an easy run, a pace at which you can still speak in full sentences. That works without a watch, and it is what your easy runs are for.
 
-With a watch, use this as a rough guide. Your maximum is about 208 minus 0.7 times your age, and moderate effort is about 50 to 70% of it:
+With a watch, use this as a rough guide. Your maximum is about 208 minus 0.7 times your age, and moderate effort is about 64 to 76% of it. Slower is fine too:
 
-| Age | Easy to moderate | Maximum, about |
+| Age | Moderate | Maximum, about |
 | --- | --- | --- |
-| 20 | 97 to 136 | 194 |
-| 30 | 94 to 131 | 187 |
-| 40 | 90 to 126 | 180 |
-| 50 | 87 to 121 | 173 |
-| 60 | 83 to 116 | 166 |
+| 20 | 124 to 147 | 194 |
+| 30 | 120 to 142 | 187 |
+| 40 | 115 to 137 | 180 |
+| 50 | 111 to 131 | 173 |
+| 60 | 106 to 126 | 166 |
 
-Hard intervals go up to about 85%. The formula can be 10 beats or more off for one person, so if the number and your breathing disagree, trust your breathing. **Stop and get help** with chest pain or if you feel faint.`,
-    source: 'Tanaka, Journal of the American College of Cardiology, 2001; American Heart Association, target heart rates',
+Hard work starts at about 77%. The formula can be 10 beats or more off for one person, so if the number and your breathing disagree, trust your breathing. **Stop and get help** with chest pain or if you feel faint.`,
+    source: 'Tanaka, Journal of the American College of Cardiology, 2001; ACSM position stand (Garber), 2011',
   },
   {
     id: 'bed-protein', need: [/\b(?:milk|casein|protein|curd|dahi|paneer|doodh)\b/, /\b(?:before (?:bed|sleep(?:ing)?)|at (?:night|bedtime)|bedtime)\b/, /\b(?:good|muscles?|help|helps|should|drink|have|need|is|build)\b/], words: 'is milk casein protein curd dahi paneer a glass of drinking having before bed sleep sleeping at night bedtime good bad ok for muscle muscles growth recovery gain help helps should i drink have need build building',

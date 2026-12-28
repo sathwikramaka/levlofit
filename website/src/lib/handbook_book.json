@@ -8336,13 +8336,13 @@
      [
       "Magnesium",
       "With dinner",
-      "400 to 420 mg (men), 310 to 320 mg (women) from all food {nihmagnesium}",
+      "440 mg (men), 370 mg (women) from all food {icmr2020}",
       "350 mg a day from supplements {nihmagnesium}"
      ],
      [
       "Calcium",
       "With meals, no more than 500 mg at once",
-      "1,000 mg a day {icmr2020}",
+      "1,000 mg a day {icmr2020}; 1,200 mg for women from 51 {iom2011}",
       "2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together {iom2011}"
      ],
      [
@@ -15178,7 +15178,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, cross-country skiing and swimming (effect size 0.52, 95% CI 0.33 to 0.70), mainly through a lower energy cost of movement. Training for maximal force did best. {berryman2018}",
+     "A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, skiing and swimming (0.52, 0.33 to 0.70), mainly through a lower energy cost, more power and more strength. Training for maximal force did best. {berryman2018}",
      "A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough. {blagrove2018}",
      "The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain. {llanos2024}"
     ]

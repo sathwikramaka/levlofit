@@ -120,7 +120,7 @@ through the web app. People with medical conditions are told to involve a doctor
   - **"How do my goals fit together?"** is answered from the person's own plan. With several goals, the level question names the goal that still needs a level.
   - **Signing out** clears an open workout from the phone, so the next person does not see "Continue".
   - **Handbook** (owner request 2026-12-29): every chapter read against the studies, 72 of 89 changed or re-sourced (migration `20261228110000_handbook_paper_reading`,
-    file only). All 3,449 statements in the evidence register have a verdict: 630 rest on a quoted passage; the rest say whether they are our own guidance or
+    file only). All 3,449 statements in the evidence register have a verdict: 641 rest on a quoted passage; the rest say whether they are our own guidance or
     still need a source of their own. Read by the AI, not by a qualified person.
   - **Coach:** it names the tabs as the app shows them (Train and Food; it still said Workout and Diet), and shows itself the part of a long Handbook
     table that fits the question instead of its first lines. Arms 4 to 10 hard sets, B12, calcium and the pulse table follow the Handbook.

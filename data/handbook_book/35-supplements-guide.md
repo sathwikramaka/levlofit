@@ -55,8 +55,8 @@ These are the official reference intakes and upper limits for healthy adults, no
 | Vitamin B12 | Once a day, any time | 2.2 mcg a day {icmr2020} | None set; tablets often carry far more because little is absorbed {nihb12} |
 | Omega-3 (EPA plus DHA) | With a meal, to absorb it and avoid fishy burps | No Indian reference intake; capsules give 250 to 1,000 mg | Up to 5 g a day from supplements raises no safety concern {efsa2012}; ask a doctor first if you take blood thinners or have a heart rhythm problem |
 | Iron | Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium | 19 mg (men), 29 mg (women) a day {icmr2020} | 45 mg a day without medical advice {nihiron} |
-| Magnesium | With dinner | 400 to 420 mg (men), 310 to 320 mg (women) from all food {nihmagnesium} | 350 mg a day from supplements {nihmagnesium} |
-| Calcium | With meals, no more than 500 mg at once | 1,000 mg a day {icmr2020} | 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together {iom2011} |
+| Magnesium | With dinner | 440 mg (men), 370 mg (women) from all food {icmr2020} | 350 mg a day from supplements {nihmagnesium} |
+| Calcium | With meals, no more than 500 mg at once | 1,000 mg a day {icmr2020}; 1,200 mg for women from 51 {iom2011} | 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together {iom2011} |
 | Creatine monohydrate | Any time, every day | 3 to 5 g a day {issncreatine} | Not set; long-term use at these doses is safe in healthy people {issncreatine} |
 :: steps Keep these apart
 Iron and calcium | At least 2 hours apart; calcium blocks iron absorption.

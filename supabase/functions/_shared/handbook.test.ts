@@ -294,6 +294,18 @@ test('a long passage is shown where it answers the question, not cut to its firs
   assert.match(excerpt(myths.text, 'Do I have to eat breakfast to lose weight?'), /breakfast to lose weight\."; Answer: Not supported\./);
   assert.ok(excerpt(gloss.text, 'What does deload mean?').length <= 702);
   assert.equal(excerpt('Short.', 'x'), 'Short.');
+  // A supplement's limit is never shown under another supplement's name: the part starts at a row.
+  const doses = HANDBOOK.passages.find((p) => p.id === 'supplements-guide:b22')!;
+  for (const [ask, row] of [['iron', /Supplement: Iron;[^.]*Upper limit: 45 mg/], ['magnesium', /Supplement: Magnesium;[^.]*Upper limit: 350 mg/], ['vitamin D3', /Supplement: Vitamin D3;[^.]*Upper limit: 4,000 IU/], ['calcium', /Supplement: Calcium;[^.]*Upper limit: 2,500 mg/]] as const) {
+    const shown = excerpt(doses.text, `What is the upper limit for ${ask}?`);
+    assert.match(shown, row, ask);
+    assert.match(shown, /^(?:…Supplement: |Supplement \| )/, ask);
+  }
+  // Every table in the book: a shown part starts at the top or at a row.
+  for (const p of HANDBOOK.passages.filter((x) => x.text.length > 700)) {
+    const column = /(?:^|\. )([^.|:]{1,60}?) \| /.exec(p.text)?.[1];
+    if (column) for (const w of p.text.split(/\W+/)) { const e = excerpt(p.text, w); assert.ok(!e.startsWith('…') || e.startsWith(`…${column}: `), `${p.id} ${w}: ${e.slice(0, 60)}`); }
+  }
   assert.ok(excerpt(gloss.text, '').startsWith(gloss.text.slice(0, 100)), 'no words to look for: the start');
 });
 
