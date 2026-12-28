@@ -191,7 +191,7 @@ void main() {
 
   testWidgets('medical hold: the safety note leads, and nothing pushes', (tester) async {
     await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg × 5', eaten: const {})));
-    expect(find.text('Light only, until a doctor has cleared you.'), findsOneWidget);
+    expect(find.text('See a doctor first. Light only until they have cleared you.'), findsOneWidget);
     expect(find.text('See a doctor before hard training. Tap for why.'), findsOneWidget);
     expect(find.textContaining('slipped'), findsNothing);
     expect(find.textContaining('40 kg'), findsNothing);

@@ -1346,6 +1346,7 @@ Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynami
         'level': 'stop',
         'title': 'Your health answers changed',
         'why': 'This plan was built before your latest health answers. Until it is rebuilt, train light only. '
+            'With chest pain, fainting or unusual breathlessness, see a doctor before you train at all. '
             'Open Edit goals and finish the steps to rebuild it, and see a doctor before hard training.',
         'source': 'ACSM pre-participation health screening (Riebe et al., Med Sci Sports Exerc 2015)',
       },

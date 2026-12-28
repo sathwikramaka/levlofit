@@ -721,6 +721,16 @@ test('3.7 timeline: a cut promises 0.5-1% a week in kg, a bulk 0.25-0.5% (0.25% 
   for (const e of t.expectations) assert.ok(e.source.length > 10, e.id);
 });
 
+test('health screen: signs put a doctor before any training; a known disease does so for the inactive', () => {
+  const why = (flag: any) => finding(generatePlan({ ...base, healthFlags: [flag] }), 'medical_clearance')!.why;
+  for (const f of ['chest_pain', 'dizziness', 'breathless', 'supervised_only']) assert.match(why(f), /before you start any training, light sessions too/, f);
+  for (const f of ['heart_condition', 'diabetes', 'other_medical']) assert.match(why(f), /If you have not been active[^.]*see a doctor before you start/, f);
+  assert.match(why('thyroid'), /Start with light activity only/);
+  const old = (healthFlags: any[]) => finding(generatePlan({ ...base, ageYears: 70, healthFlags }), 'older_adults')!.why;
+  assert.match(old([]), /standing on one leg/);
+  assert.doesNotMatch(old(['dizziness']), /one leg/);
+});
+
 test('3.7 findings: older adults, hard cardio beside strength, and midday heat', () => {
   const older = generatePlan({ ...base, ageYears: 66 });
   assert.ok(older.review.some((f) => f.id === 'older_adults' && f.source.includes('WHO')));

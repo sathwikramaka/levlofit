@@ -79,6 +79,8 @@ export const HEALTH_FLAGS = [
   'heart_condition', 'chest_pain', 'dizziness', 'pregnancy', 'other_medical', 'chronic_medicine', 'bone_joint', 'supervised_only',
   'diabetes', 'thyroid', 'breathless', 'recent_birth', 'unplanned_loss',
 ] as const;
+/** Signs, or a doctor's own rule: a doctor comes before any training, light too (Riebe 2015). */
+export const DOCTOR_FIRST: readonly string[] = ['chest_pain', 'dizziness', 'breathless', 'supervised_only'];
 export const SUPPLEMENTS = ['protein_powder', 'creatine'] as const;
 // Build my plate health conditions (dietary_profiles.health_conditions, 3.3). Only kidney and pregnancy change the plan;
 // the rest show a see-your-doctor note in the app.
@@ -751,11 +753,16 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
   // Pregnancy picked in Build my plate counts the same as on the health screen (3.3).
   const flags = [...(input.healthFlags ?? []), ...(input.conditions?.includes('pregnancy') ? ['pregnancy' as const] : [])];
   if (flags.some((f) => f !== 'pregnancy')) {
+    const before = flags.some((f) => DOCTOR_FIRST.includes(f));
+    // Known heart, metabolic or kidney disease (ticked as other_medical): the doctor comes first for someone who is not active yet.
+    const disease = flags.some((f) => ['heart_condition', 'diabetes', 'other_medical'].includes(f));
     findings.push({
       id: 'medical_clearance',
       level: 'stop',
-      title: 'Check with a doctor before hard training',
-      why: `You reported ${healthReason(flags)} on the health screen. Start with light activity only until a doctor clears you for harder training.`,
+      title: before ? 'See a doctor before you train' : 'Check with a doctor before hard training',
+      why: `You reported ${healthReason(flags)} on the health screen. ${before ? 'See a doctor before you start any training, light sessions too. Begin with the light sessions in your plan once they agree.'
+        : disease ? 'If you have not been active on 3 days a week for the last 3 months, see a doctor before you start. If you have, keep to light activity until a doctor clears you for harder training.'
+        : 'Start with light activity only until a doctor clears you for harder training.'}`,
       source: SRC.acsmScreen,
     });
     if (flags.includes('unplanned_loss')) {
@@ -771,7 +778,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
     findings.push({
       id: 'medical_hold',
       level: 'change',
-      title: 'Light training until a doctor clears you',
+      title: 'Your plan stays light until a doctor clears you',
       why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose${weightDirection(input.weightGoal) === 'loss' ? ', and energy stays at maintenance instead of a cut' : weightDirection(input.weightGoal) === 'gain' ? ', and energy stays at maintenance: the extra food to gain waits for the same check' : ''}.`,
       source: SRC.acsmScreen,
     });
@@ -800,7 +807,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
     findings.push({
       id: 'medical_hold',
       level: 'change',
-      title: 'Light training until a doctor clears you',
+      title: 'Your plan stays light until a doctor clears you',
       why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose.`,
       source: SRC.bmiWho,
     });
@@ -933,7 +940,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'short_sleep',
       level: 'advice',
       title: 'Sleep is below 7 hours',
-      why: 'Adults up to 60 need 7 hours or more. After a short night, most people can do a little less in training the next day.',
+      why: `${input.ageYears > 60 ? 'This is less than most adults are advised to sleep.' : 'Adults up to 60 need 7 hours or more.'} After a short night, most people can do a little less in training the next day.`,
       source: SRC.sleep,
     });
   }
@@ -1243,7 +1250,7 @@ export function generatePlan(raw: PlanInput): Plan {
       id: 'older_adults',
       level: 'advice',
       title: `Balance and strength on ${RULES.r_older_multi.value} or more days`,
-      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. Do a few balance drills, such as standing on one leg beside a wall, in your warm-ups.`,
+      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. ${input.healthFlags?.includes('dizziness') ? 'Leave out balance drills until a doctor has looked at your dizziness.' : 'Do a few balance drills, such as standing on one leg beside a wall, in your warm-ups.'}`,
       source: RULES.r_older_multi.source,
     });
   }

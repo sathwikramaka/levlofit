@@ -459,7 +459,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               push: !_keepLight(data),
               kind: kind,
               gym: data.tier == Tier.gym,
-              older: _older(data),
+              older: _balance(data),
               onFinish: isToday && !done
                   ? (spent) async {
                       final saved = await widget.onToggleToday(s.goal['goal'] as String, spent);
@@ -523,7 +523,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
-          SessionPlanList(reps: _repsFor(data), run: _runOf(data, s.goal, today), ids: s.ids, serves: s.serves, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light, older: _older(data)),
+          SessionPlanList(reps: _repsFor(data), run: _runOf(data, s.goal, today), ids: s.ids, serves: s.serves, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light, older: _balance(data)),
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],
@@ -639,10 +639,10 @@ Map<String, Reps> _repsFor(_Data data, {bool lighter = false}) => planReps(data.
     light: lighter || _easyOnly(data));
 
 /// No heavy sets of few reps and no fast running: a doctor's hold, a pregnancy, recent pain, or 65 and over.
-bool _easyOnly(_Data data) => _keepLight(data) || _older(data);
+bool _easyOnly(_Data data) => _keepLight(data) || _age(data) >= 65;
 
-/// 65 and over: WHO asks for balance work beside the strength.
-bool _older(_Data data) => DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000) >= 65;
+int _age(_Data data) => DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000);
+bool _balance(_Data data) => balanceDrills(_age(data), data.profile['health_flags'] as List?);
 
 /// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
 RunState? _runOn(_Data data, DateTime day) {
@@ -710,7 +710,7 @@ String _weekSheet(_Data data) {
     final shown = checkInjury(ids, injury).ids;
     final title = data.levels[g['goal']]?['title'] as String?;
     out.add('$head: ${g['name'] ?? g['goal']}, level $level${title == null ? '' : ' ($title)'}');
-    out.add('  Warm-up: ${[for (final w in warmUpFor(kind: kind, level: level, gym: data.tier == Tier.gym, injury: injury, light: light, older: _older(data))) '${w.move} ${w.dose}'].join('; ')}');
+    out.add('  Warm-up: ${[for (final w in warmUpFor(kind: kind, level: level, gym: data.tier == Tier.gym, injury: injury, light: light, older: _balance(data))) '${w.move} ${w.dose}'].join('; ')}');
     for (final (n, id) in shown.indexed) {
       out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today))}${serves[id] == null ? '' : ' | ${servesLine(serves[id]!)}'}');
     }

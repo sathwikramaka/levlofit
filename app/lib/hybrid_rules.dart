@@ -205,7 +205,7 @@ int hybridStageOf(int strengthLevel, int? runStep) {
 const hybridSafety = <HybridRule>[
   (
     title: 'Know the warning signs',
-    body: 'Warning signs often come before exercise-related heart events. If you get chest pain or dizziness, stop and see a doctor. A health flag on your plan keeps training light until a doctor clears you.',
+    body: 'Warning signs often come before exercise-related heart events. If you get chest pain, dizziness or unusual breathlessness, stop, and see a doctor before you train again. A health flag on your plan keeps training light until a doctor clears you.',
     evidence: Evidence.cited,
     refs: ['riebe2015'],
   ),

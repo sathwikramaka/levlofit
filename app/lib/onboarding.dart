@@ -1718,7 +1718,7 @@ String? planInWords(Map<String, dynamic> plan) {
   // Kidney disease: the Food page plans no meals, so nothing here may send them to eat more.
   if (((plan['review'] as List?) ?? const []).any((f) => f is Map && f['id'] == 'kidney_protein')) return '$what Ask your kidney doctor or a renal dietitian before you change what you eat.';
   final week = plan['medicalHold'] == true
-      ? 'Until a doctor has cleared you, keep every session light. Eat your meals. That is enough to start.'
+      ? 'If you have not seen a doctor yet, do that before you train. Keep every session light until they have cleared you, and eat your meals. That is enough to start.'
       : !const {'cut', 'bulk', 'gain'}.contains(goal)
       ? 'This week, do the sessions and eat your meals. That is enough to start.'
       : goal == 'gain'

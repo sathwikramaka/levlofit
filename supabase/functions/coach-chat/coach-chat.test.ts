@@ -2954,10 +2954,10 @@ test('health problems in the handler: fixed reply without a model call; a saved 
   assert.match((await (await post({ message: 'I have chest pain', country: 'US' })).json()).reply, /call 911 in the US/);
 });
 
-test('training with diabetes: a saved heart condition or pregnancy reaches the answer, and the doctor leads', async () => {
-  for (const flag of ['heart_condition', 'pregnancy', null]) {
-    const t: any = tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'non_vegetarian', restrictions: [], other_restrictions: [], health_conditions: ['diabetes'] } } });
-    t.generated_plans = { data: { ...t.generated_plans.data, input: { healthFlags: flag ? [flag] : [] } } };
+test('training with diabetes: a saved sign, heart or kidney disease or pregnancy reaches the answer, and the doctor leads', async () => {
+  for (const flag of ['heart_condition', 'pregnancy', 'chest_pain', 'dizziness', 'breathless', 'supervised_only', 'kidney', null]) {
+    const t: any = tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'non_vegetarian', restrictions: [], other_restrictions: [], health_conditions: flag === 'kidney' ? ['diabetes', flag] : ['diabetes'] } } });
+    t.generated_plans = { data: { ...t.generated_plans.data, input: { healthFlags: flag && flag !== 'kidney' ? [flag] : [] } } };
     useDb(t);
     fakeLlm('ok');
     for (const message of ['Which exercise is best for diabetes?', 'Is exercise safe with diabetes?', 'What exercise should I do?', 'What activity is good for diabetes?']) {

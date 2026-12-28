@@ -2,7 +2,7 @@
 // for these the app's own data already holds the whole answer. Nothing is guessed: the WHOLE message has to be one known
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
-import { commonAnswer } from './common-answers.ts';
+import { commonAnswer, DOCTOR_LEADS } from './common-answers.ts';
 import { isFoodTalk, plurals, SUPPLEMENTS } from './coach-context.ts';
 import { firstAim, onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
 import { glossaryAnswer } from './handbook.ts';
@@ -412,12 +412,12 @@ That is no lazy pace: it is what counts as moderate activity, and you can add a 
   }
   if (p.review && /^how (?:am i doing|is my progress|did i do|have i done|have i been doing)(?: (?:this|the last|last|in the last|over the last) (?:month|4 weeks|four weeks|few weeks))?(?: so far)?$|^(?:show me )?my (?:monthly )?progress(?: this month)?$/.test(t)) return p.review(false);
   if (p.review && /^what (?:should|can|do) i (?:improve|fix|work on|change)(?: first| next| now)*$/.test(t)) return p.review(true);
-  const heartOrPregnant = p.conditions.some((c) => c === 'heart_condition' || c === 'pregnancy');
-  // Heart trouble and pregnancy come first (Riebe 2015); a question that names diabetes gets the answer written for it (common-answers.ts, Kanaley 2022).
-  if (p.conditions.some((c) => /diabetes|hypertension|blood_pressure/.test(c)) && /^(?:i have (?:diabetes|high bp|bp|hypertension|sugar|high blood pressure)[.,!]? (?:so )?)?(?:what|which)(?: kind of| type of)? (?:exercises?|training|work-?outs?|activity) (?:is|are|should i do|can i do)(?: (?:good|best|safe|right))?(?: for (?:me|it|that|diabetes|bp))?$/.test(t) && (heartOrPregnant || !/\bdiabetes\b/.test(t) || /\bactivity\b/.test(t))) {
-    if (heartOrPregnant) return `Ask your doctor first which training is safe for you, and how hard it may be. I cannot set that for you.
+  const doctorLeads = p.conditions.some((c) => DOCTOR_LEADS.test(c));
+  // Signs, heart or kidney disease and pregnancy come first (Riebe 2015); a question that names diabetes gets the answer written for it (common-answers.ts, Kanaley 2022).
+  if (p.conditions.some((c) => /diabetes|hypertension|blood_pressure/.test(c)) && /^(?:i have (?:diabetes|high bp|bp|hypertension|sugar|high blood pressure)[.,!]? (?:so )?)?(?:what|which)(?: kind of| type of)? (?:exercises?|training|work-?outs?|activity) (?:is|are|should i do|can i do)(?: (?:good|best|safe|right))?(?: for (?:me|it|that|diabetes|bp))?$/.test(t) && (doctorLeads || !/\bdiabetes\b/.test(t) || /\bactivity\b/.test(t))) {
+    if (doctorLeads) return `Ask your doctor first which training is safe for you, and how hard it may be. I cannot set that for you.
 
-- **Until then:** no hard sessions. Keep to light ones.
+- **Until then:** no hard sessions, and none at all if you have had chest pain, fainting or unusual breathlessness.
 - **Stop and get help at once** with chest pain, trouble breathing or fainting.
 
 *Source: Riebe, Medicine and Science in Sports and Exercise, 2015; American College of Obstetricians and Gynecologists, 2020.*`;

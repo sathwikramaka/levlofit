@@ -341,7 +341,7 @@ class _TodayState extends State<_Today> {
           next: _nextWords(),
           kind: (p.goal['kind'] as String?) ?? 'strength',
           gym: widget.data.tier == Tier.gym,
-          older: _older(widget.data),
+          older: _balance(widget.data),
         ),
       ),
     ).then((_) {
@@ -471,7 +471,7 @@ class _TodayState extends State<_Today> {
     } else {
       title = p.minutes == null ? '$name today' : '$name today, ${p.minutes}\u00a0minutes';
       line = hold
-          ? 'Light only, until a doctor has cleared you.'
+          ? 'See a doctor first. Light only until they have cleared you.'
           : hurt
               ? 'Something hurt in a session this week. Stop any move that hurts, and tell the coach.'
               : run != null

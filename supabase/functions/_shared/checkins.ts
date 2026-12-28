@@ -11,7 +11,7 @@
 // - Questions are written here, never by the model. Answers are checked here before anything is saved.
 // All thresholds are Levlofit coaching rules (Encyclopedia doc 01, sections 1, 3 and 7), not sourced cut-offs.
 import { MOVES, UNWELL as UNWELL_TALK } from './swap.ts';
-import { HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
+import { DOCTOR_FIRST, HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
 import { restrictedMentions, restrictedTerms, weeklyTrendPct } from './coach-context.ts';
 import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult, startedOn } from './reviews.ts';
 import { NONSTOP, runFor, type RunState, runWords } from './run-plan.ts';
@@ -1009,7 +1009,7 @@ export function applyAnswers(
       e.profile.health_flags = picked;
       const before = [...ctx.healthFlags].sort().join(',');
       e.rebuild = before !== [...picked].sort().join(',');
-      e.note = picked.some((f) => f !== 'pregnancy') ? 'Thanks for telling me. Train light until a doctor clears you; your plan now does the same.' : picked.length ? 'Thanks for telling me. Your plan now takes it into account.' : 'Good to hear. We go on as planned.';
+      e.note = picked.some((f) => DOCTOR_FIRST.includes(String(f))) ? 'Thanks for telling me. See a doctor before you train again, light sessions too. Your plan stays light until they clear you.' : picked.some((f) => f !== 'pregnancy') ? 'Thanks for telling me. Train light until a doctor clears you; your plan now does the same.' : picked.length ? 'Thanks for telling me. Your plan now takes it into account.' : 'Good to hear. We go on as planned.';
       return e;
     }
     case 'stall': {

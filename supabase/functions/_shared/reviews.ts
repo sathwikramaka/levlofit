@@ -249,7 +249,7 @@ const WORK_ON: Record<string, string[]> = {
 /** Someone who trains for running gets running steps, not "one more rep". */
 const RUN_STEPS = ['For your running: on easy runs, go slow enough to talk in full sentences.', 'For your running: walk 5 minutes before you start and 5 minutes after you stop.', 'For your running: keep the same days every week, so your legs know when to rest.', 'For your running: do not make a missed run up; do the next one as planned.'];
 /** While a doctor decides how hard they train: easy and regular, said in more than one way. */
-const HOLD_STEPS = ['Keep every session easy until your doctor says otherwise.', 'Same days, same time: an easy session you keep is worth more than a hard one. Easy stays the rule until your doctor says otherwise.', 'Write down how you felt after each session, and take it to your doctor. Until then, keep it easy.'];
+const HOLD_STEPS = ['If you have not seen a doctor yet, do that before you train. Then keep every session easy until they say otherwise.', 'Same days, same time: an easy session you keep is worth more than a hard one. Easy stays the rule until your doctor says otherwise.', 'Write down how you felt after each session, and take it to your doctor. Until then, keep it easy.'];
 const KEPT_YES = ['What we agreed worked, so keep doing it.', 'Good, that is a habit in the making. Keep it.', 'That worked too, so it stays.'];
 const KEPT: Record<string, string> = { partly: 'Partly is fine: that is how a plan gets better.', no: 'What we agreed did not fit your week, so here is something else.' };
 const hungerTip = (more: boolean) => `Against the hunger: vegetables and a protein food at every meal, eaten slowly.${more ? ' If it is still like this next week, I will look at the amounts.' : ''}`;

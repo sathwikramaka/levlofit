@@ -110,9 +110,12 @@ through the web app. People with medical conditions are told to involve a doctor
     training for older people (balance work prevents falls, lifting alone is not shown to) reworded.
   - **Habits:** two to five months, not "about two months".
   - **From 65 on:** the warm-up has two balance drills beside a wall or chair (standing on one leg, heel-to-toe walk); a knee, ankle or hip problem leaves
-    out the one-leg stand. The research page gained the 48 hours between hard sessions for the same muscles and the balance work.
-  - **Sleep:** "7 hours or more" is said for adults up to 60, the ages the sleep societies looked at.
-  - **Diabetes with a heart condition or a pregnancy:** the coach sends the person to the doctor first and names no weekly minutes, whichever way they ask.
+    out the one-leg stand, and dizziness or fainting on the health screen leaves out both. The research page gained the 48 hours between hard sessions for the same muscles and the balance work.
+  - **Sleep:** "7 hours or more" is said for adults up to 60 where the plan or coach gives it as a need, the ages the sleep societies looked at.
+  - **Diabetes with warning signs, heart or kidney disease, a pregnancy or a recent birth:** the coach sends the person to the doctor first and names no weekly minutes, for the usual ways
+    of asking.
+  - **Warning signs on the health screen** (chest pain, dizziness or fainting, breathlessness, "supervised only"): plan, Today and session say to see a doctor before any training, light too;
+    with heart disease, diabetes or another long illness the same for someone who is not active yet. The light sessions still show.
   - **Handbook:** 22 chapters corrected (migration `20261228110000_handbook_paper_reading`, file only).
 - **Hybrid training and Running** (2026-12-28, in code, not released; owner request): Hybrid training is lifting and running in one plan, with any
   strength style; Running is the runs on most days with short strength work. Neither is picked for anyone. Running alone is not offered with a

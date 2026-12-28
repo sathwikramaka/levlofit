@@ -1727,6 +1727,8 @@ const ELSEWHERE = new Set(COMMON.flatMap((c) => c.words.split(' ')));
 // What someone with a saved condition asks about it. The AI's own answers here were wrong or cut to pieces: training on the
 // morning of a fasting blood test, sugar limits from nowhere, "blackberries keep your sugar steady" (fresh questions 2026-12-24).
 const CARBS = /\b(?:rice|chawal|rotis?|chapatis?|parathas?|naan|bread|toast|poha|upma|idlis?|dosas?|biryani|pulao|khichdi|oats|pasta|noodles|maggi|potato(?:es)?|aloo|corn|dal|daal|chana|rajma|bananas?|mango(?:es)?|grapes?|dates|khajur|raisins|chikoo|apples?|oranges?|papaya|guavas?|watermelon|fruits?|juice)\b/;
+/** Beside diabetes or high blood pressure, these leave training to the doctor: signs, known heart or kidney disease, pregnancy or a birth (Riebe 2015). */
+export const DOCTOR_LEADS = /^(?:heart_condition|chest_pain|dizziness|breathless|supervised_only|kidney|pregnancy|recent_birth|unplanned_loss)$/;
 const TRAINING = /\b(?:train\w*|work ?-?outs?|exercis\w*|gym|walk\w*|run\w*|sessions?|lift\w*)\b/;
 function conditionAnswer(t: string, conditions: string[]): string | null {
   if (/\bblood tests?\b/.test(t) && /\b(?:fast\w*|empty stomach|before|morning)\b/.test(t) && (TRAINING.test(t) || /\b(?:drink|water|coffee|eat)\b/.test(t))) return `Train after the blood test, not before it. If you were told to fast, that means no exercise, no food and nothing to drink but plain water until the blood is taken.
@@ -1784,12 +1786,12 @@ Show those notes to your doctor or dietitian. They can tell you which portion fi
 
 *Source: American Diabetes Association, carbohydrates.*`;
     const sugar = /\b(?:sugars?|glucose|readings?)\b/.test(t);
-    // The ACSM statement on exercise with type 2 diabetes, read in full (Kanaley 2022). It covers no other type, and a heart condition or a
-    // pregnancy comes first: then the doctor leads and no weekly goal is given.
-    if (!sugar && /\bdiabet\w*\b/.test(t) && TRAINING.test(t) && /\b(?:which|what|how (?:often|much|many)|can|is|are|safe|good|best|should)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|insulin|now|dizz\w*|cure\w*|reverse\w*|type (?:1|one)|eat\w*|food|foods|diet|meals?|drinks?|protein|creatine|supplements?|carbs?|mother|father|mom|dad|wife|husband|friend|parents|\d{2,})\b/.test(t)) return conditions.includes('heart_condition') || conditions.includes('pregnancy') ? `Ask your doctor first which training is safe for you. With diabetes and ${conditions.includes('pregnancy') ? 'a pregnancy' : 'a heart condition'} together, I cannot set that for you.
+    // The ACSM statement on exercise with type 2 diabetes, read in full (Kanaley 2022). It covers no other type, and what DOCTOR_LEADS
+    // names comes first: then the doctor leads and no weekly goal is given.
+    if (!sugar && /\bdiabet\w*\b/.test(t) && TRAINING.test(t) && /\b(?:which|what|how (?:often|much|many)|can|is|are|safe|good|best|should)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|insulin|now|dizz\w*|cure\w*|reverse\w*|type (?:1|one)|eat\w*|food|foods|diet|meals?|drinks?|protein|creatine|supplements?|carbs?|mother|father|mom|dad|wife|husband|friend|parents|\d{2,})\b/.test(t)) return conditions.some((c) => DOCTOR_LEADS.test(c)) ? `Ask your doctor first which training is safe for you. With diabetes and what else is saved about your health, I cannot set that for you.
 
 - **Ask them:** which kind, how hard, and from which blood sugar reading you should not train.
-- **Until then:** no hard sessions.
+- **Until then:** no hard sessions, and none at all if you have had chest pain, fainting or unusual breathlessness.
 - **Keep fast sugar with you** when you walk, above all with insulin or tablets that make your body release more of it.
 
 **Stop and get help at once** with chest pain, trouble breathing or fainting.

@@ -94,7 +94,7 @@ const trainingEvidence = <(String, List<HybridRule>)>[
       ),
       (
         title: 'Balance work from 65 on',
-        body: 'WHO advises balance and strength work on 3 or more days a week from 65, because balance work prevents falls. From that age your warm-up has two short balance drills.',
+        body: 'WHO advises balance and strength work on 3 or more days a week from 65, because balance work prevents falls. From that age your warm-up has two short balance drills, unless you told us about dizziness or fainting.',
         evidence: Evidence.cited,
         refs: ['who2020', 'acsm2011'],
       ),

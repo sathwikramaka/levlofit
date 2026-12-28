@@ -184,6 +184,9 @@ void main() {
       List<String> moves({bool older = true, String? injury}) => [for (final s in warmUpFor(kind: 'strength', level: 1, older: older, injury: injury)) s.move];
       expect(moves(), containsAllInOrder(['Stand on one leg', 'Heel-to-toe walk', 'Ramp-up sets']));
       expect(moves(older: false), isNot(contains('Stand on one leg')));
+      expect(balanceDrills(64, null), isFalse);
+      expect(balanceDrills(70, const ['diabetes']), isTrue);
+      expect(balanceDrills(70, const ['dizziness']), isFalse);
       expect(moves(injury: 'knee pain'), allOf(contains('Heel-to-toe walk'), isNot(contains('Stand on one leg'))));
       for (final s in warmUpFor(kind: 'strength', level: 1, older: true).where((s) => s.move == 'Stand on one leg' || s.move == 'Heel-to-toe walk')) {
         expect(s.how, contains('wall'));

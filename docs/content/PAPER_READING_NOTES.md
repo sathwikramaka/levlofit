@@ -921,14 +921,15 @@ whole, without their reference lists. Publishers that ask for proof of being hum
 - **Signs:** pain in chest, neck, jaw or arm; breathlessness at rest, lying down or with little effort; dizziness or fainting; swollen ankles; a racing heart; leg pain
   on walking; a known heart murmur; unusual tiredness.
 - **Limits:** agreement of experts. Deaths during exercise are very rare, and nothing proves that seeing a doctor first prevents them.
-- **For us:** the health screen fits. Kidney disease named at sign-up also sets the medical flag, so training stays light. We are stricter than the paper with
-  medicines and other long illnesses, on purpose.
+- **For us:** the health screen asks the right things, but our words were looser than the paper: with signs we said "start light". Now the app and the coach say: a doctor
+  before any training, light too; with a known disease the same for someone not active yet. The app still shows the light sessions; whether to lock them is the owner's choice.
+  Kidney disease named at sign-up sets the medical flag; named later in Build my plate it does not. We are stricter than the paper with medicines and other long illnesses.
 
 ### Consensus on sleep, method paper · 2015 · Full · 10.5665/sleep.4886
 - **How:** 15 experts, three rounds of votes, 311 publications out of 5,314 found, nine areas of health.
 - **Result:** 6 hours or less is too little, 7 to 9 is right, 6 to 7 had no agreement, and above 9 was left open. So: 7 hours or more, without an upper line.
 - **Limits:** only for ages 18 to 60. Most studies asked people how long they slept and looked at one moment. Naps were not settled.
-- **For us:** our texts now say "up to 60". For older people this paper gives no number.
+- **For us:** where the coach and the plan say what adults need, they now say "up to 60"; 7 hours stays the app's general target. For older people this paper gives no number.
 
 ### Damas 2016 · soreness, damage and growth · Full · 10.1113/jp272472
 - **Who:** 10 young men, legs twice a week for 10 weeks, 3 sets of 9 to 12 to failure.
@@ -1012,7 +1013,7 @@ for every goal; now it says who was studied and that training was not.
 
 ### Settled for section 8
 - **Changed in the app:** two balance drills in the warm-up from 65 on (WHO and ACSM); the research page says who was studied when food is short, and shows the 48 hours and the balance work.
-- **Changed in the coach:** 7 hours of sleep "up to 60"; the tea study had 12 women; the soy trials were mostly with beginners. Diabetes together with a heart condition or a
-  pregnancy: an older, general answer still came first and gave 150 to 300 minutes a week; now the doctor leads there too.
+- **Changed in the coach:** 7 hours of sleep "up to 60"; the tea study had 12 women; the soy trials were mostly with beginners. Diabetes together with signs, heart or
+  kidney disease or a pregnancy: an older, general answer still came first and gave 150 to 300 minutes a week; now the doctor leads there too.
 - **Changed in the Handbook:** telling others a goal, and strength training for the young.
 - **Not changed, because the whole paper says the same:** soreness, kettlebell steps, health screen, soya limit, protein with obesity, B12, mostly easy running.

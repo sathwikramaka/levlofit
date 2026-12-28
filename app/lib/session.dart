@@ -960,6 +960,9 @@ const lighterNotice = 'Lighter day: one set fewer on each move, and finish every
 /// One warm-up step: what to do, how much, and how.
 typedef WarmUpStep = ({String move, String dose, String how});
 
+/// Balance drills are for 65 and over, but not for someone who told us about dizziness, fainting or losing their balance.
+bool balanceDrills(int age, List<dynamic>? healthFlags) => age >= 65 && !(healthFlags ?? const []).contains('dizziness');
+
 /// The warm-up before the main moves (owner request 2026-10-29), about the 5 minutes [estimateMinutes] already counts:
 /// easy pulse-raising work, joint movement, then lighter ramp-up sets of the first lift. Not part of the session's sets
 /// and never ticked. Short holds only: the Handbook's warming-up chapter keeps static stretches under 60 s (Behm 2016).
@@ -1027,7 +1030,9 @@ List<WarmUpStep> cooldownFor({required String kind}) => [
     ];
 
 /// The line above every session while the plan is on a medical hold (plan-engine 3.2, ACSM pre-participation screen).
-const medicalHoldNotice = 'Light training only until a doctor clears you: one set fewer on each move, 3 or more reps in reserve, '
+/// Signs mean a doctor before any training, light too.
+const medicalHoldNotice = 'If you have had chest pain, fainting or unusual breathlessness, or a doctor asked for supervised exercise, see a doctor before you train at all. '
+    'Otherwise, light training only until a doctor clears you, one set fewer on each move, 3 or more reps in reserve, '
     'and no added weight. Stop and get help for chest pain, dizziness or feeling unwell.';
 
 /// The easy run's dose by level, from the same curriculum rows the Workout goal card shows (Curriculum ch. 14: Level 0
@@ -1112,7 +1117,7 @@ String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['i
 /// session screen; nothing here is ticked.
 class SessionPlanList extends StatelessWidget {
   const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false, this.older = false, this.reps = const {}, this.serves = const {}});
-  final bool older; // 65 and over: balance drills in the warm-up
+  final bool older; // balanceDrills
   final Map<String, Reps> reps; // planReps
   final Map<String, List<String>> serves; // sharedSession: the goals each move trains
   final RunStep? run; // the running plan's run, on a run day
@@ -1285,7 +1290,7 @@ class MoveStrip extends StatelessWidget {
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
       {super.key, this.reps = const {}, this.serves = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false, this.older = false});
-  final bool older; // 65 and over: balance drills in the warm-up
+  final bool older; // balanceDrills
   final Map<String, Reps> reps; // the moves that aim for other reps than 8 to 12 (planReps)
   final Map<String, List<String>> serves; // a shared session: the goals each move trains (sharedSession)
   final RunStep? run; // a run day: the running plan's run for today (run_plan.dart); null on a doctor's hold
