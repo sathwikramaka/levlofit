@@ -960,6 +960,9 @@ const lighterNotice = 'Lighter day: one set fewer on each move, and finish every
 /// One warm-up step: what to do, how much, and how.
 typedef WarmUpStep = ({String move, String dose, String how});
 
+/// Warning signs, or a doctor's own rule: a doctor before any training, light too (DOCTOR_FIRST in plan-engine.ts, Riebe 2015).
+bool doctorFirst(List<dynamic>? healthFlags) => (healthFlags ?? const []).any(const {'chest_pain', 'dizziness', 'breathless', 'supervised_only'}.contains);
+
 /// Balance drills are for 65 and over, but not for someone who told us about dizziness, fainting or losing their balance.
 bool balanceDrills(int age, List<dynamic>? healthFlags) => age >= 65 && !(healthFlags ?? const []).contains('dizziness');
 

@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:levlo/dashboard.dart' show offlineLine, savedChanges;
+import 'package:levlo/kept_logs.dart' show clearOpenSession;
 import 'package:levlo/main.dart';
 import 'package:levlo/offline_cache.dart';
+import 'package:levlo/session.dart' show openSessionStart, sessionOpen, setSessionStart;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, AuthRetryableFetchException, PostgrestException;
 
@@ -90,6 +92,16 @@ void main() {
     await clearOfflineRows();
     expect(await hasOfflineRows('a'), isFalse);
     expect(prefs.getKeys().where((k) => k.startsWith('offline_dashboard_')), isEmpty);
+    expect(prefs.getInt('keep'), 1);
+  });
+
+  test('signing out takes an open workout off the phone, and nothing else', () async {
+    await setSessionStart(DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String());
+    await prefs.setBool('short_session:2026-12-29', true);
+    expect(sessionOpen(openSessionStart, DateTime.now()), isTrue);
+    await clearOpenSession();
+    expect(sessionOpen(openSessionStart, DateTime.now()), isFalse);
+    expect(prefs.getBool('short_session:2026-12-29'), isNull);
     expect(prefs.getInt('keep'), 1);
   });
 

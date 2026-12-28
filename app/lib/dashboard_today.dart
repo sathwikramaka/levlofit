@@ -521,8 +521,9 @@ class _TodayState extends State<_Today> {
                 ]
               else if (firstDay)
                 LevelButton('Start $starterMinutes minutes', tone: tone, onPressed: () => _start(p, short: true))
-              else if (!p.training)
-                LevelLink('I feel like moving', tone: tone, onPressed: () => _start(p, short: true))
+              else if (!p.training) ...[
+                if (!doctorFirst(flags)) LevelLink('I feel like moving', tone: tone, onPressed: () => _start(p, short: true)),
+              ]
               else if (comeback) ...[
                 LevelButton(short ? 'Start $starterMinutes minutes' : 'Start workout', tone: tone, onPressed: () => _start(p, short: short)),
                 // Two choices, never three: they fit one line, and feeling unwell matters most after a long absence.
@@ -544,7 +545,7 @@ class _TodayState extends State<_Today> {
         LevelStep(
           title: p.training ? 'Move' : 'Rest',
           // The same number as the button above.
-          detail: p.training ? [name, if (comeback && short) '$starterMinutes minutes is enough' else if (p.minutes != null) '${p.minutes} minutes'].join(', ') : 'Or an easy walk of 20 to 30 minutes',
+          detail: p.training ? [name, if (comeback && short) '$starterMinutes minutes is enough' else if (p.minutes != null) '${p.minutes} minutes'].join(', ') : doctorFirst(flags) ? 'Take it easy until a doctor has seen you' : 'Or an easy walk of 20 to 30 minutes',
           done: move,
           onTick: (p.training || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
           onOpen: () => widget.onOpen(_Tab.workout),

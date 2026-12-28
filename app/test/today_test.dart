@@ -192,10 +192,19 @@ void main() {
   testWidgets('medical hold: the safety note leads, and nothing pushes', (tester) async {
     await show(tester, todayForTest(_plan(hold: true), logged: {DateTime(2026, 12, 18)}, planSince: _old, now: _fri, facts: (today: null, yesterday: {'workout': 'skipped'}, last: '40 kg × 5', eaten: const {})));
     expect(find.text('See a doctor first. Light only until they have cleared you.'), findsOneWidget);
-    expect(find.text('See a doctor before hard training. Tap for why.'), findsOneWidget);
+    expect(find.text('See a doctor first. Tap for why.'), findsOneWidget);
     expect(find.textContaining('slipped'), findsNothing);
     expect(find.textContaining('40 kg'), findsNothing);
-    expect(tester.getTopLeft(find.text('See a doctor before hard training. Tap for why.')).dy, lessThan(tester.getTopLeft(find.text('Move')).dy));
+    expect(tester.getTopLeft(find.text('See a doctor first. Tap for why.')).dy, lessThan(tester.getTopLeft(find.text('Move')).dy));
+  });
+
+  testWidgets('a rest day offers no moving and no walk to someone with warning signs', (tester) async {
+    for (final (flag, offered) in [('dizziness', findsNothing), ('diabetes', findsOneWidget)]) {
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, todayForTest(_plan(hold: true), logged: {_mon}, planSince: _old, now: _thu, profile: {'health_flags': [flag]}));
+      expect(find.text('I feel like moving'), offered);
+      expect(find.textContaining('easy walk'), offered);
+    }
   });
 
   testWidgets('yesterday\'s check-in changes today\'s line; recent pain replaces it', (tester) async {

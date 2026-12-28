@@ -2954,6 +2954,18 @@ test('health problems in the handler: fixed reply without a model call; a saved 
   assert.match((await (await post({ message: 'I have chest pain', country: 'US' })).json()).reply, /call 911 in the US/);
 });
 
+test('how do my goals fit together: the answer is their own plan, not "pick one main goal"', async () => {
+  const g = (goal: string, name: string) => ({ goal, name, experience: 'beginner', kind: 'strength', coachLedFromLevel: null });
+  const both = generatePlan(validateInput({ restrictions: [], otherRestrictions: [], sleepHours: 8, healthFlags: [], equipmentItems: [], ageYears: 25, sex: 'male', heightCm: 172, weightKg: 68, weightGoal: 'recomp', goals: [g('general', 'General fitness'), g('calisthenics', 'Calisthenics')], diet: 'vegetarian', daysPerWeek: 3, sessionMinutes: 45, dailyActivity: 'light', equipment: 'home' }));
+  const t: any = tables({ 'rpc:coach_commit_turn': committed });
+  t.generated_plans = { data: { ...t.generated_plans.data, plan: both, input: {} } };
+  useDb(t);
+  fakeLlm('ok');
+  const { reply } = await (await post({ message: 'How do my goals fit together?', threadId: THREAD })).json();
+  assert.match(reply, /in the same sessions[^]*No separate day for each goal/);
+  assert.equal(calls.length, 0);
+});
+
 test('training with diabetes: a saved sign, heart or kidney disease or pregnancy reaches the answer, and the doctor leads', async () => {
   for (const flag of ['heart_condition', 'pregnancy', 'chest_pain', 'dizziness', 'breathless', 'supervised_only', 'kidney', null]) {
     const t: any = tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'non_vegetarian', restrictions: [], other_restrictions: [], health_conditions: flag === 'kidney' ? ['diabetes', flag] : ['diabetes'] } } });

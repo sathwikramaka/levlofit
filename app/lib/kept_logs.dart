@@ -134,6 +134,15 @@ Future<void> clearKept() async {
   _refused.clear();
   await _store.clear();
   await clearKeptSets();
+  await clearOpenSession();
+}
+
+/// An open workout belongs to who started it: the next person on this phone must not see "Continue", nor these ticks.
+Future<void> clearOpenSession() async {
+  const keys = {'session_started', 'session_ticks', 'session_run_cut', 'run_clock'};
+  for (final k in prefs.getKeys().where((k) => keys.contains(k) || k.startsWith('short_session:') || k.startsWith('full_session:')).toList()) {
+    await prefs.remove(k);
+  }
 }
 
 /// Sends everything that waits: sets first, then the logs. True when nothing is left.

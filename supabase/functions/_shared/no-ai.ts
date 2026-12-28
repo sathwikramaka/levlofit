@@ -534,3 +534,10 @@ What you ate before training counts as well.`;
   }
   return null;
 }
+
+/** "How do my goals fit together?": the plan's own finding, never general advice to pick one goal. Null without shared goals. */
+export function goalsAnswer(message: string, review: unknown): string | null {
+  if (message.length > 120 || !/\bgoals\b/i.test(message) || !/\b(?:together|same (?:session|workout|day|time)s?|separate (?:day|session)s?|day for each|at once)\b/i.test(message)) return null;
+  const f = (Array.isArray(review) ? review : []).find((x) => x?.id === 'goals_together') as { title?: string; why?: string; source?: string } | undefined;
+  return f?.title && f.why ? `**${f.title}.** ${f.why}\n\n*Source: ${f.source}.*` : null;
+}

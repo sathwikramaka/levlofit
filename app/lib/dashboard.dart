@@ -1037,7 +1037,7 @@ class _ReviewRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            stop ? 'See a doctor before hard training. Tap for why.' : '${important.length} coach note${important.length == 1 ? '' : 's'} shaped your plan',
+            stop ? 'See a doctor first. Tap for why.' : '${important.length} coach note${important.length == 1 ? '' : 's'} shaped your plan',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),

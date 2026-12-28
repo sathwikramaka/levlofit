@@ -2044,7 +2044,7 @@ const _privacyPolicy = [
       'and raise a complaint. Most of this you can do in the app: edit most answers in Profile and Your plan, and delete your account in '
       'Profile. You can also nominate someone to act for you if you die or cannot act. For the rest, email us (our grievance contact); we '
       'reply within 30 days. If not satisfied, you can complain to the Data Protection Board of India.'),
-  ('Health', 'Levlofit gives general fitness guidance, not medical advice. See a doctor for pain, illness, or before hard training if you have a health condition. '
+  ('Health', 'Levlofit gives general fitness guidance, not medical advice. See a doctor for pain, illness, or before you start training if you have a health condition. '
       'Not for emergencies: call your local emergency number (112 in India).'),
   ('Age', 'Levlofit is for adults aged 18 to 80.'),
   ('Changes', 'If this policy changes in a way that affects your data, we tell you in the app first. Last updated 28 October 2026.'),

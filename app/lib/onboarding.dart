@@ -373,7 +373,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.name => _name.text.trim().isEmpty ? (part: '', what: 'your name') : null,
     _Step.primary => _main == null ? (part: '', what: 'what you want for your body') : null,
     _Step.extras => null, // optional
-    _Step.experience => _goals.every(_level.containsKey) ? null : (part: '', what: 'how much you have trained'),
+    _Step.experience => _goals.every(_level.containsKey) ? null : (part: '', what: _goals.length > 1 ? 'your level in ${_trainingName(_goals.firstWhere((g) => !_level.containsKey(g)))}' : 'how much you have trained'),
     _Step.restrictions => !widget.goalsOnly && _diet == null
         ? (part: 'eat', what: 'how you eat')
         : _noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty ? null : (part: 'allergies', what: 'allergies. Pick None if you have none'),
@@ -1809,7 +1809,7 @@ class PlanWeek extends StatelessWidget {
       const SizedBox(height: 8),
       for (final d in week.days.keys.toList()..sort())
         _Fact(_days[d - 1], ['${week.days[d]!['name'] ?? week.days[d]!['goal']}', if (minutes != null) '$minutes min'].join(', ')),
-      Text('The other days are for rest, sleep and an easy walk.', style: t.bodyMedium),
+      Text(plan['medicalHold'] == true ? 'The other days are for rest and sleep.' : 'The other days are for rest, sleep and an easy walk.', style: t.bodyMedium),
       const SizedBox(height: 24),
     ]);
   }
