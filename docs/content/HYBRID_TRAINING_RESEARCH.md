@@ -14,7 +14,7 @@ circuits (not offered since 2026-12-27).
 
 - Every source was looked up by DOI or PMID in Europe PMC (the metadata and abstracts below come from there, read on
   2026-12-02). Titles, authors, journals, volumes and pages match the records.
-- **Full text read:** Schumann 2022 (open access, read on PubMed Central) and Table 1 of Eddens 2018 (the cardio used in each of its ten studies, read through Europe PMC on 2026-12-02). **Abstract only:** every other source. Europe
+- **Full text read:** Schumann 2022 (open access, read on PubMed Central) and Table 1 of Eddens 2018 (the cardio used in each of its ten studies, read through Europe PMC on 2026-12-02). **Abstract only** (until 2026-12-28, see section 4): every other source. Europe
   PMC's full-text service returned errors at first and PubMed Central blocked scripted access, so the other open
   papers were not read in full. A claim marked "abstract" rests on what the authors put in their abstract, not on the tables behind it.
 - Nothing was taken from memory without a lookup. Where I could not read a figure, I say so instead of quoting it.
@@ -32,9 +32,9 @@ that mix good and weak trials; **Weak** = single trials, correlations, descripti
 |---|---|---|
 | Origin | Hickson 1980 (the first controlled study): adding endurance to strength training stopped strength gains from about week 7, while VO2max rose as much as with endurance alone. The design was extreme (strength 5 days and endurance 6 days a week, both daily), so it says little about a recreational week. | Weak for today's use |
 | Maximal strength and muscle size, overall | Schumann 2022 (43 studies, 1,090 participants, full text): no loss in maximal strength (SMD -0.06, 95% CI -0.20 to 0.09) or in whole-muscle size (-0.01, -0.16 to 0.18). Murach and Bagley 2016 (narrative review): the evidence for interference on muscle growth is weaker than commonly taught. | Moderate |
-| Muscle fibre size | Lundberg 2022 (15 studies, abstract): a small negative effect on fibre size (SMD -0.23, 95% CI -0.46 to -0.00, p = 0.050), clearer for type I fibres when the aerobic work was running (-0.81, -1.26 to -0.36). Borderline significance, small number of studies. | Contested against Schumann |
+| Muscle fibre size | Lundberg 2022 (15 studies, full text): a small negative effect on fibre size (SMD -0.23, 95% CI -0.46 to -0.00, p = 0.050), clearer for type I fibres when the aerobic work was running (-0.81, -1.26 to -0.36). Borderline significance, small number of studies. | Contested against Schumann |
 | Explosive strength (power) | Schumann 2022: reduced (SMD -0.28, -0.48 to -0.08). | Moderate |
-| Who is affected | Petré 2021 (27 studies, abstract): lower-body 1RM was reduced in trained people (ES -0.35), not in untrained or moderately trained people. Schumann 2022 found no moderation by training status or age (under 40 vs over 40). The two reviews define "trained" differently. | Contested |
+| Who is affected | Petré 2021 (27 studies, full text): lower-body 1RM was reduced in trained people (ES -0.35), not in untrained or moderately trained people. Schumann 2022 found no moderation by training status or age (under 40 vs over 40). The two reviews define "trained" differently. | Contested |
 | Running vs cycling | Wilson 2012 (21 studies, abstract): running, not cycling, cut hypertrophy and strength. Lundberg 2022: same direction for type I fibres. Schumann 2022: no difference. Sabag 2018 (HIIT only): lower-body strength trend was worse with cycling than running, the reverse. | Contested |
 | Volume of endurance work | Wilson 2012: negative correlations between endurance frequency and duration and the gains in size, strength and power (correlations only, r about -0.26 to -0.75). | Weak (correlational, 2012) |
 | Interval work | Sabag 2018 (HIIT plus strength vs strength alone): same muscle size and upper-body strength; lower-body strength slightly lower (ES -0.248, p = 0.049). | Moderate, small effect |
@@ -47,9 +47,9 @@ clearest case for protecting that work. The running-versus-cycling question is u
 
 | Source | Finding |
 |---|---|
-| Eddens 2018 (10 studies, at least 5 weeks, abstract) | Strength before endurance gave larger lower-body dynamic strength gains (mean difference 6.91 percentage points, 95% CI 1.96 to 11.87). No difference for muscle size, static strength, aerobic capacity or body fat. |
+| Eddens 2018 (10 studies, at least 5 weeks, full text) | Strength before endurance gave larger lower-body dynamic strength gains (mean difference 6.91 percentage points, 95% CI 1.96 to 11.87). No difference for muscle size, static strength, aerobic capacity or body fat. |
 | Murlasits 2018 (abstract) | Strength first: lower-body 1RM about 4 kg higher (95% CI 0.81 to 7.10 kg). Aerobic capacity unaffected by order. |
-| Petré 2021 (abstract) | The strength cost in trained people appeared only when both were done in one session (effect size -0.66, against -0.10 in separate sessions, p = 0.55 for the latter). |
+| Petré 2021 (full text) | The strength cost in trained people appeared only when both were done in one session, less than 20 minutes apart (effect size -0.66, against -0.10 with more than 2 hours between, p = 0.55 for the latter). |
 
 Label: **Moderate** for "strength first helps lower-body strength"; **no evidence** that order matters for endurance
 gains. Eddens pooled 10 trials; the Murlasits abstract gives no trial count. Both are small bodies of work.
@@ -72,9 +72,11 @@ training outcome, and is not used here.
 | Source | Finding |
 |---|---|
 | Seiler 2010 (review, abstract) | Elite endurance athletes training 10 to 13 times a week tend to do about 80% of sessions at low intensity and about 20% at high intensity. Descriptive. |
-| Stöggl and Sperlich 2014 (one RCT, 48 well-trained athletes, 9 weeks, abstract) | Polarised training gave the largest gain in VO2peak. |
+| Stöggl and Sperlich 2014 (one RCT, 48 well-trained athletes, 41 finished, 9 weeks, full text) | Polarised training gave the largest gain in VO2peak; training hours differed between groups. |
+| Stöggl and Sperlich 2015 (review of elite training, full text) | Elites do about 70 to 95% easy; no single pattern; no optimal split can be named. |
+| Milanović 2015 (28 trials, 723 adults, author copy) | Steady training raised VO2max by 4.9 and intervals by 5.5 mL/kg/min over no training; intervals beat steady by 1.2, longer intervals more; signs of publication bias. |
 | Rosenblat 2019 (meta-analysis of 3 RCTs, abstract) | Polarised beat threshold training for time-trial performance. Very small evidence base, PEDro 4 to 5 of 10. |
-| Silva Oliveira 2024 (17 studies, abstract) | Polarised better for VO2peak only in short interventions and highly trained athletes; no difference for time trial, time to exhaustion or threshold speed. |
+| Silva Oliveira 2024 (17 studies, full text) | Polarised better for VO2peak only in short interventions and highly trained athletes; no difference for time trial, time to exhaustion or threshold speed. |
 | Rosenblat 2025 (13 studies, individual-participant network meta-analysis, abstract) | No difference between polarised and pyramidal overall; recreational athletes may do better with pyramidal. 52 of 348 participants were women. |
 
 Label: **Contested.** The "80/20" picture describes elite, high-volume athletes and is not evidence that recreational
@@ -86,7 +88,7 @@ and hard running should be a small share. The exact split is a **Levlofit tip**,
 | Source | Finding |
 |---|---|
 | Berryman 2018 (28 studies, abstract) | Adding strength training improved middle and long-distance performance (SMD 0.52, 95% CI 0.33 to 0.70) and the energy cost of moving (0.65); heavy-load strength training did best. |
-| Blagrove 2018 (24 studies, abstract) | Running economy improved 2 to 8% in most trials; the authors suggest two to three strength sessions a week for distance runners. Findings were not consistent across all trials. |
+| Blagrove 2018 (24 studies, full text) | Running economy improved 2 to 8% in most trials; the authors suggest two to three strength sessions a week for distance runners. Findings were not consistent across all trials. |
 | Rønnestad and Mujika 2014 (review, abstract) | Heavy or explosive strength work added to endurance training improves running economy. |
 
 Label: **Moderate to strong** for "include strength work in a running plan". These studies are in already-trained runners
@@ -96,9 +98,10 @@ Label: **Moderate to strong** for "include strength work in a running plan". The
 
 | Source | Finding |
 |---|---|
-| Buist 2008 (RCT, 532 novice runners, abstract) | A graded programme built on the 10% rule did not lower injury (20.8% vs 20.3%). |
+| Buist 2008 (RCT, 532 novice runners, author copy) | A graded programme built on the 10% rule did not lower injury (20.8% vs 20.3%). |
 | Nielsen 2014 (cohort, 874 novice runners, abstract) | Raising weekly distance by more than 30% over two weeks vs under 10%: hazard ratio 1.59 (95% CI 0.96 to 2.66, p = 0.07) for distance-related injuries (knee pain, shin and tendon problems), exploratory and not statistically significant. Overall injury rates did not differ between the three groups. |
-| Chittenden 2026 (cohort, 89 HYROX athletes, 62% weekly response, abstract) | Injury 14.4 per 1,000 hours; 73% overuse; knee and lower leg the most affected. Previous injury had a rate ratio of 2.60 but its interval (1.00 to 6.75) includes no association. |
+| Schuster Brandt Frandsen 2025 (cohort, 5,205 runners, median 9.5 years of running, full text) | One run more than 10% longer than the longest of the last 30 days: rate ratio 1.64 (up to 30% longer), 1.52 (30 to 100%), 2.28 (more than double). Week-to-week rises in the total showed no link. |
+| Chittenden 2026 (cohort, 89 HYROX athletes, 62% weekly response, full text) | Injury 14.4 per 1,000 hours; 73% overuse; knee and lower leg the most affected. Previous injury had a rate ratio of 2.60 but its interval (1.00 to 6.75) includes no association. |
 | El Kayali 2026 (narrative review, evidence level V) | Hybrid racing injuries are mostly overuse and lower limb; sport-specific data are limited. |
 
 Label: **Weak.** The "10% a week" rule is not supported by the one trial that tested it, and the 30% threshold is a
@@ -137,14 +140,15 @@ Each row is a candidate rule, the evidence behind it, and how it must be labelle
 | H3 | Keep hard sessions apart. A hard run (intervals or a long run) counts as a hard day for leg recovery, so it does not sit next to a heavy leg day. | Direction supported by Robineau 2016, Sabag 2018; 48 h figure unverified | Levlofit tip |
 | H4 | Prefer separate days for strength and runs; if they share a day, leave as many hours as the day allows (6 h or more where possible). | Robineau 2016 (one trial); Schumann 2022 subgroup; weak | Levlofit tip, source named, hours not stated as proven |
 | H5 | Most running is easy; at most one hard run a week for a person whose main goal is strength. | Seiler 2010 and the intensity-distribution reviews are contested and not about recreational people | Levlofit tip only |
-| H6 | Run time rises by small steps; no jump of more than about a third in a week. | Buist 2008 and Nielsen 2014 are weak and partly null. Schuster Frandsen 2025 (BJSM 59:1203-1210; 5,205 runners, observational; only the published summary was read): a single run more than 10% longer than the longest of the last 30 days went with more overuse injuries (rate ratio 1.64 up to 30% longer, 1.52 up to 100%, 2.28 beyond) | Levlofit tip; never call 10% "safe". The running plan (`_shared/run-plan.ts`) moves one small step after 2 or 3 finished runs |
+| H6 | Run time rises by small steps; no jump of more than about a third in a week. | Buist 2008 and Nielsen 2014 are weak and partly null. Schuster Frandsen 2025 (BJSM 59:1203-1210; 5,205 mostly experienced runners, observational, read in full): a single run more than 10% longer than the longest of the last 30 days went with more overuse injuries (rate ratio 1.64 up to 30% longer, 1.52 from 30 to 100%, 2.28 beyond) | Levlofit tip; never call 10% "safe". The running plan (`_shared/run-plan.ts`) moves one small step after 2 or 3 finished runs |
 | H7 | Strength work stays in a runner's week (two to three sessions at most for a running-main plan, heavy loads). | Berryman 2018; Blagrove 2018; Rønnestad 2014 | Cited |
 | H8 | Plan a lighter week for the whole hybrid load together, running included. | Existing Handbook text; no new evidence | Practical guidance, already labelled so |
 | H9 | Remind people that sleep of 7 or more hours and protein matter more when load is high. | Watson 2015; Jäger 2017; Fullagar 2015 is mixed | Cited for the numbers, no stronger claim |
 
 ## 3a. From beginner to strong at both (added 2026-12-27)
 
-Read as abstracts in Europe PMC on 2026-12-27. **No study found tests weekly layouts by level.** The layouts are Levlofit
+Read as abstracts in Europe PMC on 2026-12-27; Huiberts, Gao, Chen, de Carvalho e Silva, Llanos-Lagos and Eihara read in full on
+2026-12-28 (`PAPER_READING_NOTES.md`, section 2). **No study found tests weekly layouts by level.** The layouts are Levlofit
 coaching rules, shaped by what the studies do say, and the app labels them so.
 
 | Source | What it found | What the app does with it |
@@ -175,7 +179,7 @@ What each sport in the app trains, and the studies behind the kind of training. 
   so main lifts go to 3 to 6 reps from Level 3 (powerlifting from Level 2). Androulakis-Korakakis 2021 looked at the least
   powerlifters need and describes 1 to 3 assistance moves per lift at about 6 to 10 reps; the third session (front squat, close-grip bench) follows that idea.
 - **Muscle building and aesthetic.** Muscle grew the same across light and heavy loads (Schoenfeld 2017); more sets helped (Currier
-  2023). Unchanged: 8 to 12 reps, two extra moves from Level 2.
+  2023). 8 to 12 reps, two extra moves from Level 2; since 2026-12-28 each has its own (`FITNESS_GOALS_RESEARCH.md`).
 - **Calisthenics.** Push-ups matched to a light bench press gave similar strength and muscle in 8 weeks (Kikuchi 2017, 18 men); harder
   and harder push-up versions raised bench strength in 4 weeks (Kotarsky 2018, 23 men). So progress is a harder version, and the app names it.
 - **Kettlebell.** Swings twice a week for 6 weeks raised maximal and explosive strength (Lake 2012). Barbell lifting raised strength
@@ -195,9 +199,8 @@ What each sport in the app trains, and the studies behind the kind of training. 
 - HYROX and similar events: the evidence is new, descriptive and partly preprint. It is not used for any rule.
 - Swimming and cycling are out of scope in the app (PRD section 6), so rules are written for running only. Where a
   source says cycling behaves differently, the rule does not depend on it.
-- Not read in full: all open-access papers except Schumann 2022; Garber 2011 and the nutrition position are not open
-  access. Before any rule reaches users, the owner or a reviewer should check the specific number behind it in the full
-  text.
+- Since 2026-12-28 every paper with a legal open copy is read in full (`PAPER_READING_NOTES.md`, sections 2 to 4). Closed papers are not: Garber 2011 and the nutrition position are not open
+  access. No rule here rests on a closed paper alone, except 7 hours of sleep, an agreement of two sleep societies.
 
 ## 5. Existing Handbook text this research touches
 
@@ -229,7 +232,7 @@ is an inference, stated as such. What was found, and what it means for the plan:
 | Many users start from low activity | Guthold 2018 (358 surveys): in 2016 about 43% of women in south Asia did not meet the WHO aerobic minimum, with a very wide uncertainty range (29.6 to 74.9%). Regional figure, not India alone. | Supports a gentle start and one easy run for beginners (design choice c). Not evidence that a combined start works. | Moderate for the need, none for the method |
 | Vegetarian protein | Shivakumar 2018 (review by Indian authors): indispensable amino acid needs measured in Indian adults are higher than the 1985 figures, so protein quality of the whole diet matters. Cárcamo-Regla 2026 (non-randomised, Chile, 16 weeks): strength rose in vegan and omnivore groups alike; no muscle-mass change in any group. | Keep the engine's 1.4 to 2.0 g/kg range (ISSN) and the planner's pulse, dairy, egg and soy choices. No new vegetarian rule. | Weak to moderate |
 | Whey and supplement labels | Philips 2025 (crowd-funded lab study of 34 whey powders sold in India): 83% of the 18 "medical-pharmaceutical" brands were mislabelled by more than 5% on protein; the 16 "nutraceutical" brands matched their labels. Observational, one advocacy group, not peer-replicated. | Existing supplement card stays "food first". Tip: choose products with third-party test marks. Do not name brands. | Weak |
-| Outdoor running in polluted air | González-Rojas 2025 (systematic review): endurance exercise in polluted air affects heart and lung health. Tainio 2016 (modelling): benefits usually outweigh risks. No single-day threshold exists (section 6a). | Tip with the numbers from Tainio and an honest "no study sets a safe level for one day". | Weak to moderate |
+| Outdoor running in polluted air | González-Rojas 2025 (systematic review): endurance exercise in polluted air can affect heart and lung health. Tainio 2016 (modelling): benefits usually outweigh risks. No single-day threshold exists (section 6a). | Tip with the numbers from Tainio and an honest "no study sets a safe level for one day". | Weak to moderate |
 | Heat and humidity | Racinais 2015 (consensus), Sawka 2007 (ACSM position stand), Roberts 2021 (ACSM consensus on exertional heat illness), all abstracts (section 6a). | Two cited lines (adapt over 1 to 2 weeks, 2% sweat loss), one tip (cooler hours), one safety line (heat stroke is an emergency). | Moderate (consensus) |
 | Diet pattern | ICMR-NIN Dietary Guidelines for Indians 2024 (already the planner's basis; comparison review Manoj Shah 2025). Burke 2011 (carbohydrate for training, abstract). No Indian-specific athlete fuelling figures found (section 6a). | One cited line for long sessions (30 to 60 g carbohydrate an hour over about an hour) and one tip that the calorie target counts training days, not running minutes. | Moderate; Indian-specific figure still a gap |
 | Body size cut-offs for South Asians | WHO Expert Consultation 2004 (abstract, section 6a): risk is substantial below BMI 25 in Asian populations, no single cut-off for all Asians, international WHO cut-offs retained, optional action points 23.0 and 27.5. The owner chose the WHO bands on 2026-10-27. | No change to the app. | Sourced; owner decision stands |
@@ -261,7 +264,7 @@ and the attempt was stopped, not worked around).
 - Tainio 2016 (Prev Med, a modelling study of cycling and walking, not running): at the global average urban PM2.5 of 22 µg/m3
   the benefits of activity far outweigh the risks even at extreme levels of activity; at 100 µg/m3 harms exceed benefits after
   about 1.5 hours of cycling a day or more than 10 hours of walking a day; results are sensitive to the assumptions used.
-- González-Rojas 2025 (already cited): outdoor endurance exercise in polluted air affects heart and lung health.
+- González-Rojas 2025 (already cited): outdoor endurance exercise in polluted air can affect heart and lung health.
 - What is **not** supported: a daily air-quality reading above which running is unsafe. The studies are about long-term average
   exposure. The app keeps a Levlofit tip (swap to an indoor session when your air quality app says poor or worse) and says in
   words that no study sets a one-day level.
@@ -432,7 +435,7 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
 49. Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med. 2024. doi:10.1007/s40279-024-02018-z. PMID 38627351. *(abstract, 2026-12-27)*
 50. de Carvalho E Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med Open. 2022. doi:10.1186/s40798-022-00497-w. PMID 35976540. *(abstract, 2026-12-27)*
 51. Casado A et al. Training Periodization, Methods, Intensity Distribution, and Volume in Highly Trained and Elite Distance Runners: A Systematic Review. Int J Sports Physiol Perform. 2022. doi:10.1123/ijspp.2021-0435. PMID 35418513. *(abstract, 2026-12-27)*
-52. Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med. 2025. doi:10.1136/bjsports-2024-109380. PMID 40623829. *(abstract, 2026-12-27)*
+52. Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med. 2025. doi:10.1136/bjsports-2024-109380. PMID 40623829. *(full text, 2026-12-28)*
 53. Currier BS et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023. doi:10.1136/bjsports-2023-106807. PMID 37414459. *(abstract, 2026-12-27)*
 54. Schoenfeld BJ et al. Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis. J Strength Cond Res. 2017. doi:10.1519/jsc.0000000000002200. PMID 28834797. *(abstract, 2026-12-27)*
 55. Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front Sports Act Living. 2021. doi:10.3389/fspor.2021.713655. PMID 34527944. *(abstract, 2026-12-27)*

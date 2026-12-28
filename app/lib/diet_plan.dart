@@ -712,9 +712,17 @@ const kcalTolerance = 0.05;
 const minProteinShare = 0.90;
 
 /// A plan from before engine 3.14, whose protein target could ask for more than the person's food brings.
-bool oldProteinRule(Object? engineVersion) {
+bool oldProteinRule(Object? engineVersion) => olderEngine(engineVersion, 14);
+
+/// A plan from before engine 3.15 with two or more strength goals: one of them waits, or has days of its own, where a new plan
+/// trains them in the same sessions. A doctor's hold keeps one goal in every plan.
+bool separateGoals(Map<String, dynamic> plan) =>
+    olderEngine(plan['engineVersion'], 15) && plan['medicalHold'] != true && ((plan['goals'] as List?) ?? const []).where((g) => (g as Map)['kind'] == 'strength').length > 1;
+
+/// Whether [engineVersion] is a known version before 3.[minor].
+bool olderEngine(Object? engineVersion, int minor) {
   final v = [for (final x in '$engineVersion'.split('.')) int.tryParse(x) ?? -1];
-  return v.length > 1 && v[0] >= 0 && (v[0] < 3 || v[0] == 3 && v[1] < 14);
+  return v.length > 1 && v[0] >= 0 && (v[0] < 3 || v[0] == 3 && v[1] < minor);
 }
 
 /// Total fat at or under 30% of energy for adults: WHO guideline on total fat intake (2023) and ICMR-NIN Dietary
@@ -2268,4 +2276,11 @@ class WeekCache {
   }
 
   void clear() => _weeks.clear();
+}
+
+/// The body goal beside the training goals (owner request 2026-12-28: "not one day weight loss"): it has no day of its own. Null
+/// when the weight is meant to stay where it is.
+String? bodyGoalLine(Map<String, dynamic> plan) {
+  final name = const {'cut': 'Lose fat', 'bulk': 'Gain muscle', 'gain': 'Gain weight', 'recomp': 'Lose fat, gain muscle'}[plan['weightGoal']];
+  return name == null ? null : '$name: your food works on this every day, and every session helps. It has no day of its own.';
 }

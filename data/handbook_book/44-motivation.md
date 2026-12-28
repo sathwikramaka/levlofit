@@ -41,7 +41,7 @@ Dread and flatness are not proven measures of training stress. Treat them as a p
 Exercise may help your mood, and trials suggest it can ease depression. {noetel2024} That is not a reason to manage these signs alone.
 
 ## Planned breaks
-A lighter week when training feels heavy is reasonable and common. The guidance comes from expert agreement, not experiments. {bell2023} So it is a fair choice, not a requirement. Sometimes the honest reason is that you would rather train next month than grind through this one.
+A lighter week when training feels heavy is reasonable and common. The guidance comes mostly from expert agreement. {bell2023} So it is a fair choice, not a requirement. Sometimes the honest reason is that you would rather train next month than grind through this one.
 
 ## Practices without strong evidence
 These cost nothing and many people like them. Take what helps and ignore the rest.

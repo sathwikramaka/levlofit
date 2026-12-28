@@ -13,7 +13,7 @@ Styles range from gentle, such as hatha and yin, to demanding, such as ashtanga 
 
 ## Pilates
 > evidence: Evidence: low, from a systematic review
-> A review of 11 studies found no difference between Pilates and other forms of exercise for strength, balance or flexibility, while noting that the evidence was of very low to low quality. {pinto2022}
+> A review of 16 studies, mostly of people around 60, found no clear difference between Pilates and other forms of exercise for strength, balance or flexibility. The authors rate the evidence as low to very low. {pinto2022}
 So Pilates, on a mat or a reformer, is a fine way to train if you enjoy it. It complements progressive strength and cardio training rather than replacing them. This is Levlofit guidance.
 
 ## Foam rolling

@@ -1,4 +1,4 @@
-// A run day's strength add-on goes before the run: lift first, then run (Eddens 2018, Murlasits 2018). It used to follow
+// A run day's strength add-on goes before the run: lift first, then run (Eddens 2018, Gao 2023). It used to follow
 // the run. Found in the audit of 2026-12-02 (finding 5), done 2026-12-03.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

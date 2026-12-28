@@ -8,7 +8,7 @@
 import { runFor, runWords } from './run-plan.ts';
 import type { CheckinCard, CheckinFacts, PastCheckin, Question } from './checkins.ts';
 import { weeklyTrendPct } from './coach-context.ts';
-import { weightDirection } from './plan-engine.ts';
+import { RULES, weightDirection } from './plan-engine.ts';
 import { appetiteTip, remembered } from './talk.ts';
 
 const DAY = 864e5;
@@ -125,7 +125,7 @@ export function reviewOffer(f: CheckinFacts, monthly: boolean): Offer | null {
   const low = f.daily.filter((d) => gap(d.day, f.today) <= 7), worn = low.filter((d) => (d.sleep ?? 5) <= 2 || (d.energy ?? 5) <= 2 || d.soreness === 3).length >= 3;
   const hard = worn || (last3.length === 3 && last3.reduce((a, b) => a + b) / 3 >= 8), weeks = hardWeeks(f);
   const offered = (id: OfferId) => f.past.some((p) => p.answers?.offered === id && gap(localDay(p.created_at), f.today) < 26), refused = offered('lighter_week');
-  if (!refused && ((weeks >= 8 && (f.plansDeload || hard)) || (weeks >= 6 && hard))) {
+  if (!refused && weeks >= RULES.r_deload.value && hard) {
     return { id: 'lighter_week', text: `${weeks} weeks of training in a row. Make the next 7 days lighter?`, yes: 'Yes, a lighter week', no: 'Train as planned', help: 'The same moves with one set fewer, and 3 or more reps left in every set. It lets tiredness fall; you do not lose strength in a week.', lighterWeek: true, done: 'The next 7 days are lighter: one set fewer on each move, with 3 or more reps left.' };
   }
   const [prev] = reviews(f).filter((p) => p.answered_at);
@@ -263,7 +263,7 @@ function weightLine(f: CheckinFacts, pct: number | null, low: number, top: numbe
   if (!way || noFood(f) || !f.weights.length) return '';
   if (pct === null) return lastFoodOffer(f.past) && gap(lastFoodOffer(f.past)!, f.today) < FOOD_WAIT_DAYS ? 'Your food changed a short while ago, so I give the scale two weeks before I read it.' : f.weights.length >= 4 ? (reviews(f).some((p) => String(p.answers?.reply ?? '').includes('Your first weigh-ins')) ? '' : 'Your first weigh-ins mostly show water and food. From here on I can read the trend.') : 'Your weigh-ins are not enough for a trend yet: with 4 of them over 2 weeks I can read it.';
   const kg = Math.abs(Math.round((pct / 100) * (weightNow(f) ?? f.weights.at(-1)!.kg) * 10) / 10), right = (way === 'loss') === (pct < 0), size = Math.abs(pct);
-  if (kg < 0.1) return 'Your weight stood still over the last weeks. That happens; if it stays like this, we change one thing.';
+  if (kg < 0.1) return way === 'loss' ? 'Your weight stood still over the last weeks. With strength training that can hide fat loss, so measure your waist too. If both stay the same, we change one thing.' : 'Your weight stood still over the last weeks. That happens; if it stays like this, we change one thing.';
   const said = `Your weight is going ${pct < 0 ? 'down' : 'up'} about ${kg} kg a week`;
   return !right ? `${said}, while your plan aims the other way. We look at it again next week.` : size < low ? `${said}, a little slower than planned. Slow and steady counts too.` : size > top ? `${said}, faster than planned. I keep an eye on it.` : `${said}, just as we planned.`;
 }

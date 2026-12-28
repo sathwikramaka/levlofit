@@ -74,7 +74,7 @@ class _LevelUpCardState extends State<LevelUpCard> {
         Text('66-day challenge', style: t.titleMedium),
         const SizedBox(height: 8),
         if (status == null) ...[
-          Text('New habits take about 66 days to feel automatic. Complete your daily goal each day and watch the run fill up.',
+          Text('In one study, half the people needed 66 days or less for a habit to feel automatic, and some needed much longer. Complete your daily goal each day and watch the run fill up.',
               style: t.bodyMedium),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: _begin, child: const Text('Start the 66 days')),

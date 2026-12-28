@@ -28,14 +28,14 @@ So the app keeps 50 g, now says in the chat that it is its own limit, and at 2,0
 | Added sugar | Under 50 g a day at 2,000 kcal; 25 g is better | Official limit (WHO) |
 | Saturated fat | Under 10% of the day's energy | Official limit (WHO) |
 | Cooking oil, ghee and butter together | About 27 g at 2,000 kcal | Official Indian figure (ICMR-NIN) |
-| Whole eggs | About one a day over the week | Most studies find no higher risk of heart disease up to about one a day. One large American analysis did find a higher risk with every extra half egg (Zhong 2019). Two a day for 3 months did no harm in people with diabetes |
+| Whole eggs | About one a day over the week | Most studies find no higher risk of heart disease up to about one a day; few people in them ate more. One large American analysis did find a higher risk with every extra half egg (Zhong 2019, only seen second-hand). With diabetes, a high intake went with more heart disease, but the studies disagreed, and 12 eggs a week for 3 months did no harm in two trials |
 | Soya chunks | 50 g dry | The app's own limit, see above |
-| Nuts | About 30 g | The amount linked with less heart disease; not a maximum |
+| Nuts | 15 to 30 g | The amount linked with less heart disease; little more to gain above it. Not a maximum |
 | Milk and curd | About 300 ml in a 2,000 kcal day | Indian guideline amount; not a maximum |
 | Paneer | One helping, 75 to 100 g | The app's own rule, because of saturated fat |
 | Vegetables and fruit | At least 400 g | Official minimum (WHO) |
 | Fibre | At least 25 g | Official minimum (WHO) |
-| Protein | 1.6 g per kg builds muscle; more adds little. 1.2 to 1.6 g is the range studied for losing weight | Strong for 1.6 g: 49 trials. A review for 1.2 to 1.6 g |
+| Protein | About 1.6 g per kg; more adds little. 1.2 to 1.6 g is the range studied for losing weight | 49 trials. The line at 1.6 is not exact (range 1.0 to 2.2), and training did most of the work: 1.1 kg of lean mass, extra protein 0.3 kg more. A review for 1.2 to 1.6 g, summary only |
 
 ## 2. What changed in the app
 
@@ -65,32 +65,32 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 
 ## 3. Food rules
 
-"Read" means I read the document itself or the study's own summary (abstract). "Second-hand" means I read it in another paper or a search result.
+"Full" means the whole study was read for the round of 2026-12-28 ([PAPER_READING_NOTES.md](PAPER_READING_NOTES.md), section 5). "Summary" means only the published abstract could be read. "Read" is from an earlier round: the document itself or its abstract. "Second-hand" means it was read in another paper or a search result.
 
 | Rule in the app | Verdict | What the research says | How read |
 |---|---|---|---|
 | Resting energy with the Mifflin formula | Keep | No formula is exact for one person. Indian measurements disagree: some found standard formulas 10 to 12% too high, others no difference. Mifflin lies between them. The app corrects it from the person's own weight trend, which matters more | Read: ICMR-NIN 2020, Soares 1993, Joseph 2017, Amirkalali 2008 |
-| Losing fat: 10, 15 or 20% under maintenance, 0.5 to 1% of body weight a week | Keep | NHS: 0.5 to 1 kg a week. A plan for 0.7% a week built a little muscle in 24 athletes; a plan for 1.4% did not | Read: NHS, CDC, Helms 2014, Garthe 2011 |
+| Losing fat: 10, 15 or 20% under maintenance, 0.5 to 1% of body weight a week | Keep | NHS: 0.5 to 1 kg a week. A plan for 0.7% a week built a little muscle in 24 athletes; a plan for 1.4% did not | Read: NHS, CDC. Full: Helms 2014, Aragon 2017. Summary: Garthe 2011 |
 | Never under 1,200 kcal (women) or 1,500 (men), and never under the resting need | Keep | Diets of 800 to 1,200 kcal belong under medical supervision, for 12 weeks at most | Second-hand: NICE NG246 |
-| Building muscle 5 to 15% over maintenance; weight gain 300 to 500 kcal extra | Keep | NHS gives 300 to 500 kcal. An energy gap of about 500 kcal stops muscle gain | Read: NHS, Murphy 2022, Iraki 2019 |
-| Protein 1.6 g per kg; 2.2 for experienced lifters losing fat; less when food cannot bring it | **Changed** | Muscle gain levels off at about 1.6 g. 1.2 to 1.6 g is the range studied for losing weight. More than that was proposed for lean, trained people who diet, not for beginners. The basic Indian allowance is 0.83 g, for people who do not train | Read: Morton 2018, Leidy 2015, Helms 2014, ISSN 2017, ICMR-NIN 2020 |
+| Building muscle 5 to 15% over maintenance; weight gain 300 to 500 kcal extra | Keep | NHS gives 300 to 500 kcal. An energy gap of about 500 kcal stops muscle gain | Read: NHS. Full: Iraki 2019. Summary: Murphy 2022 |
+| Protein 1.6 g per kg; 2.2 for experienced lifters losing fat; less when food cannot bring it | **Changed** | Muscle gain levels off at about 1.6 g. 1.2 to 1.6 g is the range studied for losing weight. More than that was proposed for lean, trained people who diet, not for beginners. The basic Indian allowance is 0.83 g, for people who do not train | Full: Morton 2018, Helms 2014, ISSN 2017. Summary: Leidy 2015. Read: ICMR-NIN 2020 |
 | The same protein for vegetarians and vegans | Keep | At 1.6 g per kg, vegans and meat eaters gained the same muscle | Read: Hevia-Larraín 2021 |
-| Protein over the day, 20 to 40 g a meal | Keep, as a preference | The day's total matters most; the spread is a small extra | Read: Schoenfeld 2013 and 2018, ISSN 2017 |
+| Protein over the day, 20 to 40 g a meal | Keep, as a preference | The day's total matters most; the spread is a small extra | Full: ISSN 2017 on protein and on timing. Read: Schoenfeld 2013 and 2018 |
 | Vitamins and minerals judged by the average need, not the full allowance | Keep | ICMR-NIN says to plan for one person with the average need, and not with the allowance | Read: ICMR-NIN 2020 |
 | Oil about 27 g at 2,000 kcal | Keep | The same figure | Read: ICMR-NIN 2020 |
 | At least 400 g of vegetables and fruit | Keep, now tested | WHO: 400 g. India 2024: 400 g of vegetables and 100 g of fruit | Read: WHO. Second-hand: India 2024 |
 | Fibre 25 g or more | Keep | WHO: 25 g | Read: WHO |
 | Whole eggs | **Changed** | Section 2 | Read |
-| Nuts and seeds | **Changed, a little** | About 28 g a day goes with 21% less heart disease. That is a link, not proof. India 2024: 35 g | Read: Aune 2016. Second-hand: India 2024 |
+| Nuts and seeds | **Changed, a little** | About 28 g a day goes with 21% less heart disease. That is a link, not proof. India 2024: 35 g | Full: Aune 2016, Balakrishna 2022. Second-hand: India 2024 |
 | Salt, sugar, omega-3 | **Changed** | Section 1. India asks for 2.2 g of omega-3 fat a day, which flaxseed and walnuts can bring | Read: WHO, ICMR-NIN 2020 |
-| Vitamin D3 as an option, after a blood test | Keep | Two in three Indian adults in the studies had low vitamin D | Read: Siddiqee 2021 |
+| Vitamin D3 as an option, after a blood test | Keep | Two in three Indian adults in the studies had low vitamin D | Full: Siddiqee 2021 |
 | Soya 50 g dry | Keep, worded honestly | Section 1 | Read |
 | Vitamin B12 for vegetarians and vegans: a blood test, then a supplement | Keep | Half of 119 Indian vegetarians in one study were deficient | Read: Naik 2018, Academy of Nutrition and Dietetics 2025 |
-| Tea and coffee an hour away from meals | Keep, now also in the chat | Waiting an hour halved tea's effect on iron. A small study with 12 women | Read: Ahmad Fuzi 2017 |
-| Creatine and protein powder optional, food first | Keep | Creatine is safe for healthy adults. Soy and pea powder did about as well as whey | Read: ISSN 2017, Messina 2018, Babault 2015 (paid for by the maker) |
-| From a body mass index of 30, protein is worked out from the weight at 30, not the full weight | Keep, thin evidence | A review on obesity uses the same cap. It is one author's proposal and no society's guideline | Second-hand: Weijs 2025, from a search summary |
+| Tea and coffee an hour away from meals | Keep, now also in the chat | Waiting an hour halved tea's effect on iron. A small study with 12 women | Summary: Ahmad Fuzi 2017 |
+| Creatine and protein powder optional, food first | Keep | Creatine is safe for healthy adults. Soy and pea powder did about as well as whey | Full: ISSN 2017 on creatine, Messina 2022, Philips 2025. Read: Messina 2018, Babault 2015 (paid for by the maker) |
+| From a body mass index of 30, protein is worked out from the weight at 30, not the full weight | Keep, thin evidence | A review on obesity uses the same cap. It is one author's proposal and no society's guideline | Summary: Weijs 2025. It says itself that no trial has tested this |
 | Water: 2 litres of drinks for men, 1.6 for women, a little more on training days | Keep | India: about 2 litres a day, other drinks included. A news report gives higher figures from the 2024 guidelines, which I could not confirm | Second-hand: ICMR-NIN |
-| A light meal with carbs before training | Keep | Helpful, not essential | Read: ISSN nutrient timing 2017 |
+| A light meal with carbs before training | Keep | Helpful, not essential | Full: ISSN nutrient timing 2017 |
 
 India's 2024 guidelines are said to advise against protein powder for building muscle. Studies show that it works but is not needed. The app's rule, food first and powder only if someone wants it, fits both.
 
@@ -117,10 +117,10 @@ The running and mixed-training rules have their own report with 61 sources, `HYB
 | Beginners 2 sets, 6 to 8 hard sets a week for each muscle; later 10 to 20 | Keep | 2 to 3 sets for strength, 10 or more a week for size. More sets give more, with less and less return. The low start is the app's own caution | Read: ACSM 2026 (137 reviews), Pelland 2025 |
 | Stop with 1 to 4 repetitions left | Keep | Going to failure adds little or nothing | Read: Refalo 2023 |
 | Less training after a bad night | Keep; the size of the cut is the app's own | Sleep loss lowers performance by about 7.6% on average | Read: Craven 2022 |
-| A lighter week after 4 to 8 hard ones | Keep, weak evidence | Agreement among coaches, not a trial | Read: Bell 2023 |
+| A lighter week when signs of tiredness show, never by the calendar | Changed 2026-12-28, weak evidence | Two small trials found no gain from planned ones; coaches agree on taking one when worn out | Read in full: Bell 2023, Coleman 2024, Pancar 2026 |
 | More repetitions first, then more weight | Keep | Adding repetitions or adding weight built about the same muscle and strength in 8 weeks | Second-hand: its abstract, in a search result (Plotkin 2022) |
 | A busy period: one session a week under 60, two from 60, a third of the sets, the same weights | Keep; two sessions from 60 is the app's own | A third of the training kept muscle in people of 20 to 35 for 32 weeks. People of 60 to 75 needed more to keep muscle size, but kept most strength | Second-hand: its abstract, in a search result (Bickel 2011) |
-| Pain in a move: stop that move | Keep, on the careful side | In supervised treatment of long-lasting pain, some pain did no harm. An app cannot examine anyone, so it does not go that far | Second-hand: its abstract, in a search result (Smith 2017) |
+| Pain in a move: stop that move | Keep, on the careful side | In supervised treatment of long-lasting pain, some pain did no harm and helped a little in the first months, not after a year. An app cannot examine anyone, so it does not go that far | Read in full (Smith 2017) |
 | Heat: hard sessions in the cooler hours, less than 2% of body weight lost as sweat | Keep | Losing about 2% or more lowers performance, and getting used to heat takes 1 to 2 weeks. That the cooler hours are better is common sense; I did not find it in the text I could read | Read in part: Racinais 2015 |
 | New runners build up slowly | Keep, and promise nothing | A slower build-up did not prevent injuries in 532 new runners. The app already says so | Read: Buist 2008 |
 | Weigh in and log food, without pressure | Keep | People who keep a log lose more. The evidence is weak | Read: Burke 2011 |
@@ -133,7 +133,7 @@ paneer once a day, 50 g as the most soya, and half of vitamin C and folate count
 ## 7. How it was done, and its limits
 
 - The food, health and training rules of the plan engine's rule table, the meal planner and `EXPERT_REVIEW_PACK.md` were put against guidelines first, then pooled studies, then single trials.
-- For most studies I read the summary, not the whole paper. The full text was read for the main soya review, parts of KDIGO 2024 and the ICMR-NIN 2020 note.
+- On 2026-12-28 most studies with a legal open copy were read whole, the closed ones only as summaries; some are still to be read (section 7 of the notes): see [PAPER_READING_NOTES.md](PAPER_READING_NOTES.md). Of KDIGO 2024 and the ICMR-NIN 2020 note, parts were read.
 - **Not opened:** the original Indian guidelines of 2024 (the file is over 10 MB) and the NICE guideline (the site blocks automated reading). Their figures are second-hand and marked so.
 - Most trials were done with young, healthy people outside India. How well they fit an Indian vegetarian of 50 is not known.
 - Research moves. Look at this page again when ICMR-NIN, WHO or ACSM publish something new, and at least once a year.

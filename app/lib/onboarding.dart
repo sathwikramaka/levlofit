@@ -1,9 +1,9 @@
 // Coach onboarding. Scripted questions (the LLM only adds tone later), answers saved
 // with RLS as the user, then generate-plan builds the plan and opens the dashboard.
 // Day one asks only what the first plan and safety need (owner decision 2026-12-22, a coach asks little and then
-// learns from the logs): name, main goal, experience, body numbers, weight direction, days and minutes, the health
+// learns from the logs): name, main goal, other goals (2026-12-28), experience, body numbers, weight direction, days and minutes, the health
 // screen, where you train, how you eat, and what you can cook with (2026-12-25: a hostel room was planned as if it had a
-// stove). Extra goals, weekdays, daily activity, sleep, budget, region, cooking time and supplements keep safe defaults until a coach check-in asks for them (coach_checkin.dart); the level is set by the
+// stove). Weekdays, daily activity, sleep, budget, region, cooking time and supplements keep safe defaults until a coach check-in asks for them (coach_checkin.dart); the level is set by the
 // quick test in the first workout instead of a chat.
 // Goals come from the goal_catalog table; other allowed values mirror plan-engine.ts.
 // With goalsOnly, the same screens edit goals after onboarding and rebuild the plan.
@@ -119,16 +119,10 @@ const _equipmentItems = [
 
 const _minuteOptions = [20, 30, 45, 60, 75, 90];
 
-/// "Strength + running" (hybrid training, owner decision 2026-12-02): Strength as the main goal and Running as the second,
-/// both ordinary catalogue goals. The plan engine gives a beginner two of each (3.13).
-const strengthRunningGoals = ['strength', 'running'];
-
-/// True when [goals] (main goal first) already is the Strength + running pair, with nothing else asked for.
-bool isStrengthRunning(List<String> goals) => goals.length == 2 && goals[0] == 'strength' && goals[1] == 'running';
-
-/// What people come to a coach for, all on the first screen without scrolling (owner request 2026-12-25; before, only Lose
-/// fat and Strength + running showed). Each is catalogue goals, main one first, and what the weight should do: null when the
-/// goal does not say it, and then it is asked. The plan still checks every choice against their numbers.
+/// What someone wants for their body: the first of two questions about goals (owner request 2026-12-28; the research is in
+/// docs/content/FITNESS_GOALS_RESEARCH.md). It decides the food, and the training they get when they choose no style: [goals] is
+/// that one catalogue goal. [weight] is what the weight should do; null when the goal does not say it, and then it is asked.
+/// The plan still checks every choice against their numbers.
 typedef MainGoal = ({String title, String what, List<String> goals, String? weight});
 const mainGoals = <MainGoal>[
   (title: 'Lose fat', what: 'A little less food, and strength training so the muscle stays.', goals: ['general'], weight: 'cut'),
@@ -136,18 +130,52 @@ const mainGoals = <MainGoal>[
   (title: 'Gain weight', what: 'For when you are thin and want to weigh more: clearly more food each day, and lifting so part of it is muscle.', goals: ['bodybuilding'], weight: 'gain'),
   (title: 'Lose fat, gain muscle', what: 'Both slowly, at about the same weight. It works best when you are new to lifting.', goals: ['bodybuilding'], weight: 'recomp'),
   (title: 'Get stronger', what: 'Lift heavier, step by step.', goals: ['strength'], weight: null),
-  (title: 'Strength + running', what: 'Lift and run in one week. It starts small, and both grow with you.', goals: strengthRunningGoals, weight: null),
   (title: 'Get fit and healthy', what: 'Move well, feel better, more energy. No weight target.', goals: ['general'], weight: 'general'),
   (title: 'Keep my weight', what: 'Stay where you are and get fitter and stronger.', goals: ['general'], weight: 'maintain'),
 ];
 
-/// The main goal that [goals] and [weight] add up to, or null for a sport or a mix no tile stands for.
+/// The body goal that saved [goals] and [weight] add up to, or null when nothing is saved yet.
 MainGoal? mainGoalOf(List<String> goals, String? weight) {
   if (goals.isEmpty) return null;
-  for (final m in mainGoals) {
-    if (m.weight == null ? (m.goals.length > 1 ? isStrengthRunning(goals) : !isStrengthRunning(goals) && goals.first == m.goals.first) : goals.first == m.goals.first && weight == m.weight) return m;
-  }
-  return null;
+  return mainGoals.where((m) => goals.first == 'strength' ? m.weight == null : m.weight != null && m.weight == weight).firstOrNull;
+}
+
+/// How someone wants to train, the second question: what each style is, in one line. Each has sessions of its own (session.dart).
+const styleWhat = {
+  'strength': 'The big lifts, for strength in everything you do.',
+  'bodybuilding': 'Bigger muscles all over: chest, back, legs, shoulders and arms.',
+  'aesthetic': 'Muscle building with extra work for shoulders and back, for a wider upper body.',
+  'calisthenics': 'Your own body weight: push-ups, rows, pull-ups and dips, and harder versions as you improve.',
+  'powerlifting': 'The squat, bench press and deadlift, as heavy as you can. Needs a barbell and a bench.',
+  'kettlebell': 'Presses, rows and squats with one kettlebell, then swings and cleans. Needs a kettlebell.',
+  'hybrid': 'Lifting and running in one week, to build muscle and endurance together. For when you want both, not one at its best.',
+  'running': 'Runs on most of your training days, growing with you, and short strength work that supports them.',
+};
+
+/// Hybrid training (owner request 2026-12-28) is lifting and running in one plan; Running is the runs alone, and the plan engine adds the
+/// strength work a runner needs. Both are saved as the goal 'running', with or without a lifting goal, so nothing else has to know them.
+bool isHybrid(List<String> goals) => goals.contains('running') && goals.any(_isLifting);
+bool runsOnly(List<String> goals) => goals.contains('running') && !goals.any(_isLifting);
+
+/// The most strength styles the plan trains at once (plan-engine.ts, MAX_BLENDED).
+const maxStrengthStyles = 3;
+bool _isLifting(String g) => g != 'running' && !retiredGoals.contains(g);
+
+/// The goals the plan trains, main one first: the picked [styles], and [own], the training of the body goal, where it is needed.
+/// "General fitness" only stands in until a strength style is picked, so it never takes that style's place; with running alone it
+/// stays, so someone losing fat keeps their strength training. [add]: the body goal was just picked, so its own training comes in.
+/// Running stands beside the strength styles whatever was tapped first, because the first goal leads and is the only one trained under a
+/// health flag. [lead]: the main goal of someone who already trains for running (or a goal no longer offered); it stays first.
+List<String> goalsFor(String own, Iterable<String> styles, {bool add = false, String? lead}) {
+  final picked = [for (final s in styles) if (s != 'general') s];
+  final led = lead != null && !_isLifting(lead) && picked.contains(lead);
+  final need = led ? add && own != 'general' : !picked.any(_isLifting) || add && own != 'general';
+  return [
+    if (led) lead,
+    if (need && !picked.contains(own)) own,
+    for (final s in picked) if (s != 'running' && !(led && s == lead)) s,
+    if (picked.contains('running') && !(led && lead == 'running')) 'running',
+  ];
 }
 
 /// Goals the app no longer offers, because it cannot train them properly: yoga and mobility need someone who sees the pose, HYROX needs
@@ -159,7 +187,6 @@ const _tileNames = {'general': 'General fitness', 'bodybuilding': 'Muscle buildi
 
 enum _Step { name, primary, extras, experience, body, phase, schedule, health, equipment, restrictions, kitchen, diet, assess, build, review }
 
-const _maxExtras = 5; // plan engine MAX_GOALS = 6 including the primary
 
 /// Replaces the person's goals (main goal first) in one database transaction (replace_user_goals, B7), so a failed
 /// save keeps the old goals instead of leaving none. [legacy] (delete then insert) runs only when the database does not
@@ -214,7 +241,7 @@ class _OnboardingState extends State<Onboarding> {
   // The weight question is left out when the main goal has answered it; that only changes on the goal screen itself.
   List<_Step> get _steps => [
         if (widget.goalsOnly) ...[_Step.primary, if (!_weightSaid) _Step.phase, _Step.extras, _Step.experience, _Step.assess]
-        else ...[_Step.name, _Step.primary, _Step.experience, _Step.body, if (!_weightSaid) _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.kitchen, _Step.diet],
+        else ...[_Step.name, _Step.primary, _Step.extras, _Step.experience, _Step.body, if (!_weightSaid) _Step.phase, _Step.schedule, _Step.health, _Step.equipment, _Step.restrictions, _Step.kitchen, _Step.diet],
         _Step.build,
       ];
   late var _step = _steps.first;
@@ -244,7 +271,9 @@ class _OnboardingState extends State<Onboarding> {
   final _other = <String>[]; // free-text allergies, saved to dietary_profiles.other_restrictions
   final _otherInput = TextEditingController();
   bool _noRestrictions = false;
-  bool _weightSaid = false; // the main goal they tapped also says what the weight should do
+  MainGoal? _main; // what they want for their body
+  bool _ownAdded = false; // the body goal brought its own training in; they did not pick that style themselves
+  bool get _weightSaid => _main?.weight != null; // the body goal also says what the weight should do
   final _feet = TextEditingController(), _inches = TextEditingController();
   bool _ftIn = false; // height typed in feet and inches; [_height] always holds cm
   bool _noKitchen = false; // said they have nothing to cook with
@@ -297,7 +326,11 @@ class _OnboardingState extends State<Onboarding> {
         _sex = p['sex'] as String?;
         _bodyType = p['body_type'] as String?;
         _weightGoal ??= p['weight_goal'] as String?;
-        if (_step == _Step.primary) _weightSaid = mainGoalOf(_goals, _weightGoal)?.weight != null;
+        if (_main == null) {
+          _main = mainGoalOf(_goals, _weightGoal);
+          final own = _main?.goals.first;
+          _ownAdded = own != 'general' && own == _goals.firstOrNull; // so another body goal replaces it, as at sign-up
+        }
         _activityLevel = p['daily_activity'] as String?;
         _days = p['days_per_week'] as int?;
         _minutes = p['session_minutes'] as int?;
@@ -338,7 +371,7 @@ class _OnboardingState extends State<Onboarding> {
   /// Continue always works: it goes on, or says and shows what is missing (usability audit 2026-12-25).
   ({String part, String what})? get _missing => switch (_step) {
     _Step.name => _name.text.trim().isEmpty ? (part: '', what: 'your name') : null,
-    _Step.primary => _goals.isEmpty ? (part: '', what: 'your main goal') : null,
+    _Step.primary => _main == null ? (part: '', what: 'what you want for your body') : null,
     _Step.extras => null, // optional
     _Step.experience => _goals.every(_level.containsKey) ? null : (part: '', what: 'how much you have trained'),
     _Step.restrictions => !widget.goalsOnly && _diet == null
@@ -383,9 +416,9 @@ class _OnboardingState extends State<Onboarding> {
   ({String title, String? why}) get _question => switch (_step) {
     _Step.name => (title: 'What should I call you?', why: "I'm your Levlofit coach. A few questions, then your plan."),
     _Step.primary => widget.goalsOnly
-        ? (title: 'What is your main goal now?', why: 'Your plan is rebuilt around it.')
-        : (title: 'What is your main goal?', why: 'Good to meet you, $_first. Pick what matters most now. You can change it any day.'),
-    _Step.extras => (title: 'Anything else you want to train?', why: 'One or two is best for real progress, up to five. Extras get fewer sessions so your main goal keeps moving.'),
+        ? (title: 'What do you want for your body now?', why: 'It decides your food. How you train comes next.')
+        : (title: 'What do you want for your body?', why: 'Good to meet you, $_first. This decides your food. How you train comes next.'),
+    _Step.extras => (title: 'How do you want to train?', why: 'Pick one or more. They share the same sessions, not a day each: first one base for all of them, then each at your level.'),
     _Step.experience => (title: 'How much have you trained?', why: 'You start where you are, and move up by passing tests.'),
     _Step.restrictions => (title: 'What do you eat, and what must I keep out?', why: 'Allergies stay out of every meal. Levlofit never suggests beef or pork.'),
     _Step.kitchen => (title: 'Where does your food come from?', why: 'I only plan meals you can really get or make where you live.'),
@@ -480,17 +513,39 @@ class _OnboardingState extends State<Onboarding> {
   }
 
   /// A main goal tapped: a tile (with what it says about weight) or a sport. A weight answer that came with the goal before
-  /// goes with it; one they gave themselves stays. Editing goals keeps the extras.
-  void _pick(List<String> goals, String? weight) => setState(() {
-        if (weight != null) {
-          _weightGoal = weight;
+  /// goes with it; one they gave themselves stays, and so do the extras.
+  void _pick(MainGoal m) => setState(() {
+        if (m.weight != null) {
+          _weightGoal = m.weight;
         } else if (_weightSaid) {
           _weightGoal = null;
         }
-        _weightSaid = weight != null;
-        final extras = !widget.goalsOnly || goals.length > 1 || isStrengthRunning(_goals) ? const <String>[] : _goals.skip(1).where((g) => g != goals.first).toList();
-        _goals..clear()..addAll(goals)..addAll(extras);
+        final old = _ownAdded ? _main?.goals.first : null, own = m.goals.first;
+        final styles = [for (final g in _goals) if (g != old) g];
+        _ownAdded = own != 'general' && !styles.contains(own);
+        _main = m;
+        _train(goalsFor(own, styles, add: true, lead: runsOnly(_goals) && own == 'general' ? 'running' : widget.initialGoals.firstOrNull));
       });
+
+  /// Lifting and running together: the running comes in beside whatever lifting they do, or goes.
+  void _toggleHybrid() => setState(() => _train(goalsFor(_main!.goals.first, [for (final x in _goals) if (x != 'running') x, if (!isHybrid(_goals)) 'running'])));
+
+  /// Running as the main thing, only without a lifting style; off, the body goal's own training is back.
+  void _toggleRunning() => setState(() => _train(runsOnly(_goals) ? goalsFor(_main!.goals.first, const []) : goalsFor('general', [..._goals, 'running'], lead: 'running')));
+
+  /// Adds or takes away a way to train. The last strength style off brings the body goal's own training back.
+  void _toggleStyle(String g) => setState(() {
+        final own = _main!.goals.first;
+        final styles = [for (final x in _goals) if (x != g) x, if (!_goals.contains(g)) g];
+        final next = goalsFor(own, styles, lead: widget.initialGoals.firstOrNull);
+        if (!styles.contains(own)) _ownAdded = next.contains(own);
+        _train(next);
+      });
+
+  void _train(List<String> goals) => _goals..clear()..addAll(goals);
+
+  /// "General fitness" is no answer to "how much have you trained": the training of a body goal is strength training, so that is asked.
+  String _trainingName(String g) => g == 'general' || _goals.length == 1 && g == 'bodybuilding' ? 'Strength training' : _nameOf(g);
 
   /// Powder is their doctor's call with a condition or a pregnancy, so it is not asked then.
   bool get _asksPowder => _health.where(_asksHealth).isEmpty && _cond.isEmpty;
@@ -537,7 +592,8 @@ class _OnboardingState extends State<Onboarding> {
   String? get _heard {
     if (widget.goalsOnly || _index < 1) return null;
     return switch (_steps[_index - 1]) {
-      _Step.primary => '${mainGoalOf(_goals, _weightGoal)?.title ?? _nameOf(_goals.first)}: that is what we build on.',
+      _Step.primary => '${_main?.title}: that is what we build on.',
+      _Step.extras => _goals.length > 1 ? '${_goals.map(_trainingName).join(' and ')}: we build them together.' : null,
       _Step.experience => switch (_level[_goals.first]) {
           'none' => 'New to this: good to know.',
           'beginner' => 'A little behind you already: good to know.',
@@ -672,7 +728,7 @@ class _OnboardingState extends State<Onboarding> {
                 if (_goals.first == 'general') {
                   // The same as tapping the Gain weight tile: lifting too, at the experience they gave.
                   if (_level['general'] case final exp?) _level.putIfAbsent('bodybuilding', () => exp);
-                  _pick(const ['bodybuilding'], 'gain');
+                  _pick(mainGoals.firstWhere((m) => m.weight == 'gain'));
                 } else {
                   _weightGoal = 'gain'; // a sport or strength stays their main goal
                 }
@@ -805,7 +861,7 @@ class _OnboardingState extends State<Onboarding> {
               off: _step == _Step.review ? 0 : 1 - _index / questions,
               kicker: switch (_step) { _Step.review => 'Your plan', _Step.build => 'Last step', 
                 // Some goals answer the weight question too, so the count is only sure once a goal is picked.
-                _ when !widget.goalsOnly && _index < 2 => '$_chapter, ${_index + 1} of about 11',
+                _ when !widget.goalsOnly && _index < 2 => '$_chapter, ${_index + 1} of about 12',
                 _ when !widget.goalsOnly => '$_chapter, ${_index + 1} of $questions',
                 _ => 'Question ${_index + 1} of $questions' },
               small: true,
@@ -848,7 +904,7 @@ class _OnboardingState extends State<Onboarding> {
                     child: Text(switch (_step) {
                       _Step.review => 'See my first day',
                       _ when _lastQuestion => widget.goalsOnly ? 'Update my plan' : 'Build my plan',
-                      _Step.extras when _goals.length == 1 => 'Skip',
+                      _Step.extras when _goals.length == 1 && _goals.first == _main?.goals.first => 'Skip',
                       _ => 'Continue',
                     }),
                   ),
@@ -861,12 +917,24 @@ class _OnboardingState extends State<Onboarding> {
   }
 
   /// The goal catalog, grouped by category in catalog order.
+  /// The two ways to run. Running alone shows only for a body goal that is not about muscle or strength.
+  Widget _runTiles(String own, int lifting) {
+    final hybrid = isHybrid(_goals), alone = runsOnly(_goals);
+    return Column(children: [
+      ChoiceTile(title: 'Hybrid training', subtitle: styleWhat['hybrid'], selected: hybrid, enabled: hybrid || alone || _goals.length < 6, disabledNote: 'Six goals is the most', onTap: _toggleHybrid),
+      if (own == 'general' || alone) ...[ // someone who saved running alone sees it ticked, whatever the body goal is now
+        const SizedBox(height: 10),
+        ChoiceTile(title: 'Running', subtitle: styleWhat['running'], selected: alone, enabled: alone || lifting == 0, disabledNote: 'With a strength style, choose Hybrid training', onTap: _toggleRunning),
+      ],
+    ]);
+  }
+
   List<Widget> _goalList(BuildContext context, {required String? header, required Set<String> exclude, required Widget Function(_Goal) tileFor}) {
     final catalog = _catalog;
     if (catalog == null) {
       return [
         if (_catalogFailed) ...[
-          const ErrorLine('Could not load the list of sports. Check your connection.'),
+          const ErrorLine('Could not load the training styles. Check your connection, or skip: you can add them later.'),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: _loadCatalog, child: const Text('Try again')),
         ] else
@@ -908,39 +976,33 @@ class _OnboardingState extends State<Onboarding> {
         ];
 
       case _Step.primary:
-        final main = mainGoalOf(_goals, _weightGoal);
         return [
-          _Grid2([for (final m in mainGoals) ChoiceTile(compact: true, title: m.title, selected: main == m, onTap: () => _pick(m.goals, m.weight))]),
-          if (main != null) ...[
+          _Grid2([for (final m in mainGoals) ChoiceTile(compact: true, title: m.title, selected: _main == m, onTap: () => _pick(m))]),
+          if (_main case final main?) ...[
             const SizedBox(height: 12),
             Semantics(liveRegion: true, child: Text(main.what, style: Theme.of(context).textTheme.bodyMedium)),
           ],
-          const SizedBox(height: 24),
-          ..._goalList(
-            context,
-            header: 'Or a sport',
-            // At sign-up the tiles above already stand for these three, with the weight that goes with each.
-            exclude: widget.goalsOnly ? const {} : const {'general', 'bodybuilding', 'strength'},
-            tileFor: (g) => ChoiceTile(
-              title: g.name,
-              selected: main == null && _goals.isNotEmpty && _goals.first == g.id,
-              tag: main == null && _goals.isNotEmpty && _goals.first == g.id ? 'Primary' : null,
-              onTap: () => _pick([g.id], null),
-            ),
-          ),
         ];
 
       case _Step.extras:
-        final extras = _goals.skip(1).toList();
+        final own = _main!.goals.first, lifting = _goals.where(_isLifting).where((g) => g != 'general').length;
         return _goalList(
           context,
-          header: '${extras.length} of $_maxExtras added, optional',
-          exclude: {_goals.first},
-          tileFor: (g) => ChoiceTile(
+          header: lifting > maxStrengthStyles
+              ? 'I train three strength styles at a time. ${_nameOf(_goals.where(_isLifting).elementAt(maxStrengthStyles))} waits for a place unless you untick another.'
+              : own == 'general'
+              ? 'Or skip, and I give you full-body strength training.'
+              : '${_nameOf(own)} is ${_goals.contains(own) ? 'in already' : 'the usual training'} for "${_main!.title}". Add others if you like.',
+          // Strength training is what "Get stronger" and "General fitness" already are, so it is a style only for who has it.
+          exclude: {'general', if (own != 'strength' && !_goals.contains('strength') && !widget.initialGoals.contains('strength')) 'strength'},
+          tileFor: (g) => g.id == 'running' ? _runTiles(own, lifting) : ChoiceTile(
             title: g.name,
-            selected: extras.contains(g.id),
-            enabled: extras.contains(g.id) || extras.length < _maxExtras,
-            onTap: () => setState(() => extras.contains(g.id) ? _goals.remove(g.id) : _goals.add(g.id)),
+            subtitle: styleWhat[g.id],
+            selected: _goals.contains(g.id),
+            tag: _goals.length > 1 && _goals.first == g.id ? 'Leads' : null,
+            enabled: _goals.contains(g.id) || _goals.length < 6 && (!_isLifting(g.id) || lifting < maxStrengthStyles),
+            disabledNote: 'Three strength styles at a time is the most',
+            onTap: () => _toggleStyle(g.id),
           ),
         );
 
@@ -948,7 +1010,7 @@ class _OnboardingState extends State<Onboarding> {
         return [
           for (final g in _goals) ...[
             // "Muscle building" is no answer to "Gain weight": the plan of a body goal is strength training, so that is asked.
-            Text(_goals.length == 1 && const {'general', 'bodybuilding'}.contains(g) ? 'Strength training' : _nameOf(g), style: Theme.of(context).textTheme.titleMedium),
+            Text(_trainingName(g), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             for (final MapEntry(key: e, value: (title, sub)) in _experience.entries) ...[
               ChoiceTile(title: title, subtitle: sub, selected: _level[g] == e, onTap: () => setState(() => _level[g] = e)),

@@ -28,7 +28,7 @@ Best with 2 or 3 days a week | Best with 4 to 6 days a week
 Each muscle 2 to 3 times a week | Each muscle about twice a week when well designed
 Ideal for beginners, who recover fast | Suits more sets per muscle as you advance
 ::
-For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. {schoenfeld2016f} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week ("bro split") wastes a beginner's fast recovery.
+For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once {schoenfeld2016f}, but the larger, newer ones found no difference when total sets were equal. {acsm2026} {pelland2025} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week ("bro split") has to fit all its sets into one long session, which is hard to do well.
 
 ## Well-known programmes, in plain words
 These are widely used and known to work. Levlofit does not copy them; it uses the same principles.

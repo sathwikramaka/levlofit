@@ -51,6 +51,18 @@ final _plan = <String, dynamic>{
   'sources': ['WHO 2020', 'ISSN 2017'],
 };
 
+// Three strength goals in the same sessions and a run (plan engine 3.15), stored by an older engine so the update card shows too.
+final _sharedPlan = <String, dynamic>{
+  ..._plan,
+  'engineVersion': '3.14.0',
+  'goals': [
+    {..._goal('calisthenics', 'strength', 3), 'startLevel': 2, 'blend': [_goal('bodybuilding', 'strength', 0), _goal('powerlifting', 'strength', 0)]},
+    {..._goal('bodybuilding', 'strength', 0), 'within': 'calisthenics'},
+    {..._goal('powerlifting', 'strength', 0), 'within': 'calisthenics'},
+    _goal('running', 'endurance', 1),
+  ],
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -96,6 +108,7 @@ void main() {
       for (final tab in ['workout', 'hybrid', 'more', 'hydration', 'habits', 'foods', 'reminders', 'settings']) {
         testWidgets('$tab at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, tabForTest(tab, _plan), scale: scale, dark: dark));
       }
+      testWidgets('workout with shared goals at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, tabForTest('workout', _sharedPlan), scale: scale, dark: dark));
       testWidgets('Today at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) => sweep(tester, Scaffold(body: todayForTest(_plan)), scale: scale, dark: dark));
       testWidgets('Guided run at 320 dp, ${scale}x text, ${dark ? 'dark' : 'light'}', (tester) async {
         await sweep(tester, RunScreen(run: runSteps[1]), scale: scale, dark: dark);

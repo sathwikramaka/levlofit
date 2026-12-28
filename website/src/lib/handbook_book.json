@@ -2293,8 +2293,8 @@
      ],
      [
       "More range today",
-      "Moderate",
-      "A single session of static stretching reduces stiffness. {ingram2025}"
+      "Emerging",
+      "One session of firm static stretching makes a muscle a little less stiff for a while, on low-certainty evidence. {ingram2025}"
      ],
      [
       "Feeling ready",
@@ -2314,7 +2314,7 @@
     "title": "Injury risk",
     "paras": [
      "\"Warm up so you do not get injured\" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.",
-     "The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Most of those people were athletes, so applying this to gym training is a reasonable step, not a tested one. {lauersen2018}"
+     "The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Five of the six trials were in footballers and one was in soldiers, so applying this to gym training is a reasonable step, not a tested one. {lauersen2018}"
     ]
    },
    {
@@ -2438,8 +2438,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. {ingram2025}",
-     "Regular stretching builds range, and in one review its volume, intensity and frequency did not play a significant role in how much. {konrad2024}",
+     "A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low. {ingram2025}",
+     "A review of 77 studies found that regular stretching builds range. Held stretches, and tensing before stretching, did more than swinging ones. More minutes, more days or stretching into pain made no clear difference. {konrad2024}",
      "Strength training through a full range gave range of motion gains similar to stretching. {afonso2021}"
     ]
    },
@@ -2815,6 +2815,7 @@
   "sources": {
    "schoenfeld2016f": "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2016;46(11):1689-1697.",
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
+   "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
    "grgic2018f": "Grgic J, Schoenfeld BJ, Davies TB, Lazinica B, Krieger JW, Pedisic Z. Effect of resistance training frequency on gains in muscular strength: a systematic review and meta-analysis. Sports Med 2018;48(5):1207-1220.",
    "schoenfeld2017l": "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res 2017;31(12):3508-3523.",
    "refalo2023": "Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y",
@@ -2910,7 +2911,7 @@
    },
    {
     "t": "p",
-    "text": "For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. {schoenfeld2016f} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week (\"bro split\") wastes a beginner's fast recovery."
+    "text": "For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once {schoenfeld2016f}, but the larger, newer ones found no difference when total sets were equal. {acsm2026} {pelland2025} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week (\"bro split\") has to fit all its sets into one long session, which is hard to do well."
    },
    {
     "t": "h2",
@@ -3855,7 +3856,7 @@
    },
    {
     "t": "p",
-    "text": "**Volume** is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Reach about 10 if you can, then adjust based on recovery. {acsm2026} {pelland2025}"
+    "text": "**Volume** is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Fewer sets still build muscle. Reach about 10 if you can, then adjust based on recovery. {acsm2026} {pelland2025}"
    },
    {
     "t": "p",
@@ -5126,9 +5127,11 @@
   "volume": "Volume I · Training",
   "title": "Deload week",
   "summary": "Reducing training stress, and how little we actually know about it.",
-  "minutes": 4,
+  "minutes": 5,
   "sources": {
-   "bell2023": "Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87. doi:10.1186/s40798-023-00633-0"
+   "bell2023": "Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87. doi:10.1186/s40798-023-00633-0",
+   "coleman2024": "Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777",
+   "pancar2026": "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5"
   },
   "blocks": [
    {
@@ -5144,7 +5147,9 @@
     "kind": "evidence",
     "title": "Evidence: insufficient that deloading is required",
     "paras": [
-     "An international panel of strength and physique coaches calls deloading \"ubiquitous yet under-researched\", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. What follows is expert opinion and practical experience, not trial results. {bell2023}"
+     "An international panel of strength and physique coaches calls deloading \"ubiquitous yet under-researched\", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. Most of what follows is expert opinion and practical experience, not trial results. {bell2023}",
+     "Two small trials have looked since. In 39 trained people, a full week off in the middle of nine weeks gave the same growth and possibly a little less strength. {coleman2024}",
+     "In 19 beginners, two lighter weeks out of eight made no clear difference to size or to strength over ten repetitions, with 18% fewer sets. {pancar2026} Neither trial tested a lighter week taken only when you are worn out."
     ]
    },
    {
@@ -5179,7 +5184,7 @@
      [
       "Improves later performance",
       "Insufficient",
-      "Coaches widely report it. Controlled trials are lacking. {bell2023}"
+      "Coaches widely report it. Two small trials did not find it. {coleman2024} {pancar2026}"
      ],
      [
       "Protects joints and tendons",
@@ -5592,10 +5597,10 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: strong",
+    "title": "Evidence: strong, in footballers and soldiers",
     "paras": [
-     "Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). Strength of evidence was rated high. A 10% rise in training volume cut injury risk by more than four percentage points. {lauersen2018}",
-     "Limits: the review covered sports injuries in athletic groups. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people."
+     "Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower. {lauersen2018}",
+     "Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people."
     ]
    },
    {
@@ -9450,7 +9455,7 @@
    },
    {
     "t": "p",
-    "text": "Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell, and with repeated stretching, tolerance to the stretch rose. {ingram2025}"
+    "text": "Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low. {ingram2025}"
    },
    {
     "t": "h2",
@@ -9565,6 +9570,7 @@
     "t": "list",
     "items": [
      "**Pick a routine you will keep up.** One review found hold time and frequency played little role in how much range people gained. {konrad2024}",
+     "**Hold the stretch.** Held stretches, and tensing the muscle before stretching it, gained more range than swinging ones. Gentle stretching did about as well as stretching into pain. {konrad2024}",
      "**Load the range you gain,** so you can use it. {alizadeh2023}",
      "**Target the real limit.** A muscle can feel tight without being what limits you.",
      "**Expect months.** A warm-up uses range you already have."
@@ -10262,7 +10268,7 @@
    },
    {
     "t": "p",
-    "text": "A lighter week when training feels heavy is reasonable and common. The guidance comes from expert agreement, not experiments. {bell2023} So it is a fair choice, not a requirement. Sometimes the honest reason is that you would rather train next month than grind through this one."
+    "text": "A lighter week when training feels heavy is reasonable and common. The guidance comes mostly from expert agreement. {bell2023} So it is a fair choice, not a requirement. Sometimes the honest reason is that you would rather train next month than grind through this one."
    },
    {
     "t": "h2",
@@ -10341,7 +10347,7 @@
   "summary": "How long it takes, and what actually helps.",
   "minutes": 4,
   "sources": {
-   "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+   "smith2024": "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
    "ma2023": "Ma H et al. Effects of habit formation interventions on physical activity habit strength: meta-analysis and meta-regression. Int J Behav Nutr Phys Act 2023;20:109. doi:10.1186/s12966-023-01493-3",
    "lally2010": "Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol 2010;40(6):998-1009.",
    "aasm2015": "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
@@ -10365,14 +10371,14 @@
     "kind": "evidence",
     "title": "Evidence: moderate, with results that vary a lot",
     "paras": [
-     "A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. {smith2024}",
+     "A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 91 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}",
      "Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11. {smith2024}",
      "Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}"
     ]
    },
    {
     "t": "p",
-    "text": "You may have heard \"21 days\". These results point to much longer. Two months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this."
+    "text": "You may have heard \"21 days\". These results point to much longer. Two to five months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this."
    },
    {
     "t": "h2",
@@ -10391,11 +10397,15 @@
     "rows": [
      [
       "Time of day",
-      "Morning practice generally gave stronger habits. {smith2024}"
+      "Morning beat evening in one study of a daily stretch. {smith2024}"
      ],
      [
       "Who chooses",
       "Self-selected habits generally gave stronger habits. {smith2024}"
+     ],
+     [
+      "Set-up",
+      "A fixed time and place, laying things out beforehand and enjoying the habit went with stronger habits. {smith2024}"
      ]
     ]
    },
@@ -10404,7 +10414,7 @@
     "kind": "tip",
     "title": "Pick your own habit",
     "paras": [
-     "Choose the habit you would actually keep. Attach it to something already steady in your day, and do it in the morning if that works for you. Give it a couple of months before adding another."
+     "Choose the habit you would actually keep. Attach it to something already steady in your day, and do it at a time you can keep. Give it at least two months before adding another."
     ]
    },
    {
@@ -10416,7 +10426,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, with a small effect",
     "paras": [
-     "Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies. {ma2023}"
+     "Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48), more in the first 12 weeks (0.40) than later (0.17). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies. {ma2023}"
     ]
    },
    {
@@ -10516,7 +10526,7 @@
    {
     "t": "list",
     "items": [
-     "**Expecting automatic behaviour in three weeks.** It often takes about two months or longer.",
+     "**Expecting automatic behaviour in three weeks.** It often takes two to five months.",
      "**Following someone else's habit plan.** Self-selected habits did better.",
      "**Starting several habits at once.** You may conclude you lack discipline when none stick.",
      "**Treating one missed day as failure.**",
@@ -10533,7 +10543,7 @@
     "items": [
      "Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.",
      "Habit programmes work, by a modest amount.",
-     "Choose your own habit, attach it to a steady cue, and give it about two months.",
+     "Choose your own habit, attach it to a steady cue, and give it two to five months.",
      "Plan for what usually stops you.",
      "One missed session does not undo the process."
     ]
@@ -10587,7 +10597,7 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "More daily steps went with lower risk, and the benefit levelled off at a lower count for older adults. Risk of death was 40 to 53% lower in the most active step groups compared with the least. {paluch2022}"
+     "More daily steps went with a lower risk of death, and the difference levelled off at a lower count for older adults. Risk was 40 to 53% lower in the most active step groups compared with the least. This is a link, not proof of cause. {paluch2022}"
     ]
    },
    {
@@ -10635,8 +10645,8 @@
    "dobrosielski2021": "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
    "stults2014": "Stults-Kolehmainen MA, Sinha R. The effects of stress on physical activity and exercise. Sports Med 2014;44:81-121. doi:10.1007/s40279-013-0090-5",
    "noetel2024": "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
-   "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
-   "bell2023": "Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87. doi:10.1186/s40798-023-00633-0",
+   "smith2024": "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+   "coleman2024": "Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777",
    "craven2022": "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y"
   },
   "blocks": [
@@ -10743,7 +10753,7 @@
      ],
      [
       "Is it okay to take a week off?",
-      "Yes. Guidance on lighter weeks comes from expert agreement, not experiments. {bell2023}"
+      "Yes. In one trial, a full week off in the middle of nine weeks cost no muscle. {coleman2024}"
      ],
      [
       "How much water do I need?",
@@ -10751,7 +10761,7 @@
      ],
      [
       "How long until a habit feels automatic?",
-      "Often about two months. {smith2024}"
+      "Often two to five months. {smith2024}"
      ]
     ]
    },
@@ -10940,7 +10950,7 @@
    },
    {
     "t": "p",
-    "text": "Exercise reduces symptoms of depression, with walking, jogging, yoga and strength training among the most effective options, and more vigorous exercise doing more. {noetel2024} It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts."
+    "text": "Exercise can ease symptoms of depression. In a large review, walking, jogging, yoga and strength training did well, and more vigorous exercise did more, though its authors have low confidence in the evidence. {noetel2024} It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts."
    },
    {
     "t": "h2",
@@ -11026,7 +11036,7 @@
    "wiecha2025": "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
    "malta2021": "Malta ES et al. The effects of regular cold-water immersion use on training-induced changes in strength and endurance performance: a systematic review with meta-analysis. Sports Med 2021;51(1):161-174. doi:10.1007/s40279-020-01362-0",
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
-   "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+   "smith2024": "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w"
   },
   "blocks": [
@@ -11079,7 +11089,7 @@
      ],
      [
       "[[sustainable-habits|Building habits that last]]",
-      "Often about two months, with huge differences between people. Choose your own habit. {smith2024}"
+      "Often two to five months, with huge differences between people. Choose your own habit. {smith2024}"
      ]
     ]
    },
@@ -11156,7 +11166,7 @@
    },
    {
     "t": "p",
-    "text": "Pick one habit from that list, the one you would actually keep, and give it about two months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones. {smith2024}"
+    "text": "Pick one habit from that list, the one you would actually keep, and give it two to five months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones. {smith2024}"
    },
    {
     "t": "h2",
@@ -12066,6 +12076,7 @@
    "swain2020": "Swain CTV et al. No consensus on causality of spine postures or physical exposure and low back pain: a systematic review of systematic reviews. J Biomech 2020. doi:10.1016/j.jbiomech.2019.08.006",
    "mahmoud2019": "Mahmoud NF et al. The relationship between forward head posture and neck pain: a systematic review and meta-analysis. Curr Rev Musculoskelet Med 2019;12(4):562-577. doi:10.1007/s12178-019-09594-y",
    "ingram2025": "Ingram LA et al. Mechanisms underlying range of motion improvements following acute and chronic static stretching: a systematic review, meta-analysis and multivariate meta-regression. Sports Med 2025;55:1449-1466. doi:10.1007/s40279-025-02204-7",
+   "konrad2024": "Konrad A et al. Chronic effects of stretching on range of motion with consideration of potential moderating variables: a systematic review with meta-analysis. J Sport Health Sci 2024;13(2):186-194.",
    "alizadeh2023": "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x"
   },
   "blocks": [
@@ -12087,7 +12098,7 @@
     "title": "Evidence: no consensus on cause",
     "paras": [
      "A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work. {swain2020}",
-     "Its conclusion: \"Despite the availability of many reviews, there is no consensus regarding causality of physical exposure to LBP. Association has been documented but does not provide a causal explanation for LBP.\" {swain2020}"
+     "Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause. {swain2020}"
     ]
    },
    {
@@ -12173,7 +12184,7 @@
      ],
      [
       "Stretch your chest and front shoulders, if you like",
-      "It can improve range over months. {ingram2025} Loaded full-range training also does this. {alizadeh2023}"
+      "Regular stretching improves range. {konrad2024} Loaded full-range training also does this. {alizadeh2023}"
      ],
      [
       "Train your trunk and hips",
@@ -13935,7 +13946,7 @@
   "sources": {
    "ma2023": "Ma H et al. Effects of habit formation interventions on physical activity habit strength: meta-analysis and meta-regression. Int J Behav Nutr Phys Act 2023;20:109. doi:10.1186/s12966-023-01493-3",
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
-   "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+   "smith2024": "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
    "barrios2016": "Barrios P et al. Reliability and criterion validity of self-measured waist, hip, and neck circumferences. BMC Med Res Methodol 2016;16:49. doi:10.1186/s12874-016-0150-2",
@@ -14147,7 +14158,7 @@
   "minutes": 3,
   "sources": {
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
-   "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+   "smith2024": "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
    "stults2014": "Stults-Kolehmainen MA, Sinha R. The effects of stress on physical activity and exercise. Sports Med 2014;44:81-121. doi:10.1007/s40279-013-0090-5",
    "lally2010": "Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol 2010;40(6):998-1009."
   },
@@ -14286,7 +14297,7 @@
     "t": "list",
     "items": [
      "Reasons that come from you are linked with continuing.",
-     "A habit often takes about two months, and can take close to a year.",
+     "A habit often takes two to five months, and can take close to a year.",
      "Stress costs sessions, and an established habit may protect them.",
      "One missed session does not undo the process.",
      "Define your reduced week in advance.",
@@ -14475,9 +14486,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: strong",
+    "title": "Evidence: a strong link, not proof of cause",
     "paras": [
-     "In 122,007 adults, low cardiorespiratory fitness carried a mortality risk as large as smoking or diabetes, with no upper limit of benefit. The risk of death was about 5 times higher with the lowest fitness than with the highest. {mandsager2018}"
+     "In 122,007 patients who took a treadmill test at one US clinic, low heart fitness went with a risk of death as large as that of smoking or diabetes. The risk was about 5 times higher with the lowest fitness than with the highest. Healthier people are also fitter, so part of this is not the training. {mandsager2018}"
     ]
    },
    {
@@ -17169,9 +17180,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: strong, from a meta-analysis",
+    "title": "Evidence: strong, in male footballers",
     "paras": [
-     "A meta-analysis found that injury prevention programmes including the Nordic hamstring exercise reduced hamstring injuries by up to 51%, essentially halving the rate across several sports. {vandyk2019}"
+     "A meta-analysis of 8,459 athletes, almost all of them male footballers, found about half as many hamstring injuries with prevention programmes that include the Nordic hamstring exercise. The two studies in women showed no clear effect. {vandyk2019}"
     ]
    },
    {
@@ -17549,7 +17560,7 @@
     "title": "Evidence: one large cohort study",
     "paras": [
      "A four-year study of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often. {feito2018}",
-     "The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. {feito2018}"
+     "The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. Members reported their injuries from memory, and people who had left were not asked. {feito2018}"
     ]
    },
    {
@@ -17569,7 +17580,7 @@
     "kind": "evidence",
     "title": "Evidence: systematic review",
     "paras": [
-     "A systematic review of 11 studies on strongman exercises concluded that they are likely to be useful to strength and conditioning coaches and to people in manual and military work. {hindle2019}"
+     "A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger. {hindle2019}"
     ]
    },
    {
@@ -17675,7 +17686,7 @@
     "kind": "evidence",
     "title": "Evidence: low, from a systematic review",
     "paras": [
-     "A review of 11 studies found no difference between Pilates and other forms of exercise for strength, balance or flexibility, while noting that the evidence was of very low to low quality. {pinto2022}"
+     "A review of 16 studies, mostly of people around 60, found no clear difference between Pilates and other forms of exercise for strength, balance or flexibility. The authors rate the evidence as low to very low. {pinto2022}"
     ]
    },
    {
@@ -18289,7 +18300,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 132 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 134 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -18318,6 +18329,7 @@
      "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
      "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
      "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
+     "Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777",
      "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542",
      "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y",
      "Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169",
@@ -18386,6 +18398,7 @@
      "NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.",
      "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
      "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
+     "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5",
      "Pate RR et al. Validity of field tests of upper body muscular strength. Res Q Exerc Sport 1993;64(1):17-24. doi:10.1080/02701367.1993.10608774",
      "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
      "Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and meta-analysis. Sports Med 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9",
@@ -18412,7 +18425,7 @@
      "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
      "Shin S. Meta-analysis of the effect of yoga practice on physical fitness in the elderly. Int J Environ Res Public Health 2021;18(21):11663. doi:10.3390/ijerph182111663",
      "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652",
-     "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+     "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
      "Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5",
      "Stults-Kolehmainen MA, Sinha R. The effects of stress on physical activity and exercise. Sports Med 2014;44:81-121. doi:10.1007/s40279-013-0090-5",
      "Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295. doi:10.3389/fphys.2015.00295",

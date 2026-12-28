@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/main.dart' show prefs;
-import 'package:levlo/onboarding.dart' show isStrengthRunning, strengthRunningGoals;
+import 'package:levlo/onboarding.dart' show goalsFor;
 import 'package:levlo/theme.dart';
 import 'package:levlo/week_schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -125,14 +125,14 @@ void main() {
       expect(hardNext.contains(run), isFalse);
     });
 
-    test('a run block on a strength day comes with "lift first, then run", citing Eddens and Murlasits', () {
+    test('a run block on a strength day comes with "lift first, then run", citing Eddens and Gao', () {
       final plan = _plan(3, [_goal('strength', 'strength', 3), _goal('running', 'endurance', 0, addOnBlocks: 1)]);
       final w = weekPlan(plan, sessionMinutes: 60, estimate: (s, n) => 30);
       final run = w.addOns.firstWhere((a) => a.kind == 'endurance');
       expect(run.standalone, isFalse);
       final line = w.notices.firstWhere((n) => n.contains('lift first, then run'));
       expect(line, contains('Eddens 2018'));
-      expect(line, contains('Murlasits 2018'));
+      expect(line, contains('Gao 2023'));
     });
 
     test('no ordering note when there is no run, or when the add-on is a strength block on a strength day', () {
@@ -168,12 +168,8 @@ void main() {
     });
   });
 
-  test('the onboarding preset is Strength with Running, and only that pair counts as selected', () {
-    expect(strengthRunningGoals, ['strength', 'running']);
-    expect(isStrengthRunning(['strength', 'running']), isTrue);
-    expect(isStrengthRunning(['running', 'strength']), isFalse);
-    expect(isStrengthRunning(['strength', 'running', 'yoga']), isFalse);
-    expect(isStrengthRunning(['strength']), isFalse);
+  test('Get stronger with Running picked is hybrid training, strength first', () {
+    expect(goalsFor('strength', ['running'], add: true), ['strength', 'running']);
   });
 
   for (final scale in [1.0, 1.5, 2.0]) {
@@ -196,10 +192,10 @@ void main() {
       ));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(find.text('Strength + running'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Hybrid training'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      expect(find.text('Strength + running'), findsOneWidget);
+      expect(find.text('Hybrid training'), findsOneWidget);
       expect(find.text('Strength: 0 of 3 sessions'), findsOneWidget);
       expect(find.text('Running: 0 of 1 run'), findsOneWidget);
       expect(find.textContaining('Levlofit tips'), findsOneWidget);

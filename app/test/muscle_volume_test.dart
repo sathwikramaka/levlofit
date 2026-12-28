@@ -10,7 +10,7 @@ List<String> _week(Tier tier, int level, int sessions, String? goal) => [for (va
 int _sets(List<String> week, String id, int level) => week.where((x) => x == id).length * setsFor(id, level);
 
 void main() {
-  const growth = ['bodybuilding', 'aesthetic'];
+  const growth = ['bodybuilding']; // Aesthetic physique has its own two moves since 2026-12-28, see its group below
 
   group('the weekly sets', () {
     test('four sessions at Level 2 (gym): chest and shoulders 12, biceps and triceps 6 direct sets, from 6, 6 and none', () {
@@ -28,11 +28,11 @@ void main() {
 
     test('three sessions (A, B, A) and five sessions (A, B, A, B, A) at Level 2, the same on the home tier', () {
       for (final tier in [Tier.gym, Tier.home]) {
-        final three = _week(tier, 2, 3, 'bodybuilding'), five = _week(tier, 2, 5, 'aesthetic');
+        final three = _week(tier, 2, 3, 'bodybuilding'), five = _week(tier, 2, 5, 'bodybuilding');
         expect(_sets(three, 'ns0SIbU', 2), 6, reason: 'A twice');
         expect(_sets(three, 'DsgkuIt', 2), 3, reason: 'B once');
         expect(_sets(five, 'ns0SIbU', 2), 9, reason: 'A three times');
-        expect(_sets(five, 'kont8Ut', 2), 6, reason: 'B twice');
+        expect(_sets(five, tier == Tier.gym ? 'kont8Ut' : 'rR0LJzx', 2), tier == Tier.gym ? 6 : 15, reason: 'B twice; at home the hamstrings train in A and in B');
       }
     });
 
@@ -44,10 +44,46 @@ void main() {
       }
     });
 
-    test('gym and home sessions end with the two dumbbell accessories, A then B', () {
+    test('gym and home sessions end with two accessories, A then B, and a third from Level 3', () {
       for (final tier in [Tier.gym, Tier.home]) {
-        expect(sessionIds('strength', tier, 3, 0, goal: 'bodybuilding').sublist(5), ['ns0SIbU', 'NbVPDMW']);
-        expect(sessionIds('strength', tier, 3, 1, goal: 'aesthetic').sublist(5), ['DsgkuIt', 'kont8Ut']);
+        final b = ['DsgkuIt', tier == Tier.gym ? 'kont8Ut' : 'rR0LJzx'];
+        expect(sessionIds('strength', tier, 2, 0, goal: 'bodybuilding').sublist(5), ['ns0SIbU', 'NbVPDMW']);
+        expect(sessionIds('strength', tier, 2, 1, goal: 'bodybuilding').sublist(5), b);
+        expect(sessionIds('strength', tier, 3, 0, goal: 'bodybuilding').sublist(5), ['ns0SIbU', 'NbVPDMW', 'DsgkuIt']);
+        expect(sessionIds('strength', tier, 3, 1, goal: 'bodybuilding').sublist(5), [...b, 'NbVPDMW']);
+      }
+    });
+
+    test('no session of any style, level or kit has a move twice', () {
+      for (final goal in ['general', 'strength', 'bodybuilding', 'aesthetic', 'calisthenics', 'powerlifting', 'kettlebell']) {
+        for (final tier in Tier.values) {
+          for (var i = 0; i < 24; i++) {
+            for (final kit in <Set<Kit>?>[null, {}, for (final k in Kit.values) {k}]) {
+              final ids = sessionIds('strength', tier, i ~/ 4, i % 4, goal: goal, kit: kit);
+              expect(ids.toSet().length, ids.length, reason: '$goal ${tier.name} Level ${i ~/ 4} $kit: $ids');
+            }
+          }
+        }
+      }
+    });
+  });
+
+  group('Aesthetic physique', () {
+    test('four sessions at Level 2 (gym): shoulders, back and upper chest first, no arm moves, and no muscle over the 10 to 15 sets of its level', () {
+      final w = _week(Tier.gym, 2, 4, 'aesthetic');
+      expect(_sets(w, 'DsgkuIt', 2) + _sets(w, 'znQUdHY', 2) / 2, 15, reason: 'side shoulders: every set of the raise, half of the press');
+      expect(_sets(w, 'RVwzP10', 2), 12, reason: 'lats');
+      expect(_sets(w, 'EIeI8Vf', 2) + _sets(w, 'ns0SIbU', 2), 12, reason: 'chest');
+      expect(w.where(const {'NbVPDMW', 'kont8Ut'}.contains), isEmpty);
+    });
+
+    test('at the base it is the same full-body session, and at 45 minutes the main lifts stay', () {
+      for (final (tier, i) in [for (final x in Tier.values) ...[(x, 0), (x, 1)]]) {
+        final base = sessionIds('strength', tier, 1, i);
+        expect(sessionIds('strength', tier, 1, i, goal: 'aesthetic'), base);
+        final ids = sessionIds('strength', tier, 2, i, goal: 'aesthetic');
+        expect(ids.toSet().length, ids.length, reason: '$ids');
+        expect(fitToTime(ids, 2, 30).ids, containsAll(fitToTime(base, 2, 30).ids), reason: 'the extras go first');
       }
     });
   });
@@ -64,7 +100,7 @@ void main() {
             }
           }
           for (final goal in ['strength', 'general', null]) {
-            for (final level in [0, 1, 2, 3, 5]) {
+            for (final level in [0, 1, 2, if (tier != Tier.none) ...[3, 5]]) {
               expect(sessionIds('strength', tier, level, i, goal: goal), base, reason: '$goal at Level $level');
             }
           }
@@ -84,9 +120,9 @@ void main() {
     final ids = sessionIds('strength', Tier.gym, 2, 0, goal: 'bodybuilding');
     const mains = {'qXTaZnJ', 'EIeI8Vf', 'fUBheHs', 'wQ2c4XD'};
 
-    test('a 45-minute setting loses the last accessory first; a 60-minute setting keeps all seven', () {
+    test('a 45-minute setting loses the core move and keeps what makes it muscle building; 60 minutes keeps all seven', () {
       final at45 = fitToTime(ids, 2, 45);
-      expect(at45.leftOut, ['NbVPDMW'], reason: 'the curl goes first, the incline press stays');
+      expect(at45.leftOut, ['iny3m5y'], reason: 'the incline press and the curl stay, or it would be the general session');
       expect(fitToTime(ids, 2, 60).leftOut, isEmpty);
       expect(fitToTime(ids, 2, 90).leftOut, isEmpty);
     });
@@ -96,7 +132,7 @@ void main() {
         final fit = fitToTime(ids, 2, minutes);
         expect(fit.leftOut.where(mains.contains), isEmpty, reason: 'no main lift is left out at $minutes minutes');
         expect(fit.ids.where(mains.contains).length, 4, reason: 'all four main lifts stay at $minutes minutes');
-        expect(fit.leftOut, contains('NbVPDMW'), reason: 'the last-listed accessory is always the first to go');
+        expect(fit.leftOut, containsAll(['iny3m5y', 'NbVPDMW']), reason: 'the core first, then the last-listed accessory');
       }
       expect(fitToTime(ids, 2, 30).leftOut, containsAll(['NbVPDMW', 'ns0SIbU']), reason: 'both extras are gone by 30 minutes');
     });
@@ -123,7 +159,7 @@ void main() {
       }
       final none = sessionIds('strength', Tier.none, 2, 0, goal: 'bodybuilding');
       expect(checkInjury(none, 'sore wrists').setAside, ['I4hDWkc', 'x6KpKpq']);
-      final noneB = sessionIds('strength', Tier.none, 2, 1, goal: 'aesthetic');
+      final noneB = sessionIds('strength', Tier.none, 2, 1, goal: 'bodybuilding');
       expect(checkInjury(noneB, 'shoulder pain').setAside, contains('X6C6i5Y'));
       final gym = sessionIds('strength', Tier.gym, 2, 1, goal: 'bodybuilding');
       final shoulder = checkInjury(gym, 'rotator cuff');

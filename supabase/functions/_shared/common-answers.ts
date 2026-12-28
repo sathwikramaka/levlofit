@@ -39,11 +39,13 @@ export const COMMON: Topic[] = [
 - **Pea:** in a 12-week study with 161 men, it did about as well as whey. The maker of the pea protein paid for that study.
 - **Yeast:** new, with little research on muscle so far.
 
-You do not need any of them if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it. Check the label for what you avoid.`,
+You do not need any of them if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it.
+
+**On the label,** look for 60 g of protein or more in 100 g, little sugar, a test by an outside lab, and nothing you avoid. In lab tests of 34 powders sold in India, those sold as medical nutrition had far less protein than the sports ones and cost more for it.`,
     other: `Take the one that fits what you avoid, and check the label for it. In the studies so far, the common plant powders did about as well as the dairy ones for muscle and strength, so you lose nothing.
 
 You do not need any powder if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it.`,
-    source: 'Messina, International Journal of Sport Nutrition and Exercise Metabolism, 2018; Babault, Journal of the International Society of Sports Nutrition, 2015',
+    source: 'Messina, International Journal of Sport Nutrition and Exercise Metabolism, 2018; Babault, Journal of the International Society of Sports Nutrition, 2015; Philips, Medicine, 2025',
   },
   {
     id: 'fast-run', need: [/\b(?:fast(?:er)?|quick|hard|brisk)\b/, /\b(?:one of (?:my|the) (?:\w+ )?runs|(?:fast(?:er)?|quick|hard|brisk) (?:runs?|parts?|bits?)|runs? (?:fast|hard|with fast))\b/],
@@ -52,12 +54,24 @@ You do not need any powder if your meals reach your protein. If you use one, set
     fact: 'One run a week has fast parts once the person can run 30 minutes without stopping: easy running with short faster parts. The other runs stay easy. If it lands the day after lifting: run it easy or trade days.',
     answer: `It is an easy run with a few short faster parts in it. You get one a week once you can run 30 minutes without stopping, and your other runs stay easy.
 
-- **Why:** most of your week builds your base. A little faster running on top teaches your legs and lungs a new pace.
+- **Why:** easy running already raises your fitness a lot. In studies, hard intervals raised it a little more.
 - **How:** run easy first. In a fast part, go quicker but stay relaxed, never a full sprint. Then run easy until your breath is back.
 - **Tired, or the day after lifting?** Run it easy, or trade days with your next run. You lose nothing.
 
 One faster run a week is our own coaching rule. Studies do not agree on the best mix of easy and hard running.`,
-    source: 'Levlofit coaching rule; Rosenblat, Sports Medicine, 2025',
+    source: 'Levlofit coaching rule; Milanović, Sports Medicine, 2015; Rosenblat, Sports Medicine, 2025',
+  },
+  {
+    id: 'run-more', need: [/\b(?:run\w*|jog\w*|distance|mileage)\b/, /\b(?:increase|increasing|add|build up|ten percent|10 percent|how (?:quickly|fast) (?:can|should) i (?:run|go) (?:further|farther|longer|more))\b|\b10 ?%/],
+    words: 'how quickly fast can should i increase increasing add build up my run runs running jog jogging distance mileage further farther longer more each every week weekly by the 10 ten percent rule minutes km much safely is true',
+    not: /\b(?:pain\w*|hurts?|injur\w*|weight|muscle|speed|pace|stamina|cardio|strength|gym|lift\w*)\b/,
+    fact: 'Building up running: one small step a week; once 30 minutes go without stopping, the longest run grows by 10% at most. No percentage is proven to prevent injuries: about 1 in 5 new runners got hurt with a slow and a normal build-up alike. Early action on knee or shin pain matters more.',
+    answer: `One small step a week. Your plan does this for you: it adds a little after 2 or 3 finished runs, and once you can run 30 minutes without stopping, your longest run grows by 10% at most.
+
+- **Mind the single long run.** In 5,205 mostly experienced runners, a run more than 10% longer than the longest of the last 30 days went with more injuries.
+- **No number makes it safe.** In 532 new runners, a slower build-up did not help: about 1 in 5 got hurt either way.
+- **Act early on pain.** Knees and shins are the usual places. If it hurts, stop the run and tell me, and I take you a step back.`,
+    source: 'Schuster Brandt Frandsen, British Journal of Sports Medicine, 2025; Buist, American Journal of Sports Medicine, 2008',
   },
   {
     id: 'no-yoga', need: [/\b(?:yoga|mobility|asanas?|surya namaskar)\b/, /\b(?:teach|train|app|plan|why|goal|add|where|find|option|coach)\b/],
@@ -72,16 +86,20 @@ Go to a teacher for it, in person if you can. It fits well beside your plan on a
   {
     id: 'whey', need: [/\bwhey\b|\bprotein (?:powders?|shakes?|supplements?|tubs?)\b/], words: 'not tub buy buying must have to without grow growing trainer gym whey protein powder powders shake shakes supplement supplements muscle muscles build grow gain gains food without optional mandatory compulsory',
     not: /\b(?:which|best|better|good|same|or|when|how|after|before|safe|start|worst|without|pea|soya?|yeast|plant|vegan)\b/,
-    fact: 'Nobody needs whey: food can give all the protein. Powder is only a practical way to close a gap.',
+    fact: 'Nobody needs whey: food can give all the protein. Powder is only a practical way to close a gap. In 49 studies the training built most of the muscle; extra protein added a little.',
     answer: `You do not need it. Normal food can give you all the protein you need for building muscle. Powder is only a handy way to close a gap on days when your meals fall short.
 
 - **First:** put a protein food in every meal.
-- **Then:** if you are still short most days, a powder is one option. So are dal, chana, curd and the other protein foods you already eat.`,
+- **Then:** if you are still short most days, a powder is one option. So are dal, chana, curd and the other protein foods you already eat.
+
+Do not expect wonders from it: in 49 studies the training built most of the muscle, and extra protein added a little.`,
     other: `You do not need it. Normal food can give you all the protein you need for building muscle. Powder is only a handy way to close a gap on days when your meals fall short.
 
 - **First:** put one of the protein foods you eat in every meal.
-- **Then:** if you are still short most days, a powder that fits what you avoid is one option. Check its label.`,
-    source: 'International Society of Sports Nutrition, protein and exercise, 2017',
+- **Then:** if you are still short most days, a powder that fits what you avoid is one option. Check its label.
+
+Do not expect wonders from it: in 49 studies the training built most of the muscle, and extra protein added a little.`,
+    source: 'International Society of Sports Nutrition, protein and exercise, 2017; Morton, British Journal of Sports Medicine, 2018',
   },
   {
     id: 'bcaa', need: [/\bbcaa'?s?\b|\bbranched[- ]chain\b/], words: "sells sell selling eaa or pre preworkout pre-workout out bcaa bcaas bcaa's branched chain amino acid acids supplement supplements workout gym training muscle muscles growth recovery build buy drink powder",
@@ -112,12 +130,12 @@ Drink it if you like it: without sugar it has almost no calories. For losing fat
   {
     id: 'coffee', need: [/\b(?:coffee|espresso|caffeine|pre-?workouts?)\b/, /\b(?:gym|work-?outs?|training|train|sessions?|exercis\w+|pre-?workouts?|lifting)\b/], words: 'espresso sleepy tired feel evening strong shot wake coffee caffeine black pre preworkout pre-workout supplement supplements drink drinking gym workout workouts work out training train session sessions exercise exercising lifting energy performance boost cup',
     not: /\b(?:meal|food|snack|eat|bcaa'?s?)\b/,
-    fact: 'Caffeine can improve performance; studies mostly use about 3 mg per kg some 60 minutes before. Healthy adults: up to 200 mg at once and 400 mg a day raise no concern (EFSA); 100 mg near bedtime can harm sleep. Pregnancy: at most 200 mg a day.',
-    answer: `A coffee before training is fine if you tolerate it, and caffeine can improve performance a little. You do not need it, and you do not need a pre-workout powder for it.
+    fact: 'Caffeine can improve performance a little, not in everyone; studies mostly use 3 to 6 mg per kg some 60 minutes before, less can work too, and side effects grow with the dose. Half is still in the body after 4 to 6 hours. Healthy adults: up to 200 mg at once and 400 mg a day raise no concern (EFSA); 100 mg near bedtime can harm sleep. Pregnancy: at most 200 mg a day.',
+    answer: `A coffee before training is fine if you tolerate it, and caffeine can improve performance a little. Not everyone notices it. You do not need it, and you do not need a pre-workout powder for it.
 
 - **When:** studies mostly give it about 60 minutes before.
 - **How much:** start small. For healthy adults, up to 200 mg of caffeine at once and 400 mg in a day raise no safety concern. A strong coffee can be a large part of that.
-- **Evening sessions:** be careful. 100 mg close to bedtime can already disturb sleep, and sleep does more for you than the coffee.
+- **Evening sessions:** better without. Half of the caffeine is still in your body 4 to 6 hours later, and 100 mg close to bedtime can already disturb sleep. Coffee cannot replace sleep.
 
 Skip it if it makes you shaky or anxious or your heart races.`,
     source: 'International Society of Sports Nutrition, caffeine, 2021; European Food Safety Authority, caffeine',
@@ -203,7 +221,7 @@ For any other plant milk, read the label before you count on it: look at the pro
 - **How hard:** stop with 1 to 3 good reps left, and add a little weight when you reach the top of the rep range.
 
 You do not need an extra arm day. If your elbows start to ache, do fewer sets.`,
-    source: "Levlofit's own guidance",
+    source: "Pelland, Sports Medicine, 2025; Levlofit's own guidance",
   },
   {
     id: 'burn', need: [/\b(?:calories|kcal)\b/, /\bburn(?:s|ed|t|ing)?\b/, /\b(?:run\w*|walk\w*|km|cardio|cycl\w+|swim\w*|session|work-?outs?|gym|steps|skipping|yoga)\b/], words: 'calories kcal burn burns burned burnt burning run running walk walking km kilometre kilometer kilometres cardio cycling swimming session workout workouts gym steps skipping yoga minute minutes min hour 1 2 3 4 5 6 7 8 9 10 15 20 30 45 60 5km 10km 1000 5000 10000 10,000 weights lifting',
@@ -252,7 +270,7 @@ So spread your protein over your meals, and do not worry when one is bigger. Rea
     id: 'eggs', need: [/\beggs?\b/, /\b(?:how many|limits?|max\w*|too many|cholesterol|heart|daily|every ?day)\b/], words: 'limit max maximum per safe whole daily 2 3 4 5 6 7 8 boiled egg eggs whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove',
     not: /\b(?:protein|calories|kcal|yolks?)\b/,
     fact: 'Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults; studies disagree on more, and with diabetes the risk may be higher. No official daily limit fits everyone. The yolk is not bad.',
-    answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. Studies disagree about eating more than that, so there is no exact limit I can give you.
+    answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. Few people in those studies ate more, so more is not proven harmful and not proven safe. There is no exact limit I can give you.
 
 - **The yolk is not bad.** It holds part of the egg's protein and most of its vitamins, and also all of its cholesterol.
 - **In your plan:** at most 2 whole eggs on a day, and usually about one a day over the week.
@@ -260,7 +278,7 @@ So spread your protein over your meals, and do not worry when one is bigger. Rea
 - **Look at the whole plate:** dal, vegetables, whole grains and little fried food matter more for your heart than one egg.
 
 With diabetes, heart disease or high cholesterol, ask your doctor what fits you.`,
-    source: 'Shin, American Journal of Clinical Nutrition, 2013; American Heart Association advisory, 2020; Zhong, JAMA, 2019',
+    source: 'Drouin-Chartier, BMJ, 2020; American Heart Association advisory, 2020; Zhong, JAMA, 2019',
   },
   {
     id: 'yolk', need: [/\byolks?\b/], words: 'egg eggs yolk yolks whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove away',
@@ -268,20 +286,20 @@ With diabetes, heart disease or high cholesterol, ask your doctor what fits you.
     fact: 'The yolk is not bad: it holds part of the protein, most of the vitamins and all of the cholesterol. Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults.',
     answer: `The yolk is not bad for a healthy adult. It holds part of the egg's protein and most of its vitamins, so do not throw it away as a habit.
 
-It also holds all of the egg's cholesterol. Most studies found no higher risk of heart disease with about one whole egg a day; they disagree about more than that. If you want more egg than that, add extra whites.
+It also holds all of the egg's cholesterol. Most studies found no higher risk of heart disease with about one whole egg a day; more than that has been studied too little. If you want more egg than that, add extra whites.
 
 With diabetes, heart disease or high cholesterol, ask your doctor what fits you.`,
-    source: 'Shin, American Journal of Clinical Nutrition, 2013; American Heart Association advisory, 2020; Zhong, JAMA, 2019',
+    source: 'Drouin-Chartier, BMJ, 2020; American Heart Association advisory, 2020; Zhong, JAMA, 2019',
   },
   {
     id: 'whey-time', need: [/\bwhey\b|\bprotein (?:powders?|shakes?)\b/, /\bwhen\b|\b(?:before|after) (?:or|the|my|a|gym|training|work-?outs?)\b|\bwhat time\b|\btiming\b/], words: 'whey protein powder shake drink drinking gym workout workouts training session time timing morning night bed or',
-    fact: 'Protein timing: no exact time is proven; the day\'s total matters most. A shake fits at any time, best where a meal has little protein.',
+    fact: 'Protein timing: no exact time is proven; the day\'s total matters most. Muscles stay ready for protein for at least 24 hours after lifting, so nobody misses a window. A shake fits at any time, best where a meal has little protein.',
     answer: `Whenever it fits your day. Your total protein for the day matters most, and there is no exact time you have to hit.
 
 - **The most useful moment:** next to a meal that has little protein, or when your next meal is still hours away.
-- **After training is fine too,** but there is no rush. If you ate a meal with protein before the session, that still counts.
+- **After training is fine too,** but there is no rush and no window to miss: your muscles stay ready for protein for at least a day after lifting.
 - **No powder needed on days** when your meals already reach your target.`,
-    source: 'International Society of Sports Nutrition, protein and exercise, 2017',
+    source: 'International Society of Sports Nutrition, protein and exercise, 2017, and nutrient timing, 2017',
   },
   {
     id: 'alcohol', need: [/\b(?:alcohol|beers?|drinks? (?:at|on|with)|wine|whisk(?:e)?y|rum|vodka|drinking tonight|daaru)\b/], words: 'office party tonight whisky whiskey ruin ruins progress wine rum vodka beers night out tomorrow yesterday had alcohol beer beers wine whisky whiskey rum vodka drink drinking gym muscle muscles gain gains growth affect affects workout training weight fat loss weekend party friday saturday sunday night evening tonight tomorrow out plan wedding dinner friends',
@@ -312,30 +330,31 @@ Easy cardio fits on rest days or after your weights.`,
   {
     id: 'cardio-order', need: [/\b(?:cardio|running|run|treadmill|cycling)\b/, /\b(?:weights?|lifting|lift|strength|gym|weight training)\b/, /\b(?:before|after|first|order|same day|same time|together)\b/], words: 'cardio running run treadmill cycling weights weight lifting lift strength gym training session before after first order same day time together workout',
     not: /\bhow (?:much|many|often|long)\b|\beat\b/,
-    fact: 'Weights first, then cardio, when both are on one day. Across 43 studies cardio next to strength training did not reduce muscle size or maximal strength; explosive strength suffered a little, more so in the same session.',
-    answer: `Do your weights first, while you are fresh, then the cardio. Both on one day is fine: across 43 studies, people who did cardio next to strength training built as much muscle and maximal strength as those who only lifted.
+    fact: 'Weights first, then cardio, when both are on one day: leg strength grows a little more, fitness and muscle size are the same either way. Little or no strength or muscle is lost by doing both. 3 hours between them only matters for people who already lift heavy or train for power.',
+    answer: `Do your weights first, while you are fresh, then the cardio. Leg strength grew a little more that way. Fitness and muscle size came out the same in either order, so the other way round is not a mistake.
 
-- **If you train for power,** such as jumping, keep at least 3 hours between them or use separate days. That is the one thing that grew a little less.
+- **Both in one session is fine,** above all if you are new to lifting.
+- **If you already lift heavy, or train for power** such as jumping, keep at least 3 hours between them or use separate days when you can.
 - **If running is your main goal,** run first and lift afterwards.`,
-    source: 'Schumann, Sports Medicine, 2022',
+    source: 'Eddens, Sports Medicine, 2018; Petré, Sports Medicine, 2021; Schumann, Sports Medicine, 2022',
   },
   {
     id: 'cardio-gains', need: [/\b(?:cardio|running|walking|cycling)\b/, /\b(?:kill|gains?|muscle|strength|lose muscle|burn muscle)\b/], words: 'cardio running run walking cycling kill kills gain gains muscle muscles strength lose burn burns losing building build affect hurt weights lifting same before after order first',
     not: /\bhow (?:much|many|often|long)\b/,
-    fact: 'Across 43 studies cardio next to strength training did not reduce muscle size or maximal strength; explosive strength can suffer, more so in the same session. Weights first, cardio after or 3 hours apart.',
-    answer: `Cardio will not kill your gains. Across 43 studies, people who did cardio next to strength training built as much muscle and maximal strength as those who only lifted. Only explosive strength, such as jumping, grew a little less.
+    fact: 'Across 43 studies cardio next to strength training took little or nothing from muscle size or maximal strength; explosive strength grew a little less, and in another review leg strength in men. Weights first, then cardio; 3 hours between them helps people who already lift heavy.',
+    answer: `Cardio will not kill your gains. Across 43 studies, people who did cardio next to strength training built about as much muscle and maximal strength as those who only lifted. Explosive strength, such as jumping, grew a little less, and in another review men gained a little less leg strength.
 
 - **Same day:** do your weights first, while you are fresh, then the cardio.
-- **Even better for power:** keep at least 3 hours between them, or use separate days.
+- **Already lifting heavy?** Keep at least 3 hours between them, or use separate days, when you can.
 - **Eat for it:** cardio uses energy, so keep your meals and protein on plan.`,
-    source: 'Schumann, Sports Medicine, 2022',
+    source: 'Schumann, Sports Medicine, 2022; Huiberts, Sports Medicine, 2024',
   },
   {
     id: 'steps', need: [/\bsteps?\b/, /\b(?:how many|enough|\d{4,5}|10,?000|10k|walk\w*|daily|a day|per day)\b/], words: '2000 3000 4000 5000 6000 7000 8000 9000 5k 8k step steps walk walking 10000 10,000 10k daily minimum health healthy target goal weight loss fat lose losing',
     not: /\b(?:next step|steps to)\b/,
     anyone: true,
-    fact: 'Steps: the benefit levels off at about 8,000 to 10,000 a day under 60 and 6,000 to 8,000 from 60. You do not need 10,000.',
-    answer: `Aim for about 8,000 to 10,000 steps a day if you are under 60, or 6,000 to 8,000 if you are 60 or older. In a study that pooled 15 groups of people, the benefit for a longer life levelled off around there.
+    fact: 'Steps: more steps go with a longer life (a link, not proof), levelling off at about 8,000 to 10,000 a day under 60 and 6,000 to 8,000 from 60. You do not need 10,000.',
+    answer: `Aim for about 8,000 to 10,000 steps a day if you are under 60, or 6,000 to 8,000 if you are 60 or older. In a study that pooled 15 groups of people, people who walked more lived longer on average, and that levelled off around there. It shows a link, not a promise.
 
 You do not have to start there. More than you do now already helps, so add about 1,000 steps to your usual day and build up from that.`,
     source: 'Paluch, Lancet Public Health, 2022',
@@ -424,13 +443,13 @@ It does not have to be long. Do the short warm-up at the top of your session in 
   {
     id: 'stretch', need: [/\bstretch(?:es|ing)?\b|\byoga\b/, /\b(?:before|after|first|then|or|need|necessary|should)\b/], words: 'yoga first then poses asanas stretch stretches stretching static dynamic training workout workouts gym session lifting exercise need',
     not: /\b(?:pain|hurts?|which)\b/,
-    fact: 'Long still stretches right before lifting lower performance slightly (under 60 s per muscle about 1%, longer about 5%). Moving stretches fit before. Still stretches fit after or at another time. They are not proven to raise or prevent overuse injury, and do not prevent soreness.',
+    fact: 'Long still stretches right before lifting lower performance slightly (under 60 s per muscle about 1%, longer about 5%). Moving stretches fit before. Still stretches fit after or at another time. They are not proven to raise or prevent overuse injury, and do not prevent soreness. For lasting range, held stretches did more than swinging ones over weeks, and gentle ones did as well as painful ones.',
     answer: `Before training, use moving stretches: arm circles, hip circles, easy squats. The warm-up in your session has them.
 
 Keep long, still stretches for afterwards or another time of the day. Holding a muscle for 60 seconds or more right before lifting makes you slightly weaker for a short while. Short holds hardly matter.
 
-Stretching is good for how far you can move. You do not have to do it after every session, and it is no cure for soreness.`,
-    source: 'Behm, Applied Physiology, Nutrition, and Metabolism, 2016',
+Stretching is good for how far you can move. Hold the stretch and do not swing, and keep it gentle. You do not have to do it after every session, and it is no cure for soreness.`,
+    source: 'Behm, Applied Physiology, Nutrition, and Metabolism, 2016; Konrad, Journal of Sport and Health Science, 2024',
   },
   {
     id: 'failure', need: [/\b(?:to|till|until) failure\b/], words: 'failure train training set sets till until muscle muscles growth go lift lifting last exercise exercises',
@@ -439,14 +458,16 @@ Stretching is good for how far you can move. You do not have to do it after ever
 
 The research is not fully settled. One review found no advantage of going to failure over stopping short. A later one found slightly more muscle growth the closer sets came to failure, but no difference for strength. Failure also tires you more, and that costs you on the next sets.
 
+Moves with no added weight are the exception to stopping early: end those sets with 1 or 2 good reps left, once your form is safe.
+
 If you like it, take the last set of a small, safe exercise such as curls to failure now and then. Not squats, deadlifts or bench presses, above all when you train alone.`,
-    source: 'Refalo, Sports Medicine, 2023; Robinson, Sports Medicine, 2024',
+    source: 'Refalo, Sports Medicine, 2023; Robinson, Sports Medicine, 2024; Kikuchi, Journal of Exercise Science and Fitness, 2017',
   },
   {
     id: 'deload', need: [/\bde-?load\w*\b|\b(?:everything|weights?|sets?|bar) feels? (?:so |very |really |too )?heav(?:y|ier)\b|\bgetting weaker\b|\b(?:my )?(?:weights|lifts?|strength) (?:went|are going|is going|going|dropped|is dropping|keeps? dropping)(?: down)?\b/], words: 'everything feels feel heavy heavier since last weights weight went down lifts lift dropped dropping getting weaker strength going deload deloading week weeks take plan need rest lighter training',
     not: /\b(?:body ?weight|scale|kg)\b/,
-    fact: 'Deload: coaches commonly plan one every 4 to 6 weeks for about 7 days, by experience, not proven by trials. Do fewer sets; the weight may stay the same or drop a little.',
-    answer: `When your body asks for it: your reps or weights drop for a week or more, sessions feel heavier than they should, or you stay tired and sore. Many coaches also plan one every 4 to 6 weeks. That is common practice, not something trials have proven, so you do not have to.
+    fact: 'Deload: coaches commonly plan one every 4 to 6 weeks for about 7 days, by experience. Two small trials found no gain from a planned one, so take it when signs of tiredness show. Do fewer sets; the weight may stay the same or drop a little.',
+    answer: `When your body asks for it: your reps or weights drop for a week or more, sessions feel heavier than they should, or you stay tired and sore. Many coaches also plan one every 4 to 6 weeks. That is common practice. Two small studies found no extra muscle or strength from it, so you do not have to.
 
 **How to do it, for about a week:**
 - Keep your exercises and training days.
@@ -454,7 +475,7 @@ If you like it, take the last set of a small, safe exercise such as curls to fai
 - Keep the weight the same or a little lighter, and stop well before a set gets hard.
 
 If you are still exhausted after an easy week, look at your sleep and food first. If it lasts, see a doctor.`,
-    source: 'Bell, Sports Medicine Open, 2023',
+    source: 'Bell, Sports Medicine Open, 2023; Coleman, PeerJ, 2024; Pancar, Scientific Reports, 2026',
   },
   {
     id: 'height', need: [/\b(?:height|taller|stay short|short(?:er)?|stunt\w*|growing)\b/, /\b(?:gym|weights?|lift\w*|training|exercis\w+|work-?outs?)\b/], words: 'son daughter child boy girl stay 10 11 12 13 14 15 16 17 old wants join allow start short height taller shorter stunt stunts growing grow growth gym weight weights lift lifting training exercise workout workouts stop stops stopped reduce affect increase teen teenager teenagers kids',
@@ -598,22 +619,22 @@ Low B12 is common in India: a study in the north found it in 47% of people. Ask 
 
 - **Why 50 g:** it gives about 26 g of protein. A large review calls 15 to 25 g of soya protein a day a sensible amount.
 - **What about more?** One day above it does you no harm. The rare problems in medical reports came from extreme amounts, such as more than a litre of soya drink a day for years.
-- **Why I stop there:** dal, chana and your other foods bring things that soya does not. So I use those as well, and soya comes more often only when your protein target is high.
+- **Why I stop there:** the main author of that review works for a body paid by the soya trade, so I stay careful. And dal, chana and your other foods bring things that soya does not. So I use those as well, and soya comes more often only when your protein target is high.
 
-With thyroid medicine, a kidney problem or a soya allergy, ask your doctor first.`,
+With thyroid medicine, a kidney problem or a soya allergy, ask your doctor first. Food, soya too, can hold back a thyroid tablet, so it is usually taken about an hour before breakfast.`,
     source: 'Messina, Frontiers in Nutrition, 2022; Reed, Reproductive Toxicology, 2021; Imai, 2022 (case report)',
   },
   {
     id: 'nuts-limit', need: [/\b(?:nuts?|almonds?|badam|peanuts?|walnuts?|cashews?|pistachios?)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too (?:much|many)|(?:per|a|each) day|every ?day|daily)\b/],
     words: 'nuts nut almonds almond badam peanuts peanut walnuts walnut cashews cashew pistachios max maximum limit per many eat eating handful soaked fat weight',
     not: /\b(?:butter|protein|calories|kcal|allerg\w*|oil|kidneys?)\b/,
-    fact: 'Nuts: about 30 g a day, a small handful, was linked with less heart disease in pooled studies. Unsalted. They are rich in energy, so the portion counts.',
-    answer: `A small handful, about 30 g a day. That is about 20 to 25 almonds, or the same weight of peanuts.
+    fact: 'Nuts: 15 to 30 g a day, a small handful, was linked with less heart disease in pooled studies. Unsalted. In trials a handful a day did not raise body weight. They are rich in energy, so the portion counts. Never with a nut allergy.',
+    answer: `A small handful, 15 to 30 g a day. 30 g is about 20 to 25 almonds, or the same weight of peanuts.
 
 - **Why that much:** in pooled studies, people who ate about 28 g a day had less heart disease than people who ate none. That shows a link, not proof.
-- **Why not much more:** 30 g already has about 170 to 180 kcal.
-- **Which ones:** the cheap ones count too. Take them plain or roasted, without salt.`,
-    source: 'Aune, BMC Medicine, 2016',
+- **Why not much more:** above that there was little more to gain, and 30 g already has about 170 to 180 kcal. In trials, a handful a day did not make people heavier.
+- **Which ones:** the cheap ones count too. Take them plain or roasted, without salt, and throw away any that look or smell mouldy.`,
+    source: 'Aune, BMC Medicine, 2016; Balakrishna, Advances in Nutrition, 2022',
   },
   {
     id: 'milk-limit', need: [/\b(?:milk|curd|dahi)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too much)\b/],
@@ -709,8 +730,8 @@ Too little sleep also costs you in the gym: reviews found that losing sleep lowe
   },
   {
     id: 'weigh-in', need: [/\bweigh (?:myself|in|my ?self)\b|\bcheck my weight\b|\bstep on the scale\b/, /\b(?:how often|daily|every ?day|when|what time|should)\b/], words: 'weigh weighing myself self in check weight step scale time morning often everyday',
-    fact: 'Regular weighing is linked with more weight loss; daily and weekly did about equally well. Same conditions, compare 7-day averages. If the number upsets them, weekly or not at all.',
-    answer: `Most mornings if you do not mind it, or once a week if you prefer. In trials, weighing daily and weekly worked about equally well.
+    fact: 'Weighing alone does little; together with a food and training plan it helped people lose more. Daily and weekly did about equally well. Same conditions, compare 7-day averages. If the number upsets them, weekly or not at all.',
+    answer: `Most mornings if you do not mind it, or once a week if you prefer. In trials, weighing daily and weekly worked about equally well. The scale alone changes little: it helped people who also had a plan for food and movement, and that is how I use it.
 
 - **Same conditions:** in the morning, after the toilet, before eating or drinking.
 - **Look at the 7-day average,** not at one day. Water, salt and a late dinner move the number up and down.
@@ -758,8 +779,8 @@ Pick one of these and do it tomorrow.`,
   },
   {
     id: 'kidneys', need: [/\b(?:protein|whey)\b/, /\bkidneys?\b/], words: 'spoil spoils ruin ruins bad whey powder powders shake shakes protein high kidney kidneys damage damages harm harms harmful hurt diet eating',
-    fact: 'In healthy active people, more protein shows no sign of kidney harm (ISSN 2017). With kidney disease, protein is set by the doctor.',
-    answer: `Not in healthy people. Reviews of active people who eat more protein found no sign of kidney damage.
+    fact: 'In healthy active people, more protein shows no sign of kidney harm (ISSN 2017), though the long studies were small. With kidney disease, protein is set by the doctor.',
+    answer: `Not in healthy people, as far as anyone has seen. Studies of active people who ate far more protein than your plan asks for, some for a year, found no sign of kidney damage. They were small, so I do not go higher than you need.
 
 It is different if you have kidney disease: then your doctor sets how much protein you may have. If you are not sure about your kidneys, or it runs in your family, a simple blood test tells you.`,
     source: 'International Society of Sports Nutrition, protein and exercise, 2017',
@@ -834,10 +855,37 @@ Stay with one version for several weeks, so your log can show progress.`,
     source: 'Levlofit Handbook, Meal timing and Training answers; International Society of Sports Nutrition, nutrient timing, 2017',
   },
   {
+    id: 'metabolism', need: [/\bmetaboli\w+\b/, /\b(?:slow|fast|damaged?|broken|boost|speed|increase|raise|improve|low|high)\w*\b/], words: 'metabolism metabolic slow slower fast faster damage damaged broken boost speed up increase raise improve low high lose losing weight fat gain muscle eating body',
+    not: /\b(?:thyroid|medicine|tablets?|pregnan\w*|pcos|green tea|meals?|diabet\w*)\b/,
+    fact: 'Slow metabolism: ten people who could not lose weight had written down 47% less food than they ate. 1 kg of muscle burns about 13 kcal a day at rest. No food or trick speeds it up much. Weight falls, so needs fall too.',
+    answer: `A slow metabolism is rarely the main reason. In one study, ten people who could not lose weight ate far more than they thought: their food record was 47% too low. That happens to honest people, because oil, drinks and snacks are easy to forget.
+
+- **Measure for one week:** log everything in the **Diet** tab, the oil and the tea too.
+- **Your needs do fall a little** as you get lighter. That is normal, not damage, and I look at your weekly average for it.
+- **Muscle helps less than people say:** 1 kg of it burns about 13 kcal a day at rest. Lift because it keeps you strong and holds your muscle while you lose fat.
+- **No tea, spice or meal time** speeds it up in a way you would notice. Walking more does use energy.
+
+If you are always cold, very tired or gain weight without eating more, ask a doctor for a check.`,
+    source: 'International Society of Sports Nutrition, diets and body composition, 2017',
+  },
+  {
+    id: 'keto', need: [/\b(?:keto\w*|low[- ]?carb|no[- ]?carbs?)\b/], words: 'keto ketogenic low carb carbs no diet good bad better best fat weight loss lose losing muscle should try start work works safe',
+    not: /\b(?:lost|\d+ ?kgs?|diabet\w*|pregnan\w*|medicine|insulin|recipe|kidneys?|cholesterol|menu|meal plan)\b/,
+    fact: 'Keto and low-carb take off as much fat as other diets when calories and protein are equal (ISSN 2017). It can calm hunger and can slow hard endurance work. With diabetes medicine only with a doctor.',
+    answer: `You can, but you do not have to. When calories and protein are the same, keto, low-carb and low-fat diets take off about the same fat. What works is a calorie gap you can keep up.
+
+- **For it:** some people feel less hungry on it.
+- **Against it:** hard running can suffer, and with little rice, roti, dal and fruit it is harder to get fibre, and harder still if you eat vegetarian.
+- **My way:** your plan keeps your normal food and changes the portions. If you like fewer carbs, eat a little less rice or roti and more dal and vegetables.
+
+If you take medicine for diabetes or blood pressure, or have a kidney problem, do not start it without your doctor.`,
+    source: 'International Society of Sports Nutrition, diets and body composition, 2017',
+  },
+  {
     id: 'meal-count', need: [/\b(?:(?:\d|two|three|four|five|six|small|more|many|frequent) (?:small |big |large )?meals?|meal frequency|eat every (?:\d|two|three|four|few) hours|eat (?:more )?often)\b/, /\b(?:better|best|metabolism|should|how many|need|lose|burn|good|faster)\b/], words: '2 3 4 5 6 two three four five six small big large more many frequent meals meal frequency eat eating every often hours 3 better best metabolism should how need lose burn good faster fat weight loss muscle or than day speed up times',
     not: /\b(?:protein|sugar|diabet\w*)\b/,
     fact: 'The number of meals is a practical choice: it has shown limited effect on weight and body composition. Protein is best spread over three or four meals.',
-    answer: `The number of meals is up to you. Changing it has shown little effect on weight and body fat, so six small meals do not beat three normal ones.
+    answer: `The number of meals is up to you. For the same calories, people lost the same weight on two, three or six meals a day, and many small meals do not speed up your metabolism.
 
 - **Most people do well with three meals and a snack.** That also spreads your protein over the day.
 - **Choose what keeps you full:** if small meals leave you hungry all day, eat fewer and bigger ones.
@@ -900,7 +948,7 @@ If you are hungry all day for more than a week, with poor sleep or little energy
 - **Add vitamin C to that meal:** lemon juice on the dal, a tomato salad or a guava. Iron from plants is taken up less well, and this helps.
 - **Keep tea and coffee away from the meal.** Have them between meals.
 
-Do not take iron tablets on a guess: too much can be harmful. If you are often tired or have heavy periods, ask a doctor for a blood test.`,
+If you have heavy periods, or are often tired or out of breath, ask a doctor for a blood test: food alone may not be enough then. Do not take iron tablets on a guess, because too much can be harmful.`,
     source: 'NHS, the vegan diet; NHS, iron',
   },
   {
@@ -964,9 +1012,9 @@ Later exercises in the session need only one or two light sets. Short of time? C
   },
   {
     id: 'gain-fast', need: [/\b(?:gain|put on|increase|bulk\w*|skinny|thin)\b/, /\b(?:weight|fast\w*|quick\w*|skinny|thin|bulk\w*|kg)\b/], words: 'how do i gain put on increase weight fast faster quickly skinny thin too so bulk bulking up healthy way tips kg some body cannot can\'t cant eat so much food small appetite',
-    not: /\b(?:not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|today|what (?:should|can|do|to) (?:i )?eat|\d+)\b/,
+    not: /\b(?:run\w*|jog\w*|not|lose|losing|stop|without|muscle|protein|gainer|make me|makes?|will|rice|rotis?|night|late|carbs|scales?|overnight|went|fat|months?|week|today|what (?:should|can|do|to) (?:i )?eat|\d+)\b/,
     fact: 'Weight gain: eat a little more than you use, every day, with strength training. Slow gain, weekly check on the scale.',
-    answer: `Eat a little more than you use, every day, and lift. Fast gain is mostly fat, so go for slow and steady.
+    answer: `Eat a little more than you use, every day, and lift. Eating far more adds more fat and hardly more muscle, so go for slow and steady.
 
 - **Hit your calorie target daily.** It is in the Diet tab, and it already includes the extra food.
 - **Eat more often** if big plates are hard: a snack in the morning and one in the evening.
@@ -983,20 +1031,20 @@ Later exercises in the session need only one or two light sets. Short of time? C
 
 - **Thin, and want to weigh more?** About 0.25 to 0.5 kg a week is fine. The NHS suggests 300 to 500 extra kcal a day, and the body goal Gain weight does that.
 - **New to lifting?** The upper end is fine. After years of training, stay at the lower end.
-- **Faster than that** brings more extra fat.
+- **Faster than that** brings more extra fat: trained athletes on 500 to 600 extra kcal a day put on 1.1 kg of fat, against 0.2 kg in the group that ate less, with no sure gain in muscle.
 - **Judge by your weekly average,** not by one morning. No change after two weeks? Tell me, and we add food.`,
     source: 'Iraki, Sports, 2019; NHS, healthy ways to gain weight',
   },
   {
     id: 'gym-time', need: [/\b(?:best|good|better|right|ideal) time\b|\b(?:morning|evening|night)\b[^.?!]*\b(?:or|better|best|vs)\b/, /\b(?:gym|train\w*|work-?out|exercis\w*|lift\w*)\b/], words: 'what is the best good better right ideal time go to gym train training workout work out exercise exercising lift lifting morning or evening night vs day of for',
     not: /\b(?:eat|food|meal|protein|creatine|after|before|cardio|run\w*|fat|weight|long|hours?|sleep)\b/,
-    fact: 'Best time to train: the time the person can keep. In one review, habits formed more strongly in the morning and when self-chosen.',
+    fact: 'Best time to train: the time the person can keep. In one review, self-chosen habits and a fixed time and place went with stronger habits; morning beat evening in one small study only.',
     answer: `The best time is the one you can keep every week. Choose it yourself, and make it the same time on each training day.
 
-If you are free to pick, the morning has one advantage: in a review of studies on habits, morning routines and routines people chose themselves became stronger habits. So if evenings often go wrong for you, try mornings.
+In a review of studies on habits, a routine people chose themselves, at a fixed time and place, became a stronger habit. No hour is proven best for everyone. If evenings often go wrong for you, try mornings.
 
 If you train late, leave some time to wind down before bed.`,
-    source: 'Smith, Healthcare, 2024; Levlofit Handbook, Sustainable habits',
+    source: 'Singh, Healthcare, 2024; Levlofit Handbook, Sustainable habits',
   },
   {
     id: 'breathing', need: [/\bbreath\w*\b/, /\b(?:squat\w*|deadlift\w*|bench|press\w*|lift\w*|reps?|sets?|weights?|training)\b/], words: 'how do i should breathe breathing breath during while when squat squats squatting deadlift deadlifts deadlifting bench press pressing lift lifting rep reps set sets weights heavy training in out hold correctly properly right way',
@@ -1049,7 +1097,7 @@ As a fixed replacement, no: it does not load your muscles step by step the way y
     source: 'Levlofit Handbook, Yoga, Pilates and foam rolling',
   },
   {
-    id: 'fast-loss', need: [/\b\d+ ?(?:kgs?|kilos?)\b/, /\b(?:in|within) (?:a|one|1|2|two|3|three|4|four) (?:month|months|weeks?|days)\b/, /\b(?:lose|lost|loss|losing)\b/], words: 'my friend brother sister lost lose loss losing kg kgs kilo kilos in within a one 1 2 3 4 5 6 7 8 9 10 12 15 20 two three four month months week weeks days how can i want to possible safe did he she',
+    id: 'fast-loss', need: [/\b\d+ ?(?:kgs?|kilos?)\b/, /\b(?:in|within) (?:a|one|1|2|two|3|three|4|four) (?:month|months|weeks?|days)\b/, /\b(?:lose|lost|loss|losing)\b/], words: 'keto my friend brother sister lost lose loss losing kg kgs kilo kilos in within a one 1 2 3 4 5 6 7 8 9 10 12 15 20 two three four month months week weeks days how can i want to possible safe did he she',
     fact: 'Fast loss: much of it is water, and too strict a diet costs muscle. 0.5 to 1% of body weight a week is a sensible pace.',
     answer: `Nobody can say how your body will do, but such fast loss is not a goal I would set. A good part of a quick drop is water, and a very strict diet costs muscle.
 
@@ -1199,11 +1247,11 @@ If it has been the same for a long time and you feel well otherwise, it is often
     answer: `Training more or eating less can be the cause, but it is not the only one, so do not assume it. A lot of exercise, sudden weight loss and stress can make a period late. So can pregnancy, some contraceptives and the years before menopause.
 
 - **Could you be pregnant?** Take a test first, before the next hard session.
-- **Eating much less, or losing weight fast?** Do not go below your plan's calories, and tell me, so we can slow down.
+- **Eating much less, or losing weight fast?** It can be a sign that you eat too little for your training, which also harms your bones. Do not go below your plan's calories, and tell me, so we can slow down.
 - **See a doctor** if you have missed 3 in a row, if your periods have become irregular, or if you also feel very tired or lose or gain weight without a reason.
 
 Until you know, train at an easy level.`,
-    source: 'NHS, missed or late periods',
+    source: 'NHS, missed or late periods; Mountjoy, British Journal of Sports Medicine, 2023',
   },
   {
     id: 'run-heart-rate', need: [/\b(?:heart ?rate|pulse|bpm)\b/, /\b(?:run|running|jog|jogging|cardio|walk|walking|exercise|training|cycling|workout)\b/, /\b(?:what|which|how high|should|target|good|normal|best)\b/], words: 'what which how high should my heart rate heartrate pulse bpm be when while during i for run running jog jogging cardio walk walking exercise training cycling workout target good normal best zone is a the easy',
@@ -1230,7 +1278,7 @@ Hard intervals go up to about 85%. The formula can be off for one person, so if 
     fact: 'Protein before bed (ISSN 2017): 30 to 40 g of casein raised overnight muscle building. A glass of milk has much less. The day total counts most.',
     answer: `It is fine, and it counts toward your protein for the day. That daily total matters most, not the hour.
 
-There is some research on protein before bed: 30 to 40 g of casein, the slow protein in milk, raised muscle building overnight. One glass of milk has far less than that, so do not expect much from the milk alone.
+There is some research on protein before bed: 30 to 40 g of casein, the slow protein in milk, raised muscle building overnight. In longer training studies the hour made no sure difference once the day's protein was the same. One glass of milk has far less than 30 g, so do not expect much from the milk alone.
 
 - **Short on protein today?** Then milk, curd or paneer in the evening is a good way to close the gap, if they fit your food settings.
 - **Target already reached?** You do not need it.
@@ -1432,13 +1480,13 @@ The same air gets a lower number on the Indian scale. If you do not know which o
   {
     id: 'run-fuel', need: [/\b(?:eat|food|fuel\w*|drink|have|breakfast|gels?|carbs?)\b/, /\b(?:(?:\d+|ten) ?(?:km?|kilometers?|kilometres?)|half ?marathon|marathon|long runs?|race)\b/], words: 'what to should i can eat food fuel fuelling drink have take breakfast gel gels carbs before during on for a an my the 10 15 20 21 42 5 ten km k kilometers half marathon halfmarathon full long run runs running race day morning tomorrow in and while',
     not: /\b(?:after|weight|fat|empty|fasted|diabet\w*|protein|knee|pain|calories|burn)\b/,
-    fact: 'Fuel for runs: up to about an hour a normal meal is enough; beyond 60 to 70 minutes of hard running 30 to 60 g of carbs an hour (ISSN 2017).',
+    fact: 'Fuel for runs: up to about an hour a normal meal is enough. Carbs on the way help reliably from about 90 minutes, less surely between 60 and 90; then 30 to 60 g an hour (ISSN 2017).',
     answer: `**Before:** a normal meal with plenty of carbs some hours earlier, such as rice, roti, poha, idli or oats. Choose food that you know sits well with you. If you run early, a banana or some toast is enough for most people.
 
 **During:**
 
 - **Up to about an hour,** as for many 10 km runs: nothing but water if you are thirsty.
-- **Longer than 60 to 70 minutes at a hard pace,** as in a half marathon: 30 to 60 g of carbs an hour, in small amounts every 10 to 15 minutes. A medium banana has about 24 g, and 500 ml of a sports drink about 30 to 40 g.
+- **From about 90 minutes,** as in many half marathons: 30 to 60 g of carbs an hour, in small amounts every 10 to 15 minutes. Between 60 and 90 minutes at a hard pace it may help, but studies do not agree. A medium banana has about 24 g, and 500 ml of a sports drink about 30 to 40 g.
 
 **Nothing new on race day.** Try your food and drink on long training runs first.
 
@@ -1511,12 +1559,12 @@ I cannot plan the stations, as they need a SkiErg and sleds. I can build the bas
     id: 'mix-running', need: [/\b(?:running|run|runs|cardio)\b/, /\b(?:weights?|lifting|lift|strength|gym|weight training)\b/, /\b(?:mix|combine|combining|balance|fit|both|hybrid|schedule|split|same week|(?:run|running) and (?:lift|lifting|weights|gym|strength))\b/], words: 'same many days per how do should can i to mix combine combining balance fit both hybrid schedule split running run runs cardio and with weights weight lifting lift strength gym training train in a one my the week weekly plan do want',
     not: /\b(?:hyrox|before|after|first|order|same day|together|kill|gains?|lose|loss|fat|eat|food|knees?|back|pain|hurts?|marathon)\b/,
     fact: 'Running and lifting in one week: different days when possible, lift first on one day, no hard run next to the heaviest leg day, most runs easy.',
-    answer: `Both fit in one week. In the largest review, 43 studies, cardio next to lifting did not take away muscle or maximal strength. Only explosive strength, such as jumping, grew a little less.
+    answer: `Both fit in one week. In a review of 43 studies, cardio next to lifting took little or nothing from muscle or maximal strength. Explosive strength, such as jumping, grew a little less.
 
 - **Different days** when you can. If both fall on one day, lift first.
 - **Keep hard days apart:** no hard or long run next to your heaviest leg day.
 - **Most runs easy,** and at most one harder run a week while strength leads.
-- **Pick one main goal.** It gets your training days first, and the other one stays small and steady.
+- **Pick which one leads.** Choose both as goals: lifting and running then share the week by your level, and the main one gets the extra day.
 - **Add running slowly,** one change at a time, and eat a little more if you feel flat.
 
 An example with three lifting days: lift on Monday, Wednesday and Friday, an easy run of 20 to 30 minutes on Tuesday, a slightly longer easy one on Saturday, and rest on the other days.
@@ -1531,14 +1579,16 @@ Want your plan built around both? Open Workout, tap Edit goals and choose streng
     answer: `Not in the hottest hours, and not at full effort. On a day like that, train indoors with a fan or cooling, or go out early in the morning or late in the evening.
 
 - **Do less on very hot days:** a shorter session, lighter weights, longer rests in the shade. An easy walk counts.
-- **Drink before, during and after,** also when you are not thirsty. Pale urine is a good sign.
+- **Get used to it slowly:** your body needs 1 to 2 weeks at the start of the hot season.
+- **Drink before, during and after.** Pale urine is a good sign. Do not force down far more than you sweat out.
+- **Skip it** with a fever or a bad stomach, or just after one.
 - **Humid air is harder than dry air,** because your sweat does not cool you.
 - **Wear** light, loose clothes, and a cap in the sun.
 
 **Stop and cool down** if you get cramps, a headache, dizziness, nausea or cold, clammy skin. **Confusion, fainting or a very hot body is an emergency:** call your local emergency number (112 in India) and cool the person at once.
 
 With heart disease or regular medicines the risk is higher, so ask your doctor first.`,
-    source: 'MedlinePlus, how to avoid overheating during exercise; World Health Organization, heat and health',
+    source: 'MedlinePlus, how to avoid overheating during exercise; World Health Organization, heat and health; Racinais, British Journal of Sports Medicine, 2015',
   },
   {
     id: 'low-mood', need: [/\b(?:feel(?:ing)?|felt|am|i'?m) (?:so |very |really |a bit |quite |just )?(?:low|down|sad|empty|udaas)\b/], words: 'feeling feel felt low down sad empty udaas so very really bit quite just today now lately these don\'t dont not no train training gym workout work out session skip rest energy mood am i\'m im',
@@ -1732,6 +1782,18 @@ Show those notes to your doctor or dietitian. They can tell you which portion fi
 
 *Source: American Diabetes Association, carbohydrates.*`;
     const sugar = /\b(?:sugars?|glucose|readings?)\b/.test(t);
+    // The joint statement on exercise with type 2 diabetes, read in full (Kanaley 2022).
+    if (!sugar && /\bdiabet\w*\b/.test(t) && TRAINING.test(t) && /\b(?:which|what|how (?:often|much|many)|can|is|are|safe|good|best|should)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|insulin|now|dizz\w*|cure\w*|reverse\w*|type (?:1|one)|eat\w*|food|foods|diet|meals?|drinks?|protein|creatine|supplements?|carbs?|mother|father|mom|dad|wife|husband|friend|parents|\d{2,})\b/.test(t)) return `Yes, moving helps to lower your blood sugar, and a mix of walking and strength work probably helps most.
+
+- **Move on most days,** and never leave more than 2 days in a row without. A walk after a meal counts.
+- **Goal:** 150 minutes a week at a pace where you can still talk. Build up slowly.
+- **Strength:** 2 or 3 days a week, with a day between them.
+- **Keep fast sugar with you,** above all with insulin or tablets that make your body release more of it.
+- **Heat** is harder on you, so pick a cool hour and drink enough.
+
+Ask your doctor first if you have not trained for a long time, or have trouble with your eyes, feet, kidneys, nerves or heart.
+
+*Source: Kanaley, Medicine and Science in Sports and Exercise, 2022.*`;
     if (sugar && /\b(?:check|test|measure|monitor)\b/.test(t) && TRAINING.test(t)) return `Yes. Check it before you train, right after, and once more later on.
 
 - **During:** also check when you train for more than 45 minutes, above all if the training is new to you.

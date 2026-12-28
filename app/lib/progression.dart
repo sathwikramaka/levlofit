@@ -3,9 +3,7 @@
 // Inputs are what the app already stores: workout_logs rows (date, effort 1-10 in `rpe`, and a pain answer kept in
 // `notes` as "pain: none|mild|stopped") and each lift's sets from set_logs.
 //
-// The thresholds below are Levlofit coaching rules, chosen to be conservative. They are NOT verified against a source
-// and need review by a qualified coach or physiotherapist before they are presented as evidence-based (see
-// docs/PROGRESS.md, requirement 3). The double-progression rule itself (nextStep) follows the Handbook chapter
+// The thresholds below are our careful defaults. No study gives these numbers, and the app says so (training_evidence.dart). The double-progression rule itself (nextStep) follows the Handbook chapter
 // "Sets, reps and progress".
 
 import 'session.dart' show Reps, SetLog, heavier, heavyAt, kgLabel, lightAt, nextStep, settled, stepDown, tooHeavy, usualReps;

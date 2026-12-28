@@ -124,7 +124,6 @@ export interface CheckinFacts {
   planKg?: number | null; // the weight the plan was built from
   runLevel?: number; // the running goal's level in the plan
   run?: (RunState & { perWeek: number; quick?: number | null }) | null; // the running plan's place today (run-plan.ts); null without a run, and on a doctor's hold or a pregnancy
-  plansDeload?: boolean; // the plan asks for lighter weeks (Level 2 and above)
 }
 
 export interface Due { kind: CheckinKind; reason: string }
@@ -458,6 +457,15 @@ export function testChange(now: Effects['tests'], had: CheckinFacts['tests'] | u
   const line = `Since your last test: ${said.map((s) => s.text).join(', ')}.`, up = said.filter((s) => s.better).length;
   return up ? `${line} ${up === said.length ? 'You are getting stronger, and here is the proof.' : 'That is real progress.'} Keep going; we test again after about 12 sessions.`
     : `${line} One test on one day says little: sleep, food and a hard week all show. Your logged sessions count more, and we test again after about 12 of them.`;
+}
+
+const GOAL_NAMES: Record<string, string> = { bodybuilding: 'Muscle building', aesthetic: 'Aesthetic physique', general: 'General fitness', hyrox: 'HYROX' };
+/** What a re-test changed, goal by goal: the step the person trained for, said by the coach. Empty when no level moved. */
+export function levelUpLine(levels: Record<string, number>): string {
+  return Object.entries(levels).map(([g, l]) => {
+    const name = GOAL_NAMES[g] ?? `${g[0].toUpperCase()}${g.slice(1).replaceAll('_', ' ')}`;
+    return `${name} is now Level ${l}${l === 2 && g !== 'running' ? `: the base is there${['calisthenics', 'bodybuilding', 'aesthetic'].includes(g) ? ', so new moves for it come into your sessions' : ''}` : ''}.`;
+  }).join(' ');
 }
 
 function testQuestions(levelTests: string[], had?: CheckinFacts['tests']): Question[] {
@@ -803,8 +811,9 @@ export function testLevel(test: string, value: number, variant: string | null, s
 // Which tests place which goals (plan-engine TEST_TABLE forGoals); plank and chair stands place any goal without its own test.
 const GOAL_TESTS: Record<string, string[]> = {
   strength: ['pushup_max', 'pullup_max', 'squat_bw_ctrl'], general: ['pushup_max', 'run_5k'], calisthenics: ['pushup_max', 'pullup_max'],
-  bodybuilding: ['pushup_max'], aesthetic: ['pushup_max'], running: ['run_5k'], hyrox: ['run_5k'], powerlifting: ['squat_bw_ctrl', 'pushup_max'], kettlebell: ['squat_bw_ctrl', 'pushup_max'],
+  bodybuilding: ['pushup_max', 'squat_bw_ctrl'], aesthetic: ['pushup_max', 'squat_bw_ctrl'], running: ['run_5k'], hyrox: ['run_5k'], powerlifting: ['squat_bw_ctrl', 'pushup_max'], kettlebell: ['squat_bw_ctrl', 'pushup_max'],
 };
+const PHYSIQUE_GOALS = new Set(['bodybuilding', 'aesthetic']);
 export const MAX_TEST_LEVEL = 3; // as the goal_levels policy allows for anything but a passed level check
 
 // One test day is a snapshot, not a history: the level it gives is capped at one step above the experience the person
@@ -820,7 +829,10 @@ export function levelsFromTests(results: Effects['tests'], goals: string[], sex:
   const lv = new Map(results.map((r) => [r.test, testLevel(r.test, r.value, r.variant, sex)]));
   const out: Record<string, number> = {};
   for (const g of goals) {
-    const own = (GOAL_TESTS[g] ?? []).filter((t) => lv.has(t));
+    // Muscle building and Aesthetic: the squat only says whether the legs have their base (it stops at Level 2), so it can hold a goal
+    // at the base and never keeps it from Level 3.
+    const legsDone = PHYSIQUE_GOALS.has(g) && (lv.get('squat_bw_ctrl') ?? 0) >= 2 && lv.has('pushup_max');
+    const own = (GOAL_TESTS[g] ?? []).filter((t) => lv.has(t) && !(legsDone && t === 'squat_bw_ctrl'));
     const general = !own.length;
     if (general && GOAL_TESTS[g]?.every((t) => t === 'run_5k')) continue; // a plank says nothing about running
     const use = general ? ['plank_hold', 'sit_to_stand_30s'].filter((t) => lv.has(t)) : own;
@@ -957,8 +969,8 @@ export function applyAnswers(
       if (typeof a.activity === 'string') e.profile.daily_activity = a.activity;
       if (a.load === 'shorter' && minutes(-1) < ctx.sessionMinutes) e.profile.session_minutes = minutes(-1);
       e.note = e.profile.session_minutes
-        ? `Done: your sessions are now ${e.profile.session_minutes} minutes. Aim for 7 to 9 hours of sleep; tell me when you feel ready for more.`
-        : 'Thanks for telling me. Aim for 7 to 9 hours of sleep; a lighter week is fine when you are run down.';
+        ? `Done: your sessions are now ${e.profile.session_minutes} minutes. Aim for 7 hours of sleep or more; tell me when you feel ready for more.`
+        : 'Thanks for telling me. Aim for 7 hours of sleep or more; a lighter week is fine when you are run down.';
       break;
     }
     case 'food_off': {
@@ -1026,7 +1038,7 @@ export function applyAnswers(
       e.note = limit ? `Your food is already at the last step I set, so I do not ${limit === 'gain' ? 'add more' : 'take more away'}. For 5 days, log everything, also ${limit === 'gain' ? 'what you left on the plate' : 'oil, sugar in tea and small bites'}: that is where the gap usually is. If it all adds up and your weight still does not move, ask a doctor for a check.`
         : a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
         : a.food === 'under' ? 'Eat to your targets for 2 weeks before anything else changes.'
-          : a.sleep === 'poor' ? 'Sleep is the next lever: 7 to 9 hours makes the same training work better.'
+          : a.sleep === 'poor' ? 'Sleep comes next: after a short night you can usually do a little less. Aim for 7 hours or more.'
             : ctx.facts?.pregnant ? 'That is fine for now. Keeping your strength is the goal, not adding to it.'
             : `You are doing the work, so we change one thing. ${stuckLift(ctx.facts)}`;
       break;

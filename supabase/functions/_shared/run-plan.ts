@@ -20,8 +20,8 @@ export const NONSTOP = RUN_STEPS.length - 1;
 export const LONGEST = [30, 33, 36, 39, 42, 46, 50, 55, 60, 66, 72, 79, 86, 90];
 /**
  * One run a week gets fast parts once 30 minutes go without stopping: short relaxed bursts first, then a brisk pace, then hard
- * minutes. It never lasts longer than the easy run it replaces. Most running stays easy (Seiler 2010, Casado 2022); the order and
- * the numbers are Levlofit coaching rules. After the last, the last two take turns.
+ * minutes. It never lasts longer than the easy run it replaces. That most running stays easy, the order and the numbers are Levlofit
+ * coaching rules: the reviews found no best mix for recreational runners (Rosenblat 2025, Silva Oliveira 2024). Longer fast parts raise fitness more than short ones (Milanović 2015). After the last, the last two take turns.
  */
 export const FAST_RUNS: Required<RunStep>[] = [
   { run: 20, walk: 100, times: 4, easy: 1200 }, { run: 20, walk: 100, times: 6, easy: 1080 }, { run: 240, walk: 120, times: 3, easy: 600 },

@@ -36,7 +36,7 @@ A flat barbell bench press and an incline dumbbell press are both presses using 
 Use this test on any exercise, including ones this Handbook does not name.
 
 ## Volume, effort and frequency
-**Volume** is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Reach about 10 if you can, then adjust based on recovery. {acsm2026} {pelland2025}
+**Volume** is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Fewer sets still build muscle. Reach about 10 if you can, then adjust based on recovery. {acsm2026} {pelland2025}
 **Effort** is how close you get to failure. Make the final repetitions truly hard. Failure is not required, and it has not been shown to give consistently better results. [[exercise-science|Exercise science]] sets out the evidence. {refalo2023} {robinson2024} {acsm2026}
 **Frequency** is how often you train a muscle. For strength, the ACSM found 2 or more sessions a week helped, and could not determine an upper limit. With volume equal, frequency did not change growth. {acsm2026} {pelland2025}
 There is **no established fixed recovery time** such as 48 hours. It varies with the person, the exercise and the work done. Use the signals in [[recovery|Recovery]].

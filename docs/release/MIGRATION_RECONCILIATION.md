@@ -230,7 +230,11 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (0), updated 2026-12-27
+## Pending production items (2), updated 2026-12-28
+
+20261228110000_handbook_paper_reading (checklist 3.7bg): NOT applied, and not run on any database yet. Data only: 19 upserted chapters of `handbook_chapters`, by id with no delete, so read history stays. With the coach-chat deploy that carries the same passages.
+
+20261228100000_level_texts_match_training (checklist 3.7bf): NOT applied, and not run on any database yet: only its text was checked. Data only: 14 rows of `curriculum_levels` get words that match the training. With generate-plan 3.15 and the app release that trains them.
 
 20261227400000_handbook_protein_rule (checklist 3.7bd): applied 2026-12-28 (RELEASE_RECORD.md). One sentence of the Handbook chapter Protein. With generate-plan 3.14.
 

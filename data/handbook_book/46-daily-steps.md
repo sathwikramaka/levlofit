@@ -10,7 +10,7 @@ Walking more is one of the simplest health wins, and you do not need 10,000 step
 | Adults under 60 | 8,000 to 10,000 |
 | Adults 60 and over | 6,000 to 8,000 |
 > evidence: Evidence: strong
-> More daily steps went with lower risk, and the benefit levelled off at a lower count for older adults. Risk of death was 40 to 53% lower in the most active step groups compared with the least. {paluch2022}
+> More daily steps went with a lower risk of death, and the difference levelled off at a lower count for older adults. Risk was 40 to 53% lower in the most active step groups compared with the least. This is a link, not proof of cause. {paluch2022}
 
 ## Add steps without trying
 - **Walk after meals.** Ten minutes after lunch and dinner adds up fast.

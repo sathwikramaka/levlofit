@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 132 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 134 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -23,6 +23,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.
 - Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4
 - Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206
+- Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777
 - Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542
 - Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y
 - Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169
@@ -91,6 +92,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.
 - Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.
 - Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.
+- Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5
 - Pate RR et al. Validity of field tests of upper body muscular strength. Res Q Exerc Sport 1993;64(1):17-24. doi:10.1080/02701367.1993.10608774
 - Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w
 - Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and meta-analysis. Sports Med 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9
@@ -117,7 +119,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2
 - Shin S. Meta-analysis of the effect of yoga practice on physical fitness in the elderly. Int J Environ Res Public Health 2021;18(21):11663. doi:10.3390/ijerph182111663
 - Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652
-- Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488
+- Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488
 - Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5
 - Stults-Kolehmainen MA, Sinha R. The effects of stress on physical activity and exercise. Sports Med 2014;44:81-121. doi:10.1007/s40279-013-0090-5
 - Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295. doi:10.3389/fphys.2015.00295

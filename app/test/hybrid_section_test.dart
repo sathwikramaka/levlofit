@@ -139,7 +139,7 @@ void main() {
       final runOnly = _plan([_goal('running', 'endurance', 3)], days: 3);
       expect(hybridSwitch(runOnly)!.label, 'Add strength to my plan');
       expect(hybridSwitch(runOnly)!.goals, ['running', 'strength']);
-      expect(hybridSwitch(yogaOnly)!.label, 'Switch to Strength + running');
+      expect(hybridSwitch(yogaOnly)!.label, 'Switch to hybrid training');
       expect(hybridSwitch(yogaOnly)!.goals, ['strength', 'running']);
     });
 
@@ -156,7 +156,7 @@ void main() {
       expect(goalKind(bare('strength', 3)), 'strength');
       expect(goalKind(bare('yoga', 1)), 'strength');
       final both = _plan([bare('strength', 3), bare('running', 1)]);
-      expect(hybridSwitch(both), isNull, reason: 'it already has both; no "Switch to Strength + running"');
+      expect(hybridSwitch(both), isNull, reason: 'it already has both; no switch');
       expect(hybridBalance(both, const [(goal: 'running', minutes: 20)])!.runDone, 1);
       expect(hybridSwitch(_plan([bare('strength', 3)]))!.label, 'Add running to my plan');
     });
@@ -217,7 +217,7 @@ void main() {
       await _show(tester, tabForTest('hybrid', yogaOnly, onSwitch: (g) => asked = g));
       expect(find.text('Train strength and running together'), findsOneWidget);
       expect(find.textContaining('replaces your current goals'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Switch to Strength + running'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Switch to hybrid training'));
       expect(asked, ['strength', 'running']);
     });
 

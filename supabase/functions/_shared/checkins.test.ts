@@ -4,6 +4,7 @@ import {
   nextPace, plannedDays,
   applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, DAY_LINE, dayAdvice, withoutDayLines, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
   type PastCheckin, stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, START_POINT, foodAnswers,
+  levelUpLine,
 } from './checkins.ts';
 import { TALK_AGAIN, TALK_START, talkReply } from './talk.ts';
 import { readFileSync } from 'node:fs';
@@ -442,6 +443,9 @@ test('test levels follow the plan engine targets; knee push-ups and rows reach L
   assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }, { test: 'pullup_max', value: 0, variant: 'full' }], ['strength', 'running'], 'male'), { strength: 0 },
     'the weakest relevant test places a goal; a goal without a result keeps its own level');
   assert.deepEqual(levelsFromTests([{ test: 'pushup_max', value: 45, variant: 'full' }], ['bodybuilding'], 'male'), { bodybuilding: 3 }, 'capped at 3');
+  const chestAndLegs = (squats: number) => levelsFromTests([{ test: 'pushup_max', value: 30, variant: 'full' }, { test: 'squat_bw_ctrl', value: squats, variant: null }], ['bodybuilding', 'aesthetic'], 'male');
+  assert.deepEqual(chestAndLegs(12), { bodybuilding: 1, aesthetic: 1 }, 'strong arms do not end the base while the legs have none');
+  assert.deepEqual(chestAndLegs(20), { bodybuilding: 3, aesthetic: 3 }, 'and legs with a base hold nothing back');
   assert.deepEqual(levelsFromTests([{ test: 'plank_hold', value: 60, variant: null }], ['running', 'mobility'], 'male', { running: 'none' }), { mobility: 1 }, 'a plank never moves a runner on');
 });
 
@@ -668,6 +672,13 @@ test('90 days with the coach: every change is said, nothing is untrue, and no ad
   assert.ok(walk(PEOPLE['no time']).some((c) => c.asks.includes('adjust') && c.a.adjust === 'fewer_days' && c.n <= 25), 'two short weeks: a smaller plan is offered');
   assert.ok(walk(PEOPLE['one lift stands still']).filter((c) => c.kind === 'stall').every((c, i, all) => !all.slice(0, i).some((x) => x.note === c.note) || i >= 3), 'a stuck lift gets another idea each time');
   assert.match(walk(PEOPLE['gains too slowly']).filter((c) => c.kind === 'stall').at(-1)!.note, /last step I set/);
+});
+
+test('a re-test names the goals that moved up, and what it changes in the sessions', () => {
+  assert.equal(levelUpLine({}), '');
+  assert.equal(levelUpLine({ calisthenics: 2, bodybuilding: 1 }), 'Calisthenics is now Level 2: the base is there, so new moves for it come into your sessions. Muscle building is now Level 1.');
+  assert.equal(levelUpLine({ running: 2 }), 'Running is now Level 2.');
+  assert.equal(levelUpLine({ strength: 2 }), 'Strength is now Level 2: the base is there.', 'its moves stay the same, so none are promised');
 });
 
 test('a re-test says what changed, and only against the same version of the move', () => {

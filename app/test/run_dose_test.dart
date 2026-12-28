@@ -35,6 +35,6 @@ void main() {
   });
 
   test('other moves are unchanged', () {
-    expect(doseFor('qXTaZnJ', 1), '2 sets × 8–12 reps, 1–3 left in the tank');
+    expect(doseFor('qXTaZnJ', 1), '2 sets × 8–12 reps, 2–3 left in the tank');
   });
 }

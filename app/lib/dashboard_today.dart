@@ -9,6 +9,7 @@ typedef _TodayPlan = ({
   bool own, // that add-on's own session
   _Json goal,
   List<String> ids, // with today's confirmed swaps
+  Map<String, List<String>> serves, // the goals each move trains, when goals share the session
   List<AddOnBlock> blocks,
   int? minutes, // what a tick without a session logs
   ({String day, List<String> ids, List<String> restDays})? forCoach, // what the coach may swap or move
@@ -22,7 +23,7 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   final goal = week.days[from] ?? week.days[now.weekday] ?? goals.first;
   // Which session of this goal it is, so A and B alternate through the week.
   final nth = [for (var d = 1; d < (from ?? now.weekday); d++) if (week.days[d]?['goal'] == goal['goal']) d].length;
-  final planned = sessionIds(goal['kind'] as String? ?? 'strength', data.tier, goal['startLevel'] as int, nth, goal: goal['goal'] as String?, kit: kit);
+  final (ids: planned, :serves) = sharedSession(goal, data.tier, nth, kit: kit);
   final monday = _monday(now);
   final freeLater = [
     for (var d = now.weekday + 1; d <= 7; d++)
@@ -37,6 +38,7 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
     own: own != null,
     goal: own == null ? goal : {...own.session, 'name': '${own.name} add-on', 'startLevel': blocks.first.level},
     ids: own == null ? ids : blocks.first.ids,
+    serves: own == null ? serves : const {},
     blocks: own == null ? blocks : const [],
     minutes: own == null ? _dayMinutes(data, goal, ids, blocks, now) : blocks.first.minutes + 5, // the block and a warm-up
     forCoach: from == null ? null : (day: _iso(now), ids: planned, restDays: from == now.weekday ? freeLater : const <String>[]),
@@ -325,6 +327,7 @@ class _TodayState extends State<_Today> {
           run: p.own ? null : _runOf(widget.data, p.goal, _day(_now), lighter: widget.data.lighter || _easySession(), short: short),
           nextRun: p.own ? null : (rpe, notes) => _nextRun(widget.data, _week(), _day(_now), rpe, notes),
           title: short ? 'Short session: $name' : name,
+          serves: p.serves,
           ids: p.ids, // a short setting fits the session to time (fitToTime): the main lifts stay
           level: p.goal['startLevel'] as int,
           blocks: short ? const [] : p.blocks,

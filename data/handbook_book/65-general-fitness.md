@@ -20,8 +20,8 @@ For lifelong health, do some of everything: lift twice a week, move your heart m
 | Sun | Rest | Rest |
 
 ## Why heart fitness matters
-> evidence: Evidence: strong
-> In 122,007 adults, low cardiorespiratory fitness carried a mortality risk as large as smoking or diabetes, with no upper limit of benefit. The risk of death was about 5 times higher with the lowest fitness than with the highest. {mandsager2018}
+> evidence: Evidence: a strong link, not proof of cause
+> In 122,007 patients who took a treadmill test at one US clinic, low heart fitness went with a risk of death as large as that of smoking or diabetes. The risk was about 5 times higher with the lowest fitness than with the highest. Healthier people are also fitter, so part of this is not the training. {mandsager2018}
 | Builds heart fitness | Easy to forget |
 | Brisk walking, cycling, swimming | Long sitting without breaks |
 | Sports and games | Only lifting, no cardio |

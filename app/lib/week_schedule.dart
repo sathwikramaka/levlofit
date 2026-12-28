@@ -188,7 +188,14 @@ List<int> _daysForQueue(List<Json> queue) {
 /// on the best training day with the overrun reported. Without them the blocks go by recovery and spread only. The
 /// training days themselves never depend on add-ons, so reminders and the calendar see the same days either way.
 WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, int nth)? estimate}) {
-  final goals = ((plan['goals'] as List?) ?? const []).cast<Json>();
+  // A session that trains several goals is named after them (plan engine 3.15).
+  final goals = [
+    for (final g in ((plan['goals'] as List?) ?? const []).cast<Json>())
+      if (((g['blend'] as List?) ?? const []).cast<Json>() case final b when b.isNotEmpty)
+        {...g, 'leadName': g['name'] ?? g['goal'], 'name': b.length == 1 ? '${g['name'] ?? g['goal']} + ${b.first['name'] ?? b.first['goal']}' : '${g['name'] ?? g['goal']} + ${b.length} more'}
+      else
+        g,
+  ];
   final notices = <String>[];
 
   // Every planned session, round-robin in priority order: primary goal first.
@@ -317,11 +324,11 @@ WeekPlan weekPlan(Json plan, {int? sessionMinutes, int? Function(Json session, i
     notices.add('${_dayNames[d - 1]}: the session with its add-on runs about $total min, over your $sessionMinutes-minute setting, '
         'because ${overDays[d]}. Accessory moves are left out first; the session shows what still fits.');
   }
-  // Strength and a run on one day (hybrid training): lifting first. Eddens 2018 and Murlasits 2018 (about 10 trials each):
+  // Strength and a run on one day (hybrid training): lifting first. Eddens 2018 and Gao 2023:
   // lower-body strength gains were a little larger with strength before endurance; order made no difference to aerobic gains.
   for (final a in addOns.where((a) => !a.standalone && days[a.day] != null)) {
     // Blocks follow the day's main session, so the order is only ever as advised when the block is the run.
-    if (a.kind == 'endurance' && (days[a.day]!['kind'] ?? 'strength') == 'strength') notices.add('${_dayNames[a.day - 1]}: lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.');
+    if (a.kind == 'endurance' && (days[a.day]!['kind'] ?? 'strength') == 'strength') notices.add('${_dayNames[a.day - 1]}: lift first, then run. Leg strength grew a little more that way (Eddens 2018, Gao 2023). The effect is small, so the other order is fine too.');
   }
   // A running goal without a day of its own has no running plan (runGoal): say so, and what would give it one.
   for (final a in addOns.where((a) => a.kind == 'endurance')) {
@@ -405,7 +412,7 @@ String kindWord(String? kind) => switch (kind) { 'endurance' => 'Run', 'mobility
 
 /// What the Hybrid training section offers a plan that does not yet train strength and running together: the button's
 /// label and the goal ids to open Edit goals with (the person's goals first, main goal first, so nothing is dropped
-/// unless it is the Strength + running preset on a plan with neither). Null when the plan already has both kinds of
+/// unless it is strength and running on a plan with neither). Null when the plan already has both kinds of
 /// goal, or has six goals and no room (MAX_GOALS in the plan engine).
 ({String label, List<String> goals})? hybridSwitch(Json plan) {
   final goals = ((plan['goals'] as List?) ?? const []).cast<Json>();
@@ -413,7 +420,7 @@ String kindWord(String? kind) => switch (kind) { 'endurance' => 'Run', 'mobility
   final kinds = {for (final g in goals) goalKind(g)};
   final run = kinds.contains('endurance'), lift = kinds.contains('strength');
   if (run && lift) return null;
-  if (!run && !lift) return (label: 'Switch to Strength + running', goals: const ['strength', 'running']);
+  if (!run && !lift) return (label: 'Switch to hybrid training', goals: const ['strength', 'running']);
   if (ids.length >= 6) return null;
   return run ? (label: 'Add strength to my plan', goals: [...ids, 'strength']) : (label: 'Add running to my plan', goals: [...ids, 'running']);
 }

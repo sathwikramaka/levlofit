@@ -6,9 +6,9 @@ summary: What protects you, and what only sounds as if it does.
 Nearly every gym habit gets defended on injury grounds, and many of those defences are untested. This chapter starts with the finding that has real evidence behind it.
 
 ## The best-supported protection is training itself
-> evidence: Evidence: strong
-> Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). Strength of evidence was rated high. A 10% rise in training volume cut injury risk by more than four percentage points. {lauersen2018}
-> Limits: the review covered sports injuries in athletic groups. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.
+> evidence: Evidence: strong, in footballers and soldiers
+> Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower. {lauersen2018}
+> Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.
 So the most supported protection is the training itself, progressed sensibly and kept up for years. Anything that keeps you training consistently helps. Anything that keeps interrupting training has a cost, including too much caution.
 
 ## What common advice is worth

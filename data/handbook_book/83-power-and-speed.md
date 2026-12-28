@@ -28,8 +28,8 @@ These are common coaching amounts for a session, counted in foot contacts. Start
 This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train acceleration with less strain at top speed.
 
 ## Protect your hamstrings
-> evidence: Evidence: strong, from a meta-analysis
-> A meta-analysis found that injury prevention programmes including the Nordic hamstring exercise reduced hamstring injuries by up to 51%, essentially halving the rate across several sports. {vandyk2019}
+> evidence: Evidence: strong, in male footballers
+> A meta-analysis of 8,459 athletes, almost all of them male footballers, found about half as many hamstring injuries with prevention programmes that include the Nordic hamstring exercise. The two studies in women showed no clear effect. {vandyk2019}
 To do a Nordic curl: kneel with your ankles held, keep your body straight from knees to head, and lower yourself forward as slowly as you can, catching yourself with your hands. Start with a few slow reps once or twice a week.
 
 ## The Olympic lifts

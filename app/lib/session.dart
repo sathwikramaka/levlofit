@@ -1,6 +1,6 @@
 // Training sessions with real moves: which exercises a goal's session uses, how much of each, and the screens
 // that show them as animated GIFs. Doses follow the Handbook chapter "Sets, reps and progress" (ACSM 2026):
-// 2 to 3 sets per lift, a rep range such as 8 to 12, ending sets with 1 to 3 reps in reserve.
+// 2 to 3 sets per lift, a rep range such as 8 to 12, ending sets with 1 to 3 reps in reserve ([repsLeft]).
 import 'dart:async';
 import 'dart:convert';
 
@@ -98,8 +98,9 @@ bool canDoMove(String id, Tier tier, Set<Kit>? kit) {
   if (tier == Tier.gym) return true;
   if (_barbellMoves.contains(id)) return kit != null && kit.contains(Kit.barbell);
   if (_bellMoves.contains(id)) return kit == null ? tier == Tier.home : kit.contains(Kit.kettlebell);
-  Set<String> of(Tier t) => {for (final s in _strength[t]!) ...s, for (final s in _growthExtras[t]!) ...s};
-  final body = of(Tier.none), home = of(Tier.home);
+  Set<String> of(Tier t) => {for (final s in [..._strength[t]!, ..._growthExtras[t]!, ..._aestheticExtras[t]!]) ...s};
+  // The carry and the triceps extension need dumbbells, not a gym; the home sessions stopped using them on 2026-12-28.
+  final body = of(Tier.none), home = {...of(Tier.home), 'qPEzJjA', 'kont8Ut'};
   if (of(Tier.gym).difference(home).difference(body).contains(id)) return false;
   if (tier == Tier.none && home.difference(body).contains(id)) return false;
   return fitKit([id], kit ?? (tier == Tier.none ? const {} : null)).first == id;
@@ -113,7 +114,9 @@ const _strength = {
   ],
   Tier.home: [
     ['yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'iny3m5y'], // goblet squat, DB bench, DB row, DB RDL, dead bug
-    ['aXtJhlg', 'A6wtbuL', 'I4hDWkc', 'qPEzJjA', 'RKjH6Lt'], // step-up, overhead press, push-up, carry, side bridge
+    // step-up, overhead press, dumbbell row, push-up, side bridge. The row replaced a carry on 2026-12-28: this session had no pull, so
+    // the back trained in every second session only (ACSM 2026: twice a week or more, and 10 or more sets a week for growth).
+    ['aXtJhlg', 'A6wtbuL', 'BJ0Hz5L', 'I4hDWkc', 'RKjH6Lt'],
   ],
   Tier.none: [
     ['QChZi3x', 'I4hDWkc', 'bZGHsAZ', 'u0cNiij', 'iny3m5y'], // squat, push-up, inverted row, glute bridge, dead bug
@@ -133,12 +136,48 @@ const _growthDumbbell = [
 ];
 const _growthExtras = {
   Tier.gym: _growthDumbbell,
-  Tier.home: _growthDumbbell,
+  Tier.home: [
+    ['ns0SIbU', 'NbVPDMW'], // incline dumbbell press, dumbbell curl
+    ['DsgkuIt', 'rR0LJzx'], // lateral raise, dumbbell Romanian deadlift: the hamstrings had one session in two
+  ],
   Tier.none: [
     ['x6KpKpq'], // close-grip push-up
     ['X6C6i5Y'], // triceps dip
   ],
 };
+// Aesthetic physique had the same two moves as Muscle building until 2026-12-28: one training under two names. It now puts them where
+// the look is made (Handbook, "The V-taper"): side shoulders every session, then the back and the upper chest, instead of the arms.
+// The amount per muscle drives growth (Pelland 2026, Currier 2026); which muscles come first is a Levlofit coaching rule.
+const _aestheticExtras = {
+  Tier.gym: [
+    ['DsgkuIt', 'RVwzP10'], // lateral raise, pulldown
+    ['DsgkuIt', 'ns0SIbU'], // lateral raise, incline dumbbell press
+  ],
+  Tier.home: [
+    ['DsgkuIt', 'ns0SIbU'], // lateral raise, incline dumbbell press
+    ['DsgkuIt', 'rR0LJzx'], // lateral raise, dumbbell Romanian deadlift
+  ],
+  Tier.none: [
+    ['i5cEhka'], // decline push-up: upper chest and shoulders
+    ['bZGHsAZ'], // inverted row
+  ],
+};
+/// From Level 3 one more small move a session, where the week has the fewest sets: more weekly sets give more growth, each a little less
+/// (Pelland 2026). It comes last, so it needs a session length of about 60 minutes ([fitToTime]). The week gets a fifth session too
+/// when the person has five days (plan-engine.ts).
+const _thirdExtra = {
+  'bodybuilding': ['DsgkuIt', 'NbVPDMW'], // lateral raise, dumbbell curl
+  'aesthetic': ['NbVPDMW', 'NbVPDMW'], // dumbbell curl: no direct arm work until here
+};
+
+/// Without kit there is no weight to add, so from Level 3 each move becomes its next harder version ([harderMove]); harder push-ups
+/// raised strength like the bench press did (Kotarsky 2018, 23 men). Not the ones that need a bar, and pistol squats stay with
+/// calisthenics; a version that is in the session already changes nothing.
+List<String> _stepUp(List<String> ids) => [
+      for (final id in ids)
+        if (harderMove[id] case final next? when !const {'lBDjFxJ', 'HMzLjXx', 'nqs5HGV'}.contains(next) && !ids.contains(next)) next else id,
+    ];
+
 // Sessions of their own for the sports the app trains (owner request 2026-12-27; docs/content/HYBRID_TRAINING_RESEARCH.md, section
 // "The other sports"). Until then calisthenics, powerlifting and kettlebell all got the general strength session. The exercises and
 // their order are Levlofit coaching rules; the studies behind them cover the kind of training, not these lists.
@@ -259,8 +298,8 @@ const _run = 'oLrKqDH';
 const _compounds = {'qXTaZnJ', 'EIeI8Vf', 'fUBheHs', 'wQ2c4XD', 'ila4NZS', 'znQUdHY', 'RVwzP10', 'yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'A6wtbuL', 'lBDjFxJ', '9WTm7dq',
   'zG0zs85', 'J6Dx1Mu', 'eZyBC3j', 'ZA8b5hc', 'rg59QCH', 'g9AsZ8P', 'yCvYdi7', 'LHWF7us', 'HMzLjXx', 'K1vlode', 'A9qxk2F', 'nqs5HGV'};
 
-/// Rest after a set, in seconds: 2 min or more maximises strength on big lifts (Grgic 2018);
-/// over 60 s gives a small edge for muscle growth (Singer 2024), so 90 s for the rest.
+/// Rest after a set, in seconds: trained people gained most strength with 2 min or more (Grgic 2018), though ACSM 2026 found no sure
+/// difference; over 60 s gives a small, uncertain edge for muscle size and nothing more past 90 s (Singer 2024), so 90 s for the rest.
 int restFor(String id) => _compounds.contains(id) ? 120 : 90;
 
 // ---- injury check ---------------------------------------------------------------------------------------------
@@ -446,13 +485,125 @@ List<String> sessionIds(String kind, Tier tier, int level, int index, {String? g
         'hybrid' when level <= 1 => [for (final id in _hybridBasics) if (tier != Tier.none || !_carries.contains(id)) id],
         'hybrid' => tier == Tier.none ? _hybridBody : _hybridKit,
         'mobility' => _mobility,
-        _ => [
+        _ => switch ([
             ..._strength[tier]![index % 2],
-            if (_growthGoals.contains(goal) && level >= growthFromLevel) ..._growthExtras[tier]![index % 2],
-          ],
+            if (_growthGoals.contains(goal) && level >= growthFromLevel) ...(goal == 'aesthetic' ? _aestheticExtras : _growthExtras)[tier]![index % 2],
+            if (_growthGoals.contains(goal) && level >= 3 && tier != Tier.none) _thirdExtra[goal]![index % 2],
+          ]) {
+            final ids when tier == Tier.none && level >= 3 => _stepUp(ids),
+            final ids => ids,
+          },
       },
       kit,
     );
+
+/// A session's moves, and for one that trains several strength goals together (plan engine 3.15, `blend`) the goals each move
+/// serves, main goal first. A plan with one strength goal gives exactly [sessionIds] and no labels.
+typedef SharedSession = ({List<String> ids, Map<String, List<String>> serves});
+
+/// What a move trains in a shared session: the base of a goal up to Level 1, the goal itself from Level 2. The week names the whole
+/// session after its goals (weekPlan) and keeps the lead goal's own name as `leadName`.
+String _serving(Json g) => '${g['leadName'] ?? g['name'] ?? g['goal']}${(g['startLevel'] as int? ?? 0) <= 1 ? ' base' : ''}';
+
+/// What a move is for in a full-body session: a push, a pull, a knee move (squats, lunges), a hip move (deadlifts, bridges, swings), a
+/// small extra for arms or shoulders, or the core.
+@visibleForTesting
+String movePattern(String id) {
+  if (_core.contains(id)) return 'core';
+  if (id == 'J6Dx1Mu') return 'push'; // the close-grip bench is powerlifting's press on deadlift day
+  if (id == 'DsgkuIt') return 'extra'; // the lateral raise
+  final m = moveGuide[id];
+  return switch (m?.group) {
+    'Chest' || 'Shoulders' => 'push',
+    'Back' => 'pull',
+    'Thighs' => m!.main.contains('Hamstrings') ? 'hip' : 'knee',
+    'Hips and glutes' => 'hip',
+    'Arms' => 'extra',
+    _ => 'core',
+  };
+}
+
+/// The moves of session [s] of the plan's week. The first strength goal leads; every other strength goal brings moves from its own
+/// list at its own level (two of them, or one each when two goals join). A move takes the place of a lead move of the same kind
+/// ([movePattern]), so the session keeps every push, pull, knee and hip move it had and stays about as long. From Level 2 a goal
+/// brings the moves it did not have at the base first. Levlofit coaching rule: no study tests how to share a session between goals.
+// ponytail: sets follow the lead goal's level; give each move its own goal's level when people report the dose is off.
+SharedSession sharedSession(Json s, Tier tier, int nth, {Set<Kit>? kit}) {
+  final ids = [...sessionIds(s['kind'] as String? ?? 'strength', tier, s['startLevel'] as int? ?? 0, nth, goal: s['goal'] as String?, kit: kit)];
+  final blend = ((s['blend'] as List?) ?? const []).cast<Json>();
+  if (blend.isEmpty) return (ids: ids, serves: const {});
+  final most = ids.length > 6 ? ids.length : 6;
+  final serves = {for (final id in ids) if (movePattern(id) != 'core') id: [_serving(s)]};
+  bool leadOnly(String id) => serves[id]?.length == 1 && serves[id]!.first == _serving(s);
+  int count(String pattern) => ids.where((id) => movePattern(id) == pattern).length;
+  /// A move that serves two goals can go when each of them keeps another one.
+  bool covered(String id) => serves[id]?.every((g) => serves.values.where((v) => v.contains(g)).length > 1) ?? false;
+  for (final (k, b) in blend.indexed) {
+    final first = (nth + k).isEven ? 'pull' : 'push'; // alternates, so every goal gets both over the week and two goals never both row
+    final goal = b['goal'] as String?, level = b['startLevel'] as int? ?? 0;
+    final theirs = [for (final id in sessionIds('strength', tier, level, nth, goal: goal, kit: kit)) if (movePattern(id) != 'core') id];
+    final both = [for (final id in theirs) if (ids.contains(id)) id];
+    for (final id in both) {
+      serves[id] = [...?serves[id], _serving(b)];
+    }
+    // The base is common ground, so a move both goals want counts for both; from Level 2 a goal gets moves of its own.
+    final want = (blend.length == 1 ? 2 : 1) - (level <= 1 ? both.length : 0);
+    if (want <= 0) continue;
+    final base = {for (var i = 0; i < 2; i++) ...sessionIds('strength', tier, 1, i, goal: goal, kit: kit)};
+    int rank(String id) => (level >= 2 && !base.contains(id) ? 0 : 2) + (movePattern(id) == first ? 0 : 1);
+    final own = [for (final id in theirs) if (!ids.contains(id)) id];
+    final takes = [for (var r = 0; r < 4; r++) for (final id in own) if (rank(id) == r) id].take(want);
+    for (final (n, id) in takes.indexed) {
+      final twice = count(movePattern(id)) > 1; // two of a kind is enough for one session
+      final alike = [for (var i = 1; i < ids.length; i++) if (movePattern(ids[i]) == movePattern(id)) i];
+      var same = alike.where((i) => leadOnly(ids[i])).toList();
+      // Every push already serves two goals: one of them goes, as long as those goals keep another move.
+      if (same.isEmpty && twice) same = alike.where((i) => covered(ids[i])).toList();
+      if (same.isNotEmpty && (n == 0 || twice)) {
+        serves.remove(ids[same.last]);
+        ids[same.last] = id;
+      } else {
+        final end = ids.indexWhere((x) => const {'core', 'extra'}.contains(movePattern(x)), 1);
+        ids.insert(end < 0 ? ids.length : end, id);
+      }
+      serves[id] = [_serving(b)];
+    }
+  }
+  while (ids.length > most) {
+    // Too long: a second lead move of one kind goes first, then the core, never the only move of its kind.
+    var drop = ids.lastIndexWhere((id) => id != ids.first && leadOnly(id) && count(movePattern(id)) > 1);
+    if (drop < 0) drop = ids.lastIndexWhere((id) => serves[id] == null);
+    if (drop < 0) drop = ids.lastIndexWhere((id) => id != ids.first && covered(id) && count(movePattern(id)) > 1);
+    if (drop < 0) break;
+    serves.remove(ids.removeAt(drop));
+  }
+  return (ids: ids, serves: serves);
+}
+
+bool _isLeg(String id) => const {'knee', 'hip'}.contains(movePattern(id));
+
+/// One move for every goal in a shared session, of different kinds where it can and one of them for the legs: what a shorter day
+/// keeps, so no goal drops out of it and what is left is not two rows.
+Set<String> keyMoves(List<String> ids, Map<String, List<String>> serves) {
+  final keep = <String, String>{}; // goal -> its move
+  for (final goal in {for (final g in serves.values) ...g}) {
+    final its = ids.where((id) => serves[id]?.contains(goal) ?? false);
+    final other = its.where((id) => !keep.values.any((k) => movePattern(k) == movePattern(id)));
+    if (other.firstOrNull ?? its.firstOrNull case final id?) keep[goal] = id;
+  }
+  if (!keep.values.any(_isLeg)) {
+    for (final goal in keep.keys.toList().reversed) {
+      if (ids.where((id) => _isLeg(id) && serves[id]!.contains(goal)).firstOrNull case final leg?) {
+        keep[goal] = leg;
+        break;
+      }
+    }
+  }
+  return keep.values.toSet();
+}
+
+/// "Trains: Calisthenics, Muscle building base" beside a move of a shared session.
+String servesLine(List<String> goals) => 'Trains: ${goals.join(', ')}';
 
 /// Lifts log reps and kilograms per set; everything else is just ticked.
 bool isLift(String id) => setsFor(id, 1) > 0 && !_carries.contains(id) && !_core.contains(id);
@@ -592,7 +743,7 @@ double heavier(double kg, int reps, Reps r) {
 /// harder version of a bodyweight move ([harderMove]).
 String nextStep(List<SetLog> last, {Reps r = usualReps, String? harder}) {
   last = settled(last, r);
-  if (last.isEmpty) return 'First time: pick a weight you can lift ${r.lo} to ${r.hi} times with 1 to 3 reps left. Without a weight, stop with 1 to 3 reps left and log how many you did.';
+  if (last.isEmpty) return 'First time: pick a weight you can lift ${r.lo} to ${r.hi} times with 2 to 3 reps left. Without a weight, stop with 1 to 2 reps left and log how many you did.';
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   final reps = last.map((x) => x.reps).join(', ');
@@ -646,36 +797,52 @@ const starterMinutes = 25;
 /// Never trims a session below this many moves (a full-body session keeps a lower-body, a push and a pull).
 const minMovesWhenShortened = 3;
 
-/// Fits [ids] to [sessionMinutes]. Levlofit rule, COACH REVIEW PENDING together with the estimate's assumptions
-/// (PROGRESS batch BA): when the estimate runs past the setting (the over-time notice), leave out the
+/// Fits [ids] to [sessionMinutes]. Our careful default, no study behind it (training_evidence.dart): when the estimate runs past the setting (the over-time notice), leave out the
 /// lowest-priority moves, last listed first (core, carries and accessory work come last in every session), until it
 /// fits. Main multi-joint lifts (the ones with the longer rest) are never left out, a session keeps at least
 /// [minMovesWhenShortened] moves, and no set or dose changes. Unchanged when it already fits, when there is no
 /// setting, or when the session cannot be estimated (a run block). It may still run over when only protected moves
-/// are left; the over-time notice then still shows.
-TimeFit fitToTime(List<String> ids, int level, int? sessionMinutes, {bool lighter = false}) {
+/// are left; the over-time notice then still shows. [keep]: moves a shared session never loses ([keyMoves]).
+TimeFit fitToTime(List<String> ids, int level, int? sessionMinutes, {bool lighter = false, Set<String> keep = const {}}) {
   var estimate = estimateMinutes(ids, level, lighter: lighter);
   bool over() => overTimeNotice(estimate, sessionMinutes) != null;
   if (!over()) return (ids: ids, leftOut: const [], estimate: estimate);
-  final keep = [...ids];
+  final kept = [...ids];
   final leftOut = <String>[];
-  for (var i = keep.length - 1; i >= 0 && over() && keep.length > minMovesWhenShortened; i--) {
-    if (_compounds.contains(keep[i])) continue;
-    leftOut.insert(0, keep.removeAt(i));
-    estimate = estimateMinutes(keep, level, lighter: lighter);
+  void leaveOut(bool Function(String id) may) {
+    for (var i = kept.length - 1; i >= 0 && over() && kept.length > minMovesWhenShortened; i--) {
+      if (!may(kept[i])) continue;
+      leftOut.add(kept.removeAt(i));
+      estimate = estimateMinutes(kept, level, lighter: lighter);
+    }
   }
-  return (ids: keep, leftOut: leftOut, estimate: estimate);
+
+  if (keep.isEmpty) {
+    // The moves of Muscle building and Aesthetic physique come sixth and later. The core and the carry go before them, or at 45 minutes
+    // both would be the general session under another name.
+    if (ids.length > 5) leaveOut((id) => _core.contains(id) || _carries.contains(id));
+    leaveOut((id) => !_compounds.contains(id) || ids.indexOf(id) >= 5); // five moves are the session; what follows is extra
+  } else {
+    // A shared session can hold more big lifts than one goal's, so its order is another: the core and small extras, then the second
+    // move of a kind, then any other, but never a goal's key move or the last leg move.
+    bool spare(String id) => !keep.contains(id) && (!_isLeg(id) || kept.where(_isLeg).length > 1);
+    leaveOut((id) => spare(id) && const {'core', 'extra'}.contains(movePattern(id)));
+    leaveOut((id) => spare(id) && kept.where((x) => movePattern(x) == movePattern(id)).length > 1);
+    leaveOut(spare);
+  }
+  leftOut.sort((a, b) => ids.indexOf(a) - ids.indexOf(b)); // in session order
+  return (ids: kept, leftOut: leftOut, estimate: estimate);
 }
 
 /// The line above a shortened session. [names] are the left-out moves' names, in session order.
-String shortenedNotice(List<String> names, int? estimate, int sessionMinutes) =>
+String shortenedNotice(List<String> names, int? estimate, int sessionMinutes, {bool shared = false}) =>
     'Shortened to fit your $sessionMinutes-minute setting: ${names.join(', ')} ${names.length == 1 ? 'is' : 'are'} left out today'
-    '${estimate == null ? '' : ' (about $estimate min now)'}. The main lifts stay as planned.';
+    '${estimate == null ? '' : ' (about $estimate min now)'}. ${shared ? 'Each of your goals keeps its first move' : 'The main lifts stay as planned'}.';
 
 // ---- add-on blocks ---------------------------------------------------------------------------------------------
 // The plan engine turns lower-priority goals (and the strength days missing for the WHO minimum) into 20-minute
 // add-on blocks. A block is real moves from that goal's own session, at that goal's level, with the person's kit.
-// Levlofit rules, COACH REVIEW PENDING together with the session estimate (PROGRESS batch BA): first-listed moves
+// Our careful default, no study behind it (training_evidence.dart): first-listed moves
 // first (main lifts lead every session list), as many as the 20 minutes hold; an endurance block is the warm-up drill
 // and an easy run filling the time; moves already in the day's main session are not repeated.
 
@@ -699,9 +866,10 @@ AddOnBlock addOnBlock(Json spec, Tier tier, {Set<Kit>? kit, List<String> exclude
   final kind = spec['kind'] as String? ?? 'strength';
   final goal = spec['goal'] as String? ?? kind;
   final level = spec['startLevel'] as int? ?? 0;
+  final sets = [for (var i = 0; i < 2; i++) sharedSession({...spec, 'kind': kind, 'goal': goal, 'startLevel': level}, tier, index + i, kit: kit)];
   final candidates = <String>{
-    for (var i = 0; i < 2; i++)
-      for (final id in sessionIds(kind, tier, level, index + i, goal: goal, kit: kit))
+    for (final s in sets)
+      for (final id in {...keyMoves(s.ids, s.serves), ...s.ids}) // shared goals first: a block has room for few moves
         if (!exclude.contains(id)) id,
   }.toList();
   final ids = <String>[];
@@ -719,14 +887,13 @@ AddOnBlock addOnBlock(Json spec, Tier tier, {Set<Kit>? kit, List<String> exclude
   return (name: (spec['name'] ?? goal) as String, goal: goal, kind: kind, level: level, ids: ids, minutes: ids.isEmpty ? 0 : blockMinutes(ids, level));
 }
 
-/// The strength add-on blocks that go BEFORE a run session: lift first, then run. Eddens 2018 and Murlasits 2018 (about 10
-/// trials each): lower-body strength gains were a little larger with strength before endurance, and the order made no
+/// The strength add-on blocks that go BEFORE a run session: lift first, then run. Eddens 2018 and Gao 2023: lower-body strength gains were a little larger with strength before endurance, and the order made no
 /// difference to aerobic gains. A run day's add-on used to follow the run. Empty for any other main session.
 List<AddOnBlock> liftFirstBlocks(String mainKind, List<AddOnBlock> blocks) =>
     mainKind == 'endurance' ? [for (final b in blocks) if (b.kind == 'strength' && b.ids.isNotEmpty) b] : const [];
 
 const liftFirstNotice =
-    'Lift first, then run. Lower-body strength gains were a little larger with strength before endurance (Eddens 2018, Murlasits 2018); the effect is small.';
+    'Lift first, then run. Leg strength grew a little more that way (Eddens 2018, Gao 2023). The effect is small, so the other order is fine too.';
 
 /// The block's header line on the session screen.
 String blockSummary(AddOnBlock b) => b.ids.isEmpty
@@ -743,9 +910,9 @@ typedef DayFit = ({TimeFit main, List<AddOnBlock> blocks, List<String> blockLeft
 /// The main session first gives up its accessories under [fitToTime] (budget: the setting less the blocks' minutes);
 /// then blocks lose moves, last block and last move first, keeping one move each. Main lifts and doses never change.
 /// A run session cannot be estimated, so nothing is trimmed then. Still over afterwards: the over-time notice shows.
-DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? sessionMinutes, {bool lighter = false}) {
+DayFit fitDay(List<String> ids, int level, List<AddOnBlock> blocks, int? sessionMinutes, {bool lighter = false, Set<String> keep = const {}}) {
   int blocksTotal(List<AddOnBlock> bs) => bs.fold(0, (s, b) => s + b.minutes);
-  final main = fitToTime(ids, level, sessionMinutes == null || blocks.isEmpty ? sessionMinutes : sessionMinutes - blocksTotal(blocks), lighter: lighter);
+  final main = fitToTime(ids, level, sessionMinutes == null || blocks.isEmpty ? sessionMinutes : sessionMinutes - blocksTotal(blocks), lighter: lighter, keep: keep);
   final kept = [...blocks];
   final leftOut = <String>[];
   int? total() => main.estimate == null ? null : main.estimate! + blocksTotal(kept);
@@ -769,10 +936,7 @@ String? sessionNotes(Pain? pain, {bool short = false, bool fast = false}) {
 
 /// The planning estimate of a goal's main session, for placing add-on blocks in the week (no injury check: it can
 /// only make a session shorter).
-int? Function(Json session, int nth) sessionEstimator(Tier tier, Set<Kit>? kit) => (s, nth) {
-      final level = s['startLevel'] as int? ?? 0;
-      return estimateMinutes(sessionIds(s['kind'] as String? ?? 'strength', tier, level, nth, goal: s['goal'] as String?, kit: kit), level);
-    };
+int? Function(Json session, int nth) sessionEstimator(Tier tier, Set<Kit>? kit) => (s, nth) => estimateMinutes(sharedSession(s, tier, nth, kit: kit).ids, s['startLevel'] as int? ?? 0);
 
 /// The add-on blocks of [day] with their moves. [mainIds] is that day's main session (empty on a rest day), whose
 /// moves the blocks do not repeat; each block also avoids the moves of the blocks before it.
@@ -868,6 +1032,11 @@ String runDose(int level) => level <= 0
         ? 'Easy running you can talk through, walking whenever you need to, building toward 15 to 30 minutes without stopping'
         : 'Main block at an easy pace you can talk at';
 
+/// How many good reps to leave at the end of a set. The exact number is a suggestion: the reviews do not agree (Refalo 2023, Robinson
+/// 2024, ACSM 2026). The foundation levels stop a little earlier, because beginners judge it less well (Zourdos 2016). From Level 2 a
+/// move with no weight to add ends closer to the limit: light work built muscle like heavier work when sets ended there (Kikuchi 2017).
+String repsLeft(String id, int level) => level <= 1 ? '2–3' : moveGuide[id] != null && const {'Bodyweight', 'Bars'}.contains(equipmentKind(moveGuide[id]!)) ? '1–2' : '1–3';
+
 /// How much of a move, in words. Lifting doses: Handbook "Sets, reps and progress" (ACSM 2026).
 /// Stretch holds stay under the 60 s that can blunt strength for a while (Behm 2016).
 /// [run]: today's run from the running plan (run_plan.dart); without one the level's own words.
@@ -883,7 +1052,7 @@ String doseFor(String id, int level, {bool lighter = false, RunStep? run, Map<St
   final setWord = sets == 1 ? 'set' : 'sets';
   if (_core.contains(id)) return '$sets $setWord, slow and controlled';
   final r = reps[id] ?? usualReps;
-  return '$sets $setWord × ${r.lo}–${r.hi} reps, ${lighter ? '3 or more' : '1–3'} left in the tank';
+  return '$sets $setWord × ${r.lo}–${r.hi} reps, ${lighter ? '3 or more' : repsLeft(id, level)} left in the tank';
 }
 
 final _cache = <String, Map<String, dynamic>>{};
@@ -935,8 +1104,9 @@ String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['i
 /// as a list, then each move numbered with its sets, reps and rest. The same moves, doses and injury check as the
 /// session screen; nothing here is ticked.
 class SessionPlanList extends StatelessWidget {
-  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false, this.reps = const {}});
+  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false, this.reps = const {}, this.serves = const {}});
   final Map<String, Reps> reps; // planReps
+  final Map<String, List<String>> serves; // sharedSession: the goals each move trains
   final RunStep? run; // the running plan's run, on a run day
   final List<String> ids;
   final int level;
@@ -999,6 +1169,7 @@ class SessionPlanList extends StatelessWidget {
                     ),
                     // The injury note, said where they plan the session and not only once it has started.
                     if (check.care[id] case final areas?) Text(careNote(areas), style: t.bodyMedium),
+                    if (serves[id] case final goals?) Text(servesLine(goals), style: muted),
                     if (moveGuide[id]?.main case final m? when m.isNotEmpty)
                       Text('Targets ${m.map(plainMuscle).join(', ')}', style: muted),
                     // Same muscles, another way: any one of these does the job (Levlofit AI can make a swap stick).
@@ -1105,8 +1276,9 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, this.reps = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+      {super.key, this.reps = const {}, this.serves = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
   final Map<String, Reps> reps; // the moves that aim for other reps than 8 to 12 (planReps)
+  final Map<String, List<String>> serves; // a shared session: the goals each move trains (sharedSession)
   final RunStep? run; // a run day: the running plan's run for today (run_plan.dart); null on a doctor's hold
   final String? Function(int? rpe, String? notes)? nextRun; // the run after this one, in words, once this one is logged
   final String kind; // the goal's session kind, for the warm-up
@@ -1143,7 +1315,8 @@ class _SessionScreenState extends State<SessionScreen> {
       if ([for (final id in b.ids) if (_check.ids.contains(id)) id] case final ids)
         (name: b.name, goal: b.goal, kind: b.kind, level: b.level, ids: ids, minutes: ids.isEmpty ? 0 : blockMinutes(ids, b.level)),
   ];
-  late final _fit = fitDay([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.level, _blocks, widget.sessionMinutes, lighter: _light);
+  late final _fit = fitDay([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.level, _blocks, widget.sessionMinutes, lighter: _light,
+      keep: keyMoves([for (final id in widget.ids) if (_check.ids.contains(id)) id], widget.serves));
   late final _levels = {for (final b in _blocks) for (final id in b.ids) id: b.level};
   int _levelOf(String id) => _levels[id] ?? widget.level;
   Reps _repsOf(String id) => widget.reps[id] ?? usualReps;
@@ -1779,7 +1952,7 @@ class _SessionScreenState extends State<SessionScreen> {
           Text(
             _full
                 ? 'Full session: about ${_estimateOf([for (final id in _check.ids) if (!missing.contains(id)) id])} min with the rests shown.'
-                : shortenedNotice(leftOutNames, _fit.estimate, widget.sessionMinutes!),
+                : shortenedNotice(leftOutNames, _fit.estimate, widget.sessionMinutes!, shared: widget.serves.isNotEmpty),
             style: muted,
           ),
           Align(
@@ -1841,6 +2014,7 @@ class _SessionScreenState extends State<SessionScreen> {
             ticked: _ticked[m['id']] ?? 0,
             logged: _today[m['id']] ?? const [],
             bests: _bests[m['id']] ?? const {},
+            serves: widget.serves[m['id']],
             care: _check.care[m['id']] == null ? null : careNote(_check.care[m['id']]!),
             onPick: open.contains(m) && m['id'] != id ? () => _bringUp(m['id'] as String) : null,
             onSet: widget.preview
@@ -2142,12 +2316,13 @@ class _InjuryNotice extends StatelessWidget {
 /// One move of the session: a tap on its name brings it to the front, a circle ticks a set.
 class _MoveRow extends StatelessWidget {
   final Map<String, Reps> reps;
-  const _MoveRow({this.reps = const {}, this.run, required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
+  const _MoveRow({this.reps = const {}, this.serves, this.run, required this.move, required this.current, required this.level, required this.ticked, required this.onSet, this.onPick, this.care, this.lighter = false, this.logged = const [], this.bests = const {}});
   final RunStep? run;
   final Set<int> bests; // set numbers that were personal bests today
   final bool lighter;
   final List<SetLog> logged; // today's sets, shown so the numbers stay in sight
   final String? care; // injury caution for this move, from the injury check
+  final List<String>? serves; // the goals it trains, in a shared session
   final Map<String, dynamic> move;
   final bool current; // the move in front
   final int level, ticked;
@@ -2183,6 +2358,7 @@ class _MoveRow extends StatelessWidget {
                 Text(moveName(move), style: t.titleMedium),
                 const SizedBox(height: 2),
                 Text('${current ? 'Now. ' : ''}${doseFor(id, level, lighter: lighter, run: run, reps: reps)}', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                if (serves != null) Text(servesLine(serves!), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ]),
             ),
             if (care != null) ...[

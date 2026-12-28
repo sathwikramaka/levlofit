@@ -19,12 +19,12 @@ The aim is to get ready, not tired.
 | Claimed benefit | Grade | What is supported |
 | Better performance today | Moderate | Dynamic stretching improves jumping and sprinting compared with no warm-up. This is the benefit to rely on. {li2023} |
 | Faster force | Emerging | Warmer muscle produces force faster, without raising maximal force. {rodrigues2022} |
-| More range today | Moderate | A single session of static stretching reduces stiffness. {ingram2025} |
+| More range today | Emerging | One session of firm static stretching makes a muscle a little less stiff for a while, on low-certainty evidence. {ingram2025} |
 | Feeling ready | Practical | A real benefit that research has not settled. Use it if it helps. |
 | Less injury | Not settled | Do not treat this as your reason to warm up. See below. |
 > warn: Injury risk
 > "Warm up so you do not get injured" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.
-> The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Most of those people were athletes, so applying this to gym training is a reasonable step, not a tested one. {lauersen2018}
+> The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Five of the six trials were in footballers and one was in soldiers, so applying this to gym training is a reasonable step, not a tested one. {lauersen2018}
 
 ## Dynamic and static stretching
 **Dynamic stretching** moves a joint through its range under control, such as leg swings, arm circles, bodyweight squats and walking lunges. **Static stretching** holds a stretched position still.
@@ -56,8 +56,8 @@ Later exercises in a session need only one or two light sets.
 ## Mobility
 Mobility is the range you can actively reach and control. Range you can only be pushed into is not much use under load.
 > evidence: Evidence: moderate
-> A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. {ingram2025}
-> Regular stretching builds range, and in one review its volume, intensity and frequency did not play a significant role in how much. {konrad2024}
+> A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low. {ingram2025}
+> A review of 77 studies found that regular stretching builds range. Held stretches, and tensing before stretching, did more than swinging ones. More minutes, more days or stretching into pain made no clear difference. {konrad2024}
 > Strength training through a full range gave range of motion gains similar to stretching. {afonso2021}
 What this means for you:
 - **Train mobility separately.** A warm-up uses the range you have. New range takes weeks to months.

@@ -9,7 +9,7 @@ summary: You may already be training your mobility without knowing it.
 | Term | Meaning |
 | Mobility | The range you can reach and control at a joint. It needs strength through that range. |
 | Flexibility | The range available at a joint, usually measured passively. |
-Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell, and with repeated stretching, tolerance to the stretch rose. {ingram2025}
+Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low. {ingram2025}
 
 ## Resistance training improves range of motion
 > evidence: Evidence: moderate
@@ -42,6 +42,7 @@ These studies measured explosive tasks, so the effect on an ordinary set may dif
 
 ## How to train a limit
 - **Pick a routine you will keep up.** One review found hold time and frequency played little role in how much range people gained. {konrad2024}
+- **Hold the stretch.** Held stretches, and tensing the muscle before stretching it, gained more range than swinging ones. Gentle stretching did about as well as stretching into pain. {konrad2024}
 - **Load the range you gain,** so you can use it. {alizadeh2023}
 - **Target the real limit.** A muscle can feel tight without being what limits you.
 - **Expect months.** A warm-up uses range you already have.

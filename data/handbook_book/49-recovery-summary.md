@@ -14,7 +14,7 @@ Two things carried real weight: sleep, and how much training you schedule in the
 | [[muscle-soreness|Muscle soreness]] | Soreness mostly reflects unfamiliar work. Less pain is not proof of better results. {wiecha2025} |
 | [[recovery-tools|Recovery tools]] | Regular cold-water immersion harmed strength gains. Other tools are comfort choices. {malta2021} |
 | [[motivation|Motivation and mental recovery]] | Reasons that come from you are linked with continuing. Lasting low mood needs a clinician. {teixeira2012} |
-| [[sustainable-habits|Building habits that last]] | Often about two months, with huge differences between people. Choose your own habit. {smith2024} |
+| [[sustainable-habits|Building habits that last]] | Often two to five months, with huge differences between people. Choose your own habit. {smith2024} |
 
 ## In order of evidence
 | How firm | What | Why |
@@ -35,7 +35,7 @@ Two things carried real weight: sleep, and how much training you schedule in the
 This list does not include a gadget, a supplement or a stretching routine, because this volume could not justify any of them as daily requirements.
 
 ## If you want a structure
-Pick one habit from that list, the one you would actually keep, and give it about two months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones. {smith2024}
+Pick one habit from that list, the one you would actually keep, and give it two to five months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones. {smith2024}
 
 ## Before the next volume
 The next volume is about physique. It is the part of training most exposed to marketing and comparison, so take two things with you:

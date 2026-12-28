@@ -1,6 +1,6 @@
 // Hybrid training section (owner request 2026-12-02): every statement it shows, with its evidence label and sources.
-// Research and the checks behind each line: docs/content/HYBRID_TRAINING_RESEARCH.md (read in Europe PMC on 2026-12-02;
-// Schumann 2022 in full, the rest as abstracts). Plain data, so a test can prove that nothing on the screen is shown
+// Research and the checks behind each line: docs/content/HYBRID_TRAINING_RESEARCH.md (what was read in full and
+// what only as a summary: docs/content/PAPER_READING_NOTES.md). Plain data, so a test can prove that nothing on the screen is shown
 // without a source or a "Levlofit tip" label (owner decision 10, docs/product/OWNER_DECISIONS.md).
 // Not reviewed by coaches, a physician or a dietitian yet: the screen says so. Never write "approved" here until
 // docs/content/HYBRID_TRAINING_REVIEW_PACKAGE.md has a signed record.
@@ -46,11 +46,14 @@ const hybridCitations = <String, Citation>{
   'roberts2021': (short: 'ACSM, Roberts 2021', full: 'Roberts WO et al. ACSM expert consensus statement on exertional heat illness: recognition, management, and return to activity. Curr Sports Med Rep 2021;20(9):470-484. doi:10.1249/JSR.0000000000000878'),
   'tainio2016': (short: 'Tainio 2016', full: 'Tainio M et al. Can air pollution negate the health benefits of cycling and walking? Prev Med 2016;87:233-236. doi:10.1016/j.ypmed.2016.02.002'),
   'burke2011': (short: 'Burke 2011', full: 'Burke LM, Hawley JA, Wong SH, Jeukendrup AE. Carbohydrates for training and competition. J Sports Sci 2011;29(Suppl 1):S17-S27. doi:10.1080/02640414.2011.585473'),
-  'huiberts2024': (short: 'Huiberts 2024', full: 'Huiberts RO et al. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024. doi:10.1007/s40279-023-01943-9'),
-  'llanoslagos2024': (short: 'Llanos-Lagos 2024', full: 'Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners\' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024. doi:10.1007/s40279-024-02018-z'),
-  'eihara2022': (short: 'Eihara 2022', full: 'Eihara Y et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis. Sports Med Open 2022. doi:10.1186/s40798-022-00511-1'),
-  'carvalho2022': (short: 'de Carvalho e Silva 2022', full: 'de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med Open 2022. doi:10.1186/s40798-022-00497-w'),
-  'frandsen2025': (short: 'Schuster Brandt Frandsen 2025', full: 'Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025. doi:10.1136/bjsports-2024-109380'),
+  'huiberts2024': (short: 'Huiberts 2024', full: 'Huiberts RO et al. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024;54(2):485-503. doi:10.1007/s40279-023-01943-9'),
+  'petre2021': (short: 'Petré 2021', full: 'Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and meta-analysis. Sports Med 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9'),
+  'gao2023': (short: 'Gao 2023', full: 'Gao J et al. Effects of concurrent training sequence on VO2max and lower limb strength performance: a systematic review and meta-analysis. Front Physiol 2023;14:1072679. doi:10.3389/fphys.2023.1072679'),
+  'llanoslagos2024': (short: 'Llanos-Lagos 2024', full: 'Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners\' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z'),
+  'eihara2022': (short: 'Eihara 2022', full: 'Eihara Y et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis. Sports Med Open 2022;8:138. doi:10.1186/s40798-022-00511-1'),
+  'carvalho2022': (short: 'de Carvalho e Silva 2022', full: 'de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med Open 2022;8:105. doi:10.1186/s40798-022-00497-w'),
+  'frandsen2025': (short: 'Schuster Brandt Frandsen 2025', full: 'Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):1203-1210. doi:10.1136/bjsports-2024-109380'),
+  'silva2024': (short: 'Silva Oliveira 2024', full: 'Silva Oliveira P, Boppre G, Fonseca H. Comparison of polarized versus other types of endurance training intensity distribution on athletes\' endurance performance: a systematic review with meta-analysis. Sports Med 2024;54(8):2071-2095. doi:10.1007/s40279-024-02034-z'),
   'riebe2015': (short: 'ACSM, Riebe 2015', full: 'Riebe D et al. Updating ACSM\'s recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479. doi:10.1249/MSS.0000000000000664'),
 };
 
@@ -64,31 +67,31 @@ const hybridResearch = <HybridRule>[
   ),
   (
     title: 'Adding cardio mostly keeps your strength',
-    body: 'Across 43 studies, adding cardio did not reduce maximal strength or muscle size, though power gains can fall. A later review found a small loss in muscle fibre size, and analyses disagree on whether running costs more than cycling.',
+    body: 'Across 43 studies, adding cardio took little or nothing from maximal strength or muscle size. Jumping and other fast strength grew a little less. A later review found slightly less growth of the muscle fibres, and analyses disagree on whether running costs more than cycling.',
     evidence: Evidence.contested,
     refs: ['schumann2022', 'lundberg2022', 'wilson2012'],
   ),
   (
     title: 'If anything slows, it is the legs',
-    body: 'Across 59 studies, adding cardio blunted leg strength gains in men but not in women, and made no difference to upper-body strength in either. That is why your plan has one faster run a week at most, and keeps the other runs easy.',
+    body: 'Across 59 studies, leg strength grew a little less in men who added cardio, but not in women, and upper-body strength was the same in both. That is why your plan has one faster run a week at most, and keeps the other runs easy.',
     evidence: Evidence.cited,
     refs: ['huiberts2024'],
   ),
   (
     title: 'Lift first, then run',
-    body: 'When both fall on one day, lifting first gave slightly bigger lower-body strength gains in two reviews, one pooling 10 trials. Order made no difference to aerobic gains. The effect is small.',
+    body: 'When both fall on one day, lifting first gave slightly bigger leg strength gains in three reviews. Fitness, muscle size and body fat came out the same either way, so the other order is not a mistake.',
     evidence: Evidence.cited,
-    refs: ['eddens2018', 'murlasits2018'],
+    refs: ['eddens2018', 'murlasits2018', 'gao2023'],
   ),
   (
     title: 'Give the sessions room',
-    body: 'One trial of rugby players found smaller strength gains with no gap between lifting and cardio than with 6 or 24 hours. A larger review found the power cost more clearly when both were in one session. The best gap is not settled.',
+    body: 'In trained people, leg strength grew less with lifting and cardio straight after each other, and hardly less with 2 hours or more between them. New lifters lost nothing. So a gap of 3 hours is worth it once you lift heavy. If one session is all the time you have, do both in it. The best gap is not settled.',
     evidence: Evidence.limited,
-    refs: ['robineau2016', 'schumann2022'],
+    refs: ['petre2021', 'schumann2022', 'robineau2016'],
   ),
   (
     title: 'Lifting helps your running',
-    body: 'In trained runners, adding strength training improved running economy and distance performance; reviewers suggest 2 to 3 strength sessions a week. These studies did not test first-time runners. Heavy lifting did the most for running economy, so your main lifts get heavier as your level goes up.',
+    body: 'People who already ran used less energy at the same speed and got a little faster over a distance when they added strength training, mostly 2 or 3 sessions a week for 6 weeks or more. Their fitness itself did not change, and first-time runners were not tested. Heavy lifting did more than jumps, so your main lifts get heavier as your level goes up.',
     evidence: Evidence.cited,
     refs: ['blagrove2018', 'berryman2018', 'llanoslagos2024', 'eihara2022'],
   ),
@@ -116,27 +119,27 @@ const hybridResearch = <HybridRule>[
 const hybridTips = <HybridRule>[
   (
     title: 'Keep most running easy',
-    body: 'Run at a pace where you can still talk. How best to split easy and hard running is still debated for recreational runners: a 2025 analysis found no clear winner between the two common splits.',
+    body: 'Run at a pace where you can still talk. The best runners do most of their running that way, but that is a habit, not proof: for recreational runners, two reviews found no clear winner among the ways to split easy and hard running.',
     evidence: Evidence.tip,
-    refs: ['rosenblat2025'],
+    refs: ['rosenblat2025', 'silva2024'],
   ),
   (
     title: 'Raise run time in small steps',
-    body: 'Add a little each week. The old 10% rule did not prevent injuries in a trial of novice runners, and a rise of over 30% in two weeks showed a possible link to some overuse injuries in new runners, not a proven one.',
+    body: 'Add a little each week. In a trial with 532 new runners, building up slowly by the 10% rule did not prevent injuries: about 1 in 5 got hurt either way. A rise of over 30% in two weeks may bring more knee and shin trouble, but that is not proven. So act early on knee or shin pain, however small your steps are.',
     evidence: Evidence.tip,
     refs: ['buist2008', 'nielsen2014'],
   ),
   (
     title: 'Let the long run grow slowly',
-    body: 'In 5,205 runners, overuse injuries were more common when one run was over 10% longer than the longest of the past 30 days. Your long run grows by no more than that. It lowers a risk; it does not remove it.',
+    body: 'In 5,205 mostly experienced runners, overuse injuries were more common when one run was over 10% longer than the longest of the past 30 days. Once you can run 30 minutes, your long run grows by no more than that. It lowers a risk; it does not remove it.',
     evidence: Evidence.tip,
     refs: ['frandsen2025'],
   ),
   (
     title: 'Fast running on fresh legs',
-    body: 'After lifting, runners are sorer and tire sooner in hard efforts, while easy runs change little. If your run with fast parts lands the day after lifting, run it easy, or trade days with your next run.',
+    body: 'After lifting, runners are sorer and tire sooner in hard efforts, also a day later. Easy runs feel harder but cost the body no more. If your run with fast parts lands the day after lifting, run it easy, or trade days with your next run.',
     evidence: Evidence.tip,
-    refs: ['carvalho2022'],
+    refs: ['carvalho2022', 'blagrove2018'],
   ),
   (
     title: 'Keep hard days apart',
@@ -146,13 +149,13 @@ const hybridTips = <HybridRule>[
   ),
   (
     title: 'Poor air today? Run indoors',
-    body: 'Endurance exercise in polluted air affects heart and lung health. Modelling suggests the benefits of activity usually outweigh the risks: only at very high long-term pollution (about 100 \u00b5g/m3 of fine particles) did harm exceed benefit, after around 1.5 hours of cycling a day. No study sets a safe level for one day, so when your air quality app rates the air as poor or worse, swap the run for an indoor session.',
+    body: 'Endurance exercise in polluted air can affect the heart and lungs. Over years, moving usually does more good than the air does harm: in a calculation for cycling, that turned only in very dirty air (about 100 \u00b5g/m3 of fine particles all year), after about an hour and a quarter a day. Runners breathe harder, and no study sets a safe level for one day. So when your air quality app rates the air as poor or worse, swap the run for an indoor session.',
     evidence: Evidence.tip,
     refs: ['gonzalez2025', 'tainio2016'],
   ),
   (
     title: 'Run in the cooler hours, or indoors',
-    body: 'On a very hot day, run early or late, or inside. The first hot days of the year are the ones to be most careful on.',
+    body: 'On a very hot day, run early or late, or inside. Your body needs 1 to 2 weeks to get used to heat, so go shorter and easier at the start of the hot season. Do not run in the heat with a fever or a bad stomach, or just after one.',
     evidence: Evidence.tip,
     refs: ['racinais2015'],
   ),
@@ -239,7 +242,7 @@ List<String> hybridSourceList() {
 }
 
 /// "Eddens 2018, Murlasits 2018" for a rule's source line; empty when the rule cites nothing.
-String hybridRefLine(HybridRule r) => r.refs.map((k) => hybridCitations[k]!.short).join(', ');
+String hybridRefLine(HybridRule r, [Map<String, Citation> from = hybridCitations]) => r.refs.map((k) => from[k]!.short).join(', ');
 
 /// The line every Hybrid training screen ends with. Honest about who has and has not checked it.
 const hybridNotReviewed = 'Built from the sources below. Coaches, a doctor and a dietitian have not reviewed it yet, and it is not medical advice.';

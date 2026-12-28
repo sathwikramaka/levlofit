@@ -30,22 +30,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 # Each content release writes a new migration; earlier ones are applied and never rewritten.
-MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261225100000_handbook_leg_press_correction.sql"
+MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261228110000_handbook_paper_reading.sql"
 # The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
-    "push-sessions", "leg-sessions",
-    # Comparison panels drew ticks on the wrong side, or on a side where neither is better.
-    "start-here", "gym-first-weeks", "choosing-a-programme", "healthy-plate", "weight-change-answers", "training-answers",
+    "warmup-mobility", "choosing-a-programme", "push-sessions", "deload-week", "injury-prevention",
+    "mobility-flexibility", "motivation", "sustainable-habits", "daily-steps", "recovery-myths",
+    "training-answers", "recovery-summary", "posture", "staying-consistent", "general-fitness",
+    "power-and-speed", "conditioning", "yoga-and-pilates", "sources",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
-RELEASE_NOTE = """correction (2026-12-25): Building a push session (16) and Building a leg session (18) said the vastus
--- lateralis grew about the same with leg press and leg extension; the study (Burke 2025) favoured leg press.
--- Chapters 11, 26, 30 and 48: comparison panels had the wrong idea on the side that is drawn with ticks; the sides are
--- swapped. Chapters 2, 14 and 30: a panel where neither side is better is marked neutral (drawn without ticks).
--- Order at release: any time after the round 5 file; needs no function deploy."""
+RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-28, docs/content/PAPER_READING_NOTES.md):
+-- how long habits take, how sure the stretching findings are, who the injury trials studied, two new trials on lighter
+-- weeks, training a muscle once or twice a week, and links that are not proof of cause.
+-- Order at release: any time after 20261227400000; needs the coach-chat deploy for the coach to quote the new text."""
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 BANNED = re.compile(r"\bAPS\b|Chapter \d|—|earlier editions", re.I)
 

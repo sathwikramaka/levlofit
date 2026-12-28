@@ -44,7 +44,7 @@ When a month is hard, choose between your full plan and a smaller one, not your 
 
 ## Key takeaways
 - Reasons that come from you are linked with continuing.
-- A habit often takes about two months, and can take close to a year.
+- A habit often takes two to five months, and can take close to a year.
 - Stress costs sessions, and an established habit may protect them.
 - One missed session does not undo the process.
 - Define your reduced week in advance.

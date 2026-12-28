@@ -26,13 +26,13 @@ This is Levlofit guidance. Start a little slower than you think you should; the 
 CrossFit-style sessions mix Olympic lifts, gymnastics such as pull-ups and handstands, and conditioning, in varied, hard workouts.
 > evidence: Evidence: one large cohort study
 > A four-year study of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often. {feito2018}
-> The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. {feito2018}
+> The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. Members reported their injuries from memory, and people who had left were not asked. {feito2018}
 This is a Levlofit tip: if you train this way, balance the random workouts with planned strength and easy cardio, learn the lifts and gymnastics before you do them fast, and build up over your first year.
 
 ## Carries and strongman
 Strongman events include the farmer's walk, yoke carry, log press, sandbag carry and tyre flip.
 > evidence: Evidence: systematic review
-> A systematic review of 11 studies on strongman exercises concluded that they are likely to be useful to strength and conditioning coaches and to people in manual and military work. {hindle2019}
+> A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger. {hindle2019}
 Carries suit almost any programme: they train grip, the trunk and whole-body work. This is Levlofit guidance: add one or two carry sets at the end of a session, and learn heavy implements such as stones and logs with a coach.
 
 ## Conditioning for your sport

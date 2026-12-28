@@ -53,6 +53,7 @@ import 'supplement_guide.dart';
 import 'swaps.dart';
 import 'tab_names.dart' show newTabNames;
 import 'theme.dart';
+import 'training_evidence.dart';
 import 'tools.dart';
 import 'update_check.dart';
 import 'weekly_report.dart';
@@ -103,7 +104,7 @@ typedef _Data = ({
 });
 
 /// Every page of the shell. The shell swaps the body; the bar stays the same everywhere.
-enum _Tab { home, more, workout, coach, hybrid, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile, talks }
+enum _Tab { home, more, workout, coach, hybrid, evidence, protocol, diet, hydration, habits, calendar, progress, foods, foodDiary, bmi, handbook, library, glossary, reminders, settings, profile, talks }
 
 /// A back arrow on every page that is not on the bottom bar; the bar's own tabs need none.
 class _ShellMenu extends StatelessWidget {
@@ -739,6 +740,7 @@ class _DashboardState extends State<Dashboard> {
         ),
       _Tab.handbook => const HandbookScreen(leading: _ShellMenu()),
       _Tab.library => const ExerciseLibraryScreen(leading: _ShellMenu()),
+      _Tab.evidence => const EvidenceScreen(),
       _ => _withData((d) => switch (_tab) {
             _Tab.workout => _WorkoutScreen(
                 data: d,
@@ -747,6 +749,7 @@ class _DashboardState extends State<Dashboard> {
                 goalByDay: _goalByDay,
                 onEditGoals: () => _editGoals(context, d.plan),
                 onOpenHybrid: () => _open(_Tab.hybrid),
+                onOpenEvidence: () => _open(_Tab.evidence),
                 onToggleToday: _toggleToday,
                 onPlanChanged: () => setState(() { _data = _load(); }),
               ),

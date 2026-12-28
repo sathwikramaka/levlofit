@@ -63,6 +63,7 @@ class _MoreScreen extends StatelessWidget {
       ]),
       group('Training', [
         row('Hybrid training', 'Strength and running in one week', _Tab.hybrid),
+        row('The research behind your training', 'Every rule, and how sure it is', _Tab.evidence),
         row('Calendar', 'Every day you have logged', _Tab.calendar),
         row('Habits', 'Small things, ticked by the day', _Tab.habits),
       ]),
@@ -348,7 +349,7 @@ class _HybridCard extends StatelessWidget {
         container: true,
         label: 'Strength and running this week. Strength ${b.strengthDone} of ${b.strengthPlanned}. Running $run.',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Strength + running', style: monoLabel(context)),
+          Text('Hybrid training', style: monoLabel(context)),
           const SizedBox(height: 8),
           Text('Strength: ${b.strengthDone} of ${b.strengthPlanned} sessions', style: t.titleMedium),
           const SizedBox(height: 2),
@@ -365,11 +366,12 @@ class _HybridCard extends StatelessWidget {
 }
 
 class _WorkoutScreen extends StatefulWidget {
-  const _WorkoutScreen({required this.data, required this.logged, this.minutes = const {}, this.goalByDay = const {}, this.onOpenHybrid, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
+  const _WorkoutScreen({required this.data, required this.logged, this.minutes = const {}, this.goalByDay = const {}, this.onOpenHybrid, this.onOpenEvidence, required this.onEditGoals, required this.onToggleToday, required this.onPlanChanged});
   final _Data data;
   final Set<DateTime> logged;
   final Map<DateTime, int> minutes; // minutes trained per logged day, when known
   final Map<DateTime, String> goalByDay; // the goal each logged day was trained for
+  final VoidCallback? onOpenEvidence;
   final VoidCallback? onOpenHybrid; // the Hybrid training section
   final VoidCallback onEditGoals;
   final Future<bool> Function(String goal, int? minutes) onToggleToday;
@@ -392,7 +394,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
   }
 
   /// The session of day [i] (0 = Monday) with its moves and what joins it, or null on a rest day.
-  ({_Json goal, String name, int level, List<String> ids, List<AddOnBlock> blocks})? _session(int i, WeekPlan week) {
+  ({_Json goal, String name, int level, List<String> ids, Map<String, List<String>> serves, List<AddOnBlock> blocks})? _session(int i, WeekPlan week) {
     final data = widget.data;
     final s = _sessionOn(data, week, i + 1, data.moves);
     if (s == null) return null;
@@ -401,6 +403,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       name: (s.goal['name'] ?? s.goal['goal']) as String,
       level: s.goal['startLevel'] as int,
       ids: s.ids,
+      serves: s.serves,
       blocks: s.own ? const [] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), s.ids),
     );
   }
@@ -444,6 +447,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               nextRun: isToday ? (rpe, notes) => _nextRun(data, week, today, rpe, notes) : null,
               title: s.name,
               ids: s.ids,
+              serves: s.serves,
               level: s.level,
               blocks: s.blocks,
               done: done,
@@ -518,7 +522,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
-          SessionPlanList(reps: _repsFor(data), run: _runOf(data, s.goal, today), ids: s.ids, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
+          SessionPlanList(reps: _repsFor(data), run: _runOf(data, s.goal, today), ids: s.ids, serves: s.serves, level: s.level, kind: kind, tier: data.tier, kit: kitOf(data.profile), injury: injury, lighter: light),
           for (final b in s.blocks.where((b) => !lead.contains(b))) block(b),
           const SizedBox(height: 8),
         ],
@@ -532,16 +536,27 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           const SizedBox(height: 8),
           _LinkRow(title: 'Hybrid training', detail: 'Strength and running in one week', onTap: widget.onOpenHybrid!),
         ],
+        if (widget.onOpenEvidence case final open?) _LinkRow(title: 'The research behind your training', detail: 'Every rule, and how sure it is', onTap: open),
         const SizedBox(height: 22),
         // A Wrap, so at large text on a narrow phone the button drops under the heading instead of overflowing.
         Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Semantics(header: true, child: Text('Your goals', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
           LevelLink('Edit goals', onPressed: widget.onEditGoals),
         ]),
+        if (bodyGoalLine(plan) case final line?) Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text(line, style: t.bodyMedium)),
+        if (separateGoals(plan))
+          OldTargetCard(
+            why: 'I can now train your strength goals together in the same sessions: one base first, then each goal at your level. Update your plan to start. Your answers stay as they are; your training days and food targets can change with it.',
+            onUpdate: () async {
+              await supabase.functions.invoke('generate-plan');
+              widget.onPlanChanged();
+            },
+          ),
         for (final (i, g) in goals.indexed)
           _GoalCard(
             goal: g,
             primary: i == 0,
+            inside: goals.where((x) => x['goal'] == g['within']).map((x) => (x['name'] ?? x['goal']) as String).firstOrNull,
             levelRow: data.levels[g['goal']],
             assessed: data.assessed.contains(g['goal']),
             onOpen: data.levels[g['goal']] == null ? null : () => _showLevel(context, (g['name'] ?? g['goal']) as String, data.levels[g['goal']]!),
@@ -602,18 +617,19 @@ class _LinkRow extends StatelessWidget {
 /// The week as text for Levlofit AI: each day's session as the Workout tab shows it (moves, sets, reps, rest, target
 /// muscles, warm-up), rest days, moved sessions and add-on blocks. The same rules as the tab; built on the phone.
 /// The session of weekday [day] (1 = Monday) with its moves: the plan's own day after [moves], or a rest day's add-on.
-({_Json goal, List<String> ids, bool own})? _sessionOn(_Data data, WeekPlan week, int day, List<(int, int)> moves) {
+({_Json goal, List<String> ids, Map<String, List<String>> serves, bool own})? _sessionOn(_Data data, WeekPlan week, int day, List<(int, int)> moves) {
   final src = sessionDayFor(day, week.days.keys.toSet(), moves);
   if (src == null) {
     if (moves.any((m) => m.$1 == day) || week.days[day] != null) return null;
     final own = week.addOns.where((a) => a.day == day).firstOrNull;
     if (own == null) return null;
     final block = blocksFor(week, day, data.tier, kitOf(data.profile), const []).first;
-    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: block.ids, own: true);
+    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: block.ids, serves: const {}, own: true);
   }
   final g = week.days[src]!;
   final nth = [for (var d = 1; d < src; d++) if (week.days[d]?['goal'] == g['goal']) d].length;
-  return (goal: g, ids: sessionIds(g['kind'] as String? ?? 'strength', data.tier, g['startLevel'] as int, nth, goal: g['goal'] as String?, kit: kitOf(data.profile)), own: false);
+  final (:ids, :serves) = sharedSession(g, data.tier, nth, kit: kitOf(data.profile));
+  return (goal: g, ids: ids, serves: serves, own: false);
 }
 
 /// The moves that aim for other reps than 8 to 12 in this plan (session.dart planReps). Heavy sets of few reps wait on a doctor's
@@ -653,7 +669,7 @@ int? Function(_Json session, int nth) _estimatorOf(_Data data) {
   if ((((data.plan['schedule'] as Map?)?['preferredDays'] as List?) ?? const []).isEmpty) return base;
   return (s, nth) => _runOf(data, s, today) == null
       ? base(s, nth)
-      : _dayMinutes(data, s, sessionIds(s['kind'] as String? ?? 'endurance', data.tier, s['startLevel'] as int? ?? 0, nth, goal: s['goal'] as String?, kit: kitOf(data.profile)), const [], today);
+      : _dayMinutes(data, s, sharedSession(s, data.tier, nth, kit: kitOf(data.profile)).ids, const [], today);
 }
 
 String _weekSheet(_Data data) {
@@ -684,7 +700,7 @@ String _weekSheet(_Data data) {
       out.add('$head: ${movedTo != null ? 'session moved to ${_days[movedTo - 1].toUpperCase()}' : 'rest day'}');
       continue;
     }
-    final (goal: g, :ids, :own) = session;
+    final (goal: g, :ids, :serves, :own) = session;
     final level = g['startLevel'] as int;
     final kind = g['kind'] as String? ?? 'strength';
     final shown = checkInjury(ids, injury).ids;
@@ -692,7 +708,7 @@ String _weekSheet(_Data data) {
     out.add('$head: ${g['name'] ?? g['goal']}, level $level${title == null ? '' : ' ($title)'}');
     out.add('  Warm-up: ${[for (final w in warmUpFor(kind: kind, level: level, gym: data.tier == Tier.gym, injury: injury, light: light)) '${w.move} ${w.dose}'].join('; ')}');
     for (final (n, id) in shown.indexed) {
-      out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today))}');
+      out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today))}${serves[id] == null ? '' : ' | ${servesLine(serves[id]!)}'}');
     }
     for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
       out.add('  Add-on: ${blockSummary(b)}${b.ids.isEmpty ? '' : ': ${[for (final id in b.ids) moveGuide[id]?.name ?? id].join(', ')}'}');
@@ -703,9 +719,10 @@ String _weekSheet(_Data data) {
 
 /// One goal: where you stand on the ladder, whether it trains now or waits, and the level check.
 class _GoalCard extends StatelessWidget {
-  const _GoalCard({required this.goal, required this.primary, required this.levelRow, required this.assessed, required this.onOpen, required this.onCheck});
+  const _GoalCard({required this.goal, required this.primary, this.inside, required this.levelRow, required this.assessed, required this.onOpen, required this.onCheck});
   final _Json goal;
   final bool primary, assessed;
+  final String? inside; // trained in this goal's sessions
   final _Json? levelRow;
   final VoidCallback? onOpen, onCheck;
 
@@ -731,7 +748,7 @@ class _GoalCard extends StatelessWidget {
                   Text(
                     queued
                         ? 'Waiting. Unlocks when ${goal['unlockWhen']}'
-                        : ['${primary ? 'Main goal' : 'Also training'}, ${often == 0 ? '20 minutes more' : often == 1 ? 'once a week' : '$often times a week'}', if (levelRow != null) levelRow!['title'] as String].join('. '),
+                        : ['${primary ? 'Main goal' : 'Also training'}, ${inside != null ? 'in the same sessions as $inside' : often == 0 ? '20 minutes more' : often == 1 ? 'once a week' : '$often times a week'}', if (levelRow != null) levelRow!['title'] as String].join('. '),
                     style: muted,
                   ),
                   if (!queued) ...[
@@ -812,7 +829,7 @@ class _Roadmap extends StatelessWidget {
                 ),
               ]),
             ),
-          Text('Built by Levlofit coaching rules from the curriculum level checks. No AI writes your training.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          Text('Built on published research, and on our own careful choices where it gives no number. No AI writes your training.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
         ],
       ),
     );

@@ -90,15 +90,14 @@ test('weight falling while the plan holds or adds it: eat the plan, then a docto
   for (const goal of ['maintain', 'gain']) assert.match(answer('weekly_review', f({ weightGoal: goal, weights: scale(70, -1.4) }), {}).r.note, /see a doctor/);
 });
 
-test('a lighter week: after 8 weeks at Level 2 and above, or 6 hard ones; seven lighter days, then not again soon', () => {
+test('a lighter week: only when tired, after 6 weeks in a row; seven lighter days, then not again soon', () => {
   const long = f({ workouts: train(every(-60, 3)) });
-  assert.equal(reviewOffer({ ...long, plansDeload: true }, false)?.id, 'lighter_week');
-  assert.equal(reviewOffer(long, false), null, 'a beginner who feels fine carries on');
+  assert.equal(reviewOffer(long, false), null, 'someone who feels fine carries on, whatever the calendar says (Coleman 2024, Pancar 2026)');
   const hard = f({ workouts: train(every(-44, 3), 9) });
   const { e, r } = answer('weekly_review', hard, { adjust: 'lighter_week' });
   assert.ok(e.lighterWeek && !e.rebuild && /all of them light/.test(r.note));
   assert.equal(reviewOffer({ ...hard, past: [done('weekly_review', 14, { offered: 'lighter_week', adjust: 'keep' })] }, false), null);
-  assert.equal(reviewOffer({ ...long, plansDeload: true, past: [done('weekly_review', 28, { offered: 'lighter_week', adjust: 'lighter_week' })] }, false), null, 'the count starts again');
+  assert.equal(reviewOffer({ ...f({ workouts: train(every(-60, 3), 9) }), past: [done('weekly_review', 28, { offered: 'lighter_week', adjust: 'lighter_week' })] }, false), null, 'the count starts again');
 });
 
 test('hunger: food advice first, more food the second week', () => {

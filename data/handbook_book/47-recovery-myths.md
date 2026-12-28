@@ -29,9 +29,9 @@ This chapter adds no new evidence. Each answer repeats a finding from this volum
 | Can I train if I am sore? | Generally yes, if your technique is normal. If it changes how you move, train something else. |
 | Do recovery gadgets work? | Some treatments reduce soreness. {wiecha2025} Better results are not established. |
 | Should I stretch every day? | Only for a specific limit, bodyweight-only training or a goal outside lifting. {alizadeh2023} |
-| Is it okay to take a week off? | Yes. Guidance on lighter weeks comes from expert agreement, not experiments. {bell2023} |
+| Is it okay to take a week off? | Yes. In one trial, a full week off in the middle of nine weeks cost no muscle. {coleman2024} |
 | How much water do I need? | No one number fits everyone. See [[hydration|Hydration and electrolytes]]. |
-| How long until a habit feels automatic? | Often about two months. {smith2024} |
+| How long until a habit feels automatic? | Often two to five months. {smith2024} |
 
 ## A quick guide
 | Situation | Reasonable response |

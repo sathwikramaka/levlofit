@@ -33,7 +33,7 @@ Strength training through a full range of motion improves flexibility about as m
 No. Supervised strength training with good technique is safe for children and teenagers and builds strength, bone and confidence. {faigenbaum2009} Injuries in young lifters mostly come from poor supervision and badly chosen loads, not lifting itself. Levlofit's plans are for adults 18 and over.
 
 ## Exercise and mood
-Exercise reduces symptoms of depression, with walking, jogging, yoga and strength training among the most effective options, and more vigorous exercise doing more. {noetel2024} It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts.
+Exercise can ease symptoms of depression. In a large review, walking, jogging, yoga and strength training did well, and more vigorous exercise did more, though its authors have low confidence in the evidence. {noetel2024} It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts.
 
 ## Soreness
 Soreness means you did something new, not that you trained well. It fades as your body adapts, so no soreness after a few weeks is normal. You can train a sore muscle after a good warm-up; it often feels better once you move. See [[muscle-soreness|Muscle soreness]].

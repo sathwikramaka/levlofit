@@ -1208,6 +1208,7 @@ function planCard(plan: Json, withFood: boolean): Json {
       sessionsPerWeek: g.sessionsPerWeek,
       addOnBlocksPerWeek: g.addOnBlocksPerWeek,
       unlockWhen: g.unlockWhen,
+      ...(g.within ? { trainedInsideSessionsOf: ((plan.goals ?? []) as Json[]).find((x) => x.goal === g.within)?.name ?? g.within } : {}),
       // Engine 3.7: the session dose at this level, from the plan generator data; quote it, never invent another.
       ...(g.dose ? { dose: { sets: (g.dose as Json).setsPerExercise, reps: (g.dose as Json).reps, repsInReserve: (g.dose as Json).repsInReserve, restSeconds: (g.dose as Json).restSeconds } } : {}),
     })),

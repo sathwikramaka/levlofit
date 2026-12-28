@@ -17,7 +17,7 @@ Map<String, dynamic> _plan({Map<String, dynamic>? change}) => {
       'timeline': {
         'weightChange': change,
         'expectations': [
-          {'id': 'habit', 'text': 'Training starts to feel automatic after about two months for most people, though it ranges widely.'},
+          {'id': 'habit', 'text': 'Training often takes two to five months to feel automatic, and people differ a lot.'},
         ],
       },
       'roadmap': {
@@ -49,7 +49,7 @@ void main() {
     expect(find.text('Tuesday'), findsNothing);
     expect(find.text('General fitness, 30 min'), findsNWidgets(3));
     expect(find.textContaining('about 0.3 to 0.7 kg down a week'), findsOneWidget);
-    expect(find.textContaining('about two months'), findsOneWidget);
+    expect(find.textContaining('two to five months'), findsOneWidget);
     expect(find.text('You move on when: you can do 3 sets of 10.'), findsOneWidget);
   });
 
@@ -75,6 +75,9 @@ void main() {
       expect(canDoMove(id, Tier.none, const {}), isTrue, reason: id);
     }
     expect(canDoMove('BJ0Hz5L', Tier.home, null), isTrue, reason: 'dumbbell row at home');
+    for (final id in ['qPEzJjA', 'kont8Ut']) {
+      expect([canDoMove(id, Tier.home, null), canDoMove(id, Tier.home, {Kit.dumbbells}), canDoMove(id, Tier.none, const {})], [true, true, false], reason: 'the carry and the triceps extension need dumbbells only');
+    }
     expect(canDoMove('fUBheHs', Tier.home, null), isFalse, reason: 'cable row at home');
     expect(canDoMove('SpYC0Kp', Tier.home, {Kit.dumbbells}), isFalse, reason: 'bench press without a bench');
   });

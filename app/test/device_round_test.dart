@@ -5,7 +5,7 @@ import 'package:levlo/session.dart';
 void main() {
   test('a single set reads "1 set", not "1 sets"', () {
     expect(doseFor('qXTaZnJ', 0, lighter: true), '1 set × 8–12 reps, 3 or more left in the tank');
-    expect(doseFor('qXTaZnJ', 1), '2 sets × 8–12 reps, 1–3 left in the tank');
+    expect(doseFor('qXTaZnJ', 1), '2 sets × 8–12 reps, 2–3 left in the tank');
   });
 
   test('the preview strip shows the lighter dose the session will ask for under a medical hold', () {

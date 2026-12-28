@@ -355,7 +355,7 @@ class _HabitsScreenState extends State<_HabitsScreen> {
 
     return _Page(
       title: 'Habits',
-      subtitle: 'Habits take about two months to feel automatic, and one missed day does not undo them (Lally 2010).',
+      subtitle: 'Habits often take two to five months to feel automatic (Singh 2024), and one missed day does not undo them (Lally 2010).',
       children: [
         Text(doneToday == habits.length ? 'All ${habits.length} today. Well done.' : doneToday == 0 ? 'Tick them off as you go.' : '$doneToday of ${habits.length} today', style: t.titleLarge),
         const SizedBox(height: 8),
@@ -2059,7 +2059,7 @@ const _glossary = [
   ('Compound lift', 'A move using several joints at once, like a squat, deadlift, press or row.'),
   ('Deload', 'A lighter week that lets fatigue fall so progress can continue.'),
   ('Double progression', 'Add reps at the same weight until every set reaches the top of the range, then add weight and start again.'),
-  ('Foundation phase', 'Training only your main goal and full-body basics until they are solid, before adding other goals. A strength main goal keeps one easy run a week if Running is one of your goals.'),
+  ('Foundation phase', 'Full-body basics until they are solid. Strength goals share this one base in the same sessions, and from Level 2 each goes on at its own level. Running keeps its own easy runs beside it.'),
   ('Hypertrophy', 'Muscle growth.'),
   ('kcal', 'Kilocalorie, the unit of food energy on labels and in your plan.'),
   ('Level', 'Where you stand on the Levlofit ladder for a goal, from 0 to 5. You move up by passing its check.'),

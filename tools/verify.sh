@@ -35,7 +35,7 @@ handbook4() {  # The 77-chapter Handbook book (data/handbook_book)
   step "handbook book: register --check" 'reviewed' python -X utf8 data/evidence/extract_claims.py --check --builder data/handbook_book/build.py --claims data/handbook_book/claims_register.csv --sources data/handbook_book/sources_register.csv --passages supabase/functions/_shared/handbook-book-passages.json
 }
 functions() {
-  step "functions: node tests" '^# pass' node --test $F/_shared/plan-engine.test.ts $F/_shared/llm.test.ts $F/_shared/body-check.test.ts $F/_shared/handbook.test.ts $F/_shared/research-assess.test.ts $F/_shared/rate.test.ts $F/_shared/checkins.test.ts $F/_shared/reviews.test.ts $F/_shared/websearch.test.ts $F/_shared/moments.test.ts $F/_shared/day-plan.test.ts \
+  step "functions: node tests" '^# pass' node --test $F/_shared/plan-engine.test.ts $F/_shared/llm.test.ts $F/_shared/body-check.test.ts $F/_shared/handbook.test.ts $F/_shared/research-assess.test.ts $F/_shared/rate.test.ts $F/_shared/checkins.test.ts $F/_shared/reviews.test.ts $F/_shared/websearch.test.ts $F/_shared/moments.test.ts $F/_shared/day-plan.test.ts $F/_shared/daily-limits.test.ts $F/_shared/run-plan.test.ts $F/_shared/site-answers.test.ts \
     $F/coach-chat/coach-chat.test.ts $F/delete-account/delete-account.test.ts $F/send-feedback/send-feedback.test.ts $F/generate-plan/generate-plan.test.ts $F/_eval/eval.test.ts $F/_eval/history.test.ts $F/_eval/bank-off.test.ts tools/release_docs.test.mjs tools/next_version.test.mjs
   step "functions: offline eval" '^strict:' node $F/_eval/run.ts
   step "functions: strict tsc" '.' bash -c "website/node_modules/.bin/tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler \

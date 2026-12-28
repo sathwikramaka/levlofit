@@ -17,7 +17,12 @@ class _DietScreen extends StatefulWidget {
 /// For a plan whose protein target comes from the older rule and is out of reach for their food: one tap builds it again from
 /// the same answers. Without it every day would say that it misses the target.
 class OldTargetCard extends StatefulWidget {
-  const OldTargetCard({super.key, required this.onUpdate});
+  const OldTargetCard({
+    super.key,
+    required this.onUpdate,
+    this.why = 'Your protein target comes from an older rule and asks for more than your food can bring. Update your plan and your meals can reach it. Your answers stay as they are.',
+  });
+  final String why;
   final Future<void> Function() onUpdate;
 
   @override
@@ -44,7 +49,7 @@ class _OldTargetCardState extends State<OldTargetCard> {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Your protein target comes from an older rule and asks for more than your food can bring. Update your plan and your meals can reach it. Your answers stay as they are.', style: Theme.of(context).textTheme.bodyMedium),
+          Text(widget.why, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 10),
           OutlinedButton(onPressed: _busy ? null : _update, child: Text(_busy ? 'Updating' : 'Update my plan')),
           if (_failed) ...[

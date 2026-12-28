@@ -219,8 +219,9 @@ class _HybridScreen extends StatelessWidget {
 
 /// A group of rules in one card, each with its evidence tag, a plain sentence or two and the sources it rests on.
 class _RuleList extends StatelessWidget {
-  const _RuleList({required this.rules});
+  const _RuleList({required this.rules, this.citations = hybridCitations});
   final List<HybridRule> rules;
+  final Map<String, Citation> citations;
 
   @override
   Widget build(BuildContext context) {
@@ -241,10 +242,47 @@ class _RuleList extends StatelessWidget {
           Text(r.body, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
           if (r.refs.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(hybridRefLine(r), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            Text(hybridRefLine(r, citations), style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           ],
         ],
       ]),
+    );
+  }
+}
+
+/// Every training rule the app follows, how well it is proven and where it comes from (training_evidence.dart).
+class EvidenceScreen extends StatelessWidget {
+  const EvidenceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
+    return _Page(
+      title: 'The research behind your training',
+      bar: 'Research',
+      subtitle: 'What we follow, and how sure it is.',
+      children: [
+        for (final (title, rules) in trainingEvidence) ...[
+          const SizedBox(height: 24),
+          Text(title, style: monoLabel(context)),
+          const SizedBox(height: 10),
+          _RuleList(rules: rules, citations: trainingCitations),
+        ],
+        const SizedBox(height: 20),
+        Text(trainingEvidenceNote, style: muted),
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text('Sources', style: monoLabel(context)),
+            childrenPadding: const EdgeInsets.only(bottom: 16),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final s in trainingSourceList()) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(s, style: muted))],
+          ),
+        ),
+      ],
     );
   }
 }

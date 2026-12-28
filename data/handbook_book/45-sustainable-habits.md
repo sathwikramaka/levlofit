@@ -7,22 +7,23 @@ Habit formation has been measured, and the findings are less tidy than the popul
 
 ## How long it takes
 > evidence: Evidence: moderate, with results that vary a lot
-> A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. {smith2024}
+> A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 91 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}
 > Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11. {smith2024}
 > Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}
-You may have heard "21 days". These results point to much longer. Two months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.
+You may have heard "21 days". These results point to much longer. Two to five months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.
 
 ## What seems to help
 These findings come from the same review, on a thin base.
 | Factor | Finding |
-| Time of day | Morning practice generally gave stronger habits. {smith2024} |
+| Time of day | Morning beat evening in one study of a daily stretch. {smith2024} |
 | Who chooses | Self-selected habits generally gave stronger habits. {smith2024} |
+| Set-up | A fixed time and place, laying things out beforehand and enjoying the habit went with stronger habits. {smith2024} |
 > tip: Pick your own habit
-> Choose the habit you would actually keep. Attach it to something already steady in your day, and do it in the morning if that works for you. Give it a couple of months before adding another.
+> Choose the habit you would actually keep. Attach it to something already steady in your day, and do it at a time you can keep. Give it at least two months before adding another.
 
 ## Do habit programmes work?
 > evidence: Evidence: moderate, with a small effect
-> Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies. {ma2023}
+> Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48), more in the first 12 weeks (0.40) than later (0.17). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies. {ma2023}
 Deliberate habit work helps, by a modest amount. Be sceptical of anyone promising a system that transforms your consistency.
 Problem solving is simple: work out what usually stops you, and decide in advance what you will do when it happens.
 
@@ -48,7 +49,7 @@ This is a menu, not a schedule, since self-selected habits did better. {smith202
 Self-monitoring was among the methods used in these programmes, though its own effect could not be isolated. {ma2023} A checklist is reasonable, but unproven by itself. Track a few things you chose, and review them weekly. Your Levlofit habit list is enough for this.
 
 ## Common mistakes
-- **Expecting automatic behaviour in three weeks.** It often takes about two months or longer.
+- **Expecting automatic behaviour in three weeks.** It often takes two to five months.
 - **Following someone else's habit plan.** Self-selected habits did better.
 - **Starting several habits at once.** You may conclude you lack discipline when none stick.
 - **Treating one missed day as failure.**
@@ -58,6 +59,6 @@ Self-monitoring was among the methods used in these programmes, though its own e
 ## Key takeaways
 - Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.
 - Habit programmes work, by a modest amount.
-- Choose your own habit, attach it to a steady cue, and give it about two months.
+- Choose your own habit, attach it to a steady cue, and give it two to five months.
 - Plan for what usually stops you.
 - One missed session does not undo the process.

@@ -49,7 +49,7 @@ void main() {
   testWidgets('the first question asks for a name, and Continue waits for one (spaces do not count)', (tester) async {
     await open(tester);
     expect(find.text('What should I call you?'), findsOneWidget);
-    expect(find.text('About you, 1 of about 11'), findsOneWidget);
+    expect(find.text('About you, 1 of about 12'), findsOneWidget);
     await asks(tester, 'your name');
     await tester.enterText(find.byType(TextField).first, '    ');
     await tester.pump();
@@ -65,15 +65,24 @@ void main() {
     await tester.pump();
     await tester.tap(cont());
     await tester.pump(const Duration(milliseconds: 600));
-    await catalogueFailed(tester);
     expect(find.textContaining('Good to meet you, Asha.'), findsOneWidget);
-    expect(find.text('About you, 2 of about 11'), findsOneWidget);
-    expect(find.text('Could not load the list of sports. Check your connection.'), findsOneWidget);
-    await asks(tester, 'your main goal');
+    expect(find.text('About you, 2 of about 12'), findsOneWidget);
+    await asks(tester, 'what you want for your body');
+    await tester.tap(find.widgetWithText(ChoiceTile, 'Lose fat'));
+    await tester.pump();
+    await tester.tap(cont());
+    await tester.pump(const Duration(milliseconds: 600));
+    await catalogueFailed(tester);
+    const offline = 'Could not load the training styles. Check your connection, or skip: you can add them later.';
+    expect(find.text(offline), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Skip'), findsOneWidget, reason: 'the styles are optional');
     await tester.tap(find.text('Try again'));
     await tester.pump();
     await catalogueFailed(tester);
-    expect(find.text('Could not load the list of sports. Check your connection.'), findsOneWidget, reason: 'still offline, still honest');
+    expect(find.text(offline), findsOneWidget, reason: 'still offline, still honest');
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.widget<ChoiceTile>(find.widgetWithText(ChoiceTile, 'Lose fat')).selected, isTrue);
     await tester.tap(find.byTooltip('Back'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('What should I call you?'), findsOneWidget);
@@ -83,11 +92,17 @@ void main() {
 
   for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
-      testWidgets('both questions at 320 dp and ${scale}x text, ${dark ? 'dark' : 'light'}: nothing overflows and Continue is reachable', (tester) async {
+      testWidgets('the first questions at 320 dp and ${scale}x text, ${dark ? 'dark' : 'light'}: nothing overflows and Continue is reachable', (tester) async {
         await open(tester, scale: scale, dark: dark, dp: const Size(320, 640));
         expect(tester.takeException(), isNull, reason: 'name step');
         expect(cont(), findsOneWidget);
         await tester.enterText(find.byType(TextField).first, 'Asha');
+        await tester.pump();
+        await tester.tap(cont());
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.scrollUntilVisible(find.widgetWithText(ChoiceTile, 'Lose fat'), 100, scrollable: find.byType(Scrollable).first);
+        await tester.pump();
+        await tester.tap(find.widgetWithText(ChoiceTile, 'Lose fat'));
         await tester.pump();
         await tester.tap(cont());
         await tester.pump(const Duration(milliseconds: 600));
@@ -98,7 +113,7 @@ void main() {
         await tester.scrollUntilVisible(find.text('Try again'), 300, scrollable: find.byType(Scrollable).first, maxScrolls: 20);
         expect(tester.takeException(), isNull, reason: 'after scrolling');
         expect(find.text('Try again'), findsOneWidget);
-        expect(cont(), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Skip'), findsOneWidget);
       });
     }
   }

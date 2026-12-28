@@ -9,7 +9,7 @@ const _before = {
   'strength/gym/A': ['qXTaZnJ', 'EIeI8Vf', 'fUBheHs', 'wQ2c4XD', 'iny3m5y'],
   'strength/gym/B': ['ila4NZS', 'znQUdHY', 'RVwzP10', 'RRWFUcw', 'qPEzJjA'],
   'strength/home/A': ['yn8yg1r', 'SpYC0Kp', 'BJ0Hz5L', 'rR0LJzx', 'iny3m5y'],
-  'strength/home/B': ['aXtJhlg', 'A6wtbuL', 'I4hDWkc', 'qPEzJjA', 'RKjH6Lt'],
+  'strength/home/B': ['aXtJhlg', 'A6wtbuL', 'BJ0Hz5L', 'I4hDWkc', 'RKjH6Lt'], // a dumbbell row for the carry since 2026-12-28
   'strength/none/A': ['QChZi3x', 'I4hDWkc', 'bZGHsAZ', 'u0cNiij', 'iny3m5y'],
   'strength/none/B': ['9E25EOx', 'B1EVP9F', 'wd4ds3s', 'IZVHb27', 'RKjH6Lt'],
   'skill/basics': ['bZGHsAZ', 'B1EVP9F', '9RT8oQW', 'QChZi3x', 'iny3m5y'],
@@ -34,17 +34,24 @@ List<String> _expectedBefore(String kind, Tier tier, int level, int index, Strin
   };
 }
 
+// Level 3 and up with no kit (2026-12-28): there is no weight to add, so the moves are the next harder versions, none that needs a bar.
+const _harder = [
+  ['9E25EOx', 'i5cEhka', 'bZGHsAZ', 'rmEukuS', 'iny3m5y'], // split squat, decline push-up, inverted row, one-leg bridge, dead bug
+  ['9E25EOx', 'I4hDWkc', 'bZGHsAZ', 'IZVHb27', 'RKjH6Lt'], // split squat, push-up, inverted row, lunge, side bridge
+];
+
 const _kinds = ['strength', 'skill', 'endurance', 'hybrid', 'mobility'];
 
 void main() {
   group('backward compatibility', () {
-    test('with no kit information, every session is exactly what it was before', () {
+    test('with no kit information, every session is what it was before; without equipment the moves get harder from Level 3', () {
       for (final kind in _kinds) {
         for (final tier in Tier.values) {
           for (var level = 0; level <= 5; level++) {
             for (var index = 0; index < 4; index++) {
               for (final goal in [null, 'yoga', 'strength']) {
-                final want = _expectedBefore(kind, tier, level, index, goal);
+                final up = tier == Tier.none && level >= 3 && kind == 'strength' && goal != 'yoga';
+                final want = up ? _harder[index % 2] : _expectedBefore(kind, tier, level, index, goal);
                 final why = '$kind/${tier.name}/L$level/#$index/$goal';
                 expect(sessionIds(kind, tier, level, index, goal: goal), want, reason: why);
                 expect(sessionIds(kind, tier, level, index, goal: goal, kit: null), want, reason: why);

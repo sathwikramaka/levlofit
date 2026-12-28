@@ -8,7 +8,7 @@ summary: Where the evidence disagrees with the usual story.
 ## Posture and back pain
 > evidence: Evidence: no consensus on cause
 > A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work. {swain2020}
-> Its conclusion: "Despite the availability of many reviews, there is no consensus regarding causality of physical exposure to LBP. Association has been documented but does not provide a causal explanation for LBP." {swain2020}
+> Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause. {swain2020}
 This does not say posture never matters, and it is no recommendation to slouch. It says the confident story, where bad posture causes your pain and fixing it cures your pain, is not established.
 
 ## Forward head posture and neck pain
@@ -31,7 +31,7 @@ The missing link in adolescents is interesting. If this posture simply caused ne
 | Train your upper back | It is a major muscle group that responds to training. |
 | Move regularly during long sitting | Reasonable and low-cost, for comfort and activity. |
 | Use a workstation you find comfortable | Comfort is reason enough. |
-| Stretch your chest and front shoulders, if you like | It can improve range over months. {ingram2025} Loaded full-range training also does this. {alizadeh2023} |
+| Stretch your chest and front shoulders, if you like | Regular stretching improves range. {konrad2024} Loaded full-range training also does this. {alizadeh2023} |
 | Train your trunk and hips | Ordinary training reasons. |
 | Change position through the day | Since no single correct posture is established here, moving around is a reasonable default. |
 > tip: The short version

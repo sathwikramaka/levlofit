@@ -17,6 +17,7 @@
   "bosquet2007": "Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39(8):1358-1365. doi:10.1249/mss.0b013e31806010e0",
   "burke2025": "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
   "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
+  "coleman2024": "Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777",
   "colenso2023": "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542",
   "craven2022": "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y",
   "cruzjentoft2019": "Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169",
@@ -85,6 +86,7 @@
   "noetel2024": "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
   "paluch2022": "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
+  "pancar2026": "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5",
   "pate1993": "Pate RR et al. Validity of field tests of upper body muscular strength. Res Q Exerc Sport 1993;64(1):17-24. doi:10.1080/02701367.1993.10608774",
   "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
   "petre2021": "Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and meta-analysis. Sports Med 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9",
@@ -108,7 +110,7 @@
   "sherrington2019": "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
   "shin2021": "Shin S. Meta-analysis of the effect of yoga practice on physical fitness in the elderly. Int J Environ Res Public Health 2021;18(21):11663. doi:10.3390/ijerph182111663",
   "shojaa2020": "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652",
-  "smith2024": "Smith AE et al. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+  "smith2024": "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
   "sodal2023": "Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open 2023;9:66. doi:10.1186/s40798-023-00620-5",
   "soy2021": "Reed KE et al. Neither soy nor isoflavone intake affects male reproductive hormones: an expanded and updated meta-analysis of clinical studies. Reprod Toxicol 2021;100:60-67.",
   "stoggl2015": "Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295. doi:10.3389/fphys.2015.00295",
@@ -3335,7 +3337,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "rows",
-   "text": "Claimed benefit | Grade | What is supported. Claimed benefit: Better performance today; Grade: Moderate; What is supported: Dynamic stretching improves jumping and sprinting compared with no warm-up. This is the benefit to rely on.. Claimed benefit: Faster force; Grade: Emerging; What is supported: Warmer muscle produces force faster, without raising maximal force.. Claimed benefit: More range today; Grade: Moderate; What is supported: A single session of static stretching reduces stiffness.. Claimed benefit: Feeling ready; Grade: Practical; What is supported: A real benefit that research has not settled. Use it if it helps.. Claimed benefit: Less injury; Grade: Not settled; What is supported: Do not treat this as your reason to warm up. See below.",
+   "text": "Claimed benefit | Grade | What is supported. Claimed benefit: Better performance today; Grade: Moderate; What is supported: Dynamic stretching improves jumping and sprinting compared with no warm-up. This is the benefit to rely on.. Claimed benefit: Faster force; Grade: Emerging; What is supported: Warmer muscle produces force faster, without raising maximal force.. Claimed benefit: More range today; Grade: Emerging; What is supported: One session of firm static stretching makes a muscle a little less stiff for a while, on low-certainty evidence.. Claimed benefit: Feeling ready; Grade: Practical; What is supported: A real benefit that research has not settled. Use it if it helps.. Claimed benefit: Less injury; Grade: Not settled; What is supported: Do not treat this as your reason to warm up. See below.",
    "sources": [
     "ingram2025",
     "li2023",
@@ -3367,7 +3369,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "note",
-   "text": "Injury risk. \"Warm up so you do not get injured\" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.. The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Most of those people were athletes, so applying this to gym training is a reasonable step, not a tested one.",
+   "text": "Injury risk. \"Warm up so you do not get injured\" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.. The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Five of the six trials were in footballers and one was in soldiers, so applying this to gym training is a reasonable step, not a tested one.",
    "sources": [
     "lauersen2018"
    ],
@@ -3663,7 +3665,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching.. Regular stretching builds range, and in one review its volume, intensity and frequency did not play a significant role in how much.. Strength training through a full range gave range of motion gains similar to stretching.",
+   "text": "Evidence: moderate. A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low.. A review of 77 studies found that regular stretching builds range. Held stretches, and tensing before stretching, did more than swinging ones. More minutes, more days or stretching into pain made no clear difference.. Strength training through a full range gave range of motion gains similar to stretching.",
    "sources": [
     "afonso2021",
     "ingram2025",
@@ -3680,7 +3682,7 @@
     "afonso2021"
    ],
    "evidence": "partly_checked",
-   "clinicalReview": false,
+   "clinicalReview": true,
    "claimIds": [
     "warmup-mobility:b24:title",
     "warmup-mobility:b24:paras[0]",
@@ -4358,6 +4360,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4380,6 +4383,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4413,6 +4417,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4437,6 +4442,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4459,6 +4465,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4484,16 +4491,18 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "For muscle growth, training a muscle at least twice a week works better than once, when total sets are equal. For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. A split that hits each muscle only once a week (\"bro split\") wastes a beginner's fast recovery.",
+   "text": "For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once, but the larger, newer ones found no difference when total sets were equal. For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. A split that hits each muscle only once a week (\"bro split\") has to fit all its sets into one long session, which is hard to do well.",
    "sources": [
     "acsm2026",
     "grgic2018f",
+    "pelland2025",
     "schoenfeld2016f"
    ],
    "unknownSources": [],
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4516,6 +4525,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4538,6 +4548,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4566,6 +4577,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4588,6 +4600,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4612,6 +4625,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4639,6 +4653,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4661,6 +4676,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4683,6 +4699,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4708,6 +4725,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4730,6 +4748,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4756,6 +4775,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4782,6 +4802,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4804,6 +4825,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4830,6 +4852,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4852,6 +4875,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4878,6 +4902,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4900,6 +4925,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4928,6 +4954,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4950,6 +4977,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4976,6 +5004,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -4998,6 +5027,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5023,6 +5053,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5045,6 +5076,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5067,6 +5099,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5091,6 +5124,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5113,6 +5147,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5139,6 +5174,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5163,6 +5199,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5191,6 +5228,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5215,6 +5253,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5244,6 +5283,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5266,6 +5306,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5288,6 +5329,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5314,6 +5356,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5336,6 +5379,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -5358,6 +5402,7 @@
    "chapterSources": [
     "schoenfeld2016f",
     "acsm2026",
+    "pelland2025",
     "grgic2018f",
     "schoenfeld2017l",
     "refalo2023",
@@ -6202,7 +6247,7 @@
    "chapter": "push-sessions",
    "chapterTitle": "Building a push session",
    "blockType": "p",
-   "text": "Volume is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Reach about 10 if you can, then adjust based on recovery.",
+   "text": "Volume is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Fewer sets still build muscle. Reach about 10 if you can, then adjust based on recovery.",
    "sources": [
     "acsm2026",
     "pelland2025"
@@ -8431,7 +8476,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8444,19 +8491,25 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "note",
-   "text": "Evidence: insufficient that deloading is required. An international panel of strength and physique coaches calls deloading \"ubiquitous yet under-researched\", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. What follows is expert opinion and practical experience, not trial results.",
+   "text": "Evidence: insufficient that deloading is required. An international panel of strength and physique coaches calls deloading \"ubiquitous yet under-researched\", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. Most of what follows is expert opinion and practical experience, not trial results.. Two small trials have looked since. In 39 trained people, a full week off in the middle of nine weeks gave the same growth and possibly a little less strength.. In 19 beginners, two lighter weeks out of eight made no clear difference to size or to strength over ten repetitions, with 18% fewer sets. Neither trial tested a lighter week taken only when you are worn out.",
    "sources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "deload-week:b02:title",
-    "deload-week:b02:paras[0]"
+    "deload-week:b02:paras[0]",
+    "deload-week:b02:paras[1]",
+    "deload-week:b02:paras[2]"
    ]
   },
   {
@@ -8470,7 +8523,9 @@
    ],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "checked",
    "clinicalReview": false,
@@ -8487,7 +8542,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8500,13 +8557,17 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "rows",
-   "text": "Claim | Grade | Comment. Claim: Reduces fatigue; Grade: Practical; Comment: It follows from doing less.. Claim: Improves later performance; Grade: Insufficient; Comment: Coaches widely report it. Controlled trials are lacking.. Claim: Protects joints and tendons; Grade: Insufficient; Comment: Plausible, not established.. Claim: Reduces mental fatigue; Grade: Practical; Comment: A real, fair reason.. Claim: Needed to avoid overtraining; Grade: Insufficient; Comment: The authors leave this open.",
+   "text": "Claim | Grade | Comment. Claim: Reduces fatigue; Grade: Practical; Comment: It follows from doing less.. Claim: Improves later performance; Grade: Insufficient; Comment: Coaches widely report it. Two small trials did not find it.. Claim: Protects joints and tendons; Grade: Insufficient; Comment: Plausible, not established.. Claim: Reduces mental fatigue; Grade: Practical; Comment: A real, fair reason.. Claim: Needed to avoid overtraining; Grade: Insufficient; Comment: The authors leave this open.",
    "sources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -8528,7 +8589,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8547,7 +8610,9 @@
    ],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "checked",
    "clinicalReview": false,
@@ -8566,7 +8631,9 @@
    ],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -8583,7 +8650,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8604,7 +8673,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8623,7 +8694,9 @@
    ],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -8640,7 +8713,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8657,7 +8732,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8680,7 +8757,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8697,7 +8776,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8719,7 +8800,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8736,7 +8819,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -8753,7 +8838,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8770,7 +8857,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -8791,7 +8880,9 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
-    "bell2023"
+    "bell2023",
+    "coleman2024",
+    "pancar2026"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -9200,7 +9291,7 @@
    "chapter": "injury-prevention",
    "chapterTitle": "Injury prevention",
    "blockType": "note",
-   "text": "Evidence: strong. Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). Strength of evidence was rated high. A 10% rise in training volume cut injury risk by more than four percentage points.. Limits: the review covered sports injuries in athletic groups. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.",
+   "text": "Evidence: strong, in footballers and soldiers. Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower.. Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.",
    "sources": [
     "lauersen2018"
    ],
@@ -15264,7 +15355,7 @@
    "chapter": "mobility-flexibility",
    "chapterTitle": "Mobility and flexibility",
    "blockType": "p",
-   "text": "Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell, and with repeated stretching, tolerance to the stretch rose.",
+   "text": "Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low.",
    "sources": [
     "ingram2025"
    ],
@@ -15276,7 +15367,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "checked",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b04:text"
@@ -15476,7 +15567,7 @@
    "chapter": "mobility-flexibility",
    "chapterTitle": "Mobility and flexibility",
    "blockType": "list",
-   "text": "Pick a routine you will keep up. One review found hold time and frequency played little role in how much range people gained.. Load the range you gain, so you can use it.. Target the real limit. A muscle can feel tight without being what limits you.. Expect months. A warm-up uses range you already have.",
+   "text": "Pick a routine you will keep up. One review found hold time and frequency played little role in how much range people gained.. Hold the stretch. Held stretches, and tensing the muscle before stretching it, gained more range than swinging ones. Gentle stretching did about as well as stretching into pain.. Load the range you gain, so you can use it.. Target the real limit. A muscle can feel tight without being what limits you.. Expect months. A warm-up uses range you already have.",
    "sources": [
     "alizadeh2023",
     "konrad2024"
@@ -15490,12 +15581,13 @@
     "lauersen2018"
    ],
    "evidence": "partly_checked",
-   "clinicalReview": false,
+   "clinicalReview": true,
    "claimIds": [
     "mobility-flexibility:b18:items[0]",
     "mobility-flexibility:b18:items[1]",
     "mobility-flexibility:b18:items[2]",
-    "mobility-flexibility:b18:items[3]"
+    "mobility-flexibility:b18:items[3]",
+    "mobility-flexibility:b18:items[4]"
    ]
   },
   {
@@ -16632,7 +16724,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "p",
-   "text": "A lighter week when training feels heavy is reasonable and common. The guidance comes from expert agreement, not experiments. So it is a fair choice, not a requirement. Sometimes the honest reason is that you would rather train next month than grind through this one.",
+   "text": "A lighter week when training feels heavy is reasonable and common. The guidance comes mostly from expert agreement. So it is a fair choice, not a requirement. Sometimes the honest reason is that you would rather train next month than grind through this one.",
    "sources": [
     "bell2023"
    ],
@@ -16780,7 +16872,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "note",
-   "text": "Evidence: moderate, with results that vary a lot. A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days.. Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11.. Most studies had a high risk of bias, and the authors note the number of studies was small.",
+   "text": "Evidence: moderate, with results that vary a lot. A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 91 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all.. Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11.. Most studies had a high risk of bias, and the authors note the number of studies was small.",
    "sources": [
     "smith2024"
    ],
@@ -16806,7 +16898,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "p",
-   "text": "You may have heard \"21 days\". These results point to much longer. Two months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.",
+   "text": "You may have heard \"21 days\". These results point to much longer. Two to five months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -16848,7 +16940,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "rows",
-   "text": "Factor | Finding. Factor: Time of day; Finding: Morning practice generally gave stronger habits.. Factor: Who chooses; Finding: Self-selected habits generally gave stronger habits.",
+   "text": "Factor | Finding. Factor: Time of day; Finding: Morning beat evening in one study of a daily stretch.. Factor: Who chooses; Finding: Self-selected habits generally gave stronger habits.. Factor: Set-up; Finding: A fixed time and place, laying things out beforehand and enjoying the habit went with stronger habits.",
    "sources": [
     "smith2024"
    ],
@@ -16860,12 +16952,13 @@
     "aasm2015",
     "aragon2017"
    ],
-   "evidence": "checked",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "sustainable-habits:b07:head",
     "sustainable-habits:b07:rows[0]",
-    "sustainable-habits:b07:rows[1]"
+    "sustainable-habits:b07:rows[1]",
+    "sustainable-habits:b07:rows[2]"
    ]
   },
   {
@@ -16873,7 +16966,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "note",
-   "text": "Pick your own habit. Choose the habit you would actually keep. Attach it to something already steady in your day, and do it in the morning if that works for you. Give it a couple of months before adding another.",
+   "text": "Pick your own habit. Choose the habit you would actually keep. Attach it to something already steady in your day, and do it at a time you can keep. Give it at least two months before adding another.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -16895,7 +16988,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "note",
-   "text": "Evidence: moderate, with a small effect. Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies.",
+   "text": "Evidence: moderate, with a small effect. Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48), more in the first 12 weeks (0.40) than later (0.17). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies.",
    "sources": [
     "ma2023"
    ],
@@ -17105,7 +17198,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "list",
-   "text": "Expecting automatic behaviour in three weeks. It often takes about two months or longer.. Following someone else's habit plan. Self-selected habits did better.. Starting several habits at once. You may conclude you lack discipline when none stick.. Treating one missed day as failure.. Expecting habits to replace training, sleep and protein. They support those things.. Judging a training habit by how it feels. Look at your attendance over weeks.",
+   "text": "Expecting automatic behaviour in three weeks. It often takes two to five months.. Following someone else's habit plan. Self-selected habits did better.. Starting several habits at once. You may conclude you lack discipline when none stick.. Treating one missed day as failure.. Expecting habits to replace training, sleep and protein. They support those things.. Judging a training habit by how it feels. Look at your attendance over weeks.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17131,7 +17224,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "list",
-   "text": "Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.. Habit programmes work, by a modest amount.. Choose your own habit, attach it to a steady cue, and give it about two months.. Plan for what usually stops you.. One missed session does not undo the process.",
+   "text": "Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.. Habit programmes work, by a modest amount.. Choose your own habit, attach it to a steady cue, and give it two to five months.. Plan for what usually stops you.. One missed session does not undo the process.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17192,7 +17285,7 @@
    "chapter": "daily-steps",
    "chapterTitle": "Daily steps",
    "blockType": "note",
-   "text": "Evidence: strong. More daily steps went with lower risk, and the benefit levelled off at a lower count for older adults. Risk of death was 40 to 53% lower in the most active step groups compared with the least.",
+   "text": "Evidence: strong. More daily steps went with a lower risk of death, and the difference levelled off at a lower count for older adults. Risk was 40 to 53% lower in the most active step groups compared with the least. This is a link, not proof of cause.",
    "sources": [
     "paluch2022"
    ],
@@ -17200,7 +17293,7 @@
    "chapterSources": [
     "paluch2022"
    ],
-   "evidence": "checked",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "daily-steps:b04:title",
@@ -17264,7 +17357,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "unsourced",
@@ -17294,7 +17387,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "partly_checked",
@@ -17335,7 +17428,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "partly_checked",
@@ -17359,10 +17452,10 @@
    "chapter": "recovery-myths",
    "chapterTitle": "Recovery myths and questions",
    "blockType": "rows",
-   "text": "Question | Answer. Question: How many rest days should I take?; Answer: No fixed number is given here. Plan by the training you can recover from.. Question: Can I train if I am sore?; Answer: Generally yes, if your technique is normal. If it changes how you move, train something else.. Question: Do recovery gadgets work?; Answer: Some treatments reduce soreness. Better results are not established.. Question: Should I stretch every day?; Answer: Only for a specific limit, bodyweight-only training or a goal outside lifting.. Question: Is it okay to take a week off?; Answer: Yes. Guidance on lighter weeks comes from expert agreement, not experiments.. Question: How much water do I need?; Answer: No one number fits everyone. See Hydration and electrolytes.. Question: How long until a habit feels automatic?; Answer: Often about two months.",
+   "text": "Question | Answer. Question: How many rest days should I take?; Answer: No fixed number is given here. Plan by the training you can recover from.. Question: Can I train if I am sore?; Answer: Generally yes, if your technique is normal. If it changes how you move, train something else.. Question: Do recovery gadgets work?; Answer: Some treatments reduce soreness. Better results are not established.. Question: Should I stretch every day?; Answer: Only for a specific limit, bodyweight-only training or a goal outside lifting.. Question: Is it okay to take a week off?; Answer: Yes. In one trial, a full week off in the middle of nine weeks cost no muscle.. Question: How much water do I need?; Answer: No one number fits everyone. See Hydration and electrolytes.. Question: How long until a habit feels automatic?; Answer: Often two to five months.",
    "sources": [
     "alizadeh2023",
-    "bell2023",
+    "coleman2024",
     "smith2024",
     "wiecha2025"
    ],
@@ -17378,7 +17471,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "partly_checked",
@@ -17416,7 +17509,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "partly_checked",
@@ -17451,7 +17544,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "unsourced",
@@ -17483,7 +17576,7 @@
     "stults2014",
     "noetel2024",
     "smith2024",
-    "bell2023",
+    "coleman2024",
     "craven2022"
    ],
    "evidence": "unsourced",
@@ -17660,7 +17753,7 @@
    "chapter": "training-answers",
    "chapterTitle": "Training questions, answered",
    "blockType": "p",
-   "text": "Exercise reduces symptoms of depression, with walking, jogging, yoga and strength training among the most effective options, and more vigorous exercise doing more. It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts.",
+   "text": "Exercise can ease symptoms of depression. In a large review, walking, jogging, yoga and strength training did well, and more vigorous exercise did more, though its authors have low confidence in the evidence. It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts.",
    "sources": [
     "noetel2024"
    ],
@@ -17848,7 +17941,7 @@
    "chapter": "recovery-summary",
    "chapterTitle": "Recovery in brief",
    "blockType": "rows",
-   "text": "Chapter | The one thing to remember. Chapter: Sleep; The one thing to remember: Get 7 or more hours, regularly. Sleep loss lowers performance.. Chapter: Stress management; The one thing to remember: Stress mostly costs you sessions. The habit itself protects you.. Chapter: Mobility and flexibility; The one thing to remember: Resistance training through a full range improved range about as well as stretching.. Chapter: Muscle soreness; The one thing to remember: Soreness mostly reflects unfamiliar work. Less pain is not proof of better results.. Chapter: Recovery tools; The one thing to remember: Regular cold-water immersion harmed strength gains. Other tools are comfort choices.. Chapter: Motivation and mental recovery; The one thing to remember: Reasons that come from you are linked with continuing. Lasting low mood needs a clinician.. Chapter: Building habits that last; The one thing to remember: Often about two months, with huge differences between people. Choose your own habit.",
+   "text": "Chapter | The one thing to remember. Chapter: Sleep; The one thing to remember: Get 7 or more hours, regularly. Sleep loss lowers performance.. Chapter: Stress management; The one thing to remember: Stress mostly costs you sessions. The habit itself protects you.. Chapter: Mobility and flexibility; The one thing to remember: Resistance training through a full range improved range about as well as stretching.. Chapter: Muscle soreness; The one thing to remember: Soreness mostly reflects unfamiliar work. Less pain is not proof of better results.. Chapter: Recovery tools; The one thing to remember: Regular cold-water immersion harmed strength gains. Other tools are comfort choices.. Chapter: Motivation and mental recovery; The one thing to remember: Reasons that come from you are linked with continuing. Lasting low mood needs a clinician.. Chapter: Building habits that last; The one thing to remember: Often two to five months, with huge differences between people. Choose your own habit.",
    "sources": [
     "aasm2015",
     "alizadeh2023",
@@ -17983,7 +18076,7 @@
    "chapter": "recovery-summary",
    "chapterTitle": "Recovery in brief",
    "blockType": "p",
-   "text": "Pick one habit from that list, the one you would actually keep, and give it about two months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones.",
+   "text": "Pick one habit from that list, the one you would actually keep, and give it two to five months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones.",
    "sources": [
     "smith2024"
    ],
@@ -19439,6 +19532,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "unsourced",
@@ -19453,7 +19547,7 @@
    "chapter": "posture",
    "chapterTitle": "Posture and movement",
    "blockType": "note",
-   "text": "Evidence: no consensus on cause. A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work.. Its conclusion: \"Despite the availability of many reviews, there is no consensus regarding causality of physical exposure to LBP. Association has been documented but does not provide a causal explanation for LBP.\"",
+   "text": "Evidence: no consensus on cause. A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work.. Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause.",
    "sources": [
     "swain2020"
    ],
@@ -19462,6 +19556,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "partly_checked",
@@ -19484,6 +19579,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "unreviewed",
@@ -19506,6 +19602,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "partly_checked",
@@ -19528,6 +19625,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "unreviewed",
@@ -19550,6 +19648,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "partly_checked",
@@ -19569,16 +19668,17 @@
    "chapter": "posture",
    "chapterTitle": "Posture and movement",
    "blockType": "rows",
-   "text": "Practice | Honest reason. Practice: Train your upper back; Honest reason: It is a major muscle group that responds to training.. Practice: Move regularly during long sitting; Honest reason: Reasonable and low-cost, for comfort and activity.. Practice: Use a workstation you find comfortable; Honest reason: Comfort is reason enough.. Practice: Stretch your chest and front shoulders, if you like; Honest reason: It can improve range over months. Loaded full-range training also does this.. Practice: Train your trunk and hips; Honest reason: Ordinary training reasons.. Practice: Change position through the day; Honest reason: Since no single correct posture is established here, moving around is a reasonable default.",
+   "text": "Practice | Honest reason. Practice: Train your upper back; Honest reason: It is a major muscle group that responds to training.. Practice: Move regularly during long sitting; Honest reason: Reasonable and low-cost, for comfort and activity.. Practice: Use a workstation you find comfortable; Honest reason: Comfort is reason enough.. Practice: Stretch your chest and front shoulders, if you like; Honest reason: Regular stretching improves range. Loaded full-range training also does this.. Practice: Train your trunk and hips; Honest reason: Ordinary training reasons.. Practice: Change position through the day; Honest reason: Since no single correct posture is established here, moving around is a reasonable default.",
    "sources": [
     "alizadeh2023",
-    "ingram2025"
+    "konrad2024"
    ],
    "unknownSources": [],
    "chapterSources": [
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "partly_checked",
@@ -19605,6 +19705,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "editorial",
@@ -19626,6 +19727,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "unreviewed",
@@ -19652,6 +19754,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "unreviewed",
@@ -19677,6 +19780,7 @@
     "swain2020",
     "mahmoud2019",
     "ingram2025",
+    "konrad2024",
     "alizadeh2023"
    ],
    "evidence": "unreviewed",
@@ -22615,7 +22719,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "list",
-   "text": "Reasons that come from you are linked with continuing.. A habit often takes about two months, and can take close to a year.. Stress costs sessions, and an established habit may protect them.. One missed session does not undo the process.. Define your reduced week in advance.. Persistence is not the answer to everything. Some signs need a clinician.",
+   "text": "Reasons that come from you are linked with continuing.. A habit often takes two to five months, and can take close to a year.. Stress costs sessions, and an established habit may protect them.. One missed session does not undo the process.. Define your reduced week in advance.. Persistence is not the answer to everything. Some signs need a clinician.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22869,7 +22973,7 @@
    "chapter": "general-fitness",
    "chapterTitle": "General fitness and heart health",
    "blockType": "note",
-   "text": "Evidence: strong. In 122,007 adults, low cardiorespiratory fitness carried a mortality risk as large as smoking or diabetes, with no upper limit of benefit. The risk of death was about 5 times higher with the lowest fitness than with the highest.",
+   "text": "Evidence: a strong link, not proof of cause. In 122,007 patients who took a treadmill test at one US clinic, low heart fitness went with a risk of death as large as that of smoking or diabetes. The risk was about 5 times higher with the lowest fitness than with the highest. Healthier people are also fitter, so part of this is not the training.",
    "sources": [
     "mandsager2018"
    ],
@@ -27394,7 +27498,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "note",
-   "text": "Evidence: strong, from a meta-analysis. A meta-analysis found that injury prevention programmes including the Nordic hamstring exercise reduced hamstring injuries by up to 51%, essentially halving the rate across several sports.",
+   "text": "Evidence: strong, in male footballers. A meta-analysis of 8,459 athletes, almost all of them male footballers, found about half as many hamstring injuries with prevention programmes that include the Nordic hamstring exercise. The two studies in women showed no clear effect.",
    "sources": [
     "vandyk2019"
    ],
@@ -27916,7 +28020,7 @@
    "chapter": "conditioning",
    "chapterTitle": "Conditioning: circuits, CrossFit-style and strongman",
    "blockType": "note",
-   "text": "Evidence: one large cohort study. A four-year study of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often.. The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week.",
+   "text": "Evidence: one large cohort study. A four-year study of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often.. The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. Members reported their injuries from memory, and people who had left were not asked.",
    "sources": [
     "feito2018"
    ],
@@ -27977,7 +28081,7 @@
    "chapter": "conditioning",
    "chapterTitle": "Conditioning: circuits, CrossFit-style and strongman",
    "blockType": "note",
-   "text": "Evidence: systematic review. A systematic review of 11 studies on strongman exercises concluded that they are likely to be useful to strength and conditioning coaches and to people in manual and military work.",
+   "text": "Evidence: systematic review. A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger.",
    "sources": [
     "hindle2019"
    ],
@@ -27987,7 +28091,7 @@
     "feito2018",
     "hindle2019"
    ],
-   "evidence": "checked",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "conditioning:b16:title",
@@ -28162,7 +28266,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "note",
-   "text": "Evidence: low, from a systematic review. A review of 11 studies found no difference between Pilates and other forms of exercise for strength, balance or flexibility, while noting that the evidence was of very low to low quality.",
+   "text": "Evidence: low, from a systematic review. A review of 16 studies, mostly of people around 60, found no clear difference between Pilates and other forms of exercise for strength, balance or flexibility. The authors rate the evidence as low to very low.",
    "sources": [
     "pinto2022"
    ],
@@ -28172,7 +28276,7 @@
     "pinto2022",
     "wiewelhove2019"
    ],
-   "evidence": "checked",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "yoga-and-pilates:b06:title",

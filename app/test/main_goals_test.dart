@@ -57,7 +57,6 @@ void main() {
       'Gain weight': ('bodybuilding', 'gain'),
       'Lose fat, gain muscle': ('bodybuilding', 'recomp'),
       'Get stronger': ('strength', null),
-      'Strength + running': ('strength', null),
       'Get fit and healthy': ('general', 'general'),
       'Keep my weight': ('general', 'maintain'),
     });
@@ -65,8 +64,9 @@ void main() {
       expect(mainGoalOf(m.goals, m.weight), m, reason: 'a saved ${m.title} shows as itself again');
       expect(mainGoalOf(m.goals, m.weight ?? 'cut'), m);
     }
-    expect(mainGoalOf(['yoga'], 'gain'), isNull);
-    expect(mainGoalOf(['general'], 'recomp'), isNull);
+    expect(mainGoalOf(['calisthenics', 'running'], 'cut')?.title, 'Lose fat', reason: 'the body goal shows whatever the training is');
+    expect(mainGoalOf(['strength', 'running'], 'cut')?.title, 'Get stronger');
+    expect(mainGoalOf(['calisthenics'], null), isNull);
     expect(mainGoalOf(const [], null), isNull);
   });
 
@@ -95,9 +95,9 @@ void main() {
 
   testWidgets('a body goal answers the weight question, so it is not asked again; "Get stronger" still asks it', (tester) async {
     await goalScreen(tester);
-    expect(find.text('About you, 2 of about 11'), findsOneWidget);
+    expect(find.text('About you, 2 of about 12'), findsOneWidget);
     await pick(tester, 'Gain weight');
-    expect(find.text('About you, 2 of about 11'), findsOneWidget, reason: 'the count does not jump under their finger');
+    expect(find.text('About you, 2 of about 12'), findsOneWidget, reason: 'the count does not jump under their finger');
     expect(find.textContaining('you are thin and want to weigh more'), findsOneWidget);
     expect(find.text('Gain weight'), findsOneWidget, reason: 'the tile');
     await pick(tester, 'Get stronger');
@@ -109,6 +109,10 @@ void main() {
     await pick(tester, 'Lose fat');
     await pick(tester, 'Get stronger');
     await next(tester);
+    expect(find.text('How do you want to train?'), findsOneWidget);
+    expect(find.textContaining('Get stronger: that is what we build on.'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Skip'));
+    await tester.pump(const Duration(milliseconds: 600));
     await pick(tester, 'None yet');
     await next(tester);
     await _body(tester, pick);
@@ -121,13 +125,15 @@ void main() {
     await pick(tester, 'Gain weight');
     await next(tester);
     expect(find.text('How much time can you give?'), findsOneWidget);
-    expect(find.textContaining(', 6 of 11'), findsOneWidget, reason: 'their own answer keeps its question');
+    expect(find.textContaining(', 7 of 12'), findsOneWidget, reason: 'their own answer keeps its question');
   });
 
   testWidgets('Gain weight from start to the health check: weight lost without trying is asked; feet and inches become cm', (tester) async {
     await goalScreen(tester);
     await pick(tester, 'Gain weight');
     await next(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Skip'));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Strength training'), findsOneWidget);
     await pick(tester, 'None yet');
     await next(tester);

@@ -5,7 +5,9 @@ summary: Reducing training stress, and how little we actually know about it.
 ## Chapter overview
 A deload is a planned or chosen period of less training stress. The idea is near-universal among coaches: build up fatigue, pull back, return fresher. It is also under-researched, and this chapter keeps what is reasoned, what coaches agree on and what has been measured apart.
 > evidence: Evidence: insufficient that deloading is required
-> An international panel of strength and physique coaches calls deloading "ubiquitous yet under-researched", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. What follows is expert opinion and practical experience, not trial results. {bell2023}
+> An international panel of strength and physique coaches calls deloading "ubiquitous yet under-researched", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. Most of what follows is expert opinion and practical experience, not trial results. {bell2023}
+> Two small trials have looked since. In 39 trained people, a full week off in the middle of nine weeks gave the same growth and possibly a little less strength. {coleman2024}
+> In 19 beginners, two lighter weeks out of eight made no clear difference to size or to strength over ten repetitions, with 18% fewer sets. {pancar2026} Neither trial tested a lighter week taken only when you are worn out.
 
 ## What a deload is
 The panel's definition: "a period of reduced training stress designed to mitigate physiological and psychological fatigue, promote recovery, and enhance preparedness for subsequent training." {bell2023}
@@ -14,7 +16,7 @@ So you keep training, with less stress. Its purpose is to prepare you for what c
 ## Why deload, claim by claim
 | Claim | Grade | Comment |
 | Reduces fatigue | Practical | It follows from doing less. |
-| Improves later performance | Insufficient | Coaches widely report it. Controlled trials are lacking. {bell2023} |
+| Improves later performance | Insufficient | Coaches widely report it. Two small trials did not find it. {coleman2024} {pancar2026} |
 | Protects joints and tendons | Insufficient | Plausible, not established. |
 | Reduces mental fatigue | Practical | A real, fair reason. |
 | Needed to avoid overtraining | Insufficient | The authors leave this open. {bell2023} |

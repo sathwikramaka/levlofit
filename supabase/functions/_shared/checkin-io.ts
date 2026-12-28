@@ -5,7 +5,7 @@
 // Check-in rows and test results are written by the server only (service role), after the answers are checked here;
 // settings go through the person's own client (their row-level rights), like a save from Protocol.
 import { planRun, runGoal, testsForRunner } from './run-plan.ts';
-import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, painLately, dueCheckin, foodAnswers, type PastCheckin, DAY_MS } from './checkins.ts';
+import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind, CHECKIN_KINDS, cleanAnswers, rangeProblem, painLately, dueCheckin, foodAnswers, levelUpLine, type PastCheckin, DAY_MS } from './checkins.ts';
 import { summariseFoodLog } from './coach-context.ts';
 import { isReview } from './reviews.ts';
 import { proteinOutdated } from './plan-change.ts';
@@ -83,7 +83,6 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     pace: (diet.data?.diet_pace as string | null | undefined) ?? null,
     heightCm: pr.height_cm == null ? null : Number(pr.height_cm),
     planKg: pr.weight_kg == null ? null : Number(pr.weight_kg),
-    plansDeload: p.deload != null,
   };
   facts.run = facts.medicalHold || facts.pregnant ? null : planRun(p, facts.workouts, today, { sessionMinutes: pr.session_minutes == null ? null : Number(pr.session_minutes), easyOnly: painLately(facts) || (pr.birth_year != null && Number(today.slice(0, 4)) - Number(pr.birth_year) >= 65) });
   if (facts.run) facts.runLevel = runGoal(p)?.startLevel ?? 0;
@@ -198,6 +197,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     const have = new Map(((cur.data ?? []) as { goal: string; level: number }[]).map((l) => [l.goal, l.level]));
     // ...and one step at a time: a re-test moves a goal up by at most one level.
     levels = Object.fromEntries(Object.entries(levels).filter(([g, l]) => l > (have.get(g) ?? -1)).map(([g, l]) => [g, Math.min(l, (have.get(g) ?? 0) + 1)]));
+    effects.note = [levelUpLine(levels), effects.note].filter(Boolean).join(' ');
   }
   if (Object.keys(levels).length) {
     const at = new Date().toISOString();
