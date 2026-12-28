@@ -28,7 +28,7 @@ So the app keeps 50 g, now says in the chat that it is its own limit, and at 2,0
 | Added sugar | Under 50 g a day at 2,000 kcal; 25 g is better | Official limit (WHO) |
 | Saturated fat | Under 10% of the day's energy | Official limit (WHO) |
 | Cooking oil, ghee and butter together | About 27 g at 2,000 kcal | Official Indian figure (ICMR-NIN) |
-| Whole eggs | About one a day over the week | Most studies find no higher risk of heart disease up to about one a day; few people in them ate more. One large American analysis did find a higher risk with every extra half egg (Zhong 2019, only seen second-hand). With diabetes, a high intake went with more heart disease, but the studies disagreed, and 12 eggs a week for 3 months did no harm in two trials |
+| Whole eggs | About one a day over the week | Most studies find no higher risk of heart disease up to about one a day; few people in them ate more. One large US study (29,615 adults) did find 6% more heart disease with every extra half egg a day, a link that disappears when cholesterol in food is counted (Zhong 2019, read in full). With diabetes, a high intake went with more heart disease, but the studies disagreed, and 12 eggs a week for 3 months did no harm in two trials |
 | Soya chunks | 50 g dry | The app's own limit, see above |
 | Nuts | 15 to 30 g | The amount linked with less heart disease; little more to gain above it. Not a maximum |
 | Milk and curd | About 300 ml in a 2,000 kcal day | Indian guideline amount; not a maximum |
@@ -133,7 +133,7 @@ paneer once a day, 50 g as the most soya, and half of vitamin C and folate count
 ## 7. How it was done, and its limits
 
 - The food, health and training rules of the plan engine's rule table, the meal planner and `EXPERT_REVIEW_PACK.md` were put against guidelines first, then pooled studies, then single trials.
-- On 2026-12-28 most studies with a legal open copy were read whole, the closed ones only as summaries; some are still to be read (section 7 of the notes): see [PAPER_READING_NOTES.md](PAPER_READING_NOTES.md). Of KDIGO 2024 and the ICMR-NIN 2020 note, parts were read.
+- On 2026-12-28 the studies with a legal open copy were read whole, the closed ones only as summaries: see [PAPER_READING_NOTES.md](PAPER_READING_NOTES.md). Of KDIGO 2024 and the ICMR-NIN 2020 note, parts were read.
 - **Not opened:** the original Indian guidelines of 2024 (the file is over 10 MB) and the NICE guideline (the site blocks automated reading). Their figures are second-hand and marked so.
 - Most trials were done with young, healthy people outside India. How well they fit an Indian vegetarian of 50 is not known.
 - Research moves. Look at this page again when ICMR-NIN, WHO or ACSM publish something new, and at least once a year.

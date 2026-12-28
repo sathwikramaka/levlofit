@@ -7,7 +7,7 @@ Habit formation has been measured, and the findings are less tidy than the popul
 
 ## How long it takes
 > evidence: Evidence: moderate, with results that vary a lot
-> A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 91 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}
+> A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}
 > Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11. {smith2024}
 > Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}
 You may have heard "21 days". These results point to much longer. Two to five months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.

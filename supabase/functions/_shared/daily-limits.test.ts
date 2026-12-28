@@ -54,3 +54,24 @@ test('training with diabetes gets the checked answer; food, medicine and someone
   for (const q of ['Can I exercise with diabetes?', 'How often should I train with diabetes?']) assert.match(commonAnswer(q, p) ?? '', /2 days in a row[\s\S]*Ask your doctor first/, q);
   for (const q of ['What should I eat before gym with diabetes?', 'Can I stop my diabetes tablets if I train?', 'Can my mother with diabetes go to the gym?', 'Can exercise cure diabetes?']) assert.equal(commonAnswer(q, p), null, q);
 });
+
+// Kanaley 2022 is about type 2 only, and a heart condition or a pregnancy comes first (paper reading, 2026-12-28).
+test('training with diabetes: type 2 only, and the doctor leads where the statement does not reach', () => {
+  const say = (q: string, ...conditions: string[]) => commonAnswer(q, { ...well, health: true, conditions }) ?? 'none';
+  for (const q of ['Which exercise is best for diabetes?', 'Is exercise safe with diabetes?']) {
+    assert.match(say(q, 'diabetes'), /^With type 2 diabetes, yes[^]*Type 1, or not sure[^]*waits for their OK/, q);
+    for (const other of ['heart_condition', 'pregnancy']) for (const both of [['diabetes', other], [other, 'diabetes']]) {
+      assert.match(say(q, ...both), /^Ask your doctor first/, `${q} ${other}`);
+      assert.doesNotMatch(say(q, ...both), /150 minutes/, `${q} ${other}`);
+    }
+  }
+  assert.doesNotMatch(say('Is exercise safe with type 1 diabetes?', 'diabetes'), /With type 2 diabetes, yes/);
+});
+
+test('what the whole papers add to the short answers', () => {
+  for (const [q, says] of [
+    ['Is there a limit for eggs per day?', /one large US study/], ['Are supersets good?', /Only three small studies/],
+    ['Which running shoes should I buy?', /army recruits/], ['Is pea protein as good as whey?', /neither clearly beat a drink without protein/],
+    ['Can I start weight training at 65?', /Strength work alone was not shown/],
+  ] as [string, RegExp][]) assert.match(commonAnswer(q, well) ?? 'none', says, q);
+});

@@ -97,17 +97,19 @@ through the web app. People with medical conditions are told to involve a doctor
   with five training days and no running and, with weights, one more small exercise; without equipment the moves become harder versions from Level 3; a short
   session drops the core before what makes it muscle building; a lighter week is offered only to someone who is worn out, no longer after 8 weeks.
   Levels 4 and 5 add no new method, because research gives none, and the page says so. Food and Handbook: next point.
-- **Studies read whole, not only their summaries** (2026-12-28, in code, not released; owner request): 97 studies were read in full, one by
-  one, with notes in our own words in `docs/content/PAPER_READING_NOTES.md`; about 80 closed ones only as their published summary, and
+- **Studies read whole, not only their summaries** (2026-12-28, in code, not released; owner request): 130 studies were read in full, one by
+  one, with notes in our own words in `docs/content/PAPER_READING_NOTES.md`; about 100 closed ones only as their published summary, and
   marked so. No study is said to show more than it does. Changed in the app and the coach:
   - **Training:** how many good reps to leave goes by level, and lower for moves without weight, because light work needs to end close to the
     limit; the exact number shows as Experts differ. The 3 hours between hard running and heavy legs are for people who already lift heavy; one
     shared session, lifting first, is fine for the rest. "Nothing lost" became "little or nothing lost".
   - **Running:** no single run more than 10% longer than the longest of the last 30 days, once someone runs 30 minutes; no warning about weekly totals.
   - **Food:** training builds the muscle and protein adds a little; no window to miss; weighing helps only next to a plan. The research page has a group "Your food".
-  - **Coach:** new checked answers on running more, slow metabolism, keto and training with diabetes; heat, short nights, late periods, best time to train and stretching reworded.
+  - **Coach:** new checked answers on running more, slow metabolism, keto and training with type 2 diabetes (type 1, not sure, heart trouble and pregnancy go to
+    the doctor first); heat, short nights, late periods, best time to train, stretching, eggs, supersets, running shoes, pea protein, a walk after a meal and
+    training for older people (balance work prevents falls, lifting alone is not shown to) reworded.
   - **Habits:** two to five months, not "about two months".
-  - **Handbook:** 19 chapters corrected (migration `20261228110000_handbook_paper_reading`, file only).
+  - **Handbook:** 21 chapters corrected (migration `20261228110000_handbook_paper_reading`, file only).
 - **Hybrid training and Running** (2026-12-28, in code, not released; owner request): Hybrid training is lifting and running in one plan, with any
   strength style; Running is the runs on most days with short strength work. Neither is picked for anyone. Running alone is not offered with a
   goal about muscle or strength, and a strength style beside it makes it hybrid. The tile says who it suits; the research page says that men may

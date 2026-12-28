@@ -199,7 +199,7 @@ What each sport in the app trains, and the studies behind the kind of training. 
 - HYROX and similar events: the evidence is new, descriptive and partly preprint. It is not used for any rule.
 - Swimming and cycling are out of scope in the app (PRD section 6), so rules are written for running only. Where a
   source says cycling behaves differently, the rule does not depend on it.
-- Since 2026-12-28 every paper with a legal open copy is read in full (`PAPER_READING_NOTES.md`, sections 2 to 4). Closed papers are not: Garber 2011 and the nutrition position are not open
+- On 2026-12-28 the papers with a legal open copy that we could find were read in full (`PAPER_READING_NOTES.md`, sections 2 to 4). Closed papers were not: Garber 2011 and the nutrition position are not open
   access. No rule here rests on a closed paper alone, except 7 hours of sleep, an agreement of two sleep societies.
 
 ## 5. Existing Handbook text this research touches

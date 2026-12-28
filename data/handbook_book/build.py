@@ -39,12 +39,12 @@ RELEASE_SLUGS = [
     "warmup-mobility", "choosing-a-programme", "push-sessions", "deload-week", "injury-prevention",
     "mobility-flexibility", "motivation", "sustainable-habits", "daily-steps", "recovery-myths",
     "training-answers", "recovery-summary", "posture", "staying-consistent", "general-fitness",
-    "power-and-speed", "conditioning", "yoga-and-pilates", "sources",
+    "power-and-speed", "conditioning", "yoga-and-pilates", "sources", "weight-change-answers", "strong-for-life",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
 RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-28, docs/content/PAPER_READING_NOTES.md):
 -- how long habits take, how sure the stretching findings are, who the injury trials studied, two new trials on lighter
--- weeks, training a muscle once or twice a week, and links that are not proof of cause.
+-- weeks, training a muscle once or twice a week, falls and balance work, and links that are not proof of cause.
 -- Order at release: any time after 20261227400000; needs the coach-chat deploy for the coach to quote the new text."""
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 BANNED = re.compile(r"\bAPS\b|Chapter \d|—|earlier editions", re.I)

@@ -31,12 +31,12 @@ export const COMMON: Topic[] = [
     id: 'powder-kinds', need: [/\b(?:whey|pea|soya?|yeast|plant|vegan)\b.*\b(?:proteins?|powders?|whey)\b|\bprotein powders?\b/, /\b(?:which|better|best|good|same|or|vs|versus|difference|choose|work)\b/],
     words: 'which protein proteins powder powders should i buy choose take use is are pea soy soya whey yeast plant vegan based as good better best than or vs versus the same difference between and what muscle muscles build building gain growth work works for me kind type one does do',
     not: /\b(?:when|before|after|kidneys?|safe|much|many|scoops?|brand|cheap\w*|milks?|tofu|chunks?)\b/,
-    fact: 'Protein powders: pea and soy gave about the same muscle and strength gains as whey in training studies; yeast protein has little research. Food comes first, and nobody needs a powder.',
+    fact: 'Protein powders: soy gave about the same muscle and strength gains as whey in training studies, pea did in one study; yeast protein has little research. Food comes first, and nobody needs a powder.',
     answer: `Take the one you tolerate and like. With training, the kind makes little difference:
 
 - **Whey:** the most studied. It is made from milk.
 - **Soy:** in nine studies together, strength and muscle grew about as much as with whey or other animal protein.
-- **Pea:** in a 12-week study with 161 men, it did about as well as whey. The maker of the pea protein paid for that study.
+- **Pea:** in a 12-week study with 161 men, it did about as well as whey, but neither clearly beat a drink without protein. The maker of the pea protein paid for that study.
 - **Yeast:** new, with little research on muscle so far.
 
 You do not need any of them if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it.
@@ -269,8 +269,8 @@ So spread your protein over your meals, and do not worry when one is bigger. Rea
   {
     id: 'eggs', need: [/\beggs?\b/, /\b(?:how many|limits?|max\w*|too many|cholesterol|heart|daily|every ?day)\b/], words: 'limit max maximum per safe whole daily 2 3 4 5 6 7 8 boiled egg eggs whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove',
     not: /\b(?:protein|calories|kcal|yolks?)\b/,
-    fact: 'Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults; studies disagree on more, and with diabetes the risk may be higher. No official daily limit fits everyone. The yolk is not bad.',
-    answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. Few people in those studies ate more, so more is not proven harmful and not proven safe. There is no exact limit I can give you.
+    fact: 'Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults, but one large US study found slightly more with every extra half egg a day; with diabetes the risk may be higher. No official daily limit fits everyone. The yolk is not bad.',
+    answer: `For a healthy adult, about one whole egg a day is well studied: most studies found no higher risk of heart disease with it. They do not all agree: in one large US study, every extra half egg a day went with slightly more heart disease. Few people ate more than one a day, so more is not proven safe. There is no exact limit I can give you.
 
 - **The yolk is not bad.** It holds part of the egg's protein and most of its vitamins, and also all of its cholesterol.
 - **In your plan:** at most 2 whole eggs on a day, and usually about one a day over the week.
@@ -283,10 +283,10 @@ With diabetes, heart disease or high cholesterol, ask your doctor what fits you.
   {
     id: 'yolk', need: [/\byolks?\b/], words: 'egg eggs yolk yolks whole white whites eat eating cholesterol heart daily everyday healthy unhealthy throw remove away',
     not: /\b(?:protein|calories|kcal)\b/,
-    fact: 'The yolk is not bad: it holds part of the protein, most of the vitamins and all of the cholesterol. Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults.',
+    fact: 'The yolk is not bad: it holds part of the protein, most of the vitamins and all of the cholesterol. Up to about one whole egg a day was not linked to more heart disease in most studies of healthy adults; one large US study did find slightly more.',
     answer: `The yolk is not bad for a healthy adult. It holds part of the egg's protein and most of its vitamins, so do not throw it away as a habit.
 
-It also holds all of the egg's cholesterol. Most studies found no higher risk of heart disease with about one whole egg a day; more than that has been studied too little. If you want more egg than that, add extra whites.
+It also holds all of the egg's cholesterol. Most studies found no higher risk of heart disease with about one whole egg a day, though one large US study found a slightly higher one. More than one a day has been studied too little. If you want more egg than that, add extra whites.
 
 With diabetes, heart disease or high cholesterol, ask your doctor what fits you.`,
     source: 'Drouin-Chartier, BMJ, 2020; American Heart Association advisory, 2020; Zhong, JAMA, 2019',
@@ -366,7 +366,7 @@ You do not have to start there. More than you do now already helps, so add about
     answer: `Nobody can give you an exact date, but the order is usually the same.
 
 1. **First the log:** more reps or a little more weight on the same exercises. Look for this from week to week.
-2. **Then the mirror:** visible muscle takes longer. In one study of older beginners, growth was first measurable after 9 weeks of training twice a week.
+2. **Then the mirror:** visible muscle takes longer. In one very small study of older beginners, growth was first measurable after 9 weeks of training twice a week.
 3. **Body weight:** compare your 7-day average with last week's, not single days.
 
 Take a photo now and one every 4 weeks, in the same light. If your log goes up and you eat to plan, it is working, even before you see it.`,
@@ -525,10 +525,10 @@ See a doctor if the pain stops you from normal things, if a muscle cramp lasts l
   {
     id: 'walk-after-meal', need: [/\bwalk\w*\b/, /\bafter (?:my |the |a |every |each |eating )?(?:dinner|lunch|breakfast|meals?|eating|food)\b/], words: 'walk walking walks dinner lunch breakfast meal meals eating food short quick slow digestion digest sugar blood sleep',
     not: /\b(?:pain|weight|fat|lose|calories|kcal|dizzy|cramps?|immediately|soon)\b/, anyone: true,
-    fact: 'A walk after a meal: ten minutes after lunch and dinner adds up in daily steps. In two small studies of healthy young adults, brisk walking after a meal lowered the rise of blood sugar. Do not promise better digestion or less bloating.',
+    fact: 'A walk after a meal: ten minutes after lunch and dinner adds up in daily steps. In two small studies of healthy young adults, brisk walking after a meal lowered the peak of blood sugar. Do not promise better digestion or less bloating.',
     answer: `Yes. Ten minutes after lunch and dinner is one of the easiest ways to add steps to your day.
 
-There is a second gain. In two small studies with healthy young adults, a brisk half-hour walk that began 15 minutes after the start of a meal made the rise in blood sugar smaller.
+There is a second gain. In two very small studies, with 10 and 11 healthy young adults, a brisk half-hour walk that began 15 minutes after the start of a meal lowered the peak of blood sugar.
 
 Start with ten easy minutes after dinner. More is fine when you like it.`,
     source: 'Levlofit Handbook, Daily steps; Bellini, Nutrients, 2022',
@@ -740,8 +740,8 @@ Too little sleep also costs you in the gym: reviews found that losing sleep lowe
   },
   {
     id: 'supersets', need: [/\bsuper ?-?sets?\b/], words: 'superset supersets super set sets save time training train session workout muscle muscles short',
-    fact: 'Supersets save time without losing strength or muscle, but feel harder and need more recovery. Pair opposite muscles (push with pull), not two for the same muscle, and not heavy squats or deadlifts.',
-    answer: `Supersets are a good way to save time. In a review of studies, supersets made sessions shorter with the same gains in strength and muscle. They do feel harder.
+    fact: 'Supersets make sessions shorter; no clear loss of strength or muscle was found, but only three small studies followed people for weeks. They feel harder and need more recovery. Pair opposite muscles (push with pull), not two for the same muscle, and not heavy squats or deadlifts.',
+    answer: `Supersets are a good way to save time. In a review of studies they made sessions about a third shorter, and strength and muscle grew about as much. Only three small studies followed people for weeks, so that is not certain. They do feel harder.
 
 - **Pair opposites:** a press with a row, or biceps with triceps. While one works, the other rests.
 - **Do not pair** two exercises for the same muscle: you get fewer reps.
@@ -1302,15 +1302,17 @@ See a doctor if you have slept badly for some weeks, if you wake up gasping, or 
   {
     id: 'older', need: [/\b(?:[6-8]\d|sixty|seventy|older|old|age)\b/, /\b(?:strength|weights?|lift\w*|gym|training|exercis\w+|work-?outs?|muscles?)\b/, /\b(?:safe|too|late|start|risky|dangerous|good|should|can)\b/], words: `i'm old older age aged sixty seventy strength training weights weight lift lifting gym exercise workout workouts late start risky dangerous build muscle muscles too years year ${Array.from({ length: 30 }, (_, i) => 60 + i).join(' ')}`,
     not: /\b(?:son|daughter|child|kids?|month|weeks?|kg)\b/,
-    fact: 'Strength training suits older adults; WHO: from 65, varied activity with balance and strength on 3 or more days a week, because it helps prevent falls. It is never too late to start.',
-    answer: `Strength training suits you too, and it is not too late to start. The World Health Organization advises it for older adults because it helps to prevent falls and keeps you able to do things yourself. From 65 it asks for strength and balance work on 3 or more days a week.
+    fact: 'Strength training suits older adults; WHO: from 65, varied activity with balance and strength on 3 or more days a week, because it helps prevent falls. Balance work prevents falls, alone or with strength work; strength work alone is not shown to. It is never too late to start.',
+    answer: `Strength training suits you too, and it is not too late to start. The World Health Organization advises it for older adults because it keeps you able to do things yourself. From 65 it asks for strength and balance work on 3 or more days a week.
+
+Against falls, the balance work counts most. In a large review of trials, people who practised balance and everyday movements had about a quarter fewer falls. Strength work alone was not shown to do that, so do both.
 
 - **Start light:** choose weights you control easily and add a little only when every rep is steady.
 - **Do the warm-up** at the top of your session each time.
 - **Hold on to something** for the balance moves until you feel safe.
 
 Ask your doctor before you start if you have a heart condition, get chest pain or dizziness when you move, or fell recently.`,
-    source: 'World Health Organization, physical activity guidelines, 2020',
+    source: 'World Health Organization, physical activity guidelines, 2020; Sherrington, Cochrane Database of Systematic Reviews, 2019',
   },
   {
     id: 'run-walk', need: [/\b(?:run(?:ning)?|jog(?:ging)?)\b/, /\bwalk(?:ing)?\b/, /\b(?:or|vs|versus|better|more|than)\b/], words: 'run running jog jogging walk walking versus vs fat burn burns weight loss lose losing calories cardio brisk which',
@@ -1397,12 +1399,12 @@ You can see the movement in your session: tap the exercise in the **Workout** ta
   {
     id: 'run-shoes', need: [/\b(?:shoes?|sneakers?|footwear)\b/, /\b(?:run\w*|jog\w*)\b/], words: 'shoe shoes sneakers footwear run running jog jogging runner beginner new buy buying choose pick which type kind pair',
     not: /\b(?:squat\w*|lift\w*|gym|pain|hurts?|blisters?|flat|cricket|football|badminton)\b/, anyone: true,
-    fact: 'Running shoes: comfort and fit decide. Choosing them by foot type or arch probably makes little or no difference to injuries (Cochrane 2022). The app has no foot test and names no brand.',
-    answer: `Buy the pair that feels comfortable from the first step. You do not need a special type for your foot: a Cochrane review found that choosing running shoes by the shape of the foot probably makes little or no difference to injuries.
+    fact: 'Running shoes: comfort and fit decide. Choosing them by foot type or arch probably makes little or no difference to injuries (Cochrane 2022, studies of army recruits); price was not tested. The app has no foot test and names no brand.',
+    answer: `Buy the pair that feels comfortable from the first step. You do not need a special type for your foot: a Cochrane review found that choosing running shoes by the shape of the foot probably makes little or no difference to injuries. Those studies were done with army recruits, so everyday runners may differ.
 
 - **Fit:** your heel stays in place and your toes can move. Try them on with the socks you run in.
 - **Test:** jog a few steps in the shop. If they rub or press there, leave them.
-- **Price:** a dearer shoe is not a safer one, so stay in your budget.
+- **Price:** no study in that review tested whether a dearer shoe is safer, so stay in your budget.
 - **First runs:** wear new shoes on short, easy runs first.
 
 If your feet or shins keep hurting when you run, tell me before the next run.`,
@@ -1782,8 +1784,17 @@ Show those notes to your doctor or dietitian. They can tell you which portion fi
 
 *Source: American Diabetes Association, carbohydrates.*`;
     const sugar = /\b(?:sugars?|glucose|readings?)\b/.test(t);
-    // The joint statement on exercise with type 2 diabetes, read in full (Kanaley 2022).
-    if (!sugar && /\bdiabet\w*\b/.test(t) && TRAINING.test(t) && /\b(?:which|what|how (?:often|much|many)|can|is|are|safe|good|best|should)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|insulin|now|dizz\w*|cure\w*|reverse\w*|type (?:1|one)|eat\w*|food|foods|diet|meals?|drinks?|protein|creatine|supplements?|carbs?|mother|father|mom|dad|wife|husband|friend|parents|\d{2,})\b/.test(t)) return `Yes, moving helps to lower your blood sugar, and a mix of walking and strength work probably helps most.
+    // The ACSM statement on exercise with type 2 diabetes, read in full (Kanaley 2022). It covers no other type, and a heart condition or a
+    // pregnancy comes first: then the doctor leads and no weekly goal is given.
+    if (!sugar && /\bdiabet\w*\b/.test(t) && TRAINING.test(t) && /\b(?:which|what|how (?:often|much|many)|can|is|are|safe|good|best|should)\b/.test(t) && !/\b(?:tablets?|pills?|medicines?|insulin|now|dizz\w*|cure\w*|reverse\w*|type (?:1|one)|eat\w*|food|foods|diet|meals?|drinks?|protein|creatine|supplements?|carbs?|mother|father|mom|dad|wife|husband|friend|parents|\d{2,})\b/.test(t)) return conditions.includes('heart_condition') || conditions.includes('pregnancy') ? `Ask your doctor first which training is safe for you. With diabetes and ${conditions.includes('pregnancy') ? 'a pregnancy' : 'a heart condition'} together, I cannot set that for you.
+
+- **Ask them:** which kind, how hard, and from which blood sugar reading you should not train.
+- **Until then:** no hard sessions.
+- **Keep fast sugar with you** when you walk, above all with insulin or tablets that make your body release more of it.
+
+**Stop and get help at once** with chest pain, trouble breathing or fainting.
+
+*Source: Kanaley, Medicine and Science in Sports and Exercise, 2022.*` : `With type 2 diabetes, yes: moving helps to lower your blood sugar, and a mix of walking and strength work probably helps most. **Type 1, or not sure which type?** Ask your doctor before you train, because the rules are different.
 
 - **Move on most days,** and never leave more than 2 days in a row without. A walk after a meal counts.
 - **Goal:** 150 minutes a week at a pace where you can still talk. Build up slowly.
@@ -1791,7 +1802,7 @@ Show those notes to your doctor or dietitian. They can tell you which portion fi
 - **Keep fast sugar with you,** above all with insulin or tablets that make your body release more of it.
 - **Heat** is harder on you, so pick a cool hour and drink enough.
 
-Ask your doctor first if you have not trained for a long time, or have trouble with your eyes, feet, kidneys, nerves or heart.
+Ask your doctor first if you have not trained for a long time, if your plan still waits for their OK, or if you have trouble with your eyes, feet, kidneys, nerves or heart.
 
 *Source: Kanaley, Medicine and Science in Sports and Exercise, 2022.*`;
     if (sugar && /\b(?:check|test|measure|monitor)\b/.test(t) && TRAINING.test(t)) return `Yes. Check it before you train, right after, and once more later on.

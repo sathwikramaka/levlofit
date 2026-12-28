@@ -7165,7 +7165,7 @@
    },
    {
     "t": "p",
-    "text": "Home body-fat scales and handheld devices use electrical impedance, which shifts with water, food and time of day; readings are often off by several percent and not even consistently off. {ward2019} Use body weight, a waist measurement and photos instead. If your weight is falling, you are losing fat. See [[body-measurements|Body measurements]] and [[progress-photos|Progress photos]]."
+    "text": "Home body-fat scales and handheld devices use electrical impedance, which shifts with water, food and time of day, so single readings jump. Researchers still disagree about how exact these devices are. {ward2019} Use body weight, a waist measurement and photos instead. If your weight is falling, you are losing fat. See [[body-measurements|Body measurements]] and [[progress-photos|Progress photos]]."
    },
    {
     "t": "h2",
@@ -7189,7 +7189,7 @@
    },
    {
     "t": "p",
-    "text": "For weight, calories come first; diets with very different carbs and fat lose the same weight when calories and protein are matched. {hall2017} For body composition, protein comes next; carbs and fat then fill the rest of your calories in whatever mix you enjoy. Keep at least some fat (about 0.6 g per kg body weight is a common floor) for health."
+    "text": "For weight, calories come first; diets with very different carbs and fat lose about the same weight when calories and protein are matched. {hall2017} For body composition, protein comes next; carbs and fat then fill the rest of your calories in whatever mix you enjoy. Keep at least some fat (about 0.6 g per kg body weight is a common floor) for health."
    },
    {
     "t": "h2",
@@ -10371,7 +10371,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, with results that vary a lot",
     "paras": [
-     "A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 91 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}",
+     "A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}",
      "Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11. {smith2024}",
      "Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}"
     ]
@@ -12114,7 +12114,7 @@
     "kind": "evidence",
     "title": "Evidence: association in adults, not established as cause",
     "paras": [
-     "A review of 15 cross-sectional studies found adults with neck pain had more forward head posture than those without. In adolescents there was no significant difference. Age played an important role. {mahmoud2019}",
+     "A review of 15 cross-sectional studies found adults with neck pain had more forward head posture than those without, but that rests on three small studies that disagree. In adolescents there was no significant difference. Age played an important role. {mahmoud2019}",
      "All the studies were cross-sectional, which means they measured people at one point in time, so this design cannot show which came first."
     ]
    },
@@ -16646,7 +16646,7 @@
     "title": "Evidence: strong",
     "paras": [
      "WHO advises older adults to do varied activity that emphasises balance and strength on 3 or more days a week, to improve function and prevent falls. {who2020}",
-     "A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. {sherrington2019}"
+     "A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. Practising balance and everyday movements cut falls, and the same with strength training added probably does too. For strength training alone the effect is not known. {sherrington2019}"
     ]
    },
    {
@@ -16757,7 +16757,7 @@
     "items": [
      "Muscle and power fade with age; resistance training slows and reverses much of the loss.",
      "Lift on 2 to 3 days a week, building towards moderate to heavy loads, and include some fast, light lifts for power.",
-     "Balance and strength work on 3 or more days a week prevents falls.",
+     "Balance work together with strength work, on 3 or more days a week, helps to prevent falls.",
      "Aim for at least 1.0 to 1.2 g of protein per kg a day, more if you train."
     ]
    }

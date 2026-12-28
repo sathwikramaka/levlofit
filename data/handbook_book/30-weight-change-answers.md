@@ -52,7 +52,7 @@ Hard gainers who eat more, gain. Some people need far more food than they expect
 If you truly eat less over months and the scale does not move, or eat much more and still do not gain, see a doctor: a thyroid or other medical problem is then possible.
 
 ## Body-fat scales and gadgets
-Home body-fat scales and handheld devices use electrical impedance, which shifts with water, food and time of day; readings are often off by several percent and not even consistently off. {ward2019} Use body weight, a waist measurement and photos instead. If your weight is falling, you are losing fat. See [[body-measurements|Body measurements]] and [[progress-photos|Progress photos]].
+Home body-fat scales and handheld devices use electrical impedance, which shifts with water, food and time of day, so single readings jump. Researchers still disagree about how exact these devices are. {ward2019} Use body weight, a waist measurement and photos instead. If your weight is falling, you are losing fat. See [[body-measurements|Body measurements]] and [[progress-photos|Progress photos]].
 
 ## Losing weight: lift too
 Lifting while you lose weight keeps your muscle, so more of what you lose is fat and you look better at the end. Hunger is normal in a deficit; protein, vegetables, fibre and enough sleep help. Plan a few weeks at maintenance after 8 to 12 weeks of losing, to rest from dieting. See [[body-fat-lean|Body fat and getting lean]].
@@ -61,7 +61,7 @@ Lifting while you lose weight keeps your muscle, so more of what you lose is fat
 If the scale is not going up, you are not eating enough yet, whatever the plan says. Add 200 to 300 kcal a day and check again in two weeks. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]].
 
 ## Macros or calories?
-For weight, calories come first; diets with very different carbs and fat lose the same weight when calories and protein are matched. {hall2017} For body composition, protein comes next; carbs and fat then fill the rest of your calories in whatever mix you enjoy. Keep at least some fat (about 0.6 g per kg body weight is a common floor) for health.
+For weight, calories come first; diets with very different carbs and fat lose about the same weight when calories and protein are matched. {hall2017} For body composition, protein comes next; carbs and fat then fill the rest of your calories in whatever mix you enjoy. Keep at least some fat (about 0.6 g per kg body weight is a common floor) for health.
 
 ## Key takeaways
 - Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.

@@ -20,7 +20,7 @@ Power matters for daily life: standing up quickly, climbing stairs and catching 
 ## Balance and falls
 > evidence: Evidence: strong
 > WHO advises older adults to do varied activity that emphasises balance and strength on 3 or more days a week, to improve function and prevent falls. {who2020}
-> A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. {sherrington2019}
+> A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. Practising balance and everyday movements cut falls, and the same with strength training added probably does too. For strength training alone the effect is not known. {sherrington2019}
 :: steps A simple balance routine, three days a week
 Stand on one leg | Hold near a wall or a sturdy chair, 20 to 30 seconds each side.
 Heel-to-toe walk | Walk 10 steps in a straight line, heel touching toe.
@@ -52,5 +52,5 @@ In Indian meals, that means dal, curd, paneer, eggs or fish at each meal, not on
 ## Key takeaways
 - Muscle and power fade with age; resistance training slows and reverses much of the loss.
 - Lift on 2 to 3 days a week, building towards moderate to heavy loads, and include some fast, light lifts for power.
-- Balance and strength work on 3 or more days a week prevents falls.
+- Balance work together with strength work, on 3 or more days a week, helps to prevent falls.
 - Aim for at least 1.0 to 1.2 g of protein per kg a day, more if you train.

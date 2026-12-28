@@ -450,7 +450,7 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 - **Keep:** the WHO weekly amounts, doctor first in pregnancy and illness, the menstrual cycle does not steer the plan, step numbers, short-night advice, indoor swap on bad air days (our own tip), stop on pain.
 - **Reword:** polluted air "can" harm, and the tipping point is about 1 hour 15 minutes of cycling a day at 100 µg/m³ all year; heat needs 1 to 2 weeks to get used to, and no training with a fever or a bad stomach; drink without forcing it; "a short night lowers what you can do the next day" in place of "sleep matters more than your programme"; steps and long life are a link; a late period can mean too little food for the training.
 - **Not claimed:** that movement treats depression, that strength work prevents fractures, that walking makes anybody live longer.
-- **Not read in full, no legal open copy:** Sawka 2007, Roberts 2021 (ACSM, heat illness), Fullagar 2015, Clemente 2021, Riebe 2015, Guthold 2018, ACOG 2020, Watson 2015 (sleep). None of them is the only support of a rule except the "7 hours or more" of sleep (Watson), which is a published expert agreement of two sleep societies.
+- **Not read in full, no legal open copy:** Sawka 2007, Roberts 2021 (ACSM, heat illness), Fullagar 2015, Clemente 2021, Riebe 2015, Guthold 2018, ACOG 2020. Watson 2015 (sleep) turned out to be open and was read whole (section 7). None of them is the only support of a rule except the "7 hours or more" of sleep (Watson), which is a published expert agreement of two sleep societies.
 
 ## 5. Food
 
@@ -624,7 +624,7 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 - **Spinach and calcium 1988** (10.1093/ajcn/47.4.707): 13 adults took up 5% of the calcium in spinach and 28% of that in milk.
 - **WHO on BMI in Asia 2004** (10.1016/s0140-6736(03)15268-3): risk rises from BMI 22 to 25 on; 23 and 27.5 are the points for action.
 - **Food and fitness apps and eating problems 2025** (10.1016/j.bodyim.2024.101836): 38 studies; users have more eating and body worries, more so with frequent use. No proof that the app is the cause.
-- **No text at all:** the 2011 review on self-monitoring in weight loss and the 2019 US egg study.
+- **Read later:** the 2019 US egg study (Zhong) is open and was read whole (section 7).
 
 ### Settled for topic 5
 - **Keep:** protein 1.6 g per kg (2.2 for experienced lifters losing fat, less when food cannot bring it), 20 to 40 g a meal, losing 0.5 to 1% and gaining 0.25 to 0.5% a week, the calorie floors, one whole egg a day, 50 g of dry soya at most, tea an hour after the meal, blood test before vitamin D or iron, creatine and powder optional, no drying out.
@@ -662,7 +662,7 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 - **To do:** when a session is missed, ask what got in the way and agree on one way round it. Do not lean on praise and badges alone.
 
 ### Singh 2024, how long a habit takes, 20 studies, 2,601 people. Full. 10.3390/healthcare12232488
-- **Found:** four studies timed it: half the people were there after about 59 to 66 days; averages in others were 91 to 154 days; single people needed 4 to 335 days. In one of them only 23% got there at all. "21 days" is a myth.
+- **Found:** four studies timed it: half the people were there after about 59 to 66 days; averages were 106 to 154 days; single people needed 4 to 335 days. In one of them only 23% got there at all. "21 days" is a myth.
 - **What helped:** choosing the habit yourself, a fixed place and time, a plan for when and where, enjoying it, laying things out beforehand. Morning beat evening, but that is one study of a daily stretch.
 - **Limits:** most studies were weak (11 of 20 at high risk of bias); questionnaires; no pooled figure for the time.
 - **To do:** say "two to five months, very different from person to person". Say that the morning result is one small study. The coach's answer on training time named the wrong first author (Smith, not Singh).
@@ -705,7 +705,7 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 | Kettlebell trials: Otto 2012 (30 men), Lake 2012 (21 men), Manocchia 2013 (37 people), Jay 2011 (40 workers) | 6 to 10 weeks of kettlebells made people stronger; barbell lifts gained more in the one direct comparison. Fitness did not rise in Jay. | Kettlebells are a tool among others. No fitness promise. |
 | ACOG 2020, 10.1097/aog.0000000000003772 | Exercise in a healthy pregnancy is safe and wanted; some moves need changing. | The app sends pregnant users to their doctor. |
 
-**Summary only, seen earlier and not reachable again on 2026-12-28:** Burke R 2025 (10.1007/s42978-024-00299-4) and Strey 2026 (10.1007/s11332-025-01586-5). The claims register quotes their summaries. Of Mahmoud 2019, Sherrington 2019 and Zhong 2019 only the summary is free.
+**Summary only, seen earlier and not reachable again on 2026-12-28:** Burke R 2025 (10.1007/s42978-024-00299-4) and Strey 2026 (10.1007/s11332-025-01586-5). The claims register quotes their summaries. Mahmoud 2019 and Sherrington 2019 are open and were read whole (section 7).
 
 ### Settled for topic 6
 The 468 lines of the Handbook that cite a study were compared with these notes, except where section 7 lists a study as unread.
@@ -785,14 +785,124 @@ building went down. No study of BCAA alone by mouth was found. **For us:** the a
 267 people at health camps in one town in Haryana: 47% below 200 pg/ml. They came for a test themselves, and pills already taken were not known.
 **For us:** "a study in the north found it in 47%" is right; it is one town, not all of India.
 
-### Still open (state of 2026-12-28)
-This section is not finished. Until it is, no document may say that every study was read.
-- **Read in part:** Parr 2014 (alcohol), Morton 2015 (stitch).
-- **Downloaded, not read:** Shcherbina 2017, Koncz 2020, Zhang 2025, Trexler 2015.
-- **To fetch, or check the finished download:** Schoenfeld 2021, Semnani-Azad 2025, Sievert 2019.
-- **To try once as a normal web page:** Klasnja 2019, Hall and Guo 2017, Jurgens 2012, Relph 2022, Batsis 2021, Shaw 2017, Watson 2015,
-  Mahmoud 2019, Sherrington 2019, Zhong 2019. The app note calls the unread ones "not free to read"; that is not checked for these.
-- **Closed, summaries to compare:** the rest of the sources named in the coach answers, `supplements.json` and `sources.json`.
-- **Corrections to make:** Handbook chapter 45, habit times back to "106 to 154 days"; the diabetes answer is for type 2 only, and type 1, unsure, heart
-  trouble or pregnancy go to the doctor first; `COACH_MOMENTS.md` line 8 and its list of studies; the two "To do" lines above; the counts (97 and about
-  80) in the product documents.
+### Parr 2014 · alcohol after training · Full · 10.1371/journal.pone.0088384
+8 active men of about 21. Lifting and cycling, then about 12 standard drinks (1.5 g per kg) in 3 hours. Over 2 to 8 hours, muscle building was 24%
+lower with alcohol and protein, 37% lower with alcohol and carbs, than with protein alone; still above rest. One day, no muscle gain measured.
+**For us:** the alcohol answer stands. Nothing is known about one or two drinks.
+
+### Morton 2015 · side stitch · Full · 10.1007/s40279-014-0245-z
+Overview. About 70% of runners have it in a year, 1 in 5 in a single race; younger people more. The size of a meal matters more than what is in it, and
+strong sweet drinks are worst. Cause unknown. The ways to ease it (breathing deeply, pressing, bending forward) are what people report, not trials.
+**For us:** the stitch answer stands.
+
+### Shcherbina 2017 · wrist devices · Full · 10.3390/jpm7020003
+60 adults in the USA, 7 devices, in a lab. Pulse was off by about 2 to 7%, worst when walking. Calories were off by 27 to 93%. Pulse errors were larger
+in men, on darker skin and with a larger wrist or BMI. The devices are old. **For us:** Handbook chapter 9 stands.
+
+### Koncz 2020 · hidden drugs in supplements · Full · 10.3389/fphar.2020.611361
+EU warnings 1988 to 2019: 319 on weight-loss supplements, 202 of them for drugs that are not allowed. It is a share of reported products, not of all
+products. Plant extracts brought 1 kg at best; green tea extract and garcinia raise questions about the liver. **For us:** the fat burner answer stands.
+
+### Zhang 2025 · supersets · Full · 10.1007/s40279-025-02176-8
+19 studies, 313 people, mostly young trained men. 16 studies watched single sessions; only 3 followed people for weeks, 2 of them on muscle size.
+Sessions were about 37% shorter. No clear loss of strength or size, with wide uncertainty. Supersets feel harder and ask for more recovery. Opposite
+muscles keep their reps, the same muscle loses reps. **To do:** the answer said "the same gains"; say how few studies that rests on.
+
+### Trexler 2015 · beta-alanine · Full · 10.1186/s12970-015-0090-y
+Position stand. 4 to 6 g a day for 2 to 4 weeks helps a little in all-out efforts of 1 to 4 minutes (middle value 2.85%), not under 60 seconds, and adds
+no strength. Tingling is harmless as far as is known. No safety data beyond a year. **For us:** the entry stands.
+
+### Schoenfeld 2021 · light or heavy weights · Full · 10.3390/sports9020032
+Overview by the authors' own choice. Muscle grows about equally from around 30% of the best lift upward when sets are hard; 20% gave about half. Heavy is
+best for the best single. Mostly young people new to lifting. **For us:** the reps answer stands.
+
+### Semnani-Azad 2025 · fasting diets · Full · 10.1136/bmj-2024-082007
+99 trials, 6,582 adults, middle BMI 31, middle length 12 weeks, only 5 trials of a year. Every form of fasting and ordinary dieting beat eating freely
+(1.7 to 3.4 kg). Fasting every other day took off 1.3 kg more than ordinary dieting, which was gone in trials of 24 weeks and longer. Eating within a few
+hours was no better than ordinary dieting. **For us:** the fasting answer stands.
+
+### Sievert 2019 · breakfast · Full · 10.1136/bmj.l42
+13 trials, 7 of them on weight (486 people, 7 weeks on average). People who skipped breakfast were 0.44 kg lighter and ate about 260 kcal a day less.
+Weak trials, rich countries. **For us:** the breakfast answer stands.
+
+### Watson 2015 · how much sleep · Full · 10.5664/jcsm.4758
+15 experts voted after going through 5,314 articles. Adults of 18 to 60 should sleep 7 hours or more regularly. Less is linked with weight gain, diabetes,
+heart disease and accidents; a link, not proof. More than 9 can be right for young adults or after short nights. **For us:** the 7-hour rule stands; it is
+made for ages 18 to 60.
+
+### Shaw 2017 · gelatin and vitamin C · Full · 10.3945/ajcn.116.138594
+8 healthy men of about 27. 15 g of gelatin with vitamin C an hour before 6 minutes of skipping doubled a blood marker of collagen building, which mostly
+reflects bone. 5 g did nothing. No injury, pain or tendon was measured. **For us:** "limited" is the right tag for collagen.
+
+### Klasnja 2019 · HeartSteps, messages at the right moment · Full · 10.1093/abm/kay067
+44 US adults with desk jobs took part, 37 were counted, 6 weeks. All suggestions together: 14% more steps in the next 30 minutes (35 steps), not quite
+proven. Walking suggestions: 24% (59 steps), large at first and gone by about day 29. "Stand up and stretch" did nothing measurable. Nothing is said about
+steps in a whole day. **For us:** a message works for minutes, and wears off within weeks.
+
+### Hall and Guo 2017 · diets with little fat or few carbs · Full · 10.1053/j.gastro.2017.01.052
+Overview, with 32 feeding studies of 563 people at equal calories and protein: low fat came out 26 kcal and 16 g of body fat a day ahead, which means
+nothing in practice. The body answers weight loss with more hunger (about 100 kcal a day for each kg) and lower use (20 to 30 kcal), so a plateau is
+normal. "3,500 kcal for each pound" is wrong. **To do:** chapter 30 said "the same weight"; say "about the same".
+
+### Batsis 2021 · weight-loss products · Full · 10.1002/oby.23110
+315 trials of 14 products. Only 52 were at low risk of bias, and 16 of those showed a difference, 0.3 to 4.9 kg. No product has strong evidence.
+**For us:** the fat burner answer stands.
+
+### Mahmoud 2019 · head posture and neck pain · Full · 10.1007/s12178-019-09594-y
+15 snapshot studies. All ages together: no clear difference. Adults: more forward head with neck pain (4.84°, 0.14 to 9.54), but from only 3 studies with
+203 people that disagree a lot. Teenagers and people over 50: no difference. Cause is not shown. **To do:** say in chapter 54 how few studies that is.
+
+### Relph 2022 · running shoes, Cochrane · Full (main text, not the tables of single trials) · 10.1002/14651858.CD013368.pub2
+12 trials, 11,240 people, 6 to 26 weeks. Shoes chosen by foot shape: no fewer injuries (1.03, 0.94 to 1.13), but all 7,203 people were **army recruits**.
+Cushioned or thin, soft or hard: not certain. Price was never tested and comfort hardly studied. Shoe makers paid for four trials.
+**To do:** the shoe answer has to say who was studied, and that price was not tested.
+
+### Jurgens 2012 · green tea, Cochrane · Full (main text, not the tables of single trials) · 10.1002/14651858.CD008650.pub2
+18 trials, 1,945 people finished, 12 to 13 weeks, strong preparations and not ordinary cups. Outside Japan 0.04 kg, not proven. In Japan 0.2 to 3.5 kg,
+too different to add up. No help in keeping weight off. **For us:** the green tea answer stands.
+
+### Zhong 2019 · eggs and heart disease · Full · 10.1001/jama.2019.1572
+29,615 US adults, followed for 17.5 years (middle value), food asked once. Each extra half egg a day went with 6% more heart disease (1.1 more people in
+100) and 8% more deaths. The link disappears when cholesterol in food is counted. A link, not proof, and not about people in India.
+**To do:** the egg answers named this study but not its result. Say it.
+
+### Sherrington 2019 · exercise against falls, Cochrane · Full (main text, not the tables of single trials) · 10.1002/14651858.CD012424.pub2
+108 trials, 23,407 people, 76 years old on average, 77% women. Exercise: 23% fewer falls. Balance and everyday movements: 24% fewer (high certainty).
+Balance with strength work: about 34% fewer (moderate). Strength work alone, walking alone and dancing alone: not known. Few harms, mostly sore muscles
+and joints, but only one trial of these counted harms properly in both groups. People with stroke, Parkinson's or dementia were left out.
+**To do:** the coach's answer for older people gave strength training the credit. It belongs to balance work, alone or with strength.
+
+### Closed papers named by the coach, the supplements page and the Handbook, read as published summaries only
+| Paper | What the summary says | Use |
+|---|---|---|
+| Vispute 2011, 10.1519/jsc.0b013e3181fb4a46 | 24 people, 6 weeks of ab exercises: no belly fat lost. | Answer stands. |
+| Ramírez-Campillo 2013, 10.1519/jsc.0b013e31827e8681 | 11 people trained one leg for 12 weeks: no extra fat off that leg. | Answer stands. |
+| Damas 2018, 10.1007/s00421-017-3792-9 | Overview: muscle damage and soreness are not what makes muscle grow. | "Not sore is fine" stands. |
+| Hagstrom 2020, 10.1007/s40279-019-01247-x | 24 studies of women: strength and muscle grow with lifting. | Answer stands. |
+| Hamilton-Reeves 2010, 10.1016/j.fertnstert.2009.04.038 | Soy did not change testosterone in men (15 groups with a control). | Answer stands. |
+| Messina 2018, 10.1123/ijsnem.2018-0071 | 9 studies, 266 people: soy did as well as other protein with lifting. | Answer stands. |
+| Petersen 2007, 10.1152/ajpendo.00301.2007 | 8 smokers and 8 others: less muscle building in smokers. | Answer stands. |
+| Stutz 2019, 10.1007/s40279-018-1015-0 | 23 studies: evening training does not spoil sleep; very hard training in the last hour may. | Answer stands. |
+| Lixandrão 2016, 10.1519/jsc.0000000000001019 | Older beginners, only 6 of them training: growth measurable after 9 weeks. | Say "a very small study". |
+| Trexler 2019, 10.1007/s40279-019-01091-z | Citrulline: 12 studies, 198 people, a small gain in reps (0.20). | "Limited" stands; its title corrected. |
+| Prestwich 2009, 10.1080/08870440802040715 | 155 people, 4 weeks, their own reports: a plan with text reminders did best. | Messages repeat the person's plan. |
+| Lally 2010, 10.1002/ejsp.674 | 96 people, 12 weeks: 18 to 254 days; one missed day did no harm. | "One missed day changes nothing." |
+| Barakat 2020, 10.1519/ssc.0000000000000584 | Overview: trained people can also gain muscle and lose fat together. | Handbook only. |
+| Johnstone 2005, 10.1093/ajcn/82.5.941 | 150 adults: lean mass explains 63% of the energy used at rest. | Handbook only. |
+| Lichtman 1992, 10.1056/nejm199212313272701 | 10 people who could not lose weight ate 47% more than they reported. | Handbook only. |
+| Ward 2019, 10.1038/s41430-018-0335-3 | The author argues that body-fat scales err about as much as laboratory methods, and that small differences between methods matter little. | Handbook only. |
+| Mujika 2000, 10.2165/00007256-200030020-00002 | Overview of what is lost in a break. | Handbook only. |
+| Faigenbaum 2009, 10.1519/jsc.0b013e31819df407 | Position paper; the free summary only defines the terms and does not give the advice. | Handbook only. |
+| Gollwitzer 2009, 10.1111/j.1467-9280.2009.02336.x | Telling others a goal can weaken the effort for it. | Handbook only. |
+| Rikli 2013, 10.1093/geront/gns071 | 2,140 older adults: fitness values that go with living on one's own. | Handbook only. |
+| Schoenfeld 2016, 10.1007/s40279-016-0543-8 | 10 studies: a muscle twice a week beat once. | Overtaken by Schoenfeld 2019: equal when the sets are equal. |
+| Tabata 1996, 10.1097/00005768-199610000-00018 | Seven people in the interval group. | Handbook only. |
+| Tanaka 2001, 10.1016/s0735-1097(00)01054-8 | Highest pulse about 208 minus 0.7 times age. | An average; single people differ. |
+
+### Settled for section 7
+- **Corrected in the coach's answers:** pea protein, a walk after a meal, supersets, running shoes, eggs, training for older people, first results, and training
+  with diabetes, which now says that it is about type 2 and sends heart trouble, pregnancy, type 1 and "not sure" to the doctor first.
+- **Corrected in the Handbook:** habit times (106 to 154 days), head posture, low fat and low carb, body-fat scales, falls.
+- **Corrected in `docs/product/COACH_MOMENTS.md`:** who was studied and how little the messages do.
+- **A name to watch:** an open paper of 2022 on omega-3 in immune cells also has Burdge as an author. It is not the one the coach names, which is closed.
+- **Limit of this work:** papers were read by an AI, in one go each, and not by a researcher. Guidelines, laws and web pages were read in the parts we use.

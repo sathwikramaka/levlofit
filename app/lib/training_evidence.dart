@@ -262,4 +262,4 @@ const trainingEvidence = <(String, List<HybridRule>)>[
 /// Full citations in first-use order.
 List<String> trainingSourceList() => [for (final k in {for (final (_, rules) in trainingEvidence) for (final r in rules) ...r.refs}) trainingCitations[k]!.full];
 
-const trainingEvidenceNote = 'About two in three of these studies were read in full. The others are not free to read, so only their published summaries were used. Nobody has tested this app itself, and it is not medical advice.';
+const trainingEvidenceNote = 'About two in three of these studies were read in full. For the others we found no free copy, so only their published summaries were used. Nobody has tested this app itself, and it is not medical advice.';

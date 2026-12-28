@@ -1,11 +1,12 @@
 # Coach moments
 
-Last updated: 2026-12-26 (live with release 1.2.6): a workout message never contradicts the session: on a lighter day it says one set fewer, and when every set may have reached 12 it says the numbers are ready. 2026-12-25 (live since release 1.2.3): messages people want to open.
+Last updated: 2026-12-28 (text only): the studies below were read whole and say less than their summaries. 2026-12-26 (live with release 1.2.6): a workout message never contradicts the session: on a lighter day it says one set fewer, and when every set may have reached 12 it says the numbers are ready. 2026-12-25 (live since release 1.2.3): messages people want to open.
 
 What a good human coach does on the days that matter, and what does it here. Owner request 2026-12-23: the coach guides
 each person day by day and writes first, in messages that feel written for them, about two a day.
 
-**Where a rule comes from.** "Study" means a published trial, read as its abstract. "Practice" means what coaching guides
+**Where a rule comes from.** "Study" means a published trial. Six of the eight below were read whole on 2026-12-28; Prestwich 2009 and Lally 2010 are closed, so only their summaries
+(`docs/content/PAPER_READING_NOTES.md`, section 7). "Practice" means what coaching guides
 advise, which is experience, not proof. "Levlofit rule" is our own choice, with no source claimed.
 
 ## The moments
@@ -66,23 +67,27 @@ All thresholds are Levlofit rules. Messages are written by code on the phone: no
 
 ## What the studies say
 
-- Suggestions fitted to the moment raised steps in the next 30 minutes by 14% on average (not quite significant), with a
-  far bigger effect at the start than later (HeartSteps, 44 adults, 6 weeks, up to 5 a day;
+- Suggestions fitted to the moment raised steps in the next 30 minutes by 14% on average, 35 steps, not quite proven. Walking
+  suggestions did more at first and nothing by about day 29; "stand up and stretch" did nothing measurable. Steps over a whole
+  day were not reported (HeartSteps, 37 US adults with desk jobs counted, 6 weeks, up to 5 a day;
   [doi 10.1093/abm/kay067](https://doi.org/10.1093/abm/kay067)). So: few messages, and not the same line every day.
-- A tailored message made people 3.9% more likely to use the app in the next 24 hours (1,255 users, 89 days;
+- A tailored message made people 3.9% more likely to fill in the diary in the next 24 hours (1,255 users of a workplace app, 89 days; the 62%
+  with messages switched off were left out;
   [doi 10.2196/10123](https://doi.org/10.2196/10123)).
-- About one activity or salt message a day did not raise steps in the next hour (287 adults with high blood pressure;
+- About one activity or salt message a day did not raise steps in the next hour. The whole package of goals, diary, feedback and messages
+  did raise them, by 489 a day (287 adults with high blood pressure, mean age 60;
   [doi 10.2196/78218](https://doi.org/10.2196/78218)). So: messages help someone come back to a plan; no claim that they make anyone fitter.
 - Missing one chance to do a new habit did not materially change how it formed (96 volunteers, 12 weeks;
   [doi 10.1002/ejsp.674](https://doi.org/10.1002/ejsp.674)). So: "One missed day changes nothing."
 
-- Phone-guessed "smart" timing did no better than fixed daily times (small trial, 77 people;
+- Phone-guessed "smart" timing did no better than fixed daily times, and people disliked the same message again (77 people, a stress app, two
+  weeks, too small to prove anything;
   [doi 10.1371/journal.pone.0169162](https://doi.org/10.1371/journal.pone.0169162)). So: ask people their time, track nothing.
 - A plan for when to exercise raised exercise more when text reminders came with it than the plan or the texts alone (155 people, self-reported, 4 weeks, 2009;
   [doi 10.1080/08870440802040715](https://doi.org/10.1080/08870440802040715)). So: sign-up asks when they train, and the message repeats their plan.
 - Headlines that hide the point do not reliably win: adding detail won clicks when the others were vague, and lost them when they already told a lot (8,977 tests;
   [doi 10.1038/s41598-024-81575-9](https://doi.org/10.1038/s41598-024-81575-9)). News, not health messages. So: say what it is, and leave the rest inside.
-- A daily message raised the chance of opening an app in the next hour, 3.5 times, but people did not stay longer with the app (Drink Less, 350 adults;
+- A daily message raised the chance of opening an app in the next hour, 3.5 times, but it was not shown that people stay longer with the app (Drink Less, 349 heavy drinkers in the UK, 30 days;
   [doi 10.2196/38342](https://doi.org/10.2196/38342)). So: messages bring someone back once; what they find has to be worth it.
 
 Practice: use check-ins to find what got in the way and solve that, and plan outreach ahead
