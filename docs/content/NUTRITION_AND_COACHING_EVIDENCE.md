@@ -72,7 +72,7 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 | Resting energy with the Mifflin formula | Keep | No formula is exact for one person. Indian measurements disagree: some found standard formulas 10 to 12% too high, others no difference. Mifflin lies between them. The app corrects it from the person's own weight trend, which matters more | Read: ICMR-NIN 2020, Soares 1993, Joseph 2017, Amirkalali 2008 |
 | Losing fat: 10, 15 or 20% under maintenance, 0.5 to 1% of body weight a week | Keep | NHS: 0.5 to 1 kg a week. A plan for 0.7% a week built a little muscle in 24 athletes; a plan for 1.4% did not | Read: NHS, CDC. Full: Helms 2014, Aragon 2017. Summary: Garthe 2011 |
 | Never under 1,200 kcal (women) or 1,500 (men), and never under the resting need | Keep | Diets of 800 to 1,200 kcal belong under medical supervision, for 12 weeks at most | Second-hand: NICE NG246 |
-| Building muscle 5 to 15% over maintenance; weight gain 300 to 500 kcal extra | Keep | NHS gives 300 to 500 kcal. An energy gap of about 500 kcal stops muscle gain | Read: NHS. Full: Iraki 2019. Summary: Murphy 2022 |
+| Building muscle 5 to 15% over maintenance; weight gain 300 to 500 kcal extra | Keep | NHS gives 300 to 500 kcal. An energy gap of about 500 kcal stops muscle gain | Read: NHS. Full: Iraki 2019, Murphy 2022 (mostly inactive people of 50 to 60) |
 | Protein 1.6 g per kg; 2.2 for experienced lifters losing fat; less when food cannot bring it | **Changed** | Muscle gain levels off at about 1.6 g. 1.2 to 1.6 g is the range studied for losing weight. More than that was proposed for lean, trained people who diet, not for beginners. The basic Indian allowance is 0.83 g, for people who do not train | Full: Morton 2018, Helms 2014, ISSN 2017. Summary: Leidy 2015. Read: ICMR-NIN 2020 |
 | The same protein for vegetarians and vegans | Keep | At 1.6 g per kg, vegans and meat eaters gained the same muscle | Read: Hevia-Larraín 2021 |
 | Protein over the day, 20 to 40 g a meal | Keep, as a preference | The day's total matters most; the spread is a small extra | Full: ISSN 2017 on protein and on timing. Read: Schoenfeld 2013 and 2018 |
@@ -85,10 +85,10 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 | Salt, sugar, omega-3 | **Changed** | Section 1. India asks for 2.2 g of omega-3 fat a day, which flaxseed and walnuts can bring | Read: WHO, ICMR-NIN 2020 |
 | Vitamin D3 as an option, after a blood test | Keep | Two in three Indian adults in the studies had low vitamin D | Full: Siddiqee 2021 |
 | Soya 50 g dry | Keep, worded honestly | Section 1 | Read |
-| Vitamin B12 for vegetarians and vegans: a blood test, then a supplement | Keep | Half of 119 Indian vegetarians in one study were deficient | Read: Naik 2018, Academy of Nutrition and Dietetics 2025 |
-| Tea and coffee an hour away from meals | Keep, now also in the chat | Waiting an hour halved tea's effect on iron. A small study with 12 women | Summary: Ahmad Fuzi 2017 |
-| Creatine and protein powder optional, food first | Keep | Creatine is safe for healthy adults. Soy and pea powder did about as well as whey | Full: ISSN 2017 on creatine, Messina 2022, Philips 2025. Read: Messina 2018, Babault 2015 (paid for by the maker) |
-| From a body mass index of 30, protein is worked out from the weight at 30, not the full weight | Keep, thin evidence | A review on obesity uses the same cap. It is one author's proposal and no society's guideline | Summary: Weijs 2025. It says itself that no trial has tested this |
+| Vitamin B12 for vegetarians and vegans: a blood test, then a supplement | Keep | Half of 119 Indian vegetarians in one study were deficient | Full: Naik 2018. Read: Academy of Nutrition and Dietetics 2025 |
+| Tea and coffee an hour away from meals | Keep, now also in the chat | Waiting an hour halved tea's effect on iron. One study with 12 women, so a careful habit and not a proven limit | Full: Ahmad Fuzi 2017 |
+| Creatine and protein powder optional, food first | Keep | Creatine is safe for healthy adults. Soy and pea powder did about as well as whey | Full: ISSN 2017 on creatine, Messina 2018 and 2022, Philips 2025. Read: Babault 2015 (paid for by the maker) |
+| From a body mass index of 30, protein is worked out from the weight at 30, not the full weight | Keep, thin evidence | A review on obesity uses the same cap. It is one author's proposal and no society's guideline | Full: Weijs 2025. It says itself that no trial has tested this |
 | Water: 2 litres of drinks for men, 1.6 for women, a little more on training days | Keep | India: about 2 litres a day, other drinks included. A news report gives higher figures from the 2024 guidelines, which I could not confirm | Second-hand: ICMR-NIN |
 | A light meal with carbs before training | Keep | Helpful, not essential | Full: ISSN nutrient timing 2017 |
 
@@ -101,7 +101,7 @@ India's 2024 guidelines are said to advise against protein powder for building m
 | Kidney disease: 0.8 g of protein per kg, no planned meals, to the doctor | Keep | The same figure for stages 3 to 5, with a renal dietitian | Read: KDIGO 2024 |
 | Diabetes, blood pressure, cholesterol, thyroid, PCOS: a general plan, "show it to your doctor" | Keep | Exercise is recommended with type 2 diabetes, with adjustments for complications and medicines. A plan cannot know those | Read: ACSM 2022 |
 | Pregnancy: no losing or gaining phase, moderate activity, the doctor decides on hard training | Keep | Exercise is safe and advised without complications | Read: ACOG 2020 |
-| Warning signs stop training until a doctor clears it | Keep, on the careful side | The screening rules are looser for people who already train, because too many referrals keep people from exercise | Read: Riebe 2015 |
+| Warning signs stop training until a doctor clears it | Keep, on the careful side | The screening rules are looser for people who already train, because too many referrals keep people from exercise | Full: Riebe 2015 |
 | Body mass index with the bands 25 and 30 | Keep (owner decision 2026-10-27) | WHO keeps these worldwide and adds 23 and 27.5 as action points for Asians. Indian doctors use 23 and 25, and a waist of 90 cm for men and 80 cm for women. The calculator already says that the risk rises from about 23 | Read: WHO 2004, Indian consensus paper |
 | Chest pain, fainting or unusual breathlessness: stop and call 112 | Keep | Hospitals give the same warning signs. I found no trial and did not reach a heart society's own page | Second-hand: hospital pages |
 | Signs of an eating disorder: no diet advice, kind words, where to get help | Keep | NICE: refer at once to an eating disorder service. Food and fitness apps go together with more symptoms in 38 studies; which causes which is not known | Second-hand: NICE NG69, Anderberg 2025 |
@@ -133,7 +133,7 @@ paneer once a day, 50 g as the most soya, and half of vitamin C and folate count
 ## 7. How it was done, and its limits
 
 - The food, health and training rules of the plan engine's rule table, the meal planner and `EXPERT_REVIEW_PACK.md` were put against guidelines first, then pooled studies, then single trials.
-- On 2026-12-28 the studies with a legal open copy were read whole, the closed ones only as summaries: see [PAPER_READING_NOTES.md](PAPER_READING_NOTES.md). Of KDIGO 2024 and the ICMR-NIN 2020 note, parts were read.
+- On 2026-12-28 the studies whose legal open copy we could find and open were read whole, the others only as summaries: see [PAPER_READING_NOTES.md](PAPER_READING_NOTES.md). Of KDIGO 2024 and the ICMR-NIN 2020 note, parts were read.
 - **Not opened:** the original Indian guidelines of 2024 (the file is over 10 MB) and the NICE guideline (the site blocks automated reading). Their figures are second-hand and marked so.
 - Most trials were done with young, healthy people outside India. How well they fit an Indian vegetarian of 50 is not known.
 - Research moves. Look at this page again when ICMR-NIN, WHO or ACSM publish something new, and at least once a year.

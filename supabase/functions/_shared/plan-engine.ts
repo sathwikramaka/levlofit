@@ -933,7 +933,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'short_sleep',
       level: 'advice',
       title: 'Sleep is below 7 hours',
-      why: 'Adults need 7 hours or more. After a short night, most people can do a little less in training the next day.',
+      why: 'Adults up to 60 need 7 hours or more. After a short night, most people can do a little less in training the next day.',
       source: SRC.sleep,
     });
   }
@@ -1243,7 +1243,7 @@ export function generatePlan(raw: PlanInput): Plan {
       id: 'older_adults',
       level: 'advice',
       title: `Balance and strength on ${RULES.r_older_multi.value} or more days`,
-      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. Add a few balance drills, such as single-leg stands, to your warm-ups.`,
+      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. Do a few balance drills, such as standing on one leg beside a wall, in your warm-ups.`,
       source: RULES.r_older_multi.source,
     });
   }

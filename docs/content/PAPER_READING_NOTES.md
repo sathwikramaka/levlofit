@@ -1,7 +1,7 @@
 # Paper reading notes
 
 Started 2026-12-28. The owner asked for every study to be read whole, not only its summary, and for the app to follow what it shows.
-Each entry says how the paper was read: **Full** (whole text), **Author copy** (a legal preprint or repository copy), **Abstract only** (the paper is closed).
+Each entry says how the paper was read: **Full** (whole text), **Author copy** (a legal preprint or repository copy), **Abstract only** (we could not open the paper).
 Notes are in our own words. The papers themselves are not stored here.
 
 Verdicts: keep, reword, relabel, change, remove. "To do" lines are settled topic by topic, after all papers of the topic are read.
@@ -122,10 +122,8 @@ A rule must not rest on one of these alone. The full text was asked for at the p
 | Bosquet 2013, 103 trials (10.1111/sms.12047) | Strength falls after a stop, more with a longer stop and in people over 65 | Keep: start lighter after a long break |
 | Bickel 2011, 70 people (10.1249/mss.0b013e318207c15d) | One ninth of the training kept the muscle of people aged 20 to 35 for 32 weeks, but not of those aged 60 to 75 | Supports the short week for the young. **People over 60 need more: check the hold text** |
 | Fradkin 2010, 32 trials (10.1519/jsc.0b013e3181c643a0) | A warm-up helped in 79% of the measures; no sign of harm | Keep. It is about performance, not about preventing injuries |
-| Damas 2016, 10 men (10.1113/jp272472) | The first weeks repair damage; growth comes later | Keep: soreness is not a sign of growth |
-| Garber 2011, ACSM (10.1249/mss.0b013e318213fefb) | 150 minutes a week, strength for every large muscle on 2 to 3 days | Replaced by WHO 2020 and ACSM 2026; keep as background only |
 | Fragala 2019, older adults (10.1519/jsc.0000000000003230) | Strength training is safe and useful for older people | Keep |
-| Kettlebells: Otto 2012, Lake 2012, Manocchia 2013, Jay 2011 | Strength and jump go up, less than with a barbell; back and neck pain fell in office workers; fitness not better | Limited, as Meigh says. Never "good for back pain" |
+| Kettlebells: Otto 2012, Lake 2012, Manocchia 2013 (Jay 2011 was read whole, section 8) | Strength and jump go up, less than with a barbell | Limited, as Meigh says. Never "good for back pain" |
 | De Villarreal 2009, 56 trials of jumps (10.1519/jsc.0b013e318196b7c6) | Over 10 weeks and 20 sessions work best; extra weight does not help | Background only |
 
 ### Refalo 2025 · do men and women grow differently · Full
@@ -320,7 +318,6 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 | Rosenblat 2019, 10.1519/jsc.0000000000002618 | 3 studies: very easy plus very hard better for race times. | Overtaken by Silva Oliveira 2024 and Rosenblat 2025. |
 | Nielsen 2014, 10.2519/jospt.2014.5164 | 874 new runners, 202 hurt. No sure difference between slow and fast build-up of weekly distance. Over 30% more in two weeks: 59% more knee and shin type injuries, not sure (0.96 to 2.66). | The only study here on new runners and weekly totals: a careful upper line of 30%, not a proven one. |
 | Seiler 2010, 10.1123/ijspp.5.3.276 | Elite athletes: about 80% of **sessions** easy. | Describes elites with 10 to 13 sessions a week. Not a rule for three runs. |
-| Casado 2022, 10.1123/ijspp.2021-0435 | 10 studies of elite runners: mostly easy, less medium, least hard. | Same. |
 | Bosquet 2007, 10.1249/mss.0b013e31806010e0 | Before a race: two weeks with 41 to 60% less training, same effort, helped most. | Competitive athletes; only for a race plan, which the app does not have. |
 
 ### Lauersen 2018, 6 trials, 7,738 people aged 12 to 40. Author copy. 10.1136/bjsports-2018-099078
@@ -450,7 +447,7 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 - **Keep:** the WHO weekly amounts, doctor first in pregnancy and illness, the menstrual cycle does not steer the plan, step numbers, short-night advice, indoor swap on bad air days (our own tip), stop on pain.
 - **Reword:** polluted air "can" harm, and the tipping point is about 1 hour 15 minutes of cycling a day at 100 µg/m³ all year; heat needs 1 to 2 weeks to get used to, and no training with a fever or a bad stomach; drink without forcing it; "a short night lowers what you can do the next day" in place of "sleep matters more than your programme"; steps and long life are a link; a late period can mean too little food for the training.
 - **Not claimed:** that movement treats depression, that strength work prevents fractures, that walking makes anybody live longer.
-- **Not read in full, no legal open copy:** Sawka 2007, Roberts 2021 (ACSM, heat illness), Fullagar 2015, Clemente 2021, Riebe 2015, Guthold 2018, ACOG 2020. Watson 2015 (sleep) turned out to be open and was read whole (section 7). None of them is the only support of a rule except the "7 hours or more" of sleep (Watson), which is a published expert agreement of two sleep societies.
+- **Not read in full, no copy that we could open:** Sawka 2007, Roberts 2021 (ACSM, heat illness), Fullagar 2015, Clemente 2021, Guthold 2018, ACOG 2020. Watson 2015 (sleep, section 7) and Riebe 2015 (section 8) turned out to be open and were read whole. None of the closed ones is the only support of a rule.
 
 ## 5. Food
 
@@ -605,21 +602,17 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 - **To do:** heavy periods plus tiredness or breathlessness: ask a doctor for a blood test. Do not suggest that food alone will fix it, and give no tablet dose.
 
 ### Closed food papers: only the published summary could be read (Abstract only)
-- **Murphy 2022** (10.1111/sms.14075): lifting while eating clearly less gives smaller muscle gains; strength gains did not differ clearly. Advice: stay within about 500 kcal a day below need to hold muscle.
 - **Garthe 2011** (10.1123/ijsnem.21.2.97): 24 athletes; losing about 0.7% of body weight a week gained some muscle, the faster group did not.
 - **Helms 2014, protein in lean lifters** (10.1123/ijsnem.2013-0054): 2.3 to 3.1 g per kg of *lean* mass while losing weight; only 6 studies.
 - **Leidy 2015** (10.3945/ajcn.114.084038): 1.2 to 1.6 g/kg helps weight loss and fullness, but only in people who keep to it.
-- **Weijs 2025** (10.1097/mco.0000000000001087): no trial has tested protein needs in obesity; suggests at least 1.2 g/kg while losing weight, counted on the weight at BMI 30.
 - **Bauer 2013** (10.1016/j.jamda.2013.05.021): over 65: 1.0 to 1.2 g/kg, 1.2 or more when training; severe kidney disease is the exception.
 - **Thomas 2016** (10.1016/j.jand.2015.12.006): the summary only says that food choices matter for sport; it gives no numbers.
 - **Burke 2011** (10.1080/02640414.2011.585473): about an hour of hard sport: a little carbohydrate or a mouth rinse; longer: 30 to 60 g an hour; over 2.5 hours up to 90 g.
 - **Cárcamo-Regla 2026** (10.1016/j.nut.2025.113047): 16 weeks of lifting on a vegan or a mixed diet: strength rose with both; no sure change in muscle. People were not assigned by chance.
-- **Reed 2021** (10.1016/j.reprotox.2020.12.019): 41 studies; soy did not change testosterone or oestrogen in men. **Messina 2022b** (10.1080/10408398.2021.1895054): 417 reports; no harm to thyroid or hormones found.
+- **Reed 2021** (10.1016/j.reprotox.2020.12.019): 41 studies; soy did not change testosterone or oestrogen in men.
 - **Soy and thyroid tablets 2023** (10.1016/j.eprac.2023.08.009): mostly single cases; the one controlled trial saw no effect. The question is open.
 - **AHA 2020 on cholesterol** (10.1161/cir.0000000000000743): most studies of people do not link cholesterol in food with heart disease, but large amounts raise blood cholesterol. Look at the whole diet.
 - **High-egg trials in diabetes 2015 and 2018** (10.3945/ajcn.114.096925, 10.1093/ajcn/nqy048): 12 eggs a week for 3 months in 140 and 128 people did not worsen blood fats or sugar, inside a diet with better fats.
-- **Tea and iron 2017** (10.3945/ajcn.117.161364): 12 women with normal iron; tea with the meal cut iron uptake by about a third; an hour later the loss was about half as large.
-- **B12 in Indian vegetarians 2018** (10.1017/s0007114518000090): 119 young vegetarians, half of them low, none with visible signs.
 - **Omega-3 from plants 2022** (10.1002/lipd.12355): one review argues that plant omega-3 is enough; others disagree.
 - **Spinach and calcium 1988** (10.1093/ajcn/47.4.707): 13 adults took up 5% of the calcium in spinach and 28% of that in milk.
 - **WHO on BMI in Asia 2004** (10.1016/s0140-6736(03)15268-3): risk rises from BMI 22 to 25 on; 23 and 27.5 are the points for action.
@@ -702,7 +695,7 @@ Kept: two strength days in the running plan, one fast run a week at most, never 
 | Swain 2020, 10.1016/j.jbiomech.2019.08.006 | 41 reviews: no agreement that posture, sitting or bending causes back pain. | No fear of "bad posture". |
 | Pate 1993, 10.1080/02701367.1993.10608774 | 94 children: push-ups and pull-ups follow strength for body weight, not total strength. | Tests compare you with yourself. |
 | Suchomel 2016, 10.1007/s40279-016-0486-0 | Overview by the authors' own choice: stronger athletes jump and sprint better. | Background. |
-| Kettlebell trials: Otto 2012 (30 men), Lake 2012 (21 men), Manocchia 2013 (37 people), Jay 2011 (40 workers) | 6 to 10 weeks of kettlebells made people stronger; barbell lifts gained more in the one direct comparison. Fitness did not rise in Jay. | Kettlebells are a tool among others. No fitness promise. |
+| Kettlebell trials: Otto 2012 (30 men), Lake 2012 (21 men), Manocchia 2013 (37 people) | 6 to 10 weeks of kettlebells made people stronger; barbell lifts gained more in the one direct comparison. | Kettlebells are a tool among others. No fitness promise. |
 | ACOG 2020, 10.1097/aog.0000000000003772 | Exercise in a healthy pregnancy is safe and wanted; some moves need changing. | The app sends pregnant users to their doctor. |
 
 **Summary only, seen earlier and not reachable again on 2026-12-28:** Burke R 2025 (10.1007/s42978-024-00299-4) and Strey 2026 (10.1007/s11332-025-01586-5). The claims register quotes their summaries. Mahmoud 2019 and Sherrington 2019 are open and were read whole (section 7).
@@ -880,20 +873,16 @@ and joints, but only one trial of these counted harms properly in both groups. P
 | Damas 2018, 10.1007/s00421-017-3792-9 | Overview: muscle damage and soreness are not what makes muscle grow. | "Not sore is fine" stands. |
 | Hagstrom 2020, 10.1007/s40279-019-01247-x | 24 studies of women: strength and muscle grow with lifting. | Answer stands. |
 | Hamilton-Reeves 2010, 10.1016/j.fertnstert.2009.04.038 | Soy did not change testosterone in men (15 groups with a control). | Answer stands. |
-| Messina 2018, 10.1123/ijsnem.2018-0071 | 9 studies, 266 people: soy did as well as other protein with lifting. | Answer stands. |
 | Petersen 2007, 10.1152/ajpendo.00301.2007 | 8 smokers and 8 others: less muscle building in smokers. | Answer stands. |
 | Stutz 2019, 10.1007/s40279-018-1015-0 | 23 studies: evening training does not spoil sleep; very hard training in the last hour may. | Answer stands. |
 | Lixandrão 2016, 10.1519/jsc.0000000000001019 | Older beginners, only 6 of them training: growth measurable after 9 weeks. | Say "a very small study". |
 | Trexler 2019, 10.1007/s40279-019-01091-z | Citrulline: 12 studies, 198 people, a small gain in reps (0.20). | "Limited" stands; its title corrected. |
-| Prestwich 2009, 10.1080/08870440802040715 | 155 people, 4 weeks, their own reports: a plan with text reminders did best. | Messages repeat the person's plan. |
 | Lally 2010, 10.1002/ejsp.674 | 96 people, 12 weeks: 18 to 254 days; one missed day did no harm. | "One missed day changes nothing." |
 | Barakat 2020, 10.1519/ssc.0000000000000584 | Overview: trained people can also gain muscle and lose fat together. | Handbook only. |
 | Johnstone 2005, 10.1093/ajcn/82.5.941 | 150 adults: lean mass explains 63% of the energy used at rest. | Handbook only. |
 | Lichtman 1992, 10.1056/nejm199212313272701 | 10 people who could not lose weight ate 47% more than they reported. | Handbook only. |
 | Ward 2019, 10.1038/s41430-018-0335-3 | The author argues that body-fat scales err about as much as laboratory methods, and that small differences between methods matter little. | Handbook only. |
 | Mujika 2000, 10.2165/00007256-200030020-00002 | Overview of what is lost in a break. | Handbook only. |
-| Faigenbaum 2009, 10.1519/jsc.0b013e31819df407 | Position paper; the free summary only defines the terms and does not give the advice. | Handbook only. |
-| Gollwitzer 2009, 10.1111/j.1467-9280.2009.02336.x | Telling others a goal can weaken the effort for it. | Handbook only. |
 | Rikli 2013, 10.1093/geront/gns071 | 2,140 older adults: fitness values that go with living on one's own. | Handbook only. |
 | Schoenfeld 2016, 10.1007/s40279-016-0543-8 | 10 studies: a muscle twice a week beat once. | Overtaken by Schoenfeld 2019: equal when the sets are equal. |
 | Tabata 1996, 10.1097/00005768-199610000-00018 | Seven people in the interval group. | Handbook only. |
@@ -906,3 +895,124 @@ and joints, but only one trial of these counted harms properly in both groups. P
 - **Corrected in `docs/product/COACH_MOMENTS.md`:** who was studied and how little the messages do.
 - **A name to watch:** an open paper of 2022 on omega-3 in immune cells also has Burdge as an author. It is not the one the coach names, which is closed.
 - **Limit of this work:** papers were read by an AI, in one go each, and not by a researcher. Guidelines, laws and web pages were read in the parts we use.
+
+## 8. Second search for open copies (2026-12-28)
+
+The first search only used Europe PMC. A wider one, with OpenAlex and the universities' own archives, found legal copies of 15 more papers. They were read
+whole, without their reference lists. Publishers that ask for proof of being human, or refuse the request, were left alone.
+
+### Garber 2011 · ACSM on how much exercise adults need · Full · 10.1249/mss.0b013e318213fefb
+- **Says:** 150 minutes of moderate or 75 of hard movement a week, and some is better than none. Every large muscle on 2 to 3 days a week, 2 to 4 sets (one set
+  is enough at the start or in old age), 8 to 12 reps. Weights: 60 to 70% of the maximum for beginners, 80% and more for experienced people, 40 to 50% for
+  older or inactive people. 2 to 3 minutes of rest.
+- **Recovery:** at least 48 hours before the same muscle group trains again, given with their highest grade of evidence; the text says 48 to 72.
+- **Stretching:** 2 to 3 days a week, 10 to 30 seconds, 60 seconds for each stretch in all, when warm. No proof that it prevents injuries, soreness or back
+  pain. Long stretches before strength work can lower it.
+- **Balance:** 2 to 3 days a week, 20 to 30 minutes, helps older people at risk of falling. For younger people this is only opinion.
+- **Keeping it up:** a pleasant, moderate effort helps a little; most ways of coaching people help for a while and rarely for long.
+- **Limits:** partly replaced by WHO 2020 and ACSM 2026, which finds that the number of days does not matter for size when the sets are equal.
+- **For us:** the day of rest between hard sessions for the same muscles is now *Cited*; before, we could not check it.
+
+### Riebe 2015 · who should see a doctor before training · Full · 10.1249/mss.0000000000000664
+- **Says:** three questions decide: is the person active now, do they have signs or a known heart, metabolic (diabetes) or kidney disease, and how hard will it be.
+  Age and counting risk factors were dropped. Lung disease alone no longer sends anyone to the doctor.
+- **Inactive and healthy:** light to moderate may start at once. **Inactive with such a disease, or anyone with signs:** doctor first, at any effort. **Active with such a
+  disease,** cleared in the last 12 months and without signs: moderate may go on. "Active" is 30 minutes on 3 days a week for 3 months.
+- **Signs:** pain in chest, neck, jaw or arm; breathlessness at rest, lying down or with little effort; dizziness or fainting; swollen ankles; a racing heart; leg pain
+  on walking; a known heart murmur; unusual tiredness.
+- **Limits:** agreement of experts. Deaths during exercise are very rare, and nothing proves that seeing a doctor first prevents them.
+- **For us:** the health screen fits. Kidney disease named at sign-up also sets the medical flag, so training stays light. We are stricter than the paper with
+  medicines and other long illnesses, on purpose.
+
+### Consensus on sleep, method paper · 2015 · Full · 10.5665/sleep.4886
+- **How:** 15 experts, three rounds of votes, 311 publications out of 5,314 found, nine areas of health.
+- **Result:** 6 hours or less is too little, 7 to 9 is right, 6 to 7 had no agreement, and above 9 was left open. So: 7 hours or more, without an upper line.
+- **Limits:** only for ages 18 to 60. Most studies asked people how long they slept and looked at one moment. Naps were not settled.
+- **For us:** our texts now say "up to 60". For older people this paper gives no number.
+
+### Damas 2016 · soreness, damage and growth · Full · 10.1113/jp272472
+- **Who:** 10 young men, legs twice a week for 10 weeks, 3 sets of 9 to 12 to failure.
+- **Found:** after the first session strength fell by 22% and soreness was high; by week 3 both were nearly gone. The protein building of week 1 repaired damage and said
+  nothing about later growth; that of weeks 3 and 10 did. Fibres were 14% bigger, seen only at week 10.
+- **Limits:** ten people; links, not causes. **For us:** less sore with time is normal, and more damage is not more muscle.
+
+### Jay 2011 · kettlebells at work · Full · 10.5271/sjweh.3136
+- **Who:** 40 laboratory and office workers, 85% women, about 44 years old, 8 weeks, offered 3 sessions of 20 minutes a week (they did about 2), always with a trainer.
+- **How they were taught:** swing without weight, then the kettlebell deadlift, then the two-hand swing, then one hand. 8 kg for women and 12 kg for men at the start, 4 kg steps.
+- **Found:** neck and shoulder pain fell by about 2 points of 10, low back pain by 1.4 (at the edge of chance). Back muscles got stronger; belly, shoulders and fitness did not.
+  One person stopped with strong neck pain for a week.
+- **Limits:** the other group did nothing extra; pain was not a condition to join; people with injuries were left out.
+- **For us:** the hinge comes before the swing, and no swing before Level 2. Never "good for back pain".
+
+### Casado 2022 · how elite distance runners train · Full · 10.1123/ijspp.2021-0435
+- **Who:** 10 studies of very good and world-class runners, 110 to 195 km a week. Only four were experiments and four were single cases.
+- **Found:** 76 to 87% of the running was easy, most of the rest near the threshold, very little fast. Hard and easy days take turns, with a long run.
+- **For us:** it describes elites. It supports "mostly easy" and nothing more exact for three runs a week.
+
+### Murphy and Koehler 2022 · lifting with too little food · Full · 10.1111/sms.14075
+- **Who:** 7 trials that compared directly (282 people, about 60 years old, six of the trials with women only) and 52 matched studies (1,213 people, about 51). Nearly all were inactive
+  before, and those who ate less had a body mass index of about 33.
+- **Found:** less gain in lean mass with less food, no sure difference in strength. At about 500 kcal a day under need the gain was zero; with more, lean mass fell.
+- **Limits:** protein was not counted. The only study with trained lifters lost strength.
+- **For us:** the 500 kcal line stands, and the page now says who was studied.
+
+### Weijs 2025 · protein with obesity · Full · 10.1097/mco.0000000000001087
+One author's overview. No trial tested how much protein people with obesity need. He suggests about 1.2 g for each kg a day while losing weight, counted on the weight at a
+body mass index of 30, above all for older people, and calls the evidence very limited. **For us:** the cap at 30 stands as thin evidence. Our 1.6 g comes from other studies.
+
+### Messina 2018 · soy against whey with lifting · Full · 10.1123/ijsnem.2018-0071
+- **Who:** 9 trials, 266 people from 18 to 70, 6 to 36 weeks, mostly beginners, six of the trials with men only. Five trials (106 people) set soy against whey.
+- **Found:** the same gains in strength and lean mass. Beginners gain mostly from the training itself. One trial lost more than half of its soy group.
+- **Limits:** small, hardly any trained people; the first author heads an institute paid by the soy trade. **For us:** the coach now says "mostly beginners".
+
+### Messina 2021 · is soy a hormone disruptor · Full · 10.1080/10408398.2021.1895054
+- **What:** 417 reports: 229 that observe, 157 trials, 32 summaries. No formal rating of their quality.
+- **Found:** no change in testosterone, oestrogen or the thyroid hormones of healthy adults; one signal of the thyroid rose by a hair. Two trials in people with a slightly
+  slow thyroid disagree. The cycle got about one day longer. No worse markers for breast cancer; after breast cancer, observed links point to safety, but no trial
+  tested it. For fibroids in the womb no conclusion is possible. For children the data are few and mixed.
+- **Amounts:** up to about 100 mg of isoflavones a day for adults, roughly 4 servings, because no people has long eaten more; not because more was shown to harm.
+- **Thyroid tablets:** 30 to 60 minutes before breakfast, or keep the soy steady.
+- **Limits:** paid for by the soy trade; several authors have ties to it. **For us:** the 50 g line stays our own careful choice.
+
+### Ahmad Fuzi 2017 · tea and iron · Full · 10.3945/ajcn.117.161364
+12 healthy women of about 25, porridge with 4 mg of iron, in an order that was not drawn by chance. Iron taken up: 5.7% with water, 3.6% with tea, 5.7% with tea an hour
+later. So tea with the meal took away 37%, an hour later 18%, and only the difference between "with" and "an hour later" was sure (just). **For us:** "wait about an hour" rests on one
+very small study, and the coach says so.
+
+### Naik 2018 · vitamin B12 in young vegetarians · Full · 10.1017/s0007114518000090
+119 healthy vegetarian graduates in Pune, no supplements, no complaints. About half had low B12; three in four were low in the active form, the men more often. One hospital, meant
+to set limits for a blood test; the test maker gave the kits. The authors advise a supplement for vegetarians. **For us:** the blood test, then a supplement, stands.
+
+### Prestwich 2009 · a plan and a reminder · Author copy · 10.1080/08870440802040715
+155 British students, mostly women, about 24, who trained less than 3 times a week. 4 weeks, their own reports. A plan with text messages raised exercise more than either alone; a
+plan alone did nothing. Among them, those who chose to be reminded of their *plan* gained, not those reminded of their goal. Paid for by Unilever. **For us:** the messages name the
+planned session at the person's own time.
+
+### Gollwitzer 2009 · telling others your goal · Author copy · 10.1111/j.1467-9280.2009.02336.x
+Four small laboratory studies with 24 to 63 German students, about becoming a lawyer or a psychologist, not about training. Study plans that somebody else had read were
+acted on less, only by people who cared a lot. Whether telling a friend a concrete plan does the same was not tested. **For us:** the Handbook said "less likely to follow through"
+for every goal; now it says who was studied and that training was not.
+
+### Faigenbaum 2009 · strength training for the young · Full, from the NSCA's own site · 10.1519/jsc.0b013e31819df407
+- **Says:** planned well and watched by a trained adult, it is *relatively* safe, and the risk is no greater than in many other sports. Strength rises by about 30% in 8 to 20
+  weeks. It does not harm growth. Bones may gain. For mood and confidence the evidence is limited, and some studies found nothing.
+- **How:** 1 to 3 sets of 6 to 15 reps, 2 to 3 days a week, not on days in a row, light first, 5 to 10% steps. Without a qualified adult: do not do it.
+- **Limits:** a position paper of 2009. **For us:** the Handbook said "safe" and "builds confidence"; both corrected.
+
+### Still only as a summary, used on the app's research page
+
+| Paper | What the summary says | Use |
+|---|---|---|
+| Wilson 2012, 10.1519/jsc.0b013e31823a3e2d | 21 studies: running took a little from size and strength, cycling did not. | Contested: Lundberg 2022 and Schumann 2022 do not agree on it. |
+| Robineau 2016, 10.1519/jsc.0000000000000798 | 58 rugby players, 7 weeks: less strength with no hours between lifting and hard running than with 6 or 24. | One trial with athletes. |
+| Murlasits 2018, 10.1080/02640414.2017.1364405 | Lifting first: about 4 kg more in the legs' maximum; stamina the same. | "Lift first", with a small effect. |
+| Berryman 2018, 10.1123/ijspp.2017-0032 | 28 studies: strength work improves middle and long distance running and its energy cost. | Strength stays in a runner's week. |
+| Sawka 2007, 10.1249/mss.0b013e31802ca597 | Drink so that less than 2% of body weight is lost. | Same line as Racinais 2015, which was read whole. |
+| Roberts 2021, 10.1249/jsr.0000000000000878 | Heat stroke is an emergency: cool the whole body fast. | Safety line. |
+
+### Settled for section 8
+- **Changed in the app:** two balance drills in the warm-up from 65 on (WHO and ACSM); the research page says who was studied when food is short, and shows the 48 hours and the balance work.
+- **Changed in the coach:** 7 hours of sleep "up to 60"; the tea study had 12 women; the soy trials were mostly with beginners. Diabetes together with a heart condition or a
+  pregnancy: an older, general answer still came first and gave 150 to 300 minutes a week; now the doctor leads there too.
+- **Changed in the Handbook:** telling others a goal, and strength training for the young.
+- **Not changed, because the whole paper says the same:** soreness, kettlebell steps, health screen, soya limit, protein with obesity, B12, mostly easy running.

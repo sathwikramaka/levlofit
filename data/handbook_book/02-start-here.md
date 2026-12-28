@@ -70,7 +70,7 @@ Cardio adds a stronger heart and lungs, better recovery between sets, mood and s
 Motivation comes and goes. Habits and a plan carry you on the days it does not show up.
 - **Love the result, not every session.** Many people never enjoy every workout; they enjoy being fitter.
 - **Separate training and play.** Train to your plan, and keep a sport or walk you do just for fun.
-- **Keep goals quiet until you have done the work.** Announcing a big goal can feel like progress already made, which makes people less likely to follow through. Share what you have done, not what you will do. {gollwitzer2009}
+- **Do the work first, then talk about it.** In four small lab studies, students who cared a lot about their goal acted on a study plan a little less once someone else had read it. Training was not tested, so take it as a hint. {gollwitzer2009}
 - **Expect bad weeks.** Miss a day, return the next. One missed week changes nothing; quitting changes everything.
 
 ## Key takeaways

@@ -2954,6 +2954,21 @@ test('health problems in the handler: fixed reply without a model call; a saved 
   assert.match((await (await post({ message: 'I have chest pain', country: 'US' })).json()).reply, /call 911 in the US/);
 });
 
+test('training with diabetes: a saved heart condition or pregnancy reaches the answer, and the doctor leads', async () => {
+  for (const flag of ['heart_condition', 'pregnancy', null]) {
+    const t: any = tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'non_vegetarian', restrictions: [], other_restrictions: [], health_conditions: ['diabetes'] } } });
+    t.generated_plans = { data: { ...t.generated_plans.data, input: { healthFlags: flag ? [flag] : [] } } };
+    useDb(t);
+    fakeLlm('ok');
+    for (const message of ['Which exercise is best for diabetes?', 'Is exercise safe with diabetes?', 'What exercise should I do?', 'What activity is good for diabetes?']) {
+      const { reply } = await (await post({ message, threadId: THREAD })).json();
+      assert.match(reply, flag ? /^Ask your doctor first/ : /exercise .*diabetes\?$/.test(message) ? /^With type 2 diabetes, yes[^]*150 minutes/ : /^Both kinds help/, `${flag} ${message}`);
+      if (flag) assert.doesNotMatch(reply, /150/, `${flag} ${message}`);
+      assert.equal(calls.length, 0, `${flag} ${message}`);
+    }
+  }
+});
+
 test('health problems: a follow-up stays with the doctor; a separate question, or a condition saved since, does not', async () => {
   const { healthFollowUp } = await import('../_shared/health.ts');
   const none = { conditions: [], injuries: [] };

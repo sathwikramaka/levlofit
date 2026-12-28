@@ -964,7 +964,7 @@ typedef WarmUpStep = ({String move, String dose, String how});
 /// easy pulse-raising work, joint movement, then lighter ramp-up sets of the first lift. Not part of the session's sets
 /// and never ticked. Short holds only: the Handbook's warming-up chapter keeps static stretches under 60 s (Behm 2016).
 /// Adapted to the session kind, the equipment ([gym]), the level, a lighter day or medical hold, and an injury note.
-List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym = false, String? injury, bool light = false}) {
+List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym = false, String? injury, bool light = false, bool older = false}) {
   final hurt = (injury ?? '').toLowerCase();
   bool has(List<String> words) => words.any(hurt.contains);
   final knee = has(['knee', 'ankle', 'hip']), upper = has(['shoulder', 'wrist', 'elbow']), back = has(['back', 'spine', 'disc']);
@@ -1005,7 +1005,14 @@ List<WarmUpStep> warmUpFor({required String kind, required int level, bool gym =
             'These are not counted in your sets.',
       ),
   };
-  return [pulse, ...joints, specific];
+  // From 65 on: WHO 2020 and ACSM 2011 advise balance work, which is what prevents falls (Sherrington 2019).
+  final balance = [
+    if (older) ...[
+      if (!knee) (move: 'Stand on one leg', dose: '2 times 10–20 seconds each leg', how: 'Stand beside a wall or a heavy chair and hold it. Use fewer fingers as it gets easier.'),
+      (move: 'Heel-to-toe walk', dose: '2 times 10 steps', how: 'Along a wall, one hand on it: put each heel right in front of the other toes. Turn slowly.'),
+    ],
+  ];
+  return [pulse, ...joints, ...balance, specific];
 }
 
 /// The cooldown after the main moves: easy movement, then short, gentle stretches (holds of 30 s or less, as the
@@ -1104,7 +1111,8 @@ String moveName(Map<String, dynamic> m) => _poseNames[m['id']] ?? moveGuide[m['i
 /// as a list, then each move numbered with its sets, reps and rest. The same moves, doses and injury check as the
 /// session screen; nothing here is ticked.
 class SessionPlanList extends StatelessWidget {
-  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false, this.reps = const {}, this.serves = const {}});
+  const SessionPlanList({super.key, this.run, required this.ids, required this.level, required this.kind, this.tier = Tier.gym, this.kit, this.injury, this.lighter = false, this.older = false, this.reps = const {}, this.serves = const {}});
+  final bool older; // 65 and over: balance drills in the warm-up
   final Map<String, Reps> reps; // planReps
   final Map<String, List<String>> serves; // sharedSession: the goals each move trains
   final RunStep? run; // the running plan's run, on a run day
@@ -1130,7 +1138,7 @@ class SessionPlanList extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Warm-up, about 5 min', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          for (final w in warmUpFor(kind: kind, level: level, gym: tier == Tier.gym, injury: injury, light: lighter))
+          for (final w in warmUpFor(kind: kind, level: level, gym: tier == Tier.gym, injury: injury, light: lighter, older: older))
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1276,7 +1284,8 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, this.reps = const {}, this.serves = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false});
+      {super.key, this.reps = const {}, this.serves = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false, this.older = false});
+  final bool older; // 65 and over: balance drills in the warm-up
   final Map<String, Reps> reps; // the moves that aim for other reps than 8 to 12 (planReps)
   final Map<String, List<String>> serves; // a shared session: the goals each move trains (sharedSession)
   final RunStep? run; // a run day: the running plan's run for today (run_plan.dart); null on a doctor's hold
@@ -1973,7 +1982,7 @@ class _SessionScreenState extends State<SessionScreen> {
           Text(liftFirstNotice, style: muted),
           const SizedBox(height: 12),
         ],
-        if (_doneSets == 0) _WarmUp(steps: warmUpFor(kind: _lead.isEmpty ? widget.kind : 'strength', level: widget.level, gym: widget.gym, injury: widget.injury, light: _light)),
+        if (_doneSets == 0) _WarmUp(steps: warmUpFor(kind: _lead.isEmpty ? widget.kind : 'strength', level: widget.level, gym: widget.gym, injury: widget.injury, light: _light, older: widget.older)),
         if (lift) ...[
           const SizedBox(height: 14),
           if (!widget.preview) _SetTable(

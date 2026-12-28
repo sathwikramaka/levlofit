@@ -341,6 +341,7 @@ class _TodayState extends State<_Today> {
           next: _nextWords(),
           kind: (p.goal['kind'] as String?) ?? 'strength',
           gym: widget.data.tier == Tier.gym,
+          older: _older(widget.data),
         ),
       ),
     ).then((_) {

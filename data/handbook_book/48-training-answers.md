@@ -30,7 +30,7 @@ Still weaker after the lighter week? | Check sleep, stress, illness and calories
 Strength training through a full range of motion improves flexibility about as much as stretching does. {afonso2021} Stiffness comes from training only partial ranges or far more pushing than pulling. See [[mobility-flexibility|Mobility and flexibility]].
 
 ## Does lifting stunt growth?
-No. Supervised strength training with good technique is safe for children and teenagers and builds strength, bone and confidence. {faigenbaum2009} Injuries in young lifters mostly come from poor supervision and badly chosen loads, not lifting itself. Levlofit's plans are for adults 18 and over.
+No, there is no evidence that it harms growth. With a trained adult watching, light weights first and good technique, strength training is relatively safe for children and teenagers. It makes them stronger and may help their bones. {faigenbaum2009} Injuries in young lifters mostly come from poor supervision and badly chosen loads, not lifting itself. Levlofit's plans are for adults 18 and over.
 
 ## Exercise and mood
 Exercise can ease symptoms of depression. In a large review, walking, jogging, yoga and strength training did well, and more vigorous exercise did more, though its authors have low confidence in the evidence. {noetel2024} It works alongside treatment, not instead of it. If low mood lasts for weeks or you have thoughts of harming yourself, talk to a doctor or call Tele-MANAS at 14416. On hard days, a short walk still counts.
@@ -56,5 +56,5 @@ Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps perfor
 - You cannot spot-reduce fat; "toned" is muscle plus low fat.
 - You will not get big by accident; legs are not optional.
 - Overtraining is rare; flat weeks need sleep, food and maybe a lighter week.
-- Full-range lifting improves flexibility; supervised lifting is safe for young people.
+- Full-range lifting improves flexibility; lifting with a trained adult watching is relatively safe for young people.
 - Total daily protein matters more than timing or serving size.

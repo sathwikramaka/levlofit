@@ -663,7 +663,7 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "list",
-   "text": "Love the result, not every session. Many people never enjoy every workout; they enjoy being fitter.. Separate training and play. Train to your plan, and keep a sport or walk you do just for fun.. Keep goals quiet until you have done the work. Announcing a big goal can feel like progress already made, which makes people less likely to follow through. Share what you have done, not what you will do.. Expect bad weeks. Miss a day, return the next. One missed week changes nothing; quitting changes everything.",
+   "text": "Love the result, not every session. Many people never enjoy every workout; they enjoy being fitter.. Separate training and play. Train to your plan, and keep a sport or walk you do just for fun.. Do the work first, then talk about it. In four small lab studies, students who cared a lot about their goal acted on a study plan a little less once someone else had read it. Training was not tested, so take it as a hint.. Expect bad weeks. Miss a day, return the next. One missed week changes nothing; quitting changes everything.",
    "sources": [
     "gollwitzer2009"
    ],
@@ -17729,7 +17729,7 @@
    "chapter": "training-answers",
    "chapterTitle": "Training questions, answered",
    "blockType": "p",
-   "text": "No. Supervised strength training with good technique is safe for children and teenagers and builds strength, bone and confidence. Injuries in young lifters mostly come from poor supervision and badly chosen loads, not lifting itself. Levlofit's plans are for adults 18 and over.",
+   "text": "No, there is no evidence that it harms growth. With a trained adult watching, light weights first and good technique, strength training is relatively safe for children and teenagers. It makes them stronger and may help their bones. Injuries in young lifters mostly come from poor supervision and badly chosen loads, not lifting itself. Levlofit's plans are for adults 18 and over.",
    "sources": [
     "faigenbaum2009"
    ],
@@ -17742,7 +17742,7 @@
     "schoenfeld2013t",
     "trommelen2023"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "training-answers:b14:text"
@@ -17865,7 +17865,7 @@
    "chapter": "training-answers",
    "chapterTitle": "Training questions, answered",
    "blockType": "list",
-   "text": "You cannot spot-reduce fat; \"toned\" is muscle plus low fat.. You will not get big by accident; legs are not optional.. Overtraining is rare; flat weeks need sleep, food and maybe a lighter week.. Full-range lifting improves flexibility; supervised lifting is safe for young people.. Total daily protein matters more than timing or serving size.",
+   "text": "You cannot spot-reduce fat; \"toned\" is muscle plus low fat.. You will not get big by accident; legs are not optional.. Overtraining is rare; flat weeks need sleep, food and maybe a lighter week.. Full-range lifting improves flexibility; lifting with a trained adult watching is relatively safe for young people.. Total daily protein matters more than timing or serving size.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [

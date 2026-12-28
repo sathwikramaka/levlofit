@@ -35,7 +35,7 @@ export const COMMON: Topic[] = [
     answer: `Take the one you tolerate and like. With training, the kind makes little difference:
 
 - **Whey:** the most studied. It is made from milk.
-- **Soy:** in nine studies together, strength and muscle grew about as much as with whey or other animal protein.
+- **Soy:** in nine studies together, strength and muscle grew about as much as with whey or other animal protein. Most people in them were beginners.
 - **Pea:** in a 12-week study with 161 men, it did about as well as whey, but neither clearly beat a drink without protein. The maker of the pea protein paid for that study.
 - **Yeast:** new, with little research on muscle so far.
 
@@ -704,7 +704,7 @@ Your body turns a little of it into EPA and DHA, the two other kinds. Whether th
     words: 'tea chai coffee meal meals lunch dinner breakfast food eating drink drinking gap between hour hours',
     not: /\b(?:sugar|sleep|night|gym|workout|training|weight|fat|acid\w*|gas|green|fasting|bp|empty)\b/,
     fact: 'Tea and coffee with a meal lower the iron the body takes from it. In a small trial, tea an hour after the meal did about half the harm of tea with the meal. Leave about an hour.',
-    answer: `Leave about an hour between your meal and your tea or coffee. With the meal, they lower how much iron your body takes from the food. In a small study, waiting one hour halved that effect.
+    answer: `Leave about an hour between your meal and your tea or coffee. With the meal, they lower how much iron your body takes from the food. In a study with 12 women, waiting one hour halved that effect. That is little proof, but waiting costs nothing.
 
 It matters most if you eat vegetarian, have heavy periods or were told your iron is low. Lemon, tomato or a fruit with the meal helps the other way.`,
     source: 'Ahmad Fuzi, American Journal of Clinical Nutrition, 2017',
@@ -1289,7 +1289,7 @@ There is some research on protein before bed: 30 to 40 g of casein, the slow pro
     id: 'sleep-better', need: [/\b(?:sle(?:ep|eping)|asleep|insomnia)\b/, /\b(?:better|improve|faster|cannot|can'?t|can not|unable|trouble|not able|bad|poor|fall|tips)\b/], words: 'how do can i sleep sleeping asleep better improve faster my cannot can\'t cant can not unable trouble am having able to bad poor quality fall tips at night insomnia have get for why is so lately these days',
     not: /\b(?:pain|snor\w*|pills?|tablets?|melatonin|magnesium|ashwagandha|creatine|muscles?|weight|months?|train|training)\b/, anyone: true,
     fact: 'Sleep: adults 18 to 60 need 7 hours or more (AASM 2015); more time in bed and naps helped athletes most (Cunha 2023, 25 studies); usual bedtime tips have thin support; caffeine late can harm sleep. Lasting trouble: doctor.',
-    answer: `Start with more time in bed: go to bed 30 minutes earlier for a week. Adults need 7 hours or more, and in a review of studies with athletes, longer nights and naps helped the most.
+    answer: `Start with more time in bed: go to bed 30 minutes earlier for a week. Adults up to 60 need 7 hours or more, and in a review of studies with athletes, longer nights and naps helped the most.
 
 - **Same time to get up,** also on Sunday.
 - **Coffee and tea early in the day.** Caffeine late can disturb your sleep.
@@ -1632,7 +1632,7 @@ A real sweet that fits your food settings is fine now and then too. Take one sma
   {
     id: 'short-night', need: [/\b(?:slept|sleep\w*|sleepy)\b/, /\b(?:late|bad(?:ly)?|poor(?:ly)?|little|less|only|tired|barely|hardly|not|no|didn'?t|sleepy)\b/, /\b(?:still|skip|should|can|ok|okay|or rest|today|now)\b/, /\b(?:train\w*|work-?out|gym|exercise|session|dead ?lifts?|squats?|bench|leg day|lift\w*|heavy)\b/], words: 'heavy deadlift deadlifts squat squats bench leg lift lifting hour hrs 1 2 slept sleep sleepy late bad badly poor poorly little less only tired barely hardly not no didn\'t still skip should rest train training workout work out gym exercise session wake waking up woke last night yesterday today early hours 3 4 5 6',
     not: /\b(?:pm|p\.m|before (?:bed|sleep\w*)|affects?|spoils?|disturbs?|ruins?|insomnia|snor\w*|months?|dizzy|faint|sick|ill|fever|pain|eat|food|coffee|caffeine|pre-?workout|muscles?|fat|weight)\b/,
-    fact: 'After a short night: train if they can, expect it to feel harder, take it easier; morning sessions suffer less than afternoon and evening ones (Craven 2022). Skip when they feel unwell. Tonight\'s sleep comes first; adults need 7 hours or more.',
+    fact: 'After a short night: train if they can, expect it to feel harder, take it easier; morning sessions suffer less than afternoon and evening ones (Craven 2022). Skip when they feel unwell. Tonight\'s sleep comes first; adults up to 60 need 7 hours or more.',
     answer: `Train if you feel well. Expect it to feel harder, and take it a little easier than planned.
 
 - **Earlier is better.** In a review of 69 publications, afternoon and evening sessions suffered after a poor night, and morning sessions hardly did.
@@ -1640,7 +1640,7 @@ A real sweet that fits your food settings is fine now and then too. Take one sma
 - **Only 2 or 3 hours, or none at all?** Leave the heavy lifts for another day.
 - **Go home** if you feel unwell or cannot hold your form. One missed session costs you nothing.
 
-If most nights are short, that is the thing to change first. Go to bed 30 minutes earlier for a week: adults need 7 hours or more. If you sleep enough and still wake up tired for some weeks, see a doctor.`,
+If most nights are short, that is the thing to change first. Go to bed 30 minutes earlier for a week: adults up to 60 need 7 hours or more. If you sleep enough and still wake up tired for some weeks, see a doctor.`,
     source: 'Craven, Sports Medicine, 2022; American Academy of Sleep Medicine, 2015',
   },
   {

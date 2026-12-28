@@ -87,6 +87,18 @@ const trainingEvidence = <(String, List<HybridRule>)>[
         refs: ['grgic2018', 'acsm2026', 'singer2024'],
       ),
       (
+        title: 'A day between hard sessions',
+        body: 'ACSM advises at least 48 hours before the same muscles train hard again. Your week keeps that where your days allow it, and tells you when two hard days have to touch.',
+        evidence: Evidence.cited,
+        refs: ['acsm2011'],
+      ),
+      (
+        title: 'Balance work from 65 on',
+        body: 'WHO advises balance and strength work on 3 or more days a week from 65, because balance work prevents falls. From that age your warm-up has two short balance drills.',
+        evidence: Evidence.cited,
+        refs: ['who2020', 'acsm2011'],
+      ),
+      (
         title: 'Warm up first',
         body: 'A warm-up improved performance in 79% of what 32 studies measured. Moving stretches helped jumps and sprints, long still ones did not. Nobody has shown that it prevents injuries in the gym.',
         evidence: Evidence.cited,
@@ -169,7 +181,7 @@ const trainingEvidence = <(String, List<HybridRule>)>[
     [
       (
         title: 'Lift while you lose fat',
-        body: 'Lifting with less food lowered body fat the most and kept the muscle. With too little food, about 500 kcal a day under what you use, muscle stops growing, but you can still get stronger.',
+        body: 'Lifting with less food lowered body fat the most and kept the muscle. With too little food, about 500 kcal a day under what you use, muscle stops growing, but you can still get stronger. Most of the people studied were beginners, many over 50.',
         evidence: Evidence.cited,
         refs: ['lopez2022', 'murphy2022'],
       ),
@@ -262,4 +274,4 @@ const trainingEvidence = <(String, List<HybridRule>)>[
 /// Full citations in first-use order.
 List<String> trainingSourceList() => [for (final k in {for (final (_, rules) in trainingEvidence) for (final r in rules) ...r.refs}) trainingCitations[k]!.full];
 
-const trainingEvidenceNote = 'About two in three of these studies were read in full. For the others we found no free copy, so only their published summaries were used. Nobody has tested this app itself, and it is not medical advice.';
+const trainingEvidenceNote = 'About three in four of these studies were read in full. For the others we found no free copy that we could open, so only their published summaries were used. Nobody has tested this app itself, and it is not medical advice.';

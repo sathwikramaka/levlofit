@@ -180,6 +180,16 @@ void main() {
       expect(warmUpFor(kind: 'endurance', level: 2).last.move, 'Very easy jog');
     });
 
+    test('from 65 on it has balance drills with something to hold; a sore knee keeps both feet down', () {
+      List<String> moves({bool older = true, String? injury}) => [for (final s in warmUpFor(kind: 'strength', level: 1, older: older, injury: injury)) s.move];
+      expect(moves(), containsAllInOrder(['Stand on one leg', 'Heel-to-toe walk', 'Ramp-up sets']));
+      expect(moves(older: false), isNot(contains('Stand on one leg')));
+      expect(moves(injury: 'knee pain'), allOf(contains('Heel-to-toe walk'), isNot(contains('Stand on one leg'))));
+      for (final s in warmUpFor(kind: 'strength', level: 1, older: true).where((s) => s.move == 'Stand on one leg' || s.move == 'Heel-to-toe walk')) {
+        expect(s.how, contains('wall'));
+      }
+    });
+
     test('adapts to injuries, equipment and level', () {
       final knee = warmUpFor(kind: 'strength', level: 2, injury: 'left knee pain');
       expect(knee.map((s) => s.move), allOf(contains('Glute bridge'), isNot(contains('Bodyweight squat'))));

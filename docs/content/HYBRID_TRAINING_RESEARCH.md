@@ -112,10 +112,10 @@ non-significant signal. Any step-up rule is a **Levlofit tip**; the app must not
 | Source | Finding | Label |
 |---|---|---|
 | WHO 2020 (Bull, abstract) | Adults: 150 to 300 min a week moderate, or 75 to 150 min vigorous, or an equivalent mix, plus regular muscle-strengthening activity. | Strong (guideline) |
-| ACSM 2011 (Garber, abstract) | Moderate cardio at least 150 min a week or vigorous at least 75 min; resistance training for each major muscle group on 2 to 3 days a week. The "about 48 hours before training the same muscles again" rule used in `week_schedule.dart` is not in the abstract; **not verified here** (full text not read). | Strong (guideline) |
+| ACSM 2011 (Garber, read in full 2026-12-28) | Moderate cardio at least 150 min a week or vigorous at least 75 min; resistance training for each major muscle group on 2 to 3 days a week. The rule in `week_schedule.dart`, about 48 hours before the same muscles train again, is in the full text, with the highest grade of evidence (48 to 72 hours in the discussion). | Strong (guideline) |
 | ACSM 2026 resistance-training position stand (Currier, abstract) | Strength improves with two or more sessions a week; muscle size with higher weekly volume (10 or more sets a week); periodisation did not consistently change outcomes. | Strong (overview of 137 reviews) |
 | Watson 2015 (AASM and SRS joint consensus statement, J Clin Sleep Med, PMID 25979105; record confirmed, abstract has no figure) | Adults aged 18 to 60 should regularly sleep 7 or more hours a night. The figure and age range are the passage quoted in the Handbook claims register (`aasm2015`, checked 2026-11-07); this session did not re-read the full text, because PubMed Central blocked scripted access and the attempt was stopped. | Strong (consensus) |
-| Riebe 2015 (ACSM exercise preparticipation screening, abstract) | Exercise-related cardiovascular events are often preceded by warning signs or symptoms; the screening model weighs current activity, signs or symptoms, known disease and planned intensity. The abstract does not name chest pain or dizziness; those are the engine's health-screen flags. | Strong (consensus roundtable) |
+| Riebe 2015 (ACSM exercise preparticipation screening, read in full 2026-12-28) | Exercise-related cardiovascular events are often preceded by warning signs or symptoms; the screening model weighs current activity, signs or symptoms, known disease and planned intensity. The full text names the signs, among them chest pain, breathlessness and dizziness or fainting, and asks people with a known heart, metabolic or kidney disease who are inactive to see a doctor before any training. | Strong (consensus roundtable) |
 | Fullagar 2015 (review, abstract) | Sleep loss often lowers exercise performance, but findings conflict and some maximal efforts hold up. | Contested |
 
 ### 2.8 Nutrition
@@ -137,7 +137,7 @@ Each row is a candidate rule, the evidence behind it, and how it must be labelle
 |---|---|---|---|
 | H1 | A hybrid week contains at least two strength sessions and at least two easy aerobic sessions or the WHO minimum of aerobic minutes. | WHO 2020; Garber 2011; ACSM 2026 | Cited |
 | H2 | If strength and a run fall on the same day, strength goes first. | Eddens 2018 (10 trials); Murlasits 2018 (lower-body strength; trial count not in its abstract) | Cited, with "small effect" |
-| H3 | Keep hard sessions apart. A hard run (intervals or a long run) counts as a hard day for leg recovery, so it does not sit next to a heavy leg day. | Direction supported by Robineau 2016, Sabag 2018; 48 h figure unverified | Levlofit tip |
+| H3 | Keep hard sessions apart. A hard run (intervals or a long run) counts as a hard day for leg recovery, so it does not sit next to a heavy leg day. | Direction supported by Robineau 2016, Sabag 2018. The 48 hours are ACSM's (Garber 2011) for the same muscle group in strength work; counting a hard run is our own step | Levlofit tip |
 | H4 | Prefer separate days for strength and runs; if they share a day, leave as many hours as the day allows (6 h or more where possible). | Robineau 2016 (one trial); Schumann 2022 subgroup; weak | Levlofit tip, source named, hours not stated as proven |
 | H5 | Most running is easy; at most one hard run a week for a person whose main goal is strength. | Seiler 2010 and the intensity-distribution reviews are contested and not about recreational people | Levlofit tip only |
 | H6 | Run time rises by small steps; no jump of more than about a third in a week. | Buist 2008 and Nielsen 2014 are weak and partly null. Schuster Frandsen 2025 (BJSM 59:1203-1210; 5,205 mostly experienced runners, observational, read in full): a single run more than 10% longer than the longest of the last 30 days went with more overuse injuries (rate ratio 1.64 up to 30% longer, 1.52 from 30 to 100%, 2.28 beyond) | Levlofit tip; never call 10% "safe". The running plan (`_shared/run-plan.ts`) moves one small step after 2 or 3 finished runs |
@@ -199,8 +199,8 @@ What each sport in the app trains, and the studies behind the kind of training. 
 - HYROX and similar events: the evidence is new, descriptive and partly preprint. It is not used for any rule.
 - Swimming and cycling are out of scope in the app (PRD section 6), so rules are written for running only. Where a
   source says cycling behaves differently, the rule does not depend on it.
-- On 2026-12-28 the papers with a legal open copy that we could find were read in full (`PAPER_READING_NOTES.md`, sections 2 to 4). Closed papers were not: Garber 2011 and the nutrition position are not open
-  access. No rule here rests on a closed paper alone, except 7 hours of sleep, an agreement of two sleep societies.
+- On 2026-12-28 the papers whose legal open copy we could find and open were read in full (`PAPER_READING_NOTES.md`, sections 2 to 4). A wider search the same day also found Garber 2011, Riebe 2015, Casado 2022, Jay 2011
+  and both sleep papers (section 8 there). The nutrition position is still closed. No rule here rests on a closed paper alone.
 
 ## 5. Existing Handbook text this research touches
 
@@ -434,7 +434,7 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
 48. Eihara Y et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis. Sports Med Open. 2022. doi:10.1186/s40798-022-00511-1. PMID 36370207. *(abstract, 2026-12-27)*
 49. Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med. 2024. doi:10.1007/s40279-024-02018-z. PMID 38627351. *(abstract, 2026-12-27)*
 50. de Carvalho E Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med Open. 2022. doi:10.1186/s40798-022-00497-w. PMID 35976540. *(abstract, 2026-12-27)*
-51. Casado A et al. Training Periodization, Methods, Intensity Distribution, and Volume in Highly Trained and Elite Distance Runners: A Systematic Review. Int J Sports Physiol Perform. 2022. doi:10.1123/ijspp.2021-0435. PMID 35418513. *(abstract, 2026-12-27)*
+51. Casado A et al. Training Periodization, Methods, Intensity Distribution, and Volume in Highly Trained and Elite Distance Runners: A Systematic Review. Int J Sports Physiol Perform. 2022. doi:10.1123/ijspp.2021-0435. PMID 35418513. *(full text, 2026-12-28)*
 52. Schuster Brandt Frandsen J et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med. 2025. doi:10.1136/bjsports-2024-109380. PMID 40623829. *(full text, 2026-12-28)*
 53. Currier BS et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023. doi:10.1136/bjsports-2023-106807. PMID 37414459. *(abstract, 2026-12-27)*
 54. Schoenfeld BJ et al. Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis. J Strength Cond Res. 2017. doi:10.1519/jsc.0000000000002200. PMID 28834797. *(abstract, 2026-12-27)*
@@ -444,4 +444,4 @@ Full citation, DOI and PMID. All records were confirmed in Europe PMC on 2026-12
 58. Otto WH et al. Effects of weightlifting vs. kettlebell training on vertical jump, strength, and body composition. J Strength Cond Res. 2012. doi:10.1519/jsc.0b013e31824f233e. PMID 22344061. *(abstract, 2026-12-27)*
 59. Lake JP et al. Kettlebell swing training improves maximal and explosive strength. J Strength Cond Res. 2012. doi:10.1519/jsc.0b013e31825c2c9b. PMID 22580981. *(abstract, 2026-12-27)*
 60. Manocchia P et al. Transference of kettlebell training to strength, power, and endurance. J Strength Cond Res. 2013. doi:10.1519/jsc.0b013e31825770fe. PMID 22549084. *(abstract, 2026-12-27)*
-61. Jay K et al. Kettlebell training for musculoskeletal and cardiovascular health: a randomized controlled trial. Scand J Work Environ Health. 2011. doi:10.5271/sjweh.3136. PMID 21107513. *(abstract, 2026-12-27)*
+61. Jay K et al. Kettlebell training for musculoskeletal and cardiovascular health: a randomized controlled trial. Scand J Work Environ Health. 2011. doi:10.5271/sjweh.3136. PMID 21107513. *(full text, 2026-12-28)*
