@@ -232,7 +232,7 @@ tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
 ## Pending production items (2), updated 2026-12-28
 
-20261228110000_handbook_paper_reading (checklist 3.7bg): NOT applied to the live project; its shorter first version ran twice on a throwaway local stack 2026-12-29, this one has not been run yet. Data only: 72 upserted chapters of `handbook_chapters`, by id with no delete, so read history stays. With the coach-chat deploy that carries the same passages.
+20261228110000_handbook_paper_reading (checklist 3.7bg): NOT applied to the live project; ran twice on a throwaway local stack 2026-12-29, the second run changed nothing and the other 17 chapters stayed the same. Data only: 72 upserted chapters of `handbook_chapters`, by id with no delete, so read history stays. With the coach-chat deploy that carries the same passages.
 
 20261228100000_level_texts_match_training (checklist 3.7bf): NOT applied to the live project; ran twice on a throwaway local stack 2026-12-29, the second run changed nothing. Data only: 14 rows of `curriculum_levels` get words that match the training. With generate-plan 3.15 and the app release that trains them.
 

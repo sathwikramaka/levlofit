@@ -11,7 +11,7 @@ select is(
   0, 'every level has practice and a pass rule');
 
 select ok(
-  (select body_md like '%only explosive strength gains were blunted%' from public.handbook_chapters where slug = 'heart-rate-calories'),
+  (select body_md like '%explosive strength grew less, mainly when both were in the same session%' from public.handbook_chapters where slug = 'heart-rate-calories'),
   'the cardio and gains line matches Schumann 2022');
 select ok(
   (select body_md like '%(who actually lost about 1%' from public.handbook_chapters where slug = 'weight-change-answers'),
