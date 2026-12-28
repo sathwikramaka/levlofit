@@ -12,7 +12,7 @@ Endurance comes mostly from a lot of easy aerobic work, plus a smaller amount of
 > The same review reports a common model of 75 to 80% of training at low intensity, about 5% at threshold and 15 to 20% hard. {stoggl2015}
 > evidence: Evidence: no clear winner
 > A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised split (mostly easy, some very hard, little in between) and a pyramidal split. {rosenblat2025}
-These numbers come from trained athletes. This is a Levlofit tip, not a research finding: whatever your level, keep easy days truly easy, and make no more than one to three sessions a week hard.
+These numbers come from trained athletes. This is a Levlofit tip, not a research finding: whatever your level, keep easy days truly easy, and with three or four sessions a week make only one of them hard. Two or three hard sessions are for experienced athletes who train most days.
 
 ## Zone 2 and easy cardio
 "Zone 2" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. Claims that it is uniquely good for burning fat are stronger on social media than in trials. Its real value is that it lets you do a lot of training without much fatigue. This is Levlofit guidance.
@@ -34,12 +34,14 @@ The formats below are common coaching practice, not tested prescriptions. Pick o
 
 ## Building distance safely
 > evidence: Evidence: moderate, from one large cohort
-> In a study of more than 5,200 runners, overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link. {frandsen2025}
+> In a study of more than 5,200 runners, most of them with years of experience, overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link. {frandsen2025}
+The study watched runners and did not test a plan, and even up to 10% was not shown to be safe. {frandsen2025}
 So watch your longest single run, not only your weekly total. This is a Levlofit tip: let your next long run be at most about 10% longer than your longest run of the past month.
 
 ## Strength training for runners
 > evidence: Evidence: moderate
-> A review of 24 studies in runners with at least six months of experience found that adding strength training usually improved running economy by 2 to 8%, and tended to improve time-trial performance over 1.5 to 10 km, without harming body composition. It suggested two to three strength sessions a week. {blagrove2018}
+> A review of 24 studies in runners with at least six months of experience found that adding strength training usually improved running economy by 2 to 8%, and tended to improve time-trial performance over 1.5 to 10 km, without harming body composition. Two strength sessions a week are enough, one keeps the gain, and sets to failure were not needed. {blagrove2018}
+> A newer review of 38 studies found the same for heavy lifting; jumps alone gave no sure gain. {llanos2024} No study here was in beginners.
 Heavy lifting, explosive lifts and jumps were all used in those studies. [[combining-training|Hybrid training]] explains how to fit both into one week.
 
 ## Plans for common goals
@@ -52,19 +54,21 @@ These ranges are common coaching practice, not research findings. Beginners shou
 | Marathon | 50 to 90 km | A long run of up to 30 to 35 km, race-pace segments | 16 to 20 weeks |
 
 ## Tapering before a race
-> evidence: Evidence: moderate
+> evidence: Evidence: moderate, in competitive athletes, read in its published summary
 > A meta-analysis found that the best taper lasted about two weeks, with training volume cut by 41 to 60% and training intensity kept the same. {bosquet2007}
-In practice: in the last two weeks, run less but keep a little of your faster running, so you arrive fresh but sharp.
+In practice, for a long race: in the last two weeks, run less but keep a little of your faster running, so you arrive fresh but sharp.
 
 ## Fuel for long sessions
 > evidence: Evidence: moderate
 > A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single carbohydrate source can be used at up to about 60 g an hour, and ultra-endurance events call for about 90 g an hour, which needs a mix of carbohydrate types such as glucose with fructose. {jeukendrup2014}
+> These numbers come from trained athletes who race; slower people need less. The author worked for a sports drink company's institute. {jeukendrup2014}
+Another review found that carbohydrate during exercise helps reliably only from about 90 minutes on. {kerksick2017} An ordinary run of up to an hour needs no food on the way.
 Bananas, dates and jaggery snacks are easy Indian choices. This is a Levlofit tip: practise eating on long training runs before you rely on it in a race. [[hydration|Hydration and electrolytes]] covers drinks and heat.
 
 ## Key takeaways
-- Most endurance training should be easy; keep one to three sessions a week hard.
+- Most endurance training should be easy; for most people one hard session a week is enough.
 - Intervals raise VO2max a little more than steady training, in small doses.
 - Keep each long run within about 10% of your longest run of the past month.
-- Runners gain economy from two to three strength sessions a week.
-- Taper for about two weeks: less volume, same intensity.
-- Fuel sessions over an hour with carbohydrate you have practised with.
+- Runners gain economy from about two strength sessions a week.
+- Before a long race, taper for about two weeks: less volume, same intensity.
+- Fuel sessions over about 90 minutes with carbohydrate you have practised with.

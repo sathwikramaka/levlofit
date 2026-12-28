@@ -28,7 +28,7 @@ A quick cold shower because you like it is not what was studied.
 | Compression | Showed effects at some time points. {wiecha2025} | Comfort-focused. |
 | Contrast therapy | Showed effects. {wiecha2025} | Occasional use. It has a cold part, and it was not tested in the strength review. |
 | Heat | Showed effects at some time points. {wiecha2025} | Pleasant, if safe for you. |
-| Foam rolling | Not separately reported in the summary used here | No significant performance benefit in warm-ups. {li2023} Use it for comfort. |
+| Foam rolling | About 6% less soreness, a small effect. {wiewelhove2019} | No significant performance benefit in warm-ups. {li2023} Use it for comfort. |
 | Massage guns | Device-specific evidence not reviewed here | A convenience, not a strategy. |
 | Stretching | Weak evidence. {wiecha2025} | Useful for range, not as a recovery tool. |
 | Light activity | Weak evidence. {wiecha2025} | Still worth doing. |

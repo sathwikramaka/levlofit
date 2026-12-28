@@ -39,12 +39,12 @@ export const COMMON: Topic[] = [
 - **Pea:** in a 12-week study with 161 men, it did about as well as whey, but neither clearly beat a drink without protein. The maker of the pea protein paid for that study.
 - **Yeast:** new, with little research on muscle so far.
 
-You do not need any of them if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it.
+You do not need any of them if your meals reach your protein. If you use one, set the kind in the **Food** tab under Build my plate, and I plan your meals around it.
 
 **On the label,** look for 60 g of protein or more in 100 g, little sugar, a test by an outside lab, and nothing you avoid. In lab tests of 34 powders sold in India, those sold as medical nutrition had far less protein than the sports ones and cost more for it.`,
     other: `Take the one that fits what you avoid, and check the label for it. In the studies so far, the common plant powders did about as well as the dairy ones for muscle and strength, so you lose nothing.
 
-You do not need any powder if your meals reach your protein. If you use one, set the kind in the **Diet** tab under Build my plate, and I plan your meals around it.`,
+You do not need any powder if your meals reach your protein. If you use one, set the kind in the **Food** tab under Build my plate, and I plan your meals around it.`,
     source: 'Messina, International Journal of Sport Nutrition and Exercise Metabolism, 2018; Babault, Journal of the International Society of Sports Nutrition, 2015; Philips, Medicine, 2025',
   },
   {
@@ -212,12 +212,12 @@ For any other plant milk, read the label before you count on it: look at the pro
   {
     id: 'arms', need: [/^(?!.*\b(?:how long|when will)\b).*\b(?:arms?|biceps?|triceps?)\b/, /\b(?:big(?:ger)?|grow\w*|build\w*|size|thicker|gain)\b/], words: 'arm arms biceps triceps big bigger grow growing growth build building size thicker gain faster fast muscle muscles',
     not: /\b(?:fat|pain|hurts?)\b/,
-    fact: 'Arms: presses train the triceps, rows and pull-downs the biceps. 6 to 10 hard sets per muscle a week is a good start for a beginner, 10 or more after a year. No separate arm day on top, no sets to failure on everything.',
+    fact: 'Arms: presses train the triceps, rows and pull-downs the biceps. 4 to 10 hard sets per muscle a week is a good start for a beginner, about 10 or more after a year. No separate arm day on top, no sets to failure on everything.',
     answer: `Arms grow like every other muscle: enough hard sets each week, a little more weight or one more rep over time, and enough food.
 
 - **You already train them more than you think.** Presses work the triceps, rows and pull-downs the biceps.
 - **Direct work on top:** a curl and a triceps move, 2 to 3 sets each, at the end of two of your sessions.
-- **How much in total:** 6 to 10 hard sets a week for each is a good start, and about 10 or more once you have trained for a year.
+- **How much in total:** 4 to 10 hard sets a week for each is a good start, and about 10 or more once you have trained for a year.
 - **How hard:** stop with 1 to 3 good reps left, and add a little weight when you reach the top of the rep range.
 
 You do not need an extra arm day. If your elbows start to ache, do fewer sets.`,
@@ -598,17 +598,17 @@ If you feel you need an escape every week, the plan is too strict. Tell me what 
   {
     id: 'b12', need: [/\bb-? ?12\b/], words: 'b12 b-12 b 12 vitamin vegetarian vegetarians vegan vegans food foods sources source deficiency eat supplement supplements',
     not: /\bdeficien\w+\b/,
-    fact: 'B12 is only naturally in animal foods: vegetarians get it from milk, curd, paneer, cheese and eggs; with little or none of these, fortified foods or a supplement. Low B12 is common in India (47% in a north Indian study). A blood test tells. Give no dose.',
+    fact: 'B12 is only naturally in animal foods: vegetarians get it from milk, curd, paneer, cheese and eggs, but many are low all the same: about half of 119 healthy young vegetarians in Pune (Naik 2018), 47% of people in a north Indian study. With little or none of these foods: fortified foods or a supplement. A blood test tells. Give no dose.',
     answer: `From milk, curd, paneer and cheese. B12 is naturally found only in animal foods, so dal, vegetables and grains do not give you any.
 
-- **You have dairy every day:** you probably get enough.
+- **You have dairy every day:** that helps, but it is no guarantee. About half of 119 healthy young vegetarians tested in Pune were low. A blood test tells you where you stand.
 - **You have little of them, or none:** you need a reliable source, such as foods with added B12 (check the label) or a supplement.
 
-Low B12 is common in India: a study in the north found it in 47% of people. If you are often tired, or have tingling in your hands or feet, ask a doctor for a blood test before you take anything.`,
+Low B12 is common in India: a study in the north found it in 47% of people of all diets. If you are often tired, or have tingling in your hands or feet, ask a doctor for a blood test before you take anything.`,
     other: `B12 is naturally found only in animal foods, so dal, vegetables and grains do not give you any. Without dairy you need a reliable source: foods with added B12 (check the label, for example on breakfast cereals) or a supplement.
 
 Low B12 is common in India: a study in the north found it in 47% of people. Ask a doctor for a blood test: it tells you whether you need a supplement and how much.`,
-    source: 'NHS, the vegetarian diet; Singla, Indian Journal of Endocrinology and Metabolism, 2019',
+    source: 'NHS, the vegetarian diet; Naik, British Journal of Nutrition, 2018; Singla, Indian Journal of Endocrinology and Metabolism, 2019',
   },
   {
     id: 'soya-limit', need: [/\bso(?:ya?|ybeans?)\b/, /\b(?:how (?:much|many)|max\w*|limits?|too (?:much|many)|(?:per|a|each) day|every ?day|daily)\b/],
@@ -860,7 +860,7 @@ Stay with one version for several weeks, so your log can show progress.`,
     fact: 'Slow metabolism: ten people who could not lose weight had written down 47% less food than they ate. 1 kg of muscle burns about 13 kcal a day at rest. No food or trick speeds it up much. Weight falls, so needs fall too.',
     answer: `A slow metabolism is rarely the main reason. In one study, ten people who could not lose weight ate far more than they thought: their food record was 47% too low. That happens to honest people, because oil, drinks and snacks are easy to forget.
 
-- **Measure for one week:** log everything in the **Diet** tab, the oil and the tea too.
+- **Measure for one week:** log everything in the **Food** tab, the oil and the tea too.
 - **Your needs do fall a little** as you get lighter. That is normal, not damage, and I look at your weekly average for it.
 - **Muscle helps less than people say:** 1 kg of it burns about 13 kcal a day at rest. Lift because it keeps you strong and holds your muscle while you lose fat.
 - **No tea, spice or meal time** speeds it up in a way you would notice. Walking more does use energy.
@@ -1016,7 +1016,7 @@ Later exercises in the session need only one or two light sets. Short of time? C
     fact: 'Weight gain: eat a little more than you use, every day, with strength training. Slow gain, weekly check on the scale.',
     answer: `Eat a little more than you use, every day, and lift. Eating far more adds more fat and hardly more muscle, so go for slow and steady.
 
-- **Hit your calorie target daily.** It is in the Diet tab, and it already includes the extra food.
+- **Hit your calorie target daily.** It is in the Food tab, and it already includes the extra food.
 - **Eat more often** if big plates are hard: a snack in the morning and one in the evening.
 - **Add food that is small but rich:** nuts, milk or curd if you have them, a spoon more oil or an extra roti.
 - **Train as planned,** so that more of the gain is muscle.
@@ -1128,7 +1128,7 @@ If you have broken a bone from a small fall, or have been told your bones are th
     fact: 'Protein powder: only as much as closes the gap to the day\'s protein target; food first.',
     answer: `Only as many as you need to close the gap to your protein target. Powder has no extra effect beyond the protein in it.
 
-1. **Look at your day:** the Diet tab shows your target and what your meals bring.
+1. **Look at your day:** the Food tab shows your target and what your meals bring.
 2. **Read the label** for the protein in one scoop. Tubs differ.
 3. **Fill what is missing,** and no more. If you need several scoops every day, your meals need the change, not the shaker.
 
@@ -1190,7 +1190,7 @@ You do not need to fail a rep to grow. The plan wants you to stop while you coul
   },
   {
     id: 'calcium-tablets', need: [/\bcalcium\b/, /\b(?:tablets?|pills?|supplements?|capsules?)\b/], words: 'calcium tablet tablets pill pills supplement supplements capsule capsules take need should can start good safe bones daily every day my for are', anyone: true,
-    fact: 'Calcium: adults can get enough (about 700 mg a day by the NHS) from food; more than 1,500 mg a day from tablets can upset the stomach; ask a doctor first with medicines or a condition.',
+    fact: 'Calcium: adults can get enough from food (reference in India 1,000 mg a day, ICMR-NIN 2020; the NHS says 700); more than 1,500 mg a day from tablets can upset the stomach; ask a doctor first with medicines or a condition.',
     answer: `Ask your doctor before you start. Most adults can get enough calcium from food, and too much from tablets can cause stomach pain and diarrhoea.
 
 - **From food:** dairy if you have it, otherwise okra, leafy greens other than spinach, and soya drinks with added calcium.
@@ -1256,21 +1256,21 @@ Until you know, train at an easy level.`,
   {
     id: 'run-heart-rate', need: [/\b(?:heart ?rate|pulse|bpm)\b/, /\b(?:run|running|jog|jogging|cardio|walk|walking|exercise|training|cycling|workout)\b/, /\b(?:what|which|how high|should|target|good|normal|best)\b/], words: 'what which how high should my heart rate heartrate pulse bpm be when while during i for run running jog jogging cardio walk walking exercise training cycling workout target good normal best zone is a the easy',
     not: /\b(?:rest|resting|sleep|palpitations?|chest|pain|fat[- ]?burn\w*)\b/,
-    fact: 'Heart rate (American Heart Association): maximum about 220 minus age; moderate effort about 50 to 70 percent of it, hard effort 70 to 85 percent. The talk test needs no watch.',
+    fact: 'Heart rate: maximum about 208 minus 0.7 times the age (Tanaka 2001), off by 10 beats or more for some; moderate effort about 50 to 70 percent of it, hard effort 70 to 85 percent (American Heart Association). The talk test needs no watch.',
     answer: `For an easy run, a pace at which you can still speak in full sentences. That works without a watch, and it is what your easy runs are for.
 
-With a watch, use this as a rough guide. Your maximum is about 220 minus your age, and moderate effort is about 50 to 70% of it:
+With a watch, use this as a rough guide. Your maximum is about 208 minus 0.7 times your age, and moderate effort is about 50 to 70% of it:
 
 | Age | Easy to moderate | Maximum, about |
 | --- | --- | --- |
-| 20 | 100 to 140 | 200 |
-| 30 | 95 to 133 | 190 |
+| 20 | 97 to 136 | 194 |
+| 30 | 94 to 131 | 187 |
 | 40 | 90 to 126 | 180 |
-| 50 | 85 to 119 | 170 |
-| 60 | 80 to 112 | 160 |
+| 50 | 87 to 121 | 173 |
+| 60 | 83 to 116 | 166 |
 
-Hard intervals go up to about 85%. The formula can be off for one person, so if the number and your breathing disagree, trust your breathing. **Stop and get help** with chest pain or if you feel faint.`,
-    source: 'American Heart Association, target heart rates',
+Hard intervals go up to about 85%. The formula can be 10 beats or more off for one person, so if the number and your breathing disagree, trust your breathing. **Stop and get help** with chest pain or if you feel faint.`,
+    source: 'Tanaka, Journal of the American College of Cardiology, 2001; American Heart Association, target heart rates',
   },
   {
     id: 'bed-protein', need: [/\b(?:milk|casein|protein|curd|dahi|paneer|doodh)\b/, /\b(?:before (?:bed|sleep(?:ing)?)|at (?:night|bedtime)|bedtime)\b/, /\b(?:good|muscles?|help|helps|should|drink|have|need|is|build)\b/], words: 'is milk casein protein curd dahi paneer a glass of drinking having before bed sleep sleeping at night bedtime good bad ok for muscle muscles growth recovery gain help helps should i drink have need build building',
@@ -1364,7 +1364,7 @@ Food works next to your medicine, not in place of it. Never stop or change a tab
 
 **Check yourself:** film one light set from the side. If your heels lift or your back rounds, go less deep or lighter. Stop if anything hurts.
 
-You can see the movement in your session: tap the exercise in the **Workout** tab.`,
+You can see the movement in your session: tap the exercise in the **Train** tab.`,
     source: 'Free Exercise DB, barbell squat',
   },
   {
@@ -1379,7 +1379,7 @@ You can see the movement in your session: tap the exercise in the **Workout** ta
 
 **Check yourself:** film one light set from the side. If your back rounds, take less weight. Stop if anything hurts.
 
-You can see the movement in your session: tap the exercise in the **Workout** tab.`,
+You can see the movement in your session: tap the exercise in the **Train** tab.`,
     source: 'Free Exercise DB, barbell deadlift; Levlofit Handbook, Getting stronger and powerlifting',
   },
   {
@@ -1393,7 +1393,7 @@ You can see the movement in your session: tap the exercise in the **Workout** ta
 
 **Check yourself:** film one light set from the side. It is a movement of the hips, not a squat, and not a bend in the back. Stop if anything hurts.
 
-You can see the movement in your session: tap the exercise in the **Workout** tab.`,
+You can see the movement in your session: tap the exercise in the **Train** tab.`,
     source: 'Free Exercise DB, Romanian deadlift',
   },
   {
@@ -1554,7 +1554,7 @@ Within 2 to 12 weeks your blood circulation gets better, and your training can f
 
 No SkiErg? A rower or a bike comes closest. No sandbag? Do the lunges with your body weight. Weights and distances can change, so check the official rules before you race.
 
-I cannot plan the stations, as they need a SkiErg and sleds. I can build the base for it: open Workout, tap Edit goals and choose Strength and Running, then practise the stations at a gym that has them.`,
+I cannot plan the stations, as they need a SkiErg and sleds. I can build the base for it: open Train, tap Edit goals and choose Strength and Running, then practise the stations at a gym that has them.`,
     source: 'Levlofit Handbook, HYROX and combining training; hyrox.com, race format; Eddens, Sports Medicine, 2018',
   },
   {
@@ -1571,7 +1571,7 @@ I cannot plan the stations, as they need a SkiErg and sleds. I can build the bas
 
 An example with three lifting days: lift on Monday, Wednesday and Friday, an easy run of 20 to 30 minutes on Tuesday, a slightly longer easy one on Saturday, and rest on the other days.
 
-Want your plan built around both? Open Workout, tap Edit goals and choose strength and running.`,
+Want your plan built around both? Open Train, tap Edit goals and choose strength and running.`,
     source: 'Schumann, Sports Medicine, 2022; Eddens, Sports Medicine, 2018; the example week is Levlofit guidance',
   },
   {
@@ -1700,7 +1700,7 @@ Do the chair part on two or more days a week. For the floor part, have someone w
     answer: `That is common, and it does not mean your training fails. You cannot choose where fat comes off first, and for many people the belly is late. Whether fat comes off at all depends mostly on food.
 
 1. **Look at the trend:** compare your average weight of this week with three or four weeks ago in the **Progress** tab. One day says nothing.
-2. **Log everything for one week** in the **Diet** tab, also oil, tea with sugar, snacks and weekend food. That is where the missing calories usually are.
+2. **Log everything for one week** in the **Food** tab, also oil, tea with sugar, snacks and weekend food. That is where the missing calories usually are.
 3. **Keep lifting and walk more.** Extra ab exercises do not take fat off the belly.
 
 If fat loss is your goal and the average has not moved for three to four weeks, tell me your week of food and we change one thing. If your lifts go up while your weight stays the same, you are getting stronger, so stay with it.`,

@@ -9,6 +9,7 @@ A good coach tests before planning and retests to see what is working. [[baselin
 This is Levlofit guidance. Test every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.
 > warn: Hard tests are maximal efforts
 > Skip any test that a joint, tendon or heart condition makes unwise, and ask your doctor first. Stop at once if you feel chest pain, dizziness or unusual breathlessness.
+> If you are new to lifting, skip the heavy lift tests in your first months, and never test them alone.
 
 ## A complete test battery
 | Quality | Test | How |
@@ -21,7 +22,7 @@ This is Levlofit guidance. Test every 8 to 12 weeks, with the same tests, at the
 | Trunk | Plank hold | Stop when the position breaks |
 | Mobility | Deep squat hold, toe touch, arms overhead against a wall | Pass, or work on it |
 | Grip | Dead hang time | Best of two |
-| Body shape | Waist, waist-to-height ratio, weekly average weight | Same time of day |
+| Body shape | Waist, weekly average weight | Same time of day |
 
 ## Targets for an all-round adult
 These are Levlofit coaching targets for healthy adults under about 40, built from common strength standards and fitness-test tables. They are not research norms. Adjust them for your age, body size and training history, and compare yourself mainly with your own last test.

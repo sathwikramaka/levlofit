@@ -54,7 +54,7 @@ What is behind it: tired, busy, or bored of the plan? Each has a different answe
 - **Know your first moves before you go.** Open your session at home and look at how they are done.
 - **Keep the first visit short.** Warm up, do two moves, go home. That is a full visit.
 
-You do not need a gym at all, though. If you would rather start at home, open **Protocol** and set your equipment to home.
+You do not need a gym at all, though. If you would rather start at home, open **More**, then **Your plan**, and set your equipment to home.
 
 What worries you most: the people, the machines, or not knowing what to do?${doctor}`;
   }

@@ -6,8 +6,10 @@ summary: The mix of cardio, strength and movement that keeps you healthy for lif
 For lifelong health, do some of everything: lift twice a week, move your heart most days, and sit less.
 
 ## The targets
-- 150 to 300 minutes of moderate cardio a week. {who2020}
-- 2 days of strength training a week. {who2020}
+- 150 to 300 minutes of moderate cardio a week, or 75 to 150 minutes of hard cardio, or a mix. {who2020}
+- 2 or more days of strength training a week. {who2020}
+- From 65 on, also balance and strength work on 3 or more days a week. {who2020}
+Below the target, some is still better than none. {who2020}
 
 ## A balanced week
 | Day | Session | Type |
@@ -29,5 +31,5 @@ For lifelong health, do some of everything: lift twice a week, move your heart m
 
 ## Key takeaways
 - Lift twice a week, move your heart most days and sit less.
-- 150 to 300 minutes of moderate cardio a week is the target.
-- Low fitness carries a large health risk, and higher fitness showed no upper limit of benefit.
+- 150 to 300 minutes of moderate cardio a week is the target, or half that if it is hard.
+- Fitter people tend to live longer, with no upper limit seen. That is a link, not proof.

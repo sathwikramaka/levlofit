@@ -38,7 +38,7 @@ In practice:
 - A quarter squat cuts out the stretched part, which is the part this evidence favours.
 
 ## Volume, effort and frequency
-The evidence in [[push-sessions|Building a push session]] applies. No fixed recovery time for legs, such as 72 hours, is established.
+The evidence in [[push-sessions|Building a push session]] applies. A day or more between hard leg sessions is a sensible start. A fixed number such as 72 hours is not established for everyone.
 In practice, heavy squats and hinges are demanding, and many people handle them less often than pressing or pulling. Test that against your own log. The claim that calves recover fast enough to train daily is **not established**. Train them as often as you can sustain and progress.
 
 ## How to progress
@@ -75,5 +75,5 @@ Leg press and leg extension are both here on purpose, because they favoured diff
 - Big lifts and isolation work may develop different parts of a muscle.
 - Put your main lift first.
 - Full range is the default. A deliberate partial in the stretched position is defensible. One caused by too much load is not.
-- No fixed recovery time is established for legs. Check your own log.
+- Leave a day or more between hard leg sessions, then let your own log decide.
 - Load drives strength. For size, hard sets matter more than the number on the bar.

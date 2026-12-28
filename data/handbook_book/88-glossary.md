@@ -19,7 +19,7 @@ This glossary explains the words used across the Handbook, in plain language. [[
 | Calisthenics | Strength training and skills using your own body weight |
 | Compound exercise | An exercise that moves several joints, such as a squat, row or press |
 | Concurrent training | Training strength and endurance in the same programme |
-| Deload | A planned lighter week to shed fatigue |
+| Deload | A lighter week to shed fatigue, planned or taken when you need it |
 | DOMS | Delayed-onset muscle soreness, felt about one to three days after hard or new training |
 | Double progression | Add reps within a range first, then add weight and start again at the bottom of the range |
 | Drop set | A set taken close to failure, then continued straight away with a lighter weight |

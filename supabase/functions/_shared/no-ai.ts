@@ -170,7 +170,7 @@ export function mealChange(message: string, meals: string | null, conditions: st
   if (!cooked && !none && !WANT_OTHER.test(t) && !CHANGE_MEAL.test(t)) return null;
   const slot = MEAL_SLOT.exec(t)?.[1], meal = slot ? `**${slot === 'snack' ? 'Evening snack' : slot[0].toUpperCase() + slot.slice(1)}**` : 'that meal';
   return [cooked ? 'That is fine, eat what you cooked. Put it in your plan, and the rest of your day fits around it:' : none ? 'No problem, use what you have. Put it in your plan, and the rest of your day fits around it:' : 'Yes, any planned meal can be changed:', '',
-    `1. Open the **Diet** tab, find ${meal} and tap **Change**.`,
+    `1. Open the **Food** tab, find ${meal} and tap **Change**.`,
     '2. For each food you can pick one that gives about the same, or take it out. **Add something else** is for anything you cooked.',
     '3. Set the amounts and tap **Save this meal**.', '',
     `The meals you have not eaten yet then change, so your protein, fibre, vitamins and minerals stay as close to your plan as they can. If the day still ends a little short, that is fine for one day: skip nothing.${conditions.length ? ' With the health condition you saved, keep to what your doctor or dietitian agreed with you.' : ''}`].join('\n');
@@ -218,7 +218,7 @@ export function dayGaps(message: string, meals: string | null, conditions: strin
   const amount = asked.length === 1 && asked[0].key === 'fibre' ? `Your planned meals ${day} hold ${said[1]} g of fibre. 25 g or more a day is the aim, so ${Number(said[1]) >= 24 ? 'that is enough' : 'that is short'}.` : null;
   return [amount ?? (short.length ? `Your planned meals ${day} are short of ${list(short.map((g) => g.name))}.${asked.length ? '' : ' The rest is covered.'}`
     : `${/\b(?:missing|lack\w*|short|low|less)\b/.test(t) ? 'Nothing that I check' : 'Yes'}. Your planned meals ${day} cover ${asked.length ? list(asked.map((g) => `${g.name} (${pct.get(g.key)}% of the average need)`)) : 'fibre and all eight vitamins and minerals I check'}.`),
-  ...(short.length ? ['', ...short.map(fix), '', 'Tap **Change** on a meal in the **Diet** tab to add one of these.'] : []), '',
+  ...(short.length ? ['', ...short.map(fix), '', 'Tap **Change** on a meal in the **Food** tab to add one of these.'] : []), '',
   `This is what your plan holds, not what you logged, and not a blood test. If you are often tired or short of breath, see a doctor before you take tablets.${conditions.length ? ' With the health condition you saved, ask your doctor or dietitian before you change your food.' : ''}`].join('\n');
 }
 
@@ -485,7 +485,7 @@ If your doctor agrees, the usual amount is 3 to 5 g of plain creatine monohydrat
   if (pace) return p.health ? `${pace}\n\nWith your health in mind, ask your doctor whether this pace suits you.` : pace;
   if (p.health) return null;
   // The two numbers of the plan, asked for as such: no AI needed to read them out. Never with a health matter: that is for their doctor.
-  if (p.kcal && /^(?:so )?(?:how many|how much) (?:calories|kcal|calorie) (?:should|do|must|can|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|lose weight|lose fat|gain weight|gain muscle|build muscle))?(?: (?:a|per|every|each|in a) day| daily| today)?$|^(?:what(?: is|'s) )?my (?:daily )?(?:calorie|kcal|energy) (?:target|goal|limit)$/.test(t)) return `Your plan is ${p.kcal.toLocaleString('en-US')} kcal a day${p.proteinG ? `, with ${p.proteinG} g of protein` : ''}. The meals in your Diet tab add up to about that, so you do not have to count.
+  if (p.kcal && /^(?:so )?(?:how many|how much) (?:calories|kcal|calorie) (?:should|do|must|can|shall) i (?:eat|need|have|take|get)(?: to (?:eat|have|lose weight|lose fat|gain weight|gain muscle|build muscle))?(?: (?:a|per|every|each|in a) day| daily| today)?$|^(?:what(?: is|'s) )?my (?:daily )?(?:calorie|kcal|energy) (?:target|goal|limit)$/.test(t)) return `Your plan is ${p.kcal.toLocaleString('en-US')} kcal a day${p.proteinG ? `, with ${p.proteinG} g of protein` : ''}. The meals in your Food tab add up to about that, so you do not have to count.
 
 It is an estimate from your age, height, weight, training and goal. Weigh in a few times a week: the trend shows whether it fits you, and I adjust the plan from it.`;
   if (creatine && !p.supplements.some((s) => /creatine/i.test(s)) && (asked.test(t) || /^how much(?: and when)?(?: should i take(?: it)?)?(?: and when)?$/.test(t) && asked.test(bare(before[0] ?? '')))) {

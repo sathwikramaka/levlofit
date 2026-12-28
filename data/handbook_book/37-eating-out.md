@@ -34,6 +34,7 @@ You are usually choosing from someone else's options, so aim for the best availa
 - **It can disturb your sleep,** even if it makes you drowsy.
 - **It can loosen your food decisions** during and after drinking.
 Levlofit makes no health recommendation about drinking. That is a personal and medical matter. If your progress has stalled and alcohol is regular, count it before you decide your plan has failed.
+Heavy drinking after training also works against it: in eight young men, about twelve drinks cut muscle building over the next hours by 24% even with protein. Nothing is known about one or two drinks. {parr2014}
 
 ## Travel
 - **Carry protein.** Roasted chana, peanuts, whey in a shaker, or milk cartons where available.

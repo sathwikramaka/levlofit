@@ -1,5 +1,5 @@
 // Fixed safety replies and reply clean-up for Levlofit AI (live AI test 2026-12-22). The model was told to send chest
-// pain to emergency care and still answered "see a doctor" and pointed to the Workout tab, so urgent warning signs are
+// pain to emergency care and still answered "see a doctor" and pointed to the Train tab, so urgent warning signs are
 // caught here, before any model call, with a fixed reply. Pure functions; coach-chat does the I/O.
 
 import { type Help, helpFor } from './health.ts';

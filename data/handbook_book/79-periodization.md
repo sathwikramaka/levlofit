@@ -6,12 +6,14 @@ summary: Linear, undulating and block plans, what the research says each one doe
 Periodisation means planning how your training changes over weeks and months, rather than repeating the same workout. It matters more for strength than for muscle size, and much less than simply training hard and consistently. [[progressive-overload|Progressive overload]] and [[deload-week|Deload week]] cover the basics this chapter builds on.
 
 ## What the research shows
-> evidence: Evidence: moderate
+> evidence: Evidence: contested; both reviews read in their published summaries
 > A meta-analysis of studies that matched total training volume found that periodised training gave larger gains in one-rep max (1RM) strength than non-periodised training, but muscle growth did not differ. {moesgaard2022}
 > Undulating periodisation gave larger 1RM gains than linear periodisation, an advantage seen in trained participants but not in untrained ones, and muscle growth did not differ between the two. {moesgaard2022}
 > evidence: Evidence: moderate, from an earlier review
 > An earlier meta-analysis of 18 studies also found larger 1RM gains after periodised than non-periodised training. {williams2017}
-So for muscle, any sensible plan with enough hard sets works. For maximal strength, planned variation adds a little, mostly once you are past the beginner stage.
+> evidence: Evidence: the ACSM is less sure
+> The ACSM's 2026 overview did not find that periodised plans were clearly better. {acsm2026}
+So for muscle, any sensible plan with enough hard sets works. For maximal strength, planned variation may add a little, mostly once you are past the beginner stage.
 
 ## The common models
 These descriptions are common coaching practice, not tested prescriptions.
@@ -21,7 +23,7 @@ These descriptions are common coaching practice, not tested prescriptions.
 | Block | Blocks of 3 to 6 weeks, from more volume, to heavier work, to a peak | Lifters preparing for a test or meet |
 | Effort-based | Targets such as "3 reps with 2 in reserve", so the load moves with how you feel that day | Anyone who judges reps in reserve well |
 | Waves | Loads rise over three weeks, then a lighter week | Intermediates who like a simple pattern |
-Levlofit plans start with linear progression and add variation as you level up.
+Levlofit uses double progression: first more repetitions, then more weight. Heavier and lighter days come later, for strength goals.
 
 ## Peaking for a test day
 This is common coaching practice, not a research finding. Use it before a maximal test, a meet or a sports trial.
@@ -33,7 +35,7 @@ Light final week | In the final week do only a few light sets, around 60 to 70% 
 For a lifting meet, a common way to pick attempts is: a first lift you could make on a bad day, a second near your best, and a third as your record try.
 
 ## Key takeaways
-- Periodisation adds a little maximal strength; it did not change muscle growth when volume was matched.
+- Periodisation may add a little maximal strength; experts differ. It did not change muscle growth when volume was matched.
 - Undulating plans helped trained lifters' strength more than linear ones.
-- Beginners progress well with simple linear progression.
+- Beginners progress well by adding repetitions first, then weight.
 - Before a test, cut volume, keep intensity, and make the last week light.

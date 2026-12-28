@@ -119,7 +119,11 @@ through the web app. People with medical conditions are told to involve a doctor
     on rest days with such a sign Today offers neither "I feel like moving" nor a walk.
   - **"How do my goals fit together?"** is answered from the person's own plan. With several goals, the level question names the goal that still needs a level.
   - **Signing out** clears an open workout from the phone, so the next person does not see "Continue".
-  - **Handbook:** 22 chapters corrected (migration `20261228110000_handbook_paper_reading`, file only).
+  - **Handbook** (owner request 2026-12-29): every chapter read against the studies, 72 of 89 changed or re-sourced (migration `20261228110000_handbook_paper_reading`,
+    file only). All 3,449 statements in the evidence register have a verdict: 630 rest on a quoted passage; the rest say whether they are our own guidance or
+    still need a source of their own. Read by the AI, not by a qualified person.
+  - **Coach:** it names the tabs as the app shows them (Train and Food; it still said Workout and Diet), and shows itself the part of a long Handbook
+    table that fits the question instead of its first lines. Arms 4 to 10 hard sets, B12, calcium and the pulse table follow the Handbook.
 - **Hybrid training and Running** (2026-12-28, in code, not released; owner request): Hybrid training is lifting and running in one plan, with any
   strength style; Running is the runs on most days with short strength work. Neither is picked for anyone. Running alone is not offered with a
   goal about muscle or strength, and a strength style beside it makes it hybrid. The tile says who it suits; the research page says that men may
@@ -597,7 +601,7 @@ subscriptions. iOS native (no Mac); Ironman or triathlon content (no sourced swi
 - Diary has raw and dry values only; cooked rice and dal need a verified import.
 - Protein uses actual body weight; adjusted weight for higher BMI needs a dietitian (`docs/legal/OUTSTANDING_REVIEWS.md`).
 - High-energy plans keep to normal helpings and add peanuts, a cereal bowl or a katori of rice; a larger plate comes only when nothing else reaches the day's energy.
-- Offline, the last plan and the Diet tab's meals open, with that day's swaps. Workout sets tick at once, wait on the phone
+- Offline, the last plan and the Food tab's meals open, with that day's swaps. Workout sets tick at once, wait on the phone
   and are saved under their own day when there is a connection; finishing the session, food and check-ins need one.
 - A session started and never finished counts on the next day from its logged sets.
   On a slow network the saved copy opens after about 2 seconds a step, and fresh data takes its place when it comes

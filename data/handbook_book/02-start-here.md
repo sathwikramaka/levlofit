@@ -27,7 +27,7 @@ For today: you feel good, you move, you burn energy. | For a goal months away: a
 Any activity on any day counts. | Each session builds on the last, so the plan matters.
 Great for health and mood. | Needs a proven programme, and progress you can measure.
 ::
-Both are good. Levlofit builds a training plan, because that is how bodies change on purpose. If you only want to be active, any movement you enjoy, done most days, meets the health goal. See [[general-fitness|General fitness and heart health]].
+Both are good. Levlofit builds a training plan, because that is how bodies change on purpose. If you only want to be active, any movement you enjoy counts. For health, add up to 150 minutes a week and do something for your muscles on 2 days. {who2020} See [[general-fitness|General fitness and heart health]].
 
 ## Start smaller than you think
 People who fail often try to change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy.
@@ -42,10 +42,10 @@ Going to the gym once a week, every week, beats a perfect plan you drop. Habits 
 ## How fast change really comes
 :: bars Realistic first-year changes | per month | -
 Muscle, men new to training | 0.9 | about 0.5 to 1 kg a month in the first year, then slower
-Muscle, women new to training | 0.45 | about half of that
+Muscle, women new to training | 0.45 | about half of that in kilos, but the same as a share of the muscle you start with
 Fat loss, sustainable pace | 2.5 | 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person)
 ::
-These are rough planning figures from coaching experience, not promises; genetics, age, sleep and how well you eat all move them. Visible change usually needs 2 to 3 months. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]].
+These are rough planning figures from coaching experience, at the hopeful end, not promises; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Visible change usually needs 2 to 3 months. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]].
 
 ## Every goal is made of the same parts
 Whatever you want, it breaks down into some mix of these:
@@ -59,12 +59,12 @@ A "toned" look, for example, is some muscle plus low enough body fat to see it. 
 
 ## Why strength training is worth it for everyone
 :: compare Strength training gives you | It does not
-Stronger bones and a lower risk of osteoporosis | Make you bulky by accident: building lots of muscle takes years of effort
-Better balance and fewer falls as you age | Make you slow or inflexible when you train through a full range
+Slightly denser bones after menopause {shojaa2020}; fewer broken bones is not proven | Make you bulky by accident: building lots of muscle takes years of effort
+Fewer falls in older people when balance drills are added {sherrington2019} | Make you slow or inflexible when you train through a full range
 Lower blood pressure and better blood sugar | Need a gym: bands, bodyweight and dumbbells work
 Easier daily life: lifting, carrying, climbing stairs | Replace cardio; you want both
 ::
-Cardio adds a stronger heart and lungs, better recovery between sets, mood and sleep. It does not "kill your gains". See [[heart-rate-calories|Heart rate, sweat and calories burned]].
+Cardio adds a stronger heart and lungs, better recovery between sets, mood and sleep. It takes little or nothing from your strength and muscle. See [[heart-rate-calories|Heart rate, sweat and calories burned]].
 
 ## Motivation is not the plan
 Motivation comes and goes. Habits and a plan carry you on the days it does not show up.

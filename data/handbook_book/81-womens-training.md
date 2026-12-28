@@ -15,18 +15,18 @@ So there is no need to plan your training around cycle phases. This is a Levlofi
 
 ## Missed periods are a signal
 > warn: See a doctor
-> Periods that stop or become irregular are not a normal result of training. They can be a sign of eating too little for your training, and a doctor should check them. [[under-eating|Eating too little]] explains why.
+> Periods that stop or become irregular are not a normal result of training. They can be a sign of eating too little for your training {mountjoy2023}, and a doctor should check them. [[under-eating|Eating too little]] explains why.
 
 ## Iron
 > evidence: Evidence: from a review of clinical guidelines
 > Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath. {mansour2020}
-> The guidelines reviewed use a blood test of ferritin to check iron status. {mansour2020}
+> Most of the 22 guidelines compared want a blood count for everyone with heavy periods. They disagree on also testing the iron stores (ferritin). A maker of iron medicine paid for the review. {mansour2020}
 If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance.
 
 ## Menopause
 > evidence: Evidence: moderate, from a meta-analysis
 > A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip. {shojaa2020}
-> Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. {shojaa2020}
+> Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones. {shojaa2020}
 This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor.
 [[strong-for-life|Strong for life]] covers strength, power and balance training as you get older.
 

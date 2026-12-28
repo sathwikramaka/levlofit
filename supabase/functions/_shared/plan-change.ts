@@ -32,7 +32,7 @@ export function proteinOutdated(stored: unknown, plan: { nutrition?: { proteinG?
   }
 }
 /** Said once in a chat about food. No number: the app shows the saved target until the plan is rebuilt. */
-export const PROTEIN_OUTDATED = 'Your protein target comes from an older version of the plan rules. To update it, open Workout, tap Edit goals and finish the steps: your plan is built again from your answers.';
+export const PROTEIN_OUTDATED = 'Your protein target comes from an older version of the plan rules. To update it, open Train, tap Edit goals and finish the steps: your plan is built again from your answers.';
 
 export type SettingsRows = { profile?: Record<string, unknown> | null; diet?: Record<string, unknown> | null };
 

@@ -6,7 +6,7 @@ summary: Stress mostly costs you sessions.
 Stress is usually described as something that slows your recovery. The better-supported effect is simpler: **stress makes you less likely to train at all**. That changes what you should do about it.
 
 ## What stress does to training
-> evidence: Evidence: moderate to strong for the effect on behaviour
+> evidence: Evidence: weak to moderate for the effect on behaviour
 > Of 55 prospective studies, 76.4% found that psychological stress predicted less physical activity or more sitting. Among higher-quality studies, it was 85.7%. {stults2014}
 > Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less. {stults2014}
 > tip: The most useful point in this chapter

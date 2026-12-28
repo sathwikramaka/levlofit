@@ -3,25 +3,32 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 134 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 169 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
 - Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427.
+- Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364
 - Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x
+- Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front. Sports Act. Living 2021;3:713655. doi:10.3389/fspor.2021.713655
 - Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y
 - Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.
 - Barrios P et al. Reliability and criterion validity of self-measured waist, hip, and neck circumferences. BMC Med Res Methodol 2016;16:49. doi:10.1186/s12874-016-0150-2
+- Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110
 - Bauer J et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-559. doi:10.1016/j.jamda.2013.05.021
 - Behm DG et al. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab 2016;41(1):1-11.
 - Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87. doi:10.1186/s40798-023-00633-0
+- Bellini A et al. The Effects of Postprandial Walking on the Glucose Response after Meals with Different Characteristics. Nutrients 2022;14(5):1080. doi:10.3390/nu14051080
+- Benito PJ et al. A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle Growth in Healthy Adult Males. IJERPH 2020;17(4):1285. doi:10.3390/ijerph17041285
 - Berryman N et al. Strength training for middle- and long-distance performance: a meta-analysis. Int J Sports Physiol Perform 2018;13(1):57-63. doi:10.1123/ijspp.2017-0032
 - Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.
 - Bickel CS, Cross JM, Bamman MM. Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 2011;43(7):1177-1187.
 - Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7
 - Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39(8):1358-1365. doi:10.1249/mss.0b013e31806010e0
+- Buist I et al. No Effect of a Graded Training Program on the Number of Running-Related Injuries in Novice Runners. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505
 - Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.
 - Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4
+- Chittenden E et al. Prevalence, burden and risk markers of health problems in HYROX athletes: a 12-week prospective cohort study. Front Sports Act Living 2026;8:1937574. doi:10.3389/fspor.2026.1937574
 - Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206
 - Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777
 - Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542
@@ -29,13 +36,18 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169
 - Cunha LA et al. The impact of sleep interventions on athletic performance: a systematic review. Sports Med Open 2023;9(1):58.
 - Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897
+- Currier BS et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med 2023;57(18):1211-1220. doi:10.1136/bjsports-2023-106807
 - Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472
+- de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med - Open 2022;8(1):105. doi:10.1186/s40798-022-00497-w
 - Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3
 - Eddens L, van Someren K, Howatson G. The role of intra-session exercise sequence in the interference effect: a systematic review with meta-analysis. Sports Med 2018;48(1):177-188. doi:10.1007/s40279-017-0784-1
+- EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102
+- EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA. EFSA Journal 2012;10(7):2815. doi:10.2903/j.efsa.2012.2815
 - Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.
 - Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100
 - Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230
 - Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380
+- Gao J, Yu L. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front. Physiol. 2023;14:1072679. doi:10.3389/fphys.2023.1072679
 - Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.
 - Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.
 - Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618.
@@ -49,17 +61,24 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.
 - Henselmans M, Schoenfeld BJ. The effect of inter-set rest intervals on resistance exercise-induced muscle hypertrophy. Sports Med 2014;44(12):1635-1643. doi:10.1007/s40279-014-0228-0
 - Hindle BR, Lorimer A, Winwood P, Keogh JWL. The biomechanics and applications of strongman exercises: a systematic review. Sports Med Open 2019;5:49. doi:10.1186/s40798-019-0222-z
+- Huiberts RO, Wüst RCI, van der Zwaard S. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024;54(2):485-503. doi:10.1007/s40279-023-01943-9
 - HYROX. The Fitness Race: race format and workout stations (official website). hyrox.com/the-fitness-race, accessed 2026-10-13.
 - ICMR-National Institute of Nutrition. Dietary Guidelines for Indians. Hyderabad: ICMR-NIN, 2024.
 - ICMR-National Institute of Nutrition. Nutrient Requirements for Indians (RDA and EAR), 2020.
+- Imai H et al. Secondary Hypogonadism due to Excessive Ingestion of Isoflavone in a Man. Intern Med 2022;61(19):2899-2903. doi:10.2169/internalmedicine.8578-21
 - Ingram LA et al. Mechanisms underlying range of motion improvements following acute and chronic static stretching: a systematic review, meta-analysis and multivariate meta-regression. Sports Med 2025;55:1449-1466. doi:10.1007/s40279-025-02204-7
+- Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. doi:10.17226/13050
 - Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154.
 - Jager R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8
+- Jay K et al. Kettlebell training for musculoskeletal and cardiovascular health: a randomized controlled trial. Scand J Work Environ Health 2011;37(3):196-203. doi:10.5271/sjweh.3136
 - Jeukendrup A. A step towards personalized sports nutrition: carbohydrate intake during exercise. Sports Med 2014;44(Suppl 1):S25-S33. doi:10.1007/s40279-014-0148-z
 - Johnstone AM, Murison SD, Duncan JS, Rance KA, Speakman JR. Factors influencing variation in basal metabolic rate include fat-free mass, fat mass, age, and circulating thyroxine but not sex, circulating leptin, or triiodothyronine. Am J Clin Nutr 2005;82(5):941-948.
 - Kassiano W et al. Comparison of muscle growth and dynamic strength adaptations induced by unilateral and bilateral resistance training: a systematic review and meta-analysis. Sports Med 2025;55:923-936. doi:10.1007/s40279-024-02169-z
+- Kassiano W et al. Progressive Overload Affects the Magnitude of Muscle Hypertrophy. Med Sci Sports Exerc 2026;58(7):1556-1565. doi:10.1249/mss.0000000000003968
 - Kenefick RW. Drinking strategies: planned drinking versus drinking to thirst. Sports Med 2018;48:31-37. doi:10.1007/s40279-017-0844-6
 - Kerksick CM et al. International Society of Sports Nutrition position stand: nutrient timing. J Int Soc Sports Nutr 2017;14:33.
+- Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. Journal of Exercise Science & Fitness 2017;15(1):37-42. doi:10.1016/j.jesf.2017.06.003
+- Koncz D et al. A Systematic Review of the European Rapid Alert System for Food and Feed: Tendencies in Illegal Food Supplements for Weight Loss. Front. Pharmacol. 2021;11:611361. doi:10.3389/fphar.2020.611361
 - Konrad A et al. Chronic effects of stretching on range of motion with consideration of potential moderating variables: a systematic review with meta-analysis. J Sport Health Sci 2024;13(2):186-194.
 - Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18.
 - Lake JP, Lauder MA. Kettlebell swing training improves maximal and explosive strength. J Strength Cond Res 2012;26(8):2228-2233.
@@ -67,37 +86,47 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078
 - Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6
 - Lichtman SW et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. N Engl J Med 1992;327(27):1893-1898.
+- Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z
 - Longvah T et al. Indian Food Composition Tables 2017. ICMR-National Institute of Nutrition, Hyderabad.
+- Lopez P et al. Resistance training effectiveness on body composition and body weight outcomes in individuals with overweight and obesity across the lifespan: A systematic review and meta-analysis. Obesity Reviews 2022;23(5):e13428. doi:10.1111/obr.13428
 - Lundberg TR et al. The effects of concurrent aerobic and strength training on muscle fiber hypertrophy: a systematic review and meta-analysis. Sports Med 2022;52(10):2391-2403. doi:10.1007/s40279-022-01688-x
 - Ma H et al. Effects of habit formation interventions on physical activity habit strength: meta-analysis and meta-regression. Int J Behav Nutr Phys Act 2023;20:109. doi:10.1186/s12966-023-01493-3
 - Madigan CD et al. Is self-weighing an effective tool for weight loss: a systematic literature review and meta-analysis. Int J Behav Nutr Phys Act 2015;12:104. doi:10.1186/s12966-015-0267-4
 - Mahmoud NF et al. The relationship between forward head posture and neck pain: a systematic review and meta-analysis. Curr Rev Musculoskelet Med 2019;12(4):562-577. doi:10.1007/s12178-019-09594-y
 - Malta ES et al. The effects of regular cold-water immersion use on training-induced changes in strength and endurance performance: a systematic review with meta-analysis. Sports Med 2021;51(1):161-174. doi:10.1007/s40279-020-01362-0
 - Mandsager K et al. Association of cardiorespiratory fitness with long-term mortality among adults undergoing exercise treadmill testing. JAMA Netw Open 2018;1(6):e183605.
+- Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024
 - Mansour D, Hofmann A, Gemzell-Danielsson K. A review of clinical guidelines on the management of iron deficiency and iron-deficiency anemia in women with heavy menstrual bleeding. Adv Ther 2021;38(1):201-225. doi:10.1007/s12325-020-01564-y
 - McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.
 - Meigh NJ et al. Kettlebell training in clinical practice: a scoping review. BMC Sports Sci Med Rehabil 2019;11:19.
 - Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133
+- Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054
+- Messina M et al. No Difference Between the Effects of Supplementing With Soy Protein Versus Animal Protein on Gains in Muscle Mass and Strength in Response to Resistance Exercise. International Journal of Sport Nutrition and Exercise Metabolism 2018;28(6):674-685. doi:10.1123/ijsnem.2018-0071
 - Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. Sports Med 2015;45:1469-1481. doi:10.1007/s40279-015-0365-0
 - Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1
 - Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384.
 - Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.
 - Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994
 - Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.
+- Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075
+- Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090
 - Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.
 - NIH Office of Dietary Supplements. Iron: Fact Sheet for Health Professionals.
 - NIH Office of Dietary Supplements. Magnesium: Fact Sheet for Health Professionals.
-- NIH Office of Dietary Supplements. Omega-3 Fatty Acids: Fact Sheet for Health Professionals.
 - NIH Office of Dietary Supplements. Vitamin B12: Fact Sheet for Health Professionals.
 - NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.
 - Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.
 - Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.
 - Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5
+- Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384
 - Pate RR et al. Validity of field tests of upper body muscular strength. Res Q Exerc Sport 1993;64(1):17-24. doi:10.1080/02701367.1993.10608774
 - Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w
 - Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and meta-analysis. Sports Med 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9
+- Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970
 - Pinto JR, Santos CS, Soares WJS, et al. Is pilates better than other exercises at increasing muscle strength? A systematic review. Heliyon 2022;8(11):e11564. doi:10.1016/j.heliyon.2022.e11564
+- Plotkin D et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ 2022;10:e14142. doi:10.7717/peerj.14142
 - Press Information Bureau, Government of India. Tele MANAS: Revolutionizing Mental Health Care in India. October 2024. static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc20241013415701.pdf
+- Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915
 - Ramos-Campo DJ, Benito-Peinado PJ, Andreu-Caravaca L, Rojo-Tirado MA, Rubio-Arias JÁ. Efficacy of split versus full-body resistance training on strength and muscle growth: a systematic review with meta-analysis. J Strength Cond Res 2024;38(7):1330-1340. doi:10.1519/JSC.0000000000004774
 - Reed KE et al. Neither soy nor isoflavone intake affects male reproductive hormones: an expanded and updated meta-analysis of clinical studies. Reprod Toxicol 2021;100:60-67.
 - Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y
@@ -109,16 +138,19 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Rodrigues P et al. Potential role of passively increased muscle temperature on contractile function. Eur J Appl Physiol 2022;122:2153-2162. doi:10.1007/s00421-022-04991-7
 - Rosenblat MA et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55(3):655-673. doi:10.1007/s40279-024-02149-3
 - Saez de Villarreal E et al. Determining variables of plyometric training for improving vertical jump height performance: a meta-analysis. J Strength Cond Res 2009;23(2):495-506. doi:10.1519/JSC.0b013e318196b7c6
-- Schoenfeld BJ et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789
 - Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. J Int Soc Sports Nutr 2013;10:53.
 - Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res 2017;31(12):3508-3523.
 - Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2016;46(11):1689-1697.
 - Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2015;45(4):577-585. doi:10.1007/s40279-015-0304-0
 - Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7
+- Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007
 - Shcherbina A et al. Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. J Pers Med 2017;7(2):3.
 - Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2
 - Shin S. Meta-analysis of the effect of yoga practice on physical fitness in the elderly. Int J Environ Res Public Health 2021;18(21):11663. doi:10.3390/ijerph182111663
 - Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652
+- Siddiqee MH et al. High prevalence of vitamin D deficiency among the South Asian adults: a systematic review and meta-analysis. BMC Public Health 2021;21(1):1823. doi:10.1186/s12889-021-11888-1
+- Sievert K et al. Effect of breakfast on weight and energy intake: systematic review and meta-analysis of randomised controlled trials. BMJ 2019;364:l42. doi:10.1136/bmj.l42
+- Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front. Sports Act. Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789
 - Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488
 - Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5
 - Stults-Kolehmainen MA, Sinha R. The effects of stress on physical activity and exercise. Sports Med 2014;44:81-121. doi:10.1007/s40279-013-0090-5
@@ -127,6 +159,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Swain CTV et al. No consensus on causality of spine postures or physical exposure and low back pain: a systematic review of systematic reviews. J Biomech 2020. doi:10.1016/j.jbiomech.2019.08.006
 - Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open 2023;9:66. doi:10.1186/s40798-023-00620-5
 - Tabata I, Nishimura K, Kouzaki M, et al. Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO2max. Med Sci Sports Exerc 1996. PubMed 8897392
+- Tainio M et al. Can air pollution negate the health benefits of cycling and walking? Preventive Medicine 2016;87:233-236. doi:10.1016/j.ypmed.2016.02.002
 - Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol 2001;37(1):153-156.
 - Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78
 - Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.
@@ -139,5 +172,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Wiewelhove T, Döweling A, Schneider C, et al. A meta-analysis of the effects of foam rolling on performance and recovery. Front Physiol 2019;10:376. doi:10.3389/fphys.2019.00376
 - Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y
 - Wilson JM et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res 2012;26(8):2293-2307. doi:10.1519/JSC.0b013e31823a3e2d
+- Wolfe RR. Branched-chain amino acids and muscle protein synthesis in humans: myth or reality? Journal of the International Society of Sports Nutrition 2017;14(1):30. doi:10.1186/s12970-017-0184-9
 - World Health Organization. Carbohydrate intake for adults and children: WHO guideline. Geneva: WHO, 2023.
+- Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8
 - Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275.

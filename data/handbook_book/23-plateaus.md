@@ -39,12 +39,13 @@ If that does not restore progress within a few weeks, look outside the gym: food
 ## What actually helps
 Once you have a diagnosis, the useful levers are the ones you already know. No special plateau technique is needed.
 - **More weekly sets,** if you have recovery to spare. Volume has the clearest link with growth, with returns that shrink. It is also the most expensive lever. {acsm2026} {pelland2025}
+- **Heavier practice,** if the stalled number is a best single lift. Strength follows heavy sets, about 80% of your best and up, done on two or more days a week. {acsm2026}
 - **Truly hard sets,** if you were stopping well short. Going all the way to failure has not been shown to add more. {refalo2023} {acsm2026}
 - **Full range,** if your range had shrunk.
 - **More frequent sessions,** mainly as a way to fit in your sets. {pelland2025}
 - **Time.** Nobody wants this one, but progress is meant to slow.
 > warn: Changing your whole plan is a weak fix
-> The instinct is to replace the plan. The ACSM found periodised programmes were not significantly better than non-periodised ones, and that many forms of training work. A new plan can feel like progress through novelty and soreness while resetting the numbers that would show if anything improved. {acsm2026}
+> The instinct is to replace the plan. For muscle size, planned waves of heavy and light weeks were not better than steady training. {acsm2026} {moesgaard2022} For the best single lift experts differ: two reviews found a small advantage {williams2017} {moesgaard2022}, the ACSM no sure one. {acsm2026} A new plan can feel like progress through novelty and soreness while resetting the numbers that would show if anything improved.
 You will also see terms like minimum effective volume and maximum recoverable volume, presented as measurable numbers. They are useful as words for an idea: too little does little, and too much cannot be recovered from. It is **not established** that anyone can measure them for you, so this Handbook gives no numbers for them.
 
 ## What to avoid

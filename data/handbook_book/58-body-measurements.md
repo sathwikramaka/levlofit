@@ -7,8 +7,8 @@ A tape measure is cheap and repeatable, and it directly measures something real.
 
 ## How accurate is self-measuring?
 > evidence: Evidence: moderate, from one small study
-> In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. Agreement was high (0.97, 0.96 and 0.84). Mean differences were small (-0.13 to 0.06 inches), and at least 93% of differences fell within the study's limits. {barrios2016}
-> For waist, 93% of home measurements were within 10% of the technician's. {barrios2016}
+> In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. Agreement was high (0.97, 0.96 and 0.84). At home the waist came out about half an inch (1.3 cm) larger on average. {barrios2016}
+> For waist, 93% of home measurements were within 10% of the technician's, but only 68% were within 5%. {barrios2016}
 > Duplicate measurements differed by 0.08 to 0.76 inches. {barrios2016}
 So self-measuring can work well with simple instruction. But 10% of a 90 cm waist is 9 cm, far more than you would expect to change in a month. And this was a small group of women, so it may not fit everyone.
 
@@ -16,7 +16,7 @@ So self-measuring can work well with simple instruction. But 10% of a 90 cm wais
 | Consequence | Why |
 | Compare only with your own past measurements, taken the same way | Your own method is the usable signal. |
 | Do not compare your number with someone else's | Different tape, spot and technique. |
-| Treat a small change as no change | Duplicates alone varied by up to 0.76 inches, nearly 2 cm. {barrios2016} |
+| Treat a change of 1 to 2 cm as no change | Duplicates alone varied by up to 0.76 inches, nearly 2 cm. {barrios2016} |
 
 ## Measure fewer sites
 Eight noisy numbers a month will almost always show something moving. Try two, with a third if you like.

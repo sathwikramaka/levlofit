@@ -27,7 +27,7 @@ SMART means specific, measurable, achievable, relevant and time-bound. No eviden
 ## Timelines this Handbook can support
 | Goal | What you can expect |
 | Fat loss | About 0.5 to 1% of body weight a week, slower as you get leaner. {helms2014} This is a range, not a date. |
-| Muscle gain | No reliable rate. |
+| Muscle gain | No reliable rate for muscle itself. For body weight, experts suggest 0.25 to 0.5% a week. {iraki2019} |
 | Muscle gain and fat loss together | Can happen, with no reliable rate. |
 | Strength on one lift | Volume helps, but your personal rate is not established. {pelland2025} Judge by direction. |
 | A habit feeling automatic | Median 59 to 66 days, ranging from 4 to 335. {smith2024} |

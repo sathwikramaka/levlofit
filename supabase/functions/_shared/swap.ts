@@ -303,7 +303,7 @@ export function moveAnswer(message: string, session: { day: string; restDays: st
   const m = message.replace(/’/g, "'"), wants = ASKS_MOVE.test(m) && !UNWELL.test(m);
   const name = /\b(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs|ur)?(?:day)?\b/i.exec(m)?.[1].toLowerCase() ?? null, next = /\b(?:tomorrow|kal)\b/i.test(m);
   if (!wants && !(asked && (name || next) && m.length < 80)) return null;
-  if (!session) return wants ? { text: 'I can move a session on the day it is planned. Open the Workout tab on that day, then ask me here, and I will offer your free days that week.', to: null } : null;
+  if (!session) return wants ? { text: 'I can move a session on the day it is planned. Open the Train tab on that day, then ask me here, and I will offer your free days that week.', to: null } : null;
   const at = (n: number) => new Date(Date.parse(`${session.day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), weekday = (d: string) => WEEKDAYS[new Date(`${d}T12:00:00Z`).getUTCDay()];
   const free = session.restDays.filter((d) => isLaterThisWeek(session.day, d)), named = free.map(weekday), days = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0];
   if (!free.length) return { text: 'You have no free day left this week. Leave this session out and do the next one as planned. Do not add the missed sets on top: one missed session costs you nothing.', to: null };

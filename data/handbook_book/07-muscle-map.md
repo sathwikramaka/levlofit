@@ -37,10 +37,10 @@ Push: chest, front and side shoulders, triceps | 0.33 | bench, overhead press, d
 Pull: back, rear shoulders, biceps, grip | 0.33 | rows, pull-ups, curls
 Legs and trunk: quads, hamstrings, glutes, calves, abs | 0.34 | squat, hinge, lunge, core
 ::
-Every balanced plan covers all three. A rough rule: about as many pulling sets as pushing sets, which keeps shoulders comfortable and posture balanced. See [[push-sessions|Building a push session]], [[pull-sessions|Building a pull session]] and [[leg-sessions|Building a leg session]].
+Every balanced plan covers all three. A rough coaching rule: about as many pulling sets as pushing sets, so no big muscle is left out. It is not proven to fix posture or prevent shoulder pain. See [[push-sessions|Building a push session]], [[pull-sessions|Building a pull session]] and [[leg-sessions|Building a leg session]].
 
 ## When you cannot do a move
-Pick another move from the same row: same muscle, same job, different tool. For example, no pull-up bar: a pulldown or band-assisted pull-up. No barbell: dumbbell or machine versions. Levlofit's Workout tab lists other moves for each exercise, and Levlofit AI can make a swap stick.
+Pick another move from the same row: same muscle, same job, different tool. For example, no pull-up bar: a pulldown or band-assisted pull-up. No barbell: dumbbell or machine versions. Levlofit's Train tab lists other moves for each exercise, and Levlofit AI can make a swap stick.
 
 ## A muscle that lags behind
 :: steps Bringing up one muscle

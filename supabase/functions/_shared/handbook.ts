@@ -127,9 +127,9 @@ export const SYNONYMS: Record<string, string[]> = {
   hurt: ['pain'],
   pregnant: ['pregnancy'],
   depressed: ['depression'],
-  pollution: ['polluted'],
-  smog: ['polluted'],
-  aqi: ['polluted'],
+  pollution: ['dirty'],
+  smog: ['dirty'],
+  aqi: ['dirty'],
 };
 const SYNONYM_WEIGHT = 0.5;
 // How a question is asked, not what it is about: these never anchor it while the question names anything else.
@@ -247,7 +247,8 @@ export function retrieve(query: string, corpus: Corpus = HANDBOOK, opts: { k?: n
   const topicChapters = new Set(topics.map((t) => t.chapter));
   for (const t of topics) for (const w of t.terms.flatMap(tokens)) weights.set(w, 1);
   // A question word the Handbook never uses stands in through its listed synonyms (e.g. "depressed" -> "depression").
-  const specific = q.filter((t) => !GENERIC.has(t) && ix.df.has(t));
+  // A bare number is a detail, not the subject: "I weigh 72 kg" must not lead to a passage about 72 hours.
+  const specific = q.filter((t) => !GENERIC.has(t) && !/^\d+$/.test(t) && ix.df.has(t));
   const known = [...new Set((specific.length ? specific : q).flatMap((t) => (ix.df.has(t) ? [t] : (SYNONYMS[t] ?? []).filter((s) => ix.df.has(s)))))];
   const fewest = Math.min(...known.map((t) => ix.df.get(t)!));
   const anchors = new Set(known.filter((t) => ix.df.get(t) === fewest));
@@ -296,15 +297,31 @@ const userNote = (p: Passage): string => (p.evidence === 'checked' || p.evidence
 
 const PASSAGE_CHARS = 700;
 
+/**
+ * A long passage (a table, the glossary) is shown in part: the 700 characters, from a sentence start, that hold most
+ * of the question's words. Its first 700 are only the default, or "What is a deload?" would show the terms under A.
+ */
+export function excerpt(text: string, query: string): string {
+  if (text.length <= PASSAGE_CHARS) return text;
+  const want = new Set(tokens(query).filter((t) => !GENERIC.has(t)));
+  let from = 0, most = -1;
+  for (const start of [0, ...[...text.matchAll(/[.;]\s+(?=[A-Z"])/g)].map((m) => m.index! + m[0].length)]) {
+    // Counted in the first 450 characters, so the row that matched is never the one cut off at the end.
+    const found = new Set(tokens(text.slice(start, start + 450)).filter((t) => want.has(t))).size;
+    if (found > most) [from, most] = [start, found];
+  }
+  const end = Math.min(text.length, from + PASSAGE_CHARS);
+  return `${from ? '…' : ''}${text.slice(from, end)}${end < text.length ? '…' : ''}`;
+}
+
 /** The prompt block listing retrieved passages, or saying that none matched. Contains Handbook text only. */
-export function handbookBlock(hits: Hit[], corpus: Corpus = HANDBOOK): string {
+export function handbookBlock(hits: Hit[], corpus: Corpus = HANDBOOK, query = ''): string {
   if (!hits.length) {
     return 'HANDBOOK PASSAGES: none matched this question. Do not cite the Handbook. If the answer needs evidence the Handbook does not give, say the Handbook does not cover it and keep to cautious, general guidance.';
   }
   const lines = hits.map(({ passage: p }) => {
     const src = p.sources.length ? p.sources.map((k) => `${k}: ${corpus.sources[k].slice(0, 120)}`).join(' | ') : 'none cited in this block';
-    const text = p.text.length > PASSAGE_CHARS ? `${p.text.slice(0, PASSAGE_CHARS)}…` : p.text;
-    return `[H:${p.id}] ${p.chapterTitle}. Evidence: ${evidenceNote(p)}. Sources: ${src}.\n${text}`;
+    return `[H:${p.id}] ${p.chapterTitle}. Evidence: ${evidenceNote(p)}. Sources: ${src}.\n${excerpt(p.text, query)}`;
   });
   return `HANDBOOK PASSAGES (Levlofit's own Handbook, matched to this question by keywords; not a clinical review):\n${lines.join('\n\n')}`;
 }

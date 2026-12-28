@@ -6,8 +6,9 @@ summary: The whole book in one week, your first twelve weeks, and where to go fr
 This closing chapter puts the book into one week, maps out your first twelve weeks, shows how to tell it is working, and answers common questions. It is practical guidance built on the rest of this Handbook. Your Levlofit plan does this for you, and this chapter helps you understand and adjust it.
 
 ## Building a week, in order
-- **Start with your main goal.** It has first claim on your days.
-- **Add other goals at a smaller, steady dose.** See [[combining-training|Combining different kinds of training]].
+- **Build one base for all your strength goals.** Push, pull, squat, hinge and trunk moves serve every one of them, so they share the same sessions.
+- **Give each goal its own work from Level 2.** The first goal in your list has the most moves. Do not give each goal a separate day.
+- **Put runs on their own days,** or after lifting if you only have one session. See [[combining-training|Hybrid training]].
 - **Fit it to your equipment.** Use what you actually have.
 - **Respect your limits.** Remove anything that aggravates a known problem. If your session is short, trim small exercises first.
 - **Set your starting point honestly.** Start from where you actually are.
@@ -35,7 +36,8 @@ One bad week means nothing. Look at the trend over a month before you change any
 
 ## Troubleshooting
 | Question | Answer |
-| My extra goal has no room this week. | You may not have enough days for both. Keep your main goal, trim the extra one, or add a day if you can recover from it. |
+| One of my goals is waiting. | Up to three goals train at once. The next one starts when your plan says so, usually after a level check. You can change the order in Your plan. |
+| I have too few days for all of it. | Strength goals share sessions, so two days can hold several. If a run does not fit, do it after lifting, or add a day if you can recover from it. |
 | My skill is stuck on one step. | Skills move up when you can do the next step with control, not because time has passed. Practise, and retest. |
 | My plan has a different exercise from what I expected. | You may not have the equipment, or a limit you told Levlofit about may rule it out. Check your equipment and limits, or ask for a swap. |
 | Can I add sparring or partner drills? | Do this only with a qualified coach in person. See [[boxing-solo|Boxing: solo training]]. |
@@ -44,7 +46,7 @@ One bad week means nothing. Look at the trend over a month before you change any
 | Something hurts. | Stop that exercise. See [[injury-prevention|Injury prevention]]. |
 
 ## Key takeaways
-- Start from your main goal, your days and your equipment.
+- Start from your goals, your days and your equipment, and train your strength goals together.
 - Build the basics before specialising.
 - Review at the end of each block, and reduce when fatigue says so.
 - Consistency over years beats perfection over weeks.

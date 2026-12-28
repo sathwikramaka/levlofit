@@ -36,16 +36,26 @@ MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261228110000_handbo
 # would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
 # own plan (a new chapter takes the next id, after 77) before it can use this.
 RELEASE_SLUGS = [
-    "start-here", "warmup-mobility", "choosing-a-programme", "push-sessions", "deload-week", "injury-prevention",
-    "mobility-flexibility", "motivation", "sustainable-habits", "daily-steps", "recovery-myths",
-    "training-answers", "recovery-summary", "posture", "staying-consistent", "general-fitness",
-    "power-and-speed", "conditioning", "yoga-and-pilates", "sources", "weight-change-answers", "strong-for-life",
+    "welcome", "start-here", "safety-first", "how-levlofit-works", "exercise-science", "muscle-map",
+    "heart-rate-calories", "warmup-mobility", "progressive-overload", "choosing-a-programme", "push-sessions",
+    "leg-sessions", "leg-variation", "deload-week", "plateaus", "injury-prevention", "nutrition-fundamentals",
+    "healthy-plate", "protein", "veg-protein", "calories-body-composition", "weight-change-answers",
+    "muscle-gain", "under-eating", "nutrient-timing", "budget-nutrition", "supplements-guide", "hydration",
+    "eating-out", "nutrition-myths", "sleep-guide", "stress-management", "mobility-flexibility", "recovery-tools",
+    "motivation", "sustainable-habits", "daily-steps", "recovery-myths", "training-answers", "recovery-summary",
+    "body-fat-lean", "posture", "physique-myths", "body-measurements", "body-weight", "goal-setting",
+    "staying-consistent", "general-fitness", "get-stronger", "combining-training", "calisthenics-ladders",
+    "running-guide", "athletic-power", "hyrox-guide", "boxing-solo", "kettlebells", "home-training-guide",
+    "women", "over-40", "building-a-week", "endurance-training", "periodization", "strong-for-life",
+    "womens-training", "training-splits", "power-and-speed", "muscle-toolkit", "conditioning", "yoga-and-pilates",
+    "fitness-benchmarks", "glossary", "sources",
 ]
 # What this release changes and the order to apply it in; written into the migration's header.
 RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-28, docs/content/PAPER_READING_NOTES.md):
 -- how long habits take, how sure the stretching findings are, who the injury trials studied, two new trials on lighter
 -- weeks, training a muscle once or twice a week, falls and balance work, telling others a goal, lifting for the young,
--- and links that are not proof of cause.
+-- links that are not proof of cause; then the whole book (2026-12-29): how several goals train together, food and
+-- weight change, supplement figures and limits, sleep, steps, running, kettlebells, body weight, training after 40.
 -- Order at release: any time after 20261227400000; needs the coach-chat deploy for the coach to quote the new text."""
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 BANNED = re.compile(r"\bAPS\b|Chapter \d|—|earlier editions", re.I)

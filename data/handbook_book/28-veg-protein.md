@@ -18,7 +18,7 @@ These values are from the Indian Food Composition Tables. {ifct2017}
 ## A high-protein vegetarian day
 | Meal | Options |
 | Breakfast | Moong chilla or besan cheela, or poha with peanuts and curd |
-| Lunch | Dal plus rajma or chana with roti; pulses and grains cover each other's gaps |
+| Lunch | Dal plus rajma or chana with roti; grains are short of lysine, which pulses have |
 | Snack | Roasted chana, sprouts chaat or a glass of milk |
 | Dinner | Soya chunk curry, paneer bhurji or tofu with vegetables |
 
@@ -31,10 +31,13 @@ These values are from the Indian Food Composition Tables. {ifct2017}
 > If you eat vegan, aim for the upper end of your protein range. This is a Levlofit rule, not a research finding.
 
 ## Soya and hormones
-> evidence: Evidence: strong
-> Soy did not change male hormones across clinical studies, at any dose tested. {soy2021}
+> evidence: Evidence: moderate, and partly paid for by the soy trade
+> A review of 41 clinical studies found that soy did not change testosterone or oestrogen in men. Levlofit could read only its published summary. {soy2021} A second, larger review read in full agrees for healthy adults. {messina2021}
+> The rare problems reported came with very large amounts. One man who drank about 1.2 litres of soya milk a day for three years, while losing a lot of weight, lost almost all his testosterone. It returned to normal two months after he stopped. {imai2022}
+> tip: Levlofit rule
+> Levlofit plans at most 50 g of dry soya chunks a day and mixes in other sources. That limit is our own careful choice; no study set it. If you take a thyroid tablet, ask your doctor how to space it from soya.
 
 ## Key takeaways
 - Vegetarian and vegan diets can support muscle gain when protein is planned carefully. Direct evidence in vegan diets is limited.
-- Soya chunks, dals, peanuts and paneer are dense sources.
+- Soya chunks, dals, peanuts and paneer are dense sources. Up to 50 g of dry soya a day is Levlofit's limit.
 - Mix pulses and grains through the day.

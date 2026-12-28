@@ -11,13 +11,15 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | "Eating after a certain hour causes fat gain." | Not supported as a rule. Your total intake over weeks decides your direction. {aragon2017} |
 | "You must avoid sugar completely." | Overstated. Limiting added sugar is sensible, but you do not need to eliminate it. |
 | "One cheat meal ruins everything." | False. One meal is small against a month. |
+| "Fasting burns more fat." | Not over time. In 99 trials, fasting and ordinary dieting both worked, and the small lead of fasting every other day was gone after 24 weeks. {semnani2025} |
+| "You must eat breakfast to lose weight." | Not supported. In 13 trials, people who skipped it ate a little less and were 0.4 kg lighter. The trials were weak, so do what suits you. {sievert2019} |
 | "You can lose fat from one chosen area." | Do not rely on it. Fat loss in an area generally follows overall fat loss. |
 
 ## Protein
 | Claim | Answer |
-| "The body can only use 30 g of protein per meal." | Not what the ISSN says. It gives 20 to 40 g as a general dose to stimulate muscle protein synthesis, and says the findings are mixed. It does not set that as a limit on what you can use. {issnprotein} |
-| "High protein damages your kidneys." | If you have kidney disease, your protein is a matter for your doctor. Levlofit does not advise on it. |
-| "Vegetarians cannot build muscle." | Not supported. Plant protein research is limited, but rice protein matched whey in one 8-week study. {issnprotein} |
+| "The body can only use 30 g of protein per meal." | False. In 36 young men a meal of 100 g was used too, over a longer time. {trommelen2023} 20 to 40 g a meal is a handy portion, not a limit. {issnprotein} |
+| "High protein damages your kidneys." | Not shown in healthy people: trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. {issnprotein} If you have kidney disease, your doctor sets your protein; Levlofit does not advise on it. |
+| "Vegetarians cannot build muscle." | Not supported. Soy gave the same gains as animal protein in nine lifting trials, mostly with beginners; the soy trade supports the first author's institute. {messina2018} |
 | "Protein powder is required." | False. It is a practical option, and needs can be met from food. {issnprotein} |
 | "More protein is always better." | Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people. Evidence above 3.0 g per kg is novel. {issnprotein} |
 
@@ -31,10 +33,10 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 ## Supplements
 | Claim | Answer |
 | "Creatine damages your kidneys." | Not supported in healthy people, including up to 30 g a day for 5 years. Kidney disease is a separate matter for your doctor. {issncreatine} |
-| "Creatine causes cramps and dehydration." | Not supported. Athlete studies reported no effect or less of both. {issncreatine} |
+| "Creatine causes cramps and dehydration." | Not supported by studies in athletes. {issncreatine} |
 | "You must load creatine." | False. Loading is faster, and a daily dose gets there more slowly. {issncreatine} |
-| "Caffeine is a proven lifting supplement." | Overstated. Endurance shows the most consistent benefit. Benefits for strength are small to moderate. {issncaffeine} |
-| "Fat burners melt fat." | False. Fat loss comes from a calorie deficit. {aragon2017} |
+| "Caffeine is a proven lifting supplement." | Overstated. Endurance shows the most consistent benefit. Benefits for strength are smaller and less consistent. {issncaffeine} |
+| "Fat burners melt fat." | False. Fat loss comes from a calorie deficit. {aragon2017} In 315 trials of weight-loss products, none had strong evidence. {batsis2021} |
 | "BCAAs help if you already eat enough protein." | Little reason to expect it. Protein already contains them. |
 | "Natural means safe." | False. Plant extracts can be active and can interact with medicines. |
 
@@ -52,9 +54,9 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | Should I eat before the gym? | Often helpful, not required. Find what feels comfortable. |
 | How do I know my maintenance calories? | Eat consistently for two to three weeks and compare weekly averages. |
 | How fast should I lose fat? | About 0.5 to 1% of body weight a week is a reasonable pace, slower as you get leaner. {helms2014} |
-| Can I gain muscle and lose fat together? | Often, especially if you are new, returning or carrying more body fat. No reliable rate is established. |
+| Can I gain muscle and lose fat together? | It can happen, mostly if you are new, returning or carrying more body fat. {barakat2020} No reliable rate is established. |
 | Do I need supplements? | Mostly no. Creatine is worth considering, and caffeine depends on you. |
-| Is a vegetarian or vegan diet a disadvantage? | It can work with more attention to protein and variety. On a fully plant-based diet, B12 needs a supplement or fortified food. |
+| Is a vegetarian or vegan diet a disadvantage? | It can work with more attention to protein and variety. On a fully plant-based diet, B12 needs a supplement or fortified food. Vegetarians are often low as well, so ask for a blood test. {naik2018} |
 | Should I get a blood test before taking vitamins or minerals? | Yes, then have a clinician read it. Some are harmful in excess. |
 | My weight jumped 2 kg overnight. What happened? | Most likely water, food, salt, carbohydrate or digestion. Your seven-day average will smooth it out. |
 | I have a medical condition. Does this apply to me? | Treat it as general education only, and get advice from a qualified clinician or dietitian. |

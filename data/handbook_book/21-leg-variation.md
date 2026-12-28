@@ -28,7 +28,7 @@ A swap must match the movement pattern. A Bulgarian split squat is a knee-driven
 - **Isolation slots:** a lying leg curl and seated calf raise replace the seated curl and standing raise, changing the length at which those muscles work.
 
 ## What stays the same
-Volume, effort, frequency and rest do not change with your exercise choice. No fixed recovery time is established. A set on each leg is one set per leg, not two sets. Counting it as two inflates your log without adding work to either side.
+Volume, effort, frequency and rest do not change with your exercise choice. Leave a day or more between hard sessions for the same muscle. A set on each leg is one set per leg, not two sets. Counting it as two inflates your log without adding work to either side.
 
 ## Worked example
 This is one example, not a prescription.

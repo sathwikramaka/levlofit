@@ -19,7 +19,7 @@ A classic format is rounds: three minutes of work and one minute of rest. Start 
 On the heavy bag, wrap your hands and wear gloves, and build up how hard you hit. Stop if your wrists, knuckles or shoulders hurt.
 
 ## Building a week
-Keep some strength training in your week, with about two sessions, and fill the rest with solo rounds. Combined training generally does not hurt strength or muscle gains. {schumann2022}
+Keep some strength training in your week, with about two sessions, and fill the rest with solo rounds. Combined training does not clearly hurt strength or muscle gains. {schumann2022}
 
 ## Key takeaways
 - Solo boxing training is real training.

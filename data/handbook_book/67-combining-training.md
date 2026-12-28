@@ -7,29 +7,33 @@ Few people train only one thing forever. A runner may want strength, and a lifte
 
 ## What it actually costs
 > evidence: Evidence: moderate, from one large review
-> A review of 43 studies compared combined aerobic and strength training with strength training alone. It found no meaningful loss in maximal strength (effect size -0.06, -0.20 to 0.09) or muscle growth (-0.01, -0.16 to 0.18). {schumann2022}
+> A review of 43 studies compared combined aerobic and strength training with strength training alone. It found no meaningful loss in maximal strength (effect size -0.06, -0.20 to 0.09) or muscle growth (-0.01, -0.16 to 0.18). Well-trained people were not looked at separately. {schumann2022}
 > The gain that did suffer was explosive strength (-0.28, -0.48 to -0.08), more so when both were done in the same session than when sessions were at least 3 hours apart. {schumann2022}
-> evidence: Evidence: mixed, from two other reviews
+> evidence: Evidence: mixed, from three other reviews
+> The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio (-0.43, -0.64 to -0.22) but not in women (0.08, -0.34 to 0.49). Upper-body strength held up in both. There were far fewer studies of women. {huiberts2024}
 > Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power. {wilson2012}
 > Across 15 studies, single muscle fibres grew slightly less with added cardio (-0.23, -0.46 to 0.00), and in slow-twitch fibres the cost showed up for running but not for cycling. {lundberg2022}
-In the largest and newest of these reviews, strength and muscle gains held up. The costs found in the others were linked to running and to more frequent or longer endurance training, and the reviews disagree on whether running costs more than cycling, so no Levlofit rule depends on it. If explosive work matters to you, keep it apart from cardio when you can.
+Put together: adding cardio costs little or nothing, perhaps a little leg strength in men and in trained lifters. The reviews disagree on whether running costs more than cycling, so no Levlofit rule depends on it. If explosive work matters to you, keep it apart from cardio when you can.
 
 ## Who pays the most
 > evidence: Evidence: moderate, from one review
 > A review of 27 studies found that adding endurance training lowered lower-body maximal strength in trained people (effect size -0.35), but not in untrained people (0.03) or moderately trained people (-0.20, not statistically significant). {petre2021}
 > In trained people the cost appeared only when both were done in the same session (-0.66, against -0.10 when they were in different sessions). {petre2021}
-This is practical guidance. If you are newer to lifting, the cost to your strength looks small or absent. The people with most to protect are trained lifters chasing maximal leg strength.
+If you are newer to lifting, the cost to your strength looks small or absent. The people with most to protect are trained lifters chasing maximal leg strength.
 
 ## Order and spacing
 > evidence: Evidence: moderate for lifting before a run or other cardio
 > Across 10 studies of at least 5 weeks, with running, cycling or water-based cardio, lifting before cardio in the same session gave larger lower-body strength gains than cardio first (a 6.91% difference, 95% CI 1.96 to 11.87). Muscle size and aerobic fitness did not differ. {eddens2018}
 > A second review agreed on strength: lower-body maximal strength was about 4 kg higher when lifting came first (95% CI 0.81 to 7.10 kg), and aerobic capacity did not depend on the order. {murlasits2018}
-> evidence: Evidence: weak for the hours between
+> A third, with 19 trials, found the same direction but a small effect (0.19, 0.02 to 0.37), so treat the order as a preference, not a strict rule. {gao2023}
+> evidence: Evidence: limited for the hours between
+> The loss in explosive strength showed up when both were in one session, not when they were 3 hours or more apart. {schumann2022} A review of runners advises more than 3 hours between a hard run and lifting, and at least 24 hours between lifting and the next hard run. {blagrove2018}
+> The day after lifting, legs are weaker and a run feels harder. An easy run costs no more oxygen than usual, but hard running was shorter in 3 of 4 studies. {carvalho2022}
 > In one 7-week trial of 58 amateur rugby players, strength gains were lower with no gap between the two kinds of session than with 6 or 24 hours between them. The authors advise leaving at least 6 hours. {robineau2016}
 :: steps Order and spacing, in practice
-Lift first | If both fall on one day, do the lifting first and the run after it. That order is the one the studies above favour for leg strength.
-Space them out | When you can, put the run and the lifting on different days, or leave several hours between them. This is practical guidance: no study has fixed the number of hours.
-Keep hard days apart | Do not put a hard run, such as intervals or a long run, next to your heaviest leg day. This is a Levlofit rule, not a research finding.
+Lift first | If both fall in one session, lift first and run after. If you are new, one session with both is fine.
+Space them out | Once you lift heavy, leave at least 3 hours between a hard run and leg work, or use different days.
+Keep hard days apart | Leave at least a day between heavy legs and a hard run, such as intervals. An easy run the next day is fine, and it will feel harder than usual. These steps are Levlofit rules, drawn from the reviews above.
 ::
 
 ## A hybrid week
@@ -50,12 +54,13 @@ Those athletes were already endurance trained, so the analysis does not settle h
 
 ## Strength helps your running
 > evidence: Evidence: moderate
-> A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, cross-country skiing and swimming (effect size 0.52, 95% CI 0.33 to 0.70), mainly through a lower energy cost of movement, more maximal power and more maximal strength. Training for maximal force did best. {berryman2018}
-> A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. It suggested two to three strength sessions a week. {blagrove2018}
+> A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, cross-country skiing and swimming (effect size 0.52, 95% CI 0.33 to 0.70), mainly through a lower energy cost of movement. Training for maximal force did best. {berryman2018}
+> A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough. {blagrove2018}
+> The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain. {llanos2024}
 Those runners already had months of experience, so for a first-time runner the benefit is not shown.
 
-## One main goal
-This is practical guidance. Choose one main goal, and let it have first claim on your training days. Add other kinds of training at a smaller, steady dose. If you run out of days, trim the smaller dose first. Levlofit lets you rank your goals, and your plan shows you how they fit your week.
+## Several goals in one plan
+You do not have to pick only one. Levlofit trains your strength goals together in the same sessions: the base first, then each goal at its own level. Running gets its own days next to them. The order of your goals decides which one has the most moves, and which gives way first when your days run out. No study has tested one exact mix, so this is a Levlofit rule. See [[how-levlofit-works|How Levlofit builds your plan]].
 
 ## Speed before fatigue
 Skill and speed work is best done while you are fresh. In practice:
@@ -71,7 +76,7 @@ Protein, sleep and lighter weeks work as elsewhere in this book: see [[protein|P
 ## In Indian conditions
 Most hybrid research was done in other countries. Heat, humidity and air quality change how a run feels and what it costs.
 - **Heat.** Treat Indian summer heat as the hot case in [[hydration|Hydration and electrolytes]]. When it is hottest, run early or late in the day, or indoors. This is a Levlofit tip.
-- **Air.** A systematic review of endurance exercise in polluted air linked outdoor running and cycling to effects on heart and lung health. {gonzalezrojas2025} On a day with poor air quality, move the run indoors or swap it for strength. This is a Levlofit tip.
+- **Air.** On a day with bad air, move the run indoors or swap it for strength (a Levlofit tip). Dirty air can affect your heart and blood vessels during exercise, though small, short studies do not agree. {gonzalezrojas2025} A calculation for cycling in Delhi's average air found no benefit left after about 45 minutes a day. Runners breathe harder. {tainio2016}
 - **Food.** Plan protein from dal, chana, paneer, curd, eggs or soya as in [[veg-protein|Vegetarian and vegan protein]].
 
 ## What nobody has tested
@@ -82,8 +87,8 @@ Most hybrid research was done in other countries. Heat, humidity and air quality
 Whatever your goal, WHO recommends all adults do 150 to 300 minutes a week of moderate aerobic activity, or 75 to 150 minutes of vigorous activity, or a mix, along with regular muscle-strengthening activity. {who2020}
 
 ## Key takeaways
-- Combined training did not meaningfully reduce maximal strength or muscle size in the largest review. Two others found costs, linked to running and to a lot of endurance work.
+- Adding cardio costs little or nothing in strength and muscle on average, perhaps a little leg strength in men and trained lifters.
 - Explosive strength may suffer, especially in the same session.
-- If both fall on one day, lift first. Space sessions out when you can, and keep hard days apart.
+- If both fall in one session, lift first. Once you lift heavy, keep them 3 hours apart, and leave a day before a hard run.
 - While strength leads your week, keep most runs easy.
-- Pick one main goal, and trim the rest first. Aim for WHO's activity guidelines too.
+- Your goals train together, the base first and then each at its own level. Aim for WHO's activity guidelines too.

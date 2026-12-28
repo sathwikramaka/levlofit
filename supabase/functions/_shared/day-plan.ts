@@ -46,10 +46,10 @@ function theDay(p: DayFacts, tomorrow: boolean): string | null {
   const later = next ? ` Your next session is on ${next.label}.` : '';
   if (p.health) out.push('**Move:** only what your doctor has agreed to. If you feel well, an easy walk is a good start.');
   else if (done) out.push(`**Train:** done, well done. Nothing is added on top today.${later}`);
-  else if (at < 0) out.push('**Train:** open the **Workout** tab. It shows whether today has a session, or is a rest day with an easy walk.');
+  else if (at < 0) out.push('**Train:** open the **Train** tab. It shows whether today has a session, or is a rest day with an easy walk.');
   else if (!train) out.push(`**Move:** a rest day in your plan. A walk of 20 to 30 minutes is plenty.${later}`);
-  else if (p.injured) out.push(`**Train:** ${day.title}. Open it in the **Workout** tab, and leave out any move that hurts your old injury.`);
-  else out.push(`**Train:** ${day.title}. Start with ${names[0]}${names.length > 1 ? `, then ${joined([...names.slice(1, 4), ...(names.length > 4 ? [`${names.length - 4} more`] : [])])}` : ''}. The **Workout** tab has your sets, reps and rest.`);
+  else if (p.injured) out.push(`**Train:** ${day.title}. Open it in the **Train** tab, and leave out any move that hurts your old injury.`);
+  else out.push(`**Train:** ${day.title}. Start with ${names[0]}${names.length > 1 ? `, then ${joined([...names.slice(1, 4), ...(names.length > 4 ? [`${names.length - 4} more`] : [])])}` : ''}. The **Train** tab has your sets, reps and rest.`);
   const kidney = p.conditions.includes('kidney'), meals = tomorrow || kidney ? [] : mealLines(p.meals);
   if (kidney) out.push('**Eat:** the meals your kidney doctor or renal dietitian gave you.');
   else if (meals.length) out.push(`**Eat:** your planned meals.\n${meals.join('\n')}${p.conditions.length ? '\n   With your health condition, show them to your doctor or a dietitian first.' : ''}`);
@@ -70,6 +70,6 @@ export function dayPlan(message: string, p: DayFacts): string | null {
   // In the first week the log cannot show a weak point yet: the day is the best advice.
   if (!p.review || p.health || p.planDays === null || p.planDays < 7) return theDay(p, false);
   const today = parseWeek(p.week).find((d) => d.date === p.today.slice(5));
-  const now = !today ? '' : p.logged ? '\n\n**Today:** your session is done, so eat well and sleep 7 hours.' : today.moves.length ? `\n\n**Today:** ${today.title}. Start it in the **Workout** tab, even if it is only the first two moves.` : '\n\n**Today:** a rest day. Eat your planned meals, take a walk and sleep 7 hours.';
+  const now = !today ? '' : p.logged ? '\n\n**Today:** your session is done, so eat well and sleep 7 hours.' : today.moves.length ? `\n\n**Today:** ${today.title}. Start it in the **Train** tab, even if it is only the first two moves.` : '\n\n**Today:** a rest day. Eat your planned meals, take a walk and sleep 7 hours.';
   return `${p.review(true)}${now}\n\nWhat makes that hard for you at the moment? Tell me, and we find a way around it.`;
 }

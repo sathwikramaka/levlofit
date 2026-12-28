@@ -118,10 +118,10 @@ function dayTable(day: Day, title: string, lighter: boolean): string {
 /** The warm-up of today's session as a list, then easy sets of its first move; on a rest day, that there is none (live v99). Null when the app sent no week. */
 export function ownWarmUp(sheet: string | null, today: string): string | null {
   const day = parseWeek(sheet).find((d) => d.date === today.slice(5));
-  if (day?.free === 'Rest day') return 'Today is a rest day in your plan, so there is nothing to warm up for. An easy walk is enough.\n\nOn a training day the warm-up is at the top of the session in the **Workout** tab. If you train something else today, tell me what it is and I give you a warm-up for it.';
+  if (day?.free === 'Rest day') return 'Today is a rest day in your plan, so there is nothing to warm up for. An easy walk is enough.\n\nOn a training day the warm-up is at the top of the session in the **Train** tab. If you train something else today, tell me what it is and I give you a warm-up for it.';
   if (!day?.warmUp || !day.moves.length) return null;
   const first = day.moves[0], name = first.name.toLowerCase();
-  return `Your warm-up for today's session:\n\n${day.warmUp.split(/;\s*/).map((s) => `- ${s.trim()}`).join('\n')}\n\n${/heart and lungs/.test(first.targets) ? `Then start ${name}, your first move, slowly and build up over the first minutes.` : `Then do one or two easy sets of ${name}, your first move, before the hard ones.`} Start the session in the **Workout** tab and the warm-up is at the top. If something hurts while you warm up, tell me before you go on.`;
+  return `Your warm-up for today's session:\n\n${day.warmUp.split(/;\s*/).map((s) => `- ${s.trim()}`).join('\n')}\n\n${/heart and lungs/.test(first.targets) ? `Then start ${name}, your first move, slowly and build up over the first minutes.` : `Then do one or two easy sets of ${name}, your first move, before the hard ones.`} Start the session in the **Train** tab and the warm-up is at the top. If something hurts while you warm up, tell me before you go on.`;
 }
 
 /** Without the AI's own drawing of the week, which stood under the app's: the same seven days twice (fresh run 2026-12-23). */
@@ -151,7 +151,7 @@ export type SessionChanges = { lighter: string[]; moved: { day: string; to: stri
 function withChanges(days: Day[], c: SessionChanges): Day[] {
   const at = (day: string) => days.find((d) => d.date === day.slice(5));
   for (const s of c.swaps) for (const m of at(s.day)?.moves ?? []) {
-    if (MOVES[s.from] && MOVES[s.to] && key(m.name) === key(MOVES[s.from].label)) Object.assign(m, { name: MOVES[s.to].label, targets: MOVES[s.to].target, dose: 'as the Workout tab shows', rest: '' });
+    if (MOVES[s.from] && MOVES[s.to] && key(m.name) === key(MOVES[s.from].label)) Object.assign(m, { name: MOVES[s.to].label, targets: MOVES[s.to].target, dose: 'as the Train tab shows', rest: '' });
   }
   for (const m of c.moved) {
     const from = at(m.day), to = at(m.to);
@@ -163,16 +163,16 @@ function withChanges(days: Day[], c: SessionChanges): Day[] {
 }
 
 /** For someone unwell or in pain: the AI's exercises go and no session takes their place. */
-export const REST_FIRST = 'I have not listed a session, because you feel unwell or have pain. Look after that first; your plan stays in the Workout tab for when you feel better.';
+export const REST_FIRST = 'I have not listed a session, because you feel unwell or have pain. Look after that first; your plan stays in the Train tab for when you feel better.';
 
-export const OPEN_WORKOUT = 'I cannot see that session here, so I have not listed its exercises. Open the Workout tab: it shows every move with sets, reps and rest.';
+export const OPEN_WORKOUT = 'I cannot see that session here, so I have not listed its exercises. Open the Train tab: it shows every move with sets, reps and rest.';
 
 /**
  * [reply] with every exercise table or list for their own session replaced by the one the app sent, and without loads or
  * split days nobody set. [today]: their calendar day. [lighter]: a lighter session is being offered on a card.
  */
 /** Without their week from the app, how to make today lighter: the rule the app's own lighter session follows. */
-export const LIGHTER_RULE = 'Yes, take it easier today. Open your session in the Workout tab and do one set fewer on each move, and stop every set with 3 or more reps left. If even the warm-up feels hard, rest today: one easy day costs you nothing.';
+export const LIGHTER_RULE = 'Yes, take it easier today. Open your session in the Train tab and do one set fewer on each move, and stop every set with 3 or more reps left. If even the warm-up feels hard, rest today: one easy day costs you nothing.';
 
 const COUNT: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const JOINT = '(?:knees?|shoulders?|elbows?|wrists?|ankles?|hips?|lower back|neck)';
@@ -187,7 +187,7 @@ function missedAnswer(message: string, sheet: string | null, today: string, chan
   const week = MISSED_WEEK.test(message) && !/\b(?:sick|ill|fever|injur\w*|surgery|food|meals?|eat|diet)\b/i.test(message);
   if (!week && !MISSED.test(message) || unwell(message) || !week && /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = days.findIndex((d, i) => i >= at && d.moves.length > 0);
-  const when = at < 0 || next < 0 ? 'Do the next session in your Workout tab as planned.'
+  const when = at < 0 || next < 0 ? 'Do the next session in your Train tab as planned.'
     : next === at ? `Today is a training day: do ${days[at].title!.replace(/, level.*$/, '')} as planned (${days[at].moves.map((m) => m.name).join(', ')}).`
     : `Today is a rest day, so rest. Your next session is ${days[next].label}: ${days[next].title!.replace(/, level.*$/, '')} (${days[next].moves.map((m) => m.name).join(', ')}).`;
   return `${week ? 'You do not start over. A few days or a week away costs you very little, and your plan goes on where it stopped.' : 'Leave it and go on: one missed session costs you almost nothing.'}\n\n${when}${week ? ' Start a little lighter than last time.' : ''} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\n${week ? 'If such weeks come often, tell me how many days you can really train, and I will change the plan.' : `What got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`}`;
@@ -205,7 +205,7 @@ function comebackAnswer(message: string, sheet: string | null, today: string, ch
 - **Second week:** all your sets again, still with lighter weights.
 - **Third week:** back to your usual weights, if you are not unusually sore.
 
-Do not make up for the sessions you missed. If you stopped because of an illness or an injury, ask your doctor before you start again.${next < 0 ? '\n\nYour next session is in the Workout tab.' : `\n\n${next === at ? 'Start today with this:' : `Your next one is on ${days[next].label}:`}\n\n${dayTable(days[next], next === at ? "Today's session" : `${days[next].label}'s session`, true)}`}`;
+Do not make up for the sessions you missed. If you stopped because of an illness or an injury, ask your doctor before you start again.${next < 0 ? '\n\nYour next session is in the Train tab.' : `\n\n${next === at ? 'Start today with this:' : `Your next one is on ${days[next].label}:`}\n\n${dayTable(days[next], next === at ? "Today's session" : `${days[next].label}'s session`, true)}`}`;
 }
 
 const MUSCLE: [RegExp, RegExp, string][] = [
@@ -221,7 +221,7 @@ function setsAnswer(message: string, sheet: string | null, changes: SessionChang
   const found = days.flatMap((d) => d.moves.filter((x) => m[1].test(x.targets) || m[1].test(x.name)).map((x) => ({ day: d.label, name: x.name, sets: Number(/^(\d+) sets?/.exec(x.dose)?.[1] ?? 0) })));
   if (found.some((x) => !x.sets)) return null;
   const n = found.reduce((s, x) => s + x.sets, 0);
-  const guide = 'As a guide, 6 to 10 hard sets per muscle a week is a good start for a beginner, and about 10 or more build more muscle once you have trained for a year.';
+  const guide = 'As a guide, 4 to 10 hard sets per muscle a week is a good start for a beginner, and about 10 or more build more muscle once you have trained for a year.';
   return n ? `Your week in the app has **${n} sets for ${m[2]}**: ${found.map((x) => `${x.name} on ${x.day}, ${x.sets} sets`).join('; ')}.\n\n${guide} Moves for other muscles often train it a little too, so do not add much at once.` : `Your week in the app has no move that trains ${m[2]} directly.\n\n${guide}`;
 }
 
@@ -289,7 +289,7 @@ export const CARE: Record<Area, string[]> = {
   shoulder: ['Burpee', 'Mountain climber', 'Push-up', 'Incline push-up', 'Bench press', 'Dumbbell bench press', 'Pulldown', 'Standing row', 'Inverted row', 'Side bridge', 'Dumbbell incline bench press', 'Dumbbell lateral raise', 'Dumbbell seated triceps extension', 'Close-grip push-up', 'Kettlebell floor press', 'Kettlebell clean', 'Decline push-up', 'L-sit', 'Close-grip bench press'],
   lowerBack: ['Squat', 'Loaded carry', 'Hanging leg raise', 'Dumbbell row', 'Kettlebell row', 'One-leg glute bridge', 'Front squat'],
 };
-// The Workout tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
+// The Train tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
 export const listName = (n: string) => n.toLowerCase().replace(/ \(loaded\)$| against a wall$|^bodyweight (?=standing row$)/, '');
 const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
 // The words of LOADS that name a lift or a sport, not a whole day or a body part.
@@ -377,7 +377,7 @@ ${ids.map((id) => `| ${MOVES[id].label} | ${MOVES[id].target} | ${id === 'RKjH6L
 
 Rest 90 seconds, and stop each set with 1 to 3 good reps left.${injured.size ? ' Leave out any move that hurts.' : ''}
 
-Do it in place of the session your plan has for that day, not on top of it, and give these muscles about two days before you train them again. For steady progress the plan in the **Workout** tab stays the better choice, because it counts your week as a whole.`;
+Do it in place of the session your plan has for that day, not on top of it, and give these muscles about two days before you train them again. For steady progress the plan in the **Train** tab stays the better choice, because it counts your week as a whole.`;
 }
 function roomWorkout(message: string, injured: ReadonlySet<Area>): string | null {
   // "I have no gym today, only my room. Give me something for my legs.": jump squats and deadlifts on one leg from the AI.

@@ -24,8 +24,8 @@ This is Levlofit guidance. Start a little slower than you think you should; the 
 
 ## CrossFit-style training
 CrossFit-style sessions mix Olympic lifts, gymnastics such as pull-ups and handstands, and conditioning, in varied, hard workouts.
-> evidence: Evidence: one large cohort study
-> A four-year study of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often. {feito2018}
+> evidence: Evidence: limited, from one large survey
+> A four-year survey of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often. In the past year, 30.5% of members had an injury that needed care and a change of training. {feito2018}
 > The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. Members reported their injuries from memory, and people who had left were not asked. {feito2018}
 This is a Levlofit tip: if you train this way, balance the random workouts with planned strength and easy cardio, learn the lifts and gymnastics before you do them fast, and build up over your first year.
 
@@ -50,5 +50,5 @@ Cool down | 3 minutes' walk.
 - Conditioning sits on top of strength and easy cardio; it does not replace them.
 - AMRAP, EMOM, circuits and intervals are ways to arrange work, not magic.
 - The original Tabata study was tiny and far harder than most gym versions.
-- CrossFit-style training was relatively safe in a large study; risk was higher in the first year.
+- In a large CrossFit survey about 3 in 10 members were hurt in a year; risk was higher in the first year.
 - Carries are a simple, useful finisher for almost any programme.

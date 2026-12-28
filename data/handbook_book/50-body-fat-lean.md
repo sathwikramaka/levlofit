@@ -23,7 +23,7 @@ Training one body part is a poor way to lose the fat over it. Expect that fat to
 ## Body-fat percentage is a weaker number than it looks
 > evidence: Evidence: moderate, from one study
 > Three body-fat scanners using electrical impedance were compared with a DEXA scan in 93 people. Agreement was unacceptable for a consumer scale (0.61), poor for a gym analyser (0.88) and moderate for a medical analyser (0.91). {merrigan2022}
-> When 36 people retested after 12 weeks, the subtle changes in body fat did not agree between these devices and DEXA. {merrigan2022}
+> The home scale was about 6 percentage points off on average. When 36 people retested after 12 weeks, the subtle changes in body fat did not agree between these devices and DEXA. {merrigan2022}
 > All three repeated well within a session. Consistent is not the same as accurate. {merrigan2022}
 So treat a body-fat reading as a wide band, not an exact figure. A scale reading of 17.4% is false precision. Your waist measurement, seven-day average weight, training log and photos are more practical. The body-fat tool in Levlofit gives an estimate too, so read it the same way.
 

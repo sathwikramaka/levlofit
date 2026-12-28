@@ -29,6 +29,7 @@ Calories are units of energy. Eating less than you use over time lowers your bod
 > The International Society of Sports Nutrition (ISSN) states that fat loss is driven by a sustained calorie deficit, and that a wide range of diets, from low-fat to low-carbohydrate and ketogenic, can be similarly effective for body composition. {aragon2017}
 > The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction. {aragon2017}
 > Its authors note a shortage of research in women and older people. {aragon2017}
+> A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer. {semnani2025}
 So use the eating pattern you can sustain. The pattern delivers the calories and protein. It does not do anything special by itself.
 
 ## The three macronutrients
@@ -47,15 +48,16 @@ A practical way to set your food: set protein first, because it has a clear targ
 ## Fibre and food quality
 The top three rows decide body composition. Row four decides how you feel on the way, and your health over decades. That is a different consideration, not a smaller one.
 - **Fibre.** WHO recommends adults get at least 25 g a day of naturally occurring fibre from food. Vegetables, fruit, pulses and whole grains supply it. {whocarb2023}
+- **Salt and added sugar.** India's food guidelines set up to 5 g of salt and about 25 g of added sugar a day. Most people in India eat 8 to 11 g of salt. {shah2025}
 - **Fruit and vegetables.** Eat a good range.
 - **Highly processed foods.** They are not forbidden. They are often high in calories and less filling, which can make a deficit harder to sustain. That is a practical argument, not a moral one.
 > warn: Plant-based diets: nutrients that need attention
 > A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:
-> **Vitamin B12.** Not reliably available from plant foods. Vegans need fortified foods or a supplement.
-> **Iron.** Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can reduce absorption.
+> **Vitamin B12.** Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} Ask for a blood test.
+> **Iron.** Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can reduce absorption. Waiting about an hour helps; that rests on one study of 12 women. {ahmadfuzi2017}
 > **Zinc.** Absorption is lower from diets high in phytate, found in whole grains and pulses.
 > **Omega-3.** The body converts only a limited amount from plant sources.
-> **Vitamin D.** For most people this depends more on sun exposure than on food.
+> **Vitamin D.** For most people this depends more on sun exposure than on food. About two in three adults in studies from India were low. {siddiqee2021}
 > If you suspect a deficiency, get a blood test and have a clinician interpret it. Do not guess and self-prescribe.
 
 ## Water

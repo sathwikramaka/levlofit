@@ -21,7 +21,7 @@ These are common coaching patterns, not tested prescriptions.
 | Body-part split | 5 | Once a week | People who enjoy long sessions on one area | Each muscle waits a week; very long sessions add little |
 
 ## A body-part split, honestly
-A body-part split, one muscle group a day, is not wrong, but it is rarely the best use of your time. Each muscle gets one big session a week, and the last sets of a 20-set chest day add little. Splitting the same sets over two days is usually better. This is a Levlofit tip based on the frequency findings above.
+A body-part split, one muscle group a day, is not wrong, but it is rarely the best use of your time. Each muscle gets one big session a week, and the last sets of a 20-set chest day add little. With the same sets, two days are not better for size; they are often easier to do well, and for strength they help. This is a Levlofit tip.
 
 ## Ready-made weeks
 These are Levlofit examples. Your plan builds your own sessions.
@@ -41,5 +41,5 @@ Also run or play sport? | Lift on fewer days, with full-body or upper and lower 
 
 ## Key takeaways
 - With equal volume, split and full-body routines built similar strength and muscle.
-- Train each muscle at least twice a week when you can; it helps strength.
+- For strength, train each main lift about twice a week. For size, the number of days hardly matters when the sets are equal.
 - Choose the split that fits the days you can really train.

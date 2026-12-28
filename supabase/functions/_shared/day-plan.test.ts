@@ -47,7 +47,7 @@ test('tomorrow, a rest day, a finished session and no week from the app', () => 
   assert.doesNotMatch(say('What should I do tomorrow?')!, /Breakfast/, 'only today\'s meals are known');
   assert.match(say('What should I do today?', { logged: true })!, /\*\*Train:\*\* done, well done\. Nothing is added/);
   assert.equal(say('What should I do tomorrow?', { today: '2026-12-27' }), null, 'next week is not sent');
-  assert.match(say('What should I do today?', { week: null, meals: null })!, /open the \*\*Workout\*\* tab.*\n2\. \*\*Eat:\*\*.*about 110 g over the day/);
+  assert.match(say('What should I do today?', { week: null, meals: null })!, /open the \*\*Train\*\* tab.*\n2\. \*\*Eat:\*\*.*about 110 g over the day/);
 });
 
 test('a condition, a hold or an old injury is never pushed; kidney disease gets no meals and no protein figure', () => {

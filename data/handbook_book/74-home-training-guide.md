@@ -6,7 +6,8 @@ summary: What you have decides what you do.
 Much fitness content assumes a full gym and treats everything else as a compromise. Levlofit asks what you actually have, and builds your plan around that. This chapter explains the thinking, so you can make good swaps yourself.
 
 ## What drives results
-The ACSM concludes that many forms of resistance training work, and calls for programmes to be fitted to the person. {acsm2026} A well-run bodyweight plan and a well-run barbell plan are both real training. A poor substitution, made without knowing it, is the real problem.
+The ACSM concludes that many forms of resistance training work, and calls for programmes to be fitted to the person. Elastic bands improved both strength and muscle size. Training at home improved strength and balance; its effect on muscle size was not reported. {acsm2026}
+For body-weight work the direct evidence is small: in 18 young men, push-ups taken to the limit built as much chest and arm muscle as a light bench press taken to the limit. {kikuchi2017} So end your sets close to the limit: 2 to 3 clean reps left as a beginner, 1 to 2 from Level 2. A poor substitution, made without knowing it, is the real problem.
 
 ## What your equipment opens up
 | You have | What it opens up |
@@ -28,7 +29,7 @@ If a movement needs equipment you lack, use the swap test from [[push-sessions|B
 - Pulling work is hard to do without a bar. Inverted rows under a sturdy table can work if it will safely hold you, and a bar or bands are a good first purchase.
 
 ## Key takeaways
-- Many forms of resistance training work.
+- Bands and body weight work when sets end close to your limit.
 - Use what you have, and swap honestly.
 - A bar or bands open up a lot of pulling work.
 - Bodyweight-only trainees may need separate mobility work.

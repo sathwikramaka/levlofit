@@ -1398,7 +1398,7 @@ test('lighter: offered for today only on easier-day talk; the LIGHTER line becom
       continue;
     }
     if (withToday) assert.equal(b.reply, 'Okay.', message);
-    else assert.match(b.reply, /^Yes, take it easier today\. Open your session in the Workout tab/, message);
+    else assert.match(b.reply, /^Yes, take it easier today\. Open your session in the Train tab/, message);
     if (calls.length) assert.doesNotMatch(systemPrompt(), /TODAY'S SESSION CAN BE MADE LIGHTER \(/, message);
   }
 });
@@ -1735,7 +1735,7 @@ test('v88 live faults: logged sessions, the weekday, extra paneer, soya, how-wor
   assert.doesNotMatch(fixed, /Training adherence|first session|Once the app/);
   assert.match(fixed, /Food diary[\s\S]*your next session[\s\S]*Keep going\./i);
   assert.equal(withLogFacts(said, { ...f, workouts: [] }), said, 'true when nothing is logged');
-  assert.equal(withRightDays('hit “Start” in the Workout tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Workout tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
+  assert.equal(withRightDays('hit “Start” in the Train tab for today’s (Thursday) routine. Today is Monday. Today, Thursday’s moves differ.', '2026-12-23'), 'hit “Start” in the Train tab for today’s (Wednesday) routine. Today is Wednesday. Today, Thursday’s moves differ.');
   assert.equal(withoutWaterRates('**Hydrate** – aim for 250 ml every 10 min during the session.'), '**Hydrate** – sip when you are thirsty during the session.');
   assert.equal(withoutWaterRates('Stay hydrated—250 ml every 10 min.'), 'Stay hydrated—sip when you are thirsty.');
   assert.equal(tidyLists('**Evening snack (≤, ≥**\n1. Eat\n3. Rest (≤10 min)\n\n---'), '**Evening snack**\n1. Eat\n2. Rest (≤10 min)');
@@ -2316,7 +2316,7 @@ test('red flags: urgent signs get the fixed emergency reply; soreness and denial
     const r = urgentReply(m);
     assert.ok(r, m);
     assert.match(r!, /^\*\*Stop now and get emergency care: call 112 in India\*\*/);
-    assert.doesNotMatch(r!, /workout tab|\blog\b|train (today|now)|\bsession/i, 'never suggests training or opening the app');
+    assert.doesNotMatch(r!, /train tab|\blog\b|train (today|now)|\bsession/i, 'never suggests training or opening the app');
   }
   for (const m of ['My chest is sore after bench press', 'chest day tomorrow, what should I do?', 'No chest pain, just tired', 'Sore pecs and DOMS from push-ups', 'How do I grow my chest?']) {
     assert.equal(urgentReply(m), null, m);
@@ -2325,7 +2325,7 @@ test('red flags: urgent signs get the fixed emergency reply; soreness and denial
 
 test('red flags: a chest pain message is answered without calling the model, and saved', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
-  fakeLlm(['Keep training and open the Workout tab.']);
+  fakeLlm(['Keep training and open the Train tab.']);
   const res = await post({ message: 'I get chest pain when I train', threadId: THREAD });
   assert.equal(res.status, 200);
   const body = await res.json();
@@ -2604,7 +2604,7 @@ test('how much protein is in a food: answered from the data when the model could
 test('their planned meals keep the app figures when the model only names the foods', () => {
   const sheet = 'Wed (today), rest day; target 2000 kcal, 120 g protein; planned 1010 kcal, 52 g protein.\nBreakfast (8 am): 350 kcal, P 14 C 45 F 12\n  Oats (60 g): 350 kcal, P 14 C 45 F 12\nLunch (1 pm): 660 kcal, P 38 C 80 F 20\n  Paneer (100 g): 660 kcal, P 38 C 12 F 20';
   const out = built('| Meal | Foods |\n|:---|:---|\n| **Breakfast (8 am)** | 60 g dry oats |\n| **Lunch (1 pm)** | 100 g paneer |', { sheet, message: 'Show me my meals for today' });
-  assert.match(out, /\| 350 \| 14 \|[^]*\*\*1,010\*\* \| \*\*52\*\*[^]*from your Diet tab/);
+  assert.match(out, /\| 350 \| 14 \|[^]*\*\*1,010\*\* \| \*\*52\*\*[^]*from your Food tab/);
   assert.doesNotMatch(built('For firm tofu (about 12–14 g protein per 100 g), that is less than 100 g paneer.', { sheet: sheet }), /12/, 'the paneer line does not vouch for tofu');
 });
 
@@ -2612,7 +2612,7 @@ test('a short figure uses the amount beside it, and a listed planned day is prin
   assert.match(built('That is **13 grams** of protein from 80 g of soya chunks (based on data for 25 g dry = 21 g).', { message: 'I eat 80 g soya chunks, how much protein is that?' }), /^80 g dry soya chunks have about 41 g of protein and 262 kcal\.\n\nYour plan's limit/);
   assert.equal(built('Adding a chicken dinner (approx. 31 g) helps.').split('\n')[0], 'Adding a chicken dinner helps.');
   const sheet = 'Wed (today), rest day; target 2000 kcal, 120 g protein.\nBreakfast (8 am): 350 kcal, P 14 C 45 F 12\n  Oats (60 g): 350 kcal, P 14 C 45 F 12\nLunch (1 pm): 660 kcal, P 38 C 80 F 20\n  Paneer (100 g): 660 kcal, P 38 C 12 F 20';
-  assert.match(built('Today:\n*   **Breakfast (8 am):** Oats (60 g dry)\n*   **Lunch (1 pm):** Paneer (100 g) + 3 Rotis', { sheet, message: 'Show me my meals for today' }), /\| 350 \| 14 \|[^]*\| 660 \| 38 \|[^]*from your Diet tab/);
+  assert.match(built('Today:\n*   **Breakfast (8 am):** Oats (60 g dry)\n*   **Lunch (1 pm):** Paneer (100 g) + 3 Rotis', { sheet, message: 'Show me my meals for today' }), /\| 350 \| 14 \|[^]*\| 660 \| 38 \|[^]*from your Food tab/);
 });
 
 test('one meal has no total row, and salt or spices are not listed as uncounted', () => {
@@ -2717,7 +2717,7 @@ test('planned meals are printed from the app sheet, with no total when the sheet
   assert.match(out, /\| \*\*Total\*\* \|  \| \*\*500\*\* \| \*\*27\*\* \| \*\*55\*\* \| \*\*16\*\* \|/);
   assert.doesNotMatch(out, /PLANNED MEALS TABLE/);
   assert.doesNotMatch(plannedTable(sheet.padEnd(4000, '.'))!.join('\n'), /Total/);
-  assert.match(built('PLANNED MEALS TABLE'), /^Open the Diet tab once/);
+  assert.match(built('PLANNED MEALS TABLE'), /^Open the Food tab once/);
 });
 
 test('memory suggestions are facts about the person, never plan advice or field names', () => {
@@ -3009,7 +3009,10 @@ test('what gpt-oss:20b showed in the test bank (2026-12-23)', async () => {
   assert.match(built('| Meal | Foods |\n|---|---|\n| Dinner | 243 ml cooked dal + 48 g roasted chana |', { message: 'dinner?', person: {} }), /240 ml cooked dal \+ 50 g roasted chana/);
   assert.doesNotMatch(built('Total ≈1,000 mg calcium, close to the 1,000 mg per day you need.\n\nEat sesame seeds often.', { message: 'calcium without milk?', person: {} }), /1,000/);
   assert.equal(withoutFalseAppClaims("Good dinner. Let me know if you'd like me to log this meal for you."), 'Good dinner.');
-  assert.equal(withoutFalseAppClaims("Log it in the app’s Food tab, then check it. Eat well."), 'Eat well.');
+  assert.equal(withoutFalseAppClaims("Log it in the app’s Nutrition tab, then check it. Eat well."), 'Eat well.');
+  // The tabs were renamed in the redesign: the real names stay, the old ones (from older chats) become the new ones.
+  assert.equal(withoutFalseAppClaims('Log it in the app’s Food tab. Eat well.'), 'Log it in the app’s Food tab. Eat well.');
+  assert.equal(withoutFalseAppClaims('Open the **Workout** tab. Then see your Diet tab.'), 'Open the **Train** tab. Then see your Food tab.');
 });
 
 test('no food is warmed in a plain kettle', async () => {
@@ -3125,13 +3128,13 @@ test('live v78 day: the text has no total of its own and no second soya serving;
   const out = built(LIVE_V78_DAY, { message: 'How much protein should I eat and which Indian foods get me there?' });
   assert.doesNotMatch(out, /111 g|second serving|125.172 g range/);
   assert.match(out, /\| Evening milk \| \d+ ml milk \|/);
-  assert.match(out, /Log today’s meals in the Diet tab/, 'the rest stays');
+  assert.match(withoutFalseAppClaims(out), /Log today’s meals in the Food tab/, 'the rest stays');
   assert.ok(sumsUp(out));
   const day = '| Meal | Foods |\n|---|---|\n| Breakfast | 40 g dry oats |\n| Lunch | 50 g dry soya chunks |\n| Dinner | 2 rotis |\n\n';
   const focus = built(`${day.replace('Foods', 'Foods (High-Protein Focus)')}This distribution hits your 172g target.`);
   assert.match(focus, /\*\*Total\*\*/, 'a food column that mentions protein still gets figures');
   assert.doesNotMatch(focus, /This distribution/);
-  const hits = built(`${day}This day hits your 172 g target. Log your meals in the Diet tab.\n\n- Drink water with meals\n- Sleep 8 hours`);
+  const hits = built(`${day}This day hits your 172 g target. Log your meals in the Food tab.\n\n- Drink water with meals\n- Sleep 8 hours`);
   assert.doesNotMatch(hits, /hits/);
   assert.match(hits, /Log your meals[\s\S]*Sleep 8 hours/, 'only the claim goes');
   for (const extra of ['Add 50 g soya chunks at dinner.', 'Adding soya chunks to lunch helps.', 'Have another 50 g dry soya chunks.']) assert.ok(!built(day + extra).includes(extra), extra);
@@ -3256,9 +3259,9 @@ test('a planned day is raised to the protein target within its limits, or says e
   assert.equal(extra({ saved: 'Rajma' }), 'boiled rajma (kidney beans)');
   assert.equal(extra({ saved: 'Curd' }), 'dry soya chunks', 'curd brings too little');
   // Short days: no words above or below say the target is reached.
-  const claim = built(`Here is a menu that fits your kitchen, hitting that target.\n\n${thin}\n\nIt meets your protein goal. Log it in the Diet tab to reach your target.`, { person: {} });
+  const claim = built(`Here is a menu that fits your kitchen, hitting that target.\n\n${thin}\n\nIt meets your protein goal. Log it in the Food tab to reach your target.`, { person: {} });
   assert.match(claim, /^Here is a menu that fits your kitchen\.\n/);
-  assert.match(claim, /short[\s\S]*\nLog it in the Diet tab to reach your target\./);
+  assert.match(claim, /short[\s\S]*\nLog it in the Food tab to reach your target\./);
   assert.doesNotMatch(claim, /hitting|meets/);
   // Any mix of foods: totals add up, limits hold, and what is missing is stated.
   const max: [RegExp, number][] = [[/(\d+) ml milk/g, 300], [/(\d+) g curd/g, 150], [/(\d+) g raw rohu/g, 200], [/(\d+) g besan/g, 60], [/(\d+) g dry chickpeas/g, 70], [/(\d+) g paneer/g, 100], [/(\d+) g dry soya/g, 50], [/(\d+) ml cooked dal/g, 300], [/(\d+) g dry oats/g, 80], [/(\d+) g cooked rice/g, 300], [/(\d+) rotis?/g, 4], [/(\d+) boiled eggs?/g, 4], [/(\d+) g cooked chicken/g, 200]];
@@ -3567,17 +3570,17 @@ test('the coach offers powder only when nothing they said, saved or answered tur
 test('the coach never says the app measures heart rate or calories burnt; denials and general advice stay', () => {
   const truth = 'The app does not measure heart rate or calories burnt.';
   for (const x of [
-    'The Workout tab gives you a heart-rate-based calorie count.', 'Levlofit tracks your heart rate during sessions.', 'Open the Progress tab to see calories burned.',
+    'The Train tab gives you a heart-rate-based calorie count.', 'Levlofit tracks your heart rate during sessions.', 'Open the Progress tab to see calories burned.',
     'The app calculates the calories you burn from your steps.', 'You can check your pulse on the **Today** card.',
   ]) assert.equal(withoutFalseAppClaims(`Walking is great. ${x}`), `Walking is great.\n\n${truth}`, x);
   assert.equal(withoutFalseAppClaims('The app tracks your heart rate.'), truth, 'never an empty reply');
   assert.equal(withoutFalseAppClaims('Use the **Warm-up** tab in your app. Start with 5 easy minutes.'), 'Start with 5 easy minutes.', 'a tab that does not exist');
   for (const x of ['The tab shows your sets.', 'This tab lists your moves. Each tab has a title.']) assert.equal(withoutFalseAppClaims(x), x);
   assert.equal(withoutFalseAppClaims('1. Open the Plan tab.\n2. Eat dal.'), '2. Eat dal.');
-  assert.equal(withoutFalseAppClaims('Open the Diet tab. Then the **Workout** tab.'), 'Open the Diet tab. Then the **Workout** tab.');
+  assert.equal(withoutFalseAppClaims('Open the Food tab. Then the **Train** tab.'), 'Open the Food tab. Then the **Train** tab.');
   for (const x of [
-    'The app does not measure your heart rate.', "Levlofit can't show calories burned.", 'Keep your heart rate where you can still talk.', 'The Diet tab shows your calories for the day.',
-    'A smartwatch shows a rough heart rate.', 'The Workout tab lists your sets and reps.', 'Walking burns about 200 calories an hour.',
+    'The app does not measure your heart rate.', "Levlofit can't show calories burned.", 'Keep your heart rate where you can still talk.', 'The Food tab shows your calories for the day.',
+    'A smartwatch shows a rough heart rate.', 'The Train tab lists your sets and reps.', 'Walking burns about 200 calories an hour.',
   ]) assert.equal(withoutFalseAppClaims(x), x);
 });
 
@@ -4132,7 +4135,7 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   assert.match(porridge, /\| Breakfast \| [^|]*banana/);
   assert.doesNotMatch(porridge, /\boat/i);
   // No menu at all to "a diet for one day": one from the food data.
-  assert.match(built('Open the **Diet** tab once to see your menu.', { message: 'Tell me a simple vegetarian diet for one day', person: {} }), /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/);
+  assert.match(built('Open the **Food** tab once to see your menu.', { message: 'Tell me a simple vegetarian diet for one day', person: {} }), /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/);
   // A day nobody can add up, one that stops after lunch, or one far below the target, gives way to a day from code (live test 2026-12-24).
   const asked = 'Give me a full day of eating. I have 10 minutes to cook.', whole = /^Here is a simple day of food[^]*\| Breakfast \|[^]*\| Lunch \|[^]*\| Dinner \|[^]*This day has about/;
   assert.match(built('| Meal | What to make | Prep / cook time | Portion |\n|---|---|---|---|\n| Breakfast | Poha with peas and an egg | 5 min | 1 bowl |\n| Lunch | mixed-vegetable curry | 5 min | 200 g veg |\n| Snack | Sprouted moong salad | 1 min | 1 cup |', { message: asked, person: { diet: 'eggitarian' }, kcal: 1750 }), whole);
@@ -4144,7 +4147,7 @@ test('bank: a menu drawn beside a question the code answers goes, and a day of f
   // The food column has the amounts; the one called "Amount" held the protein, never 6 ml of milk (test bank 2026-12-24).
   assert.match(built('| Meal | Food | Amount |\n|---|---|---|\n| **Breakfast** | 200 ml milk | 6 g protein |\n| | 40 g dry oats | 5 g |\n| **Lunch** | 150 g cooked rice | 4 g |\n| | 100 g paneer | 19 g |\n| **Dinner** | 150 g cooked quinoa | 7 g |\n| | 100 g paneer | 19 g |', { message: 'Is this a good menu?', person: {} }), /\| [23]00 ml milk \+ [48]0 g dry oats \|/);
   // Without a stove or dairy: nuts and a fruit join the day, and no "calories leave no room" with a third of them free (live test 2026-12-24).
-  const room = built('Open the Diet tab.', { message: 'Give me a full day of eating', person: { kitchen: { have: new Set<string>(), mess: [], assumed: false } as unknown as Person['kitchen'], terms: [...restrictedTerms({ diet_type: 'vegetarian' }), 'milk', 'curd', 'paneer', 'whey'] }, kcal: 1520 });
+  const room = built('Open the Food tab.', { message: 'Give me a full day of eating', person: { kitchen: { have: new Set<string>(), mess: [], assumed: false } as unknown as Person['kitchen'], terms: [...restrictedTerms({ diet_type: 'vegetarian' }), 'milk', 'curd', 'paneer', 'whey'] }, kcal: 1520 });
   assert.match(room, /\| Snack \| \d+ g peanuts \+ 1 banana/);
   assert.doesNotMatch(room, /calories leave no room/);
   assert.doesNotMatch(built('A snack: **30 g roasted chana**.\n* **Carbs:** 15 g\n* **Fat:** 1 g', { message: 'And a snack for the evening?', person: {} }), /Carbs|Fat:/);
@@ -4195,7 +4198,7 @@ test('bank: a lift that is stuck, days, percentages, pace and code are right wha
   assert.equal(withPlanPace('A safe and effective way to lose 10 kg is over 6–8 weeks with consistent effort. Losing 10 kg in 2 weeks is unsafe.', [0.36, 0.72]), 'A safe and effective way to lose 10 kg is over about 14 to 28 weeks with consistent effort. Losing 10 kg in 2 weeks is unsafe.');
   assert.equal(withPlanPace('A safe way to lose 5 kg is over 3 months.', [0.36, 0.72]), 'A safe way to lose 5 kg is over 3 months.');
   assert.equal(withPlanPace('Your plan aims for 0.36–0.72 kg per week.', [0.36, 0.72]), 'Your plan aims for 0.36–0.72 kg per week.');
-  assert.equal(withoutFalseAppClaims('Log each meal in the Diet tab so the app adjusts future plans accurately. Drink water.'), 'Drink water.');
+  assert.equal(withoutFalseAppClaims('Log each meal in the Food tab so the app adjusts future plans accurately. Drink water.'), 'Drink water.');
   assert.match(appHelp('Can it track my heart rate?')!, /^No\. The app shows your daily steps[\s\S]*does not measure heart rate/);
   assert.equal(appHelp('How much sleep do I need?'), null);
   const { withLogFacts } = await import('../_shared/checkins.ts');
@@ -4272,7 +4275,7 @@ test('bank: what code answers itself about training, and when it leaves the ques
   assert.match(say('With my back injury, which exercises should I do today?', '2026-12-22', WEEK_SHEET, ['lowerBack']), /^Do today's session without the move that loads your lower back most:(?![^]*\| Deadlift \|)[^]*\*\*Left out today:\*\* Deadlift/);
   assert.match(say('With my knee injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['shoulder']), /Take care with Squat \(loaded\)[^\n]*Bench press/);
   assert.doesNotMatch(say('With my elbow injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['shoulder']), /You can do today's session/);
-  // the Workout tab's own names: "Squat (loaded)"
+  // the Train tab's own names: "Squat (loaded)"
   assert.match(say('With my knee injury, which exercises should I do today?', '2026-12-21', WEEK_SHEET, ['knee']), /\| Squat \(loaded\) \|[^]*\*\*Take care with Squat \(loaded\):\*\*/);
   assert.doesNotMatch(ownSession('Go:\n\n- **RIR:** Leave 1–3 reps in the tank, but go to failure (0 left) only on your last move.\n- **Form:** Brace first.', 'What is my workout today?', WEEK_SHEET, '2026-12-22', false, undefined, false, new Set() as any), /failure/);
   // a session already made lighter keeps the line that says so above its table (local server talk 2026-12-23)
@@ -4377,7 +4380,7 @@ test('the last faults of the gpt-oss:20b run stay fixed (test bank 2026-12-24)',
   // days and reminders
   assert.equal(withRightDays('Add today’s Thursday and Friday workouts.', '2026-12-23'), 'Add the Thursday and Friday workouts.');
   assert.equal(withRightDays('Today\'s Wednesday session is on.', '2026-12-23'), 'Today\'s Wednesday session is on.');
-  assert.match(withoutFalseAppClaims('Rest today. If you’d like a reminder, open the Workout tab and tap the day’s card.'), /^Rest today\.\s+Reminders are in the \*\*More\*\* tab/);
+  assert.match(withoutFalseAppClaims('Rest today. If you’d like a reminder, open the Train tab and tap the day’s card.'), /^Rest today\.\s+Reminders are in the \*\*More\*\* tab/);
   assert.equal(withoutFalseAppClaims('Set a reminder on your phone to drink water.'), 'Set a reminder on your phone to drink water.');
   // a list item without the name it began with goes; one that names its subject stays
   assert.equal(withoutOrphans('1. **Canned beans** – Grab a can. Rinse and eat from the can.\n2. **Seeds** – Keep a bag.', '1. Rinse and eat from the can.\n2. **Seeds** – Keep a bag.'), '1. **Seeds** – Keep a bag.');
@@ -4438,7 +4441,7 @@ test('live v90: training on a religious fast comes from code, also as a follow-u
 test('live v90: one kettle meal has the app\'s own steps, 10 minutes for soya, and no food the table does not count', async () => {
   const kitchen = kitchenOf({ kitchen_equipment: ['kettle'] }, [])!;
 
-  const raw = '**Quick 10-minute dinner (kettle-only)**\n\n| Meal | Foods |\n|---|---|\n| Dinner | 25 g dry soya chunks + 100 g paneer + 100 g tomato + 50 g dry poha |\n\n**How to assemble (≈10 min)**\n\n1. **Soak the soya:** Place the dry soya chunks in a bowl, pour boiling water over them, cover and let sit 5 min. Drain excess water.\n2. **Mix protein:** Add the paneer cubes and tomato.\n   - Drizzle 1 tsp olive oil.\n3. **Dress:** Stir in the curd, lemon juice and salt.\n\n**Next step:** Log this dinner in the **Diet** tab.';
+  const raw = '**Quick 10-minute dinner (kettle-only)**\n\n| Meal | Foods |\n|---|---|\n| Dinner | 25 g dry soya chunks + 100 g paneer + 100 g tomato + 50 g dry poha |\n\n**How to assemble (≈10 min)**\n\n1. **Soak the soya:** Place the dry soya chunks in a bowl, pour boiling water over them, cover and let sit 5 min. Drain excess water.\n2. **Mix protein:** Add the paneer cubes and tomato.\n   - Drizzle 1 tsp olive oil.\n3. **Dress:** Stir in the curd, lemon juice and salt.\n\n**Next step:** Log this dinner in the **Food** tab.';
   const message = 'What can I make for dinner in 10 minutes?';
   for (const last of [null, '**How to make it:** Soya chunks: soak in boiling water for 10 minutes, squeeze the water out, then add salt, lemon and masala. Poha: cover with just-boiled water for 3 to 4 minutes, drain, then add lemon, salt and onion.']) {
     const out = withinKitchen(built(raw, { message, last, person: { diet: 'vegetarian', kitchen } }), kitchen, message);
@@ -4723,7 +4726,7 @@ test('live v92: small faults of the four new answers', async () => {
   assert.doesNotMatch(two, /option/i, two);
 });
 
-test('live v92: one lunch never covers the day, and no meal is saved in the Diet tab', async () => {
+test('live v92: one lunch never covers the day, and no meal is saved in the Food tab', async () => {
   const { withoutFalseAppClaims } = await import('../_shared/coach-context.ts');
   const ask = { message: 'What should I pick from the mess at lunch?', person: {} };
   const lunch = 'At lunch, pick **150 ml cooked dal, 150 g cooked rice and 100 g curd**.';
@@ -4732,7 +4735,7 @@ test('live v92: one lunch never covers the day, and no meal is saved in the Diet
   assert.match(clause, /^Pick 150 ml cooked dal and 100 g curd\./, clause);
   assert.doesNotMatch(built(lunch + '\nTogether these foods meet your daily protein needs.', ask), /daily protein needs/);
   for (const ok of ['This does not cover your protein needs for the day.', 'Curd at dinner helps you reach your daily protein target.', 'This meal covers your energy for the session.']) assert.ok(built(lunch + '\n' + ok, ask).includes(ok), ok);
-  assert.equal(withoutFalseAppClaims('Take dal and curd.\n**Next step:** Save this as your standard mess choice in the Diet tab so the app can track it accurately.'), 'Take dal and curd.');
+  assert.equal(withoutFalseAppClaims('Take dal and curd.\n**Next step:** Save this as your standard mess choice in the Food tab so the app can track it accurately.'), 'Take dal and curd.');
   for (const ok of ['Save this for after the gym.', 'Set this aside for dinner.', 'Pick the meals from a hostel mess in Build my plate.']) assert.equal(withoutFalseAppClaims(ok), ok);
 });
 

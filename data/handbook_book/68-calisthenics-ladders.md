@@ -9,7 +9,10 @@ These ladders are a practical guide to the order of difficulty. Levlofit's level
 ## Why changing position works
 > evidence: Evidence: moderate, from a small study
 > In eight healthy men, a normal push-up put about 66.4% of body weight on the hands at the start, against 52.9% on the knees. Force and muscle activity changed significantly with hand position. {gouvali2005}
-So a change of position really does change the work, without adding weight. The ACSM also concludes that many forms of resistance training work, which supports using bodyweight training as real training. {acsm2026}
+So a change of position really does change the work, without adding weight.
+> evidence: Evidence: limited, from one small trial
+> In 18 young men, push-ups taken to the limit built as much chest and arm muscle in 8 weeks as a light bench press taken to the limit. {kikuchi2017}
+The effort is what makes it work. Easy sets far from the limit do much less. Beginners stop with 2 to 3 clean reps left; from Level 2 on, with 1 to 2 left. Adding repetitions works too: in a trial with weights, adding reps built about as much muscle as adding load. {plotkin2022}
 
 ## Movement ladders
 Move up when the current step is under real control. Do not skip a step for variety.
@@ -34,6 +37,6 @@ If you train only with bodyweight, your lifting may not improve your range of mo
 
 ## Key takeaways
 - Changing your position changes the work.
-- Many forms of resistance training work, including bodyweight.
+- Body-weight training builds muscle when the sets end close to your limit.
 - Climb one step at a time, with control.
 - Be careful with your joints on advanced skills.

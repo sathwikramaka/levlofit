@@ -6,7 +6,7 @@ summary: How strength turns into power, how to train jumps and sprints, how to p
 Power is strength used quickly. It is built by moving with full intent while fresh, on a base of strength. [[athletic-power|Athletic power]] covers landing, jumping and a movement menu; this chapter adds the science, sprinting, hamstring protection and the Olympic lifts.
 
 ## Strength comes first
-> evidence: Evidence: review
+> evidence: Evidence: an overview of studies the authors chose themselves
 > A review concluded that greater muscular strength can improve general sport skills such as jumping, sprinting and changing direction, and that stronger athletes perform better in sport-specific tasks. {suchomel2016}
 So for most people the fastest route to more power is getting stronger, then learning to use that strength quickly.
 
@@ -16,8 +16,9 @@ So for most people the fastest route to more power is getting stronger, then lea
 This is a Levlofit tip: put jumps, sprints and fast lifts early in a session, keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down.
 
 ## Jumps and plyometrics
-> evidence: Evidence: strong
+> evidence: Evidence: moderate, read in its published summary
 > A meta-analysis of 56 studies found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions and more than 50 jumps a session, combining jump types. {saez2009}
+> For runners, jumps alone gave no sure gain; heavy lifting did. {llanos2024}
 These are common coaching amounts for a session, counted in foot contacts. Start at the low end.
 | Level | Examples | Foot contacts a session |
 | Beginner | Squat jumps, box jumps landing softly, skipping, pogo hops | 60 to 100 |
@@ -51,5 +52,5 @@ Sprints | 6 x 20 metres, walking back plus a minute's rest.
 - Get stronger first; strength underpins jumping, sprinting and changing direction.
 - Train power fresh, in short sets, away from long cardio.
 - Programmes of over 10 weeks with varied jumps gave the largest jump gains.
-- The Nordic hamstring exercise roughly halves hamstring injuries.
+- In male footballers, programmes with the Nordic hamstring exercise had about half the hamstring injuries.
 - Learn Olympic lifts with a coach; swings and throws are a simpler start.

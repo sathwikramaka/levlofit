@@ -27,7 +27,7 @@ export function helpFor(country: unknown): Help | null {
 }
 
 export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';
-const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Diet tab, and I can plan your food and training around it.';
+const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Food tab, and I can plan your food and training around it.';
 
 // Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
 const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';

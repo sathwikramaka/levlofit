@@ -43,7 +43,7 @@ Compare this week's average with last week's. That difference is your signal.
 | Falling at about 0.5 to 1% a week, goal is fat loss | Working. Change nothing. |
 | Flat for two or more weeks, goal is fat loss | Eat a little less or move a little more. Change one thing. |
 | Falling faster than that, goal is fat loss | Slow down. Slower loss can better protect lean mass in leaner people. {aragon2017} |
-| Rising slowly with lifts rising, goal is muscle | Fits your goal. No exact rate is established. |
+| Rising slowly with lifts rising, goal is muscle | Fits your goal. Experts suggest about 0.25 to 0.5% of body weight a week. {iraki2019} |
 | Flat while your log improves and waist falls | May be gaining muscle while losing fat. No reliable rate is established. |
 | One day up by 2 kg | Tells you about yesterday. |
 > warn: One week is not a trend

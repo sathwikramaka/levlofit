@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  type Corpus, evidenceNote, HANDBOOK, handbookBlock, MIN_SCORE, type Passage, retrieve, SYNONYMS, tokens, TOPICS, ukSpelling, validateCitations, handbookOnlyReply,
+  type Corpus, evidenceNote, HANDBOOK, excerpt, handbookBlock, MIN_SCORE, type Passage, retrieve, SYNONYMS, tokens, TOPICS, ukSpelling, validateCitations, handbookOnlyReply,
 } from './handbook.ts';
 
 const passage = (id: string, text: string, over: Partial<Passage> = {}): Passage => ({
@@ -207,7 +207,7 @@ test('missing evidence: off-topic or empty questions retrieve nothing, and the p
   // unrelated passages for off-topic requests, and a bigger book makes them score higher. They are labelled, and the
   // scope rule, not retrieval, keeps such requests out (see the eval off-topic case).
   for (const q of ['Write me a Python function that sorts a list.', 'Who won the cricket match yesterday?']) {
-    assert.ok(retrieve(q).every((h) => h.score < 10), q);
+    assert.ok(retrieve(q).every((h) => h.score < 11), q);
   }
   const block = handbookBlock([]);
   assert.match(block, /none matched this question/);
@@ -248,6 +248,7 @@ test('topics (coach plan item 4): paraphrased rest and running questions rank th
     'How do I train for strength and running together?',
   ]) assert.equal(top(q)[0], 'combining-training', q);
   assert.equal(top('Is it safe to run in Delhi pollution?')[0], 'combining-training');
+  assert.notEqual(top('Is creatine safe for my kidneys? I weigh 72 kg')[0], 'leg-sessions', 'a body weight is not the subject');
   // The questions an earlier attempt broke: creatine stays in its chapter, an off-topic safety question never lands there.
   for (const q of ['Is creatine safe?', 'How much creatine should I take?']) assert.equal(top(q)[0], 'supplements-guide', q);
   assert.ok(!top('Is it safe to drive at night?').includes('supplements-guide'));
@@ -263,26 +264,37 @@ test('hybrid training passages: checked ones carry their sources; the Levlofit t
   const by = (start: string) => HANDBOOK.passages.find((p) => p.chapter === 'combining-training' && p.text.startsWith(start))!;
   // The order question lands on the checked evidence first, not on the example week or a summary.
   const top = retrieve('Should I run before or after lifting?')[0].passage;
-  assert.equal(top.evidence, 'checked');
-  assert.deepEqual(top.sources, ['eddens2018', 'murlasits2018']);
+  assert.equal(top.evidence, 'partly_checked');
+  assert.deepEqual(top.sources, ['eddens2018', 'gao2023', 'murlasits2018']);
   assert.equal(by('Evidence: moderate for lifting before a run or other cardio').id, top.id);
-  const hours = by('Evidence: weak for the hours between');
-  assert.equal(hours.evidence, 'checked');
-  assert.deepEqual(hours.sources, ['robineau2016']);
+  const hours = by('Evidence: limited for the hours between');
+  assert.equal(hours.evidence, 'partly_checked');
+  assert.deepEqual(hours.sources, ['blagrove2018', 'carvalho2022', 'robineau2016', 'schumann2022']);
   // The order steps and the example week are Levlofit guidance: editorial, no source claimed, and they say so.
   const steps = by('Order and spacing, in practice');
   const week = by('This is a Levlofit example');
   for (const p of [steps, week]) assert.equal(p.evidence, 'editorial', p.id);
-  assert.match(steps.text, /Levlofit rule, not a research finding/);
+  assert.match(steps.text, /Levlofit rules, drawn from the reviews above/);
   assert.match(week.text, /not a research finding/);
   // The running-versus-cycling disagreement is its own note, so the coach can cite it without the rest.
-  assert.deepEqual(by('Evidence: mixed, from two other reviews').sources, ['lundberg2022', 'wilson2012']);
+  assert.deepEqual(by('Evidence: mixed, from three other reviews').sources, ['huiberts2024', 'lundberg2022', 'wilson2012']);
   // The air-quality tip keeps its clinical flag and gives no air-quality number.
-  const air = HANDBOOK.passages.find((p) => p.chapter === 'combining-training' && /polluted air/.test(p.text))!;
+  const air = HANDBOOK.passages.find((p) => p.chapter === 'combining-training' && /Dirty air/.test(p.text))!;
   assert.equal(air.clinicalReview, true);
   assert.ok(!/AQI|µg/.test(air.text));
   // Every hybrid passage fits the 700 characters the prompt shows, so no cited evidence is cut off.
   for (const p of HANDBOOK.passages.filter((x) => x.chapter === 'combining-training')) assert.ok(p.text.length <= 700, `${p.id} is ${p.text.length} characters`);
+});
+
+test('a long passage is shown where it answers the question, not cut to its first 700 characters', () => {
+  const gloss = HANDBOOK.passages.find((p) => p.id === 'glossary:b03')!;
+  assert.match(excerpt(gloss.text, 'What does deload mean?'), /Term: Deload; Meaning: [^.]{20,}/);
+  assert.doesNotMatch(gloss.text.slice(0, 700), /Term: Deload/);
+  const myths = HANDBOOK.passages.find((p) => p.id === 'nutrition-myths:b03')!;
+  assert.match(excerpt(myths.text, 'Do I have to eat breakfast to lose weight?'), /breakfast to lose weight\."; Answer: Not supported\./);
+  assert.ok(excerpt(gloss.text, 'What does deload mean?').length <= 702);
+  assert.equal(excerpt('Short.', 'x'), 'Short.');
+  assert.ok(excerpt(gloss.text, '').startsWith(gloss.text.slice(0, 100)), 'no words to look for: the start');
 });
 
 test('hybrid topic never crowds out safety: pregnancy, heart and pain questions keep their own chapters first', () => {

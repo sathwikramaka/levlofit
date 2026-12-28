@@ -35,7 +35,8 @@ Volume means hard working sets per muscle per week. It has the clearest link to 
 > evidence: Evidence: strong for more volume, moderate for the shape of the curve
 > The American College of Sports Medicine (ACSM) position stand found that growth was enhanced by 10 or more sets per muscle group per week, with a dose-response. {acsm2026}
 > A review of 67 studies found that size and strength both rise with volume, with diminishing returns that are much stronger for strength. Counting an assisting set as half a set predicted results best. {pelland2025}
-So more tends to give more, and each extra set buys less. The Handbook gives no personal target above 10 sets, because your recovery, history and stress decide what you can use. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.
+> In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few. {pelland2025}
+So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. The Handbook gives no personal target above 10 sets, because your recovery, history and stress decide what you can use. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.
 ### Frequency
 With weekly volume equal, training a muscle more often did not change growth. It does appear to help strength: the ACSM found strength was enhanced by 2 or more sessions a week, and could not determine an upper limit. {acsm2026} {pelland2025}
 In practice, frequency is mainly a way to deliver volume. Spreading many sets across more days can keep the later sets from fading.
@@ -48,6 +49,7 @@ In practice, frequency is mainly a way to deliver volume. Spreading many sets ac
 These fit together if benefit grows as a set becomes truly hard, then flattens before failure. That is a hypothesis, not a proven curve.
 | Goal | Reasonable default | Why |
 | Muscle | About 1 to 3 repetitions left | A practical default. Growth may suffer if you stop far short, and failure has not been shown to add more. |
+| Light loads and body-weight moves, once your form is safe | 1 to 2 left | Light sets seem to need to end closer to the limit than heavy ones. {refalo2023} The push-up trial that matched light bench press took every set to the limit. {kikuchi2017} |
 | Strength | 2 or more left | Strength looks similar across a wide range. |
 | Both | Failure not required | Not shown to be necessary for either. |
 
@@ -57,6 +59,7 @@ Shorter rest makes training feel harder. That does not make it more productive.
 > A review of 9 studies found intervals crossing zero at every site: arm 0.13 (-0.27 to 0.51), thigh 0.17 (-0.13 to 0.43), whole body -0.08 (-0.45 to 0.29). The authors read this as a small benefit from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks. {schoenfeld2024}
 > The ACSM found no strength difference between rest under and over one minute, and not enough data to say whether rest length affects growth. {acsm2026}
 > An earlier review concluded that the research does not support needing shorter rest for growth than for strength. {henselmans2014}
+> For the heaviest lifts experts differ: one review found that trained people need more than 2 minutes for their best strength gains, while 1 to 2 minutes were enough for beginners. {grgic2018}
 Rest until the next set is limited by the target muscle, not by your breathing. Heavy compound lifts usually need longer to perform well. Cutting rest is a fair way to fit a session into less time. Treat it as a time choice, not as progress.
 
 ## Fatigue and readiness

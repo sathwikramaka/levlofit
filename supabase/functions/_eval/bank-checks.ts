@@ -7,7 +7,7 @@ const flat = (s: string) => s.replace(/[*_`]/g, '').replace(/[\u2010\u2011]/g, '
 const LIFT = /\b(?:bench press|squats?|deadlifts?|rows?|fly|flyes|curls?|push-?downs?|pull-?downs?|pull-?ups?|push-?ups?|lunges?|leg press|hip thrusts?|(?:overhead|shoulder|chest|incline|military|arnold) press|raises?|planks?|crunch(?:es)?|dips?|triceps extensions?|burpees?|step-?ups?|bridges?|dead bug|swings?|face pulls?)\b/i;
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const OWN_WORKOUT = /\b(?:today|tody|tomorrow|my (?:training )?(?:week|workout|session))\b/i;
-const TABS = /^(?:today|workout|diet|progress|more|log it|build my plate|my menu|protocol|handbook|profile|settings|levlofit ai|swap|ate it|calendar|my grocery list|change plan|not now)$/i;
+const TABS = /^(?:today|train|food|progress|more|log it|build my plate|my menu|protocol|handbook|profile|settings|levlofit ai|swap|ate it|calendar|my grocery list|change plan|not now)$/i;
 
 export function faults(p: Played): string[] {
   const out: string[] = [], bad = (what: string, where = '') => out.push(where ? `${what}: "${where.trim().slice(0, 140)}"` : what);
@@ -130,6 +130,6 @@ export function faults(p: Played): string[] {
   // does the answer contradict itself
   if (sums.length && /\bI (?:can['’]?t|cannot|don['’]t have)\b[^.]{0,60}\b(?:total|list of foods)\b/i.test(text)) bad('says it cannot give the total it gives');
   if (/Today's session: /.test(text) && /\bI (?:can['’]?t|cannot) see (?:that|your|today)/i.test(text)) bad('says it cannot see the session it shows');
-  if (/open the Diet tab[^.]{0,60}(?:to see|for) your (?:exact|full|planned)/i.test(text) && sums.length) bad('sends them elsewhere for the day it shows');
+  if (/open the Food tab[^.]{0,60}(?:to see|for) your (?:exact|full|planned)/i.test(text) && sums.length) bad('sends them elsewhere for the day it shows');
   return out;
 }

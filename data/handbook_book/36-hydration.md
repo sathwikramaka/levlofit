@@ -19,6 +19,13 @@ Thirst is a real signal, with a known limit: it tends to ease before you are ful
 | Heavy sweating, or sessions where performance matters | Planned drinking. Find your sweat rate. {kenefick2018} |
 | Indian summer heat, or a gym without air conditioning | In practice, treat this like the hot case, however short the session. |
 
+## Training in the heat
+- **Give yourself time.** Most of the adjustment to heat comes in the first week, and one to two weeks is best. It fades again over two to four weeks away from the heat. {racinais2015} Make the first hot days shorter and easier: heat stroke is more common then.
+- **Never train with a fever or a bad stomach,** or just after one. Being ill raises the risk of heat stroke. {racinais2015}
+- **Do not force water.** Drinking to thirst is fine for most people. {racinais2015}
+> warn: Heat stroke is an emergency
+> Confusion, collapse, or a very hot body during exercise in heat: stop, call emergency services, and cool the whole body with cold water at once.
+
 ## Drinking too much
 > warn: Exercise-associated hyponatremia
 > Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening.
@@ -72,5 +79,6 @@ If you have high blood pressure, or kidney or heart disease, ask your doctor abo
 - Dehydration of 2% of body mass or more is linked with poorer aerobic performance.
 - For shorter, cooler or lighter sessions, drinking to thirst may be enough.
 - Longer, hotter and harder sessions need planned drinking.
+- Give your body one to two weeks to get used to heat, and never train with a fever or a bad stomach.
 - Never gain weight during exercise. Suspected hyponatremia is an emergency.
 - Sodium is the electrolyte lost most in sweat. The link between cramps and electrolytes is contested.

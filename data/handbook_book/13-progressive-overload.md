@@ -46,6 +46,9 @@ Here is an example: a range of 8 to 10, three sets, on incline dumbbell press wi
 | 4 | 20 kg | 10, 10, 10 | Range complete. Add load next session. |
 | 5 | 22.5 kg | 8, 8, 7 | Expected. Start the cycle again. |
 Week 5 is where people give up. Repetitions falling after a load increase is the method working. Other approaches work too, but this one needs no percentages, no maximum tests, and no maths beyond reading your own log.
+> evidence: Evidence: limited, two trials of 8 weeks
+> In 55 women, adding weight at the top of the range grew the arm muscle about 21%, against about 11% when the weight never changed. {kassiano2026}
+> In 38 trained people, adding repetitions with the same weight built as much muscle in most places as adding weight, so extra repetitions count when heavier weights are not at hand. {plotkin2022}
 
 ## Choosing the next step
 Take the smallest load increase available. A 5 kg jump on a heavy squat is a small percentage. The same 5 kg on a lateral raise is huge, which is why small-muscle exercises often stall. When the jump is too big:

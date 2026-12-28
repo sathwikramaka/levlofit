@@ -1,5 +1,5 @@
 {
-  "_about": "Levlofit supplement reference (owner request 2026-11-12). General information from the sources named on each entry, not a prescription: amounts are the official reference intakes and upper limits for healthy adults, not doses Levlofit sets. The app (app/assets/supplements.json, a copy checked by test) uses it for timing on the Diet tab; coach-chat uses it as context. Not reviewed by a clinician.",
+  "_about": "Levlofit supplement reference (owner request 2026-11-12). General information from the sources named on each entry, not a prescription: amounts are the official reference intakes and upper limits for healthy adults, not doses Levlofit sets. The app (app/assets/supplements.json, a copy checked by test) uses it for timing on the Food tab; coach-chat uses it as context. Not reviewed by a clinician.",
   "timings": {
     "fat_meal": "With a main meal that has some fat (lunch or dinner)",
     "morning": "In the morning, with breakfast",
@@ -33,7 +33,7 @@
       "evidence": "strong",
       "timing": "morning",
       "when": "Once a day, any time; with breakfast is easy to remember. Absorbs with or without food.",
-      "reference": "Reference intake 2.2 to 2.5 mcg a day for adults (ICMR-NIN 2020; NIH 2.4 mcg). No upper limit set; supplements often carry 500 to 1,000 mcg because only a small share is absorbed.",
+      "reference": "Reference intake 2.2 mcg a day for adults (ICMR-NIN 2020; NIH 2.4 mcg). No upper limit set; supplements often carry 500 to 1,000 mcg because only a small share is absorbed.",
       "caution": "Metformin and acid-reducing medicines (PPIs) lower B12 over time: tell your doctor. Tingling, numbness or tiredness need a blood test, not just a supplement.",
       "who": "Vegetarians and vegans, people over 50, people on metformin or long-term acid reducers.",
       "sources": ["NIH Office of Dietary Supplements, Vitamin B12 fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],
@@ -145,7 +145,7 @@
       "evidence": "strong",
       "timing": "fat_meal",
       "when": "With a meal (calcium carbonate needs food; citrate works either way), no more than 500 mg at once; 2 hours away from iron or zinc.",
-      "reference": "Reference intake 1,000 mg a day for adults (ICMR-NIN 2020; NIH 1,000 to 1,200 mg). Upper limit 2,500 mg a day for adults to 50 from food and supplements.",
+      "reference": "Reference intake 1,000 mg a day for adults (ICMR-NIN 2020; NIH 1,000 to 1,200 mg). Upper limit 2,500 mg a day up to age 50 and 2,000 mg from 51, food and supplements together.",
       "caution": "Count dairy first; many people do not need a tablet. Too much raises the risk of kidney stones.",
       "who": "People who eat little dairy, ragi or other calcium foods.",
       "sources": ["NIH Office of Dietary Supplements, Calcium fact sheet", "ICMR-NIN Nutrient Requirements for Indians 2020"],

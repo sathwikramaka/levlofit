@@ -9,7 +9,7 @@ Meal timing is oversold, though it is not nothing either. It helps in some situa
 | What | Effect | Grade |
 | Total daily energy | Decides whether weight goes up or down | Strong {aragon2017} |
 | Total daily protein | Helps decide how much of the change is muscle | Strong {issnprotein} |
-| Spreading protein across the day | Real, but secondary. Every 3 to 4 hours is the stated ideal | Moderate {issnprotein} |
+| Spreading protein across the day | A good habit, not proven to add muscle. Every 3 to 4 hours is the stated ideal and fits lab results | Limited {issnprotein} {trommelen2023} |
 | Eating around training | Can support performance and recovery | Moderate {kerksick2017} |
 | Carbohydrate timing | Matters when you need rapid recovery. Otherwise much less important | Moderate {kerksick2017} |
 | Number of meals | Limited effect on weight loss and body composition when not exercising; can help appetite | Moderate {kerksick2017} |
@@ -20,6 +20,7 @@ The claim is that you must have protein within about 30 minutes of training or t
 > evidence: Evidence: moderate
 > The ISSN protein paper says the best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time. {issnprotein}
 > The ISSN timing paper says protein within two hours after exercise strongly stimulates muscle protein synthesis, and that the size and timing of your meal before training affects how much post-training protein matters. {kerksick2017}
+> Across 23 trials, protein close to training looked slightly better until the daily total was counted. Then no clear difference was left. {schoenfeld2013t}
 So think in hours, not minutes, and remember the meal before training counts as well.
 
 ## Before training
@@ -38,6 +39,7 @@ You do not need a shake before leaving the gym. It is also fine if that is the e
 > Fast glycogen refuelling plans are for when you need rapid recovery, such as training twice in one day or competing on back-to-back days. {kerksick2017}
 > The ISSN paper says that outside such situations, when daily carbohydrate matches your needs, the importance of timed carbohydrate is "notably decreased". {kerksick2017}
 > If you train once a day, eat enough carbohydrate across the day and leave it there.
+During exercise, carbohydrate helps reliably from about 90 minutes on. Under about 70 minutes the results are mixed, and lifting gains little from it. {kerksick2017}
 
 ## How many meals
 The number of meals is largely a practical choice. Changing meal frequency has shown limited effect on weight loss and body composition when not exercising, with stronger evidence for appetite and fullness. {kerksick2017}
@@ -59,7 +61,7 @@ The ISSN suggests spreading protein every 3 to 4 hours, which suits three meals 
 ## Key takeaways
 - The effect of training lasts at least a day. Think in hours, not minutes.
 - Total energy and protein come first. Timing is a refinement.
-- Spreading protein every 3 to 4 hours is the stated ideal.
+- Spreading protein every 3 to 4 hours is a good habit. A big meal is not wasted.
 - Fast carbohydrate plans are for rapid recovery, not ordinary training.
 - Meal frequency is a practical choice.
 - Training without eating first is a scheduling choice.

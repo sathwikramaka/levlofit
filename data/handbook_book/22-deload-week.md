@@ -30,7 +30,9 @@ Coaches on the panel agreed a deload could be planned in advance or decided by h
 - Joint aches that outlast sessions and build week to week.
 - Trouble falling asleep, or waking early despite being tired.
 - Appetite and motivation both low for several days with no other reason.
-One of these is noise. Several together, lasting, are a reason to reduce. If you prefer a planned lighter week, that is also fine.
+One of these is noise. Several together, lasting, are a reason to reduce. If you prefer a planned lighter week, that is also fine, though the panel's authors say regular planned ones might not be necessary. {bell2023}
+> tip: Levlofit rule
+> Levlofit plans no lighter week by the calendar. From Level 2 it offers one after six or more weeks in a row, and only when your log or your answers show tiredness: one set fewer, stopping earlier, with the same moves. That trigger is our own rule; no trial has tested it.
 
 ## How to reduce
 The clearest point in that paper is universal agreement that **training volume should come down**, through fewer sets or repetitions. On intensity, the coaches accepted more than one approach: it could stay the same or drop. {bell2023}

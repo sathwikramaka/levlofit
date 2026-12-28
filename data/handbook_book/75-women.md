@@ -19,8 +19,9 @@ Women build muscle much as men do: across studies, muscle grew by a similar perc
 
 ## Pregnancy
 The Canadian guideline points to 150 minutes a week of moderate activity during a healthy pregnancy. {mottola2018}
-> evidence: Evidence: strong
+> evidence: Evidence: guideline
 > WHO advises pregnant and postpartum women without contraindications to stay active throughout pregnancy and after birth, with at least 150 minutes of moderate aerobic activity a week and a mix of aerobic and muscle-strengthening work. Women who were active before pregnancy can usually continue. {who2020}
+The Canadian guideline adds: avoid great heat, contact sports, scuba diving and activities with a risk of falling. If you feel dizzy, sick or unwell lying flat on your back, change position. {mottola2018}
 | Pregnant: usually fine | Stop and seek care |
 | Get your doctor's go-ahead first | Bleeding, or fluid that keeps leaking |
 | Walking, cycling, swimming, light lifting | Dizziness or faintness that does not settle with rest |

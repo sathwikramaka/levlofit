@@ -1018,7 +1018,7 @@ export function applyAnswers(
       const next = nextPace(ctx.pace);
       if (a.adjust === 'step' && adherent && next && weightDirection(ctx.weightGoal)) {
         e.diet.diet_pace = next;
-        e.note = `Done: your ${ctx.weightGoal === 'cut' ? 'deficit' : 'surplus'} is one step bigger (pace ${next}). Your new targets are on the Diet tab; weigh in on 2 or 3 mornings a week so we can see it work.`;
+        e.note = `Done: your ${ctx.weightGoal === 'cut' ? 'deficit' : 'surplus'} is one step bigger (pace ${next}). Your new targets are on the Food tab; weigh in on 2 or 3 mornings a week so we can see it work.`;
         break;
       }
       if (a.adjust === 'lighter_week' && a.sessions !== 'few') {

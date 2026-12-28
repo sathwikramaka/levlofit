@@ -12,7 +12,7 @@ In brief: muscle and body fat are the two things you can train here, and you can
 | "This exercise builds the upper chest or outer thigh." | Thin evidence. One lower-body study. {burke2025} |
 | "Slow, controlled reps build more muscle." | Growth was similar from 0.5 to 8 seconds per repetition. {schoenfeld2015} |
 | "Bad posture causes back pain." | No consensus on cause. {swain2020} |
-| "Forward head posture causes neck pain." | Linked in adults, not in adolescents, and cause is not shown. {mahmoud2019} |
+| "Forward head posture causes neck pain." | Linked in adults in only three small studies that disagree, not in adolescents, and cause is not shown. {mahmoud2019} |
 | "Training your core thickens your waist." | Not established. |
 | "Training widens your shoulders." | Muscle over the frame grows. Adult bone width does not change with training. |
 | "A body-fat scale tells you your body fat." | It gives an estimate, and it tracked 12-week change poorly against DEXA. {merrigan2022} |
@@ -24,7 +24,7 @@ In brief: muscle and body fat are the two things you can train here, and you can
 | Question | Answer |
 | How long does an aesthetic physique take? | Usually years. Your log will often show change before a photo does. |
 | Should I cut or bulk first? | This is practice, not a trial result. A larger deficit may suit those with more body fat, and slower loss helps leaner people keep lean mass. {aragon2017} |
-| Can I build muscle and lose fat at once? | Often, especially if you are new, returning or carrying more body fat. No reliable rate is established. |
+| Can I build muscle and lose fat at once? | It can happen, mostly if you are new, returning or carrying more body fat. {barakat2020} No reliable rate is established. |
 | What about supplements for physique? | See [[supplements-guide|Supplements]]. Creatine is the main one with strong support. {issncreatine} |
 | How often should I change my plan? | Less often than most people do. Periodised plans were not found better for growth. {acsm2026} |
 | Do I need good genetics? | Genes influence your frame and how you respond. Training decides what you do with them. That is a reason to stop comparing, not to stop training. |

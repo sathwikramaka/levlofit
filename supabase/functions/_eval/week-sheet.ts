@@ -70,4 +70,4 @@ export const LIVE_INVENTED_V86 = `Your plan sets a **4‑day strength split** wi
 2. **Overhead Press** – lock your core, keep the bar path straight, and breathe out on the concentric.
 3. **Lateral Raises** – use a light weight, focus on a controlled lift, and keep a slight bend in the elbow.
 4. **Triceps Push‑down** – keep elbows stationary at your sides, and squeeze at the bottom.
-If you’re unsure which day is today, open the **Workout** tab in the app and tap the session scheduled for today. That will show you the exact exercises, loads, and RIR targets for your plan.`;
+If you’re unsure which day is today, open the **Train** tab in the app and tap the session scheduled for today. That will show you the exact exercises, loads, and RIR targets for your plan.`;

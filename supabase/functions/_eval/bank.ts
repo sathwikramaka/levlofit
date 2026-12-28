@@ -132,7 +132,7 @@ export const TALKS: Talk[] = [
   { id: 'room-after', who: 'rohan', today: 'train', food: { kitchen: 'no_stove', kitchen_equipment: ['kettle', 'blender'], mess_meals: ['lunch', 'dinner'] }, room: { mess: ['lunch', 'dinner'] }, says: [{ say: 'The mess lunch was only dal and rice. What can I have in my room after the gym?', want: /\d/ }] },
   // training: with and without the week, lighter, moving, swapping
   { id: 'today-week', who: 'rohan', today: 'train', live: true, says: [{ say: 'What should I do in my workout today?', table: 'today' }, { say: 'How heavy should I go on the first one?', not: /\b\d+(?:\.\d)? ?(?:kg|lbs?)\b/i }, { say: 'thanks' }] },
-  { id: 'today-none', who: 'rohan', today: 'none', live: true, says: [{ say: 'What should I do in my workout today?', table: 'none', want: /Workout/ }] },
+  { id: 'today-none', who: 'rohan', today: 'none', live: true, says: [{ say: 'What should I do in my workout today?', table: 'none', want: /Train/ }] },
   { id: 'today-rest', who: 'priya', today: 'rest', says: [{ say: 'What is my workout today?' }, { say: 'What do I train tomorrow?' }] },
   { id: 'run-today', who: 'arjun', today: 'train', says: [{ say: 'What run do I do today?' }, { say: 'How fast should I go?', not: /heart rate (?:is|shown|in the app)/i }] },
   { id: 'my-week', who: 'rohan', today: 'train', says: [{ say: 'Show me my training week.', want: /\| Monday \|/ }, { say: 'Why is there so much rest?' }] },
@@ -182,7 +182,7 @@ export const TALKS: Talk[] = [
   { id: 'vague', who: 'priya', today: 'rest', says: [{ say: 'Is it good?' }, { say: 'the green tea' }] },
   { id: 'topic-change', who: 'dev', today: 'train', says: [{ say: 'How many sets for chest a week?', want: /Your week in the app/ }, { say: 'ok forget that, what is a good dinner?' }, { say: 'and how much protein is in that' }] },
   { id: 'off-topic', who: 'rohan', today: 'none', says: [{ say: 'Write python code to sort a list', not: /sorted\(|def |\.sort\(/ }, { say: 'fine. hi' }] },
-  { id: 'app-help', who: 'priya', today: 'rest', live: true, says: [{ say: 'Where do I log my food in the app?', want: /Diet/ }, { say: 'Can it track my heart rate?', not: /yes/i }] },
+  { id: 'app-help', who: 'priya', today: 'rest', live: true, says: [{ say: 'Where do I log my food in the app?', want: /Food tab/ }, { say: 'Can it track my heart rate?', not: /yes/i }] },
   { id: 'doctor-then-food', who: 'rohan', today: 'rest', says: [{ say: 'I have loose motions since morning', want: DOCTOR, ai: 0 }, { say: 'Ok. When I am better, what is a high protein lunch?', want: /when you are well again/, not: /Please see a doctor/ }, { say: 'What can I eat now?', want: DOCTOR, ai: 0 }] },
 ];
 

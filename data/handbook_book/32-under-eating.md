@@ -14,9 +14,12 @@ Eating too little for too long costs muscle, energy and health. Levlofit never s
 | Weight falling faster than your planned pace for two weeks or more | Periods stopping or becoming irregular |
 | Strength dropping for several weeks in a row | Fainting or dizziness |
 | Constant hunger, poor sleep or low energy | Feeling unable to stop restricting food, bingeing, making yourself sick, or exercising to make up for eating |
-| | Thoughts about food, weight or your body taking over most of the day |
+| Getting ill again and again | A stress fracture, or small injuries that do not heal |
+| Low sex drive or low mood | Thoughts about food, weight or your body taking over most of the day |
 > evidence: Evidence: moderate
 > In lean athletes, low energy availability is linked to lower testosterone in men and is the proposed cause of missed periods, called athletic amenorrhea, in women. {helms2014}
+> The Olympic committee's experts say that too little food for the training can harm hormones, bones, immunity, mood, sleep, iron and performance, in women and men. A short, mild shortfall can be harmless; a long or severe one is not. {mountjoy2023} Most studies were of trained athletes, and there is no single calorie line that is safe for everyone.
+> The remedy is more food and less training, with a doctor's help. {mountjoy2023}
 
 ## Is dieting still right for you?
 | Question | If yes | If no |
@@ -29,4 +32,4 @@ Eating too little for too long costs muscle, energy and health. Levlofit never s
 ## Key takeaways
 - Levlofit never sets calories below your BMR, and keeps underweight users at maintenance.
 - Slow the diet if weight falls faster than planned or strength keeps dropping.
-- Missed periods, fainting or a loss of control around food mean talk to a doctor.
+- Missed periods, a stress fracture, fainting or a loss of control around food mean talk to a doctor.

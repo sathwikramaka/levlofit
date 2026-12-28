@@ -99,7 +99,7 @@ export const LIVE_PROTEIN = [
   "- **Skipping dairy** – if you avoid milk/curd, replace with extra soy or pea‑protein isolates (still vegetarian).",
   "- **Too much oil** – keep cooking fat ≤ 1 tbsp per stir‑fry to stay within the calorie budget.",
   "",
-  "**Next step**: Log today’s meals in the Diet tab (or add a quick “Meal” entry) so the app can track whether you hit the 172",
+  "**Next step**: Log today’s meals in the Food tab (or add a quick “Meal” entry) so the app can track whether you hit the 172",
 ].join('\n');
 const cutOff = (content: string): Step => ({ raw: JSON.stringify({ choices: [{ message: { content }, finish_reason: 'length' }] }) });
 const VEG = { dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: [] } } };

@@ -41,16 +41,16 @@ In a test of seven popular wrist devices, heart rate was fairly accurate but non
 
 ## Cardio and lifting together
 :: steps Mixing the two well
-Cardio does not kill gains | Adding cardio to lifting did not reduce muscle growth or maximal strength on average; only explosive strength gains were blunted, mainly when both were done in the same session. {schumann2022}
-Do the priority first | Whatever you most want to improve goes first in the session, while you are fresh. {murlasits2018}
-Separate hard sessions | Hard intervals and heavy leg days are best on different days, or 6 hours or more apart.
+Cardio costs little or nothing | On average, adding cardio did not reduce muscle growth or maximal strength; explosive strength grew less, mainly when both were in the same session. {schumann2022} A newer review saw a little less leg strength in men. {huiberts2024}
+Lift first in a shared session | It gives a small advantage for leg strength, and fitness improves the same either way. {murlasits2018} {gao2023} If you are new, one session with both is fine.
+Separate hard sessions | Once you lift heavy, keep hard intervals and leg work at least 3 hours apart, and leave a day between heavy legs and the next hard run. {blagrove2018}
 Eat for both | Cardio uses energy; if you are trying to gain, eat a little more to cover it.
 ::
-For general health it does not matter much which comes first; for strength goals, lift first. {murlasits2018} See [[combining-training|Combining different kinds of training]].
+For general health it does not matter much which comes first; for strength goals, lift first. {murlasits2018} See [[combining-training|Hybrid training]].
 
 ## Key takeaways
 - Use 208 minus 0.7 times your age as a starting estimate of maximum heart rate.
 - The fat-burning zone is about the share of fat, not the total; any cardio you keep up helps.
 - Sweat cools you; it does not measure effort.
 - Calories-burned numbers are rough; trust your weight trend.
-- Lift first when strength is the goal; cardio helps, it does not kill gains.
+- Lift first when both share a session; cardio costs your strength and muscle little or nothing.

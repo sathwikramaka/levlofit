@@ -13,7 +13,7 @@ This does not say posture never matters, and it is no recommendation to slouch. 
 
 ## Forward head posture and neck pain
 > evidence: Evidence: association in adults, not established as cause
-> A review of 15 cross-sectional studies found adults with neck pain had more forward head posture than those without, but that rests on three small studies that disagree. In adolescents there was no significant difference. Age played an important role. {mahmoud2019}
+> A review of 15 cross-sectional studies found adults with neck pain had more forward head posture than those without, but that rests on three small studies that disagree. In adolescents, in people over 50 and in all ages together there was no clear difference. {mahmoud2019}
 > All the studies were cross-sectional, which means they measured people at one point in time, so this design cannot show which came first.
 The missing link in adolescents is interesting. If this posture simply caused neck pain, you might expect the link at all ages. It might instead reflect age, or people in pain holding themselves differently. That is reasoning, not a finding.
 
@@ -56,7 +56,7 @@ The missing link in adolescents is interesting. If this posture simply caused ne
 
 ## Key takeaways
 - There is no consensus that posture or physical exposure causes low back pain.
-- Forward head posture is linked with neck pain in adults, not in adolescents, from one-time-point studies only.
+- Forward head posture is linked with neck pain in adults in only three small studies that disagree, and not in adolescents.
 - Train your upper back for training reasons.
 - Move often. No single position is established as correct.
 - Lasting pain needs a clinician.

@@ -832,8 +832,8 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
   if (options.length < 2) return null;
   const all = options.flat(), names = all.map((i) => i.food.name), sum = (o: Item[], m: Macro) => Math.round(o.reduce((n, i) => n + value(facts, i, m), 0)), how = p.kitchen ? howTo([...new Set(names)], p.kitchen, !restrictedMentions('milk', p.terms).length) : '';
   const planned = plannedTable(sheet)?.slice(2).map((x) => cellsOf(x)).find((c) => new RegExp(slot, 'i').test(c[0]));
-  return [planned ? `Your Diet tab has this planned for ${slot}:\n\n${plannedList(planned[1])}\n\nIf you want something else:` : `Two ${slot} ideas that fit your food settings:`, '', ...options.map((o) => `- **${o.map(label).join(' + ')}**: about ${sum(o, 'kcal')} kcal and ${sum(o, 'protein_g')} g of protein`), '',
-    ...(how ? [how, ''] : []), snack ? 'Pick one, and log it in the Diet tab.' : 'Pick one and add vegetables or salad to it. Log what you eat in the Diet tab.', '', `*Food figures are from the app's food data: ${sourcesOf(all.map((i) => i.food), facts).join('; ')}.*`].join('\n');
+  return [planned ? `Your Food tab has this planned for ${slot}:\n\n${plannedList(planned[1])}\n\nIf you want something else:` : `Two ${slot} ideas that fit your food settings:`, '', ...options.map((o) => `- **${o.map(label).join(' + ')}**: about ${sum(o, 'kcal')} kcal and ${sum(o, 'protein_g')} g of protein`), '',
+    ...(how ? [how, ''] : []), snack ? 'Pick one, and log it in the Food tab.' : 'Pick one and add vegetables or salad to it. Log what you eat in the Food tab.', '', `*Food figures are from the app's food data: ${sourcesOf(all.map((i) => i.food), facts).join('; ')}.*`].join('\n');
 }
 
 /** The foods that close a day short of energy, for someone who wants to gain weight. */
@@ -1508,7 +1508,7 @@ const FALLS_SHORT = /\b(short (?:of|on|in|by)|short|gap|low|less|lack\w*|miss(?:
 const HOW_MORE = /\b(how (?!much|many)|what|which|ways?|help|suggest|kaise)\b[^.?!]*\b(more|increase|raise|add|boost|improve|hit|reach|meet|complete|enough|cover|badha\w*)\b/i;
 const gapAsk = (message: string) => plainText(message.replace(/’/g, "'")).split(/(?<=[.?!\n])\s*/)
   .some((s) => /\bprotein\b(?! (?:powders?|shakes?|bars?))/i.test(s) && !/^\s*(?:why|does|do|is|are|should|will|can|could)\b/i.test(s) && !/\bshort of time\b/i.test(s) && (FALLS_SHORT.test(s) || HOW_MORE.test(s) || /\bhow (?:to|do i|can i|should i) (?:get|eat|reach|hit) (?:my |the |daily )*protein\b/i.test(s)));
-const DIET_TAB = '*Planned meals and their figures are from your Diet tab.*';
+const DIET_TAB = '*Planned meals and their figures are from your Food tab.*';
 export const PLANNED_MARK = /^[\s*_]*\[?PLANNED MEALS TABLE\]?[\s*_.]*$/i;
 /** The rule sent with a food question. */
 export const FOOD_NUMBER_RULES = `Food numbers: the app writes them, from its own food data; you choose the foods and write the words. For a day of eating write a table with only | Meal | Foods | (for example | Breakfast | 200 ml milk + 40 g dry oats |), for a list of foods | Food | Amount |. Never write kcal, protein, carbs, fat, totals, gaps or a source for food, in a table or a sentence: the app removes them, and adds the figures, one summary line and the source itself, and fits the portions to their plan. Only their own target may be stated. Prefer foods in FOOD FIGURES; for any other food say you have no checked figure. FOOD FIGURES are for choosing foods, not for quoting. When a day stays short of protein, the app lists the changes with amounts under the table: write no list of fixes there, only the one habit that will help them most and why, as a coach would. For their planned meals write one line, PLANNED MEALS TABLE, and the app puts the table there.`;
@@ -1837,7 +1837,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
     if (ideas) refused = true;
     if (PLANNED_MARK.test(line)) {
       if (planned) add({ lines: [...planned, '', DIET_TAB], used: [], planned: true });
-      else out.push('Open the Diet tab once so I can see your planned meals.');
+      else out.push('Open the Food tab once so I can see your planned meals.');
       continue;
     }
     if (line.includes('|') && /^\s*\|?[\s:|-]*-[\s:|-]*$/.test(lines[i + 1] ?? '') && lines[i + 1].includes('|')) {
@@ -1971,7 +1971,7 @@ export function buildFood(reply: string, facts: FoodFacts, limits: Limits, own: 
   }
   // A day was asked and the answer stopped after breakfast (test bank 2026-12-23): the whole day comes from code.
   if (tables === 1 && DAY_ASK.test(l.message) && out.some((x) => x.startsWith('This meal has about')) && ![/lunch/i, /dinner|supper/i].every((m) => out.some((x) => /^\s*\|/.test(x) && m.test(x)))) tables = 0, out.length = 0;
-  // Asked for a day of food, and no food table came ("open the Diet tab once"): their planned meals, or a day from the food data.
+  // Asked for a day of food, and no food table came ("open the Food tab once"): their planned meals, or a day from the food data.
   // So does a day that cannot be added up, or that lands far below their target (live test 2026-12-24: 941 of 1,520 kcal).
   if (DAY_ASK.test(l.message) && !SPECIAL_DAY.test(l.message) && !eatsOut(l.message) && !/\d ?k?cal/i.test(l.message) && !theirDay(l.message) && l.person && !l.person.kidney && (planned || l.kcal && l.proteinG) && !(planned && out.includes(planned[2]))) {
     const sum = (x: string[]) => { const m = /This day has about ([\d,]+) kcal and (\d+) g/.exec(x.join('\n')); return m && l.kcal && l.proteinG ? Math.min(Number(m[1].replace(/,/g, '')) / l.kcal, 1.75 * Number(m[2]) / l.proteinG, 1) : 0; }; // under 70% of the energy or 40% of the protein is poor: food alone often cannot reach the protein target

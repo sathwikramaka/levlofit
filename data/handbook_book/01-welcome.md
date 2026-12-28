@@ -13,7 +13,7 @@ This book explains the why behind your Levlofit plan. Read the opening chapters 
 | III. Recovery | Sleep, stress, mobility, soreness, motivation, habits and daily steps |
 | IV. Physique | Body fat, proportions, lagging muscles and posture |
 | V. Tracking | Photos, measurements, body weight, your workout log, reviews and goals |
-| VI. Disciplines | General fitness, strength, calisthenics, running, HYROX, boxing, kettlebells, home training, training as a woman and training after 40 |
+| VI. Disciplines | General fitness, strength, hybrid training, calisthenics, running, boxing, kettlebells, home training, training as a woman and training after 40, and HYROX to read about: Levlofit does not build HYROX plans |
 | VII. Reference | Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, a glossary and the full list of sources |
 
 ## How to read a chapter
@@ -29,11 +29,11 @@ These are the words with a special meaning in this book and the app. [[glossary|
 | Session | One training appointment, from warm-up to the last set |
 | Set and rep | A rep is one lift; a set is a group of reps done without rest |
 | RIR | Reps in reserve: how many more good reps you could have done |
-| Deload | A planned lighter week to shed fatigue |
+| Deload | A lighter week to shed fatigue, planned or taken when you need it |
 | Maintenance | Eating about as much energy as you burn |
 | Level | Your stage, 0 to 5, in each goal; levels are earned with a level check |
-| Protocol | The app screen where you change your goals, training days and diet |
-| Workout | The app tab with your sessions and level checks |
+| Your plan | The app screen where you change your goals, training days and diet |
+| Train | The app tab with your sessions and level checks |
 
 ## Who this book is for
 | This book is | This book is not |

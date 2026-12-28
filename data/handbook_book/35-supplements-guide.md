@@ -16,7 +16,7 @@ Ask yourself four questions. If any answer is no, your money is probably better 
 > evidence: Evidence: strong
 > The ISSN calls creatine monohydrate "the most effective ergogenic nutritional supplement currently available to athletes" for increasing high-intensity exercise capacity and lean body mass during training. {issncreatine}
 > **Dose:** once muscles are saturated, 3 to 5 g a day generally maintains stores. Some studies suggest larger athletes may need 5 to 10 g a day. The fastest way to raise stores is 5 g four times a day for 5 to 7 days, but you do not have to do this. {issncreatine}
-> **Safety:** the paper reports that short and long-term use, up to 30 g a day for 5 years, is safe and well tolerated in healthy people. It also reports that creatine either has no effect on or reduces injury, dehydration and cramping in athletes. {issncreatine}
+> **Safety:** the paper reports that short and long-term use, up to 30 g a day for 5 years, is safe and well tolerated in healthy people. It found no sign that creatine causes cramps, dehydration or injuries in athletes. {issncreatine} Several of the authors work with makers of creatine, and only training benefits are well shown, so take no other health promise from it.
 What follows in practice:
 - **Buy monohydrate.** It is the form the ISSN paper is about, and usually a low-cost one.
 - **Take it daily at any time you will remember.** Stores build over time, so exact timing matters little.
@@ -26,22 +26,22 @@ What follows in practice:
 
 ## Caffeine
 > evidence: Evidence: strong for endurance, moderate for strength
-> The ISSN says caffeine "has been shown to acutely enhance various aspects of exercise performance in many but not all studies". Aerobic endurance shows the most consistent moderate to large benefit. Benefits for strength and muscular endurance are small to moderate. {issncaffeine}
-> **Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine}
+> The ISSN says caffeine "has been shown to acutely enhance various aspects of exercise performance in many but not all studies". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}
+> **Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine} Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor. {efsa2015}
 > **Timing:** most commonly about 60 minutes before exercise. {issncaffeine}
-> **Differences between people:** genes and your usual caffeine intake may change how you respond, including effects on sleep and anxiety. {issncaffeine}
+> **Differences between people:** genes and your usual caffeine intake may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}
 > warn: Caffeine and sleep
-> Sleep loss lowers performance. {craven2022} A dose before training that costs you sleep is a poor trade, so if you train in the evening, try less caffeine or none.
+> Half of the caffeine is still in your body 4 to 6 hours later. {issncaffeine} Sleep loss lowers performance. {craven2022} A dose before training that costs you sleep is a poor trade, so if you train in the evening, try less caffeine or none.
 Coffee and tea contain caffeine, so you do not need a pre-workout product to get it. Blends that hide their doses cannot be judged.
 
 ## Protein powder
-This is food in a convenient form. The ISSN calls it a practical way to get enough protein, while noting you can meet your needs from whole foods. {issnprotein} Buy it if it makes your target easier to reach, and compare its cost per gram of protein with food first.
+This is food in a convenient form. The ISSN calls it a practical way to get enough protein, while noting you can meet your needs from whole foods. {issnprotein} Buy it if it makes your target easier to reach, and compare its cost per gram of protein with food first. India's food guidelines advise against using it regularly to build muscle. {shah2025} On the label, look for 60 g of protein or more in 100 g, little sugar and an outside test mark.
 
 ## Vitamins and minerals: correct a deficiency, do not guess at one
 These are general notes, not advice for you personally.
 | Supplement | When it makes sense | Note |
-| Vitamin B12 | Needed on a fully plant-based diet. | No expected benefit if your levels are already fine. |
-| Vitamin D | When sun exposure is limited or your levels are low. | Correcting a deficiency makes sense. Taking excess does not. |
+| Vitamin B12 | Needed on a fully plant-based diet. Often low in vegetarians too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} | Get a blood test. No expected benefit if your levels are already fine. |
+| Vitamin D | When sun exposure is limited or your levels are low. About two in three adults in studies from India were low. {siddiqee2021} | Get a blood test. Correcting a deficiency makes sense. Taking excess does not, and it is not proven to build muscle. |
 | Iron | Only for a confirmed deficiency. | **Do not self-prescribe.** Too much iron is harmful. Get a blood test and see a clinician. |
 | Omega-3 | When you eat little long-chain omega-3, particularly on plant-based diets. | Not a performance supplement. |
 | Multivitamin | As low-cost cover for a narrow diet. | It does not replace food. |
@@ -49,18 +49,18 @@ These are general notes, not advice for you personally.
 > Levlofit does not interpret blood results. The right order is a test, then a clinician's reading, then a dose if you need one. This matters even more during pregnancy or breastfeeding, with any diagnosed condition, or with prescription medicine.
 
 ## When to take them and how much is safe
-These are the official reference intakes and upper limits for healthy adults, not doses for you. Levlofit's Supplement guide and Diet tab tie each one to a meal.
+These are the official reference intakes and upper limits for healthy adults, not doses for you. Levlofit's Supplement guide and Food tab tie each one to a meal.
 | Supplement | Best time | Reference intake (adults) | Upper limit |
 | Vitamin D3 | With a main meal that has some fat | 600 IU (15 mcg) a day {icmr2020} | 4,000 IU (100 mcg) a day unless a doctor prescribes more {nihvitd} |
-| Vitamin B12 | Once a day, any time | 2.5 mcg a day {icmr2020} | None set; tablets often carry far more because little is absorbed {nihb12} |
-| Omega-3 (EPA plus DHA) | With a meal, to absorb it and avoid fishy burps | No Indian reference intake; capsules give 250 to 1,000 mg | Up to 5 g a day from supplements is considered safe {nihomega3} |
+| Vitamin B12 | Once a day, any time | 2.2 mcg a day {icmr2020} | None set; tablets often carry far more because little is absorbed {nihb12} |
+| Omega-3 (EPA plus DHA) | With a meal, to absorb it and avoid fishy burps | No Indian reference intake; capsules give 250 to 1,000 mg | Up to 5 g a day from supplements raises no safety concern {efsa2012}; ask a doctor first if you take blood thinners or have a heart rhythm problem |
 | Iron | Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium | 19 mg (men), 29 mg (women) a day {icmr2020} | 45 mg a day without medical advice {nihiron} |
 | Magnesium | With dinner | 400 to 420 mg (men), 310 to 320 mg (women) from all food {nihmagnesium} | 350 mg a day from supplements {nihmagnesium} |
-| Calcium | With meals, no more than 500 mg at once | 1,000 mg a day {icmr2020} | 2,500 mg a day from food and supplements |
+| Calcium | With meals, no more than 500 mg at once | 1,000 mg a day {icmr2020} | 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together {iom2011} |
 | Creatine monohydrate | Any time, every day | 3 to 5 g a day {issncreatine} | Not set; long-term use at these doses is safe in healthy people {issncreatine} |
 :: steps Keep these apart
 Iron and calcium | At least 2 hours apart; calcium blocks iron absorption.
-Iron and tea or coffee | 2 hours apart; tannins block iron.
+Iron and tea or coffee | With an iron-rich meal, wait about an hour; that rests on one study of 12 women. {ahmadfuzi2017} With iron tablets, 2 hours is a careful Levlofit rule.
 Zinc and iron | Separate high doses; they compete for absorption.
 Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
 ::
@@ -69,15 +69,15 @@ Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
 These have no strong case behind them in this Handbook's sources. That is not proof they can never work, but the burden of proof sits with the product.
 | Product | Why not |
 | Testosterone boosters | No strong reason to expect a meaningful change in your body composition. |
-| Fat burners | Fat loss is driven by a calorie deficit. {aragon2017} If one contains caffeine, you are paying extra for caffeine. |
+| Fat burners | Fat loss is driven by a calorie deficit. {aragon2017} In a review of 315 trials of 14 kinds of product, none had strong evidence. {batsis2021} Some sold in Europe were reported for holding drugs that are not allowed. {koncz2020} |
 | Detox products | Your liver and kidneys already do this job. |
-| BCAAs and EAAs, if your protein is enough | Protein already supplies them, and the ISSN suggests whole foods with all essential amino acids. {issnprotein} |
+| BCAAs and EAAs, if your protein is enough | Protein already supplies them, and the ISSN suggests whole foods with all essential amino acids. {issnprotein} In the only two human studies of BCAAs alone, given by drip, muscle building went down. {wolfe2017} |
 | Glutamine for muscle growth | No strong reason to expect a benefit if your protein is adequate. |
 | Proprietary blends | If a blend hides each ingredient's dose, it cannot be checked against evidence. |
 
 ## Quality and contamination
 > warn: The label is not a guarantee
-> Supplements are checked less strictly than medicines. Labels may be inaccurate, and contamination or undeclared ingredients can happen. This Handbook gives no figure for how common this is.
+> Supplements are checked less strictly than medicines. Labels may be inaccurate, and contamination or undeclared ingredients can happen. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label, and heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}
 > Prefer products with independent third-party testing, where available.
 > Prefer single ingredients with clear doses over blends.
 > Be sceptical of promises of fast or dramatic results, and of unofficial sellers.
@@ -87,7 +87,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 | Claim | Standing |
 | "Supplements build muscle." | Misleading. Training supplies the signal, and food and sleep support it. Creatine helps the training you can do. It does not replace it. |
 | "Creatine damages the kidneys." | Not supported in healthy people. Kidney disease is a separate matter for your doctor. {issncreatine} |
-| "Creatine causes cramps and dehydration." | Not supported. Athlete studies reported no effect or less of both. {issncreatine} |
+| "Creatine causes cramps and dehydration." | Not supported by studies in athletes. {issncreatine} |
 | "You must load creatine." | False. Loading is faster. A daily dose gets there more slowly. {issncreatine} |
 | "Protein powder is a steroid." | False. It is concentrated food protein. |
 | "Natural means safe." | False. Plant extracts can be active and can interact with medicines. |
@@ -95,7 +95,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 ## Key takeaways
 - Energy, protein, sticking with it and sleep come before any supplement.
 - Creatine monohydrate is the one most worth considering: 3 to 5 g a day, with a strong safety record in healthy people.
-- Caffeine works best for endurance, and less consistently for strength. Do not trade sleep for it.
+- Caffeine works best for endurance, and less consistently for strength. Keep it small and early, and do not trade sleep for it.
 - Protein powder is convenient food. Compare it with real food on price.
 - Correct a confirmed deficiency. Do not guess at one.
 - Blends that hide their doses cannot be judged.

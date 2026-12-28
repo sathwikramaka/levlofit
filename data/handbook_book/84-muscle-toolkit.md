@@ -8,19 +8,21 @@ Muscle grows from enough hard sets, taken close to failure, repeated for months.
 ## Weekly sets by level
 These are coaching ranges built on the research in [[exercise-science|Exercise science]], not research findings in themselves. Raise sets only when progress stalls and you recover well.
 | Level | Hard sets per muscle a week | Sessions a week |
-| Beginner, under a year | 6 to 10 | 2 to 3 |
+| Beginner, under a year | 4 to 10 | 2 to 3 |
 | Intermediate, 1 to 3 years | 10 to 15 | 3 to 5 |
 | Advanced, over 3 years | 12 to 20, in planned blocks | 4 to 6 |
 
 ## How to count sets
 - **Hard sets only.** A set counts when it ends within about 0 to 4 reps of failure. Warm-up sets do not count.
 - **Helpers count half.** A bench press set counts as one chest set and about half a set for the triceps and front shoulders. A row counts as one back set and half a biceps set.
-This is a common coaching method, not a research finding.
+> evidence: Evidence: moderate
+> In an analysis of 67 trials, counting helper muscles as half a set fitted the results best. About 4 sets a week already build muscle, 5 to 10 give the best return, and more sets add less and less. {pelland2025}
 
 ## Saving time: drop sets and more
-> evidence: Evidence: moderate, from a meta-analysis
+> evidence: Evidence: early, from six small studies
 > A meta-analysis found no significant difference in muscle growth between drop sets and traditional sets, and some drop-set methods took a half to a third of the time. {sodal2023}
-Supersets (two exercises back to back) and rest-pause sets are used the same way, to fit the same hard sets into less time. This is Levlofit guidance: use them when you are short of time, not as a secret to faster growth.
+> Supersets, two exercises back to back, made sessions about 37% shorter, with no clear loss of strength or size. Only three studies followed people for weeks, and supersets feel harder. Pair opposite muscles: the same muscle twice loses repetitions. {zhang2025}
+This is Levlofit guidance: use them when you are short of time, not as a secret to faster growth. Keep drop sets for machines and small muscles, not for heavy free weights, and leave them out as a beginner.
 
 ## An exercise library
 These are common choices, not a ranking. Keep your main exercises for a block of 6 to 12 weeks so you can progress them.
@@ -45,7 +47,7 @@ These are common choices, not a ranking. Keep your main exercises for a block of
 [[women|Training as a woman]] has the research on women's muscle gain, and [[exercise-science|Exercise science]] the research on reps and loads.
 
 ## Key takeaways
-- Beginners need about 6 to 10 hard sets per muscle a week; add more only when progress stalls.
+- Beginners grow on about 4 to 10 hard sets per muscle a week; add more only when progress stalls.
 - Count hard sets only, and count helper muscles as half.
-- Drop sets built similar muscle in less time; use them when you are busy.
+- Drop sets and supersets save time, on early evidence; use them when you are busy.
 - Keep main exercises for a block so you can progress them.

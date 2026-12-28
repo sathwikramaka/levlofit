@@ -20,11 +20,13 @@ Vegetables, including leafy greens | 400 | half the plate across the day
 Cereals and millets (raw weight) | 250 | rice, wheat, millets
 Milk and curd | 300 | ml
 Fruit | 100 | one medium fruit
-Pulses, eggs, meat or fish | 85 | raw weight; more for higher protein targets
+Pulses | 85 | raw weight; up to 30 g of it can be swapped for eggs, fish or meat
 Nuts and seeds | 35 | a small handful
 Fats and oils | 27 | about 5 to 6 teaspoons, all cooking included
+Added sugar, at most | 25 | about 5 teaspoons, sweets and drinks included
+Salt, at most | 5 | about 1 teaspoon, packaged food included
 ::
-These are ICMR-NIN's amounts for a moderately active adult. {icmrdg2024} Your Levlofit plan sets your own calories and protein, so your portions may be bigger or smaller; the shares stay similar. People who train hard usually need more protein than this day gives, which is why your plan adds protein foods. See [[protein|Protein]].
+These are the amounts for a man of 65 kg who sits most of the day. {icmrdg2024} {shah2025} Many people in India eat more cereal than this and only about half the pulses, so "more dal, more vegetables, a little less rice or roti" is a good first step. {shah2025} Your Levlofit plan sets your own calories and protein, so your portions may be bigger or smaller; the shares stay similar. People who train hard usually need more protein than this day gives, which is why your plan adds protein foods. See [[protein|Protein]].
 
 ## Fixing common plates
 :: compare Better plate | Common plate
@@ -46,7 +48,7 @@ Keep snacking deliberate | If losing weight, snack only if it is planned in your
 No single food makes or breaks a diet. "Superfoods" are marketing; what matters is the total over your days and weeks. A meal plan is good if it meets your calories and protein, has plenty of vegetables and fruit, and is one you will keep eating. See [[nutrition-fundamentals|Nutrition fundamentals]].
 
 ## A lifestyle, not a diet
-Diets you plan to "come off" usually end with the weight coming back. Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See [[sustainable-habits|Building habits that last]].
+Keeping weight off is harder than losing it, so a diet you plan to "come off" is a weak plan. Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See [[sustainable-habits|Building habits that last]].
 
 ## Estimating food you did not make
 :: steps At a restaurant, a canteen or a friend's house
@@ -59,5 +61,5 @@ See [[eating-out|Eating out, travel and occasions]].
 
 ## Key takeaways
 - Half vegetables and fruit, a quarter grains, a quarter protein, a little healthy oil, water to drink.
-- ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit, 85 g pulses or meat, 35 g nuts, 27 g oil.
+- ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit, 85 g pulses (30 g of it can be meat, fish or eggs), 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.
 - Protein in every meal, extras planned not banned, and changes you can keep.

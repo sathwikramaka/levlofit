@@ -23,7 +23,7 @@ Dry soya chunks and pulses often work out cheap per gram of protein, dairy often
 | Whole egg, 50 g without shell | 6.6 g {ifct2017} | If you eat them, they need little preparation. |
 | Paneer, 100 g | 18.9 g {ifct2017} | Dense in protein, but often costs more per gram. |
 | Peanuts, 50 g | 11.8 g {ifct2017} | Useful, but high in calories. Count them if you are in a deficit. |
-| Whey powder, one scoop | Check the label | Convenient, not necessary. Compare its cost per gram of protein first. |
+| Whey powder, one scoop | Check the label | Convenient, not necessary. Compare its cost per gram of protein first. In a test of 34 powders sold in India, sports powders held about 76 g of protein in 100 g and "medical" ones only about 29 g, at a higher price. {philips2025} |
 These are for planning. Where a pack has a label, trust the label. Curd is useful too, and it can cost less set at home from milk. Check the label on packaged curd for its protein.
 
 ## Everything else is usually cheap
