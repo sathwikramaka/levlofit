@@ -304,8 +304,8 @@ class ChapterScreen extends StatelessWidget {
                   number: chapter,
                   title: row['title'] as String,
                   meta: isBook
-                      ? '${row['minutes'] ?? 3} min, ${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'
-                      : '${row['minutes'] ?? 3} min, $figureCount ${figureCount == 1 ? 'figure' : 'figures'}, ${keys.length} sources',
+                      ? '${row['minutes'] ?? 3} min, ${keys.isEmpty ? 'practical guidance' : '${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'}'
+                      : '${row['minutes'] ?? 3} min, $figureCount ${figureCount == 1 ? 'figure' : 'figures'}, ${keys.isEmpty ? 'practical guidance' : '${keys.length} ${keys.length == 1 ? 'source' : 'sources'}'}',
                 ),
                 const SizedBox(height: 22),
                 _InThisChapter(
