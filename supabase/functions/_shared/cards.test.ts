@@ -4,7 +4,7 @@ import { ASKS } from './cards-asks.ts';
 import { CARDS } from './cards-data.ts';
 import { stepsLine } from './health.ts';
 import { teenAnswer, unfit, decide, didYouMean, MARGIN, nearCards, questionOf, routed, savedFor, SURE, VIA_ASKS } from './cards.ts';
-import { readRoute, ROUTE_RULES, TOPIC_CARDS } from './route.ts';
+import { LABELS, readRoute, ROUTE_RULES, TOPIC_CARDS } from './route.ts';
 import { HANDBOOK } from './handbook.ts';
 
 const book = new Map(HANDBOOK.passages.map((p) => [p.id, p]));
@@ -24,6 +24,9 @@ test('a topic that does not suit someone gets the reason and the next step from 
   for (const m of ["i'm 17 kg over", "I'm 10 weeks in", "i'm 27"]) assert.equal(teenAnswer(m), null, m);
   assert.match(routed(card('veg-protein'), 'protein without meat', p({ names: (t: string) => /soya/.test(t) }))!.text, /Pulses(?![^]*soya)/);
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'week-plan') + 1), 'a simple home routine?'), { moves: 'full body' });
+  assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'home-progress') + 1), 'only a band, can i do abs?'), { moves: 'abs' });
+  const all = new Set(TOPIC_CARDS.map((c) => c.via));
+  for (const k of Object.keys(LABELS)) assert.ok(all.has(k), k);
   assert.ok(routed(card('race-plan'), "i'm 20, college kid, 5 km plan?", p()));
 });
 

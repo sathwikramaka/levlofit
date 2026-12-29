@@ -31,7 +31,7 @@ const PARTS: [RegExp, string, string[]][] = [
   [/(?<!\b(?:my|lower|bad|hurt\w*|go|come|get|getting|be|am|are|is|going|coming) )\bback\b(?! (?:to|from|on|in|home|into|after|pain)\b)|\bfor my back$|\blats?\b|\bwings\b/, 'your back', ['back', 'biceps']],
   [/\bglutes?\b|\bbutt\b|\bbooty\b|\bhips\b/, 'your glutes', ['glutes', 'hamstrings', 'quads']],
   [/\bleg(?:s| day)\b|\bthighs?\b|\bhamstrings?\b|\bquads?\b|\bcalves\b/, 'your legs', ['quads', 'hamstrings', 'glutes', 'calves']],
-  [/\babs?\b|\bcore\b|\bsix[- ]?packs?\b/, 'your core', ['core']],
+  [/\babs\b|\bab (?:work-?outs?|exercises?|routine|day|training|wheel)\b|\bcore\b|\bsix[- ]?packs?\b/, 'your core', ['core']],
 ];
 const WHOLE = /\bfull[- ]?body\b|\bat home\b|\bno gym\b|\bwithout (?:a |the )?gym\b|\b(?:only|just|got|have)\b[^.?!]{0,20}\b\d{1,2} ?min\w*\b|\bhostel\b|\bmy room\b|\b(?:lift|strong\w*)\b[^]*\bwhere (?:do|should|can) i (?:start|begin)\b/;
 const ASKS_MOVES = /\b(?:exercises?|moves?|work-?outs?|routine|give me|suggest|show me|how (?:do|can|to|should) (?:i |we )?(?:get|build|grow|train|make)|what (?:all )?(?:should|can|do|works?|shud)|which|where (?:do|should|can) i|best|bigger|kaise|kya kar\w*)\b/;
