@@ -1021,7 +1021,7 @@ class _WeightChartState extends State<_WeightChart> {
   }();
 
   Future<void> _setGoal() async {
-    final ctl = TextEditingController(text: _goal?.toStringAsFixed(1) ?? '');
+    final ctl = TextEditingController(text: _goal?.toStringAsFixed(1) ?? ''); // not disposed: the closing dialog still reads it
     final v = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
@@ -1034,7 +1034,6 @@ class _WeightChartState extends State<_WeightChart> {
         ],
       ),
     );
-    ctl.dispose();
     if (v == null) return;
     final kg = double.tryParse(v.trim().replaceAll(',', '.'));
     if (v.isNotEmpty && (kg == null || kg < 25 || kg > 300)) return;

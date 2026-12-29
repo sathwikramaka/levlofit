@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ASKS } from './cards-asks.ts';
 import { CARDS } from './cards-data.ts';
 import { stepsLine } from './health.ts';
-import { teenAnswer, unfit, decide, didYouMean, MARGIN, nearCards, questionOf, routed, savedFor, SURE, VIA_ASKS } from './cards.ts';
+import { birthAnswer, teenAnswer, unfit, decide, didYouMean, MARGIN, nearCards, questionOf, routed, savedFor, SURE, VIA_ASKS } from './cards.ts';
 import { LABELS, readRoute, ROUTE_RULES, TOPIC_CARDS } from './route.ts';
 import { HANDBOOK } from './handbook.ts';
 
@@ -28,6 +28,9 @@ test('a topic that does not suit someone gets the reason and the next step from 
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'home-progress') + 1), 'no gym, what exercisys i shud do?'), { moves: 'full body' });
   assert.deepEqual(readRoute('0', 'only 15 mins, koi routine batao?'), { moves: 'full body' });
   assert.equal(readRoute('0', 'how do i fix my sleep routine?'), null);
+  for (const q of ['i want to start again after maternity break but worried about pelvic floor', 'gym after delivery kab start karu', 'I had a baby 4 months ago, can I run?', 'core exercises after c-section'])
+    assert.match(birthAnswer(q) ?? '', /doctor or midwife/, q);
+  for (const q of ['back to the gym after my delivery shift', 'what to eat after delivery', 'back after 3 months away from the gym']) assert.equal(birthAnswer(q), null, q);
   assert.equal((readRoute('S calf') as any).card.id, 'soreness-relief');
   const all = new Set(TOPIC_CARDS.map((c) => c.via));
   for (const k of Object.keys(LABELS)) assert.ok(all.has(k), k);

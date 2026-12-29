@@ -1847,7 +1847,7 @@ Future<(bool, String)> submitFeedback(String message, {Future<Object?> Function(
 /// In-app feedback box (see [submitFeedback]).
 Future<void> _sendFeedback(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
-  final text = TextEditingController();
+  final text = TextEditingController(); // not disposed: the closing dialog still reads it
   final sent = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -1902,7 +1902,6 @@ Future<void> _sendFeedback(BuildContext context) async {
       );
     },
   );
-  text.dispose();
   if (sent != null) messenger.showSnackBar(SnackBar(content: Text(sent)));
 }
 

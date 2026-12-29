@@ -616,7 +616,7 @@ Give me your free days and I fit your plan to them. Which evenings are really fr
 - **A nap of 20 minutes** helps thinking after a short night, if you can take one.
 
 **See a doctor** if you are tired for weeks although you rest. How many hours did you sleep last night?`, src: ['sleep-guide:b14', 'supplements-guide:b12', 'healthy-plate:b24', 'training-answers:b27', 'recovery:b32', 'sleep-guide:b03'] },
-  { id: 'after-birth', ask: 'how to start exercise after having a baby|postpartum workout for beginners|gym after delivery when|get fit again after pregnancy|mom of two getting back in shape|c section ke baad exercise',
+  { id: 'after-birth', ask: 'how to start exercise after having a baby or a maternity break|how to start exercise after having a baby|postpartum workout for beginners|gym after delivery when|get fit again after pregnancy|mom of two getting back in shape|c section ke baad exercise',
     say: `**Once your doctor or midwife says yes, start small and build up step by step.** Being active in the first year after birth helps mood, fitness and the pelvic floor, and lowers tiredness.
 
 - **If the birth is long ago** and you feel well, train as any beginner does: two short full-body sessions a week, then a third.

@@ -30,7 +30,7 @@ import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compar
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
-import { decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark, teenAnswer, unfit } from '../_shared/cards.ts';
+import { birthAnswer, decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark, teenAnswer, unfit } from '../_shared/cards.ts';
 import { theirLine, wantsLifts, wantsWeights } from '../_shared/their-line.ts';
 import { movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
@@ -764,7 +764,7 @@ export default {
     const wantKcal = askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
     // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
-    const moment = byPace ? null : conditionDietAnswer(message, Number(nutrition.proteinG) || null) ?? crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, gaining) ?? overateAnswer(message, gaining)
+    const moment = byPace ? null : birthAnswer(message) ?? conditionDietAnswer(message, Number(nutrition.proteinG) || null) ?? crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, gaining) ?? overateAnswer(message, gaining)
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, gaining, terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
