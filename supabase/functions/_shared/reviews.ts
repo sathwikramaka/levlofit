@@ -96,7 +96,7 @@ function weightNow(f: CheckinFacts): number | null {
   return Math.round((last.reduce((s, w) => s + w.kg, 0) / last.length) * 10) / 10;
 }
 /** Weeks in a row with training, up to this or last week, counted from the last lighter week. */
-function hardWeeks(f: CheckinFacts): number {
+export function hardWeeks(f: CheckinFacts): number {
   const monday = (d: string) => iso(at(d) - ((new Date(at(d)).getUTCDay() + 6) % 7) * DAY), eased = accepted(f.past, ['lighter_week']);
   const from = eased ? iso(at(localDay(eased.answered_at!)) + 7 * DAY) : '';
   const days = [...new Set(f.workouts.filter((w) => w.day >= from).map((w) => w.day))].map(monday); // one session in a week is rest enough: nobody needs a lighter week after it

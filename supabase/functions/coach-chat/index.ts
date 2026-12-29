@@ -29,6 +29,8 @@ import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compar
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
+import { decide, type Decision, decisionRule, nearCards, takeMark } from '../_shared/cards.ts';
+import { theirLine, wantsLifts, wantsWeights } from '../_shared/their-line.ts';
 import { movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
@@ -45,7 +47,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, painLately, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -455,7 +457,8 @@ export default {
     }
     // The coach brief: what the person's own logs show, for every reply (owner decision 2026-12-22: the coach knows
     // their week). Optional: a failed read leaves the brief out rather than stating "nothing logged".
-    const checkinRead = readCheckinFacts(ctx.supabase, uid, localDay, { lifts: /\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/i.test(message) && (isLiftTalk(message) || !/\b(?:body|my) ?weight\b|\bweight loss\b/i.test(message)), weights: isProgressTalk(message) }).catch(() => null);
+    const topic = nearCards(message)[0]?.card.id; // read their lifts or weights for a coaching topic that uses them; both stay on this side
+    const checkinRead = readCheckinFacts(ctx.supabase, uid, localDay, { lifts: wantsLifts(topic) || /\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/i.test(message) && (isLiftTalk(message) || !/\b(?:body|my) ?weight\b|\bweight loss\b/i.test(message)), weights: wantsWeights(topic) || isProgressTalk(message) }).catch(() => null);
     const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
     const foodSince = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     // Lifts are read only for lift questions (data minimisation); the steps are whatever the app was allowed to send.
@@ -538,6 +541,10 @@ export default {
     // line (owner decision 2026-12-23).
     const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);
     const health = newTopic ?? (pain ? null : healthFollowUp(message, rows, saved));
+    // A sore joint and nothing worse: the coach's own steps (owner decision 2026-12-29). With a condition, a hold or a pregnancy it stays with the doctor.
+    const onlyJoint = health?.ask === 'doctor' && newTopic && !health.condition ? onlySore(message) : pain, now = onlyJoint && !saved.conditions.length ? (await checkinRead)?.facts : null;
+    const coached = !!now && !now.medicalHold && !now.pregnant && !flagsNow.some((f) => DOCTOR_FIRST.includes(f));
+    if (health?.ask === 'doctor' && coached && onlyJoint) return urgentTurn(ctx as never, body, painCoach(onlyJoint) + shinLine(message), true);
     if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)) + shinLine(message), true);
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
@@ -549,7 +556,7 @@ export default {
     if (locked) return urgentTurn(ctx as never, body, locked, true);
     if (pain && aboutPain !== 'other') {
       const safe = aboutPain === 'train' && pain.area ? aroundPain(message, sheet.week, localDay, pain.area, pain.part, LOADS[pain.area]) : null;
-      return urgentTurn(ctx as never, body, safe ? `${safe}\n\n${painLine(pain)}` : doctorReply(undefined, true, pain), true);
+      return urgentTurn(ctx as never, body, safe ? `${safe}\n\n${painLine(pain)}` : coached ? painNext(message, pain) : doctorReply(undefined, true, pain), true);
     }
     const gentle = mindTalk(rows) !== null || worried(message); // a hard time with food or their body, told in this chat
     const past = rows.slice(0, HISTORY_LIMIT).reverse().map((m) => ({ role: m.role, content: m.content }));
@@ -648,6 +655,8 @@ export default {
       own: `${sheet.week ?? ''} ${listOf((profile.data as { equipment_items?: unknown } | null)?.equipment_items).join(' ')} ${known.filter((f) => f.status === 'confirmed' && f.category === 'equipment').map((f) => f.fact).join(' ')}`,
     };
     const night = shortNight(message), fits = !smallTalk && !isLocked && !pain && (night !== null || isInjuryRelevant(message, inputs.recentUserMessages)) ? fitRule(doable) : null;
+    // The engine's own decision for a coaching question (cards.ts): a sure one is the answer, a near one is what the AI words.
+    let choices: Decision['near'] = [];
     const assemble = () => {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
@@ -662,6 +671,7 @@ export default {
       if (gentle) f.text += `\n\n${MIND_RULE}`;
       f.text += swapText;
       if (checkedFacts) f.text += `\n\n${checkedFacts}`;
+      if (choices.length) f.text += `\n\n${decisionRule(choices)}`;
       if (momentRule(message)) f.text += `\n\n${momentRule(message)}`;
       if (smallTalk) f.text += `\n\n${SMALL_TALK_BLOCK}`;
       const webPart = web.length ? `\n\n${webBlock(web)}` : currentTalk ? `\n\n${WEB_UNAVAILABLE}` : '';
@@ -681,6 +691,7 @@ export default {
       // The weaker passages go before the live reviews do; the best match stays.
       () => (hits = hits.slice(0, 2)),
       () => (hits = hits.slice(0, 1)),
+      () => (choices = choices.slice(0, 1)),
       () => (research = []),
       () => (web = web.slice(0, 2)),
       () => (ctxIn = { ...ctxIn, sheet: { week: shortWeek(sheet.week, localDay), meals: sheet.meals } }),
@@ -690,10 +701,13 @@ export default {
       () => (figuresText = ''),
     ];
     let cut = 0;
-    while (cut < cuts.length && estimateTokens(`${head}\n\n${first.text}`) > room) {
-      cuts[cut++]();
-      ({ head, first } = assemble());
-    }
+    const trim = () => {
+      while (cut < cuts.length && estimateTokens(`${head}\n\n${first.text}`) > room) {
+        cuts[cut++]();
+        ({ head, first } = assemble());
+      }
+    };
+    trim();
     // Still too long: the last answer is shortened further rather than lost with its question.
     const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
     if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
@@ -774,7 +788,9 @@ export default {
     const whoAsks = { body: doable, conditions: saved.conditions, health: careful, gaining, hold: !!health || !!pain || !!loadedCheckins?.facts.pregnant, light: !!loadedCheckins?.facts.medicalHold, pain: saidPain(inputs.recentUserMessages ?? []), names: them.names! };
     const real = busyWithReal ? null : once(realLife(spelled(message), whoAsks) ?? realLife(message, whoAsks));
     const chatty = busyWithReal ? null : reworded(message);
-    const fixed = moment ?? leftOutFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : once(movesFor(message, whoAsks)) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
+    const card = busyWithReal ? null : decide(spelled(message), whoAsks) ?? decide(message, whoAsks);
+    const asksMoves = !card?.sure || /\b(?:exercis\w*|moves?|grow|build|bigger)\b/i.test(message); // "ppl or full body" wants a decision, not a table of moves
+    let fixed = moment ?? leftOutFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : (asksMoves ? once(movesFor(message, whoAsks)) : null) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
     const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions, them)
@@ -786,6 +802,12 @@ export default {
     });
     const theirSession = loadedCheckins && !isLocked && !pain && !health && !later && editFrom === null ? sessionReview(message, loadedCheckins.facts) : null;
     const soreFirst = fixed === real && real !== null || smallTalk || pain || health || later || isLocked || editFrom !== null ? null : soreAnswer(message, doable);
+    // The engine's own decision (cards.ts), for a question nothing above answers from their own data. Their log speaks first.
+    const PLAIN = 'Keep going with steady effort and enjoy it.';
+    const decision = fixed || theirFood || theirDay || soreFirst || theirSession || busyWithReal || health || currentTalk || mealOffer || simpleQuestion(message, inputs.recentUserMessages) || askedPlanChange(message) || asksLighter(message)
+      || ownSession(PLAIN, message, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []) !== PLAIN ? null : card;
+    const decided = (d: { id: string; text: string }) => { const line = theirLine(d.id, message, loadedCheckins?.facts, sheet.week, !gentle); return line ? `${line}\n\n${d.text}` : d.text; };
+    if (decision?.sure) fixed = once(decided(decision));
     const ready = appHelp(message) ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = theirFood ?? theirDay; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
@@ -828,6 +850,11 @@ export default {
     const easier = !ready && !codeOnly && !health && !pain && !currentTalk && lighterDay !== null && editFrom === null && asksLighter(message) && !isFoodTalk(message);
     if (easier) codeOnly = true;
     if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
+    if (decision && !ready && !codeOnly) {
+      choices = decision.near;
+      ({ head, first } = assemble());
+      trim();
+    }
     let llm: LlmResult = ready || codeOnly ? { ok: true, text: ready ?? codeDraft ?? NO_DRAFT, usage: { promptTokens: null, completionTokens: null }, attempts: 0, provider: 'code', model: 'code' }
       : await completeWithFallback(chain, { system: `${head}\n\n${first.text}`, turns, deadline, maxTokens: REPLY_TOKENS });
     if (!llm.ok && llm.upstreamStatus === 413) {
@@ -839,7 +866,7 @@ export default {
     }
     // Every provider out (free limit reached, provider down): what the app writes itself (a day of food, today's session, a
     // swap, a move) is written as always, from an empty draft; what is left without an answer gets the Handbook below.
-    let busy = !llm.ok && (HANDBOOK_ONLY_KINDS.has(llm.kind) || isLocked); // someone with a warning sign always gets the doctor line, never only "try again"
+    let busy = !llm.ok && (HANDBOOK_ONLY_KINDS.has(llm.kind) || isLocked || !!decision?.firm); // someone with a warning sign always gets the doctor line, never only "try again"
     if (!llm.ok && !busy) {
       const status = statusForFailure(llm.kind);
       return fail(status, status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute');
@@ -869,6 +896,8 @@ export default {
       if (retry.ok && !replyProblem(retry.text, NOTE)) raw = retry.text;
       if (wordCount(raw.replace(NOTE, '')) > SMALL_TALK_MAX_WORDS) raw = firstSentences(raw.replace(NOTE, ''));
     }
+    let mark = takeMark(raw, choices); // the source line of the decision the AI worded
+    raw = mark.text;
     let sentKeys = first.text, wrote = raw; // wrote: the answer as the AI gave it
     let named = restrictedMentions(raw.replace(NOTE, ''), terms);
     if (named.length && !ready) {
@@ -883,7 +912,7 @@ export default {
         llm = await completeWithFallback(chain, { system, turns: [{ role: 'user', content: raw }], deadline, maxTokens: Math.min(REPLY_TOKENS, estimateTokens(raw) + 400) });
         console.log(JSON.stringify({ event: 'food_fix_short', ok: llm.ok }));
       }
-      if (llm.ok && !replyProblem(llm.text, NOTE)) raw = llm.text;
+      if (llm.ok && !replyProblem(llm.text, NOTE)) raw = (mark = takeMark(llm.text, choices)).text;
       wrote = raw;
       raw = withoutAvoided(raw, terms); // told once and still there: the food goes, not only a warning under it
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
@@ -909,9 +938,9 @@ export default {
         const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
         console.log(JSON.stringify({ event: 'claims_retry', ok: retry.ok }));
         if (retry.ok && !replyProblem(retry.text, NOTE) && !restrictedMentions(retry.text.replace(NOTE, ''), terms).length) {
-          const second = check(retry.text);
+          const again = takeMark(retry.text, choices), second = check(again.text);
           // A short list of the first draft is still better than nothing.
-          if (!poor && !(thin && !was[0])) { wrote = retry.text; raw = second; } else (raw = kept, [poor, lost] = was);
+          if (!poor && !(thin && !was[0])) { wrote = again.text; raw = second; mark = again; } else (raw = kept, [poor, lost] = was);
         } else raw = kept;
       } else raw = kept;
     }
@@ -1032,7 +1061,7 @@ export default {
       if (simple?.kind === 'session' && /^\*\*Today's session: /m.test(raw)) raw += '\n\nIf something hurts, or you have less time today, tell me first and we change it.';
       const written = raw !== '';
       if (!written) {
-        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, true, message);
+        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? (decision?.firm ? once(decided(decision)) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, true, message);
         if (!handbookOnly) {
           const status = llm.ok ? 502 : statusForFailure(llm.kind);
           return fail(status, llm.ok ? 'Levlofit AI could not answer that properly. Try again.' : status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute', { saved: false });
@@ -1045,7 +1074,8 @@ export default {
     if (!ready && !codeOnly && !busy && !smallTalk && !raw.includes('|') && !/\d ?(?:g|ml|kcal)\b/.test(raw.replace(OUR_TARGETS, '')) && !saysLittle(wrote.replace(NOTE, '')) && saysLittle(raw.replace(OUR_TARGETS, '').replace(NOTE, '')) && lostAnswer(wrote, raw.replace(OUR_TARGETS, ''))) poor = lost = true;
     // Too little is left of it: the Handbook's own words, else a plain "I do not know" with a way on.
     if (poor && !pain && !raw.includes('|') && (lost || saysLittle(raw.replace(NOTE, '')) || raw.includes(NO_FIGURES))) {
-      raw = nearestAnswer(message, them) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
+      mark.source = null;
+      raw = nearestAnswer(message, them) ?? (decision?.firm ? once(decided(decision)) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, false, message) ?? NO_SOURCE;
       console.log(JSON.stringify({ event: 'claims_fallback', handbook: raw !== NO_SOURCE }));
     }
     const grounding = validateCitations(raw.replace(NOTE, '').trim(), hits);
@@ -1064,7 +1094,7 @@ export default {
       const cared = withNutCare(withBalanceCare(possible), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       if (named.length && !leftOutFood) return restrictedReply(named);
-      return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
+      return citeWeb(sourced.text, web).text + (mark.source && !ready ? `\n\n${mark.source}` : '') + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     if (isLocked && !smallTalk && !/see a doctor before you train/.test(reply)) reply = withoutSessions(reply, message);

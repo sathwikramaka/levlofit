@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ASKS } from './cards-asks.ts';
+import { CARDS } from './cards-data.ts';
+import { decide, MARGIN, nearCards, SURE } from './cards.ts';
+import { HANDBOOK } from './handbook.ts';
+
+const book = new Map(HANDBOOK.passages.map((p) => [p.id, p]));
+const WORD: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5, once: 1, twice: 2 };
+/** The figures of a text: digits and small number words, thousands without the comma. */
+const figures = (t: string) => new Set([...t.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').matchAll(/\d+(?:\.\d+)?|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|half|once|twice)\b/g)].map((m) => WORD[m[0]] ?? Number(m[0])));
+
+test('every coaching card stands on Handbook passages that exist and hold its figures', () => {
+  const bad: string[] = [];
+  assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length);
+  for (const c of CARDS) {
+    if (!ASKS[c.id]) bad.push(`${c.id}: no phrasings`);
+    if (!/^\*\*/.test(c.say)) bad.push(`${c.id}: no verdict first`);
+    const from = c.src.map((id) => book.get(id));
+    c.src.forEach((id, i) => { if (!from[i]) bad.push(`${c.id}: no passage ${id}`); });
+    const known = figures(from.map((p) => p?.text ?? '').join('\n'));
+    // List numbers and quoted examples are not claims. Digits only: "one" and "two" in a sentence are words, not claims.
+    const missing = [...c.say.replace(/^\d+\. /gm, '').replace(/"[^"]*"/g, '').replace(/(\d),(?=\d{3})/g, '$1').matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])).filter((n) => ![...known].some((k) => k === n || Math.round(k) === n));
+    if (missing.length) bad.push(`${c.id}: ${[...new Set(missing)].join(', ')} not in ${c.src.join(' ')}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+const body = { rules: { equipment: new Set(['body weight', 'dumbbell', 'barbell']), injury: { any: false, areas: new Set() } }, sore: false, said: [], own: '' };
+const who = (over = {}) => ({ body, conditions: [], health: false, gaining: false, hold: false, light: false, pain: null, names: () => false, ...over }) as never;
+
+test('a phrasing the matcher has not seen finds its card, and a sure match is rarely the wrong one', () => {
+  let i = 0, right = 0, sure = 0, wrong = 0;
+  for (const c of CARDS) for (const a of `${c.ask}|${ASKS[c.id]}`.split('|')) {
+    const [x, y] = nearCards(a, i++), ok = x?.card.id === c.id, isSure = !!x && x.card.id !== 'none' && x.score >= SURE && x.score - (y?.score ?? 0) >= MARGIN;
+    if (ok) right++;
+    if (isSure) ok ? sure++ : wrong++;
+  }
+  assert.ok(right / i > 0.68, `${right} of ${i} found`);
+  assert.ok(wrong / (sure + wrong) < 0.07, `${wrong} of ${sure + wrong} sure answers are the wrong card`);
+});
+
+test('questions of other parts of the app, and health words, take no card', () => {
+  for (const m of ['What should I eat today?', 'What is my workout today?', 'What is a good dinner?', 'My shoulder hurts, can I train every day?', 'I have a fever, when can I train again?', 'I am pregnant, which split is best?', 'sugar 58 what do i do', 'Good night', 'My legs are swollen after the wedding food', 'Where do I log my food in the app?'])
+    assert.ok(!decide(m, who())?.sure, m);
+});
+
+test('a card fits the person: joints, a light plan, foods they do not eat', () => {
+  const ask = 'which split is best ppl or full body';
+  assert.equal(decide(ask, who())?.id, 'which-split');
+  assert.equal(decide(ask, who({ hold: true })), null);
+  const meat = /\b(?:chicken|fish|eggs?)\b/i;
+  for (const c of CARDS) { const d = decide(c.ask.split('|')[0], who({ names: (t: string) => meat.test(t) })); if (d) for (const t of d.near) assert.doesNotMatch(t.text, meat, c.id); }
+});

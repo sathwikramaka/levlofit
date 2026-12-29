@@ -2389,7 +2389,7 @@ test('token budget: with every chapter listed, questions keep a Handbook passage
   const book = JSON.parse(readFileSync(new URL('../../../website/src/lib/handbook_book.json', import.meta.url), 'utf8'));
   const titles = ((book.chapters ?? book) as { title: string }[]).map((c) => ({ title: c.title }));
   assert.ok(titles.length >= 89);
-  for (const message of ['I am vegetarian and cutting. How much protein should I eat and which Indian foods get me there?', 'Is creatine worth taking? How much and when?',
+  for (const message of ['I am vegetarian and cutting. How much protein should I eat and which Indian foods get me there?', 'Is creatine worth it for a swimmer who eats no fish, and what does the research say on brands?',
     'My bench press has been stuck at 80 kg for five weeks. What should I change?', 'Suggest three high protein non-veg dinners for this week']) {
     useDb(tables({ handbook_chapters: { data: titles }, coach_messages: { data: [] } }));
     fakeLlm('ok');
@@ -2503,7 +2503,7 @@ test('the live protein answer is saved whole, in plain words, with the right tot
 test('an answer over 4,000 characters is shortened at a sentence and keeps its safety line', async () => {
   useDb(tables({ 'rpc:coach_commit_turn': committed }));
   fakeLlm(['Creatine helps with short, hard efforts. '.repeat(130)]);
-  const { reply } = await (await post({ message: 'Is creatine worth taking?', threadId: THREAD })).json();
+  const { reply } = await (await post({ message: 'My cousin takes creatine, is he right to?', threadId: THREAD })).json();
   assert.ok(reply.length <= 4000 && reply.length > 3000, String(reply.length));
   assert.match(reply, /hard efforts\.\n\n[\s\S]*check with your doctor or pharmacist before starting one\.$/);
 });
@@ -3104,11 +3104,11 @@ test('a sore joint: the painful part stays with the doctor for the chat; food an
     return (await (await post({ message, threadId: THREAD, localDay: '2026-12-23', sheet: { week } })).json()).reply as string;
   };
   const legs = await ask('Can I still do legs?', rows, 'Yes, press on.');
-  assert.match(legs, /^Yes, today you can do these for your legs that spare your shoulder:[\s\S]*Squat[\s\S]*Leave out for now:\*\* Bench press, Shoulder press[\s\S]*see a doctor about your shoulder/);
+  assert.match(legs, /^Yes, today you can do these for your legs that spare your shoulder:[\s\S]*Squat[\s\S]*Leave out for now:\*\* Bench press, Shoulder press[\s\S]*Your shoulder:\*\* leave out what hurts, and see a doctor/);
   assert.equal(calls.length, 0);
-  assert.match(await ask('Can I press overhead then?', rows, 'Yes.'), /^Please see a doctor[\s\S]*You can still ask me about your food/);
+  assert.match(await ask('Can I press overhead then?', rows, 'Yes.'), /^Please see a doctor[\s\S]*training that spares your shoulder/, 'their check-ins could not be read, so nobody knows about a hold');
   const food = await ask('What should I eat for dinner then?', rows, 'Have dal with rice. Turmeric calms your shoulder pain.');
-  assert.match(food, /dal[\s\S]*Please see a doctor about your shoulder before you train it again/);
+  assert.match(food, /dal[\s\S]*Your shoulder:\*\* leave out what hurts, and see a doctor/);
   assert.doesNotMatch(food, /Turmeric/);
   assert.equal(calls.length, 1);
   assert.match(systemPrompt(), /THEY HAVE PAIN IN THEIR SHOULDER NOW/);
@@ -3638,7 +3638,7 @@ test('after a bad day the coach offers a lighter session itself; the check-in ne
   for (const m of ['My knee hurts, should I do my workout today?', 'I have no time today, can I move my workout?']) {
     const b = await ask({}, m);
     const said = b.reply ?? b.error; // the fixed doctor reply goes out as the error text when it cannot be saved
-    assert.match(said, m.startsWith('My knee') ? /see a doctor/ : /^You have no free day left this week/, m);
+    assert.match(said, m.startsWith('My knee') ? /see a doctor/i : /^You have no free day left this week/, m);
     assert.doesNotMatch(said, /From your check-in/, m);
     assert.equal(b.change ?? null, null, m);
   }
@@ -5105,7 +5105,7 @@ test('claims: an effect on the body or a figure that nothing checked backs is cu
   fakeLlm(['Cold showers boost testosterone and speed up fat burning. They also improve circulation and reduce muscle soreness for hours.']);
   const b = await (await post({ message: 'Are cold showers after football useful?', threadId: THREAD })).json();
   assert.doesNotMatch(b.reply, /testosterone|circulation|fat burning/);
-  assert.match(b.reply, /^(?:This is what the Levlofit Handbook says about it:|I cannot back that one with a study)/);
+  assert.match(b.reply, /^\*\*Sleep, food and the right amount of training recover you[^]*A quick cold shower/);
 });
 
 const { urgentReply: urgentNow, shakyReply, skinReply } = await import('../_shared/red-flags.ts');

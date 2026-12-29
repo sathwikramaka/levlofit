@@ -56,6 +56,8 @@ export function withoutSessions(reply: string, message: string): string {
   return kept.length === parts.length && !TRAINS.test(message) ? reply : [...kept, LOCKED_LINE].join('\n\n');
 }
 
+/** In every answer of the coach about a sore joint (painCoach, painNext). Like DOCTOR_REPLY it marks the turn, so the next message is read with the pain in mind. */
+const PAIN_MARK = 'No study has tested these steps, and I cannot tell you what it is.';
 export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';
 const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Food tab, and I can plan your food and training around it.';
 
@@ -183,6 +185,8 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
 }
 
 // "What should I eat then?", "can I do light yoga instead?", "it started two days ago": still about the same problem.
+/** A turn about a health problem: the doctor line, or the coach's steps for a sore joint. */
+const sentAway = (reply: string) => reply.startsWith(DOCTOR_REPLY) || reply.includes(PAIN_MARK);
 const FOLLOW_UP = /\b(then|instead|still|anyway|it|that|this(?! (week|month|exercise|move|session|workout|plan|meal))|until|meanwhile|rest|started|since|ago|better|worse|light|easy|gentle|today|tomorrow|now|medicines?|home remed\w*)\b|\b(can|should|could|may|shall) i\b|\bwhat (should|can|do|could) i (do|eat|take|drink)\b/i;
 const THANKS = /^\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
 
@@ -218,7 +222,7 @@ export function healthFollowUp(message: string, rows: { role: string; content: s
   for (let i = 0; rows[i]?.role === 'assistant'; i += 2) {
     const asked = rows[i + 1]?.role === 'user' ? rows[i + 1].content : '';
     // An answer about food for later does not end it: "what can I eat now?" right after it is still about the illness.
-    if (!rows[i].content.startsWith(DOCTOR_REPLY)) { if (rows[i].content.includes(WELL_LINE)) continue; break; }
+    if (!sentAway(rows[i].content)) { if (rows[i].content.includes(WELL_LINE)) continue; break; }
     const t = healthTopic(asked, saved);
     // "That" is the meal of the last answer, or a food they named themselves; without either there is nothing to count.
     const foods = i > 0 ? [] : [...new Set((asked.match(FOOD_NAMED) ?? []).map((f) => f.toLowerCase()))];
@@ -269,7 +273,7 @@ export function painNow(message: string, rows: { role: string; content: string }
   if (THANKS.test(message) || PAIN_GONE.test(message)) return null;
   for (let i = 0; i < Math.min(rows.length, 20); i++) {
     if (rows[i].role === 'user' && PAIN_GONE.test(rows[i].content)) return null;
-    if (rows[i].role !== 'assistant' || !rows[i].content.startsWith(DOCTOR_REPLY) || rows[i + 1]?.role !== 'user') continue;
+    if (rows[i].role !== 'assistant' || !sentAway(rows[i].content) || rows[i + 1]?.role !== 'user') continue;
     if (healthTopic(rows[i + 1].content, saved)?.ask === 'doctor') return onlySore(rows[i + 1].content);
   }
   return null;
@@ -290,11 +294,57 @@ export function painAsk(message: string, pain: Pain): 'part' | 'train' | 'other'
   const t = message.replace(/[’‘]/g, "'"), eating = EATING.test(t) && !/\b(?:today'?s|my) (?:work ?-?out|session)\b.*\band\b/i.test(t);
   if (pain.area && !eating && /\b(?:training|work ?-?outs?|exercises?|session|moves?|something)\b[^.?!]{0,30}\b(?:spar(?:es?|ing)|without (?:using|loading|hurting|stressing)|around|eas(?:y|ier) on|saf(?:e|er) for)\b/i.test(t)) return 'train';
   if (LIMBS.find(([p]) => p === pain.part)![1].test(t) && !/\b(?:get|come|go|be|bounce) back\b/i.test(t) || ABOUT_PAIN.test(t)) return 'part';
+  if (!eating && pain.area && !TRAINING.test(t) && LOADS[pain.area].test(t)) return 'part'; // "can i still do lunges"
   if (eating || !TRAINING.test(t)) return 'other';
   return pain.area && LOADS[pain.area].test(t) ? 'part' : 'train';
 }
-export const painLine = (p: Pain) => `Please see a doctor about your ${p.part} before you train ${p.part === 'joints' ? 'them' : 'it'} again. I give no advice on the pain itself.`;
-export const painRule = (p: Pain) => `THEY HAVE PAIN IN THEIR ${p.part.toUpperCase()} NOW and were told to see a doctor. Answer only what they ask. Say nothing about the pain, its cause, foods or stretches for it, and name no exercise. The app adds the doctor line.`;
+export const painLine = (p: Pain) => `**Your ${p.part}:** leave out what hurts, and see a doctor or physiotherapist if it is not better after two easier weeks, or gets worse.`;
+// What to leave out and what usually still works, per joint: the moves the app itself sets aside or marks with care (swap.ts, session-table.ts).
+const AROUND: Record<Area, [string, string, string]> = {
+  knee: ['jumps, burpees, running and deep squats or lunges', 'sit down to a chair and stand up, only as deep as it does not hurt, or glute bridges', 'your upper body and core'],
+  ankle: ['jumps, burpees, running, lunges and step-ups', 'glute bridges and slow squats with both feet flat, if they do not hurt', 'your upper body and core'],
+  wrist: ['push-ups and dips on flat hands, and heavy presses', 'planks on your forearms, and light weights with a straight wrist', 'your legs and core'],
+  shoulder: ['overhead presses, dips and pull-ups', 'rows close to your body, and push-ups with your hands on a table, if they do not hurt', 'your legs and core'],
+  lowerBack: ['deadlifts, swings, barbell rows and heavy squats', 'short walks, glute bridges and lighter moves with your back supported', 'your chest, shoulders and arms, seated or lying'],
+};
+const SEE = '**See a doctor or physiotherapist** if it is not better after two easier weeks, hurts at rest or at night, gives way, or swells. **The same day** if you cannot put weight on it, or the pain is strong and growing. **Go to a hospital now** after a crack, or if anything looks out of shape, numb, cold or blue.';
+const PAIN_SOURCE = `*Source: Levlofit's own careful rule, in the Handbook chapter Aches, sprains and cramps. ${PAIN_MARK}*`;
+/** The coach's steps for a sore joint and nothing worse (onlySore): what to do, what to leave out, when to have it seen (owner decision 2026-12-29). */
+export function painCoach(p: Pain): string {
+  const a = p.area && AROUND[p.area], it = p.part === 'joints' ? 'them' : 'it';
+  return `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.
+
+- **Today:** stop the move that hurts. ${a ? `Leave out ${a[0]}.` : `Leave out everything that loads ${it}.`}
+- **Try instead:** ${a ? `${a[1]}. Less depth, less weight, about 3 seconds down.` : 'a version without pain: less range, less weight, about 3 seconds down.'}
+- **How much:** half your usual sets for a week or two. Then add a little each week, as long as the next morning feels normal.
+- **Still fine:** ${a ? a[2] : 'moves you do not feel there'}. Ask me for training that spares your ${p.part}.${p.part === 'back' ? '\n- **Pain that runs down a leg, a numb feeling, or trouble with your bladder:** no training, see a doctor today.' : ''}
+
+${SEE}
+
+If it makes you stop a session, choose pain as the reason. I then ask where it hurts, and your plan leaves those moves out until it is better.
+
+Does it hurt in one move only, or in daily life too?
+
+${PAIN_SOURCE}`;
+}
+/** What they ask next about the sore part itself. */
+export function painNext(message: string, p: Pain): string {
+  const t = message.toLowerCase(), a = p.area && AROUND[p.area], loads = p.area && LOADS[p.area].exec(t)?.[0];
+  const lead = /\b(?:ice|heat|hot|warm|massage\w*|balm|spray|cream|roll\w*)\b/.test(t) ? '**If cold, warmth or a gentle massage feels good, use it.** It can ease the feeling, but it does not repair anything. What helps is less load for a while.'
+    : /\brest\b/.test(t) ? '**Rest the move that hurts, not your whole body.** For most sore joints easy movement does more than days on the sofa.'
+    : /\bstretch\w*/.test(t) ? '**Move it gently, and do not stretch into the pain.** Only as far as it is comfortable.'
+    : /\b(?:how long|when)\b/.test(t) ? '**Give it a week or two of really doing less, then build up a little each week.** The next morning tells you: normal means go on, sore means one step back.'
+    : loads ? '**Only a version that does not hurt, and not today if you already feel it in the warm-up.** Less range, less weight, slowly down.' : '**Do less with it, not nothing.** Find the version without pain and halve the sets for a week or two.';
+  return `${lead}
+
+- **Leave out for now:** ${a ? a[0] : `every move you feel in your ${p.part}`}.
+- **Still fine:** ${a ? a[2] : 'the moves you do not feel there'}.
+
+${SEE}
+
+${PAIN_SOURCE}`;
+}
+export const painRule = (p: Pain) => `THEY HAVE PAIN IN THEIR ${p.part.toUpperCase()} NOW, and the app has told them what to leave out and when to see a doctor. Answer only what they ask. Say nothing about the pain, its cause, foods or stretches for it, and name no exercise. The app adds the line about the painful part.`;
 /** The AI's answer without a word on the painful part or a move that loads it; the doctor line is added by code. */
 export function withoutPain(reply: string, p: Pain): string {
   const name = p.part === 'back' ? /\b(?:your|lower|upper|the) back\b(?! (?:to|on|up|in)\b)|\bback pain\b/i : LIMBS.find(([x]) => x === p.part)![1];

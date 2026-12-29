@@ -141,7 +141,7 @@ test('no AI: everyday questions, in English and Hinglish, get the app\'s own ans
 
 test('near-misses: a word that changes the question, or a statement, is not given the answer to another one', async () => {
   for (const [who, say] of [
-    ['rohan', 'How much water should I drink on running days?'], ['rohan', 'Is whey protein safe with my kidney disease?'], ['rohan', 'Should I drink lemon water in the morning?'], ['rohan', 'Is it ok to eat curd at night?'],
+    ['rohan', 'How much water should I drink on running days?'], ['rohan', 'Is whey protein safe with my kidney disease?'], ['rohan', 'Is it ok to eat curd at night?'],
     ['rohan', 'Does green tea have caffeine?'], ['rohan', 'Should I eat fruit before bed?'], ['rohan', 'I like running before sunrise.'], ['rohan', 'Is whey ok with my thyroid tablets?'], ['rohan', 'Can my 14 year old son take whey?'],
     ['rohan', 'Can I lose belly fat with a hernia?'], ['rohan', 'How do I train for a marathon?'], ['rohan', 'Is honey safe for my baby?'],
     ['rohan', 'Why is my throat sore?'], ['rohan', 'How do I add weight to my body?'], ['rohan', 'Can I iron my gym clothes?'], ['rohan', 'My left arm hurts and is weaker'], ['rohan', 'I am always hungry and shaky'], ['rohan', 'Is my blood sugar too much?'], ['rohan', 'How much salt do I lose when I sweat in training?'],
@@ -645,7 +645,7 @@ test('practice run 2026-12-29: the answer fits the question and what the log sho
   assert.match((await ask('rohan', 'rest', 'Everything feels heavy since last week and my weights went down. What now?')).reply, /^Take an easier week/);
   assert.match((await ask('priya', 'rest', 'Light dumbbells and 25 reps, will that build anything?')).reply, /^Light and heavy weights both build muscle/);
   // A sore joint: the doctor line, and training that spares it. An illness: rest, and no session.
-  assert.match((await ask('dev', 'train', 'My knee is a bit sore again. Which exercises should I do today?')).reply, /see a doctor[^]*leave out every move that hurts your knee[^]*training that spares it/i);
+  assert.match((await ask('dev', 'train', 'My knee is a bit sore again. Which exercises should I do today?')).reply, /^\*\*Do not train through it[^]*Leave out jumps[^]*half your usual sets[^]*training that spares your knee[^]*See a doctor/);
   assert.match((await ask('rohan', 'train', 'I have a fever, what should I do in my workout today?')).reply, /see a doctor[^]*Rest today: do not train/i);
   // Which lift stands still is read from their sets, not asked back.
   const sets = PEOPLE.rohan.tables.set_logs, was = sets.data;
@@ -700,4 +700,26 @@ test('an open answer keeps to their kit, their joints, a short night and a saved
   const sugar = (t: Record<string, any>) => { t.dietary_profiles.data.health_conditions = ['diabetes']; t.generated_plans.data.input.conditions = ['diabetes']; };
   for (const q of ['ate too much at a wedding last night, what now?', 'kal shaadi me bahut kha liya, ab kya karu', 'going to a wedding tonight how to manage food']) assert.match((await say(sugar, q, 'One big meal does not undo your plan. Eat your planned meals today and go on with your next session as usual.')).reply, /With your diabetes:[^]*Do not skip the next meal/, q);
   assert.doesNotMatch((await say(() => {}, 'ate too much at a wedding last night, what now?', 'One big meal does not undo your plan. Go on as usual.')).reply, /diabetes/);
+});
+
+test('a sore joint is coached over the whole chat: what to do, what to leave out, when to see a doctor (owner decision 2026-12-29)', async () => {
+  const says = ['My knee hurts when I squat', 'should i put ice on it', 'can i still do lunges', 'Can I train chest today?', 'it still hurts, what should i do'];
+  const all = await play([{ id: 'x', who: 'rohan', today: 'train', says: says.map((say) => ({ say })) } as (typeof TALKS)[number]], async () => ({ raw: 'AI words.' }));
+  assert.deepEqual(all.map((p) => p.calls), [0, 0, 0, 0, 0]);
+  assert.match(all[0].reply, /half your usual sets[^]*upper body and core[^]*See a doctor or physiotherapist[^]*Go to a hospital now[^]*own careful rule/);
+  assert.match(all[1].reply, /^\*\*If cold, warmth/); assert.match(all[2].reply, /^\*\*Only a version that does not hurt/);
+  assert.match(all[3].reply, /chest that spare your knee[^]*see a doctor/); assert.match(all[4].reply, /Find the version without pain[^]*See a doctor/);
+  // Anything more than a sore joint, or a person a doctor holds, is never coached.
+  for (const say of ['My knee is swollen and hurts', 'Back pain and my leg feels numb', 'Sharp pain in my knee since I fell', 'My calf is swollen and painful']) assert.doesNotMatch((await ask('rohan', 'train', say)).reply, /half your usual sets/, say);
+  assert.doesNotMatch((await ask('farah', 'train', 'My knee hurts when I squat')).reply, /half your usual sets/);
+});
+
+test('an everyday coaching question: the engine decides from the Handbook, and their log speaks first', async () => {
+  const split = await ask('rohan', 'rest', 'which split is best ppl or full body');
+  assert.equal(split.calls, 0); assert.match(split.reply, /^(?:\*\*Your log|\*\*)[^]*\*Source: /);
+  // Nearest but not sure: the AI gets the decision, words it, and its mark becomes the source line.
+  let system = '';
+  const [near] = await play([{ id: 'x', who: 'rohan', today: 'rest', says: [{ say: 'my wife and i go to 3 weddings next week and i am in a cut' }] } as (typeof TALKS)[number]], async (a) => { system = JSON.stringify(a); return { raw: 'Enjoy the weddings. Fill half the plate with paneer and vegetables first, then take the sweet you like best. [C:wedding-festival]' }; });
+  assert.ok(near.calls > 0); assert.match(system, /COACH'S DECISION/); assert.match(near.reply, /weddings[^]*\*Source: /);
+  assert.doesNotMatch(near.reply, /\[C:/);
 });

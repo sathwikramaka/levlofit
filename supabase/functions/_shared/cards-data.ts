@@ -1,0 +1,748 @@
+// Coaching cards: what the coach decides on everyday topics the exact answers (common-answers.ts, real-life.ts) do not cover.
+// Each one is written from the Handbook passages named in `src`; cards.test.ts checks that every figure stands in one of them.
+// `ask`: how people say it, split by "|"; cards.ts matches a question to the nearest one.
+import type { Area } from './swap.ts';
+
+export type Card = {
+  id: string; ask: string; say: string; src: string[];
+  /** Studies behind it, as the Handbook names them. Without it the answer is our own coaching guidance. */ from?: string;
+  /** Hard work, a race or less food: not while the plan stays light, on a hold or with a saved condition. */ hard?: true;
+  /** Joints it loads: with one of these noted, the card is not given. */ loads?: Area[];
+  /** With one of these conditions it is a question for their doctor. */ not?: string[];
+};
+
+const ISSN = 'International Society of Sports Nutrition';
+const ALL: Area[] = ['knee', 'ankle', 'wrist', 'shoulder', 'lowerBack'];
+
+export const CARDS: Card[] = [
+  // ---- starting and the gym ----
+  { id: 'first-gym-day', ask: 'first day at the gym what should i do|joined a gym today how do i start|new to gym where to begin|gym ka pehla din kya karu|i am a complete beginner how to start gym|never been to a gym before what to do first',
+    say: `**Do one short, light session and leave with energy to spare.** The first weeks are for learning the moves and keeping your days.
+
+- **Open today's session** in the app before you go in, so you always know the next move.
+- **Start light:** machines and dumbbells first. Stop each set while the reps still look the same.
+- **Go at a quiet hour,** mid-morning or early afternoon, if you can.
+- **Fix two days a week** you can surely keep. Add a third in week 3 if the first two felt easy.
+
+Which two days can you keep even in a bad week?`, src: ['gym-first-weeks:b04', 'start-here:b11', 'technique:b06'] },
+  { id: 'gym-nerves', ask: 'i feel shy in the gym everyone is looking at me|gym anxiety|scared to go to the gym|embarrassed to lift light weights in front of others|people judge me at the gym|i feel i do not belong in the gym|gym me sharam aati hai',
+    say: `**Almost nobody is watching you: people look at their own sets and their phones.** The nerves are normal, and they fade by the fourth or fifth visit.
+
+- **Go at a quiet hour:** mid-morning or early afternoon is calmer than 6 to 8 pm.
+- **Arrive with a plan.** Open today's session, so you never stand there wondering what is next.
+- **Start with what you know,** machines and dumbbells first.
+- **Keep going back.** Comfort comes from repetition, not from waiting until you feel ready.
+
+When is your gym quietest?`, src: ['gym-first-weeks:b03', 'gym-first-weeks:b04'] },
+  { id: 'learn-lift', ask: 'how do i learn a new exercise on my own|can i learn lifts without a trainer|do i need a personal trainer|how to know if my form is correct|how to check my form alone|is a trainer necessary',
+    say: `**You can learn most lifts without a trainer.** Learn them light, film yourself, and fix one thing at a time.
+
+1. **Watch** the move in the app's exercise library, from the front and the side.
+2. **Practise light:** an empty bar, light dumbbells or your own body weight.
+3. **Film one set from the side.** What you feel and what you do are often different.
+4. **Compare and fix one thing.** Add weight only when every rep has the same speed and shape.
+
+**Get a coach for one session** if a lift hurts, or stays wrong after a few weeks. Which lift are you learning now?`, src: ['gym-first-weeks:b08', 'gym-first-weeks:b09', 'technique:b08'] },
+  { id: 'bad-session', ask: 'today my workout was terrible i was so weak|had a bad session everything felt heavy|weights felt heavier than last week|i lost strength today why|worst workout ever what went wrong|could not lift my usual weight today',
+    say: `**One weak session means little.** Poor sleep, an empty or heavy stomach, stress or simply a bad day are enough, and it happens to strong lifters too.
+
+- **Log it honestly** and go home. Do not repeat the session tomorrow to make up for it.
+- **Next time:** same weights as planned. Only then judge.
+- **Look for a cause** when sessions stay poor for two weeks or more: first sleep, then food, then stress.
+- **If several lifts fall together for more than a week,** do one set fewer on each move for a week.
+
+How did you sleep and eat the day before?`, src: ['gym-first-weeks:b16', 'recovery:b25', 'recovery:b26', 'deload-week:b18'] },
+  { id: 'comeback', ask: 'coming back to gym after a long break how much weight|restart gym after 2 months|i stopped training for months how to start again|gym after a gap of one year|back after a break should i lift the same weights|bahut time baad gym start kar raha hu',
+    say: `**Start lighter than you left, and it comes back faster than you built it.** The weight depends on how long you were away:
+
+- **Up to 2 weeks:** carry on where you left off.
+- **2 to 4 weeks:** about 10% less weight.
+- **4 weeks to 6 months:** about 30% less.
+- **More than 6 months:** about half.
+
+After more than 2 weeks away, also do one set less for each move in the first week. After that week do all your sets again, and add weight when every set reaches the top of its reps. The session screen fills in the lighter weights for you. Expect to be sore, because the work feels new.
+
+How long were you away?`, src: ['breaks-and-illness:b07', 'breaks-and-illness:b08', 'breaks-and-illness:b21'] },
+  { id: 'after-fever', ask: 'i had fever last week when can i go back to gym|gym after viral fever|recovered from flu can i train|after being ill how to restart training|fever gone yesterday can i work out today', hard: true,
+    say: `**Wait until the fever has been gone for at least a day and normal life feels normal.** Then come back in steps, not at full weight.
+
+1. **A walk first.** See how you feel that evening and the next morning.
+2. **One light session:** half the sets, easy weights.
+3. **Then your plan again.** After more than 2 weeks off, start with about 10% less weight.
+
+**See a doctor before you train** if you had dengue or typhoid, were in hospital, or were in bed for more than a week. The same if you feel chest pain, a racing heart or unusual breathlessness.
+
+How many days has the fever been gone?`, src: ['breaks-and-illness:b14', 'breaks-and-illness:b15', 'breaks-and-illness:b07', 'breaks-and-illness:b12'] },
+  { id: 'missed-week', ask: 'i missed the whole week of training|missed my workouts this week should i do double|did not train for a week am i back to zero|skipped gym all week how to make up|one week no gym will i lose muscle',
+    say: `**Carry on where you left off; nothing is lost.** After up to 2 weeks away you need no lighter start.
+
+- **Do your next planned session** with your usual weights.
+- **Do not double up** or squeeze missed sessions in. That only adds soreness.
+- **Decide what a small week looks like for you:** one or two short sessions are far better than none.
+
+What got in the way last week? If it comes back, we plan around it.`, src: ['breaks-and-illness:b07', 'breaks-and-illness:b08', 'breaks-and-illness:b19', 'goal-setting:b18'] },
+  // ---- the plan ----
+  { id: 'which-split', ask: 'full body or push pull legs which is better|bro split vs full body|what is the best workout split|should i do upper lower split|is training one muscle a day good|ppl or full body for beginner|chest monday back tuesday is it ok',
+    say: `**Pick the split that fits the days you can really train.** With the same number of hard sets, full body and splits built the same strength and muscle in 14 studies.
+
+- **2 or 3 days:** full body each time.
+- **4 days:** upper and lower, or full body.
+- **5 or 6 days:** push, pull, legs, or upper and lower plus one full-body day.
+- **One muscle a day** is not wrong, but the last sets of a 20-set chest day add little.
+
+For strength, train each main lift about twice a week. Your plan already sets the split from your days. How many days are sure in a normal week?`, src: ['training-splits:b03', 'training-splits:b15', 'training-splits:b10', 'training-splits:b17'], from: 'a meta-analysis of 14 studies on training splits' },
+  { id: 'how-many-days', ask: 'how many days a week should i train|is 3 days a week enough|is 6 days gym too much|how often should i go to the gym|can i build muscle with 2 days a week|kitne din gym jana chahiye|does going 5 days give more muscle than 3',
+    say: `**Two or three days are enough to grow and get stronger.** The number of days matters less than the hard sets you do in the week.
+
+- **New to lifting:** full body on 2 or 3 days, for about 3 months.
+- **Later:** 4 or more days help only if they let you do your sets better.
+- **For each muscle:** about 4 hard sets a week already build it, and 10 or more give more growth.
+- **More than 20** is rarely needed.
+
+Choose the number you can keep in a bad week, and set your days in Your plan. How many is that for you?`, src: ['choosing-a-programme:b05', 'choosing-a-programme:b09', 'choosing-a-programme:b53', 'training-splits:b17'], from: 'American College of Sports Medicine, 2026' },
+  { id: 'add-weight', ask: 'when should i increase the weight|how do i know i am ready for heavier dumbbells|how fast should i add weight|when to go up in weight|progressive overload how to do it|weight kab badhana chahiye|same weight every week should i lift heavier', hard: true,
+    say: `**Add weight when every set reaches the top of its reps with clean form.** Not before, and not by the calendar.
+
+1. **Keep the weight** and add reps until all sets are at the top of the range.
+2. **Then take the smallest step** you have. Your reps drop back to the bottom, and that is right.
+3. **Fill the range again,** and repeat.
+
+**Fix first, before you add:** reps that change speed or shape, a shorter range, or pain in a joint. Your session shows the next weight once you log your sets. Which lift are you unsure about?`, src: ['progressive-overload:b16', 'progressive-overload:b20', 'progressive-overload:b23', 'technique:b08'], from: 'two 8-week trials of adding weight or reps, and Levlofit\'s own coaching guidance' },
+  { id: 'big-jumps', ask: 'my gym has no small plates the jump is too big|next dumbbell is too heavy|dumbbells go up in 5 kg steps|cannot move from 10 kg to 12 kg|weight jump too big what to do|only have one pair of dumbbells how to progress|my dumbbells are too light now', hard: true,
+    say: `**Go past the top of your reps first, then make the jump.** A 5 kg step is small on a squat and huge on a lateral raise.
+
+- **Add reps** until you are comfortably past the top of your range, then take the heavier weight.
+- **Or move one set at a time:** first set heavier, the others as before, over several sessions.
+- **No heavier weight at all?** More reps count as progress too. Slow down on the way, use the full range, and end sets with 1 to 3 reps left.
+
+Which move is stuck, and what weights do you have?`, src: ['progressive-overload:b23', 'progressive-overload:b24', 'progressive-overload:b21', 'choosing-a-programme:b46', 'choosing-a-programme:b50'] },
+  { id: 'exercise-order', ask: 'does the order of exercises matter|which exercise should i do first|should i start with big lifts or small|abs at the start or end of workout|isolation before compound',
+    say: `**Do first what you most want to get stronger at.** Strength grew more for exercises done early in a session; for muscle size the order made no difference.
+
+- **First:** your heaviest, most technical lift, while you are fresh.
+- **Then:** the second lift and the smaller moves.
+- **Jumps, sprints and fast lifts** come before all of it.
+- **Long or hard cardio:** after the weights, or on another day.
+
+Your session is already in this order. If a machine is taken, do the next move and come back.`, src: ['push-sessions:b05', 'push-sessions:b08', 'power-and-speed:b07', 'heart-rate-calories:b16'], from: 'American College of Sports Medicine, 2026' },
+  { id: 'change-exercises', ask: 'how often should i change my exercises|same exercises every week is it bad|bored doing the same workout should i change the routine|when to change workout plan|is it time to switch my program|do i need variety in training',
+    say: `**Keep an exercise as long as it still improves.** Your muscles do not need surprise, and a new move resets the numbers you measure by.
+
+**Good reasons to change one:**
+- it hurts a joint
+- you do not have the equipment
+- no new best in about six sessions, although sleep and food are fine
+- you really dislike it and would skip it
+
+Stay on the whole plan for at least 3 months before you judge it. Swap one move at a time: tell me which, and I look for one that trains the same muscles.`, src: ['push-variation:b08', 'push-variation:b07', 'choosing-a-programme:b44', 'choosing-a-programme:b54', 'push-variation:b10'], from: 'American College of Sports Medicine, 2026' },
+  { id: 'programme-check', ask: 'my friend gave me a workout plan is it good|is this youtube program good|how to know if a workout program is good|trainer gave me a plan should i follow it|found a workout plan online should i do it|is this routine ok',
+    say: `**Check five things; if most are a yes, it is a good plan.** The name does not matter.
+
+- Does it train every big muscle group each week?
+- Does it say when to add weight, reps or sets?
+- Are there about 10 hard sets a week for a muscle, not more than 20?
+- Does it fit the days and time you really have?
+- Is there some cardio, and rest?
+
+A long list of random exercises with no rule for progress: leave it. And do not mix two plans. Send me the moves and sets, and I compare them with yours.`, src: ['choosing-a-programme:b53', 'choosing-a-programme:b54'] },
+  { id: 'lagging-muscle', ask: 'my chest is not growing|how to bring up a weak muscle|calves not growing at all|my arms are lagging behind|one muscle is behind the others|biceps are small compared to the rest|back is weak compared to chest', hard: true,
+    say: `**Give that muscle a few more hard sets a week, and take them from a muscle you are happy with.** That is the one lever with good evidence behind it.
+
+- **Trade, do not only add.** Extra sets cost recovery.
+- **Do it first** in the session, so it gets your best effort.
+- **End the sets hard:** 1 to 3 good reps left, through the full range.
+- **Judge it by your log,** not the mirror. A few weeks show in your numbers, not yet in a photo.
+
+Shape and limb length do not change with training. Which muscle is it, and how many sets a week does it get now?`, src: ['lagging-muscles:b06', 'lagging-muscles:b07', 'lagging-muscles:b09', 'lagging-muscles:b15', 'lagging-muscles:b04', 'choosing-a-programme:b49'], from: 'research on weekly sets and muscle growth' },
+  { id: 'grip', ask: 'my grip fails before my back in deadlift|how to improve grip strength|hands slip on the bar|grip gives up on rows|should i use lifting straps|forearms tired before back', hard: true, loads: ['wrist'],
+    say: `**Your grip should not decide how heavy you train your back.** Fix it in this order:
+
+1. **Chalk.** Dry hands hold far better; liquid chalk is allowed in more gyms.
+2. **Hold the bar low,** in the fingers near the palm crease.
+3. **Hook or mixed grip** for your heavy deadlift sets.
+4. **Straps** for the heaviest pulling sets only, so your grip still trains on the rest.
+
+To make it stronger, hang from a bar and carry heavy dumbbells at the end of a session. Which lift does it stop you on?`, src: ['gym-first-weeks:b24', 'gym-first-weeks:b25', 'conditioning:b17', 'baseline-tests:b08'] },
+  { id: 'overtraining', ask: 'am i overtraining|signs of overtraining|i feel tired all the time from training too much|training too much how to know|body feels exhausted since weeks of gym|need a rest week',
+    say: `**Look for a pattern, not one bad day.** These together, for more than a week, mean you do more than you recover from:
+
+- several different lifts are falling
+- normal warm-up weights feel heavy
+- joints ache longer, week after week
+- you sleep badly although you are tired
+
+**Then:** one set fewer on each move for a week, stop each set well short of hard, keep the same exercises, and eat normally. That is a lighter week, not a stop.
+
+If tiredness stays for weeks after real rest, or you lose weight without trying, see a doctor. Which of the four do you notice?`, src: ['deload-week:b12', 'deload-week:b18', 'deload-week:b26', 'recovery:b30'], from: 'an expert panel of strength coaches; these signs are practice, not proof' },
+  { id: 'rest-days', ask: 'how many rest days do i need|is it ok to train every day|can i go to gym 7 days a week|what should i do on rest days|do i need rest days|should i lie in bed on rest day|rest day me kya karna chahiye',
+    say: `**Leave about a day between hard sessions for the same muscle, and take at least one easy day a week.** No study gives one right number of rest days.
+
+- **On a rest day:** walk, do chores, stretch if you like it. You need not lie still.
+- **Keep it easier than a training day.** A "light" day that turns hard is a training day.
+- **Eat your normal protein** on rest days too.
+- **Want to move every day?** Fine: lift on your plan's days and walk on the others.
+
+How many days do you train now?`, src: ['push-sessions:b23', 'recovery:b20', 'recovery-myths:b07', 'body-weight:b03'], from: 'American College of Sports Medicine' },
+  { id: 'same-muscle-daily', ask: 'can i train biceps every day|abs every day is it good|can i do chest daily|train the same muscle every day for faster growth|how often should i train abs|can i do push ups daily to grow chest', hard: true,
+    say: `**Every day is not better: the hard sets of the whole week count.** Split over two or three days they build the same, and you can do them better.
+
+- **Plan** two or three days a week for that muscle, with a day in between.
+- **About 10 hard sets a week** is a good goal. Fewer still build muscle.
+- **A set counts** when only a few good reps are left at the end.
+- **Abs** follow the same rule, and training them does not take the fat off them.
+
+Which muscle do you want to bring up?`, src: ['choosing-a-programme:b09', 'push-sessions:b20', 'push-sessions:b23', 'muscle-toolkit:b06', 'v-taper:b10', 'body-worries:b03'], from: 'American College of Sports Medicine, 2026' },
+  { id: 'train-sore', ask: 'can i train when i am sore|legs are sore should i still do squats|muscles paining from yesterday workout go to gym or rest|still sore from two days ago train again|sore body gym jau ya nahi', hard: true,
+    say: `**Yes, if you move normally.** Soreness means the work was new; it does not say the muscle is damaged or the session was good.
+
+- **A little sore:** warm up well and train as planned. It usually eases as you move.
+- **It changes how you move:** less weight, full range.
+- **So sore that stairs are hard:** train another part of the body, or walk.
+
+It peaks after one to three days and is gone within a week. **Stop and get help fast** if the urine turns dark like cola or tea, or an arm or leg swells. Where are you sore?`, src: ['muscle-soreness:b04', 'muscle-soreness:b17', 'muscle-soreness:b21', 'gym-first-weeks:b22'], from: 'research on muscle soreness' },
+  { id: 'cool-down', ask: 'do i need to cool down after workout|what to do after the last set|is it bad to stop suddenly after training|cool down stretches necessary',
+    say: `**You need no long routine: walk easily for a few minutes until your breath is calm.** Nothing shows that a cool-down makes you recover faster.
+
+- **After hard cardio** walk about 3 minutes and do not stop dead.
+- **Stretching:** only if you enjoy it. It does little for soreness.
+- **What really helps:** your next meal with protein, water, and enough sleep.
+
+Do you feel dizzy when you stop? Tell me, because then we look at that first.`, src: ['conditioning:b22', 'muscle-soreness:b10', 'recovery-tools:b15', 'muscle-soreness:b23'] },
+  { id: 'range', ask: 'half reps or full reps|partial reps vs full range of motion|do i need to go all the way down|is full range of motion important|quarter squats are ok', loads: ['knee', 'lowerBack', 'shoulder'],
+    say: `**Full range is your default.** Strength grew better with it, and a set with more weight but half the movement is not progress.
+
+- **Lower the weight** until you can use the whole range you control, without pain.
+- **If you use partial reps, use the stretched half:** in 8 studies, work at long muscle lengths grew more than work at short ones.
+- **A quarter squat** cuts out that stretched part.
+- **Decide before the set.** Half reps because the weight is too heavy are still a mistake.
+
+Which lift do you mean?`, src: ['leg-sessions:b13', 'leg-sessions:b15', 'leg-sessions:b17'], from: 'American College of Sports Medicine, 2026, and a review of 8 studies on muscle length' },
+  { id: 'drop-sets', ask: 'are drop sets good for muscle|should i do drop sets|what about rest pause and drop sets|do advanced techniques build more muscle|giant sets for growth', hard: true,
+    say: `**Drop sets save time, but they do not build more muscle.** In six small studies they grew the same as normal sets, some in a half to a third of the time.
+
+- **Use them** when you are short of time, on the last set of a machine or a small muscle.
+- **Not** on squats, deadlifts or heavy free weights.
+- **New to lifting:** leave them out. Clean normal sets give you all you need.
+
+Is time your problem? Then tell me how many minutes you have.`, src: ['muscle-toolkit:b09', 'muscle-toolkit:b10'], from: 'a meta-analysis of six studies on drop sets' },
+  { id: 'test-max', ask: 'how do i find my one rep max|should i test my max|when to test 1rm|how to try a new personal record|how to prepare for a max lift|trying a pr next month', hard: true, loads: ALL,
+    say: `**Work out your best from a heavy set of 3 to 5 reps; you do not need a true single.** New to lifting? Then wait some months.
+
+**For a real test day:**
+1. **Three to four weeks before:** a third to half fewer sets, weights stay heavy.
+2. **7 to 10 days before:** the last heavy single.
+3. **The last week:** only a few light sets.
+
+**On the day:** warm up in small steps, use safety bars or a person who can help, and stop before your form breaks. Never test alone. Which lift is it?`, src: ['fitness-benchmarks:b06', 'fitness-benchmarks:b04', 'periodization:b13', 'choosing-a-programme:b12'] },
+  { id: 'am-i-strong', ask: 'is my bench press good for my weight|how strong should i be|what is a good squat for my body weight|am i strong for my age|strength standards|how many pull ups is good|how many push ups should a man do', hard: true,
+    say: `**Compare yourself first with your own last test.** As a goal, these are our coaching marks for healthy adults under about 40 (men / women):
+
+| | Solid | Strong |
+|---|---|---|
+| Squat, times body weight | 1.25 / 1.0 | 1.75 / 1.25 |
+| Bench press | 1.0 / 0.6 | 1.25 / 0.8 |
+| Deadlift | 1.5 / 1.25 | 2.0 / 1.5 |
+| Strict pull-ups | 8 / 3 | 15 / 8 |
+| Push-ups | 30 / 15 | 50 / 30 |
+
+They are not research norms. Most people need long, steady training for "solid". What are your numbers now?`, src: ['fitness-benchmarks:b08', 'fitness-benchmarks:b09'] },
+  { id: 'track-what', ask: 'how do i know if my training is working|how to track progress properly|what should i track|signs that my workout plan is working|not seeing results how to measure|how to measure progress in gym',
+    say: `**Your training log tells you first: more reps or weight than a month ago means it works.** Four things are plenty:
+
+- **Your log:** reps at the same weight. It has the least error.
+- **Weight:** the average of seven mornings, compared week to week.
+- **Waist:** every four weeks, same spot, before eating. A change of 1 to 2 cm is still no change.
+- **Photos:** monthly, same light and place. Compare every three to six months.
+
+Change something only when no lift has moved in three to four weeks, or your weight goes the wrong way for three weeks. Shall we look at your lifts now?`, src: ['why-track:b13', 'why-track:b14', 'building-a-week:b10', 'body-measurements:b06', 'progress-photos:b10', 'body-weight:b03'] },
+  // ---- bodyweight and skills ----
+  { id: 'first-pullup', ask: 'how do i get my first pull up|cannot do a single pull up|how to do pull ups when i cant do one|zero pull ups how to progress|pull up ek bhi nahi hota', hard: true, loads: ['shoulder', 'wrist'],
+    say: `**Build it with rows and slow lowering, two or three days a week.** Go up one step only when the last one is under control.
+
+1. **Inverted rows** under a sturdy bar or table that surely holds you.
+2. **Negatives:** step up so your chin is over the bar, then come down as slowly as you can.
+3. **Assisted pull-ups** with a band or a machine, with less and less help.
+4. **One full pull-up** from a dead hang, without swinging.
+
+Stop each set with 1 to 3 clean reps left. If you carry extra weight, losing some makes it easier. How long can you hang from a bar now?`, src: ['calisthenics-ladders:b10', 'calisthenics-ladders:b09', 'calisthenics-ladders:b07', 'home-training-guide:b12', 'baseline-tests:b08', 'choosing-a-programme:b49'] },
+  { id: 'first-pushup', ask: 'i cannot do a single push up|how to do my first push up|push ups are too hard for me|how to progress to a full push up|knee push ups to normal push ups', loads: ['shoulder', 'wrist'],
+    say: `**Start with your hands on something high, not on the floor.** A push-up on the knees puts about 53% of your weight on your hands, a normal one about 66%.
+
+1. **Hands on a wall or table,** body straight, chest close to it. 2 or 3 sets, with 2 to 3 clean reps left.
+2. **Lower the support** when all sets feel easy: table, then chair, then a step.
+3. **Then the floor.** One clean push-up is worth more than ten with sagging hips.
+
+Do it two or three days a week and write down the height and the reps. What is the lowest height where five still look clean?`, src: ['calisthenics-ladders:b04', 'calisthenics-ladders:b10', 'calisthenics-ladders:b07', 'calisthenics-ladders:b09'], from: 'a small study of push-up loads, and Levlofit\'s own coaching guidance' },
+  { id: 'skills', ask: 'how to learn muscle up|how to do a handstand|front lever progression|how to learn planche|when can i do a muscle up|pistol squat how to learn|calisthenics skills order', hard: true, loads: ALL,
+    say: `**Own the base first; each skill waits for the strength under it.** No study shows how long it takes.
+
+- **Muscle-up:** first 5 to 10 strict pull-ups that are easy to repeat, then dips on parallel bars, then the turn over the bar.
+- **Handstand:** push-ups, then pike push-ups, then a hold against a wall.
+- **Front lever:** strict pull-ups and hollow holds, then the tuck position.
+- **Planche:** clean push-ups and dips, then the lean-forward push-up.
+- **Pistol squat:** slow split squats, then with support.
+
+Wrists, elbows and shoulders take a lot here, so build up slowly and stop if something hurts. Which one do you want, and how many strict pull-ups do you have?`, src: ['calisthenics-ladders:b17', 'calisthenics-ladders:b14', 'calisthenics-ladders:b16'] },
+  { id: 'home-progress', ask: 'can i build muscle at home without equipment|home workout enough to build muscle|only bodyweight training will i grow|how to make bodyweight exercises harder|no gym only home can i get a good body|ghar pe body ban sakti hai kya', hard: true,
+    say: `**Yes, when the sets end close to your limit.** In 18 young men, push-ups to the limit built as much chest and arm muscle in 8 weeks as a light bench press.
+
+- **Effort first:** 2 to 3 clean reps left as a beginner, later 1 to 2.
+- **Too easy?** Do not only add reps. Change the position: hands lower, feet higher, one leg.
+- **Pulling is the gap.** A doorway bar or a band fixes it. Rows under a sturdy table work if it surely holds you.
+- **Write down** the version and the reps, so you see progress.
+
+What do you have at home: a bar, a band, a heavy bag?`, src: ['home-training-guide:b04', 'home-training-guide:b12', 'home-training-guide:b08', 'calisthenics-ladders:b06', 'calisthenics-ladders:b10'], from: 'a trial of push-ups and bench press in 18 men' },
+  // ---- running and cardio ----
+  { id: 'race-plan', ask: 'how to train for 10k|how to train for a 5k|preparing for a half marathon|i want to run a marathon how to start|how many weeks to train for 10 km|half marathon training plan|running plan for first race', hard: true, loads: ['knee', 'ankle'],
+    say: `**Give yourself the weeks, and keep most of the running easy.** From our coaching practice:
+
+| Goal | Weeks | What matters |
+|---|---|---|
+| First 5 km, from walking | 8 to 10 | 1 minute run, 2 minutes walk, on 3 days |
+| 10 km | 10 to 12 | easy runs, a long run up to about 15 km |
+| Half marathon | 12 to 16 | easy runs, a long run up to 18 to 20 km |
+| Marathon | 16 to 20 | a long run up to 30 to 35 km |
+
+- **At most one hard run a week;** on the others you can talk.
+- **Longest run:** at most about 10% longer than your longest of the past month.
+- **Keep two strength sessions a week.** They made runners more economical.
+
+When is the race, and how far did you run last week?`, src: ['endurance-training:b23', 'endurance-training:b17', 'endurance-training:b05', 'endurance-training:b19', 'running-guide:b17'], from: 'studies in runners, and Levlofit\'s own coaching guidance' },
+  { id: 'taper', ask: 'race is next week how should i train|last week before marathon what to do|how to taper before a race|should i run the day before the race|two weeks to my half marathon', hard: true,
+    say: `**Run less, but keep a little of your faster running.** The best taper in studies lasted about two weeks, with 41 to 60% less distance and the same pace.
+
+- **Two weeks out:** cut your distance, keep the number of runs.
+- **Last days:** short and easy, with a few quick minutes, so you arrive fresh.
+- **Leg training:** light, or none, in the last days.
+- **Nothing new** on race day: food, drinks and shoes you know.
+
+When is your race, and how far is it?`, src: ['endurance-training:b25', 'endurance-training:b26', 'nutrient-timing:b25'], from: 'a meta-analysis of tapering in competitive athletes' },
+  { id: 'intervals', ask: 'what is a good interval workout|how to increase vo2 max|hiit or steady cardio which is better|how often should i do hiit|interval training for stamina|how to improve stamina fast', hard: true, loads: ['knee', 'ankle'],
+    say: `**Easy work builds the base, and one interval session a week lifts the top.** Intervals raised the body's maximum oxygen use a little more than steady training.
+
+- **First:** a few weeks of easy running, cycling or fast walking.
+- **Then once a week:** 4 rounds of 4 minutes hard, with 3 minutes easy between.
+- **Or shorter:** 30 seconds hard, 30 seconds easy, 10 rounds to start.
+- **All other cardio easy:** you can talk in full sentences.
+
+Stop at once with chest pain, dizziness or unusual breathlessness. Which cardio do you like best?`, src: ['endurance-training:b10', 'endurance-training:b12', 'endurance-training:b13', 'endurance-training:b32'], from: 'a meta-analysis of interval training' },
+  { id: 'zone-2', ask: 'what is zone 2 cardio|should i do zone 2|is zone 2 the best cardio|what heart rate for fat burning zone|which heart rate zone should i train in|slow cardio vs fast cardio for fat',
+    say: `**Zone 2 is easy cardio at which you can still talk in full sentences.** It is useful because you can do a lot of it, not because it is magic.
+
+- **Little time?** Harder work improves fitness more.
+- **The "fat-burning zone"** is about the share of fat in that hour. Fat loss follows your food and movement over weeks.
+- **No watch needed:** if you can only say a few words, you are above it.
+- **A rough maximum heart rate** is 208 minus 0.7 times your age, and it can be 10 beats off either way.
+
+Pick the cardio you will still do in two months. How much do you do now?`, src: ['endurance-training:b07', 'heart-rate-calories:b03', 'heart-rate-calories:b04', 'heart-rate-calories:b09'], from: 'a 2025 review of zone 2 training' },
+  { id: 'shin-sore-shoes', ask: 'how to avoid running injuries|how much should i increase my running distance|10 percent rule running|weekly mileage increase how much|run longer without injury', hard: true, loads: ['knee', 'ankle'],
+    say: `**Watch your longest single run most.** In 5,205 runners, injuries rose when one run was more than 10% longer than the longest of the last 30 days. The weekly total showed no such link.
+
+- **Change one thing at a time:** distance, number of runs or speed.
+- **Keep most runs easy,** and one fast run a week at most.
+- **Shoes:** the pair that feels comfortable from the first step. Price was not tested.
+- **Take knee and shin pain seriously early:** ease off at once, and have it checked if it stays.
+
+No increase is proven safe. How long was your longest run this month?`, src: ['running-guide:b11', 'running-guide:b14', 'running-guide:b20', 'running-guide:b05'], from: 'a study of 5,205 runners' },
+  { id: 'jump-higher', ask: 'how to jump higher|increase my vertical jump|exercises for basketball jump|how to improve explosive power|plyometrics for beginners|how to sprint faster|become faster at running short distance|how to get faster for football', hard: true, loads: ALL,
+    say: `**Get stronger, then train jumps and sprints fresh, in short sets.** The largest jump gains came from plans of more than 10 weeks with different kinds of jumps.
+
+- **Learn to land first:** soft, knees in line with your feet.
+- **Twice a week, before the weights:** 4 sets of 3 box jumps or squat jumps, 2 minutes' rest.
+- **For speed:** 6 sprints of 20 metres, with a full rest between them.
+- **Stop a set** as soon as it gets slower. Tired jumps train nothing.
+- **Keep your squats and hinges.** Strength is under all of it.
+
+Start with few jumps, and stop if a joint or tendon hurts. Which sport is it for?`, src: ['power-and-speed:b04', 'power-and-speed:b09', 'power-and-speed:b22', 'power-and-speed:b07', 'athletic-power:b09'], from: 'a meta-analysis of 56 studies on jump training' },
+  { id: 'boxing-home', ask: 'how to start boxing at home|can i learn boxing without a coach|shadow boxing workout|heavy bag routine for beginners|boxing training alone', hard: true, loads: ['wrist', 'shoulder'],
+    say: `**Yes, the solo part: footwork, shadowboxing, rope and bag.** Sparring and partner drills need a coach in the room.
+
+- **Three rounds** of three minutes, one minute rest between them. Shorter day: fewer rounds.
+- **Round 1:** footwork and guard. **Round 2:** simple punches in the air. **Round 3:** the rope or the bag.
+- **On the bag:** wrap your hands, wear gloves, and build up how hard you hit.
+- **Keep about two strength sessions** a week beside it.
+
+Stop if your wrists, knuckles or shoulders hurt. Do you have a bag or a rope?`, src: ['boxing-solo:b01', 'boxing-solo:b03', 'boxing-solo:b06', 'boxing-solo:b07', 'boxing-solo:b09'] },
+  { id: 'kettlebell-swing', ask: 'how to do kettlebell swings correctly|kettlebell swing form|is kettlebell enough for full body|what can i do with one kettlebell|kettlebell workout for beginners', hard: true, loads: ['lowerBack', 'shoulder', 'wrist'],
+    say: `**Learn the swing last: hinge first, then the kettlebell deadlift, then the swing.** One bell can train the whole body.
+
+1. **Hinge:** hips back, back flat, bell between the forearms.
+2. **Snap:** drive the hips forward hard, glutes tight.
+3. **Float:** the arms only guide; the bell rises to chest height.
+4. **Return:** let it fall, and hinge again.
+
+**Until that is clean:** goblet squats 3 x 8, kettlebell deadlifts 3 x 10, rows 3 x 8 each arm. Go up one bell at a time: the few injuries on record followed a jump in weight. What bell do you have?`, src: ['kettlebells:b05', 'kettlebells:b06', 'kettlebells:b03', 'kettlebells:b09'], from: 'a small office trial and a review of 99 publications' },
+  { id: 'crossfit-circuits', ask: 'is tabata good for fat loss|what is amrap and emom|are circuits better than weights|20 minute conditioning workout|is a circuit workout enough', hard: true, loads: ALL,
+    say: `**Circuits are a good way to arrange work, not a magic one.** They sit on top of strength and easy cardio; they do not replace them.
+
+- **AMRAP:** as many rounds as possible in a set time. **EMOM:** a set at the start of every minute, rest for what is left.
+- **Start slower than you think,** so your last round looks like your first.
+- **Choose moves you still do well when tired.** Heavy, technical lifts stay out of it.
+- **Tabata:** the original study had seven people at an effort far above most gym versions. Treat it as a hard interval session.
+
+For fat loss your food decides more than the format. How many minutes do you have?`, src: ['conditioning:b04', 'conditioning:b07', 'conditioning:b09', 'conditioning:b24', 'conditioning:b06', 'heart-rate-calories:b09'], from: 'the original Tabata study, and Levlofit\'s own coaching guidance' },
+  { id: 'cricket-sport', ask: 'gym training for cricket|how should a football player train in gym|gym for badminton players|strength training for kabaddi|training for my sport along with gym|fitness for cricket fast bowler', hard: true, loads: ALL,
+    say: `**Two strength sessions a week, then short sprints like in your game.** Keep the hard ones away from match day.
+
+- **Strength first:** squat, hinge, push, pull. Stronger athletes jump, sprint and turn better.
+- **Cricket, football, hockey, kabaddi:** shuttle runs and small games for repeated sprints.
+- **Badminton, tennis:** short bursts with quick turns and footwork drills.
+- **Football:** add slow Nordic curls once or twice a week. Programmes with them had about half the hamstring injuries in male players.
+
+In a match week cut the sets, not the days. Which sport is it, and when do you play?`, src: ['conditioning:b19', 'power-and-speed:b03', 'power-and-speed:b15', 'power-and-speed:b16'], from: 'a review of strength for sport and a meta-analysis of 8,459 athletes' },
+  { id: 'smartwatch', ask: 'how accurate are the calories on my watch|my watch says i burned 600 calories can i eat more|does smartwatch calorie burn count|treadmill shows 400 calories is it true|should i eat back exercise calories|fitness band calories wrong',
+    say: `**Do not eat back the calories your watch shows.** In a test of 7 wrist devices, even the best was off by about a quarter on energy.
+
+- **Trust it for steps,** and for your heart rate on steady cardio.
+- **Not for calories:** gym machines are no better.
+- **Your real measure** is your average weight over weeks. If it does what your plan says, your food is right.
+
+Your calorie target already counts your training. What does your weight do since three weeks ago?`, src: ['heart-rate-calories:b13', 'heart-rate-calories:b14', 'heart-rate-calories:b19', 'heart-rate-calories:b20'], from: 'a test of 7 wrist devices and a review of 158 publications' },
+  // ---- looks ----
+  { id: 'toned', ask: 'how to get toned|i want a toned body not muscles|how to look lean and toned|light weights high reps for toning|which exercise tones the body|toned arms for women',
+    say: `**A toned look is some muscle plus little enough fat to see it.** No rep range "tones": light and heavy sets build the same muscle when they end hard.
+
+- **Lift** two or three days a week, and end the sets with 1 to 3 good reps left.
+- **Eat enough protein,** and a little less food only if you want to lose fat.
+- **Give it time.** Women do not get bulky by accident; that takes years of work.
+
+Your plan already does this. Do you want to lose weight for it, or keep your weight?`, src: ['start-here:b19', 'choosing-a-programme:b47', 'choosing-a-programme:b49', 'muscle-toolkit:b15'], from: 'American College of Sports Medicine, 2026' },
+  { id: 'v-taper', ask: 'how to get a v shape body|v taper back exercises|how to make my waist look smaller|how to get wider shoulders|how to get a wide back|do side bends make waist bigger|do oblique exercises widen the waist|how to get a small waist', hard: true,
+    say: `**Build shoulders and upper back, and lower your body fat; the bones under it do not change.** That is the whole recipe.
+
+- **Shoulders:** overhead presses and lateral raises.
+- **Lats and upper back:** pulldowns or pull-ups, and rows.
+- **About 10 hard sets a week** for each, and add weight or reps over the months.
+- **Waist:** it follows your overall body fat. Training your middle neither melts it nor is shown to widen it, so keep your core work.
+
+Two people with the same effort will still look different. Which part do you want to start with?`, src: ['v-taper:b04', 'v-taper:b10', 'v-taper:b12', 'v-taper:b13', 'v-taper:b05', 'push-sessions:b20'] },
+  { id: 'posture', ask: 'how to fix my posture|rounded shoulders exercises|forward head posture fix|i sit hunched all day how to correct|posture correction exercises|does bad posture cause pain|neck hump exercise',
+    say: `**There is no one right posture you must reach.** Move often and train your upper back; that is what makes sense, not a "correction" plan.
+
+- **Change position** through the day, and stand up regularly.
+- **Train rows and pulldowns** as in your plan. They will not "correct" you, but the muscles get stronger.
+- **Stretch chest and shoulders** if it feels good. It does not make a muscle longer.
+- **Set screen and chair** so that you are comfortable.
+
+A review of 41 reviews found no agreement that posture causes back pain. If your neck or back does hurt for long, or it goes into an arm or leg, have it checked. How many hours do you sit?`, src: ['posture:b02', 'posture:b08', 'posture:b10', 'posture:b11', 'posture:b17'], from: 'a review of 41 reviews on posture and back pain' },
+  { id: 'loose-skin', ask: 'how to tighten loose skin after weight loss|loose skin on belly after losing weight|will i have loose skin if i lose 30 kg|skin sagging after weight loss exercise',
+    say: `**No exercise, cream or food is shown to tighten loose skin.** You can only make it less likely, and fill it a little from below.
+
+- **Lose slowly:** about 0.5 to 1% of your weight a week.
+- **Lift and eat enough protein,** so there is muscle under the skin.
+- **Give it time,** and keep your weight steady afterwards.
+
+It depends much on how much you lose and on your age. If folds get sore or infected, see a doctor. How much have you lost so far?`, src: ['body-worries:b06', 'body-worries:b08', 'body-worries:b21', 'body-fat-lean:b03'] },
+  { id: 'cellulite-marks', ask: 'how to remove cellulite|exercise for cellulite on thighs|how to remove stretch marks|stretch marks from gym|stretch marks on shoulders|cellulite home remedy',
+    say: `**Neither can be trained or creamed away, and neither says anything about your training.**
+
+- **Cellulite:** about 80 to 98 of 100 women have it after puberty. It comes from firm strands under the skin, not simply from too much fat.
+- **Stretch marks** come with quick growth or quick weight change. They are harmless and usually fade with time. Creams have very little evidence.
+- **What you can do:** change your weight slowly, lift, and save the money for the creams.
+
+What do you want to feel stronger or fitter at this month? That one we can change.`, src: ['body-worries:b10', 'body-worries:b11', 'body-worries:b13'] },
+  { id: 'skinny-fat', ask: 'i am skinny fat what should i do|thin but have belly fat bulk or cut|skinny arms and a tummy|normal weight but no muscle and fat stomach|patla hu par pet nikla hai',
+    say: `**Lift first, and do not diet hard.** With a normal weight and little muscle, you need muscle more than a smaller number on the scale.
+
+- **New to lifting:** eat about what you use, with enough protein. Then muscle can grow while fat goes.
+- **Already lifting for a year:** a small surplus, and accept a little fat with it.
+- **Two or three sessions a week,** and add reps or weight as they get easy.
+- **Measure your waist and your lifts,** because the scale may not move.
+
+Judge it after 2 to 3 months. Have you lifted before?`, src: ['weight-change-answers:b09', 'calories-body-composition:b05', 'calories-body-composition:b20', 'weight-change-answers:b15', 'start-here:b27'] },
+  { id: 'how-long-results', ask: 'how long until i see results|when will i see muscle|how many months to get a good body|how much muscle can i gain in a month|how fast can i build muscle naturally|kitne din me body banegi|can i transform my body in 3 months',
+    say: `**Your lifts move within weeks; a photo takes months.** Judge any plan after 2 to 3 months, not after two weeks.
+
+- **First month:** more reps, better form, weights that feel lighter.
+- **Muscle:** men in trials gained about 1.5 kg of lean mass in roughly ten weeks. Women gain about the same share of what they start with.
+- **Fat:** about 0.5 to 1% of your weight a week is a good pace.
+- **A visibly different body:** usually years, not weeks.
+
+Anyone who promises more in a month is selling something. What do you want to see first?`, src: ['start-here:b15', 'start-here:b27', 'start-here:b14', 'goal-setting:b12', 'physique-myths:b10', 'women:b01'], from: 'trials of lifting in men and women' },
+  { id: 'body-fat-scale', ask: 'how accurate is my body fat scale|inbody test is accurate|my scale shows 28 percent body fat|body fat percentage different on every machine|how to measure body fat at home|smart scale muscle mass reading',
+    say: `**Read it as a rough band, not as a number.** In one test a home scale was about 6 percentage points off on average, and none of three devices followed 12 weeks of change well.
+
+- **It shifts** with water, food and the time of day.
+- **Use instead:** your average weight, your waist every four weeks, your lifts and photos.
+- **Weight and waist fall, lifts hold?** Then most of what you lose is fat.
+
+What does your waist do since last month?`, src: ['weight-change-answers:b20', 'body-fat-lean:b11', 'body-fat-lean:b12'], from: 'a test of three scanners against DEXA in 93 people' },
+  { id: 'measure-waist', ask: 'how do i measure my waist correctly|how often to take body measurements|where to measure waist with tape|measuring tape chest arms how often|my waist measurement changes every day',
+    say: `**Same spot, same tape, in the morning before eating, every four weeks.** More often only shows the error.
+
+- **Stand relaxed** and breathe normally. Do not pull your belly in.
+- **Tape flat on the skin,** not pressing into it.
+- **Take three readings** and write down the middle one.
+- **A change of 1 to 2 cm is no change yet.** Several centimetres over months are.
+
+When you gain muscle, every three months is enough. If a number decides your mood or your meals, stop measuring and tell me.`, src: ['body-measurements:b12', 'body-measurements:b16', 'body-measurements:b06', 'body-measurements:b18', 'body-measurements:b23', 'body-measurements:b19'], from: 'a study of home measurements in 41 women, and Levlofit\'s own coaching guidance' },
+  { id: 'photos', ask: 'how to take progress photos|how often should i take progress pictures|i look the same in photos|progress pictures show no change|best time for progress photo',
+    say: `**Take one every four weeks, and compare only after three to six months.** One month is often smaller than the error of the photo.
+
+- **Same room, light and time of day.** Light changes a picture most.
+- **Phone on a fixed place,** same height and distance.
+- **Relaxed, every time,** and not after training.
+- **Keep the ones you dislike too.** You can never retake the first.
+
+For whether the plan works, your log answers sooner. If you check photos or the mirror again and again, take a break from it. When did you take your last one?`, src: ['progress-photos:b07', 'progress-photos:b10', 'progress-photos:b11', 'progress-photos:b13', 'progress-photos:b19'] },
+  // ---- flexibility and recovery ----
+  { id: 'touch-toes', ask: 'how to touch my toes|how to become more flexible|stiff hamstrings how to loosen|how to improve flexibility|how to do a full split|tight hips stretches|how to improve ankle mobility', loads: ['lowerBack'],
+    say: `**Lift through the full range and add a short stretch for the one place that stops you.** In 55 studies, lifting made people about as flexible as stretching did.
+
+- **For your toes:** light Romanian deadlifts, slowly, as low as your back stays flat.
+- **Then hold a gentle stretch.** Into pain is not better.
+- **Use the new range** in your next sets, so you keep it.
+- **Test after six to eight weeks,** not every day. Expect months.
+
+Sharp pain, or pain that runs down the leg: stop, and have it checked. What do you want the range for?`, src: ['mobility-flexibility:b06', 'mobility-flexibility:b16', 'mobility-flexibility:b18', 'mobility-flexibility:b20', 'mobility-flexibility:b24'], from: 'a review of 55 studies on lifting and flexibility' },
+  { id: 'recovery-tools', ask: 'is foam rolling useful|do massage guns work|should i take an ice bath after gym|are ice baths good for recovery|does massage help muscles grow|best way to recover faster|compression sleeves for recovery',
+    say: `**Sleep, food and the right amount of training recover you. The tools only make you feel less sore.**
+
+- **Foam roller or massage gun:** fine for comfort, a minute or two per area. The effect is small.
+- **Ice baths after lifting:** do not make them a habit. Regular cold baths at 15 °C or below made strength gains smaller.
+- **A quick cold shower** you enjoy is not what was tested.
+- **Heart condition?** Ask your doctor before any cold bath.
+
+Before you buy something: do you sleep 7 hours and reach your protein?`, src: ['recovery-tools:b03', 'recovery-tools:b05', 'recovery-tools:b17', 'recovery-tools:b21', 'yoga-and-pilates:b10', 'yoga-and-pilates:b09', 'sleep-guide:b03'], from: 'a review of eight articles on cold baths and a meta-analysis of foam rolling' },
+  { id: 'pilates', ask: 'is pilates enough|pilates or gym which is better|does pilates build muscle|pilates for weight loss|reformer pilates benefits',
+    say: `**Pilates is a good way to move, but keep lifting beside it.** In a review of 16 studies it did about as well as other exercise for strength, balance and flexibility, on weak evidence.
+
+- **If you enjoy it:** one or two classes a week are a fine extra.
+- **Still needed:** two strength sessions where the weight or the reps go up, and some cardio.
+- **For weight loss,** your food decides, not the class.
+- **Pregnant, or with osteoporosis or eye trouble?** Ask your doctor which positions to leave out.
+
+How many days would you like to do it?`, src: ['yoga-and-pilates:b06', 'yoga-and-pilates:b07', 'yoga-and-pilates:b11', 'start-here:b02'], from: 'a review of 16 studies on Pilates' },
+  { id: 'naps', ask: 'are naps good after training|should i nap before gym|how long should i nap|afternoon sleep is it bad for fitness|can i nap to make up for bad sleep',
+    say: `**Yes, 20 minutes is enough.** After a short night it helped people as much as 90 minutes, mostly for feeling sharp; for strength the results are mixed.
+
+- **Keep it early,** so you still fall asleep at night.
+- **Leave about 30 minutes** to wake up before you train.
+- **It does not replace the night.** Aim for 7 or more hours, and go to bed earlier if you are often short.
+
+How many hours did you get last night?`, src: ['sleep-guide:b14', 'sleep-guide:b03', 'sleep-guide:b07'], from: 'a review of 25 sleep studies in athletes' },
+  { id: 'weekend-sleep', ask: 'can i catch up on sleep on weekends|i sleep 5 hours on weekdays and 10 on sunday|sleep debt recovery on weekend|sleeping more on sunday enough',
+    say: `**Extra sleep on the weekend helps a little, but it does not fully repay the week.** The advice is 7 or more hours, regularly.
+
+- **Start with bedtime:** 30 minutes earlier on work days does more than a long Sunday.
+- **Keep your wake time close** to the same, also on Sunday.
+- **After a short night** you can train. Expect a little less, and leave new lifts for another day.
+
+What keeps you up on weekdays?`, src: ['sleep-guide:b22', 'sleep-guide:b03', 'sleep-guide:b20', 'sleep-guide:b14', 'recovery:b14'], from: 'American Academy of Sleep Medicine' },
+  { id: 'stress', ask: 'work stress is killing my workouts|exam time how to train|too much stress no energy for gym|how to train during exams|very busy month at work should i stop gym|stressed and skipping gym',
+    say: `**Cut the sets, keep the days.** What stress really costs you is missed sessions, and the habit protects you.
+
+- **Do the first move or two** of each session, then go home.
+- **Repeat your weights;** no records this month.
+- **Protect sleep first,** then regular meals with protein.
+- **Put the sets back** when the hard weeks are over.
+
+Tell me which weeks are hard, and I make today's session lighter if you want. If you feel low or worried most days for weeks, please talk to someone you trust or a doctor. How long will it last?`, src: ['stress-management:b11', 'stress-management:b12', 'stress-management:b16', 'stress-management:b18', 'stress-management:b03'], from: 'a review of 55 studies on stress and activity' },
+  { id: 'habits', ask: 'how to stay consistent with gym|i always quit after two weeks|how to make exercise a habit|how long does it take to form a habit|i start and stop every time|how to be disciplined|21 days habit true',
+    say: `**Make it smaller and tie it to a fixed time.** A habit took a median of 59 to 66 days in studies, and up to 335 for some, so quitting at two weeks is just too early.
+
+1. **Pick two days and a time** you choose yourself, right after something you already do.
+2. **Write down what usually stops you,** and what you do then. "Late from work: 15 minutes at home."
+3. **One missed session** is one missed session. Train at the next planned time.
+4. **Add nothing new** for two months.
+
+What stopped you the last time?`, src: ['sustainable-habits:b03', 'sustainable-habits:b08', 'sustainable-habits:b12', 'sustainable-habits:b15', 'staying-consistent:b06'], from: 'a review of 20 studies with 2,601 people' },
+  { id: 'goal-setting', ask: 'how to set a fitness goal|what goal should i set|i do not know what my goal should be|is my goal realistic|set a target for this year fitness|new year fitness resolution',
+    say: `**Set a goal you can do, not only one you can wish for.** "I train on Monday and Thursday at 7" is in your hands; "6 kg of muscle by June" is not.
+
+- **The action, and when.** Planning it and planning for what stops you both have support.
+- **Your own reason,** best one that lasts longer than a photo.
+- **How you will know:** a lift, your average weight, a run. Bigger than its error.
+- **Your small week,** ready for illness, travel and exams.
+
+Fat loss is the one result with a pace: about 0.5 to 1% of your weight a week. What would you like to be able to do in three months?`, src: ['goal-setting:b05', 'goal-setting:b14', 'goal-setting:b12', 'goal-setting:b18', 'goal-setting:b09'], from: 'a review of ten habit programmes, and Levlofit\'s own coaching guidance' },
+  // ---- women and age ----
+  { id: 'cycle-training', ask: 'should i train according to my cycle|cycle syncing workouts|luteal phase workout plan|follicular phase training heavy|train differently in each cycle phase', not: ['pregnancy'],
+    say: `**You need no special plan for each phase.** The cycle has not been shown to change strength or muscle gains in a way that matters.
+
+- **Train by how you feel.** On days with strong symptoms, less weight or a shorter session.
+- **On good days, train as planned.** No phase needs you to stop.
+- **Write down** energy and mood for a few months if you want to see your own pattern.
+
+**See a doctor** if periods stop or become irregular. That is not a normal result of training. How do you usually feel in the first days?`, src: ['womens-training:b03', 'womens-training:b05', 'womens-training:b07', 'women:b06'], from: 'an umbrella review and a meta-analysis of 78 studies on the menstrual cycle' },
+  { id: 'menopause', ask: 'training after menopause|menopause weight gain what exercise|strength training for women over 50|exercise for bones after menopause|perimenopause workout', hard: true,
+    say: `**Lift two or three days a week, and make it heavier over the months.** After menopause training has a small but real effect on bone density, and it keeps your muscle.
+
+- **Strength:** squat or stand up from a chair, push, pull, and lift from the floor.
+- **On your feet:** brisk walking or steps, beside the weights.
+- **Balance:** a few minutes on three days, near a wall.
+- **Protein at every meal.**
+
+Thin bones, or a break after a small fall? Then ask your doctor before you lift heavy. Hormone treatment is a question for your doctor too. Have you lifted before?`, src: ['womens-training:b12', 'womens-training:b13', 'strong-for-life:b10', 'strong-for-life:b11', 'strong-for-life:b20', 'strong-for-life:b18'], from: 'a meta-analysis of 75 studies with 5,300 women after menopause' },
+  { id: 'start-older', ask: 'is it too late to start gym at 50|can a 60 year old start lifting weights|my father is 65 what exercises|start exercise after 60|best exercise for old people|gym for senior citizens|started at 45 can i build muscle', hard: true,
+    say: `**It is never too late: older adults gain strength well.** Lift on two or three days, and add balance.
+
+**A first session:**
+- Stand up from a chair, 3 x 10
+- Push-ups against a wall, 3 x 10
+- Rows with a band, 3 x 12
+- Steps onto a low step, 2 x 8 each leg
+
+- **Balance on three days:** stand on one leg near a wall, 20 to 30 seconds each side.
+- **Warm up longer,** about 10 minutes, and leave 48 hours between hard sessions for the same muscles.
+- **Heart, lung, kidney or metabolic disease, or chest pain or breathlessness with little effort?** Doctor first.
+
+Is this for you or for someone in your family?`, src: ['over-40:b01', 'over-40:b09', 'strong-for-life:b15', 'strong-for-life:b11', 'strong-for-life:b20'], from: 'National Strength and Conditioning Association and World Health Organization' },
+  { id: 'balance', ask: 'how to improve balance|balance exercises at home|i lose balance on one leg|exercises to prevent falls',
+    say: `**Practise it on three days a week, a few minutes each time.** Exercise cut falls in older people living at home by 23%.
+
+- **Stand on one leg,** near a wall or chair, 20 to 30 seconds each side.
+- **Walk heel to toe,** 10 steps in a straight line.
+- **Stand up from a chair** without your hands, 10 times.
+- **Step onto a low step** and down, 8 times each side.
+
+Keep something to hold within reach. New dizziness, or several falls? That is one for the doctor. Which of these is hardest for you?`, src: ['strong-for-life:b10', 'strong-for-life:b11', 'strong-for-life:b12'], from: 'a Cochrane review on falls' },
+  // ---- food ----
+  { id: 'count-calories', ask: 'do i need to count calories|is calorie counting necessary|how to lose weight without counting calories|i hate tracking food|weighing food every day is tiring|how to eat right without an app',
+    say: `**No, your plate can do most of it.** Count only when your weight does not follow the plan.
+
+- **Half the plate** vegetables and fruit, **a quarter** roti, rice or millets, **a quarter** dal, paneer, curd, eggs or soya.
+- **Your hand as a measure:** a palm of protein, a fist of rice, a thumb of oil or ghee.
+- **Watch what hides:** oil, drinks, snacks and weekends.
+- **Weigh yourself** most mornings and look at the week's average.
+
+No change for three weeks? Then write down everything for two to three weeks, and we see where it goes. Which meal is the hardest for you?`, src: ['healthy-plate:b01', 'healthy-plate:b16', 'weight-change-answers:b03', 'weight-change-answers:b04', 'body-weight:b03', 'weight-change-answers:b28'] },
+  { id: 'logging-food', ask: 'should i weigh food raw or cooked|raw or cooked weight for rice|how to log homemade food|how to log restaurant food calories|how to estimate calories of outside food|how to count calories of a mixed curry',
+    say: `**Weigh it the way the entry says, and stay with one way.** Rice, dal and oats take up water, so the same food weighs far more after cooking.
+
+- **At home:** raw weight is the more exact one. Divide the pot by the number of plates.
+- **Add the oil and ghee.** That is what most people forget.
+- **Outside:** log the closest dish, and count a restaurant bowl as more than one serving. You cannot see the oil.
+- **Do not chase the exact number.** Your average weight over weeks corrects it.
+
+Which dish do you want to log?`, src: ['healthy-plate:b16', 'healthy-plate:b06', 'weight-change-answers:b03', 'weight-change-answers:b06', 'healthy-plate:b03'] },
+  { id: 'eating-out', ask: 'what to order at a restaurant|eating out while dieting|how to eat healthy at a restaurant|office party food what to choose|i eat outside every day how to manage|healthy options in dhaba',
+    say: `**Find the protein first, then go easy on the oil.** One restaurant meal is only a small part of your week.
+
+- **Protein:** pick the dish with dal, chana, paneer, tofu, curd, eggs, chicken or fish that you eat.
+- **Cooking:** tandoori, grilled or dry dishes before deep-fried ones and rich gravies.
+- **Drinks:** water or buttermilk. Sweet drinks add a lot without filling you.
+- **Add** a salad or a vegetable, and stop when you are comfortable.
+- **Do not arrive starving,** and do not skip meals to save up.
+
+Where do you eat most often? I can suggest an order.`, src: ['eating-out:b10', 'eating-out:b11', 'eating-out:b05', 'healthy-plate:b09'] },
+  { id: 'wedding-festival', ask: 'wedding season how to manage diet|diwali sweets and my diet|festival food how to control|going to a wedding this week food|ate too much during festival|gained weight after diwali|holiday eating plan',
+    say: `**Enjoy the day, and be back at your next meal.** One day says little; how you react to it costs more than the food.
+
+- **Before:** eat normally, with protein. Do not starve for it.
+- **There:** take what you really want, sit down, and stop when you are comfortable.
+- **After:** your usual food at the next meal, not next Monday. No punishment training.
+- **The scale:** higher for some days from salt, water and food still in you. Look at the week's average again after a week.
+
+A long season with many events? Keep your two or three sessions, and choose the days that matter to you. Which event is next?`, src: ['eating-out:b04', 'eating-out:b05', 'eating-out:b11', 'eating-out:b17', 'eating-out:b21'] },
+  { id: 'travel-food', ask: 'what to eat while travelling|food on a train journey|travelling for work how to eat protein|protein during travel|hotel food how to stay on track',
+    say: `**Carry your own protein and take the best that is there.** An imperfect meal beats a missed one.
+
+- **Pack:** roasted chana, peanuts, or protein powder in a shaker if you use it.
+- **At each stop:** the protein first, then a vegetable or fruit.
+- **Drink water,** more than you think on a travel day, and leave the sweet drinks.
+- **Walk** when you can. You sit all day otherwise.
+- **Ignore the scale** for some days afterwards.
+
+How long are you away, and do you have a kitchen there?`, src: ['eating-out:b17', 'eating-out:b24', 'eating-out:b25', 'eating-out:b29'] },
+  { id: 'keep-it-off', ask: 'how to keep the weight off|afraid of gaining the weight back|what to do after reaching my goal weight|i lost 10 kg how to maintain|weight comes back after every diet|how to stop dieting without regaining', hard: true,
+    say: `**Keep your new habits and bring the food up in small steps.** Keeping weight off is harder than losing it, so do not "come off" the diet in one day.
+
+- **Add 100 to 200 kcal a day,** wait two weeks, and look at your average weight. Then the next step, until it holds.
+- **Keep lifting,** and keep the protein in every meal.
+- **Keep weighing** a few mornings a week. Act when the average climbs for three weeks, not after one party.
+- **A lighter body needs less,** about 30 kcal a day for each kg you lost, and you are hungrier. That is normal.
+
+Set "stay fit" as your goal in Your plan, so your target follows. What do you weigh on average now?`, src: ['healthy-plate:b14', 'weight-change-answers:b17', 'weight-change-answers:b24', 'weight-change-answers:b28', 'body-weight:b17', 'building-a-week:b10'], from: 'research on energy use after weight loss, and Levlofit\'s own coaching guidance' },
+  { id: 'diet-break', ask: 'i am dieting since 4 months should i take a break|what is a diet break|tired of dieting|can i eat at maintenance for some weeks|dieting for so long i am exhausted|refeed days', hard: true,
+    say: `**After 8 to 12 weeks of losing, a few weeks at maintenance are a fair rest.** It is a coaching habit, not proven to make you lose faster.
+
+- **Eat about what you use** for two or three weeks: mostly more roti, rice and fruit.
+- **Keep your protein and your sessions** as they are.
+- **Expect the scale to jump** a little at first. That is water and food.
+- **Then go on,** with a slower pace if you were hungry all day.
+
+Losing faster than planned, or your lifts fall for weeks? Then take it now. How long have you been losing, and how much?`, src: ['weight-change-answers:b22', 'under-eating:b05', 'calories-body-composition:b11'] },
+  { id: 'low-carb', ask: 'low carb or low fat which is better|should i cut carbs to lose weight|high protein low carb diet|is low carb diet good|carbs or fat what to reduce|best diet for weight loss', not: ['diabetes', 'kidney', 'pregnancy'],
+    say: `**The better one is the one you can keep.** With the same calories and protein, people lost about the same weight on very different amounts of carbs and fat.
+
+- **Protein first,** at every meal.
+- **Then split the rest** as you like it. Rice and roti can stay; the portion counts.
+- **Keep some fat:** at least about 0.6 g per kg of your weight a day.
+- **If you train hard or run,** carbs make the sessions easier.
+
+Your plan's numbers already work this way. Which food would you miss most? Then we keep that one.`, src: ['weight-change-answers:b26', 'nutrition-myths:b03', 'nutrition-myths:b15'], from: ISSN },
+  { id: 'too-little', ask: 'i eat only 1000 calories and still not losing|am i eating too little|is 1200 calories enough|i skip meals and feel weak|starvation mode is it real|eating very less but weight not going down',
+    say: `**Do not go lower.** Eating too little for long costs muscle, energy and health, and "starvation mode" is not what stops the scale.
+
+- **Most often the food is more than it seems.** Ten people who said they ate very little had written down only about half.
+- **So write down everything** for two to three weeks: oil, drinks, bites, weekends.
+- **Eat your target,** not less. It never goes below what your body uses at rest.
+
+**See a doctor** if your periods stop or change, you faint, you often feel cold, or you truly eat little for months and nothing moves. What did you eat yesterday, from morning to night?`, src: ['under-eating:b01', 'under-eating:b03', 'under-eating:b05', 'weight-change-answers:b04', 'weight-change-answers:b17', 'weight-change-answers:b18', 'calories-body-composition:b30'], from: 'Lichtman, New England Journal of Medicine, 1992' },
+  { id: 'how-much-water', ask: 'how much water should i drink a day|is 4 litres of water good|can i drink too much water|water during workout how much|does drinking water help weight loss|kitna paani pina chahiye|is drinking 5 litres water dangerous', not: ['kidney'],
+    say: `**Drink across the day, more in heat and around training; no one number fits everyone.** Pale yellow urine tells you it is enough.
+
+- **Tea, milk, dal and curd count too.** The goal in the app is a reminder, not a rule.
+- **In a normal session,** drink when you are thirsty.
+- **Over 90 minutes, or in real heat:** drink on a plan, with some salt.
+- **Too much is dangerous:** never drink so much that you weigh more after training than before. Headache, nausea and confusion after lots of water are an emergency.
+
+Heart trouble, or told to limit fluids? Then your doctor's number counts. How much do you drink now?`, src: ['hydration:b18', 'hydration:b19', 'hydration:b20', 'hydration:b07', 'hydration:b12', 'hydration:b27'], from: 'studies of hydration in exercise' },
+  { id: 'electrolytes', ask: 'do i need electrolytes|should i drink electrolyte powder in gym|are sports drinks good|ors after workout|gatorade for gym|salt water before workout', not: ['hypertension', 'kidney'],
+    say: `**For a normal gym session, water is enough.**
+
+- **Long session, heavy sweat or real heat:** nimbu paani with a little salt, or an ORS-style drink. That is cheap and does the job.
+- **More than about 90 minutes of cardio:** fluid, salt and some carbs.
+- **Trying to lose fat:** remember that sports drinks have calories.
+- **Cramps:** more salt is not proven to stop them.
+
+With high blood pressure, or kidney or heart disease, ask your doctor before you add salt. How long are your sessions?`, src: ['hydration:b27', 'hydration:b28', 'hydration:b24'], from: 'studies of hydration in exercise' },
+  // ---- supplements ----
+  { id: 'creatine-how', ask: 'how to take creatine|when should i take creatine|how much creatine per day|do i need a loading phase for creatine|creatine before or after workout|creatine on rest days|which creatine is best|is creatine worth it', not: ['kidney', 'pregnancy', 'hypertension', 'diabetes', 'thyroid'],
+    say: `**3 to 5 g of creatine monohydrate a day, at any time you will remember.** It is the one supplement with strong evidence for hard, short efforts and muscle.
+
+- **Every day,** also on rest days. Your stores fill slowly.
+- **No loading needed.** It only fills them faster.
+- **Expect a small rise on the scale** at first. That is not fat.
+- **Buy plain monohydrate,** one ingredient, from a proper seller.
+
+It is optional: training, food and sleep do more. With kidney disease, another illness, medicine or pregnancy, ask your doctor first. Do you reach your protein on most days?`, src: ['supplements-guide:b06', 'supplements-guide:b08', 'supplements-guide:b09', 'supplements-guide:b31', 'supplements-guide:b35'], from: `${ISSN}, creatine` },
+  { id: 'pre-workout', ask: 'should i take pre workout|is pre workout safe|how much caffeine before gym|best pre workout drink|is pre workout powder bad|how many mg caffeine', not: ['hypertension', 'pregnancy', 'kidney'],
+    say: `**You do not need one: coffee or tea about an hour before does the same job.** Caffeine helps endurance most, and strength a little.
+
+- **Start small.** For healthy adults up to 200 mg at once and 400 mg in a day raise no concern, with all your tea and coffee counted.
+- **Not in the evening.** Half of it is still in you 4 to 6 hours later, and lost sleep costs more than it gives.
+- **Leave powders that hide their doses.** You cannot judge them.
+- **Racing heart, shaking or worry?** Then less, or none.
+
+When do you train?`, src: ['supplements-guide:b11', 'supplements-guide:b12', 'supplements-guide:b13'], from: `${ISSN}, caffeine` },
+  { id: 'other-supplements', ask: 'does ashwagandha work|is ashwagandha good for muscle|do testosterone boosters work|how to increase testosterone naturally|collagen powder worth it|is citrulline useful|is glutamine useful|beta alanine worth buying|shilajit for gym', not: ['pregnancy', 'thyroid', 'kidney'],
+    say: `**You need none of them.** This is what the studies show:
+
+- **Ashwagandha:** a little more strength and sleep in small trials. Long use is poorly studied; not in pregnancy, or with thyroid or liver disease unless your doctor agrees.
+- **Testosterone boosters:** of 50 products only about 1 in 4 had any data behind it.
+- **Glutamine:** no convincing evidence that it adds muscle.
+- **Citrulline, beta-alanine:** at most a small help in hard, short efforts.
+- **Collagen:** did not beat better protein for muscle, and is made from animals.
+
+Sleep, enough food and lifting do more than any of these. Which one were you about to buy?`, src: ['supplements-guide:b26', 'supplements-guide:b29', 'supplements-guide:b25', 'supplements-guide:b35'], from: 'trials and reviews of each supplement' },
+  { id: 'fake-protein', ask: 'how to check if my protein powder is original|is my whey fake|which protein brand is good in india|are protein powders safe|heavy metals in protein powder|how to choose a protein powder',
+    say: `**Look for an independent lab test, one main ingredient and a normal seller.** The label alone is no proof.
+
+- **In a test of 34 powders sold in India,** 15 of 18 medical ones were more than 5% off their label. Metals turned up in 25% of the sports powders.
+- **Leave blends** that hide each dose, and anything that promises fast results.
+- **Compare the price per gram of protein** with dal, soya, curd or milk first.
+- **You do not need one** if your meals reach your protein.
+
+I name no brand. How much protein is still missing on a normal day?`, src: ['supplements-guide:b31', 'supplements-guide:b15', 'supplements-guide:b29'], from: 'a test of 34 protein powders sold in India' },
+  { id: 'detox', ask: 'detox water for weight loss|does a juice cleanse work|jeera water burns fat|lemon honey water for fat loss|apple cider vinegar for weight loss|detox diet good or bad|turmeric water fat loss', not: ['diabetes'],
+    say: `**No drink removes toxins or melts fat.** No convincing research shows it for any detox product, and some are unsafe.
+
+- **What makes you lose fat** is eating a little less than you use, for weeks.
+- **Like the taste?** Then drink it without sugar or honey. It is a drink, not a treatment.
+- **Better in the morning:** water, and a breakfast with protein.
+- **A juice cleanse** takes away protein, just what protects your muscle.
+
+What do you usually have for breakfast? That is where I would start.`, src: ['supplements-guide:b29', 'nutrition-myths:b03', 'calories-body-composition:b03', 'healthy-plate:b24'] },
+];
