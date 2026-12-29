@@ -605,7 +605,7 @@ class _OnboardingState extends State<Onboarding> {
       _Step.schedule => '$_days ${_days == 1 ? 'day' : 'days'} a week, $_minutes minutes each: I have that.',
       _Step.health => heardHealth(none: _noHealth, injury: _injuries.text),
       _Step.equipment => '${_equipment[_gear]?.$1}: got it.',
-      _Step.restrictions => _avoid.isNotEmpty || _other.isNotEmpty ? 'I keep those out of every meal.' : '${_diets[_diet]?.$1}: got it.',
+      _Step.restrictions => _other.any((o) => !knownFood(o)) ? 'Thank you. I look for those exact words in every meal.' : _avoid.isNotEmpty || _other.isNotEmpty ? 'I keep those out of every meal.' : '${_diets[_diet]?.$1}: got it.',
       _Step.kitchen => _mess.isNotEmpty && _equip.isEmpty ? 'The mess: I plan around it.' : null,
       _ => null,
     };
@@ -1102,6 +1102,10 @@ class _OnboardingState extends State<Onboarding> {
               ),
             ],
           ),
+          if (_other.where((o) => !knownFood(o)).firstOrNull case final odd?) ...[
+            const SizedBox(height: 8),
+            Text('I do not know "$odd". If that is not its English name, remove it and write it in English, so I can keep it out of your meals.', style: Theme.of(context).textTheme.bodySmall),
+          ],
           if (_other.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
@@ -1747,6 +1751,13 @@ String? planInWords(Map<String, dynamic> plan) {
           : 'This week, do the sessions, eat your meals, and weigh yourself on two or three mornings.';
   return '$what $week';
 }
+
+/// Whether an allergy they typed holds an English food name. Not a block: a rare food is kept as they wrote it.
+@visibleForTesting
+bool knownFood(String text) => RegExp(
+      r'\b(?:milk|dairy|lactose|whey|casein|paneer|curd|dahi|yog(?:h)?urt|cheese|butter|ghee|cream|eggs?|peanuts?|groundnuts?|nuts?|almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|soya?|tofu|gluten|wheat|barley|rye|oats?|maida|roti|bread|rice|corn|maize|millets?|fish|salmon|tuna|sardines?|prawns?|shrimps?|crabs?|lobster|squid|shellfish|seafood|chicken|mutton|lamb|meat|turkey|duck|sesame|mustard|celery|fenugreek|cumin|coriander|turmeric|ginger|garlic|onions?|chil+i(?:es)?|pepper|cinnamon|kiwis?|mango(?:es)?|bananas?|apples?|oranges?|lemons?|citrus|grapes?|papayas?|pineapples?|strawberr(?:y|ies)|berr(?:y|ies)|watermelon|melon|peach(?:es)?|guavas?|pomegranates?|dates?|figs?|raisins?|avocados?|coconuts?|tomato(?:es)?|potato(?:es)?|brinjal|eggplant|aubergine|okra|spinach|mushrooms?|cabbage|cauliflower|broccoli|carrots?|beetroot|cucumber|peas?|beans?|lentils?|dal|chickpeas?|chana|rajma|legumes?|pulses?|seeds?|sunflower|flax(?:seeds?)?|chia|honey|sugar|chocolate|cocoa|coffee|tea|vinegar|yeast|alcohol|msg|spicy|fruits?|vegetables?)\b',
+      caseSensitive: false,
+    ).hasMatch(text);
 
 /// What the coach says after the health question. "None of those" only when nothing at all was told: an injury goes in a
 /// box of its own beside "None of these conditions".

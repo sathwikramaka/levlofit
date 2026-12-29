@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/coach_chat.dart';
 import 'package:levlo/coach_memory.dart';
+import 'package:levlo/onboarding.dart' show knownFood;
 import 'package:levlo/session.dart' show inEnglishLetters;
 
 // Memory the person controls: the coach suggests, the person confirms, edits or deletes. Synthetic facts only.
@@ -121,6 +122,15 @@ void main() {
     }
     expect(typedPart('mera ghutna dukh raha hai\n\nIn English: My knee hurts'), 'mera ghutna dukh raha hai');
     expect(typedPart('My knee hurts'), 'My knee hurts');
+  });
+
+  test('a typed allergy the app does not know as an English food gets the hint', () {
+    for (final ok in ['sesame', 'Kiwi', 'tree nuts', 'mustard oil', 'Cow milk']) {
+      expect(knownFood(ok), isTrue, reason: ok);
+    }
+    for (final odd in ['shengdana', 'cacahuete', 'verkadalai']) {
+      expect(knownFood(odd), isFalse, reason: odd);
+    }
   });
 
   testWidgets('memory sheet: deleting one fact and forgetting everything', (tester) async {

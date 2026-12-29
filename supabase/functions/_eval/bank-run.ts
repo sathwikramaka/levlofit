@@ -33,7 +33,7 @@ const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'g
 (globalThis as any).Deno = { env: { get: (k: string) => env[k] } };
 const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
 
-// What the live model made of the bank's Hindi and Hinglish (gpt-oss-20b, 2026-12-30): questions in another language are read in English first.
+// What the live model made of the bank's Hindi and Hinglish (gpt-oss-120b, agreed by gpt-oss-20b, 2026-12-30): questions in another language are read in English first.
 export const ENGLISH: Record<string, string> = JSON.parse(fs.readFileSync(new URL('./in-english.json', import.meta.url), 'utf8'));
 /** The recorded reply to a request to put messages into English; null for any other request, or a message not recorded. */
 export function readInEnglish(body: any): string | null {

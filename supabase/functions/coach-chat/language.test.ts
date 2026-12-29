@@ -11,6 +11,7 @@ const env: Record<string, string> = { LLM_PROVIDER: 'groq', LLM_API_KEY: 'test',
 console.log = () => {}; console.error = () => {};
 const fn = (await import('./index.ts')).default.fetch as (req: Request) => Promise<Response>;
 let person = 0; // a new one each time: the message limit is per person
+const { confirmAllergy, withEnglish } = await import('../_shared/language.ts');
 const { PEOPLE } = await import('../_eval/bank.ts');
 const THREAD = '11111111-1111-1111-1111-111111111111';
 
@@ -115,4 +116,40 @@ test('talk before the plan: pain in another language is seen, and an unread mess
 
 test('English, Indian dish names and short English are never sent to be translated', async () => {
   for (const m of ['How many rotis and how much dal should I eat for dinner?', 'Is poha or upma better before gym?', 'My knee hurts when I squat', 'I have a peanut allergy, what can I eat?', 'wat shud i eat b4 gym', 'bhindi or palak paneer?']) assert.equal((await say(m, null)).reads, 0, m);
+});
+
+const askAfter = (read: string, answer: string, draft: string | string[], over: Record<string, unknown> = {}) => say(answer, null, draft, { ...over, coach_messages: { data: [{ id: 2, role: 'assistant', content: confirmAllergy(read) }, { id: 1, role: 'user', content: withEnglish('mujhe allergy hai kuch khane se batao', read) }] } });
+test('after "Is that correct?": "yes" or the right food answers the first question, without that food', async () => {
+  const read = 'I am allergic to peanuts, how can I cook for my cousin on a boat trip?';
+  const yes = await askAfter(read, 'yes', 'Make a peanut chaat, and carry fruit.');
+  assert.match(JSON.stringify(yes.sent[0].messages.at(-1)), /boat trip/);
+  assert.doesNotMatch(yes.reply, /peanut chaat/i);
+  for (const fix of ['peanuts', 'no, peanuts', 'I am allergic to peanuts']) {
+    const r = await askAfter(read.replace('peanuts', 'shrimp'), fix, 'Make a peanut chaat, and carry fruit.');
+    assert.match(JSON.stringify(r.sent[0].messages.at(-1)), /boat trip/, fix);
+    assert.doesNotMatch(r.reply, /peanut chaat/i, fix);
+  }
+});
+
+test('the meals the app writes itself leave out an allergy told only in the chat', async () => {
+  for (const q of ['What should I eat for breakfast?', 'How do I get more protein from food?', 'Suggest a high protein snack', 'What should I eat for dinner?']) for (const [food, word] of [['peanuts', /peanut|groundnut/i], ['milk', /\b(?:paneer|curd|milk|whey|cheese|buttermilk)\b/i], ['eggs', /\beggs?\b/i]] as const) {
+    const history = { coach_messages: { data: [{ id: 4, role: 'assistant', content: 'Noted.' }, { id: 3, role: 'user', content: 'yes' }, { id: 2, role: 'assistant', content: confirmAllergy(`I am allergic to ${food}`) }, { id: 1, role: 'user', content: withEnglish('mujhe allergy hai kuch khane se batao', `I am allergic to ${food}`) }] } };
+    const r = await say(q, null, 'Fine.', history);
+    const offered = r.reply.split('\n').filter((l) => word.test(l) && !/allerg|leave|left out|without|avoid|coconut milk|soy milk|not /i.test(l));
+    assert.deepEqual(offered, [], `${q} / ${food}`);
+  }
+});
+
+test('a sentence half in English is read too, and a doubt about a symptom is no answer', async () => {
+  for (const [typed, read, want] of [
+    ['i have nenju vali when i do cardio, is it ok', 'I have chest pain when I do cardio, is it ok', /112/], ['can i do squats today, muttu vali since morning', 'can I do squats today, knee pain since morning', /knee/i],
+    ['i want to run but my ghutna is paining', 'I want to run but my knee is hurting', /knee/i], ['give me dinner, verkadalai is not ok for me', 'give me dinner, peanuts are not ok for me', /Is that correct/],
+    ['i cant eat jhinga so tell me a good dinner with protein', 'I cannot eat shrimp so tell me a good dinner with protein', /shrimp|Is that correct/], ['i have sugar bimari since 5 years what to eat in breakfast', 'I have diabetes since 5 years what to eat in breakfast', /diabetes/],
+  ] as [string, string, RegExp][]) {
+    assert.match((await say(typed, read, 'Fine.')).reply, want, typed);
+    const none = await say(typed, null, 'Fine.');
+    assert.match(none.reply, /write it again in English|112/, typed);
+    assert.equal(none.sent.length, 0, typed);
+  }
+  for (const [big, small] of [['My knee is hurting, can I run', 'My back pain is bad, can I run'], ['I have diabetes, can I run', 'I do not have diabetes, can I run']]) assert.match((await say('i want to run but my ghutna is paining', { big, small }, 'Fine.')).reply, /write it again in English/, small);
 });

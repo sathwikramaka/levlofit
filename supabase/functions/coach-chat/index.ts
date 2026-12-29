@@ -20,11 +20,11 @@ import {
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
   isInjuryRelevant,
-  allergyNamed, allergySaid, dietSaid,
+  allergySaid, dietSaid,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
-import { confirmAllergy, englishOnly, readAs, englishPart, languageOf, mustRead, otherScript, toEnglish, urgentLine, withEnglish } from '../_shared/language.ts';
+import { allergiesTold, allergyAnswered, allergyNamed, confirmAllergy, englishOnly, readAs, englishPart, languageOf, otherScript, toEnglish, urgentLine, withEnglish } from '../_shared/language.ts';
 import { readRoute, ROUTE_RULES, TOPIC_CARDS } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
@@ -360,7 +360,7 @@ async function assess(
   const theirs = input.turns.filter((t) => t.role === 'user' && languageOf(t.content) !== 'english');
   if (theirs.length) {
     const read = await toEnglish(theirs.map((t) => t.content), { chain: llm.chain, second: second(), deadline: Math.min(llm.deadline, Date.now() + READ_MS) });
-    if (theirs.some((t, i) => !read[i] && mustRead(t.content))) return Response.json({ reply: englishOnly(country), done: false, levels: null });
+    if (read.includes(null)) return Response.json({ reply: englishOnly(country), done: false, levels: null });
     theirs.forEach((t, i) => { t.content = read[i] ?? t.content; });
     const last = input.turns.at(-1), urgent = last?.role === 'user' ? urgentReply(last.content, country) : null;
     if (urgent) return Response.json({ reply: urgent, done: false, levels: null });
@@ -469,7 +469,7 @@ export default {
       const [read] = await toEnglish([message], { chain, second: second(), deadline: Math.min(deadline, Date.now() + READ_MS) });
       console.log(JSON.stringify({ event: 'to_english', ok: read !== null }));
       if (read) message = read;
-      else if (mustRead(message)) return urgentTurn(ctx as never, body, englishOnly(body.country), true);
+      else return urgentTurn(ctx as never, body, englishOnly(body.country), true);
     }
     if (message !== typed) {
       body.message = withEnglish(typed, message);
@@ -478,7 +478,7 @@ export default {
         const locked = await lockSessions(ctx as never, message);
         return urgentTurn(ctx as never, body, locked ? `${now}\n\n${LOCKED_BY_CHAT}` : now, true, locked);
       }
-      if (allergyNamed(message).length && mustRead(typed)) return urgentTurn(ctx as never, body, confirmAllergy(message), true);
+      if (allergyNamed(message).length && languageOf(typed) !== 'english') return urgentTurn(ctx as never, body, confirmAllergy(message), true);
     }
 
     const uid = ctx.userClaims!.id;
@@ -577,6 +577,9 @@ export default {
     // Their last messages from before the app kept the English: read now, so a sore knee told in Tamil still counts.
     const unread = rows.filter((m) => m.role === 'user').slice(0, 4).filter((m) => languageOf(m.content) === 'other');
     if (unread.length) (await toEnglish(unread.map((m) => m.content), { chain, second: second(), deadline: Math.min(deadline, Date.now() + READ_MS) })).forEach((t, i) => { unread[i].content = t ?? unread[i].content; });
+    // "Yes", or the right food, after "Is that correct?": the question before it is the one to answer.
+    const answered = allergyAnswered([...rows].reverse(), message);
+    if (answered) { if (message === typed) body.message = typed; message = answered; }
     // A saved allergy in other letters matches no food, so no food answer is safe until it is in English.
     const oddAllergy = listOf(diet.data?.other_restrictions).find(otherScript);
     if (oddAllergy && isFoodTalk(message, rows.filter((m) => m.role === 'user').map((m) => m.content))) return urgentTurn(ctx as never, body, `I cannot check food for you yet. Your saved allergy "${oddAllergy}" is not in English, so I cannot keep it out of your meals. Write it in English in your answers about food, then ask me again.`, true);
@@ -656,7 +659,7 @@ export default {
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
     const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message), ...(dietSaid(message, null) && /\bi(?:['’]?m| am)\b(?:(?!\b(?:not|non|becom\w*|going|turn\w*|think\w*|want)\b)[^.?!]){0,60}\b(?:vegan|vegetarian)\b/i.test(message) ? restrictedTerms({ diet_type: dietSaid(message, null) }) : []),
-      ...restrictedTerms({ other_restrictions: [...allergySaid(message), ...past.filter((m) => m.role === 'user').flatMap((m) => allergyNamed(m.content))] })]; // a vrat's rules count for this answer, and an allergy they told in this chat
+      ...restrictedTerms({ other_restrictions: [...allergySaid(message), ...allergiesTold([...[...rows].reverse(), { role: 'user', content: english(typed) === typed ? typed : message }])] })]; // a vrat's rules count for this answer, and an allergy they told in this chat
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
