@@ -57,7 +57,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | Can I gain muscle and lose fat together? | It can happen, mostly if you are new to training or carrying more body fat. {naddafha2026} No reliable rate is established. |
 | Do I need supplements? | Mostly no. Creatine is worth considering, and caffeine depends on you. |
 | Is a vegetarian or vegan diet a disadvantage? | It can work with more attention to protein and variety. On a fully plant-based diet, B12 needs a supplement or fortified food. Vegetarians are often low as well, so ask for a blood test. {naik2018} |
-| Should I get a blood test before taking vitamins or minerals? | Yes, then have a clinician read it. Some are harmful in excess. |
+| Should I get a blood test before taking vitamins or minerals? | Yes, above all for iron and vitamin D, and have a clinician read it. Some are harmful in excess. On a fully plant-based diet, do not wait for a test to take B12. |
 | My weight jumped 2 kg overnight. What happened? | Most likely water, food, salt, carbohydrate or digestion. Your seven-day average will smooth it out. |
 | I have a medical condition. Does this apply to me? | Treat it as general education only, and get advice from a qualified clinician or dietitian. |
 

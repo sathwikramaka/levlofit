@@ -1029,7 +1029,7 @@ export function needSwap(message: string, facts: FoodFacts, l: Limits): string |
   const picks: Item[][] = [];
   for (const o of [...plates].sort((a, b) => score(a) - score(b))) if (picks.length < 3 && !picks.some((x) => x.some((i) => o.some((j) => j.food === i.food && !VEG.test(i.food.name))))) picks.push(o);
   // Keeping the food: half of it, with a protein food beside it.
-  const half: Item | null = whole && !avoided(from) && { ...whole, amount: whole.food.unit === 'pc' ? Math.floor(whole.amount / 2) : Math.round(whole.amount / 2 / 5) * 5 };
+  const half: Item | null = whole && !avoided(from) ? { ...whole, amount: whole.food.unit === 'pc' ? Math.floor(whole.amount / 2) : Math.round(whole.amount / 2 / 5) * 5 } : null;
   const keep = half && half.amount > 0 ? [...pool].filter((f) => !VEG.test(f.name)).map((f) => [half, usual(f)]).filter((o) => v(o, 'kcal') <= v(base!, 'kcal') * 1.1 && want.every((n) => (n === 'protein' ? v(o, 'protein_g') > v(base!, 'protein_g') * 1.2 : v(o, MACRO[n]) <= v(base!, MACRO[n]) * 0.8))).sort((a, b) => v(b, 'protein_g') - v(a, 'protein_g'))[0] ?? (want.includes('protein') ? null : [half]) : null;
   if (!picks.length && !keep) {
     // Said as it is: nothing on their list does it, so what to put beside it.

@@ -43,7 +43,7 @@ Strength and muscle come back faster than they took to build the first time. {ha
 70 | 90 | Break of 2 to 4 weeks: about 10% less | ok
 90 | 100 | Break of up to 2 weeks: pick up where you left off | ok
 ::
-These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. See [[breaks-and-illness|Breaks, illness and coming back]].
+These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. After more than 2 weeks away, also do one set less for each move in the first two weeks. See [[breaks-and-illness|Breaks, illness and coming back]].
 
 ## Bad days happen
 One weak session means little: poor sleep, a heavy or empty stomach, stress, dehydration or simply a bad day. Everyone has them, from beginners to elite lifters. Log it, go home, and come back for the next planned session. Look for a cause only when sessions are poor for two weeks or more. See [[plateaus|Breaking through plateaus]].

@@ -202,10 +202,10 @@ function comebackAnswer(message: string, sheet: string | null, today: string, ch
   return `Welcome back. Keep your plan and start lighter: strength returns fast, but muscles and joints need a few sessions to get used to it.
 
 - **Your weights, by the time away:** up to 2 weeks, the same as before; 2 to 4 weeks, about 10% less; up to 6 months, about 30% less; longer, about half.
-- **First week after more than 2 weeks away:** one set fewer on each move, and 3 or more reps left in every set.
-- **From the second week:** all your sets again, and more weight when every set reaches the top of its reps.
+- **First two weeks after more than 2 weeks away:** one set fewer on each move, 3 or more reps left in every set, and few jumps. Run half as much in the first week, and about a third less in the second.
+- **From the third week:** all your sets again, and more weight when every set reaches the top of its reps.
 
-Do not make up for the sessions you missed. If you stopped because of an illness or an injury, ask your doctor before you start again.${next < 0 ? '\n\nYour next session is in the Train tab.' : `\n\n${next === at ? 'Start today with this:' : `Your next one is on ${days[next].label}:`}\n\n${dayTable(days[next], next === at ? "Today's session" : `${days[next].label}'s session`, true)}`}`;
+Do not make up for the sessions you missed. If you stopped because of an illness or an injury, ask your doctor before you start again.\n\n*Sources: the two easier weeks follow the CSCCa and NSCA advice of 2019, written for college athletes. The exact weights are Levlofit's own careful steps.*${next < 0 ? '\n\nYour next session is in the Train tab.' : `\n\n${next === at ? 'Start today with this:' : `Your next one is on ${days[next].label}:`}\n\n${dayTable(days[next], next === at ? "Today's session" : `${days[next].label}'s session`, true)}`}`;
 }
 
 const MUSCLE: [RegExp, RegExp, string][] = [

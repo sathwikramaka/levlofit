@@ -42,6 +42,8 @@ export const STALL_SESSIONS = 6; // no new best on a lift across its last 6 logg
 export const STALL_WEIGH_INS = 4;
 export const STALL_WEIGHT_DAYS = 21;
 export const BREAK_DAYS = 14; // the app's welcome-back break
+/** Two easier weeks after a break this long (CSCCa and NSCA 2019, expert advice for college athletes). */
+export const RETURN_DAYS = 14;
 export const MISSED_SESSIONS = 3; // planned sessions in a row with nothing logged before the coach asks
 export const MAX_NUDGES = 2;
 export const FOOD_OFF_DAYS = 5;
@@ -784,7 +786,8 @@ export interface Effects {
   next: 'edit_goals' | 'log_workout' | 'start_photos' | null; // a screen the app may open after the answer
   note: string; // one line the card shows after the answer
   metrics?: { weight_kg?: number; waist_cm?: number }; // today's body_metrics row (a review)
-  lighterWeek?: boolean; // the next 7 days are made one set lighter (session_changes)
+  lighterWeek?: boolean; // the next 7 days, or [lighterDays], are made one set lighter (session_changes)
+  lighterDays?: number;
   keep?: Record<string, unknown>; // stored with the answers, so later reviews know what was offered and said
 }
 
@@ -1059,8 +1062,8 @@ export function applyAnswers(
       break;
     case 'back_after_break':
       if (ctx.healthFlags.some((f) => DOCTOR_FIRST.includes(f))) { e.note = LOCKED_NOTE; break; }
-      e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next. Your next 7 days are lighter: one set fewer on each move.' : 'Glad you are back. Your next 7 days are lighter: one set fewer on each move, with 3 or more reps left. After that we build up again.';
-      e.lighterWeek = true; // said on the card, so it is set and not left to them
+      e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next. Your next 14 days are lighter: one set fewer on each move.' : 'Glad you are back. Your next 14 days are lighter: one set fewer on each move, with 3 or more reps left. After that we build up again.';
+      e.lighterWeek = true, e.lighterDays = RETURN_DAYS; // said on the card, so it is set and not left to them
       break;
     case 'health_refresh': {
       const picked = Array.isArray(a.flags) ? a.flags.filter((f) => f !== 'none') : [];

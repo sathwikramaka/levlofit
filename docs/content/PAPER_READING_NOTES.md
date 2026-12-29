@@ -1162,3 +1162,19 @@ American College of Sports Medicine's warning signs one by one; their own paper 
 or say only what the study shows (23 new sources). No doctor or dietitian has read the book.
 
 **One rule everywhere (2026-12-29, second pass):** chapters that gave different numbers now give the one the app uses: starting again after a break, adjusting food after 3 weeks without change, a lighter week (one set fewer), when a lift counts as stalled, how often to test. Twelve lines that sounded like findings without a study were reworded, and 13 lines got a better passage from the same paper. The restart steps (10%, 30%, half) are Levlofit's own rule; the one trial of a long break (Halonen 2024) shows only that losses come back fast.
+
+## Breaks and sore joints, 2026-12-29
+
+### CSCCa and NSCA 2019 · coming back after two weeks or more · Rules and tables read, page images of the open full text
+Expert consensus of two strength-coach associations for college athletes, not a trial. Conditioning: at least 50% less in week 1, 30% less in week 2, then normal. Weights: at most 3 days a week per
+muscle in week 1, limits on sets times reps times load, long rests. Jumps: under 70 landings a session in week 1, under 100 in week 2. Made after athletes were badly hurt by very hard first workouts.
+**For us:** two easier weeks instead of one; the running plan follows 50% and 30%. How much lighter a lift starts is still our own number.
+
+### Cavaggion 2024 · exercise into shoulder pain or not · Full · 10.2147/OAJSM.S483272
+43 people with long-lasting shoulder pain, 12 weeks, seen again after 6 months. Both groups got better, with no difference. No group without exercise. **For us:** pain-free versions lose nothing.
+
+### NHS pages on shoulder, knee, back, elbow, wrist, hip and ankle pain, sprains and tendonitis · Read
+Move gently, leave out what makes it worse; for a shoulder also no heavy gym equipment. See a doctor after 2 weeks (shoulder, hip, wrist, ankle) or a few weeks (knee, back, elbow). The urgent signs are in the coach's answer.
+
+### Only as a summary
+Mujika 2001, Bosquet 2013, Halonen 2024, Staron 1991, Nosaka 2001, Chen 2012, Silbernagel 2007 (38 people with Achilles pain: going on under a pain limit did no harm), Lin 2020.

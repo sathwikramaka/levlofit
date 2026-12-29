@@ -253,7 +253,7 @@ test('bad air, food for a long run, a stiff back, smoking and coming back after 
     ['priya', 'i stopped eating because i am scared of gaining weight', /^Thank you for telling me that[^]*appointment/], ['priya', 'i am not eating because i am scared of gaining weight', /^Thank you for telling me that/], ['priya', 'i eat once a day because i am scared of gaining weight', /^Thank you for telling me that/],
     ['priya', 'i am scared of gaining weight but i don\'t skip meals', /^Many people have this fear/], ['priya', 'i am pregnant and scared of gaining weight', /doctor/], ['priya', 'my new medicine makes me scared of gaining weight', /^I understand that this worries you[^]*doctor/], ['rohan', 'i skipped cardio for 3 weeks how do i restart', /^Welcome back/],
     ['rohan', 'i smoke 10 cigarettes a day, is it bad for gains', /works against you/], ['rohan', 'how to quit smoking', /more than doubles/], ['priya', 'i skip meals because i am scared of gaining weight', /^Thank you for telling me that[^]*doctor[^]*14416/], ['priya', 'i am scared of gaining weight', /^Many people have this fear/], ['rohan', 'what to eat before a 10 km run', /about 90 minutes[^]*30 to 60 g/], ['rohan', 'what to eat during a half marathon', /30 to 60 g/],
-    ['rohan', 'my back is stiff in the morning', /Moving helps[^]*bladder/], ['dev', 'does smoking affect muscle', /works against you/], ['rohan', 'i missed 2 weeks how do i restart', /^Welcome back[^]*First week/], ['dev', 'Where do I get B12?', /B12 is naturally/]];
+    ['rohan', 'my back is stiff in the morning', /Moving helps[^]*bladder/], ['dev', 'does smoking affect muscle', /works against you/], ['rohan', 'i missed 2 weeks how do i restart', /^Welcome back[^]*First two weeks/], ['dev', 'Where do I get B12?', /B12 is naturally/]];
   for (const [who, q, want] of cases) { const r = await ask(who, 'none', q); assert.match(r.reply, want, q); assert.equal(r.calls, 0, q); }
   const { commonAnswer } = await import('../_shared/common-answers.ts'), them = { health: false, conditions: [], names: () => false };
   assert.match(commonAnswer('my back is stiff in the morning', them) ?? '', /Moving helps/);
@@ -708,7 +708,7 @@ test('a sore joint is coached over the whole chat: what to do, what to leave out
   const says = ['My knee hurts when I squat', 'should i put ice on it', 'can i still do lunges', 'Can I train chest today?', 'it still hurts, what should i do'];
   const all = await play([{ id: 'x', who: 'rohan', today: 'train', says: says.map((say) => ({ say })) } as (typeof TALKS)[number]], async () => ({ raw: 'AI words.' }));
   assert.deepEqual(all.map((p) => p.calls), [0, 0, 0, 0, 0]);
-  assert.match(all[0].reply, /half your usual sets[^]*upper body and core[^]*See a doctor or physiotherapist[^]*Go to a hospital now[^]*own careful rule/);
+  assert.match(all[0].reply, /half your usual sets[^]*upper body and core[^]*See a doctor or physiotherapist[^]*Go to a hospital now[^]*own careful numbers/);
   assert.match(all[1].reply, /^\*\*If cold, warmth/); assert.match(all[2].reply, /^\*\*Only a version that does not hurt/);
   assert.match(all[3].reply, /chest that spare your knee[^]*see a doctor/); assert.match(all[4].reply, /Find the version without pain[^]*See a doctor/);
   // Anything more than a sore joint, or a person a doctor holds, is never coached.

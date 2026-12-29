@@ -186,8 +186,8 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
     if (w.error) return fail(500, 'Your numbers could not be saved, try again');
   }
   if (effects.lighterWeek) {
-    // The app already draws a confirmed lighter day (one set fewer, 3 or more reps left), so a lighter week is seven of them.
-    const at = new Date().toISOString(), days = Array.from({ length: 7 }, (_, i) => isoDaysAgo(today, -i));
+    // The app already draws a confirmed lighter day (one set fewer, 3 or more reps left), so a lighter week is seven of them, and two weeks back after a break fourteen.
+    const at = new Date().toISOString(), days = Array.from({ length: effects.lighterDays ?? 7 }, (_, i) => isoDaysAgo(today, -i));
     const old = await ctx.supabaseAdmin.from('session_changes').delete().eq('user_id', uid).eq('kind', 'lighter').in('day', days);
     const w = old.error ? old : await ctx.supabaseAdmin.from('session_changes').insert(days.map((day) => ({ user_id: uid, day, kind: 'lighter', status: 'confirmed', confirmed_at: at })));
     if (w.error) return fail(500, 'The lighter week could not be saved, try again');

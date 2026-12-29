@@ -10,7 +10,7 @@ typedef RunStep = ({int run, int walk, int times, int easy});
 typedef RunLog = ({DateTime day, String? goal, int? rpe, String? notes});
 
 /// Where someone is on the ladder ([RunState] in run-plan.ts).
-typedef RunState = ({int step, int done, String? first, String? last, int hard, String at, int perWeek, int fast}); // fast: runs with fast parts done
+typedef RunState = ({int step, int done, String? first, String? last, int hard, String at, int perWeek, int fast, String? returned}); // fast: runs with fast parts done; returned: the first run after two weeks away, '' while away
 
 const runSteps = <RunStep>[
   (run: 60, walk: 120, times: 7, easy: 0), (run: 90, walk: 120, times: 6, easy: 0), (run: 120, walk: 120, times: 6, easy: 0), (run: 180, walk: 120, times: 5, easy: 0), //
@@ -50,13 +50,13 @@ int _lastStep(int? sessionMinutes) {
   return nonstop + longestRuns.where((m) => m <= room).length - 1;
 }
 
-RunState runStart(int level, String at, int perWeek) => (step: _startStep(level), done: 0, first: null, last: null, hard: 0, at: at, perWeek: perWeek, fast: 0);
+RunState runStart(int level, String at, int perWeek) => (step: _startStep(level), done: 0, first: null, last: null, hard: 0, at: at, perWeek: perWeek, fast: 0, returned: null);
 
 /// The state on [today], from [from] and the runs since. The rules: run-plan.ts.
 RunState runState(RunState from, List<({String day, int? rpe, bool stopped, bool short, bool fast})> runs, String today, {int? sessionMinutes, bool held = false}) {
   final need = runsPerStep(from.perWeek), top = _lastStep(sessionMinutes);
   var step = from.step < top ? from.step : top, done = from.done, hard = from.hard, fast = from.fast;
-  var first = from.first, last = from.last;
+  var first = from.first, last = from.last, returned = from.returned;
   var rested = false; // one break sets back once, also when the plan is rebuilt during it
   void back(int n) {
     step = step > n ? step - n : 0;
@@ -71,6 +71,7 @@ RunState runState(RunState from, List<({String day, int? rpe, bool stopped, bool
     if (last != null && _days(last, day) >= 14) {
       back(_days(last, day) ~/ 7);
       rested = true;
+      returned = '';
     } else if (!held && done >= need && first != null && _days(first!, day) >= 6) {
       if (step < top) step++;
       done = 0;
@@ -82,6 +83,7 @@ RunState runState(RunState from, List<({String day, int? rpe, bool stopped, bool
     ..sort((a, b) => a.day.compareTo(b.day));
   for (final r in since) {
     until(r.day);
+    if (returned == '') returned = r.day;
     last = r.day;
     if (r.stopped) {
       back(1);
@@ -102,7 +104,8 @@ RunState runState(RunState from, List<({String day, int? rpe, bool stopped, bool
     }
   }
   until(today);
-  return (step: step, done: done, first: first, last: rested ? null : last, hard: hard, at: today, perWeek: from.perWeek, fast: fast);
+  if ((returned ?? '') != '' && _days(returned!, today) >= 14) returned = null;
+  return (step: step, done: done, first: first, last: rested ? null : last, hard: hard, at: today, perWeek: from.perWeek, fast: fast, returned: returned);
 }
 
 /// The plan's running goal, when it has a run of its own in the week.
@@ -121,7 +124,7 @@ RunState? planRun(Map<String, dynamic> plan, List<RunLog> logs, DateTime today, 
   final s = g['run'] as Map?;
   final from = s == null
       ? runStart((g['startLevel'] as int?) ?? 0, runPlanFrom, perWeek)
-      : (step: s['step'] as int, done: s['done'] as int, first: s['first'] as String?, last: s['last'] as String?, hard: s['hard'] as int, at: s['at'] as String, perWeek: perWeek, fast: (s['fast'] as int?) ?? 0);
+      : (step: s['step'] as int, done: s['done'] as int, first: s['first'] as String?, last: s['last'] as String?, hard: s['hard'] as int, at: s['at'] as String, perWeek: perWeek, fast: (s['fast'] as int?) ?? 0, returned: s['returned'] as String?);
   return runState(
     from,
     [
@@ -131,6 +134,24 @@ RunState? planRun(Map<String, dynamic> plan, List<RunLog> logs, DateTime today, 
     runDay(today),
     sessionMinutes: sessionMinutes,
   );
+}
+
+/// Half the running in the first week after two weeks or more away, 70% in the second, then all of it (runEase in run-plan.ts,
+/// with the source).
+double runEase(RunState s) => switch (s.returned) { null => 1, '' => 0.5, final r => _days(r, s.at) < 7 ? 0.5 : (_days(r, s.at) < 14 ? 0.7 : 1) };
+RunStep _eased(RunStep s, double share) {
+  final times = (s.times * share + 1e-9).floor(), minutes = (s.run * s.times * share / 60 + 1e-9).floor();
+  if (s.walk > 0 && times < 2) return (run: s.run, walk: 0, times: 1, easy: 0); // never longer without a walk than before
+  return s.walk == 0 ? (run: (minutes < 5 ? 5 : minutes) * 60, walk: 0, times: 1, easy: 0) : (run: s.run, walk: s.walk, times: times, easy: 0);
+}
+
+/// The run of [s] today: shorter in the two weeks after a break, and the step before on a [lighter] or [short] day when that is less.
+RunStep runToday(RunState s, {int? quick, bool lighter = false, bool short = false}) {
+  final share = runEase(s), place = (step: s.step, done: s.done);
+  final run = share < 1 ? _eased(runFor(place, s.perWeek), share) : runFor(place, s.perWeek, quick: quick);
+  if (!lighter && !short) return run;
+  final easy = easierRun(s.step, short: short);
+  return share < 1 && run.run * run.times <= easy.run * easy.times ? run : easy;
 }
 
 /// The run a place asks for: past 30 minutes, the last run of a step is the longer one and the others stay at 30. From two runs a

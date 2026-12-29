@@ -21,14 +21,14 @@ These rules are Levlofit's own careful judgement. No study has tested them.
 In the first days, protect it, raise it and move it gently as far as it is comfortable. Then practise standing on one leg. The guideline also asks for care with painkillers such as ibuprofen. {vuurberg2018} Ask a pharmacist or doctor.
 
 ## Sore knees, shoulders and elbows
-The usual first step is to change the load, not to stop moving. This is common practice:
+Change the load, but do not stop moving. The NHS advises to keep a painful shoulder moving gently, to leave out what makes it worse, and to stay away from heavy gym equipment until it is better. {nhsshoulder} Pushing into pain is not needed: in 43 people with long-lasting shoulder pain, exercise into pain helped no more than exercise without it. {cavaggion2024} The amounts below are Levlofit's own careful numbers. No study has tested them:
 :: steps Work around a sore joint
 Find a pain-free version | Less depth, less weight, or another exercise for the same muscle.
 Lower the amount | Half the sets for a week or two.
 Slow down | Lower the weight in about 3 seconds and stop before it hurts.
 Build up again | Add a little each week while the next morning feels normal.
 ::
-Pain that has not improved after two weeks of really doing less belongs with a doctor or physiotherapist.
+See a doctor or physiotherapist if it gets worse, or has not improved after two weeks of really doing less. {nhsshoulder} Go the same day if a knee is badly swollen, locks or gives way, or if you cannot move it or put weight on it. {nhsknee}
 
 ## Muscle cramps
 **During a cramp,** stretch the muscle slowly and massage it. **At night,** calf stretches through the day and before bed may make cramps fewer. {nhscramps} See a doctor if cramps disturb your sleep, last longer than 10 minutes, or come with numbness or swelling. {nhscramps}

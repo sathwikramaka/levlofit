@@ -47,13 +47,13 @@ export function testsForRunner(tests: string[], step: number, o: { hurt: boolean
 const lastStep = (sessionMinutes: number | null) => NONSTOP + LONGEST.filter((m) => m <= Math.max(30, sessionMinutes ?? 45)).length - 1;
 
 /** Where someone is on the ladder. Kept in the plan's running goal when a plan is built, so a new level never counts old runs twice. */
-export interface RunState { step: number; done: number; first: string | null; last: string | null; hard: number; at: string; fast?: number } // fast: runs with fast parts done
+export interface RunState { step: number; done: number; first: string | null; last: string | null; hard: number; at: string; fast?: number; returned?: string | null } // fast: runs with fast parts done; returned: the first run after two weeks away, '' while away
 export const runStart = (level: number, at: string): RunState => ({ step: startStep(level), done: 0, first: null, last: null, hard: 0, at, fast: 0 });
 
 /**
  * The state on [today], from [from] and the runs logged since. A step up needs its runs done and a week since its first one. A
  * hard run (effort 8 or more) or a short one does not count, two hard ones in a row go one step back, and so does a run that pain stopped. After two
- * weeks or more without a run, one step back per week away. A run with fast parts is meant to feel hard, so its effort is not held
+ * weeks or more without a run, one step back per week away, and shorter runs in the first two weeks back (runEase). A run with fast parts is meant to feel hard, so its effort is not held
  * against it. [held]: a doctor's hold or a pregnancy, no steps up.
  */
 export function runState(from: RunState, runs: LoggedRun[], today: string, o: { perWeek: number; sessionMinutes: number | null; held?: boolean }): RunState {
@@ -62,11 +62,12 @@ export function runState(from: RunState, runs: LoggedRun[], today: string, o: { 
   let rested = false; // one break sets back once, also when the plan is rebuilt during it
   const until = (day: string) => {
     rested = false;
-    if (s.last && days(s.last, day) >= 14) { back(Math.floor(days(s.last, day) / 7)); rested = true; }
+    if (s.last && days(s.last, day) >= 14) { back(Math.floor(days(s.last, day) / 7)); rested = true; s.returned = ''; }
     else if (!o.held && s.done >= need && s.first && days(s.first, day) >= 6) { if (s.step < top) s.step++; s.done = 0; s.first = null; }
   };
   for (const r of runs.filter((x) => x.day <= today && (from.last ? x.day > from.last : x.day >= from.at)).sort((a, b) => (a.day < b.day ? -1 : 1))) {
     until(r.day);
+    if (s.returned === '') s.returned = r.day;
     s.last = r.day;
     if (r.stopped) back(1);
     else if (r.short) continue;
@@ -75,6 +76,7 @@ export function runState(from: RunState, runs: LoggedRun[], today: string, o: { 
     else if (!o.held) { s.hard = 0; s.done++; s.first ??= r.day; }
   }
   until(today);
+  if (s.returned && days(s.returned, today) >= 14) s.returned = null;
   return { ...s, last: rested ? null : s.last, at: today };
 }
 
@@ -92,9 +94,24 @@ export function planRun(plan: Record<string, unknown>, workouts: { day: string; 
   return { ...s, perWeek, quick: o.held || o.easyOnly ? null : s.fast ?? 0 };
 }
 
+/**
+ * After two weeks or more away: at least 50% less in the first week and 30% less in the second, then as before (CSCCa and NSCA
+ * consensus 2019, written by experts for college athletes, for all conditioning). The steps back on top are Levlofit's own.
+ */
+export const runEase = (s: { returned?: string | null; at?: string }): number => (s.returned == null ? 1 : s.returned === '' || !s.at || days(s.returned, s.at) < 7 ? 0.5 : days(s.returned, s.at) < 14 ? 0.7 : 1);
+/** A run with that share of its running time. */
+export function eased(s: RunStep, share: number): RunStep {
+  if (share >= 1) return s;
+  const times = Math.floor(s.times * share + 1e-9);
+  if (s.walk > 0 && times < 2) return { run: s.run, walk: 0, times: 1 }; // never longer without a walk than before
+  return s.walk === 0 ? { run: Math.max(5, Math.floor(s.run * s.times * share / 60 + 1e-9)) * 60, walk: 0, times: 1 } : { run: s.run, walk: s.walk, times };
+}
+
 /** The run a place asks for: past 30 minutes, the last run of a step is the longer one and the others stay at 30. From two runs a week
  *  the first one has fast parts when [quick] says which. */
-export function runFor(p: { step: number; done: number }, perWeek: number, quick: number | null = null): RunStep {
+export function runFor(p: { step: number; done: number; returned?: string | null; at?: string }, perWeek: number, quick: number | null = null): RunStep {
+  const share = runEase(p);
+  if (share < 1) return eased(runFor({ step: p.step, done: p.done }, perWeek), share);
   if (p.step >= NONSTOP && p.done === 0 && perWeek >= 2 && quick !== null) return fastRun(quick);
   if (p.step <= NONSTOP) return RUN_STEPS[p.step];
   const long = p.done === runsPerStep(perWeek) - 1;
@@ -118,5 +135,5 @@ export function keepRun(was: (RunState & { perWeek: number; quick?: number | nul
   if (!was) return start;
   const { perWeek: _, quick: __, ...now } = was;
   const moved = !held && (level > before ? start.step > now.step : level < before && start.step < now.step);
-  return moved ? { ...start, last: now.last } : now;
+  return moved ? { ...start, last: now.last, returned: now.returned } : now;
 }

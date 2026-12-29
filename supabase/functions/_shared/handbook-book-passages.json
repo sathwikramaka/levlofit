@@ -33,6 +33,8 @@
   "buist2008": "Buist I et al. No Effect of a Graded Training Program on the Number of Running-Related Injuries in Novice Runners. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505",
   "burke2025": "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
   "carvalho2022": "de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med - Open 2022;8(1):105. doi:10.1186/s40798-022-00497-w",
+  "caterisano2019": "Caterisano A et al. CSCCa and NSCA joint consensus guidelines for transition periods: safe return to training following inactivity. Strength Cond J 2019;41(3):1-23.",
+  "cavaggion2024": "Cavaggion C et al. Exercise into pain in chronic rotator cuff-related shoulder pain: a randomized controlled trial with 6-month follow-up. Open Access J Sports Med 2024;15:181. doi:10.2147/OAJSM.S483272",
   "cheah2021": "Cheah KL et al. Effect of Ashwagandha (Withania somnifera) extract on sleep: A systematic review and meta-analysis. PLoS One 2021;16(9):e0257843. doi:10.1371/journal.pone.0257843",
   "chittenden2026": "Chittenden E et al. Prevalence, burden and risk markers of health problems in HYROX athletes: a 12-week prospective cohort study. Front Sports Act Living 2026;8:1937574. doi:10.3389/fspor.2026.1937574",
   "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
@@ -158,6 +160,7 @@
   "mottola2018": "Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.",
   "mountjoy2023": "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
   "mueller2013": "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
+  "mujika2001": "Mujika I, Padilla S. Muscular characteristics of detraining in humans. Med Sci Sports Exerc 2001;33(8):1297-1303. doi:10.1097/00005768-200108000-00009",
   "murlasits2018": "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.",
   "murphy2022": "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
   "naddafha2026": "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
@@ -176,6 +179,8 @@
   "nhshypo": "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
   "nhsibs": "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
   "nhsiron": "NHS. Vitamins and minerals: iron.",
+  "nhsknee": "NHS. Knee pain. Health A to Z.",
+  "nhsshoulder": "NHS. Shoulder pain. Health A to Z.",
   "nhssprains": "NHS. Sprains and strains. Health A to Z.",
   "nhsstretch": "NHS. Stretch marks. Health A to Z.",
   "nielsen2014": "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
@@ -2250,7 +2255,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. The Handbook gives no personal target above 10 sets, because your recovery, history and stress decide what you can use. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.",
+   "text": "So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. Above 10 sets no study can name your own best number: your recovery, history and stress decide it. The muscle-building toolkit gives coaching ranges by level. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -2270,7 +2275,7 @@
     "pareja2019",
     "ahtiainen2016"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "exercise-science:b21:text"
@@ -4266,7 +4271,7 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "p",
-   "text": "These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. See Breaks, illness and coming back.",
+   "text": "These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. After more than 2 weeks away, also do one set less for each move in the first two weeks. See Breaks, illness and coming back.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10927,7 +10932,7 @@
    "chapter": "injury-prevention",
    "chapterTitle": "Injury prevention",
    "blockType": "list",
-   "text": "Take the smallest step available. The percentage jump is what matters.. Do not raise load and volume in the same week. If something starts hurting, you will not know why.. Treat a return from a break as a return. Do not restart at the loads you left at.. Be patient with tendons. In studies with healthy adults, loading for longer than 12 weeks changed tendons more than shorter plans. So judge a sore or new load over months, not weeks.. Cut back when several exercises fall together. See Recovery and Deload week.",
+   "text": "Take the smallest step available. The percentage jump is what matters.. Do not raise load and volume in the same week. If something starts hurting, you will not know why.. Treat a return from a break as a return. Do not restart at the loads you left at. See Breaks, illness and coming back.. Be patient with tendons. In studies with healthy adults, loading for longer than 12 weeks changed tendons more than shorter plans. So judge a sore or new load over months, not weeks.. Cut back when several exercises fall together. See Recovery and Deload week.",
    "sources": [
     "bohm2015"
    ],
@@ -18176,7 +18181,7 @@
    "chapter": "nutrition-myths",
    "chapterTitle": "Nutrition myths and questions",
    "blockType": "rows",
-   "text": "Question | Answer. Question: How often should I weigh myself?; Answer: Most days, in the same conditions. Judge by your seven-day average.. Question: Should I eat before the gym?; Answer: Often helpful, not required. Find what feels comfortable.. Question: How do I know my maintenance calories?; Answer: Eat consistently for two to three weeks and compare weekly averages.. Question: How fast should I lose fat?; Answer: About 0.5 to 1% of body weight a week is a reasonable pace, slower as you get leaner.. Question: Can I gain muscle and lose fat together?; Answer: It can happen, mostly if you are new to training or carrying more body fat. No reliable rate is established.. Question: Do I need supplements?; Answer: Mostly no. Creatine is worth considering, and caffeine depends on you.. Question: Is a vegetarian or vegan diet a disadvantage?; Answer: It can work with more attention to protein and variety. On a fully plant-based diet, B12 needs a supplement or fortified food. Vegetarians are often low as well, so ask for a blood test.. Question: Should I get a blood test before taking vitamins or minerals?; Answer: Yes, then have a clinician read it. Some are harmful in excess.. Question: My weight jumped 2 kg overnight. What happened?; Answer: Most likely water, food, salt, carbohydrate or digestion. Your seven-day average will smooth it out.. Question: I have a medical condition. Does this apply to me?; Answer: Treat it as general education only, and get advice from a qualified clinician or dietitian.",
+   "text": "Question | Answer. Question: How often should I weigh myself?; Answer: Most days, in the same conditions. Judge by your seven-day average.. Question: Should I eat before the gym?; Answer: Often helpful, not required. Find what feels comfortable.. Question: How do I know my maintenance calories?; Answer: Eat consistently for two to three weeks and compare weekly averages.. Question: How fast should I lose fat?; Answer: About 0.5 to 1% of body weight a week is a reasonable pace, slower as you get leaner.. Question: Can I gain muscle and lose fat together?; Answer: It can happen, mostly if you are new to training or carrying more body fat. No reliable rate is established.. Question: Do I need supplements?; Answer: Mostly no. Creatine is worth considering, and caffeine depends on you.. Question: Is a vegetarian or vegan diet a disadvantage?; Answer: It can work with more attention to protein and variety. On a fully plant-based diet, B12 needs a supplement or fortified food. Vegetarians are often low as well, so ask for a blood test.. Question: Should I get a blood test before taking vitamins or minerals?; Answer: Yes, above all for iron and vitamin D, and have a clinician read it. Some are harmful in excess. On a fully plant-based diet, do not wait for a test to take B12.. Question: My weight jumped 2 kg overnight. What happened?; Answer: Most likely water, food, salt, carbohydrate or digestion. Your seven-day average will smooth it out.. Question: I have a medical condition. Does this apply to me?; Answer: Treat it as general education only, and get advice from a qualified clinician or dietitian.",
    "sources": [
     "helms2014",
     "naddafha2026",
@@ -25585,7 +25590,7 @@
    "chapter": "workout-log",
    "chapterTitle": "Your strength and workout log",
    "blockType": "rows",
-   "text": "Tool | Error. Tool: Your log; Error: Almost none in the recording. Its ups and downs are real changes in performance.. Tool: Body weight; Error: Small tool error, large daily changes. Averaging handles these.. Tool: Tape; Error: Technique error.. Tool: Photos; Error: Lighting and pose.. Tool: Body-fat scales; Error: Poor at tracking change.",
+   "text": "Tool | Error. Tool: Your log; Error: Almost none in the recording. It shows how you performed that day, and sleep, food and stress move that too.. Tool: Body weight; Error: Small tool error, large daily changes. Averaging handles these.. Tool: Tape; Error: Technique error.. Tool: Photos; Error: Lighting and pose.. Tool: Body-fat scales; Error: Poor at tracking change.",
    "sources": [
     "merrigan2022"
    ],
@@ -31725,7 +31730,7 @@
    "chapter": "strong-for-life",
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "p",
-   "text": "Muscle, power and balance fade with age unless you train them, and that loss is what turns a stumble into a fall. Training slows that loss and wins part of it back at any age. This chapter goes deeper than Training after 40.",
+   "text": "Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. Training slows that loss, and older adults still gain strength. This chapter goes deeper than Training after 40.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -31736,7 +31741,7 @@
     "sherrington2019",
     "bauer2013"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "strong-for-life:b01:text"
@@ -35261,6 +35266,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "partly_checked",
@@ -35281,6 +35288,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "partly_checked",
@@ -35295,14 +35304,18 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "p",
-   "text": "So do not think you are back at zero. A short break costs less than you fear.",
-   "sources": [],
+   "text": "So do not think you are back at zero. A review found that strength mostly holds for up to 4 weeks without training.",
+   "sources": [
+    "mujika2001"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
-   "evidence": "partly_checked",
+   "evidence": "checked",
    "clinicalReview": false,
    "claimIds": [
     "breaks-and-illness:b04:text"
@@ -35313,14 +35326,18 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "note",
-   "text": "Levlofit tip. No study gives one exact plan for coming back. These steps are Levlofit's own rule, and the session screen fills in your weights by it.",
-   "sources": [],
+   "text": "Levlofit tip. After two weeks or more away, two associations of strength coaches advise two easier weeks. They wrote it for college athletes, and Levlofit follows it for everyone. How much weight to take off is Levlofit's own rule. No study gives that number. The session screen fills in your weights.",
+   "sources": [
+    "caterisano2019"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "breaks-and-illness:b06:title",
@@ -35332,11 +35349,13 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "rows",
-   "text": "Break | First week back. Break: Up to 2 weeks; First week back: Carry on where you left off.. Break: 2 to 4 weeks; First week back: Take about 10% less weight and one set less for each move.. Break: 4 weeks to 6 months; First week back: Take about 30% less weight and one set less for each move.. Break: More than 6 months; First week back: Take about half the weight and one set less for each move.",
+   "text": "Break | First two weeks back. Break: Up to 2 weeks; First two weeks back: Carry on where you left off.. Break: 2 to 4 weeks; First two weeks back: Start with about 10% less weight and do one set less for each move.. Break: 4 weeks to 6 months; First two weeks back: Start with about 30% less weight and do one set less for each move.. Break: More than 6 months; First two weeks back: Start with about half the weight and do one set less for each move.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35354,14 +35373,18 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "p",
-   "text": "After that week, do all your sets again and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions.",
-   "sources": [],
+   "text": "If you run, run half as much in the first week and 30% less in the second. After the two weeks, do all your sets again, and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions.",
+   "sources": [
+    "caterisano2019"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "breaks-and-illness:b08:text"
@@ -35379,6 +35402,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "partly_checked",
@@ -35398,6 +35423,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35420,6 +35447,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35438,6 +35467,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35456,6 +35487,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35475,6 +35508,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35493,6 +35528,8 @@
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "editorial",
@@ -35506,11 +35543,13 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "list",
-   "text": "Muscle and strength lost in a break come back faster than you built them.. After more than 2 weeks away, start lighter than you left, and build up over weeks.. With a fever, chest symptoms or body aches, rest.. Chest pain, a racing heart or breathlessness after an illness: see a doctor first.",
+   "text": "Muscle and strength lost in a break come back faster than you built them.. After more than 2 weeks away, start lighter than you left and take two easier weeks.. With a fever, chest symptoms or body aches, rest.. Chest pain, a racing heart or breathlessness after an illness: see a doctor first.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "halonen2024",
+    "mujika2001",
+    "caterisano2019",
     "snyders2022"
    ],
    "evidence": "partly_checked",
@@ -36150,6 +36189,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36174,6 +36216,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36197,6 +36242,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36221,6 +36269,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36244,6 +36295,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36268,6 +36322,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36282,18 +36339,24 @@
    "chapter": "aches-and-sprains",
    "chapterTitle": "Aches, sprains and cramps",
    "blockType": "p",
-   "text": "The usual first step is to change the load, not to stop moving. This is common practice:",
-   "sources": [],
+   "text": "Change the load, but do not stop moving. The NHS advises to keep a painful shoulder moving gently, to leave out what makes it worse, and to stay away from heavy gym equipment until it is better. Pushing into pain is not needed: in 43 people with long-lasting shoulder pain, exercise into pain helped no more than exercise without it. The amounts below are Levlofit's own careful numbers. No study has tested them:",
+   "sources": [
+    "cavaggion2024",
+    "nhsshoulder"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
-   "evidence": "editorial",
-   "clinicalReview": false,
+   "evidence": "partly_checked",
+   "clinicalReview": true,
    "claimIds": [
     "aches-and-sprains:b10:text"
    ]
@@ -36310,6 +36373,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36328,17 +36394,23 @@
    "chapter": "aches-and-sprains",
    "chapterTitle": "Aches, sprains and cramps",
    "blockType": "p",
-   "text": "Pain that has not improved after two weeks of really doing less belongs with a doctor or physiotherapist.",
-   "sources": [],
+   "text": "See a doctor or physiotherapist if it gets worse, or has not improved after two weeks of really doing less. Go the same day if a knee is badly swollen, locks or gives way, or if you cannot move it or put weight on it.",
+   "sources": [
+    "nhsknee",
+    "nhsshoulder"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "aches-and-sprains:b12:text"
@@ -36358,6 +36430,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36381,6 +36456,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36403,6 +36481,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36424,6 +36505,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],
@@ -36445,6 +36529,9 @@
     "nhssprains",
     "nhsdvt",
     "vuurberg2018",
+    "nhsshoulder",
+    "cavaggion2024",
+    "nhsknee",
     "nhscramps",
     "morton2015"
    ],

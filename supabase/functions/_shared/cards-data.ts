@@ -61,7 +61,9 @@ How did you sleep and eat the day before?`, src: ['gym-first-weeks:b16', 'recove
 - **4 weeks to 6 months:** about 30% less.
 - **More than 6 months:** about half.
 
-After more than 2 weeks away, also do one set less for each move in the first week. After that week do all your sets again, and add weight when every set reaches the top of its reps. The session screen fills in the lighter weights for you. Expect to be sore, because the work feels new.
+After more than 2 weeks away, also take two easier weeks: one set less for each move, no sets to failure and few jumps. If you run, run half as much in the first week and about a third less in the second. Then do all your sets again, and add weight when every set reaches the top of its reps. The session screen fills in the lighter weights for you.
+
+Two easier weeks are what two strength-coach associations advise, in rules written for college athletes. The exact weights are my own careful steps; no study gives them.
 
 How long were you away?`, src: ['breaks-and-illness:b07', 'breaks-and-illness:b08', 'breaks-and-illness:b21'] },
   { id: 'after-fever', ask: 'i had fever last week when can i go back to gym|gym after viral fever|recovered from flu can i train|after being ill how to restart training|fever gone yesterday can i work out today', hard: true,

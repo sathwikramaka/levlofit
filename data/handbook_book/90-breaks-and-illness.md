@@ -8,17 +8,17 @@ Exams, travel, fever, a new job: everyone stops at some point. What you lose com
 ## What a long break really costs
 > evidence: Evidence: moderate, from one trial in beginners
 > Of 42 people who finished, one group lifted for 20 weeks without a break. The other lifted for 10 weeks, stopped for 10, then lifted for 10 again. The break did cost strength and muscle size. In the end both groups had gained about the same, because the losses came back quickly. {halonen2024}
-So do not think you are back at zero. A short break costs less than you fear.
+So do not think you are back at zero. A review found that strength mostly holds for up to 4 weeks without training. {mujika2001}
 
 ## Coming back
 > tip: Levlofit tip
-> No study gives one exact plan for coming back. These steps are Levlofit's own rule, and the session screen fills in your weights by it.
-| Break | First week back |
+> After two weeks or more away, two associations of strength coaches advise two easier weeks. {caterisano2019} They wrote it for college athletes, and Levlofit follows it for everyone. How much weight to take off is Levlofit's own rule. No study gives that number. The session screen fills in your weights.
+| Break | First two weeks back |
 | Up to 2 weeks | Carry on where you left off. |
-| 2 to 4 weeks | Take about 10% less weight and one set less for each move. |
-| 4 weeks to 6 months | Take about 30% less weight and one set less for each move. |
-| More than 6 months | Take about half the weight and one set less for each move. |
-After that week, do all your sets again and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions.
+| 2 to 4 weeks | Start with about 10% less weight and do one set less for each move. |
+| 4 weeks to 6 months | Start with about 30% less weight and do one set less for each move. |
+| More than 6 months | Start with about half the weight and do one set less for each move. |
+If you run, run half as much in the first week and 30% less in the second. {caterisano2019} After the two weeks, do all your sets again, and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions.
 
 ## A cold
 > evidence: Evidence: limited, in athletes
@@ -43,6 +43,6 @@ When you cannot do the full plan, do a small one. One or two short sessions a we
 
 ## Key takeaways
 - Muscle and strength lost in a break come back faster than you built them.
-- After more than 2 weeks away, start lighter than you left, and build up over weeks.
+- After more than 2 weeks away, start lighter than you left and take two easier weeks.
 - With a fever, chest symptoms or body aches, rest.
 - Chest pain, a racing heart or breathlessness after an illness: see a doctor first.

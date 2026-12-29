@@ -90,7 +90,8 @@ String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, R
 bool _back(Set<AdviceKind> kinds, int? away) => kinds.contains(AdviceKind.returning) || (away ?? 0) > longBreakDays;
 
 /// The weight a lift restarts from after [days] away: about 10% less up to 4 weeks, 30% less up to 6 months, half after that
-/// (Handbook, "Breaks, illness and coming back"). Losses come back fast (Halonen 2024); the steps themselves are our own rule.
+/// (Handbook, "Breaks, illness and coming back"). That a break of two weeks asks for a lighter start is expert advice (CSCCa and
+/// NSCA 2019), strength mostly holds for 4 weeks (Mujika 2001) and losses come back fast (Halonen 2024); the shares are our own.
 double comeback(double kg, int? days) {
   if (kg <= 1 || (days ?? 0) <= 28) return stepDown(kg);
   final to = kg * (days! <= 182 ? 0.7 : 0.5);

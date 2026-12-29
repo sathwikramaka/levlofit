@@ -7,7 +7,7 @@ This Handbook keeps telling you to read your log. The reason is about measuremen
 
 ## Why the log beats the other tools
 | Tool | Error |
-| Your log | Almost none in the recording. Its ups and downs are real changes in performance. |
+| Your log | Almost none in the recording. It shows how you performed that day, and sleep, food and stress move that too. |
 | Body weight | Small tool error, large daily changes. Averaging handles these. |
 | Tape | Technique error. |
 | Photos | Lighting and pose. |

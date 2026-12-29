@@ -1156,7 +1156,7 @@
    },
    {
     "t": "p",
-    "text": "So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. The Handbook gives no personal target above 10 sets, because your recovery, history and stress decide what you can use. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps."
+    "text": "So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. Above 10 sets no study can name your own best number: your recovery, history and stress decide it. [[muscle-toolkit|The muscle-building toolkit]] gives coaching ranges by level. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps."
    },
    {
     "t": "h3",
@@ -2163,7 +2163,7 @@
   "volume": "Volume I · Training",
   "title": "Your first weeks at the gym",
   "summary": "Nerves, gym manners, learning lifts, coming back after a break, bad days, illness and grip.",
-  "minutes": 4,
+  "minutes": 5,
   "sources": {
    "halonen2024": "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
    "mueller2013": "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
@@ -2316,7 +2316,7 @@
    },
    {
     "t": "p",
-    "text": "These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. See [[breaks-and-illness|Breaks, illness and coming back]]."
+    "text": "These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. After more than 2 weeks away, also do one set less for each move in the first two weeks. See [[breaks-and-illness|Breaks, illness and coming back]]."
    },
    {
     "t": "h2",
@@ -5930,7 +5930,7 @@
     "items": [
      "**Take the smallest step available.** The percentage jump is what matters.",
      "**Do not raise load and volume in the same week.** If something starts hurting, you will not know why.",
-     "**Treat a return from a break as a return.** Do not restart at the loads you left at.",
+     "**Treat a return from a break as a return.** Do not restart at the loads you left at. See [[breaks-and-illness|Breaks, illness and coming back]].",
      "**Be patient with tendons.** In studies with healthy adults, loading for longer than 12 weeks changed tendons more than shorter plans. {bohm2015} So judge a sore or new load over months, not weeks.",
      "**Cut back when several exercises fall together.** See [[recovery|Recovery]] and [[deload-week|Deload week]]."
     ]
@@ -9561,7 +9561,7 @@
      ],
      [
       "Should I get a blood test before taking vitamins or minerals?",
-      "Yes, then have a clinician read it. Some are harmful in excess."
+      "Yes, above all for iron and vitamin D, and have a clinician read it. Some are harmful in excess. On a fully plant-based diet, do not wait for a test to take B12."
      ],
      [
       "My weight jumped 2 kg overnight. What happened?",
@@ -14128,7 +14128,7 @@
     "rows": [
      [
       "Your log",
-      "Almost none in the recording. Its ups and downs are real changes in performance."
+      "Almost none in the recording. It shows how you performed that day, and sleep, food and stress move that too."
      ],
      [
       "Body weight",
@@ -17473,7 +17473,7 @@
   "volume": "Volume VII · Reference",
   "title": "Strong for life: training in your 50s, 60s and beyond",
   "summary": "Why muscle and power fade with age, how strength, power and balance training slow it, and how much protein helps.",
-  "minutes": 4,
+  "minutes": 3,
   "sources": {
    "cruzjentoft2019": "Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169",
    "fragala2019": "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
@@ -17489,7 +17489,7 @@
    },
    {
     "t": "p",
-    "text": "Muscle, power and balance fade with age unless you train them, and that loss is what turns a stumble into a fall. Training slows that loss and wins part of it back at any age. This chapter goes deeper than [[over-40|Training after 40]]."
+    "text": "Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. Training slows that loss, and older adults still gain strength. This chapter goes deeper than [[over-40|Training after 40]]."
    },
    {
     "t": "h2",
@@ -19405,6 +19405,8 @@
   "minutes": 3,
   "sources": {
    "halonen2024": "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
+   "mujika2001": "Mujika I, Padilla S. Muscular characteristics of detraining in humans. Med Sci Sports Exerc 2001;33(8):1297-1303. doi:10.1097/00005768-200108000-00009",
+   "caterisano2019": "Caterisano A et al. CSCCa and NSCA joint consensus guidelines for transition periods: safe return to training following inactivity. Strength Cond J 2019;41(3):1-23.",
    "snyders2022": "Snyders C et al. Acute respiratory illness and return to sport: a systematic review and meta-analysis by a subgroup of the IOC consensus on 'acute respiratory illness in the athlete'. Br J Sports Med 2022;56(4):223-231. doi:10.1136/bjsports-2021-104719"
   },
   "blocks": [
@@ -19430,7 +19432,7 @@
    },
    {
     "t": "p",
-    "text": "So do not think you are back at zero. A short break costs less than you fear."
+    "text": "So do not think you are back at zero. A review found that strength mostly holds for up to 4 weeks without training. {mujika2001}"
    },
    {
     "t": "h2",
@@ -19441,14 +19443,14 @@
     "kind": "tip",
     "title": "Levlofit tip",
     "paras": [
-     "No study gives one exact plan for coming back. These steps are Levlofit's own rule, and the session screen fills in your weights by it."
+     "After two weeks or more away, two associations of strength coaches advise two easier weeks. {caterisano2019} They wrote it for college athletes, and Levlofit follows it for everyone. How much weight to take off is Levlofit's own rule. No study gives that number. The session screen fills in your weights."
     ]
    },
    {
     "t": "rows",
     "head": [
      "Break",
-     "First week back"
+     "First two weeks back"
     ],
     "rows": [
      [
@@ -19457,21 +19459,21 @@
      ],
      [
       "2 to 4 weeks",
-      "Take about 10% less weight and one set less for each move."
+      "Start with about 10% less weight and do one set less for each move."
      ],
      [
       "4 weeks to 6 months",
-      "Take about 30% less weight and one set less for each move."
+      "Start with about 30% less weight and do one set less for each move."
      ],
      [
       "More than 6 months",
-      "Take about half the weight and one set less for each move."
+      "Start with about half the weight and do one set less for each move."
      ]
     ]
    },
    {
     "t": "p",
-    "text": "After that week, do all your sets again and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions."
+    "text": "If you run, run half as much in the first week and 30% less in the second. {caterisano2019} After the two weeks, do all your sets again, and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions."
    },
    {
     "t": "h2",
@@ -19554,7 +19556,7 @@
     "t": "list",
     "items": [
      "Muscle and strength lost in a break come back faster than you built them.",
-     "After more than 2 weeks away, start lighter than you left, and build up over weeks.",
+     "After more than 2 weeks away, start lighter than you left and take two easier weeks.",
      "With a fever, chest symptoms or body aches, rest.",
      "Chest pain, a racing heart or breathlessness after an illness: see a doctor first."
     ]
@@ -19848,6 +19850,9 @@
    "nhssprains": "NHS. Sprains and strains. Health A to Z.",
    "nhsdvt": "NHS. DVT (deep vein thrombosis). Health A to Z.",
    "vuurberg2018": "Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018;52(15):956. doi:10.1136/bjsports-2017-098106",
+   "nhsshoulder": "NHS. Shoulder pain. Health A to Z.",
+   "cavaggion2024": "Cavaggion C et al. Exercise into pain in chronic rotator cuff-related shoulder pain: a randomized controlled trial with 6-month follow-up. Open Access J Sports Med 2024;15:181. doi:10.2147/OAJSM.S483272",
+   "nhsknee": "NHS. Knee pain. Health A to Z.",
    "nhscramps": "NHS. Leg cramps. Health A to Z.",
    "morton2015": "Morton D et al. Exercise-related transient abdominal pain (ETAP). Sports Med 2015;45(1):23-35. doi:10.1007/s40279-014-0245-z"
   },
@@ -19908,7 +19913,7 @@
    },
    {
     "t": "p",
-    "text": "The usual first step is to change the load, not to stop moving. This is common practice:"
+    "text": "Change the load, but do not stop moving. The NHS advises to keep a painful shoulder moving gently, to leave out what makes it worse, and to stay away from heavy gym equipment until it is better. {nhsshoulder} Pushing into pain is not needed: in 43 people with long-lasting shoulder pain, exercise into pain helped no more than exercise without it. {cavaggion2024} The amounts below are Levlofit's own careful numbers. No study has tested them:"
    },
    {
     "t": "steps",
@@ -19934,7 +19939,7 @@
    },
    {
     "t": "p",
-    "text": "Pain that has not improved after two weeks of really doing less belongs with a doctor or physiotherapist."
+    "text": "See a doctor or physiotherapist if it gets worse, or has not improved after two weeks of really doing less. {nhsshoulder} Go the same day if a knee is badly swollen, locks or gives way, or if you cannot move it or put weight on it. {nhsknee}"
    },
    {
     "t": "h2",
@@ -20261,7 +20266,7 @@
   "volume": "Volume VII · Reference",
   "title": "Sources",
   "summary": "Every study, guideline and food table this Handbook cites, gathered in one list.",
-  "minutes": 31,
+  "minutes": 32,
   "sources": {},
   "blocks": [
    {
@@ -20270,7 +20275,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 277 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 282 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -20314,6 +20319,8 @@
      "Buist I et al. No Effect of a Graded Training Program on the Number of Running-Related Injuries in Novice Runners. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505",
      "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
      "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
+     "Caterisano A et al. CSCCa and NSCA joint consensus guidelines for transition periods: safe return to training following inactivity. Strength Cond J 2019;41(3):1-23.",
+     "Cavaggion C et al. Exercise into pain in chronic rotator cuff-related shoulder pain: a randomized controlled trial with 6-month follow-up. Open Access J Sports Med 2024;15:181. doi:10.2147/OAJSM.S483272",
      "Cheah KL et al. Effect of Ashwagandha (Withania somnifera) extract on sleep: A systematic review and meta-analysis. PLoS One 2021;16(9):e0257843. doi:10.1371/journal.pone.0257843",
      "Chittenden E et al. Prevalence, burden and risk markers of health problems in HYROX athletes: a 12-week prospective cohort study. Front Sports Act Living 2026;8:1937574. doi:10.3389/fspor.2026.1937574",
      "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
@@ -20442,6 +20449,7 @@
      "Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.",
      "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
      "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
+     "Mujika I, Padilla S. Muscular characteristics of detraining in humans. Med Sci Sports Exerc 2001;33(8):1297-1303. doi:10.1097/00005768-200108000-00009",
      "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.",
      "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
      "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
@@ -20457,8 +20465,10 @@
      "NHS. Heart failure: symptoms.",
      "NHS. Heat exhaustion and heatstroke. Health A to Z.",
      "NHS. Iron deficiency anaemia.",
+     "NHS. Knee pain. Health A to Z.",
      "NHS. Leg cramps. Health A to Z.",
      "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
+     "NHS. Shoulder pain. Health A to Z.",
      "NHS. Sprains and strains. Health A to Z.",
      "NHS. Stretch marks. Health A to Z.",
      "NHS. Vitamins and minerals: iron.",

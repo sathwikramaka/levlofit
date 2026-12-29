@@ -274,7 +274,7 @@ class _RunPlanCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     final muted = t.bodySmall?.copyWith(color: c.onSurfaceVariant);
-    final s = state, need = runsPerStep(s.perWeek), now = runFor((step: s.step, done: s.done), s.perWeek, quick: easyOnly ? null : s.fast), weeks = weeksToNonstop(s);
+    final s = state, need = runsPerStep(s.perWeek), now = runToday(s, quick: easyOnly ? null : s.fast), weeks = weeksToNonstop(s);
     final top = s.step >= nonstop + longestRuns.length - 1;
     return _Tile(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -283,6 +283,10 @@ class _RunPlanCard extends StatelessWidget {
         Text('${runShape(now)}.', style: t.bodyLarge),
         const SizedBox(height: 2),
         Text('${runSeconds(now) ~/ 60} minutes, ${roughKm(now)}. The plan counts time; the distance is a rough guess.', style: muted),
+        if (runEase(s) < 1) ...[
+          const SizedBox(height: 10),
+          Text('You were away for two weeks or more, so your runs are shorter for two weeks. Then they are full length again.', style: t.bodyMedium),
+        ],
         const SizedBox(height: 10),
         Text(
           top
@@ -662,7 +666,7 @@ RunState? _runOn(_Data data, DateTime day) {
 RunStep? _runOf(_Data data, _Json goal, DateTime day, {bool lighter = false, bool short = false}) {
   if (goal['goal'] != runGoal(data.plan)?['goal']) return null;
   final s = _runOn(data, day);
-  return s == null ? null : (lighter || short ? easierRun(s.step, short: short) : runFor((step: s.step, done: s.done), s.perWeek, quick: _easyOnly(data) ? null : s.fast));
+  return s == null ? null : runToday(s, quick: _easyOnly(data) ? null : s.fast, lighter: lighter, short: short);
 }
 
 /// Minutes of a day's session: the setting, or on a run day what the planned run really takes with its walks, the other moves and

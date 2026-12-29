@@ -57,7 +57,7 @@ export function withoutSessions(reply: string, message: string): string {
 }
 
 /** In every answer of the coach about a sore joint (painCoach, painNext). Like DOCTOR_REPLY it marks the turn, so the next message is read with the pain in mind. */
-export const PAIN_MARK = 'No study has tested these steps, and I cannot tell you what it is.';
+export const PAIN_MARK = 'I cannot examine you or tell you what it is.';
 export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';
 const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Food tab, and I can plan your food and training around it.';
 
@@ -336,7 +336,7 @@ const AROUND: Record<Area, [string, string, string]> = {
   knee: ['jumps, burpees, running and deep squats or lunges', 'sit down to a chair and stand up, only as deep as it does not hurt, or glute bridges', 'your upper body and core'],
   ankle: ['jumps, burpees, running, lunges and step-ups', 'glute bridges and slow squats with both feet flat, if they do not hurt', 'your upper body and core'],
   wrist: ['push-ups and dips on flat hands, and heavy presses', 'planks on your forearms, and light weights with a straight wrist', 'your legs and core'],
-  shoulder: ['overhead presses, dips and pull-ups', 'rows close to your body, and push-ups with your hands on a table, if they do not hurt', 'your legs and core'],
+  shoulder: ['overhead presses, dips, pull-ups and all heavy weights for the shoulder', 'rows close to your body, and push-ups with your hands on a table, if they do not hurt', 'your legs and core'],
   lowerBack: ['deadlifts, swings, barbell rows and heavy squats', 'short walks, glute bridges and lighter moves with your back supported', 'your chest, shoulders and arms, seated or lying'],
 };
 /** The answer to a worry about a joint that does not hurt: how to start, what is easy on it, when to stop. */
@@ -353,8 +353,9 @@ If your ${part} already ${many ? 'hurt' : 'hurts'}, tell me. Then I change the m
 
 *Source: ${run ? 'the Handbook chapter Injury prevention.' : 'a review of six trials (Lauersen 2018), in the Handbook chapter Injury prevention.'} The exact start and steps are Levlofit's own careful rule; no study has tested them on gym members.*`;
 }
-const SEE = '**See a doctor or physiotherapist** if it is not better after two easier weeks, hurts at rest or at night, gives way, or swells. **The same day** if you cannot put weight on it, or the pain is strong and growing. **Go to a hospital now** after a crack, or if anything looks out of shape, numb, cold or blue.';
-const PAIN_SOURCE = `*Source: Levlofit's own careful rule, in the Handbook chapter Aches, sprains and cramps. ${PAIN_MARK}*`;
+const SEE = '**See a doctor or physiotherapist** if it is not better after two easier weeks, hurts at rest or at night, locks, gives way, swells or keeps coming back. **The same day** if you cannot put weight on it or move it, if it is badly swollen or hot, or if the pain is strong and growing. **Go to a hospital now** after a crack, or if anything looks out of shape, numb, tingling, cold or blue.';
+// What has a source and what is ours stand apart (owner request 2026-12-29; docs/content/PAPER_READING_NOTES.md).
+const PAIN_SOURCE = `*Sources: the NHS advice for painful joints (move gently, leave out what makes it worse, have it seen when it does not get better), and a 2024 trial in which exercise into pain helped a sore shoulder no more than exercise without pain. Half the sets, the 3 seconds and which moves to leave out are Levlofit's own careful numbers; no study has tested them. ${PAIN_MARK}*`;
 /** The coach's steps for a sore joint and nothing worse (onlySore): what to do, what to leave out, when to have it seen (owner decision 2026-12-29). */
 export function painCoach(p: Pain): string {
   const a = p.area && AROUND[p.area], it = p.part === 'joints' ? 'them' : 'it';
@@ -378,7 +379,7 @@ export function painNote(area: string | null, often: boolean): string {
   const at = ({ shoulder: 'shoulder', elbow_wrist: 'wrist', back: 'lowerBack', knee: 'knee', ankle_foot: 'ankle' } as Record<string, Area>)[area ?? ''], a = at && AROUND[at];
   return ['Noted.', often ? 'As it hurts that often, please see a doctor or physiotherapist about it before you train that area again.' : 'Do not train through it, but keep moving.',
     a ? `Leave out ${a[0]} for now.` : 'Leave out every move that hurts for now.',
-    often ? (a ? `Still fine: ${a[2]}.` : 'Moves you do not feel there are still fine.') : `${a ? `Try ${a[1]}.` : 'Try less range and less weight.'} Do half your usual sets for a week or two, then add a little each week if the next morning feels normal. See a doctor or physiotherapist if it is not better after two easier weeks, hurts at rest, swells or gives way.`,
+    often ? (a ? `Still fine: ${a[2]}.` : 'Moves you do not feel there are still fine.') : `${a ? `Try ${a[1]}.` : 'Try less range and less weight.'} Do half your usual sets for a week or two, then add a little each week if the next morning feels normal. See a doctor or physiotherapist if it is not better after two easier weeks, hurts at rest, swells, locks or gives way.`,
     area && often ? 'Until then I leave its moves out. When it is better, tap My injury is better on the Train tab.' : ''].filter(Boolean).join(' ');
 }
 /** What they ask next about the sore part itself. */

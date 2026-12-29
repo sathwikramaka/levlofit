@@ -23,7 +23,7 @@ void main() {
       ];
       final s = runState(runStart(c['level'] as int, runPlanFrom, c['perWeek'] as int), runs, c['today'] as String, sessionMinutes: c['minutes'] as int, held: c['held'] == true);
       expect((s.step, s.done, s.fast), (c['step'], c['done'], c['fast'] ?? 0));
-      expect(runWords(runFor((step: s.step, done: s.done), s.perWeek, quick: c['quick'] == true ? s.fast : null)), c['words']);
+      expect(runWords(runToday(s, quick: c['quick'] == true ? s.fast : null)), c['words']);
     });
   }
 

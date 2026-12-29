@@ -670,7 +670,7 @@ test('90 days with the coach: every change is said, nothing is untrue, and no ad
       if (c.profile.days_per_week && c.profile.days_per_week !== c.days) assert.match(c.note, /days? a week|sessions? a week/, `${at}: the week changed in silence`);
       if (c.kind === 'stopped_logging' && /not heard/.test(c.reason)) assert.ok(c.n - (last(c.n)?.n ?? 0) >= 7, `${at}: they answered a card days ago`);
       if (c.kind === 'week_one') assert.ok(c.n <= 14, `${at}: not the first week`);
-      assert.equal(/lighter week|7 days are lighter/.test(c.note), c.lighter, `${at}: a lighter week is said and set, or neither`);
+      assert.equal(/lighter week|(?:7|14) days are lighter/.test(c.note), c.lighter, `${at}: a lighter week is said and set, or neither`);
       if (who === 'a runner') assert.doesNotMatch(c.focus, /\brep\b|one set/, at);
       if (who === 'waits for the doctor') assert.doesNotMatch(c.note, /add (?:one|a little|the)|heavier/, at);
       if (who === 'knee pain on day 21' && c.n > 21) assert.ok(c.kind !== 'weekly_review' || c.n > 31 || /knee/.test(c.note), `${at}: the knee is forgotten`);

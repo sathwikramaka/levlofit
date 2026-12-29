@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 277 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 282 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -38,6 +38,8 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Buist I et al. No Effect of a Graded Training Program on the Number of Running-Related Injuries in Novice Runners. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505
 - Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.
 - Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4
+- Caterisano A et al. CSCCa and NSCA joint consensus guidelines for transition periods: safe return to training following inactivity. Strength Cond J 2019;41(3):1-23.
+- Cavaggion C et al. Exercise into pain in chronic rotator cuff-related shoulder pain: a randomized controlled trial with 6-month follow-up. Open Access J Sports Med 2024;15:181. doi:10.2147/OAJSM.S483272
 - Cheah KL et al. Effect of Ashwagandha (Withania somnifera) extract on sleep: A systematic review and meta-analysis. PLoS One 2021;16(9):e0257843. doi:10.1371/journal.pone.0257843
 - Chittenden E et al. Prevalence, burden and risk markers of health problems in HYROX athletes: a 12-week prospective cohort study. Front Sports Act Living 2026;8:1937574. doi:10.3389/fspor.2026.1937574
 - Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206
@@ -166,6 +168,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.
 - Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994
 - Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448
+- Mujika I, Padilla S. Muscular characteristics of detraining in humans. Med Sci Sports Exerc 2001;33(8):1297-1303. doi:10.1097/00005768-200108000-00009
 - Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.
 - Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075
 - Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880
@@ -181,8 +184,10 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NHS. Heart failure: symptoms.
 - NHS. Heat exhaustion and heatstroke. Health A to Z.
 - NHS. Iron deficiency anaemia.
+- NHS. Knee pain. Health A to Z.
 - NHS. Leg cramps. Health A to Z.
 - NHS. Low blood sugar (hypoglycaemia). Health A to Z.
+- NHS. Shoulder pain. Health A to Z.
 - NHS. Sprains and strains. Health A to Z.
 - NHS. Stretch marks. Health A to Z.
 - NHS. Vitamins and minerals: iron.

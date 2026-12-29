@@ -102,6 +102,7 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 | Creatine and protein powder optional, food first | Keep | Creatine is safe for healthy adults. Soy and pea powder did about as well as whey | Full: ISSN 2017 on creatine, Messina 2018 and 2022, Philips 2025. Read: Babault 2015 (paid for by the maker) |
 | From a body mass index of 30, protein is worked out from the weight at 30, not the full weight | Keep, thin evidence | A review on obesity uses the same cap. It is one author's proposal and no society's guideline | Full: Weijs 2025. It says itself that no trial has tested this |
 | Water: 2 litres of drinks for men, 1.6 for women, a little more on training days | Keep | India: about 2 litres a day, other drinks included. A news report gives higher figures from the 2024 guidelines, which I could not confirm | Second-hand: ICMR-NIN |
+| "Swap this for fewer carbs, fewer calories or more protein" | **New, 2026-12-29** | A swap is only offered when the served portion has at most 60% of the carbs, at most 80% of the calories, or at least 140% of the protein, and never more than 110% of the calories. These lines are the app's own. For fat loss, low-carb and low-fat diets do about the same when calories and protein match, and the answer says so | Full: ISSN 2017 on diets (Aragon 2017) |
 | A light meal with carbs before training | Keep | Helpful, not essential | Full: ISSN nutrient timing 2017 |
 
 India's 2024 guidelines (official booklet, read whole) advise healthy people against protein powder for building muscle. 74 trials show that extra protein with lifting adds about half a kilo of lean mass, from food or powder alike (Nunes 2022, read in full). The app's rule, food first and powder only if someone wants it, fits both.
@@ -144,13 +145,18 @@ The running and mixed-training rules have their own report with 61 sources, `HYB
 | More repetitions first, then more weight | Keep | Adding repetitions or adding weight built about the same muscle and strength in 8 weeks | Second-hand: its abstract, in a search result (Plotkin 2022) |
 | A busy period: one session a week under 60, two from 60, a third of the sets, the same weights | Keep; two sessions from 60 is the app's own | A third of the training kept muscle in people of 20 to 35 for 32 weeks. People of 60 to 75 needed more to keep muscle size, but kept most strength | Second-hand: its abstract, in a search result (Bickel 2011) |
 | Pain in a move: stop that move | Keep, on the careful side | In supervised treatment of long-lasting pain, some pain did no harm and helped a little in the first months, not after a year. An app cannot examine anyone, so it does not go that far | Read in full (Smith 2017) |
+| Sore joint: move gently, leave out what makes it worse, have it seen after two weeks | **Source added 2026-12-29** | The NHS says the same for a shoulder (two weeks) and a few weeks for a knee. In 43 people with long-lasting shoulder pain, exercise into pain helped no more than exercise without it | Read: NHS pages. Full: Cavaggion 2024 |
+| Sore joint: half the sets, 3 seconds down, which moves to leave out | Keep, the app's own | No study tested these numbers. A review of 86 shoulder trials found that only 28 say how much pain is allowed, and they do not agree. The answer says that these are ours | Full: PMC11846222 |
+| Back after 2 weeks or more: two easier weeks | **Changed 2026-12-29** (it was one) | Expert consensus of two strength-coach associations, for college athletes. Protection from soreness fades within weeks | Read: CSCCa and NSCA 2019. Summaries: Chen 2012, Nosaka 2001 |
+| Running after 2 weeks or more away: half in week 1, 30% less in week 2 | **New 2026-12-29** | The same consensus, for all conditioning. The steps back in the running plan on top are ours | Read: CSCCa and NSCA 2019 |
+| Weights after a break: 10%, 30% or half less | Keep, the app's own | Strength mostly holds for 4 weeks and falls more the longer the break; losses come back fast. No study gives these shares | Summaries: Mujika 2001, Bosquet 2013, Halonen 2024. Full: Encarnação 2022 |
 | Heat: hard sessions in the cooler hours, less than 2% of body weight lost as sweat | Keep | Losing about 2% or more lowers performance, and getting used to heat takes 1 to 2 weeks. That the cooler hours are better is common sense; I did not find it in the text I could read | Read in part: Racinais 2015 |
 | New runners build up slowly | Keep, and promise nothing | A slower build-up did not prevent injuries in 532 new runners. The app already says so | Read: Buist 2008 |
 | Weigh in and log food, without pressure | Keep | People who keep a log lose more. The evidence is weak | Read: Burke 2011 |
 
 ## 6. What is still only the app's own judgement
 
-No study gives these numbers, so they stay marked as coaching rules in the code: how many days a week a person starts with, the level tests, one set fewer after a bad night, "never fewer than 3 moves",
+No study gives these numbers, so they stay marked as coaching rules in the code: how many days a week a person starts with, the level tests, one set fewer after a bad night, how much lighter each lift starts after a break, half the sets with a sore joint and which moves to leave out, when a food counts as "fewer carbs", "never fewer than 3 moves",
 paneer once a day, 50 g as the most soya, half of vitamin C and folate counted after cooking, the break from dieting after 12 weeks, when a check-in steps in, and the two separate yeses from a doctor.
 
 ## 7. How it was done, and its limits

@@ -40,7 +40,7 @@ export function theirLine(id: string, message: string, f: CheckinFacts | null | 
   if (['comeback', 'missed-week', 'after-fever'].includes(id) && last && away !== null) {
     if (away <= 14) return id === 'comeback' ? null : `**Your log:** your last session was ${away === 0 ? 'today' : away === 1 ? 'yesterday' : `${away} days ago`}. That is short enough to carry on with your next session at your usual weights.`;
     const [, word] = restartShare(away), l = lift(), kg = Math.max(0, ...(l?.sets.map((s) => s.kg ?? 0) ?? []));
-    return `**Your log:** your last session was ${away} days ago, so start each lift ${word === 'half' ? 'at about half the weight' : `with about ${word}`} and do one set fewer in the first week.${l && kg > 1 ? ` ${l.name}: ${num(kg)} kg then, ${num(restartKg(kg, away))} kg now.` : ''}`;
+    return `**Your log:** your last session was ${away} days ago, so start each lift ${word === 'half' ? 'at about half the weight' : `with about ${word}`} and do one set fewer in the first two weeks.${l && kg > 1 ? ` ${l.name}: ${num(kg)} kg then, ${num(restartKg(kg, away))} kg now.` : ''}`;
   }
   if (id === 'add-weight' || id === 'big-jumps') {
     const l = lift(); if (!l) return null;

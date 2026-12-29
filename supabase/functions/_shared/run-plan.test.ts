@@ -6,8 +6,8 @@ import { FAST_RUNS, fastRun, keepRun, type LoggedRun, LONGEST, NONSTOP, planRun,
 type Case = { name: string; level: number; perWeek: number; minutes: number; held?: boolean; quick?: boolean; today: string; runs: [string, number, boolean?, boolean?, boolean?][]; // day, effort, stopped by pain, cut short, fast parts
   step: number; done: number; fast?: number; words: string };
 const place = (runs: LoggedRun[], today: string, o: { level: number; perWeek: number; sessionMinutes: number; held?: boolean }) => {
-  const { step, done, fast } = runState(runStart(o.level, RUN_PLAN_FROM), runs, today, o);
-  return { step, done, fast: fast! };
+  const { step, done, fast, returned, at } = runState(runStart(o.level, RUN_PLAN_FROM), runs, today, o);
+  return { step, done, fast: fast!, returned, at };
 };
 const shared = JSON.parse(readFileSync(new URL('./run-plan.cases.json', import.meta.url), 'utf8')) as { from: string; steps: number[][]; longest: number[]; fast: number[][]; cases: Case[] };
 test('running plan: the ladder both sides are checked against', () => {
@@ -16,7 +16,7 @@ test('running plan: the ladder both sides are checked against', () => {
 for (const c of shared.cases) {
   test(`running plan: ${c.name}`, () => {
     const p = place(c.runs.map(([day, rpe, stopped, short, fast]) => ({ day, rpe, stopped: stopped ?? false, short, fast })), c.today, { level: c.level, perWeek: c.perWeek, sessionMinutes: c.minutes, held: c.held });
-    assert.deepEqual(p, { step: c.step, done: c.done, fast: c.fast ?? 0 });
+    assert.deepEqual([p.step, p.done, p.fast], [c.step, c.done, c.fast ?? 0]);
     assert.equal(runWords(runFor(p, c.perWeek, c.quick ? p.fast : null)), c.words);
   });
 }
@@ -27,6 +27,16 @@ test('running plan: no step adds more than about a third of running time, and no
     if (i) assert.ok((s.run * s.times) / (RUN_STEPS[i - 1].run * RUN_STEPS[i - 1].times) <= 1.34, `step ${i}`);
   });
   LONGEST.forEach((m, i) => assert.ok(!i || m / LONGEST[i - 1] <= 1.1 + 1e-9, `${m} min`));
+});
+
+test('running plan: back after two weeks, the first week has at most half the running and the second at most 70% (CSCCa and NSCA 2019)', () => {
+  const week = (p: Parameters<typeof runFor>[0]) => [0, 1, 2].reduce((n, done) => { const r = runFor({ ...p, done }, 3); return n + r.run * r.times; }, 0);
+  for (let step = 0; step < NONSTOP + LONGEST.length; step++) {
+    const back = Math.max(0, step - 2), was = week({ step, done: 0 });
+    assert.ok(week({ step: back, done: 0, returned: '2027-01-18', at: '2027-01-20' }) <= was * 0.5, `step ${step}, week 1`);
+    assert.ok(week({ step: Math.min(step, back + 1), done: 0, returned: '2027-01-18', at: '2027-01-26' }) <= was * 0.7 + 1, `step ${step}, week 2`);
+    assert.equal(week({ step, done: 0, returned: '2027-01-18', at: '2027-02-01' }), was);
+  }
 });
 
 test('running plan: a run with fast parts is 30 minutes in all, at most 18 of them fast, and the last two take turns', () => {
