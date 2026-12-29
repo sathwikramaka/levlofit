@@ -493,10 +493,10 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           : movedTo != null
               ? 'Session moved to ${LevelWeek.names[movedTo - 1]}'
               : 'Rest and recover',
-      subtitle: s == null
-          ? (movedTo != null ? null : 'Walk, stretch, sleep well and eat your plan.')
-          : locked
+      subtitle: locked
           ? lockedNotice
+          : s == null
+          ? (movedTo != null ? null : 'Walk, stretch, sleep well and eat your plan.')
           : [
               if (done) 'Done.',
               s.goal['levelAssessed'] == false ? 'Level not checked yet, so the lightest dose.' : 'Level ${s.level} of 5${switch (data.levels[s.goal['goal']]?['title']) { final String l => ', ${l.toLowerCase()}', _ => '' }}.',

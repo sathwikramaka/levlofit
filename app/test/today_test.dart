@@ -220,6 +220,11 @@ void main() {
       expect(find.text('A doctor has cleared me'), findsOneWidget);
       expect(find.text('Start workout'), findsNothing);
     }
+    // A day without a session says it too, never "walk, stretch".
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: tabForTest('workout', {..._plan(hold: true), 'goals': <Map<String, dynamic>>[]}, flags: const ['dizziness']))));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(lockedNotice), findsOneWidget);
+    expect(find.textContaining('Walk, stretch'), findsNothing);
     // A long-term condition keeps its light sessions.
     await tester.pumpWidget(const SizedBox());
     await show(tester, todayForTest(_plan(hold: true), logged: {_mon}, planSince: _old, now: _wed, profile: const {'health_flags': ['diabetes']}));
