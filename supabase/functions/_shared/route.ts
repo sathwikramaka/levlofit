@@ -14,17 +14,17 @@ export const LABELS: Record<string, string> = { 'I have no energy for a workout 
 export const MUSCLES = ['chest', 'back', 'shoulders', 'arms', 'legs', 'glutes', 'abs', 'full body'];
 export const PARTS = ['knee', 'back', 'shoulder', 'elbow', 'wrist', 'hip', 'ankle', 'foot', 'neck'];
 
-export const ROUTE_RULES = `You sort messages for a fitness coach. Do not answer it. Say which answer helps this person most, with a code only.
+export const ROUTE_RULES = `You sort messages for a fitness coach. Do not answer it. Say which answer helps most, with a code only.
 
-The message can be in English, Hindi or Hinglish, with typos and a life story. Ignore job, age and family. Look at what they ask at the end.
+English, Hindi or Hinglish, with typos. Ignore job, age and family. Look at the question at the end.
 
 Codes, checked in this order:
 1. W and a body part, for example "W knee": nothing hurts now, they only fear a joint could get hurt. Parts as in 2.
 2. S and a body part, for example "S knee": their joint or muscle hurts, is stiff or feels tight. Parts: ${PARTS.join(', ')}.
-3. F, a food in English and what they want, for example "F rice carbs": they want another food in its place with fewer carbs, calories or fat, more protein, or cheap.
-4. M and a muscle, for example "M legs": they ask for a list of exercises for a muscle, or for a routine at home, in a hostel or with little time. Not when they ask about cramps, pain, losing fat, food or getting older: a topic fits better there. Muscles: ${MUSCLES.join(', ')}.
+3. F, the food that goes in English and what they want (carbs, calories, fat, protein, cheap), for example "F rice carbs": they want another food in its place. If they name the new food: "F rice > millet carbs". If it is part of a dish: "F cream in soup fat".
+4. M and a muscle, for example "M legs": they ask for a list of exercises for a muscle, or for a routine at home, in a hostel or with little time. Not for cramps, pain, losing fat, food or getting older: a topic fits better. Muscles: ${MUSCLES.join(', ')}.
 5. The number of the topic below that answers what they ask. Two questions: the main one. Choose the closest topic that really helps them.
-6. 0: no topic helps, the question is about another person, about news or prices, or they want a meal or a day of food made, a change of their plan, or an answer that depends on an earlier message.
+6. 0: no topic helps, it is about another person, news or prices, or they want a meal or a day of food made, a change of their plan, or an answer that depends on an earlier message.
 
 Topics:
 ${TOPIC_CARDS.map((c, i) => `${i + 1} ${LABELS[c.via ?? ''] ?? questionOf(c)}`).join('\n')}
@@ -38,12 +38,14 @@ const OTHER_ROUTINE = /\b(?:sleep|skin|bed ?time|morning|food|meals?|yoga|stretc
 /** The topic or the sore part in the AI's reply, or null. */
 export function readRoute(text: string, message = ''): { card: Card } | { sore: string } | { fear: string } | { moves: string } | { swap: string } | null {
   const t = text.trim().replace(/[*"'`.]/g, ''), sore = /^S[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase();
-  const fear = /^W[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase(), swap = /^F[: ]+([a-z ]{2,30}?)((?:[ ,]+(?:carbs|calories|fat|protein|cheap)){1,2})$/i.exec(t);
+  const fear = /^W[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase(), swap = /^F[: ]+([a-z ]{2,40}?)(?: ?> ?([a-z ]{2,30}?))?((?:[ ,]+(?:(?:fewer|lower|low|less|more|high) )?(?:carbs|calories|fat|protein|cheap)){0,2})$/i.exec(t);
   if (fear) return PARTS.includes(fear) ? { fear } : null;
   // Read by the same rules as their own words (swapNeed): the AI only names the food and what they want.
   // The food has to be one they wrote: the AI gave the example of its rules ("rice") back for a samosa (fresh questions 2026-12-29).
-  if (swap && /^[\x00-\x7f\u2010-\u201d]+$/.test(message) && message && !swap[1].trim().toLowerCase().split(/\s+/).some((w) => message.toLowerCase().includes(w.replace(/(?:es|s)$/, '')))) return null;
-  if (swap) return { swap: `Swap ${swap[1].trim().toLowerCase()} for something with ${(swap[2].toLowerCase().match(/[a-z]+/g) ?? []).map((w) => ({ carbs: 'fewer carbs', calories: 'fewer calories', fat: 'less fat', protein: 'more protein', cheap: 'a cheaper price' })[w]).join(' and ')}${((m) => (m ? `. ${m[0]}?` : ''))(/\blow[- ]carb (?:\w+ )?(?:naan|rotis?|bread|wraps?|rice|pasta|noodles|oats)\b/i.exec(message))}` };
+  if (swap && message && (/^[\x00-\x7f\u2010-\u201d]+$/.test(message) || message.toLowerCase().includes(swap[2]?.trim().toLowerCase() || '\0')) && !swap[1].trim().toLowerCase().split(/\s+/).some((w) => message.toLowerCase().includes(w.replace(/(?:es|s)$/, '')))) return null;
+  if (swap && !swap[3] && !swap[2]) return null;
+  if (swap && !swap[3]) return { swap: `Can I swap ${swap[1].trim().toLowerCase()} for ${swap[2].trim().toLowerCase()}?` };
+  if (swap) return { swap: `Swap ${swap[1].trim().toLowerCase()} for ${swap[2] ? `${swap[2].trim().toLowerCase()}` : 'something'} with ${(swap[3].toLowerCase().match(/carbs|calories|fat|protein|cheap/g) ?? []).map((w) => ({ carbs: 'fewer carbs', calories: 'fewer calories', fat: 'less fat', protein: 'more protein', cheap: 'a cheaper price' })[w]).join(' and ')}${((m) => (m ? `. ${m[0]}?` : ''))(/\blow[- ]carb (?:\w+ )?(?:naan|rotis?|bread|wraps?|rice|pasta|noodles|oats)\b/i.exec(message))}` };
   const muscle = /^M[: ]+([a-z ]+)$/i.exec(t)?.[1].trim().toLowerCase();
   if (muscle) return MUSCLES.includes(muscle) ? { moves: muscle } : null;
   // A sore muscle is not a joint: its answer says what helps, and when it is more than soreness.

@@ -23,7 +23,8 @@ const CURRENT = /\b(latest|newest|news|recent(ly)?|new (study|studies|research|r
 
 /** True when the question asks about something current, where the Handbook can be out of date. */
 export function isCurrentTalk(message: string): boolean {
-  const m = message.trim();
+  // "It's fine right now", "i currently weigh 70": their own state, not the news (a knee worry went to the AI for it, 2026-12-29).
+  const m = message.trim().replace(/\b(?:i|i['’]?m|i['’]?ve|my|it['’]?s|it is|me|feels?|pain|fine|ok(?:ay)?)\b[^.,?!]{0,40}?\b(?:right now|currently)\b|\bright now i\b/gi, ' ');
   return m.length >= 12 && CURRENT.test(m);
 }
 

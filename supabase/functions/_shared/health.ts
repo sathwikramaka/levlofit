@@ -64,7 +64,7 @@ const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plat
 // Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
 const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';
 const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing|y)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
-const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff|unstable|wobbly)\b|\b(?:shoulders?|kandh\w*|knees?|ghutn\w*|hips?|neck|gardan|elbows?|ankles?)\b[^.,?!\n]{0,20}\b(?:jam(?:med)?|ak[ae]?d\w*|jakad\w*|atak\w*|locks?|locked|locking|stuck)\b|\bcramps? (?:in|on|at) (?:my |the )?(?:lower |upper )?(?:back|lumbar|neck|shoulder|knee|hip)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
+const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff|unstable|wobbly)\b|\b(?:shoulders?|kandh\w*|knees?|ghutn\w*|hips?|neck|gardan|elbows?|ankles?)\b[^.,?!\n]{0,20}\b(?:jam(?:med)?|ak[ae]?d\w*|jakad\w*|atak\w*|locks?|locked|locking|stuck)\b|\bcramps? (?:in|on|at) (?:my |the )?(?:lower |upper )?(?:back|lumbar|neck|shoulder|knee|hip)\b|\b(?:back|neck|shoulder|knee|hip)s? (?:muscles? )?(?:cramps?|spasms?)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
 const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
@@ -373,6 +373,30 @@ If your ${part} already ${many ? 'hurt' : 'hurts'}, tell me. Then I change the m
 const SEE = '**See a doctor or physiotherapist** if it is not better after two easier weeks, hurts at rest or at night, locks, gives way, swells or keeps coming back. **The same day** if you cannot put weight on it or move it, if it is badly swollen or hot, or if the pain is strong and growing. **Go to a hospital now** after a crack, or if anything looks out of shape, numb, tingling, cold or blue.';
 // What has a source and what is ours stand apart (owner request 2026-12-29; docs/content/PAPER_READING_NOTES.md).
 const PAIN_SOURCE = `*Sources: the NHS advice for painful joints (move gently, leave out what makes it worse, have it seen when it does not get better), and a 2024 trial in which exercise into pain helped a sore shoulder no more than exercise without pain. Half the sets, the 3 seconds and which moves to leave out are Levlofit's own careful numbers; no study has tested them. ${PAIN_MARK}*`;
+// Easy moves through the joint's own range, without weight.
+const LOOSEN: Record<string, string> = {
+  shoulder: 'arm circles from small to large, sliding your forearms up and down a wall, and pulling your shoulder blades together, 10 of each', neck: 'turn your head slowly left and right, then tilt it to each side, 10 of each, without pulling with your hands',
+  back: 'cat and cow on all fours, slow knee-to-chest pulls and hip hinges without weight, 10 of each', hip: 'leg swings to the front and side, slow squats to a chair and wide hip circles, 10 of each',
+  knee: 'slow bends of the knee while sitting, then squats to a chair, 10 of each', ankle: 'rock your knee forward over your toes with the heel down, and slow heel raises, 10 of each',
+  wrist: 'slow circles, then lean gently over flat hands on a table, 10 of each', elbow: 'slow bends and turns of the forearm without weight, 10 of each',
+};
+/** Stiff or tight is not hurting: they get a warm-up, not the steps for pain (live AI test 2026-12-29). */
+export function stiffCoach(message: string, part: string): string | null {
+  const t = message.replace(/[’‘]/g, "'").replace(NO_PAIN, ' ').replace(/\b(?:no|without|not) (?:any )?(?:pain|hurt\w*)\b/gi, ' ');
+  if (!LOOSEN[part] || !/\b(?:stiff\w*|tight\w*|jakad\w*|ak[ae]?d\w*)\b/i.test(t) || new RegExp(`\\b${HURT}\\b`, 'i').test(t) || /\b(?:sore|dard|cramps?|spasms?|lock\w*|stuck|click\w*|sharp|weeks|months|injur\w*|surgery)\b|दर्द/i.test(t)) return null;
+  return `**Warm your ${part} up with easy movement first, then load it lightly.** Stiff without pain is no reason to skip training.
+
+- **5 minutes to get warm:** walk fast, march on the spot or cycle easily.
+- **Loosen the ${part}:** ${LOOSEN[part]}.
+- **Then your first exercise,** with very little weight for one or two easy sets. Go on when it moves freely.
+- **For the long run:** hold a gentle stretch for about 30 seconds, a few times a week, and train through the full range you control.
+
+**Treat it as pain, not stiffness,** if it hurts, swells, or gets worse as you move. Tell me then, and I change the moves. **See a doctor** if it is stiff for more than half an hour every morning, or is not better after two weeks.
+
+Is it stiff only after training, or in the morning too?
+
+*Sources: the Handbook chapters Warm-up and mobility, and Mobility and flexibility; the NHS on morning stiffness. Which moves, and how many, are Levlofit's own choice.*`;
+}
 /** The coach's steps for a sore joint and nothing worse (onlySore): what to do, what to leave out, when to have it seen (owner decision 2026-12-29). */
 export function painCoach(p: Pain): string {
   const a = p.area && AROUND[p.area], it = p.part === 'joints' ? 'them' : 'it';

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { allergySaid, dietSaid, restrictedTerms } from '../_shared/coach-context.ts';
-import { foodFacts, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
+import { dishPart, foodFacts, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
 import { FOOD_ROWS } from '../_eval/live-replies.ts';
 
 const facts = foodFacts(FOOD_ROWS);
@@ -80,6 +80,15 @@ test('a swap with the new food named compares both (fresh questions 2026-12-29)'
 test('a dish without figures gets a list, never a wrong comparison (fresh questions 2026-12-29)', () => {
   for (const m of ['can i swap mac and cheese for a lower carb veg option?', 'i wanna swap banana bread for something with less carbs']) { const a = ask(m)!; assert.match(a, /^I have no checked figures for that dish/, m); assert.doesNotMatch(a, /^Before:/m, m); }
   assert.match(ask('i wanna swap fried samosa for low carb, maybe chicken pakora', { restrictions: ['lactose'] })!, /in place of the samosa/);
+});
+test('soya milk is swapped for foods with its protein, also with a typo', () => assert.match(ask('no time for cooking, looking for a cheper plant protein to replace soy milk?')!, /unsweetened soya milk[^]*of protein/));
+test('a part of a dish is replaced by what does the same job, never by a meal (live AI test 2026-12-29)', () => {
+  const part = (m: string, o: Parameters<typeof person>[0] = {}) => dishPart(m, facts, { soyaCap: 50, proteinG: 120, kcal: 2000, message: m, person: person(o) });
+  assert.match(part('how can i swap the cheese on my mac and cheese with something lower in calories?')!, /change only the cheese[^]*cauliflower, boiled and blended/);
+  assert.doesNotMatch(part('swap the cheese on my pizza for less fat', { restrictions: ['lactose'] })!, /curd|paneer/);
+  assert.match(part('can we replace the regular pizza crust with cauliflower crust to cut calories?')!, /^\*\*Yes, that works\.\*\*[^]*200 g cauliflower/);
+  assert.match(part('replace the potato in my paratha, fewer carbs')!, /Before: 100 g boiled potato/);
+  assert.equal(part('swap rice for something with fewer carbs'), null);
 });
 test('a diet, an allergy or both said in the message counts', () => {
   assert.equal(dietSaid('i am vegetarian, swap rice', 'non_vegetarian'), 'vegetarian');

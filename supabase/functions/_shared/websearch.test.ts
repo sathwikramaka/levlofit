@@ -7,6 +7,7 @@ test('current questions search; coaching and progress questions do not', () => {
   assert.ok(isCurrentTalk('Is the Mumbai marathon registration open?'));
   assert.ok(isCurrentTalk('Has any whey brand been banned in India recently?'));
   assert.ok(!isCurrentTalk('How many sets should I do for chest?'));
+  assert.ok(!isCurrentTalk('scared that down dog might hurt my knee though it’s fine right now')); assert.ok(!isCurrentTalk('I currently weigh 70 kg, what now?')); assert.ok(isCurrentTalk('Which whey is cheapest right now?'));
   assert.ok(!isCurrentTalk('How are my results this month going?'));
   assert.ok(!isCurrentTalk('I hit a personal record on squats today'));
   assert.ok(!isCurrentTalk('news?'), 'too short');

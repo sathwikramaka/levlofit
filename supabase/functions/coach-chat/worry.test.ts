@@ -1,7 +1,7 @@
 // A worry about a joint is not pain (owner decision 2026-12-29), and pain is never taken for a worry.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { healthTopic, PAIN_MARK, painNow, worryCoach, worryOf } from '../_shared/health.ts';
+import { healthTopic, PAIN_MARK, painNow, stiffCoach, worryCoach, worryOf } from '../_shared/health.ts';
 import { saidPain } from '../_shared/real-life.ts';
 
 const none = { conditions: [], injuries: [] };
@@ -19,6 +19,11 @@ const PAIN = [
   'squat karne se ghutne me dard hota hai', 'i dont want to stop but my knee hurts', 'worried about knee injury i have', 'my shoulder hurts, will push ups hurt my wrists?', 'scared of squats, knee pain since monday',
   'nervous about my knee pain', 'knees hurt, scared of running', 'worried cause lunges hurt my knee', 'lunges hurt my knee', 'do i rest? squats hurt my knee',
 ];
+test('stiff without pain gets a warm-up, pain never does; a cramping back is pain', () => {
+  for (const [m, part] of [['my right shoulder feels stiff after vinyasa, any gentle warm-up for that?', 'shoulder'], ['my wrist feels a bit stiff even though no pain', 'wrist'], ['tight hips before squats, no pain', 'hip']]) assert.match(stiffCoach(m, part)!, new RegExp(`^\\*\\*Warm your ${part} up`), m);
+  for (const m of ['my shoulder is stiff and hurts', 'stiff shoulder for weeks', 'shoulder stiff since my injury', 'my stiff shoulder has sharp pain', 'shoulder locks and feels stiff', 'my shoulder is sore']) assert.equal(stiffCoach(m, 'shoulder'), null, m);
+  for (const m of ['my back cramps during my jog', 'back spasms when i run']) assert.equal(healthTopic(m, none)?.ask, 'doctor', m);
+});
 test('a worry about a joint is no pain', () => {
   for (const [m, part] of WORRY) {
     assert.equal(worryOf(m)?.part, part, m);
