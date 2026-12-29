@@ -402,7 +402,8 @@ export function appHelp(message: string): string | null {
   const m = message.toLowerCase();
   if (m.length < 90 && /^\W*(?:please |can you |could you |will you )*(?:order|buy|book|deliver)\b[^.?!]*\b(?:food|meals?|lunch|dinner|breakfast|snacks?|groceries|pizza|supplements?|whey|gym|trainer|for me)\b/.test(m)) return 'I cannot order, buy or book anything. I can plan the meal for you, though: tell me which one it is and where you will get it, at home, in a mess or from a restaurant.';
   if (m.length <= 140 && /\b(?:it|app|levlofit|you)\b[^.?!]*\b(?:track|measure|show|count|monitor|record|read)\b[^.?!]*\b(?:heart ?rate|pulse|calories (?:i )?burn\w*|distance|sleep|steps)\b/.test(m) && !/\bhow (?:much|many|do|can)\b/.test(m)) return `${/\bsteps\b/.test(m) ? 'Yes, your steps.' : 'No.'} The app shows your daily steps from Health Connect once you allow it. It does not measure heart rate, calories burnt, distance or sleep. In a session go by effort: how many good reps you had left, or whether you could still talk on a run.`;
-  if (m.length > 140 || !/\b(?:where|how)\b[^.?!]*\b(?:log|add|enter|record|track|save|put|note)\b/.test(m) || /\bhow (?:much|many|often)\b|\bnot in the app\b|\b(?:can['’]?t|cannot|can not) find\b|\bput on\b|\b(?:more|some|extra) weight\b|\badd weight\b/.test(m)) return null;
+  if (/\b(?:upload|add|save|put|store)\b[^.?!]{0,25}\b(?:progress )?(?:photos?|pics?|pictures?)\b/.test(m) && !/\b(?:food|meals?|plates?|dish\w*)\b/.test(m)) return 'Open the **Progress** tab and tap **Photos and body check**. Add a photo there. Only you can see it, and nothing measures muscle from it: you compare the photos yourself.\n\nTake one every four weeks, in the same light, at the same distance and time of day. For numbers, log your lifts and a tape measurement next to it.';
+  if (m.length > 140 || !/\b(?:where|how)\b[^.?!]*\b(?:log|add|enter|record|track|save|put|note)\b/.test(m) || /\bhow (?:much|many|often)\b|\bnot in the app\b|\b(?:can['’]?t|cannot|can not) find\b|\bput on\b|\b(?:back )?on track\b|\b(?:more|some|extra) weight\b|\badd weight\b/.test(m)) return null;
   if (/\b(?:food|meals?|breakfast|lunch|dinner|snacks?|calories|protein|what i (?:eat|ate))\b/.test(m)) return 'For a meal from your plan, open the **Food** tab and tap **Ate it** on that meal. For anything else, open **More**, then **Food diary**: pick the meal, search the food or scan its barcode, and enter the grams.';
   if (/\b(?:weight|weigh)\b/.test(m)) return /\b(?:lift\w*|sets?|bar|dumbbells?|exercise)\b/.test(m) ? null : 'Open the **Progress** tab, go to Body weight and tap **Log**. Once a week at the same time of day is enough to see a trend.';
   if (/\b(?:work-?outs?|sessions?|training|sets?|runs?)\b/.test(m)) return 'Open the **Train** tab, pick the day and start the session. Log your sets as you go, then tap **Finish** and say how it went.';
@@ -837,6 +838,15 @@ export function restrictedTerms(diet: Json | null): string[] {
   }
   return [...terms];
 }
+
+const RANK = ['non_vegetarian', 'eggitarian', 'vegetarian', 'vegan'];
+/** The stricter of the saved diet and one named in the message ("i'm 19, vegetarian", "a veg alternative"): an answer can only leave out more. */
+export function dietSaid(message: string, saved: string | null): string | null {
+  const t = message.replace(/\b(?:non|not|no)[- ]?(?:a )?(?:pure )?(?:veg\w*)\b/gi, ' '), said = /\bvegan\b|\bplant[- ]based\b/i.test(t) ? 'vegan' : /\b(?:vegetarian|veg|shakahari)\b|शाकाहारी/i.test(t) ? 'vegetarian' : /\beggitarian\b/i.test(t) ? 'eggitarian' : null;
+  return said && RANK.indexOf(said) > RANK.indexOf(saved ?? '') ? said : saved;
+}
+/** Foods they say in this message that they cannot have: "lactose allergy", "allergic to nuts", "gluten free". */
+export const allergySaid = (message: string): string[] => [...message.matchAll(/\b([a-z]+) (?:allerg\w*|intoleran\w*)|\b(?:allergic|allergy|intolerant) to ([a-z]+)|\b([a-z]+)[- ]free\b/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).toLowerCase()).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)).filter((w) => tagsFromWords([w]).length > 0);
 
 /** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
 export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));

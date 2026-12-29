@@ -2,8 +2,8 @@
 // (owner request 2026-12-29: oats came as the answer to "less carbs").
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { restrictedTerms } from '../_shared/coach-context.ts';
-import { foodFacts, needSwap, type Person, swapNeed } from '../_shared/food-facts.ts';
+import { allergySaid, dietSaid, restrictedTerms } from '../_shared/coach-context.ts';
+import { foodFacts, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
 import { FOOD_ROWS } from '../_eval/live-replies.ts';
 
 const facts = foodFacts(FOOD_ROWS);
@@ -52,4 +52,25 @@ test('health comes first in a swap', () => {
   assert.match(ask(m, { kidney: true })!, /ask your doctor or dietitian before you change this/);
   assert.match(ask(m, {}, { weightGoal: 'bulk' })!, /You want to gain weight/);
   assert.notEqual(ask(m), ask(m, {}, { last: ask(m) }), 'asked again: other foods');
+});
+test('the named food goes, and only that one (first run 2026-12-29)', () => {
+  const from = (m: string) => swapNeed(m)?.from ?? null;
+  assert.equal(from('i am 29 software engineer, lactose allergy, i usually eat paneer tikka with roti but want cut carbs. swap roti for what?'), 'roti (30 g flour)');
+  assert.equal(from('i eat mostly rice+dal. want something high protein, low cost, can replace chickpeas with something better?'), 'boiled chickpeas (chana)');
+  assert.notEqual(from('eating mostly oats, i want to replace whey with something plant based cheaper'), 'dry oats');
+  const one = ask('i normally have 3 chapatis a day, but i want to cut calories, replace one chapati with something lighter?')!;
+  assert.match(one, /^Before: 1 roti/m);
+  assert.doesNotMatch(one, /or keep it and eat half/i);
+  assert.match(ask('kya main rice ko cauliflower rice se replace kar sakta hu? carbs bahut hote hain')!, /^\*\*Yes, that works:\*\* 150 g cauliflower/);
+  assert.match(ask('want to replace whey with something plant based cheaper')!, /soya chunks/);
+  assert.ok(swapsFat('can i swap butter for something low fat?') && !swapsFat('can i swap rice for something low fat?'));
+  const oil = 'Take sunflower, soybean, or olive oil, in place of butter and ghee.\n- **Ghee, butter:** in small amounts.';
+  assert.doesNotMatch(oilFor(oil, () => true)!, /soy|butter|ghee/i);
+  assert.equal(oilFor(oil, () => false), oil);
+});
+test('a diet, an allergy or both said in the message counts', () => {
+  assert.equal(dietSaid('i am vegetarian, swap rice', 'non_vegetarian'), 'vegetarian');
+  assert.equal(dietSaid('swap rice', 'vegan'), 'vegan');
+  assert.equal(dietSaid('i am vegetarian, swap rice', 'vegan'), 'vegan', 'the stricter one stays');
+  assert.ok(allergySaid('i have a lactose allergy').length);
 });

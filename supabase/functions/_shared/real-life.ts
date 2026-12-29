@@ -120,7 +120,7 @@ Do you feel fine training before breakfast? If you get dizzy or shaky, tell your
 - **Coffee:** the last one about 6 hours before you want to sleep.
 
 No study shows one best training time for shift workers, so this is practical guidance. If your eyes close on the way home, stop and sleep before you drive on.${/\b(?:all|whole|every) week\b/.test(t) ? '\n\nFor this week, two good sessions are enough. How many nights are left?' : ''}`, source: 'Jeon, Frontiers in Public Health, 2023; Levlofit Handbook, night shifts' },
-  { id: 'travel', ask: (t) => /\b(?:travel\w*|trip|hotel|work tour|going to \w+ for (?:work|\d+ days?))\b/.test(t) && (TRAIN.test(t) || /\blose (?:everything|my|all|muscle|gains)\b/.test(t)) && !FOOD.test(t) && !/\bbeach\b|\bgive me\b|\b\d+[- ]minutes?\b/.test(t),
+  { id: 'travel', ask: (t) => /\b(?:travel\w*|trip|hotel|work tour|going to \w+ for (?:work|\d+ days?))\b/.test(t) && (TRAIN.test(t) || /\blose (?:everything|my|all|muscle|gains)\b/.test(t)) && !FOOD.test(t) && !/\b(?:missed|skipped|dropped|(?:got|came|am|just) back|after (?:a|my|the) (?:\w+ )?trip)\b|\bbeach\b|\bgive me\b|\b\d+[- ]minutes?\b/.test(t),
     say: (t, p) => {
       const ids = pickMoves(['quads', 'chest', 'back', 'glutes', 'core'], { ...p.body, rules: { ...p.body.rules, equipment: new Set(['body weight']) } }, 4), n = shortNight(t);
       return ids.length < 2 ? null : `You will not lose it. A few days away cost you next to nothing, so keep it simple.

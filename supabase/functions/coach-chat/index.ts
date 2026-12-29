@@ -20,15 +20,16 @@ import {
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
   isInjuryRelevant,
+  allergySaid, dietSaid,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
 import { readRoute, ROUTE_RULES } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, CHEAPER, needSwap, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { buildFood, CHEAPER, needSwap, asksSwap, oilFor, swapsFat, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
-import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
+import { asksCarbs, commonAnswer, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
 import { birthAnswer, decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark, teenAnswer, unfit } from '../_shared/cards.ts';
 import { theirLine, wantsLifts, wantsWeights } from '../_shared/their-line.ts';
@@ -48,7 +49,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, painLately, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { ILL, onlySore, soreAt, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, untilThen, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain, worryCoach, worryOf } from '../_shared/health.ts';
+import { ILL, onlySore, soreAt, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, untilThen, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain, worryCoach, worryOf, mayFear, onlyFeared } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -533,7 +534,11 @@ export default {
     // The line about their daily check-in is ours, and those answers never go to the AI provider: out of every later turn.
     const stored = (history.data ?? []) as (Turn & { id?: number })[];
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
-    const newTopic = healthTopic(message, saved);
+    // "I'm diabetic, what can I eat instead of sweet potato?" got only "see a doctor" (new questions 2026-12-29). A common condition they
+    // name in a food question counts as saved for this answer: the careful food answer, and where to save it. Kidney trouble, a pregnancy and medicines stay as they were.
+    const first0 = healthTopic(message, saved), toldNow = first0?.ask === 'doctor' && first0.condition && ['diabetes', 'hypertension', 'cholesterol', 'thyroid', 'pcos'].includes(first0.condition) && isFoodTalk(message) && asksSwap(message) ? first0.condition : null;
+    if (toldNow) saved.conditions.push(toldNow);
+    const newTopic = toldNow ? healthTopic(message, saved) : first0;
     // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
     const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
@@ -541,8 +546,10 @@ export default {
     if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);
     // A joint that hurts now stays with the doctor; food, sleep and training that spares it are answered, with the doctor
     // line (owner decision 2026-12-23).
-    const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);
-    const health = newTopic ?? (pain ? null : healthFollowUp(message, rows, saved));
+    // "Is whey safe for me? I have mild joint pain": the question is about food, so it is answered, with the line about the joint (new questions 2026-12-29).
+    const besides = newTopic?.ask === 'doctor' && !newTopic.condition && (isSupplementTalk(message) || isFoodTalk(message)) && !worryOf(message, saved) ? onlySore(message) : null, asideOnly = besides && painAsk(message.replace(/[^.,;!?\n]*\b(?:pain|ache|sore|hurts?)\b[^.,;!?\n]*/gi, ' '), besides) === 'other' ? besides : null;
+    const pain = asideOnly ?? (newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved));
+    const health = asideOnly ? null : newTopic ?? (pain ? null : healthFollowUp(message, rows, saved));
     // A sore joint and nothing worse: the coach's own steps (owner decision 2026-12-29). With a condition, a hold or a pregnancy it stays with the doctor.
     const onlyJoint = health?.ask === 'doctor' && newTopic && !health.condition ? onlySore(message) : pain, now = onlyJoint && !saved.conditions.length ? (await checkinRead)?.facts : null;
     const coached = !!now && !now.medicalHold && !now.pregnant && !flagsNow.some((f) => DOCTOR_FIRST.includes(f));
@@ -550,7 +557,7 @@ export default {
     if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)) + (shinLine(message) || stepsLine(message) || (newTopic && !health.condition && !onlySore(message) ? untilThen(message) : '')), true);
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
-    const aboutPain = pain && painAsk(message, pain);
+    const aboutPain = asideOnly ? 'other' as const : pain && painAsk(message, pain);
     // Warning signs on the health screen lock every session (health.ts). The app's own answers (where is what) still come first.
     const isLocked = flagsNow.some((f) => DOCTOR_FIRST.includes(f));
     if (isLocked) sheet.week = LOCKED_WEEK;
@@ -602,7 +609,7 @@ export default {
 
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
-    const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message), ...(/\bi(?:['’]?m| am) (?:a |an |now |fully )*vegan\b/i.test(message) ? restrictedTerms({ diet_type: 'vegan' }) : [])]; // a vrat's rules count for this answer
+    const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message), ...(dietSaid(message, null) && /\bi(?:['’]?m| am)\b(?:(?!\b(?:not|non|becom\w*|going|turn\w*|think\w*|want)\b)[^.?!]){0,60}\b(?:vegan|vegetarian)\b/i.test(message) ? restrictedTerms({ diet_type: dietSaid(message, null) }) : [])]; // a vrat's rules count for this answer
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
@@ -728,7 +735,7 @@ export default {
     /** What the food writer needs to know about them. */
     const foodSheet = () => {
       const goal = (v: unknown) => (typeof v === 'number' ? v : null);
-      const d = diet.data as Record<string, unknown> | null;
+      const d = diet.data as Record<string, unknown> | null, eats1 = dietSaid(message, typeof d?.diet_type === 'string' ? d.diet_type : null); // a stricter diet named in the message counts for its answer
       const facts0 = loadedCheckins?.facts, eats = foodAnswers(facts0?.past ?? []), picked = (v: string[]) => v.map((x) => FOOD_PICKS[x].label.toLowerCase());
       const said = [...known.filter((f) => f.status === 'confirmed').map((f) => f.fact), message, ...(inputs.recentUserMessages ?? []), ...picked(eats.avoid).map((x) => `I don't eat ${x}.`)];
       // Protein powder: this message decides, then the answer they gave before (in chat or a check-in), then older words
@@ -743,7 +750,7 @@ export default {
         : !facts0 || health ? null
         : restrictedMentions('milk', terms).length ? 'plant' as const : 'offer' as const;
       const person = {
-        diet: typeof d?.diet_type === 'string' ? d.diet_type : null, terms, said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
+        diet: eats1, terms: [...new Set([...terms, ...(eats1 !== d?.diet_type ? restrictedTerms({ diet_type: eats1 }) : []), ...restrictedTerms({ other_restrictions: allergySaid(message) })])], said, saved: [sheet.meals ?? '', ...picked(eats.more)].join('\n'),
         savedCodes: ((food.error ? [] : food.data ?? []) as Record<string, unknown>[]).map((r) => String(r.food_code ?? '')),
         kitchen,
         kidney: saved.conditions.includes('kidney'),
@@ -800,9 +807,9 @@ export default {
     const card = busyWithReal ? null : decide(spelled(message), whoAsks) ?? decide(message, whoAsks);
     const asksMoves = !card?.sure || /\b(?:exercis\w*|moves?|grow|build|bigger)\b/i.test(message); // "ppl or full body" wants a decision, not a table of moves
     // A worry about a joint that does not hurt: how to start safely, never the steps for pain.
-    const feared = busyWithReal || careful || loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : worryOf(message, saved), worry = feared && !isFoodTalk(feared.rest) ? worryCoach(feared.part, message) : null;
+    const noFear = busyWithReal || isLocked || saved.conditions.includes('bone_joint') || loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant, feared = noFear ? null : worryOf(message, saved), worry = feared && !isFoodTalk(feared.rest) ? worryCoach(feared.part, message) : null;
     // Something with fewer carbs or calories, more protein or a lower price in the place of a food: chosen and compared by code, so the AI never does.
-    const otherFood = busyWithReal || health || loadedCheckins?.facts.foodHold ? null : loadedCheckins?.facts.pregnant && swapNeed(message)?.needs.some((n) => n === 'carbs' || n === 'kcal') ? NOT_IN_PREGNANCY : needSwap(message, figures, foodSheet().limits);
+    const heldFood = busyWithReal || health && health.ask !== 'plan' || loadedCheckins?.facts.foodHold, swapped = heldFood ? null : swapsFat(message) ? oilFor(commonAnswer('which oil is best for cooking', { health: false, conditions: [], names: () => false }), them.names!) : loadedCheckins?.facts.pregnant && swapNeed(message)?.needs.some((n) => n === 'carbs' || n === 'kcal') ? NOT_IN_PREGNANCY : needSwap(message, figures, foodSheet().limits), otherFood = swapped && toldNow ? `${swapped}\n\nYou told me about a health condition. Add it under Build my plate in the Food tab, then every meal I plan fits it, and let your doctor know what you change.` : swapped;
     let fixed = moment ?? leftOutFood ?? once(worry) ?? otherFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : (asksMoves ? once(movesFor(message, whoAsks)) : null) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
@@ -871,7 +878,7 @@ export default {
     if (teen) ready = fixed = teen;
     if (routeModel && (unanswered || guessed) && !teen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
-      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'sore' in to ? feared ? worry : painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
+      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
     }

@@ -29,6 +29,13 @@ test('a worry about a joint is no pain', () => {
     assert.equal(painNow('how many sets then?', [{ role: 'assistant', content: a }, { role: 'user', content: m }], none), null);
   }
 });
+test('nothing hurts now, or it only might: a worry (first run 2026-12-29 gave these the steps for pain)', () => {
+  for (const [m, part] of [
+    ["hey, i'm 32, software dev, i start cycling, thinking my hip joint will get hurt, but i feel nothing yet.", 'hip'], ['no pain now but could deadlifts hurt my back?', 'back'], ['my knee is fine, i am just scared lunges will hurt it', 'knee'],
+  ] as const) { assert.equal(worryOf(m)?.part, part, m); assert.equal(healthTopic(m, none), null, m); }
+  for (const m of ['my knee hurt yesterday, no pain now, scared to squat', 'my shoulder is achy and i am scared of presses', 'no pain in my back but my knee hurts, scared to run']) assert.equal(healthTopic(m, none)?.ask, 'doctor', m);
+  assert.match(worryCoach('hip', 'i start cycling, will my hip get hurt'), /\*\*Start with short, easy rides/);
+});
 test('pain is never taken for a worry', () => {
   for (const m of PAIN) { assert.equal(healthTopic(m, none)?.ask, 'doctor', m); }
   // A joint they saved an injury of, and what is no joint, stay as they were.

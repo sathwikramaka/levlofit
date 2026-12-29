@@ -63,8 +63,8 @@ const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plat
 
 // Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
 const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';
-const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
-const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff)\b|\b(?:shoulders?|kandh\w*|knees?|ghutn\w*|hips?|neck|gardan|elbows?|ankles?)\b[^.,?!\n]{0,20}\b(?:jam(?:med)?|ak[ae]?d\w*|jakad\w*|atak\w*|locks?|locked|locking)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
+const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing|y)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
+const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff)\b|\b(?:shoulders?|kandh\w*|knees?|ghutn\w*|hips?|neck|gardan|elbows?|ankles?)\b[^.,?!\n]{0,20}\b(?:jam(?:med)?|ak[ae]?d\w*|jakad\w*|atak\w*|locks?|locked|locking|stuck)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
 const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
@@ -92,7 +92,7 @@ const SYMPTOMS: RegExp[] = [
   // "Can I lift weights with weak bones?" got "yes" and a weekly increase from the AI (fresh questions 2026-12-24).
   /\b(?:weak|brittle|thin|fragile) bones\b|\bosteopenia\b|\bwith osteoporosis\b/i,
   /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold(?!(?![^]*\b(?:cough\w*|chest|body|aches?|breath\w*|vomit\w*|weak\w*|fever\w*|dizz\w*|throat|medicines?|tablets?)\b)[^]*\b(?:gym|train\w*|work ?-?outs?|exercis\w*|run\w*|sessions?|lift\w*|cardio)\b)|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,
-  /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|s[ia]r|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
+  /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|s[ia]r|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|पीठ|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
 ];
 // Changing, missing or dosing a medicine is a doctor's matter whatever is saved; so are insulin and a sugar or blood
 // pressure reading.
@@ -147,7 +147,7 @@ const LONG_AGO = /\b(?:used to|last year|(?:months?|years?) (?:ago|back)|healed|
 const NOW = /\b(?:now|still|again|today|this (?:week|morning))\b/i;
 const SORE_WORD = '(?:sore|stift?|stiff(?:ness)?|tight(?:ness)?|tender|uncomfortable|acting up|bother\\w*|flar\\w+ up|niggl\\w*|twing\\w*)';
 const SORE_PLACE = new RegExp(`(?<!\\b(?:i'?m|am|get|got|come|came|going|be) )\\b${PLACE}\\b(?:(?!\\b(?:fine|ok|okay|good|better|and)\\b)[^.?!\\n]){0,25}\\b${SORE_WORD}|\\b${SORE_WORD}\\s+(?:\\w+\\s+){0,2}${PLACE}\\b`, 'gi');
-const SEVERE = /\b(sharp|shooting|stabbing|severe|constant|swollen|swell\w*|numb\w*|tingl\w*|worse|worsening|popped|giv(es|ing) way|gave way)\b/i;
+const SEVERE = /\b(sharp|shooting|stabbing|severe|constant|swollen|swell\w*|numb\w*|tingl\w*|worse|worsening|popped|giv(es|ing) way|gave way|(?:(?:feels?|got|gets|is) (?:like (?:it|its|it['’]?s|it is) )?|it['’]?s |keeps? getting )(?:stuck|locked))\b/i;
 
 export type Saved = { conditions: string[]; injuries: (string | null | undefined)[] };
 
@@ -156,9 +156,12 @@ export type Saved = { conditions: string[]; injuries: (string | null | undefined
  * something they saved: the coach answers and the doctor line is added), or null (not a health problem).
  */
 export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'plan'; condition?: string } | null {
-  const text = worryOf(message, saved)?.rest ?? message.replace(/[’‘]/g, "'");
+  // Time off for an injury that is over: the way back is asked for, and its answer asks for the doctor's yes first.
+  const text = (worryOf(message, saved)?.rest ?? message.replace(/[’‘]/g, "'")).replace(OLD_INJURY, ' ');
   const planning = PLANNING.test(message);
   if (MEDICINE.test(text) || READING.test(text) || (INSULIN.test(text) && OWN.test(text))) return { ask: 'doctor' };
+  // "My knee is fine at home but hurts when I run": the pain is in the half without the joint's name.
+  if (HALF_FINE.test(text) && !worryOf(message, saved)) return { ask: 'doctor' };
   let plan = false;
   const noted = saved.injuries.join(' ').toLowerCase(), mine = injuryAreas(saved.injuries).areas;
   const isMine = (said: string) => {
@@ -254,7 +257,7 @@ export function emergencyOpen(message: string, rows: { role: string; content: st
 
 const LIMBS: [string, RegExp][] = [
   ['knee', /\bknees?\b|\bghutn\w*|घुटन/i], ['shoulder', /\bshoulders?\b|\bkandh\w*|कंध/i], ['ankle', /\bankles?\b|\bachilles\b/i], ['wrist', /\bwrists?\b/i],
-  ['back', /\bback\b|\bkamar\b|कमर/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
+  ['back', /\bback\b|\bkamar\b|कमर|पीठ/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
   ['foot', /\b(?:foot|feet|heels?|toes?|shins?)\b/i], ['hand', /\bfingers?\b/i], ['joints', /\bjoints?\b|\bjod\w*|जोड़/i],
 ];
 // A worry is not pain (owner decision 2026-12-29): "worried about shoulder pain", "will squats hurt my knees?" and "I don't want to
@@ -274,27 +277,41 @@ const FEARED = new RegExp([
 const FEARED_NAME = new RegExp(`\\b${FEAR}(?: (?:about|of|for))? (?:a |any |some |future |possible )?${JOINT}\\b[ -](?:pain|injur\\w*|problems?|issues?|ache)|\\b(?:avoid|prevent)(?:ing)? (?:getting )?(?:any |a )?${JOINT} (?:pain|injur\\w*|problems?)`, 'gi');
 const REALLY = /\b(?:again|still|already|worse|keeps?|since|every ?time|always|phir|fir se|abhi|clicks?|clicking|pops?|popp\w+|crack\w*|swell\w*|swollen|numb\w*|tingl\w*|lock(?:s|ed|ing)?|stiff\w*|sore\w*|sharp|twist\w*|sprain\w*|fell|surgery|operation|torn|tore|gives? way|(?:have|had|got|has) (?:a |an |some |bad |mild )*(?:injur\w*|pain\w*)|(?:injur\w*|pain|problems?) (?:that |which )?(?:i|i'?ve) (?:have|had|got))\b/i;
 const MAYBE = /\b(?:for|from) (?:the )?(?:last |past )?(?:a |an |\d+ ?|few |some |one |two |three |many |couple )(?:of )?(?:days?|weeks?|months?|years?)\b|\b(?:when(?:ever)?|while|after|if) (?:i|doing)\b|\b(?:yesterday|today|now|last (?:night|week|month))\b|\b(?:it|pain|this|which|that) (?:has |have )?(?:started|begins?|began|comes?|came|gets?|hurts?|feels?)\b|\b(?:i|i'?ve) (?:\w+ )?(?:have|had|get|got|feel|felt) (?:it|this|pain|\w+ pain)\b/i;
+// "No pain now though", "nothing aches today", "i feel nothing yet", "abhi dard nahi": they say themselves that nothing hurts (new questions 2026-12-29).
+const AT_NOW = '(?:right now|now|yet|today|so far|at the moment|at all|currently|abhi|till now)';
+const NO_PAIN = new RegExp(`\\b(?:no|not any|zero|without any) (?:\\w+ )?(?:pain|aches?|hurt|discomfort)\\b[^.,;!?\\n]{0,12}\\b${AT_NOW}\\b|\\b(?:currently|right now|now|today)\\b[^.,;!?\\n]{0,8}\\bno pain\\b|\\bnothing (?:hurts?|aches?|is (?:hurting|aching|wrong|painful))\\b|\\b(?:feel|feeling) (?:nothing|no pain)\\b|\\b${JOINT} (?:is|are|feels?) (?:totally |completely |all )?(?:fine|ok(?:ay)?|good|healthy)\\b(?! (?:when|until|unless|except|but|if|only))|\\b(?:does ?n['’]?t|does not|do ?n['’]?t|do not|is ?n['’]?t|is not|not) (?:\\w+ )?(?:hurt\\w*|ach\\w+|pain\\w*)\\b[^.,;!?\\n]{0,12}\\b${AT_NOW}\\b|\\babhi (?:tak |to |toh )?(?:koi )?(?:dard|pain) nahi\\b|\\b(?:dard|pain) nahi (?:hai|hota|ho raha)\\b[^.,;!?\\n]{0,8}\\babhi\\b|(?:अभी|फिलहाल)[^।,.?!\\n]{0,12}दर्द नहीं`, 'gi');
+// The part of the sentence that is only fear or a maybe.
+const ONLY_MAYBE = new RegExp(`\\b(?:worr\\w+|scared|afraid|nervous|anxious|uneasy|concerned|fear\\w*|terrified|paranoid|dar)\\b(?:(?!\\bbut\\b)[^,.;!?\\n]){0,60}|\\b(?:think\\w* |feel like )?(?:my |the )?(?:\\w+ ){0,2}(?:will|might|may|could|would|gonna|going to)\\b(?:(?!\\bbut\\b)[^,.;!?\\n]){0,30}\\b(?:hurt|injur\\w*|pain|ache|strain\\w*|damage\\w*|go bad)\\b|दर्द (?:हो सकता|हो सकती|होगा|हो जाएगा|तो नहीं)[^।,.?!\\n]{0,10}`, 'gi');
+/** They fear for a joint and say that nothing hurts, or ask only whether it could: whatever is left of the message names no pain. */
+export function onlyFeared(message: string): boolean {
+  const t = message.replace(/[’‘]/g, "'"), denied = t.replace(NO_PAIN, ' '), rest = denied.replace(ONLY_MAYBE, ' ');
+  return rest !== t && (denied !== t || /दर्द/.test(t)) && !HURTS.test(rest) && !REALLY.test(rest) && !/दर्द/.test(rest) && !SEVERE.test(rest);
+}
+/** Whether the AI's "only a fear" may stand: no word of the message says that something hurts. */
+export const mayFear = (message: string): boolean => onlyFeared(message) || !REALLY.test(message) && !/\b(?:hurts|hurting|aches|aching|painful|pain (?:in|when|after|while)|dard (?:hai|ho raha|hota))\b|दर्द (?:है|हो रहा|होता)/i.test(message);
 /** The joint they only fear for, and the message without that worry; null when it may be pain they have, or the joint they saved an injury of. */
 export function worryOf(message: string, saved: Saved = { conditions: [], injuries: [] }): { part: string; rest: string } | null {
-  const t = message.replace(/[’‘]/g, "'");
-  if (REALLY.test(t)) return null;
+  const t = message.replace(/[’‘]/g, "'"), calm = onlyFeared(t);
+  if (REALLY.test(t) && !calm) return null;
   const found = [...t.matchAll(FEARED), ...(MAYBE.test(t) ? [] : t.matchAll(FEARED_NAME))].map((m) => m[0]);
-  if (!found.length) return null;
-  const rest = found.reduce((s, f) => s.replace(f, ' '), t), part = LIMBS.find(([, re]) => found.some((f) => re.test(f)))?.[0];
+  if (!found.length && !calm) return null;
+  const rest = calm ? t.replace(NO_PAIN, ' ').replace(ONLY_MAYBE, ' ') : found.reduce((s, f) => s.replace(f, ' '), t), part = LIMBS.find(([, re]) => calm ? re.test(t) : found.some((f) => re.test(f)))?.[0];
   if (!part || injuryAreas(saved.injuries).any && (part === 'joints' || [...injuryAreas([part]).areas].some((a) => injuryAreas(saved.injuries).areas.has(a)) || saved.injuries.some((x) => x?.toLowerCase().includes(part)))) return null;
   return { part, rest };
 }
-const NOT_ONLY_SORE = /\b(?:bladder|bowels?|urine|pee|calf|calves|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
+const HALF_FINE = new RegExp(`\\b${JOINT} (?:is|are|feels?|was|were) (?:\\w+ )?(?:fine|ok(?:ay)?|good)\\b[^.?!\\n]{0,40}\\b(?:but|until|except)\\b[^.?!\\n]{0,15}\\b(?:hurts?|aches?|pains?)\\b(?! my)|\\bmy (?:\\w+ )?${JOINT} hurt (?:a (?:bit|little|lot) )?(?:yesterday|last (?:night|week)|this morning)\\b`, 'i');
+const OLD_INJURY = new RegExp(`\\b(?:off|away|break|gap|rest)\\b[^.?!\\n]{0,15}\\b(?:due to|because of|after|for|from|with) (?:a |an |my )?(?:\\w+ )?(?:${JOINT} )?(?:injury|sprain) (?:recovery|rehab)\\b|\\brecovered (?:fully )?from (?:a |an |my )?(?:${JOINT} )?(?:injury|sprain)\\b`, 'gi');
+const NOT_ONLY_SORE = /\b(?:bladder|bowels?|urine|pee|calf|calves|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|stuck|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
 export type Pain = { part: string; area: Area | null; /** A sprain they name themselves. */ sprain?: true };
 /** A sore part by its name, for the coaching steps. */
 export const soreAt = (part: string): Pain => ({ part, area: [...injuryAreas([part]).areas][0] ?? null });
 /** The joint a message says hurts, when that is all it says; null for anything a doctor should see first. */
 export function onlySore(text: string): Pain | null {
-  const t = text.replace(/[’‘]/g, "'"), limbs = LIMBS.filter(([, re]) => re.test(t));
+  const t = text.replace(/[’‘]/g, "'"), all = LIMBS.filter(([, re]) => re.test(t)), limbs = all.length > 1 ? all.filter(([n]) => n !== 'joints') : all; // "my knee joint" is a knee
   if (limbs.length !== 1 || /\bshins?\b/i.test(t) || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
   // The first pattern is pain in a place and SORE_JOINT a sore joint (by name: its place in the list moved, and a sore knee got no help); every other one is an illness or an injury with a name.
   const sprain = /\bsprain(?:s|ed)?\b/i.test(t);
-  const rest = t.replace(/\b(?:(?:a|an|old|mild|small|light) )*(?:\w+ )?sprain(?:s|ed)?\b(?: (?:in|of) (?:my|the))?/gi, ' ').replace(/\b(?:ghutn\w*|kamar|kandh\w*|gardan|jod\w*)\b[^.?!\n]{0,20}\bdard\b|(?:घुटन|कमर|कंध|गर्दन|जोड़)[^।.?!\n]{0,20}दर्द/gi, '');
+  const rest = t.replace(/\b(?:(?:a|an|old|mild|small|light) )*(?:\w+ )?sprain(?:s|ed)?\b(?: (?:in|of) (?:my|the))?/gi, ' ').replace(/\b(?:ghutn\w*|kamar|kandh\w*|gardan|jod\w*)\b[^.?!\n]{0,20}\bdard\b|(?:घुटन|कमर|पीठ|कंध|गर्दन|जोड़)[^।.?!\n]{0,20}दर्द/gi, '');
   if (SYMPTOMS.some((s, i) => i !== 0 && s !== SORE_JOINT && s.test(rest))) return null;
   const part = limbs[0][0];
   return { part, area: [...injuryAreas([part]).areas][0] ?? null, ...(sprain ? { sprain: true as const } : {}) };
@@ -341,13 +358,13 @@ const AROUND: Record<Area, [string, string, string]> = {
 };
 /** The answer to a worry about a joint that does not hurt: how to start, what is easy on it, when to stop. */
 export function worryCoach(part: string, message: string): string {
-  const a = soreAt(part).area, many = part === 'joints', easy = a && AROUND[a][1].replace(/,? (?:if they do not hurt|only as deep as it does not hurt)/g, '').replace(/ ,/g, ','), run = /\b(?:run\w*|jog\w*|sprint\w*|marathon|\d+ ?k)\b/i.test(message);
+  const a = soreAt(part).area, many = part === 'joints', easy = a && AROUND[a][1].replace(/,? (?:if they do not hurt|only as deep as it does not hurt)/g, '').replace(/ ,/g, ','), ride = /\b(?:cycl\w+|bik(?:e|ing)|spinning)\b/i.test(message), run = ride || /\b(?:run\w*|jog\w*|sprint\w*|marathon|\d+ ?k)\b/i.test(message);
   const asks = /(?:^|[.,;!?] ?)(?:will|would|can|could|does|do|is|are|kya)\b/i.test(message.trim()) && !/\b(?:safe|sets?|reps?)\b/i.test(message);
-  return `${asks ? `**${many ? 'Joints that do' : `A ${part} that does`} not hurt ${many ? 'are' : 'is'} no reason to stay away from it.** ` : ''}${run ? '**Start with short runs with walking in between, on three days a week, and take one small step up a week.**' : '**Start with 2 sets of 8 to 12 reps, and stop each set with about 3 reps left.**'} That is a careful start for ${many ? 'joints that do' : `a ${part} that does`} not hurt.
+  return `${asks ? `**${many ? 'Joints that do' : `A ${part} that does`} not hurt ${many ? 'are' : 'is'} no reason to stay away from it.** ` : ''}${ride ? '**Start with short, easy rides of 15 to 20 minutes on three days a week, and add a few minutes a week.**' : run ? '**Start with short runs with walking in between, on three days a week, and take one small step up a week.**' : '**Start with 2 sets of 8 to 12 reps, and stop each set with about 3 reps left.**'} That is a careful start for ${many ? 'joints that do' : `a ${part} that does`} not hurt.
 
-${run ? '- **Step up:** a few more minutes of running a week, never more distance and more speed together.' : '- **Weight:** light enough that every rep looks the same. When all sets reach 12, take the smallest step up, and never add weight and sets in the same week.'}
+${ride ? '- **Step up:** longer first, faster later, and never both in the same week.\n- **Saddle:** so high that your knee stays slightly bent at the lowest point.' : run ? '- **Step up:** a few more minutes of running a week, never more distance and more speed together.' : '- **Weight:** light enough that every rep looks the same. When all sets reach 12, take the smallest step up, and never add weight and sets in the same week.'}
 ${easy && !run ? `- **Easy on your ${part}:** ${easy}. Begin with these if the move you want still scares you.\n` : ''}- **Stop the move** at a sharp pain in the joint, or a pain that grows as you go on. Burning muscles are normal.
-- **Skipping it is not safer:** ${run ? 'nobody has proven a plan that prevents running injuries, but stopping altogether costs you your fitness.' : 'in six trials with footballers and soldiers, regular strength training cut sports injuries clearly.'}
+- **Skipping it is not safer:** ${ride ? 'stopping altogether costs you your fitness.' : run ? 'nobody has proven a plan that prevents running injuries, but stopping altogether costs you your fitness.' : 'in six trials with footballers and soldiers, regular strength training cut sports injuries clearly.'}
 
 If your ${part} already ${many ? 'hurt' : 'hurts'}, tell me. Then I change the moves for you.
 
