@@ -9,7 +9,7 @@ import { questionOf, VIA } from './cards.ts';
 
 export const TOPIC_CARDS: Card[] = [...CARDS, ...VIA];
 /** Where the question that opens a saved answer is narrower than the answer: what the AI reads instead. */
-export const LABELS: Record<string, string> = { 'I have no energy for a workout in the evening': 'How do I stay motivated or find energy to train after work?', 'How do I gain weight fast?': 'I am thin, how do I gain weight or mass?', 'What to do if my weight is stuck for 3 weeks on a diet?': 'The scale does not move, is that normal and what do I do?', 'Does cardio kill muscle?': 'Does cardio kill muscle, or should I skip it to gain?', 'How many steps should I walk daily?': 'Is a short daily walk or jog worth it, enough or too much, how many steps?', 'How do I get better sleep?': 'How do I fall asleep and sleep better?' };
+export const LABELS: Record<string, string> = { 'I have no energy for a workout in the evening': 'How do I stay motivated or find energy to train after work?', 'How do I gain weight fast?': 'I am thin, how do I gain weight or mass?', 'What to do if my weight is stuck for 3 weeks on a diet?': 'The scale does not move, is that normal and what do I do?', 'Does cardio kill muscle?': 'Does cardio cost me muscle, should I skip cardio to gain?', 'Is walking enough or do I have to lift weights?': 'Is cardio or walking enough, can I skip weights?', 'How many steps should I walk daily?': 'Is a short daily walk or jog worth it, enough or too much, how many steps?', 'How do I get better sleep?': 'How do I fall asleep and sleep better?' };
 /** Muscles the app has its own table of moves for (movesFor in real-life.ts). */
 export const MUSCLES = ['chest', 'back', 'shoulders', 'arms', 'legs', 'glutes', 'abs', 'full body'];
 export const PARTS = ['knee', 'back', 'shoulder', 'elbow', 'wrist', 'hip', 'ankle', 'foot', 'neck'];
@@ -30,7 +30,7 @@ ${TOPIC_CARDS.map((c, i) => `${i + 1} ${LABELS[c.via ?? ''] ?? questionOf(c)}`).
 Reply with the code only.`;
 
 // "Which exercises" and "a routine" are a table of moves; the small model answers them with the topic on weekdays (set 3, 2026-12-29).
-const WEEK = ['week-plan', 'which-split', 'how-many-days'], TABLE = /\b(?:exerci[sc]es?|routines?|work-?out plan)\b|एक्सरसाइज|व्यायाम/i;
+const WEEK = ['week-plan', 'which-split', 'how-many-days'], TABLE = /\b(?:ex[ae]r[sc]?i[sc]\w*|routines?|(?:full|poora|whole)[- ]body|work-?out plan)\b|एक्सरसाइज|व्यायाम/i;
 /** The topic or the sore part in the AI's reply, or null. */
 export function readRoute(text: string, message = ''): { card: Card } | { sore: string } | { moves: string } | null {
   const t = text.trim().replace(/[*"'`.]/g, ''), sore = /^S[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase();
@@ -43,6 +43,6 @@ export function readRoute(text: string, message = ''): { card: Card } | { sore: 
   if (n > 0 && WEEK.includes(TOPIC_CARDS[n - 1]?.id) && TABLE.test(message.normalize('NFC'))) return { moves: 'full body' };
   // Abs or arms at home: the moves for it, not whether home training works.
   const named = MUSCLES.find((m) => new RegExp(`\\b${m}\\b(?! pain)`, 'i').test(message));
-  if (named && TOPIC_CARDS[n - 1]?.id === 'home-progress') return { moves: named };
+  if (TOPIC_CARDS[n - 1]?.id === 'home-progress' && (named || TABLE.test(message))) return { moves: named ?? 'full body' };
   return n > 0 && n <= TOPIC_CARDS.length ? { card: TOPIC_CARDS[n - 1] } : null;
 }

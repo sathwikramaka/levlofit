@@ -560,7 +560,7 @@ Which exercise worries you?`, src: ['injury-prevention:b03', 'injury-prevention:
 - **Build up your running slowly,** and ease off early when a knee or shin starts to hurt.
 
 Levlofit has no HYROX plan, so keep your strength days and your easy runs as the base. Check the official rules before a race. When is yours?`, src: ['hyrox-guide:b01', 'hyrox-guide:b02', 'hyrox-guide:b04', 'hyrox-guide:b05', 'hyrox-guide:b11', 'hyrox-guide:b15'] },
-  { id: 'always-tired', ask: 'i train but feel tired or exhausted all the time|i run daily and i am exhausted|why am i always tired since i started training|no energy even after rest days|tired after every workout|workout ke baad bhi thakan rehti hai',
+  { id: 'always-tired', ask: 'i train but do not recover and am always tired, what now|i train but feel tired or exhausted all the time|i run daily and i am exhausted|why am i always tired since i started training|no energy even after rest days|tired after every workout|workout ke baad bhi thakan rehti hai',
     say: `**Do less for one week, and look at sleep and food first.** Tiredness that stays is often training stacked faster than you recover from it.
 
 - **Training every day?** Take two easy or free days in the week. Fatigue from a hard session can last for days.
