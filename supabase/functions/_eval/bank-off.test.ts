@@ -454,6 +454,8 @@ test('second set of fresh questions: dizzy in training, juice and skipped meals 
   assert.match(await none('farah', 'Can I drink fresh juice?'), /^Better not as an everyday drink/);
   assert.match(await none('farah', 'Can I skip breakfast?'), /^Do not skip meals before you have asked your doctor/);
   assert.match(await none('lata', 'Can I lift weights with weak bones?'), /see a doctor/i);
+  assert.match(await none('lata', 'doctor said mein heart rate badh jata hai during exercise, simple daily walks se manage karna hoga?'), /see a doctor/i);
+  assert.doesNotMatch(await none('rohan', "i'm a vegan student, can i get enough protein from legumes? how do i track my intake?"), /paneer|curd|eggs/i);
   assert.match(await none('rohan', 'My gym is closed today, what now?'), /session, no equipment\*\*/);
   assert.match(await none('dev', 'How much chicken should I eat a day?'), /^There is no fixed daily amount of cooked chicken breast/);
 });

@@ -85,6 +85,8 @@ const SYMPTOMS: RegExp[] = [
   /\b(?:calf|calves|legs?|thighs?|arms?)\b[^.?!\n]{0,30}\b(?:red|hot|warm to (?:the )?touch|purple|swollen)\b(?! (?:day|shower|bath|yoga|chil))/i,
   /\bchest\b[^.?!\n]{0,12}\bfeels? (strange|weird|funny|odd|off)\b/i,
   /\b(fever\w*|flu|covid|dengue|malaria|typhoid|jaundice|pneumonia|diarrh\w*|loose motions?|constipat\w*|vomit\w*|threw up|throw(ing)? up|pukes?|puking|nause\w*|food poisoning|headaches?|migraines?|dizz\w*|light-?headed\w*|vertigo|rash(es)?|infect\w*|hives|ulcers?|acidity|acid reflux|heartburn|gastritis|piles|bleeding(?! edge)|blood in|swollen|swelling|sprain\w*|fractur\w*|dislocat\w*|ligament|tend[io]n\w*|sciatica|slipped disc|hernia|period (pain|cramps)|missed (my )?periods?|depress(ed|ion)|panic attacks?|anxiety)\b/i,
+  // A doctor's finding about their heart: walking advice came back (unseen questions 2026-12-29).
+  /^(?![^]*\b(?:cleared|normal|fine|theek|okay?)\b)[^]*(?:\b(?:doctor|dr|cardiologist)\b[^.?!\n]{0,40}\b(?:heart|pulse|ecg|dil)\b|\b(?:heart|pulse|ecg|dil)\b[^.?!\n]{0,40}\b(?:doctor|cardiologist)\b)/i,
   // Losing balance in daily life (the AI guessed causes for a woman of 62, fresh questions 2026-12-24); in a lunge it is form.
   /^(?![^]*\b(?:squat|lunge|deadlift|split|one leg|single-?leg|pose|yoga|plank|exercise|bike|cycle)\w*\b)[^]*\b(?:los(?:e|es|ing|t) (?:my )?balance|(?:feel|am|i'm|get) (?:so |very |a bit )?(?:unsteady|wobbly|off balance)|(?:keep|kept) falling(?: (?:down|over))?(?! asleep| behind| short| off (?:track|the plan)))\b/i,
   // "Can I lift weights with weak bones?" got "yes" and a weekly increase from the AI (fresh questions 2026-12-24).

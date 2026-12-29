@@ -602,7 +602,7 @@ export default {
 
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
-    const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message)]; // a vrat's rules count for this answer
+    const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message), ...(/\bi(?:['’]?m| am) (?:a |an |now |fully )*vegan\b/i.test(message) ? restrictedTerms({ diet_type: 'vegan' }) : [])]; // a vrat's rules count for this answer
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
