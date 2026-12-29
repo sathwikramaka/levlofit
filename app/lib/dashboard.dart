@@ -480,13 +480,13 @@ class _DashboardState extends State<Dashboard> {
     final perWeek = (d.plan['trainingDaysPerWeek'] as int).clamp(1, 7);
     final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: _estimatorOf(d));
     final p = _todayPlan(d, week, now);
-    final locked = _locked(d);
+    final locked = _locked(d); // the widget then says rest day: a home screen can be read by others
     todaySession = locked ? null : p.forCoach;
     final weeksKept = weekStreak(_logged, monday, perWeek).weeks;
     final done = _logged.where((x) => !x.isBefore(monday) && x.isBefore(monday.add(const Duration(days: 7)))).length;
     unawaited(updateHomeWidget(weeksKept: weeksKept, widgetLines(
-      session: locked ? 'See a doctor first' : p.training ? (p.goal['name'] ?? p.goal['goal']) as String : null,
-      done: !locked && _logged.contains(_day(now)),
+      session: !locked && p.training ? (p.goal['name'] ?? p.goal['goal']) as String : null,
+      done: _logged.contains(_day(now)),
       minutes: locked ? null : p.minutes,
       doneThisWeek: done,
       target: firstWeekTarget(perWeek, done, week.days.keys, monday, joinedDay()), // the same count as Today

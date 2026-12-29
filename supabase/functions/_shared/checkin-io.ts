@@ -9,7 +9,7 @@ import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind
 import { summariseFoodLog } from './coach-context.ts';
 import { isReview } from './reviews.ts';
 import { proteinOutdated } from './plan-change.ts';
-import { foodInputs, injuredTests } from './plan-engine.ts';
+import { DOCTOR_FIRST, foodInputs, injuredTests } from './plan-engine.ts';
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -65,6 +65,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     proteinTarget: typeof n.proteinG === 'number' ? n.proteinG : null,
     proteinOld: proteinOutdated(plan.data.input && { ...(plan.data.input as object), ...foodInputs(diet.data as Record<string, unknown> | null) }, p),
     medicalHold: p.medicalHold === true || flags.some((f) => f !== 'pregnancy'),
+    locked: flags.some((f) => DOCTOR_FIRST.includes(f)),
     pregnant: flags.includes('pregnancy'),
     // Pain they told us about counts at once, also when the plan could not be rebuilt yet: no squat test on a sore knee.
     levelTests: ((p.levelTests as { id: string }[] | undefined) ?? []).map((t) => t.id).filter((t) => !injuredTests(pr.injuries as string | null).has(t)),

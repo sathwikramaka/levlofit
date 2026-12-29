@@ -19,6 +19,7 @@ export type DayFacts = {
   week: string | null; meals: string | null; today: string; // as the app sends them; [today] as 2026-12-26
   logged: boolean | null; waterMl: number | null; proteinG: number | null;
   conditions: string[]; health: boolean; // health: a saved condition, a pregnancy or a medical hold
+  locked?: boolean; // a warning sign: nothing to do but see a doctor
   injured: boolean; review: ((firstOnly: boolean) => string) | null; planDays: number | null; // days since the plan was made
 };
 
@@ -44,7 +45,8 @@ function theDay(p: DayFacts, tomorrow: boolean): string | null {
   const names = (day?.moves ?? []).map((m) => m.name.toLowerCase().replace(/\b(?:romanian|bulgarian|nordic)\b/g, (w) => w[0].toUpperCase() + w.slice(1)));
   const train = names.length > 0, done = !tomorrow && p.logged === true, out: string[] = [];
   const later = next ? ` Your next session is on ${next.label}.` : '';
-  if (p.health) out.push('**Move:** only what your doctor has agreed to. If you feel well, an easy walk is a good start.');
+  if (p.locked) out.push('**Rest:** no training and no long walks until a doctor has seen you about the warning signs you told me. Once they have cleared you, tap **A doctor has cleared me** on **Today**.');
+  else if (p.health) out.push('**Move:** only what your doctor has agreed to. If you feel well, an easy walk is a good start.');
   else if (done) out.push(`**Train:** done, well done. Nothing is added on top today.${later}`);
   else if (at < 0) out.push('**Train:** open the **Train** tab. It shows whether today has a session, or is a rest day with an easy walk.');
   else if (!train) out.push(`**Move:** a rest day in your plan. A walk of 20 to 30 minutes is plenty.${later}`);

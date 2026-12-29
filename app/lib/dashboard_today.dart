@@ -30,7 +30,7 @@ Future<void> _askCleared(BuildContext context, _Data data, VoidCallback onChange
       actions: [
         TextButton(onPressed: () => Navigator.pop(d), child: const Text('I have not been yet')),
         TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Light training only')),
-        FilledButton(onPressed: () => Navigator.pop(d, false), child: const Text('Normal training')),
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Normal training')),
       ],
     ),
   );
@@ -617,7 +617,7 @@ class _TodayState extends State<_Today> {
         _LinkRow(
           title: checkedIn ? 'Your coach on today' : 'How is today going?',
           // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
-          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: trains && !moved, next: locked ? null : coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: trains && !moved, next: locked ? null : coming, week: locked ? null : (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).
@@ -627,11 +627,13 @@ class _TodayState extends State<_Today> {
             widget.onOpen(_Tab.progress);
           }),
         const SizedBox(height: 22),
-        LevelHeading('This week', fact: weekSessions(done, target)),
+        LevelHeading('This week', fact: locked ? null : weekSessions(done, target)),
         LevelWeek(marks: marks, today: now.weekday - 1, onDay: (_) => widget.onOpen(_Tab.calendar)),
         const SizedBox(height: 8),
         Text(
-          target < perWeek
+          locked
+              ? 'Nothing is counted against you while you wait for the doctor.'
+              : target < perWeek
               ? 'A short first week. Every session counts.'
               : weeks == 0
               ? (done >= keeps ? 'This week is kept.' : '${_count(keeps)} ${keeps == 1 ? 'session keeps' : 'sessions keep'} the week.')

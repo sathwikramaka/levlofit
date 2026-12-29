@@ -5205,7 +5205,7 @@ test('gain weight: the coach judges the scale by the plan\'s own range, offers t
 });
 
 // ---- warning signs lock every session (owner choice 2026-12-29) ------------------------------------------------
-const { lockedAnswer, LOCKED_WEEK } = await import('../_shared/health.ts');
+const { lockedAnswer, LOCKED_WEEK, withoutSessions } = await import('../_shared/health.ts');
 test('warning signs: no session, move or comeback plan from the coach; food is still answered', async () => {
   const withFlags = (health_flags: string[]) => useDb(tables({ 'rpc:coach_commit_turn': committed, profiles: { data: { display_name: 'Ravi', sex: 'male', days_per_week: 3, session_minutes: 45, injuries: null, health_flags } } }));
   for (const q of ['What is my workout today?', 'Give me a hotel workout', 'I am back after 2 weeks, how do I start?', 'Can I go for a light run?', 'How many push-ups should I do?']) {
@@ -5216,6 +5216,18 @@ test('warning signs: no session, move or comeback plan from the coach; food is s
     assert.doesNotMatch(reply, /\| Sets|reps/, q);
     assert.equal(calls.length, 0, 'no model call');
   }
+  // Food and training in one question, the app's own reminder question, and moves without a training word: whatever the AI writes.
+  const SESSION = 'Eat curd rice.\n\n| Exercise | Sets |\n|---|---|\n| Squat | 3 |\n\nThen 3 sets of 10 reps.';
+  for (const q of ['Give me a hotel workout and what should I eat after it?', 'I am back after 2 weeks, what should I eat and how do I start?', 'What does today hold for me?', 'Give me 5 moves for my chest']) {
+    withFlags(['dizziness']);
+    fakeLlm('ok');
+    const { reply } = await (await post({ message: q, threadId: THREAD })).json();
+    assert.doesNotMatch(reply, /\breps\b|\| Exercise|\bsets\b|easy walk|Second week/i, q);
+    if (calls.length) assert.match(JSON.stringify(calls[0].body), /SESSIONS ARE LOCKED/, q);
+  }
+  assert.equal(withoutSessions(SESSION, 'What should I eat after my workout?').split('\n\n').length, 2);
+  assert.match(withoutSessions(SESSION, 'x'), /^Eat curd rice\.\n\nPlease see a doctor before you train/);
+  assert.equal(withoutSessions('Eat curd rice.', 'What is a good lunch?'), 'Eat curd rice.');
   // Cleared, or a condition without a warning sign: no lock. The health answers never reach the AI.
   withFlags(['diabetes']);
   fakeLlm('ok');

@@ -42,7 +42,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_WEEK, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -523,7 +523,8 @@ export default {
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
     const aboutPain = pain && painAsk(message, pain);
     // Warning signs on the health screen lock every session (health.ts). The app's own answers (where is what) still come first.
-    if (flagsNow.some((f) => DOCTOR_FIRST.includes(f))) sheet.week = LOCKED_WEEK;
+    const isLocked = flagsNow.some((f) => DOCTOR_FIRST.includes(f));
+    if (isLocked) sheet.week = LOCKED_WEEK;
     const locked = isProgressTalk(message) || appHelp(message) ? null : lockedAnswer(message, flagsNow, isFoodTalk(message), body.country);
     if (locked) return urgentTurn(ctx as never, body, locked, true);
     if (pain && aboutPain !== 'other') {
@@ -592,7 +593,7 @@ export default {
     // which may pick one; the pick is checked again below and stored only as a proposal. Optional: a failed read
     // means no options.
     // Asking for an easier day with today's session sent: the model may propose a lighter session (stored as a proposal).
-    const session = parseToday(body.today, Date.now());
+    const session = isLocked ? null : parseToday(body.today, Date.now()); // locked: no swap, lighter or moved session either
     const today = session && (isSwapTalk(message) || isSwapTalk(spelled(message))) ? session : null;
     const lighterDay = session && isLighterTalk(message) ? session.day : null;
     const rules = today ? swapRules(profile.data, known) : null;
@@ -627,6 +628,7 @@ export default {
       if (f.withFood) f.text += `\n\n${FOOD_NUMBER_RULES}${figuresText ? `\n${figuresText}` : ''}`;
       if (f.withFood && kitchen) f.text += `\n\n${kitchenRule(kitchen)}`;
       if (sore.length) f.text += `\n\n${soreRule(sore)}`;
+      if (isLocked) f.text += `\n\n${LOCKED_RULE}`;
       if (pain) f.text += `\n\n${painRule(pain)}`;
       if (later) f.text += `\n\n${WELL_RULE}`;
       if (gentle) f.text += `\n\n${MIND_RULE}`;
@@ -669,7 +671,7 @@ export default {
     if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
     /** A saved condition, a hold or a pregnancy. */
-    const careful = saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant;
+    const careful = saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant || isLocked;
     const injuredAreas = injuryAreas([(profile.data as Record<string, unknown> | null)?.injuries as string | null, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)]).areas;
     const planGoal = (plan.data.plan as Record<string, unknown>).weightGoal as string | undefined;
     const gaining = weightDirection(planGoal) === 'gain';
@@ -744,7 +746,7 @@ export default {
       ?? (editFrom !== null || pain || health ? null : mealChange(message, sheet.meals, saved.conditions, them.names) ?? dayGaps(message, sheet.meals, saved.conditions, them.names));
     // The whole day, or the one thing to improve: from their session, meals and logs. Pain or illness talked about now comes first.
     const theirDay = smallTalk || pain || health || later || currentTalk || editFrom !== null || lighterDay !== null ? null : dayPlan(message, {
-      week: sheet.week, meals: sheet.meals, today: localDay, logged: them.logged, waterMl: them.waterMl, proteinG: Number(nutrition.proteinG) || null, conditions: saved.conditions, health: careful, injured: them.injured === true, review: them.review,
+      week: sheet.week, meals: sheet.meals, today: localDay, logged: them.logged, waterMl: them.waterMl, proteinG: Number(nutrition.proteinG) || null, conditions: saved.conditions, health: careful, locked: isLocked, injured: them.injured === true, review: them.review,
       planDays: loadedCheckins ? Math.floor((Date.parse(localDay) - Date.parse(loadedCheckins.facts.planCreatedAt.slice(0, 10))) / 864e5) : null,
     });
     const ready = appHelp(message) ?? theirFood ?? theirDay ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
@@ -758,7 +760,7 @@ export default {
     const foodOnly = (later || !!pain) && ['meal', 'day', 'swap', 'figures', 'which'].includes(simpleQuestion(message, inputs.recentUserMessages)?.kind ?? ''), oldInjury = health?.ask === 'plan' && injuredAreas.size > 0;
     if (!ready && (!health && !pain || foodOnly || oldInjury) && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
       const setTo = plan.data.input ? askedPlanChange(message) : null;
-      const write = (draft: string) => (smallTalk ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
+      const write = (draft: string) => (smallTalk || isLocked ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
       const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
       const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
          || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
@@ -957,7 +959,7 @@ export default {
         raw = ['Today\'s session is already lighter in the app: one set fewer on each move, with 3 or more reps left in every set. If that still feels like too much, rest today.', '',
           ...raw.split('\n').filter((l) => l.includes('|') || !/\blighter\b|\bsets?\b|\bwarm-?up\b|:[*_\s]*$/i.test(l))].join('\n');
       }
-      if (!smallTalk && !pain) {
+      if (!smallTalk && !pain && !isLocked) {
         const table = (draft: string, ask: string) => ownSession(draft, ask, sheet.week, localDay, wantsLighter && lighterDay !== null && !changedToday && !moveOk, changes, session !== null, injuredAreas, inputs.lifts ?? []);
         raw = easier && !changedToday && sheet.week ? `${raw}\n\n${table(NO_DRAFT, 'What is my workout today?').replace(NO_DRAFT, '').trim()}` : table(raw, sessionAsk);
       }
@@ -1025,6 +1027,7 @@ export default {
       return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
+    if (isLocked && !smallTalk) reply = withoutSessions(reply, message);
     if (gentle && !smallTalk) reply = withoutTracking(reply);
     // Over the 4,000 characters a message may hold: the answer is shortened at a sentence, never the safety lines and
     // sources after it (400 spare: a shorter answer can need a safety line it carried itself before).

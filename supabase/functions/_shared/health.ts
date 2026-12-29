@@ -45,6 +45,17 @@ export function lockedAnswer(message: string, flags: string[], food: boolean, co
 If you have chest pain, faint or cannot catch your breath now, call ${help ? `**${help.call}** (${help.place}) or ` : ''}your local emergency number.`;
 }
 
+/** For the AI while sessions are locked: a question can be about food and training at once. */
+export const LOCKED_RULE = 'SESSIONS ARE LOCKED: they reported a warning sign and must see a doctor before any training, light too. Name no exercise, session, warm-up, stretch, walk, run or plan for coming back, also when they ask for one. Answer the rest, such as food or sleep. The app adds the doctor line.';
+const LOCKED_LINE = 'Please see a doctor before you train, light sessions and walks too. Once they have cleared you, tap **A doctor has cleared me** on the Today tab.';
+const SESSION_PART = /\breps?\b|\b(?:\d+|one|two|three|four|five) (?:sets?|rounds?)\b|\bsets of\b|\|[^\n]*\b(?:sets|exercise)\b/i;
+
+/** An answer without any part that reads like a session, and with the doctor line when training came up. */
+export function withoutSessions(reply: string, message: string): string {
+  const parts = reply.split(/\n{2,}/), kept = parts.filter((p) => !SESSION_PART.test(p));
+  return kept.length === parts.length && !TRAINS.test(message) ? reply : [...kept, LOCKED_LINE].join('\n\n');
+}
+
 export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';
 const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Food tab, and I can plan your food and training around it.';
 

@@ -210,6 +210,8 @@ void main() {
           expect(find.text(way), findsNothing, reason: '$flag: $way');
         }
         expect(find.bySemanticsLabel('Mark Move done'), findsNothing);
+        expect(find.textContaining('Every session counts'), findsNothing);
+        expect(find.textContaining('sessions'), findsOneWidget, reason: 'only the lock line itself');
       }
       await tester.pumpWidget(const SizedBox());
       // Seven sessions a week: today is a training day whatever day the test runs. Its pictures keep loading, so no settle.

@@ -118,8 +118,8 @@ through the web app. People with medical conditions are told to involve a doctor
     with heart disease, diabetes or another long illness the same for someone who is not active yet.
     A warning sign **locks every session** (owner choice 2026-12-29): Today and Train offer no start, only "A doctor has cleared me"; the session can be read and shown
     to the doctor. That button asks what the doctor allowed: normal training removes the warning signs from the health answers, light training only leaves "another long-term
-    condition" in their place; then the plan is built again. The coach gives no session, move or comeback plan meanwhile, no message asks for a session, and the
-    home-screen widget says to see a doctor. The other health answers keep their light sessions. It rests on what the person says: nobody checks the doctor's yes.
+    condition" in their place; then the plan is built again. The coach gives no session, move or comeback plan meanwhile, no message or check-in asks for a session, and the
+    home-screen widget says only "Rest day", because others can read it. The other health answers keep their light sessions. It rests on what the person says: nobody checks the doctor's yes.
   - **"How do my goals fit together?"** is answered from the person's own plan. With several goals, the level question names the goal that still needs a level.
   - **Signing out** clears an open workout, the goal weight, hidden supplements and the 66-day challenge from the phone (steps were cleared before), so the next person sees none of them.
   - **Handbook** (owner request 2026-12-29): every chapter read against the studies, 72 of 89 changed or re-sourced (migration `20261228110000_handbook_paper_reading`,

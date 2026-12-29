@@ -101,6 +101,7 @@ export interface CheckinFacts {
   kcalTarget: number | null;
   proteinTarget: number | null;
   medicalHold: boolean;
+  locked?: boolean; // a warning sign (DOCTOR_FIRST): every session is locked until a doctor has cleared them
   pregnant: boolean;
   levelTests: string[]; // the plan's levelTests ids (empty under a medical hold or in pregnancy)
   workouts: { day: string; goal: string | null; rpe: number | null; notes: string | null }[];
@@ -367,6 +368,8 @@ export function triggered(all: CheckinFacts): Due[] {
     out.set('retest', 'You run without stopping now. Time to see how far you have come.');
   }
 
+  // Locked: nothing that asks for a session, counts a missed one, or lets a tap on "none" stand in for the doctor's yes.
+  if (f.locked) for (const k of LOCKED_OUT) out.delete(k);
   return PRIORITY.filter((k) => out.has(k)).map((k) => ({ kind: k, reason: out.get(k)! }));
 }
 
@@ -994,6 +997,7 @@ export function applyAnswers(
       if (a.why === 'pain') e.note = ['Pain comes first: please see a doctor or physiotherapist about it before you train that area again.', newWeek()].filter(Boolean).join(' ');
       break;
     case 'stopped_logging':
+      if (ctx.healthFlags.some((f) => DOCTOR_FIRST.includes(f))) { e.note = LOCKED_NOTE; break; }
       if (a.why === 'too_much') { if (ctx.daysPerWeek > 1) e.profile.days_per_week = days(-1); else if (minutes(-1) < ctx.sessionMinutes) e.profile.session_minutes = minutes(-1); }
       if (a.why === 'not_logged') e.next = 'log_workout';
       e.note = a.why === 'unwell' ? 'Rest first. I’ll ask a quick health question before you train hard again.'
@@ -1001,6 +1005,7 @@ export function applyAnswers(
           : a.why === 'too_much' ? (newWeek() ? `${newWeek()} A plan you can keep is the right plan. Add it back any time.` : SMALLEST) : e.note;
       break;
     case 'back_after_break':
+      if (ctx.healthFlags.some((f) => DOCTOR_FIRST.includes(f))) { e.note = LOCKED_NOTE; break; }
       e.note = a.why === 'ill' || a.why === 'injured' || a.why === 'pregnant' ? 'Glad you are back. A quick health question comes next. Your next 7 days are lighter: one set fewer on each move.' : 'Glad you are back. Your next 7 days are lighter: one set fewer on each move, with 3 or more reps left. After that we build up again.';
       e.lighterWeek = true; // said on the card, so it is set and not left to them
       break;
@@ -1053,6 +1058,8 @@ export function applyAnswers(
 // Answers the AI never gets: body type, the first talk (talk.ts) and the reviews. The privacy page promises it: change it there first.
 const UNSENT = new Set(['did', 'hard', 'build', 'obstacle', 'hunger', 'appetite', 'stress', 'energy', 'photos', 'offered', 'reply', 'focus',
   'reason_now', 'worked', 'gets_in_way', 'bad_day', 'why_line', 'bad_day_line', 'kept', 'work_on', 'coaching']);
+const LOCKED_OUT: CheckinKind[] = ['stopped_logging', 'back_after_break', 'fewer_sessions', 'too_hard', 'level_test', 'retest', 'week_one', 'health_refresh', 'stall'];
+const LOCKED_NOTE = 'See a doctor before you train again, light sessions too. Nothing is counted against you while you wait. Once they have cleared you, tap A doctor has cleared me on Today.';
 const PRIVATE_KINDS = new Set(['health_refresh', 'pain', 'back_after_break', 'stopped_logging', 'low_recovery', 'extras_body']);
 
 // ------------------------------------------------------------------ the day after a daily check-in

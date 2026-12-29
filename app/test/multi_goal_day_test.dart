@@ -358,5 +358,15 @@ void main() {
     expect(find.text(lighterNotice), findsNothing, reason: 'the doctor notice replaces the lighter-day line');
     expect(find.textContaining('left in the tank'), findsWidgets);
     expect(find.textContaining('1–3 left in the tank'), findsNothing);
+    // Warning signs: opened to read only, with no "otherwise, light training" and nothing to tick or start.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(
+      home: SessionScreen(title: 'Strength', ids: main, level: 1, medicalHold: true, locked: true, preview: true, moves: (ids) async => resolveMoves(ids, rows)),
+    ));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(lockedNotice), findsOneWidget);
+    expect(find.text(medicalHoldNotice), findsNothing);
+    expect(find.textContaining('Finish and log'), findsNothing);
+    expect(find.text('Mark session done'), findsNothing);
   });
 }

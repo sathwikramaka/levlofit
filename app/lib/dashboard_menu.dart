@@ -455,7 +455,8 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               injury: injury,
               sessionMinutes: minutes,
               lighter: isToday && (data.lighter || _easySession()),
-              medicalHold: light,
+              medicalHold: light || locked,
+              locked: locked,
               push: !_keepLight(data),
               kind: kind,
               gym: data.tier == Tier.gym,
@@ -510,7 +511,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               : LevelLink('View session', tone: LevelTone.train, onPressed: open),
       ],
       children: [
-        LevelHeading('This week', fact: weekSessions(doneWeek, target)),
+        LevelHeading('This week', fact: locked ? null : weekSessions(doneWeek, target)),
         LevelWeek(
           marks: marks,
           today: now.weekday - 1,

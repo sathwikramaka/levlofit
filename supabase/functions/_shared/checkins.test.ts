@@ -157,6 +157,7 @@ test('stopped logging: after about 3 planned sessions with nothing logged, at mo
   assert.equal(missedGapDays(6), 4);
   const f = base({ workouts: sessions([-30, -20, -8]) });
   assert.ok(kinds(f).includes('stopped_logging'));
+  for (const k of ['stopped_logging', 'health_refresh', 'fewer_sessions']) assert.ok(!kinds({ ...f, locked: true }).includes(k as never), `waiting for the doctor is no silence: ${k}`);
   assert.ok(!kinds({ ...f, daily: [{ day: day(-1), workout: 'rest', sleep: null, energy: null }] }).includes('stopped_logging'), 'a check-in that says rest counts as an answer');
   const one = [...f.past, { kind: 'stopped_logging', created_at: `${day(-3)}T09:00:00Z`, answered_at: null, dismissed_at: `${day(-3)}T10:00:00Z` }];
   assert.ok(!kinds({ ...f, past: one }).includes('stopped_logging'), 'the second nudge waits another gap');

@@ -1303,7 +1303,7 @@ class MoveStrip extends StatelessWidget {
 /// One session, move by move: animation, dose, and a box per set to tick. Finishing logs the day.
 class SessionScreen extends StatefulWidget {
   const SessionScreen(
-      {super.key, this.reps = const {}, this.serves = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.push = true, this.next, this.kind = 'strength', this.gym = false, this.older = false});
+      {super.key, this.reps = const {}, this.serves = const {}, this.run, this.nextRun, required this.title, required this.ids, required this.level, this.onFinish, this.done = false, this.preview = false, this.injury, this.sessionMinutes, this.blocks = const [], this.moves, this.lighter = false, this.medicalHold = false, this.locked = false, this.push = true, this.next, this.kind = 'strength', this.gym = false, this.older = false});
   final bool older; // balanceDrills
   final Map<String, Reps> reps; // the moves that aim for other reps than 8 to 12 (planReps)
   final Map<String, List<String>> serves; // a shared session: the goals each move trains (sharedSession)
@@ -1324,6 +1324,7 @@ class SessionScreen extends StatefulWidget {
   final bool lighter; // a lighter day the person confirmed with Levlofit AI: one set fewer, more reps in reserve
   final bool push; // false in a pregnancy or after recent pain: nothing here asks for more weight
   final String? next; // "Next: Strength on Friday.", for the coach's words at the end
+  final bool locked; // a warning sign: opened only to read (always with [preview])
   final bool medicalHold; // plan.medicalHold: a health-screen flag, so every session uses the lighter dose, no added load
 
   @override
@@ -1966,7 +1967,7 @@ class _SessionScreenState extends State<SessionScreen> {
       children: [
         // Safety first, then what changed about today's session.
         if (widget.medicalHold) ...[
-          _InjuryNotice(label: 'See a doctor first', lines: const [medicalHoldNotice]),
+          _InjuryNotice(label: 'See a doctor first', lines: [widget.locked ? lockedNotice : medicalHoldNotice]),
           const SizedBox(height: 12),
         ] else if (widget.lighter) ...[
           Text(widget.run == null ? lighterNotice : 'Lighter day: a shorter run, and one set fewer on the other moves.', style: muted),
