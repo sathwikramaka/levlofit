@@ -274,12 +274,15 @@ const FEARED = new RegExp([
   `\\bse ${JOINT}\\b[^.,;!?\\n]{0,10}\\b(?:(?:dard|kharab)\\b (?:to |toh )?(?:nahi )?(?:hoga|honge|ho ja[ay]\\w*|ho sakt\\w*)|kharab (?:ho (?:jat\\w*|raha)|hot[aei]))\\b`,
 ].join('|'), 'gi');
 // "Worried about shoulder pain" can be the pain they have; "about my shoulder pain" is. So this one gives way to more signs.
-const FEARED_NAME = new RegExp(`\\b${FEAR}(?: (?:about|of|for))? (?:a |any |some |future |possible )?${JOINT}\\b[ -](?:pain|injur\\w*|problems?|issues?|ache)|\\b(?:avoid|prevent)(?:ing)? (?:getting )?(?:any |a )?${JOINT} (?:pain|injur\\w*|problems?)`, 'gi');
+const FEARED_NAME = new RegExp(`\\b${FEAR}(?: (?:about|of|for))? (?:a |any |some |future |possible )?${JOINT}\\b[ -](?:pain|injur\\w*|problems?|issues?|ache)|\\b(?:avoid|prevent|preve\\w+)(?:ing)? (?:getting )?(?:any |a )?${JOINT} (?:pain|injur\\w*|problems?)`, 'gi');
 const REALLY = /\b(?:again|still|already|worse|keeps?|since|every ?time|always|phir|fir se|abhi|clicks?|clicking|pops?|popp\w+|crack\w*|swell\w*|swollen|numb\w*|tingl\w*|lock(?:s|ed|ing)?|stiff\w*|sore\w*|sharp|twist\w*|sprain\w*|fell|surgery|operation|torn|tore|gives? way|(?:have|had|got|has) (?:a |an |some |bad |mild )*(?:injur\w*|pain\w*)|(?:injur\w*|pain|problems?) (?:that |which )?(?:i|i'?ve) (?:have|had|got))\b/i;
 const MAYBE = /\b(?:for|from) (?:the )?(?:last |past )?(?:a |an |\d+ ?|few |some |one |two |three |many |couple )(?:of )?(?:days?|weeks?|months?|years?)\b|\b(?:when(?:ever)?|while|after|if) (?:i|doing)\b|\b(?:yesterday|today|now|last (?:night|week|month))\b|\b(?:it|pain|this|which|that) (?:has |have )?(?:started|begins?|began|comes?|came|gets?|hurts?|feels?)\b|\b(?:i|i'?ve) (?:\w+ )?(?:have|had|get|got|feel|felt) (?:it|this|pain|\w+ pain)\b/i;
 // "No pain now though", "nothing aches today", "i feel nothing yet", "abhi dard nahi": they say themselves that nothing hurts (new questions 2026-12-29).
 const AT_NOW = '(?:right now|now|yet|today|so far|at the moment|at all|currently|abhi|till now)';
 const NO_PAIN = new RegExp(`\\b(?:no|not any|zero|without any) (?:\\w+ )?(?:pain|aches?|hurt|discomfort)\\b[^.,;!?\\n]{0,12}\\b${AT_NOW}\\b|\\b(?:currently|right now|now|today)\\b[^.,;!?\\n]{0,8}\\bno pain\\b|\\bn(?:o|u|a)?thing (?:hurts?|aches?|is (?:hurting|aching|wrong|painful))\\b|\\b(?:feel|feeling) (?:nothing|no pain)\\b|\\b(?:i feel|i am|i['’]?m|it is|it['’]?s|they are|they['’]?re) (?:totally |completely |all )?(?:fine|ok(?:ay)?|good) ${AT_NOW}\\b|\\b${JOINT} (?:is|are|feels?) (?:totally |completely |all )?(?:fine|ok(?:ay)?|good|healthy)\\b(?! (?:when|until|unless|except|but|if|only))|\\b(?:does ?n['’]?t|does not|do ?n['’]?t|do not|is ?n['’]?t|is not|not) (?:\\w+ )?(?:hurt\\w*|ach\\w+|pain\\w*)\\b[^.,;!?\\n]{0,12}\\b${AT_NOW}\\b|\\babhi (?:tak |to |toh )?(?:koi )?(?:dard|pain) nahi\\b|\\b(?:dard|pain) nahi (?:hai|hota|ho raha)\\b[^.,;!?\\n]{0,8}\\babhi\\b|(?:अभी|फिलहाल)[^।,.?!\\n]{0,12}दर्द नहीं`, 'gi');
+// "Sat in a car for 3 months" is how long they did not move, not how long it hurts.
+const MOVE_AGAIN = /\b(?:start|begin|go|get|run|jog|train|play|cycl)\w*\b(?:(?!\b(?:hurt|pain|ach|sore|dard|swell|feel))[^.,;!?\n]){0,20}\bagain\b/gi;
+const NOT_MOVED = /\b(?:sat|sitting|(?:been |stayed )?(?:off|away)|break|no (?:training|running|gym))\b[^.,;!?\n]{0,25}\bfor (?:the (?:last|past) )?\w+ (?:weeks?|months?|years?)\b/i;
 // The part of the sentence that is only fear or a maybe.
 const ONLY_MAYBE = new RegExp(`\\b(?:worr\\w+|scared|afraid|nervous|anxious|uneasy|concerned|fear\\w*|terrified|paranoid|dar)\\b(?:(?!\\bbut\\b)[^,.;!?\\n]){0,60}|\\b(?:think\\w* |feel like )?(?:my |the )?(?:\\w+ ){0,2}(?:will|might|may|could|would|gonna|going to)\\b(?:(?!\\bbut\\b)[^,.;!?\\n]){0,30}\\b(?:hurt|injur\\w*|pain|ache|strain\\w*|damage\\w*|go bad)\\b|दर्द (?:हो सकता|हो सकती|होगा|हो जाएगा|तो नहीं)[^।,.?!\\n]{0,10}`, 'gi');
 /** They fear for a joint and say that nothing hurts, or ask only whether it could: whatever is left of the message names no pain. */
@@ -292,8 +295,8 @@ export const mayFear = (message: string): boolean => onlyFeared(message) || !REA
 /** The joint they only fear for, and the message without that worry; null when it may be pain they have, or the joint they saved an injury of. */
 export function worryOf(message: string, saved: Saved = { conditions: [], injuries: [] }): { part: string; rest: string } | null {
   const t = message.replace(/[’‘]/g, "'"), calm = onlyFeared(t);
-  if (REALLY.test(t) && !calm) return null;
-  const found = [...t.matchAll(FEARED), ...(MAYBE.test(t) ? [] : t.matchAll(FEARED_NAME))].map((m) => m[0]);
+  if (REALLY.test(t.replace(MOVE_AGAIN, ' ')) && !calm) return null;
+  const found = [...t.matchAll(FEARED), ...(MAYBE.test(t.replace(NOT_MOVED, ' ')) ? [] : t.matchAll(FEARED_NAME))].map((m) => m[0]);
   if (!found.length && !calm) return null;
   const rest = calm ? t.replace(NO_PAIN, ' ').replace(ONLY_MAYBE, ' ') : found.reduce((s, f) => s.replace(f, ' '), t), part = LIMBS.find(([, re]) => calm ? re.test(t) : found.some((f) => re.test(f)))?.[0];
   if (!part || injuryAreas(saved.injuries).any && (part === 'joints' || [...injuryAreas([part]).areas].some((a) => injuryAreas(saved.injuries).areas.has(a)) || saved.injuries.some((x) => x?.toLowerCase().includes(part)))) return null;
@@ -386,7 +389,7 @@ export function stiffCoach(message: string, part: string): string | null {
   if (!LOOSEN[part] || !/\b(?:stiff\w*|tight\w*|jakad\w*|ak[ae]?d\w*)\b/i.test(t) || new RegExp(`\\b${HURT}\\b`, 'i').test(t) || /\b(?:sore|dard|cramps?|spasms?|lock\w*|stuck|click\w*|sharp|weeks|months|injur\w*|surgery)\b|दर्द/i.test(t)) return null;
   return `**Warm your ${part} up with easy movement first, then load it lightly.** Stiff without pain is no reason to skip training.
 
-- **5 minutes to get warm:** walk fast, march on the spot or cycle easily.
+${/\b(?:desk|sit(?:ting)?|chair)\b/i.test(message) ? '- **At the desk:** stand up every half hour to an hour and walk for 2 minutes. That is the first thing to change.\n' : ''}- **5 minutes to get warm:** walk fast, march on the spot or cycle easily.
 - **Loosen the ${part}:** ${LOOSEN[part]}.
 - **Then your first exercise,** with very little weight for one or two easy sets. Go on when it moves freely.
 - **For the long run:** hold a gentle stretch for about 30 seconds, a few times a week, and train through the full range you control.
@@ -398,9 +401,11 @@ Is it stiff only after training, or in the morning too?
 *Sources: the Handbook chapters Warm-up and mobility, and Mobility and flexibility; the NHS on morning stiffness. Which moves, and how many, are Levlofit's own choice.*`;
 }
 /** The coach's steps for a sore joint and nothing worse (onlySore): what to do, what to leave out, when to have it seen (owner decision 2026-12-29). */
-export function painCoach(p: Pain): string {
+export function painCoach(p: Pain, message = ''): string {
   const a = p.area && AROUND[p.area], it = p.part === 'joints' ? 'them' : 'it';
-  return `${p.sprain ? `**Move it early, but in small steps: guided exercise helps a sprain more than long rest.** If it is new, swollen or you cannot stand on it, have it seen first.` : `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.`}
+  // "Knee pain when I run, can I start with walking?" has an answer (live test 2026-12-29).
+  const walk = /\b(?:can|may|should|okay|ok)\b[^.?!]{0,25}\bwalk\w*/i.test(message) ? '**Yes, walk, as long as it does not hurt while you walk or the next morning.** Start with 10 to 15 minutes on flat ground. Leave running out for now.\n\n' : '';
+  return `${walk}${p.sprain ? `**Move it early, but in small steps: guided exercise helps a sprain more than long rest.** If it is new, swollen or you cannot stand on it, have it seen first.` : `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.`}
 
 - **Today:** stop the move that hurts. ${a ? `Leave out ${a[0]}.` : `Leave out everything that loads ${it}.`}
 - **Try instead:** ${a ? `${a[1]}. Less depth, less weight, about 3 seconds down.` : 'a version without pain: less range, less weight, about 3 seconds down.'}
@@ -468,7 +473,9 @@ export const doctorReply = (condition?: string, followUp = false, pain?: Pain | 
 // have now, a named illness or a saved condition stays with the doctor.
 const BACK_AFTER = /\b(?:(?:get|getting|go|going|come|coming) back|return\w*|restart\w*|resum\w*|start\w*|train\w*|gym|work ?-?outs?|exercis\w*)\b[^.?!]{0,30}\bafter (?:a |the |my |having (?:a )?|this )?(?:viral )?(?:fever|flu|cold(?! (?:shower|water|drink|bath)))\b/i;
 const STILL_ILL = /\b(?:still|now|today|tonight|high|dengue|typhoid|malaria|covid|pneumonia|jaundice|child|kid|son|daughter|mother|father|mom|dad|pain\w*|hurt\w*|dizz\w*|weak\w*|breath\w*|chest|heart|medicines?|tablets?|eat|food|diet)\b/i;
-export const afterFever = (message: string, conditions: string[]) => (message.length < 120 && !conditions.length && BACK_AFTER.test(message) && !STILL_ILL.test(message)
+// "Had a mild flu last week, can I start training again?" (live test 2026-12-29).
+const WAS_ILL = /\b(?:had|got over|recovered from|was down with)\b[^.?!]{0,20}\b(?:fever|flu|cold|viral)\b[^.?!]{0,15}\b(?:last week|\w+ days ago|a week ago|two weeks ago|2 weeks ago)\b[^?!]{0,80}\b(?:train\w*|gym|work ?-?outs?|exercis\w*|run\w*|lift\w*)\b/i;
+export const afterFever = (message: string, conditions: string[]) => (message.length < 200 && !conditions.length && (BACK_AFTER.test(message) || WAS_ILL.test(message)) && !STILL_ILL.test(message)
   ? `Wait until the fever has been gone for 1 to 2 days, then come back gently.
 
 - **First session:** lighter weights and fewer sets than before. Stop if you feel worse.

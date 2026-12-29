@@ -553,7 +553,7 @@ export default {
     // A sore joint and nothing worse: the coach's own steps (owner decision 2026-12-29). With a condition, a hold or a pregnancy it stays with the doctor.
     const onlyJoint = health?.ask === 'doctor' && newTopic && !health.condition ? onlySore(message) : pain, now = onlyJoint && !saved.conditions.length ? (await checkinRead)?.facts : null;
     const coached = !!now && !now.medicalHold && !now.pregnant && !flagsNow.some((f) => DOCTOR_FIRST.includes(f));
-    if (health?.ask === 'doctor' && coached && onlyJoint) return urgentTurn(ctx as never, body, (stiffCoach(message, onlyJoint.part) ?? painCoach(onlyJoint) + shinLine(message)), true);
+    if (health?.ask === 'doctor' && coached && onlyJoint) return urgentTurn(ctx as never, body, (stiffCoach(message, onlyJoint.part) ?? painCoach(onlyJoint, message) + shinLine(message)), true);
     if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)) + (shinLine(message) || stepsLine(message) || (newTopic && !health.condition && !onlySore(message) ? untilThen(message) : '')), true);
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
@@ -874,10 +874,10 @@ export default {
     const routeModel = Deno.env.get('LLM_ROUTE_MODEL');
     const unanswered = !ready && !codeOnly && !health && !pain && !later && !isLocked && !smallTalk && editFrom === null, teen = unanswered ? once(teenAnswer(message)) : null;
     // In a long message the word rules catch one word of a story ("ab", now, gave ab exercises): there the AI's choice of topic goes first, and theirs stays when it finds none.
-    const guessed = !!ready && ready === fixed && (fixed === real || fixed !== moment && fixed !== worry && fixed !== leftOutFood && fixed !== movesNow && fixed !== kept) && message.split(/\s+/).length > 14 && !codeOnly && !health && !pain && !later && !isLocked && !smallTalk && editFrom === null;
+    const guessed = !!ready && ready === fixed && (fixed === real || fixed !== moment && fixed !== worry && fixed !== otherFood && fixed !== leftOutFood && fixed !== movesNow && fixed !== kept) && message.split(/\s+/).length > 14 && !codeOnly && !health && !pain && !later && !isLocked && !smallTalk && editFrom === null;
     if (teen) ready = fixed = teen;
     // Stiff without pain gets its warm-up from the app, whatever the AI would sort it as.
-    const stiff = unanswered && !teen && !feared && !noFear ? onlySore(message) : null, loosen = stiff && !isFoodTalk(message) ? once(stiffCoach(message, stiff.part)) : null;
+    const stiff = (unanswered || guessed) && !teen && !feared && !noFear ? onlySore(message) : null, loosen = stiff && !isFoodTalk(message) ? once(stiffCoach(message, stiff.part)) : null;
     if (loosen) ready = fixed = loosen;
     if (routeModel && (unanswered || guessed) && !teen && !loosen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });

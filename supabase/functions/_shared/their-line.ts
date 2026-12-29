@@ -43,6 +43,12 @@ export function theirLine(id: string, message: string, f: CheckinFacts | null | 
     return `**Your log:** your last session was ${away} days ago, so start each lift ${word === 'half' ? 'at about half the weight' : `with about ${word}`} and do one set fewer in the first two weeks.${l && kg > 1 ? ` ${l.name}: ${num(kg)} kg then, ${num(restartKg(kg, away))} kg now.` : ''}`;
   }
   if (id === 'add-weight' || id === 'big-jumps') {
+    // The numbers they write come before the log: "3 sets of 15 at 40 kg, keep it or 45?" (live test 2026-12-29).
+    const kgSaid = Number(/\b(\d{1,3}(?:\.\d+)?) ?kgs?\b/i.exec(message)?.[1] ?? 0), repsSaid = Number(/\b\d{1,2} ?(?:x|\*|sets? (?:of|x)) ?(\d{1,2})\b/i.exec(message)?.[1] ?? /\b(\d{1,2}) ?reps?\b/i.exec(message)?.[1] ?? 0);
+    if (kgSaid >= 2 && repsSaid && !painLately(f)) {
+      const up = num(kgSaid < 10 ? kgSaid + 1 : kgSaid + 2.5);
+      return repsSaid >= 12 ? `**Your numbers:** ${repsSaid} reps at ${num(kgSaid)} kg is the top of the usual 8 to 12. If you did that in every set with clean form, go up to ${up} kg and start again at about 8. If 4 or more reps are still left there, take the next step the time after.` : `**Your numbers:** ${repsSaid} reps at ${num(kgSaid)} kg. Stay there until every set reaches 12, then take ${up} kg.`;
+    }
     const l = lift(); if (!l) return null;
     const [lo, hi] = repsOf(l.name, week), kg = Math.max(0, ...l.sets.map((s) => s.kg ?? 0)), sets = l.sets.map((s) => s.reps).join(', '), at = `${l.name} ${kg > 0 ? `at ${num(kg)} kg` : 'with your body weight'}: ${sets} reps`;
     const hard = f.workouts.find((w) => w.day === l.day)?.rpe ?? 0;

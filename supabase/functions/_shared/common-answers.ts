@@ -778,12 +778,12 @@ Pick one of these and do it tomorrow.`,
     source: 'World Health Organization, physical activity guidelines, 2020',
   },
   {
-    id: 'kidneys', need: [/\b(?:protein|whey)\b/, /\bkidneys?\b/], words: 'spoil spoils ruin ruins bad whey powder powders shake shakes protein high kidney kidneys damage damages harm harms harmful hurt diet eating',
+    id: 'kidneys', need: [/\b(?:protein|whey)\b/, /\b(?:kidneys?|liver)\b/], words: 'liver destroy destroys true post workout spoil spoils ruin ruins bad whey powder powders shake shakes protein high kidney kidneys damage damages harm harms harmful hurt diet eating',
     fact: 'In healthy active people, more protein shows no sign of kidney harm (ISSN 2017), though the long studies were small. With kidney disease, protein is set by the doctor.',
-    answer: `Not in healthy people, as far as anyone has seen. Studies of active people who ate far more protein than your plan asks for, some for a year, found no sign of kidney damage. They were small, so I do not go higher than you need.
+    answer: `Not in healthy people, as far as anyone has seen. Studies of active people who ate far more protein than your plan asks for, some for a year, found no sign of kidney damage. In one of them, 14 trained men, the liver values stayed fine too. They were small, so I do not go higher than you need.
 
-It is different if you have kidney disease: then your doctor sets how much protein you may have. If you are not sure about your kidneys, or it runs in your family, a simple blood test tells you.`,
-    source: 'International Society of Sports Nutrition, protein and exercise, 2017',
+It is different if you have kidney or liver disease: then your doctor sets how much protein you may have. If you are not sure, or it runs in your family, a simple blood test tells you.`,
+    source: 'International Society of Sports Nutrition, protein and exercise, 2017; Antonio, Journal of Nutrition and Metabolism, 2016',
   },
   {
     id: 'stop-rice', need: [/\b(?:rice|chawal|rotis?|chapatis?|bread|wheat|carbs?|carbohydrates?|maida)\b/, /\b(?:stop|quit|give up|avoid|cut out|cut|leave|chhod|chod|band|fatten\w*|make me fat|makes? you fat)\b/], words: 'rice chawal roti rotis chapati chapatis bread wheat carb carbs carbohydrates stop quit give up avoid cut out leave chhod chod band du dun kar aur fat weight loss lose losing eating eat fattening makes completely fully white',

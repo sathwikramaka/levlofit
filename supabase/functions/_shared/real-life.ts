@@ -83,7 +83,7 @@ function moves(t: string, given: Person): string | null {
   const lacks = !whole && parts.some(([, , x]) => !ids.some((id) => MOVES[id].target === x[0]));
   return [
     `${whole ? `This works${min ? ` in ${min} minutes` : ''}` : `For ${listed(parts.map((x) => x[1]))}, this fits you`}${p.body.rules.equipment ? ' with what you have' : ''}:`,
-    said?.band ? table(ids).replace(/\| Dumbbell (\w)/g, '| Band $1') : table(ids),
+    said?.band ? table(ids).replace(/\| Dumbbell (\w)/g, '| Band $1').replace('| Goblet squat |', '| Squat, standing on the band |') : table(ids),
     [...(said?.band ? ['- **With the band:** stand on it or fix it to something that cannot move. Shorten it when a set gets easy, and check it for tears first.'] : []), `- **How hard:** rest 60 to 90 seconds, and stop each set with 1 to 3 good reps left.${min && min < 26 ? ' Short of time, do two rounds and go from one move straight to the next.' : ''}`,
       daily ? '- **Not every day:** two or three days a week, with a day in between. More days do not build more when the weekly work is the same.' : `- **How often:** two or three times a week. Do it in place of the same moves in your plan, not on top of a full session.`,
       '- **What makes it work:** add a rep or a little weight as soon as all sets feel controlled.',

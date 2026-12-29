@@ -23,6 +23,10 @@ test('the log decides: next weight, restart after a break, lighter week, pace of
   assert.match(says('add-weight', facts({ workouts: work([20]), lifts: sets(ago(20), 40, [12, 12, 12]) })), /Start lighter this time/);
   for (const [away, now] of [[21, '35 kg now'], [60, '27.5 kg now'], [200, '20 kg now']] as const)
     assert.ok(says('comeback', facts({ workouts: work([away]), lifts: sets(ago(away), 40, [10, 10]) })).includes(now), `${away}`);
+  // The numbers in the message come before the log (live test 2026-12-29).
+  const said = (m: string) => theirLine('add-weight', m, facts({ workouts: work([2]) }), null, true) ?? '';
+  assert.match(said('squats, 3 sets of 15 at 40kg, keep it or 45?'), /15 reps at 40 kg[^]*go up to 42.5 kg/);
+  assert.match(said('bench 60 kg 9 reps, more weight?'), /Stay there until every set reaches 12, then take 62.5 kg/);
   assert.match(says('missed-week', facts({ workouts: work([9]) })), /9 days ago[^]*usual weights/);
   const weeks = Array.from({ length: 24 }, (_, i) => [1 + i * 7, 3 + i * 7, 5 + i * 7]).flat().filter((d) => d < 60);
   assert.match(says('overtraining', facts({ workouts: work(weeks, 9) })), /Take the lighter week now/);

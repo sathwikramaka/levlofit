@@ -12,7 +12,7 @@ Can I skip breakfast?|is it bad to not eat breakfast|i never have breakfast is t
 How much protein can my body absorb in one meal?|only 30 g protein is absorbed at once|protein per meal limit|how to split protein over the day|is 50 g protein in one meal wasted|kitna protein ek baar me|how many grams of protein in one sitting|25 g or 40 g protein per meal
 When should I drink my protein shake?|protein shake before or after workout|best time to take whey|do i need protein within 30 minutes of training|anabolic window|shake kab pina chahiye|protein before or after gym|protein shake timing|when to have whey|must i eat protein right after training
 Do I need whey protein to build muscle?|is protein powder necessary|can i build muscle without whey|are protein shakes worth the money|can i gain muscle without protein powder|protein powder or food|whey needed for beginners|does whey stop muscle fatigue|whey for recovery|do i need whey to lose weight|whey every day benefits
-Is whey protein safe for my kidneys?|does too much protein damage the kidneys|high protein diet harms kidney|protein se kidney kharab hoti hai
+Is whey protein safe for my kidneys?|whey destroys liver is it true|protein powder bad for liver|whey se liver kharab hota hai|does too much protein damage the kidneys|high protein diet harms kidney|protein se kidney kharab hoti hai
 How many scoops of whey can I take a day?|2 scoops of protein powder daily ok|how much whey per day|is three shakes a day too much
 Is mass gainer good?|should i buy a weight gainer|mass gainer for skinny guy|gainer powder worth it
 Are BCAAs worth it?|do i need bcaa during workout|bcaa or eaa useful

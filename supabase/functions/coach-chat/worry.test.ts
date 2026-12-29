@@ -47,3 +47,18 @@ test('pain is never taken for a worry', () => {
   assert.notEqual(healthTopic('worried about knee pain, can i squat', { conditions: [], injuries: ['left knee injury'] }), null);
   for (const m of ['worried about chest pain when training', 'scared of getting chest pain', 'afraid my heart will hurt', 'worried about numb fingers']) assert.equal(worryOf(m), null, m);
 });
+
+// Weak answers of the first live run (2026-12-29): a comeback, an illness that is over, a walk with a sore knee, a stiff back at the desk.
+test('live run: comeback to jogging, flu last week, walking with a sore knee, stiff back from sitting', async () => {
+  const { afterFever, painCoach, soreAt } = await import('../_shared/health.ts'), { ownSession } = await import('../_shared/session-table.ts'), { readRoute } = await import('../_shared/route.ts');
+  assert.equal(worryOf('sat in a car for 3 months, want to start jogging again, any guide to preveen knee pain?')?.part, 'knee');
+  assert.equal(worryOf('my knee pain started hurting again, how to prevent knee pain?'), null);
+  assert.match(afterFever('i had a mild flu last week, can i start resistance training again tomorrow?', []) ?? '', /First session/);
+  assert.equal(afterFever('i had a flu last week and still feel weak, can i train?', []), null);
+  assert.match(painCoach(soreAt('knee'), 'i have knee pain when i run, can i start with walking?'), /^\*\*Yes, walk/);
+  assert.doesNotMatch(painCoach(soreAt('knee'), 'my knee hurts'), /Yes, walk/);
+  assert.match(stiffCoach('my back feels stiff after 2 hours of sitting', 'back') ?? '', /At the desk/);
+  const back = ownSession('x', 'stayed off running 4 months, now i want to run 5k again', null, '2026-12-29', false, undefined, false, new Set(['knee']) as never);
+  assert.match(back, /Welcome back[^]*Your knee/);
+  assert.equal((readRoute('S knee', 'after squats my quads feel stiff') as { card: { id: string } }).card.id, 'soreness-relief');
+});
