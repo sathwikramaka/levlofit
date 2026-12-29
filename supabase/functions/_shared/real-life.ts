@@ -28,9 +28,9 @@ const PARTS: [RegExp, string, string[]][] = [
   [/\bshoulders?\b|\bdelts?\b/, 'your shoulders', ['shoulders', 'back', 'chest']],
   [/\barms?\b|\bbiceps?\b|\btriceps?\b/, 'your arms', ['biceps', 'triceps', 'back']],
   [/\bchest\b|\bpecs?\b/, 'your chest', ['chest', 'triceps']],
-  [/(?<!\b(?:my|lower|bad|hurt\w*|go|come|get|getting|be|am|are|is|going|coming) )\bback\b(?! (?:to|from|on|in|home|into|after|pain)\b)|\blats?\b|\bwings\b/, 'your back', ['back', 'biceps']],
+  [/(?<!\b(?:my|lower|bad|hurt\w*|go|come|get|getting|be|am|are|is|going|coming) )\bback\b(?! (?:to|from|on|in|home|into|after|pain)\b)|\bfor my back$|\blats?\b|\bwings\b/, 'your back', ['back', 'biceps']],
   [/\bglutes?\b|\bbutt\b|\bbooty\b|\bhips\b/, 'your glutes', ['glutes', 'hamstrings', 'quads']],
-  [/\bleg(?:s| day)\b|\bthighs?\b|\bquads?\b|\bcalves\b/, 'your legs', ['quads', 'hamstrings', 'glutes', 'calves']],
+  [/\bleg(?:s| day)\b|\bthighs?\b|\bhamstrings?\b|\bquads?\b|\bcalves\b/, 'your legs', ['quads', 'hamstrings', 'glutes', 'calves']],
   [/\babs?\b|\bcore\b|\bsix[- ]?packs?\b/, 'your core', ['core']],
 ];
 const WHOLE = /\bfull[- ]?body\b|\bat home\b|\bno gym\b|\bwithout (?:a |the )?gym\b|\b(?:only|just|got|have)\b[^.?!]{0,20}\b\d{1,2} ?min\w*\b|\bhostel\b|\bmy room\b|\b(?:lift|strong\w*)\b[^]*\bwhere (?:do|should|can) i (?:start|begin)\b/;

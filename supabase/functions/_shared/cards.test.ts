@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { ASKS } from './cards-asks.ts';
 import { CARDS } from './cards-data.ts';
 import { stepsLine } from './health.ts';
-import { decide, MARGIN, nearCards, savedFor, SURE, VIA_ASKS } from './cards.ts';
+import { decide, didYouMean, MARGIN, nearCards, questionOf, routed, savedFor, SURE, VIA_ASKS } from './cards.ts';
+import { readRoute, ROUTE_RULES, TOPIC_CARDS } from './route.ts';
 import { HANDBOOK } from './handbook.ts';
 
 const book = new Map(HANDBOOK.passages.map((p) => [p.id, p]));
@@ -31,15 +32,17 @@ const body = { rules: { equipment: new Set(['body weight', 'dumbbell', 'barbell'
 const who = (over = {}) => ({ body, conditions: [], health: false, gaining: false, hold: false, light: false, pain: null, names: () => false, ...over }) as never;
 
 test('a phrasing the matcher has not seen finds its card, and a sure match is rarely the wrong one', () => {
-  let i = 0, right = 0, sure = 0, wrong = 0;
+  let i = 0, right = 0, top3 = 0, sure = 0, wrong = 0;
   for (const c of CARDS) for (const a of `${c.ask}|${ASKS[c.id]}`.split('|')) {
     const [x, y] = nearCards(a, i++), ok = x?.card.id === c.id, isSure = !!x && x.card.id !== 'none' && x.score >= SURE && x.score - (y?.score ?? 0) >= MARGIN;
     if (ok) right++;
+    if (nearCards(a, i - 1).slice(0, 3).some((n) => n.card.id === c.id)) top3++;
     if (isSure) ok ? sure++ : wrong++;
   }
   // Lower than before the saved answers came in: "black coffee before gym" now finds either of two right answers.
-  assert.ok(right / i > 0.63, `${right} of ${i} found`);
-  assert.ok(wrong / (sure + wrong) < 0.1, `${wrong} of ${sure + wrong} sure answers are the wrong card`);
+  // Since the AI picks the topic (route.ts), the matcher answers only short questions and offers three when there is no AI.
+  assert.ok(top3 / i > 0.78 && right / i > 0.6, `${right} of ${i} found, ${top3} among the first three`);
+  assert.ok(wrong / (sure + wrong) < 0.11, `${wrong} of ${sure + wrong} sure answers are the wrong card`);
 });
 
 test('questions of other parts of the app, and health words, take no card', () => {
@@ -58,6 +61,18 @@ test('a card fits the person: joints, a light plan, foods they do not eat', () =
 test('blood pressure and walking: the steps come with the doctor line, never with a reading, a tablet or a warning sign', () => {
   assert.match(stepsLine('walking helps my blood pressure, what daily steps should i aim for?'), /8,000 to 10,000[^]*Ask your doctor/);
   for (const m of ['my bp is 160/100, how much can i walk', 'high bp and dizzy when i walk', 'can i walk after my bp tablets']) assert.equal(stepsLine(m), '', m);
+});
+test('the AI names a topic, the engine answers: only a number of the list counts, and the message still decides what fits', () => {
+  assert.ok(ROUTE_RULES.length < 10500, `the topic list has to fit the free limit: ${ROUTE_RULES.length}`);
+  const at = (id: string) => TOPIC_CARDS.findIndex((c) => c.id === id) + 1, pick = (id: string) => TOPIC_CARDS[at(id) - 1];
+  assert.deepEqual(readRoute(` **${at('comeback')}** `), { card: pick('comeback') }); assert.deepEqual(readRoute('S knee'), { sore: 'knee' }); assert.deepEqual(readRoute('M full body'), { moves: 'full body' });
+  for (const no of ['0', '999', 'S heart', 'Eat less and train more.', '12 or 14', '', 'S']) assert.equal(readRoute(no), null, no);
+  assert.ok(routed(pick('comeback'), 'yoga till 2020, now a part time job, how do i start back', who())?.sure);
+  for (const no of ['my son is 9, how do i lose weight for him', "i'm 17 and thin, how do i lose weight", 'how do i lose weight with thyroid']) assert.equal(routed(pick('lose-weight'), no, who()), null, no);
+  // With no AI they get the questions back, and each one sent back finds its own answer.
+  const near = decide('sir, kya 6am workout karne se weight loss mein fayda hota hai? log aise bohot hurry karte hai', who())!;
+  assert.ok(!near.sure); assert.match(didYouMean(near.near), /^I cannot reach the AI[^]*\n- [A-Z]/);
+  const lost = TOPIC_CARDS.filter((c) => !/fever|kidney|steroid/.test(questionOf(c)) && decide(questionOf(c), who())?.id !== c.id).map(questionOf); assert.deepEqual(lost, []);
 });
 test('every saved question is still answered by the app itself, and is found past a life story and a typo', () => {
   assert.deepEqual(VIA_ASKS.filter((q) => !savedFor(q, who())), []);

@@ -257,6 +257,8 @@ const LIMBS: [string, RegExp][] = [
 ];
 const NOT_ONLY_SORE = /\b(?:stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
 export type Pain = { part: string; area: Area | null; /** A sprain they name themselves. */ sprain?: true };
+/** A sore part by its name, for the coaching steps. */
+export const soreAt = (part: string): Pain => ({ part, area: [...injuryAreas([part]).areas][0] ?? null });
 /** The joint a message says hurts, when that is all it says; null for anything a doctor should see first. */
 export function onlySore(text: string): Pain | null {
   const t = text.replace(/[’‘]/g, "'"), limbs = LIMBS.filter(([, re]) => re.test(t));

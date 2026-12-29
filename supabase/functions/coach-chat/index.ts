@@ -23,13 +23,14 @@ import {
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
+import { readRoute, ROUTE_RULES } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
-import { decide, type Decision, decisionRule, nearCards, takeMark } from '../_shared/cards.ts';
+import { decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark } from '../_shared/cards.ts';
 import { theirLine, wantsLifts, wantsWeights } from '../_shared/their-line.ts';
 import { movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
@@ -47,7 +48,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, painLately, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { ILL, onlySore, soreAt, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -100,6 +101,7 @@ const MEAL_RULES = `Logging a meal: only when FOODS THEY CAN LOG is listed and t
 
 // Room for a full expert answer with tables (gpt-oss also spends some tokens reasoning); the llm default is 1,400.
 const REPLY_TOKENS = 2400;
+const ROUTE_MS = 8000; // picking the topic is one short request; slower than this, the chat answers as before
 const PAST_CHARS = 1200; // of an old answer, when the provider limits a request's tokens
 const REPLY_CHARS = 4000; // coach_messages.content's limit
 
@@ -813,7 +815,7 @@ export default {
       || ownSession(PLAIN, message, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []) !== PLAIN ? null : card;
     const decided = (d: { id: string; text: string }) => { const line = theirLine(d.id, message, loadedCheckins?.facts, sheet.week, !gentle); return line ? `${line}\n\n${d.text}` : d.text; };
     if (decision?.sure) fixed = once(decided(decision));
-    const ready = appHelp(message) ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
+    let ready = appHelp(message) ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = theirFood ?? theirDay; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
     const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
@@ -855,6 +857,14 @@ export default {
     const easier = !ready && !codeOnly && !health && !pain && !currentTalk && lighterDay !== null && editFrom === null && asksLighter(message) && !isFoodTalk(message);
     if (easier) codeOnly = true;
     if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
+    // Nothing the app knows answers it, or only the word matcher's guess: the AI says which topic they mean, and the engine's own answer to it goes out.
+    const routeModel = Deno.env.get('LLM_ROUTE_MODEL');
+    if (routeModel && !ready && !codeOnly && !health && !pain && !later && !currentTalk && !isLocked && !smallTalk && editFrom === null && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
+      const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 400, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
+      const to = picked.ok ? readRoute(picked.text) : null, answer = !to ? null : 'sore' in to ? painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d && decided(d); })();
+      if (once(answer)) ready = fixed = answer;
+      console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
+    }
     if (decision && !ready && !codeOnly) {
       choices = decision.near;
       ({ head, first } = assemble());
@@ -1066,12 +1076,12 @@ export default {
       if (simple?.kind === 'session' && /^\*\*Today's session: /m.test(raw)) raw += '\n\nIf something hurts, or you have less time today, tell me first and we change it.';
       const written = raw !== '';
       if (!written) {
-        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? (decision?.firm ? once(decided(decision)) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, true, message);
+        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? (decision ? didYouMean(decision.near) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, true, message);
         if (!handbookOnly) {
           const status = llm.ok ? 502 : statusForFailure(llm.kind);
           return fail(status, llm.ok ? 'Levlofit AI could not answer that properly. Try again.' : status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute', { saved: false });
         }
-        raw = handbookOnly;
+        raw = handbookOnly; codeOnly = true; // the app's own words: no filter for the AI's text goes over them
       }
       if (busy) console.log(JSON.stringify({ event: written ? 'code_only' : 'handbook_only' }));
     }

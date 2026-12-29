@@ -1,5 +1,17 @@
 // More ways people ask for each coaching card (cards-data.ts), only for finding it: nobody reads these. Split by "|".
 export const ASKS: Record<string, string> = {
+  'cardio-choice': 'knee friendly cardio|easy cardio for older people|cross trainer or cycle|cardio without jumping|what cardio machine should i use',
+  'shift-work': 'i work nights and want to be fit|night duty workout routine|shift worker fitness|hospital shifts no time for gym|irregular working hours training',
+  'cramps': 'cramp in my calf|hand cramps in badminton|why do my muscles cramp|foot cramps at night|cramping when i play',
+  'plateau': 'i am not progressing in the gym|strength has not gone up in a month|stuck at the same weights on everything|training hard but no progress|gym progress stopped',
+  'log-sets': 'how to log progress on bench|keeping a training log|write down my sets|gym notebook what to note|log my workout properly',
+  'start-yoga': 'start yoga after a long time|get flexible again|daily stretching routine|mobility routine for stiff people|beginner yoga poses',
+  'veg-protein': 'vegetarian protein foods|alternative to chicken for protein|protein from dal|i do not eat meat how much protein foods|veg sources of protein',
+  'cheap-protein': 'protein on a low budget|affordable protein for students|hostel protein ideas|cheap high protein meals|protein without cooking in my room',
+  'get-strong': 'i want to be stronger|strength training plan basics|low reps heavy weight strength|raise my deadlift|gain strength without size',
+  'soreness-relief': 'very sore after my first workout|doms relief|legs sore for three days|body aches after gym|how to recover from soreness',
+  'avoid-injury': 'prevent injury while lifting|is the gym safe for beginners|avoid hurting my back while lifting|fear of injury in gym|lift safely',
+  'hyrox': 'hyrox training|prepare for a hyrox race|hyrox race what do you do',
   'one-part-fat': 'how do i slim my legs|thighs are too big|fat only on my arms|lose fat from the hips|remove chin fat|chubby cheeks how to reduce|spot reduction possible|chest fat in men|big thighs rub together|fat on my back',
   'women-men': 'girls vs boys training|difference between male and female workouts|is the gym different for women|women strength training same as men|should a girl do squats and deadlifts|ladkiyo ke liye alag workout|weights for women same exercises|my wife wants to train like me',
   'rest-day-what': 'should i do cardio on rest day|what to do on my off day|is walking ok on rest days|should i lie in bed on rest day|what to do on rest day|rest day do nothing or walk|can i do cardio on a rest day|how should a rest day look|day off from training what now|light activity on off days|off day me kya kare|do i have to rest completely',

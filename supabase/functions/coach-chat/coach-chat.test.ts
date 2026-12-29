@@ -2390,7 +2390,7 @@ test('token budget: with every chapter listed, questions keep a Handbook passage
   const titles = ((book.chapters ?? book) as { title: string }[]).map((c) => ({ title: c.title }));
   assert.ok(titles.length >= 89);
   for (const message of ['I am vegetarian and cutting. How much protein should I eat and which Indian foods get me there?', 'Is creatine worth it for a swimmer who eats no fish, and what does the research say on brands?',
-    'My bench press has been stuck at 80 kg for five weeks. What should I change?', 'Suggest three high protein non-veg dinners for this week']) {
+    'Compare how my bench press and my rows went this month. What should I change?', 'Suggest three high protein non-veg dinners for this week']) {
     useDb(tables({ handbook_chapters: { data: titles }, coach_messages: { data: [] } }));
     fakeLlm('ok');
     assert.equal((await post({ message })).status, 200);

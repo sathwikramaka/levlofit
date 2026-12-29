@@ -27,7 +27,7 @@ export const words = (s: string): string[] => {
 type Said = { card: Card; ask: string; bag: Set<string> };
 /** Holds the questions other parts of the app answer: nearest to it means no card. */
 const NONE: Card = { id: 'none', ask: OTHER.replace(/\n/g, ''), say: '', src: [] };
-const VIA: Card[] = SAVED.trim().split('\n').map((ask) => { const via = ask.split('|')[0]; return { id: `saved-${words(via).join('-')}`, ask, say: '', src: [], via }; });
+export const VIA: Card[] = SAVED.trim().split('\n').map((ask) => { const via = ask.split('|')[0]; return { id: `saved-${words(via).join('-')}`, ask, say: '', src: [], via }; });
 export const VIA_ASKS = VIA.map((c) => c.via!);
 const ALL = [...CARDS, ...VIA, NONE];
 export const SAID: Said[] = ALL.flatMap((card) => `${card.ask}|${ASKS[card.id] ?? ''}`.split('|').filter(Boolean).map((a) => ({ card, ask: a, bag: new Set(words(a)) })));
@@ -67,7 +67,7 @@ export function nearCards(message: string, skip = -1, known = false): { card: Ca
 // A pain, an illness or a pregnancy in the message belongs to the health rules, except where the card is about just that.
 const HURT = /\b(?:eating disorder|anorexi\w*|bulimi\w*|stiff(?:ness)? (?:\w+ ){0,2}(?:knees?|ankles?|shoulders?|wrists?|elbows?|hips?|neck)|(?:knees?|ankles?|shoulders?|wrists?|elbows?|hips?|neck) (?:\w+ ){0,2}stiff\w*|pain(?!ing? from)\w*|hurt\w*|swollen|swelling|injur\w*|sprain\w*|dizz\w*|faint\w*|pregnan\w*|surgery|operation|fractur\w*|dard|numb\w*|(?:can(?:no|['’]?)t|cannot) feel|steroids?|fever|bukhar|throat|heart (?:condition|disease|problem|attack)|kidneys?|liver|asthma\w*|hit on|(?:sugar|bp) (?:is )?\d+|tingl\w*|medicines?|tablets?|insulin)\b/i;
 // A condition, a medicine or a child makes it another question than the everyday one a saved answer is for.
-const NOT_EVERYDAY = /\b(?:hernia|thyr\w*|diabet\w*|insulin|pcos|pcod|tablets?|medicines?|medication|disease|conditions?|cholesterol|gout|uric|arthritis|migraine|cancer|asthma|epilep\w*|gas|acidity|ibs|allerg\w*|bab(?:y|ies)|child(?:ren)?|kids?|sons?|daughters?|teen\w*|\d{1,2}[- ]?(?:year|yr)s?[- ]old|breastfeed\w*|shaky|shak(?:e|ing)|vomit\w*|blood|starv\w*|caffeine|i (?:just )?(?:ate|will eat|lost)|is left)\b/i;
+const NOT_EVERYDAY = /\b(?:hernia|thyr\w*|diabet\w*|insulin|pcos|pcod|tablets?|medicines?|medication|disease|conditions?|cholesterol|gout|uric|arthritis|migraine|cancer|asthma|epilep\w*|gas|acidity|ibs|allerg\w*|bab(?:y|ies)|child(?:ren)?|kids?|sons?|daughters?|teen\w*|i(?:['’]?m| am) 1[0-7]\b(?! (?:kg|kgs|kilos?|weeks?|days?|months?))|\d{1,2}[- ]?(?:year|yr)s?[- ]old|breastfeed\w*|shaky|shak(?:e|ing)|vomit\w*|blood|starv\w*|caffeine|i (?:just )?(?:ate|will eat|lost)|is left)\b/i;
 /** A saved answer is the whole answer only when nearly every word of the question is one of its own. */
 const covers = (c: Card, message: string) => { const w = [...new Set(words(message).map(typo))], odd = w.filter((x) => !uses.get(c)!.has(x)); return odd.length === 0 || w.length > 3 && odd.length * 3 <= w.length; };
 const OWN = "Levlofit's own coaching guidance";
@@ -89,6 +89,7 @@ export const savedFor = (q: string, p: Person): string | null => { const a = p.b
 const written = (c: Card, p: Person) => { if (c.via) return savedFor(c.via, p); const t = theirFoods(c.say, p.names); return t && `${t}\n\n*Source: ${c.from ? `${c.from}; Levlofit Handbook` : OWN}.*`; };
 
 // Measured on every phrasing left out in turn (cards.test.ts): at these marks about 94 of 100 sure answers are the right card.
+export const SHORT = 5; // words that carry meaning
 export const SURE = 0.45, NEAR = 0.3, MARGIN = 0.15, LOOSE = 0.35;
 export type Decision = { id: string; sure: boolean; /** Near enough to stand in when the AI is out. */ firm: boolean; text: string; src: string[]; /** For the AI: the nearest cards, best first. */ near: { id: string; text: string }[] };
 /** A long story, read part by part and by the words the cards know: the cards the AI may pick from. */
@@ -119,23 +120,29 @@ const one = (c: Card, message: string, p: Person): Decision | null => {
   const other = NOT_EVERYDAY.exec(message)?.[0].toLowerCase(), text = suits(c, p) && !(c.via && other && !c.ask.toLowerCase().includes(other)) ? written(c, p) : null;
   return text ? { id: c.id, sure: true, firm: true, text, src: c.src, near: [{ id: c.id, text }] } : null;
 };
+/** The checked answer of a topic the AI picked (route.ts), when it fits this person and nothing in the message makes it another question. */
+export const routed = (c: Card, message: string, p: Person): Decision | null => (message.length > 1000 || NOT_EVERYDAY.test(message) && !c.ask.toLowerCase().includes(NOT_EVERYDAY.exec(message)![0].toLowerCase()) ? null : one(c, message, p));
 /** The coach's decision for this message: [sure] is the answer itself, otherwise the AI picks from [near] and words it. */
 export function decide(message: string, p: Person): Decision | null {
+  const own = ALL.find((c) => c !== NONE && plainly(questionOf(c)) === plainly(message)); // sent back from didYouMean
+  if (own) return one(own, message, p);
   if (message.length > 600 || HURT.test(message)) return null;
-  const all = nearCards(message), [a, b] = all, own = a ? words(message).filter((w) => uses.get(a.card)!.has(w)) : [];
+  const all = nearCards(message), [a, b] = all, shared = a ? words(message).filter((w) => uses.get(a.card)!.has(w)) : [];
   // One shared word is a subject only when it is nearly the whole message ("detox?") and belongs to that card.
-  const sole = own.length < 2 && ((seenIn.get(own[0]) ?? 9) > 2 || a.score < SURE), firm = !!a && a.card !== NONE && a.score >= NEAR && !sole;
-  const sure = firm && a.score >= SURE && a.score - (b?.score ?? 0) >= MARGIN && (own.length > 1 || words(message).length < 2) && (!a.card.via || covers(a.card, message));
+  const sole = shared.length < 2 && ((seenIn.get(shared[0]) ?? 9) > 2 || a.score < SURE), firm = !!a && a.card !== NONE && a.score >= NEAR && !sole;
+  const sure = firm && a.score >= SURE && a.score - (b?.score ?? 0) >= MARGIN && (shared.length > 1 || words(message).length < 2) && (!a.card.via || covers(a.card, message));
   if (a?.card === NONE && a.score >= SURE) return null;
   // The very words of one phrasing need no margin.
   const mine = new Set(words(message)), same = mine.size > 1 ? new Set(SAID.filter(({ bag }) => bag.size === mine.size && [...mine].every((w) => bag.has(w))).map((x) => x.card)) : new Set<Card>();
   const part = sure ? null : same.size === 1 && !same.has(NONE) ? [...same][0] : asked(message);
-  if (part) return one(part, message, p);
+  // Found inside a longer message, a match was wrong too often on new questions (2 of 5, 2026-12-29): the AI's turn, or a question back.
+  const long = words(message).length > SHORT && same.size !== 1;
+  if (part) { const d = one(part, message, p); return d && long ? { ...d, sure: false } : d; }
   const list = sure ? [a] : [...(firm ? all.filter((x) => x.score >= Math.max(NEAR, a.score - MARGIN)) : []), ...loosely(message)];
   const other = NOT_EVERYDAY.exec(message)?.[0].toLowerCase();
   const fit = [...new Set(list.map((x) => x.card))].filter((c) => c !== NONE && suits(c, p) && !(c.via && other && !c.ask.toLowerCase().includes(other))).map((c) => ({ card: c, text: written(c, p) })).filter((x): x is { card: Card; text: string } => !!x.text).slice(0, 3);
   if (!fit.length) return null;
-  return { id: fit[0].card.id, sure, firm: firm && fit[0].card === a.card, text: fit[0].text, src: fit[0].card.src, near: fit.map((x) => ({ id: x.card.id, text: x.text })) };
+  return { id: fit[0].card.id, sure: sure && !long, firm: firm && fit[0].card === a.card, text: fit[0].text, src: fit[0].card.src, near: fit.map((x) => ({ id: x.card.id, text: x.text })) };
 }
 const sourceOf = (text: string) => text.slice(text.lastIndexOf('*Source: '));
 /** What the AI has to word: the engine decided, so it adds no verdict or figure of its own. */
@@ -145,3 +152,8 @@ export function takeMark(text: string, near: Decision['near']): { text: string; 
   const id = /\[C:([a-z0-9-]+)\]/.exec(text)?.[1], hit = near.find((n) => n.id === id);
   return { text: text.replace(/ ?\[C:[^\]\n]*\]/g, ''), source: hit ? sourceOf(hit.text) : null };
 }
+/** The question a topic stands for, as a person would ask it. */
+export const questionOf = (c: Card) => { const q = (c.via ?? c.ask.split('|')[0]).trim().replace(/\bi\b/g, 'I'); return q[0].toUpperCase() + q.slice(1) + (/[.?!]$/.test(q) ? '' : '?'); };
+const plainly = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{M}\d]+/gu, ' ').trim();
+/** With no AI to read a long message: the nearest questions the app can answer, for them to pick. Sent back, each finds its own card. */
+export const didYouMean = (near: Decision['near']) => `I cannot reach the AI right now, so I cannot read your whole message. These I can answer without it. Send me the one you mean:\n\n${near.map((n) => `- ${questionOf(ALL.find((c) => c.id === n.id)!)}`).join('\n')}`;

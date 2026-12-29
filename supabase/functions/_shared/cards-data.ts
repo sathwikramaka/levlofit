@@ -442,6 +442,123 @@ Arm or chest up with the waist about the same is a good sign. If your lifts stan
 - **More is not wasted.** Your body uses a bigger portion too, only over a longer time.
 
 What do you usually eat after training?`, src: ['protein:b11', 'nutrition-myths:b05'], from: ISSN },
+  { id: 'cardio-choice', ask: 'which cardio should i start with|low impact cardio for bad knees|cardio that is easy on the joints|cycling or swimming or walking which is best|cardio machine for beginners at the gym|ghutno ke liye konsa cardio accha hai',
+    say: `**Start with brisk walking, or cycling if you want less load on your joints.** The best cardio is the one you will still do next month.
+
+- **Walking:** fast enough that you breathe harder.
+- **Cycling:** the seat carries you. Raise it until your knee is almost straight at the bottom.
+- **Swimming:** also easy on the joints, if you have a pool.
+- **How hard:** 5 or 6 out of 10. You can still talk.
+- **How much:** start with what you manage, and build towards 150 minutes a week.
+
+A joint that hurts while you do it? Then change the kind, and tell me where. Which of these can you do near your home?`, src: ['cardio-intensity:b14', 'cardio-intensity:b12', 'cardio-intensity:b03', 'cardio-intensity:b17'], from: 'World Health Organization, physical activity' },
+  { id: 'shift-work', ask: 'how do i stay fit with shift work|nurse with night shifts and no free days|rotating shifts and gym|when should i train on night duty|eating on night shift|shift badalti rehti hai gym kab jau',
+    say: `**Sleep first, then short sessions planned by "after I wake up", not by the clock.** No trial shows one best training time for shift workers.
+
+- **Train before the shift or after your main sleep,** not at the end of a night without sleep.
+- **Two short full-body sessions a week** are enough to start with. On hard weeks do the first two moves and go.
+- **Sleep:** a dark, cool, quiet room, and tell your family your sleeping hours.
+- **Food:** main meals around your sleep, and food from home for the shift.
+- **Driving home sleepy is dangerous.** Stop and sleep before you drive on.
+
+Tell me your next shifts, and I put the sessions around them. Which days are the hardest?`, src: ['smoking-alcohol-shifts:b13', 'smoking-alcohol-shifts:b14', 'smoking-alcohol-shifts:b15', 'staying-consistent:b16', 'start-here:b11'] },
+  { id: 'cramps', ask: 'my calves cramp at night|forearm cramps while playing|how to stop muscle cramps|leg cramp during a run what to do|cramps in the foot when i train|pairon me cramp aata hai',
+    say: `**When it cramps: stop, stretch that muscle slowly and massage it.** Then go on with less load, or stop for today.
+
+- **Forearm or hand:** hold the racket or bar more loosely between the efforts.
+- **Before you play or train:** a few minutes of easy movement, then the first minutes at half effort.
+- **Calves at night:** stretch them during the day and before bed. It may make the cramps fewer.
+- **Build up in small steps,** as with all training.
+
+**See a doctor** if cramps disturb your sleep, last longer than 10 minutes, or come with numbness or swelling. When do yours come: during, or hours later?`, src: ['aches-and-sprains:b14', 'warmup-mobility:b18', 'injury-prevention:b09'] },
+  { id: 'plateau', ask: 'my progress has stopped in the gym|no strength gains for weeks|all my lifts are stuck|i hit a plateau what now|not getting stronger anymore|progress ruk gaya hai gym me', hard: true,
+    say: `**Look first whether one lift is stuck or most of them. The two need opposite answers.**
+
+- **One lift:** add reps before weight, use smaller plates, and check that your range has not become shorter.
+- **Most lifts falling:** do not add work. Do fewer sets for a week or two, then look again.
+- **In both cases check:** your sleep, your food, missed sessions, and whether the last reps are really hard.
+- **Trying to gain muscle with a flat body weight?** Then food is the likely reason.
+
+Change one thing at a time. A new plan is a weak fix, and one bad session is no plateau. Is it one lift or all of them?`, src: ['plateaus:b05', 'plateaus:b09', 'plateaus:b12', 'plateaus:b14', 'plateaus:b19', 'plateaus:b22'] },
+  { id: 'log-sets', ask: 'how do i log my workouts|what should i write in my workout log|how to track sets and reps|do i need a gym diary|how do i know from my log that i am progressing|workout note kaise kare',
+    say: `**Write down the exercise, the weight and the reps of every set.** The Train tab keeps it for you while you train.
+
+- **Each set on its own:** "8, 8, 7" shows that the last set fell short. "3 x 8" hides it.
+- **A short note helps:** slept badly, new shoes, shoulder felt odd.
+- **Progress is** more weight for the same reps, or more reps at the same weight. Shorter rest is not.
+- **When to go up:** when every set reaches the top of its reps with clean form.
+- **Two or three flat sessions** of one lift are worth a look. One bad session is noise.
+
+Look at last time's numbers before each exercise. Which lift do you want to move first?`, src: ['workout-log:b06', 'workout-log:b07', 'workout-log:b11', 'workout-log:b13', 'workout-log:b16', 'progressive-overload:b16'] },
+  { id: 'start-yoga', ask: 'how do i start yoga again after years|yoga for beginners at home|i lost my flexibility how to get it back|simple morning mobility routine|which stretches should i do every day|yoga kaise shuru kare',
+    say: `**Start with ten easy minutes a day, in a range that feels comfortable.** Flexibility comes back with regular practice, not with force.
+
+- Cat-cow, 10 slow reps
+- World's greatest stretch, 5 each side
+- 90/90 hip switches, 10 reps
+- Deep squat hold, 60 seconds, holding a support
+- Upper-back open books, 8 each side
+
+**To stay without much soreness:** move slowly, stop before it hurts, and add a little each week. Keep strength training and cardio next to it, because yoga trains heart and lungs little.
+
+**Ask your doctor first** which poses to avoid with glaucoma, high blood pressure that is not controlled, recent eye surgery or osteoporosis, or in pregnancy. Which part feels stiffest?`, src: ['yoga-and-pilates:b13', 'yoga-and-pilates:b14', 'yoga-and-pilates:b04', 'yoga-and-pilates:b11', 'yoga-and-pilates:b16'] },
+  { id: 'veg-protein', ask: 'how do i get enough protein as a vegetarian|protein without meat|what can i eat instead of meat for protein|which dal has the most protein|best vegetarian protein sources|bina meat ke protein kaise le', not: ['kidney'],
+    say: `**Yes, you can cover it without meat: a protein food in every meal, and more than one kind in a day.**
+
+- **The richest:** dry soya chunks, about 51.5 g in 100 g. Up to 50 g dry a day is our limit.
+- **Pulses, dry:** masoor and moong about 24 g in 100 g, chana dal about 22 g. Cooked, they hold much water, so take a big bowl.
+- **Mix them with grains:** dal or rajma with roti or rice. Grains are short of a building block that pulses have.
+- **Snacks:** roasted chana, peanuts or sprouts.
+
+Your Food tab shows your target for the day. If you eat fully vegan, aim for the upper end. Which meal of yours has the least protein?`, src: ['veg-protein:b03', 'veg-protein:b04', 'veg-protein:b07', 'veg-protein:b10', 'veg-protein:b15', 'healthy-plate:b24'], from: 'Indian Food Composition Tables' },
+  { id: 'cheap-protein', ask: 'cheapest protein food|high protein on a student budget|i cannot afford protein powder|protein in hostel without cooking|mess food has no protein what to add|sasta protein source', not: ['kidney'],
+    say: `**Count what a gram of protein costs, not what a kilo of food costs.** Dry soya chunks and pulses are often the cheapest.
+
+- **Work it out once:** pack price divided by the grams of protein in the pack.
+- **From a mess or canteen:** ask for extra dal or curd, and keep a protein snack in your room.
+- **Without cooking:** roasted chana, peanuts, sattu in water or milk, oats soaked overnight.
+- **Cook once, eat twice:** a big pot of dal or chana. Cool it quickly and keep it in the fridge.
+- **Powder** only if a gram of its protein costs you less than food.
+
+Your target stays the same on a small budget; only the foods change. What can you store or cook where you live?`, src: ['budget-nutrition:b04', 'budget-nutrition:b05', 'budget-nutrition:b06', 'budget-nutrition:b17', 'budget-nutrition:b18', 'budget-nutrition:b20', 'budget-nutrition:b21', 'budget-nutrition:b25'] },
+  { id: 'get-strong', ask: 'how do i get stronger not bigger|training for strength|how to increase my squat and deadlift|how many reps for strength|powerlifting for beginners|taakat kaise badhaye', hard: true, loads: ALL,
+    say: `**Lift heavier for fewer reps, do the main lift first, and train it about twice a week.** Strength is a skill too, so repeat the same lifts.
+
+- **New to lifting?** First learn the moves with 8 to 12 reps. You get stronger with that as well.
+- **After that:** 3 to 6 reps for the main lifts, with 1 to 3 left in the tank.
+- **Rest 2 minutes or more** on the big lifts, so that the next set is a good one.
+- **Go up** by 2.5 to 5 kg when every set reaches the top of its range with clean reps.
+- **Never alone under a heavy bar.** Use a spotter or safety pins.
+
+Which lift matters most to you, and what do you lift now?`, src: ['get-stronger:b01', 'get-stronger:b04', 'get-stronger:b07', 'get-stronger:b13', 'get-stronger:b14', 'get-stronger:b16', 'get-stronger:b19', 'calisthenics-ladders:b17', 'choosing-a-programme:b35'], from: 'American College of Sports Medicine, strength training' },
+  { id: 'soreness-relief', ask: 'my legs are so sore after leg day what helps|how to get rid of muscle soreness|how long does muscle soreness last|sore muscles home remedy|cannot climb stairs after squats|badan dard after gym',
+    say: `**It fades by itself. Easy movement, sleep and normal food are all you need.** Soreness comes a day or two after new or unusual work.
+
+- **Today:** a walk or some easy cycling. It feels better while you move.
+- **If you like it:** massage or a cool bath can make it feel less sore. The proof is weak, and they do not make you recover faster.
+- **Train another muscle,** or the same one with less, if soreness does not change how you move.
+- **Next time:** start new moves with fewer sets. The second time hurts much less.
+
+**Dark urine, strong swelling or weakness with severe pain?** Go to a hospital now. A sharp pain in one spot or a joint is not soreness either: tell me where it is. What did you do that was new?`, src: ['aches-and-sprains:b19', 'muscle-soreness:b10', 'muscle-soreness:b21', 'muscle-soreness:b27', 'recovery-myths:b05', 'recovery-myths:b07', 'recovery:b20'] },
+  { id: 'avoid-injury', ask: 'how do i avoid getting injured in the gym|is lifting weights dangerous|safe way to lift heavy|i am afraid of hurting myself with weights|how to protect my joints when lifting|gym me chot se kaise bache',
+    say: `**Regular strength training protects you more than it harms you.** In trials with athletes and soldiers it cut sports injuries clearly.
+
+- **Take the smallest step up,** and never more weight and more sets in the same week.
+- **Stop the set when your form changes,** not at a certain number.
+- **After a break, start lighter** than you left.
+- **Warm-up sets** with the same move make the session better. They are no guarantee.
+- **Burning muscles are normal.** Sharp pain in a joint, or pain that grows with each rep, means stop that move.
+
+Which exercise worries you?`, src: ['injury-prevention:b03', 'injury-prevention:b09', 'injury-prevention:b12', 'injury-prevention:b15', 'injury-prevention:b22'], from: 'a review of trials with athletes and soldiers' },
+  { id: 'hyrox', ask: 'how do i train for hyrox|what is hyrox|hyrox for beginners|hyrox stations in order', hard: true, loads: ALL,
+    say: `**HYROX is eight times 1 km of running, each followed by one station.** So train running and the stations together, and build it up in steps.
+
+- **The stations:** SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges, wall balls.
+- **Step 1:** one station with its run. **Step 2:** half the format. **Step 3:** all eight.
+- **Pace:** one you can hold for all eight runs. The runs are no rest.
+- **Build up your running slowly,** and ease off early when a knee or shin starts to hurt.
+
+Levlofit has no HYROX plan, so keep your strength days and your easy runs as the base. Check the official rules before a race. When is yours?`, src: ['hyrox-guide:b01', 'hyrox-guide:b02', 'hyrox-guide:b04', 'hyrox-guide:b05', 'hyrox-guide:b11', 'hyrox-guide:b15'] },
   { id: 'lose-weight', ask: 'how do i lose weight|how to lose fat|weight loss tips|how can a busy mother lose fat|lose weight at home without dieting|where do i start with weight loss|wajan kaise kam kare', hard: true,
     say: `**Eat a little less than you use, keep the protein, and lift two or three days a week.** That is all of it; the rest is making it easy enough to keep.
 
