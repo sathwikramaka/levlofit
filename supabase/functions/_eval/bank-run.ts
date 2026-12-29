@@ -12,9 +12,9 @@ import { fakeClient } from '../_test/supabase-server-mock.mjs';
 import { DAY, daysOf, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, TODAY, week } from './bank.ts';
 import { FOOD_ROWS } from './live-replies.ts';
 import { faults } from './bank-checks.ts';
-import { BLIND, FRESH, KEY, MESSY } from './messy.ts';
+import { BLIND, FRESH, KEY, LAST, MESSY } from './messy.ts';
 
-const SETS: Record<string, Talk[]> = { messy: MESSY, blind: BLIND, fresh: FRESH, key: KEY };
+const SETS: Record<string, Talk[]> = { messy: MESSY, blind: BLIND, fresh: FRESH, last: LAST, key: KEY };
 
 register('../_test/npm-loader.mjs', import.meta.url);
 

@@ -1,7 +1,7 @@
 // Run with: node --test supabase/functions/_shared/real-life.test.ts
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reworded, movesFor, type Person, pickMoves, realLife, REAL_LIFE_IDS } from './real-life.ts';
+import { everyAnswer, idOf, reworded, movesFor, type Person, pickMoves, realLife, REAL_LIFE_IDS } from './real-life.ts';
 import { shinLine } from './health.ts';
 import { shakyReply } from './red-flags.ts';
 import { CARE } from './session-table.ts';
@@ -49,7 +49,7 @@ const SAID: [string, Partial<Parameters<typeof who>[0]>, RegExp][] = [
   ['tap **Swap**', {}, /my workout is so boring now/],
   ['pleasant', {}, /is steam room good after gym/],
   ['Only the nose', {}, /i have a runny nose, can i still go for a run|sardi hai, gym today or not/],
-  ['will not take it away', {}, /wedding for two weeks, will i lose my gains|will i lose muscle if i stop for a month/],
+  ['comes back quickly', {}, /wedding for two weeks, will i lose my gains|will i lose muscle if i stop for a month/],
   ['nine lifting trials', {}, /can vegetarians build muscle|is it possible to get strong as a vegan/],
   ['cannot be confused', {}, /should i do a different workout every day|do i need to confuse the muscles/],
   ['Half right', {}, /is walking enough or do i need weights/],
@@ -90,6 +90,20 @@ test('a short night with a sore shoulder and no band names both', () => {
   const said = realLife('slept 4 hours, only 15 minutes. shoulder band exercises or skip', who({ areas: ['shoulder'], kit: ['body weight'] }))!;
   assert.match(said, /Your shoulder:\*\* no exercises for it today[^]*no band in your plan\. These fit you: [^.]*(?:squat|glute bridge)/);
   assert.doesNotMatch(realLife('slept 4 hours, train or skip', who())!, /band|fit you/);
+});
+
+test('no answer for a light plan asks for hard work; a pain told in this chat stops every answer that names moves', () => {
+  for (const { id, text } of everyAnswer({ ...who({ kit: ['body weight'] }), light: true })) if (id !== 'how-many-sets' && text) assert.doesNotMatch(text, /1 to 3 good reps|2 or 3 (?:good reps )?left|hard sets each|one more rep|add a (?:rep|little weight)/i, id);
+  for (const ask of ['my workout is so boring now', 'on a work trip for a week, how do i train', 'slept 4 hours, train or skip', 'we do a fort trek in december, how do i prepare', 'give me exercises for bigger legs']) {
+    assert.equal(realLife(ask, { ...who(), pain: true }) ?? movesFor(ask, { ...who(), pain: true }), null, ask);
+    assert.ok(realLife(ask, who()) ?? movesFor(ask, who()), ask);
+  }
+  assert.match(movesFor('give me exercises for bigger arms', who({ areas: ['shoulder'], kit: ['body weight'] }))!, /Take care with [^*]*push-up[^*]*:\*\* they load your shoulder\. Use only the range without pain/);
+});
+
+test('questions that only share a word get no answer from here', () => {
+  for (const no of ['is 10 minutes of gym better than nothing', 'my hands get cold when i run', 'my gym opens at 9 and i reach office at 10, is skip better', 'what do i eat before a birthday party workout', 'which supplement is worth it with my kidney disease', 'should i walk only on rest days or lift weights']) assert.equal(idOf(no, who()), null, no);
+  for (const no of ['What is my chest workout today?', 'I am scared that squats will give me huge legs']) assert.equal(movesFor(no, who()), null, no);
 });
 
 test('nothing for everyday talk, pain or a hold', () => {

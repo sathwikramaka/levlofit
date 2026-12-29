@@ -194,7 +194,11 @@ Given by `_shared/real-life.ts`; checked by `real-life.test.ts`. "Own" means our
 | Question | What the coach says | Rests on |
 |---|---|---|
 | Can I train with a cold? | Nose only: half the session, easy. Fever, chest or aches: rest. | Snyders 2022 for the length of a cold; the split is common practice, not proven |
-| Will I lose my muscle in exam weeks? | A few weeks do not take it away; one or two short sessions. | Halonen 2024 (42 beginners, 10 weeks off) |
+| Slow or fast reps? | From half a second to 8 seconds a rep: about the same muscle. | Schoenfeld 2015 (8 studies); the 2 seconds down are ours |
+| Stronger and faster together? | Both; leg strength of beginners was not held back. | Petré 2021 (27 studies), Eddens 2018 |
+| Is a sauna worth it? | Pleasant, not what makes you stronger; never after alcohol. | Wiecha 2025, Hussain 2018 |
+| Bored of the moves | Keep two or three, swap the rest. | Own |
+| Will I lose my muscle in exam weeks? | A little, and it comes back quickly; one or two short sessions. | Halonen 2024 (42 beginners, 10 weeks off) |
 | Can vegans build muscle? | Yes; a strong protein food in every meal, B12. | Messina 2018 (9 trials, 266 people; first author's institute is paid by the soya trade) |
 | Must the workout change daily? | No; keep the main moves for weeks. | Kassiano 2022 |
 | Is walking enough? | No; both. | WHO 2020, Fragala 2019 |

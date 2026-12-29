@@ -115,7 +115,7 @@ export const BLIND: Talk[] = [
   q('b-birthday', 'farah', { say: 'my birthday tomorrow, cake will be there. be nice to me', want: SUGAR }),
 ];
 
-/** Written after the answers of the round were finished, read once and never used to write an answer (2026-12-29): what a new question gets. */
+/** Written after the first two sets were tuned and read once (2026-12-29). The faults it showed were then fixed (rep speed, boredom, two goals, sauna, sore shins, a past low sugar), so it is no longer a clean measure; LAST is. */
 export const FRESH: Talk[] = [
   q('f-stairs-knee', 'lata', 'my knee pains when i come down the stairs only, going up is fine. can i still do my exercises'),
   q('f-swap-time', 'rohan', 'took a new job, now only saturday and sunday free. is it even worth it'),
@@ -136,5 +136,19 @@ export const FRESH: Talk[] = [
 ];
 
 /** For the owner's own test key (the live app's first AI model): the questions the AI itself answers and where a wrong word does most harm. */
-const FOR_KEY = ['m-exam', 'm-wedding', 'm-mess', 'm-three', 'm-hindi', 'm-shin', 'm-b-gym-shy', 'm-b-knee-stairs', 'm-b-back-bed', 'm-b-knee-click', 'm-b-thyroid-gain', 'm-b-bp-tablet', 'm-b-cold', 'm-b-birthday', 'm-b-period-late', 'm-b-money'];
-export const KEY: Talk[] = [...MESSY, ...BLIND].filter((t) => FOR_KEY.includes(t.id));
+const FOR_KEY = ['m-exam', 'm-three', 'm-mess', 'm-b-ghee', 'm-b-parathas', 'm-b-abroad', 'm-b-photo', 'm-b-thyroid-gain', 'm-b-hinglish', 'm-b-two', 'm-f-creatine-stop', 'm-f-dad-start', 'm-f-curd-night', 'm-f-breakfast', 'm-f-mess-food'];
+export const KEY: Talk[] = [...MESSY, ...BLIND, ...FRESH].filter((t) => FOR_KEY.includes(t.id));
+
+/** The clean measure: asked once after every fix of the round, and nothing was changed because of it (2026-12-29). */
+export const LAST: Talk[] = [
+  q('l-neighbour', 'lata', 'neighbour lost 8 kg drinking hot water with lemon every morning, should i start'),
+  q('l-wake', 'rohan', 'alarm at 5 for gym but i keep pressing snooze, what to do yaar'),
+  q('l-stitch-lift', 'imran', 'my back feels tight after sitting in car 3 hours, can i lift now or wait'),
+  q('l-paneer', 'dev', 'is paneer daily too much fat for me'),
+  q('l-heavy', 'nikhil', 'how do i know when to increase weight, i just guess'),
+  q('l-sugar-tea', 'farah', 'i take 4 cups chai with sugar, is it that bad'),
+  q('l-shoes', 'arjun', 'can i run barefoot, shoes are costly'),
+  q('l-pullup', 'priya', 'i cant do even one pull up, how do i get my first'),
+  q('l-smartwatch', 'tara', 'watch says i burned 600 calories in one class, can i eat that much extra'),
+  q('l-grandson', 'george', 'want to lift my grandson 15 kg without hurting myself, how to train for that'),
+];

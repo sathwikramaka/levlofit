@@ -10,6 +10,7 @@ export type Person = {
   body: Body; conditions: string[]; health: boolean; gaining: boolean;
   /** Pain, illness or a pregnancy now: no training answer from here. */ hold: boolean;
   /** Trains light until a doctor allows more (diabetes on the health screen): the same answers, with that limit. */ light?: boolean;
+  /** Told a pain earlier in this chat (saidPain). */ pain?: boolean;
   /** Whether a text names something they do not eat. */ names: (text: string) => boolean;
 };
 type Entry = { id: string; ask: (t: string, p: Person) => boolean; say: (t: string, p: Person) => string | null; source?: string; /** also on a hold */ always?: true };
@@ -32,9 +33,13 @@ const PARTS: [RegExp, string, string[]][] = [
   [/\bleg(?:s| day)\b|\bthighs?\b|\bquads?\b|\bcalves\b/, 'your legs', ['quads', 'hamstrings', 'glutes', 'calves']],
   [/\babs?\b|\bcore\b|\bsix[- ]?packs?\b/, 'your core', ['core']],
 ];
-const WHOLE = /\bfull[- ]?body\b|\bat home\b|\b(?:only|just)\b[^.?!]{0,20}\b\d{1,2} ?min\w*\b|\bhostel\b|\bmy room\b/;
+const WHOLE = /\bfull[- ]?body\b|\bat home\b|\b(?:only|just)\b[^.?!]{0,20}\b\d{1,2} ?min\w*\b|\bhostel\b|\bmy room\b|\b(?:lift|strong\w*)\b[^]*\bwhere (?:do|should|can) i (?:start|begin)\b/;
 const ASKS_MOVES = /\b(?:exercises?|moves?|work-?outs?|routine|give me|suggest|show me|how (?:do|can|to|should) (?:i |we )?(?:get|build|grow|train|make)|what (?:all )?(?:should|can|do|works?|shud)|which|where (?:do|should|can) i|best|bigger|kaise|kya kar\w*)\b/;
 const DOSE = (id: string) => { const m = MOVES[id]; return m.label === 'Side bridge' ? '2–3 × 20–30 seconds each side' : m.label === 'Dead bug' ? '2–3 × 6–10 each side, slowly' : /^(?:Lunge|Split squat|Step-up|One-leg glute bridge)$/.test(m.label) ? '2–3 × 8–12 each side' : m.kit.every((k) => k === 'body weight') ? '2–3 × 8–15' : '2–3 × 8–12'; };
+
+/** Moves that load a noted joint a little stay, as in their plan, with the same warning (session-table.ts). */
+const careLine = (ids: string[], p: Person) => { const areas = [...p.body.rules.injury.areas], m = ids.map((id) => MOVES[id].label).filter((l) => areas.some((a) => CARE[a].includes(l)));
+  return m.length ? `**Take care with ${listed(m.map((l) => l.toLowerCase()))}:** ${m.length > 1 ? 'they load' : 'it loads'} your ${listed(areas.filter((a) => CARE[a].some((l) => m.includes(l))).map((a) => AREA_NAME[a]))}. Use only the range without pain, or skip ${m.length > 1 ? 'them' : 'it'}.` : ''; };
 
 /** The app's own moves for [targets] that this person can do: kit first (loaded before body weight), no joint they noted. */
 export function pickMoves(targets: string[], b: Body, max = 5): string[] {
@@ -49,11 +54,11 @@ export function pickMoves(targets: string[], b: Body, max = 5): string[] {
   for (let round = 0; round < 3; round++) for (const pool of pools) { const id = pool.find((x) => !seen.has(MOVES[x].label)); if (id && out.length < max) { out.push(id); seen.add(MOVES[id].label); } }
   return out;
 }
-const table = (ids: string[]) => `| Exercise | Targets | Sets and reps |\n|---|---|---|\n${ids.map((id) => `| ${MOVES[id].label} | ${MOVES[id].target} | ${DOSE(id)} |`).join('\n')}`;
+const table = (ids: string[]) => `| Exercise | Targets | Sets and reps |\n|---|---|---|\n${ids.map((id) => `| ${MOVES[id].label}${MOVES[id].label === 'Inverted row' ? ' (under a sturdy table or low bar)' : ''} | ${MOVES[id].target} | ${DOSE(id)} |`).join('\n')}`;
 const kept = (p: Person) => { const a = [...p.body.rules.injury.areas].map((x) => AREA_NAME[x]); return a.length ? `I chose these with your ${listed(a)} in mind. Stop any move that hurts, and leave it out.` : ''; };
 
 function moves(t: string, p: Person): string | null {
-  if (!ASKS_MOVES.test(t) || FOOD.test(t) || /\b(?:mess|canteen|tiffin|rice|dal|daal|rotis?|chapatis?|paneer|eggs?|milk|curd|snacks?|cook\w*|groceries|kirana)\b/.test(t)) return null;
+  if (!ASKS_MOVES.test(t) || FOOD.test(t) || /\b(?:my|today'?s)\b[^.?!]{0,20}\b(?:work-?out|session|plan)\b|\b(?:scared|afraid|huge)\b|\bbetter\b[^.?!]*\bor\b/.test(t) || /\b(?:mess|canteen|tiffin|rice|dal|daal|rotis?|chapatis?|paneer|eggs?|milk|curd|snacks?|cook\w*|groceries|kirana)\b/.test(t)) return null;
   const parts = PARTS.filter(([re]) => re.test(t)).slice(0, 2), whole = !parts.length && WHOLE.test(t);
   if (!parts.length && !whole) return null;
   const core = parts.length === 1 && parts[0][2][0] === 'core';
@@ -70,6 +75,7 @@ function moves(t: string, p: Person): string | null {
       ...(core ? ['- **To see your abs:** that is mostly food. In a study, six weeks of ab exercises alone took no fat off the belly.'] : []),
       ...(lacks ? ['- **Good to know:** with your equipment and injuries the best-known moves for this are not possible, so these train it as well as they can.'] : [])].join('\n'),
     kept(p),
+    careLine(ids, p),
     p.health ? 'If you get chest pain, feel faint or are unusually short of breath, stop and see a doctor.' : '',
     `*Source: ${ACSM}${core ? '; Vispute, Journal of Strength and Conditioning Research, 2011' : ''}. The choice of moves is Levlofit's own.*`,
   ].filter(Boolean).join('\n\n');
@@ -393,7 +399,7 @@ If you are this tired most days for more than two weeks, although you sleep enou
 
 Which day this week has a free quarter of an hour, and when?`, source: 'Singh, Healthcare, 2024; Levlofit Handbook, Sustainable habits' },
   // ---- second round: the questions the AI answered thinly or wrongly in the blind test (2026-12-29) ----
-  { id: 'light-cold', ask: (t) => /\b(?:cold|blocked nose|nose (?:is )?blocked|runny nose|sardi|zukam)\b/.test(t) && !/\b(?:cold (?:water|shower|bath|weather|drink|plunge|coffee|milk)|ice|winter)\b/.test(t) && TRAIN.test(t),
+  { id: 'light-cold', ask: (t) => /\b(?:(?:a|the|little|slight|mild|bad|have|having|got|caught|with|and) cold|blocked nose|nose (?:is )?blocked|runny nose|sardi|zukam)\b/.test(t) && !/\b(?:hands?|feet|fingers)\b|\b(?:cold (?:water|shower|bath|weather|drink|plunge|coffee|milk)|ice|winter)\b/.test(t) && TRAIN.test(t),
     say: (t) => /\b(?:cough\w*|chest|body aches?|breath\w*|vomit\w*|weak)\b/.test(t) ? null : `**Only the nose? Then easy is fine. No long or hard ${/\brun\w*\b/.test(t) ? 'run' : 'session'} today.**
 
 - **Today:** do half of what you planned, at a pace where you can still talk. If you feel worse after ten minutes, go home. That is the right call, not a weak one.
@@ -453,14 +459,14 @@ Which move bores you most?`; }, source: 'Levlofit Handbook, Changing a push exer
 
 Ask your doctor first if you have a medical condition or are pregnant. Do you use it to relax, or did someone promise you more?`, source: 'Wiecha, 2025; Hussain, 2018; Levlofit Handbook, Recovery tools' },
   { id: 'busy-weeks', ask: (t) => /\blose\b[^.?!]{0,25}\b(?:muscles?|gains|strength|progress|everything)\b/.test(t) && /\b(?:exams?|weeks?|months?|break|no time|busy|stop\w*|holiday|wedding)\b/.test(t) && !FOOD.test(t) && !/\b(?:weight|fat|calorie\w*|kgs?)\b/.test(t),
-    say: (t) => `**No, a few weeks will not take it away.** Even after 10 weeks without lifting, beginners in one trial got their strength and size back quickly, and ended up level with the group that never stopped.
+    say: (t) => `**You may lose a little, and it comes back quickly.** In one trial, beginners who stopped lifting for 10 weeks did lose some strength and size. After 10 more weeks of training they were level with the group that never stopped.
 
 - **Best plan now:** one or two short sessions a week, 15 to 20 minutes. Do the first two or three moves of your plan, two hard sets each.
 - **No time at all?** Then stop with a clear head, and keep walking and sleeping.
 - **When you are back:** start a little lighter for the first week. Do not make up what you missed.
 ${/\bexam\w*\b/.test(t) ? '\nA short session is also a good break from the books.' : ''}
 Which day has 20 free minutes this week?`, source: 'Halonen, Scandinavian Journal of Medicine & Science in Sports, 2024; the short sessions are ' + OWN },
-  { id: 'vegan-muscle', always: true, ask: (t) => /\b(?:vegans?|plant[- ]based|vegetarians?)\b/.test(t) && /\b(?:muscles?|strong|strength|bulk|gains?)\b/.test(t) && /\b(?:can'?t|cannot|can|possible|impossible|build|wrong|everyone|enough)\b/.test(t),
+  { id: 'vegan-muscle', ask: (t) => /\b(?:vegans?|plant[- ]based|vegetarians?)\b/.test(t) && /\b(?:muscles?|strong|strength|bulk|gains?)\b/.test(t) && /\b(?:can'?t|cannot|can|possible|impossible|build|wrong|everyone|enough)\b/.test(t),
     say: () => `**They are wrong: you can build muscle on plants.** In nine lifting trials with 266 people, soya protein gave the same gains in strength and lean mass as whey and other animal proteins. Most of those people were beginners, and the first author's institute is paid by the soya trade.
 
 - **Your training does most of the work.** Add a rep or a little weight whenever all sets feel controlled.
@@ -476,7 +482,7 @@ Your plan already counts your protein from the foods you eat. Which meal of your
 - **Some variety is fine.** Different exercises can train slightly different parts of a muscle. That needs one or two extra moves, not a new workout every day.
 
 **Ask your trainer:** "Which weight and how many reps did I do last time, and what is next?" If they cannot tell you, write it down yourself in the **Train** tab.`, source: 'Kassiano, Journal of Strength and Conditioning Research, 2022; Levlofit Handbook, Changing a push exercise' },
-  { id: 'walking-enough', ask: (t) => /\bwalk\w*\b/.test(t) && /\b(?:enough|only|instead)\b/.test(t) && /\b(?:lift\w*|weights?|strength|gym|muscles?)\b/.test(t) && !/\b(?:lose|loss|losing|fat|after)\b/.test(t),
+  { id: 'walking-enough', ask: (t) => /\bwalk\w*\b[^.?!]{0,25}\benough\b|\b(?:only|just) walk\w*|\bwalk\w*\b[^.?!]{0,15}\binstead\b/.test(t) && /\b(?:lift\w*|weights?|strength|gym|muscles?)\b/.test(t) && !/\b(?:lose|loss|losing|fat|after)\b/.test(t),
     say: (t, p) => `**Half right.** Walking is great for your heart, and I want you to keep it. But it does not replace strength training.
 
 - **What walking does not do well:** keep your muscles and strength as you get older. Strength training does.
@@ -515,7 +521,7 @@ Does it happen on every rep, or only on the first ones?`, source: OWN },
 Do not squeeze them, and wash your face after training. If it is painful, leaves marks or stays, a skin doctor can treat it well.
 
 How much whey do you take on a normal day?`, source: OWN },
-  { id: 'one-supplement', ask: (t) => /\bsupplements?\b/.test(t) && /\b(?:only|one|worth|budget|rupees|rs|₹|cheap\w*|money)\b/.test(t) && /\b(?:which|what|worth|best|buy)\b/.test(t),
+  { id: 'one-supplement', ask: (t) => /\bsupplements?\b/.test(t) && /\b(?:only|one|worth|budget|rupees|rs|₹|cheap\w*|money)\b/.test(t) && /\b(?:which|what|worth|best|buy)\b/.test(t) && !/\b(?:kidney|liver|heart|diabet\w*|bp|disease|medicine|tablets?)\b/.test(t),
     say: (t, p) => p.conditions.length || p.health ? null : `**None of them is a must, so food comes first.** For muscle, spend it on eggs, dal, curd, soya chunks or whatever protein food you eat.
 
 **If you still want one:** plain creatine monohydrate, 3 to 5 g a day, any time. It is the best tested supplement for strength and muscle, and one tub lasts for weeks.
@@ -535,7 +541,7 @@ Is your protein from food already good on most days?`.replace('eggs, dal, curd, 
 Keep your strength sessions as they are. A flat stretch is normal: a lighter body uses less energy and gets hungrier.
 
 What is your average weight this week compared with three weeks ago?`, source: 'Lichtman, New England Journal of Medicine, 1992; Polidori, Obesity, 2016' },
-  { id: 'cake-day', always: true, ask: (t) => /\b(?:birthday|anniversary)\b/.test(t) && /\b(?:cake|sweets?|party|food|eat)\b/.test(t),
+  { id: 'cake-day', always: true, ask: (t) => /\b(?:birthday|anniversary)\b/.test(t) && /\b(?:cake|sweets?|party|food|eat)\b/.test(t) && !TRAIN.test(t),
     say: (t, p) => has(p, 'diabetes') ? `**${/\bmy birthday\b/.test(t) ? 'Happy birthday! ' : ''}Yes, you can have a small piece of cake.** One small piece, right after a proper meal, is the kindest way for your sugar.
 
 - **Eat your normal meals,** also before the party. Never skip one to make room for the cake.
@@ -552,7 +558,7 @@ Then put the plate down and enjoy your people. What was the best thing you did f
 - **The next day:** your normal meals and your next session. Nothing to pay back.
 
 What was the best thing you did for yourself this year?` },
-  { id: 'late-session', ask: (t) => /\b(?:9|10|11)(?:[.:]\d\d)?(?: ?pm)?\b/.test(t) && /\b(?:gym|train\w*|work-?out|session)\b/.test(t) && /\b(?:late|skip|reach|too late|better|worth)\b/.test(t) && !FOOD.test(t) && !/\bam\b|\bmorning\b|\breps?\b|\bsets?\b/.test(t),
+  { id: 'late-session', ask: (t) => /\b(?:at|by|till|until|after|past|around) (?:9|10|11)(?:[.:]\d\d)?(?: ?pm)?\b(?! ?(?:min|hours?|km|days?|weeks?))/.test(t) && !/\b(?:opens?|office|work at)\b/.test(t) && /\b(?:gym|train\w*|work-?out|session)\b/.test(t) && /\b(?:late|skip|reach|too late|better|worth)\b/.test(t) && !FOOD.test(t) && !/\bam\b|\bmorning\b|\breps?\b|\bsets?\b/.test(t),
     say: () => `**Go, but keep it short.** Training in the evening did not harm sleep in a review of 23 studies. Only hard exercise that ends within an hour of bed might.
 
 - **On late days:** warm up, then the first two or three moves of your plan. 30 minutes, then home.
@@ -578,23 +584,34 @@ const plainly = (message: string) => (message.length > 260 || /\n/.test(message.
 /** The coach's answer to a messy everyday question, or null. */
 // Answers that ask for hard work, a race or a change of weight: not while the plan stays light until a doctor allows more.
 const NOT_LIGHT = /^(?:run-soon|pushup-challenge|hard-class|both-goals|game-and-run|look-good-soon|deep-squat-claim|dry-fast|bulk-or-cut|nothing-works|scale-stuck|steps-trip)$/;
+/** These name moves: not after a pain they told in this chat, which is not saved. */
+const NAMES_MOVES = /^(?:travel|short-night|bored|steps-trip)$/;
 const TRAINS_ON = /\b(?:reps?|sets|session|lift\w*|gym)\b/;
 const LIGHT = '**Your plan is light until your doctor allows more,** so keep it at two sets a move, always with 3 or more good reps left.';
+/** An answer for someone whose plan stays light: two sets, 3 or more reps left, nothing added. */
+const lighter = (a: string) => a.replace(/2–3 ×/g, '2 ×').replace(/Two or three rounds, 8 to 15 slow reps, always 2 or 3 left/g, 'Two rounds, 8 to 15 slow reps, always 3 or more left').replace(/2 or 3 good reps left/g, '3 or more good reps left')
+  .replace(/stop each set with 1 to 3 good reps left/g, 'stop each set with 3 or more good reps left').replace('end each set with only 1 to 3 good reps left, and add a rep or a little weight over the weeks', 'clean reps, every week, always with 3 or more good reps left')
+  .replace('two hard sets each', 'two easy sets each').replace('one more rep than last time, or the same work in less time with clean form', 'the same reps as last time, but slower and cleaner').replace(' Add a rep or a little weight whenever all sets feel controlled.', '')
+  .replace(/^- \*\*What makes it work:\*\*.*$/m, '- **For now:** your plan is light until your doctor allows more, so add no weight and no extra sets yet.');
+const finished = (e: Entry, t: string, p: Person): string | null => {
+  const said = e.say(t, p);
+  return said ? `${p.light ? lighter(said) : said}${p.light && !e.always && TRAINS_ON.test(said) ? `\n\n${LIGHT}` : ''}${e.source ? `\n\n*Source: ${e.source}.*` : ''}` : null;
+};
 export function realLife(message: string, p: Person): string | null {
   const t = plainly(message);
   if (!t || HURT.test(t.replace(/\b(?:no|without|not|zero) (?:any )?pain\w*/g, ''))) return null;
   const e = ENTRIES.find((x) => (!p.hold || x.always) && !(p.light && NOT_LIGHT.test(x.id)) && x.ask(t, p));
-  const said = e?.say(t, p);
-  return said ? `${said}${p.light && !e!.always && TRAINS_ON.test(said) ? `\n\n${LIGHT}` : ''}${e!.source ? `\n\n*Source: ${e!.source}.*` : ''}` : null;
+  return e && !(p.pain && NAMES_MOVES.test(e.id)) ? finished(e, t, p) : null;
 }
-/** The table for someone whose plan stays light: two sets, 3 or more reps left, nothing added. */
-const lighter = (a: string | null, p: Person) => (!a || !p.light ? a : a.replace(/2–3 ×/g, '2 ×').replace(/with 1 to 3 good reps left/g, 'with 3 or more good reps left')
-  .replace(/^- \*\*What makes it work:\*\*.*$/m, '- **For now:** your plan is light until your doctor allows more, so add no weight and no extra sets yet.'));
 /** A pain they told in this chat: which moves fit then is not for the table. */
 export const saidPain = (earlier: string[]) => earlier.some((m) => /\bach(?:e|es|ed|ing)\b|\bsprain\w*|\binjur\w*/i.test(m) || HURT.test(m.toLowerCase()));
 /** Moves for the part they want to train, from the app and fitted to them, or null. */
 export function movesFor(message: string, p: Person): string | null {
   const t = plainly(message);
-  return !t || p.hold || HURT.test(t) || p.body.sore && p.body.rules.injury.any && !p.body.rules.injury.areas.size ? null : lighter(moves(t, p), p);
+  return !t || p.hold || p.pain || HURT.test(t) || p.body.sore && p.body.rules.injury.any && !p.body.rules.injury.areas.size ? null : p.light ? lighter(moves(t, p) ?? '') || null : moves(t, p);
 }
 export const REAL_LIFE_IDS = ENTRIES.map((e) => e.id);
+/** Every answer of someone, for the test that reads them all. */
+export const everyAnswer = (p: Person) => ENTRIES.filter((x) => !(p.light && NOT_LIGHT.test(x.id))).map((x) => ({ id: x.id, text: finished(x, '', p) }));
+/** Which answer a message gets, for reading the hits over many questions. */
+export const idOf = (message: string, p: Person) => { const t = plainly(message); return !t || HURT.test(t) ? null : ENTRIES.find((x) => (!p.hold || x.always) && x.ask(t, p))?.id ?? null; };
