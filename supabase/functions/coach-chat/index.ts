@@ -30,7 +30,7 @@ import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
 import { goalsAnswer, againAnswer, dayGaps, foodToday, withPlannedMeal, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
-import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { LOCKED_BY_CHAT, lockFlags, asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -289,7 +289,21 @@ async function confirmPlanChange(ctx: { supabase: Db; supabaseAdmin: Db; userCla
 
 /** The fixed reply to an urgent message (red-flags.ts), saved like any other turn when that works. It is always
  * shown: when it cannot be saved it goes out as the error text, which every app version displays. */
-async function urgentTurn(ctx: { supabase: Db }, body: { message?: unknown; threadId?: unknown; editFrom?: unknown; clientMsgId?: unknown }, reply: string, counted = false): Promise<Response> {
+/** Chest pain, fainting or breathlessness told in chat locks the sessions like the same answer on the health screen. A failed write
+ * never holds back the emergency reply; it only leaves out the line that says so. */
+async function lockSessions(ctx: { supabase: Db; userClaims?: { id?: string } }, message: string): Promise<boolean> {
+  const add = lockFlags(message), uid = ctx.userClaims?.id;
+  if (!add.length || !uid) return false;
+  try {
+    const now = await ctx.supabase.from('profiles').select('health_flags').eq('id', uid).maybeSingle();
+    if (now.error || !now.data) return false;
+    const flags = [...new Set([...((now.data.health_flags as string[] | null) ?? []), ...add])];
+    const { error } = await ctx.supabase.from('profiles').update({ health_flags: flags }).eq('id', uid);
+    return !error;
+  } catch { return false; }
+}
+
+async function urgentTurn(ctx: { supabase: Db }, body: { message?: unknown; threadId?: unknown; editFrom?: unknown; clientMsgId?: unknown }, reply: string, counted = false, locked = false): Promise<Response> {
   console.log(JSON.stringify({ event: counted ? 'see_a_doctor' : 'red_flag' }));
   const message = String(body.message).trim().slice(0, MAX_CHARS);
   const title = message.replace(/\s+/g, ' ').slice(0, 60);
@@ -305,7 +319,7 @@ async function urgentTurn(ctx: { supabase: Db }, body: { message?: unknown; thre
       if (!error && row?.thread_id) {
         return Response.json({
           reply, threadId: row.thread_id, title, userMessageId: row.user_message_id, assistantMessageId: row.assistant_message_id, saved: true, staleTail: false,
-          notesSaved: true, suggestions: [], swap: null, change: null, meal: null, planChange: null, handbook: { matched: 0, cited: [], invalidCitations: 0 },
+          notesSaved: true, locked, suggestions: [], swap: null, change: null, meal: null, planChange: null, handbook: { matched: 0, cited: [], invalidCitations: 0 },
         });
       }
     }
@@ -361,7 +375,10 @@ export default {
     // Urgent warning signs come before everything that can refuse or fail: an old app, limits, a missing plan, the
     // AI being off or slow (audit 2026-12-23).
     const urgent = typeof body?.message === 'string' ? urgentReply(body.message.slice(0, MAX_CHARS), body.country) : null;
-    if (urgent) return urgentTurn(ctx as never, body, urgent);
+    if (urgent) {
+      const locked = await lockSessions(ctx as never, String(body!.message).slice(0, MAX_CHARS));
+      return urgentTurn(ctx as never, body, locked ? `${urgent}\n\n${LOCKED_BY_CHAT}` : urgent, false, locked);
+    }
     const lastSaid = parseAssess(body?.assess)?.turns.at(-1);
     const urgentLevel = lastSaid?.role === 'user' ? urgentReply(lastSaid.content, body?.country) : null;
     if (urgentLevel) return Response.json({ reply: urgentLevel, done: false, levels: null });
@@ -727,6 +744,7 @@ export default {
       firstName: String((profile.data as { display_name?: unknown } | null)?.display_name ?? '').trim().split(/\s+/)[0] || null, newChat: stored.length === 0,
       session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
       waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
+      hold: !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
       conditions: saved.conditions, badBack: injuredAreas.has('lowerBack'), injured: injuredAreas.size > 0, names: (text) => restrictedMentions(text, terms).length > 0,
       pace: gentle ? null : ((plan.data.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } } | null)?.timeline?.weightChange) ?? null,
       days: loadedCheckins?.facts.daysPerWeek ?? null, review: loadedCheckins ? (first) => monthReview(loadedCheckins.facts, ((plan.data!.plan as { timeline?: { weightChange?: { direction: string; kgPerWeek: number[] } } }).timeline?.weightChange) ?? null, isProgressTalk(message), first) : null,

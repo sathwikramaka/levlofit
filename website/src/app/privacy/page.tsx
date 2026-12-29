@@ -253,7 +253,7 @@ const sections: LegalSection[] = [
           Your account data is kept until you delete your account. When you delete it in the app, our server first deletes your progress photos and profile picture.
           If that fails, your account is not deleted, and you can try again. Once they are gone, your account is deleted, and with it the records linked to it in
           our database: your profile and answers, goals, plans, logs, food diary, saved packaged foods and recipes, measurements, chats and their summaries, Levlofit AI memory facts and notes,
-          the session changes you were offered or confirmed, reminder settings, feedback and error reports.
+          the session changes you were offered or confirmed, reminder settings, feedback and error reports. If you tell the chat about a warning sign such as chest pain or fainting, we add it to your health check, and your sessions stay locked until you say a doctor has cleared you.
           If deleting the account itself fails after the photos are gone, the photos stay deleted, everything else stays, and you can try again. Reminders
           scheduled on your phone and the app&rsquo;s offline copy of your plan are removed when you delete your account or sign out.
         </p>

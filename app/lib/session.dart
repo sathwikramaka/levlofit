@@ -425,6 +425,13 @@ final _noInjury = RegExp(r'^(no|none|nil|na|n/a|nothing|no injur(y|ies)|no pain|
   return (areas: areas, unmatched: areas.isEmpty || _otherWords.hasMatch(t));
 }
 
+/// Areas the person told the coach hurt during most sessions or in daily life ("shoulder pain (during)", checkins.ts): the coach
+/// said a doctor comes before training them again, so the moves that only touch them go too (new-user walk 2026-12-29).
+Set<BodyArea> _restAreas(String? text) => {
+  for (final part in (text ?? '').toLowerCase().split(';'))
+    if (RegExp(r'pain \((?:during|daily)\)').hasMatch(part)) ...?readInjury(part)?.areas,
+};
+
 typedef InjuryCheck = ({
   List<String> ids, // the session after setting moves aside
   List<String> setAside,
@@ -435,7 +442,7 @@ typedef InjuryCheck = ({
 
 /// Applies the injury note to a session. With no note the session is returned unchanged.
 InjuryCheck checkInjury(List<String> ids, String? injury) {
-  final note = readInjury(injury);
+  final note = readInjury(injury), rest = _restAreas(injury);
   if (note == null) return (ids: ids, setAside: const [], care: const {}, notAssessed: const [], note: null);
   final setAside = <String>[], kept = <String>[], care = <String, Set<BodyArea>>{}, notAssessed = <String>[];
   for (final id in ids) {
@@ -443,7 +450,7 @@ InjuryCheck checkInjury(List<String> ids, String? injury) {
     if (load == null) {
       kept.add(id);
       notAssessed.add(id);
-    } else if (load.$2.intersection(note.areas).isNotEmpty) {
+    } else if (load.$2.intersection(note.areas).isNotEmpty || load.$3.intersection(rest).isNotEmpty) {
       setAside.add(id);
     } else {
       kept.add(id);
@@ -743,7 +750,7 @@ double heavier(double kg, int reps, Reps r) {
 /// harder version of a bodyweight move ([harderMove]).
 String nextStep(List<SetLog> last, {Reps r = usualReps, String? harder}) {
   last = settled(last, r);
-  if (last.isEmpty) return 'First time: pick a weight you can lift ${r.lo} to ${r.hi} times with 2 to 3 reps left. Without a weight, stop with 1 to 2 reps left and log how many you did.';
+  if (last.isEmpty) return 'First time: do ${r.lo} to ${r.hi}. With a weight, pick one that leaves 2 to 3 reps. Without one, stop with 1 to 2 reps left and log how many you did.';
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
   final reps = last.map((x) => x.reps).join(', ');

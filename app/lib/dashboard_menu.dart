@@ -522,6 +522,8 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
           },
         ),
         const SizedBox(height: 14),
+        // The note from sign-up or the pain card had no way back out, so its moves stayed away for good (review 2026-12-29).
+        if (!locked && readInjury(injury) != null) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => _askHealed(context, injury!), child: const Text('My injury is better'))),
         // Also on a rest day: the first day of a new person often is one (new-user walk 2026-12-29).
         if (_canClear(data)) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => _askNormal(context, data, widget.onPlanChanged), child: const Text('My doctor allows normal training'))),
         if (s != null) ...[

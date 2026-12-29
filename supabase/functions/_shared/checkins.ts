@@ -391,7 +391,7 @@ export function triggered(all: CheckinFacts): Due[] {
 
 const HOW_WENT = /^(?:so |hey |hi |coach )*(?:how (?:did|was|were|is|has) (?:my |today's |yesterday's |the )?(?:last |latest )?(?:work-?outs?|sessions?|training)(?: (?:go|gone|been))?|(?:review|check|rate) my (?:last |latest )?(?:work-?out|session)|did i (?:do (?:well|good|ok(?:ay)?)|train (?:well|enough)))(?: today| yesterday)?(?:[,.?!]? (?:and |so )?what (?:should|do|can|must) i (?:do|change|improve)(?: (?:about it|now|next|next time|tomorrow))*)?$/;
 /** "How did my workout go, and what should I do about it?": the last session they logged, read by code, and the next step. */
-export function sessionReview(message: string, f: Pick<CheckinFacts, 'workouts' | 'today'>): string | null {
+export function sessionReview(message: string, f: Pick<CheckinFacts, 'workouts' | 'today'> & Partial<Pick<CheckinFacts, 'medicalHold' | 'pregnant'>>): string | null {
   if (message.length > 120 || !HOW_WENT.test(message.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').replace(/[?.!\s]+$/, '').trim())) return null;
   const w = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day)).at(-1), ago = w ? daysBetween(w.day, f.today) : 99;
   if (!w || ago > 14) return 'I see no session logged in the last two weeks, so there is nothing for me to judge yet.\n\nStart your next one in the **Train** tab and tick off your sets there. Then I can tell you what went well and what to change.';
@@ -403,15 +403,22 @@ export function sessionReview(message: string, f: Pick<CheckinFacts, 'workouts' 
 - **See a doctor or physiotherapist** if it is sharp, swells, gets worse or is still there in a few days.
 
 **Where does it hurt, and in which move did it start?** Tell me, and I leave that out of what I suggest.`;
+  // Nothing here pushes someone whose training stays light, or who logged pain lately.
+  if (f.medicalHold || f.pregnant || painLately(f)) return `Your session ${when} is logged${hard ? `, ${hard} out of 10` : ''}. ${hard !== null && hard >= 7 ? 'That was harder than it should be for you now.' : 'Well done.'}
+
+- **Next time:** the same, not more. Stop every set with 3 or more reps left, and on a walk or run stay slow enough to talk.
+- **Anything that hurts** stays out of the session.
+- ${f.medicalHold || f.pregnant ? '**More than this** is for your doctor to allow.' : '**Still sore or in pain?** Take a rest day, and see a doctor or physiotherapist if it stays.'}`;
+  const run = /^(?:running|hybrid|endurance|cycling|swimming)$/.test(w.goal ?? '');
   if (hard !== null && hard >= 9) return `You got through it ${when}, and it was very hard: ${hard} out of 10${/pain: mild/.test(notes) ? ', with some soreness' : ''}. One day like that is normal.
 
-- **Next time:** the same weights and reps, not more. Stop each set with 2 to 3 reps left.
+${run ? '- **Next time:** go slower, so that you can talk in full sentences.' : '- **Next time:** the same weights and reps, not more. Stop each set with 2 to 3 reps left.'}
 - **Before it:** sleep and a proper meal. Both change how hard a session feels.
 
 Hard again two or three times in a row? Tell me, and I make your plan lighter. **How did you sleep the night before?**`;
   return `Good work ${when}${hard ? `: you rated it ${hard} out of 10` : ': the session is logged'}${/pain: mild/.test(notes) ? '. Some soreness after it is normal' : ''}.
 
-- **Next time:** try for one more rep in each set. At the top of your reps in every set, go a little heavier or to the harder version.
+${run ? '- **Next time:** follow the plan as it is. It adds distance step by step, so do not add your own.' : '- **Next time:** try for one more rep in each set. At the top of your reps in every set, go a little heavier or to the harder version.'}
 - **Until then:** eat your planned meals and sleep. That is when you get stronger.${hard ? '' : '\n- **After each session** tell me how hard it was. Then I know when to push and when to wait.'}`;
 }
 
@@ -1008,7 +1015,10 @@ export function applyAnswers(
         const line = `${area} pain${typeof a.when === 'string' ? ` (${String(a.when).replace('_', ' ')})` : ''}`;
         if (!prev.toLowerCase().includes(area)) e.profile.injuries = (prev ? `${prev}; ${line}` : line).slice(0, 300);
       }
-      e.note = 'Noted. Please see a doctor or physiotherapist about it before you train that area again.';
+      // The app leaves every move that loads the area out while the note says so (readInjury in session.dart).
+      e.note = a.when === 'during' || a.when === 'daily'
+        ? `Noted. Please see a doctor or physiotherapist about it before you train that area again.${area ? ' Until then I leave its moves out. When it is better, tap My injury is better on the Train tab.' : ''}`
+        : 'Noted. Leave out the move that hurts, and see a doctor or physiotherapist if it is still there in a few days.';
       break;
     }
     case 'low_recovery': {

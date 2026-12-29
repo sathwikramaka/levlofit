@@ -1910,7 +1910,8 @@ Future<void> _sendFeedback(BuildContext context) async {
 const _dataUse = [
   ('What we keep', 'Your sign-up answers (age, height, weight, goals, diet, health check), your plans, the workouts, sets, water, habits, '
       'measurements, food diary and recipes you log, your progress photos, your chats with Levlofit AI (with a short summary of a long chat\'s '
-      'older messages), the session changes Levlofit AI offered or you confirmed, and feedback you send.'),
+      'older messages), the session changes Levlofit AI offered or you confirmed, and feedback you send. If you tell the chat about a warning sign such as chest '
+      'pain or fainting, we add it to your health check, and your sessions stay locked until you say a doctor has cleared you.'),
   ('Why we keep it', 'Only to run the app for you: to build your plan, show your progress, send the reminders you switch on, and let '
       'Levlofit AI answer about you, not in general.'),
   ('Who can see it', 'No other user: your data is locked to your account by the database itself. The Levlofit team reads the feedback '

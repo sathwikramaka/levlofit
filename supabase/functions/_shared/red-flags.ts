@@ -339,6 +339,18 @@ export function shakyReply(message: string, conditions: string[], country?: unkn
   return `${low ? `**${low} is too low.** Do not train now, and sit down. Was that reading just now? Go straight to step 2.` : '**Stop training now and sit down.** With diabetes, feeling shaky, dizzy or confused can mean that your blood sugar is too low.'}\n\n1. **Check your blood sugar** if you can.\n2. **If it is low, or you cannot check it,** take something sugary right away, such as a small glass of fruit juice or a normal soft drink. No diet drink: it has no sugar.\n3. **Check again after 10 to 15 minutes.** Still low? Take the same again.\n4. **When you feel better,** eat something that lasts, such as a sandwich or your next meal.\n\n**If you become confused, very drowsy or faint, someone must ${callNow(helpFor(country))} at once, and give you nothing to eat or drink while you are not awake.\n\nDo not go on with the session today. Tell your doctor about it before you train again, because your medicine, food or training may need a change.\n\n*Source: NHS, low blood sugar.*`;
 }
 
+const SIGN_FLAG: Record<string, string> = {
+  'chest pain or pressure': 'chest_pain', 'a possible heart attack or stroke': 'chest_pain', 'numbness in an arm or the jaw': 'chest_pain', 'pain in the arm and jaw': 'chest_pain',
+  fainting: 'dizziness', 'trouble breathing': 'breathless',
+};
+/** The health answers (profiles.health_flags) a warning sign told in chat stands for: they lock the sessions, as on the health
+ * screen (owner choice 2026-12-29). None when the message is about someone else, or long over. */
+export function lockFlags(message: string): string[] {
+  if (/\b(?:father|mother|dad|mom|mum|papa|mummy|amma|friend|wife|husband|brother|sister|uncle|aunt|son|daughter|colleague|he|she|his|her|they|someone|people|anyone)\b/i.test(message) || PAST.test(message)) return [];
+  return [...new Set(signsIn(message).flatMap((s) => SIGN_FLAG[s] ?? []))];
+}
+export const LOCKED_BY_CHAT = 'I have locked your sessions, light ones too. Once a doctor has cleared you, tap **A doctor has cleared me** on the Today tab.';
+
 /** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count.
  * [country]: the two-letter code the app reports, for the numbers. */
 export function urgentReply(message: string, country?: unknown): string | null {
@@ -349,7 +361,7 @@ export function urgentReply(message: string, country?: unknown): string | null {
   const emergency = allergic ?? (hits.length ? [
     `**Stop now and get emergency care: ${callNow(help)}, or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.`,
     `You mentioned ${hits.join(' and ')}. These can be signs of a ${hits.some((h) => /^(?:blood|an asthma|a joint|signs of heat)/.test(h)) ? 'serious problem' : 'heart, lung or brain problem'} that needs checking today, even in fit, young people.`,
-    'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise. Levlofit will not plan training around this until a doctor clears you.',
+    'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise.',
   ].join('\n\n') : null);
   const mind = SELF_HARM.test(text) ? selfHarmReply(help) : PURGING.test(text) ? purgingReply(help) : null;
   return [emergency, mind].filter(Boolean).join('\n\n') || null;

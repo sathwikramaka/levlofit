@@ -711,3 +711,23 @@ test('the food talk on Today is not pushed into every chat', () => {
   assert.doesNotMatch(coachBrief({ facts: base(), due: { kind: 'food_setup', reason: FOOD_START } }), /DUE CHECK-IN/);
   assert.match(coachBrief({ facts: base(), due: { kind: 'level_test', reason: 'No quick test yet.' } }), /DUE CHECK-IN/);
 });
+
+test('the session review never pushes someone on light training, pregnant or in pain, and a run gets a run\'s advice', async () => {
+  const { sessionReview } = await import('./checkins.ts'), today = '2026-12-29', ask = 'how did my workout go';
+  const w = (rpe: number, over: object = {}) => ({ day: today, goal: 'strength', rpe, notes: null, ...over });
+  for (const f of [{ medicalHold: true }, { pregnant: true }]) for (const rpe of [5, 7, 10]) {
+    const a = sessionReview(ask, { today, workouts: [w(rpe)], ...f })!;
+    assert.match(a, /the same, not more[^]*for your doctor to allow/);
+    assert.doesNotMatch(a, /one more rep|heavier/);
+  }
+  assert.doesNotMatch(sessionReview(ask, { today, workouts: [w(6), w(7, { day: '2026-12-26', notes: 'pain: stopped' })] })!, /one more rep|heavier/);
+  assert.match(sessionReview(ask, { today, workouts: [w(6, { goal: 'running' })] })!, /do not add your own/);
+  assert.match(sessionReview(ask, { today, workouts: [w(9, { goal: 'running' })] })!, /go slower/);
+});
+
+test('the pain card says what the app then does: the area rests after pain in most sessions, one move after pain in one', () => {
+  const answer = (when: string) => applyAnswers('pain', { area: 'shoulder', when }, { injuries: null, healthFlags: [] } as any);
+  assert.match(answer('during').note!, /I leave its moves out[^]*My injury is better/);
+  assert.equal(answer('during').profile.injuries, 'shoulder pain (during)');
+  assert.doesNotMatch(answer('one_move').note!, /leave its moves out/);
+});

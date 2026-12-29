@@ -2331,6 +2331,11 @@ test('red flags: a chest pain message is answered without calling the model, and
   const body = await res.json();
   assert.match(body.reply, /^\*\*Stop now and get emergency care: call 112 in India\*\*/);
   assert.equal(calls.length, 0, 'no model call');
+  // It locks the sessions, says so, and tells the app to read again.
+  const write = ops.find((o: any) => o.table === 'profiles' && o.op === 'update');
+  assert.ok(write?.args.health_flags.includes('chest_pain'), JSON.stringify(write));
+  assert.equal(body.locked, true);
+  assert.match(body.reply, /I have locked your sessions/);
 });
 
 test('reply clean-up: internal labels go, a malformed Handbook marker is fixed, solids are in grams', async () => {
@@ -5276,4 +5281,16 @@ test('a calisthenics skill: the way there in steps, not a try today; a locked pe
   }
   assert.equal(savedAnswer('can I do a muscle up with a torn shoulder', [], them({})), null);
   assert.match(savedAnswer('I get bored of workouts after two weeks every time, how will this be different', [], them({}))!, /^It changes as you change/);
+});
+
+test('a warning sign told in chat stands for a health answer, only when it is their own and now', async () => {
+  const { lockFlags, urgentReply } = await import('../_shared/red-flags.ts');
+  assert.deepEqual(lockFlags('tightness in my chest when I climb stairs since yesterday, should I still do tomorrows workout'), ['chest_pain']);
+  assert.deepEqual(lockFlags('I fainted after squats today'), ['dizziness']);
+  assert.deepEqual(lockFlags('I cannot breathe properly'), ['breathless']);
+  for (const m of ['My father has chest pain', 'my chest is sore from bench press', 'I had chest pain two years ago', 'what is a good chest workout']) assert.deepEqual(lockFlags(m), [], m);
+  assert.doesNotMatch(urgentReply('I have chest pain')!, /will not plan training/);
+  const { skillAnswer } = await import('../_shared/no-ai.ts') as any;
+  assert.match(skillAnswer('teach me a handstand', { health: true, hold: true })!, /Not today, though/);
+  assert.doesNotMatch(skillAnswer('teach me a handstand', { health: true, hold: false })!, /Not today/); // a doctor has cleared them
 });

@@ -63,6 +63,31 @@ double? _bmi(_Data d) {
 /// Someone on a light plan whose doctor can clear them: the way up, which the plan's own words promise.
 bool _canClear(_Data d) => !_locked(d) && d.plan['medicalHold'] == true && clearable(d.profile['health_flags'] as List?, _bmi(d)).isNotEmpty;
 
+/// The injury note goes, and with it the moves it kept out. They come back at the plan's own dose.
+Future<void> _askHealed(BuildContext context, String note) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      scrollable: true,
+      title: const Text('Is it better?'),
+      content: Text('Your note says: "$note". Say yes only if it no longer hurts, in daily life and in training. The moves it kept out then come back. '
+          'Start them light, and stop if it hurts again.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Not yet')),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Yes, it is better')),
+      ],
+    ),
+  );
+  if (yes != true) return;
+  try {
+    await supabase.from('profiles').update({'injuries': null}).eq('id', supabase.auth.currentUser!.id);
+    swapsChanged.value++;
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(content: Text('Could not save that. Check your connection and try again.')));
+  }
+}
+
 /// The way up from light training. Training and food are two questions: a yes to one is not a yes to the other.
 Future<void> _askNormal(BuildContext context, _Data data, VoidCallback onChanged) async {
   final messenger = ScaffoldMessenger.of(context), navigator = Navigator.of(context, rootNavigator: true);

@@ -425,6 +425,7 @@ class _CoachScreenState extends State<CoachScreen> {
         if (coachWeekSheet != null || coachMealSheet != null) 'sheet': {'week': ?coachWeekSheet, 'meals': ?coachMealSheet},
         if (today != null) 'today': {'day': today.day, 'ids': today.ids, 'restDays': today.restDays},
       });
+      if (data['locked'] == true) swapsChanged.value++; // a warning sign told in chat locked the sessions: the tabs read again
       if (!mounted) return;
       final threadId = data['threadId'] as String;
       setState(() {

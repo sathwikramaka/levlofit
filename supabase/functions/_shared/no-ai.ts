@@ -312,6 +312,7 @@ export type Them = {
   session: boolean | null; // today has a session; null when the app sent none and it is not known
   logged: boolean | null; waterMl: number | null;
   health: boolean; // a saved condition, pregnancy or a medical hold
+  hold?: boolean; // training stays light now: not for a condition a doctor has cleared
   conditions: string[]; badBack?: boolean; injured?: boolean; // a saved back injury; any saved injury
   names: (text: string) => boolean; // the text names a food they must not eat
   pace: { direction: string; kgPerWeek: number[] } | null; // the plan's weekly weight aim
@@ -356,7 +357,7 @@ const VAGUE = /^(?:is (?:it|this|that) (?:good|ok|okay|bad|safe|healthy|fine|wor
 const SKILL_ASK = /^(?:(?:will|can|could|may|should) i (?:ever |really |still )?(?:get|do|learn|reach|achieve|start|train(?: for)?)|how (?:do|can|to|should|long (?:does it take|will it take|until|before|to))(?: i| me)?(?: to)?(?: ever)?(?: (?:get|do|learn|reach|achieve|start|train(?: for)?))?|when (?:can|will|should) i (?:get|do|learn|start|be able to do)|teach me|i (?:want|would like) to (?:learn|do|get)) (?:my first |a |an |the )?(muscle ?-?ups?|handstands?(?: push-?ups?)?|front lever|planche|pistol squats?)(?: (?:at|with) (?:\d{2,3} ?(?:kg|kgs|kilos?)|my weight))?$/;
 /** The way to a calisthenics skill (new-user walk 2026-12-29: the AI sent a beginner on light training to a band muscle-up the same
  * day). Steps: the app's own calisthenics levels and the ladders of Handbook chapter 68. */
-function skillAnswer(t: string, p: Them): string | null {
+export function skillAnswer(t: string, p: Them): string | null {
   const said = SKILL_ASK.exec(t)?.[1];
   if (!said) return null;
   const [name, steps] = /muscle/.test(said) ? ['muscle-up', ['**Now:** rows and slow lowering from the bar, until 5 to 10 strict pull-ups are easy to repeat.', '**With them:** push-ups, then dips on parallel bars. The second half of a muscle-up is a dip.', '**Then:** weighted pull-ups and dips, and only after that the turn over the bar, low and slow.']]
@@ -364,7 +365,7 @@ function skillAnswer(t: string, p: Them): string | null {
     : /planche/.test(said) ? ['planche', ['**Now:** clean push-ups and a support hold with straight arms.', '**Then:** dips, decline push-ups and archer push-ups.', '**After that:** the pseudo-planche push-up, with wrists that never hurt.']]
     : /pistol/.test(said) ? ['pistol squat', ['**Now:** slow squats and split squats, both sides the same.', '**Then:** the assisted pistol squat, holding on to something.', '**After that:** the full one, only as deep as your knee stays free of pain.']]
     : ['handstand', ['**Now:** push-ups and the pike push-up.', '**Then:** the elevated pike push-up.', '**After that:** the handstand hold against a wall, a few seconds at a time.']];
-  const wait = p.health ? '\n\n**Not today, though.** You told me about your health, so ask your doctor first whether you may train hard. Until then your plan stays as it is.' : p.injured ? '\n\n**Not while your injury is there.** This loads the joints hard, so get it healed first.' : '';
+  const wait = p.hold ?? p.health ? '\n\n**Not today, though.** You told me about your health, so ask your doctor first whether you may train hard. Until then your plan stays as it is.' : p.injured ? '\n\n**Not while your injury is there.** This loads the joints hard, so get it healed first.' : '';
   return `Yes, it is possible, and strength decides it, not only your weight. But it comes late: skip no step on the way to a ${name}.
 
 ${(steps as string[]).map((s) => `- ${s}`).join('\n')}

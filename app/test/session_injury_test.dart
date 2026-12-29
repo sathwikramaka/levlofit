@@ -199,4 +199,12 @@ void main() {
       expect(c.care['x6KpKpq'], {BodyArea.shoulder});
     });
   });
+
+  test('pain the coach said rests: the moves that only touch the area go too, until the note is gone', () {
+    const ids = ['wd4ds3s', 'I4hDWkc', '9E25EOx', 'u0cNiij', 'RKjH6Lt']; // standing row, push-up, split squat, glute bridge, side bridge
+    expect(checkInjury(ids, 'shoulder pain (during)').ids, ['9E25EOx', 'u0cNiij']);
+    expect(checkInjury(ids, 'shoulder pain (one move)').ids, ids, reason: 'one move: a care note, not the whole area');
+    expect(checkInjury(ids, 'old knee injury; shoulder pain (daily)').ids, ['9E25EOx', 'u0cNiij'], reason: 'the old knee keeps its own rule');
+    expect(checkInjury(ids, null).ids, ids);
+  });
 }
