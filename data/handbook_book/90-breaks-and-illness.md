@@ -12,12 +12,13 @@ So do not think you are back at zero. A short break costs less than you fear.
 
 ## Coming back
 > tip: Levlofit tip
-> No study gives one exact plan for coming back. These steps are careful coaching practice.
+> No study gives one exact plan for coming back. These steps are Levlofit's own rule, and the session screen fills in your weights by it.
 | Break | First week back |
-| Up to 1 week | Carry on where you left off. |
-| 2 to 4 weeks | Take about 10 to 20% less weight and one set less for each move. |
-| More than a month | Start with light weights and about half your sets. Build up over 3 to 4 weeks. |
-Expect to be sore, because the work feels new again. Do not try to make up missed sessions.
+| Up to 2 weeks | Carry on where you left off. |
+| 2 to 4 weeks | Take about 10% less weight and one set less for each move. |
+| 4 weeks to 6 months | Take about 30% less weight and one set less for each move. |
+| More than 6 months | Take about half the weight and one set less for each move. |
+After that week, do all your sets again and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions.
 
 ## A cold
 > evidence: Evidence: limited, in athletes
@@ -42,6 +43,6 @@ When you cannot do the full plan, do a small one. One or two short sessions a we
 
 ## Key takeaways
 - Muscle and strength lost in a break come back faster than you built them.
-- Start lighter than you left, and build up over days or weeks.
+- After more than 2 weeks away, start lighter than you left, and build up over weeks.
 - With a fever, chest symptoms or body aches, rest.
 - Chest pain, a racing heart or breathlessness after an illness: see a doctor first.

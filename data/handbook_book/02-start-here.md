@@ -1,12 +1,12 @@
 slug: start-here
 title: Start here: what actually matters
-summary: The five things that decide your results, how fast change really comes, and how to begin without burning out.
+summary: The five things to get right, how fast change really comes, and how to begin without burning out.
 
 ## Chapter overview
 Fitness looks complicated because there is so much advice. Results come from a short list of basics, done for a long time. Get these right before you worry about anything else.
 
 :: stats
-5 | things | decide almost all of your results | -
+5 | things | to get right before anything else | -
 150 | min a week | of moderate activity, the health minimum | {who2020}
 2 | days a week | of strength training for every adult | {who2020}
 ::

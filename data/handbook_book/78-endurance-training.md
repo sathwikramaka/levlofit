@@ -27,7 +27,7 @@ The formats below are common coaching practice, not tested prescriptions. Pick o
 | Long intervals | 4 x 4 minutes hard, 3 minutes easy between | Top-end aerobic fitness |
 | Threshold | 3 x 10 minutes at "comfortably hard", where you can say a few words | Holding a strong pace for longer |
 | Short intervals | 10 to 20 rounds of 30 seconds hard, 30 seconds easy | Aerobic fitness and speed, with less monotony |
-| Sprint intervals | 4 to 6 x 30 seconds all-out, 4 minutes easy between | Large gains for little time; very demanding |
+| Sprint intervals | 4 to 6 x 30 seconds all-out, 4 minutes easy between | Short, but very hard. Not a place to start |
 | Hills | 6 to 10 x 30 to 90 seconds uphill, walk or jog down | Leg strength and power with less impact |
 > warn: Build up first
 > Hard intervals are for people who already have a few weeks of easy training. Stop at once for chest pain, dizziness or unusual breathlessness.

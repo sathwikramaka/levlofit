@@ -67,15 +67,18 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run =
 /// The hint for one lift, from its last sets and today's notes. A long break, a very hard last session or pain
 /// replace the usual "add weight" step with a hold or a lighter start, and so does a [lighter] day (3 or more reps left).
 /// [r]: the reps the move aims for in this plan (planReps); [harder] as in [nextStep].
-String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, Reps r = usualReps, String? harder}) {
+/// [away]: days since this lift was last done. A lift that waited longer than [longBreakDays] starts lighter too, also when
+/// another session came first after the break.
+String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, Reps r = usualReps, String? harder, int? away}) {
   last = settled(last, r);
   final step = nextStep(last, r: r, harder: harder);
   if (last.isEmpty) return lighter ? 'First time: do ${r.lo} to ${r.hi} and stop with 3 or more reps left. If you use a weight, pick one that allows that.' : step;
   final kinds = {for (final a in advice) a.kind};
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';
+  if (_back(kinds, away)) kinds.add(AdviceKind.returning);
   if (kinds.contains(AdviceKind.pain)) return 'Last time: $at. Pain stopped you last session, so do not add weight; skip this move if it hurts.';
-  if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter${(kg ?? 0) > 1 ? ', at ${kgLabel(stepDown(kg!))},' : ''} and build back up.';
+  if (kinds.contains(AdviceKind.returning)) return 'Last time: $at, before your break. Start lighter${(kg ?? 0) > 1 ? ', at ${kgLabel(comeback(kg!, away))},' : ''} and build back up.';
   if (lighter) return 'Last time: $at. Lighter day: no more than that, and stop with 3 or more reps left.';
   // A step up, loaded (add the smallest weight step) or bodyweight (the next harder version), waits after a very hard session.
   if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('go heavier') || step.contains('harder version'))) {
@@ -84,16 +87,27 @@ String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, R
   return step;
 }
 
+bool _back(Set<AdviceKind> kinds, int? away) => kinds.contains(AdviceKind.returning) || (away ?? 0) > longBreakDays;
+
+/// The weight a lift restarts from after [days] away: about 10% less up to 4 weeks, 30% less up to 6 months, half after that
+/// (Handbook, "Breaks, illness and coming back"). Losses come back fast (Halonen 2024); the steps themselves are our own rule.
+double comeback(double kg, int? days) {
+  if (kg <= 1 || (days ?? 0) <= 28) return stepDown(kg);
+  final to = kg * (days! <= 182 ? 0.7 : 0.5);
+  return to < 10 ? (to < 1 ? 1 : to.floorToDouble()) : (to / 2.5).floor() * 2.5;
+}
+
 /// The numbers set [set] (0 for the first) of a lift starts from, so the screen shows what [liftHint] says: a step up when every
 /// set reached 12, a step down after a long break or when the weight was too heavy, else the same as last time. Null for a first
 /// time. [push]: false for a doctor's hold, a pregnancy or recent pain, where nothing may go up.
-SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true, Reps r = usualReps}) {
+SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true, Reps r = usualReps, int? away}) {
   last = settled(last, r);
   if (last.isEmpty) return null;
   final base = set < last.length ? last[set] : last.last, kg = base.kg ?? 0;
   if (kg <= 0) return base;
   final kinds = {for (final a in advice) a.kind};
-  if (kinds.contains(AdviceKind.returning) || tooHeavy(last, r)) return (reps: r.lo, kg: stepDown(kg));
+  if (_back(kinds, away)) return (reps: r.lo, kg: comeback(kg, away));
+  if (tooHeavy(last, r)) return (reps: r.lo, kg: stepDown(kg));
   if (push && !lighter && kinds.isEmpty && last.every((s) => s.reps >= r.hi)) return (reps: r.lo, kg: heavier(kg, last.map((s) => s.reps).reduce((a, b) => a < b ? a : b), r));
   return base;
 }

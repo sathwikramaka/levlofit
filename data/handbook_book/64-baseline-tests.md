@@ -24,7 +24,7 @@ Warm up first, and stop when your form breaks. These are practical test descript
 > If you have a joint, tendon or heart condition that a hard test could aggravate, skip that test and ask your doctor first. Stop if you feel chest pain, dizziness or unusual breathlessness. A partial baseline is still useful.
 
 ## Retesting
-Retest every 8 to 12 weeks if you want a check, at the start of a new block rather than at the end of a tiring one. This interval is practical guidance. A result that has not moved is information, not failure. Change one thing at a time.
+The short level test in the app comes back after about 12 logged sessions. Repeat the longer tests here every 8 to 12 weeks if you want a check, when you are rested. Both intervals are practical guidance. A result that has not moved is information, not failure. Change one thing at a time.
 
 ## Key takeaways
 - These tests measure how well you move your own body.

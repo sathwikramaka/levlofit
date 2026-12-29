@@ -24,7 +24,7 @@ Eating too little for too long costs muscle, energy and health. Levlofit never s
 ## Is dieting still right for you?
 | Question | If yes | If no |
 | Is your BMI below the healthy range? | Do not diet. Levlofit keeps you at maintenance and builds strength instead. | Go to the next question. |
-| Does any sign in the doctor list apply to you? | Pause the fat-loss phase and talk to a doctor. | Carry on at the planned pace and review every 2 to 3 weeks. |
+| Does any sign in the doctor list apply to you? | Pause the fat-loss phase and talk to a doctor. | Carry on at the planned pace and review every 3 weeks. |
 > warn: Getting help
 > This chapter cannot diagnose anything. Eating disorders are medical conditions that need care from a doctor or specialist.
 > If you feel overwhelmed, call Tele-MANAS on 14416, free and confidential. {telemanas2024}

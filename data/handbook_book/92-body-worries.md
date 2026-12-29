@@ -26,7 +26,7 @@ About 80 to 98 of 100 women have it after puberty. {bass2020} It is not a sign t
 They often come with quick growth: in the teenage years, in pregnancy, or when weight goes up or down fast. They are harmless and usually fade with time, but may not go away completely. There is very little evidence that creams prevent or remove them. {nhsstretch}
 
 ## Hair loss
-Losing 50 to 100 hairs a day is normal. {nhshair} Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. {nhshair} Training does not make hair fall out. If you lose clearly more than usual, let a doctor find the cause before you buy anything.
+Losing 50 to 100 hairs a day is normal. {nhshair} Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. {nhshair} Training is not on that list. If you lose clearly more than usual, let a doctor find the cause before you buy anything.
 
 ## Height
 About 80% of your height comes from your genes. {medlineheight} Bones grow longer only until the growth zones close. No exercise, stretch or powder makes an adult taller. Lifting does not make young people shorter either: [[training-answers|Training questions, answered]].

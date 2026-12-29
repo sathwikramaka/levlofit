@@ -187,7 +187,7 @@
   "partTitle": "Training",
   "volume": "Volume I · Training",
   "title": "Start here: what actually matters",
-  "summary": "The five things that decide your results, how fast change really comes, and how to begin without burning out.",
+  "summary": "The five things to get right, how fast change really comes, and how to begin without burning out.",
   "minutes": 5,
   "sources": {
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
@@ -216,7 +216,7 @@
      {
       "value": "5",
       "unit": "things",
-      "label": "decide almost all of your results",
+      "label": "to get right before anything else",
       "source": null
      },
      {
@@ -1557,7 +1557,7 @@
      },
      {
       "title": "Be patient",
-      "text": "Small muscles (calves, forearms, side shoulders) change slowest; judge over 8 to 12 weeks."
+      "text": "Muscle changes slowly, small ones like calves, forearms and side shoulders too. Judge over 8 to 12 weeks."
      }
     ]
    },
@@ -1734,7 +1734,7 @@
      ],
      [
       "Cycling",
-      "Sore knees and heavier people, because the seat carries you",
+      "Days when you want less impact, because the seat carries you",
       "Raise the seat until the knee is almost straight at the bottom"
      ],
      [
@@ -1892,7 +1892,7 @@
      "items": [
       "At easy effort, a higher share of the energy you use comes from fat. {purdom2018}",
       "Harder effort burns more energy per minute, and fat use per minute peaks at a moderate effort, not at the easiest one. {purdom2018}",
-      "Easy effort lets you go longer and recover faster."
+      "Easy effort lets you keep going for longer."
      ]
     },
     "dont": {
@@ -2165,6 +2165,7 @@
   "summary": "Nerves, gym manners, learning lifts, coming back after a break, bad days, illness and grip.",
   "minutes": 4,
   "sources": {
+   "halonen2024": "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
    "mueller2013": "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
    "hody2019": "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536"
   },
@@ -2279,7 +2280,7 @@
    },
    {
     "t": "p",
-    "text": "Strength and muscle come back faster than they took to build the first time, but your joints and tendons need a week or two to catch up."
+    "text": "Strength and muscle come back faster than they took to build the first time. {halonen2024} Still, start lighter than you left."
    },
    {
     "t": "band",
@@ -2289,25 +2290,25 @@
      {
       "from": 0,
       "to": 50,
-      "label": "Break of 6 months or more: start here and add weight each session",
+      "label": "Break of more than 6 months: about half",
       "tone": "good"
      },
      {
       "from": 50,
       "to": 70,
-      "label": "Break of 1 to 6 months",
+      "label": "Break of 4 weeks to 6 months: about 30% less",
       "tone": "good"
      },
      {
       "from": 70,
       "to": 90,
-      "label": "Break of 2 to 4 weeks",
+      "label": "Break of 2 to 4 weeks: about 10% less",
       "tone": "ok"
      },
      {
       "from": 90,
       "to": 100,
-      "label": "Break under 2 weeks: pick up where you left off",
+      "label": "Break of up to 2 weeks: pick up where you left off",
       "tone": "ok"
      }
     ],
@@ -2315,7 +2316,7 @@
    },
    {
     "t": "p",
-    "text": "These are Levlofit's starting rules, not research limits. Expect to be back near your old numbers within weeks. Beginner-style fast progress is not something you can \"waste\"; if you are weak now, you will improve fast now."
+    "text": "These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. See [[breaks-and-illness|Breaks, illness and coming back]]."
    },
    {
     "t": "h2",
@@ -2423,7 +2424,7 @@
     "items": [
      "Nerves fade with repetition; go at quiet hours with a plan.",
      "Learn lifts with videos, light weights and filming yourself.",
-     "After a break, start lighter and build back for a week or two.",
+     "After more than 2 weeks away, start lighter and build back up.",
      "One bad session means nothing; rest when you have a fever or chest symptoms.",
      "Sharp pain during a session is not soreness: stop and get it checked."
     ]
@@ -3263,7 +3264,7 @@
    },
    {
     "t": "p",
-    "text": "No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. After about 3 months, most people move to one of the plans below."
+    "text": "No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to one of the plans below."
    },
    {
     "t": "h2",
@@ -3608,7 +3609,7 @@
    },
    {
     "t": "p",
-    "text": "Expect stalls. When one lift stalls for two or three sessions, take 10% off and build back up with more reps. See [[progressive-overload|Progressive overload]] and [[plateaus|Breaking through plateaus]]."
+    "text": "Expect stalls. When one lift brings no new best in about six sessions, check sleep, food and effort first. Then take about 10% off and build back up with more reps. That is Levlofit's own rule. See [[progressive-overload|Progressive overload]] and [[plateaus|Breaking through plateaus]]."
    },
    {
     "t": "h2",
@@ -5517,7 +5518,7 @@
      [
       "Hard sets",
       "Full weekly volume",
-      "Clearly fewer. This is the main lever."
+      "At least one set fewer for each move. This is the main lever."
      ],
      [
       "Load",
@@ -5561,7 +5562,7 @@
      [
       "Barbell bench press",
       "4 sets, last repetitions hard, 80 kg",
-      "2 sets, well short of hard, 65 kg"
+      "3 sets, 3 or more repetitions left, 80 kg or less"
      ],
      [
       "Incline machine press",
@@ -5571,7 +5572,7 @@
      [
       "Cable fly",
       "3 sets",
-      "1 set, or skip"
+      "2 sets, comfortable"
      ],
      [
       "Lateral raise",
@@ -5581,13 +5582,13 @@
      [
       "Triceps pushdown",
       "3 sets",
-      "1 set, or skip"
+      "2 sets, comfortable"
      ]
     ]
    },
    {
     "t": "p",
-    "text": "Sixteen hard sets become about eight comfortable ones. Nothing should feel difficult. If the week leaves you as tired as normal, you did not reduce enough."
+    "text": "Sixteen hard sets become eleven comfortable ones. If you feel very worn out, halve them. Nothing should feel difficult. If the week leaves you as tired as normal, you did not reduce enough."
    },
    {
     "t": "h2",
@@ -6514,7 +6515,7 @@
      },
      {
       "title": "Compare to what you know",
-      "text": "A restaurant curry bowl often holds 2 to 3 home servings, with more oil."
+      "text": "A restaurant bowl is often bigger than the one you use at home, and you cannot see the oil. Count it as more than one serving."
      },
      {
       "title": "Log the closest match",
@@ -7137,7 +7138,7 @@
      [
       "Staying the same",
       "About balanced",
-      "An underrated choice. Strength can still improve at a stable weight."
+      "Steady meals and training. A good choice when you are happy with your weight."
      ],
      [
       "Muscle gain",
@@ -7459,7 +7460,7 @@
      },
      {
       "title": "Adjust by goal",
-      "text": "About 10 to 20% below maintenance to lose, 10 to 20% above to gain."
+      "text": "About 10 to 20% below maintenance to lose, about 5 to 15% above to gain. Very thin people need more: 300 to 500 kcal a day."
      },
      {
       "title": "Weigh in regularly",
@@ -7470,8 +7471,8 @@
       "text": "Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen."
      },
      {
-      "title": "Adjust after 2 to 3 weeks",
-      "text": "No change in the trend: move calories 100 to 200 a day in the direction you need."
+      "title": "Adjust after 3 weeks",
+      "text": "No change in the trend: move calories by 100 to 200 a day in the direction you need, then wait 2 weeks or more."
      },
      {
       "title": "Repeat as you change",
@@ -7613,7 +7614,7 @@
    },
    {
     "t": "p",
-    "text": "If the scale is not going up, you are not eating enough yet, whatever the plan says. Add 200 to 300 kcal a day and check again in two weeks. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]]."
+    "text": "If the scale is not going up, you are not eating enough yet, whatever the plan says. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]]."
    },
    {
     "t": "h2",
@@ -7631,7 +7632,7 @@
     "t": "list",
     "items": [
      "Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.",
-     "Change calories by 10 to 20% for your goal and adjust every 2 to 3 weeks.",
+     "Start 10 to 20% below your needs to lose or 5 to 15% above to gain. Adjust after 3 weeks without change.",
      "Bulk or cut by what you mind less; aim to lose about 0.5 to 1% of body weight a week.",
      "A bigger appetite works against weight loss about three times as hard as a slower metabolism does. {polidori2016} Steady meals matter most.",
      "Ignore body-fat scales; use weight, waist and photos."
@@ -7693,7 +7694,7 @@
    },
    {
     "t": "p",
-    "text": "Aim for a surplus of 10 to 20% above maintenance. {iraki2019} Levlofit starts at 10%."
+    "text": "Aim for a surplus of 10 to 20% above maintenance. {iraki2019} Levlofit starts at 10%, or 5% at the easy pace and 15% at the hard one."
    },
    {
     "t": "note",
@@ -7731,7 +7732,7 @@
      "**Add a meal.** Milk and a banana, or curd and poha, between meals.",
      "**Use dense foods.** Peanuts, a little ghee on roti, paneer, dry fruits.",
      "**Drink some calories.** Milk, lassi or a banana shake.",
-     "**Weigh weekly.** Levlofit rule: if the trend is off pace for 3 weeks, adjust by 150 to 200 kcal a day."
+     "**Weigh weekly.** Levlofit rule: if the trend is off pace for 3 weeks, adjust by 100 to 200 kcal a day."
     ]
    },
    {
@@ -7747,7 +7748,7 @@
     "rows": [
      [
       "Small surplus, weight up slowly",
-      "Eating everything in sight"
+      "A big surplus"
      ],
      [
       "Hard training 3 to 5 days a week",
@@ -7871,7 +7872,7 @@
      [
       "Does any sign in the doctor list apply to you?",
       "Pause the fat-loss phase and talk to a doctor.",
-      "Carry on at the planned pace and review every 2 to 3 weeks."
+      "Carry on at the planned pace and review every 3 weeks."
      ]
     ]
    },
@@ -11539,7 +11540,7 @@
     "items": [
      {
       "q": "Weaker for 2 or more weeks despite good sleep and food?",
-      "yes": "Take a lighter week: half the sets, same weights.",
+      "yes": "Take a lighter week: the same moves, one set fewer for each, 3 or more reps left.",
       "no": "It is a normal bad day or week: carry on."
      },
      {
@@ -15013,7 +15014,7 @@
    },
    {
     "t": "p",
-    "text": "Retest every 8 to 12 weeks if you want a check, at the start of a new block rather than at the end of a tiring one. This interval is practical guidance. A result that has not moved is information, not failure. Change one thing at a time."
+    "text": "The short level test in the app comes back after about 12 logged sessions. Repeat the longer tests here every 8 to 12 weeks if you want a check, when you are rested. Both intervals are practical guidance. A result that has not moved is information, not failure. Change one thing at a time."
    },
    {
     "t": "h2",
@@ -15277,12 +15278,12 @@
       "Warm-up and practice sets"
      ],
      [
-      "2 to 3",
+      "1 to 3",
       "Most work sets",
       "Bar speed stays good"
      ],
      [
-      "0 to 1",
+      "0",
       "Rarely",
       "Tests, with a spotter or safety pins"
      ]
@@ -15309,7 +15310,7 @@
     "items": [
      "**Build.** Add a repetition first. When every set reaches the top of its range with clean reps, add 2.5 to 5 kg.",
      "**Lighter week when you need it.** Take one when you feel worn out or your lifts drop, not because the calendar says so. See [[deload-week|Deload week]].",
-     "**Then.** Retest every 8 to 12 weeks, or start the next block a little heavier."
+     "**Then.** Test your heaviest lifts every 8 to 12 weeks, or start the next block a little heavier."
     ]
    },
    {
@@ -16782,7 +16783,7 @@
    },
    {
     "t": "p",
-    "text": "From 65 on, Levlofit adds two balance drills to your sessions. Starting earlier does no harm."
+    "text": "From 65 on, Levlofit adds two balance drills to your sessions. You can start them earlier if you like."
    },
    {
     "t": "h2",
@@ -17158,7 +17159,7 @@
      [
       "Sprint intervals",
       "4 to 6 x 30 seconds all-out, 4 minutes easy between",
-      "Large gains for little time; very demanding"
+      "Short, but very hard. Not a place to start"
      ],
      [
       "Hills",
@@ -18708,7 +18709,7 @@
    },
    {
     "t": "p",
-    "text": "This is Levlofit guidance. Test every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind."
+    "text": "This is Levlofit guidance. The short level test in the app comes back after about 12 logged sessions. Do the full tests here every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind."
    },
    {
     "t": "note",
@@ -19440,7 +19441,7 @@
     "kind": "tip",
     "title": "Levlofit tip",
     "paras": [
-     "No study gives one exact plan for coming back. These steps are careful coaching practice."
+     "No study gives one exact plan for coming back. These steps are Levlofit's own rule, and the session screen fills in your weights by it."
     ]
    },
    {
@@ -19451,22 +19452,26 @@
     ],
     "rows": [
      [
-      "Up to 1 week",
+      "Up to 2 weeks",
       "Carry on where you left off."
      ],
      [
       "2 to 4 weeks",
-      "Take about 10 to 20% less weight and one set less for each move."
+      "Take about 10% less weight and one set less for each move."
      ],
      [
-      "More than a month",
-      "Start with light weights and about half your sets. Build up over 3 to 4 weeks."
+      "4 weeks to 6 months",
+      "Take about 30% less weight and one set less for each move."
+     ],
+     [
+      "More than 6 months",
+      "Take about half the weight and one set less for each move."
      ]
     ]
    },
    {
     "t": "p",
-    "text": "Expect to be sore, because the work feels new again. Do not try to make up missed sessions."
+    "text": "After that week, do all your sets again and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions."
    },
    {
     "t": "h2",
@@ -19549,7 +19554,7 @@
     "t": "list",
     "items": [
      "Muscle and strength lost in a break come back faster than you built them.",
-     "Start lighter than you left, and build up over days or weeks.",
+     "After more than 2 weeks away, start lighter than you left, and build up over weeks.",
      "With a fever, chest symptoms or body aches, rest.",
      "Chest pain, a racing heart or breathlessness after an illness: see a doctor first."
     ]
@@ -19793,7 +19798,7 @@
    },
    {
     "t": "p",
-    "text": "Losing 50 to 100 hairs a day is normal. {nhshair} Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. {nhshair} Training does not make hair fall out. If you lose clearly more than usual, let a doctor find the cause before you buy anything."
+    "text": "Losing 50 to 100 hairs a day is normal. {nhshair} Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. {nhshair} Training is not on that list. If you lose clearly more than usual, let a doctor find the cause before you buy anything."
    },
    {
     "t": "h2",

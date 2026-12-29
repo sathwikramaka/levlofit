@@ -38,7 +38,7 @@ One of these is noise. Several together, lasting, are a reason to reduce. If you
 The clearest point in that paper is universal agreement that **training volume should come down**, through fewer sets or repetitions. On intensity, the coaches accepted more than one approach: it could stay the same or drop. {bell2023}
 So reduce volume first. Lowering the weight while keeping every set is unlikely to be the best version.
 | What | Normal week | Lighter week |
-| Hard sets | Full weekly volume | Clearly fewer. This is the main lever. |
+| Hard sets | Full weekly volume | At least one set fewer for each move. This is the main lever. |
 | Load | Working loads | Same or lower. Pick one, so you can read the next week. |
 | Effort | Final repetitions hard | Well short of hard. |
 | Exercises | Normal | Unchanged. A lighter week is a poor time for new movements. |
@@ -46,12 +46,12 @@ So reduce volume first. Lowering the weight while keeping every set is unlikely 
 | Food and sleep | Normal | Normal. Eating less works against the purpose. |
 Here is an example of a pressing session:
 | Exercise | Normal week | Lighter week |
-| Barbell bench press | 4 sets, last repetitions hard, 80 kg | 2 sets, well short of hard, 65 kg |
+| Barbell bench press | 4 sets, last repetitions hard, 80 kg | 3 sets, 3 or more repetitions left, 80 kg or less |
 | Incline machine press | 3 sets, last repetitions hard | 2 sets, comfortable |
-| Cable fly | 3 sets | 1 set, or skip |
+| Cable fly | 3 sets | 2 sets, comfortable |
 | Lateral raise | 3 sets | 2 sets, comfortable |
-| Triceps pushdown | 3 sets | 1 set, or skip |
-Sixteen hard sets become about eight comfortable ones. Nothing should feel difficult. If the week leaves you as tired as normal, you did not reduce enough.
+| Triceps pushdown | 3 sets | 2 sets, comfortable |
+Sixteen hard sets become eleven comfortable ones. If you feel very worn out, halve them. Nothing should feel difficult. If the week leaves you as tired as normal, you did not reduce enough.
 
 ## Reduce or stop?
 A full break is right when you are ill, injured, or dealing with something that needs the time. [[recovery|Recovery]] lists the symptoms that need a clinician instead of a training change.

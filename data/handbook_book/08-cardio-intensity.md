@@ -32,7 +32,7 @@ The one you will do. For general health, no kind has to be running.
 > In long-term studies, people who walked or cycled about as much as WHO asks for had a risk of early death about 10% lower than people who did not. {kelly2014}
 | Kind | Good for | Keep in mind |
 | Brisk walking | Everyone, and rest days | Go fast enough to breathe harder |
-| Cycling | Sore knees and heavier people, because the seat carries you | Raise the seat until the knee is almost straight at the bottom |
+| Cycling | Days when you want less impact, because the seat carries you | Raise the seat until the knee is almost straight at the bottom |
 | Swimming | Little load on the joints | It loads the bones less, so lift as well |
 | Skipping rope | Little space and time | Hard on calves and shins: start with 5 rounds of 30 seconds |
 | Rowing machine | Legs, back and lungs together | Learn the order first: legs, back, arms |

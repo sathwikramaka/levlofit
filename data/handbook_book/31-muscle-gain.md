@@ -11,7 +11,7 @@ For beginners and intermediates, as a share of body weight each week: {iraki2019
 | Up to 0.25% | Slow and lean |
 | 0.25% to 0.5% | Target pace |
 | 0.5% to 1% | Faster than advised; more of it is fat |
-Aim for a surplus of 10 to 20% above maintenance. {iraki2019} Levlofit starts at 10%.
+Aim for a surplus of 10 to 20% above maintenance. {iraki2019} Levlofit starts at 10%, or 5% at the easy pace and 15% at the hard one.
 > evidence: Evidence: limited
 > These numbers are the judgement of experts, with few studies of lifters who are gaining. In trained athletes, 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference, and 1.1 kg of fat against 0.2 kg. {iraki2019}
 > A bigger surplus is all right for beginners and for people who move a lot without noticing. {iraki2019} {aragon2017}
@@ -26,11 +26,11 @@ See [[protein|Protein]] for the full picture.
 - **Add a meal.** Milk and a banana, or curd and poha, between meals.
 - **Use dense foods.** Peanuts, a little ghee on roti, paneer, dry fruits.
 - **Drink some calories.** Milk, lassi or a banana shake.
-- **Weigh weekly.** Levlofit rule: if the trend is off pace for 3 weeks, adjust by 150 to 200 kcal a day.
+- **Weigh weekly.** Levlofit rule: if the trend is off pace for 3 weeks, adjust by 100 to 200 kcal a day.
 
 ## Lean gain or dirty bulk
 | Lean gain | Dirty bulk |
-| Small surplus, weight up slowly | Eating everything in sight |
+| Small surplus, weight up slowly | A big surplus |
 | Hard training 3 to 5 days a week | Gaining over 1% a week |
 | Advanced lifters: aim for the lower end | Long fat-loss diet needed afterwards |
 

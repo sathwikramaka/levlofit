@@ -1160,3 +1160,5 @@ American College of Sports Medicine's warning signs one by one; their own paper 
 
 **Closed on 2026-12-29:** the 63 factual lines that had no source, or one that did not show the line, now have a study
 or say only what the study shows (23 new sources). No doctor or dietitian has read the book.
+
+**One rule everywhere (2026-12-29, second pass):** chapters that gave different numbers now give the one the app uses: starting again after a break, adjusting food after 3 weeks without change, a lighter week (one set fewer), when a lift counts as stalled, how often to test. Twelve lines that sounded like findings without a study were reworded, and 13 lines got a better passage from the same paper. The restart steps (10%, 30%, half) are Levlofit's own rule; the one trial of a long break (Halonen 2024) shows only that losses come back fast.

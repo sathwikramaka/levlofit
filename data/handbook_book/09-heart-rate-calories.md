@@ -25,7 +25,7 @@ Heart rate is most useful for steady cardio such as easy runs and cycling. Durin
 :: compare What it really means | What people think it means
 At easy effort, a higher share of the energy you use comes from fat. {purdom2018} | Easy cardio burns more fat in total.
 Harder effort burns more energy per minute, and fat use per minute peaks at a moderate effort, not at the easiest one. {purdom2018} | You must stay in the zone to lose fat.
-Easy effort lets you go longer and recover faster. | Hard cardio is wasted for fat loss.
+Easy effort lets you keep going for longer. | Hard cardio is wasted for fat loss.
 ::
 Fat loss depends on your energy balance over days and weeks, not on the zone of one session. Choose the cardio you can do regularly. See [[calories-body-composition|Calories and body composition]].
 

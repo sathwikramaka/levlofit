@@ -54,7 +54,7 @@ Add weight | Every session: 1.25 kg on upper-body lifts, 2.5 kg on squat and dea
 Reset | Fewer than 15 reps across the 3 sets: take 10% off next time and beat your old rep numbers on the way back up.
 Cardio | One easy session (brisk walk, cycle, 15 to 30 minutes) and one hard session (intervals) a week.
 ::
-No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. After about 3 months, most people move to one of the plans below.
+No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to one of the plans below.
 
 ## Tiered progression, in numbers
 Each day has three tiers: a heavy main lift (tier 1), a second main lift done lighter for more reps (tier 2), and an accessory (tier 3). When you cannot finish all the reps, you keep the weight and move to the next stage, which spreads the same work into more, smaller sets.
@@ -126,7 +126,7 @@ More reps | Same weight, one or two more reps. Counts as real progress.
 More sets | An extra set for a muscle that is lagging, when recovery allows.
 Better technique | Deeper, slower, steadier reps with the same weight.
 ::
-Expect stalls. When one lift stalls for two or three sessions, take 10% off and build back up with more reps. See [[progressive-overload|Progressive overload]] and [[plateaus|Breaking through plateaus]].
+Expect stalls. When one lift brings no new best in about six sessions, check sleep, food and effort first. Then take about 10% off and build back up with more reps. That is Levlofit's own rule. See [[progressive-overload|Progressive overload]] and [[plateaus|Breaking through plateaus]].
 
 ## Rep ranges
 :: scale What different rep ranges are best at | {schoenfeld2017l}

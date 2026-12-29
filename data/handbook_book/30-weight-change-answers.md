@@ -16,10 +16,10 @@ In a classic study, ten people who said they could not lose weight on very littl
 ## Setting your calories
 :: steps Finding the number that works for you
 Start with an estimate | Your Levlofit plan already gives one; any calculator is only a starting point.
-Adjust by goal | About 10 to 20% below maintenance to lose, 10 to 20% above to gain.
+Adjust by goal | About 10 to 20% below maintenance to lose, about 5 to 15% above to gain. Very thin people need more: 300 to 500 kcal a day.
 Weigh in regularly | Same time, same conditions: morning, after the toilet, before food.
 Read the trend | Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.
-Adjust after 2 to 3 weeks | No change in the trend: move calories 100 to 200 a day in the direction you need.
+Adjust after 3 weeks | No change in the trend: move calories by 100 to 200 a day in the direction you need, then wait 2 weeks or more.
 Repeat as you change | Your energy use falls as you lose weight and rises as you gain, so targets need updating. {polidori2016}
 ::
 See [[calories-body-composition|Calories and body composition]] and [[body-weight|Body weight tracking]].
@@ -59,14 +59,14 @@ Home body-fat scales and handheld devices use electrical impedance, which shifts
 Lifting while you lose weight protects your muscle, so more of what you lose is fat. In trials of people with extra weight, lifting with less food took off about 5 kg of fat with no sure loss of lean mass. {lopez2022} Hunger is normal in a deficit; protein, vegetables, fibre and enough sleep help. A few weeks at maintenance after 8 to 12 weeks of losing can be a rest from dieting; that is a coaching habit, not a research finding. See [[body-fat-lean|Body fat and getting lean]].
 
 ## Gaining weight: eat more than you think
-If the scale is not going up, you are not eating enough yet, whatever the plan says. Add 200 to 300 kcal a day and check again in two weeks. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]].
+If the scale is not going up, you are not eating enough yet, whatever the plan says. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]].
 
 ## Macros or calories?
 For weight, calories come first; diets with very different carbs and fat lose about the same weight when calories and protein are matched. {hall2017} For body composition, protein comes next; carbs and fat then fill the rest of your calories in whatever mix you enjoy. Keep at least some fat (about 0.6 g per kg body weight is a common floor) for health.
 
 ## Key takeaways
 - Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.
-- Change calories by 10 to 20% for your goal and adjust every 2 to 3 weeks.
+- Start 10 to 20% below your needs to lose or 5 to 15% above to gain. Adjust after 3 weeks without change.
 - Bulk or cut by what you mind less; aim to lose about 0.5 to 1% of body weight a week.
 - A bigger appetite works against weight loss about three times as hard as a slower metabolism does. {polidori2016} Steady meals matter most.
 - Ignore body-fat scales; use weight, waist and photos.

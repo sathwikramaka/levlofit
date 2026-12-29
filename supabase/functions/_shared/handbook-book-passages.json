@@ -492,7 +492,7 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "stats",
-   "text": "5 · things · decide almost all of your results. 150 · min a week · of moderate activity, the health minimum. 2 · days a week · of strength training for every adult",
+   "text": "5 · things · to get right before anything else. 150 · min a week · of moderate activity, the health minimum. 2 · days a week · of strength training for every adult",
    "sources": [
     "who2020"
    ],
@@ -3049,7 +3049,7 @@
    "chapter": "muscle-map",
    "chapterTitle": "Your muscles, mapped",
    "blockType": "steps",
-   "text": "Bringing up one muscle. Check the basics first · Are you eating enough and progressing on your main lifts? A muscle cannot grow without both.. Train it more often · Add 2 to 4 hard sets for it on one more day a week.. Add a direct move · If it only gets compound work, add an isolation move for it near the end of a session.. Try other rep ranges · Lighter sets of 15 to 30 reps or heavier sets of 6 to 8, taken close to failure.. Be patient · Small muscles (calves, forearms, side shoulders) change slowest; judge over 8 to 12 weeks.",
+   "text": "Bringing up one muscle. Check the basics first · Are you eating enough and progressing on your main lifts? A muscle cannot grow without both.. Train it more often · Add 2 to 4 hard sets for it on one more day a week.. Add a direct move · If it only gets compound work, add an isolation move for it near the end of a session.. Try other rep ranges · Lighter sets of 15 to 30 reps or heavier sets of 6 to 8, taken close to failure.. Be patient · Muscle changes slowly, small ones like calves, forearms and side shoulders too. Judge over 8 to 12 weeks.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -3362,7 +3362,7 @@
    "chapter": "cardio-intensity",
    "chapterTitle": "Easy, moderate and hard cardio",
    "blockType": "rows",
-   "text": "Kind | Good for | Keep in mind. Kind: Brisk walking; Good for: Everyone, and rest days; Keep in mind: Go fast enough to breathe harder. Kind: Cycling; Good for: Sore knees and heavier people, because the seat carries you; Keep in mind: Raise the seat until the knee is almost straight at the bottom. Kind: Swimming; Good for: Little load on the joints; Keep in mind: It loads the bones less, so lift as well. Kind: Skipping rope; Good for: Little space and time; Keep in mind: Hard on calves and shins: start with 5 rounds of 30 seconds. Kind: Rowing machine; Good for: Legs, back and lungs together; Keep in mind: Learn the order first: legs, back, arms. Kind: Stairs; Good for: No equipment at all; Keep in mind: Hold the rail when you are tired",
+   "text": "Kind | Good for | Keep in mind. Kind: Brisk walking; Good for: Everyone, and rest days; Keep in mind: Go fast enough to breathe harder. Kind: Cycling; Good for: Days when you want less impact, because the seat carries you; Keep in mind: Raise the seat until the knee is almost straight at the bottom. Kind: Swimming; Good for: Little load on the joints; Keep in mind: It loads the bones less, so lift as well. Kind: Skipping rope; Good for: Little space and time; Keep in mind: Hard on calves and shins: start with 5 rounds of 30 seconds. Kind: Rowing machine; Good for: Legs, back and lungs together; Keep in mind: Learn the order first: legs, back, arms. Kind: Stairs; Good for: No equipment at all; Keep in mind: Hold the rail when you are tired",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -3573,7 +3573,7 @@
    "chapter": "heart-rate-calories",
    "chapterTitle": "Heart rate, sweat and calories burned",
    "blockType": "compare",
-   "text": "What it really means. At easy effort, a higher share of the energy you use comes from fat.. Harder effort burns more energy per minute, and fat use per minute peaks at a moderate effort, not at the easiest one.. Easy effort lets you go longer and recover faster.. What people think it means. Easy cardio burns more fat in total.. You must stay in the zone to lose fat.. Hard cardio is wasted for fat loss.",
+   "text": "What it really means. At easy effort, a higher share of the energy you use comes from fat.. Harder effort burns more energy per minute, and fat use per minute peaks at a moderate effort, not at the easiest one.. Easy effort lets you keep going for longer.. What people think it means. Easy cardio burns more fat in total.. You must stay in the zone to lose fat.. Hard cardio is wasted for fat loss.",
    "sources": [
     "purdom2018"
    ],
@@ -4074,6 +4074,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4092,6 +4093,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4117,6 +4119,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4139,6 +4142,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4160,6 +4164,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4178,6 +4183,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4201,6 +4207,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4215,10 +4222,13 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "p",
-   "text": "Strength and muscle come back faster than they took to build the first time, but your joints and tendons need a week or two to catch up.",
-   "sources": [],
+   "text": "Strength and muscle come back faster than they took to build the first time. Still, start lighter than you left.",
+   "sources": [
+    "halonen2024"
+   ],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4233,10 +4243,11 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "band",
-   "text": "Weight to start with after a break. 0 · 50 · Break of 6 months or more: start here and add weight each session [% of your old working weight]. 50 · 70 · Break of 1 to 6 months [% of your old working weight]. 70 · 90 · Break of 2 to 4 weeks [% of your old working weight]. 90 · 100 · Break under 2 weeks: pick up where you left off [% of your old working weight]",
+   "text": "Weight to start with after a break. 0 · 50 · Break of more than 6 months: about half [% of your old working weight]. 50 · 70 · Break of 4 weeks to 6 months: about 30% less [% of your old working weight]. 70 · 90 · Break of 2 to 4 weeks: about 10% less [% of your old working weight]. 90 · 100 · Break of up to 2 weeks: pick up where you left off [% of your old working weight]",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4255,10 +4266,11 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "p",
-   "text": "These are Levlofit's starting rules, not research limits. Expect to be back near your old numbers within weeks. Beginner-style fast progress is not something you can \"waste\"; if you are weak now, you will improve fast now.",
+   "text": "These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. See Breaks, illness and coming back.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4277,6 +4289,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4295,6 +4308,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4315,6 +4329,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4335,6 +4350,7 @@
    ],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4364,6 +4380,7 @@
    ],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4382,6 +4399,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4400,6 +4418,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -4419,10 +4438,11 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "list",
-   "text": "Nerves fade with repetition; go at quiet hours with a plan.. Learn lifts with videos, light weights and filming yourself.. After a break, start lighter and build back for a week or two.. One bad session means nothing; rest when you have a fever or chest symptoms.. Sharp pain during a session is not soreness: stop and get it checked.",
+   "text": "Nerves fade with repetition; go at quiet hours with a plan.. Learn lifts with videos, light weights and filming yourself.. After more than 2 weeks away, start lighter and build back up.. One bad session means nothing; rest when you have a fever or chest symptoms.. Sharp pain during a session is not soreness: stop and get it checked.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "halonen2024",
     "mueller2013",
     "hody2019"
    ],
@@ -5987,7 +6007,7 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. After about 3 months, most people move to one of the plans below.",
+   "text": "No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to one of the plans below.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -6529,7 +6549,7 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "Expect stalls. When one lift stalls for two or three sessions, take 10% off and build back up with more reps. See Progressive overload and Breaking through plateaus.",
+   "text": "Expect stalls. When one lift brings no new best in about six sessions, check sleep, food and effort first. Then take about 10% off and build back up with more reps. That is Levlofit's own rule. See Progressive overload and Breaking through plateaus.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10222,7 +10242,7 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "rows",
-   "text": "What | Normal week | Lighter week. What: Hard sets; Normal week: Full weekly volume; Lighter week: Clearly fewer. This is the main lever.. What: Load; Normal week: Working loads; Lighter week: Same or lower. Pick one, so you can read the next week.. What: Effort; Normal week: Final repetitions hard; Lighter week: Well short of hard.. What: Exercises; Normal week: Normal; Lighter week: Unchanged. A lighter week is a poor time for new movements.. What: Schedule; Normal week: Normal; Lighter week: Usually unchanged, which keeps the habit. Fewer days also works.. What: Food and sleep; Normal week: Normal; Lighter week: Normal. Eating less works against the purpose.",
+   "text": "What | Normal week | Lighter week. What: Hard sets; Normal week: Full weekly volume; Lighter week: At least one set fewer for each move. This is the main lever.. What: Load; Normal week: Working loads; Lighter week: Same or lower. Pick one, so you can read the next week.. What: Effort; Normal week: Final repetitions hard; Lighter week: Well short of hard.. What: Exercises; Normal week: Normal; Lighter week: Unchanged. A lighter week is a poor time for new movements.. What: Schedule; Normal week: Normal; Lighter week: Usually unchanged, which keeps the habit. Fewer days also works.. What: Food and sleep; Normal week: Normal; Lighter week: Normal. Eating less works against the purpose.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10266,7 +10286,7 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "rows",
-   "text": "Exercise | Normal week | Lighter week. Exercise: Barbell bench press; Normal week: 4 sets, last repetitions hard, 80 kg; Lighter week: 2 sets, well short of hard, 65 kg. Exercise: Incline machine press; Normal week: 3 sets, last repetitions hard; Lighter week: 2 sets, comfortable. Exercise: Cable fly; Normal week: 3 sets; Lighter week: 1 set, or skip. Exercise: Lateral raise; Normal week: 3 sets; Lighter week: 2 sets, comfortable. Exercise: Triceps pushdown; Normal week: 3 sets; Lighter week: 1 set, or skip",
+   "text": "Exercise | Normal week | Lighter week. Exercise: Barbell bench press; Normal week: 4 sets, last repetitions hard, 80 kg; Lighter week: 3 sets, 3 or more repetitions left, 80 kg or less. Exercise: Incline machine press; Normal week: 3 sets, last repetitions hard; Lighter week: 2 sets, comfortable. Exercise: Cable fly; Normal week: 3 sets; Lighter week: 2 sets, comfortable. Exercise: Lateral raise; Normal week: 3 sets; Lighter week: 2 sets, comfortable. Exercise: Triceps pushdown; Normal week: 3 sets; Lighter week: 2 sets, comfortable",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10290,7 +10310,7 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "p",
-   "text": "Sixteen hard sets become about eight comfortable ones. Nothing should feel difficult. If the week leaves you as tired as normal, you did not reduce enough.",
+   "text": "Sixteen hard sets become eleven comfortable ones. If you feel very worn out, halve them. Nothing should feel difficult. If the week leaves you as tired as normal, you did not reduce enough.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -11931,7 +11951,7 @@
    "chapter": "healthy-plate",
    "chapterTitle": "The healthy plate",
    "blockType": "steps",
-   "text": "At a restaurant, a canteen or a friend's house. Use your hand · A palm of protein, a fist of rice or grains, a cupped hand of snacks, a thumb of oil or ghee.. Compare to what you know · A restaurant curry bowl often holds 2 to 3 home servings, with more oil.. Log the closest match · Pick the nearest food in the diary; close is better than skipping.. Learn from repeats · Weigh a home serving of foods you eat often once, so your eye learns.",
+   "text": "At a restaurant, a canteen or a friend's house. Use your hand · A palm of protein, a fist of rice or grains, a cupped hand of snacks, a thumb of oil or ghee.. Compare to what you know · A restaurant bowl is often bigger than the one you use at home, and you cannot see the oil. Count it as more than one serving.. Log the closest match · Pick the nearest food in the diary; close is better than skipping.. Learn from repeats · Weigh a home serving of foods you eat often once, so your eye learns.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -13109,7 +13129,7 @@
    "chapter": "calories-body-composition",
    "chapterTitle": "Calories and body composition",
    "blockType": "rows",
-   "text": "Goal | Energy position | What decides success. Goal: Fat loss; Energy position: Sustained deficit; What decides success: Enough protein and continued training, so you lose mostly fat.. Goal: Staying the same; Energy position: About balanced; What decides success: An underrated choice. Strength can still improve at a stable weight.. Goal: Muscle gain; Energy position: Small surplus; What decides success: Keep it small. A big surplus adds much more fat for little sure extra muscle. Beginners and very thin people can eat a little more.",
+   "text": "Goal | Energy position | What decides success. Goal: Fat loss; Energy position: Sustained deficit; What decides success: Enough protein and continued training, so you lose mostly fat.. Goal: Staying the same; Energy position: About balanced; What decides success: Steady meals and training. A good choice when you are happy with your weight.. Goal: Muscle gain; Energy position: Small surplus; What decides success: Keep it small. A big surplus adds much more fat for little sure extra muscle. Beginners and very thin people can eat a little more.",
    "sources": [
     "aragon2017",
     "iraki2019"
@@ -13787,7 +13807,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "steps",
-   "text": "Finding the number that works for you. Start with an estimate · Your Levlofit plan already gives one; any calculator is only a starting point.. Adjust by goal · About 10 to 20% below maintenance to lose, 10 to 20% above to gain.. Weigh in regularly · Same time, same conditions: morning, after the toilet, before food.. Read the trend · Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.. Adjust after 2 to 3 weeks · No change in the trend: move calories 100 to 200 a day in the direction you need.. Repeat as you change · Your energy use falls as you lose weight and rises as you gain, so targets need updating.",
+   "text": "Finding the number that works for you. Start with an estimate · Your Levlofit plan already gives one; any calculator is only a starting point.. Adjust by goal · About 10 to 20% below maintenance to lose, about 5 to 15% above to gain. Very thin people need more: 300 to 500 kcal a day.. Weigh in regularly · Same time, same conditions: morning, after the toilet, before food.. Read the trend · Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.. Adjust after 3 weeks · No change in the trend: move calories by 100 to 200 a day in the direction you need, then wait 2 weeks or more.. Repeat as you change · Your energy use falls as you lose weight and rises as you gain, so targets need updating.",
    "sources": [
     "polidori2016"
    ],
@@ -14136,7 +14156,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "p",
-   "text": "If the scale is not going up, you are not eating enough yet, whatever the plan says. Add 200 to 300 kcal a day and check again in two weeks. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See Gaining muscle and weight.",
+   "text": "If the scale is not going up, you are not eating enough yet, whatever the plan says. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See Gaining muscle and weight.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -14190,7 +14210,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "list",
-   "text": "Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.. Change calories by 10 to 20% for your goal and adjust every 2 to 3 weeks.. Bulk or cut by what you mind less; aim to lose about 0.5 to 1% of body weight a week.. A bigger appetite works against weight loss about three times as hard as a slower metabolism does. Steady meals matter most.. Ignore body-fat scales; use weight, waist and photos.",
+   "text": "Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.. Start 10 to 20% below your needs to lose or 5 to 15% above to gain. Adjust after 3 weeks without change.. Bulk or cut by what you mind less; aim to lose about 0.5 to 1% of body weight a week.. A bigger appetite works against weight loss about three times as hard as a slower metabolism does. Steady meals matter most.. Ignore body-fat scales; use weight, waist and photos.",
    "sources": [
     "polidori2016"
    ],
@@ -14284,7 +14304,7 @@
    "chapter": "muscle-gain",
    "chapterTitle": "Gaining muscle and weight",
    "blockType": "p",
-   "text": "Aim for a surplus of 10 to 20% above maintenance. Levlofit starts at 10%.",
+   "text": "Aim for a surplus of 10 to 20% above maintenance. Levlofit starts at 10%, or 5% at the easy pace and 15% at the hard one.",
    "sources": [
     "iraki2019"
    ],
@@ -14371,7 +14391,7 @@
    "chapter": "muscle-gain",
    "chapterTitle": "Gaining muscle and weight",
    "blockType": "list",
-   "text": "Add a meal. Milk and a banana, or curd and poha, between meals.. Use dense foods. Peanuts, a little ghee on roti, paneer, dry fruits.. Drink some calories. Milk, lassi or a banana shake.. Weigh weekly. Levlofit rule: if the trend is off pace for 3 weeks, adjust by 150 to 200 kcal a day.",
+   "text": "Add a meal. Milk and a banana, or curd and poha, between meals.. Use dense foods. Peanuts, a little ghee on roti, paneer, dry fruits.. Drink some calories. Milk, lassi or a banana shake.. Weigh weekly. Levlofit rule: if the trend is off pace for 3 weeks, adjust by 100 to 200 kcal a day.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -14393,7 +14413,7 @@
    "chapter": "muscle-gain",
    "chapterTitle": "Gaining muscle and weight",
    "blockType": "rows",
-   "text": "Lean gain | Dirty bulk. Lean gain: Small surplus, weight up slowly; Dirty bulk: Eating everything in sight. Lean gain: Hard training 3 to 5 days a week; Dirty bulk: Gaining over 1% a week. Lean gain: Advanced lifters: aim for the lower end; Dirty bulk: Long fat-loss diet needed afterwards",
+   "text": "Lean gain | Dirty bulk. Lean gain: Small surplus, weight up slowly; Dirty bulk: A big surplus. Lean gain: Hard training 3 to 5 days a week; Dirty bulk: Gaining over 1% a week. Lean gain: Advanced lifters: aim for the lower end; Dirty bulk: Long fat-loss diet needed afterwards",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -14529,7 +14549,7 @@
    "chapter": "under-eating",
    "chapterTitle": "Eating too little",
    "blockType": "rows",
-   "text": "Question | If yes | If no. Question: Is your BMI below the healthy range?; If yes: Do not diet. Levlofit keeps you at maintenance and builds strength instead.; If no: Go to the next question.. Question: Does any sign in the doctor list apply to you?; If yes: Pause the fat-loss phase and talk to a doctor.; If no: Carry on at the planned pace and review every 2 to 3 weeks.",
+   "text": "Question | If yes | If no. Question: Is your BMI below the healthy range?; If yes: Do not diet. Levlofit keeps you at maintenance and builds strength instead.; If no: Go to the next question.. Question: Does any sign in the doctor list apply to you?; If yes: Pause the fat-loss phase and talk to a doctor.; If no: Carry on at the planned pace and review every 3 weeks.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -21601,7 +21621,7 @@
    "chapter": "training-answers",
    "chapterTitle": "Training questions, answered",
    "blockType": "flow",
-   "text": "Tired and weaker for a while?. Weaker for 2 or more weeks despite good sleep and food? · Take a lighter week: half the sets, same weights. · It is a normal bad day or week: carry on.. Still weaker after the lighter week? · Check sleep, stress, illness and calories; see a doctor if you also feel unwell. · Return to your plan.",
+   "text": "Tired and weaker for a while?. Weaker for 2 or more weeks despite good sleep and food? · Take a lighter week: the same moves, one set fewer for each, 3 or more reps left. · It is a normal bad day or week: carry on.. Still weaker after the lighter week? · Check sleep, stress, illness and calories; see a doctor if you also feel unwell. · Return to your plan.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -27013,7 +27033,7 @@
    "chapter": "baseline-tests",
    "chapterTitle": "Baseline tests",
    "blockType": "p",
-   "text": "Retest every 8 to 12 weeks if you want a check, at the start of a new block rather than at the end of a tiring one. This interval is practical guidance. A result that has not moved is information, not failure. Change one thing at a time.",
+   "text": "The short level test in the app comes back after about 12 logged sessions. Repeat the longer tests here every 8 to 12 weeks if you want a check, when you are rested. Both intervals are practical guidance. A result that has not moved is information, not failure. Change one thing at a time.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -27382,7 +27402,7 @@
    "chapter": "get-stronger",
    "chapterTitle": "Getting stronger and powerlifting",
    "blockType": "rows",
-   "text": "Reps in reserve | Used for | When. Reps in reserve: 4 or more; Used for: Technique; When: Warm-up and practice sets. Reps in reserve: 2 to 3; Used for: Most work sets; When: Bar speed stays good. Reps in reserve: 0 to 1; Used for: Rarely; When: Tests, with a spotter or safety pins",
+   "text": "Reps in reserve | Used for | When. Reps in reserve: 4 or more; Used for: Technique; When: Warm-up and practice sets. Reps in reserve: 1 to 3; Used for: Most work sets; When: Bar speed stays good. Reps in reserve: 0; Used for: Rarely; When: Tests, with a spotter or safety pins",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -27449,7 +27469,7 @@
    "chapter": "get-stronger",
    "chapterTitle": "Getting stronger and powerlifting",
    "blockType": "list",
-   "text": "Build. Add a repetition first. When every set reaches the top of its range with clean reps, add 2.5 to 5 kg.. Lighter week when you need it. Take one when you feel worn out or your lifts drop, not because the calendar says so. See Deload week.. Then. Retest every 8 to 12 weeks, or start the next block a little heavier.",
+   "text": "Build. Add a repetition first. When every set reaches the top of its range with clean reps, add 2.5 to 5 kg.. Lighter week when you need it. Take one when you feel worn out or your lifts drop, not because the calendar says so. See Deload week.. Then. Test your heaviest lifts every 8 to 12 weeks, or start the next block a little heavier.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -30421,7 +30441,7 @@
    "chapter": "over-40",
    "chapterTitle": "Training after 40",
    "blockType": "p",
-   "text": "From 65 on, Levlofit adds two balance drills to your sessions. Starting earlier does no harm.",
+   "text": "From 65 on, Levlofit adds two balance drills to your sessions. You can start them earlier if you like.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -31002,7 +31022,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "rows",
-   "text": "Type | Example | What it trains. Type: Long intervals; Example: 4 x 4 minutes hard, 3 minutes easy between; What it trains: Top-end aerobic fitness. Type: Threshold; Example: 3 x 10 minutes at \"comfortably hard\", where you can say a few words; What it trains: Holding a strong pace for longer. Type: Short intervals; Example: 10 to 20 rounds of 30 seconds hard, 30 seconds easy; What it trains: Aerobic fitness and speed, with less monotony. Type: Sprint intervals; Example: 4 to 6 x 30 seconds all-out, 4 minutes easy between; What it trains: Large gains for little time; very demanding. Type: Hills; Example: 6 to 10 x 30 to 90 seconds uphill, walk or jog down; What it trains: Leg strength and power with less impact",
+   "text": "Type | Example | What it trains. Type: Long intervals; Example: 4 x 4 minutes hard, 3 minutes easy between; What it trains: Top-end aerobic fitness. Type: Threshold; Example: 3 x 10 minutes at \"comfortably hard\", where you can say a few words; What it trains: Holding a strong pace for longer. Type: Short intervals; Example: 10 to 20 rounds of 30 seconds hard, 30 seconds easy; What it trains: Aerobic fitness and speed, with less monotony. Type: Sprint intervals; Example: 4 to 6 x 30 seconds all-out, 4 minutes easy between; What it trains: Short, but very hard. Not a place to start. Type: Hills; Example: 6 to 10 x 30 to 90 seconds uphill, walk or jog down; What it trains: Leg strength and power with less impact",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -33753,7 +33773,7 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "p",
-   "text": "This is Levlofit guidance. Test every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.",
+   "text": "This is Levlofit guidance. The short level test in the app comes back after about 12 logged sessions. Do the full tests here every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -35293,7 +35313,7 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "note",
-   "text": "Levlofit tip. No study gives one exact plan for coming back. These steps are careful coaching practice.",
+   "text": "Levlofit tip. No study gives one exact plan for coming back. These steps are Levlofit's own rule, and the session screen fills in your weights by it.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -35312,7 +35332,7 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "rows",
-   "text": "Break | First week back. Break: Up to 1 week; First week back: Carry on where you left off.. Break: 2 to 4 weeks; First week back: Take about 10 to 20% less weight and one set less for each move.. Break: More than a month; First week back: Start with light weights and about half your sets. Build up over 3 to 4 weeks.",
+   "text": "Break | First week back. Break: Up to 2 weeks; First week back: Carry on where you left off.. Break: 2 to 4 weeks; First week back: Take about 10% less weight and one set less for each move.. Break: 4 weeks to 6 months; First week back: Take about 30% less weight and one set less for each move.. Break: More than 6 months; First week back: Take about half the weight and one set less for each move.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -35325,7 +35345,8 @@
     "breaks-and-illness:b07:head",
     "breaks-and-illness:b07:rows[0]",
     "breaks-and-illness:b07:rows[1]",
-    "breaks-and-illness:b07:rows[2]"
+    "breaks-and-illness:b07:rows[2]",
+    "breaks-and-illness:b07:rows[3]"
    ]
   },
   {
@@ -35333,7 +35354,7 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "p",
-   "text": "Expect to be sore, because the work feels new again. Do not try to make up missed sessions.",
+   "text": "After that week, do all your sets again and add weight when every set reaches the top of its repetitions. Expect to be sore, because the work feels new again. Do not try to make up missed sessions.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -35485,7 +35506,7 @@
    "chapter": "breaks-and-illness",
    "chapterTitle": "Breaks, illness and coming back",
    "blockType": "list",
-   "text": "Muscle and strength lost in a break come back faster than you built them.. Start lighter than you left, and build up over days or weeks.. With a fever, chest symptoms or body aches, rest.. Chest pain, a racing heart or breathlessness after an illness: see a doctor first.",
+   "text": "Muscle and strength lost in a break come back faster than you built them.. After more than 2 weeks away, start lighter than you left, and build up over weeks.. With a fever, chest symptoms or body aches, rest.. Chest pain, a racing heart or breathlessness after an illness: see a doctor first.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -36018,7 +36039,7 @@
    "chapter": "body-worries",
    "chapterTitle": "Body worries, answered honestly",
    "blockType": "p",
-   "text": "Losing 50 to 100 hairs a day is normal. Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. Training does not make hair fall out. If you lose clearly more than usual, let a doctor find the cause before you buy anything.",
+   "text": "Losing 50 to 100 hairs a day is normal. Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. Training is not on that list. If you lose clearly more than usual, let a doctor find the cause before you buy anything.",
    "sources": [
     "nhshair"
    ],

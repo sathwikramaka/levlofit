@@ -50,7 +50,7 @@ Check the basics first | Are you eating enough and progressing on your main lift
 Train it more often | Add 2 to 4 hard sets for it on one more day a week.
 Add a direct move | If it only gets compound work, add an isolation move for it near the end of a session.
 Try other rep ranges | Lighter sets of 15 to 30 reps or heavier sets of 6 to 8, taken close to failure.
-Be patient | Small muscles (calves, forearms, side shoulders) change slowest; judge over 8 to 12 weeks.
+Be patient | Muscle changes slowly, small ones like calves, forearms and side shoulders too. Judge over 8 to 12 weeks.
 ::
 Occasionally the fix is less work, not more, when recovery is the problem; that is the less common case.
 

@@ -53,7 +53,7 @@ Keeping weight off is harder than losing it, so a diet you plan to "come off" is
 ## Estimating food you did not make
 :: steps At a restaurant, a canteen or a friend's house
 Use your hand | A palm of protein, a fist of rice or grains, a cupped hand of snacks, a thumb of oil or ghee.
-Compare to what you know | A restaurant curry bowl often holds 2 to 3 home servings, with more oil.
+Compare to what you know | A restaurant bowl is often bigger than the one you use at home, and you cannot see the oil. Count it as more than one serving.
 Log the closest match | Pick the nearest food in the diary; close is better than skipping.
 Learn from repeats | Weigh a home serving of foods you eat often once, so your eye learns.
 ::

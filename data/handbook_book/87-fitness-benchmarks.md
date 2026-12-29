@@ -6,7 +6,7 @@ summary: One test for each fitness quality, coaching targets for an all-round ad
 A good coach tests before planning and retests to see what is working. [[baseline-tests|Baseline tests]] gives six simple tests to start with. This chapter widens them to one test for each fitness quality, adds targets to aim for, and covers the tests used for older adults.
 
 ## Testing well
-This is Levlofit guidance. Test every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.
+This is Levlofit guidance. The short level test in the app comes back after about 12 logged sessions. Do the full tests here every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.
 > warn: Hard tests are maximal efforts
 > Skip any test that a joint, tendon or heart condition makes unwise, and ask your doctor first. Stop at once if you feel chest pain, dizziness or unusual breathlessness.
 > If you are new to lifting, skip the heavy lift tests in your first months, and never test them alone.

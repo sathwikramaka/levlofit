@@ -89,5 +89,14 @@ void main() {
       }
       expect(liftHint(const [(reps: 12, kg: null)], sessionAdvice([s(30)], today)), contains('bodyweight'));
     });
+
+    test('a longer break restarts lighter: about 10%, then 30%, then half; a lift that sat out the break too', () {
+      const last = [(reps: 12, kg: 60.0), (reps: 12, kg: 60.0)];
+      expect([14, 15, 28, 29, 182, 183, 400].map((d) => startSet(last, 0, const [], away: d)!.kg), [62.5, 52.5, 52.5, 40, 40, 30, 30]);
+      expect(liftHint(last, const [], away: 60), allOf(contains('at 40 kg'), isNot(contains('smallest weight step'))));
+      expect(comeback(8, 60), 5);
+      expect(comeback(1, 400), 1);
+      expect(kinds(sessionAdvice([s(200)], today)), {AdviceKind.returning});
+    });
   });
 }

@@ -25,8 +25,8 @@ In practice, rest long enough that your next heavy set is a good one. That is of
 This is a Levlofit rule, using the reps in reserve scale. {zourdos2016}
 | Reps in reserve | Used for | When |
 | 4 or more | Technique | Warm-up and practice sets |
-| 2 to 3 | Most work sets | Bar speed stays good |
-| 0 to 1 | Rarely | Tests, with a spotter or safety pins |
+| 1 to 3 | Most work sets | Bar speed stays good |
+| 0 | Rarely | Tests, with a spotter or safety pins |
 In Levlofit's Powerlifting style, most work sets are 3 to 6 repetitions with 1 to 3 left.
 > warn: Not alone under a heavy bar
 > Do not lift close to your limit without a spotter or safety pins, above all on the bench press and squat.
@@ -34,7 +34,7 @@ In Levlofit's Powerlifting style, most work sets are 3 to 6 repetitions with 1 t
 ## A strength block
 - **Build.** Add a repetition first. When every set reaches the top of its range with clean reps, add 2.5 to 5 kg.
 - **Lighter week when you need it.** Take one when you feel worn out or your lifts drop, not because the calendar says so. See [[deload-week|Deload week]].
-- **Then.** Retest every 8 to 12 weeks, or start the next block a little heavier.
+- **Then.** Test your heaviest lifts every 8 to 12 weeks, or start the next block a little heavier.
 > warn: Powerlifting meets
 > Powerlifting meets need a coach for technique and peaking. Levlofit first builds a base, then trains the three lifts from Level 2.
 

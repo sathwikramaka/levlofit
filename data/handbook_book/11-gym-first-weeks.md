@@ -36,14 +36,14 @@ Get help when stuck | A coach for one session is worth it if a lift hurts or sta
 See [[technique|Learning a lift]].
 
 ## Coming back after a break
-Strength and muscle come back faster than they took to build the first time, but your joints and tendons need a week or two to catch up.
+Strength and muscle come back faster than they took to build the first time. {halonen2024} Still, start lighter than you left.
 :: band Weight to start with after a break | % of your old working weight | -
-0 | 50 | Break of 6 months or more: start here and add weight each session | good
-50 | 70 | Break of 1 to 6 months | good
-70 | 90 | Break of 2 to 4 weeks | ok
-90 | 100 | Break under 2 weeks: pick up where you left off | ok
+0 | 50 | Break of more than 6 months: about half | good
+50 | 70 | Break of 4 weeks to 6 months: about 30% less | good
+70 | 90 | Break of 2 to 4 weeks: about 10% less | ok
+90 | 100 | Break of up to 2 weeks: pick up where you left off | ok
 ::
-These are Levlofit's starting rules, not research limits. Expect to be back near your old numbers within weeks. Beginner-style fast progress is not something you can "waste"; if you are weak now, you will improve fast now.
+These are Levlofit's own starting rules, not research limits. The session screen uses the same steps when it fills in your first weight. See [[breaks-and-illness|Breaks, illness and coming back]].
 
 ## Bad days happen
 One weak session means little: poor sleep, a heavy or empty stomach, stress, dehydration or simply a bad day. Everyone has them, from beginners to elite lifters. Log it, go home, and come back for the next planned session. Look for a cause only when sessions are poor for two weeks or more. See [[plateaus|Breaking through plateaus]].
@@ -77,6 +77,6 @@ Train grip directly | Dead hangs, farmer's carries and heavy holds, once or twic
 ## Key takeaways
 - Nerves fade with repetition; go at quiet hours with a plan.
 - Learn lifts with videos, light weights and filming yourself.
-- After a break, start lighter and build back for a week or two.
+- After more than 2 weeks away, start lighter and build back up.
 - One bad session means nothing; rest when you have a fever or chest symptoms.
 - Sharp pain during a session is not soreness: stop and get it checked.

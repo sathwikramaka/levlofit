@@ -684,7 +684,7 @@ int sessionMinutesSpent(DateTime opened, DateTime finished) => (finished.differe
 
 /// Set rows newest day first, split into today's sets and each lift's most recent earlier session. A set number logged
 /// twice today keeps its latest entry.
-({Map<String, List<SetLog>> last, Map<String, List<SetLog>> today, Map<String, List<SetLog>> earlier}) splitSetLogs(List<Map<String, dynamic>> rows, String today) {
+({Map<String, List<SetLog>> last, Map<String, List<SetLog>> today, Map<String, List<SetLog>> earlier, Map<String, String> on}) splitSetLogs(List<Map<String, dynamic>> rows, String today) {
   final last = <String, List<SetLog>>{};
   final earlier = <String, List<SetLog>>{}; // every set before today, for personal bests
   final day = <String, String>{};
@@ -701,7 +701,7 @@ int sessionMinutesSpent(DateTime opened, DateTime finished) => (finished.differe
     day.putIfAbsent(id, () => on);
     if (day[id] == on) (last[id] ??= []).add(log);
   }
-  return (last: last, earlier: earlier, today: {for (final e in now.entries) e.key: (e.value.keys.toList()..sort()).map((k) => e.value[k]!).toList()});
+  return (last: last, earlier: earlier, on: day, today: {for (final e in now.entries) e.key: (e.value.keys.toList()..sort()).map((k) => e.value[k]!).toList()});
 }
 
 /// A new personal best for this lift, or null: the heaviest weight ever, or the most repetitions ever at a weight
@@ -1381,6 +1381,7 @@ class _SessionScreenState extends State<SessionScreen> {
   final _ticked = <String, int>{};
   final _today = <String, List<SetLog>>{}; // sets logged in this session, by move
   Map<String, List<SetLog>> _last = {}; // the previous session's sets, by move
+  Map<String, String> _on = {}; // the day of those sets, by move
   bool _noHistory = true; // not read yet, or it could not be: nothing may say "First time"
   Map<String, List<SetLog>> _earlier = {}; // every set before today, by move (the last 300 rows)
   final Map<String, Set<int>> _bests = {}; // today's sets that were personal bests, by move
@@ -1424,14 +1425,12 @@ class _SessionScreenState extends State<SessionScreen> {
   /// simply shows none.
   Future<void> _loadAdvice() async {
     try {
-      final from = DateTime.now().subtract(const Duration(days: 120)).toIso8601String().substring(0, 10);
       final rows = await supabase
           .from('workout_logs')
           .select('performed_on, rpe, notes')
           .eq('user_id', supabase.auth.currentUser!.id)
-          .gte('performed_on', from)
           .order('performed_on', ascending: false)
-          .limit(200);
+          .limit(10); // the newest, however long ago: after half a year away the coach must still know there was a break
       final history = [
         for (final r in rows)
           (day: DateTime.parse(r['performed_on'] as String), rpe: r['rpe'] as int?, pain: painFromNotes(r['notes'] as String?)),
@@ -1471,6 +1470,7 @@ class _SessionScreenState extends State<SessionScreen> {
       if (mounted) {
         setState(() {
           _last = split.last;
+          _on = split.on;
           _earlier = split.earlier;
           _tickToday(split.today, before);
           _noHistory = false;
@@ -1538,7 +1538,10 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// What the next set of [id] starts from: the numbers chosen on screen, else today's last set, else the coach's number for
   /// today ([startSet]). Null the first time a lift is done, when nobody knows the weight yet.
-  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push, r: _repsOf(id));
+  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push, r: _repsOf(id), away: _away(id));
+
+  /// Days since this move was last done, so a lift that sat out a break starts lighter whichever session it comes back in.
+  int? _away(String id) => switch (_on[id]) { null => null, final on => DateTime.now().difference(DateTime.parse(on)).inDays };
 
   /// "Set done" on the move in front: saves the numbers on screen. A first-time lift asks for them.
   Future<void> _setDone(String id) async {
@@ -1908,7 +1911,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final lift = id != null && isLift(id);
     final next = id == null ? null : _next(id);
     // No "add weight" hints while a doctor has not cleared harder training.
-    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light, r: _repsOf(id), harder: moveGuide[harderMove[id]]?.name) : null;
+    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light, r: _repsOf(id), away: _away(id), harder: moveGuide[harderMove[id]]?.name) : null;
     final finish = widget.onFinish == null || _done ? null : (_saving ? () {} : _finish);
 
     return LevelPage(

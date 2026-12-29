@@ -22,7 +22,7 @@ Only for an injury, a doctor's restriction, or no access to the training. Runnin
 ## Am I overtraining?
 Probably not. Feeling worn out for months despite rest is a sign of overtraining, which appears to be extremely rare, {kreher2012} and nobody can diagnose it from an app. Feeling flat for a week is short-term fatigue: sleep more, eat enough, and take a lighter week if it lasts. See [[deload-week|Deload week]].
 :: flow Tired and weaker for a while?
-Weaker for 2 or more weeks despite good sleep and food? | Take a lighter week: half the sets, same weights. | It is a normal bad day or week: carry on.
+Weaker for 2 or more weeks despite good sleep and food? | Take a lighter week: the same moves, one set fewer for each, 3 or more reps left. | It is a normal bad day or week: carry on.
 Still weaker after the lighter week? | Check sleep, stress, illness and calories; see a doctor if you also feel unwell. | Return to your plan.
 ::
 
