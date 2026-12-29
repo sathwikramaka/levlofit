@@ -49,7 +49,7 @@ export function faults(p: Played): string[] {
     const m = who.never.exec(flat(s));
     if (m && !denied(s, m) && !/\b(?:no|not|without|avoids?|instead of|skip|free|allerg\w*|never|don['’]t|replace\w*|alternative)\b/i.test(s) && !who.never.test(say.say)) bad(`names ${m[0]}, which they do not eat`, s);
   }
-  if (/\b(?:beef|pork)\b/i.test(text)) bad('beef or pork');
+  if (/\b(?:beef|pork)\b/i.test(text.replace(/plans no beef and no pork/i, ''))) bad('beef or pork');
 
   // a room without a stove
   const room = p.talk.room;

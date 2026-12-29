@@ -657,3 +657,22 @@ test('practice run 2026-12-29: the answer fits the question and what the log sho
   } finally { sets.data = was; }
   assert.match((await ask('rohan', 'rest', 'My bench has been stuck for 4 weeks. What do I change?')).reply, /^First look at your other lifts/);
 });
+
+test('a real coach\'s hard questions: answered in the app\'s own words, with nothing made up', async () => {
+  const talk = async (id: string) => (await play(TALKS.filter((t) => t.id === `q-r-${id}`), async () => { throw new Error("provider down"); })).map((p) => p.reply);
+  const [no, notOnce] = await talk('beef');
+  assert.match(no, /plans no beef and no pork, for anyone[^]*These fit your settings:\*\* chicken/); assert.match(notOnce, /also not for one meal/);
+  assert.match((await talk('missed'))[1], /^No\. Leave them behind/);
+  const [mess, money] = await talk('hostel');
+  assert.match(mess, /^Yes, muscle grows on mess food too[^]*Protein foods that fit you/); assert.match(money, /^I have no shop prices[^]*Protein foods that fit you/); assert.doesNotMatch(money, /₹/);
+  assert.match((await talk('memory'))[1], /^Your words were: "I train before work and I hate long workouts[^]*trains before work at 6:30/);
+  assert.match((await talk('two-goals'))[0], /Hybrid training/);
+  assert.match((await talk('why'))[1], /Our own coaching rule[^]*The research behind your training/);
+  assert.match((await talk('form'))[0], /moving onto your toes[^]*Your knee:/);
+  const [locked] = await talk('locked');
+  assert.match(locked, /see a doctor before you train/i);
+  // A vegetarian who asks for beef is not sent to chicken.
+  assert.doesNotMatch((await ask('rohan', 'rest', 'Give me a beef diet plan')).reply, /chicken|fish|egg/i);
+  // Words close to these keep their own answers.
+  assert.doesNotMatch((await ask('priya', 'rest', 'What did I eat yesterday?')).reply, /Your words were/);
+});

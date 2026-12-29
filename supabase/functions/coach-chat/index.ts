@@ -29,7 +29,7 @@ import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownW
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
-import { goalsAnswer, againAnswer, dayGaps, foodToday, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { goalsAnswer, againAnswer, dayGaps, foodToday, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -734,7 +734,7 @@ export default {
       supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
-    const kept = byPace || moment || editFrom !== null ? null : stuckFromLog(savedAnswer(message, inputs.recentUserMessages, them), loadedCheckins?.facts) ?? momentAnswer(message, { ...them, injuries: known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact), injuryNoted: injuredAreas.size > 0 || saved.injuries.some((x) => typeof x === 'string' && x.trim() !== '') });
+    const kept = byPace || moment || editFrom !== null ? null : recallAnswer(message, inputs.recentUserMessages ?? [], known.filter((f) => f.status === 'confirmed' && f.category !== 'injury').map((f) => f.fact)) ?? stuckFromLog(savedAnswer(message, inputs.recentUserMessages, them), loadedCheckins?.facts) ?? momentAnswer(message, { ...them, injuries: known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact), injuryNoted: injuredAreas.size > 0 || saved.injuries.some((x) => typeof x === 'string' && x.trim() !== '') });
     const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
     // Asked the same again, the first answer did not help: the AI's turn.
     // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.
@@ -802,7 +802,7 @@ export default {
     }
     // Every provider out (free limit reached, provider down): what the app writes itself (a day of food, today's session, a
     // swap, a move) is written as always, from an empty draft; what is left without an answer gets the Handbook below.
-    let busy = !llm.ok && HANDBOOK_ONLY_KINDS.has(llm.kind);
+    let busy = !llm.ok && (HANDBOOK_ONLY_KINDS.has(llm.kind) || isLocked); // someone with a warning sign always gets the doctor line, never only "try again"
     if (!llm.ok && !busy) {
       const status = statusForFailure(llm.kind);
       return fail(status, status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute');
@@ -879,7 +879,9 @@ export default {
       } else raw = kept;
     }
 
-    raw = bareCommands(raw);
+    // A "Why?" whose answer was taken out, and a bare refusal, are no way to talk to anyone.
+    raw = bareCommands(raw).replace(/^[*_]*Why[?:]*[*_]*[?:]*[ \t]*\n(?!\s*(?:[-*•\d|]))/gm, '');
+    if (/^\W*(?:I['’]?m |I am )?sorry,? (?:but )?I (?:can['’]?t|cannot) (?:help|assist)[^.\n]*\.?\s*$/i.test(raw)) raw = 'I cannot help with that one. I can help with your training, food, sleep and recovery. What do you want to reach with it? Then I look for a way that fits you.';
     // "Peanuts and other nuts you're allergic to", beside almonds: their settings rule out peanuts only.
     if (!restrictedMentions('almonds', terms).length) raw = raw.replace(/ (?:and|or) other (?:tree )?nuts(?= (?:that )?you)/gi, '');
     // A swap line is never shown. The first one is checked against today's session, the catalogue, equipment and
@@ -993,7 +995,7 @@ export default {
       if (simple?.kind === 'session' && /^\*\*Today's session: /m.test(raw)) raw += '\n\nIf something hurts, or you have less time today, tell me first and we change it.';
       const written = raw !== '';
       if (!written) {
-        const handbookOnly = smallTalk ? null : handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
+        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
         if (!handbookOnly) {
           const status = llm.ok ? 502 : statusForFailure(llm.kind);
           return fail(status, llm.ok ? 'Levlofit AI could not answer that properly. Try again.' : status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute', { saved: false });
@@ -1027,7 +1029,7 @@ export default {
       return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
-    if (isLocked && !smallTalk) reply = withoutSessions(reply, message);
+    if (isLocked && !smallTalk && !/see a doctor before you train/.test(reply)) reply = withoutSessions(reply, message);
     if (gentle && !smallTalk) reply = withoutTracking(reply);
     // Over the 4,000 characters a message may hold: the answer is shortened at a sentence, never the safety lines and
     // sources after it (400 spare: a shorter answer can need a safety line it carried itself before).

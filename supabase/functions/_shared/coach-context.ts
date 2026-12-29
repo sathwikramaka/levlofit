@@ -808,6 +808,15 @@ export function withoutBeef(reply: string, asked: string): string {
     .replace(new RegExp(`(?:,\\s*|\\s+(?:and|or)\\s+|/)${W}\\b`, 'gi'), '').split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !named.test(s)).join(' ')).filter((l, i, all) => l.trim() || !named.test(reply.split('\n')[i] ?? '') || all.length === 1).join('\n');
 }
 
+const BEEF = /\b(?:beef|pork|bacon|ham)\b/i;
+/** Beef and pork are planned for nobody (owner rule). The AI said only "I can't help with that" (practice run 2026-12-29). */
+export function unplannedFood(message: string, before: string[], p: { names: (text: string) => boolean; avoids: (food: string) => boolean }): string | null {
+  if (!BEEF.test(message) || message.length > 160 || !/\b(?:give|make|plan|diet|eat|have|meals?|recipe|cook|add|need|better|best|swears?|good|can i|should i|how (?:much|many))\b/i.test(message) || /\b(?:allerg\w*|ate|had|avoid|contains?|without|no (?:beef|pork))\b/i.test(message)) return null;
+  const foods = ['chicken', 'fish', 'eggs', 'curd', 'paneer', 'soya chunks', 'dal', 'chana'].filter((f) => !p.names(f) && !p.avoids(f)), list = foods.length > 1 ? `${foods.slice(0, -1).join(', ')} and ${foods.at(-1)}` : foods[0];
+  if (before.some((b) => BEEF.test(b))) return `Not here, also not for one meal. Levlofit plans no beef and no pork.\n\nYour muscles miss nothing without them. What counts is the protein of the whole day and your training, not one special food.${list ? ` Which would you like in your next meal: ${list}?` : ''}`;
+  return `Levlofit plans no beef and no pork, for anyone. You do not need them for muscle: what counts is the protein of the whole day, and other foods bring it too.${list ? `\n\n**These fit your settings:** ${list}.` : ''}\n\nAsk me "Plan my food for today", and I build the whole day around them.`;
+}
+
 /** Every food word this person must not be offered: diet type, allergies, their own exclusions, beef and pork. */
 export function restrictedTerms(diet: Json | null): string[] {
   const terms = new Set(ALWAYS);

@@ -1367,6 +1367,92 @@ Food works next to your medicine, not in place of it. Never stop or change a tab
 You can see the movement in your session: tap the exercise in the **Train** tab.`,
     source: 'Free Exercise DB, barbell squat',
   },
+  // Practice run 2026-12-29: "I have no checked source" for the most common squat fault.
+  {
+    id: 'squat-heels', need: [/\bheels?\b/, /\b(?:squats?|squatting)\b/, /\b(?:up|lift\w*|ris\w+|rais\w+|off|down|flat)\b/], words: 'heel heels squat squats squatting come comes coming came up lift lifts lifting rise rises rising raise raised leave leaves off the floor ground stay keep down flat not mistake reason fix deep bottom form can\'t cannot low',
+    not: /\b(?:pain|hurts?|shoes?|calf|calves|numb)\b/,
+    fact: 'Heels lifting in a squat: the weight goes to the toes, often from stiff ankles or going deeper than they allow. Go lighter and a little less deep, whole foot on the floor; a thin plate under the heels is a common aid.',
+    answer: `Your weight is moving onto your toes. That mostly comes from stiff ankles, or from going deeper than your ankles allow today.
+
+1. **Go lighter,** and film one set from the side.
+2. **Feel three points on the floor:** big toe, little toe and heel. Sit down between your heels, and let your knees go forward over your toes.
+3. **Stop just above the depth where the heels lift.** That depth counts. Go lower only as it gets easier.
+4. **Before you squat:** put one foot a hand's width from a wall and bring the knee to the wall, heel down, 10 slow times on each side.
+5. **Still lifting?** Put a thin weight plate under each heel, or hold a dumbbell in front of your chest.
+
+Stay with the weight at which every rep keeps the heels down, and add more only then. If it hurts, stop.`,
+    source: "Levlofit's own coaching guidance; few studies compare such cues",
+  },
+  {
+    id: 'how-sure', need: [/\b(?:sure|certain|proof|proven|evidence|know|guarantee)\b/, /\b(?:works?|working|right|this|plan|results?)\b/, /^(?:but |and )?(?:how (?:sure|certain) are you|are you sure|what (?:is|'s) the (?:proof|evidence)|is (?:this|it|my plan|the plan) (?:proven|evidence)|how do (?:you|i) know)\b/], words: 'sure certain proof proven evidence based behind know guarantee guaranteed this it plan training session program workout works work working right results result will for me these exercises', anyone: true,
+    fact: 'How sure the plan is: well shown that regular strength training with harder steps and enough protein builds muscle and strength; less sure are exact sets and speeds; level cut-offs and the choice of moves are our own coaching rule. Nobody can promise a result for one person.',
+    answer: `Sure about the main things, less sure about the details, and nobody can promise what your own body does.
+
+- **Well shown in many studies:** training each muscle regularly, making it slowly harder, and eating enough protein.
+- **Less sure:** the exact number of sets, how close to your limit to go, and how fast you improve. Studies give a range, and people differ.
+- **Our own coaching rule:** where one level ends and the next begins, and why this move and not a similar one. No study settles that.
+
+So we check it on you: log your sets and your weight. If nothing moves for three to four weeks, we change one thing.
+
+Every rule with its studies is in the **More** tab under **The research behind your training**.`,
+    source: "Levlofit's evidence page",
+  },
+  {
+    id: 'why-moves', need: [/^(?:but )?why\b/, /\b(?:these|this|those|my)\b/, /\b(?:exercises?|moves?|work-?outs?|session)\b/], words: 'exercise exercises move moves workout workouts session these this those my today others other not and me picked choose chosen chose', anyone: true,
+    not: /\b(?:pain|hurts?|long|short|hard|easy|tired|sore|late|same|every)\b/,
+    fact: 'Why these moves: each week covers squat, hinge, push, pull and trunk, then smaller moves for the goal; picked by level, equipment and injuries. Studies do not show one best move for a muscle; the pick is our own rule.',
+    answer: `Your week has to train the whole body, and each session takes its share of that.
+
+- **The big moves come first:** a squat, a hip bend such as a deadlift, a push and a pull. They train the most muscle in the time you have.
+- **Then smaller ones** for the muscles your goal needs more of.
+- **Your answers decide the rest:** your level, the equipment you have, how long you want to train, and any injury you told me about.
+
+No study shows that one exercise is the best for a muscle. What counts is that you do the move well, reach enough hard sets, and make it slowly harder. So the exact pick is our own coaching rule.
+
+You dislike one, or it does not feel right? Tell me which, and I look for one that trains the same muscles.`,
+    source: "American College of Sports Medicine, 2026; Levlofit's own coaching guidance",
+  },
+  {
+    id: 'short-sessions', need: [/\b(?:hate|don'?t like|do not like|dislike|no time for|can'?t do|not a fan of)\b/, /\blong (?:work-?outs?|sessions?|training)\b/], words: 'hate don\'t dont not like dislike no time fan can\'t cant long workout workouts session sessions training train work office college suits suit before in morning mornings evening short',
+    not: /\b(?:pain|hurts?|runs?|running)\b/,
+    fact: 'Short sessions work: what counts is the hard sets over the week. 20 to 30 minutes with 3 or 4 big moves are enough to get stronger at first.',
+    answer: `Short sessions suit you, and they work. What counts is your hard sets over the week, not the length of one session.
+
+- **20 to 30 minutes** with 3 or 4 big moves are enough to get stronger, above all in your first year.
+- **Save time between sets, not in them:** go from a leg move straight to an upper-body move and rest after both.
+- **Always keep the warm-up,** even 3 minutes of it.
+- **Before work:** put your clothes and water ready in the evening. Something small to eat first is a choice, not a must.
+
+Do you want it shorter than now? Write "change my sessions to 20 minutes", and I show you the new plan before anything changes.`,
+    source: "American College of Sports Medicine, 2026; Levlofit's own coaching guidance",
+  },
+  {
+    id: 'make-up', need: [/\b(?:make up|catch up|double|add back|repeat)\b/, /\b(?:sessions?|work-?outs?|training|sets?|days?)\b/, /\b(?:missed|miss|those|them|skipped|last week|lost)\b/], words: 'make up catch double add back repeat session sessions workout workouts training sets set days day missed miss those them skipped last week lost extra next',
+    not: /\b(?:sick|ill|fever|injur\w*|pain|creatine|tablets?|protein|calories|food)\b/,
+    fact: 'Missed sessions are not made up: go on with the next planned one, a little lighter after a week off.',
+    answer: `No. Leave them behind and do only what is planned for this week.
+
+- **Extra sessions on top** make you more tired and sore, and that costs you the next ones.
+- **After a week away,** start a little lighter in the first session. Most people are back at their old weights within a session or two.
+- **It keeps happening?** Then the plan has too many days for your life. Tell me how many days you can really train, and I show you the smaller plan before anything changes.`,
+    source: "Levlofit's own coaching guidance",
+  },
+  {
+    id: 'lift-and-race', need: [/\b(?:run|running|5k|10k|race|half marathon|marathon)\b/, /\b(?:abs|six ?pack|muscles?|strength|lift\w*|gym|physique)\b/, /\b(?:both|together|same time|at once)\b/], words: 'abs six pack sixpack muscle muscles strength lift lifting gym physique run running 5k 10k race half marathon both together same time once build train training january february march april may june july august september october november december next year month',
+    not: /\b(?:pain|hurts?|injur\w*|before|after|order|first)\b/,
+    fact: 'Lifting and running together: set Hybrid training in the goals; mostly easy running, built up step by step; lift first or keep hours between. Visible abs come mostly from less body fat, so from food.',
+    answer: `Yes, you can train for both in one week. Let the plan place the runs, so that your legs get rest between them.
+
+1. **Set it in the app:** More, Your plan, **Edit goals**, and choose **Hybrid training**. Your plan is then built again with lifting and running, from the level you are at now.
+2. **Running first grows easy.** Most of it is slow enough to talk. The hard and long runs come when the easy ones feel light.
+3. **Lift first** when both fall on one day, or leave some hours between them.
+4. **Abs** are trained inside your lifting. That they show depends mostly on body fat, so on your food.
+
+A race has a date and abs do not. If your legs feel worn out as it comes closer, cut some lifting sets, not the easy runs.
+
+Until you change the plan, do not add hard runs on top of it.`,
+    source: "Schumann, Sports Medicine, 2022; Levlofit's own coaching guidance",
+  },
   {
     id: 'deadlift-how', need: [/\bdead ?lift(?:s|ing)?\b/, /\b(?:how (?:do|to|should|can)|form|technique|properly|correctly|(?:back|spine) (?:straight|flat|neutral)|(?:straight|flat|neutral) (?:back|spine))\b/], words: 'deadlift deadlifts deadlifting dead lift lifts barbell bar conventional form technique proper properly correct correctly perform keep keeping back spine straight flat neutral',
     not: /\b(?:rdls?|romanian|sumo|trap|single|many|much|often|heavy|pain|hurts?|sore|warm\w*|breath\w*|belts?|instead|replace|swap)\b/,
@@ -1713,7 +1799,7 @@ const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").r
   .replace(/^(?:but |and )?(?:(?:my|the|a|some|our|most|many) )?(?:\w+ )?(?:trainer|coach|friends?|mummy|mum|mom|mother|papa|dad|father|brother|sister|colleague|cousin|wife|husband|uncle|aunty?|people|they|someone|instagram|youtube|google|parents|roommate) (?:always |also |keeps? )?(?:says?|said|saying|told me|tells? me|thinks?|claims?|believes?)(?: that)? /, '')
   .replace(/[.,!?]*\s+(?:is (?:she|he|that|it|this|they) (?:right|true|correct)|are they right|(?:is it )?true|right|no|na|correct|or not|isn'?t it|what now|any tips|tips)\s*\?*$/, '');
 const topicsOf = (t: string) => { const all = COMMON.filter((c) => c.need.every((re) => re.test(t)) && !c.not?.test(t)); const first = (id: string, over: string) => all.some((c) => c.id === id) && all.some((c) => c.id === over);
-  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'missed-reps' && first('failure', 'missed-reps') || c.id === 'sleep' && first('short-night', 'sleep') || c.id === 'carbs-night' && first('night-eating', 'carbs-night'))); };
+  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'missed-reps' && first('failure', 'missed-reps') || /^(?:abs|mix-running|cardio-gains|cardio-order)$/.test(c.id) && first('lift-and-race', c.id) || c.id === 'sleep' && first('short-night', 'sleep') || c.id === 'carbs-night' && first('night-eating', 'carbs-night'))); };
 
 const SUGARS = 'For your blood sugar, jaggery and honey are sugar. They raise it just as white sugar does, so they are no safer choice with diabetes.\n\n- Count them as sugar, in the same way and with the same care.\n- In tea, try a little less each week until you like it without.\n- For something sweet, plain curd or a piece of whole fruit with a meal is the better habit.\n\nHow much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, always follow their advice for treating a low.';
 

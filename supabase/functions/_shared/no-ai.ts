@@ -3,7 +3,7 @@
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
 import { commonAnswer, DOCTOR_LEADS } from './common-answers.ts';
-import { isFoodTalk, plurals, SUPPLEMENTS } from './coach-context.ts';
+import { unplannedFood, isFoodTalk, plurals, SUPPLEMENTS } from './coach-context.ts';
 import { firstAim, onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
 import { glossaryAnswer } from './handbook.ts';
 import { SUPPLEMENT_SAFETY_LINE } from './red-flags.ts';
@@ -114,8 +114,13 @@ const TOP_WORDS = new Set([...CHEAP_WORDS, ...'which bring brings give gives hav
 /** "Which foods bring the most protein?", which the plan itself tells them to ask: the foods that fit them, richest first. */
 const topProtein = (message: string) => { const t = bare(message); return /\bprotein\b/.test(t) && /\b(?:foods?|sources?)\b/.test(t) && /\b(?:most|high(?:est)?|high-protein|rich(?:est)?|best|good|more|sources?)\b/.test(t) && t.split(/[\s,?.!]+/).filter(Boolean).every((w) => TOP_WORDS.has(w)); };
 const SKIP_SHAKE = /^(?:(?:what (?:if|happens if|happens when)|can|is it ok(?:ay)?(?: if| to)?) )(?:i )?(?:skip|leave out|miss|do not take|don't take|stop)(?: taking)? (?:the |my |a )?(?:protein |whey )?(?:shakes?|whey|powder)(?: today| sometimes| one day)?$/;
+/** "I have 50 rupees a day extra. What do I buy?": the AI made up prices, and its list was cut (practice run 2026-12-29). */
+const MONEY = /^(?:i (?:have|can spend|get|only have)|with|for)(?: (?:only|about|around|just))? (?:rs\.?|₹|inr)? ?\d{2,4} ?(?:rupees|rs\.?|₹|inr|bucks)?\b[^.?!]{0,30}[.,!]? (?:so )?what (?:do|should|can|could) i (?:buy|get|add|eat)(?: (?:for|with) (?:it|that|this|protein|muscle))*$/;
+/** "I live in a hostel. Mess gives rice, dal, sabzi and roti. How do I gain muscle on that?" */
+const MESS_MUSCLE = /\b(?:hostel|pg|mess|canteen)\b[^]*\bhow (?:do|can|should|to) (?:i )?(?:gain|build|get|grow|put on) (?:more |some )?(?:muscles?|weight|mass|size)\b/;
 /** The line over the protein foods that fit them, for a question the list answers. */
-export const listLead = (message: string) => (cheapProtein(message) ? CHEAP_LEAD : topProtein(message) ? 'These foods fit your settings, the most protein first.' : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
+export const listLead = (message: string) => (cheapProtein(message) || MONEY.test(bare(message)) ? CHEAP_LEAD : message.length < 200 && MESS_MUSCLE.test(message.toLowerCase()) ? MESS_LEAD : topProtein(message) ? 'These foods fit your settings, the most protein first.' : SKIP_SHAKE.test(bare(message)) ? 'You lose nothing by skipping it, as long as food brings that protein instead. The label on the tub says how many grams one scoop has. These foods can do the same job.' : null);
+const MESS_LEAD = 'Yes, muscle grows on mess food too. You need your training, enough food in all, and more protein than rice, roti and sabzi bring. So take a second helping of dal when you can, eat enough rice or roti to gain slowly, and add one of these to two of your meals.';
 const CHEAP_LEAD = 'I have no shop prices, so compare them where you buy: the pack price divided by its grams of protein. These foods fit your settings.';
 
 /** "And if I eat the same thing at night too?" after a meal the app has added up: both together (live v98). */
@@ -312,7 +317,18 @@ ${up ? 'Faster mostly adds fat, not more muscle.' : 'Faster is not better. In a 
 
 const VAGUE = /^(?:is (?:it|this|that) (?:good|ok|okay|bad|safe|healthy|fine|worth it)(?: for me)?|should i (?:take|eat|do|buy|try) (?:it|this|that)|does (?:it|this|that) work)$/;
 /** A saved answer to a whole message, or null. Words from this file only; the figures are theirs or the source's. */
+/** "What did I just tell you about my mornings?": their own words, and what they let the coach remember. */
+export function recallAnswer(message: string, before: string[], facts: string[]): string | null {
+  if (!/^(?:do you (?:still )?(?:remember|know) )?what (?:did i|have i|i)(?: just| already)? (?:tell|told|say|said|mention|mentioned|write|written|wrote)(?: (?:to )?you)?\b/.test(bare(message)) || message.length > 120) return null;
+  const about = (bare(message).split(/\babout\b/)[1]?.match(/[a-z]{4,}/g) ?? []).map((w) => w.replace(/s$/, '')), hit = (x: string) => about.some((w) => x.toLowerCase().includes(w));
+  const said = before.filter((b) => b.length < 300), told = said.find(hit) ?? said[0], kept = facts.filter((f) => !about.length || hit(f) || told === undefined || !hit(told)).slice(0, 3);
+  if (!told && !kept.length) return 'You have not told me anything in this chat yet. Tell me now, and I use it in my answers.';
+  return `${told ? `Your words were: "${told.trim()}"` : 'In this chat you have not said anything about it yet.'}${kept.length ? `\n\nAnd this I have saved about you:\n${kept.map((f) => `- ${f}`).join('\n')}` : ''}\n\nIs any of it different now? Then tell me, and I go by that.`;
+}
+
 export function savedAnswer(message: string, before: string[], p: Them): string | null {
+  const never = unplannedFood(message, before, p);
+  if (never) return never;
   const t = bare(message), raw = message.toLowerCase().replace(/[\s!.,?🙏🙂😊👍]+$/u, '').trim(), name = p.firstName ? `, ${p.firstName}` : '';
   if (/^(?:ok(?:ay)? |great |cool |nice )?(?:thanks?|thank you|thx|ty|shukriya|dhanyavaad)(?: (?:coach|bro|so much|a lot|again|buddy|for (?:your|the|all(?: the| your)?) (?:help|support)))*(?:[,.! ]+(?:you(?: are|'re)|this is|it is) (?:really |so |very )?(?:helping(?: me)?|helpful|great|the best)(?: (?:me|a lot|so much))*)?$/.test(raw)) {
     return p.session && p.logged === false ? `You're welcome${name}. Enjoy today's session, and tell me afterwards how it went.` : `You're welcome${name}. I am here when you need me.`;
