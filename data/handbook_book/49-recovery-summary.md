@@ -40,4 +40,4 @@ Pick one habit from that list, the one you would actually keep, and give it two 
 ## Before the next volume
 The next volume is about physique. It is the part of training most exposed to marketing and comparison, so take two things with you:
 - Feeling recovered and being recovered are different. Looking like progress and making progress are too.
-- Training for looks keeps some people going and not others. {teixeira2012}
+- Studies do not agree on whether training for looks keeps people going. {teixeira2012}

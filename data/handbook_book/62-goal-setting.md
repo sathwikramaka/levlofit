@@ -12,7 +12,7 @@ SMART means a goal that is clear (specific), can be measured, is possible (achie
 > evidence: Evidence: moderate
 > In ten studies of habit programmes for physical activity, those that taught people to solve problems went with better results. Planning what to do and when was among the common methods. The overall effect was small to medium. {ma2023}
 > evidence: Evidence: moderate, from two more sources
-> **Whose goal it is matters.** A review of 66 studies found again and again that people exercise more when it is their own choice. {teixeira2012}
+> **Whose goal it is matters.** A review of 66 studies found again and again that people who train by their own choice also exercise more. {teixeira2012}
 > **Choosing your own helps.** In a review of 20 studies, self-selected habits generally gave stronger habits. {smith2024}
 > tip: What this recommends
 > Write down what you will do and when. Write down what usually stops you and what you will do instead. Choose the goal yourself.
@@ -50,7 +50,7 @@ So decide now what your reduced week looks like. Then a bad week is a choice bet
 - **Treating SMART as a technique.**
 - **Putting a date on muscle gain.**
 - **Adopting someone else's goal.**
-- **Building everything on appearance.** It keeps some people going and not others. {teixeira2012}
+- **Building everything on appearance.** Studies do not agree on whether that keeps people going. {teixeira2012}
 - **Setting a target finer than your tool's error.**
 - **Writing the action but not the obstacle.**
 - **Planning a year with no interruptions.**

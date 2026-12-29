@@ -15849,7 +15849,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "note",
-   "text": "Evidence: strong for endurance, moderate for strength. The ISSN says that caffeine helps many kinds of exercise for a few hours, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent.. Dose: 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor.. Timing: most commonly about 60 minutes before exercise.. Differences between people: genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower.",
+   "text": "Evidence: strong for endurance, moderate for strength. The ISSN says that caffeine helps many kinds of exercise for a short time, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent.. Dose: 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor.. Timing: most commonly about 60 minutes before exercise.. Differences between people: genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower.",
    "sources": [
     "efsa2015",
     "issncaffeine"
@@ -20743,7 +20743,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "list",
-   "text": "Reasons that come from you are linked with continuing to train.. Valuing results helps you start. Finding training worthwhile is more linked with continuing.. Looks keep some people training and not others. Keep the goal and add a second reason.. Check sleep, stress, volume and food before blaming yourself.. Lasting low mood, training you cannot stop and thoughts of self-harm need qualified support.",
+   "text": "Reasons that come from you are linked with continuing to train.. Valuing results helps you start. Finding training worthwhile is more linked with continuing.. Studies do not agree on whether looks keep people training. Keep the goal and add a second reason.. Check sleep, stress, volume and food before blaming yourself.. Lasting low mood, training you cannot stop and thoughts of self-harm need qualified support.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22140,7 +22140,7 @@
    "chapter": "recovery-summary",
    "chapterTitle": "Recovery in brief",
    "blockType": "list",
-   "text": "Feeling recovered and being recovered are different. Looking like progress and making progress are too.. Training for looks keeps some people going and not others.",
+   "text": "Feeling recovered and being recovered are different. Looking like progress and making progress are too.. Studies do not agree on whether training for looks keeps people going.",
    "sources": [
     "teixeira2012"
    ],
@@ -24679,7 +24679,7 @@
    "chapter": "progress-photos",
    "chapterTitle": "Progress photos",
    "blockType": "rows",
-   "text": "Use | Position. Use: Deciding if your plan is working; Position: No. Your training log answers sooner, with less error.. Use: Finding a weak muscle; Position: Weak for this. Use your training history.. Use: Estimating body fat by eye; Position: No. Even tools built for this do it poorly.. Use: Motivation; Position: Be careful. Training for looks keeps some people going and not others.. Use: Comparing yourself with other people's photos; Position: No. Their lighting, pose and skeleton differ.",
+   "text": "Use | Position. Use: Deciding if your plan is working; Position: No. Your training log answers sooner, with less error.. Use: Finding a weak muscle; Position: Weak for this. Use your training history.. Use: Estimating body fat by eye; Position: No. Even tools built for this do it poorly.. Use: Motivation; Position: Be careful. Studies do not agree on whether training for looks keeps people going.. Use: Comparing yourself with other people's photos; Position: No. Their lighting, pose and skeleton differ.",
    "sources": [
     "merrigan2022",
     "teixeira2012"
@@ -26344,7 +26344,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "note",
-   "text": "Evidence: moderate, from two more sources. Whose goal it is matters. A review of 66 studies found again and again that people exercise more when it is their own choice.. Choosing your own helps. In a review of 20 studies, self-selected habits generally gave stronger habits.",
+   "text": "Evidence: moderate, from two more sources. Whose goal it is matters. A review of 66 studies found again and again that people who train by their own choice also exercise more.. Choosing your own helps. In a review of 20 studies, self-selected habits generally gave stronger habits.",
    "sources": [
     "smith2024",
     "teixeira2012"
@@ -26602,7 +26602,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "list",
-   "text": "Treating SMART as a technique.. Putting a date on muscle gain.. Adopting someone else's goal.. Building everything on appearance. It keeps some people going and not others.. Setting a target finer than your tool's error.. Writing the action but not the obstacle.. Planning a year with no interruptions.",
+   "text": "Treating SMART as a technique.. Putting a date on muscle gain.. Adopting someone else's goal.. Building everything on appearance. Studies do not agree on whether that keeps people going.. Setting a target finer than your tool's error.. Writing the action but not the obstacle.. Planning a year with no interruptions.",
    "sources": [
     "teixeira2012"
    ],
@@ -26814,7 +26814,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "rows",
-   "text": "What gets in the way | Reduced version. What gets in the way: No time; Reduced version: Do fewer exercises. Cut volume on purpose instead of watering down every set.. What gets in the way: Travelling; Reduced version: Do whatever is available.. What gets in the way: Illness; Reduced version: Rest, and return at a lower load.. What gets in the way: High stress; Reduced version: Protect attendance over intensity. What studies show is that stress costs sessions.. What gets in the way: Low mood for weeks, beyond training; Reduced version: This is not a training problem. See a clinician.",
+   "text": "What gets in the way | Reduced version. What gets in the way: No time; Reduced version: Do fewer exercises. Cut volume on purpose instead of watering down every set.. What gets in the way: Travelling; Reduced version: Do whatever is available.. What gets in the way: Illness; Reduced version: Rest, and return at a lower load.. What gets in the way: High stress; Reduced version: Protect attendance over intensity. In studies, people under stress moved less.. What gets in the way: Low mood for weeks, beyond training; Reduced version: This is not a training problem. See a clinician.",
    "sources": [
     "stults2014"
    ],

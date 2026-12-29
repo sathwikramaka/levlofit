@@ -26,7 +26,7 @@ What follows in practice:
 
 ## Caffeine
 > evidence: Evidence: strong for endurance, moderate for strength
-> The ISSN says that caffeine helps many kinds of exercise for a few hours, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}
+> The ISSN says that caffeine helps many kinds of exercise for a short time, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}
 > **Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine} Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor. {efsa2015}
 > **Timing:** most commonly about 60 minutes before exercise. {issncaffeine}
 > **Differences between people:** genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}

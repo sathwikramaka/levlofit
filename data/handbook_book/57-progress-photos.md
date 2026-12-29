@@ -39,7 +39,7 @@ If you like to flex in photos, keep those apart, and always compare relaxed phot
 | Deciding if your plan is working | No. Your training log answers sooner, with less error. |
 | Finding a weak muscle | Weak for this. Use your training history. |
 | Estimating body fat by eye | No. Even tools built for this do it poorly. {merrigan2022} |
-| Motivation | Be careful. Training for looks keeps some people going and not others. {teixeira2012} |
+| Motivation | Be careful. Studies do not agree on whether training for looks keeps people going. {teixeira2012} |
 | Comparing yourself with other people's photos | No. Their lighting, pose and skeleton differ. |
 
 ## When to stop taking them

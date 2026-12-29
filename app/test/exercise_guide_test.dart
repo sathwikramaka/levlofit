@@ -201,10 +201,6 @@ void main() {
       expect(shown(), drawingAsset('0054', end: false), reason: 'then shows the other position: a two-frame animation');
       expect(find.text('Two positions of the move, shown in turn.'), findsOneWidget);
       expect(find.textContaining(drawingCredit), findsOneWidget);
-      await tester.pumpWidget(const MaterialApp(home: ExerciseGif(null, id: '9WTm7dq', size: 100)));
-      expect(find.byType(SvgPicture), findsOneWidget);
-      await tester.pumpWidget(const MaterialApp(home: ExerciseGif(null, id: 'iny3m5y', size: 100)));
-      expect(find.byType(SvgPicture), findsNothing, reason: 'dead bug has no exact drawing');
     });
   });
 
@@ -276,13 +272,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(demoFigure.value, DemoFigure.woman);
     expect(find.textContaining('figure animations: Levlofit'), findsOneWidget);
-    // The library tile and session cards use the same widget.
-    await tester.pumpWidget(const MaterialApp(home: ExerciseGif(null, id: 'EIeI8Vf', size: 100)));
-    expect(find.byType(MoveAnimationView), findsOneWidget);
-    // A move with none of the three falls back to its icon, and the instructions remain on its page.
-    await tester.pumpWidget(const MaterialApp(home: ExerciseGif(null, id: 'iny3m5y', size: 100)));
-    expect(find.byType(MoveAnimationView), findsNothing);
-    expect(find.byType(Icon), findsOneWidget);
+  });
+
+  // Owner, 2026-12-30: ExerciseDB only. A picture that cannot load is an icon, never our own figure or drawing.
+  testWidgets('an animation that fails to load tries its own ExerciseDB address, then shows the icon', (tester) async {
+    for (final id in ['ila4NZS', 'EIeI8Vf', '9WTm7dq', 'B1EVP9F']) {
+      await tester.pumpWidget(MaterialApp(home: ExerciseGif('https://static.exercisedb.dev/media/gone.gif', id: id, size: 100)));
+      await tester.pumpAndSettle(); // tests answer every request with 400
+      final urls = tester.widgetList<Image>(find.byType(Image)).map((i) => (i.image as NetworkImage).url);
+      expect(urls, contains('https://static.exercisedb.dev/media/$id.gif'));
+      expect(find.byType(MoveDemo), findsNothing);
+      expect(find.byType(Icon), findsOneWidget);
+    }
   });
 
   test('every own animation is linked to an exact guide move; the CDC files it replaces stay bundled', () {

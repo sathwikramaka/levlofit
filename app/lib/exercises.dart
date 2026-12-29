@@ -153,17 +153,20 @@ const _bodyParts = ['chest', 'back', 'shoulders', 'upper arms', 'lower arms', 'u
 
 String _title(String s) => s.split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
 
-/// The animation on the white card it was drawn for, so it reads the same in light and dark mode. Without a licensed
-/// animation (release builds, or no url) the card shows a plain icon instead.
+/// The ExerciseDB animation on the white card it was drawn for, so it reads the same in light and dark mode. When it cannot
+/// load, the card shows a plain icon, never another figure (owner, 2026-12-30: ExerciseDB only).
 class ExerciseGif extends StatelessWidget {
   const ExerciseGif(this.url, {super.key, this.size, this.id});
   final String? url;
   final double? size;
-  final String? id; // the move, for its licensed drawing when no animation may be shown
+  final String? id; // the move, for its media address when the catalogue url is missing or fails
 
   /// The catalogue url (a blank one counts as none), else the ExerciseDB V1 media address for a catalogue id (same host and pattern), so a move
   /// still animates when its catalogue row has not loaded.
-  String? get _src => (url?.trim().isNotEmpty ?? false) ? url : (id != null && _catalogueId.hasMatch(id!) ? 'https://static.exercisedb.dev/media/$id.gif' : null);
+  String? get _byId => id != null && _catalogueId.hasMatch(id!) ? 'https://static.exercisedb.dev/media/$id.gif' : null;
+  String? get _src => (url?.trim().isNotEmpty ?? false) ? url : _byId;
+
+  static const _icon = Center(child: Icon(LvIcons.barbell, color: Colors.black26, size: 28));
 
   @override
   Widget build(BuildContext context) => Container(
@@ -171,20 +174,20 @@ class ExerciseGif extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
     clipBehavior: Clip.antiAlias,
-    child: !exerciseDbContent || _src == null
-        ? Padding(padding: const EdgeInsets.all(6), child: MoveDemo(id))
-        : Image.network(
-            _src!,
-            key: ValueKey(_src), // a new move starts empty: never the last move's picture while this one loads or fails
-            fit: BoxFit.contain,
-            // The media host sends no CORS headers; an <img> element still shows it on web. Mobile is unaffected.
-            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-            gaplessPlayback: true,
-            // Offline or a missing file: Levlofit's own demonstration instead of a broken image.
-            errorBuilder: (_, _, _) => Padding(padding: const EdgeInsets.all(6), child: MoveDemo(id)),
-            loadingBuilder: (_, child, p) =>
-                p == null ? child : const Center(child: SizedBox(width: 28, height: 3, child: LinearProgressIndicator(minHeight: 3))),
-          ),
+    child: !exerciseDbContent || _src == null ? _icon : _image(_src!),
+  );
+
+  Widget _image(String src) => Image.network(
+    src,
+    key: ValueKey(src), // a new move starts empty: never the last move's picture while this one loads or fails
+    fit: BoxFit.contain,
+    // The media host sends no CORS headers; an <img> element still shows it on web. Mobile is unaffected.
+    webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+    gaplessPlayback: true,
+    // A dead catalogue address: the move's own address on the media host, then the icon (also offline).
+    errorBuilder: (_, _, _) => _byId != null && src != _byId ? _image(_byId!) : _icon,
+    loadingBuilder: (_, child, p) =>
+        p == null ? child : const Center(child: SizedBox(width: 28, height: 3, child: LinearProgressIndicator(minHeight: 3))),
   );
 }
 

@@ -9720,7 +9720,7 @@
     "kind": "evidence",
     "title": "Evidence: strong for endurance, moderate for strength",
     "paras": [
-     "The ISSN says that caffeine helps many kinds of exercise for a few hours, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}",
+     "The ISSN says that caffeine helps many kinds of exercise for a short time, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}",
      "**Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine} Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor. {efsa2015}",
      "**Timing:** most commonly about 60 minutes before exercise. {issncaffeine}",
      "**Differences between people:** genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}"
@@ -12391,7 +12391,7 @@
     "items": [
      "Reasons that come from you are linked with continuing to train.",
      "Valuing results helps you start. Finding training worthwhile is more linked with continuing.",
-     "Looks keep some people training and not others. Keep the goal and add a second reason.",
+     "Studies do not agree on whether looks keep people training. Keep the goal and add a second reason.",
      "Check sleep, stress, volume and food before blaming yourself.",
      "Lasting low mood, training you cannot stop and thoughts of self-harm need qualified support."
     ]
@@ -13344,7 +13344,7 @@
     "t": "list",
     "items": [
      "Feeling recovered and being recovered are different. Looking like progress and making progress are too.",
-     "Training for looks keeps some people going and not others. {teixeira2012}"
+     "Studies do not agree on whether training for looks keeps people going. {teixeira2012}"
     ]
    }
   ]
@@ -15254,7 +15254,7 @@
      ],
      [
       "Motivation",
-      "Be careful. Training for looks keeps some people going and not others. {teixeira2012}"
+      "Be careful. Studies do not agree on whether training for looks keeps people going. {teixeira2012}"
      ],
      [
       "Comparing yourself with other people's photos",
@@ -16471,7 +16471,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from two more sources",
     "paras": [
-     "**Whose goal it is matters.** A review of 66 studies found again and again that people exercise more when it is their own choice. {teixeira2012}",
+     "**Whose goal it is matters.** A review of 66 studies found again and again that people who train by their own choice also exercise more. {teixeira2012}",
      "**Choosing your own helps.** In a review of 20 studies, self-selected habits generally gave stronger habits. {smith2024}"
     ]
    },
@@ -16608,7 +16608,7 @@
      "**Treating SMART as a technique.**",
      "**Putting a date on muscle gain.**",
      "**Adopting someone else's goal.**",
-     "**Building everything on appearance.** It keeps some people going and not others. {teixeira2012}",
+     "**Building everything on appearance.** Studies do not agree on whether that keeps people going. {teixeira2012}",
      "**Setting a target finer than your tool's error.**",
      "**Writing the action but not the obstacle.**",
      "**Planning a year with no interruptions.**"
@@ -16743,7 +16743,7 @@
      ],
      [
       "High stress",
-      "Protect attendance over intensity. What studies show is that stress costs sessions. {stults2014}"
+      "Protect attendance over intensity. In studies, people under stress moved less. {stults2014}"
      ],
      [
       "Low mood for weeks, beyond training",

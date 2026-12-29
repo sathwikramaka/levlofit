@@ -23,7 +23,7 @@ When a month is hard, choose between your full plan and a smaller one, not your 
 | No time | Do fewer exercises. Cut volume on purpose instead of watering down every set. |
 | Travelling | Do whatever is available. |
 | Illness | Rest, and return at a lower load. |
-| High stress | Protect attendance over intensity. What studies show is that stress costs sessions. {stults2014} |
+| High stress | Protect attendance over intensity. In studies, people under stress moved less. {stults2014} |
 | Low mood for weeks, beyond training | This is not a training problem. See a clinician. |
 
 ## What you control

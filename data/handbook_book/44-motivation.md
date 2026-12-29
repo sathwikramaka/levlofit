@@ -62,6 +62,6 @@ These cost nothing and many people like them. Take what helps and ignore the res
 ## Key takeaways
 - Reasons that come from you are linked with continuing to train.
 - Valuing results helps you start. Finding training worthwhile is more linked with continuing.
-- Looks keep some people training and not others. Keep the goal and add a second reason.
+- Studies do not agree on whether looks keep people training. Keep the goal and add a second reason.
 - Check sleep, stress, volume and food before blaming yourself.
 - Lasting low mood, training you cannot stop and thoughts of self-harm need qualified support.
