@@ -146,7 +146,7 @@ const weekTable = (days: Day[]) => ['**Your week in the app**', '', '| Day | Ses
   ...days.map((d) => `| ${d.label} | ${d.title ?? d.free} | ${d.moves.map((m) => m.name).join(', ') || '-'} |`)].join('\n');
 
 /** Changes to a session they confirmed with the coach; the app's week does not show a lighter session or a swap. */
-export type SessionChanges = { lighter: string[]; moved: { day: string; to: string }[]; swaps: { day: string; from: string; to: string }[] };
+export type SessionChanges = { lighter: string[]; moved: { day: string; to: string }[]; swaps: { day: string; from: string; to: string }[]; done?: boolean }; // done: today's session is logged
 
 function withChanges(days: Day[], c: SessionChanges): Day[] {
   const at = (day: string) => days.find((d) => d.date === day.slice(5));
@@ -198,7 +198,7 @@ const AWAY = /(?:\b(?:not|never|no)|(?:have|had|did)n['’]?t)\b[^.?!]{0,20}\b(?
 /** Back after weeks away: their own sessions, lighter for a while. The AI made up a week of its own (test bank 2026-12-23). */
 function comebackAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
   if (!AWAY.test(message) || unwell(message) || /\b(?:eat|food|protein|creatine|whey|supplements?|vitamins?|tablets?|pills?|medicines?|log\w*|diet|weigh|surgery|operation|fracture\w*|covid|dengue|typhoid|malaria|hospital\w*|pregnan\w*|baby|why|lose|lost)\b/i.test(message)) return null;
-  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = at < 0 ? -1 : days.findIndex((d, i) => i >= at && d.moves.length > 0);
+  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = at < 0 ? -1 : days.findIndex((d, i) => i >= at + (changes.done ? 1 : 0) && d.moves.length > 0);
   return `Welcome back. Keep your plan and start lighter: strength returns fast, but muscles and joints need a few sessions to get used to it.
 
 - **Your weights, by the time away:** up to 2 weeks, the same as before; 2 to 4 weeks, about 10% less; up to 6 months, about 30% less; longer, about half.

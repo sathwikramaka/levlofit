@@ -4278,6 +4278,8 @@ test('bank: what code answers itself about training, and when it leaves the ques
   // a missed session, weeks away, a sore muscle, a room without a gym, sets a week
   assert.match(say("I missed yesterday's workout. What now?", '2026-12-23'), /one missed session costs you almost nothing[\s\S]*Today is a rest day[\s\S]*Thursday/);
   assert.match(say('I have not trained for 3 weeks. How do I start again?'), /one set fewer[\s\S]*Start today with this:[\s\S]*lighter version[\s\S]*3 or more left/);
+  const after = ownSession(ai, 'I am back after 3 weeks off. How should I train?', WEEK_SHEET, '2026-12-22', false, { lighter: [], moved: [], swaps: [], done: true });
+  assert.ok(/Your next one is on /.test(after) && !/Start today with this/.test(after), 'trained today: the next session, not today again');
   assert.match(say('My chest is sore from bench press on Monday. Can I train today?'), /^Yes, you can train today/);
   assert.match(say('My legs are sore. Can I train today?', '2026-12-23'), /Today is a rest day in your plan/);
   assert.match(say('How many sets for chest a week?'), /Your week in the app has/);

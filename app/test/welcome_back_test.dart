@@ -13,6 +13,8 @@ void main() {
       expect(welcomeBack(logged: {DateTime(2026, 10, 1), DateTime(2026, 11, 20, 7)}, planSince: oldPlan, today: today), isNull);
       expect(welcomeBack(logged: {}, planSince: DateTime(2026, 11, 10), today: today), isNull);
       expect(welcomeBack(logged: {DateTime(2026, 10, 1)}, planSince: null, today: today), isNull);
+      // A plan rebuilt during the break (the coach does that too) does not hide it (emulator walk 2026-12-29).
+      expect(welcomeBack(logged: {DateTime(2026, 10, 30)}, planSince: DateTime(2026, 11, 20), today: today), (days: 21));
     });
     test('no session in the window: unknown gap, not a made-up number', () {
       expect(welcomeBack(logged: {}, planSince: oldPlan, today: today), (days: null));

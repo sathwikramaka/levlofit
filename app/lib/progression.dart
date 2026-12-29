@@ -208,15 +208,15 @@ String setLabel(SetLog s) => s.kg == null || s.kg == 0 ? '${s.reps} reps' : '${s
 // ---------------------------------------------------------------- welcome back
 
 /// Days since the last logged session before [today], when that gap is at least [longBreakDays] (the same break that
-/// makes the session notes say "start lighter"). Null when there is no long break, or when the plan is younger than the
-/// break (a new person has nothing to come back to). `days: null` means no session at all in [logged], which only
+/// makes the session notes say "start lighter"). Null when there is no long break. With nothing in [logged], also null when the plan
+/// is younger than the break: a new person has nothing to come back to, but a plan rebuilt during a break changes nothing. `days: null` means no session at all in [logged], which only
 /// covers the dashboard's read window, so the gap is unknown rather than guessed.
 ({int? days})? welcomeBack({required Set<DateTime> logged, required DateTime? planSince, required DateTime today}) {
   final day = _date(today);
-  if (planSince == null || day.difference(_date(planSince)).inDays < longBreakDays) return null;
+  if (planSince == null) return null; // a read-only offline copy
   final past = [for (final d in logged) if (_date(d).isBefore(day)) _date(d)]..sort();
   if (logged.any((d) => _date(d) == day)) return null; // trained today: already back
-  if (past.isEmpty) return (days: null);
+  if (past.isEmpty) return day.difference(_date(planSince)).inDays < longBreakDays ? null : (days: null);
   final gap = day.difference(past.last).inDays;
   return gap >= longBreakDays ? (days: gap) : null;
 }

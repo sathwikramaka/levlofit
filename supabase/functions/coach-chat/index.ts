@@ -795,6 +795,8 @@ export default {
     const whoAsks = { body: doable, conditions: saved.conditions, health: careful, gaining, hold: !!health || !!pain || !!loadedCheckins?.facts.pregnant, light: !!loadedCheckins?.facts.medicalHold, pain: saidPain(inputs.recentUserMessages ?? []), names: them.names! };
     const real = busyWithReal ? null : once(realLife(spelled(message), whoAsks) ?? realLife(message, whoAsks));
     const chatty = busyWithReal ? null : reworded(message);
+    // Their week as planned, before the changes they confirmed are read.
+    const asPlanned: SessionChanges = { lighter: [], moved: [], swaps: [], done: inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay) };
     const card = busyWithReal ? null : decide(spelled(message), whoAsks) ?? decide(message, whoAsks);
     const asksMoves = !card?.sure || /\b(?:exercis\w*|moves?|grow|build|bigger)\b/i.test(message); // "ppl or full body" wants a decision, not a table of moves
     // A worry about a joint that does not hurt: how to start safely, never the steps for pain.
@@ -816,7 +818,7 @@ export default {
     // The engine's own decision (cards.ts), for a question nothing above answers from their own data. Their log speaks first.
     const PLAIN = 'Keep going with steady effort and enjoy it.';
     const decision = fixed || theirFood || theirDay || soreFirst || theirSession || busyWithReal || health || currentTalk || mealOffer || simpleQuestion(message, inputs.recentUserMessages) || askedPlanChange(message) || asksLighter(message)
-      || ownSession(PLAIN, message, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []) !== PLAIN ? null : card;
+      || ownSession(PLAIN, message, sheet.week, localDay, false, asPlanned, session !== null, injuredAreas, inputs.lifts ?? []) !== PLAIN ? null : card;
     const decided = (d: { id: string; text: string }) => { const line = theirLine(d.id, message, loadedCheckins?.facts, sheet.week, !gentle); return line ? `${line}\n\n${d.text}` : d.text; };
     if (decision?.sure) fixed = once(decided(decision));
     let ready = appHelp(message) ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
@@ -830,7 +832,7 @@ export default {
     const foodOnly = (later || !!pain) && ['meal', 'day', 'swap', 'figures', 'which'].includes(simpleQuestion(message, inputs.recentUserMessages)?.kind ?? ''), oldInjury = health?.ask === 'plan' && injuredAreas.size > 0;
     if (!ready && (!health && !pain || foodOnly || oldInjury) && !currentTalk && lighterDay === null && !mealOffer && editFrom === null) {
       const setTo = plan.data.input ? askedPlanChange(message) : null;
-      const write = (draft: string) => (smallTalk || isLocked ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, session !== null, injuredAreas, inputs.lifts ?? []));
+      const write = (draft: string) => (smallTalk || isLocked ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, asPlanned, session !== null, injuredAreas, inputs.lifts ?? []));
       const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
       const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
          || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
@@ -850,7 +852,7 @@ export default {
       const after = !simple && session !== null && !injuredAreas.size && !careful && AFTER_TOO.test(bare(message)) ? savedAnswer('What should I eat after my workout?', [], them) : null;
       if (after) {
         const { limits, own } = foodSheet();
-        codeDraft = `${ownSession(NO_DRAFT, 'What is my workout today?', sheet.week, localDay, false, { lighter: [], moved: [], swaps: [] }, true, injuredAreas, inputs.lifts ?? []).replace(NO_DRAFT, '').trim()}\n\n**After it:** ${buildFood(after, figures, { ...limits, message: 'What should I eat after my workout?' }, own, sheet.meals)}`;
+        codeDraft = `${ownSession(NO_DRAFT, 'What is my workout today?', sheet.week, localDay, false, asPlanned, true, injuredAreas, inputs.lifts ?? []).replace(NO_DRAFT, '').trim()}\n\n**After it:** ${buildFood(after, figures, { ...limits, message: 'What should I eat after my workout?' }, own, sheet.meals)}`;
       }
       const warm = !simple && !injuredAreas.size && !careful && WARM_ASK.test(bare(message)) ? ownWarmUp(sheet.week, localDay) : null;
       if (warm) codeDraft = warm;
@@ -983,7 +985,7 @@ export default {
     if (asked) console.log(JSON.stringify({ event: 'swap', ok: refusal === null, reason: refusal }));
     // Same for a lighter-day line: kept only when the option was offered for today's session.
     // What they confirmed about this week's sessions: the app's week does not show a lighter session or a swap.
-    const changes: SessionChanges = { lighter: [], moved: [], swaps: [] };
+    const changes: SessionChanges = { ...asPlanned, lighter: [], moved: [], swaps: [] };
     if (!smallTalk && (lighterDay || isOwnSession(message))) {
       const from = new Date(Date.parse(`${localDay}T12:00:00Z`) - 6 * 864e5).toISOString().slice(0, 10);
       const [set, swapped] = await Promise.all([
