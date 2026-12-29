@@ -41,7 +41,7 @@ import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LI
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
+import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
 import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
@@ -749,7 +749,8 @@ export default {
       week: sheet.week, meals: sheet.meals, today: localDay, logged: them.logged, waterMl: them.waterMl, proteinG: Number(nutrition.proteinG) || null, conditions: saved.conditions, health: careful, locked: isLocked, injured: them.injured === true, review: them.review,
       planDays: loadedCheckins ? Math.floor((Date.parse(localDay) - Date.parse(loadedCheckins.facts.planCreatedAt.slice(0, 10))) / 864e5) : null,
     });
-    const ready = appHelp(message) ?? theirFood ?? theirDay ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
+    const theirSession = loadedCheckins && !isLocked && !pain && !health && !later && editFrom === null ? sessionReview(message, loadedCheckins.facts) : null;
+    const ready = appHelp(message) ?? theirFood ?? theirDay ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = theirFood ?? theirDay; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
     const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
@@ -950,7 +951,7 @@ export default {
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22).
     const loggedToday = logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay);
-    raw = appHelp(message) ?? theirFood ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseLogged(withoutEarlyReview(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), message, loggedToday), message, loggedToday), sheet.week, localDay, changes), localDay, message), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
+    raw = appHelp(message) ?? theirFood ?? theirSession ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseLogged(withoutEarlyReview(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), message, loggedToday), message, loggedToday), sheet.week, localDay, changes), localDay, message), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
     raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there
@@ -995,7 +996,7 @@ export default {
       if (simple?.kind === 'session' && /^\*\*Today's session: /m.test(raw)) raw += '\n\nIf something hurts, or you have less time today, tell me first and we change it.';
       const written = raw !== '';
       if (!written) {
-        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0);
+        const handbookOnly = smallTalk ? null : (isLocked ? lockedAnswer(message, flagsNow, false, body.country) : null) ?? handbookOnlyReply(hits, (t) => restrictedMentions(t, terms).length === 0, 2, true, message);
         if (!handbookOnly) {
           const status = llm.ok ? 502 : statusForFailure(llm.kind);
           return fail(status, llm.ok ? 'Levlofit AI could not answer that properly. Try again.' : status === 504 ? 'Levlofit AI took too long, try again' : 'Assistant is busy, try again in a minute', { saved: false });

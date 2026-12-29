@@ -691,3 +691,18 @@ test('a re-test says what changed, and only against the same version of the move
   assert.doesNotMatch(note({ pushup_max: 12, pushup_variant: 'knee' }), /9 to/);
   assert.match(cardFor('retest', base({ tests: had })).questions[0].help!, /^Last time: 9\./);
 });
+
+test('pain that stopped today\'s session comes before a food talk left open, and is asked once', async () => {
+  const today = '2026-12-29', w = (over: object) => ({ day: today, goal: 'calisthenics', rpe: 9, notes: 'pain: stopped', ...over });
+  const food: PastCheckin = { id: 1, kind: 'food_setup', reason: FOOD_START, created_at: `${today}T06:00:00Z`, answered_at: null, dismissed_at: null } as PastCheckin;
+  const f = base({ today, past: [food], workouts: [w({})] });
+  assert.equal(dueCheckin(f).raise?.kind, 'pain');
+  assert.notEqual(dueCheckin({ ...f, past: [food, { ...food, id: 2, kind: 'pain', reason: 'x', answered_at: `${today}T07:00:00Z` }] }).raise?.kind, 'pain');
+  assert.notEqual(dueCheckin({ ...f, workouts: [w({ notes: null })] }).raise?.kind, 'pain');
+  const { sessionReview } = await import('./checkins.ts'), ask = 'how did my workout go today, and what should I do about it tomorrow';
+  assert.match(sessionReview(ask, f)!, /^Pain stopped your session today, and you rated it 9[^]*Where does it hurt/);
+  assert.match(sessionReview('How was my last session?', { today, workouts: [w({ day: '2026-12-28', notes: null })] })!, /yesterday, and it was very hard: 9 out of 10/);
+  assert.match(sessionReview('how did my training go', { today, workouts: [w({ rpe: 7, notes: null })] })!, /one more rep/);
+  assert.match(sessionReview('how did my training go', { today, workouts: [] })!, /no session logged/);
+  assert.equal(sessionReview('how did my training go with my bad knee', f), null);
+});

@@ -389,6 +389,32 @@ export function triggered(all: CheckinFacts): Due[] {
   return PRIORITY.filter((k) => out.has(k)).map((k) => ({ kind: k, reason: out.get(k)! }));
 }
 
+const HOW_WENT = /^(?:so |hey |hi |coach )*(?:how (?:did|was|were|is|has) (?:my |today's |yesterday's |the )?(?:last |latest )?(?:work-?outs?|sessions?|training)(?: (?:go|gone|been))?|(?:review|check|rate) my (?:last |latest )?(?:work-?out|session)|did i (?:do (?:well|good|ok(?:ay)?)|train (?:well|enough)))(?: today| yesterday)?(?:[,.?!]? (?:and |so )?what (?:should|do|can|must) i (?:do|change|improve)(?: (?:about it|now|next|next time|tomorrow))*)?$/;
+/** "How did my workout go, and what should I do about it?": the last session they logged, read by code, and the next step. */
+export function sessionReview(message: string, f: Pick<CheckinFacts, 'workouts' | 'today'>): string | null {
+  if (message.length > 120 || !HOW_WENT.test(message.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').replace(/[?.!\s]+$/, '').trim())) return null;
+  const w = [...f.workouts].sort((a, b) => a.day.localeCompare(b.day)).at(-1), ago = w ? daysBetween(w.day, f.today) : 99;
+  if (!w || ago > 14) return 'I see no session logged in the last two weeks, so there is nothing for me to judge yet.\n\nStart your next one in the **Train** tab and tick off your sets there. Then I can tell you what went well and what to change.';
+  const when = ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`, notes = w.notes ?? '', hard = w.rpe;
+  if (/pain: stopped/.test(notes)) return `Pain stopped your session ${when}${hard ? `, and you rated it ${hard} out of 10` : ''}. Stopping was right.
+
+- **Next time:** leave out every move that hurts that area. The others are fine if they do not hurt.
+- **Everything hurts it?** Then rest, and we look again in a day or two.
+- **See a doctor or physiotherapist** if it is sharp, swells, gets worse or is still there in a few days.
+
+**Where does it hurt, and in which move did it start?** Tell me, and I leave that out of what I suggest.`;
+  if (hard !== null && hard >= 9) return `You got through it ${when}, and it was very hard: ${hard} out of 10${/pain: mild/.test(notes) ? ', with some soreness' : ''}. One day like that is normal.
+
+- **Next time:** the same weights and reps, not more. Stop each set with 2 to 3 reps left.
+- **Before it:** sleep and a proper meal. Both change how hard a session feels.
+
+Hard again two or three times in a row? Tell me, and I make your plan lighter. **How did you sleep the night before?**`;
+  return `Good work ${when}${hard ? `: you rated it ${hard} out of 10` : ': the session is logged'}${/pain: mild/.test(notes) ? '. Some soreness after it is normal' : ''}.
+
+- **Next time:** try for one more rep in each set. At the top of your reps in every set, go a little heavier or to the harder version.
+- **Until then:** eat your planned meals and sleep. That is when you get stronger.${hard ? '' : '\n- **After each session** tell me how hard it was. Then I know when to push and when to wait.'}`;
+}
+
 /**
  * What the coach does today: keep showing an open check-in (younger than OPEN_DAYS), else raise the most important
  * triggered one, but never a second one on a day that already had one. `close` lists open rows to close as stale.
@@ -407,8 +433,10 @@ export function dueCheckin(all: CheckinFacts, without: (kind: string) => boolean
   // A first food talk or a review left open never holds back the quick test or a safety question for a week.
   const soft = (p: PastCheckin) => isStart(p) || isReview(p.kind);
   const urgent = (k: CheckinKind) => PRIORITY.indexOf(k) < PRIORITY.indexOf('level_test');
-  if (fresh.length && !(fresh.every(soft) && !spent && due[0] && (urgent(due[0].kind) || due[0].kind === 'level_test'))) return { open: fresh[0], raise: null, close };
-  if (spent) return { open: null, raise: null, close };
+  // Pain that stopped a session today does not wait until tomorrow behind a food talk (new-user walk 2026-12-29).
+  const now = due[0]?.kind === 'pain';
+  if (fresh.length && !(fresh.every(soft) && (!spent || now) && due[0] && (urgent(due[0].kind) || due[0].kind === 'level_test'))) return { open: fresh[0], raise: null, close };
+  if (spent && !now) return { open: null, raise: null, close };
   const start = fresh.some(isStart) ? undefined : due.find((d) => d.reason === FOOD_START);
   return { open: null, raise: (start && !urgent(due[0].kind) ? start : due[0]) ?? null, close };
 }

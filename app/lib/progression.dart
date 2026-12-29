@@ -70,7 +70,7 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run =
 String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, Reps r = usualReps, String? harder}) {
   last = settled(last, r);
   final step = nextStep(last, r: r, harder: harder);
-  if (last.isEmpty) return lighter ? 'First time: pick a weight that still leaves 3 or more reps after ${r.lo} to ${r.hi}.' : step;
+  if (last.isEmpty) return lighter ? 'First time: do ${r.lo} to ${r.hi} and stop with 3 or more reps left. If you use a weight, pick one that allows that.' : step;
   final kinds = {for (final a in advice) a.kind};
   final kg = last.first.kg;
   final at = kg == null || kg == 0 ? 'bodyweight' : '${kg % 1 == 0 ? kg.toInt() : kg} kg';

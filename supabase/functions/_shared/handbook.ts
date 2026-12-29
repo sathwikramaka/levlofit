@@ -419,7 +419,7 @@ export function handbookOnlyReply(hits: Hit[], allowed: (text: string) => boolea
   // "Should I eat before a 10 km run?" got a passage on how long a run may be: what they ask about has to be in it.
   const asks = [/\b(?:eat\w*|foods?|meals?|snacks?|breakfast|lunch|dinner)\b/i, /\b(?:drink\w*|water)\b/i, /\bsle(?:ep\w*|pt)\b/i].filter((re) => re.test(ask));
   const use = hits
-    .filter(({ passage: p }) => (busy || asks.every((re) => re.test(p.text))) && !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text) && (busy || about(p) && whole(p)))
+    .filter(({ passage: p }) => (busy || asks.every((re) => re.test(p.text))) && !p.clinicalReview && FALLBACK_BLOCKS.has(p.blockType) && !/:\s*$/.test(p.text) && allowed(p.text) && (busy ? !ask || about(p) : about(p) && whole(p)))
     .slice(0, max);
   if (!use.length) return null;
   const parts = use.map(({ passage: p }) => `${trimToSentence(p.text.replace(/\.\. /g, '. '), FALLBACK_CHARS)} [H:${p.id}]`);
